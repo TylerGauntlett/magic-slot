@@ -281,6 +281,20 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1400** | How the manifest says "starter plus add-on" (T-0192) | A new field `unit` beside `module`, and a `wall.units` block; `module` (what comes off together for service, which the page's exploded view reads) is untouched | Replace `module`, or nest instances under units (schema 2) | One field and one block; the page and the sweep do not read it yet |
+| **C-1401** | Whose the joint frame is (T-0192) | The frame at a column's right edge belongs to that column: the starter has the frames at x 216 and 432, the add-on brings its own, which then stands against the cap (ADR-0027 section 3 step 4) | The frame belongs to the joint, so an add-on brings the frame on its left | One line in `_unit()`; the kit's count stays 1 |
+| **C-1402** | Whether an add-on column has a tray (T-0192) | No: two plain storage bins. The three trays are the input/output bin's, once, in the starter | A tray bin per column | A new bin variant and a base with switches and wiring in the add-on: against R15 |
+| **C-1403** | How the starter alone is proven (T-0192) | In the three-column build: the cap's solids moved 216 mm left against the starter's, and the add-on moved right against itself. About 3 s more per build [measured: 75.6 s before, 78.7 s after, one local run each] | Build a second, two-column assembly | See the proposed cad task; the check here stays valid |
+| **C-1404** | How far a unit may reach into the next (T-0192) | 12 mm to the right (the seam tongue), nothing to the left, the cap nothing either way | A per-part allowance | One constant in `unit_errors()` |
+| **C-1405** | Where the seam-crossing test lives (T-0192) | In `cad/tests`, from cad's own envelopes; the sweep's count measured once and written here; the test inside the sweep proposed to `sim` | Edit `simulation/blueprint/test_collide.py` in this pull request (sim's file) or import `collide.py` from a cad test | None: the sim task adds it |
+| **C-1406** | The MVP stays the drawn three columns (T-0192) | `P.BLOCKS_WIDE` is still 3: the blueprint shows starter plus one | Draw the starter alone as the default machine | A twin parameter, with sim, fw and the service |
+| **C-1407** | The D2F lever's hinge height (no page gives it) (T-0254) | 1.25 mm over the case's lever face: the lowest from which a hinge 0.5 mm off still seats | mech's 0.7 to 1.0: consistent with the lever, but a hinge 0.5 mm lower breaks the tray seat there | One constant in `d2f.py` and `section_check.py`; the lever moves, no printed part does |
+| **C-1408** | The hinge's place in (T-0254) | Derived (1.162) so a straight 12.8 mm lever reaches A at OP | A round 1.2, the lever then 0.04 mm off A | One line |
+| **C-1409** | The tray lever at rest (T-0254) | Drawn at the page's free angle (A 8.0 over the datum, `FREE_TIP` [assumed]), never on the plug | Drawn at FP max. (A 10.0), 1.05 mm off the plug, the worst switch | Change `a_rest` in `seated_switch()` |
+| **C-1410** | The tray seat's design values (T-0254) | T-0182's placement kept as `PRESS_AT` 8.3, `LUG_ROOM` 3.5, `BOSS_END` 0.03 | Re-derive them from the read lever (the nose, plug hole and boss would move: a reprint of the tray, plug and bin) | A reprint of the input/output bin, plug and trays |
+| **C-1411** | The boss's end (T-0254) | Rounded to y 0.03 (was 0.028 from T-0182's lever) | Keep the derived 0.0278 | None: 2 µm |
+| **C-1412** | The Z home cradle's floor (T-0254) | Left at b + 4.05, 1.15 mm under the read lugs at the lowest setting | Raise it with the case (mech's "may rise"): 0.3 mm under the case, the lugs into the floor | Re-raise the floor; a reprint of the root block |
+| **C-1413** | The Z home switch on the page (T-0254) | Drawn by cad (`z_home_switch()`) and checked there; the page's placement left to demo, with a task proposed | Edit `demo/components.json` here (another lane's file; it also needs a new kind of `moved_by`) | The demo task |
 
 <!-- calls:previous -->
 The run before: C-1295 to C-1399, in [`human/calls/CALLS.md`](calls/CALLS.md).

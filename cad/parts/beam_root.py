@@ -36,7 +36,7 @@ for _p in (_HERE, _HERE.parent):
 import retriever_envelope as R   # noqa: E402
 
 S, B = R.S, R.B
-from bought import dowel, f623zz, gt2_16t, mgn7  # noqa: E402
+from bought import d2f, dowel, f623zz, gt2_16t, mgn7  # noqa: E402
 
 # --- from section_check.py part 13 (T-0055, T-0164) ---------------------------------------------------------------
 RAIL_X = S.RAIL_X                                    # -4.5 rail centre [assumed design value]
@@ -168,12 +168,18 @@ def plate_bolt_heads():
 # with two upright slots. M2 screws go in from the flat's side (button heads in the 2 mm between the switch and the flat,
 # under the tube loop's leg), through the switch and the slots, into nuts outside the ear: loosen, slide the switch +-1.5 mm
 # in z until it trips 1.0 mm above travel height, tighten (section_check.py "Z home" rows).
+# The switch as T-0228 read the sheet (drawn by T-0254): the slots are on the holes' line (OP's datum, HS_MID), and the case's
+# mid stands 1.75 mm above it (the holes are 1.5 over the case's base), so the case is 1.75 higher than T-0182 drew it and the
+# floor rises with it. The hinge is at the rear end (y 193.8), so the lever's tip A is at y 179.85, over the bins.
 HS_X, HS_Y, HS_MID, HS_SLOT = S.HS_X, S.HS_Y, S.case_mid, S.HS_SLOT    # -23.7..-17.9, 181..193.8, b + 9.1, +-1.5 [section_check.py]
-HS_CASE_LOW = HS_MID - S.SW[1] / 2 - HS_SLOT                         # 4.35: the case's underside at its lowest setting
+HS_CASE_MID = HS_MID - S.SW_DATUM                                    # b + 10.85: the case's mid over the holes' line [verified: section_check.py SW_DATUM]
+HS_CASE_LOW = HS_CASE_MID - S.SW[1] / 2 - HS_SLOT                    # 6.1: the case's underside at its lowest setting (T-0182: 4.35)
 HS_EAR_X = (R.ZHOME[0] + R.ZH_NUT, HS_X[0] - R.ZH_CLR)               # -25.9 to -23.8: the ear, outside the switch
 HS_SLOT_W = 2.4                                                      # mm M2 clearance [assumed: pick_head.py M2_CLEAR]
 HS_EAR_TOP = HS_MID + HS_SLOT + HS_SLOT_W / 2 + 1.5                  # 1.5 mm of ear over the slots' tops
-HS_FLOOR_TOP = HS_CASE_LOW - 0.3                                     # under the switch at its lowest setting
+HS_FLOOR_TOP = 4.05                                                  # mm [assumed design value, T-0182] the floor under the switch, where
+                                                                     # T-0182 drew it; with the read case it leaves room under the lugs
+HS_LUG_ROOM = HS_CASE_LOW - d2f.LUG[2] - HS_FLOOR_TOP                # 1.15: under the lugs at the lowest setting, for their solder
 
 
 def z_home_slots():
@@ -190,6 +196,21 @@ def z_home_cradle():
     for slot in z_home_slots():
         c -= slot
     return c
+
+
+def z_home_switch(dz=0.0, tip_above_datum=None):
+    """The Z home switch (Omron D2F-01FL, cad/bought/d2f.py) in its cradle, set dz in its slots: (case, lever), root block
+    frame (z above b, the lift at travel height). Lever up, hinge at the rear end (y HS_Y[1]), so A, the lever's tip, is at
+    S.ZH_A_Y. The lever is drawn as it is at travel height (T-0228: it rides the ceiling): pressed down to the ceiling 1.0 mm
+    over the trip the switch is set to, unless `tip_above_datum` (A over the holes' line) says otherwise."""
+    if tip_above_datum is None:
+        tip_above_datum = min(d2f.FREE_TIP, ZH_CEILING - HS_MID - dz - d2f.LEVER_T)     # the lever's top face on the ceiling
+    at = Pos(sum(HS_X) / 2, sum(HS_Y) / 2, HS_CASE_MID + dz) * Rot(0, 0, -90)    # the switch's +x (hinge to tip) along -y
+    lever = at * Pos(*d2f.HINGE) * Rot(0, -d2f._angle(tip_above_datum), 0) * d2f.lever()
+    return at * d2f.body(), lever
+
+
+ZH_CEILING = S.ceil_trip + 1.0                                       # b + 16.9: the ceiling over the lever at travel height (the trip is 1.0 under it)
 
 
 def idler(at):
@@ -350,11 +371,12 @@ def check(eps=0.01):
     out["belt_loop_mm"] = round(belt_length(), 1)
     # 9. the Z home switch's cradle: the switch fits between floor, ear and the flat's edge at both ends of its slots, its holes
     #    always inside the slots, and the button heads in the gap to the flat stay under the tube loop's leg (T-0182)
-    from bought import d2f
     yc = sum(HS_Y) / 2
     for dz in (-HS_SLOT, HS_SLOT):
-        case = box(HS_X[0], HS_X[1], HS_Y[0], HS_Y[1], HS_MID + dz - d2f.HEIGHT / 2, HS_MID + dz + d2f.HEIGHT / 2)
+        case = box(HS_X[0], HS_X[1], HS_Y[0], HS_Y[1], HS_CASE_MID + dz - d2f.HEIGHT / 2, HS_CASE_MID + dz + d2f.HEIGHT / 2)
         assert B._common(case, root_block()) < eps and B._common(case, flat()) < eps, f"the Z home switch at {dz:+} mm hits its cradle or the flat"
+        body, lever = z_home_switch(dz)
+        assert B._common(body, root_block()) < eps and B._common(lever, root_block()) < eps, f"the drawn Z home switch at {dz:+} mm hits its cradle"
         for y in (yc - 3.25, yc + 3.25):
             hole = Pos(HS_EAR_X[0] - 1.0, y, HS_MID + dz) * (Rot(0, 90, 0) * Cylinder(d2f.HOLE_D / 2, HS_X[1] - HS_EAR_X[0] + 1.0, align=_C))
             assert B._common(hole, root_block()) < eps, f"a Z home screw at {dz:+} mm is not in its slot"
@@ -363,6 +385,18 @@ def check(eps=0.01):
     assert -(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x >= S.GAP - 1e-9, "the Z home screws' heads come within 2 mm of the tube loop's leg"
     out["z_home_heads_to_flat_and_tube_mm"] = [round(-FLAT_W / 2 - head_x, 2), round(-(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x, 2)]
     out["z_home_cradle_x_mm"] = [round(HS_EAR_X[0], 2), COL_L[0]]
+    # 9b. the read switch (T-0228, T-0254): the case's base 1.5 under the holes' line; A at y 179.85 with the hinge at the rear;
+    #     at travel height the lever is pressed to the ceiling over its line and stays short of its trip (it rides, never trips)
+    body, lever = z_home_switch()
+    bb, lb = body.bounding_box(), lever.bounding_box()
+    assert abs((bb.min.Z + d2f.LUG[2]) - (HS_MID - 1.5)) < 1e-6, "the Z home case's base is not 1.5 mm under its holes' line"
+    a_y = z_home_switch(tip_above_datum=d2f.OP)[1].bounding_box().min.Y                        # A where it trips
+    assert abs(a_y - S.ZH_A_Y) < 0.02 and abs(lb.min.Y - S.ZH_A_Y) < 0.15 and lb.max.Y <= HS_Y[1], f"the Z home lever's tip is at y {a_y:.2f}, not A's {S.ZH_A_Y:.2f}"
+    assert HS_LUG_ROOM >= 1.0, f"the Z home switch's lugs come within {HS_LUG_ROOM:.2f} mm of the floor at its lowest setting"
+    assert lb.max.Z <= ZH_CEILING + 0.02 and lb.max.Z >= ZH_CEILING - 0.35, f"the Z home lever at travel height stands at b + {lb.max.Z:.2f}, not on the ceiling"
+    assert ZH_CEILING - HS_MID > d2f.OP, "the Z home lever at travel height is drawn tripped"
+    out["z_home_case_z_above_b_mm"] = [round(HS_CASE_MID - d2f.HEIGHT / 2, 2), round(HS_CASE_MID + d2f.HEIGHT / 2, 2)]
+    out["z_home_lever_tip_y_and_top_z_mm"] = [round(lb.min.Y, 2), round(lb.max.Z, 2)]
     out["z_home_slots_z_above_b_mm"] = [round(HS_MID - HS_SLOT - HS_SLOT_W / 2, 2), round(HS_MID + HS_SLOT + HS_SLOT_W / 2, 2)]
     # 10. the plate bolts' heads sit in their counterbores, behind y 196, and never cross the bins' back plane (y 194) at any
     #     lift height: the block moves only in z with the lift, so this is checked at both ends of the lift's travel (T-0202)
