@@ -69,3 +69,4 @@ Older entries, oldest first. Agents do not read this file.
 - from review of T-0045: Klipper is not in the loop (T-0175, P1); suspect path, missing commands, coverage table, path filters (T-0176) → see `sync/runs/R-20261206-0334-synth.md`
 - from T-0166: backlash 0.45 (0.20 to 0.70), cap 82 mm; ICD-01 carries two numbering formulas until the twin moves (T-0177) → see ICD-01 section 2
 - from T-0071: three tray signals in the twin adapter; a cover-loop input in the simulated controller (proposed) → see ICD-02
+- from T-0156: a twin `link_down` / `sensor_down` switch would let the suite drive the FAULT paths (see T-0100, in review as #176) → see `lanes/app/findings/T-0156.md`

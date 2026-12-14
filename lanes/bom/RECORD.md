@@ -86,12 +86,12 @@ you decided on 2026-12-04 to order only after the design is integration tested a
 | Orders are lists | Nothing is ordered by an agent and no page asks for your approval; you order when the order point is declared | `CLAUDE.md`, ADR-0023 |
 
 **Where the parts come from** (the largest carts of O-003; each price `[verified: row url in release/bom/bom.csv,
-its date_verified]`, totals `[derived: build_bom.py]`): Zoro $249.04 (26 lines, most of the small fasteners, pins and
-consumables since T-0205), SparkFun $169.30, VXB $129.89, DigiKey $96.29 (the reeds alone, T-0232), Adafruit $98.40, Mouser $66.26, OpenBuilds
-$63.98, PiShop.us $54.95, then 21 more sellers under $45 each. **30 sellers, $1,432.57.**
+its date_verified]`, totals `[derived: build_bom.py, 2026-12-13]`): Zoro $263.63 (27 lines, most of the small fasteners, pins and
+consumables since T-0205), SparkFun $171.25, VXB $129.89, Adafruit $98.40, DigiKey $96.29 (the reeds alone, T-0232), Mouser $66.26, OpenBuilds
+$63.98, PiShop.us $54.95, then 23 more sellers under $45 each. **31 sellers, $1,454.51.**
 
-**The honest weak point:** 29 carts. Only Zoro and SparkFun show a free-shipping line, and both carts pass it; the
-rest is an allowance of about $280 `[assumed: $10 a paid parcel]`, roughly a fifth of the parts. Eighteen sellers carry
+**The honest weak point:** 31 carts. Only Zoro and SparkFun show a free-shipping line, and both carts pass it; the
+rest is an allowance of about $290 `[assumed: $10 a paid parcel]`, roughly a fifth of the parts. Twenty sellers carry
 one line each, several under $10. T-0205 put its new small parts at Zoro (one seller already over its free-shipping
 line) except the belt (ServoCity, the only US 6 mm GT2 belt read in stock) and the feet (Adafruit, already in the cart). A consolidation pass (moving single lines to a seller already in the cart, with
 the price read there) is proposed before the order point (finding T-0120). One line ships from China (the light
@@ -135,15 +135,15 @@ that is what you read at the bench; T-0066 corrects the ADR.
 **Chosen:** one machine total, computed by the register from read prices and bought quantities, with every decided
 part that has no read price named beside it rather than estimated (T-0102).
 
-**The machine total is $1,229.98** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
-2026-12-11, from rows verified on 2026-12-04 to 2026-12-11]`. **That is past this report's own re-approval line of
+**The machine total is $1,251.92** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
+2026-12-13, from rows verified on 2026-12-04 to 2026-12-13]`. **That is past this report's own re-approval line of
 about $600**, before the 3 unpriced lines below are added.
 
 | Block | Amount | Tag |
 | --- | --- | --- |
-| **Machine total**: 76 rows whose `use` is machine, the cord (if not owned) among them | **$1,229.98** | `[derived from verified rows]` |
-| Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap | $183.04 | same |
-| **The one order (O-003)**: both of the above | **$1,432.57** over 87 lines | same |
+| **Machine total**: 77 rows whose `use` is machine, the cord (if not owned) among them | **$1,251.92** | `[derived from verified rows]` |
+| Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap, the USB-C meter | $202.59 | same: this is `build_bom.py`'s "use 'bench only'" figure, every row whose `use` is bench only; the order page's "Bench only" line ($8.69, one line) leaves out the alternates and the optional lines, which it counts in their own lines (T-0266) |
+| **The one order (O-003)**: both of the above | **$1,454.51** over 88 lines | same |
 | Owned, not in any total: Pi 4, card, supply | $103.45 if bought | you own a 4 GB Pi 4 |
 | **Not priced (3 lines, named by the script and on the order page)**: the cord grommet (waits on cad's hole shape); PLA and PETG filament | — | PLA is $16.99 to $22.99 a kg `[verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09]` and the mass needs a slicer; PETG's price did not read (finding T-0205) |
 
@@ -153,18 +153,18 @@ about $600**, before the 3 unpriced lines below are added.
 | --- | --- | --- | --- |
 | Two rail pieces, 216 + 216 mm, cut from S-023 | $6.34 (432 mm of a $22.00 bar) | $22.00 (a bar) | `[verified price; derived length]` |
 | One joint contact pair, S-051 | $7.95 | $7.95 | `[verified]` |
-| Ten 6 × 3 mm magnets, S-041 | $2.20 (10 of 50) | $10.99 (a pack) | `[derived: 46 at three columns, 56 at four, finding T-0178]` |
-| Two reed sensors, S-042 | $19.26 (2 of the ten, the order's spares) | $22.06 (two at $11.03, the price for one) | `[verified: DigiKey, 2026-12-10]` |
+| Ten 6 × 3 mm magnets, S-041: 8 in the lid's and back cover's four pairs, 2 sensing | $10.99: 46 + 10 = 56 is over the order's pack of 50, so a second pack (was $2.20, a tenth of a pack, until T-0266) | $10.99 (a pack) | `[derived: ADR-0018 two pairs a cover, ADR-0005 Amendment 2 one sensing magnet a cover; build_bom.py MAG_*]` |
+| Two reed sensors, S-042 | $19.26 (2 at $9.629, the order's two spares: the one order already holds a fourth column's pair) | $22.06 (two at $11.03, the price for one) | `[verified: DigiKey, 2026-12-10]` |
 | 3.35 m of 28 AWG cover-loop wire, S-077 | $1.22 (of a 27.4 m spool) | $9.95 (a spool) | `[verified price; derived length: ICD-02 section 6]` |
-| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, about 744 g of PLA | $17.10 | $22.99 (a spool) | `[assumed: 1,715 cm³ solid from cad's manifest × 1.24 g/cm³ × 0.35 fill, until a slicer runs]` |
-| **Total** | **$54.07** | **$95.94** | `[derived: build_bom.py addon_kit()]` |
-| Not in it | four heat-shrink sleeves (the order's S-080 pack has them over); the joint frame and any tray of the column (not drawn yet, T-0251, T-0192) | | |
+| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, the joint frame (P-031), about 749 g of PLA | $17.22 | $22.99 (a spool) | `[assumed: 1,726 cm³ solid from cad's manifest × 1.24 g/cm³ × 0.35 fill, until a slicer runs]` |
+| **Total** | **$62.98** | **$95.94** | `[derived: build_bom.py addon_kit()]` |
+| Not in it | four heat-shrink sleeves (the order's S-080 pack has them over); a tray, if an add-on column has one (T-0192), and its magnet pair (58 magnets, still two packs) | | |
 
 **Why a total with named gaps:** the project rule is that prices are looked up, not recalled. The total covers
 every part with a read price and says exactly which parts it does not cover; nothing in it is a guess.
 
-**What it means:** the first build costs at least about $1,230 in parts, plus about $280 of shipping `[assumed]` across
-30 sellers today, before the filament. For scale: the
+**What it means:** the first build costs at least about $1,250 in parts, plus about $290 of shipping `[assumed: $10 a paid parcel, 29 of 31 sellers; the order page]` across
+31 sellers today, before the filament. For scale: the
 original spec guessed $110–160 from memory (`docs/evidence-audit.md`, C-41). The re-approval line is yours to move;
 nothing waits on it.
 
@@ -210,14 +210,27 @@ the table below).
 
 ## What is proven, and how
 
+**Evidence tags this lane uses** (T-0266, after T-0232's finding used two forms CLAUDE.md does not name). CLAUDE.md's
+three are `[verified: <url>, <date>]`, `[measured: B-xxx]` and `[assumed]`. Two more are allowed here, because they
+point at something checkable: `[derived: <script or decision>]` for a figure computed from tagged inputs (a total, a
+count from an ADR), and `[verified in repo: <path>]` (or `[verified: register S-nnn]`) for a figure read from a file in
+this repository that itself carries a `[verified]` tag. A derived figure is only as good as its weakest input: say
+`[derived from assumed: …]` when one input is assumed. Nothing else: no `[estimated]`, no `[recalled]`.
+
+**Two "bench" figures.** `build_bom.py` prints "use 'bench only'" ($202.59 on 2026-12-13): every row whose `use` is
+bench only, alternates and optional lines included. The order page's "Bench only" line ($8.69) counts only the
+`bench only` lines that are not alternates, optional or if-not-owned, because the page gives those their own lines.
+The "bench subset" ($958.91, 50 lines) is a third thing: every line a bench page uses, machine lines included
+(ADR-0023 decision 5). T-0236's finding quoted the first.
+
 | Claim | How it was shown |
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,229.98, the one order $1,432.57 (needed $1,285.01), bench subset $737.37, add-on column $54.07 / $95.94 | `python3 lanes/bom/build_bom.py`, run on T-0232 over T-0231 on 2026-12-11 |
+| The totals: machine $1,251.92, the one order $1,454.51 (needed $1,306.95), bench subset $958.91 (50 lines), add-on column $62.98 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0266 on 2026-12-13 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
-| Shipping of about $220 | `[assumed]`; two sellers' free-shipping lines were read, the rest appear only in the cart |
+| Shipping of about $290 | `[assumed]`; two sellers' free-shipping lines were read, the rest appear only in the cart |
 | The parts work together | **Not shown here.** That is bench requests B-001 and B-002, after the order (ADR-0023 decision 6) |
 
 ## Judgment calls

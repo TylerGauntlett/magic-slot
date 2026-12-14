@@ -3,13 +3,13 @@ id: T-0266
 title: Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0205, T-0231]
 needs: none
 outputs: [lanes/bom/, release/bom/bom.csv, human/orders/order-03-one-order.md, demo/components.json, lanes/bom/findings/T-0266.md]
-claimed_by:
+claimed_by: R-20261213-1807-worker-T-0266
 ---
 
 ## Goal
@@ -28,12 +28,12 @@ The bench subset of the one order holds every bought part B-001 and B-002 name, 
 
 ## Acceptance criteria
 
-- [ ] Every `S-` or `F-` ID that B-001 or B-002 cites as bought is in the bench subset or named on the page as owned; a test fails when a bench page cites a bought ID outside it.
-- [ ] The add-on kit's magnet line follows T-0178's counts with the count at four columns derived and tagged; S-041's spares text agrees.
-- [ ] The stale lines above are corrected; `LANE.md` and RECORD name the next free `S-` ID.
-- [ ] The cut-to-order price is read `[verified: <url>, <date>]` or listed as not readable with the route tried, and the hand-cut decision is restated against it.
-- [ ] `python3 lanes/bom/build_bom.py --check`, `pytest lanes/bom` and `python3 lanes/qa/release_checks.py` pass; the order page is regenerated, never edited; no line is marked approved, placed or awaiting approval; the finding states the change to each total.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Every `S-` or `F-` ID that B-001 or B-002 cites as bought is in the bench subset or named on the page as owned; a test fails when a bench page cites a bought ID outside it.
+- [x] The add-on kit's magnet line follows T-0178's counts with the count at four columns derived and tagged; S-041's spares text agrees.
+- [x] The stale lines above are corrected; `LANE.md` and RECORD name the next free `S-` ID.
+- [x] The cut-to-order price is read `[verified: <url>, <date>]` or listed as not readable with the route tried, and the hand-cut decision is restated against it.
+- [x] `python3 lanes/bom/build_bom.py --check`, `pytest lanes/bom` and `python3 lanes/qa/release_checks.py` pass; the order page is regenerated, never edited; no line is marked approved, placed or awaiting approval; the finding states the change to each total.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -45,22 +45,22 @@ Created by R-20261211-0846-synth (2026-12-11).
 
 From review of T-0232 (#307, merged; heat-shrink is S-080, next free `S-` ID is S-081):
 
-- [ ] The add-on kit's S-042 line prints "$19.26 of $9.629" (`ADDON_BOUGHT` in `build_bom.py`): make it read as a quantity and a price. The two spare reed sensors are also a fourth column's pair: say so, or count them.
-- [ ] S-042's US price is T-0178's read of 2026-12-10 and its stock came from a page summary of DigiKey Canada: keep it under "Re-read before ordering" and say so in the row.
-- [ ] `lanes/bom/findings/T-0232.md` uses `[derived: …]` and `[verified in repo: …]`: note the allowed forms in the lane's record so the next finding uses them.
+- [x] The add-on kit's S-042 line prints "$19.26 of $9.629" (`ADDON_BOUGHT` in `build_bom.py`): make it read as a quantity and a price. The two spare reed sensors are also a fourth column's pair: say so, or count them.
+- [x] S-042's US price is T-0178's read of 2026-12-10 and its stock came from a page summary of DigiKey Canada: keep it under "Re-read before ordering" and say so in the row.
+- [x] `lanes/bom/findings/T-0232.md` uses `[derived: …]` and `[verified in repo: …]`: note the allowed forms in the lane's record so the next finding uses them.
 
 ## Amendment (synthesizer R-20261213-0606-synth, 2026-12-13)
 
 From review of T-0236 (#315, merged; the grey filament is S-081, next free `S-` ID is S-082) and T-0234 (#311, merged):
 
-- [ ] `lanes/bom/price_urls.txt` has no line for S-081's U.S. Plastic page, so the CI price reader never re-reads it: add one (T-0232 added its pages the same way).
-- [ ] `lanes/bom/findings/T-0236.md:33` gives "Bench only $202.59" where the order page's "Bench only" line is $8.69: say in the lane record which definition each figure uses, or print one.
-- [ ] S-042, S-041 and S-051 are used by B-002 steps 43 and 44 (the cover loop on the bench): name B-002 in their `used_in` and give S-042 and S-051 the bench-subset mark; add a 0.15 mm feeler to the owned-tools list (`human/orders/order-03-one-order.md:340` lists 0.25, 0.9, 1.0; T-0228 uses 0.15). T-0277 (qa) lists the same rows from the bench page's side.
+- [x] `lanes/bom/price_urls.txt` has no line for S-081's U.S. Plastic page, so the CI price reader never re-reads it: add one (T-0232 added its pages the same way).
+- [x] `lanes/bom/findings/T-0236.md:33` gives "Bench only $202.59" where the order page's "Bench only" line is $8.69: say in the lane record which definition each figure uses, or print one.
+- [x] S-042, S-041 and S-051 are used by B-002 steps 43 and 44 (the cover loop on the bench): name B-002 in their `used_in` and give S-042 and S-051 the bench-subset mark; add a 0.15 mm feeler to the owned-tools list (`human/orders/order-03-one-order.md:340` lists 0.25, 0.9, 1.0; T-0228 uses 0.15). T-0277 (qa) lists the same rows from the bench page's side.
 
 ## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
 
 From this run's merges (nothing here changes a bought line; the screws are T-0285):
 
-- [ ] `lanes/bom/build_bom.py:447` no longer says the joint frame is "not drawn yet": `bin_frame` (P-031), `bin_lid_first` and `bin_back_first` are in the printed set and the filament mass (T-0251: an add-on column prints one `bin_frame`; the starter prints `bin_lid_first`, `bin_back_first` and two `bin_frame` beyond its add-on).
-- [ ] S-002's row says its 200 mm cable comes in the box, `[verified: <the seller's page>, <date>]` by lookup; T-0272 verified the cable's drawing, not that SparkFun's SEN-21331 includes it. If it does not, that is a new line: say so at the top of the finding.
-- [ ] F-010 (the tray's M2 × 8 nose, B-002 step 31) joins the bench subset with S-042, S-041 and S-051 (T-0277's finding).
+- [x] `lanes/bom/build_bom.py:447` no longer says the joint frame is "not drawn yet": `bin_frame` (P-031), `bin_lid_first` and `bin_back_first` are in the printed set and the filament mass (T-0251: an add-on column prints one `bin_frame`; the starter prints `bin_lid_first`, `bin_back_first` and two `bin_frame` beyond its add-on).
+- [x] S-002's row says its 200 mm cable comes in the box, `[verified: <the seller's page>, <date>]` by lookup; T-0272 verified the cable's drawing, not that SparkFun's SEN-21331 includes it. If it does not, that is a new line: say so at the top of the finding.
+- [x] F-010 (the tray's M2 × 8 nose, B-002 step 31) joins the bench subset with S-042, S-041 and S-051 (T-0277's finding).

@@ -18,7 +18,7 @@ m2x6-shcs-aspen https://www.aspenfasteners.com/m2-0-4-x-6mm-din-912-iso-4762-met
 grub-aspen https://www.aspenfasteners.com/m2-0-4-x-6mm-din-916-iso-4029-metric-hex-socket-set-screws-cup-point-a2-stainless-steel/ (?i)(\$\s?\d|stock|price|pack|qty)
 pin3x10-aspen https://aspenfasteners.com/m3-x-10mm-din-7-type-a-iso-2338-metric-solid-dowel-pins-a1-stainless-steel (?i)(\$\s?\d|stock|price|pack|qty)
 belt-studica https://www.studica.com/studica-robotics-brand/gt2-timing-belt-2mm-pitch-6mm-width-1000mm-open-2-pack (?i)(\$\s?\d|stock|price)
-pulley16-zyl https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/ (?i)(\$\s?\d|stock|bore|width)
+pulley16-zyl https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/ (?i)(\$\s?\d|stock|bore|width|flange|diameter|mm)
 pulley16-bc https://bc-robotics.com/shop/gt2-timing-pulley-16-tooth/ (?i)(\$\s?\d|stock|bore|width)
 pulley16-maker https://makerstore.cc/product/belt-gt2-6w-5-tp16/ (?i)(\$\s?\d|stock|bore|width)
 pla-bambu https://us.store.bambulab.com/pages/bambu-filament (?i)(PLA Basic|\$\s?\d)
@@ -39,7 +39,6 @@ gantry-openbuilds https://us.openbuilds.com/v-slot-gantry-kit-20mm (?i)(unavaila
 petg-bambu https://us.store.bambulab.com/collections/petg (?i)(PETG|\$\s?\d)
 belt-servocity https://www.servocity.com/2mm-pitch-gt2-timing-belt-6mm-width-5-meter-cut-length/ (?i)(\$\s?\d|stock|backorder|3426)
 feet-adafruit https://www.adafruit.com/products/550 (?i)(stock|\$\s?\d|mm)
-pulley16-zyl-t0205 https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/ (?i)(\$\s?\d|stock|bore|width|flange|diameter|mm)
 # T-0232 (2026-12-11): the cover loop. Every URL came from a search result this run or is already in the repo.
 reed-digikey https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229 (?i)(\$\s?\d|stock|minimum|price)
 reed-future https://futureelectronics.com/p/electromechanical--relays--reed-relays-switches/59010-1-t-02-f-littelfuse-9078667 (?i)(\$\s?\d|stock|minimum|lead)
@@ -49,3 +48,8 @@ shrink-ada344 https://www.adafruit.com/products/344 (?i)(\$\s?\d|stock|diameter|
 shrink-ada4559 https://www.adafruit.com/product/4559 (?i)(\$\s?\d|stock|diameter|pieces)
 magnet-apex https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets (?i)(\$\s?\d|stock|pack|quantity)
 reed-lcsc https://www.lcsc.com/product-detail/C17300566.html (?i)(\$\s?\d|stock|price|min|multiple)
+# T-0266: S-081's page (T-0236 read it in a session only), and OpenBuilds' cut-to-order rail price on a second host.
+grey-usplastic https://www.usplastic.com/catalog/item.aspx?itemid=151741 (?i)(\$\s?\d|stock|spool|price)
+rail-openbuilds-us https://us.openbuilds.com/v-slot-20x20-linear-rail (?i)(\$\s?\d|stock|length|cut|mm|price)
+rail-openbuilds-ps https://openbuildspartstore.com/v-slot-20x20-linear-rail/ (?i)(\$\s?\d|stock|length|cut|mm|price)
+cuts-openbuilds https://support.openbuilds.com/support/solutions/articles/65000167794-custom-cuts-and-tapping (?i)(\$\s?\d|cut|fee|charge|price|mm|toleran)
