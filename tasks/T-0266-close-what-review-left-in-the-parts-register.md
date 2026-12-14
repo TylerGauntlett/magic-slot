@@ -3,7 +3,7 @@ id: T-0266
 title: Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0205, T-0231]
