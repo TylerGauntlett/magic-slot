@@ -89,6 +89,57 @@ def _module(tag, piece):
     return f"bin-c{digits[0]}-l{digits[1]}"       # bin, back, pane and clip of the bin in column c, level l
 
 
+# --- the wall as a starter and add-on columns (ADR-0027, Tyler's O-5; T-0192) ---------------------------------------
+# `module` above says what comes off together for service. `unit` says what is bought, printed and joined together: the
+# 2 x 2 starter (tower, the first two columns and everything that is not shell), each 1 x 2 add-on column pushed on from
+# the right, and the end cap, which comes off the old end and goes onto the new one. `unit_errors()` checks the grouping
+# against the drawing; nothing here moves a part.
+CAP_PIECES = ("cap", "cap_top", "cap_lid", "cap_base")
+# What one add-on column is, piece for piece (ADR-0027 section 3): its base with the rack, seam saddle and leaf; two
+# storage bins with their panes; three clips under the upper bin; the joint frame at its right edge; a lid and a back
+# cover between frames with their four magnets, and the four keepers and magnets that hold them in the top rail's
+# slots; one 216 mm piece of each rail. No tray, no electronics, no wiring but the base's contact halves (R15).
+ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
+             "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 4, "cover_magnet_y": 4,
+             "track_rail_addon": 1, "top_guide_rail_addon": 1}
+
+
+def _unit(tag, piece, starter_columns):
+    """The unit a printed piece of `bin_shell.wall_assembly()` belongs to: "starter", "addon-k" (k from 1) or "cap"."""
+    if piece in CAP_PIECES:
+        return "cap"
+    digits = "".join(ch for ch in tag if ch.isdigit())
+    if piece.startswith("tower") or piece in ("tray", "plug", "board_tray") or not digits:
+        return "starter"                          # the tower, and what only the starter has: the trays and the board's tray
+    column = int(digits[0])
+    return "starter" if column < starter_columns else f"addon-{column - starter_columns + 1}"
+
+
+def _units(B, P, manifest):
+    """The `wall.units` block: each unit's columns, its span along the wall, its instances and its parts by count."""
+    nx, n0, w = P.BLOCKS_WIDE, P.COLUMNS_MIN, B.W
+    spans = [("starter", list(range(n0)), -B.TOWER, n0 * w,
+              "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, "
+              "the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face")]
+    spans += [(f"addon-{k}", [n0 + k - 1], (n0 + k - 1) * w, (n0 + k) * w,
+               "a 1 x 2 add-on column, pushed on from the right: base, two bins, joint frame, lid, back cover and one "
+               "216 mm piece of each rail (ADR-0027 section 3)") for k in range(1, nx - n0 + 1)]
+    spans.append(("cap", [], nx * w, nx * w + B.CAP,
+                  "the end cap: base with the rack stub and striker, two segments, lid. Passive; it moves one column "
+                  "width to the right each time a column is added"))
+    out = []
+    for uid, columns, x0, x1, what in spans:
+        mine = [i for i in manifest["instances"] if i.get("unit") == uid]
+        count = {}
+        for i in mine:
+            count[i["part"]] = count.get(i["part"], 0) + 1
+        out.append({"id": uid, "what": what, "columns": columns, "x_mm": [_r(x0), _r(x1)],
+                    "joins_at_x_mm": None if uid == "starter" else _r(x0),
+                    "printed_pieces": sum(1 for i in mine if manifest["parts"][i["part"]]["kind"] == "printed"),
+                    "parts": dict(sorted(count.items())), "instances": [i["id"] for i in mine]})
+    return out
+
+
 def _r(v):
     return round(float(v) + 0.0, 3)
 
@@ -594,8 +645,8 @@ def build():
                            "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet" if piece == "pane" else
                            "print in PETG (RK-11): the control board's tray and standoffs, 7 mm over the PLA floor" if piece == "board_tray" else ""}
         solids["@" + tag] = placed
-        instances.append({"id": tag, "part": name, "module": _module(tag, piece), "position_mm": [x, y, z],
-                          "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})
+        instances.append({"id": tag, "part": name, "module": _module(tag, piece), "unit": _unit(tag, piece, P.COLUMNS_MIN),
+                          "position_mm": [x, y, z], "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})
     # The two bought 2020 rails, drawn as the seats assume them (one slot each): designed, because the fit is checked.
     # Both are in pieces (ADR-0027): the starter's 543 mm and one 216 mm piece per add-on column, each flush with its
     # column's right face; the track rail's since T-0187, the top guide rail's since T-0252.
@@ -623,8 +674,9 @@ def build():
             parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
                            "source": "cad/parts/bin_shell.py rail_body()", "bbox_mm": _bbox(local),
                            "note": note + f"; {x1 - x0:g} mm drawn, section simplified to the one slot that seats it"}
-        instances.append({"id": iid, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
-                          "moves_with": None})
+        k = int(iid.rsplit("_", 1)[1]) - 1 if iid[-1].isdigit() else 0          # piece 0 is the starter's, piece k add-on k's
+        instances.append({"id": iid, "part": name, "module": module, "unit": f"addon-{k}" if k else "starter",
+                          "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": None})
     # The covers' magnets (ADR-0018, T-0124): bought, seated in drawn holes, so designed. One part per direction the
     # disc faces, because the page draws translations only.
     hosts = {tag: piece for tag, piece, _ in B.wall_assembly()}
@@ -638,7 +690,8 @@ def build():
                            "note": f"disc magnet 6 x 3 mm N48, its faces square to {axis}; glued in a 6.1 x 3.1 mm seat. Pairs hold "
                                    "the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing"}
         solids["@" + tag] = placed
-        instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]), "position_mm": lo,
+        instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]),
+                          "unit": _unit(holder, hosts[holder], P.COLUMNS_MIN), "position_mm": lo,
                           "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
     # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182): an M2 x 6 cup-point grub screw in each tray's lip and
     # boss, its point on the seated switch's lever. Bought, in a drawn hole, so designed; drawn at its tapping size.
@@ -665,8 +718,8 @@ def build():
                          "source": "cad/parts/bin_shell.py build_prop()", "bbox_mm": _bbox(solids["bin_prop"]),
                          "note": "P-011, assembly prop: stands on the rear pocket walls of a bin and holds the bin above level "
                                  "while its clips go in, then comes out through the corridor; a tool, not in the finished wall"}
-    instances.append({"id": "prop", "part": "bin_prop", "module": "tools", "position_mm": None, "rotation_deg": [0, 0, 0],
-                      "moves_with": None})
+    instances.append({"id": "prop", "part": "bin_prop", "module": "tools", "unit": None, "position_mm": None,
+                      "rotation_deg": [0, 0, 0], "moves_with": None})
     s_parts, s_instances, s_solids = _screen()
     parts.update(s_parts)
     instances.extend(s_instances)
@@ -685,6 +738,8 @@ def build():
     import bought                                    # ADR-0026: a bought part with a model in cad/bought is drawn as it really is
     bought.dress(parts, instances, solids)
     cover_fixing = _covers_off(B, instances, hosts)  # each cover's way off and what holds it (ADR-0018, T-0152)
+    for inst in instances:                           # everything that is not shell, rail or cover magnet is the starter's:
+        inst.setdefault("unit", "starter")           # R15 (ADR-0027 section 5). unit_errors() checks where each one stands
     manifest = {
         "schema": SCHEMA,
         "units": "mm",
@@ -702,6 +757,10 @@ def build():
         "pockets": pockets(B, P),
         "cover_fixing": cover_fixing,
     }
+    manifest["wall"]["units"] = _units(B, P, manifest)
+    manifest["wall"]["grows"] = {
+        "column_mm": _r(B.W), "columns_min": P.COLUMNS_MIN, "columns_max": P.COLUMNS_MAX, "cap_moves_mm_per_column": _r(B.W),
+        "outside_width_mm": {str(n): _r(B.TOWER + n * B.W + B.CAP) for n in range(P.COLUMNS_MIN, P.COLUMNS_MAX + 1)}}
     return manifest, solids
 
 
@@ -762,6 +821,94 @@ def pocket_errors(manifest, tol=1e-6):
         got = (m["centre_mm"] + [m["floor_z_mm"]])[:len(want)]
         if any(abs(a - b) > tol for a, b in zip(want, got)):
             errors.append(f"pocket {i}: twin puts it at {tuple(round(v, 3) for v in want)}, the drawn bins at {tuple(got)}")
+    return errors
+
+
+def _static_items(manifest, solids, keep):
+    """(id, box, solid) of every static instance `keep` accepts; a placeholder's solid is its box (as interferences())."""
+    B = _shell()
+    out = []
+    for inst in static_instances(manifest):
+        if keep(inst):
+            bb = _instance_box(manifest, inst)
+            solid = solids.get("@" + inst["id"])
+            out.append((inst["id"], bb, solid if solid is not None else B.box(bb[0], bb[3], bb[1], bb[4], bb[2], bb[5])))
+    return out
+
+
+def _shared(B, group_a, group_b, dx, minus=None):
+    """Pairs that share volume when every item of `group_b` is moved `dx` along the wall: [(id, id + " moved", mm3)].
+    `minus(a, b)` may give a solid to take off both first (a leaf folded under a rail)."""
+    found = []
+    for a, ba, sa in group_a:
+        for b, bb, sb in group_b:
+            bb = [bb[0] + dx, bb[1], bb[2], bb[3] + dx, bb[4], bb[5]]
+            if all(ba[i] < bb[i + 3] - 1e-6 and bb[i] < ba[i + 3] - 1e-6 for i in range(3)):
+                ca, cb = sa, B.Pos(dx, 0, 0) * sb
+                cut = minus(a, b) if minus else None
+                if cut is not None:
+                    ca, cb = ca - cut, cb - cut
+                shared = B._common(ca, cb)
+                if shared > EPS_MM3:
+                    found.append((a, b + " moved", round(shared, 2)))
+    return found
+
+
+def unit_errors(manifest, solids):
+    """Is the wall really a starter plus add-on columns (ADR-0027, T-0192)? A list of what is not:
+
+      * every instance belongs to a unit the manifest lists, and stands inside its unit's span along the wall. A unit may
+        reach right, into the next, by the seam tongue's 12 mm (the base's seam saddle, the joint frame's half width);
+        never left, so a column goes on and comes off sideways without anything of the wall before it being touched;
+      * an add-on column is exactly `ADDON_KIT`, and holds nothing but printed pieces, its two rail pieces and its
+        cover magnets (R15: everything else is in the starter);
+      * **the starter alone is a wall**: the cap, moved left by the add-on columns' width onto the starter's right face,
+        shares no volume with anything of the starter (the MVP's check has it against an add-on only);
+      * **a second add-on fits the first**: the add-on moved right by one column shares no volume with itself in place
+        (the joint between two add-ons, which the three-column MVP never draws), nor does the cap moved with it.
+    The retriever's moves at 2 and 4 columns are the sweep's and the twin's, not checked here."""
+    from simulation.twin import params as P
+    B = _shell()
+    w, n0, nx = B.W, P.COLUMNS_MIN, P.BLOCKS_WIDE
+    units = {u["id"]: u for u in manifest["wall"]["units"]}
+    errors = []
+    listed = [i for u in units.values() for i in u["instances"]]
+    for inst in manifest["instances"]:
+        unit = inst.get("unit", "missing")
+        if unit is None:
+            if inst["position_mm"] is not None:
+                errors.append(f"{inst['id']} is placed but belongs to no unit")
+            continue
+        if unit not in units:
+            errors.append(f"{inst['id']} names the unit {unit!r}, which the wall does not have")
+            continue
+        if inst["position_mm"] is None or inst["moves_with"] not in (None, ["TRAY"]):
+            continue                                  # the retriever parks in the tower: it is the starter's wherever it is
+        bb, (x0, x1) = _instance_box(manifest, inst), units[unit]["x_mm"]
+        reach = 0.0 if unit == "cap" else B.SEAM_TONGUE
+        if bb[0] < x0 - 1e-6 or bb[3] > x1 + reach + 1e-6:
+            errors.append(f"{inst['id']} ({unit}) spans x {bb[0]:g} to {bb[3]:g}, outside its unit's {x0:g} to {x1:g} (+{reach:g})")
+    if sorted(listed) != sorted(i["id"] for i in manifest["instances"] if i.get("unit")):
+        errors.append("wall.units does not list every instance once")
+    if nx - n0 != len([u for u in units if u.startswith("addon-")]):
+        errors.append(f"{nx} columns but {len(units) - 2} add-on units")
+    for uid, u in units.items():
+        if uid.startswith("addon-"):
+            if u["parts"] != ADDON_KIT:
+                errors.append(f"{uid} is {u['parts']}, an add-on column is {ADDON_KIT}")
+            rest = [p for p in u["parts"] if manifest["parts"][p]["kind"] != "printed"
+                    and not p.startswith(("track_rail", "top_guide_rail", "cover_magnet"))]
+            if rest:
+                errors.append(f"{uid} holds {rest}: everything but shell, rail and cover magnets belongs in the starter (R15)")
+    by = {uid: _static_items(manifest, solids, lambda i, uid=uid: i.get("unit") == uid) for uid in units}
+    back = -(nx - n0) * w                             # the cap onto the starter's right face
+    errors += [f"starter alone: {a} and {b} share {v} mm3" for a, b, v in _shared(B, by["starter"], by["cap"], back)]
+    if "addon-1" in by:
+        leaf = B.Pos(0, 0, -B.BASE_H) * B.leaf_zone((n0 + 1) * w)      # the first add-on's leaf, under a second's track rail
+        errors += [f"a second add-on: {a} and {b} share {v} mm3" for a, b, v in
+                   _shared(B, by["addon-1"], by["addon-1"], w,
+                           minus=lambda a, b: leaf if a.startswith("base") and b.startswith("track_rail") else None)]
+        errors += [f"a second add-on: {a} and {b} share {v} mm3" for a, b, v in _shared(B, by["addon-1"], by["cap"], w)]
     return errors
 
 
@@ -878,6 +1025,7 @@ def export(out, check=False):
     if check:
         problems += [f"{a} and {b} share {v} mm3" for a, b, v in interferences(manifest, solids)]
         problems += pocket_errors(manifest)
+        problems += unit_errors(manifest, solids)
     return manifest, problems
 
 
@@ -891,6 +1039,8 @@ def main():
     print(f"blueprint: {t['parts']} parts, {t['instances']} instances ({t['instances_designed']} designed, "
           f"{t['instances_placeholder']} placeholder, {t['instances_not_placed']} of those not placed), "
           f"{t['mesh_files']} meshes, {t['mesh_bytes'] / 1e6:.2f} MB, {t['triangles']} triangles -> {args.out}")
+    print("wall: " + " + ".join(f"{u['id']} ({len(u['instances'])} instances, {u['printed_pieces']} printed, x {u['x_mm'][0]:g} to "
+                                f"{u['x_mm'][1]:g})" for u in manifest["wall"]["units"]))
     for p in problems:
         print(f"FAIL {p}")
     sys.exit(1 if problems else 0)
