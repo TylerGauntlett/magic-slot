@@ -36,3 +36,8 @@ A green `board` check means what T-0199's finding says it means, within limits t
 - Rewriting any workflow beyond a `paths` line the improved checker shows is missing.
 
 Created by R-20261210-2205-synth (2026-12-10).
+
+## Amendment (R-20261214-1504-synth, 2026-12-14)
+
+- **From T-0266 (#345, merged):** `build_bom.py --check` now reads `human/bench/B-001*.md` and `B-002*.md`, but the `bom` workflow's path filter lacks `human/bench/**`, so an edit to a bench page can break the check unseen. Add the path (it is a `paths` line the checker should show missing; if it does not, that is one more thing it cannot see).
+- **Seen by this run:** `meta/bookkeep.py since` returns the run's own claim commit on a synthesizer branch (its subject starts `Synthesizer run`), so `human-input` and `build_bom.py --changes $(bookkeep.py since)` compare against nothing. Match merged runs only (a subject ending `(#N)`), with a test.

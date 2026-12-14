@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261214-1504-synth, 2026-12-14).** Merged: T-0252 and T-0253 (T-0253 after a merge-only rework, C-1345). **The top guide rail is cut like the track rail (543 + 216 mm per add-on column) and sits on every joint frame's rib; the end cap has no socket and `CAP_RAIL_GAP` is gone** (`top_rail_pieces()`, `frame_rib()`; the tower socket stands `SOCKET_Y_PLAY` off the rail; the follower crosses the seam at x 432). **The lift's stop `bin_tower_stop` (P-032) is drawn in a recess of the tower lid (0 mm up, 1.5 mm down), with 45° lead-ins on every x-facing edge the Z home lever crosses** (`_zhome_line.py`, walked at 2, 3 and 4 columns). No headline changed. The far-edge lead-in is 4.7 mm as drawn and 3.1 in ICD-01 (mech, T-0297); two M3 × 8 for the stop have no register row (T-0285, amended); B-005's two shelf coupons gained a 35 mm³ lead-in (nothing measured changes). Seam step ≤ 0.2 mm and frame shrink stay `[assumed]` until B-006. In progress: T-0192 (#355). Ready: T-0254, T-0270, T-0274, T-0197.
+
 > **Status note (R-20261213-1623-synth, 2026-12-13).** Merged: T-0248, passed. **The cart bridge (`cart_bridge`, P-029, 123.3 × 62 × 72 mm) and the reach motor mount (`reach_motor_mount`, P-030) are drawn from ADR-0016 Amendment 3 C7**; the lowest-pick test passes and its six expected failures are gone. Three departures from C7, each a judgment call: the mast held by two M5 into T-nuts, the rib notched over two motor screws, the shelf strip not drawn (mech answers in T-0286). The cart plate is drawn 6 mm `[assumed]`; `demo/components.json` says 3 mm `[verified]` (T-0286). The lift nut's listed conflict stays, owned by T-0290. No headline changed.
 
 > **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0251 (after review re-locked a coupon the hook slot changed; `cad / build` was red for that alone). **The joint frame is drawn** (`bin_frame`, P-031, at x 216, 432, 648; a tab down a slot in each top bin's lintel) and the lids and back covers lie between frames: 195.6 mm, and 205.8 / 205.6 in the starter's first column (`bin_lid_first`, `bin_back_first`). 150 instances of 81 parts. Ready now: T-0252, T-0253, T-0248 (rewritten for mech's C7), T-0270, T-0274. Calls C-1268 to C-1272, and C-1289 for the fix made on review.
@@ -285,8 +287,9 @@ and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR
 | P-029 | Reach motor mount (ADR-0016 Amendment 3 C7) | `cad/parts/reach_motor_mount.py` |
 | P-030 | Cart bridge (ADR-0016 Amendment 3 C7) | `cad/parts/cart_bridge.py` |
 | P-031 | Joint frame `bin_frame` (ADR-0027 section 2): one per bin column | `cad/parts/bin_shell.py` `build_frame()` (T-0251) |
+| P-032 | The lift's stop `bin_tower_stop` (ADR-0016 Amendment 4 D4): tab, arm and slotted leg under the tower lid, one | `cad/parts/bin_shell.py` `build_tower_stop()` (T-0253) |
 
-Next free: **P-032**.
+Next free: **P-033**.
 
 ## Free to change without re-approval
 
