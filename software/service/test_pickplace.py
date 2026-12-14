@@ -975,6 +975,30 @@ def test_a_stray_on_top_shifts_every_place_and_the_squared_distance_still_settle
     assert option_diff(twin, m.db) == {}
 
 
+def test_a_lost_name_only_card_is_not_settled_because_its_lost_partner_was_not_read():
+    """Seed 37 of the physical soak at 100 % (T-0291). Card 1, truly `b`, filed `a` first; card 2, truly `a`, filed `b`
+    first; both lost. Only card 2's card turns up, in B, read `a` exact. Card by card it takes card 1 (`a` first, score 0
+    against 1). T-0280's floor offered it only the cards the readings had taken, so card 1 was the only choice and was
+    settled as `a`, wrongly. Every missing card a reading could be now takes part: two ranks apart, nothing settles."""
+    twin, m = setup(["a", "b"])                                   # `b` is filed first
+    record_creation(twin, m)
+    scripted(twin, [["a", "b"], ["b", "a"]])
+    c1 = m.intake(A)["card_id"]
+    c2 = m.intake(A)["card_id"]
+    assert m.created_as == {c1: "b", c2: "a"}
+    with m.db:
+        m._move(c1, "correction", A, None, "dropped")
+        m._move(c2, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[A].stack.pop(0)                                  # card 1's card is gone for good
+    twin.pockets[B].stack.append(twin.pockets[A].stack.pop())     # card 2's turns up in B
+    m._mark(B, "user")
+    scripted(twin, [["a"]])
+    assert m.reverify(B) == 1
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 1
+
+
 def stop_on_the_second_card(twin, m, how):
     """T-0280's pair in A, re-verified with the wrong best guess first (`a`, `b` for card 1, truly `b`), then card 2's
     `a` exact; the job stops on the second card: it jams in the hold's mouth ("jam"), or the power goes as it is set

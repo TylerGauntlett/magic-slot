@@ -1392,8 +1392,14 @@ class Machine:
         reads = [r for r in reads if r["card"] in where]          # a card a later step moved out of the machine stays as it is
         if not reads:
             return
-        pool = list(dict.fromkeys([*start, *(r["card"] for r in reads)]))
-        lost = {r["card"] for r in reads if r["step"] == "missing"}
+        # Every missing card a reading could be takes part, not only those the readings took card by card: a lost
+        # `name_only` card whose partner was lost too must not be settled because its partner was not offered (T-0291).
+        printings = {p for r in reads for p in r["ids"]}
+        missing = [c for (c,) in self.db.execute(
+            "SELECT DISTINCT m.card_id FROM missing m JOIN card_option o ON o.card_id = m.card_id "
+            f"WHERE o.scryfall_id IN ({','.join('?' * len(printings))}) ORDER BY m.lost_seq", tuple(printings))]
+        pool = list(dict.fromkeys([*start, *(r["card"] for r in reads), *missing]))
+        lost = {r["card"] for r in reads if r["step"] == "missing"} | set(missing)
         options: dict[int, dict[str, int]] = {c: {} for c in pool}
         marks = ",".join("?" * len(pool))
         for c, printing, rank in self.db.execute(f"SELECT card_id, scryfall_id, rank FROM card_option WHERE card_id IN ({marks})", pool):
