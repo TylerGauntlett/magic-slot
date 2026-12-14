@@ -3,13 +3,13 @@ id: T-0270
 title: Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0275]
 needs: none
 outputs: [cad/, demo/cad_positions.json, demo/components.json, lanes/cad/findings/T-0270.md]
-claimed_by:
+claimed_by: R-20261214-1542-worker-T-0270
 ---
 
 ## Goal
