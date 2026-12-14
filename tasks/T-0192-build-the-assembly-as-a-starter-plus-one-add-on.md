@@ -3,13 +3,13 @@ id: T-0192
 title: Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: fable
 depends_on: [T-0187, T-0190, T-0191, T-0251, T-0252]
 needs: none
 outputs: [cad/assembly.py, cad/, demo/cad_positions.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0192.md]
-claimed_by:
+claimed_by: R-20261214-1436-worker-T-0192
 ---
 
 ## Goal
