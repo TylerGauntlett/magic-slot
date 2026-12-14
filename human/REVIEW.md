@@ -347,6 +347,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1342** | A leaf pushing each top rail piece toward the tower (T-0252) | None: the pieces are placed by hand with their frame, ends pushed together (ADR-0027 Amendment 1); nothing measures along the wall from the top rail | A leaf on the frame like the track rail's | A leaf on the rib; B-006 shows whether the ends open |
 | **C-1343** | The frame's print orientation (T-0252) | On its left face, so the rib's 2 mm past the right face prints on top | On its right face (the rib would hang 2 mm off the plate) | None |
 | **C-1344** | `lid_load_kg()`'s span (T-0252) | The longest gap between supports, 307 mm (tower socket to x 216), simply supported, as section_check.py takes it | 216 mm, as the task's context said (an add-on's) | Both are printed; the quoted figure does not move |
+| **C-1345** | T-0253 (#341) met its criteria but conflicts with T-0252 in bin_shell.py and the CAD lock after T-0252 merged (reviewer) | Rework, merge-only: close #341, amend the task to merge main, keep both frame features, relock and re-walk | Reviewer rebuilds CAD to relock and merges (against the reviewer's no-rebuild rule) | None: the branch keeps the work; one short worker run |
 
 <!-- calls:previous -->
 The run before: C-1256 to C-1294, in [`human/calls/CALLS.md`](calls/CALLS.md).
