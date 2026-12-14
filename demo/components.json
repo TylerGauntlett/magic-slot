@@ -3571,7 +3571,7 @@
   },
   {
    "bom_id": "S-042",
-   "reason": "small part: the 3 x 9 mm cover reed sensors sit inside printed seats cad has not drawn yet (ICD-02 section 6); not drawn one by one (T-0232 added the row)"
+   "reason": "drawn by cad, not here: the eight 3 x 9 mm cover reed sensors are cad's `cover_reed` instances in their printed seats (cad/parts/bin_shell.py cover_sensors(), model cad/bought/reed_59010.py, T-0270); the page draws them from cad's manifest (T-0232 added the row)"
   },
   {
    "bom_id": "S-077",
