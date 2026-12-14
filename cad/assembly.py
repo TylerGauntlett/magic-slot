@@ -101,8 +101,8 @@ CAP_PIECES = ("cap", "cap_top", "cap_lid", "cap_base")
 # cover between frames with their four magnets, and the four keepers and magnets that hold them in the top rail's
 # slots; one 216 mm piece of each rail. No tray, no electronics, no wiring but the base's contact halves (R15).
 ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
-             "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 4, "cover_magnet_y": 4,
-             "track_rail_addon": 1, "top_guide_rail_addon": 1}
+             "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
+             "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed
 
 
 def _unit(tag, piece, starter_columns):
@@ -709,10 +709,14 @@ def build():
                                    "glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, "
                                    "a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it "
                                    "(ICD-02 section 6). " + reed_59010.EVIDENCE}
-        module = "lid" if holder.startswith("top_guide_rail") else _module(holder, hosts[holder])
+        if holder.startswith("top_guide_rail"):      # a back reed, in the rail piece over it: that piece's unit
+            k = int(holder.rsplit("_", 1)[1]) - 1 if holder[-1].isdigit() else 0
+            module, unit = "lid", f"addon-{k}" if k else "starter"
+        else:
+            module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
         solids["@" + tag] = placed
-        instances.append({"id": tag, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
-                          "moves_with": None, "seated_in": holder})
+        instances.append({"id": tag, "part": name, "module": module, "unit": unit, "position_mm": lo,
+                          "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
     # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182): an M2 x 6 cup-point grub screw in each tray's lip and
     # boss, its point on the seated switch's lever. Bought, in a drawn hole, so designed; drawn at its tapping size.
     for tray in [i for i in instances if i["part"] == "bin_tray"]:
@@ -917,9 +921,10 @@ def unit_errors(manifest, solids):
             if u["parts"] != ADDON_KIT:
                 errors.append(f"{uid} is {u['parts']}, an add-on column is {ADDON_KIT}")
             rest = [p for p in u["parts"] if manifest["parts"][p]["kind"] != "printed"
-                    and not p.startswith(("track_rail", "top_guide_rail", "cover_magnet"))]
+                    and not p.startswith(("track_rail", "top_guide_rail", "cover_magnet", "cover_reed"))]
             if rest:
-                errors.append(f"{uid} holds {rest}: everything but shell, rail and cover magnets belongs in the starter (R15)")
+                errors.append(f"{uid} holds {rest}: everything but shell, rail, cover magnets and the column's two cover "
+                              "reeds (ICD-02 section 6: each add-on carries its own harness) belongs in the starter (R15)")
     by = {uid: _static_items(manifest, solids, lambda i, uid=uid: i.get("unit") == uid) for uid in units}
     back = -(nx - n0) * w                             # the cap onto the starter's right face
     errors += [f"starter alone: {a} and {b} share {v} mm3" for a, b, v in _shared(B, by["starter"], by["cap"], back)]

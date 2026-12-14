@@ -3211,6 +3211,16 @@
      "magnet_tower_wall0",
      "magnet_tower_lid1",
      "magnet_tower_wall1",
+     "reed_lid0",
+     "magnet_sense_lid0",
+     "reed_back0",
+     "magnet_sense_back0",
+     "reed_lid1",
+     "magnet_sense_lid1",
+     "reed_back1",
+     "magnet_sense_back1",
+     "reed_tower_lid",
+     "magnet_sense_tower_lid",
      "tray_nose0",
      "tray_nose1",
      "tray_nose2",
@@ -3298,8 +3308,9 @@
      "camera_lens": 1,
      "cart_bridge": 1,
      "coupler": 1,
-     "cover_magnet_y": 8,
-     "cover_magnet_z": 12,
+     "cover_magnet_y": 10,
+     "cover_magnet_z": 15,
+     "cover_reed": 5,
      "display_cable": 1,
      "follower_bearing": 2,
      "follower_pin": 1,
@@ -3380,7 +3391,11 @@
      "magnet_back20",
      "magnet_keeper_back20",
      "magnet_back21",
-     "magnet_keeper_back21"
+     "magnet_keeper_back21",
+     "reed_lid2",
+     "magnet_sense_lid2",
+     "reed_back2",
+     "magnet_sense_back2"
     ],
     "joins_at_x_mm": 432.0,
     "parts": {
@@ -3393,8 +3408,9 @@
      "bin_lid": 1,
      "bin_shell": 2,
      "bin_window": 2,
-     "cover_magnet_y": 4,
-     "cover_magnet_z": 4,
+     "cover_magnet_y": 5,
+     "cover_magnet_z": 5,
+     "cover_reed": 2,
      "top_guide_rail_addon": 1,
      "track_rail_addon": 1
     },
@@ -3416,7 +3432,9 @@
      "magnet_cap_lid0",
      "magnet_cap_wall0",
      "magnet_cap_lid1",
-     "magnet_cap_wall1"
+     "magnet_cap_wall1",
+     "reed_cap_lid",
+     "magnet_sense_cap_lid"
     ],
     "joins_at_x_mm": 648.0,
     "parts": {
@@ -3424,7 +3442,8 @@
      "bin_cap_base": 1,
      "bin_cap_lid": 1,
      "bin_cap_top": 1,
-     "cover_magnet_z": 4
+     "cover_magnet_z": 5,
+     "cover_reed": 1
     },
     "printed_pieces": 4,
     "what": "the end cap: base with the rack stub and striker, two segments, lid. Passive; it moves one column width to the right each time a column is added",

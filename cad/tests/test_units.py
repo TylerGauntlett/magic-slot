@@ -41,21 +41,22 @@ def test_the_mvp_is_a_starter_one_add_on_and_the_cap(built):
     assert [i["id"] for i in manifest["instances"] if i["unit"] is None] == ["prop"]       # a tool, in no unit
 
 
-def test_an_add_on_column_is_fifteen_printed_pieces_two_rail_pieces_and_eight_magnets(built):
+def test_an_add_on_column_is_fifteen_printed_pieces_two_rail_pieces_ten_magnets_and_two_reeds(built):
     manifest, _ = built
     addon = _unit(manifest, "addon-1")
     assert addon["parts"] == assembly.ADDON_KIT == {
         "bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
-        "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 4, "cover_magnet_y": 4,
-        "track_rail_addon": 1, "top_guide_rail_addon": 1}
-    assert addon["printed_pieces"] == 15 and len(addon["instances"]) == 25
+        "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
+        "track_rail_addon": 1, "top_guide_rail_addon": 1}                  # T-0270: the cover loop's reeds and sensing magnets
+    assert addon["printed_pieces"] == 15 and len(addon["instances"]) == 29
     # nothing of the starter's own kinds, and no tray: the input/output bin, the camera bin, the two fitted bases, the
     # first column's wider covers and the board's tray exist once, in the starter
     only_starter = {"bin_base_pi", "bin_base_board", "bin_shell_io", "bin_shell_cam", "bin_lid_first", "bin_back_first",
                     "bin_tray", "bin_plug", "bin_board_tray", "tray_nose", "track_rail", "top_guide_rail"}
     assert only_starter <= set(_unit(manifest, "starter")["parts"]) and not only_starter & set(addon["parts"])
     cap = _unit(manifest, "cap")
-    assert cap["parts"] == {"bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "cover_magnet_z": 4}
+    assert cap["parts"] == {"bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "cover_magnet_z": 5,
+                            "cover_reed": 1}
 
 
 def test_the_rails_are_cut_at_the_seam_between_the_units(built):
