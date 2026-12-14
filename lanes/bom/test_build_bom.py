@@ -168,8 +168,65 @@ class OrderPage(unittest.TestCase):
         by_id = {r["id"]: r for r in b.rows()}
         import math
         whole = sum(b.ALONE_UNIT.get(i, b.D(by_id[i]["unit_price_usd"])) * math.ceil(q / of)
-                    for i, q, of, _ in b.ADDON_BOUGHT) + b.PLA_PER_KG
+                    for i, q, of, _u, _used, _w in b.ADDON_BOUGHT) + b.PLA_PER_KG
         self.assertEqual(alone, whole, "whole packs, at the single-unit price where the row's is a quantity break (T-0232)")
+
+    def test_addon_magnets_take_a_second_pack(self):
+        """T-0266: 46 magnets at three columns plus 10 for a fourth is over a pack of 50, so the column's share is a
+        whole pack, not 10/50 of one; the count is derived, and S-041's spares text says the same."""
+        self.assertEqual(b.MAG_USED, 46)
+        self.assertEqual(b.MAG_PER_COLUMN, 10)
+        line = next(l for l in b.addon_kit()[0] if l.startswith("S-041"))
+        self.assertIn("1 more pack of 50 at $10.99 = $10.99", line)
+        self.assertIn("56 at four", line)
+        self.assertIn("46 used", b.SPARES["S-041"])
+        self.assertIn("for 56", b.SPARES["S-041"])
+
+    def test_addon_reed_line_reads_as_quantity_and_price(self):
+        """T-0266: the reed line says how many at what unit price, not '$19.26 of $9.629'."""
+        line = next(l for l in b.addon_kit()[0] if l.startswith("S-042"))
+        self.assertIn("2 at $9.629 each = $19.26", line)
+        self.assertNotIn("of $9.629", line)
+
+
+class BenchSubset(unittest.TestCase):
+    """T-0266: every bought id B-001 or B-002 cites is in the bench subset, owned, or named as not bought for the bench."""
+
+    def test_register_is_clean(self):
+        self.assertEqual(b.bench_gaps(), [])
+
+    def test_a_cited_bought_id_outside_the_subset_fails(self):
+        saved = dict(b.BENCH_MENTIONED)
+        try:
+            b.BENCH_MENTIONED.pop("S-080")
+            self.assertTrue(any(g.startswith("S-080:") for g in b.bench_gaps()))
+        finally:
+            b.BENCH_MENTIONED.clear()
+            b.BENCH_MENTIONED.update(saved)
+
+    def test_a_bench_page_naming_a_machine_only_row_fails(self):
+        saved = b.bench_cited
+        try:
+            b.bench_cited = lambda: {"B-002": {"S-052"}}      # the reach pulley: no bench uses it
+            self.assertTrue(any(g.startswith("S-052:") for g in b.bench_gaps()))
+        finally:
+            b.bench_cited = saved
+
+    def test_owned_rows_pass(self):
+        saved = b.bench_cited
+        try:
+            b.bench_cited = lambda: {"B-001": {"S-001", "S-028"}}
+            gaps = [g for g in b.bench_gaps() if not g.endswith("no bench page cites it")]
+            self.assertEqual(gaps, [])
+        finally:
+            b.bench_cited = saved
+
+    def test_the_named_lines_are_on_the_order_page(self):
+        page = b.order_page()
+        for i in b.BENCH_MENTIONED:
+            self.assertIn(f"- **{i}**: ", page)
+        for i in ("S-055", "S-058", "S-059", "S-075", "S-041", "S-042", "S-051", "F-010"):
+            self.assertIn(i, b.order_page().split("## How to read a line")[0])
 
 
 if __name__ == "__main__":

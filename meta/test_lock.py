@@ -70,12 +70,12 @@ class StaleSynthesizer(unittest.TestCase):
         self.assertEqual(lock.stale_after("in-progress", 2), 6)
         self.assertEqual(lock.stale_after("in-progress", 9), 6)
 
-    def test_capacity_fires_synthesizer_past_a_stale_lock(self):
+    def test_capacity_fires_reviewer_past_a_stale_lock(self):
         prs = [pr(72, "synthesizer")] + [pr(60 + i, "review", f"T-00{60 + i}: x") for i in range(lock.LIMITS["review_cap"])]
         code, out = run(["capacity"], prs, {72: (2.0, 1)})
-        self.assertIn("synthesizer lock: STALE", out)
+        self.assertIn("lock: STALE", out)
         if lock.LIMITS["chain"]:
-            self.assertIn("NEXT: fire synthesizer", out)
+            self.assertIn("NEXT: fire reviewer", out)
 
 
 class ClaimOnlyWorker(unittest.TestCase):
@@ -319,6 +319,57 @@ class AdoptParkSweep(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("adopt #72", out)
         self.assertIn("close, with a comment: #70", out)
+
+
+
+class ReviewerAndSynthesizer(unittest.TestCase):
+    """ADR-0029: a reviewer merges a few pull requests a run; the synthesizer folds their notes in."""
+
+    def capacity(self, prs, commits, notes):
+        with mock.patch.object(lock, "pending_reviews", lambda: notes), \
+             mock.patch.object(lock, "candidates", lambda *a, **k: []):
+            return run(["capacity"], prs, commits)[1]
+
+    def setUp(self):
+        if not lock.LIMITS["chain"]:
+            self.skipTest("chaining is off")
+
+    def test_review_waiting_fires_reviewer(self):
+        out = self.capacity([pr(60, "review", "T-0060: x")], {}, 0)
+        self.assertIn("NEXT: fire reviewer", out)
+        self.assertNotIn("fire synthesizer", out)
+
+    def test_live_reviewer_is_not_fired_twice(self):
+        prs = [pr(70, "synthesizer", "Reviewer run R-1"), pr(60, "review", "T-0060: x")]
+        out = self.capacity(prs, {70: (0.2, 2)}, 0)
+        self.assertNotIn("fire reviewer", out)
+        self.assertIn("NEXT: nothing", out)
+
+    def test_notes_with_nothing_else_to_do_fire_synthesizer(self):
+        self.assertIn("NEXT: fire synthesizer", self.capacity([], {}, 1))
+
+    def test_no_notes_no_review_fires_nothing(self):
+        self.assertIn("NEXT: nothing", self.capacity([], {}, 0))
+
+    def test_review_comes_before_the_synthesizer(self):
+        out = self.capacity([pr(60, "review", "T-0060: x")], {}, 9)
+        self.assertIn("NEXT: fire reviewer", out)
+        self.assertNotIn("fire synthesizer", out)
+
+    def test_reviewer_title_takes_the_shared_lock(self):
+        self.assertEqual(lock.role_label_of(pr(70, "orphaned", "Reviewer run R-1")), "synthesizer")
+
+    def test_reviewer_mine_yields_to_a_live_older_synthesizer(self):
+        prs = [pr(72, "synthesizer"), pr(74, "synthesizer", "Reviewer run R-2")]
+        self.assertEqual(run(["mine", "74", "reviewer"], prs, {72: (0.5, 2), 74: (0.0, 1)})[0], 1)
+
+    def test_reviewer_mine_holds_alone(self):
+        prs = [pr(74, "synthesizer", "Reviewer run R-2")]
+        self.assertEqual(run(["mine", "74", "reviewer"], prs, {74: (0.0, 1)})[0], 0)
+
+    def test_check_reviewer_is_the_shared_lock(self):
+        prs = [pr(72, "synthesizer")]
+        self.assertEqual(run(["check", "reviewer"], prs, {72: (0.5, 2)})[0], 1)
 
 
 if __name__ == "__main__":

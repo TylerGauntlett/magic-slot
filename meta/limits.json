@@ -1,7 +1,9 @@
 {
   "max_workers": 3,
-  "review_cap": 6,
+  "review_cap": 4,
   "chain": true,
   "split_after_orphans": 2,
-  "park_after_min": 90
+  "park_after_min": 90,
+  "park_after_merges": 2,
+  "synth_after_reviews": 4
 }

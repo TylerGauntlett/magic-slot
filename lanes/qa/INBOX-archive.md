@@ -1,0 +1,105 @@
+# Inbox archive — `qa`
+
+Older entries, oldest first. Agents do not read this file.
+
+- from T-0035: TH-R2 (5 to 10 % of cards to review) cannot be met by the rule that meets TH-R1 (never sure and wrong): 51.5 % ask. T-0090 restates it, split by `none` and `name_only` → see `lanes/vision/RECORD.md`
+- from T-0072: B-002 needs a home-repeatability stage and its switch at the top (T-0090) → see `lanes/fw/findings/T-0072.md`
+- from T-0084: the panel calls a part "proven" when a bench file's `Status:` contains "pass"; define that word (T-0090). Threshold tags are read from the opening sentence of `lanes/qa/thresholds.md` → see `lanes/sim/findings/T-0084.md`
+- from T-0021: `check_guides.py --release` is a ready F5 check; T-0107 runs the plain check in CI → see `lanes/docs/findings/T-0021.md`
+- from T-0078 (own lane, review): loose ends in T-0107. T-0068 added two path triggers to `cad.yml` → see `lanes/qa/findings/T-0078.md`
+- from Tyler (2026-12-04, human-assist): he owns a CanaKit Pi 4 4 GB kit (32 GB card with NOOBS, card reader, 3.5 A supply, case, fan) and a Freenove RFID starter kit (contents unverified: look up Freenove's own parts list). T-0090: write B-001 and B-002 for these, including re-imaging the card, and use the Freenove breadboard, jumpers and 5 V power module where its parts list confirms them → see `human/orders/order-01-bench.md` "Tyler's notes"
+- from T-0023: `thresholds.md` was written before T-0058, T-0059 and ADR-0016 merged: split TH-R1 into wrong name and wrong printing; TH-Y1 (±0.25 mm) and TH-Y5 (1.0 mm droop) are tighter than ADR-0016's design estimate; the three-touch confirm differs from the state machine's second touch (conflicts 7, 12; T-0090) → see `docs/interfaces/README.md`
+- from T-0075: `PRAGMA synchronous = FULL` is now a requirement of ICD-05 and testable in the power-loss tests; commit time on a Pi 4 SD card is `[assumed]` acceptable and could ride along with B-003/B-004 → see `lanes/app/findings/T-0075.md`
+- from T-0033: RK-20 (two supplies switched on in either order) still has no bench step; add it to B-002 stage 2 (T-0090) → see `lanes/elec/findings/T-0033.md`
+- from T-0022: B-001 and B-002 list parts that O-001 re-sourced (LED strip S-004 with clip leads S-030, US vacuum parts, Lee spring S-016); the bench requests must match what Tyler will receive (T-0090) → see `lanes/bom/findings/T-0022.md`
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. The collision check and the blueprint's `--check` become gate evidence for G2 → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
+- from T-0058: set the name threshold and the printing threshold **separately**: "0 confident and wrong" is met for names and not for printings; B-001 part B needs pairs that differ only by a stamp (prerelease or promo with its ordinary printing, a List card with its original) → see `lanes/vision/findings/T-0058.md`
+- from T-0059: thresholds the state machine exposes: mismatch height (half a card), mouth height, pick attempts, command timeout; at 0.05 mm touch noise 0.35 wrong pockets per 300 cards get through, so 0.03 mm (1σ) stands; B-002 must measure touch repeatability **with a card on the cup** → see `software/service/STATE_MACHINE.md`
+- from T-0064: four proposed B-002 steps (23–26: tray seat, release force, pop, droop) will need thresholds once T-0069 adds them → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. T-0020 needs a tray re-seating repeatability threshold (instead of the caddy one) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
+- from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. T-0020 needs a caddy re-seating repeatability threshold → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
+- from T-0002: T-0020 must give seconds per move a pass number (B-002 has it as "record only") and set failure-rate thresholds from a 1,930-move deck pull; → see `lanes/sys/findings/T-0002.md`
+- from T-0013: B-003's thresholds are provisional. → see `lanes/cad/findings/T-0013.md`
+- from T-0017: T-0020 can take "confident and wrong" and "sent to review" as the two recognition measures; → see `lanes/vision/findings/T-0017.md`
+- from T-0041: candidate threshold for touch repeatability: 0.03 mm (1 sigma) for a false-alarm rate near 1 in 3,000 checks. → see `lanes/sim/findings/T-0041.md`
+- from T-0050: T-0020 owns the height difference that counts as a mismatch (ICD-05 section 3.6). → see `lanes/sys/findings/T-0050.md`
+- from T-0053: with identification at intake only, the undetected-double threshold in T-0020 rests on stack-height detection alone for every later move. → see `lanes/elec/findings/T-0053.md`
+- from T-0054: five new provisional thresholds in B-002's Record table need confirming. → see `lanes/mech/findings/T-0054.md`
+- from T-0018: `ident_log` keeps vision results and user corrections side by side, so recognition accuracy can be measured from the database → see `docs/interfaces/ICD-05-catalog-schema.md`
+- from T-0016: B-001 carries provisional thresholds (A1–A7, B1–B5) for T-0020 to confirm or replace → see `human/bench/B-001-recognition-bench.md`
+- from T-0015: Klipper's `PROBE_ACCURACY` gives the touch-repeatability statistic B-002 asks for → see `lanes/fw/findings/T-0015.md`
+- from T-0012: the `cad` workflow is a model for T-0003; the 250 mm limit is now a tested CI rule → see `lanes/cad/findings/T-0012.md`
+- from T-0011: thresholds to adopt: place error within ±0.75 mm in X and Y; no lift sink when unpowered → see `docs/decisions/ADR-0003-axes.md`
+- from T-0010: B-002 carries provisional pass thresholds and ADR-0002 five roller-feeder triggers for T-0020 to confirm; 500 clean cycles only bound the failure rate below about 0.6 % → see `docs/decisions/ADR-0002-pick-head.md`
+- from T-0019: set the acceptable pick-failure rate in T-0020 from a 2,000-move deck pull, not from single retrievals → see `lanes/app/findings/T-0019.md`
+- from T-0063: on assumed speeds a card filed on the bottom level takes 23.5 s against 18.0 s on the top, and 100 cards spread evenly take about 35 min, not 30. Say whether 18 s is per card or a mean (added to T-0090) → see `lanes/sim/findings/T-0063.md`
+- from T-0073: the printing threshold can be "0 `exact` results with the wrong printing" (0 of 2,800 in CI). B-001 part B should add stamped-twin pairs and a Mystery Booster or List card (added to T-0090) → see `lanes/vision/findings/T-0073.md`
+- from T-0067: the shelf joint that carries an upper bin has no pass threshold; B-005 (T-0095) proposes one → see `lanes/cad/findings/T-0067.md`
+- from T-0030: after the G2 freeze a bench result would change an ICD number by a change-log line, not an ADR; object before G2 if each should be reviewed → see `lanes/sys/findings/T-0030.md`
+- from T-0066: RK-24 now retires at G4 audited running (TH-S1 to TH-S5); RK-20 is still a gap (T-0090) → see `lanes/sys/findings/T-0066.md`
+- from T-0034: the fw report lists what CI can prove next and what only B-002 stage 2 can → see `lanes/fw/RECORD.md`
+- from T-0090 review: (own lane) TH-H4 cannot be passed alongside TH-H2, TH-R2b's 40-card mark is a coin flip, one provenance line is wrong, and the report is stale against the new thresholds (T-0113) → see `tasks/T-0113-correct-three-pass-marks-and-refresh-the-qa-report.md`
+- from T-0046: simulated numbers are "computed from `[assumed]`", never `[measured]`; the end-to-end suite re-passes at G3 at your thresholds; the sim report cites B-002 step 23 → see `lanes/sim/RECORD.md`
+- from T-0038 and T-0106: `check_guides.py` runs in no workflow (T-0114) → see `lanes/docs/findings/T-0106.md`
+- from T-0079 run log: `lock.py pick` offered a task with review over its cap (added to T-0107) → see `sync/runs/R-20261204-1832-worker.md`
+- from T-0082: TH-T1 (100 cards in 30 min) and TH-T3 (15 s a move, mean) are not met by the configuration as written: 32 to 41 min and 21.0 s at 85 % full, all `[assumed]`; B-002 stage 2 should bring back touch speed against TH-H2, real speed and acceleration of track and lift, and vacuum build time (T-0113) → see `lanes/sim/findings/T-0082.md`
+- from T-0093: B-005 needs a pass line; proposed: back edge drops under 0.3 mm with the bin's load on, and the rear row changes under 0.1 mm between loaded and unloaded (T-0095) → see `lanes/mech/findings/T-0093.md`
+- from T-0077: no tube in the register states a vacuum rating; B-002 stage 1's leak-down step should name the tube (T-0113) → see `lanes/bom/findings/T-0077.md`
+- from T-0080: the regenerated part table gives a bench request only to printed, designed pieces; no bought part turns "proven" on B-002's pass → see `lanes/demo/findings/T-0080.md`
+- from T-0081: `HOME` leaves 0.38 mm under the ceiling after the switch trips; fw budgets the over-travel (T-0129) and will propose a threshold and a B-002 stage 2 step → see `lanes/demo/findings/T-0081.md`
+- from T-0096: ADR-0021 decision 7 and `meta/PROTOCOL.md` now say only the synthesizer or a human-assist session writes a bench verdict; G2 includes the collision sweep → see `docs/decisions/ADR-0021-authority-order-and-freeze.md`
+- from T-0098: calibration breaks near 0.07 mm sd touch repeatability on a 30° slope, which TH-H2 (flat stack) does not cover; TH-C1 becomes "measure every pocket" (T-0113) → see `lanes/fw/findings/T-0098.md`
+- from T-0095: B-005 is written; pass lines TH-J1a/b/c proposed for `thresholds.md` (T-0113) → see `human/bench/B-005-shelf-joint.md`
+- from T-0086: B-002 stage 2's parts tables were brought to the register by the synthesizer; one item (M3 screws) has no row (T-0136); nobody has checked the steps against a 200 mm screw and 240 mm column (T-0113 amended) → see `lanes/bom/findings/T-0086.md`
+- from T-0104: TH-H2's "median of three (a firmware default)" is not what the config does; the 0.030 to 0.050 mm band has no working cure until T-0137 → see `lanes/sim/findings/T-0104.md`
+- from T-0092: the service uses TH-H1's 0.15 mm, now stated in ICD-05 3.6 → see `lanes/app/findings/T-0092.md`
+- from T-0118: bench pass moved from G3 to F4; your gate table, `thresholds.md` line 8 and the cold read (a narrower one before the order, OP-11) need rewording (T-0113, T-0138) → see `lanes/sys/findings/T-0118.md`
+- from T-0109: TH-H2 also sets the touch's fast margin; B-002 stage 2 is where the margins are measured → see `lanes/fw/findings/T-0109.md`
+- from T-0070: a cover pass mark and a B-002 cup-press step are proposed to you (T-0113 amended) → see `lanes/mech/findings/T-0070.md`
+- from T-0125: measure identification with the browser open, on the 4 GB Pi Tyler owns (T-0146) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: three caliper readings on the bought rail (T-0146) → see `lanes/mech/findings/T-0126.md`
+- from T-0111: a page error now fails the `demo` check → see `lanes/demo/findings/T-0111.md`
+- from T-0124: the 15 N cover-lift mark holds on paper (largest 12.1 N, derived from assumed) → see `lanes/cad/findings/T-0124.md`
+- from T-0140: B-002's pass mark for the fast margin should come with a crash check → see `lanes/sim/findings/T-0140.md`
+- from T-0136: B-002's tube is now 100 ft of PU04MAR; B-002 cites only register rows → see `lanes/bom/findings/T-0136.md`
+- from T-0076: B-001 (T-0146) measures the browser with the wireframe's page weight → see `lanes/app/findings/T-0076.md`
+- from T-0042: TH-R5's light checks have a model to compare against, after T-0157 → see `lanes/sim/findings/T-0042.md`
+- from T-0052, T-0117, T-0149: B-002 needs a pump continuous-run step, a FAN polarity check in stage 2, hole calipers, the lowest lifting current and a flash-and-version line (T-0161) → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0142: three checks for B-001 with the screen running (T-0146 amended) → see `lanes/elec/findings/T-0142.md`
+- from the review of T-0137: TH-H2's band stays invalid on `main` until the rework merges; `thresholds.md:211-214` (`touch_margin`) will be stale after it → see `tasks/T-0137-make-touch-samples-usable.md`
+- from T-0155: a bench request B-006 for the base joint (backlash, step at the seam, tooth spacing, 1,000 passes) and its pass marks, once cad has coupons → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0069: TH-Y7 (`thresholds.md:260`) now disagrees with B-002: the tray is pulled against a magnet, proposed 200 to 1,000 g; the TH-Y4 setting line → see `lanes/mech/findings/T-0069.md`
+- from T-0137: TH-H2's band is valid now that the guarded touch merged; delete `thresholds.md:211-214`; `lanes/qa/RECORD.md:28,95` quote the old 48 min and 21.1 h; a check that `samples_tolerance` equals TH-H1 is proposed → see `lanes/fw/findings/T-0137.md`
+- from T-0147: add the pin press fit, the keeper floor and wall and the socket snap to B-003's coupons → see `lanes/cad/findings/T-0147.md`
+- from T-0055: a B-002 stage 2 line for carriage lift at a touch (T-0164 words it) → see `lanes/mech/findings/T-0055.md`
+- from T-0062: TH-T1 (100 cards in 30 min) is not met by any filing order on today's limits (35 to 45 min) → see `lanes/app/findings/T-0062.md`
+- from T-0043: a Pi bring-up checklist as a bench request is proposed (nine things untested until a real Pi, ADR-0008 section 5) → see `lanes/sim/findings/T-0043.md`
+- from T-0166: write B-006 (base joint: track force, fitting a top rail piece tilted) (proposed; your queue is full) → see ADR-0027 Amendment 1
+- from T-0164: B-002 line for carriage lift at a touch (pass ≤ 0.005 mm `[assumed]`) and the tip idler pin's hold under 30 N (proposed) → see `lanes/mech/findings/T-0164.md`
+- from T-0153: magnet-pair coupon pass marks were set by mech (0.4 to 5.8 N at 2.1 mm); add a 1.0 mm mark (at most 6.6 N) → see ADR-0018 Amendment 1
+- from T-0071: B-002 stage 1 checks PA1 reads a switch and TH0's pull-up; joint loop under 100 Ω over 20 mate cycles (proposed) → see `lanes/elec/findings/T-0071.md`
+- from T-0045: the suite runs at TH-P2, TH-P3 and TH-H2 rates copied as constants; a threshold change does not reach it yet (T-0176) → see `simulation/e2e/harness.py`
+- from T-0056: new workflow `solidcraft` is not a required check and runs only on its own files → see `.github/workflows/solidcraft.yml`
+- from T-0074: first full-index figures: TH-R1b 0 of 1,200 confident and wrong (the CI mark is 1,500: not met, T-0185); TH-R2b 53.0 % to review at 10.6 px/mm against a 25 % target; the collector line at 31 px/mm can only be measured on real photographs (B-001 Part A) → see `software/recognition/RESULTS-full-index.md`
+- from T-0101: unlisted renumbered sets now have a CI guard for candidate sets in the 2015 frame; old-frame sets are safe only while `REQUIRE_SET_CODE` is true; the check guards only `ulst`, `prw2`, `prwk`, `pwor` → see `lanes/vision/findings/T-0101.md`
+- from T-0165: TH-Y7 (`thresholds.md:260`) becomes pull-out 300 to 1,000 g and pulls home from 2 mm 10 of 10; B-002 step 23 gets a 0.5 mm feeler line; B-003 gets a 0.6 to 0.9 mm magnet floor, a press-fit plug and an M2 grub screw in printed plastic (proposed, no task while the lane holds four ready) → see `lanes/mech/findings/T-0165.md`
+- from T-0174: TH-P2's 39 min a deck pull now holds for what is delivered too; undoing a double on the deliver costs three transfers; the right cards cost about +3 % on a 12-card list at threshold rates `[computed from assumed]` → see `lanes/app/findings/T-0174.md`
+- from T-0060: B-002: set the trip on the switch's slots; the force sum gains 0.27 N from the ramp; the M5 ports are tapped (proposed, with T-0161) → see `lanes/cad/findings/T-0060.md`
+- from T-0087: four checks to add to B-002 stage 1 (proposed, with T-0161) → see `lanes/elec/findings/T-0087.md`
+- from T-0167: B-006 (proposed) should look at the printed rack's roots (0.66 mm gap) and tips (0.84 mm) as well as backlash and the seam → see `lanes/cad/findings/T-0167.md`
+- from T-0085: TH-R2b's review queue is real: about half an intake waits in review at CI rates (51.6 per 100), 27.3 at qa's targets → see `lanes/app/findings/T-0085.md`
+- from T-0175 and T-0176: `sim e2e` (was `test`) now runs real Klipper and can be cited from its job summary; `simulation/e2e/test_thresholds.py` fails when TH-P2, TH-P3, TH-H2 or the stop target change or are reworded in `thresholds.md`; T-0138 amended → see `lanes/sim/findings/T-0176.md`
+- from T-0094, T-0159, T-0144: curl and nut-backlash marks, the board's hole diameter, two coupon shapes: amended into **T-0161** → see `lanes/mech/findings/T-0094.md`
+- from T-0097: `release/MANIFEST.md` records the guides as Draft / Skeleton and says each release check is to become a CI job; the G5 cold read is now 'given only the `release/` folder' (`meta/PHASES.md`) → see `lanes/sys/findings/T-0097.md`
+- from T-0099, T-0122 and T-0168: B-002 gains the cover-loop and Z-probe input readings, motor directions, the lift's top speed at its starting current and a calliper reading of the rail's holes (T-0161 amended) → see `lanes/fw/findings/T-0099.md`
+- from T-0107 (own lane, review): merged; a stale worker claim still holds its lane, a revived stale lock, the cleanup workflow runs before review → T-0211
+- from T-0114 (own lane, review): merged with its baseline raised to 16 at merge; gaps in the tag match and file types, and whether it becomes required (T-0138's amendment)
+- from T-0187: B-006 additions (T-0161's amendment)
+- from T-0115 (proposed): B-001 and B-002 sit outside `release/`, so 'bench first' fails the cold read → sys
+- from T-0116: the cold read uses the built pages; a check that every named picture exists (with the demo page build)
+- from T-0129: TH-H6 and B-002 step 29b (home over-travel); review requires a peak witness, a feeler gauge at rest cannot see the ring-up (T-0161 amended) → see `lanes/fw/findings/T-0129.md`
+- from T-0158: B-002 stage 2's setup runs `install.sh` with the flashed board plugged in (T-0161 amended); OP-10 is met on Debian only (T-0213) → see `lanes/fw/findings/T-0158.md`
+- from T-0120: B-001 and B-002 name O-001; the order is O-003 now; S-049 could replace S-010 on the bench (T-0161 amended); OP-8 can use `build_bom.py --check` (T-0138 amended) → see `lanes/bom/findings/T-0120.md`
+- from T-0131: "worst pocket within 0.5 mm after calibration" is a twin test (`test_calibration.WORST_MM`); (proposed) a TH row for it once T-0216 has swept the harder magnitudes → see `lanes/sim/findings/T-0131.md`
+- from T-0138 (review): five false-`met` paths and the unproven dispatch path are T-0215, priority 1; (proposed) the narrower cold read once only OP-11 and OP-14 are left
+- from T-0061 and T-0209: B-001 part A for the stand as drawn; part B's index has a source (T-0161 amended)

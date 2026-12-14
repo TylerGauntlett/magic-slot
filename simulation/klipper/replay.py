@@ -25,12 +25,11 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
                  a stream whose steps Klipper did not all reach, or klippy exiting non-zero. Klipper answers an unknown
                  command at INFO, not as an error, and also when it is inside a macro body (T-0195): both are caught.
 
-A stream's second line says how wide its wall is (`; columns: 2`, 3 or 4; none means machine.cfg's own). machine.cfg
-is the MVP's, three columns. For another width the replay loads a copy of the config folder with one setting
-changed and nothing else: `_CC.cols` (three pocket columns a column), which bounds the pocket ids. Before a
-`MEASURE_WALL` the track's travel is held to the two-column starter's at every width (T-0223); after one, to the
-measured wall. `[stepper_x] position_max` is the four-column striker's at every width (T-0169). Until a measured wall
-also bounds the ids that is how a starter or a four-column machine is configured (T-0177).
+A stream's second line says how wide its wall is (`; columns: 2`, 3 or 4; none means the MVP's three). Every width
+replays with the same config, byte for byte: the firmware has no width setting (T-0263 dropped `_CC.cols`, which no
+macro read after T-0224). Before a `MEASURE_WALL` the track's travel and the ids are held to the two-column starter's
+wall (T-0223); after one, to the measured wall. `[stepper_x] position_max` is the four-column striker's (T-0169). The
+width reaches Klipper only as the striker's place (`_SIM_STRIKER`), which is where the twin's wall ends.
 
 `KNOWN` lists streams that fail for a disagreement already owned by a task, as `collide.py`'s `ACCEPTED` does: such a
 stream is reported `known` and does not fail the run while its first problem is the one listed. A listed stream that
@@ -138,10 +137,7 @@ def initial_variables(path: Path = MACHINE) -> dict[str, str]:
     return dict(re.findall(r"^variable_([a-z_]+):\s*(\S+)", body, re.M))
 
 
-# ---- the firmware at another width (T-0177) ------------------------------------------------------------------------
-
-POCKET_COLS = 3            # [derived] ICD-01 section 2: pocket columns in one bin column
-
+# ---- the wall's width (T-0177; one config at every width since T-0263) ------------------------------------------
 
 def stream_columns(text: str) -> int | None:
     """The wall width a stream was recorded at (`; columns: N`, written by simulation/e2e/stream.py), or None."""
@@ -149,40 +145,22 @@ def stream_columns(text: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def machine_cfg_for(columns: int, text: str | None = None) -> str:
-    """machine.cfg's text for a wall of `columns`: `variable_cols` changed, found exactly once, everything else byte
-    for byte. `[stepper_x] position_max` stays: since T-0169 it is the four-column striker's and the macros hold each
-    move to the wall (`wall_columns` once measured, `cols` before). At machine.cfg's own width the text comes back unchanged."""
-    text = MACHINE.read_text() if text is None else text
-    cols = re.findall(r"^variable_cols: (\d+)\s*$", text, re.M)
-    if len(cols) != 1:
-        raise ValueError("machine.cfg: expected one `variable_cols`")
-    if columns == int(cols[0]) // POCKET_COLS:
-        return text
-    return re.sub(r"^variable_cols: \d+\s*$", f"variable_cols: {columns * POCKET_COLS}", text, count=1, flags=re.M)
-
-
-def config_for(columns: int | None, tmp: Path) -> Path:
-    """The config to replay a stream of that width with: the folder's own, or a copy in `tmp` with machine.cfg rewritten."""
-    if columns is None or machine_cfg_for(columns) == MACHINE.read_text():
-        return CONFIG
-    folder = tmp / "config"
-    shutil.copytree(CONFIG.parent, folder)
-    (folder / MACHINE.name).write_text(machine_cfg_for(columns))
-    return folder / CONFIG.name
-
-
 def check_shims() -> list[str]:
     """The replay-only macros must say what machine.cfg says: _SIM_IDLE is [idle_timeout]'s gcode word for word, and
-    _SIM_RESTART sets every state variable it touches to machine.cfg's starting value."""
+    _SIM_RESTART sets every state variable it touches to machine.cfg's starting value, and touches every one a
+    machine.cfg macro writes (a restart starts them all again; T-0263: `wall_travel` was left over)."""
     problems = []
     machine, replay = sections(MACHINE), sections(REPLAY)
     if gcode_body(machine["idle_timeout"]) != gcode_body(replay["gcode_macro _SIM_IDLE"]):
         problems.append("_SIM_IDLE differs from machine.cfg [idle_timeout]")
     start = initial_variables()
-    for var, value in re.findall(r"MACRO=_CC VARIABLE=(\w+) VALUE=(\S+)", gcode_body(replay["gcode_macro _SIM_RESTART"])):
+    restart = re.findall(r"MACRO=_CC VARIABLE=(\w+) VALUE=(\S+)", gcode_body(replay["gcode_macro _SIM_RESTART"]))
+    for var, value in restart:
         if float(value) != float(start[var]):
             problems.append(f"_SIM_RESTART sets {var}={value}, machine.cfg starts it at {start[var]}")
+    written = {v for body in machine.values() for v in re.findall(r"MACRO=_CC VARIABLE=(\w+)", gcode_body(body))}
+    for var in sorted(written - {v for v, _ in restart}):
+        problems.append(f"_SIM_RESTART leaves _CC.{var} as it was; a restart starts it at {start[var]}")
     return problems
 
 
@@ -366,7 +344,7 @@ runpy.run_path(klippy, run_name="__main__")
 
 
 def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> tuple[dict, list[tuple[int, str, str]]]:
-    """Run one stream through Klipper (with `config`, or the one its width asks for). Returns a summary and the
+    """Run one stream through Klipper (with `config`, or machine.cfg's at every width). Returns a summary and the
     problems (step, kind, detail)."""
     text = path.read_text()
     steps, static = parse_stream(text)
@@ -377,7 +355,7 @@ def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> 
         variables = Path("/tmp/card-catalog-variables.cfg")          # printer-batch.cfg's [save_variables] file
         variables.unlink(missing_ok=True)
         serial = Path(tmp) / "out.serial"
-        config = config or config_for(stream_columns(text), Path(tmp))
+        config = config or CONFIG
         run = subprocess.run([str(py), "-c", GO_ON, str(klippy), str(config), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
                              capture_output=True, text=True)
         log = run.stdout + run.stderr
