@@ -2533,19 +2533,67 @@ def test_the_floor_a_calibration_keeps_is_the_rule_icd05_states():
     assert Machine(twin, db=m.db).floors.z[p] == before["floors"][p]           # and across a restart
     top, floor, drawn = -100.0, -137.85, round(-100.0 - CAL.LAND_ABOVE_FLOOR, 4)
     empty = next(q for q in wall.column_pockets(0) if q in twin.pockets and twin.pockets[q].role == "storage" and not m._count(q))
-    rules = [
-        (empty, top, drawn + 0.10, None, drawn + 0.10),           # 1: empty, touched within TH-H1 of the land: the touch
-        (empty, top, drawn + 0.305, None, drawn),                 # 1 fails (a card left in it), nothing earlier: 3
-        (empty, top, None, None, drawn),                          # "No trigger", nothing earlier: 3
-        (p, top, drawn, None, drawn),                             # cards in it, nothing earlier: 3, whatever the touch read
-        (p, top + 0.10, None, (top, floor), floor),               # cards in it, land within TH-H1: 2, as it was
-        (p, top + 0.40, None, (top, floor), round(floor + 0.40, 4)),   # land moved 0.4 mm: 2, the floor moves with it
-        (empty, top - 0.40, None, (top, floor), round(floor - 0.40, 4)),  # "No trigger" in an empty pocket: 2 as well
-        (p, None, None, (top, floor), None),                      # no land: 4, the record's row is left as it is
+    rules = [   # pocket, land, touched, earlier (top_z, floor_z, floor_top_z), want (floor_z, floor_top_z)
+        (empty, top, drawn + 0.10, None, (drawn + 0.10, top)),    # 1: empty, touched within TH-H1 of the land: the touch
+        (empty, top, drawn + 0.305, None, (drawn, top)),          # 1 fails (a card left in it), nothing earlier: 3
+        (empty, top, None, None, (drawn, top)),                   # "No trigger", nothing earlier: 3
+        (p, top, drawn, None, (drawn, top)),                      # cards in it, nothing earlier: 3, whatever the touch read
+        (p, top + 0.10, None, (top, floor, top), (floor, top)),   # cards in it, land within TH-H1: 2, as it was
+        (p, top + 0.40, None, (top, floor, top), (round(floor + 0.40, 4), top + 0.40)),   # land moved 0.4 mm: 2, moves
+        (empty, top - 0.40, None, (top, floor, top), (round(floor - 0.40, 4), top - 0.40)),  # "No trigger", empty: 2 too
+        (p, top + 0.20, None, (top + 0.10, floor, top), (round(floor + 0.20, 4), top + 0.20)),  # T-0268: against the
+                                                                  # land the floor was set at, not the last top_z
+        (p, top + 0.10, None, (top + 0.30, floor, top), (floor, top)),  # and held while within TH-H1 of that land
+        (p, top + 0.10, None, (top, floor, None), (floor, top)),  # a row from before T-0268: its top_z stands in
+        (p, None, None, (top, floor, top), (None, None)),         # no land: 4, the record's row is left as it is
     ]
     for pocket, t, touched, earlier, want in rules:
-        assert m.floor_from(pocket, t, touched, earlier) == pytest.approx(want, abs=1e-9) if want is not None else \
-            m.floor_from(pocket, t, touched, earlier) is None, (pocket, t, touched, earlier)
+        got = m.floor_from(pocket, t, touched, earlier)
+        assert [g is None for g in got] == [w is None for w in want], (pocket, t, touched, earlier, got)
+        assert all(g == pytest.approx(w, abs=1e-9) for g, w in zip(got, want) if w is not None), (pocket, t, touched, earlier, got)
+
+
+def test_a_land_that_creeps_less_than_th_h1_a_job_still_moves_the_floor():
+    """Review of #309 (T-0268): rule 2 compared each job's land with the last job's `top_z`, which every job rewrites,
+    so a land creeping +0.1 mm a job never moved the floor: after four jobs the kept depth read 38.2 mm against 37.8.
+    It now compares with `floor_top_z`, the land the floor was set against, so the kept depth never drifts from the
+    depth it was set at by more than TH-H1, however many jobs and however small each step. The same through a
+    restart (the reference is in the record, not in memory) and for a record from before the column existed."""
+    twin, m, w, _ = by_column(2, ["a", "b", "c"], noise=0.030, build=BUILT, seed=1)
+    m.calibrate_wall()
+    p = next(q for q in wall.column_pockets(0) if q in twin.pockets and twin.pockets[q].role == "storage")
+    for _ in range(3):
+        m.intake(p)
+    top0, floor0 = m.calibration_record()["tops"][p], m.calibration_record()["floors"][p]
+    depth0 = top0 - floor0
+
+    def job(machine, land):                                       # one calibration that touched only p's land
+        machine._keep(types.SimpleNamespace(offsets={}, tops={p: land}, floors={p: None}, level_dz={}, r_eff=math.nan))
+        rec = machine.calibration_record()
+        return rec["tops"][p] - rec["floors"][p], rec["floors"][p]
+
+    for k in range(1, 9):
+        if k == 5:
+            m = Machine(twin, db=m.db)                            # restarted half-way: the reference is the record's
+        depth, floor = job(m, round(top0 + 0.1 * k, 4))
+        assert abs(depth - depth0) <= pickplace.MISMATCH_MM + 1e-9, (k, depth, depth0)
+        assert m.floors.z[p] == floor
+    assert floor > floor0 + 0.5                                   # it followed the land: 0.8 mm up, not held at floor0
+    m.db.execute("UPDATE service_pocket_cal SET floor_top_z = NULL")   # a record from before T-0268: top_z stands in
+    depth, _ = job(m, round(top0 + 0.1 * 9, 4))
+    assert abs(depth - depth0) <= pickplace.MISMATCH_MM + 1e-9
+
+
+def test_a_calibration_record_from_before_t0268_gains_its_floor_top_z_column():
+    """`CREATE TABLE IF NOT EXISTS` adds no column to a table that is already there: the service adds `floor_top_z`."""
+    twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT)
+    db = catalog.new_db(twin.pockets.values())
+    db.execute("DROP TABLE service_pocket_cal")
+    line = next(x for x in pickplace.SERVICE_DDL.splitlines(keepends=True) if x.startswith("  floor_top_z REAL,"))
+    db.executescript(pickplace.SERVICE_DDL.replace(line, ""))
+    assert "floor_top_z" not in [r[1] for r in db.execute("PRAGMA table_info(service_pocket_cal)")]
+    Machine(twin, db)
+    assert "floor_top_z" in [r[1] for r in db.execute("PRAGMA table_info(service_pocket_cal)")]
 
 
 def test_the_level_record_is_written_as_each_level_is_sent_so_a_later_partial_run_cannot_lower_it():
