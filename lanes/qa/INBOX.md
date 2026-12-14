@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0138 (review): five false-`met` paths and the unproven dispatch path are T-0215, priority 1; (proposed) the narrower cold read once only OP-11 and OP-14 are left
 - from T-0061 and T-0209: B-001 part A for the stand as drawn; part B's index has a source (T-0161 amended)
 - from T-0211 (merged by Tyler's human-assist session): (proposed) measure park-and-resume after two weeks of run logs; (proposed) `board.py validate` warns on a run log without a Resume block → see `lanes/qa/findings/T-0211.md`
 - from T-0160: 2,800 more photos of real cards, 0 confident and wrong, now through the station camera model (TH-R1a, TH-R1b, RK-14), on `[assumed]` degradation; (proposed) B-002 records the held card's tilt → see `lanes/vision/findings/T-0160.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0251 (review): B-005's `shelf_lower` gained one hook slot (153.7 cm³; the page is corrected); a coupon printed before 2026-12-13 lacks it; mech says whether that matters (T-0287) → see `lanes/cad/findings/T-0251.md`
 - from T-0260: TH-H5's give line is now ±0.6 holds, ±0.9 fails; `thresholds.md`:181 and B-002:686 quote the retired model (**T-0288**, amended) → see `lanes/fw/findings/T-0260.md`
 - from T-0248 and T-0257: B-002 should read the cart plate's thickness before drilling (**T-0288**, amended); `pytest lanes/docs` runs in no CI job (T-0292 says whether it should); B-001 part B loads the index from ICD-06 section 5's path → see `lanes/cad/findings/T-0248.md`
+- from T-0252: B-006 measures the step at a top-rail seam (≤ 0.2 mm [assumed]) as for the track rail. → see `lanes/cad/findings/T-0252.md`

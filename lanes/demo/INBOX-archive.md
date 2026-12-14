@@ -40,3 +40,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0133 (review): the D2F hole datum is `[assumed]` and doubted; a click on a lever identifies nothing; `loose()` handles only two model kinds (T-0151) → see `lanes/demo/findings/T-0133.md`
 - from T-0142: the Pi's drawn position will move with T-0089; the Pi 4 drawing read (T-0111) also serves elec's T-0159 → see `lanes/elec/findings/T-0142.md`
 - from T-0155: show a column joining (T-0171, after cad's T-0167); the track belt is gone (T-0151 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0147: the mast cap and roller ride the top rail on the page; 137 instances of 56 parts, 49 meshes; the bearings have no `turns` block → see `lanes/cad/findings/T-0147.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0125: the 5-inch Raspberry Pi Touch Display 2 needs a row (T-0143); Tyler's Pi is 4 GB, so no upgrade line → see `lanes/sys/findings/T-0125.md`
 - from T-0126: two MR52ZZ bearings and a 2 × 10 mm pin have no row; S-023's cut list becomes 800 + 800 + 236 mm and 800 mm is sold pre-cut (T-0102 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0124: S-041, one pack of 50 covers the 32 drawn magnets; twelve printed keepers and glue (T-0102 amended) → see `lanes/cad/findings/T-0124.md`
 - from T-0133: S-016 buys 2 springs, 8 are drawn (T-0102) → see `lanes/demo/findings/T-0133.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0272 (review): that S-002 ships with its 200 mm cable is not verified by lookup (**T-0266**, amended); from T-0277: F-010 joins the bench subset (**T-0266**, amended) → see `lanes/elec/findings/T-0272.md`, `lanes/qa/findings/T-0277.md`
 - from T-0248: C7 as drawn adds 2 × M5 × 20, 2 M5 T-nuts, 2 × M3 × 16, 2 M3 nuts and drops the end-bore M5 (**T-0285**, amended) → see `lanes/cad/findings/T-0248.md`
 - from T-0257: the guide's tool list now feeds the order page (a 2.5 mm key, a hacksaw and mitre box, a 3.2 mm bit and countersink, a file, snips, a heat gun; none is an order line); the M5 tap is still under "Not priced yet" in the page's footer; shim 150 × 8 against 150 × 7 (**T-0285**, amended) → see `lanes/docs/findings/T-0257.md`
+- from T-0252: S-023 bars cut 543 + 543 + 236 / 216 + 216 as ADR-0027's table already says; → see `lanes/cad/findings/T-0252.md`

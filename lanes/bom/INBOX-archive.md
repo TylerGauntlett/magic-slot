@@ -46,3 +46,4 @@ Older entries, oldest first. Agents do not read this file.
 - from the review of T-0086 (own lane): `order-01-bench.md` no longer matches the register (S-011, S-015, totals); two substitute prices untagged; M3 screws missing (T-0136) → see `sync/runs/R-20261205-0802-synth.md`
 - from T-0070: S-041 magnets ($10.99 a pack of 50, verified by T-0070) and S-042 reed sensors need register rows (T-0102 amended) → see `lanes/mech/findings/T-0070.md`
 - from T-0111: the demo refuses `[verified: release/bom/bom.csv …]` as evidence; no register row for GT2 pulleys, idlers, belts; S-015's ten cover the seven switches → see `lanes/demo/findings/T-0111.md`
+- from T-0125: the 5-inch Raspberry Pi Touch Display 2 needs a row (T-0143); Tyler's Pi is 4 GB, so no upgrade line → see `lanes/sys/findings/T-0125.md`
