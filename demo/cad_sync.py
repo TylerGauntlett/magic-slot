@@ -7,8 +7,12 @@ them from cad's own sources and writes `demo/cad_positions.json`, a generated fi
   * every instance of `cad/assembly.py`'s manifest (T-0079) as a box in the wall frame, with its fidelity;
   * every envelope of `cad/parts/retriever_envelope.py` (T-0068) at the manifest's reference pose (parked in the
     well on level 0, head at the home end of the beam, lift at travel height);
-  * the wall's outside size and origin, and conflicts inside cad's own statements (a placeholder in the path of the
-    retriever's envelopes along the track).
+  * the wall's outside size and origin, and the conflicts inside cad's own statements: the collision sweep's accepted
+    exceptions (`simulation/blueprint/collide.py` `ACCEPTED`, each with the task that owns clearing it). The sweep moves
+    the retriever through every move the firmware makes and fails on any other interference and on a listed one that
+    stops happening, so this list is exactly what cad's parts really run into (T-0271). It used to be a coarse sweep of
+    its own (each envelope's box hulled over the whole track and the whole lift), which listed the photo station's
+    camera, lens and light strips although no move reaches them (T-0217).
 
     python3 demo/cad_sync.py            # rewrite demo/cad_positions.json (needs build123d: cad/requirements.txt)
     python3 demo/cad_sync.py --check    # fail if the file is not what cad says now (the demo workflow runs this)
@@ -28,9 +32,7 @@ for p in (ROOT, ROOT / "cad", ROOT / "cad" / "parts"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-DEPTH_MM = 0.5     # boxes sharing more than this along every axis are a conflict (the depth build.py uses)
-GUIDED = {("top follower", "top_guide_rail")} | {("top follower", f"top_guide_rail_{k}") for k in range(2, 5)}   # runs in the
-                      # rail's slot by design (T-0068); the rail is in pieces since T-0252
+COLLIDE = ROOT / "simulation" / "blueprint" / "collide.py"
 
 
 def _pieces() -> dict:
@@ -43,16 +45,25 @@ def _pieces() -> dict:
     return {"display_cable": boxes(SF.cable_boxes())}
 
 
+def accepted(path: Path = COLLIDE) -> list:
+    """collide.py's ACCEPTED as it is written, read without importing the sweep (which loads the twin and the page).
+    Each entry: the moving body, the standing part it meets, the owner task and what the conflict is."""
+    import ast
+    for node in ast.parse(path.read_text()).body:
+        target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
+        if isinstance(target, ast.Name) and target.id == "ACCEPTED":
+            table = ast.literal_eval(node.value)
+            return [{"moving": body, "standing": part, "task": task, "what": what, "source": "simulation/blueprint/collide.py ACCEPTED"}
+                    for (body, part), (task, what) in sorted(table.items())]
+    raise ValueError(f"{path}: no ACCEPTED table")
+
+
 def _r(v):
     return round(float(v) + 0.0, 3)
 
 
 def _box(lo, hi):
     return [_r(v) for v in lo] + [_r(v) for v in hi]
-
-
-def _overlap(a, b):
-    return min(min(a[i + 3], b[i + 3]) - max(a[i], b[i]) for i in range(3))
 
 
 def collect() -> dict:
@@ -76,27 +87,12 @@ def collect() -> dict:
     envelopes = {name: {"rides": rides[group], "box": _box((bx[0], bx[2], bx[4]), (bx[1], bx[3], bx[5]))}
                  for name, group, bx in R.retriever(R.X_WELL, R.b_travel(0), y_home, card=False)}
 
-    # cad against itself: a fixed placeholder in the way of an envelope swept along the track (and up the lift)
-    conflicts = []
     pieces = _pieces()
     for iid, boxes in pieces.items():                 # the pieces must be the drawn part, not a second statement of it
         union = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
         if union != instances[iid]["box"]:
             raise ValueError(f"{iid}: its pieces span {union}, the manifest draws {instances[iid]['box']}")
         instances[iid]["pieces"] = boxes             # build.py's overlap check goes by these too
-    dx = R.X_LAST - R.X_WELL
-    dz = R.B_MAX - R.b_travel(0), R.B_MIN - R.b_travel(0)
-    for name, env in envelopes.items():
-        b = env["box"]
-        swept = [b[0], b[1], b[2] + (min(dz) if env["rides"] != "track" else 0), b[3] + dx, b[4], b[5] + (max(dz) if env["rides"] != "track" else 0)]
-        for iid, inst in instances.items():
-            if inst["moves_with"] or inst["box"] is None or inst["kind"] == "printed" or (name, iid) in GUIDED:
-                continue
-            depth = max(_overlap(swept, p) for p in pieces.get(iid, [inst["box"]]))
-            if depth > DEPTH_MM:
-                conflicts.append({"envelope": name, "instance": iid, "overlap_mm": _r(depth), "fidelity": inst["fidelity"],
-                                  "what": f"cad's {inst['fidelity']} {iid} lies in the path of the retriever's {name} "
-                                          f"({'along the track' if env['rides'] == 'track' else 'along the track and the lift'}) by {_r(depth)} mm"})
     return {
         "about": "GENERATED by demo/cad_sync.py from cad/assembly.py and cad/parts/retriever_envelope.py. Do not edit: "
                  "run `python3 demo/cad_sync.py` after a change in cad/; the demo workflow fails while this file is stale.",
@@ -105,7 +101,7 @@ def collect() -> dict:
         "reference_pose": {"manifest": manifest["reference_pose"], "envelope": pose},
         "instances": instances,
         "envelopes": envelopes,
-        "conflicts": conflicts,
+        "conflicts": accepted(),     # what the collision sweep finds, not a second, coarser sweep (T-0271)
     }
 
 
