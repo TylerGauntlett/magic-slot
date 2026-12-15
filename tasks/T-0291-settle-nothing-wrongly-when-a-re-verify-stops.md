@@ -3,13 +3,13 @@ id: T-0291
 title: Settle nothing wrongly when a re-verify stops: the card in flight after a jam or a restart, and tests that hold the floor match
 lane: app
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: [T-0281]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, software/service/soak_report.py, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0291.md]
-claimed_by:
+claimed_by: R-20261214-1504-worker-T-0291
 ---
 
 ## Goal
@@ -25,13 +25,13 @@ A re-verify stopped by a jam, a fault or a power cut settles no card as the wron
 
 ## Acceptance criteria
 
-- [ ] A test that jams the second card of the task's own two-card pocket, answers `jam_cleared`, and finds `wrong_settles == 0`; the same through a power cut and `Machine(twin, m.db)`. Both fail on `main` as of T-0280.
-- [ ] `soak_report.py physical --seeds 40` at 0, 50 and 100 %: wrong settles reported; if any is left, each is explained by seed and cause.
-- [ ] `test_a_reverify_stopped_before_its_floor_settles_nothing` asserts after the restart, with readings that can show the defect.
-- [ ] Tests that go red on each of review's surviving mutations: no own-card tie-break, `LOST_COST` 0, `PASS_COST` 0, decided at `> 0`, displaced cards not sent `missing`, linear instead of squared distance; or the finding says why one is equivalent.
-- [ ] The case "top card taken by hand, both guesses wrong, the one exact read settles the other row" and "both guesses right, nothing settles and the best guess shown is wrong" are each decided and tested or written down as accepted.
-- [ ] `STATE_MACHINE.md` sections 6 and 9 and ICD-05 3.4 state what the code now does; the 0.15 / 0.25 wrong pockets left at 50 / 100 % are explained.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] A test that jams the second card of the task's own two-card pocket, answers `jam_cleared`, and finds `wrong_settles == 0`; the same through a power cut and `Machine(twin, m.db)`. Both fail on `main` as of T-0280.
+- [x] `soak_report.py physical --seeds 40` at 0, 50 and 100 %: wrong settles reported; if any is left, each is explained by seed and cause.
+- [x] `test_a_reverify_stopped_before_its_floor_settles_nothing` asserts after the restart, with readings that can show the defect.
+- [x] Tests that go red on each of review's surviving mutations: no own-card tie-break, `LOST_COST` 0, `PASS_COST` 0, decided at `> 0`, displaced cards not sent `missing`, linear instead of squared distance; or the finding says why one is equivalent.
+- [x] The case "top card taken by hand, both guesses wrong, the one exact read settles the other row" and "both guesses right, nothing settles and the best guess shown is wrong" are each decided and tested or written down as accepted.
+- [x] `STATE_MACHINE.md` sections 6 and 9 and ICD-05 3.4 state what the code now does; the 0.15 / 0.25 wrong pockets left at 50 / 100 % are explained.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
