@@ -23,7 +23,7 @@ def icd_db() -> sqlite3.Connection:
     db = sqlite3.connect(":memory:")
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(catalog._block("sql"))
-    db.executemany("INSERT INTO pocket (pocket_id, label, role, capacity) VALUES (?, ?, ?, 100)",
+    db.executemany("INSERT INTO pocket (pocket_id, label, role, capacity, column_no) VALUES (?, ?, ?, 100, 0)",
                    [(1, "in", "input"), (2, "out", "output"), (10, "A", "storage"), (11, "B", "storage")])
     db.execute("INSERT INTO printing VALUES ('p1', 'o1', 'Bolt', 'tst', 'Test', '1', 'en', 'normal', '2026-01-01')")
     return db

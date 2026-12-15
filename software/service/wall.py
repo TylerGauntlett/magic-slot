@@ -101,7 +101,8 @@ def to_recalibrate(db) -> list[int]:
 
 def fill_columns(db, pockets) -> None:
     """Write `pocket.column_no` for rows set up before T-0170 (NULL), from ICD-01's address of each pocket
-    (`pockets`: the configured positions, each with `pocket_id` and `column`)."""
+    (`pockets`: the configured positions, each with `pocket_id` and `column`). ICD-05 makes the column `NOT NULL`
+    since T-0268, so this finds nothing in a catalog made since; it stays for one made earlier (none outside tests)."""
     with db:
         db.executemany("UPDATE pocket SET column_no = ? WHERE pocket_id = ? AND column_no IS NULL",
                        [(p.column, p.pocket_id) for p in pockets])
