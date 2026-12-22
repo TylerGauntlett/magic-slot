@@ -40,3 +40,9 @@ T-0167 merged as a decomposition. The joint as drawn arrives with **T-0192**; th
 T-0171 merged. ADR-0027's steps 2 and 4 cannot be done as written with the parts as drawn: follow the order in
 `demo/grow.json` (cap off sideways in one piece; last joint frame off; two bins and clips; that frame back on; new frame
 with its rail piece, left end first). If T-0310 has merged, its decision wins.
+
+## Amendment (R-20261222-2311-reviewer, 2026-12-22)
+
+T-0310 merged: follow **ADR-0027 Amendment 3** and `demo/grow.json`. Say the prop is used, "hold the rail's end while you lift the
+frame off", "leave the lids on", and "squeeze frame and rail together" on the way back. A fourth column needs its own lines
+(that column's lid and back cover off, frame and rail piece off together) unless T-0332 has cut the frame in two by then.

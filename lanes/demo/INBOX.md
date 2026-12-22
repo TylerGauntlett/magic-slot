@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0088 (proposed): move the light strips to x 6.1 / 65.9 and clear the `replaced_by` notes, after T-0208 → see `lanes/elec/findings/T-0088.md`
 - from T-0116 (proposed, two tasks): render the guide pictures to spec (1200 × 900 PNG, at most 250 KB, no words); build the guide pages with print CSS in the `demo` workflow → see `lanes/docs/findings/T-0116.md`
 - from T-0115 (proposed): the first render list is 13 pictures → see `lanes/docs/findings/T-0115.md`
 - from T-0187: labels updated in that PR; the blueprint is 148 instances of 72 parts
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0299: the released pages are behind `release/guide/`; → see `lanes/fw/findings/T-0299.md`
 - from T-0305: the switch is in the manifest with its lever at rest, so while the replay counts the columns the lever is drawn into the leaf instead of moving → see `lanes/cad/findings/T-0305.md`
 - from T-0308: `demo/grow.json` (`frame_on`) and `demo/blueprint.json` (one label) edited here, because the page and the join check fail without the first. → see `lanes/cad/findings/T-0308.md`
+- from T-0310: the last frame now waits on the lid in the page; → see `lanes/cad/findings/T-0310.md`

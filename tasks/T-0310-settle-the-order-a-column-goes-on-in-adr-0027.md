@@ -3,13 +3,13 @@ id: T-0310
 title: Settle the order a column goes on, where ADR-0027 section 3 and the drawing disagree
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0171]
 needs: none
 outputs: [docs/decisions/ADR-0027-wall-grows-by-columns.md, demo/grow.json, lanes/cad/findings/T-0310.md]
-claimed_by:
+claimed_by: R-20261222-2208-worker-T-0310
 ---
 
 ## Goal
@@ -27,13 +27,13 @@ drawing and the blueprint say the same thing, so the guide (T-0172) and the owne
 
 ## Acceptance criteria
 
-- [ ] Either ADR-0027 gains an amendment with the order the drawing allows, or the frame or cap is redrawn so that the
+- [x] Either ADR-0027 gains an amendment with the order the drawing allows, or the frame or cap is redrawn so that the
       ADR's order is clear; the choice is a judgment call with its reason.
-- [ ] What holds the starter's top rail while its last frame is off is stated, and the frame's snap being undone once per
+- [x] What holds the starter's top rail while its last frame is off is stated, and the frame's snap being undone once per
       added column is either accepted with a reason or avoided. `mech` is told through Impacts.
-- [ ] The prop under the upper bin (step 4) is settled: used when a column is added, or not; `demo/grow.json` agrees.
-- [ ] `demo/grow.json` matches the decision; the `demo` / `build` and `collide` checks pass.
-- [ ] Evidence tags on every number that matters; finding written with Impacts (docs: T-0172), Proposed next tasks and
+- [x] The prop under the upper bin (step 4) is settled: used when a column is added, or not; `demo/grow.json` agrees.
+- [x] `demo/grow.json` matches the decision; the `demo` / `build` and `collide` checks pass.
+- [x] Evidence tags on every number that matters; finding written with Impacts (docs: T-0172), Proposed next tasks and
       Judgment calls (do not number calls yourself).
 
 ## Out of scope

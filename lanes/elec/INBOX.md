@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0142, T-0052 (review): `pi_reach.py` has no 457 mm row and an unstated X limit; `lift_current.py` searches codes Klipper never picks; the cable is Adafruit 1730; RECORD lines still say limits unread; ICD-02's supply row was corrected by the synthesizer (T-0159) → see `sync/runs/R-20261205-1809-synth.md`
 - from T-0149: the pump's continuous duty is `[assumed]`; the measurement goes on B-002 (T-0161) → see `lanes/app/findings/T-0149.md`
 - from T-0155: track motor rides the cart (lead in the track loop), a wall-end switch input, the cover loop through two contacts per joint, the jack in base 2 (T-0071 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0069: three tray seated switches, one input each (T-0071 amended) → see `lanes/mech/findings/T-0069.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0311: ICD-02 section 7 names `PI_SHELF`, `PI_STANDOFF`, `SENSOR_*` and `STRAPS` under the bases; → see `lanes/cad/findings/T-0311.md`
 - from T-0305: the lugs face the tower at X +91.3, z −3.3 to −13.5, y 233: `W14`'s wires start there → see `lanes/cad/findings/T-0305.md`
 - from T-0308: cut the **back** reeds' own leads to about 40 mm, not 60. → see `lanes/cad/findings/T-0308.md`
+- from T-0310: leave 30 mm of slack in the loop's wires where they go from the base into a joint frame's post, and do not glue them into the post: the frame moves 27 mm with its wires on → see `lanes/cad/findings/T-0310.md`

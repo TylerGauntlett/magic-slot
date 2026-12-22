@@ -217,7 +217,8 @@ fails the build if the grouping is not true of the drawing:
 Outside width 634 / 850 / 1,066 mm at two, three and four columns `[derived: wall.grows; ADR-0027 section 7]`. What
 the build checks (`assembly.unit_errors()`, `cad/tests/test_units.py`, each shown to fail when broken): nothing of a
 unit reaches left into the unit before it, and nothing reaches right by more than the seam tongue's 12 mm, so a
-column goes on and comes off sideways; an add-on is exactly its kit and nothing bought but rail and cover magnets
+column goes on and comes off sideways (the order: ADR-0027 Amendment 3, T-0310: the last joint frame waits on the lid
+beside it, the prop is used); an add-on is exactly its kit and nothing bought but rail and cover magnets
 stands in it (R15); **the cap moved 216 mm left onto the starter shares no volume with the starter** (the
 three-column drawing only ever shows it against an add-on); **a second add-on beside the first shares nothing with it
 but the first's standing leaf**, which folds under the next rail by design. The cart's wheels and the top follower
