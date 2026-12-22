@@ -3,13 +3,13 @@ id: T-0278
 title: Run the overhang scan over every printed piece and write the supports table the print plan needs
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/qa/overhang_scan.py, lanes/qa/supports.md, human/bench/B-006-base-joint.md, lanes/qa/findings/T-0273.md, lanes/qa/findings/T-0278.md]
-claimed_by:
+claimed_by: R-20261222-0658-worker-T-0278
 ---
 
 ## Goal
