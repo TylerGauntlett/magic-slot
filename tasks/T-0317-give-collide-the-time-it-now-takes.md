@@ -36,7 +36,7 @@ no geometry is not held by it, and the finding says which step grew and whether 
 - [x] A `collide` cancelled at the limit says so on the pull request, as `cad / build` does since T-0307; it still ends `cancelled`.
 - [x] If a step can be made faster without dropping a check (a cache, two workers, not sweeping twice), do it or propose it as a
       task for the owning lane; no check is removed.
-- [ ] `demo` passes on the pull request; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `demo` passes on the pull request; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
