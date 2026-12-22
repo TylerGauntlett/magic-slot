@@ -11,10 +11,12 @@ name: vision real
 on:
   pull_request:
     paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
+            "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
             ".github/workflows/vision-real.yml"]
   push:
     branches: [main]
     paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
+            "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml",   # test_icd06.py holds ICD-06 section 5 to these (T-0294)
             ".github/workflows/vision-real.yml"]
   workflow_dispatch:
 permissions:

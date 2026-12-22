@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0175: any change to `machine.cfg` re-runs `sim e2e` through real Klipper; a new parameter must be read as `params.X` in the macro's own body or the replay calls it unknown; `MEASURE_WALL` is reported as an unknown command until T-0169; T-0177's renumbering must change the twin and `machine.cfg` in one PR → see `lanes/sim/findings/T-0175.md`
 - from T-0087: the vacuum sensor becomes a SparkFun SEN-16476 at I2C 0x18 `[assumed]` if bom confirms; FAN1 into the regulator may need to be full on or off, not PWM (T-0194 answers) → see `docs/decisions/ADR-0019-*.md`
 - from T-0094: the lift's ±0.5 mm is a requirement after `SET_LEVEL_OFFSET` (ICD-03 section 6 d) and holds only with backlash under 0.23 mm; home is not budgeted yet (T-0198, with your T-0129) → see `lanes/mech/findings/T-0094.md`
 - from T-0159: starting lift `run_current` 0.337 A, not 0.31 (Klipper rounds 0.31 to 0.306 A, which still lifts at margin 1.31) (proposed, one line in `machine.cfg`; T-0122's worker if in reach) → see `lanes/elec/findings/T-0159.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0279: `GOTO_POCKET` 7 and 1 are accepted by machine.cfg and a following `TOUCH` probes where there is no floor. → see `lanes/sim/findings/T-0279.md`
 - from T-0288: TH-H6's mark now follows mech's relief and `MARGIN_WANTED`; → see `lanes/qa/findings/T-0288.md`
 - from T-0287: `RELIEF_BIN` and `BAND_Y` are untouched top-level literals. → see `lanes/mech/findings/T-0287.md`
+- from T-0294: `test_icd06.py` now fails on a changed folder, reserved name, pin name, index format, exit code or manifest field in `install.sh` or `versions.env`; → see `lanes/vision/findings/T-0294.md`

@@ -37,3 +37,7 @@ T-0185 (merged) made the index workflow safe to start by hand: publishing is off
 - The Pi fetching the release (T-0212)
 
 Created by R-20261210-1539-synth (2026-12-10).
+
+## Amended by the reviewer (R-20261222-1814-reviewer, 2026-12-22)
+
+- From T-0294 (merged): the release notes `vision-index.yml` writes say "the install fetches the newest release it can read"; it takes the pin in `versions.env`. Correct the text. `test_icd06.py` holds ICD-06 section 5 to this workflow's manifest fields and tag rule.

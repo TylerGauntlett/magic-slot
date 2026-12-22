@@ -28,6 +28,8 @@ Three merged tasks left lines for the bench pages: T-0208 added B-001 steps 7c a
 - [ ] `TH-` rows for A9 to A11, and A3 restated as 1.45 mm, all `[assumed]` and tied to ICD-06 section 1 and 1a
 - [ ] A bench step that times `FIRMWARE_RESTART` to `ready` on the real board, with a threshold against the service's 30 s wait
 - [ ] A bench step for the bin floor's temperature over the standing track motor after 30 min at 0.4 A, with its mark
+- [ ] B-002's supports note no longer tells Tyler to turn `pick_head_mount` over: the file prints wide face down since T-0312 (added on its
+      review). Say whether B-003's three overhang readings (steps 23 to 25) get `TH-` rows beside TH-C1 and TH-C2, or stay on the page
 - [ ] Both pages keep `Status: requested`; nothing is shown as awaiting approval; a tool the steps need that is not in the register (a thermometer is announced in T-0231) is named for bom in the finding
 - [ ] `python3 meta/board.py validate`, `python3 lanes/qa/release_checks.py` and `test_thresholds.py` pass
 - [ ] Every number that matters carries an evidence tag in one of the allowed forms
