@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40     # was 15: the build takes 11 to 15 min since 2026-12-10 and three runs that day were cancelled at the limit (R-20261210-2205-synth, C-969)
     steps:
+      - name: Note the start time and the runner's processor (runner speed differs by up to 1.8 times, T-0307)
+        run: |
+          echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+          echo "Runner: $(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p' | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           persist-credentials: false     # no job here writes; the token is not left in .git/config (T-0148)
@@ -68,3 +72,15 @@ jobs:
           name: blueprint
           path: cad/out/blueprint/
           if-no-files-found: error
+      - name: Say why a cancelled run is not a design defect (T-0307)
+        if: cancelled()     # also true when the job hits timeout-minutes; the job still ends `cancelled`, never green
+        run: |
+          mins=$(( ($(date +%s) - ${T0:-$(date +%s)}) / 60 ))
+          limit=$(sed -n 's/^    timeout-minutes: \([0-9]*\).*/\1/p' .github/workflows/cad.yml | head -1)
+          if [ "$mins" -ge "$(( ${limit:-999} - 1 ))" ]; then
+            msg="stopped at its ${limit} min time limit after ${mins} min. No check failed: re-run it with rerun-failed-jobs. If it happens twice, raise timeout-minutes in cad.yml."
+          else
+            msg="cancelled after ${mins} min, before its ${limit:-?} min limit: a newer push replaced it, or someone cancelled it. Read the newest run."
+          fi
+          echo "::error title=cad build cancelled, not failed::$msg"
+          echo "**Cancelled, not failed:** $msg" >> "$GITHUB_STEP_SUMMARY"
