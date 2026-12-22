@@ -3,13 +3,13 @@ id: T-0312
 title: Fix the print files B-001 and B-002 print first, and add a coupon that settles the overhang limits
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0278]
 needs: none
 outputs: [cad/parts/, cad/coupons/, cad/manifest.lock.json, lanes/qa/supports.md, human/bench/B-003-tolerance-coupon.md, lanes/cad/findings/T-0312.md]
-claimed_by:
+claimed_by: R-20261222-1508-worker-T-0312
 ---
 
 ## Goal
