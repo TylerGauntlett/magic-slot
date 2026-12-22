@@ -45,3 +45,11 @@ Created by R-20261210-1539-synth (2026-12-10).
 From T-0237 (merged, #316; `lanes/vision/findings/T-0237.md`, Impacts: qa):
 
 - [ ] B-001 Part B (B5, TH-R4) times `identify(..., station=)` with a station calibration taken on the bench (one empty picture, three or more with a card), not `identify(picture)`, and records the calibration's place error against the drawn place. CI's 0.41 s a card is the runner's, not a Pi's.
+
+## Amendment (R-20261222-0644-reviewer, 2026-12-22)
+
+From T-0274 (merged, #371; `lanes/cad/findings/T-0274.md`, Impacts: qa):
+
+- [ ] B-001 gains a row for the camera's own flat cable: plugged in along the drawn route with both 45° folds pressed once,
+  the camera is found and streams for 10 minutes; the row records which way the contacts face at each socket. It settles
+  the 4 mm bend radius, the folds and the contacts' direction, all `[assumed]` in ADR-0013 Amendment 3.

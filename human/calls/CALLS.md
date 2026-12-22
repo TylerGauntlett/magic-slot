@@ -1465,3 +1465,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1441** | Which growth is shown (T-0171) | Two columns to three, the wall cad draws | Three to four, with a copied column cad has not drawn in place | Waits for a four-column manifest |
 | **C-1442** | How much of the new column's check is shown (T-0171) | One bare-floor touch in each of the twelve pockets | The service's full calibration as well (`STATE_MACHINE.md` section 11), several minutes of small touches | Add `cal_touch` frames |
 | **C-1443** | Where the cap waits (T-0171) | Standing in front of its final place | Hidden while it is off | Two poses |
+| **C-1444** | Where the camera's cable turns forward (T-0274) | Beside the camera at its socket's height, over the floor | Curled back under the board and folded on the floor: better hidden, but the contacts reach the Pi the wrong way round | One constant and the leg list; reprint bin00 |
+| **C-1445** | Room for the cable's edge (T-0274) | Set the light rail's foot back 3.3 mm, floor to Z 26 | Move the camera, or a narrower fold too close to the socket | One cut in bin00 |
+| **C-1446** | The floor's guide rib (T-0274) | Removed: the cable no longer lies on the floor | Keep it as a marker | One box in bin00 |
+| **C-1447** | The two sharp folds (T-0274) | Allowed twice, pressed once, [assumed] until the bench tries them | Buy a ready-folded cable, or move the Pi to make room for a 4 mm roll | A register row, or the Pi's seat in base 1 |
+| **C-1448** | The cable's spare 51 mm (T-0274) | A loose loop in base 1, not drawn | A shorter 150 mm cable | One register row |
