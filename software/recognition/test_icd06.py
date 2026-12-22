@@ -1,5 +1,7 @@
 """ICD-06 section 2 held to the code (T-0181): the record's field names, and the failure rule. Section 1a's
-station calibration record held to `recog.StationCalibration` the same way (T-0237).
+station calibration record held to `recog.StationCalibration` the same way (T-0237). Section 5 held to the firmware
+install, its pins and the job that publishes the index (T-0294): text against text, nothing is installed here; what the
+install does is `release/firmware/test-install.sh`'s to test.
 
 Reads `docs/interfaces/ICD-06-vision.md` itself, so the document and `recog.RECORD_FIELDS` cannot drift apart.
 Drives one identification through the synthetic station camera (`simulation/camera`), a failing capture included.
@@ -220,3 +222,146 @@ def test_section_1a_asks_for_as_many_cards_as_the_code_does():
     words = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 9: "nine"}
     assert f"**{words[recog.CALIBRATION_CARDS]} or more** of a card held at the station\n(`recog.CALIBRATION_CARDS`)" \
         in ICD.read_text()
+
+
+# ---------------------------------------------------------------- section 5: the index on the Pi, and the install (T-0294)
+
+FIRMWARE = ROOT / "release" / "firmware"
+INSTALL = FIRMWARE / "install.sh"
+INDEX_WORKFLOW = ROOT / ".github" / "workflows" / "vision-index.yml"
+
+
+def _sec5():
+    return _section(ICD.read_text(), "### 5. The recognition index", "\n## ")
+
+
+def _rows(text):
+    """Every table row in `text` as its stripped cells."""
+    return [[c.strip() for c in line.strip().strip("|").split("|")] for line in text.splitlines()
+            if line.startswith("|") and not line.startswith("| ---")]
+
+
+def _row(first_cell):
+    found = [r for r in _rows(_sec5()) if r[0] == first_cell]
+    assert len(found) == 1, f"section 5 has {len(found)} rows called {first_cell!r}"
+    return found[0][1]
+
+
+def _install_code():
+    """install.sh without its comment lines."""
+    return "\n".join(x for x in INSTALL.read_text().splitlines() if not x.lstrip().startswith("#"))
+
+
+def _install_folders():
+    """The install's folder variables under ~/card-catalog, expanded: {"IDX": "~/card-catalog/index", ...}."""
+    out = {}
+    for name, value in re.findall(r'(?m)^([A-Z]+)="(\$(?:HOME|CC)[^"]*)"$', _install_code()):
+        value = value.replace("$HOME", "~").replace("$CC", out.get("CC", "$CC"))
+        if value.startswith("~/card-catalog"):
+            out[name] = value
+    return out
+
+
+def _pins():
+    return dict(re.findall(r"(?m)^([A-Z0-9_]+)=(.*)$", (FIRMWARE / "versions.env").read_text()))
+
+
+def test_section_5_names_the_folders_the_install_uses():
+    folders = _install_folders()
+    root = folders.pop("CC")
+    table = {r[1].strip("`"): r[0].strip("`").rstrip("/")
+             for r in _rows(_section(_sec5(), "#### Folders on the Pi", "\n#### ")) if r[0].startswith("`")}
+    assert f"**`{root}/`**" in _sec5()
+    assert table.pop("IDX/previous") == folders["IDX"] + "/previous" and '"$IDX/previous"' in _install_code()
+    assert table == folders                                   # both ways: none missing from either
+    for f in ("index.npz", "index.json"):
+        assert f'"$1/{f}"' in _install_code() and f"`{f}`" in _sec5()
+    # nowhere else does section 5 give a path under ~/card-catalog that the install does not have
+    named = {p.rstrip("/") for p in re.findall(r"`(~/card-catalog/[^`]*)`", _sec5())}
+    assert named <= {root, *folders.values(), folders["IDX"] + "/previous"}
+
+
+def test_section_5_lists_every_name_the_install_keeps_for_itself():
+    text = _section(_sec5(), "**Names the install keeps for itself**", "\n#### ").split("Whatever another program")[0]
+    documented = set(re.findall(r"`(\.[a-z-]+(?:\.[a-z]+)?)`", text))
+    assert documented == set(re.findall(r"\$CC/(\.[a-z-]+(?:\.[a-z]+)?)", _install_code()))
+
+
+def test_section_5_names_every_pin_and_the_formats_the_install_accepts():
+    pins, row, guide = _pins(), _row("The pin"), _row("The guide pages")
+    assert set(re.findall(r"`(INDEX_[A-Z0-9_]+)`", row)) == {k for k in pins if k.startswith("INDEX_")}
+    assert set(re.findall(r"`(GUIDE_[A-Z0-9_]+)`", guide)) == {k for k in pins if k.startswith("GUIDE_")}
+    required = re.search(r"for v in ([A-Z0-9_ ]+); do", _install_code())[1].split()
+    assert {k for k in required if k.startswith("INDEX_")} == {k for k in pins if k.startswith("INDEX_")}
+    assert f"**format {pins['INDEX_FORMAT']}, hash version {pins['INDEX_HASH_VERSION']}**" in row
+    assert re.fullmatch(r"index-\d{8}", pins["INDEX_TAG"])
+    assert f"`{pins['GUIDE_ASSET']}`" in guide
+    assert "`CARD_CATALOG_INDEX=pinned`" in _row("A re-run over an index that is not the pin")
+    assert '"${CARD_CATALOG_INDEX:-}" != pinned' in _install_code()
+
+
+def test_section_5_gives_every_way_the_install_ends():
+    table = {int(r[0]): r[1] for r in _rows(_section(_sec5(), "#### How the install ends", "\n#### ")) if r[0].isdigit()}
+    code = _install_code()
+    assert set(table) == {0} | {int(n) for n in re.findall(r"\bexit (\d+)", code)}
+    header = re.search(r"# Exit status: (.*?)\n#\n", INSTALL.read_text(), re.S)[1]
+    assert set(table) == {int(n) for n in re.findall(r"(?:^|; )(?:#\s*)?(\d) ", header.replace("\n# ", " "))}
+    # each code still ends the branch the table describes
+    assert re.search(r"die\(\) \{[^\n]*FAIL:[^\n]*exit 1; \}", code) and "`FAIL:`" in table[1]
+    two = code[:code.index("exit 2")].rsplit("if [ -n \"$unreached\" ]", 1)
+    assert len(two) == 2 and "$KDIR/.git" in two[1] and "$MDIR/.git" in two[1] and "Nothing was changed" in two[1]
+    assert set(re.findall(r"reach ([a-z.]+);", code)) == set(re.findall(r"`([a-z]+\.(?:com|org))`", table[2]))
+    three = code[:code.index("exit 3")].rsplit("if [ \"${#missed[@]}\" -gt 0 ]", 1)
+    assert len(three) == 2 and "NOT DONE:" in three[1] and "`NOT DONE:`" in table[3]
+    assert set(re.findall(r'missed\+=\("([a-z ]+):', code)) == {"index", "guide pages"}
+
+
+def _published_manifest_source():
+    text = INDEX_WORKFLOW.read_text()
+    return text[text.index("manifest = {"):text.index("json.dump(manifest")]
+
+
+def test_section_5_lists_the_manifest_fields_the_publish_job_writes():
+    src = _published_manifest_source()
+    nested = re.findall(r'"(?:audit|photos)": \{.*?\}', src, re.S)
+    top = src
+    for n in nested:
+        top = top.replace(n, n.split(":")[0] + ":")
+    fields = set(re.findall(r'"([a-z0-9_]+)":', top))
+    inner = {"key", "result"} | set(re.findall(r'"([a-z_]+)"', re.search(r"for k in \(([^)]*)\)", src)[1]))
+    documented = _row("Manifest `index.json`").split("A reader may rely")[0].replace("`index.npz`", "").replace("`AUDIT_KEY`", "")
+    assert set(re.findall(r"`([a-z0-9_]+)`", documented)) == fields | inner
+
+
+def test_section_5_names_the_manifest_fields_the_install_reads():
+    code = _install_code()
+    read = set(re.findall(r'\bj\.get\("([a-z_0-9]+)"', code)) | set(re.findall(r'\bd\["([a-z_0-9]+)"\]', code))
+    documented = _row("Manifest fields the Pi reads today").split("all by the install")[0]
+    assert set(re.findall(r"`([a-z_0-9]+)`", documented)) == read
+    assert "bulk_updated_at" in read
+
+
+def test_the_installed_release_follows_from_bulk_file_as_section_5_says():
+    name, tag = re.search(r"`(default-cards-[^`]+)` is `(index-\d+)`", _row("Which release is installed")).groups()
+    workflow = INDEX_WORKFLOW.read_text()
+    rule = re.search(r're\.search\(r"([^"]+)", stats\["bulk_file"\]\)', workflow)[1]
+    assert 'tag = "index-" + m.group(1)' in workflow
+    assert "index-" + re.search(rule, name)[1] == tag
+
+
+def test_section_5_cites_steps_and_functions_that_exist_and_no_line_numbers():
+    sec, install = _sec5(), INSTALL.read_text()
+    assert not re.search(r"\blines? \d", sec)
+    for fn in set(re.findall(r"`([a-z_]+)\(\)`", sec)):
+        assert re.search(rf"(?m)^{fn}\(\) \{{", install), fn
+    assert re.search(r"(?m)^# 0\. Network", install)
+    assert re.search(r"(?m)^# 6\. The recognition index", install)
+    assert re.search(r"(?m)^# 7\. The guide pages", install)
+    assert '"Photo gate' in INDEX_WORKFLOW.read_text()
+
+
+def test_every_duty_of_the_service_in_section_5_says_whether_it_is_built():
+    rows = [r for r in _rows(_section(_sec5(), "#### What the service must do", "\n#### ")) if r[0] != "Duty"]
+    assert len(rows) >= 5
+    for duty, _, state in rows:
+        assert re.match(r"(Not built: `[a-z]+`, (proposed|T-\d{4})|Built: )", state), duty
