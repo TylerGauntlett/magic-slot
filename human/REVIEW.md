@@ -95,7 +95,7 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. DEMOLINE
+`main` by the `demo` workflow. Its last run built and published the page with all seven merges (run 51042684061 at commit b296e24, 2026-12-22 about 11:30 UTC). This run could not open the page (the session's network refuses the address).
 
 **What changes on the page with these merges:** it opens with the starter alone and a column being added
 (T-0171); the eight cover sensors, their magnets and the wire channels are on it (T-0270); the camera's cable
