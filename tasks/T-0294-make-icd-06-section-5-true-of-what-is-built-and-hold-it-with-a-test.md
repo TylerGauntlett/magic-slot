@@ -3,7 +3,7 @@ id: T-0294
 title: Make ICD-06 section 5 true of what is built, say how the installed release is known, and hold its paths and pins with a test
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -23,11 +23,11 @@ ICD-06 section 5 can be frozen: every sentence is either true of `install.sh` as
 
 ## Acceptance criteria
 
-- [ ] Each point above is corrected in section 5, and the row on a re-run states T-0256's rule (newer kept, `=pinned`, `bulk_updated_at` named as a field the Pi reads).
-- [ ] Service duties that no code carries out yet are marked "not built" with the app task or proposal that owns them.
-- [ ] A test reads section 5's paths, pin names and exit codes and fails when `release/firmware/install.sh` or `versions.env` differ; the section cites functions or steps, not line numbers.
-- [ ] `docs/interfaces/README.md` says whether ICD-06 is still ready to freeze, and why.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Each point above is corrected in section 5, and the row on a re-run states T-0256's rule (newer kept, `=pinned`, `bulk_updated_at` named as a field the Pi reads).
+- [x] Service duties that no code carries out yet are marked "not built" with the app task or proposal that owns them.
+- [x] A test reads section 5's paths, pin names and exit codes and fails when `release/firmware/install.sh` or `versions.env` differ; the section cites functions or steps, not line numbers.
+- [x] `docs/interfaces/README.md` says whether ICD-06 is still ready to freeze, and why.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

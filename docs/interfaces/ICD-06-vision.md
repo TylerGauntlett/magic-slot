@@ -257,7 +257,10 @@ install. Any other name there is the service's to use (ICD-04 puts `photos/` the
 | 3 | Everything is in place except the index, the guide pages or both, which could not be had: no network, **or a download that failed with the network up** (a release or asset that is missing, a transfer that broke). One `NOT DONE:` line for each. An index that was already there still works |
 
 [measured: `install.sh` step 0, `die()`, `fetch_pinned()` and its last lines]; 1, 2 and 3 [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/51015949334, 2026-12-22]
-(3 there is the no-network case; a failed download with the network up is read from the code, not run)
+(3 there is the no-network case). 3 with the network up and a release that does not exist, the index in place left
+as it was [measured: steps 6 and 7 of `install.sh` run on their own, 2026-12-22, finding T-0294]. A called program's own
+status: `git` ends the run with 128 [measured: `git clone` of a missing repository under `set -e`, 2026-12-22]; 2 is
+`pip`'s status for an error it did not expect [measured: `pip._internal.cli.status_codes`, 2026-12-22]
 
 #### What the service must do
 
@@ -267,7 +270,7 @@ install. Any other name there is the service's to use (ICD-04 puts `photos/` the
 
 | Duty | Rule | State |
 | --- | --- | --- |
-| Read the index | At start, `index/index.npz` and `index/index.json`, opened by path. The manifest's `sha256` must be that `index.npz`'s, and its `format` and `hash_version` ones `recog` reads. If not, or with no index, **the service starts without recognition** and says there is no card data; it does not fail to start | Not built: `app`, proposed |
+| Read the index | At start, first settle a swap that was cut off, by the rule in "How a pair is swapped in". Then `index/index.npz` and `index/index.json`, opened by path. The manifest's `sha256` must be that `index.npz`'s, and its `format` and `hash_version` ones `recog` reads. If not, or with no index, **the service starts without recognition** and says there is no card data; it does not fail to start | Not built: `app`, proposed |
 | Say which release is installed | ICD-04 `/status` `version.index` is the tag worked out from `bulk_file` ("Which release is installed" above), read from the file each time the index is loaded, not remembered: a re-run of the install may have changed it. Empty with no index. The setup screen shows it with the date and `printings` | Not built: `app`, proposed |
 | Fetch nothing at its own install | The service's install assumes the firmware install ran first and downloads neither the index nor the guide pages | Not built: `app`, proposed |
 | Serve the guide pages | `guide/`, for the help link. With no `guide/index.html`, say the pages are not installed | Not built: `app`, proposed |
