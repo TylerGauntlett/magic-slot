@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0159: board standoffs at the four outer holes; about 19 N on the follower at the lowest lifting current with the 80/139 share (T-0179); amended into T-0186 → see `lanes/elec/findings/T-0159.md`
 - from T-0168: Amendment 3 is out of date in three places (lift plate top b − 10, drive box from y 196, cap ledge trimmed); the belt runs 0.38 mm past the tip line; nothing holds the tip idler on its pin; the lift plate passes through the cart plate envelope at the lowest pick; the motor mount needs a place (T-0203, after T-0180) → see `lanes/cad/findings/T-0168.md`
 - from T-0139: index row 11 is closed with ICD-01 listing the covers as its remainder (T-0198 amended) → see `lanes/sys/findings/T-0139.md`
 - from T-0122: the measured cost of the travel rule is 0.627 s mean on Klipper's clock against your 0.64 s → see `lanes/fw/findings/T-0122.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0171: lifting the last frame leaves the starter's top rail held by the tower socket and the first frame only, for as long as the bins go in; → see `lanes/demo/findings/T-0171.md`
 - from T-0285: M2.5 × 6 through the 4.5 mm reach motor mount leaves only 1.5 mm (about 3 threads) in the motor: read the mounting-hole depths of 11HS20-0674S and 17HS15-1504S1 and settle both screw lengths (proposed) → see `lanes/bom/findings/T-0285.md`
 - from T-0288: the bought cart plate is 3 mm and the bridge grips 6 mm. → see `lanes/qa/findings/T-0288.md`
+- from T-0311: the bases' rear pin is at y 106, z 50 (was 112, 45). → see `lanes/cad/findings/T-0311.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0060: the head is in the blueprint (141 instances of 61 parts, 54 meshes); place the cup, fitting, switch and spring from `pick_head.in_place()` / `bought_parts()` and animate the plunger (proposed); `demo/tests/test_assembly_page.py:190-191` types in the 3.0 mm plate and 2.0 mm set-back, and its union tolerance (0.2 mm) has no margin → see `lanes/cad/findings/T-0060.md`
 - from T-0087: the regulator is a named part (Mean Well DDR-15G-5) → see `docs/decisions/ADR-0019-*.md`
 - from T-0167: T-0171 now waits on T-0192 (the assembly as starter plus add-on); the bases gained a rack curb, nothing moves → see `lanes/cad/findings/T-0167.md`
 - from T-0144: the page draws the screen while its text says 'no screen'; a false 'display_cable in the beam band' line is on the blueprint: amended into **T-0145** (now ready); read the display's mechanical drawing through CI (proposed, in T-0145's amendment) → see `lanes/cad/findings/T-0144.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from the synthesizer (R-20261222-1112-synthesizer), review of T-0171 (proposed): a README picture of the column going on; a four-column replay of the growing wall (needs cad's `assembly.build(columns=n)`, itself proposed) → see `lanes/demo/findings/T-0171.md`
 - from T-0285: `demo/components.json` gains five exclusions (F-017 to F-021); → see `lanes/bom/findings/T-0285.md`
 - from T-0286: `cart-plate` is right at 3 mm. → see `lanes/mech/findings/T-0286.md`
+- from T-0311: two more pieces in the starter's bases, in `demo/cad_positions.json`; → see `lanes/cad/findings/T-0311.md`
