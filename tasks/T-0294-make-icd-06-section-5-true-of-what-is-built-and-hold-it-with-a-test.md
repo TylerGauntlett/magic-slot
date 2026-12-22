@@ -3,13 +3,13 @@ id: T-0294
 title: Make ICD-06 section 5 true of what is built, say how the installed release is known, and hold its paths and pins with a test
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-06-vision.md, docs/interfaces/README.md, software/recognition/test_icd06.py, lanes/vision/findings/T-0294.md]
-claimed_by:
+claimed_by: R-20261222-1700-worker-T-0294
 ---
 
 ## Goal
