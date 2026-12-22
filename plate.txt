@@ -1,0 +1,99 @@
+                  Handson Technology
+Datasheet
+
+
+      V-Slot Gantry Plate for 20mm Linear Profile
+Put some motion in your build with a precision milled gantry plate designed for any 20mm side of V-Slot
+Linear Rail. Precision milling gantry plate specially designed for any 20mm side of V-Slot linear guide
+profile. Fast assembly for motion systems application.
+
+
+
+
+SKU: MCH1534
+Brief Data:
+
+           Size: 65 x 65 mm (2.5 x 2.5”)
+           Thickness: 3mm (1/8").
+           V-Slot Profile: 2020 & 2040.
+           Material: 6061 – T5 Aluminum Alloy.
+           Finish: Brushed and anodized.
+           Color: Black
+           Ultimate tensile strength of at least 190 MPa (28,000 psi)
+           Weight: 110g.
+
+
+
+
+       1                                                                 www.handsontec.com
+Mechanical Dimension:
+Unit: mm
+
+
+
+
+Application Example:
+
+
+
+
+     2                  www.handsontec.com
+Construction:
+
+
+
+
+     3          www.handsontec.com
+4   www.handsontec.com
+                      Handsontec.                          com
+                         We have the parts for your ideas
+
+HandsOn Technology provides a multimedia and interactive platform for
+everyone interested in electronics. From beginner to diehard, from student
+to lecturer. Information, education, inspiration and entertainment. Analog
+and digital, practical and theoretical; software and hardware.
+
+
+         HandsOn Technology support Open Source Hardware (OSHW)
+         Development Platform.
+
+
+
+
+    Learn : Design : Share
+                   handsontec.com
+
+
+
+
+     5                                               www.handsontec.com
+The Face behind our product quality…
+In a world of constant change and continuous technological development, a new or replacement
+product is never far away – and they all need to be tested.
+Many vendors simply import and sell wihtout checks and this cannot be the ultimate interests of
+anyone, particularly the customer. Every part sell on Handsotec is fully tested. So when buying from
+Handsontec products range, you can be confident you’re getting outstanding quality and value.
+
+We keep adding the new parts so that you can get rolling on your next project.
+
+
+
+
+  Breakout Boards & Modules                  Connectors                  Electro-Mechanical Parts
+
+
+
+
+                                                                                                    P
+      Engineering Material              Mechanical Hardware              Electronics Components
+
+
+
+
+           Power Supply                Arduino Board & Shield               Tools & Accessory
+
+
+
+
+       6                                                                 www.handsontec.com
+

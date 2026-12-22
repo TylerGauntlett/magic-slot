@@ -1,0 +1,442 @@
+   Ultra Subminiature Basic Switch                                                                 D2F
+Subminiature Size Ideal for PCB
+Mounting (12.8×6.5×5.8 (W×H×D))
+■ Incorporating a snapping mechanism made with
+  two highly precise split springs that ensures a
+  long durability.
+■ Using Insertion molded terminals and a two-stage
+  bottom with different levels prevent flux penetra-
+  tion.
+■ Self-clinching PCB, right-angled, left-angled, and
+  solder terminals are available.
+■ Meets a wide range of applications, including
+  home appliances, audio equipment, office
+  machines, and communications equipment.
+RoHS Compliant
+
+
+Ordering Information
+■ Model Number Legend
+
+
+D2F-@@@@
+          1   2 3   4
+
+
+1. Ratings                                             4. Terminals
+   None: General loads                                    None: PCB terminals/straight terminals
+   01:        Micro loads (0.1 A at 30 VDC)               -T:    Self-clinching PCB terminals
+2. Maximum Operating Force                                -A:    Right-angled PCB terminals
+   None: 1.47 N {150 gf}                                  -A1:   Left-angled PCB terminals
+   F:         0.74 N {75 gf}                              -D3:   Solder terminals
+   Note:These values are for the pin plunger models.      -D:    Compact solder terminals
+3. Actuator
+   None: Pin plunger
+   L:         Hinge lever
+   L2:        Hinge roller lever
+   L3:        Simulated roller lever (R1.3)
+   L30:       Simulated roller lever (R2.5)
+
+
+
+
+                                                                                                         1
+D2F                                                                                                                                 D2F
+
+■ List of Models
+
+    Actuator            General loads                          General loads                                   Micro loads
+                      OF max. (see note)                  3A                     1A                               0.1 A
+                                                  General-purpose      Low operating force      General-purpose     Low operating force
+                                                   1.47 N {150 gf}       0.74 N {75 gf}          1.47 N {150 gf}      0.74 N {75 gf}
+                  PCB terminals                  D2F                   D2F-F                    D2F-01              D2F-01F
+Pin plunger
+                     Self-clinching terminals    D2F-T                 D2F-F-T                  D2F-01-T            D2F-01F-T
+                     Right-angled terminals      D2F-A                 D2F-F-A                  D2F-01-A            D2F-01F-A
+                     Left-angled terminals       D2F-A1                D2F-F-A1                 D2F-01-A1           D2F-01F-A1
+                  Solder terminals               D2F-D3                D2F-F-D3                 D2F-01-D3           D2F-01F-D3
+                     Compact solder terminals D2F-D                    D2F-F-D                  D2F-01-D            D2F-01F-D
+                  PCB terminals                  D2F-L                 D2F-FL                   D2F-01L             D2F-01FL
+Hinge lever
+                     Self-clinching terminals    D2F-L-T               D2F-FL-T                 D2F-01L-T           D2F-01FL-T
+                     Right-angled terminals      D2F-L-A               D2F-FL-A                 D2F-01L-A           D2F-01FL-A
+                     Left-angled terminals       D2F-L-A1              D2F-FL-A1                D2F-01L-A1          D2F-01FL-A1
+                  Solder terminals               D2F-L-D3              D2F-FL-D3                D2F-01L-D3          D2F-01FL-D3
+                     Compact solder terminals D2F-L-D                  D2F-FL-D                 D2F-01L-D           D2F-01FL-D
+                  PCB terminals                  D2F-L2                D2F-FL2                  D2F-01L2            D2F-01FL2
+Hinge roller
+lever                Self-clinching terminals    D2F-L2-T              D2F-FL2-T                D2F-01L2-T          D2F-01FL2-T
+                     Right-angled terminals      D2F-L2-A              D2F-FL2-A                D2F-01L2-A          D2F-01FL2-A
+                     Left-angled terminals       D2F-L2-A1             D2F-FL2-A1               D2F-01L2-A1         D2F-01FL2-A1
+                  Solder terminals               D2F-L2-D3             D2F-FL2-D3               D2F-01L2-D3         D2F-01FL2-D3
+                     Compact solder terminals D2F-L2-D                 D2F-FL2-D                D2F-01L2-D          D2F-01FL2-D
+                  PCB terminals                  D2F-L3                D2F-FL3                  D2F-01L3            D2F-01FL3
+Simulated
+roller lever         Self-clinching terminals    D2F-L3-T              D2F-FL3-T                D2F-01L3-T          D2F-01FL3-T
+(R1.3)
+                     Right-angled terminals      D2F-L3-A              D2F-FL3-A                D2F-01L3-A          D2F-01FL3-A
+                     Left-angled terminals       D2F-L3-A1             D2F-FL3-A1               D2F-01L3-A1         D2F-01FL3-A1
+                  Solder terminals               D2F-L3-D3             D2F-FL3-D3               D2F-01L3-D3         D2F-01FL3-D3
+                     Compact solder terminals D2F-L3-D                 D2F-FL3-D                D2F-01L3-D          D2F-01FL3-D
+Simulated         PCB terminals                  D2F-L30               D2F-FL30                 D2F-01L30           D2F-01FL30
+roller lever         Self-clinching terminals    D2F-L30-T             D2F-FL30-T               D2F-01L30-T         D2F-01FL30-T
+(R2.5)
+                     Right-angled terminals      D2F-L30-A             D2F-FL30-A               D2F-01L30-A         D2F-01FL30-A
+                     Left-angled terminals       D2F-L30-A1            D2F-FL30-A1              D2F-01L30-A1        D2F-01FL30-A1
+                  Solder terminals               D2F-L30-D3            D2F-FL30-D3              D2F-01L30-D3        D2F-01FL30-D3
+                     Compact solder terminals D2F-L30-D                D2F-FL30-D               D2F-01L30-D         D2F-01FL30-D
+
+Note:   The OF values shown in the table are for the pin plunger models.
+
+
+
+Specifications
+■ Ratings
+
+                  Item                                      D2F models                                      D2F-01 models
+                               OF max.       General-purpose           Low operating         General-purpose          Low operating
+                                              1.47N {150gf}             0.74N {75gf}          1.47N {150gf}            0.74N {75gf}
+                                                                                   Resistive load
+Rated voltage        125 VAC             3A                       1A                      ---
+                     30 VDC              2A                       0.5 A                   0.1 A
+
+Note:   1. Consult your OMRON sales representative before using the Switch with inductive or motor loads.
+        2. The ratings values apply under the following test conditions:
+           Ambient temperature: 20±2°C
+           Ambient humidity: 65±5%
+           Operating frequency: 30 operations/min
+
+
+
+
+2
+D2F                                                                                                                                       D2F
+
+■ Characteristics
+
+Operating speed                         1mm to 500 mm/s (pin plunger models)
+Operating frequency                     Mechanical:         200 operations/min max.
+                                        Electrical:         30 operations/min max.
+Insulation resistance                   100 MΩ min. (at 500 VDC)
+Contact resistance                      D2F models:    30 mΩ max.
+(initial value)                         D2F-F models: 50 mΩ max.
+                                        D2F-01 models: 100 mΩ max.
+Dielectric strength (see note 2)        600 VAC, 50/60 Hz for 1 min between terminals of the same polarity
+                                        1,500 VAC, 50/60 Hz for 1 min between current-carrying metal parts and ground, and between each
+                                        terminal and non-current-carrying metal part
+Vibration resistance                    Malfunction: 10 to 55 Hz, 1.5-mm double amplitude
+(see note 3)
+Shock resistance                        Destruction:        1,000 m/s2 {approx. 100G} max.
+(see note 3)
+                                        Malfunction:        300 m/s2 {approx. 30G} max.
+Durability (see note 4)                 Mechanical:         1,000,000 operations min. (60 operations/min)
+                                        Electrical:         30,000 operations min. (30 operations/min)
+Degree of protection                    IEC IP40
+Degree of protection against            Class I
+electric shock
+Proof tracking index (PTI)              175
+Ambient operating temperature –25°C to 65°C (at ambient humidity of 60% max.) (with no icing or condensation)
+Ambient operating humidity              85% max. (for 5°C to 35°C)
+Weight                                  Approx. 0.5 g (pin plunger models)
+
+Note:   1. The data given above are initial values.
+        2. The dielectric strength shown in the table indicates a value for models with a Separator.
+        3. For the pin plunger models, the values are at the free position and total travel position. For the lever models, they are at the total
+           travel position.
+        4. For testing conditions, consult your OMRON sales representative.
+
+■ Approved Standards                                                            ■ Contact Form
+Consult your OMRON sales representative for specific models
+with standard approvals.                                                                               SPDT
+UL1054 (File No. 41515)/
+CSA C22.2 No. 55 (LR21642)
+   Rated      D2F (general-     D2F (low oper-               D2F-01
+  voltage       purpose)         ating force)
+125 VAC      3A                 1A                    ---
+30 VDC       2A                 0.5 A                 0.1 A
+
+■ Contact Specifications
+
+            Item               D2F models           D2F-01 models
+Contact     Specification     Crossbar
+            Material          Silver alloy         Gold alloy
+            Gap (standard     0.25 mm
+            value)
+Minimum applicable load       100 mA               1 mA at 5 VDC
+(see note)                    at 5 VDC
+
+Note:   For more information on the minimum applicable load,
+        refer to Using Micro Loads on page 6.
+
+
+
+
+                                                                                                                                               3
+D2F                                                                                                                                                                        D2F
+
+
+Dimensions
+Note:            All units are in millimeters unless otherwise indicated.
+
+■ Terminals
+
+ PCB Terminals (Standard)                                                                           Self-clinching PCB Terminals
+
+
+
+
+                                      1.5                                                                                      1.5
+                                      3.5                                                                                                                       1.6±0.15
+                                                                                                                               3.4
+
+          3.15     6.5±0.1                                    0.4                                       3.15        6.5±0.1                                   1.5
+                                     0.9                                                                                      0.9      0.4±0.05
+             5.08    5.08                                                                                     5.08    5.08            1.25±0.15
+                                                          5.8±0.15                                                                                 5.8±0.15
+              12.8±0.15                                                                                        12.8±0.15
+
+
+
+    Right-angled PCB Terminals                                                                         Left-angled PCB Terminals
+
+
+
+
+                                       1.5                                                                                      1.5
+                                                                          2.6±0.2
+                                                                                                                                              2.6±0.2
+          3.15      6.5±0.1          0.9                                0.4                             3.15      6.5±0.1     0.9                        5.8±0.15
+                                                     5.8±0.15 3.1±0.2                                                                     0.4
+                 5.08    5.08                                                                                  5.08    5.08
+                                                                                                                                                  3.1±0.2
+                  12.8±0.15                                                                                     12.8±0.15
+
+
+ Solder Terminals
+                                                                                                       Compact Solder Terminals
+
+
+
+
+                                             1.5                                                                                    1.5 2.4
+    2                                      3.5
+                                                                                                            3.15                                   0.4
+                                                                                                                  6.5±0.1      1.6
+    0.5     3.15                      1.2                    0.4                                               5.08    5.08
+                     6.5±0.1                                                        Three, 0.8-dia. holes                                     5.8±0.15
+                                        2.2                                                                     12.8±0.15
+                  5.08     5.08                        5.8±0.15
+                   12.8±0.15
+
+
+
+                                  PCB Mounting Dimensions                                            ■ Mounting Holes
+                                  (Reference)
+                                                   2.54                                                                       Two , 2-dia. mounting holes
+
+
+
+
+                                                                                                                                        6.5±0.15
+                          5.8±0.15                                   2.54
+
+
+
+                                                               Three,
+                                            5.08±0.1           1.2 dia. holes
+
+                                                 12.8±0.15
+
+
+■ Dimensions and Operating Characteristics
+Note:            1. All units are in millimeters unless otherwise indicated.
+                 2. Unless otherwise specified, a tolerance of ±0.4 mm applies to all dimensions.
+                 3. The following illustrations and drawings are for D2F models with PCB terminals. Self-clinching, solder, and right-angled, left-
+                    angled terminals are omitted from the following drawings. Refer to page 4 for these terminals. When ordering, replace @ with
+                    the code for the terminal that you need.
+                 4. The operating characteristics are for operation in the A direction (                       ).
+
+
+
+
+4
+D2F                                                                                                                                                  D2F
+
+
+Pin Plunger Models                               12.7
+                                              1.2                                                                Model       D2F@            D2F-F@
+D2F@                                                                                                   5.7
+D2F-01@                                                                    PT +0.12                                         D2F-01@         D2F-01F@
+                                                       5.2                   20     dia. holes         2.9
+D2F-F@                 2.2+0.12
+                          0     dia.      A                                                                    OF max.   1.47 N {150 gf} 0.74 N {75 gf}
+D2F-01F@
+                                                                                                               RF min.   0.20 N {20 gf}   0.05 N {5 gf}
+                                                                              5    OP                          PT max.   0.5 mm
+                            2 +0.12
+                              0                                                                                OT min.   0.25 mm
+                                                                                   1.5
+
+                                                                                   3.5                         MD max.   0.12 mm
+                                                                                                               OP        5.5±0.3 mm
+                                                6.5±0.1                                                  0.4
+                              3.15                                        0.9
+                                             5.08    5.08
+                                              12.8±0.15                                             5.8±0.15
+
+
+
+
+Hinge Lever Models
+D2F-L@                                   12.8                                                                    Model      D2F-L@          D2F-FL@
+D2F-01L@                                                                                                                   D2F-01L@        D2F-01FL@
+                                               (10.8)            A                              3
+D2F-FL@                                t = 0.3 (see note)                                                      OF max.   0.78 N {80 gf}   0.25 N {25 gf}
+D2F-01FL@
+                                                                                                               RF min.   0.05 N {5 gf}    0.02 N {2 gf}
+                                                                           FP                                  OT min.   0.55 mm
+                                                                     OP
+                                                                                                               MD max.   0.5 mm
+                                                                                                               FP max.   10 mm
+                                                                                                               OP
+                                                                                                                         6.8±1.5 mm
+
+
+                                                        Note: Stainless-steel lever
+
+
+
+Hinge Roller Lever Models                    12.8                                                                Model      D2F-L2@         D2F-FL2@
+                                                             4
+D2F-L2@                                                                                                                    D2F-01L2@       D2F-01FL2@
+                                                                 A
+D2F-01L2@                                         (10)                4.8 dia. × 2.8 (Resin roller)
+D2F-FL2@                                                                                         (4.6)
+                                                                                                               OF max.   0.78 N {80 gf}   0.39 N {40 gf}
+D2F-01FL2@
+                                                                                                               RF min.   0.05 N {5 gf}    0.02 N {2 gf}
+                                             t = 0.3                                                           OT min.   0.55 mm
+                                             (see                         4
+                                             note)                                                             MD max.   0.5 mm
+                                                                                OP FP
+                                                                                                               FP max.   16.5 mm
+                                                                                                               OP        13±2 mm
+
+
+
+
+                                                                      Note: Stainless-steel lever
+
+
+Simulated Roller Lever Models (R1.3)
+                                                                                                                 Model     D2F-L3@         D2F-FL3@
+D2F-L3@                                   12.7
+D2F-01L3@                                                                                                                 D2F-01L3@       D2F-01FL3@
+                                          (7.5)          A
+D2F-FL3@                                                                          t = 0.3 (see note)           OF max.   0.78 N {80 gf}   0.39 N {40 gf}
+                                                              2.1
+D2F-01FL3@                              10                                                      3
+                                          1.3R                                                                 RF min.   0.05 N {5 gf}    0.02 N {2 gf}
+                                                                                                               OT min.   0.5 mm
+                                                                          OP FP                                MD max.   0.45 mm
+                                                                                                               FP max.   13 mm
+                                                                                                               OP        8.5±1.2 mm
+
+
+
+
+                                                             Note: Stainless-steel lever
+
+
+
+
+                                                                                                                                                           5
+D2F                                                                                                                                                     D2F
+
+
+Simulated Roller Lever Models (R2.5)
+                                                                                                             Model         D2F-L30@          D2F-FL30@
+D2F-L30@
+D2F-01L30@                                                                                                                D2F-01L30@        D2F-01FL30@
+D2F-FL30@                                                                                                 OF max.        0.54 N {55 gf}     0.3 N {31 gf}
+                                              12.7                              t=0.3 (see note)
+D2F-01FL30@
+                                                      3.3   R2.5 A              5.7                       RF min.        0.04 N {4 gf}      0.02 N {2 gf}
+                                                                                 3                        OT min.        0.5 mm
+                                                                                                          MD max.        0.5 mm
+                                                                      FP                                  FP max.        12.6 mm
+                                                                 OP
+                                                                                                          OP             9.5±1.0 mm
+
+
+
+
+                                                            Note: Stainless-steel lever
+
+
+
+
+Precautions
+Refer to General Information.
+
+■ Cautions
+
+Terminal Connection                                                         Using Micro Loads
+When soldering a lead wire to the terminal, first insert the lead           Using a model for ordinary loads to open or close the contact of a
+wire conductor into the terminal hole and then perform soldering.           micro load circuit may result in faulty contact. Use models that
+Make sure that the capacity of the soldering iron is 30 W maxi-             operate in the following range. However, even when using micro
+mum and that the temperature of the soldering iron tip is approxi-          load models within the operating range shown below, if inrush
+mately 300°C. (350°C maximum.) Complete the soldering within                current occurs when the contact is opened or closed, it may
+3 s.                                                                        increase contact wear and so decrease durability. Therefore,
+                                                                            insert a contact protection circuit where necessary.
+Using a switch with improper soldering may result in abnormal
+heating, possibly resulting in burn.                                        The minimum applicable load is the N-level reference value. This
+                                                                            value indicates the malfunction reference level for the reliability
+Applying a soldering iron for more than 3 s or using one that is
+rated at more than 30 W may deteriorate the switch characteris-             level of 60% (λ 60). The equation, λ 60 = 0.5×10–6/operations
+tics.                                                                       indicates that the estimated malfunction rate is less than 1/
+                                                                            2,000,000 operations with a reliability level of 60%.
+When using automatic soldering baths, we recommend soldering
+at 260±5°C within 5 seconds. Make sure that the liquid surface of
+                                                                                      Voltage (V)
+
+
+
+
+the solder does not flow over the edge of the board.
+
+■ Correct Use
+
+Mounting
+Turn OFF the power supply before mounting or removing the
+                                                                                                                                         Operating
+Switch, wiring, or performing maintenance or inspection. Failure                                                 Operating range         range for
+to do so may result in electric shock or burning.                                                                for micro load          general-load
+                                                                                                                 models D2F-01           models
+Use M2 mounting screws with plane washers or spring washers                                                                              D2F
+to securely mount the Switch. Tighten the screws to a torque of
+0.08 to 0.1 N·m {0.8 to 1 kgf·cm}.
+Mount the Switch onto a flat surface. Mounting on an uneven sur-                                    Inoperable
+                                                                                                    range
+face may cause deformation of the Switch, resulting in faulty oper-
+ation or breakage in the housing.
+
+
+
+                                                                                                                                    Current (mA)
+
+
+
+
+                 ALL DIMENSIONS SHOWN ARE IN MILLIMETERS.
+                 To convert millimeters into inches, multiply by 0.03937. To convert grams into ounces, multiply by 0.03527.
+
+
+
+Cat. No. B036-E1-08
+
+
+
+
+6
+
