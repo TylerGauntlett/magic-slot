@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0180: (proposed) draw the cap's leaf, stop face and bumper and the switch web with its M2 slots; T-0191's saddle goes; `cad/parts/mast_cap.py:5` still says 1.98 to 3.14 N (1.93 to 3.14); the stop face and bumper have no Y/Z place in ICD-01 section 6 and the leaf overlaps the switch web by 1.1 mm in Y → see `lanes/mech/findings/T-0180.md`
 - from T-0210: bins must sit within ±2.5 mm and ±0.3° of drawn for calibration's ±3.0 mm limit to hold → see `lanes/fw/findings/T-0210.md`
 - from T-0151 (rework): the tray switch's pocket and lug shaft in `bin_shell.py` were cut around a D2F body the sheet does not support (lugs 1.6 × 0.4 in x, y; lever 12.8 mm); T-0151's rework re-seats them → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`
 - from T-0151: `bin_shell_io` and `bin_plug` changed for the read D2F (plug 13.2 to 14.35 mm; shaft ±6.18); T-0190 owns the lift nut's accepted conflict now; `seated_switch()` has a 0.3 mm nose-on-lever overlap to solve after mech redoes part 14 (proposed) → see `lanes/demo/findings/T-0151.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0287: nothing to change in the lintel. → see `lanes/mech/findings/T-0287.md`
 - from T-0290: T-0322 draws the plain nut and empties `ACCEPTED`. → see `lanes/mech/findings/T-0290.md`
 - from T-0296: T-0310 settles only the order for adding a column. → see `lanes/docs/findings/T-0296.md`
+- from T-0297: the tower socket's rear pad stands 0.5 mm behind the rail, so the rail's tower end is held by nothing until it has moved back that far. → see `lanes/mech/findings/T-0297.md`

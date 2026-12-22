@@ -3,13 +3,13 @@ id: T-0299
 title: Pin the guide pages release in the install, write the one-minute wait into the firmware README, and zero wall_travel when a cover opens
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/versions.env, release/firmware/install.sh, release/firmware/README.md, simulation/klipper/config/machine.cfg, lanes/fw/findings/T-0299.md]
-claimed_by:
+claimed_by: R-20261222-1912-worker-T-0299
 ---
 
 ## Goal

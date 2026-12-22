@@ -15,7 +15,7 @@
 #     INDEX_TAG, both checked against versions.env; the one it replaces is kept in ~/card-catalog/index/previous (T-0212);
 #     an installed index newer than INDEX_TAG (the service's "Check for an update") is kept and said (T-0256)
 #   - the guide pages (lanes/docs/RECORD.md decision 4) in ~/card-catalog/guide, from the release GUIDE_TAG, for the
-#     service's help link; while versions.env names no guide release (none is built yet) this step says so and skips
+#     service's help link; if versions.env names no guide release (GUIDE_TAG empty) this step says so and skips
 # Every version comes from versions.env and nothing else. Updates are off: Moonraker's update manager is not
 # configured, the index is never fetched newer than INDEX_TAG, and a version changes only when versions.env changes
 # and this script runs again. (A newer index on the user's say is the service's "Check for an update", not this.)
@@ -492,7 +492,7 @@ fi
 # swapped in the same way as the index ($CC/.guide.new, .guide.ready, .guide.old); the pages replaced are not kept.
 finish_swap "guide pages" "$GUIDE" "$CC/.guide.new" "$CC/.guide.old" "$CC/.guide.ready"
 if [ -z "${GUIDE_TAG:-}" ]; then
-  say "guide pages: none published yet (versions.env sets no GUIDE_TAG); the help link has no pages to open"
+  say "guide pages: none pinned (versions.env sets no GUIDE_TAG); the help link has no pages to open"
 elif [ -f "$GUIDE/.release" ] && [ "$(cat "$GUIDE/.release")" = "$GUIDE_TAG $GUIDE_SHA256" ]; then
   say "guide pages: unchanged ($GUIDE_TAG)"
 else

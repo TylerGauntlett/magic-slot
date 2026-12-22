@@ -34,3 +34,13 @@ centre. Calibration stores that offset and nothing checks that it is used, becau
 - Refusing `GOTO_POCKET` 7 and 1 (T-0313)
 
 Created by R-20261222-0802-reviewer (2026-12-22) from T-0279's review.
+
+## Amended by the reviewer (R-20261222-2007-reviewer, 2026-12-22)
+
+From T-0298 (merged), the same twin file and the same kind of gap (where the head is):
+
+- [ ] When the cover loop opens, the twin keeps the head's physical place (`_open_cover_now` sets `at` to None today; ICD-03
+      section 4 says the head holds there), so a `GRIP` or `RELEASE` sent next does what the machine would do. The exception for
+      this in `test_covers_lifted_at_random_drop_nothing_and_lose_nothing` (`software/service/test_pickplace.py`) is dropped.
+- [ ] The cover loop row of `simulation/e2e/coverage.py` says the service also reads the loop (`cover_open`, since T-0298);
+      `COVERAGE.md` is regenerated.
