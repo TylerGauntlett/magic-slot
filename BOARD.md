@@ -23,12 +23,9 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0192` [cad] P1 — Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline
-- `T-0291` [app] P1 — Settle nothing wrongly when a re-verify stops: the card in flight after a jam or a restart, and tests that hold the floor match
-- `T-0254` [cad] P2 — Seat both D2F switches as the datasheet reads: the Z home case and the tray nose
-- `T-0268` [app] P2 — Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures
-- `T-0270` [cad] P2 — Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
-- `T-0271` [demo] P2 — Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
+- `T-0270` [cad] P1 — Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
+- `T-0171` [demo] P1 — Show the starter, a column being pushed on, the rails and rack meeting, and the count changing
+- `T-0307` [qa] P1 — Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red
 - `T-0274` [cad] P2 — Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid
 - `T-0278` [qa] P2 — Run the overhang scan over every printed piece and write the supports table the print plan needs
 - `T-0279` [sim] P2 — Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally
@@ -43,9 +40,13 @@ Gates ticked: G0, G1
 - `T-0294` [vision] P2 — Make ICD-06 section 5 true of what is built, say how the installed release is known, and hold its paths and pins with a test
 - `T-0295` [app] P2 — Take, store and retake vision's station calibration in the service, and refuse to file at the station without one
 - `T-0296` [docs] P2 — Rewrite the assembly guide's top rail steps for the cut rail on the frames' ribs and the cap with no socket
+- `T-0298` [app] P2 — Build the cover loop of STATE_MACHINE section 12 into the service, with the right cause when a cover stays open in mid-carry
 - `T-0299` [fw] P2 — Pin the guide pages release in the install, write the one-minute wait into the firmware README, and zero wall_travel when a cover opens
+- `T-0304` [sim] P2 — Assert in the collision sweep that the cart and the top follower cross every rail joint
+- `T-0305` [cad] P2 — Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
+- `T-0172` [docs] P3 — Write "Adding a column" in the user guide
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
 - `T-0186` [mech] P3 — Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions
 - `T-0196` [sim] P3 — Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
@@ -229,8 +230,8 @@ Gates ticked: G0, G1
 | [T-0168](tasks/T-0168-draw-the-reach-guide-and-drive.md) | cad | done |  | Draw the reach guide and drive of ADR-0016 Amendment 3 and replace the reach envelope |
 | [T-0169](tasks/T-0169-drive-the-track-by-rack-and-measure-the-wall.md) | fw | done |  | Drive the track by the rack and add MEASURE_WALL: rotation distance, limits for four columns, faults, ICD-03 |
 | [T-0170](tasks/T-0170-let-the-service-find-and-use-columns.md) | app | done |  | Let the service count the columns and use them: new, missing and emptied columns, numbering and capacity |
-| [T-0171](tasks/T-0171-show-a-column-joining-in-the-demo.md) | demo | todo | waits on T-0192 | Show the starter, a column being pushed on, the rails and rack meeting, and the count changing |
-| [T-0172](tasks/T-0172-write-adding-a-column-in-the-user-guide.md) | docs | todo | waits on T-0192 | Write "Adding a column" in the user guide |
+| [T-0171](tasks/T-0171-show-a-column-joining-in-the-demo.md) | demo | ready |  | Show the starter, a column being pushed on, the rails and rack meeting, and the count changing |
+| [T-0172](tasks/T-0172-write-adding-a-column-in-the-user-guide.md) | docs | ready |  | Write "Adding a column" in the user guide |
 | [T-0173](tasks/T-0173-point-three-older-decisions-at-adr-0027-and-name-the-new-checks.md) | sys | ready |  | Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol |
 | [T-0174](tasks/T-0174-deliver-the-right-card-after-a-double.md) | app | done |  | Make the retrieve job deliver the right card after a double pick, and take the three expected failures out of the end-to-end suite |
 | [T-0175](tasks/T-0175-put-klipper-into-the-end-to-end-check.md) | sim | done |  | Put Klipper into the end-to-end check: replay the suite's command stream through real Klipper and fail on any refused command |
@@ -250,7 +251,7 @@ Gates ticked: G0, G1
 | [T-0189](tasks/T-0189-put-the-rack-backlash-into-icd-01-and-the-section-check.md) | mech | done |  | Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62 |
 | [T-0190](tasks/T-0190-draw-the-retriever-with-the-track-motor-and-pinion.md) | cad | done |  | Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107 |
 | [T-0191](tasks/T-0191-draw-the-end-cap-with-rack-stub-and-striker-and-the-tower-base.md) | cad | done |  | Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat |
-| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | ready |  | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
+| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | done |  | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
 | [T-0193](tasks/T-0193-match-an-exact-reading-against-name-only-cards.md) | app | done |  | Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess |
 | [T-0194](tasks/T-0194-close-the-open-points-of-the-wiring-design.md) | elec | done |  | Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count |
 | [T-0195](tasks/T-0195-agree-refusals-on-real-streams-and-catch-unknown-commands-in-the-replay.md) | sim | done |  | Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro |
@@ -312,7 +313,7 @@ Gates ticked: G0, G1
 | [T-0251](tasks/T-0251-draw-the-joint-frame-and-narrow-the-lids-and-back-covers.md) | cad | done |  | Draw the joint frame and narrow the lids and back covers to fit between its ribs |
 | [T-0252](tasks/T-0252-cut-the-top-rail-into-pieces-and-take-the-caps-sockets-away.md) | cad | done |  | Cut the top rail into 543 + 216 mm pieces on the frames' ribs and take the cap's two sockets away |
 | [T-0253](tasks/T-0253-draw-the-lifts-stop-tab-and-the-lead-ins-along-the-z-home-line.md) | cad | done |  | Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line |
-| [T-0254](tasks/T-0254-seat-both-d2f-switches-as-the-datasheet-reads.md) | cad | ready |  | Seat both D2F switches as the datasheet reads: the Z home case and the tray nose |
+| [T-0254](tasks/T-0254-seat-both-d2f-switches-as-the-datasheet-reads.md) | cad | done |  | Seat both D2F switches as the datasheet reads: the Z home case and the tray nose |
 | [T-0255](tasks/T-0255-close-what-review-left-in-the-z-home-ride-and-resize-the-wall-end-leaf.md) | mech | done |  | Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read |
 | [T-0256](tasks/T-0256-close-the-install-scripts-review-defects.md) | fw | done |  | Close the install script's review defects: the archive check, a re-run over a newer index, and the swap |
 | [T-0257](tasks/T-0257-close-what-review-left-in-the-assembly-guide.md) | docs | done |  | Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check |
@@ -326,10 +327,10 @@ Gates ticked: G0, G1
 | [T-0265](tasks/T-0265-close-what-review-left-in-the-services-calibration.md) | app | done |  | Make ICD-05 3.11 say what the service keeps for a floor, write the level record when it is sent, and test the calibration job's stop and fault paths |
 | [T-0266](tasks/T-0266-close-what-review-left-in-the-parts-register.md) | bom | done |  | Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price |
 | [T-0267](tasks/T-0267-close-what-review-left-in-the-setup-and-user-guides.md) | docs | done |  | Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries |
-| [T-0268](tasks/T-0268-close-what-review-left-in-the-floor-rule-and-tighten-column-no.md) | app | ready |  | Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures |
+| [T-0268](tasks/T-0268-close-what-review-left-in-the-floor-rule-and-tighten-column-no.md) | app | done |  | Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures |
 | [T-0269](tasks/T-0269-route-the-stations-camera-cable-where-the-decision-puts-it.md) | cad | done |  | Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses |
 | [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | ready |  | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
-| [T-0271](tasks/T-0271-clear-the-false-path-notes-and-the-stale-cap-words-on-the-page.md) | demo | ready |  | Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page |
+| [T-0271](tasks/T-0271-clear-the-false-path-notes-and-the-stale-cap-words-on-the-page.md) | demo | done |  | Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page |
 | [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | done |  | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
 | [T-0273](tasks/T-0273-close-what-review-left-in-b-006.md) | qa | done |  | Close what review left in bench request B-006 before Tyler prints from it |
 | [T-0274](tasks/T-0274-draw-the-camera-cable-as-a-part.md) | cad | ready |  | Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid |
@@ -349,19 +350,23 @@ Gates ticked: G0, G1
 | [T-0288](tasks/T-0288-bring-b-002-and-the-thresholds-to-three-merges.md) | qa | ready |  | Bring the pick-rig bench page and the thresholds to three merges: the cover loop's 14 mm, the 12 mm/s home ceiling and the bought cart plate |
 | [T-0289](tasks/T-0289-make-the-post-wire-count-reproduce-and-hold-the-channel-sizes.md) | elec | ready |  | Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report |
 | [T-0290](tasks/T-0290-fit-the-lift-nut-in-its-room-along-the-screw.md) | mech | ready |  | Fit the lift's T8 nut in the room the drawn retriever leaves along the screw, and clear the accepted lift-nut conflict |
-| [T-0291](tasks/T-0291-settle-nothing-wrongly-when-a-re-verify-stops.md) | app | ready |  | Settle nothing wrongly when a re-verify stops: the card in flight after a jam or a restart, and tests that hold the floor match |
+| [T-0291](tasks/T-0291-settle-nothing-wrongly-when-a-re-verify-stops.md) | app | done |  | Settle nothing wrongly when a re-verify stops: the card in flight after a jam or a restart, and tests that hold the floor match |
 | [T-0292](tasks/T-0292-write-the-cart-bridge-mast-and-reach-motor-mount-steps.md) | docs | todo | waits on T-0286 | Write the assembly guide's steps for the cart bridge, the mast and the reach motor mount as drawn, and close what review left in its tags |
 | [T-0293](tasks/T-0293-close-what-review-left-in-icd-03-section-6.md) | fw | ready |  | Close what review left in ICD-03 section 6: the last column's +X wall, Restore, the times, and a check that holds its figures to the code |
 | [T-0294](tasks/T-0294-make-icd-06-section-5-true-of-what-is-built-and-hold-it-with-a-test.md) | vision | ready |  | Make ICD-06 section 5 true of what is built, say how the installed release is known, and hold its paths and pins with a test |
 | [T-0295](tasks/T-0295-take-store-and-retake-the-station-calibration.md) | app | ready |  | Take, store and retake vision's station calibration in the service, and refuse to file at the station without one |
 | [T-0296](tasks/T-0296-rewrite-the-top-rail-steps-for-the-cut-rail-and-the-frames-ribs.md) | docs | ready |  | Rewrite the assembly guide's top rail steps for the cut rail on the frames' ribs and the cap with no socket |
 | [T-0297](tasks/T-0297-bring-icd-01-and-the-section-check-to-the-cut-top-rail-and-the-z-home-lead-in.md) | mech | todo | waits on T-0287 | Bring ICD-01 and the section check to the cut top rail on the frames' ribs and the 4.7 mm Z home lead-in |
-| [T-0298](tasks/T-0298-build-the-cover-loop-of-section-12-into-the-service.md) | app | todo | waits on T-0291 | Build the cover loop of STATE_MACHINE section 12 into the service, with the right cause when a cover stays open in mid-carry |
+| [T-0298](tasks/T-0298-build-the-cover-loop-of-section-12-into-the-service.md) | app | ready |  | Build the cover loop of STATE_MACHINE section 12 into the service, with the right cause when a cover stays open in mid-carry |
 | [T-0299](tasks/T-0299-pin-the-guide-pages-release-in-the-install-and-two-small-firmware-leftovers.md) | fw | ready |  | Pin the guide pages release in the install, write the one-minute wait into the firmware README, and zero wall_travel when a cover opens |
 | [T-0300](tasks/T-0300-say-how-the-pis-cables-and-plugs-are-reached-with-the-machine-closed.md) | elec | ready |  | Say how the Pi–board USB cable, the Pi's sensor plugs and the microSD slot are reached with the machine closed, and whether the board's light can be seen |
 | [T-0301](tasks/T-0301-write-what-four-merges-left-for-the-guides.md) | docs | ready |  | Write what four merges left for the guides: a decklist brings any printing, the stop tab's setting step, the first-power check and the 0.15 mm feeler |
 | [T-0302](tasks/T-0302-answer-the-manuals-three-app-questions.md) | app | ready |  | Answer the manual's three app questions: Stop now's hold time, the restart for a recurring recovery_failed, and the link_lost wording |
 | [T-0303](tasks/T-0303-publish-the-guide-pages-beside-the-demo.md) | demo | ready |  | Publish the built guide pages beside the 3D demo on GitHub Pages |
+| [T-0304](tasks/T-0304-assert-the-retriever-crosses-every-rail-joint-in-the-sweep.md) | sim | ready |  | Assert in the collision sweep that the cart and the top follower cross every rail joint |
+| [T-0305](tasks/T-0305-draw-the-carts-wall-end-switch-and-its-web.md) | cad | ready |  | Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker |
+| [T-0306](tasks/T-0306-resume-a-stopped-re-verify-onto-its-own-hold.md) | app | todo | waits on T-0298 | Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle |
+| [T-0307](tasks/T-0307-give-cad-build-the-time-it-takes-and-say-why-it-slowed.md) | qa | ready |  | Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red |
 
 ## F2
 

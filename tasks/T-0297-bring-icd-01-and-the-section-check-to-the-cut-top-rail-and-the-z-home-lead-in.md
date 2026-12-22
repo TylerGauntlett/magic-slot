@@ -47,3 +47,8 @@ contradicts the drawing.
 - Redrawing anything (cad). The seam step and frame shrink (B-006, physical).
 
 Created by R-20261214-1504-synth (2026-12-14).
+
+## Amendment (R-20261222-0510-synth, 2026-12-22)
+
+- **From T-0254 (#359, merged):** ADR-0016 Amendment 4 (about lines 751 to 782) still says M2 × 6 noses and a 0.25 mm feeler; the drawing, F-010 and the guide say M2 × 8 and 0.15 mm, and the Z home case sits 1.75 mm higher with its hinge at the rear. Correct the amendment's text to the drawing (cite `cad/tests/test_d2f_seats.py`), and retire the `T0180_*` wall-end names in `lanes/mech/section_check.py` for the cap's leaf as drawn (1.8 mm at 69.5).
+- [ ] ADR-0016 Amendment 4 agrees with `cad/bought/d2f.py` and `cad/parts/beam_root.py`; mech's hinge reading (0.7 to 1.0 up) against cad's 1.25 is stated once, with which bench step of B-002 stage 2 settles it.
