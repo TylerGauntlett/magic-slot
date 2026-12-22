@@ -298,7 +298,7 @@ def frame(in_place=False):
     rx, ry = CARD[0] / 2 + CARD_FIT, CARD[1] / 2 + CARD_FIT     # the card's recess
     p = _plate(rx, ry)
     # fill the window below the card plane, hang the sleeve, then open the mouth from the card plane down
-    p += box(-gx - 0.5, gx + 0.5, -gy - 0.5, gy + 0.5, WALL_TOP, CARD_Z + 0.01)
+    p += box(-gx - 0.5, gx + 0.5, -gy - 0.5, gy + 0.5, WALL_TOP, CARD_Z)   # to the card plane, not past it: 0.01 over left a skin (T-0312)
     p += box(-OPEN_X - SLEEVE_WALL, OPEN_X + SLEEVE_WALL, -OPEN_Y - SLEEVE_WALL, OPEN_Y + SLEEVE_WALL, LEVEL1_Z, WALL_TOP + 0.01)
     p -= box(-gx, gx, -gy, gy, MOUTH_Z, CARD_Z)                 # the 2 mm under the card, open to the mouth
     lead = loft([Pos(0, 0, THROAT_Z) * Rectangle(2 * OPEN_X, 2 * OPEN_Y),
@@ -312,7 +312,24 @@ def frame(in_place=False):
         for cy in (-1, 1):
             pts = [(cx * gx, cy * gy), (cx * gx, cy * (h - gx)), (cx * (h - gy), cy * gy)]
             p += Pos(0, 0, MOUTH_Z - 0.01) * extrude(Polygon(*_ccw(pts), align=None), CARD_Z - MOUTH_Z + 0.01)
+    mouth_check(p)
     return p if in_place else _print_pose(p)
+
+
+def mouth_check(rest):
+    """The camera sees the whole card through the rest in place, corner tabs apart: no plastic anywhere in the opening. Until
+    T-0312 a 0.01 mm skin closed it at the card plane, too thin to see on a picture of the part."""
+    rx, ry = min(OPEN_X, CARD[0] / 2 + CARD_FIT), min(OPEN_Y, CARD[1] / 2 + CARD_FIT)
+    clear = box(-rx, rx, -ry, ry, LEVEL1_Z - 1, WALL_TOP + PLATE_T + 1)
+    h = CARD[0] / 2 + CARD[1] / 2 - TAB_LEG - 0.01               # the tabs' slanted edge, 0.01 to spare
+    for cx in (-1, 1):
+        for cy in (-1, 1):
+            pts = [(cx * (rx + 1), cy * (ry + 1)), (cx * (rx + 1), cy * (h - rx - 1)), (cx * (h - ry - 1), cy * (ry + 1))]
+            clear -= Pos(0, 0, LEVEL1_Z - 2) * extrude(Polygon(*_ccw(pts), align=None), WALL_TOP + PLATE_T + 4 - LEVEL1_Z)
+    left = rest & clear
+    stray = sum(s.volume for s in left.solids()) if left else 0.0
+    if stray > 0.1:
+        raise AssertionError(f"photo_station_frame: {stray:.1f} mm3 of plastic stands in the card's mouth")
 
 
 def frame_wide(in_place=False):

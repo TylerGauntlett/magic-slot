@@ -55,3 +55,10 @@ Review of T-0256 (`sync/runs/R-20261213-1623-synth.md`) adds:
 - [ ] Near line 341: the ready marker is written in place; a kill between create and write loses the "where it went" line. Write to a temporary file and rename.
 - [ ] Near line 97: clones present, venvs missing and pypi.org down ends in a raw pip error, not exit 2.
 - [ ] A kill-point test for the guide swap; `t0212_accepts` no longer depends on SIGPIPE timing.
+
+## Amended by the reviewer (R-20261222-1814-reviewer, 2026-12-22)
+
+From T-0294 (merged):
+
+- [ ] A program the install calls that fails (`git`, `apt-get`, `pip`) ends it with that program's status and no `FAIL:` line; `pip` can end with 2, the status that promises nothing was changed. End with status 1 and a `FAIL:` line (an ERR trap), test it, and correct ICD-06 section 5 "How the install ends" in the same pull request.
+- `software/recognition/test_icd06.py` holds ICD-06 section 5 to `install.sh` and `versions.env`: a renamed folder, pin, exit code or reserved name needs the ICD edited too.

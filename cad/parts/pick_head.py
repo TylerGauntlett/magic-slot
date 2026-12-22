@@ -35,7 +35,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Axis, Box, Cylinder, Pos, Rot, Sphere
+from build123d import Align, Axis, Box, Cylinder, GeomType, Pos, Rot, Sphere
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):                     # cad/parts, and cad/ for the bought-part models
@@ -535,6 +535,8 @@ def verify():
     into = CAR_SCREW_L - (HEAD_DROP - CAGE_TOP)
     assert 1.5 <= into <= mgn7.CAR_THREAD_L - 0.3, f"an M2 x {CAR_SCREW_L:g} goes {into:.2f} mm into the carriage's {mgn7.CAR_THREAD_L} of thread"
     assert all(abs(abs(x - RAIL_X) - mgn7.CAR_B / 2) < 1e-9 and abs(abs(y) - mgn7.CAR_C / 2) < 1e-9 for x, y in CAR_HOLES)
+    # 9. the plate prints on its wide face: turned over (as exported until T-0312) it stands on the clamp's 48 mm2
+    out.update(mount_on_the_bed_mm2=round(mount_bed_check(PIECES["pick_head_mount"]())))
     out.update(carriage_screw_into_thread_mm=round(into, 2), carriage_thread_left_mm=round(mgn7.CAR_THREAD_L - into, 2))
     return out
 
@@ -555,10 +557,18 @@ def _on_bed(s):
     return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * s
 
 
+def mount_bed_check(printed):
+    """mm2 of the mount plate that lie on the bed, as printed; raises unless its wide face is the one that is down."""
+    facing = sum(f.area for f in printed.faces() if f.geom_type == GeomType.PLANE and f.normal_at().Z < -1 + 1e-6)
+    down = sum(f.area for f in printed.faces() if f.geom_type == GeomType.PLANE and f.normal_at().Z < -1 + 1e-6 and f.center().Z < 1e-3)
+    assert down > 0.9 * facing, f"pick_head_mount stands on {down:.0f} mm2 with {facing - down:.0f} mm2 facing down in the air"
+    return down
+
+
 PIECES = {
     "pick_head": lambda: _on_bed(cage()),                                       # lip down
     "pick_head_plunger": lambda: _on_bed(plunger()),                            # tube and legs down, hub up
-    "pick_head_mount": lambda: _on_bed(mount().rotate(Axis.X, 180)),            # carriage face down, clamp under it: see build()
+    "pick_head_mount": lambda: _on_bed(mount()),                                # cage face down, spring seat and belt clamp up
     "peel_post_1": lambda: _on_bed(peel_post(1.0).rotate(Axis.X, 180)),        # peg down, dome up
     "peel_post_2": lambda: _on_bed(peel_post(2.0).rotate(Axis.X, 180)),
     "peel_post_3": lambda: _on_bed(peel_post(3.0).rotate(Axis.X, 180)),

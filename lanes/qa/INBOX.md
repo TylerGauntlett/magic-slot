@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0180: B-006 should measure the wall-end switch's force and the leaf's strength (T-0230, if not yet merged; else proposed) → see `lanes/mech/findings/T-0180.md`
-- from T-0223: `refuse.gcode` is 29 refusals; OP-6's accepted list would be two entries once T-0151's rework merges → see `lanes/fw/findings/T-0223.md`
 - from T-0151: OP-6's accepted list is two entries (T-0183, T-0190) → see `lanes/demo/findings/T-0151.md`
 - from T-0179: a bench line: bin floor temperature over the standing track motor after 30 min at 0.4 A against 45 °C (computed worst case 46 °C, so the mark has 1 °C less than the model) (T-0239) → see `lanes/elec/findings/T-0179.md`
 - from T-0184: a B-001 or B-002 step: time `FIRMWARE_RESTART` to `ready` on the real board (the service waits 30 reads 1 s apart `[assumed]`) (T-0239) → see `lanes/app/findings/T-0184.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0311: `overhang_scan.py` lost four `REDRAW` notes and its page now carries the support recipe B-006 used to hold. → see `lanes/cad/findings/T-0311.md`
 - from T-0287: **the answer on the leaf (T-0276's question): "4.2 mm short of the cap's wall" is taken at the lever's tip A, 51.05 mm over the floor; at the free end it is 3.6 mm** (B-006 already says both). B-002 step 42 and B-005: T-0239, amended → see `lanes/mech/findings/T-0287.md`
 - from T-0290: TH-H7's reason names the anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
+- from T-0312: B-003 steps 23 to 25 settle `BRIDGE_MM` (reading + 0.5), `REACH_MM` (reading + 0.25) and `LIMIT_DEG` (the reading); → see `lanes/cad/findings/T-0312.md`
+- from T-0295: B-001 Part B can take its bench calibration through the same code (`station.Station.keep`), and should watch memory while six full pictures are held → see `lanes/app/findings/T-0295.md`
