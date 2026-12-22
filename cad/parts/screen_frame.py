@@ -21,15 +21,16 @@ and to the Pi's display socket (T-0089's route, moved left inside the tower).
 
 Frame: the bin frame of ICD-01 (x along the wall, tower at x -120 to 0; y back from the pocket block, the tower's front
 face at y = -3; z up from the underside of the bottom bins). `in_place()` gives the frame, the display and the cable
-where they sit; `build()` gives the frame turned to print: standing on its bottom edge, every face vertical, so the
-only overhangs are the tops of its holes and slot. `tower_cuts()` and `tower_bosses()` are what `bin_shell.build_end()`
+where they sit; `build()` gives the frame turned to print: standing on its bottom edge, without supports. The top bar over
+the pocket grows out of the back plate at 45 degrees behind the panel (`gusset()`, T-0311), so only its last 6 mm, over the
+panel's own thickness, hangs level; the other overhangs are the tops of its holes and slot (`verify()` step 8 measures them all). `tower_cuts()` and `tower_bosses()` are what `bin_shell.build_end()`
 cuts into the lower tower segment. Numbers are named here with their evidence.
 """
 import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Box, Cylinder, Pos, Rot
+from build123d import Align, Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, extrude
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent, _HERE.parents[1] / "simulation" / "twin"):
@@ -90,6 +91,7 @@ PORT_RUN_Y = 60.0                    # mm the run through the tower base's side 
 PI_SOCKET = (21.0, 98.0, -28.0)      # the Pi's display socket: SD-card end of the Pi at (60, 98), top face z -28 (T-0089) [derived from assumed]
 END_ALLOWANCE = 10.0                 # mm per end: the bend out of each socket (T-0142's allowance)
 
+REACH = 6.0                          # mm an overhang held along one side prints bare [assumed] lanes/qa/supports.md
 E_PLA = 3000.0                       # MPa [assumed] short-term; creep roughly halves it
 PRESS_N = 10.0                       # N a firm press on the glass [assumed]; capacitive touch needs far less
 
@@ -117,6 +119,15 @@ def slot_box(y0, y1):
     return box(SLOT_X - SLOT[0] / 2, SLOT_X + SLOT[0] / 2, y0, y1, SOCKET[2] - SLOT[1] / 2, SOCKET[2] + SLOT[1] / 2)
 
 
+def gusset():
+    """The slope under the top bar: from the back plate up to the pocket's ceiling at the panel's back, 45 degrees, the pocket's
+    whole width. It takes the top 10 mm of the room behind the panel, above the stand-offs. The maker's page gives no part
+    heights there: that room is empty as `touch_display2.PANEL_T` (6 mm) is [assumed]."""
+    back, panel, top = FACE_Y - FLANGE_T, FRONT_Y + TD.PANEL_T, PANEL_Z0 - FIT + POCKET[1]
+    side = Plane(origin=(X_MID - POCKET[0] / 2, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    return extrude(side * Polygon((panel, top), (back, top - (back - panel)), (back, top), align=None), POCKET[0])
+
+
 def frame():
     """The printed frame in place."""
     x0, x1 = X_MID - OUTER_W / 2, X_MID + OUTER_W / 2
@@ -124,6 +135,7 @@ def frame():
     f = box(x0, x1, FRONT_Y, BACK_Y, Z0, Z1)
     f += box(x0, x1, BACK_Y, FACE_Y, Z0, SEAT_Z1)                # bears on the lower segment, up to 3 mm under the joint
     f -= box(X_MID - POCKET[0] / 2, X_MID + POCKET[0] / 2, FRONT_Y - 1, back, PANEL_Z0 - FIT, PANEL_Z0 - FIT + POCKET[1])
+    f += gusset()
     for sx in (-1, 1):
         xa, xb = sorted((X_MID + sx * OUTER_W / 2, X_MID + sx * (OUTER_W / 2 + FLANGE_W)))
         f += box(xa, xb, back, FACE_Y, *FLANGE_Z)
@@ -227,6 +239,19 @@ def bending():
     return PRESS_N * length ** 3 / (3 * E_PLA * i), PRESS_N * length * c / i
 
 
+def overhangs(printed):
+    """The widest face of the frame as printed that is past 45 degrees: its narrower side, mm. A hole's round wall counts by
+    its box. Stricter than the scan behind lanes/qa/supports.md (T-0278), which also lets a wider face be a bridge."""
+    worst = 0.0
+    for face in printed.faces():
+        b = face.bounding_box()
+        flat = face.geom_type == GeomType.PLANE
+        if b.min.Z < 0.2 or (flat and face.normal_at().Z > -math.sin(math.radians(45.0)) - 1e-3):
+            continue                                                 # on the plate, or it prints on what is under it
+        worst = max(worst, min(b.size.X, b.size.Y))
+    return worst
+
+
 def verify():
     """Checks of the frame against the task's criteria (T-0144). Returns figures for the finding; raises on a failure."""
     import bin_shell as B
@@ -305,9 +330,13 @@ def verify():
     # 7. the screws' pull under that press: a press pushes the frame onto the face, so it can only tip about the top of
     #    its seat (z 97); the two lower screws hold that, and the upper two carry nothing
     out["m3_pull_n"] = round(PRESS_N * (Z1 - SEAT_Z1) / (SEAT_Z1 - FRAME_SCREW_Z[0]) / 2, 2)
-    # 8. it prints standing: no face of the frame overhangs, only hole and slot tops
-    pb = build().bounding_box()
+    # 8. it prints standing without supports: no face past 45 degrees is more than 6 mm across, the one-sided reach
+    #    lanes/qa/supports.md takes to print bare (T-0278, [assumed]; B-006 settles it)
+    printed = build()
+    pb = printed.bounding_box()
     out["as_printed_mm"] = (round(pb.size.X, 2), round(pb.size.Y, 2), round(pb.size.Z, 2))
+    out["overhang_across_mm"] = round(overhangs(printed), 2)
+    assert out["overhang_across_mm"] <= REACH, f"a face {out['overhang_across_mm']} mm across hangs in the air as the frame is printed"
     return out
 
 

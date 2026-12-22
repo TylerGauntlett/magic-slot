@@ -61,6 +61,7 @@ PRINTED = {
     "tower_top": ("bin_tower_top", "bin_tower_top"), "cap_top": ("bin_cap_top", "bin_cap_top"),
     "keeper_top": ("bin_keeper_top", "bin_keeper"), "keeper_back": ("bin_keeper_back", "bin_keeper"),   # one print, two ways in
     "base_pi": ("bin_base_pi", "bin_base_pi"), "base_board": ("bin_base_board", "bin_base_board"),   # the starter's (T-0183)
+    "deck_pi": ("bin_deck_pi", "bin_deck_pi"), "deck_board": ("bin_deck_board", "bin_deck_board"),   # their decks (T-0311)
     "board_tray": ("bin_board_tray", "bin_board_tray"), "bin_cam": ("bin_shell_cam", "bin_shell_cam"),
     "plug": ("bin_plug", "bin_plug"),   # closes a seated switch's window in the input/output bin's face (T-0182)
     "lid_first": ("bin_lid_first", "bin_lid_first"), "back_first": ("bin_back_first", "bin_back_first"),   # T-0251
@@ -78,7 +79,7 @@ def _module(tag, piece):
         return "tower"
     if piece in ("cap", "cap_top", "cap_lid", "cap_base"):
         return "cap"
-    if piece in ("base", "base_pi", "base_board", "board_tray"):
+    if piece in ("base", "base_pi", "base_board", "board_tray", "deck_pi", "deck_board"):
         return "base"
     if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "frame"):
         return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
@@ -110,7 +111,7 @@ def _unit(tag, piece, starter_columns):
     if piece in CAP_PIECES:
         return "cap"
     digits = "".join(ch for ch in tag if ch.isdigit())
-    if piece.startswith("tower") or piece in ("tray", "plug", "board_tray") or not digits:
+    if piece.startswith("tower") or piece in ("tray", "plug", "board_tray", "deck_pi", "deck_board") or not digits:
         return "starter"                          # the tower, and what only the starter has: the trays and the board's tray
     column = int(digits[0])
     return "starter" if column < starter_columns else f"addon-{column - starter_columns + 1}"

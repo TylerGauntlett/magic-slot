@@ -302,6 +302,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1484** | Step 29b (b)'s speed (T-0288) | Kept at 20 mm/s, past the 12 mm/s ceiling on purpose, record only | 12 mm/s, where the overrun differs from 10 mm/s by 0.02 mm, too little for clay and calipers | One number |
 | **C-1485** | Where the cart plate is read (T-0288) | A new step 45 in B-002 stage 2, on the second gantry kit, though the rig does not use that plate | A step in the assembly guide only, met after the bridge is printed | Move the step |
 | **C-1486** | Clear plate asked for round each drilled hole (T-0288) | 2 mm outside the screw's 5.5 mm head, 4.8 mm from the centre (on review: T-0286 dropped the countersink) | Less, since the bridge's tongue backs the plate | One figure |
+| **C-1487** | How a deck prints without supports (T-0311) | A separate flat plate on three screws in each starter base | One piece with painted supports (up to 120 to 150 cm³ of space to fill), or a thin break-away wall under the deck | Redraw two functions in `bin_shell.py`; two fewer parts, six fewer screws |
+| **C-1488** | Ribs on the decks (T-0311) | 6 mm tall, along the rear edge and back from the screws | No ribs: the board's deck would use half of its 1 mm under its own load | One constant, `DECK_RIB_H` |
+| **C-1489** | The joint's rear pin (T-0311) | Moved 6 mm forward and 5 mm up, so the notch can slope at 45° | Keep it and support the notch in every starter base | One constant, `PIN_YZ`; free until the bases are printed |
+| **C-1490** | Screen frame's top (T-0311) | A slope behind the panel, the frame looks the same | Leave the pocket open at the top, or print the frame on its back, which needs a 1 mm step moved to the tower | One function, `gusset()` |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
