@@ -3,13 +3,13 @@ id: T-0313
 title: Refuse the photo station's two positions in GOTO_POCKET, in the firmware, the twin and ICD-03 together
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0279]
 needs: none
 outputs: [simulation/klipper/config/machine.cfg, simulation/klipper/test_macros.py, simulation/twin/twin.py, simulation/twin/, simulation/e2e/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0313.md]
-claimed_by:
+claimed_by: R-20261222-1944-worker-T-0313
 ---
 
 ## Goal
