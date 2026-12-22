@@ -3,13 +3,13 @@ id: T-0293
 title: Close what review left in ICD-03 section 6: the last column's +X wall, Restore, the times, and a check that holds its figures to the code
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-03-motion.md, lanes/fw/calibration_sim.py, simulation/klipper/test_macros.py, simulation/twin/test_icd.py, lanes/fw/findings/T-0293.md]
-claimed_by:
+claimed_by: R-20261222-1507-worker-T-0293
 ---
 
 ## Goal
