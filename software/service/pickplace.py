@@ -19,6 +19,8 @@ from __future__ import annotations
 import contextlib
 import functools
 import json
+import re
+import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -187,7 +189,9 @@ def reading(answer) -> tuple[str | None, float | None, str | None]:
 class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
     jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated);
-    `camera_uncalibrated` (a card would be read at the station without a usable calibration, T-0295); `tray_not_empty`.
+    `camera_uncalibrated` (a card would be read at the station without a usable calibration, T-0295); `tray_not_empty`;
+    `cover_open` (the cover loop: in `IDLE`, or a prompt's own state, the request is refused until it closes, ICD-04's `409
+    cover_open`; in `COVER` the job is paused until a person answers, `cover_answered`; section 12, T-0298).
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
     a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card."""
 
@@ -222,6 +226,15 @@ def closes_stopped_reverify(method):
             return method(self, *args, **kwargs)
         finally:
             self._close_stopped_reverify()
+    return entry
+
+
+def a_job(method):
+    """A job, or one cycle of one: while it runs, the cover loop opening is *unasked* (section 12; `Machine.job`)."""
+    @functools.wraps(method)
+    def entry(self, *args, **kwargs):
+        with self.job():
+            return method(self, *args, **kwargs)
     return entry
 
 
@@ -281,6 +294,13 @@ class Machine:
         self.wall_notice: dict | None = None                     # what the last count changed, for the app (ICD-04 `wall`)
         self.wall_error: str | None = None                       # FAULT `wall_count`: the plain message
         self._job_id = None                                      # the job a count made inside a cycle or a check is logged under (T-0281)
+        # The cover loop (section 12, T-0298). In memory only: a restart reads the loop again and starts from the journal.
+        self.opened_at: str | None = None                        # when the loop was last seen to open; ICD-04 `covers.opened_at`
+        self.cover_item: dict | None = None                      # in COVER, under a job: the open `cover_open` item (ICD-04 2b)
+        self.cover_event = False                                 # the loop opened under a command, unasked: COVER before anything more
+        self.touched: set[int] | None = None                     # the touches owed after an unasked opening: pockets done; None: none owed
+        self.parked = False                                      # "Add a column" sent the person to the end cap: an opening is asked
+        self._jobs, self._job_cycles = 0, 0                      # jobs running, one inside another; cycles the outermost has begun
         try:
             self._startup()
             self._close_stopped_reverify()                       # a re-verify the power cut stopped (T-0291)
@@ -404,12 +424,15 @@ class Machine:
 
     def _home(self) -> None:
         """`HOME`. A failure is raised as `motion.HomeFailed`, so recovery knows the command, not only the text. No
-        answer at all (`motion.LinkError`) is not a failed `HOME`: it is raised as it is."""
+        answer at all (`motion.LinkError`) is not a failed `HOME`, and neither is the cover refusal: nothing moved and a
+        person has a cover off (T-0298). Both are raised as they are."""
         try:
             self.twin.home()
         except motion.LinkError:
             raise
         except MotionError as err:
+            if motion.classify(err) == motion.COVER_OPEN:
+                raise
             raise motion.HomeFailed(err) from err
         self.must_home = False
 
@@ -449,7 +472,7 @@ class Machine:
                 if isinstance(err, motion.Cancelled):
                     self.cancel = err.cause
                 why = motion.fault_cause(err)
-        self.fault = why
+        self.fault, self.cover_item = why, None
         self._go("FAULT", why)
 
     # ---- the firmware's shutdown (ICD-03 section 3 c; T-0184) ---------------------------------------------------------
@@ -491,7 +514,7 @@ class Machine:
         except motion.LinkError as err:                          # the stop got no answer: whether it ran is unknown
             self._no_answer(err)
             return
-        if self.state in ("IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "FAULT"):
+        if self.state in ("BOOT", "IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT"):   # BOOT: waiting for the loop
             self._fault("stopped")
 
     def _startup(self) -> None:
@@ -501,6 +524,19 @@ class Machine:
         wall.fill_columns(self.db, self.twin.pockets.values())  # ICD-05 3.2: rows written before T-0170 (nullable then) get their column
         for pocket in self.trays:                                # a tray may have been opened while we were off
             self._set_height(pocket, None)
+        self._begin()
+
+    def _begin(self) -> None:
+        """The part of start-up that moves. With the cover loop open it sends nothing and waits in `BOOT`; `cover_closed`
+        runs it again (section 12, T-0298)."""
+        try:
+            waiting = self._cover_reads_open()
+        except motion.LinkError as err:                          # as for a `HOME` with no answer: a person is told
+            self._no_answer(err)
+            return
+        if waiting:
+            self._go("BOOT", "cover_open_at_start")
+            return
         if self._inflight():
             self._go("RECOVER", "journal_found")
             try:
@@ -523,6 +559,9 @@ class Machine:
             except motion.NotReady:
                 self._fault("shutdown")
                 return
+            except MotionError:                                  # the cover refusal: open since the read, or read too late (a
+                self._go("BOOT", "cover_open_at_start")          # firmware that was down could not say)
+                return
             self._go("WALL", "journal_empty")
             self._count_wall()
             self._check_new()                                    # a column found at start-up is checked at once (T-0226)
@@ -537,7 +576,7 @@ class Machine:
     def _measure_wall(self, job_id=None) -> None:
         """Homed: `MEASURE_WALL`, the count, and the catalog brought into line (`wall.reconcile`). Changes no state.
         A count the firmware refused or the service cannot use raises `WallUncounted` (the plain message kept in
-        `wall_error`); no answer raises the `LinkError` as it is."""
+        `wall_error`); no answer raises the `LinkError` as it is, and a cover that is off the cover refusal as it is."""
         try:
             travel = self.twin.measure_wall()
             n = wall.columns_from_travel(travel)
@@ -545,12 +584,15 @@ class Machine:
         except motion.LinkError:
             raise
         except (MotionError, wall.WallError) as err:            # the firmware found no count (T-0169), any refusal, or a count it cannot use
+            if isinstance(err, MotionError) and motion.classify(err) == motion.COVER_OPEN:
+                self.wall_known = False                          # a cover is off, perhaps opened during the search: `COVER` (T-0298)
+                raise
             self.wall_error, self.wall_known = motion.text(err), False
             raise WallUncounted(self.wall_error) from err
         for c in self.wall_notice["added"]:                      # a new column's floors: the drawing's until calibrated
             for pocket in set(wall.column_pockets(c)) - set(self.floors.z):
                 self.floors.set(pocket, motion.nominal_floor_z(wall.level_of(pocket), False))
-        self.wall_travel, self.wall_known, self.wall_error = travel, True, None
+        self.wall_travel, self.wall_known, self.wall_error, self.parked = travel, True, None, False
 
     def _count_wall(self, job_id=None) -> None:
         """In `WALL`, homed: `_measure_wall`. Ends in `IDLE` (`wall_counted`) or `FAULT` (`wall_count`, or the cause of
@@ -562,6 +604,10 @@ class Machine:
             return
         except WallUncounted:
             self._fault("wall_count")
+            return
+        except MotionError as err:                               # the cover refusal: a cover came off before or during the count
+            self._go("RECOVER", "motion_error")
+            self._recover(err=err)
             return
         self._go("IDLE", "wall_counted")
 
@@ -633,6 +679,10 @@ class Machine:
         except motion.LinkError as err:
             self._no_answer(err)
             return None
+        except MotionError as err:                               # the cover refusal: open again already (T-0298)
+            self._go("RECOVER", "motion_error")
+            self._recover(err=err)
+            return None
         self._count_wall(job_id)
         notice = self.wall_notice if self.state == "IDLE" else None
         if notice and (notice["added"] or notice["returned"]):
@@ -640,19 +690,162 @@ class Machine:
         self._check_new(job_id)                                  # a column added or put back is checked at once (T-0226)
         return notice
 
+    # ---- the cover loop (STATE_MACHINE.md section 12; ICD-03 sections 2 and 4; ICD-04 2a, 2b; T-0298) ---------------
+
+    @contextlib.contextmanager
+    def job(self):
+        """While a job runs, the cover loop opening with no prompt asking for it is *unasked*: it pauses the job in `COVER`
+        and costs the touches of section 12. Every job method here enters it; the service's job runner wraps the whole of a
+        job that is many calls (one `intake` per card) in `with machine.job():`, so that an opening between two of them
+        counts too."""
+        if not self._jobs:
+            self._job_cycles, self.cover_event = 0, False        # an opening before the job is not the job's
+        self._jobs += 1
+        try:
+            yield
+        finally:
+            self._jobs -= 1
+            if not self._jobs and self.cover_event and self.state in ("IDLE", "TRAY_OPEN"):
+                self.cover_event = False                         # it opened under the job's last command: nothing is left to
+                self._owe_touches()                              # pause, so no prompt; the touches come before the next cycle
+
+    def _owe_touches(self) -> None:
+        self.touched = set()
+
+    def _cover_reads_open(self) -> bool:
+        """`gcode_button cover_loop` reads `PRESSED` (ICD-03 section 2), from a firmware that is `ready`: one that is not
+        still answers with the state it had when it stopped, which no closing would change."""
+        return bool(self.twin.cover_open) and self.twin.state == motion.READY
+
+    def _need_cover_closed(self) -> None:
+        """A request refused while the loop is open (ICD-04 `409 cover_open`). A loop that cannot be read refuses nothing
+        (`covers.closed` null): what the request sends next finds the link down."""
+        try:
+            is_open = self._cover_reads_open()
+        except motion.LinkError as err:
+            if isinstance(err, motion.Cancelled):                # nothing was sent: the caller gets its cancellation
+                self.cancel = err.cause
+                raise Stop("busy") from err
+            return
+        if is_open:
+            raise Stop("cover_open")
+
+    def covers(self) -> dict:
+        """ICD-04 `/status` `covers`. `closed` is None while the firmware cannot be read. Changes nothing."""
+        try:
+            closed = None if self.twin.state != motion.READY else not self.twin.cover_open
+        except motion.LinkError as err:
+            if isinstance(err, motion.Cancelled):
+                raise err.cause
+            closed = None
+        return {"closed": closed, "opened_at": self.opened_at if closed is False else None}
+
     def cover_opened(self) -> None:
-        """The cover loop opened (ICD-02 `^PA0`, read through Klipper): a person may be adding or taking a column. The
-        firmware forgets where it is (ICD-03, T-0169); the service forgets the count."""
-        self.wall_known = False
+        """The cover loop opened (ICD-02 `^PA0`, read through Klipper). The firmware forgets where it is and its count
+        (ICD-03, T-0169), so the service forgets the count. *Asked* (a jam, a loose card, a fault or "Add a column" sent
+        the person there) or between jobs, that is all. *Unasked* while a job runs, the job pauses in `COVER`: at once
+        between two cycles; in a cycle, a count or a check, when its next command is refused."""
+        self.wall_known, self.opened_at = False, now()
+        if self.state in ("JAMMED", "LOOSE", "FAULT"):
+            self._go(self.state, "cover_opened_asked")
+        elif self.state in ("IDLE", "TRAY_OPEN"):
+            if self.parked:
+                self._go(self.state, "cover_opened_asked")
+            elif self._jobs:
+                self._pause_for_cover("cover_opened_in_job")
+            else:
+                self._go(self.state, "cover_opened")
+        elif self.state not in ("BOOT", "COVER"):
+            self.cover_event = True
+
+    def _pause_for_cover(self, signal: str, choose_dst=None) -> None:
+        """Into `COVER`: nothing more is sent, the journal is kept, and a card on the cup stays there with the pump on. With
+        a job running a `cover_open` item waits for an answer and the touches are owed; without one (recovery at start or
+        after `fault_cleared`, a count) only the loop has to close."""
+        self.cover_event, self.wall_known, self.must_home = False, False, True
+        self.cover_item = None
+        if self._jobs:
+            self.cover_item = {"opened_at": self.opened_at or now(), "choose_dst": choose_dst}
+            self._owe_touches()
+        self._go("COVER", signal)
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def cover_closed(self, job_id=None) -> dict | None:
-        """The cover loop closed: `HOME`, count, and if columns were added or put back, calibrate and touch them
-        (ADR-0027 section 3, step 6). Returns the count's notice."""
+        """The cover loop closed. From `IDLE`: `HOME`, count, and if columns were added or put back, calibrate and touch
+        them (ADR-0027 section 3, step 6); returns the count's notice. In `BOOT`, start-up goes on. In `COVER` with no
+        item, recovery goes on; with one, closing alone does not answer it (`cover_answered`)."""
         self.must_home = True
-        if self.state != "IDLE":
-            return None
-        return self.count_wall(job_id)                           # which checks a column added or put back
+        if self.state == "BOOT":
+            self._begin()
+        elif self.state == "COVER" and self.cover_item is None:
+            self._cover_resume()
+        elif self.state == "IDLE":
+            return self.count_wall(job_id)                       # which checks a column added or put back
+        return None
+
+    @passes_cancel_on
+    @closes_stopped_reverify
+    def cover_answered(self, answer: str) -> dict | None:
+        """A person answers the `cover_open` item (ICD-04 2b): `nothing_moved` or `cards_touched`. The service does the same
+        for both (T-0219's call): `HOME`, the cycle in flight finished from the journal, the count, then one touch of every
+        storage pocket that holds cards. `cards_touched` also sends the person to mark the pockets they moved cards in,
+        which is the app's part. Refused (`cover_open`) while the loop is open. Returns the cycle's result if one was
+        finished; the job then carries on, or is asked for again, as after any other prompt."""
+        if answer not in ("nothing_moved", "cards_touched"):
+            raise ValueError(f"no answer {answer!r}")
+        if self.state != "COVER" or self.cover_item is None:
+            raise Stop("busy")
+        self._need_cover_closed()
+        with self.job():                                         # the paused job runs again: a second opening is unasked too
+            self._job_cycles += 1
+            return self._cover_resume()
+
+    def _cover_resume(self) -> dict | None:
+        choose_dst = (self.cover_item or {}).get("choose_dst")
+        self.cover_item, self.must_home = None, True
+        self._go("RECOVER", "cover_closed_answered")
+        result = self._recover(choose_dst)
+        if self.state == "IDLE" and not self.wall_known:         # with a card held the count waits until it is set down
+            self.count_wall()
+        if self.state == "IDLE":
+            self._cover_touches()
+        return result
+
+    def _cover_touches(self) -> None:
+        """The touches owed after an unasked opening in a job: one empty-cup touch of every storage pocket holding cards,
+        nearest the tower first (ids run by column), a disagreement touched twice before it stands (`_touch`). A pocket
+        already doubted is left to its re-verify. Moves no card. Cut short, the pockets not yet touched stay owed."""
+        if self.touched is None:
+            return
+        self._go("WALL", "cover_touches")
+        try:
+            self._counted()
+            skip = self.touched | self.suspect | self.unusable
+            for (pocket,) in self.db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' ORDER BY pocket_id").fetchall():
+                if pocket in skip or not self._count(pocket):
+                    continue
+                self._ready()
+                self._to_pocket(pocket)
+                found, _, _ = self._touch(pocket, carrying=0)
+                self.twin.lift()
+                if found == "mouth":
+                    self._mark(pocket, "jam", self._job_id)
+                elif found != "match":
+                    self._mark(pocket, "height_mismatch", self._job_id)
+                self.touched.add(pocket)
+        except motion.HomeFailed:
+            self._fault("home_failed")
+            return
+        except WallUncounted:
+            self._fault("wall_count")
+            return
+        except MotionError as err:                               # nothing is in flight; the cover refusal: `COVER` again, all owed again
+            self._go("RECOVER", "motion_error")
+            self._recover(err=err)
+            return
+        self.touched = None
+        self._go("IDLE", "cover_touched")
 
     @passes_cancel_on
     def add_column(self, job_id=None) -> None:
@@ -660,6 +853,7 @@ class Machine:
         off; `cover_opened` and `cover_closed` do the rest."""
         if self.state != "IDLE":
             raise Stop("busy")
+        self._need_cover_closed()
         self._go("WALL", "add_column")
         try:
             self._ready()
@@ -671,7 +865,7 @@ class Machine:
             self._go("RECOVER", "motion_error")
             self._recover(err=err)
             return
-        self.wall_known = False
+        self.wall_known, self.parked = False, True
         self._go("IDLE", "parked")
 
     def _check_new(self, job_id=None) -> None:
@@ -683,9 +877,14 @@ class Machine:
         T-0265). A service restart gives it its tries again."""
         if (self.state == "IDLE" and self.wall_known and self.check_stops < CHECK_TRIES
                 and "uncalibrated" in wall.states(self.db).values()):
-            self.check_columns(job_id)
+            try:
+                self.check_columns(job_id)
+            except Stop as stop:                                 # a cover came off since the count: closing it counts again
+                if stop.kind != "cover_open":
+                    raise
 
     @passes_cancel_on
+    @a_job
     def check_columns(self, job_id=None, recalibrate=()) -> list[int]:
         """Make `uncalibrated` columns usable, and settle pockets doubted for `wall_changed` (ICD-05 3.10). Calibrates the
         uncalibrated columns' pockets and the third pocket column before each (ADR-0027 Amendment 1), both read from the
@@ -696,6 +895,7 @@ class Machine:
         left `suspect` (and, after a stop or a motion error, those still unusable)."""
         if self.state != "IDLE":
             raise Stop("busy")
+        self._need_cover_closed()
         prev, self._job_id = self._job_id, job_id
         try:
             return self._check_columns(job_id, recalibrate)
@@ -720,6 +920,10 @@ class Machine:
                 return sorted(self.suspect | self.unusable)
             except WallUncounted:
                 self._fault("wall_count")
+                return sorted(self.suspect | self.unusable)
+            except MotionError as err:                           # the cover refusal (T-0298)
+                self._go("RECOVER", "motion_error")
+                self._recover(err=err)
                 return sorted(self.suspect | self.unusable)
             self._go("IDLE", "wall_counted")
         cols = [c for c, s in wall.states(self.db).items() if s == "uncalibrated"]
@@ -865,12 +1069,14 @@ class Machine:
                 self.floors.set(pocket, floor)
 
     @passes_cancel_on
+    @a_job
     def calibrate_wall(self, pockets=None, job_id=None) -> dict | None:
         """ICD-04 `POST /jobs` kind `calibrate`: `what` `full` (every pocket, `pockets` None) or `bin` (that bin's
         pockets). From `IDLE`, with the wall counted (counted first if not). Ends in `IDLE` (`calibrated`, the record
         returned), `IDLE` (`calibration_stopped`, None, `calibration_error` says which pocket), or as recovery does."""
         if self.state != "IDLE":
             raise Stop("busy")
+        self._need_cover_closed()
         prev, self._job_id = self._job_id, job_id
         try:
             return self._calibrate_wall(pockets, job_id)
@@ -915,6 +1121,7 @@ class Machine:
         return row[0] if row else 0.0
 
     @passes_cancel_on
+    @a_job
     def calibrate_camera(self, job_id=None) -> dict | None:
         """ICD-04 `POST /jobs` kind `calibrate`, `what` `camera`. From `IDLE`: a picture of the empty station, then
         `station.cards` (five) cards from the feed tray, one after another, each held at the station for a picture and
@@ -929,6 +1136,7 @@ class Machine:
             raise Stop("busy")
         if self.station is None:
             raise ValueError("this machine has no camera to calibrate")
+        self._need_cover_closed()
         if self._count(self.output):                              # someone's cards: do not bury them
             raise Stop("tray_not_empty", self.output)
         self.calibration_error = None
@@ -965,6 +1173,7 @@ class Machine:
         return self.station.status()
 
     @passes_cancel_on
+    @a_job
     def empty_column(self, column: int, job_id=None) -> int:
         """"Empty a column" (ADR-0027 section 6): move every card in `column`'s storage pockets to free pockets in the
         other `ready` columns, top card first, nearest the tower first, so the column can come off with nothing in it.
@@ -1061,16 +1270,27 @@ class Machine:
         if self.trays_open and self.state == "IDLE":
             self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
-            raise Stop("tray_open" if self.state == "TRAY_OPEN" else "busy")
+            raise Stop({"TRAY_OPEN": "tray_open", "COVER": "cover_open"}.get(self.state, "busy"))
         try:
+            cover_open = self._cover_reads_open()
             self._count_kept()                                   # the firmware restarted while we waited (T-0235)
         except motion.LinkError as err:
             self._no_answer(err)
             raise Stop("fault", src)
+        if (cover_open or self.cover_event) and self._job_cycles:   # opened between two cycles of this job (section 12)
+            self._pause_for_cover("cover_opened_in_job")
+            raise Stop("cover_open")
+        if cover_open:                                           # open when the job was asked for: refused, nothing sent
+            self._go("IDLE", "refused_cover")
+            raise Stop("cover_open")
+        self._job_cycles += 1
         if not self.wall_known:                                  # not counted since the cover loop opened, a restart
             self.count_wall(job_id)                              # that ended with a prompt, or a fault: count first
             if self.state != "IDLE":
-                raise Stop("fault", src)
+                raise Stop(self._stopped_kind(), src)
+        self._cover_touches()                                    # still owed: a prompt or a fault came between (T-0298)
+        if self.state != "IDLE":
+            raise Stop(self._stopped_kind(), src)
         blocked = [p for p in (src, dst) if p is not None and p in self.unusable]
         if blocked:                                              # ICD-05 3.10: no cycle of any kind, forced or not
             self._go("IDLE", "refused_column")
@@ -1096,8 +1316,12 @@ class Machine:
             self._go("RECOVER", "count_lost" if isinstance(err, CountLost) else "motion_error")
             resumed = self._recover(choose_dst, err)
             if resumed is None:
-                raise Stop("fault", src)
+                raise Stop(self._stopped_kind(), src)
             return resumed
+
+    def _stopped_kind(self) -> str:
+        """Why a cycle did not finish, for `Stop`: `cover_open` in `COVER`, else `fault` (the state says what next)."""
+        return "cover_open" if self.state == "COVER" else "fault"
 
     def _pick(self, ctx: dict) -> None:
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
@@ -1219,8 +1443,8 @@ class Machine:
             try:
                 self._to_pocket(dst, carrying=True)               # CountLost after a silent restart (T-0242)
             except CountLost:
-                if not t.vacuum_ok():                             # a restart: the pump stopped and the card fell
-                    raise
+                if not t.vacuum_ok() or self.cover_event:         # a restart: the pump stopped and the card fell. Or the
+                    raise                                         # service was told of the loop: `COVER` first (T-0298)
                 self._set_down_for_count(ctx)                     # the cover loop opened: the card is still held (T-0281)
                 continue
             self.hook("over_dst")
@@ -1294,6 +1518,8 @@ class Machine:
             ctx["then"], ctx["dst"] = ctx["dst"], park
         self._journal(dst=ctx["dst"])
         self._go("TO_DST", "count_lost_held")
+        if self._jobs and self.touched is None:                  # nobody told the service: this is how it learns that the
+            self._owe_touches()                                  # loop opened, so the touches are owed all the same (T-0298)
 
     def _carry_on(self, ctx: dict, placed: dict) -> dict:
         """The second half of `_set_down_for_count`: the card lies on top of the scratch pocket and is catalogued there.
@@ -1353,6 +1579,36 @@ class Machine:
         if "floor_top_z" not in have:                  # a record made before T-0268: rule 2 reads its top_z instead
             with self.db:
                 self.db.execute("ALTER TABLE service_pocket_cal ADD COLUMN floor_top_z REAL")
+
+        self._migrate_check_log()
+
+    def _migrate_check_log(self) -> None:
+        """No statement changes a `CHECK` on a table that exists, so a catalog made before a cause joined ICD-05 3.6
+        (`reverify_stopped`, T-0291) refuses that mark, inside start-up too. Rebuild `pocket_check_log` from the ICD's own
+        statements, every row and `seq` kept, in one transaction (T-0298). The views that read it are dropped and made
+        again as they were, because SQLite will not rename a table under a view that names a missing one."""
+        icd = sqlite3.connect(":memory:")
+        icd.executescript(catalog._block("sql"))
+        parts = "SELECT type, sql FROM sqlite_master WHERE tbl_name = 'pocket_check_log' AND sql IS NOT NULL ORDER BY type = 'table' DESC"
+        want = icd.execute(parts).fetchall()
+        icd.close()
+        have = self.db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'pocket_check_log'").fetchone()
+        causes = lambda sql: set(re.findall(r"'(\w+)'", sql))
+        if have is None or causes(want[0][1]) <= causes(have[0]):
+            return
+        views = self.db.execute("SELECT name, sql FROM sqlite_master WHERE type = 'view' ORDER BY rowid").fetchall()
+        self.db.commit()
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            for name, _ in views:
+                self.db.execute(f"DROP VIEW {name}")
+            self.db.execute(want[0][1].replace("pocket_check_log", "pocket_check_log_new", 1))
+            self.db.execute("INSERT INTO pocket_check_log_new (seq, ts, pocket_id, event, cause, job_id) "
+                            "SELECT seq, ts, pocket_id, event, cause, job_id FROM pocket_check_log ORDER BY seq")
+            self.db.execute("DROP TABLE pocket_check_log")       # its index and append-only triggers go with it
+            self.db.execute("ALTER TABLE pocket_check_log_new RENAME TO pocket_check_log")
+            for _, sql in want[1:] + views:
+                self.db.execute(sql)
 
     @staticmethod
     def _options(printing, candidates) -> list[str]:
@@ -1633,6 +1889,7 @@ class Machine:
     # ---- jobs ----------------------------------------------------------------------------------------
 
     @passes_cancel_on
+    @a_job
     def intake(self, dst: int, alt: int | None = None, job_id=None) -> dict:
         """File the top card of the feed pile into `dst`. `alt` is a second pocket the planner offers, used only
         to sort out a double pick on the spot."""
@@ -1643,6 +1900,7 @@ class Machine:
         return result
 
     @passes_cancel_on
+    @a_job
     def transfer(self, src: int, dst: int, reason: str = "transfer", job_id=None, force: bool = False) -> dict:
         """Move the catalog's top card of `src` to `dst`. `force`: a person ordered a move out of (or onto) a doubtful
         pocket without the camera, for example "empty this pocket to the tray"; doubt then travels with the card."""
@@ -1688,6 +1946,7 @@ class Machine:
             self._go("IDLE", "source_unclear")
 
     @passes_cancel_on
+    @a_job
     def retrieve(self, card_id: int, job_id=None) -> int:
         """Reference job: dig to a scratch pocket, deliver to the retrieved tray, restore. The planner owns the real one.
 
@@ -1778,6 +2037,7 @@ class Machine:
         return False
 
     @passes_cancel_on
+    @a_job
     def reverify(self, pocket: int, hold: int | None = None, spare: int | None = None, restore: bool = True, job_id=None) -> int:
         """Empty `pocket` through the photo station onto `hold`, correcting the catalog card by card; then put the
         cards back (`restore`) or leave them where they are. Returns the number of cards found."""
@@ -1835,6 +2095,7 @@ class Machine:
         j = self._inflight()
         if self.state != "JAMMED" or not j:
             raise Stop("busy")
+        self._need_cover_closed()
         pocket, at_dst = j["at_pocket"], j["at_pocket"] == j["dst"]
         ctx = dict(j, choose_dst=None)
         base = self.expected(pocket)
@@ -1877,14 +2138,20 @@ class Machine:
         """A person looked for the loose card. Found or not, the catalog already says it left its pocket."""
         if self.state != "LOOSE":
             raise Stop("busy")
-        self._clear_journal()
+        self._need_cover_closed()
+        failed: MotionError | None = None
         try:
             self._home()
-        except motion.HomeFailed:                                 # the person's answer is kept: the journal is already clear
+        except (motion.HomeFailed, motion.LinkError) as err:
+            failed = err
+        except MotionError as err:                                # the cover refusal: opened since the read. Not answered yet
+            raise Stop("cover_open") from err
+        self._clear_journal()                                     # the person's answer is kept, whatever became of the `HOME`
+        if isinstance(failed, motion.HomeFailed):
             self._fault("home_failed")
             return
-        except motion.LinkError as err:
-            self._no_answer(err)
+        if failed is not None:
+            self._no_answer(failed)
             return
         self._go("IDLE", "person_confirmed")
 
@@ -1898,6 +2165,8 @@ class Machine:
         jam or a loose card on the way raises `Stop` as in any cycle."""
         if self.state != "FAULT":
             raise Stop("busy")
+        if self.fault != "cancelled":                            # ICD-04: that one sends nobody to the machine; recovery waits
+            self._need_cover_closed()                            # for the loop by itself (`COVER`)
         self.fault, self.must_home, self.stopping = None, True, False
         self._go("RECOVER", "person_repaired")
         result = self._recover(restart=True)                     # a shut-down firmware is restarted: the person has looked
@@ -1922,19 +2191,24 @@ class Machine:
         until `ready`, and recovery goes on with `HOME` owed. A firmware that goes down later in the same recovery (a
         shutdown, or Stop now pressed while recovery runs) is never restarted: `FAULT` (`shutdown`, or `stopped` after
         Stop now), the card has dropped and a person should look before anything moves (T-0235). Stop now pressed during
-        recovery's last command, with nothing sent after it to be refused, still ends in `FAULT` (`stopped`)."""
+        recovery's last command, with nothing sent after it to be refused, still ends in `FAULT` (`stopped`).
+
+        Next, on every pass, the cover loop (section 12, T-0298): a cover off, or one that came off unasked under a job, is
+        `COVER` before anything is sent, and is not one of the errors in a row."""
         errors = 0 if err is None else 1
         while True:
             kind = motion.classify(err)
             if kind == "link":                                    # whether the command ran is unknown: a person must look
                 self._no_answer(err)
                 return None
+            cover = False
             try:
                 down = self._firmware_down()
                 if down and restart and not self.stopping:
                     restart = False
                     self._restart()
                     err, kind, down = None, None, False           # what failed before the restart no longer stands
+                cover = not down and self._cover_reads_open()
             except motion.LinkError as again:
                 self._no_answer(again)
                 return None
@@ -1945,6 +2219,10 @@ class Machine:
                                                                   # person's to look at (T-0184 call 1, T-0235)
                 self._fault(self._shutdown_cause())
                 return None
+            if cover or ((self.cover_event or kind == motion.COVER_OPEN) and self._jobs):
+                self._pause_for_cover("cover_open", choose_dst)   # the refusal does not count toward RECOVER_TRIES
+                return None
+            self.cover_event = False                              # opened and closed again with no job to pause: `HOME` and go on
             self.must_home = self.must_home or motion.needs_home(kind)
             if errors >= RECOVER_TRIES and kind not in motion.SWITCH_FAILED and kind != "home_failed":
                 break                                             # the same thing keeps failing: a person must look
