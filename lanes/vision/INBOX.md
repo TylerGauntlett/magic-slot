@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from ADR-0014 (2026-12-04): judgment call C-01 — size recognition to a **2 GB** Pi 4 (runs on any Pi 4); C-07 — photograph each card **once, at intake**, re-check only suspect pockets (ADR-0013 option D) → see `human/REVIEW.md`
-- from T-0002: T-0017 should report memory use; → see `lanes/sys/findings/T-0002.md`
 - from T-0041: a camera check in transit sees the *lower* card of a pair, so it flags a double whenever the two printings differ and misses it when they match. → see `lanes/sim/findings/T-0041.md`
 - from T-0050: nothing changes in ADR-0006's choice. → see `lanes/sys/findings/T-0050.md`
 - from T-0051: B-004 records the worst curl of a card lying on a table, against ADR-0006's ±2.5 mm allowance. → see `lanes/mech/findings/T-0051.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0260: the station is found within 0.75 mm, up to 1.39 on the worst built wall `[computed from assumed]` → see `lanes/fw/findings/T-0260.md`
 - from T-0261: 2f keeps the card region `recog` found. → see `lanes/app/findings/T-0261.md`
 - from T-0262: ICD-06 section 5's "No guide archive is published yet" is out of date once fw pins it. → see `lanes/demo/findings/T-0262.md`
+- from T-0274: the pale ribbon hangs about 17 mm over bay 1's floor (Z 20), x 48.5 to 64.5, instead of lying on it. → see `lanes/cad/findings/T-0274.md`
+- from T-0278: B-001's card rest `photo_station_frame` has the 0.01 mm skin over the card's mouth. → see `lanes/qa/findings/T-0278.md`

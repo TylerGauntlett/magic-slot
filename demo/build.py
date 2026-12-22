@@ -79,7 +79,9 @@ COMMANDS = T.COMMANDS
 SIGNALS = {"visible_printing": "photo"}
 PERSON = {"load": "load", "push_tray": "close", "pull_tray": "pull"}
 CATALOG = {"search"}
-OPS = set(COMMANDS) | set(SIGNALS.values()) | set(PERSON.values()) | CATALOG
+GROW = json.loads((ROOT / "demo" / "grow.json").read_text())       # how a column goes on (T-0171); join_check.py sweeps the same poses
+GROW_OPS = [s["op"] for s in GROW["steps"]]                        # the person's steps while the cover loop is open
+OPS = set(COMMANDS) | set(SIGNALS.values()) | set(PERSON.values()) | CATALOG | set(GROW_OPS)
 
 
 TRAVEL_OPS = ("goto_pocket", "goto_station", "tray_release", "park")   # twin commands that travel at travel height
@@ -93,6 +95,7 @@ class Recorder:
         self.frames: list[dict] = []
         self.phase = "setup"
         self.note = ""
+        self.grow: int | None = None      # how many of grow.json's steps are done; None once the column is on and counted
         for name in COMMANDS:
             self._wrap(name, name)
         for name, op in PERSON.items():
@@ -111,11 +114,15 @@ class Recorder:
         fn = getattr(self.t, name)
 
         def wrapped(*args, **kwargs):
-            before = len(self.t.events)
+            before, start = len(self.t.events), [self.t.x_mm, self.t.y_mm, self.t.level]
             out = fn(*args, **kwargs)
             events = [e[0] for e in self.t.events[before:]]
             tray = args[0] if name in PERSON else self.t.at
             self.frame(op, tray, ", ".join(events))
+            if name == "measure_wall":        # the cart's run to the end cap and back (T-0171): out along the home row to where the switch tripped
+                far, level = self.t.wall_travel_mm, self.t.level
+                corners = [start, [start[0], 0.0, level], [far, 0.0, level], [self.t.x_mm, 0.0, level]]
+                self.frames[-1]["path"] = [[round(x, 3), round(y, 3), lv] for n, (x, y, lv) in enumerate(corners) if n == 0 or corners[n - 1] != [x, y, lv]]
             return out
 
         setattr(self.t, name, wrapped)
@@ -140,17 +147,67 @@ class Recorder:
             # where the twin says the retriever is, in its motion frame: the collision sweep replays these (T-0081)
             "pose": {"x": round(self.t.x_mm, 3), "y": round(self.t.y_mm, 3), "level": self.t.level, "depth": round(self.t.depth_mm, 3)},
         })
+        self.frames[-1]["wall"] = [self.t.wall.columns, self.t.wall_columns]      # columns standing, and what the firmware has counted (0: not)
+        if self.grow is not None:
+            self.frames[-1]["grow"] = self.grow
         if op in TRAVEL_OPS:      # the corners the twin travelled through, same frame as "pose": the page and the sweep replay them (T-0123)
             self.frames[-1]["path"] = [[round(x, 3), round(y, 3), lv] for x, y, lv in self.t.path]
 
 
+def wall_facts(twin: T.Twin) -> dict:
+    """What the page says about the wall before and after (ADR-0027 section 7): counted by the firmware's rule, not typed."""
+    pockets = [p for p in twin.pockets.values() if p.role == "storage"]
+    return {"columns": twin.wall_columns, "travel_mm": twin.wall_travel_mm, "pockets": len(pockets),
+            "cards": sum(p.capacity for p in pockets), "tag": f"[derived from assumed: {P.POCKET_CAPACITY} cards a pocket]"}
+
+
+def grow_wall(rec: Recorder) -> tuple[C.Controller, dict]:
+    """The first act (T-0171, ADR-0027 section 3 and section 6): the 2 x 2 starter counts itself, a person adds a column,
+    the machine counts again and touches the twelve new pockets. The person's steps are grow.json's; the twin's own
+    `open_cover` and `add_column` stand behind the first and the last, so nothing moves while the loop is open."""
+    twin = rec.t
+    rec.phase, rec.grow = "grow", 0
+    rec.note = "The starter: a lift tower, two columns and the end cap. The machine homes"
+    twin.home()
+    rec.note = "It counts its columns: the cart runs right until its switch meets the end cap's striker, and the distance says how many there are"
+    twin.measure_wall()
+    before = wall_facts(twin)
+    rec.note = "In the app you choose Add a column. The retriever parks in the lift tower and holds; the power stays on"
+    twin.park()
+    first = twin.wall.positions                        # the photo station's two positions have ids but are not pockets
+    for n, step in enumerate(GROW["steps"], 1):
+        rec.grow, rec.note = n, step["say"]
+        seen = len(twin.events)
+        if n == 1:
+            twin.open_cover()
+        if n == len(GROW["steps"]):
+            twin.add_column()
+        rec.frame(step["op"], None, ", ".join(e[0] for e in twin.events[seen:]))
+    rec.note = "The loop is closed again. The machine homes, runs to the end cap in its new place and counts one column more. Nothing is configured by hand"
+    ctl = C.Controller(twin)                           # homes and measures
+    after = wall_facts(twin)
+    new = [p for p in sorted(twin.pockets) if p > first]
+    bare = 0
+    for n, pid in enumerate(new, 1):
+        rec.note = f"New pocket {n} of {len(new)}: the cup comes down on a bare floor, so pocket {pid} is empty and can be used"
+        twin.goto_pocket(pid)
+        bare += abs(twin.touch()) < P.CARD_THICKNESS_MM / 2
+        twin.lift()
+    rec.note = f"The wall has {after['columns']} columns now, and room for {after['cards']:,} cards instead of {before['cards']:,}. No card and no pocket number has moved"
+    twin.park()
+    rec.grow = None
+    return ctl, {"before": before, "after": after, "new_pockets": new, "bare": bare, "seconds": round(twin.clock_s), "frames": len(rec.frames)}
+
+
 def run_session() -> tuple[list[dict], dict, C.Controller]:
-    twin = T.Twin(params=P.Params(faults=P.FaultRates(), seed=7, touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT)
-    feed = next(k for k, v in twin.layout.roles.items() if v == "input")
-    twin.pull_tray(feed)                               # before the replay starts: the feed tray is open, hanging off the front edge
+    twin = T.Twin(params=P.Params(faults=P.FaultRates(), seed=7, touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT, columns=P.COLUMNS_MIN)
     rec = Recorder(twin)
-    ctl = C.Controller(twin)
-    stats = {"missed_recovered": 0}
+    ctl, grown = grow_wall(rec)
+    stats = {"missed_recovered": 0, "wall": grown}
+    session_trips = twin.well_trips
+
+    rec.phase, rec.note = "intake", "You pull the feed tray out; it hangs off the front edge"
+    twin.pull_tray(ctl.input)
 
     rec.phase, rec.note = "intake", "The feed tray is out, hanging off the front edge. You set a stack of cards on it; nothing to reach into"
     twin.load(ctl.input, [pid for pid, _ in reversed(DECK)])     # bottom first, so DECK[0] is on top
@@ -201,9 +258,18 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
         "catalog_matches_machine": not cat.diff(twin, ctl.db) and cat.lost_diff(twin, ctl.db) is None,
         "where": where,
         "output": ctl.output,
-        "level_changes": twin.well_trips,
+        "level_changes": twin.well_trips - session_trips,
     })
     return rec.frames, stats, ctl
+
+
+CARRIED = ("phase", "note", "station", "lit", "down", "pump", "held", "stacks", "slide", "lodged", "wall")
+
+
+def lean_frames(frames: list[dict]) -> list[dict]:
+    """The frames as the page carries them: what a frame shares with the one before it is left out, and the page puts it
+    back when it starts (T-0171; about 80 kB of the page's budget). trace.json keeps every frame whole."""
+    return frames[:1] + [{k: v for k, v in f.items() if k not in CARRIED or v != g[k]} for g, f in zip(frames, frames[1:])]
 
 
 def kinematics() -> dict:
@@ -403,6 +469,36 @@ def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, 
             if spring and mb.get("by") == "down" and not 0 < mb.get("mm", 0) < size[2] - m["moves"]["body"]["solid_mm"]:
                 problems.append(f"{e['id']}: a spring moved by the cup needs the plunger's travel in mm, within its room to solid")
     return out, problems
+
+
+def grow_problems(doc: dict, grow: dict) -> list:
+    """Does grow.json put on exactly what cad's manifest says arrives, and end at the wall cad drew? (T-0171) The way
+    itself, piece against piece, is simulation/blueprint/join_check.py's."""
+    problems, units = [], {u["id"]: u for u in doc["wall"]["units"]}
+    late = {i for uid, u in units.items() if uid.startswith("addon-") for i in u["instances"]}
+    seated = {i["id"]: i.get("seated_in") for i in doc["instances"]}
+    last, first = {}, {}
+    for step in grow["steps"]:
+        for mv in step["moves"]:
+            if "cover" in mv:
+                ids, poses = [i for i, s in seated.items() if mv["cover"] in (i, s)], [[0, 0, 0]]
+                if not any(i["id"] == mv["cover"] and i.get("comes_off") for i in doc["instances"]):
+                    problems.append(f"grow.json: {mv['cover']!r} is not a cover with a way off in the manifest")
+            else:
+                ids, poses = mv["ids"], mv["poses"]
+            for i in ids:
+                if i not in seated:
+                    problems.append(f"grow.json moves {i!r}, which the manifest does not list")
+                if i in last and last[i] != poses[0]:
+                    problems.append(f"grow.json: {i} jumps between two moves ({last[i]} to {poses[0]})")
+                first.setdefault(i, poses[0])
+                last[i] = poses[-1]
+    if late - set(last):
+        problems.append(f"grow.json never puts these pieces of the column on: {sorted(late - set(last))}")
+    problems += [f"grow.json leaves {i} at {p}, not where cad draws it" for i, p in last.items() if any(p)]
+    start = [-doc["wall"]["grows"]["cap_moves_mm_per_column"], 0, 0]
+    problems += [f"grow.json: {i} of the end cap does not start on the starter's end ({start})" for i in units["cap"]["instances"] if first.get(i) != start]
+    return problems
 
 
 def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[dict, list]:
@@ -1122,6 +1218,7 @@ def main() -> int:
         "stats": stats,
         "components": parts,
         "names": NAMES,
+        "grow": GROW["steps"],
         "gates": sorted(board.gates()),
     }
     if "--collide" in sys.argv:
@@ -1147,7 +1244,7 @@ def main() -> int:
         "loose_models": {n: dict(m, bodies={b: {k: v for k, v in body.items() if k != "mesh_data"} for b, body in m["bodies"].items()})
                          for n, m in asm.get("loose_models", {}).items()}})
     (out / "trace.json").write_text(json.dumps(lean, indent=1))        # everything on the page but the mesh buffers
-    html = (ROOT / "demo" / "template.html").read_text().replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
+    html = (ROOT / "demo" / "template.html").read_text().replace("/*__DATA__*/null", json.dumps(dict(data, frames=lean_frames(frames)), separators=(",", ":")))
     (out / "index.html").write_text(html)
     print(f"demo: {stats['frames']} frames, {stats['machine_seconds']} s of machine time, "
           f"{stats['picks']} picks ({stats['retries']} retried), catalog matches machine: {stats['catalog_matches_machine']}")
@@ -1175,6 +1272,15 @@ def main() -> int:
             problems.append("catalog and twin disagree at the end of the session")
         if stats["cards"] != len(DECK):
             problems.append(f"card count {stats['cards']} != {len(DECK)}")
+        problems += grow_problems(asm, GROW)
+        w = stats["wall"]
+        if [w["before"]["columns"], w["after"]["columns"]] != [P.COLUMNS_MIN, asm["wall"]["blocks_wide"]]:
+            problems.append(f"the replay counts {w['before']['columns']} columns, then {w['after']['columns']}; the drawn wall is a starter of "
+                            f"{P.COLUMNS_MIN} grown to {asm['wall']['blocks_wide']}")
+        if w["bare"] != len(w["new_pockets"]) or w["bare"] != P.POSITIONS_PER_COLUMN:
+            problems.append(f"{w['bare']} of {len(w['new_pockets'])} new pockets were found bare")
+        if any(f["op"] in COMMANDS for f in frames if 0 < f.get("grow", 0) < len(GROW_OPS)):
+            problems.append("the machine moved while a person had the end cap off")
         if stats["missed_recovered"] < 1:
             problems.append("the injected missed pick was not retried")
         delivered = frames[-1]["stacks"].get(str(stats["output"]), [])
