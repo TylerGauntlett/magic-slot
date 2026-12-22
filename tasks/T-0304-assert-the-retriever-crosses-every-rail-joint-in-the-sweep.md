@@ -3,7 +3,7 @@ id: T-0304
 title: Assert in the collision sweep that the cart and the top follower cross every rail joint
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0192]
@@ -27,13 +27,13 @@ Evidence). Make it a permanent test, so a change that stops the retriever reachi
 
 ## Acceptance criteria
 
-- [ ] `simulation/blueprint/test_collide.py` asserts that the cart's wheels and the top follower are swept across
+- [x] `simulation/blueprint/test_collide.py` asserts that the cart's wheels and the top follower are swept across
       every rail joint the drawn wall has, in the exhaustive set and in the demo session's trace; shown to fail when the
       last reachable position is pulled short of the joint
-- [ ] If the sweep can be run at two and four columns without the cad change T-0192 proposed
+- [x] If the sweep can be run at two and four columns without the cad change T-0192 proposed
       (`assembly.build(columns=n)`), it is; otherwise the finding says so and proposes it
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
