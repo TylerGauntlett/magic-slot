@@ -66,7 +66,7 @@ def cad_part(name):
     class Here:
         def __getattr__(self, k):
             return globals()[k]
-    tree = ast.parse((Path(__file__).resolve().parents[2] / "cad" / "parts" / name).read_text())
+    tree = ast.parse((Path(__file__).resolve().parents[2] / "cad" / "parts" / name).read_text(encoding="utf-8"))
     env = {"S": Here(), "P": P, "math": math}
     env["_rack"] = type("_rack", (), {"S": env["S"]})               # bin_shell.py reads this file as `_rack.S`
     for node in tree.body:
@@ -2428,7 +2428,7 @@ floor_least = min((c[3] for c in floor_leads), default=0.0) if {(c[0], c[1]) for
 check("T-0297 Z home line, a bin floor's shallower edge as drawn (mm)", floor_least, ZH_FAR_NEED, floor_least >= ZH_FAR_NEED,
       "both edges alike: the lever risen into the deeper side of a seam would meet the shallower side's face. 0 means an edge has none")
 check("T-0297 Z home line, every other edge as drawn (lids, struts, the tower lid) (mm)", CR["ZH_LEAD"], zh_step, CR["ZH_LEAD"] >= zh_step)
-_icd = (Path(__file__).resolve().parents[2] / "docs" / "interfaces" / "ICD-01-mechanical.md").read_text()
+_icd = (Path(__file__).resolve().parents[2] / "docs" / "interfaces" / "ICD-01-mechanical.md").read_text(encoding="utf-8")
 _said = re.search(r"both its edges lead in \*\*([0-9.]+) mm\*\*", _icd)
 icd_far = float(_said.group(1)) if _said else 99.0
 check("T-0297 Z home line, ICD-01 section 5's figure off the drawn one (mm)", abs(icd_far - CR["ZH_FAR"]), 0.0, abs(icd_far - CR["ZH_FAR"]) < 1e-6,
