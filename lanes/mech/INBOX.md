@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0167: with full-size rack teeth the track motor's axis must be y 203.62, not 203, for 0.45 mm backlash: **T-0189** → see `lanes/cad/findings/T-0167.md`
 - from T-0087: switch seats are unchanged unless a pre-wired switch replaces the D2F (bom, proposed) → see `lanes/elec/findings/T-0087.md`
 - from review of T-0094: home ceiling not budgeted; T-0093's items; README count; 3 × 3 row: **T-0198** → see `sync/runs/R-20261206-1016-synth.md`
 - from T-0144: the screen cable cannot run up the tower front at y 0 to 10 (a held card comes to y 2.55); it runs at x −99 to −83 and across the tower base at z −21: amended into T-0186 → see `lanes/cad/findings/T-0144.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0252: `lanes/mech/section_check.py` part 12 still checks ADR-0016's 800 mm rail, two sockets and a 2 mm cap gap; → see `lanes/cad/findings/T-0252.md`
 - from T-0253: ICD-01 section 5, "The Z home line": far-edge lead-in 4.7, not 3.1 (`bin_shell.ZH_FAR`, derived from your `ZH_RIDE`); → see `lanes/cad/findings/T-0253.md`
 - from T-0254: `section_check.py`'s hinge is now cad's drawn one (1.25 up, 1.162 in); → see `lanes/cad/findings/T-0254.md`
+- from T-0271: T-0290 (the lift nut) must run `python3 demo/cad_sync.py` when it empties `ACCEPTED`, or the demo workflow's `cad-positions` job and `test_cad_conflicts_are_what_the_collision_sweep_finds` fail (a comment above `ACCEPTED` says so). → see `lanes/demo/findings/T-0271.md`

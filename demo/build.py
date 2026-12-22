@@ -240,9 +240,13 @@ def geometry() -> dict:
         "speeds": [M.LIMITS.max_velocity, M.LIMITS.max_z_velocity],
         "station": list(layout.station),                   # ADR-0013 in the enclosed layout (ADR-0015)
         "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM,
-                      "tower": P.ENCLOSURE_TOWER_MM, "endcap": P.ENCLOSURE_ENDCAP_MM, "well": P.WELL_X_MM,   # ADR-0016
+                      "tower": P.ENCLOSURE_TOWER_MM, "well": P.WELL_X_MM,   # ADR-0016
+                      # the end cap as cad draws it (82 mm since T-0191); the twin's ENCLOSURE_ENDCAP_MM is kept beside it,
+                      # named as the twin's, until sim follows cad (T-0271)
+                      "endcap": drawn_wall()["endcap"], "endcap_twin": P.ENCLOSURE_ENDCAP_MM,
                       "wall_top": P.POCKET_WALL_TOP_MM, "head_drop": P.HEAD_DROP_MM, "card_gap": P.CARD_CLEARANCE_MM},
         "capacity": P.POCKET_CAPACITY,
+        "drawn": drawn_wall(),                              # the wall's length, tower, cap and rail pieces as cad draws them
         "trays": list(layout.trays),
         "eject": P.TRAY_EJECT_MM,
         "source": "simulation/twin/params.py (all [assumed] until bench results)",
@@ -763,6 +767,19 @@ def cad_positions() -> dict:
     return json.loads(CAD_POSITIONS.read_text())
 
 
+def drawn_wall(cad: dict | None = None) -> dict:
+    """The wall's length, tower, end cap and rail pieces as cad draws them (T-0271), for the page's text. The twin still
+    has its own end cap (`ENCLOSURE_ENDCAP_MM`); nothing on the page that describes the machine takes it from there."""
+    cad = cad or cad_positions()
+    inst = cad["instances"]
+    span = lambda iid: round(inst[iid]["box"][3] - inst[iid]["box"][0], 3)     # noqa: E731
+    def pieces(part):
+        return sorted([v["box"][0], v["box"][3]] for v in inst.values() if v["part"] in (part, part + "_addon"))
+    return {"length": cad["wall"]["outside_mm"][0], "columns": cad["wall"]["blocks_wide"], "tower": span("tower0"),
+            "endcap": span("cap0"), "track_rail": pieces("track_rail"), "top_rail": pieces("top_guide_rail"),
+            "source": "demo/cad_positions.json (cad/assembly.py)"}
+
+
 def enclosure_box() -> tuple:
     """Outside of the machine in cad's wall frame, as cad draws it (T-0110): (min, max) per axis."""
     wall = cad_positions()["wall"]
@@ -1040,7 +1057,7 @@ def components() -> tuple[dict, list]:
               if (e.get("cad") or {}).get("ref", "").startswith("instance:") and cad["instances"].get(e["cad"]["ref"][9:], {}).get("pieces")}
     doc["interferences"] = interferences(doc, pieces) if not problems else []
     doc["misfits"] = misfits
-    doc["cad_conflicts"] = cad["conflicts"]            # cad's placeholders in the way of cad's own envelopes (cad_sync.py)
+    doc["cad_conflicts"] = cad["conflicts"]            # the collision sweep's accepted exceptions, copied by cad_sync.py (T-0271)
     doc["enclosure"] = enclosure_box()
     return doc, problems
 

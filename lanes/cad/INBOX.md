@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0134: 14 bought models have `bom_id: None`; `tray_eject_spring` still names S-016 (T-0202 amended); the track motor placeholder is the 17HS19, the register buys the 17HS15 (T-0190) → see `lanes/demo/findings/T-0134.md`
 - from T-0131: the twin reads `pocket_study.py` and `pick_head.py` by text: renaming `CARD_W`, `CLEARANCE`, `LEAD_IN`, `LEAD_ANGLE_DEG`, `CUP_LIP_D`, `RULE_R` or `RULE_Z` turns `sim twin` red → see `lanes/sim/findings/T-0131.md`
 - from T-0138: OP-4 reads `parts[*].model.bom_id` in `assembly.json`; a null counts as no register row → see `lanes/qa/findings/T-0138.md`
 - from T-0160: as mech's line: a held card within about ±2° is worth stating as a target for the head → see `lanes/vision/findings/T-0160.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0257: `check_guides.py --release` fails on any printed piece the guide's table lacks, so a new part needs a row in `release/guide/ASSEMBLY.md` (a warning until release) → see `lanes/docs/findings/T-0257.md`
 - from T-0266: nothing to change. → see `lanes/bom/findings/T-0266.md`
 - from T-0267: where a person reaches the Pi–board USB cable and the Pi's sensor plugs in the closed machine (two `OPEN`s in the fault table); → see `lanes/docs/findings/T-0267.md`
+- from T-0271: a part that moves in or out of the retriever's path is no longer reported by `cad_sync.py`; → see `lanes/demo/findings/T-0271.md`

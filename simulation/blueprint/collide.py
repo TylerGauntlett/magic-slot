@@ -88,7 +88,8 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
 
 # Interferences that are known, owned and not this lane's to clear (T-0135 criterion 2). Key: (moving body id, obstacle
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
-# too, so the list cannot outlive its conflict.
+# too, so the list cannot outlive its conflict. The page lists these as cad's conflicts: after changing this table run
+# `python3 demo/cad_sync.py` (it copies the table into demo/cad_positions.json; the demo workflow fails until then, T-0271).
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
     ("lift-nut", "tower1"): ("T-0290",
                              "S-021 T8 nut (cad/bought/t8_nut.py, 25 mm long [assumed]) on cad's nut arm: along the screw there is "

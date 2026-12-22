@@ -89,8 +89,8 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   (a cable chain) names cad's room for it and, under `cad.points`, the stretch of its points that must lie in that room;
   the rest is its feed and lead, stated here (T-0134). A part's level is cad's word for its place: in a room the
   manifest calls placeholder it is concept.
-  A part that does not fit the box cad gives it, and a cad placeholder in the path of cad's own retriever envelopes,
-  are listed with the conflicts. Everything is in cad's wall frame (247 mm deep, front face at Y −3) at cad's park
+  A part that does not fit the box cad gives it, and every conflict the collision sweep accepts for now (`ACCEPTED` in
+  `simulation/blueprint/collide.py`, copied by `cad_sync.py` with its owner task: T-0271), are listed with the conflicts. Everything is in cad's wall frame (247 mm deep, front face at Y −3) at cad's park
   pose; there is no second frame or park pose any more.
 - **Fidelity, one meaning** (ADR-0017 decision 3): *designed* = drawn in `cad/` and checked there in CI: a printed
   part in the geometry lock, or a bought part whose place cad draws (a manifest instance cad calls `designed`, or a
