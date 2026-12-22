@@ -366,8 +366,11 @@ def table(results):
             f"table says, {count('redraw')} should be redrawn or turned over first. Left out: "
             + "; ".join(f"`{k}` ({v})" for k, v in NOT_PRINTED.items()) + ".", "",
             "## Where the supports go", "",
-            "Coordinates are the print file's own (`cad/out/<piece>.stl`). Paint only these faces, the way B-006 step 1.1 does it",
-            "(tree(manual), enforcers, then look at the preview). A \"redraw\" piece printed before its redraw needs them too.", "",
+            "Coordinates are the print file's own (`cad/out/<piece>.stl`). In Bambu Studio tick *Enable support*, set *Type* to",
+            "**tree(manual)**, which will \"generate tree supports only on support enforcers\"",
+            "`[verified: https://wiki.bambulab.com/en/software/bambu-studio/support, 2026-12-22]`, paint only these faces as **enforcer**,",
+            "slice, and check that the preview shows support there and nowhere else. A \"redraw\" piece printed before its redraw",
+            "needs them too.", "",
             "| Piece | Verdict | Unsupported: x, y, z in mm (area) | What it is |", "| --- | --- | --- | --- |"]
     for r in results:
         if not needs(r):
