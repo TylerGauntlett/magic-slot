@@ -363,6 +363,17 @@ def read_glb(data: bytes) -> dict:
             "colour": material["pbrMetallicRoughness"]["baseColorFactor"]}
 
 
+def page_mesh(mesh: dict) -> dict:
+    """A mesh as the page inlines it. Same triangles as the file; the indices are cut from 32 to 16 bits where the vertex
+    count allows it, which keeps the page inside ADR-0026 decision 6 (T-0270). `index_bits` tells the page which it got."""
+    indices, bits = mesh["indices"], 32
+    if mesh["vertices"] <= 0xFFFF:                 # the largest index is then 65534: WebGL2 keeps 65535 for itself
+        n = len(indices) // 4
+        indices, bits = struct.pack(f"<{n}H", *struct.unpack(f"<{n}I", indices)), 16
+    return {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(indices).decode(),
+            "index_bits": bits, "triangles": mesh["triangles"]}
+
+
 def mesh_bbox_mm(positions: bytes) -> list:
     """Bounding box of a mesh in the manifest's frame: wall (x, y, z) mm = glTF (x, -z, y) * 1000."""
     v = struct.unpack(f"<{len(positions) // 4}f", positions)
@@ -421,8 +432,7 @@ def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, 
             got = mesh_bbox_mm(mesh["positions"])
             if max(abs(g - w) for gs, ws in zip(got, b["bbox_mm"]) for g, w in zip(gs, ws)) > MESH_TOL_MM:
                 problems.append(f"model {name}: its {body} mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {b['bbox_mm']}")
-            b["mesh_data"] = {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(mesh["indices"]).decode(),
-                              "triangles": mesh["triangles"]}
+            b["mesh_data"] = page_mesh(mesh)
             b["colour"] = mesh["colour"]
             m["bodies"][body] = b
         if "body" not in m["bodies"]:
@@ -553,8 +563,7 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
         off = max(abs(g - w) for gs, ws in zip(got, want) for g, w in zip(gs, ws))
         if off > MESH_TOL_MM:
             problems.append(f"part {name}: its mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {want}")
-        part["mesh_data"] = {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(mesh["indices"]).decode(),
-                             "triangles": mesh["triangles"]}
+        part["mesh_data"] = page_mesh(mesh)
         part["colour"] = mesh["colour"]
     # the pockets the replay files cards in must be the twin's, or the cards would be drawn in the wrong place
     twin_pockets = {p.pocket_id: p for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True)}

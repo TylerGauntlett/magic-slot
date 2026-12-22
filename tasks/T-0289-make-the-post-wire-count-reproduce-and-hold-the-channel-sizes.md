@@ -36,3 +36,10 @@ T-0272 (#330) merged with every criterion met. Review left one derivation that d
 ## Out of scope
 
 - Running the scripts in CI and what the 14 mm rests on (T-0283); the station's lights (T-0240)
+
+## Amendment (R-20261222-0604-reviewer, 2026-12-22)
+
+T-0270 is merged: cad drew the channels, and two of the script's assumed places are not where they were drawn (`lanes/cad/findings/T-0270.md`, Impacts: elec).
+
+- [ ] `cable_runs.py` and ICD-02 section 6 follow the drawing: the frame's channels are on the seam (`POST_X` = x0 + 216, was 210, where the strut's channel would cut the frame's hook tab) and the post's is on its front face (`REAR_Y` 241.75, was 245.5, where it opened a line of sight). Read the widths from `bin_shell.py` (`CH_W`). The floor groove in the bases is not drawn yet (T-0309).
+- `cad/tests/test_cover_sensors.py` `test_every_channel_takes_the_wires_routed_along_it` replays `cover_loop_runs()` and asserts exactly 2, 2, 3 and 2 wires (lintel, strut, post, end). It breaks if this task changes the post's count, the seam's x or `_path()`: update it in the same pull request. The drawn 4.2 mm post stays.
