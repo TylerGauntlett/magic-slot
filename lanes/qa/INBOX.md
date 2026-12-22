@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0184: a B-001 or B-002 step: time `FIRMWARE_RESTART` to `ready` on the real board (the service waits 30 reads 1 s apart `[assumed]`) (T-0239) → see `lanes/app/findings/T-0184.md`
-- from T-0185: TH-R1a and TH-R1b's CI marks are met on the full index: `thresholds.md` section 6 can cite run 48576770395 (1,500 photos, 0 confident and wrong, 52.4 % to review) → see `lanes/vision/findings/T-0185.md`
 - from T-0208: B-001 gained steps 7c, 7d and rows A9 to A11 with no `TH-` number; A3's 5 mm becomes 1.45 mm (T-0239) → see `lanes/vision/findings/T-0208.md`
 - from T-0233: the three- and four-column restart streams replay through Klipper now: 93 of 93 → see `lanes/app/findings/T-0233.md`
 - from T-0193: TH-R2b's review-queue load is a first-intake figure only; cards leave the queue as they are re-read → see `lanes/app/findings/T-0193.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0295: B-001 Part B can take its bench calibration through the same code (`station.Station.keep`), and should watch memory while six full pictures are held → see `lanes/app/findings/T-0295.md`
 - from T-0296: B-006 step 4.5 tries the tilted way only. → see `lanes/docs/findings/T-0296.md`
 - from T-0297: B-002 step 41 could read the D2F's hinge with the calipers (drawn 1.25 mm over the lever face, 1.16 in from the case's end; → see `lanes/mech/findings/T-0297.md`
+- from T-0304: `collide`'s test step is about 90 s longer; → see `lanes/sim/findings/T-0304.md`
+- from T-0305: B-006 steps 3.6 to 3.9: the leaf is 8 mm wide up to 52 mm and 6.1 mm wide over that; → see `lanes/cad/findings/T-0305.md`

@@ -373,6 +373,50 @@
    ],
    "rides": "track"
   },
+  "wall-end lever": {
+   "box": [
+    62.95,
+    231.5,
+    -15.962,
+    65.0,
+    234.5,
+    -2.862
+   ],
+   "rides": "track"
+  },
+  "wall-end switch": {
+   "box": [
+    54.3,
+    230.1,
+    -14.8,
+    62.3,
+    235.9,
+    -2.0
+   ],
+   "rides": "track"
+  },
+  "wall-end web": {
+   "box": [
+    50.5,
+    224.768,
+    -50.0,
+    60.0,
+    234.1,
+    -2.0
+   ],
+   "rides": "track"
+  },
+  "wall-end web, head": {
+   "box": [
+    50.5,
+    227.1,
+    -14.2,
+    62.6,
+    230.1,
+    -2.0
+   ],
+   "rides": "track"
+  },
   "z home switch": {
    "box": [
     -64.48,
@@ -3073,15 +3117,15 @@
     182.468,
     -50.0,
     70.0,
-    224.768,
-    -42.0
+    234.1,
+    -2.0
    ],
    "fidelity": "designed",
    "kind": "printed",
    "moves_with": [
     "X"
    ],
-   "note": "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, four M3 from below in counterbores, and an arm onto the cart bridge's lug and against its cap-side face, two M3 down through it into nuts in the lug",
+   "note": "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, four M3 from below in counterbores, and an arm onto the cart bridge's lug and against its cap-side face, two M3 down through it into nuts in the lug; behind the motor a slotted web carries the wall-end switch (T-0305)",
    "part": "track_motor_mount"
   },
   "track_motor_shaft": {
@@ -3283,6 +3327,40 @@
    ],
    "note": "M2 x 8 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.15 mm feeler under the lip (T-0228). Drawn at its 1.6 mm tapping size",
    "part": "tray_nose"
+  },
+  "wall_end_lever": {
+   "box": [
+    62.95,
+    231.5,
+    -15.842,
+    64.998,
+    234.5,
+    -3.121
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X"
+   ],
+   "note": "the wall-end switch's hinge lever, toward the cap, drawn at rest",
+   "part": "wall_end_lever"
+  },
+  "wall_end_switch": {
+   "box": [
+    54.3,
+    230.1,
+    -14.8,
+    62.3,
+    235.9,
+    -2.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X"
+   ],
+   "note": "wall-end switch: a D2F-01FL on edge behind the track motor, two M2 x 10 through its web's slots; the end cap's striker leaf trips it 5 mm past the last column, and the travel is the column count (ICD-01 section 6, T-0305)",
+   "part": "wall_end_switch"
   }
  },
  "reference_pose": {
@@ -3437,6 +3515,8 @@
      "track_motor_shaft",
      "track_motor_mount",
      "track_pinion",
+     "wall_end_switch",
+     "wall_end_lever",
      "lift_carriage",
      "lift_wheels_left",
      "lift_wheels_right",
@@ -3544,7 +3624,9 @@
      "track_rail": 1,
      "track_wheels_front": 1,
      "track_wheels_rear": 1,
-     "tray_nose": 3
+     "tray_nose": 3,
+     "wall_end_lever": 1,
+     "wall_end_switch": 1
     },
     "printed_pieces": 59,
     "what": "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face",

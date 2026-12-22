@@ -164,6 +164,26 @@ CART = {
     "track pinion":         (S.TM_XC - S.PIN_OD / 2, S.TM_XC + S.PIN_OD / 2, S.TM_Y - S.PIN_OD / 2, S.TM_Y + S.PIN_OD / 2, S.TM_TIP_Z, S.TM_FACE_Z),
     "track motor mount":    (PLATE / 2, S.TM_X1, S.TM_Y - MOTOR_SQ / 2, S.TM_Y + MOTOR_SQ / 2, S.TM_FACE_Z - TM_MOUNT_DEPTH, S.TM_FACE_Z),
 }
+# The wall-end switch (S-015, ICD-01 section 6; drawn by parts/track_motor_mount.py, T-0305), nominally set: the web on the
+# track motor's mount that carries it, and the D2F on edge behind the motor with its lever toward the cap, at rest. The web
+# is two boxes: its widened head shuts the slots' far ends over the relieved corner of the cap's striker leaf.
+WE_X0 = 87.5              # mm [assumed design value] the web's tower-side edge: 0.15 past the pinion's set-screw key way (87.35)
+WE_WEB_X1 = 97.0          # mm [assumed design value] its cap-side edge below the head: 1.0 short of the unbent leaf at the hard stop (98.0)
+WE_HEAD_X1 = 99.6         # mm [assumed design value] the head's: 1.5 past the slots' ends
+WE_HEAD_Z0 = -14.2        # mm [assumed design value] the head's underside: 0.8 over the leaf's shoulder (bin_shell.py LEAF_RELIEF)
+WE_RIB = (91.5, 234.1, -17.0)   # mm [assumed design value] the stiffening rib behind the web: to x, to y, up to z (1.05 under the lever's tip)
+WE_WEB_Y = (S.WE_Y - S.SW[2] / 2 - 3.0, S.WE_Y - S.SW[2] / 2)        # 227.1 to 230.1: ICD-01 section 6's 3 mm web
+WE_LEVER_X0 = S.WE_RD_DATUM_X + S.SW_TOP + S.SW_HINGE_UP             # 99.95: the lever's hinge line
+WE_FREE_X1 = S.WE_RD_DATUM_X + 8.0 + S.SW_LEVER_T                    # 102.0: its outer face at rest (cad/bought/d2f.py FREE_TIP 8.0 [assumed])
+CART.update({
+    "wall-end web":         (WE_X0, WE_WEB_X1, TM_ARM_Y1, WE_RIB[1], S.TM_FACE_Z - TM_MOUNT_DEPTH, S.WE_TOP_Z),
+    "wall-end web, head":   (WE_X0, WE_HEAD_X1, *WE_WEB_Y, WE_HEAD_Z0, S.WE_TOP_Z),
+    "wall-end switch":      (S.WE_RD_DATUM_X - 1.5 - S.SW_LUG_L, S.WE_RD_DATUM_X + S.SW_TOP + 0.6, S.WE_Y - S.SW[2] / 2, S.WE_Y + S.SW[2] / 2,
+                             S.WE_TOP_Z - S.SW[0], S.WE_TOP_Z),      # lugs to plunger (0.6 proud, d2f.py PLUNGER [assumed])
+    "wall-end lever":       (WE_LEVER_X0, WE_FREE_X1, S.WE_Y - S.SW_LEVER_W / 2, S.WE_Y + S.SW_LEVER_W / 2,
+                             S.WE_TOP_Z - S.SW_HINGE_IN - S.SW_LEVER_L, S.WE_TOP_Z - S.SW_HINGE_IN + S.SW_LEVER_T),
+})
+MEETS_LEAF = ("wall-end switch", "wall-end lever")   # they meet the cap's striker by design, past the last column only: 4f
 TRACK_DRIVE = ("track motor", "track pinion", "track motor mount")
 # What rides the top guide rail (ADR-0016 Amendment 2, B2 and B5): a printed cap on the column's top (parts/mast_cap.py)
 # and, standing on it, a roller of two MR52ZZ bearings on a pin, beside a backstop tongue. "top follower" is the part in
@@ -623,6 +643,8 @@ def verify():
         for tag, piece, s in cap:
             if n == "track pinion" and piece == "cap_base":
                 body, s = body - mesh_band, s - mesh_band
+            if n in MEETS_LEAF and piece == "cap_base":         # the leaf bends out of their way: track_motor_mount.wall_end() works it out
+                s = s - B.striker_box(NX_BINS * B.W)
             assert B._common(body, s) < eps, f"{n} hits {tag} between the last column and the hard stop"
     on_lift = [(n, _span(bx, X_LAST, x_stop, B_MIN, B_MAX)) for n, bx in LIFT.items()]   # MEASURE_WALL at any lift height
     for lv in range(NZ):

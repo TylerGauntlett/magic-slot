@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0122: the measured cost of the travel rule is 0.627 s mean on Klipper's clock against your 0.64 s → see `lanes/fw/findings/T-0122.md`
 - from T-0088: ICD-01 lines 96 and 163 are stale (T-0198's amendment) → see `lanes/elec/findings/T-0088.md`
 - from T-0187: `base_layout.py:51` still names the key ribs (T-0186) → see `lanes/cad/findings/T-0187.md`
 - from T-0115 (proposed): how the three 3 mm pins are pressed; a drill guide or a pre-drilled flat for the ten M2 holes → see `lanes/docs/findings/T-0115.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0311: the bases' rear pin is at y 106, z 50 (was 112, 45). → see `lanes/cad/findings/T-0311.md`
 - from T-0312: the mast cap's rear prong prints on a support, on the face that slides 0.2 mm above the column slot's floor; → see `lanes/cad/findings/T-0312.md`
 - from T-0296: how square a rail end must be cut is still open in the guide (`OPEN` under "Cut the bought metal") → see `lanes/docs/findings/T-0296.md`
+- from T-0305: ICD-01 section 6: the striker row gains "over Z_bin −15 the leaf starts at Y_bin 230.9"; → see `lanes/cad/findings/T-0305.md`
