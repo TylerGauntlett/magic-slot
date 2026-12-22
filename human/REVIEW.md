@@ -339,9 +339,13 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1521** | Any change of a setting ends it (T-0295) | Exact comparison, as ICD-06 says, so a full wall calibration that changes level 1's height by any amount asks for the camera again | A tolerance, for example 0.1 mm of height | One line in `Station.status` |
 | **C-1522** | A machine built without a camera (`station=None`) (T-0295) | Allowed, the twin's stand-in answers; for tests and simulation | Refuse to run without one, and give every test a calibration | The default in `Machine.__init__` and the tests' `setup` |
 | **C-1523** | `service` workflow (T-0295) | Installs numpy, OpenCV, Pillow and a font so the real `recog` runs in it | A stand-in for `recog`, which would not hold the two to each other | One workflow file |
-| **C-1524** | How the top rail goes on in a first build of three columns (T-0296) | Both pieces and all three frames joined on a table edge and lowered straight down as one, the cap already standing | Leave the end cap off until the rail is on, and fit the third column's piece tilted, as when a column is added: chapters 1, 6 and 7 each lose a step and the cap is built apart and pushed on last | Text only: steps 1.5, 6.3, 7.6 and 11.6 to 11.8 |
-| **C-1525** | Where frames and rail are joined (T-0296) | On a table edge, rail right way up, posts hanging behind the edge | Upside down on the table, posts in the air | Two steps' wording |
-| **C-1526** | How the builder places the frames (T-0296) | By steel ruler from the rail's left end; the slots give the final place | A printed spacer | One small printed piece |
+| **C-1524** | Top rail in a first build (T-0296) | Both pieces and three frames joined on a table edge, lowered as one, the cap standing | Cap last, third piece tilted on | Guide text only |
+| **C-1525** | Where frames and rail are joined (T-0296) | On a table edge, rail right way up | Upside down on the table | Two steps' wording |
+| **C-1526** | Placing the frames (T-0296) | By steel ruler; the slots give the final place | A printed spacer | One small piece |
+| **C-1527** | The rail's play at the tower (T-0297) | Stated as open; cad draws a pad set to touch (T-0328) | Call it covered | One sentence, one check row |
+| **C-1528** | How the check reads the drawing (T-0297) | Runs `bin_shell.py`'s own functions | Typed copies | One helper |
+| **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes | Leave it unchecked | Four lines |
+| **C-1530** | The 800 mm rail's rows (T-0297) | Kept as the record | Remove them | One edit |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
