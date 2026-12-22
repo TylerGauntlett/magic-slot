@@ -3,13 +3,13 @@ id: T-0317
 title: Give demo's `collide` job the time it now takes, and say what in it grew
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/demo.yml, lanes/qa/findings/T-0317.md]
-claimed_by:
+claimed_by: R-20261222-1212-worker-T-0317
 ---
 
 ## Goal
