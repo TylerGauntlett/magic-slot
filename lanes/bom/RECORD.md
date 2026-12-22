@@ -162,9 +162,9 @@ about $600**, before the 3 unpriced lines below are added.
 | Ten 6 × 3 mm magnets, S-041: 8 in the lid's and back cover's four pairs, 2 sensing | $10.99: 46 + 10 = 56 is over the order's pack of 50, so a second pack (was $2.20, a tenth of a pack, until T-0266) | $10.99 (a pack) | `[derived: ADR-0018 two pairs a cover, ADR-0005 Amendment 2 one sensing magnet a cover; build_bom.py MAG_*]` |
 | Two reed sensors, S-042 | $19.26 (2 at $9.629, the order's two spares: the one order already holds a fourth column's pair) | $22.06 (two at $11.03, the price for one) | `[verified: DigiKey, 2026-12-10]` |
 | 3.35 m of 28 AWG cover-loop wire, S-077 | $1.22 (of a 27.4 m spool) | $9.95 (a spool) | `[verified price; derived length: ICD-02 section 6]` |
-| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, the joint frame (P-031), about 749 g of PLA | $17.22 | $22.99 (a spool) | `[assumed: 1,726 cm³ solid from cad's manifest × 1.24 g/cm³ × 0.35 fill, until a slicer runs]` |
-| **Total** | **$62.98** | **$95.94** | `[derived: build_bom.py addon_kit()]` |
-| Not in it | four heat-shrink sleeves (the order's S-080 pack has them over); a tray, if an add-on column has one (T-0192), and its magnet pair (58 magnets, still two packs) | | |
+| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, the joint frame (P-031), about 748 g of PLA | $17.20 | $22.99 (a spool) | `[assumed: 1,723 cm³ solid from cad's manifest × 1.24 g/cm³ × 0.35 fill, until a slicer runs]` |
+| **Total** | **$62.96** | **$95.94** | `[derived: build_bom.py addon_kit()]` |
+| Not in it | four heat-shrink sleeves (the order's S-080 pack has them over) (an add-on column has no tray: T-0192) | | |
 
 **Why a total with named gaps:** the project rule is that prices are looked up, not recalled. The total covers
 every part with a read price and says exactly which parts it does not cover; nothing in it is a guess.
@@ -233,7 +233,7 @@ The "bench subset" ($958.91, 50 lines) is a third thing: every line a bench page
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,251.92, the one order $1,454.51 (needed $1,306.95), bench subset $958.91 (50 lines), add-on column $62.98 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0266 on 2026-12-13 |
+| The totals: machine $1,268.77, the one order $1,471.36 (needed $1,323.80), bench subset $958.91 (50 lines), add-on column $62.96 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0285 on 2026-12-22 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $290 | `[assumed]`; two sellers' free-shipping lines were read, the rest appear only in the cart |
