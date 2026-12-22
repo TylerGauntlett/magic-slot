@@ -2,6 +2,9 @@
 
 Every test names its layout (T-0091): the enclosed machine, except the two at the end of the layout section, which
 are pinned to the open wall on purpose and go when `P.OPEN_WALL_LAYOUT` goes."""
+import re
+from pathlib import Path
+
 import pytest
 
 import movetime as M
@@ -163,6 +166,52 @@ def test_travel_with_the_head_down_is_refused():
     with pytest.raises(MotionError) as e:
         t.goto_pocket(B)
     assert e.value.code == "E_HEAD_DOWN"
+
+
+def test_goto_pocket_checks_the_id_before_the_head_as_machine_cfg_does():
+    """`_GOTO`'s order (T-0279): an id no wall has is `E_UNKNOWN_POCKET` even with the head down; one a wider wall has,
+    or the last one, is `E_HEAD_DOWN` first. Unhomed comes before both."""
+    t = loaded(1)
+    t.goto_pocket(A); t.touch()
+    for pocket_id, want in ((0, "E_UNKNOWN_POCKET"), (-1, "E_UNKNOWN_POCKET"), (49, "E_UNKNOWN_POCKET"),
+                            (1, "E_HEAD_DOWN"), (7, "E_HEAD_DOWN"), (B, "E_HEAD_DOWN"), (48, "E_HEAD_DOWN")):
+        with pytest.raises(MotionError) as e:
+            t.goto_pocket(pocket_id)
+        assert (e.value.code, e.value.detail) == (want, ""), pocket_id
+    t.power_loss()
+    with pytest.raises(MotionError) as e:
+        t.goto_pocket(49)
+    assert e.value.code == "E_NOT_HOMED"
+
+
+def _head_down(t, call, *args):
+    t.goto_pocket(A); t.touch()
+    return call, args
+
+
+BARE_IN_MACHINE_CFG = {     # machine.cfg `action_raise_error("E_…")` with nothing after the name; the replay needs Klipper
+    "goto_pocket, head down": ("E_HEAD_DOWN", lambda t: _head_down(t, t.goto_pocket, B)),
+    "goto_station, head down": ("E_HEAD_DOWN", lambda t: _head_down(t, t.goto_station)),
+    "park, head down": ("E_HEAD_DOWN", lambda t: _head_down(t, t.park)),
+    "measure_wall, head down": ("E_HEAD_DOWN", lambda t: _head_down(t, t.measure_wall)),
+    "touch in the well": ("E_NOT_AT_POCKET", lambda t: (t.touch, ())),
+    "touch after goto_station": ("E_NOT_AT_POCKET", lambda t: (t.goto_station(), (t.touch, ()))[1]),
+}
+
+
+@pytest.mark.parametrize("case", BARE_IN_MACHINE_CFG)
+def test_head_down_and_not_at_pocket_are_bare_as_in_machine_cfg(case):
+    """T-0279: only CI's Klipper replay held these texts (T-0264). The twin's text is empty, and machine.cfg raises the
+    name bare everywhere it raises it, so a change on either side fails here, with no Klipper."""
+    want, setup = BARE_IN_MACHINE_CFG[case]
+    t = loaded(1)
+    call, args = setup(t)
+    with pytest.raises(MotionError) as e:
+        call(*args)
+    assert (e.value.code, e.value.detail) == (want, "")
+    cfg = (Path(P.__file__).parents[1] / "klipper" / "config" / "machine.cfg").read_text()
+    raised = re.findall(r'action_raise_error\("(' + want + r'[^"]*)"', cfg)
+    assert raised and set(raised) == {want}
 
 
 def test_unknown_pocket_and_touch_while_parked_are_refused():

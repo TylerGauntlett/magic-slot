@@ -336,7 +336,8 @@ class Machine:
             assert "z" not in moving, "a diagonal move in Z: not used, not modelled"
             self.check_sideways("G1 " + str(target), new["x"] + self.err["x"])
         lvl0, lvl1 = self.level_at(self.phys("z")), self.level_at(new["z"] + self.err["z"])
-        if self.pins["pump"] and ("x" in moving or lvl0 != lvl1):
+        # "The track moved" by _GOTO's own threshold, eps 1e-6 mm (T-0263): less is rounding, not a motor step (T-0279).
+        if self.pins["pump"] and (abs(new["x"] - self.pos["x"]) > MT.ARRIVE_EPS_MM or lvl0 != lvl1):
             y0, y1 = self.phys("y"), new["y"] + self.err["y"]
             if max(y0, y1) > RULE_LINE + 1e-6:
                 raise Crash("the %s moved with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
@@ -1700,6 +1701,13 @@ def test_a_target_a_hair_to_the_left_is_a_ruled_move():
     x, over = 73.0 - 0.0005, m.c["arrive_over"]
     assert same(got, [(73.0, 107.0, 0), (73.0, 10.0, 0), (x - over, 10.0, 0), (x, 10.0, 0), (x, 107.0, 0)]), got
     assert same(got, MT.travel_path(start, where(m), carrying=True)), got
+    # Under the threshold neither moves the track first (T-0279: the twin tested `ruled` exactly until then).
+    m = Machine()
+    for line in ("HOME", "GOTO_POCKET POCKET=4", "GRIP", "SET_POCKET_OFFSET POCKET=4 DX=-0.0000005 DY=0"):
+        m.send(line)
+    start = where(m)
+    got = path_of(m, "GOTO_POCKET POCKET=4")
+    assert all(abs(p[1] - 107.0) < 1e-9 for p in got) and same(got, MT.travel_path(start, where(m), carrying=True)), got
     assert MT.ARRIVE_EPS_MM == 0.000001 and "{% set eps = 0.000001 %}" in m.cfg["gcode_macro _GOTO"]["gcode"]
     # The check bites: the macro of before T-0263 moves the track 1 mm with the held card forward of the line.
     cfg = parse_cfg(HERE / "config" / "machine.cfg")
@@ -1711,7 +1719,7 @@ def test_a_target_a_hair_to_the_left_is_a_ruled_move():
         run(cfg)
     except Crash as e:
         assert "forward of the rule's line" in str(e), e
-        return 10, 0
+        return 11, 0
     raise AssertionError("T-0224's two thresholds went unnoticed")
 
 

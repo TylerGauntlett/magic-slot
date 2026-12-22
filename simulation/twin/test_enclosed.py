@@ -6,7 +6,7 @@ import catalog
 import movetime as M
 import params as P
 from controller import Controller, Fault
-from twin import MotionError, Twin, default_pockets
+from twin import NO_TRIGGER, KlipperError, MotionError, Twin, default_pockets
 
 L = P.ENCLOSED_LAYOUT
 FEED, OUT, REJECT = 10, 11, 12
@@ -40,11 +40,26 @@ def test_enclosed_layout_has_29_storage_pockets_and_no_station_pockets():
 
 
 @pytest.mark.parametrize("position", [STATION, BAY])
-def test_a_station_position_cannot_be_addressed_or_catalogued(position):
+def test_a_station_position_can_be_reached_but_holds_no_card_and_is_not_catalogued(position):
+    """machine.cfg's `_GOTO` has no station test, so GOTO_POCKET 7 and 1 are carried out, and so are they here (T-0279;
+    until then the twin refused both). There is no floor: TOUCH runs to its bound, "No trigger", and a card let go is lost."""
     t = machine()
-    with pytest.raises(MotionError) as e:
-        t.goto_pocket(position)
-    assert e.value.code == "E_UNKNOWN_POCKET"
+    t.set_pocket_offset(position, 0.4, -0.3)
+    t.goto_pocket(position)
+    col, row, level = t.wall.position(position)
+    assert (t.x_mm, t.y_mm, t.level) == pytest.approx((P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + 0.4,
+                                                       P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM - 0.3, level))
+    assert t.over_pocket and not t.at_station and t.at == position       # machine.cfg `_CC.at` 2, not GOTO_STATION's 3
+    with pytest.raises(KlipperError) as e:
+        t.touch()
+    assert str(e.value) == NO_TRIGGER and t.probe_locked
+    assert t.z_mm == pytest.approx(max(P.travel_z(level) - M.LIMITS.plunge - M.LIMITS.touch_over, P.Z_MIN_MM))   # at its bound
+    t.home()
+    t.load(LOW, ["p"]); t.goto_pocket(LOW); t.touch(); t.grip(); t.lift()
+    t.goto_pocket(position); t.lights(True)
+    assert t.held and t.visible_printing() is None                       # a picture is GOTO_STATION's
+    t.release()
+    assert [c.printing for c in t.lost] == ["p"] and not t.held
     with pytest.raises(KeyError):
         t.load(position, ["x"])
     db = catalog.new_db(t.pockets.values())
