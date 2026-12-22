@@ -26,6 +26,9 @@ should say "close the cover" and carry on when it closes.
   `count_lost_held` row of section 4; ICD-04's `covers.closed` (read by section).
 - `Twin.open_cover` / `close_cover` exist since T-0229.
 - After T-0291 (same three files; `test_every_transition…` catches a badly merged table).
+- Added on review of T-0291: `reverify_stopped` joined the `CHECK` on `pocket_check_log.cause` (ICD-05 2), and
+  `CREATE TABLE IF NOT EXISTS` changes no `CHECK` on a table already there. In a catalog made before T-0291 the first stopped
+  re-verify's mark is refused by SQLite, inside start-up too (read from the code, not run).
 
 ## Acceptance criteria
 
@@ -36,6 +39,8 @@ should say "close the cover" and carry on when it closes.
 - [ ] Tests open the twin's loop at every cycle state; the "not exercised" marks in section 12 are replaced by those tests.
 - [ ] `holds_the_starter` and `counted_before_beyond` are deleted from `test_pickplace.py`.
 - [ ] `pytest software` passes and `sim e2e` is green on the pull request's head; ICD-04 changes only if a name changes.
+- [ ] A catalog whose `pocket_check_log` lacks `reverify_stopped` opens and can be marked (`Machine._migrate` rebuilds the
+      table, with a test), or ICD-05 3.9 says catalogs from before the G2 freeze are not carried over.
 - [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope

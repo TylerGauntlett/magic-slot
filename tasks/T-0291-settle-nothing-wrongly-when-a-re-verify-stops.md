@@ -3,7 +3,7 @@ id: T-0291
 title: Settle nothing wrongly when a re-verify stops: the card in flight after a jam or a restart, and tests that hold the floor match
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0281]
