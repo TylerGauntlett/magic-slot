@@ -3,7 +3,7 @@ id: T-0271
 title: Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

@@ -101,3 +101,4 @@ Older entries, oldest first. Agents do not read this file.
 - (proposed) a slicer run in CI that gives the printed mass (bom needs it for filament)
 - from the synthesizer: T-0061's second rework run (#228) died after merging `main` into `task/T-0061`; start from that branch (task amended)
 - from T-0061: the B-001 stand is merged; the machine-side station is T-0217 (after T-0208), which also reads the camera drawing through CI and tightens three asserts → see `lanes/cad/findings/T-0061.md`
+- from T-0134: 14 bought models have `bom_id: None`; `tray_eject_spring` still names S-016 (T-0202 amended); the track motor placeholder is the 17HS19, the register buys the 17HS15 (T-0190) → see `lanes/demo/findings/T-0134.md`
