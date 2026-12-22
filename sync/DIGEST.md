@@ -17,7 +17,7 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
 **Next gate: G2 (agent), not met (C-1426).** Its two criteria:
 
 1. *The end-to-end suite passes against the ICDs, with the collision sweep, at one commit.* `sim e2e` is green on
-   `main` (read the newest run; T-0291 changed the service on 2026-12-22). Real Klipper v0.14.0 replays every stream with one config at 2, 3 and 4 columns
+   `main` (run 50978471104 at 45d05fc, with T-0291 and T-0268 in). Real Klipper v0.14.0 replays every stream with one config at 2, 3 and 4 columns
    (T-0263); `KNOWN` empty. "At one commit" was shown once (`order point` run 48686220295 at bb880b3, T-0225); not
    re-run since. Left: two `GOTO_POCKET` cases differ between twin and firmware, and the twin's `ruled` test is
    exact where the firmware's is `> 1e-6` (T-0279, amended); `E_REACH_LIMIT` is a Klipper-only test (sim,

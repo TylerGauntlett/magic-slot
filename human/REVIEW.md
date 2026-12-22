@@ -87,7 +87,7 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. Its last finished run was green and published at commit 46b6d7e (2026-12-14); the run for today's merges (50978471270 at 45d05fc) is reported in section 6's last line. This run could not open the page (the session's network refuses the address).
+`main` by the `demo` workflow. Its last run was green and published (run 50978471270 at commit 45d05fc, 2026-12-22 about 05:35 UTC), with all five merges. This run could not open the page (the session's network refuses the address).
 
 **What changes on the page with these merges:** every part belongs to the starter, the add-on column or the
 cap (T-0192); both switch seats and the cap's leaf are as the datasheet reads (T-0254); the conflict notes are
@@ -307,8 +307,6 @@ Decisions, interfaces and reports that changed since the last update (all six in
 - The mechanical interface ICD-01 still disagrees with the drawing in two places (T-0297); ADR-0016 Amendment 3
   C7 says one M5 into the mast's end where the drawing has two into its slot (T-0286).
 - **The demo page's size limit (ADR-0026 decision 6, 3 MB) is not changed**; T-0270 may propose changing it (C-1429).
-
-DEMO_LINE
 
 ## How to respond
 
