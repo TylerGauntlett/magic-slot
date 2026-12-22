@@ -119,3 +119,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0223: `refuse.gcode` is 29 refusals; OP-6's accepted list would be two entries once T-0151's rework merges → see `lanes/fw/findings/T-0223.md`
 - from T-0151: OP-6's accepted list is two entries (T-0183, T-0190) → see `lanes/demo/findings/T-0151.md`
 - from T-0179: a bench line: bin floor temperature over the standing track motor after 30 min at 0.4 A against 45 °C (computed worst case 46 °C, so the mark has 1 °C less than the model) (T-0239) → see `lanes/elec/findings/T-0179.md`
+- from T-0184: a B-001 or B-002 step: time `FIRMWARE_RESTART` to `ready` on the real board (the service waits 30 reads 1 s apart `[assumed]`) (T-0239) → see `lanes/app/findings/T-0184.md`
