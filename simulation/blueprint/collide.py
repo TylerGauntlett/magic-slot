@@ -271,6 +271,14 @@ def from_trace(frames: list[dict]) -> list[Seg]:
             if op == "tray_release":
                 assert not held, f"{label}: the release is pressed with a card on the cup"
                 segs += press(label, x, y, lv, "trace")
+        elif op == "measure_wall":
+            # out along the home row to where the wall-end switch tripped, and back (T-0171). The replay's first count is on
+            # the two-column starter: its run is part of the later one's, and its cap stands as far from the cart as here
+            path = [(x_bin(px), y_bin(py), pl) for px, py, pl in f["path"]]
+            assert abs(path[0][0] - x) < 1e-6 and abs(path[0][1] - y) < 1e-6 and path[0][2] == lv, f"{label}: the count starts elsewhere"
+            segs += [Seg("travel", f"{label}: {'back to the well' if n else 'to the end cap'}", Pose(*a[:2], R.b_travel(a[2])),
+                         Pose(*c[:2], R.b_travel(c[2])), held, source="trace") for n, (a, c) in enumerate(zip(path, path[1:]))]
+            x, y, lv, b = tx, ty, pose["level"], R.b_travel(pose["level"])
         elif op == "touch":
             target = pos[f["pocket"]]
             surface = target["surface"] + len(stacks.get(str(f["pocket"]), [])) * R.CARD_T
