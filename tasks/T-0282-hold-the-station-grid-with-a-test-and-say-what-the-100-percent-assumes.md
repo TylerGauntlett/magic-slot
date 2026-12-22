@@ -3,13 +3,13 @@ id: T-0282
 title: Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/recognition/, docs/interfaces/ICD-06-vision.md, lanes/vision/, .github/workflows/vision-index.yml, lanes/vision/findings/T-0282.md]
-claimed_by:
+claimed_by: R-20261222-0710-worker-T-0282
 ---
 
 ## Goal
