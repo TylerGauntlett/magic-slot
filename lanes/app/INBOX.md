@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0085: a review screen and ICD-04 endpoint that list `review_queue` name_only rows, show `ident_candidate` and write a user row, with bulk confirm (proposed, fits T-0150); the Moxfield exporter must treat a name_only card's set and number as unknown (proposed) → see `lanes/app/findings/T-0085.md`
 - from T-0176: the service has no park or calibration job and never sends `TOUCH SAMPLES` / `EXPECT`, so TH-H2's band has no service path; a hand-moved card's destination pocket stays wrong and unmarked until touched, so `/status` must not read "all trusted" as "verified" (proposed) → see `lanes/sim/findings/T-0176.md`
 - from T-0087: the vacuum sensor driver would read a SparkFun SEN-16476 at 0x18 `[assumed]` → see `lanes/elec/findings/T-0087.md`
 - from T-0094: `test_pickplace.py` names scratch 20 and 21 (moved by T-0196); the tray's 1.8 mm rise is settled; `pickplace.py:40` docstring is stale; the planner can choose the scratch pocket by level (proposed) → see `lanes/mech/findings/T-0094.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0282: the calibration step takes one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`), not three; → see `lanes/vision/findings/T-0282.md`
 - from T-0283: `software/service/STATE_MACHINE.md` section 12 now says 15 mm opens a reed, was 14 (corrected in review, nothing to do) → see `lanes/elec/findings/T-0283.md`
 - from T-0293: after a lost variables file nothing is re-sent, and even a full calibration skips a level whose *dz* equals the record's. → see `lanes/fw/findings/T-0293.md`
+- from T-0294: section 5's "What the service must do" is the contract for the index and guide task: five duties, the tag worked out from `bulk_file` for `version.index`, a staging folder named none of the install's eight names, and the install's own thre… → see `lanes/vision/findings/T-0294.md`
