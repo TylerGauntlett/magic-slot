@@ -3,13 +3,13 @@ id: T-0285
 title: Put C7's screws in the register in place of C6's, with spares
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/bom/, lanes/bom/, human/orders/order-03-one-order.md, demo/components.json, lanes/bom/findings/T-0285.md]
-claimed_by:
+claimed_by: R-20261222-1244-worker-T-0285
 ---
 
 ## Goal
