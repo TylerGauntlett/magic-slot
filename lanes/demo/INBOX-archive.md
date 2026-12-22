@@ -57,3 +57,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0094: ADR-0016's D5 bullet now says the tray switches are hidden in the lintel → see `lanes/mech/findings/T-0094.md`
 - from T-0168: the reach is drawn (155 instances of 72 parts); the placeholder `track_idler` lies 4.0 mm in the NEMA 11's path (T-0151 amended); the page turns the reach shaft by 40 until fw sets 32 (T-0201); `photo_station` and its frame go in `not_machine_parts` when T-0061 merges → see `lanes/cad/findings/T-0168.md`
 - from T-0102 and T-0143: relink drawn parts to S-044 to S-054 (T-0134's amendment), S-043 and S-056 (T-0145's amendment)
+- from T-0088 (proposed): move the light strips to x 6.1 / 65.9 and clear the `replaced_by` notes, after T-0208 → see `lanes/elec/findings/T-0088.md`

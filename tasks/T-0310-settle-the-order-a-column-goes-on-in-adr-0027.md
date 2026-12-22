@@ -3,7 +3,7 @@ id: T-0310
 title: Settle the order a column goes on, where ADR-0027 section 3 and the drawing disagree
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0171]

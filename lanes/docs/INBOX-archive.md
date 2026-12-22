@@ -66,3 +66,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0187: `ASSEMBLY.md` and `STYLE.md` still list eight `bin_key` and the key step (T-0206) → see `lanes/cad/findings/T-0187.md`
 - from T-0108: text for SETUP chapter 6 on the card data (T-0207) → see `lanes/vision/findings/T-0108.md`
 - from T-0143: no second microSD card; flash the board with the Pi's card first (T-0207)
+- from T-0114: a new `[assumed]` under `release/` now fails CI; lower the baseline when you remove one → see `lanes/qa/findings/T-0114.md`

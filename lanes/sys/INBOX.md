@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0165: the machine is 251 mm deep over the tray lips, 254 lip to post; `docs/ARCHITECTURE.md:77` says 247 (in T-0097) → see `lanes/mech/findings/T-0165.md`
 - from T-0085: README conflict 7's "what remains" and the ICD-05 freeze row are done: mark them in T-0139 → see `lanes/app/findings/T-0085.md`
 - from T-0175 and T-0176: G2 criterion 1 can point at `simulation/e2e/COVERAGE.md` (58 of 94 items) and the `sim e2e` check-run (the name `test` is gone); ICD-02 gained section 8 (wiring table, T-0087) and ICD-05 the name_only tables (T-0085): update the freeze rows of `lanes/sys/findings/T-0154.md` → see `lanes/sim/findings/T-0176.md`
 - from T-0094: conflict 17's remainder and the README's count ('five' lists six) → T-0198, T-0200 → see `lanes/mech/findings/T-0094.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0294: `docs/interfaces/README.md` rows 8 and 18 still read "open" though ICD-06 sections 1a and 3 settled both; → see `lanes/vision/findings/T-0294.md`
 - from T-0297: `.github/workflows/sim-klipper.yml` now also runs when ICD-01 changes, because it imports `section_check.py`, which reads ICD-01. → see `lanes/mech/findings/T-0297.md`
 - from T-0313: ICD-03 is marked "Draft, ready to freeze"; → see `lanes/fw/findings/T-0313.md`
+- from T-0310: `cad.yml` now also runs when `demo/grow.json` changes, because `test_units.py` reads the parked pose from it → see `lanes/cad/findings/T-0310.md`
