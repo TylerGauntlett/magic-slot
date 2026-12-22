@@ -34,3 +34,9 @@ A reader who owns a starter adds a 1 × 2 column: what is in the kit, the steps,
 ## Amendment (R-20261206-0922-synth, 2026-12-06)
 
 T-0167 merged as a decomposition. The joint as drawn arrives with **T-0192**; this task now waits on that.
+
+## Amendment (R-20261222-0644-reviewer, 2026-12-22)
+
+T-0171 merged. ADR-0027's steps 2 and 4 cannot be done as written with the parts as drawn: follow the order in
+`demo/grow.json` (cap off sideways in one piece; last joint frame off; two bins and clips; that frame back on; new frame
+with its rail piece, left end first). If T-0310 has merged, its decision wins.
