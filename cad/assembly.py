@@ -494,7 +494,7 @@ def _head(bx, parts, instances, solids):
 
 def _station(B):
     """(parts, instances, solids) of the photo station's bought parts where cad/parts/photo_station.py seats them in bay 1
-    (T-0217): the camera with its lens on four bosses, the two 75 mm strips in their channels. Bought, in drawn seats, so
+    (T-0217): the camera with its lens on four bosses and its flat cable to the Pi (T-0274), the two 75 mm strips in their channels. Bought, in drawn seats, so
     designed. The camera's lens is part of S-002 and of its model (a body of its own, so the page can tell it apart)."""
     import photo_station as PH
     from bought import _model, camera_module3 as CM, cob_strip as CS
@@ -509,9 +509,7 @@ def _station(B):
         "camera": ("camera", _model("Raspberry Pi Camera Module 3, standard lens: board", "camera_module3", "S-002", CM.EVIDENCE,
                                     CM.ENVELOPE, CM.COLOUR),
                    "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the "
-                   "board's +x edge, dropping beside the board onto the top of bay 1's floor, running forward on it beside a guide "
-                   "rib and going down only through the bin's slot at y 115 to 118, in front of y 128: nothing of it is under the "
-                   "floor, where the cart passes (ADR-0013 Amendment 2, T-0269)"),
+                   "board's +x edge (drawn as its own part, camera_cable: ADR-0013 Amendment 3, T-0274)"),
         "camera_lens": ("camera_lens", _model("Raspberry Pi Camera Module 3, standard lens: lens and its holder", "camera_module3", "S-002",
                                               CM.EVIDENCE, CM.LENS_ENVELOPE, CM.LENS_COLOUR),
                         "the camera's lens and holder (part of S-002): lens face at Z 30.0, 112.8 mm under the held card; a linear "
@@ -522,6 +520,14 @@ def _station(B):
                                                         CS.ENVELOPE, CS.COLOUR),
                                    "75 mm of S-004 face up in a seat channel in bay 1, centred 29.9 mm either side of the lens axis "
                                    "(the channel allows 29.7 to 29.95), face at Z 32.0; a diffuser and a polarising film lie over it")
+    import _camera_cable as CC
+    route = (cx, cy, B.CAM_SLOT)
+    placed["camera_cable"] = CC.solid(*route)
+    rows["camera_cable"] = ("camera_cable", None,
+                            "the camera's own 200 mm flat cable (part of S-002), drawn along its route: out of the camera's socket, folded "
+                            "forward over bay 1's floor, down through the bin's slot in front of y 128, forward under the bin over "
+                            f"the Pi, folded toward +x, down into the Pi's camera socket; {CC.length(*route):.0f} mm used, every bend "
+                            f"{CC.BEND_R:g} mm or more, two 45 degree folds pressed flat once at assembly (ADR-0013 Amendment 3, T-0274)")
     for iid, solid in placed.items():
         name, model, note = rows[iid]
         lo = _bbox(solid)[0]
@@ -529,8 +535,10 @@ def _station(B):
             local = Pos(-lo[0], -lo[1], -lo[2]) * solid
             solids[name] = local
             parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
-                           "source": "cad/parts/photo_station.py", "bbox_mm": _bbox(local), "note": note, "model": model,
-                           "bom_id": model["bom_id"]}
+                           "source": "cad/parts/photo_station.py" if model else "cad/parts/_camera_cable.py", "bbox_mm": _bbox(local), "note": note,
+                           "bom_id": model["bom_id"] if model else "S-002"}
+            if model:
+                parts[name]["model"] = model
         solids["@" + iid] = solid
         instances.append({"id": iid, "part": name, "module": "bin-c0-l0", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None, "seated_in": "bin00"})

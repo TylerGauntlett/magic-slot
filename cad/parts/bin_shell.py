@@ -1280,11 +1280,12 @@ XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the 
                               # (1 mm of floor left), from the front wall back to y 185.5, then across to the switch: a pair of
                               # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
 XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [demo/components.json "x-home-switch", T-0110]
-CAM_SLOT = (38.0, 62.0, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, where the
-                              # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it
-                              # (T-0183); 24 x 3 mm: the 16 mm cable and beside it the light strips' two leads [assumed]. The cable
-                              # reaches it lying on top of bay 1's floor, never under it: the cart passes 2 mm under bin00
-                              # behind y 133.45 (T-0269, ADR-0013 Amendment 2; `photo_station.cable_route_checks`)
+CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, in front of y 128
+                              # (ADR-0013 Amendment 1) and straight under the lane it runs forward in, x 48.5 to 64.5
+                              # (`photo_station.CABLE_LANE_X`, T-0274; T-0183 had x 38 to 62, on a straight line to the Pi's socket); 24 x 3
+                              # mm: the 16 mm cable and beside it the light strips' two leads [assumed]. It leaves the Pi's
+                              # socket at z -38 (T-0272). Never under the floor behind y 128: the cart passes 2 mm under
+                              # bin00 from y 133.45 (`_camera_cable.check`)
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 
@@ -1425,19 +1426,20 @@ def build_board_tray():
 def build_shell_cam():
     """Bin 1 of level 0 (bin00): a storage bin whose rear pocket in column 0 is bay 1, the camera's (ADR-0013 Amendment 1,
     T-0088). It differs by the photo station's furniture in that bay (T-0217, `photo_station.bay_furniture`: strip seats,
-    camera bosses, the cable's guide rib on the floor top) and by CAM_SLOT, where the cable and the strips' leads go down
-    into the base in front of y 128. The cable runs on the floor top to it, never under the floor (T-0269)."""
+    camera bosses) and by CAM_SLOT, where the cable and the strips' leads go down into the base in front of y 128. The
+    cable itself is drawn (`_camera_cable.py`) and checked here against the bin as built (T-0274)."""
     x0, x1, y0, y1 = CAM_SLOT
     b = build_shell(lead_ins=False)                      # always at level 0, on its base: no Z home line under it (T-0253)
     cx, cy = bay_1()
     adds, cuts = _station().bay_furniture(cx, cy, slot_y=(y0, y1))
-    import retriever_envelope as _RE                     # the cart's front: nothing of the cable may be under the floor behind it
-    _station().cable_route_checks(cx, cy, CAM_SLOT, min(v[2] for v in _RE.CART.values()))
     for a in adds:
         b += a
     for c in cuts:
         b -= c
-    return b - box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+    b -= box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+    import _camera_cable
+    _camera_cable.check(b, cx, cy, CAM_SLOT)
+    return b
 
 
 def _station():
@@ -2400,7 +2402,7 @@ def _checked_once():
     import tempfile
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py", _SECTION,
-                 _HERE / "photo_station.py",
+                 _HERE / "photo_station.py", _HERE / "_camera_cable.py",
                  _HERE.parent / "bought" / "d2f.py",
                  _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())

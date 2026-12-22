@@ -1544,7 +1544,7 @@
     0
    ],
    "connects_to": [
-    "w-csi"
+    "camera-cable"
    ],
    "source": "cad/parts/photo_station.py bay_furniture(), camera_at() (T-0217)",
    "replaced_by": null,
@@ -1710,7 +1710,7 @@
    ],
    "rides": null,
    "connects_to": [
-    "w-csi",
+    "camera-cable",
     "w-usb",
     "w-pi-power",
     "w-i2c",
@@ -1783,6 +1783,38 @@
    "outside": false,
    "cad": {
     "ref": "instance:display_cable",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "camera-cable",
+   "bom_id": "S-002",
+   "name": "Camera's own 200 mm flat cable, camera to the Pi's CSI socket",
+   "lane": "elec",
+   "category": "light/camera",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008146-DS-1-standard-camera-cable-200mm-reference-drawing.pdf, 2026-12-22] 16 mm wide, 200 mm long, 0.309 mm at its ends; route 149 mm with the ends in the sockets [derived from assumed] (cad/parts/_camera_cable.py length())",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "camera",
+    "pi"
+   ],
+   "source": "cad/parts/_camera_cable.py",
+   "replaced_by": null,
+   "note": "cad draws it along its route (T-0274, ADR-0013 Amendment 3): out of the camera's socket, folded forward over bay 1's floor, down through bin00's slot in front of y 128, forward under the bin over the Pi, folded toward the USB end, down into the CAMERA socket with its contacts toward the HDMI side. About 51 mm of the 200 is spare. The overlap check goes by cad's pieces, not the overall box. Part of S-002.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:camera_cable",
     "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
@@ -2504,55 +2536,6 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0087",
    "note": "From the Pi's USB end through the side-wall port between base 1 and base 2, over the deck wall, to the board."
-  },
-  {
-   "id": "w-csi",
-   "bom_id": "S-002",
-   "name": "Camera's stock 200 mm flat cable",
-   "lane": "elec",
-   "category": "light/camera",
-   "kind": "wire",
-   "diameter_mm": 3,
-   "size_tag": "[verified: https://raspberrypi.com/products/camera-module-3, 2026-12-04] 200 mm cable, part of S-002; drawn round",
-   "points_mm": [
-    [
-     64,
-     81.5,
-     -28
-    ],
-    [
-     56,
-     100,
-     -14
-    ],
-    [
-     49,
-     116.5,
-     -1
-    ],
-    [
-     49,
-     116.5,
-     4
-    ],
-    [
-     40,
-     133.5,
-     20
-    ]
-   ],
-   "closed": false,
-   "rides": null,
-   "tail": null,
-   "connects_to": [
-    "pi",
-    "camera"
-   ],
-   "carries": [],
-   "fidelity": "concept",
-   "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md",
-   "replaced_by": null,
-   "note": "Up from the Pi's socket through the slot in bay 1's floor (bin_shell_cam, T-0183) to the camera; 120 to 147 mm by route against 150 (T-0088)."
   },
   {
    "id": "w-i2c",

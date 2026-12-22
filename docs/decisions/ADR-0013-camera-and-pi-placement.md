@@ -111,7 +111,7 @@ All derived from ADR-0006 and ADR-0003; the inputs are `[assumed]` until ICD-01 
 | View cone to keep clear | 143 × 82 mm at the card, narrowing to the lens `[derived in ADR-0006]` |
 | Lights | Two 100 mm strips, 60 mm either side of the lens axis, 40 mm below the card (ADR-0006) |
 | Height of the card at the picture | The same lift height every time, within ±2.5 mm (ADR-0006). ADR-0003's loosest lift figure is ±2 mm, so the lift meets it |
-| Pi | In the plinth with its camera socket within 150 mm of cable path from the camera (the shorter of the two published stock lengths) |
+| Pi | In the plinth with its camera socket within reach of the camera's own cable: at most 190 mm of the 200 mm it comes with (ICD-02 section 3; was 150 mm, "the shorter of the two published stock lengths", T-0274) |
 | Dark | Matte black inside; the held card and arm close the top only partly, so B-001 should record how much room light matters |
 
 Track travel and the 2.0 m tube are unchanged: the station is inside the pocket span.
@@ -188,7 +188,7 @@ floor (3.0) and wall top (40.8) **from its bin's underside**, and level 1's unde
 | Whole card in view past 19's walls | 19's opening is 64.9 × 90.3 from Z 100 to Z 136.5, then the lead-in widens it by 2.5 mm a side up to Z 140.8. Seen from the lens, the narrow edge at Z 136.5 hides nothing within 34.4 mm (short side) and 47.8 mm (long side) of the axis at the card's height: the card may sit **2.6 mm off centre across and 3.4 mm along** before an edge is hidden | [derived] `cad/parts/pocket_study.py` `POCKET_W`, `POCKET_L`, `LEAD_IN` 2.5, `LEAD_ANGLE_DEG` 30 [assumed] | ok against 1.45 mm: the 0.75 mm placing budget (ICD-01 section 4) plus the 0.7 mm a card can lie off centre in the feed tray's pocket. **Not** ICD-06's ±5 mm: see Consequences |
 | What surrounds the card in the picture | 19's four inner walls, and past the card's edge a sliver of the pick head at most 2.6 mm wide. The field never leaves the column: at level 1's underside (Z 100) it is 52.2 × 91.0 mm, so the long ends see 0.4 mm of bin underside a side | [derived] | ok; the walls' colour is the background (conflict 8) |
 | Clear of the retriever | everything of the station stays below bay 1's wall top (Z 40.8): the cup's lip crosses level 0 at Z 43.1. The twin has no pocket 1 or 19 to address | [derived] ICD-01 section 4 | ok |
-| Pi's camera cable, 150 mm (ICD-02 section 5) | Pi where T-0089 put it (centre (60, 98), top face Z −28, rotation 0; camera socket at (64.0, 81.5)): **120.3 / 133.4 / 146.5 mm** at routing factors 1.15 / 1.3 / 1.45 | [derived: `lanes/elec/scripts/pi_reach.py` `routed()`, run 2026-12-09; socket position verified there (T-0159), camera position as drawn]; `lanes/mech/base_layout.py` passes, 9 of 9 | ok, 3.5 mm spare at the worst factor |
+| Pi's camera cable, 150 mm (superseded: ICD-02 section 3 allows 190 mm of the 200 mm cable, T-0272) | Pi where T-0089 put it (centre (60, 98), top face Z −28, rotation 0; camera socket at (64.0, 81.5)): **120.3 / 133.4 / 146.5 mm** at routing factors 1.15 / 1.3 / 1.45 | [derived: `lanes/elec/scripts/pi_reach.py` `routed()`, run 2026-12-09; socket position verified there (T-0159), camera position as drawn]; `lanes/mech/base_layout.py` passes, 9 of 9 | ok, 3.5 mm spare at the worst factor |
 | Cable route | out of bay 1 through a slot in the bin floor **in front of y 128** (bay 1's floor runs from y 100.35; the trough behind y 128 is swept by the lift motor, ADR-0027 Amendment 1), then down to the Pi's top face | [derived] | proposed to `cad` (T-0061) |
 
 The first draft's figures were 120.3 → 119.8 and so on because T-0159 has since corrected the Pi's socket position by
@@ -289,7 +289,7 @@ must not go.
 | Lens axis on the board | on the hole pattern's centre (not stated) | **6.15 mm off the hole pattern's centre, toward the socket's edge (+x)**; the lens axis is on bay 1's centre, the holes are not | [verified: RP-008153] 14.4 from the far edge, hole rows at 2.0 and 14.5 |
 | 125 mm clear below the card face | Z 17.8 to 142.8; board's back at Z 18.5 | Z 17.8 to 142.8; the camera's lowest point (the socket) at Z 18.7, **0.9 mm** inside | [derived]; asserted in `photo_station.checks()` |
 | Cable route | through a slot in the bin floor in front of y 128 | **On top of bay 1's floor, never in or under it.** From the socket at the board's +x edge the 16 mm cable drops beside the board, folds flat onto the floor and runs forward in a 20 mm lane between a 1.2 × 1.5 mm guide rib and the strip rail's inner face, then goes down through the bin's one slot, `CAM_SLOT` (x 38 to 62, **y 115 to 118**), into the base. Socket to the slot's underside: about 56 mm | [derived] `photo_station.cable_route()`; the fold into 1.5 mm of height and the tape holding it flat [assumed] until B-001 |
-| Why on top | — | The cart plate passes 2 mm under bin00 (z −8 to −2) from y **133.45** back (`retriever_envelope.CART`). T-0217 had the cable drop through the floor at y 135.5 to 155.5 into an open groove under it, above the cart. Bay 1 itself is under position 7, which the retriever never enters, so nothing moves inside the bay | [derived]; `photo_station.cable_route_checks()` runs in every build of `bin_shell_cam` and fails if any piece of the route is in or under the floor behind y 128 or goes down anywhere but the slot; `cad/tests/test_base_fit.py` asserts bay 1's floor is whole behind y 128 |
+| Why on top | — | The cart plate passes 2 mm under bin00 (z −8 to −2) from y **133.45** back (`retriever_envelope.CART`). T-0217 had the cable drop through the floor at y 135.5 to 155.5 into an open groove under it, above the cart. Bay 1 itself is under position 7, which the retriever never enters, so nothing moves inside the bay | [derived]; the check that ran in every build of `bin_shell_cam` read a written line, not the solid, so it did not see a slot or groove cut in the floor; since T-0274 `_camera_cable.check()` reads the bin as built and the drawn cable (Amendment 3) |
 
 ### Consequences
 
@@ -298,6 +298,38 @@ must not go.
 - `bench` (B-001): the stand (P-001) keeps its own cable groove under its floor so it stands flat on the bench; it has
   no cart under it. Its bosses are 18.45 mm.
 - `elec` (ICD-02 section 5, `lanes/elec/scripts/pi_reach.py`, T-0272): the cable's way to the Pi is the route above plus
-  the base's own run from the slot to the Pi's socket; about 56 mm in the bay, against 150 mm.
+  the base's own run from the slot to the Pi's socket; about 56 mm in the bay, against the 190 mm of ICD-02 section 3 (this said 150).
 - `cad`: `bin_shell_cam` and its lock entry change (a rib added, the floor slot and groove gone); the stand does not.
 
+## Amendment 3 (T-0274, R-20261222-0603-worker-T-0274, 2026-12-22): the camera's cable as a drawn part
+
+This replaces Amendment 2's "Cable route" row. Its rule stands: nothing of the cable is in or under bay 1's floor behind y 128.
+
+### Why
+
+Amendment 2's route was a line on paper. Drawn as a 16 mm ribbon it fails twice:
+
+- A flat cable turns in its own plane only by a 45° fold, which takes a flat 16 × 16 mm square. The route dropped beside the
+  board and ran 4.5 mm across before turning: there is no square there.
+- The cable's contacts are on **opposite faces at its two ends** [verified: https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008146-DS-1-standard-camera-cable-200mm-reference-drawing.pdf, 2026-12-22],
+  and every fold turns it over. The version that does fit on the floor (curled back under the board, then folded) brings
+  the contacts to the Pi's socket facing the USB end. They must face the HDMI side [verified: https://github.com/chapas/documentation/blob/master/usage/camera/README.md, 2026-12-22, a copy of the maker's guide; the same in https://picamera.readthedocs.io/en/latest/quickstart.html].
+
+### Decision
+
+| What | As drawn | Tag |
+| --- | --- | --- |
+| Route | Straight out of the camera's socket at Z 20.1, folded forward 3.0 mm out, over bay 1's floor at that height to `CAM_SLOT`, straight down through it, forward under bin00 at Z −10 over the Pi, folded toward +x, down into the Pi's socket at Z −38 | [derived] `cad/parts/_camera_cable.py` |
+| `CAM_SLOT` | x **41.5 to 65.5** (was 38 to 62), y 115 to 118 unchanged | [derived]; 24 × 3 mm for the cable and the strips' two leads [assumed] |
+| The +x strip rail | Its foot is set back 3.3 mm for the cable's edge, from the floor to Z 22.7 to 26 (a 45° ceiling, no support). Channel and lip unchanged. Amendment 2's guide rib is gone | [assumed design value] `photo_station.RAIL_RECESS` |
+| Bends | Every bend 4 mm radius or more | [assumed] until B-001: the maker says only "don't bend it at a sharp angle" [verified: https://www.raspberrypi.com/quickstart/raspberry-pi-camera-module-3/, 2026-12-22]; 4 mm is Molex's figure for a like cable (ICD-02 section 5) |
+| Folds | Two, 45°, **their own case**: pressed flat once at assembly, never opened, not within 2.8 mm of a socket (the stiff end). There is no room for a 4 mm roll instead of either | [assumed] until B-001 |
+| Length used | **149 mm** of 200 with both ends plugged in; about 51 mm is spare and lies in a loose loop in base 1 | [derived from assumed] `_camera_cable.length()` |
+
+### Consequences
+
+- `bin00` as built and the drawn cable are checked in every build (`_camera_cable.check()`): the floor whole behind y 128, the cable in
+  no printed part and in no retriever sweep, contacts the right way round, folds clear of the stiff ends.
+- The orientation at each socket is read from guides, not tried: B-001 tries it. If it is wrong, the curled route is the
+  fallback, and it needs no other part.
+- `vision`: the pale ribbon now hangs about 17 mm over the bay's floor, not on it, over the same area.
