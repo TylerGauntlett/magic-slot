@@ -3,13 +3,13 @@ id: T-0287
 title: Pin the hinge sweep, re-check the shelf joint with the hook slots, and bring ICD-01's lid row to the drawn lids
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/, docs/interfaces/ICD-01-mechanical.md, docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/findings/T-0287.md]
-claimed_by:
+claimed_by: R-20261222-1508-worker-T-0287
 ---
 
 ## Goal
