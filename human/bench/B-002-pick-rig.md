@@ -698,9 +698,9 @@ release distance is not published, so these two steps measure what the design re
 
 Added by T-0288 (ADR-0016 Amendment 3 C7; findings T-0246 and T-0248):
 
-45. **Before you drill the cart plate.** The machine's cart is the second S-024 kit. Its plate gets two 3.2 mm holes for the
+45. **Before you drill the cart plate.** The machine's cart is the second S-024 kit. Its plate gets two plain 3.4 mm holes, not countersunk (ADR-0016 C7, finding T-0286), for the
     printed cart bridge (`cad/parts/cart_bridge.py`), whose tongue passes between two of the wheels. The rig does not use this plate, and
-    nothing here drills it: **no hole until all three readings below are in and agree with the drawing**. Fit the kit's four
+    nothing here drills it: **no hole until the readings below are in and (a) to (c) agree with the drawing**. Fit the kit's four
     wheels as its maker says and put the plate on a piece of the S-023 bar, so the wheels sit as they will run. Pick one of
     the two edges that run along the bar and call it the rear edge; the two wheels nearest it are the rear wheels.
     (a) **Rear wheels.** For each, measure how far it stands out past the plate's side edge, the wheel's diameter, and
@@ -713,6 +713,8 @@ Added by T-0288 (ADR-0016 Amendment 3 C7; findings T-0246 and T-0248):
     (c) **Holes already there.** Mark the two screw places: 16.5 mm in from the rear edge, 4 mm either side of the
     centre line `[derived from assumed: section_check.py BR_SCREWS (±4, 181), plate edge at y 197.5]`. Measure from each mark to the
     nearest edge of any hole or slot the plate came with, and photograph the plate with the ruler beside it.
+    (d) **Height**: with the plate on the bar, the gap between the bar's top face and the plate's underside. The kit's 6 mm
+    spacers should give 1.5 mm `[derived from verified and assumed: finding T-0286]`.
 
 ## Stage 2: record
 
@@ -767,7 +769,8 @@ Added by T-0288 (ADR-0016 Amendment 3 C7; findings T-0246 and T-0248):
 | TH-V2 | Step 44: loop resistance through eight reeds and four mated joints (Ω), highest after 20 mates of each joint; `cover` with each joint parted and each magnet lifted | **under 100 Ω** every reading; `PRESSED` for every part and lift, `RELEASED` when whole | |
 | — | Step 45 (a): each rear wheel's distance from the cart plate's centre line; the clear gap between them (mm) | each **≥ 22.45 mm**: the bridge's tongue then keeps 2.0 mm to the wheel; **and ≤ 23.5 mm**: the wheels stay 5 mm on the rail at its end `[derived from assumed: section_check.py]`. Outside that: do not drill, the figure goes to `mech` | |
 | — | Step 45 (b): cart plate's thickness, three places (mm) | equals the thickness the cart bridge is drawn for on the day (6 mm now, 3 mm expected). If not: do not drill, the figure goes to `cad` and `mech` | |
-| — | Step 45 (c): from each screw mark to the nearest edge of a hole the plate came with (mm); photo | **≥ 5.4 mm**: 2 mm of metal outside the 6.7 mm countersink `[assumed]`. Under it: do not drill, the photo goes to `mech` | |
+| — | Step 45 (c): from each screw mark to the nearest edge of a hole the plate came with (mm); photo | **≥ 4.8 mm**: 2 mm of metal outside the 5.5 mm screw head that stands on the plate `[assumed]`. Under it: do not drill, the photo goes to `mech` | |
+| — | Step 45 (d): gap from the bar's top face to the cart plate's underside (mm) | record only: 1.5 mm expected; the figure goes to `cad` and `mech`, who set the bridge's height by it | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |

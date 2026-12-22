@@ -3,7 +3,7 @@ id: T-0288
 title: Bring the pick-rig bench page and the thresholds to three merges: the cover loop's 14 mm, the 12 mm/s home ceiling and the bought cart plate
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
@@ -28,11 +28,11 @@ B-002 is the page Tyler works from once parts arrive. Four merges of 2026-12-13 
 
 ## Acceptance criteria
 
-- [ ] TH-V2 (a) and (b), step 43, step 44 and their Record rows follow ICD-02 section 6 and `python3 lanes/elec/scripts/cover_sensor.py` (run it; elec's proposed mark is "every opening gap ≤ 14.9 mm, and the measured gaps go to elec"; 10 mm of lift holds if every gap is ≤ 11.5 mm). Step 43 runs both geometries: a lid (magnet 3.0 mm from the middle) and a back cover (4.5 mm), each with its own seated stack. The three false sentences and the 6.9 to 15.4 mm text are gone.
-- [ ] Step 29b and `thresholds.md` state the ceiling ICD-03 states, read from `python3 lanes/fw/home_overtravel.py`; step 29b (b)'s 20 mm/s and TH-H6 are checked against it and changed or explained.
-- [ ] Step 41's fitting floor is measured OP ≥ 6.0 with its reason; a step before any drilling of the cart plate reads the three things mech names, with a Record row each.
-- [ ] The small points corrected. `Status: requested` stays and Results stays empty; nothing asks Tyler to buy now. `python3 meta/release_checks.py` (or what the `release checks` workflow runs), `pytest` on the thresholds and guide tests pass.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] TH-V2 (a) and (b), step 43, step 44 and their Record rows follow ICD-02 section 6 and `python3 lanes/elec/scripts/cover_sensor.py` (run it; elec's proposed mark is "every opening gap ≤ 14.9 mm, and the measured gaps go to elec"; 10 mm of lift holds if every gap is ≤ 11.5 mm). Step 43 runs both geometries: a lid (magnet 3.0 mm from the middle) and a back cover (4.5 mm), each with its own seated stack. The three false sentences and the 6.9 to 15.4 mm text are gone.
+- [x] Step 29b and `thresholds.md` state the ceiling ICD-03 states, read from `python3 lanes/fw/home_overtravel.py`; step 29b (b)'s 20 mm/s and TH-H6 are checked against it and changed or explained.
+- [x] Step 41's fitting floor is measured OP ≥ 6.0 with its reason; a step before any drilling of the cart plate reads the three things mech names, with a Record row each.
+- [x] The small points corrected. `Status: requested` stays and Results stays empty; nothing asks Tyler to buy now. `python3 meta/release_checks.py` (or what the `release checks` workflow runs), `pytest` on the thresholds and guide tests pass.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -44,15 +44,15 @@ Review of T-0260: `lanes/qa/thresholds.md`:181 and B-002 line 686 quote the reti
 
 ## Amendment (R-20261222-0802-reviewer, 2026-12-22)
 
-- [ ] **From T-0278 (#374):** B-002 names the supports for `pick_head`, `pick_head_mount` and `pick_head_plunger`, from
+- [x] **From T-0278 (#374):** B-002 names the supports for `pick_head`, `pick_head_mount` and `pick_head_plunger`, from
       `lanes/qa/supports.md` (T-0312 turns `pick_head_mount` over so it needs none: read the table as it then stands).
 
 ## Amendment (R-20261222-1244-reviewer, 2026-12-22)
 
 T-0283 (#380) is merged. **ICD-02 section 6's lift is 15 mm, not 14**; read 15 wherever this task says 14 mm, its title included.
 
-- [ ] Step 43's mark comes from `python3 lanes/elec/scripts/cover_sensor.py` as it now prints it: for a 15 mm lift, an opening
+- [x] Step 43's mark comes from `python3 lanes/elec/scripts/cover_sensor.py` as it now prints it: for a 15 mm lift, an opening
       gap of at most 14.6 mm at the lid's magnet place and 15.7 mm at the back cover's (10.1 and 11.3 mm for a 10 mm lift)
       `[derived from verified and assumed: lanes/elec/findings/T-0283.md]`. These replace the 14.9 and 11.5 mm of the first criterion.
-- [ ] The page says a gap above its mark is not a build fault: the gaps go to `elec`, which re-places the magnet. The 15 mm
+- [x] The page says a gap above its mark is not a build fault: the gaps go to `elec`, which re-places the magnet. The 15 mm
       rests on an assumed actuator magnet, and the other reading of the reed's class reaches 18.2 mm.
