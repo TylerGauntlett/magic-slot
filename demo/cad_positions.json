@@ -2781,7 +2781,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
   },
   "reed_back1": {
@@ -2796,7 +2796,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
   },
   "reed_back2": {
@@ -2811,7 +2811,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
   },
   "reed_cap_lid": {
@@ -2826,8 +2826,53 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
+  },
+  "reed_holder0": {
+   "box": [
+    90.0,
+    233.6,
+    186.4,
+    125.0,
+    240.5,
+    193.6
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_reed_holder"
+  },
+  "reed_holder1": {
+   "box": [
+    306.0,
+    233.6,
+    186.4,
+    341.0,
+    240.5,
+    193.6
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_reed_holder"
+  },
+  "reed_holder2": {
+   "box": [
+    522.0,
+    233.6,
+    186.4,
+    557.0,
+    240.5,
+    193.6
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_reed_holder"
   },
   "reed_lid0": {
    "box": [
@@ -2841,7 +2886,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
   },
   "reed_lid1": {
@@ -2856,7 +2901,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
   },
   "reed_lid2": {
@@ -2871,7 +2916,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
   },
   "reed_tower_lid": {
@@ -2886,7 +2931,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
    "part": "cover_reed"
   },
   "release_finger": {
@@ -3373,6 +3418,7 @@
      "keeper_top01",
      "keeper_back00",
      "keeper_back01",
+     "reed_holder0",
      "bin00",
      "pane00",
      "bin01",
@@ -3395,6 +3441,7 @@
      "keeper_top11",
      "keeper_back10",
      "keeper_back11",
+     "reed_holder1",
      "bin10",
      "pane10",
      "bin11",
@@ -3517,6 +3564,7 @@
      "bin_lid": 1,
      "bin_lid_first": 1,
      "bin_plug": 3,
+     "bin_reed_holder": 2,
      "bin_shell": 2,
      "bin_shell_cam": 1,
      "bin_shell_io": 1,
@@ -3580,7 +3628,7 @@
      "wall_end_lever": 1,
      "wall_end_switch": 1
     },
-    "printed_pieces": 57,
+    "printed_pieces": 59,
     "what": "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face",
     "x_mm": [
      -120.0,
@@ -3601,6 +3649,7 @@
      "keeper_top21",
      "keeper_back20",
      "keeper_back21",
+     "reed_holder2",
      "bin20",
      "pane20",
      "bin21",
@@ -3632,6 +3681,7 @@
      "bin_keeper_back": 2,
      "bin_keeper_top": 2,
      "bin_lid": 1,
+     "bin_reed_holder": 1,
      "bin_shell": 2,
      "bin_window": 2,
      "cover_magnet_y": 5,
@@ -3640,7 +3690,7 @@
      "top_guide_rail_addon": 1,
      "track_rail_addon": 1
     },
-    "printed_pieces": 15,
+    "printed_pieces": 16,
     "what": "a 1 x 2 add-on column, pushed on from the right: base, two bins, joint frame, lid, back cover and one 216 mm piece of each rail (ADR-0027 section 3)",
     "x_mm": [
      432.0,

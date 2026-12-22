@@ -1569,3 +1569,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1545** | How the mount prints (T-0305) | Plate down, web up, counterbores on the bed | A separate web screwed on: one more part and joint, and the mount keeps its flat print | Split one print in two |
 | **C-1546** | What holds the M2 nuts (T-0305) | A 1 mm groove in the web, so they cannot turn behind the motor | Plain web and pliers | One cut in the web |
 | **C-1547** | How the lever is drawn (T-0305) | Its own part at rest, let through the leaf in the sweep | Drawn pressed: no exception, but wrong everywhere except at the trip | One angle, one line in the sweep |
+| **C-1548** | How the reed is held in the slot (T-0308) | A sprung clip pushed in from behind, removable with the back cover off | A glued block slid in from the rail's end like a keeper: simpler to print, but a dead reed means taking the rail off | One function and one print file; nothing else touches it |
+| **C-1549** | Where the two wires pass the keeper (T-0308) | In the slot's mouth in front of it, keeper unchanged | A groove cut in the keeper | One cut in `build_keeper()`; twelve small reprints |
+| **C-1550** | What keeps the clip at its place along the slot (T-0308) | The back cover's sensing boss, 0.5 mm either side, with sloped edges | A drop of glue, or a screw | None: glue can still be added |
+| **C-1551** | How the reed is kept in the clip (T-0308) | A drop of glue at the tunnel's open end | A printed snap over the reed's end | A few lines in `build_reed_holder()` |

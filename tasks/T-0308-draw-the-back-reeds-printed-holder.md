@@ -3,13 +3,13 @@ id: T-0308
 title: Draw the printed holder that keeps each back cover's reed in the top rail's rear slot
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0270]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, demo/cad_positions.json, lanes/cad/findings/T-0308.md]
-claimed_by:
+claimed_by: R-20261222-2111-worker-T-0308
 ---
 
 ## Goal
@@ -25,14 +25,14 @@ holding them. Draw the piece that does, so every cover sensor can be assembled.
 
 ## Acceptance criteria
 
-- [ ] A printed holder in the rail's rear slot at x0 + 108 presses the reed up under the slot's lips with its axis where
+- [x] A printed holder in the rail's rear slot at x0 + 108 presses the reed up under the slot's lips with its axis where
       `cover_sensor.py` puts it, and leaves a way out for the two leads; it goes in and comes out by hand with the back
       cover off. It is in the manifest, one a column, and in the add-on's kit.
-- [ ] `test_cover_sensors.py` checks the back reeds against the holder instead of skipping them; the way past
+- [x] `test_cover_sensors.py` checks the back reeds against the holder instead of skipping them; the way past
       `keeper_back` for the two wires (1.2 mm each) is checked too, or the keeper is relieved for them.
-- [ ] `cad/build.py`, the cad tests, `demo/cad_sync.py --check`, the demo check and the collision sweep pass; no bench
+- [x] `cad/build.py`, the cad tests, `demo/cad_sync.py --check`, the demo check and the collision sweep pass; no bench
       piece changes shape.
-- [ ] Evidence tags on every number that matters; finding written with Impacts (bom: a new printed piece), Proposed next
+- [x] Evidence tags on every number that matters; finding written with Impacts (bom: a new printed piece), Proposed next
       tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
