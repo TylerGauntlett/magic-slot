@@ -3,7 +3,7 @@ id: T-0318
 title: Settle the lift carriage on the bought 3 mm gantry kit, so its plate meets the root block
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0286]
@@ -26,12 +26,12 @@ stands at y 214.5, and the root block is bolted to y 210 as drawn. One of the tw
 
 ## Acceptance criteria
 
-- [ ] C7 (or a dated correction to it) states the lift plate's y range on the kit's spacers, and whether spacers are added or the
+- [x] C7 (or a dated correction to it) states the lift plate's y range on the kit's spacers, and whether spacers are added or the
       root block's seat moves, with the reason. Any extra spacer is named for `bom` as a part that exists, looked up.
-- [ ] The rows that depend on it (web and rib to the lift plate and nut arm, the reach's overhang and its bending, the lift
+- [x] The rows that depend on it (web and rib to the lift plate and nut arm, the reach's overhang and its bending, the lift
       wheels, the plate's own bending at a stall) are recomputed for the choice, each failing if it stops holding.
-- [ ] The row "lift plate as bought … does NOT meet the root block" is replaced by one that holds.
-- [ ] The finding lists every constant `cad` must move in T-0319. Allowed evidence tags only; Impacts, Proposed next tasks and
+- [x] The row "lift plate as bought … does NOT meet the root block" is replaced by one that holds.
+- [x] The finding lists every constant `cad` must move in T-0319. Allowed evidence tags only; Impacts, Proposed next tasks and
       Judgment calls written.
 
 ## Out of scope

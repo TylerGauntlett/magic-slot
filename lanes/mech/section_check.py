@@ -2462,7 +2462,7 @@ LC_M3 = (10.0, -15.5)           # mm [assumed design value] 2 x M3 x 16 (F-004) 
 LC_M3_CB = 5.5                  # mm [assumed design value] their counterbores' depth from y 196 (3.5 as drawn)
 LC_HEAD = (11.0, 2.0)           # mm [assumed design value] pocket in the seat for a wheel axle's low head: diameter, depth
 M4_DK, M4_K, M4_L, M4_CLEAR = 7.6, 2.2, 10.0, 4.5   # mm M4 x 10 ISO 7380 [verified: https://www.zoro.com/zoro-select-m4-070-button-socket-head-cap-screw-10-mm-l-100-pk-m071510400010/i/G2651367, 2026-12-22] "7.6", "2.2"; clearance hole [assumed]
-M4_AF, M4_M = 7.0, 3.2          # mm M4 nut: across flats [assumed], height [verified: https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595, 2026-12-22] "3.20 mm Ht"
+M4_AF, M4_M = 7.0, 3.2          # mm M4 nut: across flats, height [verified: https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595, 2026-12-22] "7 mm", "3.2 mm"
 SPACER_R = 10.0 / math.sqrt(3)  # 5.77 mm a kit eccentric's hex, 10 across flats [assumed], at its corners
 wheel_y0 = MAST_Y - 10.23 / 2                                       # 223.9: the wheels' front faces, 10.23 thick [verified: us.openbuilds.com/solid-v-wheel, T-0077]
 
