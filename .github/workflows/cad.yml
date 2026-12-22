@@ -30,7 +30,7 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: cad/requirements.txt
-      - run: pip install -r cad/requirements.txt pytest
+      - run: pip install -r cad/requirements.txt pytest pytest-xdist
       - name: Build parts, web meshes and assembly.json (fails on oversize, invalid or unlocked geometry)
         run: python3 cad/build.py
       - name: Build test coupons (cad/coupons has its own lock file)
@@ -51,7 +51,7 @@ jobs:
       - name: Cover sensors close seated and open by the stated lift, read against the drawn shell (ICD-02 section 6, T-0275)
         run: python3 lanes/elec/scripts/cover_sensor.py --test
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
-        run: python3 -m pytest cad/tests -q --durations=25
+        run: python3 -m pytest cad/tests -q -n 4 --durations=25
       - name: Show that the size check fails on an oversize part
         run: |
           if python3 cad/build.py --parts cad/tests/fixtures --out /tmp/oversize --no-lock; then
