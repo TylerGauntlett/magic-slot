@@ -3,7 +3,7 @@
 ; back by HOME; the wall stays unmeasured, so a third-column pocket is beyond the starter (T-0223).
 ; expect: 6 E_NOT_HOMED
 ; expect: 2 E_NOT_AT_POCKET
-; expect: 4 E_UNKNOWN_POCKET
+; expect: 6 E_UNKNOWN_POCKET
 ; expect: 3 E_HEAD_DOWN
 ; expect: 8 E_BAD_PARAMETER
 ; expect: 1 E_REACH_LIMIT
@@ -19,8 +19,10 @@ MEASURE_WALL
 HOME
 TOUCH
 GOTO_POCKET POCKET=99
+GOTO_POCKET POCKET=1
 GOTO_POCKET POCKET=14
 TOUCH
+GOTO_POCKET POCKET=7
 GOTO_POCKET POCKET=15
 PARK
 GOTO_STATION

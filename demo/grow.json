@@ -13,7 +13,7 @@
              {"ids": ["clip210", "clip211", "clip212"], "t": [0.66, 0.8], "poses": [[0, -80, 0], [0, 0, 0]]},
              {"ids": ["frame1"], "t": [0.8, 1], "poses": [[-24, 4, 11], [-24, 4, 12], [0, 4, 12], [0, 0, 12], [0, 0, 0]]}]},
   {"op": "frame_on", "title": "Frame and top rail on", "say": "The new joint frame goes on with the top rail's piece already in it: left end first, up under the frame before it, then the right end down",
-   "moves": [{"ids": ["frame2", "top_guide_rail_2", "keeper_top20", "keeper_top21", "keeper_back20", "keeper_back21", "magnet_keeper_top20", "magnet_keeper_top21", "magnet_keeper_back20", "magnet_keeper_back21", "reed_back2"],
+   "moves": [{"ids": ["frame2", "top_guide_rail_2", "keeper_top20", "keeper_top21", "keeper_back20", "keeper_back21", "magnet_keeper_top20", "magnet_keeper_top21", "magnet_keeper_back20", "magnet_keeper_back21", "reed_holder2", "reed_back2"],
               "t": [0, 1], "pivot": [432, 200], "poses": [[60, 0, 90, 2], [14, 0, -0.3, 2], [0, 0, -0.3, 2], [0, 0, 0, 0]]}]},
   {"op": "covers_on", "title": "Lid and back cover on", "say": "The lid drops on and the back cover swings in; magnets hold both",
    "moves": [{"cover": "back2", "t": [0, 0.5]}, {"cover": "lid2", "t": [0.5, 1]}]},

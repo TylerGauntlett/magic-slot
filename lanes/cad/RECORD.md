@@ -211,7 +211,7 @@ fails the build if the grouping is not true of the drawing:
 | Unit | What it is | Along the wall | Instances (printed) | Tag |
 | --- | --- | --- | --- | --- |
 | `starter` | The lift tower, columns 0 and 1, the retriever, the screen, the photo station, everything in the bases, both rails' 543 mm pieces. The smallest machine: 634 mm wide with the cap on its right face | x −120 to 432 | 118 (55), with the lift's stop (T-0253) | [measured in CAD] |
-| `addon-1` | One 1 × 2 column: a plain base (rack, seam saddle, leaf, contact halves), two storage bins with windows, three clips, the joint frame, a lid and a back cover with four keepers and eight magnets, a 216 mm piece of each rail. **No tray, no electronics, no wiring** | x 432 to 648 | 25 (15) | [measured in CAD]; the kit is `assembly.ADDON_KIT` |
+| `addon-1` | One 1 × 2 column: a plain base (rack, seam saddle, leaf, contact halves), two storage bins with windows, three clips, the joint frame, a lid and a back cover with four keepers, a reed clip, ten magnets and two reeds, a 216 mm piece of each rail. **No tray, no electronics, no wiring but the two reeds** | x 432 to 648 | 30 (16) | [measured in CAD]; the kit is `assembly.ADDON_KIT` |
 | `cap` | Cap base (rack stub, striker), two segments, lid, four magnets. Moves 216 mm right for each column added | x 648 to 730 | 8 (4) | [measured in CAD] |
 
 Outside width 634 / 850 / 1,066 mm at two, three and four columns `[derived: wall.grows; ADR-0027 section 7]`. What
@@ -270,6 +270,7 @@ station (T-0061) add more.
 | Cap lid | 1 | 61 cm³ |
 | Cap base | 1 | 156 cm³ |
 | Magnet keeper (inside the top guide rail) | 12 | 0.4 cm³ |
+| Reed clip `bin_reed_holder` (in the top guide rail's rear slot, one a column; T-0308, not in the count below) | 3 | 0.6 cm³ |
 | Assembly prop P-011 (a tool, not in the machine) | 1 | 51 cm³ |
 
 Volumes `[measured: cad/manifest.lock.json]`. 60 pieces, about 6.1 litres if printed solid, which would be 7.6 kg of
