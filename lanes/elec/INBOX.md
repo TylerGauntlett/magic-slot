@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0125: ICD-02 gains DSI, 5 V and ground (not pin 6), about 1.4 W (T-0142) → see `lanes/sys/findings/T-0125.md`
 - from T-0126: check reed sensors against neighbouring magnets (T-0071 amended); current limit with 67 N on the follower (T-0052 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0124: a reed sensor beside a fixed magnet pair is always closed: the cover loop needs a third sensing magnet and a small reed or Hall sensor, and wires must pass six keepers (T-0071 amended) → see `lanes/cad/findings/T-0124.md`
 - from T-0133: the Z-home switch lever has about 1.9 mm of room under an `[assumed]` datum (T-0071 amended; datum re-read in T-0151) → see `lanes/demo/findings/T-0133.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0249: ICD-02 section 2's motor rows are now machine-read by `simulation/klipper/driver_currents.py` (`run <A> A RMS (<set>)`, `hold <A> A (<set>)` or `no hold current`): rewording them fails `sim-klipper`, on purpose → see `lanes/fw/findings/T-0249.md`
 - from T-0272 (review): the post's wire count does not reproduce, the channel sizes have no check, `RECORD.md:46` says 150 mm (**T-0289**); `pi_reach.py --test` belongs in CI `cad` (**T-0283**, amended) → see `sync/runs/R-20261213-0914-synth.md`
 - from T-0251: the joint frame's post is drawn without the reed wires' channel; cad draws it in T-0270 at ICD-02's 4.2 × 1.5 mm → see `lanes/cad/findings/T-0251.md`
+- from T-0270: the frame's channels are drawn **on the seam (x0 + 216)**, not at `cable_runs.py` `POST_X` = x0 + 210 (there the strut's channel would cut the root of the frame's left hook tab, x0 + 206.2 to 213.8), and the post's channel is on the post's… → see `lanes/cad/findings/T-0270.md`

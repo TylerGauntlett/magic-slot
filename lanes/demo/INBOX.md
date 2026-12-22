@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0071: `dc-jack` leaves the end cap for the tower base's left end wall; tray wires go to the Pi; one track loop → see ICD-02 section 7
 - from T-0163: `measure_wall` and `add_column` are recordable twin actions (T-0171) → see `lanes/sim/findings/T-0163.md`
 - from T-0056: no change; the collision sweep stays in build123d → see `lanes/cad/findings/T-0056.md`
 - from T-0165: the lip is 4 mm to z 67 with a grub screw and a visible magnet; six tray springs and the pop go (`demo/build.py` 183-185, 1118-1120); the switches are hidden in the lintel (cad draws it in T-0182) → see `lanes/mech/findings/T-0165.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0253: the stop is on the page (labelled, hidden with the shell); → see `lanes/cad/findings/T-0253.md`
 - from T-0192: T-0171 can start. → see `lanes/cad/findings/T-0192.md`
 - from T-0254: the Z home switch is placed by `demo/components.json` on the lift plate's envelope, not from cad's cradle, and its lever is pressed only in the HOME frame. → see `lanes/cad/findings/T-0254.md`
+- from T-0270: S-042 is drawn now (cad's `cover_reed`, eight instances, from the manifest); → see `lanes/cad/findings/T-0270.md`

@@ -274,6 +274,15 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1430** | Where the frame's channels run (T-0270) | On the seam, between the two hook tabs (0.7 mm from each tab's root); down the post's inner face | At x0 + 210 and behind the cover as `cable_runs.py` assumed (through the left tab's root; a sight line through the back) | Move two boxes in `frame_channels()`; the test follows |
+| **C-1431** | The well room in `verify()` (T-0270) | Carve the tower reed's corner boss out of it, the sweep being the exact check | Narrow the room to the held card's real x span | One box; the sweep in CI holds either way |
+| **C-1432** | How the wires stay in the strut's channel (T-0270) | An open 3.0 × 1.5 mm groove in the strut's underside; the wires taped in it (Kapton) where it crosses the open bins | A narrowed mouth the wires snap into, or a groove on the strut's top (wires on show) | Change one box into a profile; no other piece changes |
+| **C-1433** | Which bins get the lid reed's seat (T-0270) | Every bin (one print for both levels); under a bin above, the seat and channel are empty and covered | A separate top-level bin print | A second bin variant and its lock row |
+| **C-1434** | Back reed's seat in this task (T-0270) | Place the reed (drawn) and the back cover's sensing boss and seat; the printed holder is a child task | Draw the holder now as a new piece (part file, lock, register row) | None: the holder is additive |
+| **C-1435** | Base channels in this task (T-0270) | Left for a child task after B-006, so Tyler's base prints stay fair | Draw them now (B-006's `bin_base` and `bin_base_board` would change) | None: additive |
+| **C-1436** | End lid wire route (T-0270) | A groove 1.5 mm into the outer wall's inner face at y 4.5, every end segment's whole height (no tongue runs there) | A loose run in the corner | One box in `end_reed_cuts()` |
+| **C-1437** | The page's 3 MB budget (rework) (T-0270) | Keep 3 MB; write the page's triangle indices in 16 bits (same triangles, 0.56 MB free) | Coarser seats and channels, or a larger limit in ADR-0026 | One function in `demo/build.py` and one line in the template |
+| **C-1438** | How a sensing magnet is told from a holding one (rework) (T-0270) | A manifest field `closes` naming its reed | A separate part name for the same bought magnet | One field; the page and one test read it |
 
 <!-- calls:previous -->
 The run before: C-1400 to C-1429, in [`human/calls/CALLS.md`](calls/CALLS.md).
