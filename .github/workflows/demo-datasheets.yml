@@ -25,8 +25,6 @@ jobs:
           mkdir -p out
           # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
           curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
-          # V-slot gantry plate, 20 mm, 65 x 65 x 3 (S-024's plate; T-0318, temporary on this branch)
-          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/plate.pdf "https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf" || true
           for f in out/*.pdf; do
             [ -s "$f" ] || continue
             file "$f"; pdfinfo "$f" || true
