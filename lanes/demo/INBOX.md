@@ -61,4 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0254: the Z home switch is placed by `demo/components.json` on the lift plate's envelope, not from cad's cradle, and its lever is pressed only in the HOME frame. → see `lanes/cad/findings/T-0254.md`
 - from T-0270: S-042 is drawn now (cad's `cover_reed`, eight instances, from the manifest); → see `lanes/cad/findings/T-0270.md`
 - from T-0274: the hand-placed wire `w-csi` is replaced by cad's `camera_cable`; → see `lanes/cad/findings/T-0274.md`
-- from T-0307: `build` in `demo.yml` can be cancelled at its 10 min limit by a slow browser download (run 50987239653); → see `lanes/qa/findings/T-0307.md`
+- from T-0307: `build` in `demo.yml` was cancelled at its 10 min limit by a slow browser download (run 50987239653); the limit is 20 min since #368, nothing left to do → see `lanes/qa/findings/T-0307.md`
