@@ -3,13 +3,13 @@ id: T-0274
 title: Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/, demo/cad_positions.json, demo/components.json, docs/decisions/ADR-0013-camera-and-pi-placement.md, lanes/cad/findings/T-0274.md]
-claimed_by:
+claimed_by: R-20261222-0603-worker-T-0274
 ---
 
 ## Goal
