@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from review of T-0094: home ceiling not budgeted; T-0093's items; README count; 3 × 3 row: **T-0198** → see `sync/runs/R-20261206-1016-synth.md`
-- from T-0144: the screen cable cannot run up the tower front at y 0 to 10 (a held card comes to y 2.55); it runs at x −99 to −83 and across the tower base at z −21: amended into T-0186 → see `lanes/cad/findings/T-0144.md`
 - from T-0159: board standoffs at the four outer holes; about 19 N on the follower at the lowest lifting current with the 80/139 share (T-0179); amended into T-0186 → see `lanes/elec/findings/T-0159.md`
 - from T-0168: Amendment 3 is out of date in three places (lift plate top b − 10, drive box from y 196, cap ledge trimmed); the belt runs 0.38 mm past the tip line; nothing holds the tip idler on its pin; the lift plate passes through the cart plate envelope at the lowest pick; the motor mount needs a place (T-0203, after T-0180) → see `lanes/cad/findings/T-0168.md`
 - from T-0139: index row 11 is closed with ICD-01 listing the covers as its remainder (T-0198 amended) → see `lanes/sys/findings/T-0139.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0254: `section_check.py`'s hinge is now cad's drawn one (1.25 up, 1.162 in); → see `lanes/cad/findings/T-0254.md`
 - from T-0271: T-0290 (the lift nut) must run `python3 demo/cad_sync.py` when it empties `ACCEPTED`, or the demo workflow's `cad-positions` job and `test_cad_conflicts_are_what_the_collision_sweep_finds` fail (a comment above `ACCEPTED` says so). → see `lanes/demo/findings/T-0271.md`
 - from T-0171: lifting the last frame leaves the starter's top rail held by the tower socket and the first frame only, for as long as the bins go in; → see `lanes/demo/findings/T-0171.md`
+- from T-0285: M2.5 × 6 through the 4.5 mm reach motor mount leaves only 1.5 mm (about 3 threads) in the motor: read the mounting-hole depths of 11HS20-0674S and 17HS15-1504S1 and settle both screw lengths (proposed) → see `lanes/bom/findings/T-0285.md`
+- from T-0288: the bought cart plate is 3 mm and the bridge grips 6 mm. → see `lanes/qa/findings/T-0288.md`

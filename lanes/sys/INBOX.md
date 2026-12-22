@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0154: the freeze plan is `docs/interfaces/README.md` 'Freeze plan'; owners mark 'ready', the synthesizer freezes all six in one commit at G2; index rows 2, 10, 11 and 5 are stale (T-0139) → see `lanes/sys/findings/T-0154.md`
 - from T-0153 and T-0166: `docs/ARCHITECTURE.md` line 208 says 273 mm (275 drawn) and its widths predate the 82 mm cap (634 / 850 / 1,066) (T-0097 states cost and depth: add width and height) → see ADR-0027 Amendment 1
 - from T-0045: OP-2's end-to-end line can point at workflow `sim e2e` (job `test` until T-0175 renames it) → see ADR-0023
 - from T-0156: the `fault` attention kind has six causes; `sensor_failed` should name the sensor; `cancelled` may be auto-cleared (ICD-04, T-0150) → see `lanes/app/findings/T-0156.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0192: `human/REVIEW.md` OP-3's "not drawn: the add-on column (T-0192)" and the O-5 row of the overrides table can drop T-0192; → see `lanes/cad/findings/T-0192.md`
 - from T-0291: ICD-05's freeze row for T-0291 can close; → see `lanes/app/findings/T-0291.md`
 - from T-0307: a `cad / build` that ends `cancelled` carries an annotation saying whether it was the time limit or a newer push; → see `lanes/qa/findings/T-0307.md`
+- from T-0285: ADR-0012 section 7 still lacks P-032, so `release_checks.py` rejects it in the register; → see `lanes/bom/findings/T-0285.md`

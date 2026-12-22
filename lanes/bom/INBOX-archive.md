@@ -50,3 +50,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0126: two MR52ZZ bearings and a 2 × 10 mm pin have no row; S-023's cut list becomes 800 + 800 + 236 mm and 800 mm is sold pre-cut (T-0102 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0124: S-041, one pack of 50 covers the 32 drawn magnets; twelve printed keepers and glue (T-0102 amended) → see `lanes/cad/findings/T-0124.md`
 - from T-0133: S-016 buys 2 springs, 8 are drawn (T-0102) → see `lanes/demo/findings/T-0133.md`
+- from T-0136 (review): F-005 corrected to $4.19; S-024 still Unavailable and S-020 On Demand, re-read first in T-0102; `LANE.md` next-ID line is stale; B-002 line 143 still says no tube states a vacuum rating (T-0102 amended) → see `lanes/bom/findings/T-0136.md`

@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0286]
+depends_on: [T-0286, T-0319]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, lanes/docs/findings/T-0292.md]
 claimed_by:
@@ -36,3 +36,14 @@ Chapters 2 to 5 of the assembly guide tell a first-time builder how to fit the c
 - Chapter 10's steps; the setup and user guides (T-0267, T-0162).
 
 Created by R-20261213-1623-synth (2026-12-13).
+
+## Amendment (R-20261222-1411-reviewer, 2026-12-22)
+
+T-0286 (#384) corrected C7; this task now also waits for T-0319, which redraws the bridge for it.
+
+- [ ] The steps follow ADR-0016 C7 **item 7** for the order. The bought plate is 3 mm: its two holes are drilled 3.4 mm and **not
+      countersunk** (this replaces "3.2 mm" and "countersinking" above).
+- [ ] The guide says: the flange screws are tightened by the key's short arm only (0.03 N m `[assumed design value]`); three screws
+      with washers hold the lift motor; both mast screws take washers; the track motor's flat is filed 6 mm longer; the lift is
+      not driven with the head over the front row until the mast cap is in the top rail.
+- [ ] `ASSEMBLY.md`'s parts table has a row for `bin_tower_stop` (`test_parts_table_agrees_with_the_drawn_wall` fails on `main` without it; found by T-0288).

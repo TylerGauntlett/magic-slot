@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Does ICD-02 state the lengths and lifts that elec's scripts compute? (T-0283)
+
+    python3 lanes/elec/scripts/check_icd02.py              compare; exit 1 on any difference
+    python3 lanes/elec/scripts/check_icd02.py --self-test  change each stated figure in memory and require a failure
+
+`cable_runs.py` (wire lengths, from cad's seats), `pi_reach.py` (the Pi's flat cables) and `cover_sensor.py` (the lift that
+opens a reed) each print figures that ICD-02 states in prose and tables. Nothing tied the two together, so a moved seat
+could change a cut length and leave the document behind. Each rule below names a section, a pattern whose groups are the
+stated figures, and what the scripts give now; a pattern that matches nothing, or twice, fails too, so rewording a line
+means editing its rule here.
+
+CI: `.github/workflows/elec-cables.yml`. It needs numpy but not build123d: `cable_runs.py` and `cover_sensor.py` parse
+cad's source, and without build123d `pi_reach.py` uses the route figures it records, which its own `--test` holds to cad's
+drawing in CI's `cad` workflow.
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cable_runs as CR  # noqa: E402
+import cover_sensor as CS  # noqa: E402
+import pi_reach as PR  # noqa: E402
+
+ICD = ROOT / "docs" / "interfaces" / "ICD-02-electrical.md"
+NUM = r"([\d,]+(?:\.\d+)?)"
+
+# A figure ICD-02 is known to have wrong, and the task that corrects it. The check prints it and passes; once the figure
+# is right it FAILS until the name is taken out of here, so an exemption cannot outlive its reason.
+PENDING = {
+    "camera cable used, section 3": "T-0289",
+    "camera cable used, section 7": "T-0289",
+    "camera cable used, W17": "T-0289",
+}
+
+
+def section(text, name):
+    """The text of `### <name>. ...` up to the next heading of its level or above."""
+    m = re.search(rf"^### {re.escape(name)}\. .*?(?=^##+ |\Z)", text, re.M | re.S)
+    if not m:
+        raise SystemExit(f"check_icd02: ICD-02 has no section {name}")
+    return m.start(), m.group(0)
+
+
+def rules():
+    """[(name, section, pattern, (expected, ...), decimals)]"""
+    cut = CR.cut_lengths()
+    out = []
+
+    def add(name, sec, pattern, *want, dp=0):
+        out.append((name, sec, pattern, want, dp))
+
+    # Section 4, "Wire lengths, board to part": the figure at x1.3 and the length to buy or cut
+    for row, wire in (("Track motor X ", "track motor X"), ("Lift motor Z ", "lift motor Z"),
+                      ("Wall-end switch", "wall-end switch"), ("Reach motor Y ", "reach motor Y"),
+                      ("Y home switch ", "Y home switch"), ("Z home switch ", "Z home switch"), ("Cup switch ", "cup switch")):
+        add(f"{wire}, section 4", "4", rf"^\| {row}[^|]*\|[^|]*\| {NUM} mm \| \**{NUM} mm", *cut[wire])
+    for label, wire in (("W03 XM", "track motor X"), ("W04 ZAM", "lift motor Z"), ("W05 YM", "reach motor Y")):
+        add(f"{label} needs, section 4", "4", rf"^\| `{label}` \|[^|]*\| {NUM} mm", cut[wire][1])
+        add(f"{label} needs, section 8", "8", rf"^\| `{label}` \|[^|]*\|[^|]*\|[^|]*\| {NUM} (?:mm )?of", cut[wire][1])
+    x_home, w01 = cut["X home pair (W10)"], cut["24 V pair (W01)"]
+    add("X home pair, section 4", "4", rf"to the board: {NUM} mm at ×1\.3, \*\*cut {NUM} mm\*\*", *x_home)
+    # Section 7, "The two fixed runs on the floor"; section 8, the wiring table
+    add("W01, section 7", "7", rf"^\| `W01` [^|]*\|[^|]*\| {NUM} mm \| \*\*{NUM} mm", *w01)
+    add("W10, section 7", "7", rf"^\| `W10` [^|]*\|[^|]*\| {NUM} mm \| \*\*{NUM} mm", *x_home)
+    add("W01, section 8", "8", rf"^\| `W01 24V` .*\*\*{NUM} m cut\*\*", w01[1] / 1000, dp=2)
+    for label, mm in (("W10 XSTOP", x_home[1]), ("W11 YSTOP", cut["Y home switch"][1]), ("W12 ZSTOP", cut["Z home switch"][1]),
+                      ("W13 PROBE-CUP", cut["cup switch"][1]), ("W14 PROBE-END", cut["wall-end switch"][1])):
+        add(f"{label}, section 8", "8", rf"^\| `{label}` \|[^|]*\|[^|]*\|[^|]*\| {NUM} mm", mm)
+    # The cover loop: section 6's totals and W15's two wires
+    rows, total = CR.cover_loop_summary(3)
+    w15 = [mm for n, mm in rows if " W15 " in n]
+    harness = [mm for n, mm in rows if n.startswith("col0")]
+    add("W15, section 8", "8", rf"^\| `W15 TH0-COVER` .*\(28 AWG, {NUM} and {NUM} mm cut\) \| {NUM} mm in two wires", *w15, sum(w15))
+    add("cover loop's wire, section 6", "6", rf"\*\*{NUM} wires, {NUM} m for three columns; {NUM} m \(four wires\) per add-on; "
+        rf"{NUM} m at four columns\*\*", len(rows), total / 1000, sum(harness) / 1000, CR.cover_loop_summary(4)[1] / 1000, dp=2)
+    # The Pi's flat cables: the lengths bought, the route allowed, and what the camera's route uses
+    add("camera cable and limit, section 5", "5", rf"^\| Pi CSI to camera [^|]*\|[^|]*?{NUM} mm[^|]*\| at most {NUM} mm",
+        PR.CSI_CABLE, PR.CSI_LIMIT)
+    add("screen cable, section 5", "5", r"^\| Pi DSI to the screen [^|]*\|[^|]*\| at most " + NUM + " mm", 457)                    # the length pi_reach.test() asserts reaches from the drawn Pi
+    add("camera limit, section 3", "3", rf"\*\*Route at most {NUM} mm\*\*", PR.CSI_LIMIT)
+    used = PR.camera_report(out=lambda *_: None)
+    used = (min(used.values()), max(used.values()))
+    add("camera cable used, section 3", "3", rf"As routed today {NUM} to {NUM} mm", *used)
+    add("camera cable used, section 7", "7", rf"CSI socket: {NUM} to {NUM} mm of the", *used)
+    add("camera cable used, W17", "8", rf"route at most {NUM} mm, {NUM} to {NUM} mm as routed", PR.CSI_LIMIT, *used)
+    # The lift that opens a reed
+    lift = CS.lift_summary()
+    add("stated lift, section 6", "6", rf"\*\*A cover lifted {NUM} mm opens its reed\*\*", lift["stated"])
+    add("stated lift, bench row", "6", rf"of any cover lifting \*\*{NUM} mm\*\*", lift["stated"])
+    add("pull-in range, section 6", "6", rf"every pull-in from {NUM} to {NUM} A of potential difference", lift["pull_min"], lift["pull_max"])
+    add("worst lift, section 6", "6", rf"worst {NUM} mm \(back cover, weakest reed\)", lift["worst"], dp=1)
+    add("closing lift, section 6", "6", rf"closes again {NUM} to {NUM} mm up", *lift["closes"], dp=1)
+    add("direct reading, section 6", "6", rf"opens at {NUM} to {NUM} mm for a 10 A reed and {NUM} to {NUM} mm for a 15 A one",
+        *lift["direct10"], *lift["direct15"], dp=1)
+    add("10 mm needs, section 6", "6", rf"a pull-in of at least {NUM} A", lift["need10"], dp=1)
+    return out
+
+
+def agree(said, want, dp):
+    """`said` is `want` to the digits it was written with (a whole number of mm or A may be rounded; `dp` places at most)."""
+    places = len(said.split(".")[1]) if "." in said else 0
+    return places <= max(dp, 1) and abs(float(said.replace(",", "")) - want) <= 0.5 * 10 ** -places + 1e-6
+
+
+def compare(text, todo):
+    """(problems, pending): one line per rule ICD-02 breaks."""
+    problems, pending = [], []
+    for name, sec, pattern, want, dp in todo:
+        found = list(re.finditer(pattern, section(text, sec)[1], re.M))
+        if len(found) != 1:
+            problems.append(f"{name}: the line this rule reads was found {len(found)} times (once expected)")
+            continue
+        said = found[0].groups()
+        ok = all(agree(s, w, dp) for s, w in zip(said, want))
+        line = f"{name}: ICD-02 says {' / '.join(said)}, the scripts give {' / '.join(f'{w:.2f}'.rstrip('0').rstrip('.') for w in want)}"
+        if name in PENDING:
+            (problems if ok else pending).append(
+                f"{name}: ICD-02 is right now; take it out of PENDING" if ok else f"{line} (left to {PENDING[name]})")
+        elif not ok:
+            problems.append(line)
+    return problems, pending
+
+
+def self_test(text, todo):
+    """Change every stated figure, one at a time, and require the check to name its rule. Returns how many were tried."""
+    tried = 0
+    for name, sec, pattern, want, dp in todo:
+        if name in PENDING:
+            continue
+        at, body = section(text, sec)
+        m = re.search(pattern, body, re.M)
+        for g in range(1, m.re.groups + 1):
+            said = m.group(g)
+            places = len(said.split(".")[1]) if "." in said else 0
+            wrong = f"{float(said.replace(',', '')) + 2 * 10 ** -places:.{places}f}"   # two of its last digit
+            broken = text[:at + m.start(g)] + wrong + text[at + m.end(g):]
+            got = compare(broken, [(name, sec, pattern, want, dp)])[0]
+            if not got:
+                raise SystemExit(f"check_icd02 --self-test: {name}: {said} changed to {wrong} went unnoticed")
+            tried += 1
+    return tried
+
+
+def main(argv):
+    text = ICD.read_text()
+    todo = rules()
+    problems, pending = compare(text, todo)
+    for p in pending:
+        print("pending: " + p)
+    if problems:
+        print("ICD-02 and elec's scripts differ:\n  " + "\n  ".join(problems))
+        return 1
+    print(f"check_icd02: {len(todo) - len(pending)} statements of ICD-02 agree with cable_runs.py, pi_reach.py and cover_sensor.py")
+    if "--self-test" in argv:
+        print(f"check_icd02 --self-test: {self_test(text, todo)} figures changed one at a time, every one caught")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

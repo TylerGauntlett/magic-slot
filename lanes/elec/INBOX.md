@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0124: a reed sensor beside a fixed magnet pair is always closed: the cover loop needs a third sensing magnet and a small reed or Hall sensor, and wires must pass six keepers (T-0071 amended) → see `lanes/cad/findings/T-0124.md`
 - from T-0133: the Z-home switch lever has about 1.9 mm of room under an `[assumed]` datum (T-0071 amended; datum re-read in T-0151) → see `lanes/demo/findings/T-0133.md`
 - from T-0141: the cover loop is the real guard on restart moves; the service will check it before the first recovery move → see `lanes/app/findings/T-0141.md`
 - from T-0042: the camera model puts the card's short ends at 0.37 of edge light with the strips as placed `[assumed]`; B-001's evenness check may fail (T-0088 amended; evening the light is proposed, not yet a task) → see `lanes/sim/findings/T-0042.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0251: the joint frame's post is drawn without the reed wires' channel; cad draws it in T-0270 at ICD-02's 4.2 × 1.5 mm → see `lanes/cad/findings/T-0251.md`
 - from T-0270: the frame's channels are drawn **on the seam (x0 + 216)**, not at `cable_runs.py` `POST_X` = x0 + 210 (there the strut's channel would cut the root of the frame's left hook tab, x0 + 206.2 to 213.8), and the post's channel is on the post's… → see `lanes/cad/findings/T-0270.md`
 - from T-0274: ICD-02 section 5's camera cable text is out of date. → see `lanes/cad/findings/T-0274.md`
+- from T-0288: step 43 brings back closing and opening gaps for five reeds at the lid place and three at the back cover place, each with its own magnet; → see `lanes/qa/findings/T-0288.md`

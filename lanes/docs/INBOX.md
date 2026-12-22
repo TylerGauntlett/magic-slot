@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0166: a new column's top rail piece and joint frame are placed by hand (T-0172) → see ADR-0027 Amendment 1
-- from T-0087: a wiring chapter from ICD-02 section 8 (W01 to W23, labels by wire ID and socket, trays A, B, C); the promise is now "solder only the switch wires" (up to 20 joints) → see `docs/decisions/ADR-0019-*.md`
-- from T-0167: T-0172 now waits on T-0192 → see `tasks/T-0172-*.md`
 - from T-0144: assembly order for the screen: display into the frame, cable through both slots, then the frame onto the lower tower segment → see `lanes/cad/findings/T-0144.md`
 - from T-0097: the manifest records the guides as Draft / Skeleton → see `lanes/sys/findings/T-0097.md`
 - from T-0168: one more printed piece, the beam root block (27.7 cm³, PLA; number to be allocated by cad's T-0202) → see `lanes/cad/findings/T-0168.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0171: T-0172 (the guide's "add a column") should follow `demo/grow.json`, not ADR-0027's steps 2 and 4: cap off in one piece, last frame off, two bins and clips, frame back on, new frame with its rail piece left end first → see `lanes/demo/findings/T-0171.md`
 - from T-0274: the guide needs the two folds: the first begins 3 mm out of the camera's socket, turning the cable toward the front; → see `lanes/cad/findings/T-0274.md`
 - from T-0278: ASSEMBLY.md's open line on supports (line 79) can close: link `lanes/qa/supports.md` and use the text below. → see `lanes/qa/findings/T-0278.md`
+- from T-0285: the finding's first table gives each cart and reach joint its screw row; M5 × 20 needs a 4 mm hex key, M3 × 12 flat and M2.5 socket heads a 2 mm one → see `lanes/bom/findings/T-0285.md`
+- from T-0286: the guide follows C7 item 7. → see `lanes/mech/findings/T-0286.md`
+- from T-0288: the parts table of `ASSEMBLY.md` lacks `bin_tower_stop`, and the test that says so runs in no workflow (T-0292). → see `lanes/qa/findings/T-0288.md`
