@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0182 (own lane, review): merged; the tower's Z home stop is T-0188 (amended); the Z home lever may rub the ceiling at travel height (T-0228, mech, after T-0151) → see `lanes/cad/findings/T-0182.md`
 - from T-0169: keep the joints' latches in the cover loop; the striker must sit within 10 mm of a whole count → see `lanes/fw/findings/T-0169.md`
 - from T-0177: `ENCLOSURE_ENDCAP_MM` stays 50 until T-0191 redraws the cap, with the lock; `pockets()` in the manifest is in id order, by column → see `lanes/sim/findings/T-0177.md`
 - from T-0178: (proposed) draw the eight cover-sensor seats and wire channels and have `cover_sensor.py` read positions from `bin_shell.py`; the 3.4 mm lid pocket leaves 0.6 mm of the lintel's 4 mm top plate and sits beside the clip slot at x 180 → see `lanes/elec/findings/T-0178.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0283: no part moves; a change to a seat in `bin_shell.py` that alters a wire length now turns `elec cables` red until ICD-02 follows (`python3 lanes/elec/scripts/check_icd02.py` names the figure) → see `lanes/elec/findings/T-0283.md`
 - from T-0285: the root block's 3 M3 flat screws and 2 M3 plate bolts (`beam_root.py` `FLAT_SCREWS`, `PLATE_BOLTS`) have no drawn length, so no register row counts them: give them lengths, then bom adds or counts them (proposed) → see `lanes/bom/findings/T-0285.md`
 - from T-0286: `cart_bridge.py` changes (ledge from z −6.5, tongue's top at −9.5 and its nuts at −12, no notch and no screw hole at x −40.15, outer notch 8 mm, M5 counterbores 10.5 mm). → see `lanes/mech/findings/T-0286.md`
+- from T-0288: when `mech` settles the plate's thickness, `cart_bridge.py` and the cart plate envelope follow. → see `lanes/qa/findings/T-0288.md`
