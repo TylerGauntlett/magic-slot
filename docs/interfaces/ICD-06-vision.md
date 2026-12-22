@@ -265,15 +265,15 @@ status: `git` ends the run with 128 [measured: `git clone` of a missing reposito
 #### What the service must do
 
 **None of this is built**: no code in `software/service/` reads the index, its manifest or the guide pages
-[measured: `grep` for `card-catalog`, `index.json` and `guide` there, 2026-12-22]. All of it is one proposed `app` task
-(findings T-0258 and T-0294; `lanes/app/INBOX.md`), and the paths and rules here are what it builds to.
+[measured: `grep` for `card-catalog`, `index.json` and `guide` there, 2026-12-22]. The first four duties are
+T-0324 (`app`), the fifth is proposed (findings T-0258 and T-0294), and the paths and rules here are what they build to.
 
 | Duty | Rule | State |
 | --- | --- | --- |
-| Read the index | At start, first settle a swap that was cut off, by the rule in "How a pair is swapped in". Then `index/index.npz` and `index/index.json`, opened by path. The manifest's `sha256` must be that `index.npz`'s, and its `format` and `hash_version` ones `recog` reads. If not, or with no index, **the service starts without recognition** and says there is no card data; it does not fail to start | Not built: `app`, proposed |
-| Say which release is installed | ICD-04 `/status` `version.index` is the tag worked out from `bulk_file` ("Which release is installed" above), read from the file each time the index is loaded, not remembered: a re-run of the install may have changed it. Empty with no index. The setup screen shows it with the date and `printings` | Not built: `app`, proposed |
-| Fetch nothing at its own install | The service's install assumes the firmware install ran first and downloads neither the index nor the guide pages | Not built: `app`, proposed |
-| Serve the guide pages | `guide/`, for the help link. With no `guide/index.html`, say the pages are not installed | Not built: `app`, proposed |
+| Read the index | At start, first settle a swap that was cut off, by the rule in "How a pair is swapped in". Then `index/index.npz` and `index/index.json`, opened by path. The manifest's `sha256` must be that `index.npz`'s, and its `format` and `hash_version` ones `recog` reads. If not, or with no index, **the service starts without recognition** and says there is no card data; it does not fail to start | Not built: `app`, T-0324 |
+| Say which release is installed | ICD-04 `/status` `version.index` is the tag worked out from `bulk_file` ("Which release is installed" above), read from the file each time the index is loaded, not remembered: a re-run of the install may have changed it. Empty with no index. The setup screen shows it with the date and `printings` | Not built: `app`, T-0324 |
+| Fetch nothing at its own install | The service's install assumes the firmware install ran first and downloads neither the index nor the guide pages | Not built: `app`, T-0324 |
+| Serve the guide pages | `guide/`, for the help link. With no `guide/index.html`, say the pages are not installed | Not built: `app`, T-0324 |
 | "Check for an update" | **Only when the user asks**, from the setup screen ("Card data: date, printings. Check for an update"); never in the background in the MVP. Look for an `index-*` release dated later than the installed one whose `format` and `hash_version` it reads. Download both files to a folder of the service's own under `~/card-catalog/`, **named none of the install's names above**, and check `sha256`, `format` and `hash_version`. Then, between two cards and never during an identification, swap the pair in **exactly as "How a pair is swapped in" says, with the same three `.index.*` names**, so that either program can finish what the other left, and `index/previous/` holds the pair replaced. What `.index.ready` holds is text: the install prints it at the end of its line when it finishes the swap. Keep the published `index.json` unchanged: its `bulk_updated_at` is what makes a re-run of the install keep the update. No catalog record is rewritten: a filed card keeps its Scryfall `id` | Not built: `app`, proposed. That Scryfall ids do not change across bulk files is [assumed] |
 
 ## Verification
