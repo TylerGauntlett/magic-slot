@@ -3,13 +3,13 @@ id: T-0271
 title: Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [demo/, lanes/demo/findings/T-0271.md]
-claimed_by:
+claimed_by: R-20261214-1504-worker-T-0271
 ---
 
 ## Goal
@@ -23,10 +23,10 @@ Two merges changed what the page says without the page's own words following. Af
 
 ## Acceptance criteria
 
-- [ ] `demo/cad_positions.json` "conflicts" lists only what the collision sweep (`simulation/blueprint/collide.py`) also finds, or each remaining line is shown to be real; a test holds the two in step.
-- [ ] The page's end-cap and rail text says what is drawn (82 mm cap, 850 mm at three columns); where a figure still comes from the twin's `ENCLOSURE_ENDCAP_MM` (50 until sim follows), the page takes it from cad's manifest or says which is which.
-- [ ] `pytest demo/tests` passes with a browser in CI; the `demo` workflow is green on the pull request.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `demo/cad_positions.json` "conflicts" lists only what the collision sweep (`simulation/blueprint/collide.py`) also finds, or each remaining line is shown to be real; a test holds the two in step.
+- [x] The page's end-cap and rail text says what is drawn (82 mm cap, 850 mm at three columns); where a figure still comes from the twin's `ENCLOSURE_ENDCAP_MM` (50 until sim follows), the page takes it from cad's manifest or says which is which.
+- [x] `pytest demo/tests` passes with a browser in CI; the `demo` workflow is green on the pull request.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

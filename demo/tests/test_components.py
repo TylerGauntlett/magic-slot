@@ -134,7 +134,7 @@ def test_the_display_cable_is_checked_piece_by_piece():
     box = CAD["instances"]["display_cable"]["box"]
     assert len(pieces) == 7
     assert [min(p[k] for p in pieces) for k in range(3)] + [max(p[k] for p in pieces) for k in range(3, 6)] == box
-    assert not [c for c in CAD["conflicts"] if c["instance"] == "display_cable"]
+    assert not [c for c in CAD["conflicts"] if "display_cable" in (c["moving"], c["standing"])]
     doc = resolved()
     assert not [c for c in build.interferences(doc, {"display-cable": pieces}) if "display-cable" in (c["a"], c["b"])]
     whole = [c for c in build.interferences(doc) if "display-cable" in (c["a"], c["b"])]
@@ -307,3 +307,37 @@ def test_an_envelope_cad_registers_as_a_placeholder_does_not_make_a_part_designe
     doc = copy.deepcopy(DOC)
     build.place_from_cad(doc, cad)
     assert next(e for e in doc["components"] if e["id"] == "lift-coupler")["fidelity"] == "concept"
+
+
+def test_cad_conflicts_are_what_the_collision_sweep_finds():
+    """demo/cad_positions.json's conflicts are collide.py's accepted exceptions, nothing else (T-0271). The sweep fails
+    on any other interference and on a listed one that stops happening, so the page lists what cad's parts really run
+    into. A coarse sweep of its own used to list the photo station's camera, lens and light strips (T-0217)."""
+    import cad_sync
+    assert CAD["conflicts"] == cad_sync.accepted()      # in step: changing ACCEPTED without re-running cad_sync fails here
+    for c in CAD["conflicts"]:
+        assert c["standing"] in CAD["instances"], c        # each names a part cad draws, and its owner task
+        assert re.fullmatch(r"T-\d{4}", c["task"]) and c["what"]
+    assert not [c for c in CAD["conflicts"] if c["standing"].startswith(("camera", "light_strip"))]
+
+
+def test_the_page_says_the_wall_as_cad_draws_it():
+    """The cap is 82 mm and the wall 850 mm at three columns since T-0191, the rails cut per column since T-0252; the
+    twin's ENCLOSURE_ENDCAP_MM (50) is named as the twin's wherever it is still carried (T-0271)."""
+    wall = build.drawn_wall()
+    cap = CAD["instances"]["cap0"]["box"]
+    assert wall["endcap"] == cap[3] - cap[0] and wall["length"] == CAD["wall"]["outside_mm"][0]
+    g = build.geometry()
+    assert g["enclosure"]["endcap"] == wall["endcap"] and g["enclosure"]["endcap_twin"] == build.P.ENCLOSURE_ENDCAP_MM
+    assert g["drawn"] == wall
+    page = (build.ROOT / "demo" / "template.html").read_text()
+    assert "${G.drawn.length} mm long" in page and "${G.drawn.endcap} mm" in page
+    # the inventory's words: the cap's range in the frame, each rail's starter piece, no 800 mm rail
+    lo, hi = cap[0], cap[3]
+    assert f"the end cap {lo:g} to {hi:g}" in DOC["frame"]["origin"]
+    rails = {e["id"]: e for e in DOC["components"] if e["id"] in ("track-rail", "top-guide-rail")}
+    for e in rails.values():
+        box = CAD["instances"][e["cad"]["ref"][9:]]["box"]
+        assert f"{box[3] - box[0]:g} mm piece, x {box[0]:g} to {box[3]:g}" in e["size_tag"], e["id"]
+        assert "800 mm" not in e["name"] + e["size_tag"]
+    assert "ENCLOSURE_ENDCAP_MM" in DOC["frame"]["assumes_from"]
