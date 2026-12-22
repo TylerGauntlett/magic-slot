@@ -38,11 +38,14 @@ COLLIDE = ROOT / "simulation" / "blueprint" / "collide.py"
 def _pieces() -> dict:
     """Instances whose overall box is a poor stand-in for their shape, as the boxes cad builds them from (wall frame).
     The display cable is an L-shaped run of seven straight pieces: its overall box reaches into the beam's band where no
-    piece of it does (review of T-0144), so the conflict check compares piece by piece (T-0145)."""
+    piece of it does (review of T-0144), so the conflict check compares piece by piece (T-0145). The camera's cable is the
+    same kind of run (T-0274)."""
+    import bin_shell as B
+    import _camera_cable as CC
     import screen_frame as SF
     def boxes(solids):
         return [_box(tuple(b.bounding_box().min), tuple(b.bounding_box().max)) for b in solids]
-    return {"display_cable": boxes(SF.cable_boxes())}
+    return {"display_cable": boxes(SF.cable_boxes()), "camera_cable": boxes(CC.pieces(*B.bay_1(), B.CAM_SLOT)[0])}
 
 
 def accepted(path: Path = COLLIDE) -> list:

@@ -141,6 +141,15 @@ def test_the_display_cable_is_checked_piece_by_piece():
     assert whole, "without its pieces the cable's overall box should be reported: the check would not be biting"
 
 
+def test_the_camera_cable_is_drawn_and_checked_piece_by_piece():
+    """T-0274: the camera's flat cable is cad's body, not a hand-drawn wire, and nothing on the page overlaps it."""
+    ids = {e["id"]: e for e in DOC["components"]}
+    assert (ids["camera-cable"]["bom_id"], ids["camera-cable"]["cad"]["ref"]) == ("S-002", "instance:camera_cable")
+    assert "w-csi" not in {e["id"] for e in DOC["paths"]}
+    pieces = CAD["instances"]["camera_cable"]["pieces"]
+    assert not [c for c in build.interferences(resolved(), {"camera-cable": pieces}) if "camera-cable" in (c["a"], c["b"])]
+
+
 def test_overlaps_are_reported_not_hidden():
     doc = resolved()
     found = build.interferences(doc)
@@ -240,7 +249,7 @@ def test_a_stale_snapshot_of_cad_is_caught():
 def tagged(entry_id, tag):
     doc = copy.deepcopy(DOC)
     next(e for e in doc["components"] + doc["paths"] if e["id"] == entry_id)["size_tag"] = tag
-    return build.tag_problems(doc, today="2026-12-11")       # the newest page read in the inventory (T-0134; RP-008153, T-0217)
+    return build.tag_problems(doc, today="2026-12-22")       # the newest page read in the inventory (T-0134; RP-008146, T-0274)
 
 
 def test_every_verified_tag_cites_a_page_and_a_date():

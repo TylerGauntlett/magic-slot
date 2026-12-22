@@ -40,8 +40,16 @@ twin's, or if `template.html` builds a solid from typed numbers or looks a part 
 The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. **Nothing in the replay
 is drawn without the twin doing it** (ADR-0017 decision 2.4, T-0063): a frame is a twin command (`goto_station`,
 `lights`, `tray_release` and the rest), the camera's reading, a person's action that the twin models (stack loaded,
-tray pushed shut, tray pulled out), or the catalog search. `build.py --check` fails on any other frame. The retriever
+tray pushed shut, tray pulled out, a step of `grow.json` while the cover loop is open), or the catalog search. `build.py --check` fails on any other frame. The retriever
 popping the retrieved tray is a twin command but mechanically unproven until the bench measures it.
+
+The first act, **Add a column** (T-0171, ADR-0027, Tyler's O-5): the replay opens on the 2 × 2 starter, which homes and
+counts itself; a person takes the end cap off, pushes a 1 × 2 column on and puts the cap back; the machine homes, runs to
+the cap, counts three columns and touches the twelve new pockets. The person's steps and the poses of every piece are in
+[`grow.json`](grow.json), and `python3 simulation/blueprint/join_check.py` (in CI, the `collide` job) moves cad's solids
+through the same poses and fails if any two share volume, except the parts the file's `gives` names as bending. `--check`
+fails if the steps do not put on exactly the add-on unit of cad's manifest or do not end at the drawn wall. A panel on
+the picture states the count and the room before and after.
 
 The session: ten cards on the feed tray are picked, photographed over the photo station and filed
 (one pick is forced to miss, and the controller recovers); the catalog is searched; three cards are retrieved, one of

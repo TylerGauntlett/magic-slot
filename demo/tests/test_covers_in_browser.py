@@ -58,8 +58,8 @@ def expected_box(box, pose, hinge):
 
 
 def at_rest(o):
-    """The page at its first frame, not exploded, with the shell shown, so the covers stand where the manifest puts them."""
-    o.page.evaluate("setShell('closed'); go(0, true); explodeK = explodeTo = 0; pose = to; applyPose(pose)")
+    """The page at the first frame with the whole wall standing (the replay opens with a column being added, T-0171), not exploded, with the shell shown, so the covers stand where the manifest puts them."""
+    o.page.evaluate("setShell('closed'); go(F.findIndex(f => f.grow == null), true); explodeK = explodeTo = 0; pose = to; applyPose(pose)")
 
 
 def set_k(o, cid, k):
@@ -75,7 +75,12 @@ def test_every_cover_is_played_and_held_by_its_magnets(built, open_page):  # noq
     cf = manifest()["cover_fixing"]
     assert (cf["covers"], cf["magnets"], cf["magnet_mm"], cf["pairs_per_cover"]) == (n, 4 * n, [6.0, 3.0], 2)
     for c in covers():
-        assert sum(1 for i in manifest()["instances"] if i.get("seated_in") == c["id"]) == 2, c["id"]
+        seated = [i for i in manifest()["instances"] if i.get("seated_in") == c["id"]]
+        assert sum(1 for i in seated if not i.get("closes")) == 2, c["id"]           # the two that hold it
+        sensing = [i["closes"] for i in seated if i.get("closes")]                    # and the one its reed sees (T-0270)
+        assert len(sensing) == 1 and any(i["id"] == sensing[0] and i["part"] == "cover_reed" for i in manifest()["instances"]), c["id"]
+        said = o.page.evaluate("id => coverHeld(instById[id])", c["id"])
+        assert "(2 pairs, 4 magnets), and one more that closes the reed sensor" in said, said
         assert c["comes_off"]["take_off_n"] < cf["max_take_off_n"], c["id"]
     assert o.errors == []
 

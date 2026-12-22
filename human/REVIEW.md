@@ -274,6 +274,33 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1430** | Where the frame's channels run (T-0270) | On the seam, between the two hook tabs (0.7 mm from each tab's root); down the post's inner face | At x0 + 210 and behind the cover as `cable_runs.py` assumed (through the left tab's root; a sight line through the back) | Move two boxes in `frame_channels()`; the test follows |
+| **C-1431** | The well room in `verify()` (T-0270) | Carve the tower reed's corner boss out of it, the sweep being the exact check | Narrow the room to the held card's real x span | One box; the sweep in CI holds either way |
+| **C-1432** | How the wires stay in the strut's channel (T-0270) | An open 3.0 × 1.5 mm groove in the strut's underside; the wires taped in it (Kapton) where it crosses the open bins | A narrowed mouth the wires snap into, or a groove on the strut's top (wires on show) | Change one box into a profile; no other piece changes |
+| **C-1433** | Which bins get the lid reed's seat (T-0270) | Every bin (one print for both levels); under a bin above, the seat and channel are empty and covered | A separate top-level bin print | A second bin variant and its lock row |
+| **C-1434** | Back reed's seat in this task (T-0270) | Place the reed (drawn) and the back cover's sensing boss and seat; the printed holder is a child task | Draw the holder now as a new piece (part file, lock, register row) | None: the holder is additive |
+| **C-1435** | Base channels in this task (T-0270) | Left for a child task after B-006, so Tyler's base prints stay fair | Draw them now (B-006's `bin_base` and `bin_base_board` would change) | None: additive |
+| **C-1436** | End lid wire route (T-0270) | A groove 1.5 mm into the outer wall's inner face at y 4.5, every end segment's whole height (no tongue runs there) | A loose run in the corner | One box in `end_reed_cuts()` |
+| **C-1437** | The page's 3 MB budget (rework) (T-0270) | Keep 3 MB; write the page's triangle indices in 16 bits (same triangles, 0.56 MB free) | Coarser seats and channels, or a larger limit in ADR-0026 | One function in `demo/build.py` and one line in the template |
+| **C-1438** | How a sensing magnet is told from a holding one (rework) (T-0270) | A manifest field `closes` naming its reed | A separate part name for the same bought magnet | One field; the page and one test read it |
+| **C-1439** | Where the act goes (T-0171) | First: the page now opens on the starter, grows, then files cards, some into the new column | Last, after the retrieval; the column holding filed cards would have to vanish first | One call moved in `run_session()` and the page's tests |
+| **C-1440** | What the page shows where the ADR's order and the drawing disagree (T-0171) | The order that is clear in CAD, with the disagreement reported | The ADR's order, passing plastic through plastic | The poses in `demo/grow.json` |
+| **C-1441** | Which growth is shown (T-0171) | Two columns to three, the wall cad draws | Three to four, with a copied column cad has not drawn in place | Waits for a four-column manifest |
+| **C-1442** | How much of the new column's check is shown (T-0171) | One bare-floor touch in each of the twelve pockets | The service's full calibration as well (`STATE_MACHINE.md` section 11), several minutes of small touches | Add `cal_touch` frames |
+| **C-1443** | Where the cap waits (T-0171) | Standing in front of its final place | Hidden while it is off | Two poses |
+| **C-1444** | Where the camera's cable turns forward (T-0274) | Beside the camera at its socket's height, over the floor | Curled back under the board and folded on the floor: better hidden, but the contacts reach the Pi the wrong way round | One constant and the leg list; reprint bin00 |
+| **C-1445** | Room for the cable's edge (T-0274) | Set the light rail's foot back 3.3 mm, floor to Z 26 | Move the camera, or a narrower fold too close to the socket | One cut in bin00 |
+| **C-1446** | The floor's guide rib (T-0274) | Removed: the cable no longer lies on the floor | Keep it as a marker | One box in bin00 |
+| **C-1447** | The two sharp folds (T-0274) | Allowed twice, pressed once, [assumed] until the bench tries them | Buy a ready-folded cable, or move the Pi to make room for a 4 mm roll | A register row, or the Pi's seat in base 1 |
+| **C-1448** | The cable's spare 51 mm (T-0274) | A loose loop in base 1, not drawn | A shorter 150 mm cable | One register row |
+| **C-1449** | What prints without support (T-0278) | A bridge up to 60 mm and a 6 mm one-sided overhang, B-006's own assumptions | Cautious limits (10 and 2 mm), which would put supports in 8 more pieces | Two numbers in the script, then `--write` |
+| **C-1450** | Where the check runs (T-0278) | A step in `cad` / `build`, reading the files it just built (about 30 s) | Its own workflow, which would rebuild every part | Move two lines |
+| **C-1451** | The seam saddle's leaf (T-0278) | Left bare, though it hangs 10 mm | Supported, which would fuse the spring to its recess | One line in `BARE` |
+| **C-1452** | `bin_shell_io`'s tray openings, 65 mm bridges (T-0278) | Supports, since they pass the 60 mm limit | Raise the limit to 65 mm | One number |
+| **C-1453** | Gauge for the leaf's twenty pushes (T-0278) | Keep the 4 mm key, 0.2 mm past the machine's own bend | A 4.2 mm stack of shims | One step in B-006 |
+| **C-1454** | `GOTO_POCKET` at the photo station's two positions (T-0279) | The twin goes there, as the firmware does today | Keep the twin's refusal and list the streams as known differences until fw changes the macro | One branch in `goto_pocket` and two tests |
+| **C-1455** | What the camera sees after `GOTO_POCKET 7` (T-0279) | Nothing: a picture needs `GOTO_STATION` | Let it read the card, since the cup is over the lens | One line in `visible_printing` |
+| **C-1456** | Where the clock artefact is fixed (T-0279) | In the replay's macro, before the first reading | Allow 0.252 s more in `replay.py`'s tolerance, which would hide a real difference of that size | One macro |
 
 <!-- calls:previous -->
 The run before: C-1400 to C-1429, in [`human/calls/CALLS.md`](calls/CALLS.md).

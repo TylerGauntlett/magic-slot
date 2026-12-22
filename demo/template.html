@@ -89,6 +89,7 @@
   .bp-num .v { font-variant-numeric: tabular-nums; }
   .part a { color: var(--accent); }
   #coverkey { position: absolute; z-index: 2; left: 14px; top: 12px; max-width: 420px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.6; display: none; }
+  #wallkey { position: absolute; z-index: 1; left: 14px; top: 12px; max-width: 420px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.6; display: none; }
   #fidkey { position: absolute; z-index: 2; right: 14px; top: 12px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.7; display: none; }
   #hud { position: absolute; z-index: 2; left: 14px; bottom: 12px; color: var(--dim); font-size: 12px; pointer-events: none; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
@@ -125,7 +126,7 @@
     <p class="note" id="catsNote"></p>
   </aside>
 
-  <div id="stage"><div id="flash"></div><div id="fidkey"></div><div id="coverkey"></div><div id="hud">Closed / X-ray / Shell off / Exploded / Covers off (top right) · drag to orbit · scroll to zoom · right-drag to pan · click any part to see what it is, who owns it and how settled it is · hatched = not designed yet</div></div>
+  <div id="stage"><div id="flash"></div><div id="fidkey"></div><div id="coverkey"></div><div id="wallkey"></div><div id="hud">Closed / X-ray / Shell off / Exploded / Covers off (top right) · drag to orbit · scroll to zoom · right-drag to pan · click any part to see what it is, who owns it and how settled it is · hatched = not designed yet</div></div>
 
   <aside class="right">
     <h2>Part (click one in the picture)</h2>
@@ -148,12 +149,15 @@
 <script>
 const DATA = /*__DATA__*/null;
 const G = DATA.geometry, F = DATA.frames, NAMES = DATA.names, A = DATA.assembly, K = DATA.kinematics;
+const CARRIED = ["phase", "note", "station", "lit", "down", "pump", "held", "stacks", "slide", "lodged", "wall"];
+F.forEach((f, i) => { if (i) for (const k of CARRIED) if (!(k in f)) f[k] = F[i - 1][k]; });     // build.py lean_frames(): a frame carries only what changed
 // The rail pieces as cad draws them (T-0271): "a 543 mm starter and 2 × 216 mm add-on pieces, x -111 to 648"
 const railText = ps => { const len = p => +(p[1] - p[0]).toFixed(1), add = ps.slice(1);
   return `a ${len(ps[0])} mm starter` + (add.length ? ` and ${add.length > 1 ? add.length + " × " : "one "}${len(add[0])} mm add-on piece${add.length > 1 ? "s" : ""}` : "") + `, x ${ps[0][0]} to ${ps[ps.length - 1][1]}`; };
 const VIS = 4;                       // card stacks drawn 4x thicker so a handful of cards is visible
 const ROLE_COLORS = { input: 0x5fb3a1, output: 0xe0c15f, reject: 0xe06c6c, scratch: 0x9b87d6, storage: 0x596472 };
 const PHASES = [
+  { key: "grow",     title: "Add a column", sub: "A 2 × 2 starter grows by 1 × 2 and counts itself" },
   { key: "intake",   title: "Intake",   sub: "Pick, photograph, file each card" },
   { key: "fault",    title: "Fault & recovery", sub: "Missed pick caught by vacuum, retried" },
   { key: "search",   title: "Search",   sub: "Catalog says where each card is" },
@@ -168,17 +172,19 @@ document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
   `<b>Every part is drawn from the design, not by hand</b>: the printed pieces are the meshes <code>cad/</code> builds, each placed where cad's assembly manifest says (${A.totals.instances} instances of ${A.totals.parts} parts; the wall is ${A.wall.outside_mm.join(" × ")} mm outside), and a part nobody has drawn yet is a hatched box marked “not designed yet”. The retriever is still such boxes: its place and travel are real, its shape is not. ` +
   `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end. The feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top. ${Object.values(A.parts).filter(p => p.model).length} bought parts are drawn as they really are, from their makers' figures (the rails, the mast and the motors, whose shafts turn with the axes: ADR-0026); the rest are still coloured envelopes where they go until their families are modelled (belts, screw, board, Pi, camera, lights, pump, valve, tube, switches, the power adapter outside with its cord, wiring); most placements are still placeholders, marked as such. A 5-inch touch screen on the lift tower's front shows the same web app the Pi serves to a phone; its glass follows the replay (ADR-0025; enclosure ADR-0015; mechanics in ADR-0016; a magnet pair and a 4 mm lip hold each tray shut, and you pull it open by the lip: ADR-0016 Amendment 4). Each pile holds up to ${G.capacity} cards [assumed]. The motion's numbers come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
-  `(${A.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). As drawn the wall is ${G.drawn.length} mm long at ${G.drawn.columns} columns: the lift tower ${G.drawn.tower} mm at the left end, the end cap ${G.drawn.endcap} mm at the right, and the track and top rails cut per column (ADR-0027), ${railText(G.drawn.track_rail)}. Machine time is worked out for every command from how far each axis moves and the firmware's limits: ${G.speeds[0]} mm/s and ${G.timing.accel} mm/s² on track and reach, ${G.speeds[1]} mm/s on the lift, ${G.timing.touch} mm/s going down to touch a pile, plus ${G.timing.photo} s for each picture and its identification [all assumed until the bench runs the axes]. Card stacks are drawn ${VIS}× thicker. ` +
+  `(${A.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). The wall starts as two columns of two bins and grows one column at a time (ADR-0027); the first act shows one going on. As drawn the wall is ${G.drawn.length} mm long at ${G.drawn.columns} columns: the lift tower ${G.drawn.tower} mm at the left end, the end cap ${G.drawn.endcap} mm at the right, and the track and top rails cut per column (ADR-0027), ${railText(G.drawn.track_rail)}. Machine time is worked out for every command from how far each axis moves and the firmware's limits: ${G.speeds[0]} mm/s and ${G.timing.accel} mm/s² on track and reach, ${G.speeds[1]} mm/s on the lift, ${G.timing.touch} mm/s going down to touch a pile, plus ${G.timing.photo} s for each picture and its identification [all assumed until the bench runs the axes]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
-const S = DATA.stats;
+const S = DATA.stats, W0 = S.wall.before, W1 = S.wall.after, num = n => n.toLocaleString("en-US");
 // The replay's tightest move from the collision sweep (T-0081, T-0083): the page marks it so a lane can find it.
 const TIGHT = DATA.clearance && DATA.clearance.tightest;
 document.getElementById("stats").innerHTML = [
+  ["Columns", `${W0.columns} → ${W1.columns}`], ["Room for", `<span id="roomFor">${num(W0.cards)} → ${num(W1.cards)} cards <span class="tag">${W1.tag}</span></span>`],
   ["Machine time", `${Math.floor(S.machine_seconds / 60)} min ${S.machine_seconds % 60} s`],
   // where that time goes, by command kind, from the twin's own clock (T-0082, shown by T-0111); largest first
   ["Where it goes", `<span id="timeBy" title="Seconds of machine time per kind of command, from the twin (simulation/twin, time_by); assumed axis limits">` +
     Object.entries(S.time_by || {}).map(([k, v]) => `${k} ${Math.round(v)} s (${Math.round(100 * v / S.machine_seconds)} %)`).join("<br>") + `</span>`],
-  ["Commands", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
+  ["Adding the column", `${Math.floor(S.wall.seconds / 60)} min ${S.wall.seconds % 60} s of it, without your own time`],
+  ["Steps", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
   ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
 ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("") +
   (TIGHT ? `<span>Tightest move</span><span><a href="#" id="tightLink" title="${TIGHT.envelope} to ${TIGHT.to}, ${TIGHT.class} move (collision sweep)">${TIGHT.mm.toFixed(2)} mm, step ${TIGHT.frame + 1}</a></span>` : "");
@@ -263,6 +269,7 @@ function label(text, w = 22, h = 11) {
 
 // ---- the parts: every placed instance in cad's manifest, as its mesh; a part without a mesh as a hatched box ----
 const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+const indexArray = d => new (d.index_bits === 16 ? Uint16Array : Uint32Array)(b64(d.indices));   // demo/build.py page_mesh()
 const HATCH_TILE = [64, 32];                    // mm of surface one tile of the hatch pattern covers (a drawing choice, not a part)
 const hatch = (() => {                          // amber diagonal stripes with the words on them: nobody mistakes a guess for a part
   const c = document.createElement("canvas"); c.width = 256; c.height = 128;
@@ -285,7 +292,7 @@ function partGeo(name) {                        // a part's geometry in its own 
   if (p.mesh_data) {
     g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(b64(p.mesh_data.positions)), 3));
-    g.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(p.mesh_data.indices)), 1));
+    g.setIndex(new THREE.BufferAttribute(indexArray(p.mesh_data), 1));
     g.scale(1000, 1000, 1000);
     g = g.toNonIndexed(); g.computeVertexNormals();               // the meshes carry no normals: flat faces
   } else {
@@ -369,8 +376,8 @@ const COVER_NAME = { lid: "lid plate", tower_lid: "tower lid", cap_lid: "cap lid
 const coverWhat = c => { const off = c.userData.inst.comes_off, h = off.hinge_yz_mm, last = off.poses[off.poses.length - 1];
   return h ? `top pulled back ${Math.max(...off.poses.map(p => p[0]))}° about the outer edge of its foot, lifted ${last[1]} mm off the base's tongues, carried back`
     : `lifted straight up, ${last[1]} mm clear of the wall`; };
-const coverHeld = c => { const id = c.userData.inst.id, n = A.instances.filter(i => i.seated_in === id).length, off = c.userData.inst.comes_off;
-  return `${n} magnets seated in it, each pulling on a partner on the fixed side (${n} pairs, ${n * 2} magnets); ${off.take_off_n} N to take off <span class="tag">${esc(off.take_off_evidence)}</span>`; };
+const coverHeld = c => { const id = c.userData.inst.id, seated = A.instances.filter(i => i.seated_in === id), n = seated.filter(i => !i.closes).length, off = c.userData.inst.comes_off;
+  return `${n} magnets seated in it, each pulling on a partner on the fixed side (${n} pairs, ${n * 2} magnets)${seated.length > n ? ", and one more that closes the reed sensor telling the machine it is on" : ""}; ${off.take_off_n} N to take off <span class="tag">${esc(off.take_off_evidence)}</span>`; };
 const coverKey = document.getElementById("coverkey"), coversBtn = document.getElementById("coversBtn");
 const fixingText = () => CF ? `The ${CF.covers} covers (lids and back covers) come off by hand, each alone with the others in place: ` +
   `${CF.magnets} magnets, ⌀${CF.magnet_mm[0]} × ${CF.magnet_mm[1]} mm <span class="tag">${esc(CF.magnet_evidence)}</span>, ${CF.pairs_per_cover} pairs to a cover, hold them; ` +
@@ -381,6 +388,7 @@ let coverRun = null;                            // { i: which cover, t0 } while 
 const COVER_MS = { off: 1800, hold: 700, on: 1300 };
 function coversShow(on) {
   coverRun = on && COVERS.length ? { i: 0, t0: performance.now() } : null;
+  if (on && F[idx].grow != null) go(F.findIndex(f => f.grow == null), true);      // the covers of the whole wall, not of the starter
   if (on && shellMode === "open") setShell("closed");          // Shell off hides the covers: show them
   coversBtn.classList.toggle("on", !!coverRun); coversBtn.textContent = coverRun ? "■ Covers" : "Covers off";
   coverKey.style.display = coverRun ? "block" : "none";
@@ -400,6 +408,59 @@ function coversStep(now) {                      // one cover at a time: off, a m
     coverK[id] = 0;
     if (++coverRun.i >= COVERS.length) coversShow(false); else coverRun.t0 = now;
   }
+}
+
+// ---- a column going on (ADR-0027 section 3, Tyler's O-5; T-0171). The person's steps and every pose come from
+// demo/grow.json, and simulation/blueprint/join_check.py moves cad's solids through the same poses against everything
+// standing. A pose is [dx, dy, dz, tilt] from where cad draws the piece in the finished wall.
+const GROW = DATA.grow, growOf = {}, growCovers = new Set();
+GROW.forEach((step, s) => step.moves.forEach(mv => {
+  for (const m of insts) {
+    const i = m.userData.inst;
+    if (!(mv.cover ? i.id === mv.cover || i.seated_in === mv.cover : mv.ids.includes(i.id))) continue;
+    const cum = [0], ps = mv.poses || [[0, 0, 0], [0, 0, 0]];
+    ps.slice(1).forEach((p, n) => cum.push(cum[n] + Math.hypot(...p.slice(0, 3).map((v, j) => v - ps[n][j])) + 12 * Math.abs((p[3] || 0) - (ps[n][3] || 0))));
+    (growOf[i.id] = growOf[i.id] || []).push({ s, t: mv.t, ps, cum, cover: mv.cover, pivot: mv.pivot });
+  }
+  if (mv.cover) growCovers.add(mv.cover);
+}));
+const ARRIVES = new Set(A.wall.units.filter(u => u.id.startsWith("addon-")).flatMap(u => u.instances));
+const growStep = fr => fr.grow && GROW[fr.grow - 1].op === fr.op ? GROW[fr.grow - 1] : null;      // the step this frame is, if it is one
+let growK = 1;                                  // how far the step the replay is on has got, 0 to 1
+const smooth = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function growAt(id, fr) {                       // { away } not there yet; { pose, pivot } on its way; null where cad draws it
+  if (fr.grow == null || !growOf[id]) return null;
+  const now = fr.grow - 1; let got = null;
+  for (const mv of growOf[id]) {
+    const k = now > mv.s ? 1 : now < mv.s ? -1 : GROW[now].op !== fr.op ? 1 : (growK - mv.t[0]) / (mv.t[1] - mv.t[0]);
+    if (k < 0) break;
+    got = { mv, k: smooth(Math.min(1, k)) };
+  }
+  if (!got) { if (ARRIVES.has(id)) return { away: true }; got = { mv: growOf[id][0], k: 0 }; }
+  const { mv, k } = got, at = k * mv.cum[mv.cum.length - 1];
+  let n = 1; while (n < mv.cum.length - 1 && at > mv.cum[n]) n++;
+  const f = (at - mv.cum[n - 1]) / (mv.cum[n] - mv.cum[n - 1] || 1);
+  return { pose: [0, 1, 2, 3].map(j => lerp(mv.ps[n - 1][j] || 0, mv.ps[n][j] || 0, f)), pivot: mv.pivot, off: mv.cover ? 1 - k : 0 };
+}
+const growQ = new THREE.Quaternion(), growP = new THREE.Vector3(), FRONT = new THREE.Vector3(0, 0, 1);
+function placeGrow(m, g) {                      // tilt about a line running front to back, then move
+  const [dx, dy, dz, tilt] = g.pose;
+  if (!m.userData.off) m.quaternion.identity();
+  if (tilt) {
+    growQ.setFromAxisAngle(FRONT, tilt * Math.PI / 180); growP.copy(v3([g.pivot[0], 0, g.pivot[1]]));
+    m.position.sub(growP).applyQuaternion(growQ).add(growP); m.quaternion.premultiply(growQ);
+  }
+  m.position.add(v3([dx, dy, dz]));
+}
+const wallKey = document.getElementById("wallkey");
+function drawWallKey(fr) {                      // the count and the room, before and after, from the replay's own frame
+  wallKey.style.display = fr.grow == null ? "none" : "block";
+  if (fr.grow == null) return;
+  const [stand, counted] = fr.wall, step = GROW[fr.grow - 1], w = counted === W1.columns ? W1 : W0, open = fr.grow > 0 && fr.grow < GROW.length;
+  wallKey.innerHTML = `<b>${counted === W1.columns ? "One column more" : fr.grow ? "Adding a column" : "The 2 × 2 starter"}</b>` + (growStep(fr) ? ` · ${fr.grow} of ${GROW.length}: ${esc(step.title)}` : "") +
+    `<br>Counted by the machine: <b>${counted ? counted + " columns" : open ? "nothing while the end cap is off" : "not yet"}</b>` + (counted ? ` (the cart ran ${w.travel_mm} mm to the end cap)` : "") +
+    `<br>Room for: <b>${num(w.cards)} cards</b> in ${w.pockets} pockets <span class="tag">${esc(w.tag)}</span>` + (w === W1 ? `, was ${num(W0.cards)} in ${W0.pockets}` : "") +
+    (!growStep(fr) ? "" : `<br><span class="note">Every piece takes the way shown here past cad's solids without sharing room, but for a latch, a leaf and a snap that bend (join_check.py) <span class="tag">[measured in CAD]</span>. Whether the latch clicks and the rails line up in print waits for B-006.</span>`);
 }
 
 // ---- what a screen shows (ADR-0025, T-0145): a part whose model has a face gets the app's Home on it, at the face's
@@ -425,7 +486,13 @@ function screenState(fr) {                      // what Home says at this frame,
   const out = count("output"), stored = count("storage") + count("scratch");
   const trays = Object.entries(fr.slide || {}).filter(([, v]) => v > 0).map(([p]) => byId[p].role);
   let st = ["Running", "ok"], job, prog = null, lines = [], warn = null;
-  if (fr.phase === "intake" || fr.phase === "fault") {
+  if (fr.phase === "grow") {
+    const open = fr.grow > 0 && fr.grow < GROW.length, [, counted] = fr.wall, w = counted === W1.columns ? W1 : W0;
+    if (open) st = ["Cover open", "warn"];
+    job = counted === W1.columns ? "Checking the new column" : fr.grow ? "Adding a column" : "Starting";
+    prog = counted === W1.columns ? F.slice(0, fr.i + 1).filter(f => f.op === "touch").length / S.wall.new_pockets.length : fr.grow / GROW.length;
+    lines = [["Columns", counted ? String(counted) : "not counted"], ["Room for", `${num(w.cards)} cards`]];
+  } else if (fr.phase === "intake" || fr.phase === "fault") {
     job = fr.op === "load" ? "Ready to add cards" : "Adding cards"; prog = filed / total;
     lines = [["Photographed", `${filed} of ${total}`], ["Left on the feed tray", `${count("input")}`]];
     if (fr.op === "load") st = ["Ready", "ok"];
@@ -481,7 +548,7 @@ for (const l in FID) { fidMat[l] = mat(FID[l], { roughness: 0.6, side: THREE.Dou
 function restyle() {                            // Closed: as built. X-ray: printed pieces see-through. Shell off: covers gone, the rest see-through
   for (const m of insts) {
     const u = m.userData, ghost = u.shell && shellMode !== "closed";
-    m.visible = !(shellMode === "open" && u.cover);
+    m.visible = u.shown = !(shellMode === "open" && u.cover);
     if (!u.ph) m.material = fidelity ? (ghost ? fidGlass : fidMat)[PART[u.inst.part].level] : look(u.inst.part)[ghost ? "ghost" : "solid"];
     m.children[0].material = m === selected ? pickLine : u.ph ? dash : ghost ? seamGhost : seam;
   }
@@ -513,6 +580,7 @@ for (const p of A.pockets) {
   }
   const l = label(ROLE_NOTE[p.role] || String(p.id), ROLE_NOTE[p.role] ? 44 : 22, 11);
   put(l, [p.centre_mm[0], p.centre_mm[1] + CD / 2 + 0.4, p.floor_z_mm + G.mouth - 7]);
+  l.userData.bin = p.bin;                       // a new column's labels arrive with its bins
 }
 const TRAY_DIR = v3(AXIS.TRAY || [0, -1, 0]);
 
@@ -569,7 +637,7 @@ function bodyGeo(name, body) {                  // a model body's mesh in its ow
   const d = LM[name].bodies[body].mesh_data;
   let g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(b64(d.positions)), 3));
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(d.indices)), 1));
+  g.setIndex(new THREE.BufferAttribute(indexArray(d), 1));
   g.scale(1000, 1000, 1000); g = g.toNonIndexed(); g.computeVertexNormals();
   return modelGeo[key] = g;
 }
@@ -744,7 +812,7 @@ function prevTarget(fr) { for (let i = fr.i - 1; i >= 0; i--) if (!["load", "clo
 function target(fr) {
   if (fr.station) return { x: stTop.centre_mm[0], y: stTop.centre_mm[1], z: travelZ(stTop.level) };   // the twin says the head is over the photo station
   if (["load", "close", "pull"].includes(fr.op)) return prevTarget(fr);   // a person's action: the head stays where it was
-  if (fr.pocket == null) return PARK;
+  if (fr.pocket == null) return { x: PARK.x, y: PARK.y, z: travelZ(fr.pose.level) };    // in the well, at the level the twin says
   const p = byId[fr.pocket], n = (fr.stacks[fr.pocket] || []).length;
   return { x: p.centre_mm[0], y: p.centre_mm[1], z: fr.down ? p.floor_z_mm + (n + fr.held.length) * CT * VIS : travelZ(p.level) };
 }
@@ -752,10 +820,17 @@ let pose = Object.assign({}, PARK), lastPathPose = "";
 const tmp = new THREE.Vector3();
 function applyPose(p) {                         // every instance moves by the cup's displacement along the axes the manifest names for it
   const d = [p.x - PARK.x, p.y - PARK.y, p.z - PARK.z], k = explodeK;
+  const fr = F[idx];
+  if (fr.grow != null && !coverRun) for (const id of growCovers) { const g = growAt(id, fr); coverK[id] = g && g.off || 0; }
   for (const m of insts) {
     const u = m.userData; m.position.copy(u.home).addScaledVector(u.ex, k);
     for (const a of u.rides) { const dir = AXIS[a], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]; m.position.add(tmp.copy(v3(dir)).multiplyScalar(s)); }
     if (u.off) placeOff(m);                     // a cover on its way off, and the magnets seated in it (T-0152)
+    if (growOf[u.inst.id]) {                    // a piece of the new column, the end cap, or the frame that makes way (T-0171)
+      const g = growAt(u.inst.id, fr);
+      m.visible = u.shown && !(g && g.away);
+      if (g && g.pose) placeGrow(m, g); else if (!u.off) m.quaternion.identity();
+    }
     if (u.turn) {                               // the twin's travel on the axis, over the firmware's travel per turn: nothing else turns a shaft
       const t = u.inst.turns, dir = AXIS[t.with], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
       m.quaternion.setFromAxisAngle(u.turn.axis, 2 * Math.PI * s / t.mm_per_turn);
@@ -764,10 +839,13 @@ function applyPose(p) {                         // every instance moves by the c
   }
   for (const id in trays) trays[id].mesh.position.addScaledVector(TRAY_DIR, trays[id].slide);
   for (const pid in stackGroups) { const g = stackGroups[pid]; g.position.copy(g.userData.ex).multiplyScalar(k); if (trays[pid]) g.position.addScaledVector(TRAY_DIR, trays[pid].slide); }
-  for (const o of extras) o.position.copy(o.userData.home).addScaledVector(o.userData.ex, k);
+  for (const o of extras) {
+    const g = growOf[o.userData.bin] && growAt(o.userData.bin, fr);
+    o.visible = !(g && (g.away || g.pose.some(v => v)));
+    o.position.copy(o.userData.home).addScaledVector(o.userData.ex, k);
+  }
   heldGroup.position.copy(v3([p.x, p.y, p.z])); heldGroup.position.y += EXPLODE.level0 * k;
   const c = { x: p.x - PARK.x, y: p.y - PARK.y, z: p.z - PARK.z };       // bought parts are given at the same park pose (T-0110)
-  const fr = F[idx];
   for (const m of partMeshes) {
     const u = m.userData; m.visible = catOn[u.comp.category];
     m.position.copy(u.home).addScaledVector(u.ex, k).add(v3(rideShift(u.comp.rides, c)));
@@ -814,7 +892,7 @@ const scrub = document.getElementById("scrub"); scrub.max = F.length - 1;
 const phasesEl = document.getElementById("phases");
 phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
 phasesEl.onclick = e => { const el = e.target.closest(".phase"); if (!el) return; const i = F.findIndex(f => f.phase === el.dataset.k); if (i >= 0) go(i, true); };
-const OPS = { goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
+const OPS = { ...Object.fromEntries(GROW.map(s => [s.op, `you: ${s.title.toLowerCase()}`])), measure_wall: "run to the end cap and count the columns", goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
   home: "home all axes", park: "park", goto_station: "travel to the photo station", lights: "station lights", photo: "photograph at the station", load: "stack set on the open feed tray", close: "you push the tray shut", tray_release: "press the tray's latch release; springs pop it open", pull: "you pull the tray out", search: "catalog query" };
 
 function render(i) {
@@ -840,10 +918,14 @@ function render(i) {
   }).join("") : `<p class="note">Empty.</p>`;
   if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); }
   camLight.intensity = fr.lit ? 2.5 : 0; if (cone) cone.material.opacity = fr.lit ? 0.18 : 0;     // the twin's LIGHTS state
+  drawWallKey(fr);
   drawScreens(fr);                              // the tower screen's Home follows the replay (T-0145)
 }
 function go(i, jump = false) {
+  const was = F[idx];
   idx = Math.max(0, Math.min(F.length - 1, i));
+  if (was.grow != null && F[idx].grow == null) for (const id of growCovers) coverK[id] = 0;      // a cover caught on its way on
+  growK = 0;
   from = Object.assign({}, jump ? target(F[idx]) : pose);
   to = target(F[idx]);
   via = jump ? [] : corners(F[idx]);
@@ -857,7 +939,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => (["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
+const stepMs = () => (growStep(F[idx]) ? 1400 + 1000 * growStep(F[idx]).moves.length : F[idx].op === "measure_wall" ? 3600 : ["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();
@@ -875,6 +957,7 @@ function loop(now) {
   pose = along(from, to, e, via);
   if (explodeK !== explodeTo) explodeK = Math.abs(explodeTo - explodeK) < 0.01 ? explodeTo : explodeK + (explodeTo - explodeK) * 0.12;
   for (const id in trays) { const t = trays[id]; t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed()); }
+  growK = k;
   coversStep(now);
   applyPose(pose);
   if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }

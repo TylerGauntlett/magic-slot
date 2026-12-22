@@ -311,6 +311,36 @@ TAB_FIT, TAB_T, TAB_DOWN = 0.2, 3.0, 6.0   # mm the tab's play at the slot's inn
 COVER_X = (FRAME_HALF + COVER_SEAM, W - FRAME_HALF - COVER_SEAM)   # 10.2 to 205.8: a lid or back cover between two frames
 FIRST_X0 = {"lid": 0.0, "back": COVER_SEAM}   # the starter's first column has no frame at the tower: its covers start here
 
+# The cover loop's sensors (ADR-0018, ICD-02 section 6; placed by T-0178 and T-0275 in lanes/elec/scripts/cover_sensor.py,
+# drawn by T-0270). Every cover has a reed (Littelfuse 59010, S-042) on the fixed side and its own sensing magnet (S-041)
+# in the cover. The names below are the ones cover_sensor.py uses: `cad/tests/test_cover_sensors.py` holds the two equal,
+# so the script can read them from here (proposed to elec). Wall frame; x0 = W * column.
+REED_D, REED_L = 3.0, 9.0     # mm the 59010's body [verified: ICD-02 section 6, Littelfuse 59010 datasheet rev. 02/08/19]
+REED_FIT = 0.1                # mm round the reed in its seat, each side [assumed] (B-003's fits)
+REED_SEAT_W = REED_D + 2 * REED_FIT     # 3.2: a seat's width and the reed's channel across it
+REED_SEAT_L = REED_L + 4 * REED_FIT     # 9.4: 0.2 at each end of the body
+REED_TOP_BELOW = 0.2          # mm the reed's top under the face its cover lands on (cover_sensor.py)
+REED_SEAT_DEEP = REED_TOP_BELOW + REED_D   # 3.2: a seat open at the top, the reed lying in it, glued
+LID_REED_X = W - 40.0         # 176: a bin lid's reed, along x, in the top of the top bin's lintel (cover_sensor.py)
+LID_REED_Y = 8.0              # behind the clip slots (y < 2.4), 0.8 mm in front of the frame's hook slot (y 10.4) [derived]
+MAG_OFFSET = 3.0              # mm a lid's sensing magnet sits along the reed from the reed's centre, toward x + (T-0275)
+LID_SENSE_X = LID_REED_X + MAG_OFFSET   # 179: the bin lid's sensing magnet (ICD-02 section 6, T-0275)
+LID_SENSE_REC = 0.9           # mm a lid's sensing magnet's face above the lid's underside (T-0275)
+LID_SENSE_DEEP = LID_SENSE_REC + MAG_T  # 3.9: its blind seat, 1.1 mm of the 5 mm lid left over it
+BACK_REED_X = W / 2           # 108: a back cover's reed, in the top rail's rear slot, half way between the keepers
+BACK_REED_DEPTH = RAIL_LIP + 0.1 + REED_D / 2   # 3.4: its axis behind the rail's back face, the reed up under the lips
+BACK_MAG_OFFSET = REED_L / 2  # 4.5: a back cover's sensing magnet over the reed's end (T-0178; T-0275 kept it)
+BACK_SENSE_X = BACK_REED_X + BACK_MAG_OFFSET    # 112.5: a third boss on the back cover holds it, 3.1 mm seat like the pairs'
+END_REED_IN = 8.5             # mm an end lid's reed centre from the end module's outer face, in a corner boss (cover_sensor.py)
+END_REED_Y = 4.5              # mm its y: in a boss behind the front wall, y 0 to 9; the beam never comes forward of 18.5
+END_REED_BOSS = (2 * END_REED_Y, END_REED_IN + REED_SEAT_L / 2 + 1.0, 12.0)   # 9 deep, to x 14.2, 12 tall at the wall
+# The loop's wire channels (ICD-02 section 6 "Channels", T-0272): as wide as the wires sharing a run lying side by side.
+WIRE_D = 1.2                  # mm the 28 AWG loop wire over its insulation [verified: https://www.pololu.com/product/2610, 2026-12-11, S-077]
+WIRE_CLEAR = 0.6              # mm added to a channel's width [assumed] (print tolerance; ICD-02)
+CH_DEEP = 1.5                 # mm every channel's depth (ICD-02)
+CH_WIRES = {"lintel": 2, "strut": 2, "post": 3, "end": 2}   # wires drawn for; the test reads cable_runs.py's counts
+CH_W = {k: n * WIRE_D + WIRE_CLEAR for k, n in CH_WIRES.items()}       # 3.0, the post's 4.2
+
 # The Z home line and the lift's stop in the tower (ADR-0020, ADR-0016 Amendment 4 D4, T-0198, T-0228; drawn by T-0253).
 # The lift's home switch rides on the beam root with its lever's tip A at Y_bin 179.85; at travel height the lever rides,
 # pressed, whatever is above it (the next level's bin floors, or the lids, frames and the tower lid at the top). Every
@@ -684,7 +714,23 @@ def build_shell(io=False, lead_ins=True):
         body -= box(*x, *SLOT_Y, H - LINTEL_TOP - 0.01, H + 0.01)
     for cut in (zh_lead_ins_bin(station) if lead_ins else []):              # the Z home line under its floor (T-0253)
         body -= cut
+    for cut in lid_reed_cuts():                                              # the lid's reed and its wires (T-0270)
+        body -= cut
     return body
+
+
+def lid_reed_cuts():
+    """A bin lid's reed seat in the top of the lintel and the channel its two wires take to the joint frame's strut (T-0270).
+
+    Bin frame. The seat: REED_SEAT_W x REED_SEAT_L, REED_SEAT_DEEP deep, open at the top, the reed lying along x in it
+    with its top REED_TOP_BELOW under the lid's landing face. The channel: from the seat's right end along y = LID_REED_Y
+    to the bin's right edge (the seam), where the strut's channel takes the wires up; it passes 0.8 mm in front of the
+    hook slot. Every bin has them (one print for every level; under a bin above they are empty and harmless)."""
+    y0, y1 = LID_REED_Y - REED_SEAT_W / 2, LID_REED_Y + REED_SEAT_W / 2
+    seat = box(LID_REED_X - REED_SEAT_L / 2, LID_REED_X + REED_SEAT_L / 2, y0, y1, H - REED_SEAT_DEEP, H + 0.01)
+    w = CH_W["lintel"] / 2
+    run = box(LID_REED_X + REED_SEAT_L / 2 - 0.01, W + 0.01, LID_REED_Y - w, LID_REED_Y + w, H - CH_DEEP, H + 0.01)
+    return [seat, run]
 
 
 def zh_lead_ins_bin(station=None):
@@ -834,7 +880,7 @@ def build_back(first=False):
     p = box(FIRST_X0["back"] if first else COVER_X[0], COVER_X[1], Y_BACK, Y_BACK + SHELL, 0, COVER_TOP)
     for g in _grooves(PANEL_RUNS, 0):
         p -= g
-    for x in BACK_MAG_X:
+    for x in BACK_MAG_X + (BACK_SENSE_X,):        # the pairs' two bosses and the sensing magnet's (T-0270)
         p += box(x - BOSS_W / 2, x + BOSS_W / 2, Y_BACK - BOSS_PROUD, Y_BACK, RAIL_ZC - BOSS_H / 2, RAIL_ZC + BOSS_H / 2)
         p -= _seat("y", x, RAIL_BACK, RAIL_ZC, +1)
     return p
@@ -891,7 +937,22 @@ def build_frame():
         f += part
     for side in (-1, 1):                                                     # the Z home line under the strut (T-0253)
         f -= lead_in(side * FRAME_HALF, -side, 0.0, ZH_LEAD)
+    for cut in frame_channels():
+        f -= cut
     return f
+
+
+def frame_channels():
+    """The cover loop's channels in the joint frame (T-0270), frame frame. Both centred on the seam, between the two hook
+    tabs (whose roots start 2.2 mm out): along the strut's underside from over the lintel's channel (y LID_REED_Y) to the
+    post, and down the post's front face (the machine's inside, behind the corridor) its whole height, CH_W["post"] wide
+    (ICD-02's 4.2 mm: three wires at its top). The back reed's two wires leave the post's channel at the rail's centre
+    height and cross the 2 mm to the rail's rear slot in the open. Over the rail the strut's channel is a tunnel above the
+    rib. On the post's back face a channel joined to the inside would be a line of sight into the machine (verify())."""
+    ws, wp = CH_W["strut"] / 2, CH_W["post"] / 2
+    strut = box(-ws, ws, LID_REED_Y - ws, Y_BACK + CH_DEEP, -0.01, CH_DEEP)
+    post = box(-wp, wp, Y_BACK - 0.01, Y_BACK + CH_DEEP, -NZ * H - 0.01, 0.01)
+    return [strut, post]
 
 
 def frame_rib():
@@ -945,7 +1006,13 @@ def build_lid(width=W, end=False, first=False, framed=False):
         lid += box(x0, x1, LIP_Y0, LIP_Y0 + LIP_T, -LIP_H, 0)
         for x in LID_MAG_X:
             lid -= _seat("z", x, GUIDE_Y, 0, +1)
+    lid -= _cyl_z(*sense_xy(end), -0.01, LID_SENSE_DEEP, SEAT_D / 2)        # the cover loop's sensing magnet (T-0270)
     return lid
+
+
+def sense_xy(end=False):
+    """(x, y) of a lid's sensing magnet in the lid's own frame: a bin lid's in its column, an end lid's from the outer face."""
+    return (END_REED_IN + MAG_OFFSET, END_REED_Y) if end else (LID_SENSE_X, LID_REED_Y)
 
 
 def _stop_plate_boxes(grow=0.0, z0=None, z1=None):
@@ -1280,11 +1347,12 @@ XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the 
                               # (1 mm of floor left), from the front wall back to y 185.5, then across to the switch: a pair of
                               # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
 XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [demo/components.json "x-home-switch", T-0110]
-CAM_SLOT = (38.0, 62.0, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, where the
-                              # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it
-                              # (T-0183); 24 x 3 mm: the 16 mm cable and beside it the light strips' two leads [assumed]. The cable
-                              # reaches it lying on top of bay 1's floor, never under it: the cart passes 2 mm under bin00
-                              # behind y 133.45 (T-0269, ADR-0013 Amendment 2; `photo_station.cable_route_checks`)
+CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, in front of y 128
+                              # (ADR-0013 Amendment 1) and straight under the lane it runs forward in, x 48.5 to 64.5
+                              # (`photo_station.CABLE_LANE_X`, T-0274; T-0183 had x 38 to 62, on a straight line to the Pi's socket); 24 x 3
+                              # mm: the 16 mm cable and beside it the light strips' two leads [assumed]. It leaves the Pi's
+                              # socket at z -38 (T-0272). Never under the floor behind y 128: the cart passes 2 mm under
+                              # bin00 from y 133.45 (`_camera_cable.check`)
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 
@@ -1425,19 +1493,20 @@ def build_board_tray():
 def build_shell_cam():
     """Bin 1 of level 0 (bin00): a storage bin whose rear pocket in column 0 is bay 1, the camera's (ADR-0013 Amendment 1,
     T-0088). It differs by the photo station's furniture in that bay (T-0217, `photo_station.bay_furniture`: strip seats,
-    camera bosses, the cable's guide rib on the floor top) and by CAM_SLOT, where the cable and the strips' leads go down
-    into the base in front of y 128. The cable runs on the floor top to it, never under the floor (T-0269)."""
+    camera bosses) and by CAM_SLOT, where the cable and the strips' leads go down into the base in front of y 128. The
+    cable itself is drawn (`_camera_cable.py`) and checked here against the bin as built (T-0274)."""
     x0, x1, y0, y1 = CAM_SLOT
     b = build_shell(lead_ins=False)                      # always at level 0, on its base: no Z home line under it (T-0253)
     cx, cy = bay_1()
     adds, cuts = _station().bay_furniture(cx, cy, slot_y=(y0, y1))
-    import retriever_envelope as _RE                     # the cart's front: nothing of the cable may be under the floor behind it
-    _station().cable_route_checks(cx, cy, CAM_SLOT, min(v[2] for v in _RE.CART.values()))
     for a in adds:
         b += a
     for c in cuts:
         b -= c
-    return b - box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+    b -= box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+    import _camera_cable
+    _camera_cable.check(b, cx, cy, CAM_SLOT)
+    return b
 
 
 def _station():
@@ -1472,6 +1541,26 @@ def bay_1():
     return POCKET_X[i], POCKET_Y[j]
 
 
+def end_reed_boss():
+    """The corner boss that holds an end lid's reed (T-0270), drawn as the tower (outer wall at x = 0): behind the front
+    wall, against the outer wall, its top flush with the segment's top. Its underside slopes 45 degrees down to the front
+    wall, so the segment prints upright without support."""
+    dy, x1, h = END_REED_BOSS
+    return prism_x([(0.0, H), (dy, H), (dy, H - h), (0.0, H - h - dy)], SHELL - 0.01, x1)
+
+
+def end_reed_cuts(top):
+    """The end lid's reed seat (top segment only) and the groove its two wires go down in (every end segment), drawn as
+    the tower. The groove is CH_DEEP into the outer wall's inner face at y END_REED_Y, the whole height; no tongue runs
+    there (the outer wall's start at y 20). The seat runs out to the groove so the leads turn straight down."""
+    w = CH_W["end"] / 2
+    cuts = [box(SHELL - CH_DEEP, SHELL + 0.01, END_REED_Y - w, END_REED_Y + w, -0.01, H + 0.01)]
+    if top:
+        cuts.append(box(SHELL - CH_DEEP, END_REED_IN + REED_SEAT_L / 2, END_REED_Y - REED_SEAT_W / 2,
+                        END_REED_Y + REED_SEAT_W / 2, H - REED_SEAT_DEEP, H + 0.01))
+    return cuts
+
+
 def build_end(width, top=False, end="tower", screen=False, framed=False):
     """One level of an end module (drawn as the tower: outer wall at x = 0): front, outer and rear wall in one piece.
 
@@ -1496,6 +1585,9 @@ def build_end(width, top=False, end="tower", screen=False, framed=False):
         if end == "tower":
             s += _rail_socket(end)                  # the cap's top segment has none since T-0252 (ADR-0027 section 3)
         s += _end_boss()
+        s += end_reed_boss()
+    for cut in end_reed_cuts(top):                  # the end lid's reed and its two wires down the corner (T-0270)
+        s -= cut
     if top and end == "tower":                      # the pad the lift's stop is screwed to (T-0253)
         pad, holes = stop_pad()
         s = s + pad - holes
@@ -1604,6 +1696,43 @@ def cover_magnets():
             out.append((f"magnet_{name}_lid{i}", "z", f"{name}_lid", Pos(x, y, top + rec + MAG_T / 2) * disc_z))
             boss_top = top - END_BOSS[2]
             out.append((f"magnet_{name}_wall{i}", "z", f"{name}{NZ - 1}", Pos(x, y, boss_top - rec - MAG_T / 2) * disc_z))
+    return out
+
+
+def cover_sensors():
+    """The cover loop's reeds and sensing magnets where they sit (T-0270): a list of (instance name, kind "reed" or
+    "magnet", axis, holder instance, solid). One reed and one magnet per cover, eight covers for the MVP. A lid reed lies
+    in its top bin's lintel, a back reed in the top rail's rear slot (holder: the rail piece over it), an end lid's in its
+    top segment's corner boss; each sensing magnet is in its cover. Places as ICD-02 section 6 and cover_sensor.py."""
+    import sys as _sys
+    _sys.path.insert(0, str(_HERE.parent))
+    from bought import reed_59010
+    from build123d import Cylinder, Rot
+    top, rec = NZ * H, SEAT_T - MAG_T
+    reed = reed_59010.build()
+    disc_z = Cylinder(MAG_D / 2, MAG_T)
+    disc_y = Rot(90, 0, 0) * disc_z
+    reed_z = top - REED_TOP_BELOW - REED_D / 2
+    sense_z = top + LID_SENSE_REC + MAG_T / 2
+    pieces = top_rail_pieces()
+
+    def rail_at(x):
+        k = next(i for i, (a, b) in enumerate(pieces) if a <= x <= b)
+        return "top_guide_rail" if k == 0 else f"top_guide_rail_{k + 1}"
+
+    out = []
+    for c in range(P.BLOCKS_WIDE):
+        x0 = c * W
+        out.append((f"reed_lid{c}", "reed", "x", f"bin{c}{NZ - 1}", Pos(x0 + LID_REED_X, LID_REED_Y, reed_z) * reed))
+        out.append((f"magnet_sense_lid{c}", "magnet", "z", f"lid{c}", Pos(x0 + LID_SENSE_X, LID_REED_Y, sense_z) * disc_z))
+        bx = x0 + BACK_REED_X
+        out.append((f"reed_back{c}", "reed", "x", rail_at(bx), Pos(bx, RAIL_BACK - BACK_REED_DEPTH, RAIL_ZC) * reed))
+        out.append((f"magnet_sense_back{c}", "magnet", "y", f"back{c}",
+                     Pos(x0 + BACK_SENSE_X, RAIL_BACK + rec + MAG_T / 2, RAIL_ZC) * disc_y))
+    for name, outer, sx in (("tower", -TOWER, 1), ("cap", P.BLOCKS_WIDE * W + CAP, -1)):
+        out.append((f"reed_{name}_lid", "reed", "x", f"{name}{NZ - 1}", Pos(outer + sx * END_REED_IN, END_REED_Y, reed_z) * reed))
+        out.append((f"magnet_sense_{name}_lid", "magnet", "z", f"{name}_lid",
+                    Pos(outer + sx * (END_REED_IN + MAG_OFFSET), END_REED_Y, sense_z) * disc_z))
     return out
 
 
@@ -2184,6 +2313,10 @@ def verify():
                                                                                                 # (ADR-0018; nothing of the retriever is above
                                                                                                 # z 176 behind y 239: retriever_envelope.py)
     well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
+    dy, bx1, bh = END_REED_BOSS                                                                 # less the tower lid reed's corner
+    well -= box(span[0], -TOWER + bx1, CARD_Y_MIN, dy, nz * H - bh - dy, nz * H)               # boss (T-0270): the held card is
+                                                                                                # 63.5 wide about X_WELL -37, 37 mm
+                                                                                                # from it; the sweep checks it exactly
     under = box(span[0], x_room, TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                    # the trough, less what holds the rail
     under -= box(span[0], x_room, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
     under -= box(span[0], x_room, _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
@@ -2400,7 +2533,7 @@ def _checked_once():
     import tempfile
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py", _SECTION,
-                 _HERE / "photo_station.py",
+                 _HERE / "photo_station.py", _HERE / "_camera_cable.py",
                  _HERE.parent / "bought" / "d2f.py",
                  _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())

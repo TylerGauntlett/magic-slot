@@ -3,13 +3,13 @@ id: T-0171
 title: Show the starter, a column being pushed on, the rails and rack meeting, and the count changing
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0192]
 needs: none
 outputs: [demo/, simulation/blueprint/, lanes/demo/RECORD.md, lanes/demo/findings/T-0171.md]
-claimed_by:
+claimed_by: R-20261222-0540-worker-T-0171
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ The blueprint must show Tyler's O-5: a 2 × 2 starter, a 1 × 2 column joining i
 
 ## Acceptance criteria
 
-- [ ] A step in the walk-through adds the column: parts move, the joint closes, the measure move runs, the page states the count and capacity before and after
-- [ ] The page tests in `demo/tests` cover it; the demo check and collision sweep pass; pictures are rendered by CI, none committed
-- [ ] `lanes/demo/RECORD.md` updated
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] A step in the walk-through adds the column: parts move, the joint closes, the measure move runs, the page states the count and capacity before and after
+- [x] The page tests in `demo/tests` cover it; the demo check and collision sweep pass; pictures are rendered by CI, none committed
+- [x] `lanes/demo/RECORD.md` updated
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

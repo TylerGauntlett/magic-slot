@@ -68,6 +68,7 @@ PRINTED = {
     "tower_stop": ("bin_tower_stop", "bin_tower_stop"),   # the lift's stop under the tower lid (ADR-0016 Amendment 4 D4, T-0253)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
+REED_BOM = "S-042"
 NOSE_BOM = "none yet: three M2 x 8 cup-point grub screws (T-0228; was M2 x 6), proposed to bom by T-0165, T-0182 and T-0228"
 
 
@@ -100,8 +101,8 @@ CAP_PIECES = ("cap", "cap_top", "cap_lid", "cap_base")
 # cover between frames with their four magnets, and the four keepers and magnets that hold them in the top rail's
 # slots; one 216 mm piece of each rail. No tray, no electronics, no wiring but the base's contact halves (R15).
 ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
-             "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 4, "cover_magnet_y": 4,
-             "track_rail_addon": 1, "top_guide_rail_addon": 1}
+             "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
+             "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed
 
 
 def _unit(tag, piece, starter_columns):
@@ -494,7 +495,7 @@ def _head(bx, parts, instances, solids):
 
 def _station(B):
     """(parts, instances, solids) of the photo station's bought parts where cad/parts/photo_station.py seats them in bay 1
-    (T-0217): the camera with its lens on four bosses, the two 75 mm strips in their channels. Bought, in drawn seats, so
+    (T-0217): the camera with its lens on four bosses and its flat cable to the Pi (T-0274), the two 75 mm strips in their channels. Bought, in drawn seats, so
     designed. The camera's lens is part of S-002 and of its model (a body of its own, so the page can tell it apart)."""
     import photo_station as PH
     from bought import _model, camera_module3 as CM, cob_strip as CS
@@ -509,9 +510,7 @@ def _station(B):
         "camera": ("camera", _model("Raspberry Pi Camera Module 3, standard lens: board", "camera_module3", "S-002", CM.EVIDENCE,
                                     CM.ENVELOPE, CM.COLOUR),
                    "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the "
-                   "board's +x edge, dropping beside the board onto the top of bay 1's floor, running forward on it beside a guide "
-                   "rib and going down only through the bin's slot at y 115 to 118, in front of y 128: nothing of it is under the "
-                   "floor, where the cart passes (ADR-0013 Amendment 2, T-0269)"),
+                   "board's +x edge (drawn as its own part, camera_cable: ADR-0013 Amendment 3, T-0274)"),
         "camera_lens": ("camera_lens", _model("Raspberry Pi Camera Module 3, standard lens: lens and its holder", "camera_module3", "S-002",
                                               CM.EVIDENCE, CM.LENS_ENVELOPE, CM.LENS_COLOUR),
                         "the camera's lens and holder (part of S-002): lens face at Z 30.0, 112.8 mm under the held card; a linear "
@@ -522,6 +521,14 @@ def _station(B):
                                                         CS.ENVELOPE, CS.COLOUR),
                                    "75 mm of S-004 face up in a seat channel in bay 1, centred 29.9 mm either side of the lens axis "
                                    "(the channel allows 29.7 to 29.95), face at Z 32.0; a diffuser and a polarising film lie over it")
+    import _camera_cable as CC
+    route = (cx, cy, B.CAM_SLOT)
+    placed["camera_cable"] = CC.solid(*route)
+    rows["camera_cable"] = ("camera_cable", None,
+                            "the camera's own 200 mm flat cable (part of S-002), drawn along its route: out of the camera's socket, folded "
+                            "forward over bay 1's floor, down through the bin's slot in front of y 128, forward under the bin over "
+                            f"the Pi, folded toward +x, down into the Pi's camera socket; {CC.length(*route):.0f} mm used, every bend "
+                            f"{CC.BEND_R:g} mm or more, two 45 degree folds pressed flat once at assembly (ADR-0013 Amendment 3, T-0274)")
     for iid, solid in placed.items():
         name, model, note = rows[iid]
         lo = _bbox(solid)[0]
@@ -529,8 +536,10 @@ def _station(B):
             local = Pos(-lo[0], -lo[1], -lo[2]) * solid
             solids[name] = local
             parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
-                           "source": "cad/parts/photo_station.py", "bbox_mm": _bbox(local), "note": note, "model": model,
-                           "bom_id": model["bom_id"]}
+                           "source": "cad/parts/photo_station.py" if model else "cad/parts/_camera_cable.py", "bbox_mm": _bbox(local), "note": note,
+                           "bom_id": model["bom_id"] if model else "S-002"}
+            if model:
+                parts[name]["model"] = model
         solids["@" + iid] = solid
         instances.append({"id": iid, "part": name, "module": "bin-c0-l0", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None, "seated_in": "bin00"})
@@ -693,6 +702,32 @@ def build():
         instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]),
                           "unit": _unit(holder, hosts[holder], P.COLUMNS_MIN), "position_mm": lo,
                           "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
+    # The cover loop's sensors (ADR-0018, ICD-02 section 6; drawn by T-0270): a reed (S-042) on the fixed side of every
+    # cover and its sensing magnet (S-041) in the cover. Bought, in drawn seats, so designed. The reed's model is
+    # cad/bought/reed_59010.py; the magnets are the covers' magnet parts.
+    from bought import reed_59010
+    for tag, kind, axis, holder, placed in B.cover_sensors():
+        name = "cover_reed" if kind == "reed" else f"cover_magnet_{axis}"
+        lo = _bbox(placed)[0]
+        if name not in parts:                         # the magnets' parts exist already: cover_magnets() above
+            solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/bin_shell.py cover_sensors()", "bbox_mm": _bbox(solids[name]), "bom_id": REED_BOM,
+                           "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, "
+                                   "glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, "
+                                   "a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it "
+                                   "(ICD-02 section 6). " + reed_59010.EVIDENCE}
+        if holder.startswith("top_guide_rail"):      # a back reed, in the rail piece over it: that piece's unit
+            k = int(holder.rsplit("_", 1)[1]) - 1 if holder[-1].isdigit() else 0
+            module, unit = "lid", f"addon-{k}" if k else "starter"
+        else:
+            module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
+        solids["@" + tag] = placed
+        inst = {"id": tag, "part": name, "module": module, "unit": unit, "position_mm": lo,
+                "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder}
+        if kind != "reed":                           # this magnet closes a reed; it holds nothing, so the page does not count it as a pair
+            inst["closes"] = tag.replace("magnet_sense_", "reed_", 1)
+        instances.append(inst)
     # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182, M2 x 8 since T-0254): an M2 x 8 cup-point grub screw in each tray's lip and
     # boss, its point on the seated switch's lever. Bought, in a drawn hole, so designed; drawn at its tapping size.
     for tray in [i for i in instances if i["part"] == "bin_tray"]:
@@ -897,9 +932,10 @@ def unit_errors(manifest, solids):
             if u["parts"] != ADDON_KIT:
                 errors.append(f"{uid} is {u['parts']}, an add-on column is {ADDON_KIT}")
             rest = [p for p in u["parts"] if manifest["parts"][p]["kind"] != "printed"
-                    and not p.startswith(("track_rail", "top_guide_rail", "cover_magnet"))]
+                    and not p.startswith(("track_rail", "top_guide_rail", "cover_magnet", "cover_reed"))]
             if rest:
-                errors.append(f"{uid} holds {rest}: everything but shell, rail and cover magnets belongs in the starter (R15)")
+                errors.append(f"{uid} holds {rest}: everything but shell, rail, cover magnets and the column's two cover "
+                              "reeds (ICD-02 section 6: each add-on carries its own harness) belongs in the starter (R15)")
     by = {uid: _static_items(manifest, solids, lambda i, uid=uid: i.get("unit") == uid) for uid in units}
     back = -(nx - n0) * w                             # the cap onto the starter's right face
     errors += [f"starter alone: {a} and {b} share {v} mm3" for a, b, v in _shared(B, by["starter"], by["cap"], back)]
