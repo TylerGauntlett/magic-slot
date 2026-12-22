@@ -16,6 +16,7 @@ Z up from the underside of the bottom bins (the top of the base module).
 import ast
 import importlib.util
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -60,12 +61,12 @@ def check(name, value, limit, ok, note=""):
 
 def cad_part(name):
     """A cad part's source as (syntax tree, its module constants), read without build123d: every top-level assignment that
-    can be worked out from plain numbers and this file's own names (`S.x` there is this module). T-0286."""
+    can be worked out from plain numbers, the twin's parameters (`P.x`) and this file's own names (`S.x` there is this module). T-0286."""
     class Here:
         def __getattr__(self, k):
             return globals()[k]
     tree = ast.parse((Path(__file__).resolve().parents[2] / "cad" / "parts" / name).read_text())
-    env = {"S": Here(), "math": math}
+    env = {"S": Here(), "P": P, "math": math}
     for node in tree.body:
         if isinstance(node, ast.Assign):
             try:
@@ -1088,6 +1089,22 @@ check(f"seated switch, read D2F, hinge swept: every seat row holds where a 12.8 
       f"least: {seat_worst_row}. The seat BREAKS with the hinge under h_up {SEAT_UP_MIN:.2f} (the lever's back reaches the case at the nose: "
       f"the verified OT says the real hinge is not there) or past h_in {SEAT_IN_MAX:.2f} at h_up 1.0, beyond the swept {HINGE_SWEEP_IN[1]} "
       f"({min(rd_seat(SEAT_IN_MAX, 1.0).items(), key=lambda kv: kv[1])[0]})")
+# T-0287: where the seat stops holding is PINNED. The row above starts its sweep at the height just found, so it holds by
+# construction and could not see a changed lever (SW_LEVER_T 0.9 moved the break from 0.64 to 2.00 and it still passed). These
+# rows compare the breaks with the figures ADR-0016 Amendment 4, RECORD.md and cad/bought/d2f.py state: when one goes red,
+# work out why it moved, then change the pin and those documents together.
+SEAT_UP_BREAKS, SEAT_IN_BREAKS = 0.64, 2.66     # mm [derived from assumed] straight lever; the hinge's lowest height, its furthest place in
+SEAT_PIN_TOL = 0.005            # mm: the sweep steps by 0.01, so any other step is a move
+_seat_under, _seat_at = (min(rd_seat(hinge_mid, u).items(), key=lambda kv: kv[1]) for u in (SEAT_UP_BREAKS - 0.01, SEAT_UP_BREAKS))
+check("seated switch, read D2F, hinge swept: the lowest height the seat holds at has not moved (mm up)", SEAT_UP_MIN, SEAT_UP_BREAKS,
+      abs(SEAT_UP_MIN - SEAT_UP_BREAKS) < SEAT_PIN_TOL and _seat_under[1] < 0 <= _seat_at[1] and _seat_under[0] == SEAT_ROW_CASE,
+      f"pinned; 0.01 lower it breaks on: {_seat_under[0]}")
+_seat_in = min(rd_seat(SEAT_IN_MAX, 1.0).items(), key=lambda kv: kv[1])
+check("seated switch, read D2F, hinge swept: the furthest place in the seat holds to has not moved (mm in)", SEAT_IN_MAX, SEAT_IN_BREAKS,
+      abs(SEAT_IN_MAX - SEAT_IN_BREAKS) < SEAT_PIN_TOL and _seat_in[1] < 0, f"pinned; it breaks there on: {_seat_in[0]}")
+HINGE_LEN_PIN = (1.15, 1.28)    # mm in: where a straight lever of the sheet's length puts its hinge, the range the sweep walks
+check("seated switch, read D2F, hinge swept: where the lever's length puts the hinge has not moved (mm in, the further end)", hinge_len[1], HINGE_LEN_PIN[1],
+      all(abs(v - pin) < SEAT_PIN_TOL for v, pin in zip(hinge_len, HINGE_LEN_PIN)), f"pinned: {hinge_len[0]:.2f} to {hinge_len[1]:.2f}")
 HINGE_DRAWN_TOL = 0.5           # mm [assumed design value, T-0254 task] the real hinge may sit this far from the drawn one, in and up
 seat_drawn = [(SW_HINGE_IN + a * HINGE_DRAWN_TOL / 5, SW_HINGE_UP + b * HINGE_DRAWN_TOL / 5) for a in range(-5, 6) for b in range(-5, 6)]
 seat_drawn_least = min(min(rd_seat(i, u).values()) for i, u in seat_drawn)
@@ -1165,7 +1182,7 @@ ZH_LIFT_TOL = LT.LIFT_TOL_MM    # 0.5 mm the beam at travel height about its cal
 ZH_SETUP = sum(v for _, v, _ in LT.SET_UP)   # 0.18 mm the trip set higher than the 1.0 mm feeler leaves it [derived from assumed: lift_tolerance.py]
 ZH_ROLL = 0.05                  # mm beam rolled, at the switch [assumed] lift_tolerance.py RELIEF_BIN
 _lid_per_kg, _lid_own = LT.lid_sag(LT.LID_T_DRAWN)
-ZH_LID_KG = min(LT.lid_limit_kg(LT.LID_T_DRAWN))   # 0.51 kg: the most the lift's budget lets a 5 mm lid carry [derived from assumed: lift_tolerance.py]
+ZH_LID_KG = min(LT.lid_limit_kg(LT.LID_T_DRAWN))   # 0.53 kg: the most the lift's budget lets a 5 mm lid carry [derived from assumed: lift_tolerance.py]
 ZH_RIDE = {
     "under a bin above (every level but the top)": [
         ("lift at travel height about its calibrated height", ZH_LIFT_TOL, "[derived from assumed] ICD-01 section 4"),
@@ -1658,6 +1675,15 @@ check("T-0255 no change of the leaf's section alone (T-0228's four tries) satisf
 we_rd_rows, we_rd = we_leaf(WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST)
 for name, (v, lim, ok) in we_rd_rows.items():
     check(f"T-0255 leaf for the read lever: {name}", v, lim, ok, "")
+# T-0287: the rows above take the leaf's bend at the lever's tip A. Over A the leaf is unloaded and straight, so its free end
+# goes further by its slope there: for a cantilever pushed at a, v(L) = v(a) x (1 + 3 (L - a) / (2 a)).
+WE_RD_FREE_L = LEAF_TOP - FLOOR_Z                                   # 57: the leaf's whole height
+we_rd_bend = we_rd["pre"] + WE_RD_STOP_PAST + SET_TOL - SW_OT       # 3.51: its bend at A with the cart on the hard stop
+we_rd_free_more = we_rd_bend * 1.5 * (WE_RD_FREE_L - we_rd["length"]) / we_rd["length"]     # 0.61 further at the free end
+we_rd_wall_a = we_rd_rows[f"leaf at {N_COLS[0]} columns, bent as far as it goes, short of the cap's wall (mm)"][0]
+check("T-0287 leaf for the read lever: its FREE END, bent as far as it goes, short of the cap's wall (mm)", we_rd_wall_a - we_rd_free_more, GAP,
+      we_rd_wall_a - we_rd_free_more >= GAP, f"{we_rd_wall_a:.2f} at the lever's tip ({we_rd['length']:.2f} over the floor); the free end, {WE_RD_FREE_L:.0f} up, "
+      f"bends {we_rd_free_more:.2f} further than the {we_rd_bend:.2f} there; the same at 2, 3 and 4 columns")
 STOP_AREA = 8.0 * 8.0           # mm2 [assumed design value] the mount's bumper on the stop face
 check("T-0180 hard stop: the track motor's stall on the stop face (MPa)", TM_NM / (PIN_R / 1000.0) / STOP_AREA, LAYER_MPA / 4,
       TM_NM / (PIN_R / 1000.0) / STOP_AREA <= LAYER_MPA / 4, f"{TM_NM / (PIN_R / 1000.0):.0f} N at full current on {STOP_AREA:.0f} mm2; the stop is pushed in compression")
@@ -2215,6 +2241,191 @@ for name, value, limit, verdict, note in rows[_rows_0286:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 print("T-0286 lift stall, the couple in the bridge's grip and the follower's load (N): " + "; ".join(f"{k} {c:.0f}, {f:.0f}" for k, (c, f) in STALLS.items())
       + f"; the follower's share by stiffness {foll_share:.2f}")
+
+# ---- T-0290: the lift nut in its room along the screw (ADR-0016 Amendment 3, C8) -----------------------------------------
+_rows_0290 = len(rows)
+# The nut: a plain brass T8 x 8 flange nut, no spring. Two sellers print the whole outline and two more its 15 mm; the nut
+# chosen (Pololu 2688) is that pattern with M3 threads in its flange, but its own drawing is an image no session could read.
+NUT_FL_D, NUT_FL_T = 22.0, 3.5  # mm flange [verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22]
+NUT_BODY_D, NUT_BODY_L = 10.2, 10.0   # mm barrel, and its length from the flange [verified: same]
+NUT_L = 15.0                    # mm overall [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22]
+NUT_STUB = NUT_L - NUT_FL_T - NUT_BODY_L                            # 1.5: the barrel's short end, on the flange's other side [derived]
+NUT_PCD = 16.0                  # mm its four holes' circle [verified: hta3d page above]
+AB_NUT_L = 27.0                 # mm a spring-loaded T8 x 8 nut with the same flange, overall [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico-Anti-Backlash,
+                                # 2026-12-22]; S-021's own length is in a drawing nobody could read, and cad draws it 25 [assumed]
+ARM_Z = (-30.0, -18.0)          # mm the nut arm, from b [cad: retriever_envelope.py NUT_BELOW, NUT_ARM_T]
+COUPLER_TOP = LM_FACE_Z + 25.0                                      # 9.0: S-025 is 25 mm long [verified: cad/bought/coupler_5x8.py], standing on the motor's face
+SOCK_GUSSET = 16.0              # mm [cad: bin_shell.py GUSSET] the tower socket's printing gusset: 45 degrees under the ledge from the outer wall (x -117)
+X_FAR = -40.0                   # mm the cart's furthest toward the tower, while homing [ADR-0016 C7: "x -40 to 619.5"]; the well is -37
+for _name, _want in (("retriever_envelope.py", {"NUT_BELOW": -ARM_Z[0], "NUT_ARM_T": ARM_Z[1] - ARM_Z[0], "COUPLER_L": 25.0}), ("bin_shell.py", {"GUSSET": SOCK_GUSSET})):
+    _src = (Path(__file__).resolve().parents[2] / "cad" / "parts" / _name).read_text()
+    for _k, _v in _want.items():
+        _m = re.search(rf"^{_k} = ([\d.]+)", _src, re.M)
+        _got = float(_m.group(1)) if _m else -1.0
+        check(f"T-0290 {_k} as {_name} has it (mm)", _got, _v, abs(_got - _v) < 1e-9, "the rows below stand on it")
+_cfg = (Path(__file__).resolve().parents[2] / "simulation/klipper/config/machine.cfg").read_text()
+_c = LT.H.worst_corner()
+home_over = (float(re.search(r"^variable_trip:\s*([\d.]+)", _cfg, re.M).group(1))       # the lift homes this far over travel height: trip and
+             + LT.H.stop_distance(LT.H.SPEEDS["first approach"], _c["mode_hz"], _c["rotor_steps"])["total"])   # stop, as collide.py takes it
+b_low = POCKET_FLOOR + P.CARD_THICKNESS_MM + P.HEAD_DROP_MM - 1.5   # 41.8: the cup on a pocket's last card, switch tripped
+b_empty = b_low - P.CARD_THICKNESS_MM                               # 41.5: the cup on a pocket's bare floor
+b_high = (P.BLOCKS_HIGH - 1) * P.PITCH_Z_MM + P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + P.CARD_THICKNESS_MM + P.HEAD_DROP_MM + home_over   # 184.3
+
+
+def over_nut(r, x_cart=X_FAR):
+    """Underside of the top rail's tower socket over a thing of radius r on the screw: the ledge, or the gusset where it reaches."""
+    return SOCKET_Z0 - max(0.0, SOCK_GUSSET - max(0.0, x_cart + LM_AXIS[0] - r - wall_x0))
+
+
+def nut_gaps(above, below):
+    """(gap over the nut at the top of homing, gap under it at the lowest pick). `above`: (radius, height over the arm's top) of each
+    step; `below`: how far it reaches down from the arm's top."""
+    return (min(over_nut(r) - (b_high + ARM_Z[1] + h) for r, h in above),
+            b_empty + min(ARM_Z[0], ARM_Z[1] - below) - COUPLER_TOP)
+
+
+g_top, g_bot = nut_gaps([(NUT_FL_D / 2, NUT_FL_T), (NUT_BODY_D / 2, NUT_FL_T + NUT_STUB)], NUT_BODY_L)
+check("T-0290 lift nut, flange on the arm's top, barrel down in it: to the socket over it, homing's overshoot in (mm)", g_top, GAP, g_top >= GAP,
+      f"lift {home_over:.2f} over travel height, cart at x {X_FAR:.0f}; the flange's edge is under the printing gusset (z {over_nut(NUT_FL_D / 2):.2f}), the stub under the ledge ({SOCKET_Z0:.0f})")
+check("T-0290 lift nut and its arm: to the coupler under them, cup on a bare pocket floor (mm)", g_bot, GAP, g_bot >= GAP, f"coupler's top z {COUPLER_TOP:.1f}; the barrel ends inside the arm")
+nut_room = [over_nut(NUT_FL_D / 2) - GAP - (b_high + ARM_Z[1]), over_nut(NUT_BODY_D / 2) - GAP - (b_high + ARM_Z[1]), b_empty + ARM_Z[1] - GAP - COUPLER_TOP]
+check("T-0290 barrel inside the arm (mm of arm under its end)", ARM_Z[1] - ARM_Z[0] - NUT_BODY_L, 1.0, ARM_Z[1] - ARM_Z[0] - NUT_BODY_L >= 1.0)
+# the spring-loaded nut, every way up: flange on the arm's top or let into its underside, body up or down
+ab_ways = {"flange on the arm, body down": nut_gaps([(NUT_FL_D / 2, NUT_FL_T)], AB_NUT_L - NUT_FL_T),
+           "flange on the arm, body up": nut_gaps([(NUT_FL_D / 2, NUT_FL_T), (NUT_BODY_D / 2, AB_NUT_L)], 0.0),
+           "flange let into the arm's underside, body up": nut_gaps([(NUT_BODY_D / 2, AB_NUT_L - (ARM_Z[1] - ARM_Z[0]))], 0.0)}
+ab_best = max(ab_ways, key=lambda k: min(ab_ways[k]))
+check(f"T-0290 a spring-loaded nut ({AB_NUT_L:.0f} mm), the best way up ({ab_best}): smaller end gap (mm)", min(ab_ways[ab_best]), GAP, min(ab_ways[ab_best]) < GAP,
+      "does NOT fit: " + "; ".join(f"{k} {a:.1f} over, {b:.1f} under" for k, (a, b) in ab_ways.items()) + ". Reason for the plain nut")
+room_all = over_nut(NUT_BODY_D / 2) - COUPLER_TOP - (b_high - b_empty)
+check("T-0290 the same with the arm placed anywhere: room between ledge and coupler less the travel, less the nut (mm)", room_all - AB_NUT_L, 2 * GAP, room_all - AB_NUT_L < 2 * GAP,
+      f"does NOT fit: {room_all:.2f} mm of room at the barrel's radius even with the gusset out of the way")
+
+# What the plain nut gives up is the spring. The carriage's weight does its work: it keeps the nut on one flank of the thread
+# as long as nothing pushes up harder. Only parts whose mass is read are counted; the plate, wheels, block and motor mount add to it.
+lift_n = (R11_KG + flat_kg + RG_RAIL_G_MM * RG_RAIL_L / 1000 + RG_BLOCK_KG + HEAD_DRAWN_KG) * g
+LIFT_DRAG_N = 1.0               # N [assumed] four V-wheels and the umbilical, resisting the carriage's own weight on the way down
+z_acc = float(re.search(r"^max_z_accel:\s*([\d.]+)", _cfg, re.M).group(1)) / 1000      # m/s2
+seat_travel = lift_n * (1 - z_acc / g) - LIFT_DRAG_N
+check("T-0290 plain nut: weight left on its flank, going down at full acceleration (N)", seat_travel, 0.0, seat_travel > 0.0,
+      f"{lift_n:.2f} N counted, drag {LIFT_DRAG_N} [assumed]: it floats, and its play shows, over {lift_n * (1 - z_acc / g):.1f} N of drag. B-002 step 37 measures it")
+check("T-0290 plain nut: the same while the cup touches (N)", seat_travel - TOUCH_N, 0.0, seat_travel - TOUCH_N > 0.0, f"touch {TOUCH_N} N [assumed]; the count of a stack rests on this one")
+
+# The nut on the arm: 4 x M3 x 10 (F-003) up through the arm into the flange's M3 threads, heads sunk in the arm's underside
+NUT_SCREW_L, NUT_CB = 10.0, 5.2 # mm; counterbore from the underside [assumed design values]
+nut_grip = ARM_Z[1] - ARM_Z[0] - NUT_CB                             # 6.8 mm of print under the head
+nut_thread = NUT_SCREW_L - nut_grip                                 # 3.2 of the flange's 3.5
+check("T-0290 nut screws: thread in the 3.5 mm flange (mm)", nut_thread, 2.5, 2.5 <= nut_thread <= NUT_FL_T, "five turns or more, and the tip stays under the flange's top")
+check("T-0290 nut screws: heads under flush in the arm's underside (mm)", NUT_CB - 3.0, 0.5, NUT_CB - 3.0 >= 0.5, "3.0 mm heads (DIN 912)")
+NUT_HOLE = NUT_BODY_D + 0.4     # mm the barrel's hole in the arm [assumed design value]
+check("T-0290 nut screws: print between a screw's hole and the barrel's (mm)", (NUT_PCD - M3_CLEAR - NUT_HOLE) / 2, 2 * LINE_W, (NUT_PCD - M3_CLEAR - NUT_HOLE) / 2 >= 2 * LINE_W)
+check("T-0290 nut screws: a head beside the barrel (mm)", (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2, 0.0, (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2 >= 0.0, "neither moves; they need only not overlap")
+nut_x = head_pull_n(M3_SHCS_DK, M3_CLEAR) / (stall_n / 4)
+check("T-0290 nut screws at a lift stall with the head held down: heads' seats over their share (x)", nut_x, 3.0, nut_x >= 3.0, f"{stall_n:.0f} N on four; held up, the flange presses on the arm instead")
+arm_l, arm_w = LM_AXIS[0] - BRIDGE_X[0], LM_AXIS[1] + NUT_FL_D / 2 - LIFT_PLATE_Y0        # to the lift plate's edge; 18.5 wide in y
+arm_mpa = stall_n * abs(arm_l) / (arm_w * (ARM_Z[1] - ARM_Z[0]) ** 2 / 6)
+check("T-0290 nut arm, 12 mm: bending at its root at a lift stall (MPa)", arm_mpa, PRINT_MPA, arm_mpa <= PRINT_MPA, "why the arm is not thinned to make room")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0290:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"T-0290 any nut fits this arm that stands no more than {nut_room[0]:.1f} mm over its top at the flange, {nut_room[1]:.1f} at the barrel, and reaches no more than {nut_room[2]:.1f} down from it")
+
+# ---- T-0287: the shelf joint with what cad has since cut into the lintel's top ---------------------------------------
+# ADR-0016 Amendment 1 took the lintel's top whole. Every bin's now has two slots through its 4 mm top plate for the joint
+# frames' hooks (T-0251) and a lid's reed seat with its wire channel (T-0270). On a lower bin they are empty: hooks and reeds
+# are used on the top level only, where nothing stands on the lintel, so the shelf's load and a hook's never meet.
+# Read from cad/parts/bin_shell.py. All [derived from assumed]: elastic, PLA, the faces flat.
+_rows_0287 = len(rows)
+_, BS = cad_part("bin_shell.py")
+SLOTS = (BS["SLOT_X"], (bin_w - BS["SLOT_X"][1], bin_w - BS["SLOT_X"][0]))              # 2 to 10.2, 205.8 to 214
+_reed_seat = (BS["LID_REED_X"] - BS["REED_SEAT_L"] / 2, BS["LID_REED_X"] + BS["REED_SEAT_L"] / 2)      # 171.3 to 180.7
+CUTS_HOOK = [(*x, *BS["SLOT_Y"]) for x in SLOTS]                    # (x0, x1, y0, y1)
+CUTS_REED = [(*_reed_seat, BS["LID_REED_Y"] - BS["REED_SEAT_W"] / 2, BS["LID_REED_Y"] + BS["REED_SEAT_W"] / 2),
+             (_reed_seat[1], bin_w, BS["LID_REED_Y"] - BS["CH_W"]["lintel"] / 2, BS["LID_REED_Y"] + BS["CH_W"]["lintel"] / 2)]
+_groove = BS["PANEL_TONGUE_W"] / 2 + BS["FIT"]                      # the tongues' grooves in the upper bin's underside bear on nothing
+CUTS_OLD = [(a - 0.5, b + 0.5, -P.ENCLOSURE_SHELL_MM / 2 - _groove, -P.ENCLOSURE_SHELL_MM / 2 + _groove) for a, b in BS["FRONT_TONGUE_X"]] + \
+           [(x - BS["CLIP_WAIST"] / 2, x + BS["CLIP_WAIST"] / 2, -P.ENCLOSURE_SHELL_MM, BS["CLIP_Y1"]) for x in BS["CLIP_X"]]
+_clip_len = P.ENCLOSURE_SHELL_MM + BS["CLIP_Y1"] - BS["CLIP_RECESS"]                    # 4.4 mm of clip in the joint
+CLIP_A = (BS["CLIP_WAIST"] - BS["CLIP_TAPER"] / 2) * _clip_len      # 11 mm2 of clip across the joint, each
+CLIP_YC = -P.ENCLOSURE_SHELL_MM + BS["CLIP_RECESS"] + _clip_len / 2                     # 0.2: where a clip pulls
+
+
+def shelf_joint(x0, x1, cuts, moment, weight, clip=1.0, dy=0.02):
+    """The joint face between x0 and x1 with the clips pulling and the face only ever pushing: (bearing area mm2, second moment
+    of what works mm4, y where the pushing starts, peak pressure MPa, pull per clip N) under `moment` about y = -1.5 and `weight`.
+    `clip` scales a clip's stiffness against plain PLA of its section."""
+    ys = [-P.ENCLOSURE_SHELL_MM + dy * (i + 0.5) for i in range(int(round((LINTEL_Y + P.ENCLOSURE_SHELL_MM) / dy)))]
+    wid = [x1 - x0 - sum(max(0.0, min(b, x1) - max(a, x0)) for a, b, c, d in cuts if c < y < d) for y in ys]
+    clips = clip * CLIP_A * sum(1 for x in BS["CLIP_X"] if x0 < x < x1)
+
+    def sums(n):
+        force = sum((y - n) * w for y, w in zip(ys, wid) if y > n) * dy - (n - CLIP_YC) * clips
+        about = sum((y - n) * w * (y + 1.5) for y, w in zip(ys, wid) if y > n) * dy - (n - CLIP_YC) * clips * (CLIP_YC + 1.5)
+        return force, about
+    lo, hi = CLIP_YC, LINTEL_Y - 0.1                                # the weight's place behind y = -1.5 grows with n
+    for _ in range(40):
+        n = (lo + hi) / 2
+        f, m = sums(n)
+        lo, hi = (n, hi) if f > 0 and m / f < moment / weight else (lo, n)
+    f, m = sums(n)
+    k = weight / f
+    second = sum((y - n) ** 2 * w for y, w in zip(ys, wid) if y > n) * dy + (n - CLIP_YC) ** 2 * clips
+    return sum(wid) * dy, second, n, k * (LINTEL_Y - n), k * (n - CLIP_YC) * CLIP_A * clip
+
+
+full_n = bin_n + cards_n
+sj_was = shelf_joint(0.0, bin_w, CUTS_OLD, m_full, full_n)                              # the face as Amendment 1 took it
+sj_hook = shelf_joint(0.0, bin_w, CUTS_OLD + CUTS_HOOK, m_full, full_n)
+sj_now = shelf_joint(0.0, bin_w, CUTS_OLD + CUTS_HOOK + CUTS_REED, m_full, full_n)      # as drawn today
+check("T-0287 shelf joint as drawn: peak pressure under a full upper bin (MPa)", sj_now[3], PRINT_MPA, sj_now[3] <= PRINT_MPA,
+      f"{sj_was[3]:.2f} on a whole top; bearing {sj_was[0]:.0f} -> {sj_hook[0]:.0f} with the hook slots -> {sj_now[0]:.0f} mm2 with the reed's seat too; "
+      f"only the part behind y {sj_now[2]:.1f} pushes; {sj_now[4]:.0f} N a clip")
+check("T-0287 shelf joint as drawn: what the cuts take from the joint face's own stiffness (share)", 1 - sj_now[1] / sj_was[1], 0.10,
+      sj_now[1] / sj_was[1] >= 0.90, "second moment of what works in the face; limit [assumed]. The face is not the soft part: see the neck, below")
+sj_swept = {c: (shelf_joint(0.0, bin_w, CUTS_OLD, m_full, full_n, c), shelf_joint(0.0, bin_w, CUTS_OLD + CUTS_HOOK + CUTS_REED, m_full, full_n, c)) for c in (0.1, 1.0, 10.0)}
+sj_loss = {c: 1 - b[1] / a[1] for c, (a, b) in sj_swept.items()}
+check("T-0287 the same with a clip ten times softer or stiffer than plain PLA: the most the cuts take (share)", max(sj_loss.values()), 0.10,
+      max(sj_loss.values()) <= 0.10 and all(b[3] <= PRINT_MPA for a, b in sj_swept.values()),
+      "; ".join(f"x{c:g}: {sj_loss[c] * 100:.1f} %, pushes behind y {b[2]:.1f}, {b[3]:.2f} MPa" for c, (a, b) in sj_swept.items()))
+top_h = BS["LINTEL_TOP"]                                            # 4 mm: the height the slots run through
+
+
+def plate_i(cuts):
+    """Second moment (mm4) of the lintel's top plate cut level, front to back, about its own middle; the cuts taken right through."""
+    parts = [(bin_w * (LINTEL_Y + P.ENCLOSURE_SHELL_MM), (LINTEL_Y - P.ENCLOSURE_SHELL_MM) / 2, LINTEL_Y + P.ENCLOSURE_SHELL_MM, 1)] + \
+            [((b - a) * (d - c), (c + d) / 2, d - c, -1) for a, b, c, d in cuts]
+    area = sum(s_ * a for a, y, h, s_ in parts)
+    yc = sum(s_ * a * y for a, y, h, s_ in parts) / area
+    return sum(s_ * (a * h ** 2 / 12 + a * (y - yc) ** 2) for a, y, h, s_ in parts)
+
+
+neck_give, plate_give = NECK_H / (neck_i * stiffer_used), top_h / plate_i(CUTS_OLD + CUTS_HOOK + CUTS_REED)
+check("T-0287 lintel's top plate as cut, against the neck: its share of the neck's give", plate_give / neck_give, 0.10, plate_give / neck_give <= 0.10,
+      f"{plate_i(CUTS_OLD):.0f} -> {plate_i(CUTS_OLD + CUTS_HOOK + CUTS_REED):.0f} mm4 against the webbed neck's {neck_i * stiffer_used:.0f}; the neck (z 40.8 to 45.1) has no cut in it, so it still sets the sag")
+# The bound: the lintel outside each slot's inner edge (10.2 mm at each end) carries nothing at all, neck and all. The land
+# webs, which do most of the work, stand at x 72 and 144 and keep theirs, so this is worse than the slots can be.
+end_strip = BS["SLOT_X"][1]
+bound = bin_w / (bin_w - 2 * end_strip)                             # 1.104
+check("T-0287 shelf, both ends outside the slots taken as carrying nothing: back edge sag, full, after creep (mm)", webs["creep"] * bound, P.LID_CLEARANCE_MM,
+      webs["creep"] * bound < P.LID_CLEARANCE_MM, f"{webs['creep']:.3f} on a whole lintel, x{bound:.3f} at the very most")
+check("T-0287 shelf, the same: rear-row height change, empty to full, at half the modulus (mm)", webs["fill_rear"] * CREEP * bound, HEIGHT_CHECK,
+      webs["fill_rear"] * CREEP * bound < HEIGHT_CHECK, f"{webs['fill_rear']:.3f} -> {webs['fill_rear'] * bound:.3f} new; half a card's height check breaks below {webs['break_check'] * bound:.0f} MPa (was {webs['break_check']:.0f})")
+check("T-0287 clips against the hook slots along the wall (mm of whole lintel between)", BS["CLIP_X"][0] - BS["CLIP_END"] / 2 - end_strip, GAP,
+      BS["CLIP_X"][0] - BS["CLIP_END"] / 2 - end_strip >= GAP, "no clip pulls beside a slot")
+# B-005's coupon is the lintel over x 0 to 72: one hook slot, no reed seat. It reads COUPON_SOFTER times a whole bin.
+COUPON_SOFTER = 1.26            # [derived, rough: finding T-0095, human/bench/B-005]
+TH_J1A, TH_J1B, TH_J1C = 0.30, 0.10, 0.50   # mm [assumed] lanes/qa/thresholds.md TH-J1a to c
+c_bound = P.PITCH_X_MM / (P.PITCH_X_MM - end_strip)                 # 1.165: a coupon with the slot against one without, at most
+for label, v, lim in (("back edge, full (TH-J1a)", webs["full"], TH_J1A), ("rear row, empty to full (TH-J1b)", webs["fill_rear"], TH_J1B),
+                      ("back edge after a week (TH-J1c)", webs["creep"], TH_J1C)):
+    v *= COUPON_SOFTER
+    check(f"T-0287 B-005 coupon with the slot, at most: {label} (mm)", v * c_bound, lim, v * c_bound < lim,
+          f"{v:.3f} expected without it; a coupon printed WITHOUT the slot that reads {lim / c_bound:.3f} or less passes for the slotted bin too")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0287:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))

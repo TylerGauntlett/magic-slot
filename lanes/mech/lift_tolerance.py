@@ -34,8 +34,8 @@ DRIVE = [
      "[assumed] lanes/qa/thresholds.md TH-H4"),
     ("level offset measured by touch on the highest wall top (3 sd of TH-H2's 0.030)", 0.09,
      "[assumed] TH-H2; ICD-03 section 6 (d)"),
-    ("T8 nut backlash, anti-backlash nut, arrival from either side", 0.10,
-     "[assumed] ADR-0003 (anti-backlash nut)"),
+    ("T8 nut backlash, plain nut held on one flank by the carriage's weight, arrival from either side", 0.10,
+     "[assumed] ADR-0016 C8 (T-0290); B-002 step 37 measures it"),
     ("step position: 8 mm lead / 200 full steps = 0.04 mm, half of it", 0.02,
      "[derived] ADR-0003 (0.04 mm per full step)"),
     ("PLA bins against the steel screw, 10 K from calibration, over the 200 mm from the switch",
@@ -129,10 +129,9 @@ SET_UP = [
     ("lever root and stop, 10 K from set-up, about 15 mm of PLA", 68e-6 * 10 * 15, "[assumed] PLA 68e-6/K"),
 ]
 FW_SET_ERROR = H.RANGES["set_error"][1]     # 0.2: the value fw assumed for mech (T-0129); SET_UP must stay inside it
-FW_RELIEF = H.RANGES["relief"][1]           # 0.3: the same, for the relief under a bin
 
-# Relief at the first trip, under a bin above (every level but the top). The lever's tip A meets the bin's floor at y 179.85 (T-0228) to
-# 194 (D4), beside the rear pocket's rear wall; the band runs under the whole floor (y 18.5 to 194). The corridor
+# Relief at the first trip, under a bin above (every level but the top). The lever's tip A meets the bin's floor at y 179.85 (LEVER_Y,
+# T-0228), beside the rear pocket's rear wall; the band runs under the whole floor (y 18.5 to 194). The corridor
 # (y 194 to 241) is open upward between levels (ICD-01 section 5), so the reach drive there has no ceiling.
 BAND_Y = (18.5, 194.0)               # [derived] ICD-01 / retriever_envelope BEAM_TIP_Y to the pockets' end
 RELIEF_BIN = [
@@ -144,12 +143,14 @@ RELIEF_BIN = [
     ("beam rolled: the band's far edge against the switch, 2 mm off its left edge (40 mm)", 0.05, "[assumed]"),
 ]
 
-# Lids (ADR-0018 Amendment 1; ADR-0027: 196 mm wide, one per column, the rail held at every seam so it leaves the sum).
+# Lids (ADR-0018 Amendment 1; ADR-0027: one per column between joint frames, 195.6 mm wide, 205.8 in the starter's first column, the rail held at every seam so it leaves the sum).
 # A lid is a one-way plate strip between the top bin's front and the top rail, PLA at half stiffness for creep, as
 # cad/parts/bin_shell.py lid_sag() computes it (repeated here because that module needs build123d).
 LID_SPAN = 222.5                     # mm between the support lines, y 6.5 to 229 [derived: bin_shell.lid_sag()]
 LID_Y0 = 229.0 - LID_SPAN            # 6.5: the front support line; the rear one is the rail's centre, y 229
-LID_W = 196.0                        # mm, ADR-0027's lid [assumed design value]; the drawn 216 mm lid sags 9 % less
+LID_W = 195.6                        # mm, an add-on column's lid as drawn (bin_shell.COVER_X, T-0251) [derived: cad; cover_check.py holds the
+                                     # two equal]. The narrower of the two, so the one every limit below is for (T-0287; was 196)
+LID_W_FIRST = 205.8                  # mm, the lid of the starter's first column, from the tower to the first frame [derived: cad, the same]
 LID_T_DRAWN = 5.0                    # mm [measured in CAD: bin_shell.LID_T, finding T-0124]; T-0188 picks the thickness
 E_LONG = 1500.0                      # MPa, PLA at half its short-term 3,000 for creep [assumed] bin_shell E_PLA / 2
 PLA_DENSITY = 1.24                   # g/cm3 [assumed] bin_shell PLA_G_CM3
@@ -281,7 +282,7 @@ def home_report():
     ok = nut_ok and s <= FW_SET_ERROR
     print()
     rel_bin = sum(v for _, v, _ in RELIEF_BIN)
-    print(f"1. First trip under a bin above (relief {rel_bin:.3f}; fw assumed 0 to {FW_RELIEF}):")
+    print(f"1. First trip under a bin above (relief {rel_bin:.3f}; fw's home_overtravel.py sweeps from 0 to this same sum):")
     for name, v, tag in RELIEF_BIN:
         print(f"  {v:5.3f}  {name}  {tag}")
     o, m_bin = _home_line("margin", RELIEF_BIN)
@@ -314,10 +315,11 @@ def home_report():
     return ok
 
 
-def lid_limit_kg(t, margin_home=MARGIN_WANTED):
+def lid_limit_kg(t, margin_home=MARGIN_WANTED, w=LID_W):
     """Largest load on a lid's middle that keeps (a) the top level's travel budget >= 0 and (b) both home trips that
-    meet a lid >= margin_home. Returns (travel kg, home-under-lid kg, home-in-well kg)."""
-    per_kg, own = lid_sag(t)
+    meet a lid >= margin_home. Returns (travel kg, home-under-lid kg, home-in-well kg). `w` is the lid's width: the sag under
+    its own weight does not depend on it (nor does the home margin with nothing on top), the sag per kg does."""
+    per_kg, own = lid_sag(t, w)
     # (a) travel height on the top level: the lid is the ceiling. The top bin's height (TH-C1) and the lid's seat on it
     # stand in for the bin above's; the lid's own sag, half its rail seat printing low and the load take the shelf's place.
     fixed = LIFT_TOL_MM + CEILING[0][1] + CEILING[1][1] + LEDGE_TOL / 2 + own
@@ -343,6 +345,8 @@ def lid_report():
         print(f"  {t:4.0f}mm {a:7.2f} {b:10.2f} {c:11.2f} {lim:8.2f}   ({adr:.2f}){mark}")
         if first is None and lim >= TOP_LOAD_KG:
             first = t
+    first_lid = min(lid_limit_kg(LID_T_DRAWN, w=LID_W_FIRST))
+    print(f"  the starter's first column's lid is {LID_W_FIRST:g} mm: {first_lid:.2f} kg at {LID_T_DRAWN:g} mm; the narrower lid governs")
     print(f"  {TOP_LOAD_KG:g} kg on top needs a lid of {first:g} mm or more (one-way plate); the {LID_T_DRAWN:g} mm lid as drawn "
           f"allows {min(lid_limit_kg(LID_T_DRAWN)):.2f} kg. A requirement on cad (T-0188 picks the thickness): ICD-01 section 5")
     return first

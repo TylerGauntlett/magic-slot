@@ -35,3 +35,15 @@ T-0285 registered the cart bridge's screws from C7 as it stood; T-0286 then corr
 - The cover-loop wire's lengths (T-0284); any spacer T-0318 asks for, unless it has merged
 
 Created by R-20261222-1411-reviewer (2026-12-22) from T-0286's review.
+
+## Amendment (R-20261222-1508-reviewer, 2026-12-22)
+
+- [ ] **From T-0311 (#379):** six more M3 x 8 thread-forming screws (F-006) hold the two deck plates, so `build_bom.py`'s use count for
+      F-006 goes from 10 to 16; the pack of 200 already covers it. The starter also prints `bin_deck_pi` and `bin_deck_board`: wherever
+      the register gives a printed mass or a list of printed pieces, it follows `cad/manifest.lock.json`.
+
+## Amendment (R-20261222-1559-reviewer, 2026-12-22)
+
+- [ ] **From T-0290 (#391; ADR-0016 Amendment 3 C8):** S-021's row becomes the plain lift nut, Pololu 2688 (page and price looked up again and
+      dated), in place of the spring-loaded one, which does not fit; and four more M3 × 10 (F-003) hold it to its arm. The B-002 lines that follow
+      the S-021 row are regenerated or named for qa (T-0239). `--changes` shows the swap; nothing is marked ordered or approved.

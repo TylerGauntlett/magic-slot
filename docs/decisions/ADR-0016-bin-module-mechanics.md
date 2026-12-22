@@ -39,7 +39,7 @@ section 3). Unchanged: the tower, the fixed beam, the mast, the follower, the to
 widths, the trays, Amendment 1.
 
 **Restated 2026-12-10 (T-0180).** The cap is 82 mm (ADR-0027 Amendments 1 and 2), not 50, so the MVP is 850 × 247 ×
-275 mm; the overhang toward the cap is 107.0 mm in the base and 62.7 above it, stated once in ICD-01 section 5; the
+275 mm; the overhang toward the cap is 107.0 mm in the base and 62.7 above it (64.2 since C7), stated once in ICD-01 section 5; the
 follower carries 2.74 to 3.68 N as drawn (B2 and C6 item 5: the drawn 27 g head, T-0060; track motor axis at y 203.62, T-0189; restated by T-0246); Amendment 2's 0.016 mm cup give is for the one 800 mm rail, and as
 built (rail pieces on joint frames) it is 0.014 mm. Figures below are left as they were found, each with a pointer.
 
@@ -237,7 +237,7 @@ measured. A whole-pile powered eject would need a constant-force spring and a so
 Replaced 2026-12-05 (T-0126). The two lookups this section said were skipped have been made: see
 `lanes/bom/findings/T-0077.md` (rail lengths and prices, the tube's rated bend radius, the 2020 section, wheel,
 pulley, coupler, motor and switch sizes, all with sources) and Amendment 2, part B4, which takes them into the design.
-What is still `[assumed]` after that finding: the slot lip's thickness and shape, the T8 nut's flange, and every
+What is still `[assumed]` after that finding: the slot lip's thickness and shape, the T8 nut's flange (read since: C8), and every
 figure in this ADR that no page states (loop radii, masses, PLA properties).
 
 ## Amendment 1 (2026-12-05, T-0093): what carries an upper level, the top guide rail, and the drawn shell
@@ -302,7 +302,26 @@ after the bins**. So the order is: bottom bins, upper bin onto the prop, clips, 
 One loose tool, no change to any piece. A bottom bin needs none: its base
 carries it forward of y = 128 and two full bins' weight acts at y = 92.
 
-**What would break it.** Sustained stiffness below 770 MPa (height check) or 120 MPa (touching the level below); a
+**The lintel's top since it was cut (2026-12-22, T-0287).** The figures above took the lintel whole. Every bin's 4 mm top
+plate now has two slots for the joint frames' hooks (x 2 to 10.2 and 205.8 to 214, y 10.4 to 14.4; T-0251) and a lid's reed seat
+with its wire channel (T-0270). **The shelf still holds, and no figure above moves by more than a tenth:**
+
+| What | Whole top | As drawn | Limit |
+| --- | --- | --- | --- |
+| Bearing between two bins | 3,985 mm² | 3,784 mm² (3,920 with the hook slots alone) | — |
+| Peak pressure, upper bin full (only the strip behind y 13.8 pushes; the clips pull 27 N each) | 0.40 MPa | 0.41 MPa | 10 |
+| The top plate's give, as a share of the neck's | — | 5 % | 10 % |
+| Back edge sag, full, after creep, **if both ends outside the slots carried nothing at all** | 0.147 mm | 0.163 mm at most | 1.9 |
+| Rear row, empty to full, on the same bound | 0.039 mm | 0.043 mm at most (0.087 at half the modulus) | 0.15 |
+
+The neck sets the sag and has no cut in it; the land webs stand at x 72 and 144 and the nearest clip 22.8 mm from a slot. A
+lower bin's slots are empty: hooks are used only on the top level, where nothing stands on the lintel, so a hook's pull and the
+shelf's load never meet. `[derived from assumed: lanes/mech/section_check.py, rows "T-0287"]`; how far a clip gives is not known,
+and ten times softer or stiffer the cuts still cost the joint face under 1 % of its stiffness. **B-005's coupon** has one slot in
+its 72 mm. One printed without it is still a fair test: it can read at most 1.165 times stiffer, so a full back edge of
+**0.257 mm or less** (rear row 0.086, after a week 0.429) passes for the slotted bin too; 0.09 is expected.
+
+**What would break it.** Sustained stiffness below 770 MPa (850 on the bound above) (height check) or 120 MPa (touching the level below); a
 clip joint that opens under 1.5 N m (B-005); and a crash: if the cup's switch fails and the lift stalls on a stack,
 139 N at the cup `[59 N cm motor verified; screw efficiency 0.3 assumed]` puts 20 N m on an upper bin's shelf,
 14 times its working load, and it will break at the neck. The lift motor's current should be set so it stalls well
@@ -485,6 +504,8 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 > **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
 > cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
+> **Lift nut chosen 2026-12-22 (T-0290): see C8 after C7.**
+>
 > **Completed 2026-12-13 (T-0246): see C7 after C6** (the motor mount's joint and plate, the heads near edges, what
 > carries the lift motor, how the bridge holds the bought cart plate, the mast's stiffness on the foot).
 
@@ -595,7 +616,7 @@ Flat and rail are taken as not acting together (lower bound, EI 17 N m²); screw
 - Head plus beam 0.34 kg, under Amendment 2's 1.1 kg. The lighter reach motor lowers the top guide's push to
   **1.56 to 2.48 N** (1.41 N with the head accelerating; T-0164, on the drawn 202.6 mm lever), still over the 0.5 N
   that keeps the roller on the rear lip.
-- Above the base the retriever overhangs the mast by 62.7 mm on the cap side now (was 76.8). In the base the track motor and the
+- Above the base the retriever overhangs the mast by 62.7 mm on the cap side now (was 76.8; **64.2 since C7**). In the base the track motor and the
   wall-end switch reach 107.0 mm (ADR-0027 Amendments 1 and 2), so the cap is 82 mm. The overhang is stated once, in ICD-01
   section 5 (T-0180).
 - The lift screw stays where it is, trimmed to 182 mm: moving it to y ≤ 211 is T-0089's, which places the lift motor.
@@ -827,6 +848,36 @@ envelopes; import the constants from `section_check.py` (`MOUNT_T`, `MOUNT_X1`, 
 M2.5 socket heads ×2 and countersunk ×2 for the motor; M3 × 12 ISO 10642 ×2 and nuts ×2 for the bridge; M3 socket heads
 ×4 for the lift motor (C6's M3 lap screws go).
 
+### C8. The lift nut: a plain flange nut, seated down in its arm (2026-12-22, T-0290)
+
+**The lift runs on a plain brass T8 × 8 flange nut, not a spring-loaded one** (ADR-0003 named an anti-backlash nut, S-021).
+Rows in `section_check.py` block "T-0290", calls in `lanes/mech/findings/T-0290.md`. Frames as C6: x from the mast, z from b.
+
+*Why.* The arm rides 141.6 mm between a pocket's bare floor and travel height, and 1.20 mm more at homing. Between the coupler's top
+(z 9.0) and the tower socket's ledge (z 178) that leaves **26.2 mm** for the nut, gaps included. A spring-loaded nut with
+this flange is **27 mm** long `[verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico-Anti-Backlash, 2026-12-22]`.
+It fits no way up, even with the socket's gusset cut away. A plain nut is 15 mm
+`[verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22]`, and 10 of them go inside the arm.
+
+| Item | Value |
+| --- | --- |
+| Nut | Flange 22 × 3.5, barrel 10.2 × 10 from the flange, four holes on 16 mm `[verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22]`; short end 1.5 `[derived]`. Buy **Pololu 2688**, M3 threads in the flange `[verified: https://www.pololu.com/product/2688, 2026-12-22]`; that its outline is this one is `[assumed]` until B-002 has it in hand (its drawing is an image) |
+| Seat | Flange on the arm's top (b − 18), barrel **down** in a 10.6 mm hole. The arm stays where it is drawn, b − 30 to b − 18 |
+| Gap at the top | **2.55 mm** at the end of homing with the cart at x −40: the flange's edge under the socket's printing gusset (z 172.35 there) |
+| Gap at the bottom | **2.50 mm**, arm to coupler, cup on a bare pocket floor |
+| Screws | 4 × M3 × 10 (F-003) **up** from the arm's underside into the flange, heads in 5.2 mm deep counterbores: 6.8 mm of print, 3.2 mm of thread |
+| Any other nut | Fits if it stands no more than **4.0 mm** over the arm's top at the flange's edge and **9.7 mm** at the barrel, and reaches no more than **12.5 mm** down |
+
+*What replaces the spring.* The carriage's own weight holds the nut on one flank. The parts whose mass is read come to 3.7 N; at
+full downward acceleration, with 1.0 N of drag `[assumed]` and the cup pushing up 1.5 N `[assumed]`, 1.1 N is left. Over 2.1 N of
+drag the nut would float while the cup touches, and its play would show. B-002 step 37 measures that play, limit 0.23 mm (TH-H7), and
+is read on this nut. The spring's friction also goes, so B-002's check that the unpowered carriage does not sink matters more.
+
+*What would break it.* A nut outside the limits above, more drag than that, or a longer coupler. **Remedy if TH-H7 fails:** weight on the
+lift plate first; a spring-loaded nut would need the lift motor lowered or a shorter one.
+
+*Asked of `cad`:* the nut's model and place, then the arm's hole and counterbores. *Of `bom`:* Pololu 2688 in S-021's place.
+
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 
 > **Review note (synthesizer, R-20261205-2131-synth).** Four things below do not hold as written; **T-0165** re-places them.
@@ -894,7 +945,7 @@ who finds 600 g too stiff (one pair at 1.5 mm gives about 3.8 N).
 | --- | --- | --- |
 | How many | **One switch per tray, each on its own input** (three inputs) | Judgment call: in series would save two inputs, but the service could not say which tray to shut (finding T-0059) |
 | Part | Omron D2F-01FL (S-015, already 10 in the register: cup, three homes, three trays, three spares) | [verified, register] |
-| Where (**T-0165**) | **In the lintel, above its 45 degree underside**, beside the magnet, fixed (no slots): case 12.8 along x (x centre + 19.35 to + 32.15), 6.5 along y (lever toward −y), 5.8 up z; **case y 4.55 to 11.05, z 58.0 to 63.8**. The pocket's rear-bottom corner keeps 1.6 mm of plastic square to the slope; its top is 6 mm under the hollow (z 70); it ends 4.75 mm in front of the lintel's back (y 16). It goes in from the front through a **window in the bin face, z 57.8 to 64.0**, closed by a printed **plug** (y −3 to −1.5) with a hole for the nose; the read lever rests on its own stop, A no further out than y −0.45, short of the plug *[2026-12-13, T-0255: was "the plug's inner face is the lever's rest"; T-0228 read the lever]*. Lugs and wires go back into the hollow. (Was: case at y 7.0, z 43.6 to 49.4, under the lintel and 0.5 mm over a held card) | case [verified: `cad/bought/d2f.py`]; place [derived], plug and window [assumed design value] |
+| Where (**T-0165**) | **In the lintel, above its 45 degree underside**, beside the magnet, fixed (no slots): case 12.8 along x (x centre + 19.35 to + 32.15), 6.5 along y (lever toward −y), 5.8 up z; **case y 4.55 to 11.05, z 58.0 to 63.8**. The pocket's rear-bottom corner keeps 1.6 mm of plastic square to the slope; its top is 6 mm under the hollow (z 70); it ends 4.75 mm in front of the lintel's back (y 16). It goes in from the front through a **window in the bin face, z 57.8 to 64.0**, closed by a printed **plug** (y −3 to −1.5) with a hole for the nose; the read lever rests on its own stop, A no further out than y −0.45, short of the plug *[2026-12-13, T-0255: was "the plug's inner face is the lever's rest"; T-0228 read the lever]*. Lugs and wires go back into the hollow. (Was: case at y 7.0, z 43.6 to 49.4, under the lintel and 0.5 mm over a held card) | case `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05]`; place [derived], plug and window [assumed design value] |
 | What presses it (**T-0165**; screw T-0228) | An **M2 × 8 cup-point grub screw** (ISO 4029; was M2 × 6, which reaches the latest trip of the read switch with 1.7 mm of thread against 2.0: T-0228) threaded through the lip and a 2.25 mm boss on its back (boss ends at y −0.75), adjusted from the tray's front with a **0.9 mm** hex key (an M2 socket set screw's drive `[verified: https://accu-components.com/au/cup-point-set-screws/398203-SSU-M2-3-A4, 2026-12-06]`; was "1 mm" `[assumed]`, T-0094). Seated, its point stands at y 2.62 to 4.31, wherever the switch's own OP puts the trip (read switch, T-0228; was y −0.25 to 2.75); it stays inside the lip at the nearest setting and keeps 3.7 mm of thread at the farthest | [derived]; screw and 2 mm least thread `[assumed]` |
 | Trip | Set at assembly, with a **0.15 mm feeler** under the lip (T-0228; was 0.25, which leaves the switch shut until 0.53 mm out at the worst MD), **by turning the nose** until the input changes, so the switch opens with the tray **0.15 mm out**, 0.43 at the worst MD (TH-Y4: before 0.5); A pressed 0.27 past its trip when seated (OT min 0.55); the lip's face, not the lever, is the stop. The sheet's ±1.5 mm on OP puts A's trip anywhere from y 1.25 to 4.25; A at rest is never further out than y −0.45, so the lever releases on its own | OP 6.8 ± 1.5, OT 0.55, MD ≤ 0.5, FP ≤ 10 `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-10]`, read by T-0228; the hinge `[assumed]`: the seat holds for any hinge 0.64 mm or more over the case (T-0255) |
 | Clear of a held card | Case 14.9 mm above a held card's path; the window, lever space and plug 14.7 mm. Nothing of the switch is under the lintel's underside | [derived: section_check.py part 14] |

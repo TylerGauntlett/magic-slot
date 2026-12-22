@@ -55,13 +55,7 @@ BARE = [(("bin_base", "bin_base_board", "bin_base_pi"), (215, 227), (155, 159), 
 
 # Pieces a redraw (or another way up) would free of supports, and how. Read only while the piece still needs support.
 REDRAW = {
-    "bin_base_pi": "deck held only along y 85, its shelf (y 64 to 83) and the loop's notch in both side walls: 45 degree "
-                   "ribs or a chamfer under the deck and shelf, 45 degree tops on the notches",
-    "bin_base_board": "deck held only along y 85, and the loop's notch in both side walls: as `bin_base_pi`",
-    "bin_tower_base": "only the loop's notch in the joint wall: a 45 degree top on it, drawn once for all three bases",
     "pick_head_mount": "printed with its wide face up in the air; turned over it stands on that face and needs none",
-    "screen_frame": "the top bar's underside, over the display's 92 mm pocket and 144 mm up, held along its back edge: an "
-                    "underside rising 45 degrees from the back plate to the front, or a pocket left open at the top",
     "photo_station_frame": "a 0.01 mm skin closes the card's mouth: a drawing slip; without it there is nothing to support",
 }
 
@@ -372,8 +366,11 @@ def table(results):
             f"table says, {count('redraw')} should be redrawn or turned over first. Left out: "
             + "; ".join(f"`{k}` ({v})" for k, v in NOT_PRINTED.items()) + ".", "",
             "## Where the supports go", "",
-            "Coordinates are the print file's own (`cad/out/<piece>.stl`). Paint only these faces, the way B-006 step 1.1 does it",
-            "(tree(manual), enforcers, then look at the preview). A \"redraw\" piece printed before its redraw needs them too.", "",
+            "Coordinates are the print file's own (`cad/out/<piece>.stl`). In Bambu Studio tick *Enable support*, set *Type* to",
+            "**tree(manual)**, which will \"generate tree supports only on support enforcers\"",
+            "`[verified: https://wiki.bambulab.com/en/software/bambu-studio/support, 2026-12-22]`, paint only these faces as **enforcer**,",
+            "slice, and check that the preview shows support there and nowhere else. A \"redraw\" piece printed before its redraw",
+            "needs them too.", "",
             "| Piece | Verdict | Unsupported: x, y, z in mm (area) | What it is |", "| --- | --- | --- | --- |"]
     for r in results:
         if not needs(r):

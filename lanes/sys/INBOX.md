@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0153 and T-0166: `docs/ARCHITECTURE.md` line 208 says 273 mm (275 drawn) and its widths predate the 82 mm cap (634 / 850 / 1,066) (T-0097 states cost and depth: add width and height) → see ADR-0027 Amendment 1
-- from T-0045: OP-2's end-to-end line can point at workflow `sim e2e` (job `test` until T-0175 renames it) → see ADR-0023
 - from T-0156: the `fault` attention kind has six causes; `sensor_failed` should name the sensor; `cancelled` may be auto-cleared (ICD-04, T-0150) → see `lanes/app/findings/T-0156.md`
 - from T-0056: ADR-0007 cites the wrong SolidCraft address and can record 'run in CI, not adopted' (in T-0173) → see `lanes/cad/findings/T-0056.md`
 - from T-0074: the full index loaded is 176 MB resident on x86 (peak 300 MB); the 2 GB Pi budget (C-01) is not moved; the Pi figure stays `[assumed]` → see `lanes/vision/findings/T-0074.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0291: ICD-05's freeze row for T-0291 can close; → see `lanes/app/findings/T-0291.md`
 - from T-0307: a `cad / build` that ends `cancelled` carries an annotation saying whether it was the time limit or a newer push; → see `lanes/qa/findings/T-0307.md`
 - from T-0285: ADR-0012 section 7 still lacks P-032, so `release_checks.py` rejects it in the register; → see `lanes/bom/findings/T-0285.md`
+- from T-0317: `sync/DIGEST.md`'s watch line on `collide`'s 8 min limit (T-0317) can go; → see `lanes/qa/findings/T-0317.md`
+- from T-0290: ADR-0003's lift row and its line on taking out backlash still name an anti-backlash nut; → see `lanes/mech/findings/T-0290.md`

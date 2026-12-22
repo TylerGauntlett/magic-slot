@@ -212,10 +212,12 @@ HEAD_D = 20.0                 # mm column the pick head needs down to the cards:
 # the left-hand base's face ("male") has two tapered pins, a snap latch and one contact half; the right-hand base's face
 # ("female") has the two sockets, the latch's window and the other contact half. All of it on the side walls in front
 # of the trough (y < 128), inside the 12 mm reserve lanes/mech/base_layout.py keeps along every joint wall, and clear of
-# the side port (y 40 to 100, z 40 to 60), the floor wire notches (y 20 to 60, z up to 9) and the loop's notch (y 85 to
-# 153, z up to 20). The bow-tie keys of T-0067 are gone: they dropped in from above, so they needed the bins off.
-PIN_YZ = ((22.0, 45.0), (112.0, 45.0))   # mm (y, z) of the two pins in a base [assumed design value]: as far apart as the
-                              # front compartment allows, so the pair also squares the faces
+# the side port (y 40 to 100, z 40 to 60), the floor wire notches (y 30 to 40, z up to 9) and the loop's notch (y 85 to
+# 128, its top rising at 45 degrees from z 21: T-0311). The bow-tie keys of T-0067 are gone: they dropped in from above, so they needed the bins off.
+PIN_YZ = ((22.0, 45.0), (106.0, 50.0))   # mm (y, z) of the two pins in a base [assumed design value]: as far apart as the
+                              # side port (to y 100) and the loop notch's 45 degree top allow, so the pair also squares the
+                              # faces. The rear pin was at (112, 45), over air once the notch prints bare (T-0311); its top
+                              # stays under 55 mm, where B-006's strap bears
 PIN_D0, PIN_D1, PIN_L = 6.0, 4.0, 6.0    # mm pin root and tip diameters, length past the face: 9.5 degrees a side [assumed]
 PIN_FIT = 0.2                 # mm per side in the socket [assumed]; finding T-0013 range, B-003 measures
 PIN_BOSS, PIN_BOSS_T = 12.0, 4.0   # mm square boss behind a pin or socket, and how far it stands in from the wall
@@ -1298,13 +1300,31 @@ def build_base(width=W, end=None):
 # "base 1" and "base 2" in T-0089 are the bases under columns 0 and 1 here (base0, base1); an add-on column's base
 # (base2 onward) keeps the plain `bin_base`: ADR-0027 section 4 leaves it empty but for the loop's moving lane.
 FIT_RESERVE = 12.0            # mm kept clear along every face that meets another base, in front of the trough [assumed] T-0089
-DECK_T = 2.0                  # mm deck, Pi shelf [assumed design value] T-0089
+DECK_T = 2.0                  # mm deck, a plate of its own since T-0311 [assumed design value] T-0089
 DECK_TOP = 23.0               # base frame: bin z -47, 20 mm over the inside floor (ADR-0027 section 4) [derived from assumed]
-DECK_WALL_Y = (83.0, 85.0)    # mm the wall that carries the deck's front edge, floor to deck [assumed design value] T-0089
+DECK_WALL_Y = (83.0, 85.0)    # mm the wall that carries the deck's front edge, floor to the deck's underside [assumed design value] T-0089
 DECK_X = (SHELL + FIT_RESERVE, W - SHELL - FIT_RESERVE)       # 15 to 201: deck and deck wall stop short of the joint reserve
 LOOP_LANES_Y = (85.0, TROUGH_Y0)  # mm the loop's notch through the facing side walls in front of the trough (y 85 to 128;
                                   # behind 128 the trough is open already) [assumed] ADR-0027 section 4
-LOOP_TOP = 21.0               # base frame: the notch's top is the deck's underside; the chain is 17 mm on the 3 mm floor [derived]
+LOOP_TOP = 21.0               # base frame: the deck's underside and the front of the notch's top, which rises at 45 degrees from
+                              # there to the trough so it prints bare (T-0311); the chain is 17 mm on the 3 mm floor [derived]
+# The deck is a separate plate, one in each starter base (T-0311). Printed with its base it was a 43 mm shelf in the air:
+# the loop fills everything under it (y 85 to 153, 1 mm below the deck), so no rib, slope or foot can stand there. The plate
+# prints flat, its seats up, lies on the deck wall and on one post behind each screw, and is held down in front of
+# the wall by three M3 x 8 thread-forming screws. (bin x0, x1) of each post and its tab on the plate, then the screw's bin x, y:
+DECK_POSTS = {"pi": ((15.0, 24.0, 19.5, 67.0), (140.5, 150.0, 146.0, 67.0), (190.0, 201.0, 195.0, 67.0)),
+              "board": ((231.0, 239.5, 236.5, 72.0), (285.0, 297.0, 292.0, 72.0), (410.5, 417.0, 413.75, 72.0))}
+                              # [assumed design value]: clear of the Pi, its USB-C and USB-A plugs, the pump's room and the
+                              # board (its body ends at x 407.9); the last one is 6.5 mm wide, 1.95 mm of wall round its pilot
+DECK_POST_Y0 = {"pi": 64.0, "board": 68.0}   # mm the posts' and tabs' front edge [assumed design value]
+DECK_RIB_H = 6.0              # mm the stiffening ribs stand on the plate [assumed design value]: without them the board's deck sags
+                              # half of its 1 mm over the chain under its own load (`lanes/cad/deck_sag.py`)
+DECK_RIBS = {"pi": ((15.0, 201.0, 126.0, 128.0), (140.5, 142.5, 64.0, 128.0), (199.0, 201.0, 64.0, 128.0), (140.5, 201.0, 83.0, 85.0)),
+             "board": ((231.0, 417.0, 126.0, 128.0), (231.0, 233.0, 68.0, 128.0), (285.0, 287.0, 68.0, 128.0),
+                       (343.5, 345.5, 83.0, 128.0), (412.75, 414.75, 75.5, 128.0), (231.0, 417.0, 83.0, 85.0))}
+                              # bin x0, x1, y0, y1: along the rear edge, back from each screw but the Pi's front left one (the Pi's own
+                              # board stiffens that end), and along the deck wall where nothing stands over it
+DECK_SCREW = (3.4, 2.6, 7.0)  # mm clearance in the plate, pilot in the post, pilot depth: an M3 x 8 goes 6 mm in [assumed]
 PI_SHELF = (15.0, 110.0, 64.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 64 leaves the regulator
                                                  # its 54.5 mm in front of it; the Pi's front holes are at y 73.5]
 PI_HOLES = [(21.0, 73.5), (79.0, 73.5), (21.0, 122.5), (79.0, 122.5)]   # bin x, y: the Pi 4's 58 x 49 holes 3.5 mm in from
@@ -1357,15 +1377,68 @@ WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 
 
-def _deck(width):
-    """The deck over the loop's fixed lane, its wall, and the loop's notch through each facing side wall (base frame)."""
+def _loop_notch(xa, xb):
+    """The loop's way through a facing side wall (base frame): from the floor up, its top rising at 45 degrees from the deck's
+    underside at y 85 to the trough at y 128, where the wall ends, so nothing of the wall is printed over air (T-0311)."""
+    y0, y1 = LOOP_LANES_Y
+    return prism_x([(y0, SHELL), (y1 + 0.01, SHELL), (y1 + 0.01, LOOP_TOP + y1 - y0 + 0.01), (y0, LOOP_TOP)], xa, xb)
+
+
+def _deck_seat(which):
+    """What carries the deck plate in a base: its wall, a post behind each screw, and the notches through the side walls."""
     x0, x1 = DECK_X
-    add = [box(x0, x1, DECK_WALL_Y[0], DECK_WALL_Y[1], SHELL, DECK_TOP),
-           box(x0, x1, DECK_WALL_Y[1] - 0.01, TROUGH_Y0, DECK_TOP - DECK_T, DECK_TOP)]
-    cut = []
-    for x0, x1 in ((-0.5, SHELL + 0.01), (width - SHELL - 0.01, width + 0.5)):
-        cut += [box(x0, x1, *LOOP_LANES_Y, SHELL, LOOP_TOP), box(x0, x1, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2])]
+    ox = 0.0 if which == "pi" else W
+    under = DECK_TOP - DECK_T
+    add, cut = [box(x0, x1, *DECK_WALL_Y, SHELL, under)], []
+    for xa, xb, xs, ys in DECK_POSTS[which]:
+        add.append(box(xa - ox, xb - ox, DECK_POST_Y0[which], DECK_WALL_Y[0] + 0.01, SHELL, under))
+        cut.append(_cyl_z(xs - ox, ys, under - DECK_SCREW[2], under + 0.01, DECK_SCREW[1] / 2))
+    deep = SHELL + PIN_BOSS_T + 0.01                                       # through the rear pin's boss too: its corner is cut at 45
+    for xa, xb in ((-0.5, deep), (W - deep, W + 0.5)):
+        cut.append(_loop_notch(xa, xb))
+    for xa, xb in ((-0.5, SHELL + 0.01), (W - SHELL - 0.01, W + 0.5)):
+        cut.append(box(xa, xb, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2]))
     return add, cut
+
+
+def build_deck(which):
+    """The deck over the loop's fixed lane in base 1 ("pi": the Pi's shelf and standoffs, the vacuum sensor's bosses) or base 2
+    ("board": lever connectors, the valve's and tee's strap slots), in its base's frame: a plate that prints flat (T-0311)."""
+    x0, x1 = DECK_X
+    ox = 0.0 if which == "pi" else W
+    under = DECK_TOP - DECK_T
+    add, cut = [], []
+    for xa, xb, xs, ys in DECK_POSTS[which]:
+        add.append(box(xa - ox, xb - ox, DECK_POST_Y0[which], DECK_WALL_Y[0] + 0.01, under, DECK_TOP))
+        cut.append(_cyl_z(xs - ox, ys, under - 0.01, DECK_TOP + 0.01, DECK_SCREW[0] / 2))
+    add += [box(xa - ox, xb - ox, ya, yb, DECK_TOP - 0.01, DECK_TOP + DECK_RIB_H) for xa, xb, ya, yb in DECK_RIBS[which]]
+    rx, ry, cells, on_deck = LEVER_RACKS[which]
+    if on_deck:
+        add.append(_lever_rack(rx - ox, ry, cells, DECK_TOP))
+    if which == "pi":
+        sx0, sx1, sy0, sy1 = PI_SHELF
+        add.append(box(sx0, sx1, sy0, sy1 + 0.01, under, DECK_TOP))
+        for x, y in PI_HOLES:
+            b, p = _boss(x, y, DECK_TOP, *PI_STANDOFF, through=DECK_T)
+            add.append(b)
+            cut.append(p)
+        h = SENSOR_HOLES / 2
+        for sx, sy in ((-h, -h), (h, h)):
+            b, p = _boss(SENSOR_C[0] + sx, SENSOR_C[1] + sy, DECK_TOP, *SENSOR_BOSS, through=DECK_T)
+            add.append(b)
+            cut.append(p)
+    else:
+        sw, sl, gap = STRAP_SLOT
+        for (bx0, bx1), (by0, by1) in STRAPS:
+            yc = (by0 + by1) / 2
+            for x in (bx0 - gap - sw, bx1 + gap):
+                cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, under - 0.01, DECK_TOP + 0.01))
+    d = box(x0, x1, DECK_WALL_Y[0], TROUGH_Y0, under, DECK_TOP)
+    for a in add:
+        d += a
+    for c in cut:
+        d -= c
+    return d
 
 
 def _boss(x, y, z0, d, h, pilot, through=0.0):
@@ -1388,23 +1461,13 @@ def base_fit(which):
     add, cut = [], []
     if which in ("pi", "board"):
         ox = 0.0 if which == "pi" else W                                   # the base's left face in the bin frame
-        a, c = _deck(W)
+        a, c = _deck_seat(which)
         add += a
         cut += c
         rx, ry, cells, on_deck = LEVER_RACKS[which]
-        add.append(_lever_rack(rx - ox, ry, cells, DECK_TOP if on_deck else SHELL))
+        if not on_deck:
+            add.append(_lever_rack(rx - ox, ry, cells, SHELL))
     if which == "pi":
-        x0, x1, y0, y1 = PI_SHELF
-        add.append(box(x0, x1, y0, y1 + 0.01, DECK_TOP - DECK_T, DECK_TOP))
-        for x, y in PI_HOLES:
-            b, p = _boss(x, y, DECK_TOP, *PI_STANDOFF, through=DECK_T)
-            add.append(b)
-            cut.append(p)
-        h = SENSOR_HOLES / 2
-        for sx, sy in ((-h, -h), (h, h)):
-            b, p = _boss(SENSOR_C[0] + sx, SENSOR_C[1] + sy, DECK_TOP, *SENSOR_BOSS, through=DECK_T)
-            add.append(b)
-            cut.append(p)
         rx0, rx1, ry0, ry1 = REG_BODY
         for y in (ry0 + 4.0, ry1 - 8.0):                                  # two rails under the case, 4 mm wide
             add.append(box(rx0 + 5.0, rx1 - 5.0, y, y + 4.0, SHELL, SHELL + REG_FEET))
@@ -1421,11 +1484,6 @@ def base_fit(which):
         for x, y in PUMP_FEET:
             add.append(_cyl_z(x - W, y, SHELL, SHELL + h, d_out / 2))
             cut.append(_cyl_z(x - W, y, SHELL + 0.01, SHELL + h + 0.01, d_in / 2))
-        sw, sl, gap = STRAP_SLOT
-        for (bx0, bx1), (by0, by1) in STRAPS:
-            yc = (by0 + by1) / 2
-            for x in (bx0 - gap - sw, bx1 + gap):
-                cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, DECK_TOP - DECK_T - 0.01, DECK_TOP + 0.01))
     if which == "tower":
         y, z, d = JACK
         cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2))
@@ -1442,7 +1500,7 @@ def base_fit(which):
         c0, c1, deep, ys = XHOME
         cut.append(box(c0, c1, -0.01, ys + 1.5, SHELL - deep, SHELL + 0.01))     # along the outer wall, under the rail's stop
         cut.append(box(c0, TOWER + XHOME_SWITCH_X + 1.5, ys - 1.5, ys + 1.5, SHELL - deep, SHELL + 0.01))   # across to the switch
-        cut += [box(TOWER - SHELL - 0.01, TOWER + 0.5, *LOOP_LANES_Y, SHELL, LOOP_TOP),      # the loop's notch, right face
+        cut += [_loop_notch(TOWER - SHELL - PIN_BOSS_T - 0.01, TOWER + 0.5),                 # the loop's notch, right face
                 box(TOWER - SHELL - 0.01, TOWER + 0.5, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2])]
     return add, cut
 
@@ -1626,6 +1684,7 @@ def wall_assembly():
             "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(), "plug": build_plug(),
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear"),
             "base_pi": build_base_fit("pi"), "base_board": build_base_fit("board"), "board_tray": build_board_tray(),
+            "deck_pi": build_deck("pi"), "deck_board": build_deck("board"),
             "bin_cam": build_shell_cam(), "tower_stop": build_tower_stop()}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
@@ -1640,6 +1699,8 @@ def wall_assembly():
 
     for c in range(nx):
         put(f"base{c}", {0: "base_pi", 1: "base_board"}.get(c, "base"), c * W, 0, -BASE_H)   # the starter's two (T-0183)
+        if c < 2:                                                          # the plate on that base's deck wall (T-0311)
+            put(("deck_pi", "deck_board")[c], ("deck_pi", "deck_board")[c], c * W, 0, -BASE_H)
         if c == 1:
             put("board_tray", "board_tray", TRAY_RECT[0], TRAY_RECT[2], SHELL - BASE_H)
         put(f"lid{c}", "lid_first" if c == 0 else "lid", c * W, 0, nz * H)
@@ -2510,8 +2571,10 @@ PIECES = {
     "bin_tower_lid": lambda: _lid_down(build_lid(TOWER, end=True)),
     "bin_tower_stop": lambda: _lid_down(build_tower_stop()),       # the lift's stop (T-0253): plate top down, leg up
     "bin_tower_base": lambda: _on_plate(build_base_fit("tower")),
-    "bin_base_pi": lambda: _on_plate(build_base_fit("pi")),         # base1 of T-0089: deck, Pi shelf, sensor, regulator (T-0183)
-    "bin_base_board": lambda: _on_plate(build_base_fit("board")),   # base2 of T-0089: deck, tray screws, pump feet, straps
+    "bin_base_pi": lambda: _on_plate(build_base_fit("pi")),         # base1 of T-0089: the deck's wall and posts, regulator (T-0183)
+    "bin_base_board": lambda: _on_plate(build_base_fit("board")),   # base2 of T-0089: the deck's wall and posts, tray screws, pump feet
+    "bin_deck_pi": lambda: _on_plate(build_deck("pi")),            # base 1's deck, flat (T-0311): Pi and sensor standoffs up
+    "bin_deck_board": lambda: _on_plate(build_deck("board")),      # base 2's deck, flat: lever cells, strap slots
     "bin_board_tray": lambda: _on_plate(build_board_tray()),        # PETG (RK-11): the control board's standoffs
     "bin_shell_cam": lambda: _on_plate(build_shell_cam()),          # bin00: the camera cable's slot through bay 1's floor
     "bin_cap": lambda: _on_plate(_mirror(build_end(CAP, framed=True), CAP)),
