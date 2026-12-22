@@ -133,6 +133,9 @@ class Machine:
         # commanding. None: no hard stop is modelled and the lever's over-travel rule (a Crash) applies instead.
         self.cap = None
         self.cap_hits = []                              # (speed at contact mm/s, commanded speed mm/s) per move into it
+        # The ceiling switch pressed before HOME begins (T-0293): how far the lift must come down from where it stands
+        # before the lever lets go. None: the lever is free, as it is at every other start here.
+        self.z_lets_go_mm = None
         self.stalled_mm = 0.0                           # commanded X travel the cart did not make, held against the cap
         self.feed = 0.0                                 # G1 F, mm/min: modal, as in Klipper
         self.accel = float(self.cfg["printer"]["max_accel"])
@@ -287,6 +290,16 @@ class Machine:
         # home, and the lift may change level by rising to the tower's top in the well, only with the cup behind the
         # line. A rise that stays in its level (to that level's ceiling, or in the well from the top level) is not a
         # level change, as in `move`.
+        if a == "z" and self.z_lets_go_mm is not None:
+            # Klipper's first approach ends at once on a switch that reads triggered; it then backs off by
+            # homing_retract_dist and approaches again, and only that second approach is checked for no movement
+            # (klippy/extras/homing.py; `test_klippers_own_homing_with_the_switch_pressed` runs it).
+            back = float(self.cfg["stepper_z"]["homing_retract_dist"])
+            self.err["z"] -= back                       # the lift is lower by that much, whatever the firmware believed
+            if back < self.z_lets_go_mm:
+                self.homed = set()                      # a failed home switches the motors off (ICD-03 section 3 b)
+                raise Refused("Endstop z still triggered after retract")
+            self.z_lets_go_mm = None
         top = self.c["levels"] - 1
         changes_level = a == "z" and self.in_well() and self.level_at(self.phys("z")) != top
         if self.pins["pump"] and (a == "x" or changes_level) and self.phys("y") > RULE_LINE + 1e-6:
@@ -1795,6 +1808,162 @@ def test_homes_first_approach_is_under_the_overtravel_ceiling():
         fast = Path(tmp) / "machine.cfg"
         fast.write_text(text.replace(old, "homing_speed: %d\nsecond_homing_speed" % (ceiling + 1)))
         assert not H.first_approach_ok(fast), "a first approach over the ceiling must be caught"
+
+
+# ---- T-0293: HOME begun with the ceiling switch already pressed (ICD-03 section 4; T-0255's ask) -------------------
+
+LEVER_OVER, LEVER_MD = 0.55, 0.50       # mm: the hinge lever's over-travel and movement differential (home_overtravel.py)
+
+
+def pressed_home(over, lets_go, at="in a column", cfg=None):
+    """HOME with the lift `over` mm short of the trip (0 or less than the differential) and the switch pressed, so that
+    it lets go after `lets_go` mm down. Returns the machine; a refusal is raised."""
+    m = Machine(cfg)
+    m.service_measures = False
+    m.send("HOME")
+    if at == "in a column":
+        m.surface[4] = 10.0
+        m.send("GOTO_POCKET POCKET=4")                  # the front row, the bottom level
+    m.power_cut()
+    top = m.ceiling(m.c["levels"] - 1, well=True) if m.in_well() else m.ceiling(m.phys_level())
+    m.err["z"] = top - over - m.pos["z"]
+    m.z_lets_go_mm = lets_go
+    m.trace.clear()
+    m.send("HOME")
+    return m
+
+
+def test_home_begun_with_the_ceiling_switch_pressed():
+    """A working switch pressed at the start, in the well or in a column: HOME goes on and ends where it always does. A
+    lever that 2 mm down does not release: `Endstop z still triggered after retract`, before anything moves sideways. A
+    retract shorter than the lever needs is caught."""
+    H = _home_overtravel()
+    assert (LEVER_OVER, LEVER_MD) == (H.OT_MIN, H.MD_MAX)
+    for at in ("in the well", "in a column"):
+        for over in (0.0, 0.25, LEVER_MD):
+            m = pressed_home(over, LEVER_MD - over, at)
+            assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
+            assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1
+            assert m.homed == set("xyz")
+        try:
+            m = pressed_home(0.0, 2.01, at)
+        except Refused as e:
+            assert str(e) == "Endstop z still triggered after retract"
+        else:
+            raise AssertionError("a lever 2 mm does not release must end HOME")
+    # ICD-03 section 4: homing_retract_dist stays at 1.05 mm or more, the lever's over-travel and its differential.
+    icd = (ROOT / "docs" / "interfaces" / "ICD-03-motion.md").read_text()
+    least = float(re.search(r"`homing_retract_dist` \(2\) stays at \*\*([\d.]+) mm or more\*\*", icd).group(1))
+    assert abs(least - (LEVER_OVER + LEVER_MD)) < 1e-9
+    assert float(Machine().cfg["stepper_z"]["homing_retract_dist"]) >= least
+    short = parse_cfg(HERE / "config" / "machine.cfg")
+    short["stepper_z"]["homing_retract_dist"] = "0.4"
+    try:
+        pressed_home(0.0, LEVER_MD, cfg=short)
+    except Refused as e:
+        assert "still triggered after retract" in str(e)
+    else:
+        raise AssertionError("a retract shorter than the differential must be caught")
+
+
+class _KlipperRig:
+    """One stepper, its switch and a toolhead, as klippy/extras/homing.py calls them. `lift` is where the lift really is,
+    up positive, with the switch's trip point at 0; the lever lets go `md` mm below it."""
+
+    STEP = 8.0 / (200 * 16)                             # rotation_distance over full steps and microsteps, as machine.cfg
+
+    class Error(Exception):
+        pass
+
+    def __init__(self, lift, md, pressed):
+        self.lift, self.md, self.pressed, self.pos, self.approaches = lift, md, pressed, [0.0] * 4, []
+        self.command_error = self.Error
+
+    # printer
+    def lookup_object(self, name): return self
+    def send_event(self, *a): pass
+    def get_start_args(self): return {}                 # a real run: with `debuginput` Klipper skips the check
+    # toolhead and kinematics
+    def get_position(self): return list(self.pos)
+    def set_position(self, pos, homing_axes=""): self.pos = list(pos)
+    def get_kinematics(self): return self
+    def flush_step_generation(self): pass
+    def get_last_move_time(self): return 1.0
+    def dwell(self, t): pass
+    def calc_position(self, spos): return [None, None, spos["stepper_z"]]
+
+    def shift(self, dz):
+        self.lift += dz
+        self.pressed = self.lift >= -1e-9 or (self.pressed and self.lift > -self.md + 1e-9)
+
+    def move(self, pos, speed):
+        self.shift(pos[2] - self.pos[2])
+        self.pos = list(pos)
+
+    def drip_move(self, pos, speed, trigger):
+        start, n = self.lift, round((pos[2] - self.pos[2]) / self.STEP)
+        while n and not self.pressed:
+            self.shift(self.STEP)
+            n -= 1
+        self.approaches.append((speed, self.lift - start))
+        self.pos = list(pos)
+
+    # stepper
+    def get_steppers(self): return [self]
+    def get_name(self, short=False): return "z" if short else "stepper_z"
+    def get_step_dist(self): return self.STEP
+    def get_mcu_position(self, cmd_pos=None): return round(self.lift / self.STEP)
+    def get_past_mcu_position(self, t): return self.get_mcu_position()
+    def mcu_to_commanded_position(self, p): return self.pos[2]
+    def get_commanded_position(self): return self.pos[2]
+    def calc_position_from_coord(self, c): return c[2]
+    # endstop
+    def home_start(self, *a, **k): return self
+    def wait(self): return 1
+    def home_wait(self, t): return 1.0 if self.pressed else 0.0
+
+
+def test_klippers_own_homing_with_the_switch_pressed():
+    """The claim the model above rests on, run on Klipper's own code: `klippy/extras/homing.py` of the pinned checkout
+    (run.sh fetches it and sets CC_KLIPPER, so there it may not be skipped), with machine.cfg's speeds and retract."""
+    import importlib.util
+    from types import SimpleNamespace
+    src = Path(os.environ.get("CC_KLIPPER") or HERE / ".work" / "klipper") / "klippy" / "extras" / "homing.py"
+    if not src.exists():
+        assert not os.environ.get("CC_KLIPPER"), "no %s" % src
+        if "pytest" in sys.modules:
+            sys.modules["pytest"].skip("needs the Klipper checkout run.sh fetches")
+        return "skipped: needs the Klipper checkout run.sh fetches"
+    spec = importlib.util.spec_from_file_location("klipper_homing", src)
+    homing = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(homing)
+    z = Machine().cfg["stepper_z"]
+
+    def home(lift, md=LEVER_MD, retract=float(z["homing_retract_dist"]), pressed=True):
+        rig = _KlipperRig(lift, md, pressed)
+        info = SimpleNamespace(speed=float(z["homing_speed"]), second_homing_speed=float(z["second_homing_speed"]),
+                               retract_speed=float(z["homing_speed"]), retract_dist=retract)
+        rail = SimpleNamespace(get_endstops=lambda: [(rig, "z")], get_homing_info=lambda: info)
+        end, low = float(z["position_endstop"]), float(z["position_min"])
+        homing.Homing(rig).home_rails([rail], [None, None, end - 1.5 * (end - low), None], [None, None, end, None])
+        return rig
+
+    first, second = float(z["homing_speed"]), float(z["second_homing_speed"])
+    for lift in (-0.45, 0.0, 0.3, LEVER_OVER):          # anywhere the lever can stand pressed, to the end of its travel
+        rig = home(lift)
+        assert [v for v, _ in rig.approaches] == [first, second]
+        assert rig.approaches[0][1] == 0.0 and rig.approaches[1][1] > 0, "the first ends at once, the second moves"
+        assert abs(rig.lift) <= rig.STEP + 1e-9 and rig.pos[2] == float(z["position_endstop"]), "homed at the trip"
+    rig = home(-30.0, pressed=False)                    # the ordinary start, for comparison
+    assert rig.approaches[0][1] > 29.9 and abs(rig.lift) <= rig.STEP + 1e-9
+    home(LEVER_OVER, retract=LEVER_OVER + LEVER_MD + 0.01)                              # just over ICD-03's 1.05 mm
+    for bad in (dict(lift=0.0, md=2.1), dict(lift=LEVER_OVER, retract=LEVER_OVER + LEVER_MD - 0.05)):
+        try:
+            home(**bad)
+        except _KlipperRig.Error as e:
+            assert str(e) == "Endstop z still triggered after retract", e
+        else:
+            raise AssertionError("Klipper homed with a switch that never let go: %s" % bad)
 
 
 if __name__ == "__main__":
