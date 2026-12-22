@@ -80,15 +80,18 @@ assert abs(lift["lid plate"] - 8.6) < 0.15, "ADR-0018's Amendment 2 quotes 8.6 N
 # --- what may be put on top: ONE figure (T-0153; T-0188 for the lift's budget), from cad's lid_load_kg() ---
 # The room over the beam band (1.9 mm) is not all the lid's to sag into: the lift sits +-0.5 mm about its travel height
 # and both of HOME's trips meet a lid (ICD-01 section 5, T-0198). lanes/mech/lift_tolerance.py holds that budget for
-# ADR-0027's 196 mm lid on a rail held at every seam; lid_load_kg() takes the smallest of its three limits ("lift_kg").
+# the narrower drawn lid (195.6 mm) on a rail held at every seam; lid_load_kg() takes the smallest of its three limits ("lift_kg").
 # The rear-edge limit (the rail sagging between its supports until a lid lands on the back covers' heads) is on the drawn
 # spans since T-0252: the rail is held at the tower socket and at every joint frame's rib, so an add-on column's lid lies
 # on a 216 mm span and the starter's first on 307 mm (tower socket's centre to the frame at x 216); the longer governs.
 # Both are far above the lift's limit (was 772 mm, socket to socket, before the frames held the rail).
 LT = B._lift_tolerance()
 L = B.lid_load_kg()
+LID_WIDTHS = tuple(round(B.build_lid(first=f).bounding_box().size.X, 3) for f in (False, True))      # 195.6 and 205.8 [cad]
+print(f"lids as drawn: {LID_WIDTHS[0]:g} mm wide, {LID_WIDTHS[1]:g} in the starter's first column; the lift's budget takes {LT.LID_W:g} and {LT.LID_W_FIRST:g}")
+assert LID_WIDTHS == (LT.LID_W, LT.LID_W_FIRST), "lift_tolerance.py budgets lids of another width than the drawn ones (T-0287)"
 LOAD_LIMIT_KG = 0.45          # THE figure ADR-0018 quotes: anywhere on top, long term. Rounded down from the lift's limit
-                              # (0.51 kg at a lid's middle; review's sweep of where the load stands gives 0.49 anywhere)
+                              # (0.53 kg at a lid's middle, T-0255; review's sweep, made at 0.51 kg, of where the load stands gives 0.49 anywhere)
 CEILING_ROOM = P.LID_CLEARANCE_MM   # 1.9 mm between beam band and ceiling at travel height [cad: the twin's value]
 FOLLOWER_DOWN = 1.9                 # mm the rail may come down on the mast's follower [d] section_check.py part 11
 print(f"load on top, as drawn ({B.LID_T:g} mm lid): the lift's budget {L['lift_kg']:.2f} kg at a lid's middle "

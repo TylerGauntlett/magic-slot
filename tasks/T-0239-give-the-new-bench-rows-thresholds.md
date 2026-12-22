@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: []
 needs: none
-outputs: [human/bench/B-001-recognition-bench.md, human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, simulation/e2e/, lanes/qa/findings/T-0239.md]
+outputs: [human/bench/B-001-recognition-bench.md, human/bench/B-002-pick-rig.md, human/bench/B-005-shelf-joint.md, lanes/qa/thresholds.md, simulation/e2e/, lanes/qa/findings/T-0239.md]
 claimed_by:
 ---
 
@@ -53,3 +53,19 @@ From T-0274 (merged, #371; `lanes/cad/findings/T-0274.md`, Impacts: qa):
 - [ ] B-001 gains a row for the camera's own flat cable: plugged in along the drawn route with both 45° folds pressed once,
   the camera is found and streams for 10 minutes; the row records which way the contacts face at each socket. It settles
   the 4 mm bend radius, the folds and the contacts' direction, all `[assumed]` in ADR-0013 Amendment 3.
+
+## Amendment (R-20261222-1559-reviewer, 2026-12-22)
+
+From T-0287 (merged, #389; `lanes/mech/findings/T-0287.md`, Impacts: qa):
+
+- [ ] B-002 step 42 rides the seam twice: 1.0 mm short of the lever's trip, as now, and **0.55 mm past it**, the most ICD-01 section 4 lets a
+  loaded lid press it (its margin inside the lever's overtravel is 0.003 mm on `[assumed]` terms, and nothing else tests it). The words
+  "never as far as its trip" go, and the pass line for the second ride says what a held trip should beep.
+- [ ] `human/bench/B-005-shelf-joint.md` (added to this task's outputs) says that a `shelf_lower` printed before the hook slot was cut
+  (T-0251) is still usable, with pass lines 0.257, 0.086 and 0.429 mm (TH-J1a to c) for such a print.
+
+From T-0290 (merged, #391; `lanes/mech/findings/T-0290.md`, ADR-0016 Amendment 3 C8):
+
+- [ ] The lift nut is a plain one. TH-H7's reason (`lanes/qa/thresholds.md`) and B-002's nut row stop naming an anti-backlash nut; the 0.23 mm
+  limit stays. B-002 gains a caliper check of the nut in hand (flange's diameter and thickness, the barrel on both sides) against C8's
+  limits, before the nut arm is printed, and says what a nut outside them means.
