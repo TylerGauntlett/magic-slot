@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261222-1112-synthesizer, 2026-12-22).** Merged: T-0171. **Headline decision 5 added: the replay opens with the wall growing** (Tyler's O-5): the 2 × 2 starter counts itself, a column goes on in six steps, the cap goes back one column out, the machine runs to it and counts three. Poses are stated once in `demo/grow.json`, swept against cad's solids by `simulation/blueprint/join_check.py` in `collide`, and held to cad's add-on unit by `demo/build.py --check`; any new piece of the add-on or the cap must be named in that file (the cover reeds and the cap's magnet already are). The report was not ticked, so nothing was unticked. The page shows an order that can be done; ADR-0027 section 3's cannot with the parts as drawn (T-0310, cad). **The page weighs 2.44 MB of the unchanged 3 MB** (16-bit triangle indices, T-0270), so no task is held by the budget. `demo.yml`'s `build` limit is 20 min (T-0307). Proposed, not tasks: a README picture of the column going on; a four-column replay. Ready: T-0218, T-0222, T-0303.
+
 > **Status note (R-20261222-0540-worker-T-0171, 2026-12-22).** Tyler's O-5 is on the page: **the replay opens with a 2 × 2
 > starter that grows by a 1 × 2 column** (headline 5, new). The person's six steps are swept with cad's solids in CI
 > (`simulation/blueprint/join_check.py`), which found that the last joint frame must come off before the new bins go in and

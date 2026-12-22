@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0262: ICD-06 section 5's "No guide archive is published yet" is out of date once fw pins it. → see `lanes/demo/findings/T-0262.md`
 - from T-0274: the pale ribbon hangs about 17 mm over bay 1's floor (Z 20), x 48.5 to 64.5, instead of lying on it. → see `lanes/cad/findings/T-0274.md`
 - from T-0278: B-001's card rest `photo_station_frame` has the 0.01 mm skin over the card's mouth. → see `lanes/qa/findings/T-0278.md`
+- from the synthesizer (R-20261222-1112-synthesizer), review of T-0274 (proposed): the camera's pale ribbon now stands 17 mm above bay 1's floor (ADR-0013 Amendment 3), no longer on it; decide whether it is blackened or covered against ICD-06 section 1a, and fold it into the earlier T-0269 line above → see `lanes/cad/findings/T-0274.md`
