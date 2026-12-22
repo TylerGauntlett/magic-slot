@@ -3,7 +3,7 @@ id: T-0312
 title: Fix the print files B-001 and B-002 print first, and add a coupon that settles the overhang limits
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0278]
