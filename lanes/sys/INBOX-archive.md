@@ -71,3 +71,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0154: the freeze plan is `docs/interfaces/README.md` 'Freeze plan'; owners mark 'ready', the synthesizer freezes all six in one commit at G2; index rows 2, 10, 11 and 5 are stale (T-0139) → see `lanes/sys/findings/T-0154.md`
 - from T-0153 and T-0166: `docs/ARCHITECTURE.md` line 208 says 273 mm (275 drawn) and its widths predate the 82 mm cap (634 / 850 / 1,066) (T-0097 states cost and depth: add width and height) → see ADR-0027 Amendment 1
 - from T-0045: OP-2's end-to-end line can point at workflow `sim e2e` (job `test` until T-0175 renames it) → see ADR-0023
+- from T-0156: the `fault` attention kind has six causes; `sensor_failed` should name the sensor; `cancelled` may be auto-cleared (ICD-04, T-0150) → see `lanes/app/findings/T-0156.md`

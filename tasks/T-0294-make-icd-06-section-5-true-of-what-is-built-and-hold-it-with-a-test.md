@@ -3,7 +3,7 @@ id: T-0294
 title: Make ICD-06 section 5 true of what is built, say how the installed release is known, and hold its paths and pins with a test
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

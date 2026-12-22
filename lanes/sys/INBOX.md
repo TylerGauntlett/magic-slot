@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0156: the `fault` attention kind has six causes; `sensor_failed` should name the sensor; `cancelled` may be auto-cleared (ICD-04, T-0150) → see `lanes/app/findings/T-0156.md`
 - from T-0056: ADR-0007 cites the wrong SolidCraft address and can record 'run in CI, not adopted' (in T-0173) → see `lanes/cad/findings/T-0056.md`
 - from T-0074: the full index loaded is 176 MB resident on x86 (peak 300 MB); the 2 GB Pi budget (C-01) is not moved; the Pi figure stays `[assumed]` → see `lanes/vision/findings/T-0074.md`
 - from T-0165: the machine is 251 mm deep over the tray lips, 254 lip to post; `docs/ARCHITECTURE.md:77` says 247 (in T-0097) → see `lanes/mech/findings/T-0165.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0285: ADR-0012 section 7 still lacks P-032, so `release_checks.py` rejects it in the register; → see `lanes/bom/findings/T-0285.md`
 - from T-0317: `sync/DIGEST.md`'s watch line on `collide`'s 8 min limit (T-0317) can go; → see `lanes/qa/findings/T-0317.md`
 - from T-0290: ADR-0003's lift row and its line on taking out backlash still name an anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
+- from T-0294: `docs/interfaces/README.md` rows 8 and 18 still read "open" though ICD-06 sections 1a and 3 settled both; → see `lanes/vision/findings/T-0294.md`
