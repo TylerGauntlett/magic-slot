@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0165: drop `TRAY_RELEASE` (`machine.cfg:380`, `test_macros.py:383`, 391, ICD-03 lines 43 and 116) in one PR with the twin (proposed) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: the track motor parks 3 mm under bin 1's printed floor: keep `idle_timeout` and its run current under 1 A `[assumed]` → see `lanes/mech/findings/T-0089.md`
 - from T-0060: the peel posts land first on the outer side walls of the end columns (−3.3 mm), so ICD-03 section 6's 5 mm rule needs another calibration route there, and its "within 14 mm" wording misses diagonal parts (proposed: calibrate the end columns' outer walls and amend section 6; no task while the lane holds five ready) → see `lanes/cad/findings/T-0060.md`
 - from T-0175: any change to `machine.cfg` re-runs `sim e2e` through real Klipper; a new parameter must be read as `params.X` in the macro's own body or the replay calls it unknown; `MEASURE_WALL` is reported as an unknown command until T-0169; T-0177's renumbering must change the twin and `machine.cfg` in one PR → see `lanes/sim/findings/T-0175.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0258: ICD-06 section 5 cites `install.sh` by line; T-0294 moves it to step names → see `lanes/vision/findings/T-0258.md`
 - from T-0262: pin the two lines above (a one-line follow-up, proposed). → see `lanes/demo/findings/T-0262.md`
 - from T-0267: `release/firmware/README.md:18` still says "power the board, wait, power off"; → see `lanes/docs/findings/T-0267.md`
+- from T-0279: `GOTO_POCKET` 7 and 1 are accepted by machine.cfg and a following `TOUCH` probes where there is no floor. → see `lanes/sim/findings/T-0279.md`

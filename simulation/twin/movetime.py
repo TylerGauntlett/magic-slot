@@ -195,7 +195,7 @@ RULE_SLACK_MM = 0.75                                  # [assumed] ADR-0003 placi
 RULE_LINE_Y_MM = REAR_ROW_Y_MM + RULE_SLACK_MM
 
 
-ARRIVE_EPS_MM = 0.000001     # _GOTO's test for "left of the cart": `x < x_from - 0.000001`, the same here
+ARRIVE_EPS_MM = 0.000001     # _GOTO's `eps`, the same here: both "the track moves" (the travel rule) and "left of the cart"
 
 
 def travel_path(a: Position, b: Position, carrying: bool = False, *, over: float | None = None) -> list[Position]:
@@ -212,7 +212,7 @@ def travel_path(a: Position, b: Position, carrying: bool = False, *, over: float
     over = LIMITS.arrive_over if over is None else over
     (x0, y0, l0), (x1, y1, l1) = a, b
     pts: list[Position] = [a]
-    ruled = carrying and (x1 != x0 or l1 != l0)
+    ruled = carrying and (abs(x1 - x0) > ARRIVE_EPS_MM or l1 != l0)
     if ruled and y0 > RULE_LINE_Y_MM:
         y0 = REAR_ROW_Y_MM
         pts.append((x0, y0, l0))

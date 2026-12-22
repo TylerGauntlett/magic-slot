@@ -298,6 +298,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1451** | The seam saddle's leaf (T-0278) | Left bare, though it hangs 10 mm | Supported, which would fuse the spring to its recess | One line in `BARE` |
 | **C-1452** | `bin_shell_io`'s tray openings, 65 mm bridges (T-0278) | Supports, since they pass the 60 mm limit | Raise the limit to 65 mm | One number |
 | **C-1453** | Gauge for the leaf's twenty pushes (T-0278) | Keep the 4 mm key, 0.2 mm past the machine's own bend | A 4.2 mm stack of shims | One step in B-006 |
+| **C-1454** | `GOTO_POCKET` at the photo station's two positions (T-0279) | The twin goes there, as the firmware does today | Keep the twin's refusal and list the streams as known differences until fw changes the macro | One branch in `goto_pocket` and two tests |
+| **C-1455** | What the camera sees after `GOTO_POCKET 7` (T-0279) | Nothing: a picture needs `GOTO_STATION` | Let it read the card, since the cup is over the lens | One line in `visible_printing` |
+| **C-1456** | Where the clock artefact is fixed (T-0279) | In the replay's macro, before the first reading | Allow 0.252 s more in `replay.py`'s tolerance, which would hide a real difference of that size | One macro |
 
 <!-- calls:previous -->
 The run before: C-1400 to C-1429, in [`human/calls/CALLS.md`](calls/CALLS.md).

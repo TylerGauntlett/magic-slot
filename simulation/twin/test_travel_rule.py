@@ -66,6 +66,17 @@ def test_along_one_column_or_behind_the_line_nothing_changes():
     assert M.travel_path(*from_home, carrying=True) == list(from_home)
 
 
+def test_the_track_moves_only_past_the_firmwares_threshold():
+    """T-0279: `ruled` is `abs(x1 - x0) > ARRIVE_EPS_MM`, machine.cfg `_GOTO`'s `eps` (T-0263), not an exact `!=`. A
+    held card in the front row and a target 0.0005 mm to the left: drawn back, passed, come back to. A target 5e-7 mm
+    away (under the threshold: rounding, not a move) is one straight move with the reach out, as the firmware makes it."""
+    a = (73.0, 107.0, 0)
+    assert M.travel_path(a, (72.9995, 107.0, 0), carrying=True) == [
+        a, (73.0, M.REAR_ROW_Y_MM, 0), (71.9995, M.REAR_ROW_Y_MM, 0), (72.9995, M.REAR_ROW_Y_MM, 0), (72.9995, 107.0, 0)]
+    for b in ((73.0 - 5e-7, 107.0, 0), (73.0 + 5e-7, 107.0, 0)):
+        assert M.travel_path(a, b, carrying=True) == [a, b]
+
+
 def test_a_carried_travel_costs_what_mech_derived():
     """ADR-0016 Amendment 1: 0.64 s longer on average between storage pockets, 1.37 s at worst (section_check.py)."""
     twin = enclosed()
