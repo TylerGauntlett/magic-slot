@@ -1,0 +1,36 @@
+---
+id: T-0314
+title: Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set
+lane: sim
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0279]
+needs: none
+outputs: [simulation/twin/, simulation/klipper/test_macros.py, lanes/sim/findings/T-0314.md]
+claimed_by:
+---
+
+## Goal
+
+`machine.cfg`'s `GOTO_STATION` applies the station's stored offset (`p7_dx`, `p7_dy`); the twin's `goto_station` goes to the drawn
+centre. Calibration stores that offset and nothing checks that it is used, because the replay compares answers, not positions.
+
+## Context
+
+- `lanes/sim/findings/T-0279.md` (Surprises, second point: read from the code, not run); `simulation/twin/twin.py` `goto_station`
+- `simulation/klipper/test_macros.py` (the macro model, which does compare positions)
+
+## Acceptance criteria
+
+- [ ] With an offset stored for the station, the twin and the macro model stop at the same X and Y; the test fails on today's twin.
+- [ ] The picture's error in the twin follows the offset the way a pocket's placing error does, or the finding says why not.
+- [ ] CI is green on the pull request; evidence tags on every number that matters; finding written with Impacts, Proposed next
+      tasks and Judgment calls.
+
+## Out of scope
+
+- Refusing `GOTO_POCKET` 7 and 1 (T-0313)
+
+Created by R-20261222-0802-reviewer (2026-12-22) from T-0279's review.
