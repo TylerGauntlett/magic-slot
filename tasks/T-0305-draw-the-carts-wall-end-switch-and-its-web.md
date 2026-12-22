@@ -3,13 +3,13 @@ id: T-0305
 title: Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0192]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, demo/cad_positions.json, lanes/cad/findings/T-0305.md]
-claimed_by:
+claimed_by: R-20261222-1930-worker-T-0305
 ---
 
 ## Goal
