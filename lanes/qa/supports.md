@@ -30,14 +30,16 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_back` | 195.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_back_first` | 205.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_base` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
-| `bin_base_board` | 228.0 × 247.0 × 71.6 | yes | 9,600 | 60 | 6 | 6,900 | 120 | **redraw** |
-| `bin_base_pi` | 228.0 × 247.0 × 71.6 | yes | 11,000 | 60 | 6 | 8,300 | 150 | **redraw** |
+| `bin_base_board` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
+| `bin_base_pi` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
 | `bin_board_tray` | 108.0 × 74.0 × 7.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_cap` | 82.0 × 247.0 × 101.6 | yes | 400 | 2 | — | — | — | no supports |
 | `bin_cap_base` | 82.0 × 247.0 × 71.6 | yes | 690 | 60 | 4 | — | — | no supports |
 | `bin_cap_lid` | 71.8 × 247.0 × 5.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_cap_top` | 82.0 × 247.0 × 101.6 | yes | 400 | 2 | — | — | — | no supports |
 | `bin_clip` | 5.5 × 5.4 × 3.9 | yes | 0 | — | — | — | — | no supports |
+| `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 0 | — | — | — | — | no supports |
+| `bin_deck_pi` | 186.0 × 64.0 × 8.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_frame` | 205.0 × 249.0 × 22.0 | yes | 680 | 2 | 5 | — | — | no supports |
 | `bin_keeper` | 12.0 × 10.6 × 3.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_lid` | 195.6 × 247.0 × 8.5 | yes | 0 | — | — | — | — | no supports |
@@ -48,7 +50,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_shell_cam` | 216.0 × 197.0 × 101.6 | yes | 3,900 | 40 | 6 | — | — | no supports |
 | `bin_shell_io` | 216.0 × 197.0 × 101.6 | yes | 5,200 | 20 | 6 | 120 | 5 | **supports here** |
 | `bin_tower` | 120.0 × 247.0 × 101.6 | yes | 640 | 26 | — | — | — | no supports |
-| `bin_tower_base` | 126.0 × 247.0 × 71.6 | yes | 980 | 60 | 6 | 110 | 2 | **redraw** |
+| `bin_tower_base` | 126.0 × 247.0 × 71.6 | yes | 840 | 60 | 6 | — | — | no supports |
 | `bin_tower_lid` | 120.0 × 247.0 × 6.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_tower_stop` | 50.1 × 34.2 × 15.6 | yes | 16 | 2 | — | — | — | no supports |
 | `bin_tower_top` | 120.0 × 247.0 × 101.6 | yes | 1,500 | 2 | — | 250 | 20 | **supports here** |
@@ -68,29 +70,28 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
 | `reach_motor_mount` | 36.2 × 29.7 × 22.5 | yes | 42 | 4 | 1 | — | — | no supports |
 | `sample_tray` (toolchain sample) | 70.0 × 95.0 × 30.0 | yes | 0 | — | — | — | — | no supports |
-| `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 1,700 | 26 | — | 780 | 110 | **redraw** |
+| `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 790 | 26 | 6 | — | — | no supports |
 | `track_motor_mount` | 74.5 × 42.3 × 8.0 | yes | 0 | — | — | — | — | no supports |
 
-44 pieces: 33 need no supports, 7 need them where the next table says, 4 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
+46 pieces: 39 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
 
 ## Where the supports go
 
-Coordinates are the print file's own (`cad/out/<piece>.stl`). Paint only these faces, the way B-006 step 1.1 does it
-(tree(manual), enforcers, then look at the preview). A "redraw" piece printed before its redraw needs them too.
+Coordinates are the print file's own (`cad/out/<piece>.stl`). In Bambu Studio tick *Enable support*, set *Type* to
+**tree(manual)**, which will "generate tree supports only on support enforcers"
+`[verified: https://wiki.bambulab.com/en/software/bambu-studio/support, 2026-12-22]`, paint only these faces as **enforcer**,
+slice, and check that the preview shows support there and nowhere else. A "redraw" piece printed before its redraw
+needs them too.
 
 | Piece | Verdict | Unsupported: x, y, z in mm (area) | What it is |
 | --- | --- | --- | --- |
 | `beam_root` | supports here | x -27 to 3, y -18 to -4, z 30.0 (310 mm²); x 8 to 14, y -18 to -8, z 30.0 (60 mm²) | the two columns' fronts. Its own print note also supports the saddle hook (40 x 6 mm at z 20, just inside the one-sided limit here) because that face bears on the lift plate: follow the note, and clean it flat |
-| `bin_base_board` | redraw | x 15 to 201, y 91 to 128, z 21.0 (6,700 mm²); x 0 to 3, y 91 to 128, z 21.0 (110 mm²); x 213 to 216, y 91 to 128, z 21.0 (110 mm²) | deck held only along y 85, and the loop's notch in both side walls: as `bin_base_pi` |
-| `bin_base_pi` | redraw | x 15 to 201, y 91 to 128, z 21.0 (6,800 mm²); x 15 to 110, y 64 to 77, z 21.0 (1,200 mm²); x 0 to 3, y 91 to 128, z 21.0 (110 mm²); x 213 to 216, y 91 to 128, z 21.0 (110 mm²) | deck held only along y 85, its shelf (y 64 to 83) and the loop's notch in both side walls: 45 degree ribs or a chamfer under the deck and shelf, 45 degree tops on the notches |
 | `bin_shell_io` | supports here | x 10 to 62, y 0 to 1, z 40.8 (40 mm²); x 154 to 206, y 0 to 1, z 40.8 (40 mm²); x 82 to 134, y 0 to 1, z 40.8 (40 mm²) | the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit |
-| `bin_tower_base` | redraw | x 117 to 120, y 91 to 128, z 21.0 (110 mm²) | only the loop's notch in the joint wall: a 45 degree top on it, drawn once for all three bases |
 | `bin_tower_top` | supports here | x 24 to 43, y 217 to 235, z 78.0 (250 mm²) | the inner corner of the top rail's socket, outside its gusset, over the open well |
 | `cart_bridge` | supports here | x 0 to 42, y 19 to 62, z 48.0 (1,300 mm²); x 68 to 85, y 0 to 15, z 44.0 (210 mm²) | the shelf and the tongue, as its own print note says |
 | `mast_cap` | supports here | x -3 to 3, y 4 to 13, z 14.7 (48 mm²) | the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare |
 | `pick_head` | supports here | x -20 to 19, y -19 to 19, z 9.0 (120 mm²) | the thin flange between the walls, 9 mm up |
 | `pick_head_plunger` | supports here | x -10 to -5, y -10 to -1, z 21.8 (10 mm²); x -5 to 6, y 0 to 8, z 16.3 (35 mm²); x -18 to -11, y 1 to 8, z 3.3 (31 mm²); x 12 to 19, y 1 to 8, z 3.3 (31 mm²) | the feet of the two post legs start 3.3 mm above the plate; two edges under the hub |
-| `screen_frame` | redraw | x -40 to 40, y -10 to -1, z 146.6 (780 mm²) | the top bar's underside, over the display's 92 mm pocket and 144 mm up, held along its back edge: an underside rising 45 degrees from the back plate to the front, or a pocket left open at the top |
 
 Left bare on purpose, although past the one-sided limit:
 
@@ -100,5 +101,5 @@ Left bare on purpose, although past the one-sided limit:
 
 With a 10 mm bridge and a 2 mm one-sided reach in place of 60 and 6:
 
-- would then need supports: `bin_base`, `bin_cap_base`, `bin_frame`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tray`, `photo_station`.
-- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `peel_post_1`, `peel_post_2`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.
+- would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_frame`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `screen_frame`.
+- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_deck_board`, `bin_deck_pi`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `peel_post_1`, `peel_post_2`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.

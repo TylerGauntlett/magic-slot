@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0052, T-0142, T-0117: rows wanted for a 24 V to 5 V regulator, two lever connectors, a USB-A to Micro-B data cable, the 457 mm display cable (Adafruit 1730, not 1731) and a check for a second microSD card (T-0143 amended) → see `lanes/elec/findings/T-0052.md`, `lanes/elec/findings/T-0142.md`
 - from T-0155: add the pinion and joint contacts, change S-023's cut list, drop belt, pulley and idler (T-0102 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0055: reach rail, steel flat, NEMA 11 (S-026 to 2 motors), pulley and idlers (T-0102 amended; T-0164 may change the rail) → see `lanes/mech/findings/T-0055.md`
 - from T-0069 and T-0147: S-041 magnets now 38 of 50; two MR52ZZ and a 2 × 10 mm pin (T-0102 amended) → see `lanes/mech/findings/T-0069.md`, `lanes/cad/findings/T-0147.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0192: `lanes/bom/build_bom.py`'s `ADDON_PRINTED` agrees with `assembly.ADDON_KIT` (its 4 `bin_keeper` are cad's 2 + 2). → see `lanes/cad/findings/T-0192.md`
 - from T-0254: the tray nose is three M2 × 8 cup-point grub screws (ISO 4029), not M2 × 6 (`NOSE_BOM` in `cad/assembly.py`). → see `lanes/cad/findings/T-0254.md`
 - from T-0286: the tongue's screws become 2 × M3 × 12 **ISO 4762** (T-0285, in review, registers F-013 as ISO 10642). → see `lanes/mech/findings/T-0286.md`
+- from T-0311: F-006 is used 16 times, not 10 (six deck screws); → see `lanes/cad/findings/T-0311.md`

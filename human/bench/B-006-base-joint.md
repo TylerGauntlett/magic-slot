@@ -62,9 +62,9 @@ first build).
 
 | Item | ID | Printed or bought | Part | Notes |
 | --- | --- | --- | --- | --- |
-| Board base, one | P- not allocated (`bin_base_board`) | printed | A | The machine's own part, column 1 of the wall: 228 × 247 × 71.6 mm, 412.4 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base A** below |
+| Board base, one | P- not allocated (`bin_base_board`) | printed | A | The machine's own part, column 1 of the wall: 228 × 247 × 71.6 mm, 395.4 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base A** below |
 | Base, one | P- not allocated (`bin_base`) | printed | A | The machine's own part, column 2 of the wall: 228 × 247 × 71.6 mm, 391.7 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base B** below. The joint between the two is the track rail's real seam (finding T-0187), so both become the machine's columns 1 and 2 if they pass |
-| PLA filament, up to about 1 kg | — | owned | A | (412.4 + 391.7) cm³ × 1.24 g/cm³ `[assumed]` = 997 g if printed solid; walls and infill take less. Use the filament the machine will be printed in |
+| PLA filament, up to about 1 kg | — | owned | A | (395.4 + 391.7) cm³ × 1.24 g/cm³ `[assumed]` = 976 g if printed solid; walls and infill take less. Use the filament the machine will be printed in |
 | Two 30 mm pieces of that filament (1.75 mm), cut side by side from one spool | — | owned | A | The **rods**: laid in two tooth gaps, the calipers measure over them. Any two identical round rods 1.5 to 2.0 mm will do `[assumed]` |
 | Calipers that read 0.01 or 0.02 mm, with a depth rod | S-034 | owned, or bought | A, B, C | Already the calipers line of O-003 (C-08). Nothing new to order. Repeatability about ±0.02 mm `[assumed]` |
 | Metric hex key, 2 mm | — | owned | A | In the assembly guide's tool list (`release/guide/ASSEMBLY.md`, "Tools you must own") |
@@ -96,35 +96,17 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
   and the contact seat's frame, 4 mm each. Every other downward face is a bridge between two walls (the cable port's
   top, 60 mm, and the hole tops). That a 6 mm one-sided overhang and a 60 mm bridge print clean in PLA on the stock
   profile with no support is `[assumed]`; steps 1.1, 1.4 and 2.3 are where it shows.
-- **The board base: its deck and the two notches under it.** The deck over the loop's lane is a shelf
-  186 × 43 mm, 21 mm up, held only along its front edge (y 85 to 128, open behind), and above the loop's notch in each
-  side wall the wall hangs 43 mm from one end. Neither prints in the air. Everything else is as the plain base. So:
-  supports on, but only where they are painted, so the slicer chooses nothing. In Bambu Studio's process settings,
-  **Support**: *Enable support* ticked; *Type* **tree(manual)**; *On build plate only* **unticked** (the deck's
-  supports stand on the base's own floor, not on the plate). Then, with the board base selected, open the support
-  painting tool and paint as **enforcer** these three faces and nothing else: the deck's underside (186 × 43 mm,
-  21 mm up, x 15 to 201 and y 85 to 128 in the print file), and the top of the loop's notch in each side wall (3 × 43 mm,
-  21 mm up, x 0 to 3 and x 213 to 216, y 85 to 128; look up into each notch from its end) `[derived: lanes/qa/overhang_scan.py]`.
-  The deck's underside is hidden: the base's own floor lies under it and, behind it, only the trough is open. Two ways
-  to it: the painting tool's **section view**, cut from the back until the plane has passed the back wall and stands
-  just behind the deck's back edge (y 128), then look in from behind; or tilt the camera low from behind and above and
-  look in through the trough, under the deck's back edge `[assumed: not tried; no slicer runs in an agent session]`.
-  Slice and look at the preview: support under the deck and in both notches, and nowhere else: not under the
-  cable ports' 60 mm tops (x 0 to 3 and 213 to 216, 60 mm up), the 4 mm ledges inside the end walls, the pins, the
-  latch arm, the seam saddle or its leaf. If any other support shows, paint that face as **blocker** and slice again.
-  Why not auto: an auto type adds support of its own beside anything painted ("If you select the auto support type
-  and manually paint support areas, both auto support will be generated and manual support will be generated for
-  eligible areas" `[verified: https://wiki.bambulab.com/en/software/bambu-studio/support-painting-update, 2026-12-13]`),
-  and a blocker over the whole right-hand end also covers the right notch, which needs support. A manual type puts
-  support only where painted: tree(manual) will "generate tree supports only on support enforcers"
-  `[verified: https://wiki.bambulab.com/en/software/bambu-studio/support, 2026-12-22]`. This file has not been sliced
-  (no slicer runs in an agent session), so the preview is still the check.
-  The supports under the deck come out through the deck's open back edge into the trough (186 mm wide) and through the notches' open ends, by hand or with long-nose pliers if you own them.
+- **The board base: nothing either.** T-0311 redrew it: the deck over the cable loop is now a plate of its own
+  (`bin_deck_board`), printed flat and screwed on later, and the top of the notch in each side wall rises at 45 degrees.
+  **Leave support off.** It reads as the plain base above, with a wall 18 mm tall across its middle and three posts in
+  front of it `[derived: python3 lanes/qa/overhang_scan.py bin_base_board, 2026-12-22]`. This request does not use the deck
+  plate: do not print it for Part A. A print file fetched before T-0311 merged still has the deck, and its rear pin
+  and sockets sit elsewhere: fetch both files again, from the same `cad` run, so the two bases fit each other.
 - **The end cap base (Part B): nothing** (every other printed piece: `lanes/qa/supports.md`). The striker leaf stands straight up and the stop face is 0.5 mm proud;
   the rest is the same short ledges and bridges as inside the plain base.
 
-Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 19 hours a base if printed solid
-`[assumed: 391.7 and 412.4 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
+Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 18 hours a base if printed solid
+`[assumed: 391.7 and 395.4 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
 
 Names used below. Lay the two bases side by side as they stand in the machine, fronts towards you. **Base A** is the
 board base, on the left: its right-hand face carries the two pins and the latch arm, and the rail tongue with its
@@ -148,8 +130,8 @@ Parts for this chapter: 1 × P- not allocated (`bin_base_board`), 1 × P- not al
 - **Tools:** the printer and its PLA (owned)
 - **Picture:** none needed
 - **Way round:** as the print file has them: do not rotate or flip; the rack's teeth print flat, as in the machine
-- **Do:** In Bambu Studio, print each base alone with the stock 0.20 mm PLA profile, no brim, and supports only as the list above says.
-- **Check:** Both bases come off whole, no corner lifted; the board base's supports come away from the deck and notches, and the pins' and latch arm's undersides are smooth, not drooped or stringy. Record: slicer time and filament, real time, filament brand and colour, and the commit of the `cad` run the files came from (on its Actions page). Pass mark: none (record only).
+- **Do:** In Bambu Studio, print each base alone with the stock 0.20 mm PLA profile, no brim and no supports.
+- **Check:** Both bases come off whole, no corner lifted; the slopes over the notches in the board base's side walls are not curled or ragged, and the pins' and latch arm's undersides are smooth, not drooped or stringy. Record: slicer time and filament, real time, filament brand and colour, and the commit of the `cad` run the files came from (on its Actions page). Pass mark: none (record only).
 - **If not:** Record what failed and where; reprint before going on. A lifted corner, or a droop under a pin or the latch arm, goes to `mech` and `cad` as a print note. If the slicer put support into the leaf's recess, the leaf is likely fused: say so in step 1.2.
 
 ### Step 1.2 · Measure the leaf on each base's seam saddle
@@ -235,7 +217,7 @@ three. The number is about 33 mm `[derived: 10 pitches of 3.1304 mm plus a rod]`
 - **Parts:** none
 - **Tools:** a strap or belt (owned); the pad (a book or block at least 15 mm thick, owned); a sheet of paper
 - **Picture:** none needed
-- **Way round:** the strap runs lengthwise round the top band of the walls only, no lower than 55 mm above the table: on base B's right-hand face the latch arm, pins and rail tongue for the next column stand out up to 12 mm between 3.5 and 48 mm up: the rail tongue's underside slopes from 3.5 mm up at the face to 15.5 mm at its tip, and the pins' tops are at 47.9 `[derived: probe of cad/parts/bin_shell.py PIECES["bin_base"], PIN_YZ, LATCH_Z, SEAM_TONGUE, T-0276]`. Stand the pad flat against base B's right-hand face, its bottom edge no lower than 55 mm up, so the strap bears on the pad and never on that face. Base A's left-hand face is flat (sockets only): the strap may bear on it directly
+- **Way round:** the strap runs lengthwise round the top band of the walls only, no lower than 55 mm above the table: on base B's right-hand face the latch arm, pins and rail tongue for the next column stand out up to 12 mm between 3.5 and 53 mm up: the rail tongue's underside slopes from 3.5 mm up at the face to 15.5 mm at its tip, and the pins' tops are at 47.9 (front) and 52.9 (rear, moved by T-0311) `[derived: cad/parts/bin_shell.py PIN_YZ, PIN_D0, LATCH_Z, SEAM_TONGUE; T-0276, T-0311]`. Stand the pad flat against base B's right-hand face, its bottom edge no lower than 55 mm up, so the strap bears on the pad and never on that face. Base A's left-hand face is flat (sockets only): the strap may bear on it directly
 - **Do:** Pull the strap tight so it presses the two outer end faces towards each other.
 - **Check:** Nothing on base B's right-hand face is touched by the strap or the pad, and the edge of the paper slid along the seam on the front, back and top enters it nowhere: the faces meet. Pass mark: **TH-J2a**.
 - **If not:** Record where the paper enters. If the strap rides down, take it off and press the two outer end faces together with two flat hands above the pins instead, with a helper reading the calipers in step 2.6. Faces that will not meet fail TH-J2a: something stands proud on a face (a pin boss, a seam on the print). Photograph it for `cad`.
