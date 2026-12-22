@@ -3,13 +3,13 @@ id: T-0283
 title: Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/elec/, docs/interfaces/ICD-02-electrical.md, docs/decisions/ADR-0019-wiring-and-protection.md, docs/decisions/ADR-0013-camera-and-pi-placement.md, .github/workflows/, lanes/elec/findings/T-0283.md]
-claimed_by:
+claimed_by: R-20261222-1212-worker-T-0283
 ---
 
 ## Goal
