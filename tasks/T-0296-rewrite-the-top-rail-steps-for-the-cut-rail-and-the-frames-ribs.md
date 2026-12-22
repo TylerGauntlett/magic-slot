@@ -3,7 +3,7 @@ id: T-0296
 title: Rewrite the assembly guide's top rail steps for the cut rail on the frames' ribs and the cap with no socket
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -29,11 +29,11 @@ the rail across, and the top end cap segment has no socket. The guide must say w
 
 ## Acceptance criteria
 
-- [ ] No step or table row in ASSEMBLY.md says the top end cap segment carries a socket or the top rail is one piece.
-- [ ] The top rail steps follow ADR-0027 section 3: the starter's 543 mm piece snaps onto the ribs of the frames at
+- [x] No step or table row in ASSEMBLY.md says the top end cap segment carries a socket or the top rail is one piece.
+- [x] The top rail steps follow ADR-0027 section 3: the starter's 543 mm piece snaps onto the ribs of the frames at
       x 216 and 432 and its tower end goes against the tower socket's stop; each add-on's 216 mm piece snaps onto its
       frame's rib before the frame goes on; each has a Check and an If not.
-- [ ] Every figure carries the tag its source gives (`[assumed]` for the seam step and the socket play); the release
+- [x] Every figure carries the tag its source gives (`[assumed]` for the seam step and the socket play); the release
       checks and `board` pass; finding written.
 
 ## Out of scope
