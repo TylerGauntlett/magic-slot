@@ -1312,11 +1312,18 @@ LOOP_TOP = 21.0               # base frame: the deck's underside and the front o
 # the loop fills everything under it (y 85 to 153, 1 mm below the deck), so no rib, slope or foot can stand there. The plate
 # prints flat, its seats up, lies on the deck wall and on one post behind each screw, and is held down in front of
 # the wall by three M3 x 8 thread-forming screws. (bin x0, x1) of each post and its tab on the plate, then the screw's bin x, y:
-DECK_POSTS = {"pi": ((15.0, 24.0, 19.5, 67.0), (110.0, 120.0, 115.0, 67.0), (191.0, 201.0, 196.0, 67.0)),
-              "board": ((231.0, 239.5, 235.25, 72.0), (286.0, 297.0, 291.5, 72.0), (410.5, 417.0, 413.75, 72.0))}
+DECK_POSTS = {"pi": ((15.0, 24.0, 19.5, 67.0), (140.5, 150.0, 146.0, 67.0), (190.0, 201.0, 195.0, 67.0)),
+              "board": ((231.0, 239.5, 236.5, 72.0), (285.0, 297.0, 292.0, 72.0), (410.5, 417.0, 413.75, 72.0))}
                               # [assumed design value]: clear of the Pi, its USB-C and USB-A plugs, the pump's room and the
                               # board (its body ends at x 407.9); the last one is 6.5 mm wide, 1.95 mm of wall round its pilot
 DECK_POST_Y0 = {"pi": 64.0, "board": 68.0}   # mm the posts' and tabs' front edge [assumed design value]
+DECK_RIB_H = 6.0              # mm the stiffening ribs stand on the plate [assumed design value]: without them the board's deck sags
+                              # half of its 1 mm over the chain under its own load (`lanes/cad/deck_sag.py`)
+DECK_RIBS = {"pi": ((15.0, 201.0, 126.0, 128.0), (140.5, 142.5, 64.0, 128.0), (199.0, 201.0, 64.0, 128.0), (140.5, 201.0, 83.0, 85.0)),
+             "board": ((231.0, 417.0, 126.0, 128.0), (231.0, 233.0, 68.0, 128.0), (285.0, 287.0, 68.0, 128.0),
+                       (343.5, 345.5, 83.0, 128.0), (412.75, 414.75, 75.5, 128.0), (231.0, 417.0, 83.0, 85.0))}
+                              # bin x0, x1, y0, y1: along the rear edge, back from each screw but the Pi's front left one (the Pi's own
+                              # board stiffens that end), and along the deck wall where nothing stands over it
 DECK_SCREW = (3.4, 2.6, 7.0)  # mm clearance in the plate, pilot in the post, pilot depth: an M3 x 8 goes 6 mm in [assumed]
 PI_SHELF = (15.0, 110.0, 64.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 64 leaves the regulator
                                                  # its 54.5 mm in front of it; the Pi's front holes are at y 73.5]
@@ -1404,6 +1411,7 @@ def build_deck(which):
     for xa, xb, xs, ys in DECK_POSTS[which]:
         add.append(box(xa - ox, xb - ox, DECK_POST_Y0[which], DECK_WALL_Y[0] + 0.01, under, DECK_TOP))
         cut.append(_cyl_z(xs - ox, ys, under - 0.01, DECK_TOP + 0.01, DECK_SCREW[0] / 2))
+    add += [box(xa - ox, xb - ox, ya, yb, DECK_TOP - 0.01, DECK_TOP + DECK_RIB_H) for xa, xb, ya, yb in DECK_RIBS[which]]
     rx, ry, cells, on_deck = LEVER_RACKS[which]
     if on_deck:
         add.append(_lever_rack(rx - ox, ry, cells, DECK_TOP))
