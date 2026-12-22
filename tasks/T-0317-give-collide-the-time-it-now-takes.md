@@ -3,7 +3,7 @@ id: T-0317
 title: Give demo's `collide` job the time it now takes, and say what in it grew
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
@@ -30,11 +30,11 @@ no geometry is not held by it, and the finding says which step grew and whether 
 
 ## Acceptance criteria
 
-- [ ] The finding gives each step's time over at least ten recent runs `[measured]` and says what grew and when (the join sweep of
+- [x] The finding gives each step's time over at least ten recent runs `[measured]` and says what grew and when (the join sweep of
       T-0171, the cover sensors' instances of T-0270, or the runner).
-- [ ] The limit is set from those times with stated headroom, and the comment beside it says where the number comes from.
-- [ ] A `collide` cancelled at the limit says so on the pull request, as `cad / build` does since T-0307; it still ends `cancelled`.
-- [ ] If a step can be made faster without dropping a check (a cache, two workers, not sweeping twice), do it or propose it as a
+- [x] The limit is set from those times with stated headroom, and the comment beside it says where the number comes from.
+- [x] A `collide` cancelled at the limit says so on the pull request, as `cad / build` does since T-0307; it still ends `cancelled`.
+- [x] If a step can be made faster without dropping a check (a cache, two workers, not sweeping twice), do it or propose it as a
       task for the owning lane; no check is removed.
 - [ ] `demo` passes on the pull request; finding written with Impacts, Proposed next tasks and Judgment calls.
 
