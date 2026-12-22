@@ -1,6 +1,6 @@
 # ICD-03: Motion — named commands between the service and the firmware
 
-Status: Draft (frozen at G2). **Draft, ready to freeze** (T-0313, 2026-12-22: every frozen-type row of finding T-0154 is closed; T-0299 changes this file only if a variable of section 2 changes) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
+Status: Draft (frozen at G2). **Draft, ready to freeze** (T-0313, 2026-12-22: every frozen-type row of finding T-0154 is closed) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
 
 First drafted by `sys` (T-0023) from finding T-0015, the twin's command set (finding T-0041) and the service state
 machine (`software/service/STATE_MACHINE.md`, finding T-0059). Revised by `fw` in T-0072, which wrote the commands
@@ -115,7 +115,7 @@ one touch's noise and costs about 1.6 s a touch `[derived from assumed: lanes/qa
 | Homed axes | `toolhead.homed_axes` | `xyz` when positions can be trusted. Anything less means `HOME` first: after a restart, after a failed `HOME`, and after the firmware has released the motors on idle. **One exception:** after a probe error (section 3 b) it still reads `xyz` though the lift's frame is shifted; every motion command then answers `E_NOT_HOMED` until `HOME`, so go by that answer |
 | Firmware state | Moonraker `/printer/info`: `ready`, `startup`, `error`, `shutdown` | See section 3 |
 | Cup switch now | `QUERY_PROBE` | "triggered" or "open"; lets the service check the cup is free before a move |
-| Column count | `gcode_macro _CC` variables `wall_columns` and `wall_travel` after `MEASURE_WALL` | 2, 3 or 4, and the travel from the well to where the switch was first read pressed, mm (never short of the trip, at most 0.5 mm past it). `wall_columns` is 0 before a `MEASURE_WALL` since start-up (every firmware restart included) and after the cover loop opens; while 0, every X move is held to the two-column starter (section 1, T-0223) |
+| Column count | `gcode_macro _CC` variables `wall_columns` and `wall_travel` after `MEASURE_WALL` | 2, 3 or 4, and the travel from the well to where the switch was first read pressed, mm (never short of the trip, at most 0.5 mm past it). `wall_columns` is 0, and `wall_travel` with it (T-0299), before a `MEASURE_WALL` since start-up (every firmware restart included) and after the cover loop opens; while 0, every X move is held to the two-column starter (section 1, T-0223) |
 | Cover loop | `gcode_button cover_loop` `state`; `QUERY_BUTTON BUTTON=cover_loop` | `PRESSED` = the loop is open (a lid, a back cover or the end cap off, a column apart), `RELEASED` = closed (ICD-02 section 6) |
 | Wall-end switch | `gcode_button wall_end` `state` | `PRESSED` with the cart's lever on the striker. Only `MEASURE_WALL` acts on it |
 

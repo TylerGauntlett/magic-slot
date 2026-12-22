@@ -3,7 +3,7 @@ id: T-0313
 title: Refuse the photo station's two positions in GOTO_POCKET, in the firmware, the twin and ICD-03 together
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0279]

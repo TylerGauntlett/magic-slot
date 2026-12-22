@@ -73,3 +73,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0045: OP-2's end-to-end line can point at workflow `sim e2e` (job `test` until T-0175 renames it) → see ADR-0023
 - from T-0156: the `fault` attention kind has six causes; `sensor_failed` should name the sensor; `cancelled` may be auto-cleared (ICD-04, T-0150) → see `lanes/app/findings/T-0156.md`
 - from T-0056: ADR-0007 cites the wrong SolidCraft address and can record 'run in CI, not adopted' (in T-0173) → see `lanes/cad/findings/T-0056.md`
+- from T-0074: the full index loaded is 176 MB resident on x86 (peak 300 MB); the 2 GB Pi budget (C-01) is not moved; the Pi figure stays `[assumed]` → see `lanes/vision/findings/T-0074.md`

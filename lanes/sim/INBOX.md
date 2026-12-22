@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0099: `mcu-linux.cfg` gains `COVER=gpio18`, `WALL_END=gpio19`, unused by `machine.cfg`; nothing in the twin changes → see `lanes/fw/findings/T-0099.md`
 - from T-0122: the firmware's path equals `movetime.travel_path(here, to, carrying=pump)`; changing `travel_path` turns `sim-klipper` red; no e2e scenario asserts the rule (T-0195 amended); cad's `PLACE_ERR` 0.75 is not tied by a test to `RULE_SLACK_MM` (proposed) → see `lanes/fw/findings/T-0122.md`
 - from T-0128: T-0131 is workable; add both commands to the twin and empty `AWAITING_TWIN` (its amendment) → see `lanes/fw/findings/T-0128.md`
 - from T-0088: the twin's layout is the decision; no change
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`
 - from T-0298: the twin forgets where the head is when the loop opens (`_open_cover_now` sets `at` to None), though ICD-03 section 4 says the head holds there. → see `lanes/app/findings/T-0298.md`
 - from T-0305: `collide.py` `RUNS_ON` has a `wall_end_lever` entry; → see `lanes/cad/findings/T-0305.md`
+- from T-0313: the twin refuses both ids and `_goto_bare` is gone. → see `lanes/fw/findings/T-0313.md`
