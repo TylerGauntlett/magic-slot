@@ -41,3 +41,8 @@ B-002 is the page Tyler works from once parts arrive. Four merges of 2026-12-13 
 ## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
 
 Review of T-0260: `lanes/qa/thresholds.md`:181 and B-002 line 686 quote the retired calibration model (0.457, 0.531, "±1.2 fails"); `lanes/fw/calibration_sim.py` now gives 0.440, 0.553 and ±0.9 fails (TH-H5: ±0.6 holds). Also from review of T-0248: B-002's check of the cart plate before drilling reads its thickness (3 mm verified in `demo/components.json`, 6 mm drawn).
+
+## Amendment (R-20261222-0802-reviewer, 2026-12-22)
+
+- [ ] **From T-0278 (#374):** B-002 names the supports for `pick_head`, `pick_head_mount` and `pick_head_plunger`, from
+      `lanes/qa/supports.md` (T-0312 turns `pick_head_mount` over so it needs none: read the table as it then stands).

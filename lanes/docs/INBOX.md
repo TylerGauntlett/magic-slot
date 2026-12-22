@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0164: assembly needs ten M2 holes tapped in a 3/32 in flat and three pins pressed → see ADR-0016 Amendment 3
 - from T-0166: a new column's top rail piece and joint frame are placed by hand (T-0172) → see ADR-0027 Amendment 1
 - from T-0087: a wiring chapter from ICD-02 section 8 (W01 to W23, labels by wire ID and socket, trays A, B, C); the promise is now "solder only the switch wires" (up to 20 joints) → see `docs/decisions/ADR-0019-*.md`
 - from T-0167: T-0172 now waits on T-0192 → see `tasks/T-0172-*.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0254: the assembly guide sets each tray switch with a 0.15 mm feeler (not 0.25) and fits the M2 × 8 nose. → see `lanes/cad/findings/T-0254.md`
 - from T-0171: T-0172 (the guide's "add a column") should follow `demo/grow.json`, not ADR-0027's steps 2 and 4: cap off in one piece, last frame off, two bins and clips, frame back on, new frame with its rail piece left end first → see `lanes/demo/findings/T-0171.md`
 - from T-0274: the guide needs the two folds: the first begins 3 mm out of the camera's socket, turning the cable toward the front; → see `lanes/cad/findings/T-0274.md`
+- from T-0278: ASSEMBLY.md's open line on supports (line 79) can close: link `lanes/qa/supports.md` and use the text below. → see `lanes/qa/findings/T-0278.md`

@@ -3,7 +3,7 @@ id: T-0278
 title: Run the overhang scan over every printed piece and write the supports table the print plan needs
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
