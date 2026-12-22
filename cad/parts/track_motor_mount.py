@@ -14,6 +14,12 @@ What it is, in retriever_envelope.py's frame (x from the mast centre, + toward t
                      under the lift plate's lowest reach so the lift comes down past it. The arm lies on the
                      bridge's lug (cart_bridge.py, T-0248) and two M3 go down through it into nuts in the lug
 
+  wall-end web       part of that print (T-0305): a 3 mm wall behind the motor (y 227.1 to 230.1) up to z -2, stiffened by a
+                     rib, with two M2 slots along x and a groove for their nuts
+  wall_end_switch,   the D2F of register row S-015 (cad/bought/d2f.py) on that web, on edge, hinge at the top, lever toward the
+  wall_end_lever     cap; the cap's striker leaf (bin_shell.py STRIKER) trips it 5 mm past the last column. `wall_end()` works
+                     the pair out from the last column to the hard stop, for every switch the sheet allows
+
 Every place comes from lanes/mech/section_check.py block "T-0166" and T-0189 (through retriever_envelope.py as `S`);
 the rack from `_rack.py`. What this file adds is named below with its tag. `check()` proves: the pinion meshes with
 the drawn rack at the stated backlash, the pieces share no volume and stay inside the envelopes retriever_envelope.py
@@ -33,7 +39,7 @@ import _rack as RK                # noqa: E402  the rack, drawn on every base (T
 import retriever_envelope as R    # noqa: E402
 
 S, B = R.S, R.B
-from bought import khk_ss1_20a as KHK, nema17_39 as M  # noqa: E402
+from bought import d2f, khk_ss1_20a as KHK, nema17_39 as M  # noqa: E402
 
 # --- from section_check.py (T-0166, T-0189) --------------------------------------------------------------------
 AXIS_X, AXIS_Y = S.TM_XC, S.TM_Y          # 85.85, 203.62: the motor's and pinion's axis [derived from assumed design values]
@@ -67,6 +73,43 @@ KEY_W = 3.0                           # mm a 2 mm hex key's way, 0.5 a side [ass
 NOTCH = (SET_SCREW_Z - KEY_W / 2, SET_SCREW_Z + KEY_W / 2)   # z -50.5 to -47.5: the notch's floor and roof (only the roof cuts the plate)
 ARM_SCREWS = [(39.5, 205.0), (39.5, 218.0)]   # mm [assumed design value] (x, y) with the mast at 0: mid-lug in x, 13 mm apart
 
+# The wall-end switch's web (T-0305): place and size from ICD-01 section 6 and section_check.py's WE_RD_* (T-0255), its outline
+# in retriever_envelope.py (WE_*). What is added here:
+WE_X = S.WE_RD_DATUM_X                # 93.7: the holes' line, nominal
+WE_HOLE_Z = [S.WE_TOP_Z - d2f.LENGTH / 2 + s * d2f.HOLE_PITCH / 2 for s in (-1, 1)]   # -11.65, -5.15: hinge up, holes centred on the case
+M2_CLEAR, M2_NUT_AF, M2_NUT_T = 2.4, 4.0, 1.6   # mm [assumed] standard sizes, as pick_head.py
+M2_HEAD = (3.8, 2.0)                  # mm ISO 4762 M2 head, across and high [assumed]
+WE_SCREW_L = 10.0                     # mm M2 x 10 (F-008), its head on the case's rear face, its nut (F-009) in the web's groove
+WE_GROOVE = (1.0, M2_NUT_AF + 0.2)    # mm [assumed design value] deep and high: holds each nut from turning behind the motor; 2 mm of web is left
+# Setting it: with the cart in the wall the screws' heads stand 3.1 mm in front of the rear wall and no key gets in, and a
+# window there would open the enclosure (bin_shell.py verify() refuses it). So it is set on the bench, before the cart goes
+# in: measure the cap base's leaf face to its stop face (9.0 drawn) with calipers, take off the 2.5 mm the stop stands past the trip,
+# and slide the switch until it clicks with the lever that far (WE_SET, 6.5) behind the plate's far edge, which is the bumper.
+WE_SET = MOT_X[1] - S.WE_RD_TRIP_X    # 6.5 mm nominal [derived from assumed]
+
+
+
+def wall_end_web():
+    """The web, its head, rib and foot (mast at x = 0), slotted and grooved; joined to the plate by mount()."""
+    x0, x1, z0, z1 = R.WE_X0, R.WE_WEB_X1, PLATE_Z0, S.WE_TOP_Z
+    y0, y1 = R.WE_WEB_Y
+    w = B.box(x0, x1, y0, y1, z0, z1) + B.box(x0, R.WE_HEAD_X1, y0, y1, R.WE_HEAD_Z0, z1)
+    w += B.box(x0, x1, MOT_Y[1] - 1.0, y1, z0, FACE_Z)                         # the foot, as thick as the plate
+    w += B.box(x0, R.WE_RIB[0], y1 - 0.01, R.WE_RIB[1], z0, R.WE_RIB[2])       # the rib, under the case
+    for z in WE_HOLE_Z:
+        for dx in (-S.WE_RD_SLOT, S.WE_RD_SLOT):
+            w -= Pos(WE_X + dx, y0 - 1, z) * Rot(-90, 0, 0) * Cylinder(M2_CLEAR / 2, y1 - y0 + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        w -= B.box(WE_X - S.WE_RD_SLOT, WE_X + S.WE_RD_SLOT, y0 - 1, y1 + 1, z - M2_CLEAR / 2, z + M2_CLEAR / 2)
+        w -= B.box(x0 - 1, R.WE_HEAD_X1 + 1, y0 - 1, y0 + WE_GROOVE[0], z - WE_GROOVE[1] / 2, z + WE_GROOVE[1] / 2)
+    return w
+
+
+def wall_end_switch(dx=0.0, outer=None):
+    """(case, lever) of the wall-end switch with its holes' line dx from nominal in the slots (mast at x = 0). `outer` is how
+    far the lever's outer face stands from the holes' line at its tip A; at rest when not given."""
+    at = Pos(WE_X + dx - d2f.HOLE_Z, S.WE_Y, S.WE_TOP_Z - d2f.LENGTH / 2) * Rot(0, 90, 0)     # hinge end up, lever face toward the cap
+    tip = d2f.FREE_TIP if outer is None else outer - d2f.LEVER_T
+    return at * d2f.body(), at * Pos(*d2f.HINGE) * Rot(0, -d2f._angle(tip), 0) * d2f.lever()
 
 
 def mount():
@@ -83,7 +126,7 @@ def mount():
             at = (AXIS_X + sx * M.HOLE_PITCH / 2, AXIS_Y + sy * M.HOLE_PITCH / 2)
             m -= Pos(*at, PLATE_Z0 - 1) * Cylinder(M3_CLEAR / 2, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
             m -= Pos(*at, PLATE_Z0 - 1) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H + 1, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    return m
+    return m + wall_end_web()
 
 
 def pinion():
@@ -99,8 +142,11 @@ def motor():
 
 
 def in_place(x):
-    """The drawn pieces with the mast at x (the pinion and the printed mount; the motor is the manifest's envelope, dressed)."""
-    return {"track_motor_mount": Pos(x, 0, 0) * mount(), "track_pinion": Pos(x, 0, 0) * pinion()}
+    """The drawn pieces with the mast at x (the pinion, the printed mount and the wall-end switch with its lever at rest; the
+    motor is the manifest's envelope, dressed)."""
+    case, lever = wall_end_switch()
+    return {n: Pos(x, 0, 0) * s for n, s in (("track_motor_mount", mount()), ("track_pinion", pinion()),
+                                             ("wall_end_switch", case), ("wall_end_lever", lever))}
 
 
 CONTACT_MIN = 1.1      # the least transverse contact ratio this file accepts at the drawn axis [assumed: 1.2 is the usual
@@ -150,6 +196,101 @@ def mesh():
     return out
 
 
+def _leaf(bend):
+    """The cap's striker leaf (mast at 0 when the cart is at the trip) bent `bend` at A, as a stack of slices along its height:
+    a cantilever from the cap's floor loaded at A, straight above it (section_check.py, T-0287)."""
+    face = -B.TRIP_U                                             # the cap's joint face from the mast at the trip
+    u0, u1, y0, y1, z0, z1 = B.STRIKER
+    a = S.rd_we_tip_z - z0                                       # 51.05
+    def at(h):
+        return bend * (h * h * (3 * a - h) / (2 * a ** 3) if h <= a else 1 + 1.5 * (h - a) / a)
+    n, out = 57, []
+    for k in range(n):
+        lo, hi = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n
+        front = B.LEAF_RELIEF[0] if (lo + hi) / 2 > B.LEAF_RELIEF[1] else y0
+        out.append((face + u0 + at((lo + hi) / 2 - z0), face + u1 + at((lo + hi) / 2 - z0), front, y1, lo, hi))
+    return out
+
+
+def wall_end():
+    """The wall-end switch against the cap's striker as both are drawn (T-0305). Raises on a failure; returns figures.
+
+    `past` is how far the cart has gone past the trip: -5 at the last pocket column, 0.5 where MEASURE_WALL stops at the
+    latest, 2.5 on the hard stop. All x are from the mast."""
+    eps, out = 1e-3, {}
+    m = mount()
+    motor_body = motor()[0]
+    leaf_x = -B.TRIP_U + B.STRIKER[0]                            # the unbent leaf's face from the mast at the trip
+    assert abs(leaf_x - S.WE_RD_TRIP_X) < 1e-9, "the drawn leaf is not where the switch trips"
+    case, rest = wall_end_switch()
+    bb = case.bounding_box()
+    assert abs(bb.min.Y - R.WE_WEB_Y[1]) < 1e-6, "the case does not lie on the web"
+    assert abs(rest.bounding_box().min.Z - S.rd_we_tip_z) < 0.35, "A is not where ICD-01 section 6 puts it"
+
+    # 1. every setting: case and lever clear of the print, the screws and nuts in their slots, clear of motor and rear wall
+    for dx in (-S.WE_RD_SLOT, 0.0, S.WE_RD_SLOT):
+        c, lv = wall_end_switch(dx)
+        assert B._common(c, m) < eps and B._common(lv, m) < eps, f"the switch set {dx:+} mm shares volume with its mount"
+        assert B._common(c, motor_body) < eps
+        for z in WE_HOLE_Z:
+            shank = Pos(WE_X + dx, R.WE_WEB_Y[1] + d2f.DEPTH, z) * Rot(90, 0, 0) * Cylinder(1.0, WE_SCREW_L, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            seat = R.WE_WEB_Y[0] + WE_GROOVE[0]
+            nut = B.box(WE_X + dx - M2_NUT_AF / 2, WE_X + dx + M2_NUT_AF / 2, seat - M2_NUT_T, seat, z - M2_NUT_AF / 2, z + M2_NUT_AF / 2)
+            head = Pos(WE_X + dx, R.WE_WEB_Y[1] + d2f.DEPTH + M2_HEAD[1], z) * Rot(90, 0, 0) * Cylinder(M2_HEAD[0] / 2, M2_HEAD[1], align=(Align.CENTER, Align.CENTER, Align.MIN))
+            for n, s in (("screw", shank), ("nut", nut), ("head", head)):
+                assert B._common(s, m) < eps, f"the switch's {n} does not fit its slot at {dx:+} mm"
+                assert B._common(s, motor_body) < eps, f"the switch's {n} meets the motor at {dx:+} mm"
+            out["screw_end_to_motor_mm"] = round(shank.distance_to(motor_body), 2)
+            out["screw_past_nut_mm"] = round(seat - M2_NUT_T - shank.bounding_box().min.Y, 2)
+            out["head_to_rear_wall_mm"] = round(B.Y_BACK - head.bounding_box().max.Y, 2)
+    assert out["screw_past_nut_mm"] >= 0.0 and out["screw_end_to_motor_mm"] >= 1.0 and out["head_to_rear_wall_mm"] >= GAP
+    out["web_to_motor_mm"] = round((wall_end_web() & B.box(0, 200, MOT_Y[1] + 0.01, 300, FACE_Z + 0.01, 0)).distance_to(motor_body), 2)
+    assert out["web_to_motor_mm"] >= GAP - 1e-6, "the web is under the passing gap from the motor"
+
+    assert abs((B.STOP_U - B.STRIKER[0] - S.WE_RD_STOP_PAST) - WE_SET) < 1e-9, "the bench setting is not the cap's leaf to stop less the stop's 2.5"
+    out["set_lever_behind_bumper_mm"] = round(WE_SET, 2)
+
+    # 2. the drawn (nominal) switch along the cart's last 7.5 mm. The leaf's face from the mast is leaf_x - past until it bends.
+    lever_rest = d2f.FREE_TIP + d2f.LEVER_T                      # 8.3: the lever's outer face at rest, from the holes' line
+    out["lever_to_leaf_at_last_column_mm"] = round(leaf_x + S.STRIKER_GAP - WE_X - lever_rest, 2)
+    assert out["lever_to_leaf_at_last_column_mm"] > 0, "the lever touches the striker at the last pocket column"
+    met = leaf_x - WE_X - lever_rest                             # the leaf reaches the resting lever this far past the trip (< 0: before it)
+    assert met < 0, "the striker never reaches the lever before the trip"
+    out["lever_met_before_trip_mm"] = round(-met, 2)
+    trip = S.SW_OP                                               # the outer face from the holes' line where the switch trips
+    out["lever_past_trip_at_measure_wall_stop_mm"] = S.MW_STEP   # the unbent leaf: all of the search's last step goes into the lever
+    assert S.MW_STEP <= S.SW_OT, "a search's last step is more than the lever's overtravel"
+    past = S.WE_RD_STOP_PAST                                     # 2.5: the cart's last position
+    bend = past - S.SW_OT                                        # 1.95: what the leaf must bend for the lever to stay in its travel
+    out["leaf_bend_at_hard_stop_mm"] = round(bend, 2)
+    c, pressed = wall_end_switch(outer=trip - S.SW_OT)
+    assert B._common(pressed, c) < 0.5, "the lever is drawn into its case at the hard stop"      # the plunger, drawn unpressed, is all it may meet
+    leaf = [Pos(-past, 0, 0) * B.box(*b) for b in _leaf(bend)]
+    face_at_a = leaf_x - past + bend
+    assert abs(face_at_a - (WE_X + trip - S.SW_OT)) < 1e-9
+    straight = [Pos(-past, 0, 0) * B.box(*b) for b in _leaf(0.0)]
+    out["leaf_to_web_at_hard_stop_mm"] = {k: round(min(s.distance_to(m) for s in ls), 2) for k, ls in (("bent", leaf), ("unbent", straight))}
+    assert min(out["leaf_to_web_at_hard_stop_mm"].values()) >= 0.5, "the striker comes within 0.5 mm of the web"
+    out["leaf_to_case_at_hard_stop_mm"] = round(min(s.distance_to(c) for s in leaf), 2)
+    assert out["leaf_to_case_at_hard_stop_mm"] > 0
+
+    # 3. the switches the sheet allows (OP 5.3, 6.8, 8.3), each set in its slots so it trips where the nominal one does, on a leaf that
+    #    bends `pre` first: is the setting inside the slot, and does the case (5.0 from the holes' line) meet the leaf first?
+    rows = {}
+    for op in (S.SW_OP - S.SW_OP_TOL, S.SW_OP, S.SW_OP + S.SW_OP_TOL):
+        for pre in (0.0, S.we_rd["pre"]):
+            dx = leaf_x + pre - op - WE_X
+            assert abs(dx) <= S.WE_RD_SLOT, f"a switch of OP {op} cannot be set in its slots"
+            row = {}
+            for name, p in (("search", S.MW_STEP), ("stop", past)):
+                b = pre + max(0.0, p - S.SW_OT)
+                near = min(x0 - p for x0, _, _, _, lo, hi in _leaf(b) if hi > S.WE_TOP_Z - d2f.LENGTH)
+                row[name] = round(near - (WE_X + dx + d2f.LEVER_FACE), 2)
+            rows[f"OP {op:.1f}, leaf bent {pre:.2f} at the trip"] = {"set_mm": round(dx, 2), "leaf_to_case_mm": row}
+    out["switch_spread"] = rows
+    return out
+
+
 def check():
     """Raise AssertionError on the first failure; return the figures the finding quotes."""
     eps = 1e-3
@@ -164,7 +305,11 @@ def check():
     assert B._common(Pos(0, 0, 0.05) * m, body) > eps, "the motor's face does not sit on the plate"
     # 2. inside the envelopes retriever_envelope.py sweeps
     env = {n: B.box(*bx) for n, bx in R.CART.items()}
-    assert B._vol(m - env["track motor mount"]) < eps, "the mount is outside its envelope"
+    assert B._vol(m - env["track motor mount"] - env["wall-end web"] - env["wall-end web, head"]) < eps, "the mount is outside its envelopes"
+    for n, s in zip(("wall-end switch", "wall-end lever"), wall_end_switch()):
+        assert B._vol(s - env[n]) < eps, f"the {n} is outside its envelope"
+        assert B._common(s, m) < eps and B._common(s, body) < eps, f"the {n} meets the mount or the motor"
+    out["wall_end"] = wall_end()
     assert B._vol(g - env["track pinion"]) < eps and B._vol(shaft - env["track pinion"]) < eps, "the pinion or shaft is outside its envelope"
     assert B._vol(body - env["track motor"] - env["track pinion"]) < eps, "the motor is outside its envelopes"
     # 3. clear of the rest of the cart, of the lift at its lowest pick and of the rack's curb
@@ -195,9 +340,10 @@ def check():
 
 
 def build():
-    """The mount in print orientation: upside down, the face's plane (z -42, flat across plate and arm) on the bed; the
-    counterbores open upward, so nothing overhangs."""
-    m = Rot(180, 0, 0) * mount()
+    """The mount in print orientation: as it stands in the machine, the plate's underside (z -50) on the bed, so the
+    wall-end web grows straight up (T-0305; it was printed face down before). The four counterbores and the key's notch open
+    onto the bed: rings 1.55 mm wide and a 3 mm bridge print bare (lanes/qa/supports.md)."""
+    m = mount()
     lo = m.bounding_box().min
     return Pos(-lo.X, -lo.Y, -lo.Z) * m
 

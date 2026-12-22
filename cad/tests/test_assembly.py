@@ -141,8 +141,8 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     inst = {i["id"]: i for i in manifest["instances"]}
     rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
     drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
-    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 34   # 24 + the track drive (T-0190); the drop bracket
-    # became the bridge's seven pieces and the reach motor mount two (T-0248)
+    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 38   # 24 + the track drive (T-0190); the drop bracket
+    # became the bridge's seven pieces and the reach motor mount two (T-0248); the wall-end web's two, switch and lever (T-0305)
     for piece in assembly.BRIDGE:                                # the bridge and the mount are drawn parts, in the manifest
         assert inst[piece]['part'] == piece and manifest['parts'][piece]['fidelity'] == 'designed'
     for env, group, bx in drawn:

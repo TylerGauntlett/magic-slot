@@ -254,6 +254,9 @@ RETRIEVER = {
     "track motor": ("track_motor", "bought", "17HS15-1504S1 riding the cart, shaft down, under the rear pocket row beyond the reach motor; "
                                              "turns the pinion on the rack in the bases (ADR-0027 Amendment 1, ICD-01 section 6)"),
     "track pinion": (None, None, None), "track motor mount": (None, None, None),
+    # the wall-end switch behind the track motor and the web that carries it (T-0305), drawn by the same file (TRACK below)
+    "wall-end web": (None, None, None), "wall-end web, head": (None, None, None),
+    "wall-end switch": (None, None, None), "wall-end lever": (None, None, None),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 # The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
@@ -292,9 +295,14 @@ REACH = {
 TRACK = {
     "track_motor_mount": ("track_motor_mount", "printed", "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, "
                                                           "four M3 from below in counterbores, and an arm onto the cart bridge's lug "
-                                                          "and against its cap-side face, two M3 down through it into nuts in the lug"),
+                                                          "and against its cap-side face, two M3 down through it into nuts in the lug; behind the "
+                                                          "motor a slotted web carries the wall-end switch (T-0305)"),
     "track_pinion": ("track_pinion", "bought", "KHK SS1-20A, module 1, 20 teeth, on the track motor's shaft, hub up; meshes with the rack "
                                                "in every base at 0.45 mm of backlash (axis y 203.62, ICD-01 section 6)"),
+    "wall_end_switch": ("wall_end_switch", "bought", "wall-end switch: a D2F-01FL on edge behind the track motor, two M2 x 10 through its web's slots; "
+                                                     "the end cap's striker leaf trips it 5 mm past the last column, and the travel is the "
+                                                     "column count (ICD-01 section 6, T-0305)"),
+    "wall_end_lever": ("wall_end_lever", "bought", "the wall-end switch's hinge lever, toward the cap, drawn at rest"),
 }
 # The cart bridge and the reach motor mount (ADR-0016 Amendment 3 C7, T-0248): piece -> (manifest part, kind, group, note).
 BRIDGE = {
@@ -430,7 +438,7 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
 def _track(mount_bx, parts, instances, solids):
     """The drawn track drive (T-0190) where the envelope "track motor mount" stands: the mast at its x less the arm's start."""
     import track_motor_mount as TM
-    from bought import _model, khk_ss1_20a as KHK, rotation_distance
+    from bought import _model, d2f, khk_ss1_20a as KHK, rotation_distance
     from build123d import Pos
     x = mount_bx[0] - TM.ARM_X0
     for piece, placed in TM.in_place(x).items():
@@ -449,6 +457,11 @@ def _track(mount_bx, parts, instances, solids):
                                        "tag": "[assumed] the page's convention, the same as the track motor's shaft it is on"},
                              "through_mm": [_r(x + TM.AXIS_X), _r(TM.AXIS_Y), 0.0],
                              "source": "simulation/klipper/config/machine.cfg [stepper_x] rotation_distance"}
+        elif piece == "wall_end_switch":
+            parts[name]["model"] = _model("Omron D2F-01FL micro switch, hinge lever", "d2f", "S-015", d2f.EVIDENCE, d2f.ENVELOPE, d2f.COLOUR)
+        elif piece == "wall_end_lever":
+            parts[name]["model"] = _model("Omron D2F-01FL: its hinge lever", "d2f", "S-015", d2f.EVIDENCE,
+                                          (d2f.LEVER_L, d2f.LEVER_W, d2f.LEVER_T), d2f.LEVER_COLOUR)
         instances.append(inst)
 
 

@@ -71,7 +71,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `reach_motor_mount` | 36.2 × 29.7 × 22.5 | yes | 42 | 4 | 1 | — | — | no supports |
 | `sample_tray` (toolchain sample) | 70.0 × 95.0 × 30.0 | yes | 0 | — | — | — | — | no supports |
 | `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 790 | 26 | 6 | — | — | no supports |
-| `track_motor_mount` | 74.5 × 42.3 × 8.0 | yes | 0 | — | — | — | — | no supports |
+| `track_motor_mount` | 74.5 × 51.6 × 48.0 | yes | 190 | 8 | 3 | — | — | no supports |
 
 46 pieces: 39 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
 

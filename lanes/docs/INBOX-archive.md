@@ -64,3 +64,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0168: one more printed piece, the beam root block (27.7 cm³, PLA; number to be allocated by cad's T-0202) → see `lanes/cad/findings/T-0168.md`
 - from T-0139: ADR-0012 starts your shell-piece IDs at P-012, which cad's mast cap also uses; wait for cad's allocation (T-0202); the README no longer says Tyler "approves orders" → see `lanes/sys/findings/T-0139.md`
 - from T-0187: `ASSEMBLY.md` and `STYLE.md` still list eight `bin_key` and the key step (T-0206) → see `lanes/cad/findings/T-0187.md`
+- from T-0108: text for SETUP chapter 6 on the card data (T-0207) → see `lanes/vision/findings/T-0108.md`
