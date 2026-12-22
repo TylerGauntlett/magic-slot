@@ -1577,3 +1577,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1553** | With the head down at one of these two ids (T-0313) | `E_UNKNOWN_POCKET`: the id is wrong whatever the head does | `E_HEAD_DOWN` first, as for a real pocket | Move one block in `_GOTO` and one line in the twin |
 | **C-1554** | `SET_POCKET_OFFSET` for the camera bay (1), which nothing now reaches (T-0313) | Still accepted: it moves nothing | Refuse it too | One condition in each of the two |
 | **C-1555** | Mark ICD-03 ready to freeze (T-0313) | Yes: T-0293 held it back for this task alone, and the one frozen-type row left in finding T-0154 (`homed_axes` after a probe error) is one sentence, added here | Leave the mark to a later task | One status line |
+| **C-1556** | The ADR's order or the drawing (T-0310) | Amend the ADR to the order the drawn parts allow | Redraw the frame now so it never comes off; better to use, but it touches the frame's stiffness, wires, kit list and guide | The redraw is proposed; two steps of the amendment change |
+| **C-1557** | Where the last frame waits (T-0310) | On the lid beside it, wires connected | On the table, wires unplugged or peeled off | Two poses in `demo/grow.json` |
+| **C-1558** | The prop when adding a column (T-0310) | Used, the starter's own | Hold the bin by hand while clipping it | One sentence |
+| **C-1559** | Undoing the rail's snap when the wall grows (T-0310) | Accepted, at most twice in the machine's life | A screw or a removable pin at each frame | Part of the snap's redraw |
