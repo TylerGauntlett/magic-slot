@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0041: a camera check in transit sees the *lower* card of a pair, so it flags a double whenever the two printings differ and misses it when they match. → see `lanes/sim/findings/T-0041.md`
-- from T-0050: nothing changes in ADR-0006's choice. → see `lanes/sys/findings/T-0050.md`
 - from T-0051: B-004 records the worst curl of a card lying on a table, against ADR-0006's ±2.5 mm allowance. → see `lanes/mech/findings/T-0051.md`
 - from T-0053: ADR-0006 is unchanged except "on the lift carriage" becomes "fixed station". → see `lanes/elec/findings/T-0053.md`
 - from T-0018: ICD-06 output must be a Scryfall card `id` (or none) plus a confidence; failures are logged too; recognition targets the Default Cards set only → see `docs/interfaces/ICD-05-catalog-schema.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0274: the pale ribbon hangs about 17 mm over bay 1's floor (Z 20), x 48.5 to 64.5, instead of lying on it. → see `lanes/cad/findings/T-0274.md`
 - from T-0278: B-001's card rest `photo_station_frame` has the 0.01 mm skin over the card's mouth. → see `lanes/qa/findings/T-0278.md`
 - from the synthesizer (R-20261222-1112-synthesizer), review of T-0274 (proposed): the camera's pale ribbon now stands 17 mm above bay 1's floor (ADR-0013 Amendment 3), no longer on it; decide whether it is blackened or covered against ICD-06 section 1a, and fold it into the earlier T-0269 line above → see `lanes/cad/findings/T-0274.md`
+- from T-0312: B-001's card rest `photo_station_frame` has an open mouth now; → see `lanes/cad/findings/T-0312.md`

@@ -1,4 +1,13 @@
 {
+  "bridge_ladder": {
+    "size_mm": [
+      84.0,
+      33.0,
+      9.2
+    ],
+    "stl_sha256": "73b3636e55353ad277468bb27d6903b1d43db6fe141a2718a1064b454246785f",
+    "volume_mm3": 5456.4
+  },
   "fit_pins": {
     "size_mm": [
       56.0,
@@ -16,6 +25,15 @@
     ],
     "stl_sha256": "97ba400d33ae4bde4229377bb14f8894e51fe0670f84c613f461b2d65a65c5a8",
     "volume_mm3": 8473.21
+  },
+  "ledge_ladder": {
+    "size_mm": [
+      58.5,
+      22.0,
+      12.0
+    ],
+    "stl_sha256": "c935e234c36fe347f3b023f82a5854819e3edd23dfeca01526ee267a3b7e796e",
+    "volume_mm3": 4670.63
   },
   "mesh_jig": {
     "size_mm": [

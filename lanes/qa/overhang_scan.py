@@ -54,10 +54,7 @@ BARE = [(("bin_base", "bin_base_board", "bin_base_pi"), (215, 227), (155, 159), 
          "the seam saddle's leaf, a spring that a support would fuse to its recess; B-006 TH-J2g reads whether it prints")]
 
 # Pieces a redraw (or another way up) would free of supports, and how. Read only while the piece still needs support.
-REDRAW = {
-    "pick_head_mount": "printed with its wide face up in the air; turned over it stands on that face and needs none",
-    "photo_station_frame": "a 0.01 mm skin closes the card's mouth: a drawing slip; without it there is nothing to support",
-}
+REDRAW = {}          # none today: T-0311 redrew four pieces, T-0312 put the last two right
 
 # What to know when the piece is printed with its supports as drawn.
 NOTES = {
@@ -66,7 +63,8 @@ NOTES = {
     "bin_shell_io": "the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit",
     "bin_tower_top": "the inner corner of the top rail's socket, outside its gusset, over the open well",
     "cart_bridge": "the shelf and the tongue, as its own print note says",
-    "mast_cap": "the backstop tongue's front face, 15 mm out from the body, which carries nothing",
+    "mast_cap": "the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot "
+                "with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare",
     "pick_head": "the thin flange between the walls, 9 mm up",
     "pick_head_plunger": "the feet of the two post legs start 3.3 mm above the plate; two edges under the hub",
 }
@@ -341,11 +339,12 @@ def table(results):
            "## The limits", "",
            "| Limit | Value | Tag | What settles it |", "| --- | --- | --- | --- |",
            f"| Angle: a face tilted further than this from upright is an overhang | {LIMIT_DEG:.0f}° | `[assumed]` the usual FDM rule | "
-           "No bench request prints a graded slope yet |",
-           "| Bridge: plastic under both ends | 60 mm | `[assumed]` | B-006 step 1.1: the cable port's 60 mm top on both bases |",
-           "| One-sided: plastic under one end only | 6 mm | `[assumed]` | B-006 steps 1.1 and 2.3: the bases' pins and latch arm |", "",
-           "B-003 (the tolerance coupon) prints with no supports but has no bridge or overhang on it, so it settles none of these as",
-           "drawn; a coupon with graded bridges, shelves and slopes is proposed to `cad` (finding T-0278).", "",
+           "B-003 step 25: the slopes of TC-09 |",
+           "| Bridge: plastic under both ends | 60 mm | `[assumed]` | B-003 step 23: the bars of TC-08; then B-006 step 1.1, the cable port's 60 mm top on both bases |",
+           "| One-sided: plastic under one end only | 6 mm | `[assumed]` | B-003 step 24: the shelves of TC-09; then B-006 steps 1.1 and 2.3, the bases' pins and latch arm |", "",
+           "B-003's two ladders (T-0312) are graded across all three limits and small (10 cm³ together), so they come first. When Tyler's",
+           "readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the shelf reading + 0.25 (the scan's grid) and",
+           "`LIMIT_DEG` to the slope reading, then run `--write`: the tables below follow.", "",
            "## The pieces", "",
            "\"Relies on\" is the widest bridge and the longest one-sided reach that must print bare for the verdict to hold, outside the faces that get support.",
            "\"Air under that\" is the open space below those faces: the most a support could fill, so what it costs in plastic and time.", "",

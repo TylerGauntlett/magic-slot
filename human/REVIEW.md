@@ -317,6 +317,15 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1499** | Whose plain nut (T-0290) | Pololu 2688, $9.95: a US seller already in the parts list, stock shown, threaded flange so no nuts to capture | A cheaper unbranded one (about $1 to $4) from a European or marketplace seller | One register row; plain 3.5 mm holes would need another fastening |
 | **C-1500** | How the nut is held (T-0290) | Four screws up from under the arm | Screws from above into captive nuts, after drilling out the flange's threads | Reprint the arm |
 | **C-1501** | Drag on the lift carriage (T-0290) | 1.0 N `[assumed]`, with the figure that breaks it printed | Wait for the bench | Weight on the lift plate if TH-H7 fails |
+| **C-1502** | Where the text and the code disagreed (Restore, step 5's tries) (T-0293) | Correct the ICD to what runs, and propose the code changes to their owners | Keep the ICD's intent and mark the code wrong, leaving the test red or loose | A few sentences and one test row each, when the code changes |
+| **C-1503** | Whether a part run keeps the wall's *r* (T-0293) | Yes, proposed to `app`, with a limit that notices a changed cup | Leave it as it is: it holds the bar | None now; the ICD states today's behaviour |
+| **C-1504** | Where `--compare` runs in CI (T-0293) | Inside `sim twin`, from `test_icd.py` | A step of its own in the `service` workflow | Move one test |
+| **C-1505** | How the `HOME` case meets Klipper (T-0293) | Run Klipper's own `homing.py` on a simulated switch, since batch mode has no switches and skips this very check | A batch-mode stream, which would pass whatever the switch did | Delete one check |
+| **C-1506** | Mark ICD-03 ready to freeze (T-0293) | Not yet: T-0313 is open | Mark ready with it as a follow-up | One status line |
+| **C-1507** | How the overhang test joins B-003 (T-0312) | Two small prints on the same plate; the rack mesh pieces come off if the slicer says over two hours | A bench request of its own | Move three steps to a new page |
+| **C-1508** | What counts as a rung that passes (T-0312) | No loose strand and at most 0.5 mm of droop | Looks alone, or a tighter 0.2 mm | One number in B-003 |
+| **C-1509** | How wide the test bars are (T-0312) | 3 mm, like the bases' walls over the cable ports | A wide ceiling as well, which may bridge differently and which this does not measure | One more bar and a reprint of 5 cm³ |
+| **C-1510** | The mast cap's hanging prong (T-0312) | Left as drawn, with a support and a true comment | Redraw it now, which changes a part mech sized | The proposed task |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
