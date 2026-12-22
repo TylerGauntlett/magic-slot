@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0135 (merged while T-0215 is in progress): `meta/order_point.py`'s OP-6 reason ("the sweep moves the retriever's envelope boxes… imports retriever_envelope") is now false: the sweep moves the drawn parts and still imports `retriever_envelope` to cut them. OP-6 is still not met: seven accepted conflicts in `ACCEPTED`. Read it from `ACCEPTED` being empty and, once T-0222 lands, from `collide.json`'s counts → see `lanes/demo/findings/T-0135.md`
 - from T-0181: B-001 step 11's CLI exits 1 if any photo could not be read → see `lanes/vision/findings/T-0181.md`
 - from T-0215 (own lane, review): merged partly met; the proving run with the merged script is T-0225 → see `lanes/qa/findings/T-0215.md`
 - from T-0161 (own lane, review): merged; B-006 is T-0230; T-0164's carriage lift and idler-pin hold and T-0165's TH-Y7 restatement are still outside B-002 (proposed, small) → see `lanes/qa/findings/T-0161.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0266: T-0277 lists the same rows from the bench page's side. → see `lanes/bom/findings/T-0266.md`
 - from T-0253: B-005's two shelf coupons gain a 4.7 mm lead-in (35 mm³) under the floor's left edge at y 178 to 182; → see `lanes/cad/findings/T-0253.md`
 - from T-0192: `bin_base` and `bin_base_board` did not change: prints made for B-006 stay current. → see `lanes/cad/findings/T-0192.md`
+- from T-0254: B-002's hinge question (`SW_HINGE_IN`, `SW_HINGE_UP`) now has a drawn value to confirm: 1.25 over the case's lever face, 1.16 in from its hinge end. → see `lanes/cad/findings/T-0254.md`

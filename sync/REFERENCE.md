@@ -10,7 +10,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   Q-008. Remote access off the MVP (ADR-0011). Which document wins: ADR-0021 (Tyler > bench > ICD > owning lane's
   newest ADR > the rest); a part's position is stated once, in cad's manifest.
 - **CAD:** build123d 0.13.0 (ADR-0004); CI rejects a part over 250 mm, drift from the lock, an unlisted part file.
-  `cad / build` takes 11 to 15 minutes in CI (limit 25).
+  `cad / build` takes 11 to 15 minutes in CI (limit 25). **The wall as units (T-0192):** every instance has a `unit` (starter, add-on, cap); `unit_errors()` in `--check` holds R15. Both D2F seats as the datasheet reads (T-0254; `cad/tests/test_d2f_seats.py`).
 - **Form:** ADR-0015, ADR-0018 + Amendments 1 and 2, ADR-0025. **Joint frames (T-0251): `bin_frame` (P-031) at x 216, 432, 648, a tab down a slot in each top bin's lintel (`SLOT_X` 2 to 10.2, `SLOT_Y` 10.4 to 14.4, in every bin); lids and backs 195.6 mm (`bin_lid_first` 205.8, `bin_back_first` 205.6); heaviest lid 316 g, 8.6 N (`lanes/mech/cover_check.py`). The tab has no play backward (T-0252).** Drawn wall 850 × 247 × 275 at three columns; widths
   634 / 850 / 1,066; end cap 82 mm with rack stub, leaf and stop (T-0191, `bin_shell.py` `cap_fit()`). **Top rail (T-0252): cut 543 + 216 mm per add-on column on each frame's rib (`top_rail_pieces()`, `frame_rib()`); the cap has no socket; the tower socket stands `SOCKET_Y_PLAY` off the rail. Lift stop (T-0253): `bin_tower_stop` (P-032) in the tower lid, two M3 × 8; Z home lead-ins 4.7 mm (`ZH_FAR`), walked by `cad/tests/test_zhome_line.py`; ICD-01 section 5 still says 3.1 (T-0297).**
 - **ICD-01 and the lift's home:** `docs/interfaces/ICD-01-*.md` sections 4 to 6, `lanes/mech/lift_tolerance.py`,
@@ -64,7 +64,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   service. One floor rule, ICD-05 3.11 and `Machine.floor_from` (T-0265; the creeping reference T-0268). **A re-verify matches its readings to the pocket's cards as a whole at the floor (`_rematch`, `assign`, `_decided`,
   T-0280; correction reason `rematch`, ICD-05 3.3 / 3.4); wrong settles at 50 % wrong guesses fell from 1.15 to 0.03 a
   run `[reviewer's measurement, seeds 0 to 39]`: a re-verify stopped by a jam or a restart still settles its card in
-  flight through `_log_found` (T-0291, priority 1, after T-0281). `soak_report.py physical --seeds N`.** `MotionError.detail` is new (T-0264); the service matches codes, not texts. **T-0261: ICD-04 has no open decision (2e decklists, 2f photos, calibration surface, `covers.closed`); `STATE_MACHINE.md` section 12 (cover loop) is written, not built (T-0298). T-0281: a held card is set down on a scratch pocket for a lost count (`count_lost_held`); `motion.timeout_s` gives the count 150 s.**
+  flight through `_log_found` (T-0291, priority 1, after T-0281). `soak_report.py physical --seeds N`.** `MotionError.detail` is new (T-0264); the service matches codes, not texts. **T-0261: ICD-04 has no open decision (2e decklists, 2f photos, calibration surface, `covers.closed`); `STATE_MACHINE.md` section 12 (cover loop) is written, not built (T-0298). T-0281: a held card is set down on a scratch pocket for a lost count (`count_lost_held`); `motion.timeout_s` gives the count 150 s.** **T-0268:** a kept floor is held against `floor_top_z`. **T-0291:** a stopped re-verify settles nothing (`reverify_stopped`, `service_reverify`); resuming it is T-0306.
 - **Recognition:** index release `index-20261204` (102,848 faces); 0 confident and wrong on 1,500 photos, 52.4 % to
   review (T-0185); no audit gate or schedule (T-0238); **ICD-06 section 5 states where the index and guide pages live on the Pi
   (`~/card-catalog/index/`, `guide/`), the pin and checksums (T-0258); no service code reads them yet and the section
@@ -86,10 +86,10 @@ Figures live in the files named here; read the file, do not copy from this page.
 - **Blueprint:** 150 instances (re-read from `demo/cad_positions.json`). A PR that moves a cad part must
   run `python3 demo/cad_sync.py`. **A change to `build_shell()` changes a coupon: run `cad/build.py --parts cad/coupons …
   --lock cad/coupons/manifest.lock.json` too (#327 was red on it).** A new cover piece kind needs a `COVER_OFF` entry. Page tests in `demo/tests`
-  (`DEMO_BROWSER_REQUIRED=1`; `npm ci --prefix demo` first). Never commit PNGs.
+  (`DEMO_BROWSER_REQUIRED=1`; `npm ci --prefix demo` first). Never commit PNGs. The page is 2.96 MB of a 3.0 MB budget (ADR-0026 decision 6; `PAGE_MAX_BYTES` in `demo/build.py`); T-0270 decides it.
 - **Collision sweep:** `simulation/blueprint/collide.py`; `ACCEPTED` has one line (owner T-0290). The job fails on
   any other conflict AND on a listed one that stops happening. Wires and tubes are not swept; a riding component
-  left out of `moving()` fails no test (T-0222). `demo/cad_positions.json` lists four false station conflicts (T-0271).
+  left out of `moving()` fails no test (T-0222). `demo/cad_positions.json` lists four false station conflicts (T-0271). The page's conflict list is a copy of `ACCEPTED` (`demo/cad_sync.py`, T-0271): whoever edits `ACCEPTED` re-runs `cad_sync.py`.
 - **End-to-end suite:** workflow `sim e2e` builds Klipper; `replay.py` patches `GCodeDispatch._respond_error` and
   `gcode_button` at run time and compares each refusal's text from a `; text:` comment (T-0264). Every stream
   starts `HOME` then `MEASURE_WALL`. A new firmware parameter must be read as `params.X` in its macro.

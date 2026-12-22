@@ -3,13 +3,13 @@ id: T-0270
 title: Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
 lane: cad
 phase: F1
-status: review
-priority: 2
+status: claimed
+priority: 1
 model: opus
 depends_on: [T-0275]
 needs: none
 outputs: [cad/, demo/cad_positions.json, demo/components.json, lanes/cad/findings/T-0270.md]
-claimed_by: R-20261214-1542-worker-T-0270
+claimed_by: R-20261222-0540-worker-T-0270
 ---
 
 ## Goal
@@ -50,3 +50,26 @@ Two merges since the last amendment:
 - T-0251 (#327) drew the joint frames; lids are 195.6 mm (205.8 in the first column) and each top bin's lintel has two hook slots (x 2 to 10.2 and 205.8 to 214, y 10.4 to 14.4). Review placed this task's seats on the merged tree: the lid pocket at x0 + 179 and the reed at x0 + 176 are on material, the back reed at 108. **The lid reed sits at y 8 and the hook slot starts at y 10.4: a wire leaving the lintel toward the seam has about 1 mm to spare.** Route the reed wire clear of the slots.
 - T-0272 (#330) sized the channels (ICD-02 section 6, "Channels"): 3.0 × 1.5 mm a run, the joint frame's post 4.2 × 1.5 mm.
 - [ ] The cover loop's channels are drawn at ICD-02's sizes, in the frame's post and strut too, and a check asserts each drawn channel is at least n × 1.2 + 0.6 mm wide for the n wires `cable_runs.py` puts in it (elec restates the post's count in T-0289: read it from the script, not from this text).
+
+## Amendment (rework, R-20261222-0332-reviewer, 2026-12-22)
+
+Review of #361 (closed; branch `task/T-0270`, head b7984036). The drawing itself reads right and `cad / build`, `collide` and
+`cad-positions` were green there: **start from that branch (merge `main`, keep its commits), do not redraw.** Two things stop it:
+
+- [ ] **`demo` / `build` is green.** It failed at "the page is 3022898 bytes, over the 3000000 budget (ADR-0026 decision 6)"
+  (job 151824641567). `main` is already at 2.96 MB, so the merge will be a little further over. Decide it yourself
+  (ADR-0014) and record the call: make the new meshes smaller (the reed's end chamfer, the seats' and channels' facets), or
+  make room elsewhere in the page, or amend ADR-0026 decision 6 with a reason and change `PAGE_MAX_BYTES` in
+  `demo/build.py` with it. Leave room for the tasks queued behind this one (T-0274, T-0305, T-0171), and say in the finding
+  what the page weighs after.
+- [ ] **`main` is merged and the geometry lock regenerated.** T-0254 (#359) and this task both change `bin_shell_io`, so neither
+  side's hash in `cad/manifest.lock.json` is right: run `python3 cad/build.py --update-lock`, then `demo/cad_sync.py`. In
+  `cad/assembly.py` keep `REED_BOM` and `main`'s M2 × 8 nose text (`NOSE_BOM` and the comment above the trays' noses).
+
+Accepted in review, so not to be redone: the back reed's printed holder and the base channels as child tasks (the reviewer creates
+them at the merge), the channels on the seam, and the well room carved round the tower reed's boss. Tick the
+acceptance boxes above that are met.
+
+## Amendment (R-20261222-0510-synth, 2026-12-22)
+
+- Priority raised to 1: `main`'s page is 2.96 MB of ADR-0026 decision 6's 3.0, so T-0274, T-0305, T-0171 and T-0218 can fail `demo` / `build` the same way until this task's first rework box decides the budget. The two child tasks (the back reed's printed holder, the loop's channels in the bases) are created at its merge.

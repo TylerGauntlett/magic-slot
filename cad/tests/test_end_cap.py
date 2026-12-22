@@ -33,7 +33,7 @@ def test_the_cap_checks_pass_and_report(wall):
     at, kind = wall
     out = B._cap_checks(at, kind)
     assert out["cap_stub_teeth"] == 22 and abs(out["cap_stub_mm"] - 68.87) < 0.01
-    assert abs(out["cap_leaf_face_into_cap_mm"] - 69.8) < 1e-6 and abs(out["cap_stop_face_x"] - 726.5) < 1e-6
+    assert abs(out["cap_leaf_face_into_cap_mm"] - 69.5) < 1e-6 and abs(out["cap_stop_face_x"] - 726.5) < 1e-6   # leaf face 69.5 for the read lever (T-0255, T-0254)
 
 
 @pytest.mark.parametrize("broken, message", [

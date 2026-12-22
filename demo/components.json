@@ -2,7 +2,7 @@
  "about": "Every bought and electrical part of the 3 x 2 wall, one entry per instance, with where the blueprint draws it (T-0103, ADR-0022). Printed parts are cad's and are not listed here. Where cad places a part (cad/assembly.py's manifest, or the retriever's envelopes in cad/parts/retriever_envelope.py), this file only names cad's box and how the part sits in it, and build.py takes the position from demo/cad_positions.json (T-0110); every other position is stated here and nowhere else. Nothing here chooses a part or designs a mount: a 'concept' entry is this lane's placeholder until the lane named in 'replaced_by' decides.",
  "frame": {
   "units": "mm, degrees",
-  "origin": "cad's wall frame (cad/assembly.py, ICD-01's bin frame as drawn): X along the wall from the first bin's left edge (the lift tower is X -120 to 0, the end cap 648 to 698); Y from the front of the pocket block toward the back (the front face is Y -3 to 0, the back panel 241 to 244: 247 deep); Z up from the underside of the bottom bins (the base module is Z -70 to 0, the lid's underside is Z 200).",
+  "origin": "cad's wall frame (cad/assembly.py, ICD-01's bin frame as drawn): X along the wall from the first bin's left edge (the lift tower is X -120 to 0, the end cap 648 to 730 since T-0191: 82 mm, the wall 850 mm at three columns); Y from the front of the pocket block toward the back (the front face is Y -3 to 0, the back panel 241 to 244: 247 deep); Z up from the underside of the bottom bins (the base module is Z -70 to 0, the lid's underside is Z 200).",
   "position_mm": "centre of the envelope, with the retriever at cad's reference pose: parked in the well on level 0 (mast X -37), head at the home end of the beam (cup Y 155.5), lift at travel height (beam underside Z 83.1, cup lip 43.1). Null for a part placed by cad: build.py works it out from demo/cad_positions.json (see 'cad').",
   "size_mm": "box: X, Y, Z extent before rotation. cyl: diameter, diameter, length, axis along Z before rotation. null: cad's extent along that axis.",
   "rotation_deg": "about machine X, Y, Z. Only one axis is non-zero per part.",
@@ -10,6 +10,7 @@
   "fidelity": "concept = placed by the demo lane, or from a cad placeholder; designed = its place is drawn in cad/ and checked in CI (a manifest instance cad calls designed, or a retriever envelope, which cad's verify() and the collision sweep check); proven = a bench result confirms it. Worked out at build time for a part with a 'cad' reference; every other part is concept until a bench result.",
   "bom_id": "the part's S- id. Whether that id is a row of release/bom/bom.csv is worked out at build time (listed / allocated but no row / no id) and shown on the page, so this file does not go stale when bom adds a row.",
   "outside": "true for the two parts that sit outside the enclosure; every other fixed part must lie inside it (checked).",
+  "assumes_from": "the twin's values (simulation/twin/params.py) these positions were worked out from; build.py --check fails when one moves. 'endcap' is the twin's ENCLOSURE_ENDCAP_MM (50 until sim follows cad), not the drawn cap (82 mm, cad's cap0): every position here takes the cap from cad, and the page's text takes the cap, the wall's length and the rail pieces from cad (build.py drawn_wall(), T-0271).",
   "assumes": {
    "pitch_x": 72.0,
    "pitch_y": 97.0,
@@ -40,7 +41,7 @@
   {
    "id": "track-rail",
    "bom_id": "S-023",
-   "name": "Track rail: 2020 V-slot, 800 mm",
+   "name": "Track rail: 2020 V-slot, the starter's 543 mm piece",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
@@ -49,7 +50,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 800 mm (ADR-0016 Amendment 2, B4; drawn by T-0147): x -111 to 689, 6 mm from each end wall, a length also sold pre-cut (finding T-0077); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "size_tag": "[assumed] cut per column (ADR-0027, drawn by T-0252): this is the starter's 543 mm piece, x -111 to 432, from the stop in the tower base; each add-on column adds its own 216 mm piece (cad's track_rail_addon), so at three columns the rail ends at the end cap's inside face, x 648; 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -59,7 +60,7 @@
    "connects_to": [],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0089 (base layout)",
-   "note": "Y 165 and the base module are ADR-0016's. Its ends lie on end saddles in the tower and cap bases, pushed against the stop in the tower base (ADR-0016 Amendment 2, B5; T-0147). Cut from S-023's bar (bar 1: track rail 543 + top rail 543 + mast 236). Its section on the page is a generic 2020 V-slot drawn from two other makers' drawings (cad/bought/vslot2020.py), not read from this bar's page.",
+   "note": "Y 165 and the base module are ADR-0016's. It lies in the base saddles, its tower end pushed against the stop in the tower base (ADR-0016 Amendment 2, B5); each add-on column's piece lies on its own saddles and the left-hand base's seam saddle (ADR-0027). Cut from S-023's bar (bar 1: track rail 543 + top rail 543 + mast 236). Its section on the page is a generic 2020 V-slot drawn from two other makers' drawings (cad/bought/vslot2020.py), not read from this bar's page.",
    "outside": false,
    "cad": {
     "ref": "instance:track_rail",
@@ -69,7 +70,7 @@
   {
    "id": "top-guide-rail",
    "bom_id": "S-023",
-   "name": "Top guide rail: 2020 V-slot, 800 mm, under the lid",
+   "name": "Top guide rail: 2020 V-slot, the starter's 543 mm piece, under the lid",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
@@ -78,7 +79,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 800 mm (ADR-0016 Amendment 2, B4; drawn by T-0147): x -111 to 689, 6 mm from each end wall, a length also sold pre-cut (finding T-0077); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "size_tag": "[assumed] cut per column (ADR-0027, drawn by T-0252): this is the starter's 543 mm piece, x -111 to 432, from the stop in the tower's socket; each add-on column adds its own 216 mm piece (cad's top_guide_rail_addon), so at three columns the rail ends at the end cap's inside face, x 648; 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -91,7 +92,7 @@
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0147 (sockets)",
-   "note": "Drops straight down into a 40 mm socket in each top end segment and onto the mast's roller in its bottom slot; pushed against the stop in the tower's socket (ADR-0016 Amendment 2, B3). Cut from S-023's bar (bar 1: track rail 543 + top rail 543 + mast 236). Its section on the page is a generic 2020 V-slot drawn from two other makers' drawings (cad/bought/vslot2020.py), not read from this bar's page.",
+   "note": "Its tower end drops into the top tower segment's socket, against the stop (ADR-0016 Amendment 2, B3); held across and up by the joint frames' ribs, the mast's roller in its bottom slot. Each add-on column's piece snaps on the rib of the joint frame at each end (ADR-0027 section 3). Cut from S-023's bar (bar 1: track rail 543 + top rail 543 + mast 236). Its section on the page is a generic 2020 V-slot drawn from two other makers' drawings (cad/bought/vslot2020.py), not read from this bar's page.",
    "outside": false,
    "cad": {
     "ref": "instance:top_guide_rail",

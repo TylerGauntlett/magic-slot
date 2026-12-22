@@ -796,16 +796,13 @@ def _io_seats(cx):
 
 
 def _switch_room():
-    """Where the read D2F needs more room than section_check.py part 14 (lever 10.8, lugs 0.4 across) gives it (T-0151
-    rework): (pocket_x, shaft half-width). The lever's actuating point A lies 1.15 mm past the case's far end (the sheet's
-    "(10.8)" from the hinge-end hole) and the lever is 12.8 long from a hinge 1.0 in [assumed], so the pocket, its window
-    and the plug run to whichever reaches further, plus the pocket clearance. The compact solder lugs are 1.6 wide across
-    x at 5.08 pitch, so the shaft takes the outer lugs' edges and 0.3 each side, as mech's 0.4 mm lugs had."""
-    S, d2f = section(), _d2f()
-    reach = max(d2f.HINGE_IN + d2f.LEVER_L, d2f.A_FROM_END)
-    pocket = (S.pocket_x[0], max(S.pocket_x[1], round(S.sw_x0 + reach + S.CLR, 2)))
-    shaft_x = max(S.shaft_x, d2f.LUG_PITCH + d2f.LUG[0] / 2 + S.CLR + 0.1)
-    return pocket, shaft_x
+    """The room the read D2F needs (T-0151 rework, T-0228; read from section_check.py part 14 since T-0254): (pocket_x,
+    shaft half-width). The lever's actuating point A lies 1.15 mm past the case's far end (the sheet's "(10.8)" from the
+    hinge-end hole) and the lever is 12.8 long from the drawn hinge, so the pocket, its window and the plug run to whichever
+    reaches further, plus the pocket clearance (`pocket_x_rd`). The compact solder lugs are 1.6 wide across x at 5.08 pitch,
+    so the shaft takes the outer lugs' edges and 0.3 each side (`rd_shaft_x`)."""
+    S = section()
+    return S.pocket_x_rd, S.rd_shaft_x
 
 
 def build_plug(cx=0.0):
@@ -821,8 +818,10 @@ def seated_switch(cx=0.0, slide=0.0):
     """The seated switch (Omron D2F-01FL, cad/bought/d2f.py) where it sits for the tray at x = cx: (case, lever).
 
     The case lies with its lever toward the bin face (the model's +z is -y here) and its holes upright. The lever is
-    drawn where the tray puts it: pressed by the nose's point at the nearest setting when the tray is shut (slide 0),
-    or resting on the plug when the tray is out by more than the nose's reach."""
+    drawn where the tray puts it (T-0254, as T-0228 read the sheet): pressed by the M2 x 8 nose's point at the nearest
+    setting (`rd_tip[0]`, a switch at OP 8.3 set with the 0.15 mm feeler) when the tray is shut (slide 0), or at its own
+    free position (d2f.FREE_DEG, the page's) when the tray is out by more than the nose's reach. It never rests on the
+    plug: A at rest stands at most FP max. (10) over the datum, 1.05 mm inside the plug's face."""
     from build123d import Rot
     d2f = _d2f()
     S = section()
@@ -835,19 +834,19 @@ def seated_switch(cx=0.0, slide=0.0):
             mid = (lo + hi) / 2
             lo, hi = (mid, hi) if f(mid) < want else (lo, mid)
         return (lo + hi) / 2
-    a_rest = solve(lambda a: hz + d2f.LEVER_L * math.sin(a) + t * math.cos(a), S.sw_yc - S.PLUG_IN)        # tip's outer edge on the plug
-    a_nose = solve(lambda a: hz + u * math.tan(a) + t / math.cos(a), S.sw_yc - (S.tip_lo - slide))         # outer face on the nose's point
+    a_rest = math.radians(d2f.FREE_DEG)                                                                     # free, as the page draws it
+    a_nose = solve(lambda a: hz + u * math.tan(a) + t / math.cos(a), S.sw_yc - (S.rd_tip[0] - slide))      # outer face on the nose's point
     a = min(a_rest, a_nose)                                          # the nose only ever pushes the lever toward the case
     lever = at * Pos(*d2f.HINGE) * Rot(0, -math.degrees(a), 0) * d2f.lever()
     return at * d2f.body(), lever
 
 
 def nose(cx=0.0, slide=0.0):
-    """The M2 x 6 cup-point grub screw that is the nose, at the nearest setting, drawn at its tapping size (the thread it
-    cuts is the plastic's): where its point touches the lever with the tray shut."""
+    """The M2 x 8 cup-point grub screw that is the nose (T-0228; was M2 x 6), at the nearest setting, drawn at its tapping
+    size (the thread it cuts is the plastic's): where its point touches the lever with the tray shut (`rd_tip[0]`)."""
     S = section()
-    y1 = S.tip_lo
-    return Pos(0, -slide, 0) * _cyl_y(cx + S.press_x, S.sw_zc, y1 - S.NOSE[1], y1, TAP_M2 / 2)
+    y1 = S.rd_tip[0]
+    return Pos(0, -slide, 0) * _cyl_y(cx + S.press_x, S.sw_zc, y1 - S.NOSE_RD[1], y1, TAP_M2 / 2)
 
 
 def _seat(axis, x, y, z, sign):
@@ -1228,10 +1227,10 @@ _S = _rack.S
 STUB_TEETH = _S.STUB_TEETH                                    # 22 teeth, 68.9 mm [assumed design value] ICD-01 section 6
 STUB_L = STUB_TEETH * _rack.PITCH
 TRIP_U = -PX / 2 + _S.STRIKER_GAP                             # -31: the mast at the trip, from the cap's joint face
-LEAF_U = TRIP_U + _S.WE_TRIP_X                                # 69.8: the leaf's lever-side face [derived from assumed] ICD-01 section 6
-STRIKER = (LEAF_U, LEAF_U + _S.LEAF_T, _S.WE_Y - _S.LEAF_B / 2, _S.WE_Y + _S.LEAF_B / 2, _S.FLOOR_Z, _S.LEAF_TOP)   # u0, u1, y0, y1, z0, z1 (bin z):
-                                                              # 2.0 x 8 mm, y 229 to 237, floor (-67) to -10 [assumed design value] T-0180
-STOP_U = TRIP_U + _S.STOP_PAST + _S.TM_X1                     # 78.5: the stop face, 2.5 mm past the trip, where the mount's far side is
+LEAF_U = TRIP_U + _S.WE_RD_TRIP_X                             # 69.5: the leaf's lever-side face [derived from assumed] ICD-01 section 6 (T-0255; was 69.8)
+STRIKER = (LEAF_U, LEAF_U + _S.WE_RD_LEAF_T, _S.WE_Y - _S.WE_RD_LEAF_B / 2, _S.WE_Y + _S.WE_RD_LEAF_B / 2, _S.FLOOR_Z, _S.LEAF_TOP)   # u0, u1, y0, y1, z0, z1:
+                                                              # 1.8 x 8 mm for the read lever (T-0255; T-0180 drew 2.0), y 229 to 237, floor (-67) to -10 [assumed design value]
+STOP_U = TRIP_U + _S.WE_RD_STOP_PAST + _S.TM_X1                     # 78.5: the stop face, 2.5 mm past the trip, where the mount's far side is
 STOP_SIDE = math.sqrt(_S.STOP_AREA)                           # 8 mm square [assumed design value] T-0180; ICD-01 gives it no y or z:
 STOP_FACE = (STOP_U, CAP - SHELL + 0.01, _S.TM_Y - STOP_SIDE / 2, _S.TM_Y + STOP_SIDE / 2, _S.TM_FACE_Z - STOP_SIDE, _S.TM_FACE_Z)
                                                               # centred on the motor's axis, level with the mount's 8 mm plate (z -50 to -42),
@@ -1996,7 +1995,7 @@ def _cap_checks(at, kind):
     s0, _, sy0, sy1, sz0, sz1 = STOP_FACE
     assert _vol(cap & box(face + s0, inner, sy0, sy1, sz0, sz1)) > 0.99 * (inner - face - s0) * (sy1 - sy0) * (sz1 - sz0), "no stop face"
     assert _vol(cap & box(face + s0 - 0.01, face + s0, sy0, sy1, sz0, sz1)) < eps, "the stop face is not where the mount stops"
-    back = _rack.S.WE_Y + _S.LEAF_B / 2
+    back = _rack.S.WE_Y + _S.WE_RD_LEAF_B / 2
     keep = box(face, inner, STRIKER_CLEAR[0], STRIKER_CLEAR[1], -BASE_H + SHELL, STRIKER_CLEAR[2])
     for t, sld in at.items():
         inside = sld & keep if kind[t].startswith("cap") else None
@@ -2032,10 +2031,12 @@ def _tray_hold_checks(io, eps):
     # the nose's point reaches the lever: it touches the lever's face at the press point (no gap, no overlap)
     gap = lever.distance_to(screw)
     assert gap < 0.05, f"the nose's point stands {gap:.3f} mm off the lever"
-    # the lever at rest lies on the plug, and its tip rests on solid plug, not over the hole
+    # the lever at rest stands free, clear of the plug by at least what FP max. leaves (T-0228); were it ever to reach the
+    # plug, its tip A is over solid plug, not over the hole
     _, rest = seated_switch(cx, slide=S.FLANGE_T + 10.0)
-    assert _common(rest, plug) < eps and rest.distance_to(plug) < 0.05, "the lever at rest does not rest on the plug"
-    tip_pad = box(cx + S.tip_x - 1.0, cx + S.tip_x, S.PLUG_IN - 0.01, S.PLUG_IN, S.sw_zc - d2f.LEVER_W / 2, S.sw_zc + d2f.LEVER_W / 2)
+    rest_gap = rest.distance_to(plug)
+    assert rest_gap >= S.rd_free_y - S.PLUG_IN - 1e-6, f"the lever at rest comes within {rest_gap:.2f} mm of the plug"
+    tip_pad = box(cx + S.rd_A_x - 1.0, cx + S.rd_A_x, S.PLUG_IN - 0.01, S.PLUG_IN, S.sw_zc - d2f.LEVER_W / 2, S.sw_zc + d2f.LEVER_W / 2)
     hole = _cyl_y(cx + S.press_x, S.sw_zc, -SHELL - 1.0, 1.0, S.PLUG_HOLE / 2)
     assert _common(hole, Pos(0, -0.02, 0) * tip_pad) < eps, "the lever's tip rests over the plug's hole"
     # the tray slides out past the plug without touching it: the boss leaves through the hole
@@ -2055,7 +2056,7 @@ def _tray_hold_checks(io, eps):
     probe = box(cx + S.sw_x0 + 4.0, cx + S.sw_x0 + 8.0, S.shaft[0] - 1.0, S.shaft[0] - 0.5, S.shaft[1] + 0.5, S.IO_SOLID_TO + 5.0)
     assert _common(probe, io) < eps, "the lug shaft does not reach the lintel's hollow"
     out.update(tray_lip_mm=[round(-SHELL - S.FLANGE_T, 2), -SHELL, round(S.FLANGE_TOP, 2)], seated_switch_case_z_mm=[S.sw_z0, round(S.sw_z1, 2)],
-               nose_point_to_lever_mm=round(gap, 3), plug_mm=[round(v, 2) for v in (plug.bounding_box().size.X, plug.bounding_box().size.Y, plug.bounding_box().size.Z)],
+               nose_point_to_lever_mm=round(gap, 3), lever_at_rest_to_plug_mm=round(rest_gap, 2), plug_mm=[round(v, 2) for v in (plug.bounding_box().size.X, plug.bounding_box().size.Y, plug.bounding_box().size.Z)],
                machine_depth_over_lips_mm=round(OUTSIDE[1] + S.FLANGE_T, 2))
     return out
 

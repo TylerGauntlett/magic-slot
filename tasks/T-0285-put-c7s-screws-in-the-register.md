@@ -42,3 +42,8 @@ Also from review of T-0257: the order page's footer still lists the M5 tap under
 ## Amendment (R-20261214-1504-synth, 2026-12-14)
 
 - **From T-0253 (#353, merged):** the lift's stop `bin_tower_stop` (P-032) is held by two M3 × 8 socket or pan head screws into 2.5 mm pilot holes in PLA `[assumed]`, with no register row. Add them (or show an existing row's quantity covers them) with the rest, and report them in `--changes`.
+
+## Amendment (R-20261222-0510-synth, 2026-12-22)
+
+- **From T-0192 (#355, merged):** an add-on column has no tray, so drop the tray line from `ADDON_NOT_PRICED` in `lanes/bom/build_bom.py` (and its two magnets) and say in the finding that the add-on kit's figure is unchanged or what it becomes.
+- **From T-0254 (#359, merged):** the tray noses are M2 × 8 in the drawing and in F-010 already; confirm no register or order-page text still says M2 × 6.
