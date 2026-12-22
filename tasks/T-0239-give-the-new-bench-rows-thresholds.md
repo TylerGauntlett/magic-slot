@@ -44,7 +44,7 @@ Created by R-20261210-1539-synth (2026-12-10).
 
 From T-0237 (merged, #316; `lanes/vision/findings/T-0237.md`, Impacts: qa):
 
-- [ ] B-001 Part B (B5, TH-R4) times `identify(..., station=)` with a station calibration taken on the bench (one empty picture, three or more with a card), not `identify(picture)`, and records the calibration's place error against the drawn place. CI's 0.41 s a card is the runner's, not a Pi's.
+- [ ] B-001 Part B (B5, TH-R4) times `identify(..., station=)` with a station calibration taken on the bench (one empty picture, five or more with a card, T-0282), not `identify(picture)`, and records the calibration's place error against the drawn place. CI's 0.41 s a card is the runner's, not a Pi's.
 
 ## Amendment (R-20261222-0644-reviewer, 2026-12-22)
 

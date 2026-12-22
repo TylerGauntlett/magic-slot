@@ -214,3 +214,9 @@ def test_a_calibration_saved_to_a_file_holds_exactly_the_documents_fields(tmp_pa
     cal.save(tmp_path / "station.npz")
     assert set(np.load(tmp_path / "station.npz")) == set(recog.CALIBRATION_FIELDS)
     assert set(cal.settings) <= set(recog.CALIBRATION_SETTINGS)
+
+
+def test_section_1a_asks_for_as_many_cards_as_the_code_does():
+    words = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 9: "nine"}
+    assert f"**{words[recog.CALIBRATION_CARDS]} or more** of a card held at the station\n(`recog.CALIBRATION_CARDS`)" \
+        in ICD.read_text()

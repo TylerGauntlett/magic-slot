@@ -67,3 +67,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0149: ICD-04's fault attention kind needs the cause, now including `link_lost` (T-0150 amended) → see `lanes/app/findings/T-0149.md`
 - from T-0155: ADR-0002, ADR-0003 and ADR-0018 need pointer notes (T-0173); four columns is the cap for one starter, 4,100 cards full (R6) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0062: RK-13's figure for `docs/risks.md` (T-0097) → see `lanes/app/findings/T-0062.md`
+- from T-0157 and T-0043: name `sim camera` and `fw-board` among the required checks; not the arm64 check until its filters are widened (T-0173) → see `lanes/sim/findings/T-0157.md`

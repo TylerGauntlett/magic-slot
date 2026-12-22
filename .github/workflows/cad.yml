@@ -20,8 +20,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25     # was 15: the build takes 11 to 15 min since 2026-12-10 and three runs that day were cancelled at the limit (R-20261210-2205-synth, C-969)
+    timeout-minutes: 35     # 11 min over the slowest run seen (24.0 min on 2026-12-22, run 50964310559, one slow runner, tests still in series); with two workers the same runner needs about 18 (T-0307). Was 25 (C-969)
     steps:
+      - name: Note the start time and the runner's processor (runner speed differs by up to 1.8 times, T-0307)
+        run: |
+          echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+          echo "Runner: $(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p' | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           persist-credentials: false     # no job here writes; the token is not left in .git/config (T-0148)
@@ -30,7 +34,7 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: cad/requirements.txt
-      - run: pip install -r cad/requirements.txt pytest
+      - run: pip install -r cad/requirements.txt pytest pytest-xdist==3.9.0
       - name: Build parts, web meshes and assembly.json (fails on oversize, invalid or unlocked geometry)
         run: python3 cad/build.py
       - name: Build test coupons (cad/coupons has its own lock file)
@@ -54,8 +58,10 @@ jobs:
           python3 lanes/mech/cover_check.py
       - name: Cover sensors close seated and open by the stated lift, read against the drawn shell (ICD-02 section 6, T-0275)
         run: python3 lanes/elec/scripts/cover_sensor.py --test
+      # Two workers, each test file whole on one of them: 1.8 times the build step's time, not 2.9. Splitting files rebuilds
+      # their shared assembly in every worker, and 3 or 4 workers gained nothing measurable (T-0307). Every test still runs.
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
-        run: python3 -m pytest cad/tests -q
+        run: python3 -m pytest cad/tests -q -n 2 --dist loadfile --no-loadscope-reorder --durations=10
       - name: Show that the size check fails on an oversize part
         run: |
           if python3 cad/build.py --parts cad/tests/fixtures --out /tmp/oversize --no-lock; then
@@ -72,3 +78,15 @@ jobs:
           name: blueprint
           path: cad/out/blueprint/
           if-no-files-found: error
+      - name: Say why a cancelled run is not a design defect (T-0307)
+        if: cancelled()     # also true when the job hits timeout-minutes; the job still ends `cancelled`, never green
+        run: |
+          mins=$(( ($(date +%s) - ${T0:-$(date +%s)}) / 60 ))
+          limit=$(sed -n 's/^    timeout-minutes: \([0-9]*\).*/\1/p' .github/workflows/cad.yml | head -1)
+          if [ "$mins" -ge "$(( ${limit:-999} - 1 ))" ]; then
+            msg="stopped at its ${limit} min time limit after ${mins} min. No step had failed: re-run it with rerun-failed-jobs. If it happens twice, raise timeout-minutes in cad.yml."
+          else
+            msg="cancelled after ${mins} min, before its ${limit:-?} min limit: a newer push replaced it, or someone cancelled it. Read the newest run."
+          fi
+          echo "::error title=cad build cancelled, not failed::$msg"
+          echo "**Cancelled, not failed:** $msg" >> "$GITHUB_STEP_SUMMARY"

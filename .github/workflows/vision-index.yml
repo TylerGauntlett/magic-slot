@@ -103,13 +103,22 @@ jobs:
           python3 full_index.py memory --index "$DATA/index.npz" --built-by "$BUILT_BY" | tee "$RUNNER_TEMP/memory.md"
           cat "$RUNNER_TEMP/memory.md" >> "$GITHUB_STEP_SUMMARY"
           cat "$DATA/index.json" 2>/dev/null || cat "$DATA/build.json"
-      - name: Time a card at the station against the full index (ICD-06 section 1a, T-0237)
+      - name: Install tesseract (a package mirror that is down does not fail the job)
+        if: steps.rel.outcome == 'success' || steps.dl.outcome == 'success'
+        continue-on-error: true           # the next step then times the card without OCR and says so
+        timeout-minutes: 5
+        run: sudo apt-get update -q || true; sudo apt-get install -y -q tesseract-ocr
+      - name: Time a card at the station against the full index (ICD-06 section 1a; red over the time limit or on a wrong confident answer)
         if: steps.rel.outcome == 'success' || steps.dl.outcome == 'success'
         working-directory: software/recognition
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
-          python3 full_index.py station-time --index "$DATA/index.npz" --photos 40 | tee "$RUNNER_TEMP/station-time.md"
+          ocr=""
+          command -v tesseract || { ocr="--no-ocr"; echo "::warning::tesseract could not be installed; timing without OCR"; }
+          rc=0
+          python3 full_index.py station-time --index "$DATA/index.npz" --photos 40 --limit 1.0 $ocr > "$RUNNER_TEMP/station-time.md" || rc=$?
+          cat "$RUNNER_TEMP/station-time.md"
           cat "$RUNNER_TEMP/station-time.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
   score:
     name: score test photos against the stored index (no index pass)
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'score'
