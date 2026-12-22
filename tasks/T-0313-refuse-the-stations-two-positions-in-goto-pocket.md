@@ -3,7 +3,7 @@ id: T-0313
 title: Refuse the photo station's two positions in GOTO_POCKET, in the firmware, the twin and ICD-03 together
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0279]
@@ -26,11 +26,11 @@ as `CAL_TOUCH` does. It changes a contract, so it goes in before ICD-03 freezes 
 
 ## Acceptance criteria
 
-- [ ] Both ids answer `E_UNKNOWN_POCKET`, with the same text and at the same place in the order in `machine.cfg`, the twin and
+- [x] Both ids answer `E_UNKNOWN_POCKET`, with the same text and at the same place in the order in `machine.cfg`, the twin and
       ICD-03 section 1; the twin's `_goto_bare` and what only it needs go.
-- [ ] The streams of `test_goto_pocket_order.py` hold the new answers at two, three and four columns; `KNOWN` stays empty.
-- [ ] `sim e2e`, `sim-klipper` and `fw-board` are green; `simulation/e2e/COVERAGE.md` is regenerated.
-- [ ] Evidence tags on every number that matters; finding written with Impacts (app, sim), Proposed next tasks and Judgment calls.
+- [x] The streams of `test_goto_pocket_order.py` hold the new answers at two, three and four columns; `KNOWN` stays empty.
+- [x] `sim e2e`, `sim-klipper` and `fw-board` are green; `simulation/e2e/COVERAGE.md` is regenerated.
+- [x] Evidence tags on every number that matters; finding written with Impacts (app, sim), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
