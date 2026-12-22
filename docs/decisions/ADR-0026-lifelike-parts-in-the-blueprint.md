@@ -85,7 +85,8 @@ release asset is reproducible from source in this repository.
 
 6. **Size budget.** One bought part's mesh: at most 60 kB. All bought parts' meshes: at most 1.5 MB. The page, meshes
    inlined: at most 3 MB (it is 0.63 MB with the first family; cad's 10 MB cap on the `blueprint` artifact stands).
-   `demo/build.py --check` fails over any of the three.
+   `demo/build.py --check` fails over any of the three. The page writes a mesh's triangle indices in 16 bits when it has
+   fewer than 65,536 vertices (T-0270); the mesh files stay 32-bit, and the three limits are unchanged.
 7. **Who owns what.** `bom` decides which catalogue part a register row is. `demo` writes and keeps the model of
    that part in `cad/bought/` and what the page does with it. `cad` owns where the part sits (`assembly.py`) and
    the seat it sits on, and may call any model from its own parts. `fw` owns the travel per motor turn. A lane that

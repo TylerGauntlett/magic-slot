@@ -7,6 +7,7 @@ The first group needs only the built blueprint folder and is skipped without it.
 in a browser and needs Playwright with Chromium and a local three.js (`npm ci --prefix demo`, or THREE_DIR): see
 conftest.py; the `demo` workflow runs it (T-0111).
 """
+import base64
 import json
 import shutil
 import struct
@@ -91,6 +92,18 @@ def test_a_part_with_a_model_is_drawn_by_the_manifest_whoever_else_places_it():
     build.models_win([pair, box], doc["parts"], {i["id"]: i for i in doc["instances"]})
     assert pair["drawn_by"] == "manifest" and pair["offset_mm"] == [0.0, 0.0, -4.0]      # still listed as a conflict
     assert box["drawn_by"] == "component"
+
+
+def test_the_page_inlines_the_same_triangles_in_the_smallest_index_that_holds_them():
+    """T-0270: 16-bit indices for a small mesh, 32-bit for a large one, and the triangles are the file's either way."""
+    path = next((build.ASSEMBLY_DIR / "meshes").glob("bin_lid*.glb"))
+    mesh = build.read_glb(path.read_bytes())
+    want = struct.unpack(f"<{mesh['triangles'] * 3}I", mesh["indices"])
+    for vertices, bits, code in ((mesh["vertices"], 16, "H"), (0xFFFF, 16, "H"), (0x10000, 32, "I")):
+        got = build.page_mesh(dict(mesh, vertices=vertices))
+        assert got["index_bits"] == bits and got["triangles"] == mesh["triangles"]
+        assert struct.unpack(f"<{len(want)}{code}", base64.b64decode(got["indices"])) == want
+        assert base64.b64decode(got["positions"]) == mesh["positions"]
 
 
 def test_a_mesh_read_in_the_wrong_frame_is_caught(tmp_path):
