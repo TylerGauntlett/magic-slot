@@ -576,7 +576,7 @@ class Machine:
     def _measure_wall(self, job_id=None) -> None:
         """Homed: `MEASURE_WALL`, the count, and the catalog brought into line (`wall.reconcile`). Changes no state.
         A count the firmware refused or the service cannot use raises `WallUncounted` (the plain message kept in
-        `wall_error`); no answer raises the `LinkError` as it is, and a cover that is off the cover refusal as it is."""
+        `wall_error`); no answer raises the `LinkError` as it is, and so is the refusal of a cover that is off."""
         try:
             travel = self.twin.measure_wall()
             n = wall.columns_from_travel(travel)
@@ -1395,7 +1395,10 @@ class Machine:
         self.hook("at_station")
         if not self.twin.vacuum_ok():
             return self._loose(ctx, "vacuum_lost")
-        return self._lit(read)
+        answer = self._lit(read)
+        if self.cover_event or self._cover_reads_open():          # daylight on the card: not believed. `COVER`, then the
+            raise MotionError(None, "a cover came off with the card at the station: its picture is not used")   # station again
+        return answer
 
     def _lit(self, read):
         """`read()` with the station's lights on: the camera reads nothing in the dark (ADR-0013)."""
