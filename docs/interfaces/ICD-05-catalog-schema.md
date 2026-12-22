@@ -575,6 +575,9 @@ is still homed and the vacuum is present) the card is still on the cup and the c
 | `user` | A person confirms the pocket is right; or a person cleared a jam, said what they did, and the touch agrees | The pocket |
 
 The vocabulary is enforced by the `CHECK` on `pocket_check_log`. Adding a cause is a schema change and goes through this ICD.
+A catalog made before a cause was added keeps its old `CHECK`, which no statement can alter, and would refuse the mark. So
+at start-up the service compares the table's causes with this document's and, if one is missing, rebuilds
+`pocket_check_log` from section 2's statements in one transaction, every row and `seq` kept (`Machine._migrate_check_log`, T-0298).
 
 ### 3.7 Missing cards
 

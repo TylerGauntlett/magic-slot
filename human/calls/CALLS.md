@@ -1552,3 +1552,10 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1528** | How the check reads the drawing (T-0297) | Runs `bin_shell.py`'s own small functions without build123d | Typed copies of the figures, which is how 3.1 and the 800 mm rail went stale | One helper |
 | **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes, one sentence matched by its words | Leave the document unchecked | Delete four lines |
 | **C-1530** | Part 11's rows on the 800 mm rail (T-0297) | Kept, labelled as the record | Remove them: ADR-0016 quotes them | One edit |
+| **C-1531** | A cover closed again before the machine noticed (T-0298) | If the event arrived, the machine still waits for the person's answer | Carry on as soon as it is closed | One condition in `_recover` |
+| **C-1532** | An opening too short to bring an event, with a card held (T-0298) | Carry on by itself, then touch the pockets | Stop and ask | One line in `_set_down_for_count` |
+| **C-1533** | A cover lifted during a job's very last command (T-0298) | No prompt; the pockets are touched before the next job's first move | Ask anyway, with no job left to pause | A few lines in `Machine.job` |
+| **C-1534** | A pocket with a card left across its mouth, found by those touches (T-0298) | Marked `jam`, and the job goes round it | Stop and show the jam prompt | Low: `_cover_touches` only |
+| **C-1535** | A pocket already doubted (T-0298) | Not touched; its re-verify settles it | Touch it too | One set in `_cover_touches` |
+| **C-1536** | A card photographed with a cover off (T-0298) | Photograph it again after the cover is closed | Trust the picture | Delete one check; saves about one station visit |
+| **C-1537** | Old catalogs (T-0298) | Upgraded when the service opens them | Say that catalogs from before the freeze are not carried over | None: the upgrade does nothing to a current catalog |

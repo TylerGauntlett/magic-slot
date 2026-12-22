@@ -26,6 +26,8 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
    any firmware restart (a power loss, `Lost communication with MCU`, `firmware_restart`, however the service heard of
    it) and after the cover loop opens; the service reads it before every cycle and before recovery's touches, and
    forgets its own count when it reads 0. Read through the link like `homed`.
+7. **Whether a cover is off** (ICD-03 section 2 `gcode_button cover_loop`, T-0298): read before every cycle, at start-up
+   and at each step of recovery; the changes also arrive as events (`Machine.cover_opened`, `cover_closed`).
 
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
 The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
@@ -60,6 +62,9 @@ KLIPPER_PHRASES = {
 
 PROBE_ERRORS = {"no_trigger", "triggered_prior", "samples"}   # after any of these nothing moves until HOME (T-0109)
 SWITCH_FAILED = {"no_trigger", "triggered_prior"}             # the cup switch cannot be trusted: a person must look
+
+NOT_HOMED = "refused:E_NOT_HOMED"     # `classify`: the firmware has forgotten where it is
+COVER_OPEN = "refused:E_COVER_OPEN"   # `classify`: nothing moved, a person has a cover off (section 4; `COVER`, T-0298)
 
 _NAME = re.compile(r"(?<![A-Z0-9_])E_[A-Z0-9_]*[A-Z0-9]")
 
@@ -112,11 +117,11 @@ class Cancelled(LinkError):
 
 
 # What the service asks Moonraker for (ICD-03 sections 1 and 2): every firmware command (the twin's list, which
-# test_icd.py holds to section 1), the four status reads, `toolhead.homed_axes`, `_CC.touch_z`, `_CC.wall_columns`
-# (T-0235) and the firmware state (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
+# test_icd.py holds to section 1), the five status reads, `toolhead.homed_axes`, `_CC.touch_z`, `_CC.wall_columns`
+# (T-0235), the cover loop (`gcode_button cover_loop`, the twin's `cover_open`, T-0298) and the firmware state (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
 # `POST /printer/emergency_stop` (T-0184).
 COMMANDS_LINKED = frozenset(COMMANDS)
-READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns"})
+READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns", "cover_open"})
 ENDPOINTS_LINKED = frozenset({"firmware_restart", "emergency_stop"})
 # What the service reads from the Pi itself, not through the firmware (ICD-03 section 2, ICD-02 section 3; ICD-06).
 SENSORS = frozenset({"vacuum_ok", "tray_seated", "visible_printing"})
@@ -224,7 +229,7 @@ def classify(err: BaseException | None) -> str | None:
 
 def needs_home(kind: str | None) -> bool:
     """After this error, nothing may move until `HOME` succeeds (ICD-03 sections 3 and 4)."""
-    return kind in PROBE_ERRORS or kind == "refused:E_NOT_HOMED" or kind == "endstop_stuck"
+    return kind in PROBE_ERRORS or kind == NOT_HOMED or kind == "endstop_stuck"
 
 
 def nominal_floor_z(level: int, tray: bool) -> float:

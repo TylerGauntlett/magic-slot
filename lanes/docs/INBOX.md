@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0139: ADR-0012 starts your shell-piece IDs at P-012, which cad's mast cap also uses; wait for cad's allocation (T-0202); the README no longer says Tyler "approves orders" → see `lanes/sys/findings/T-0139.md`
 - from T-0187: `ASSEMBLY.md` and `STYLE.md` still list eight `bin_key` and the key step (T-0206) → see `lanes/cad/findings/T-0187.md`
 - from T-0108: text for SETUP chapter 6 on the card data (T-0207) → see `lanes/vision/findings/T-0108.md`
 - from T-0143: no second microSD card; flash the board with the Pi's card first (T-0207)
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0311: `release/guide/ASSEMBLY.md` needs rows for `bin_deck_pi` and `bin_deck_board` (one each, chapter 3), and its Pi base and board base rows no longer have a deck or the Pi's posts. → see `lanes/cad/findings/T-0311.md`
 - from T-0294: ICD-06 names you as a consumer; → see `lanes/vision/findings/T-0294.md`
 - from T-0295: the setup step above; → see `lanes/app/findings/T-0295.md`
+- from T-0298: the manual's cover page can say what happens: the machine stops, keeps its card, asks "nothing moved" or "I touched cards", then checks every pocket that holds cards before it goes on. → see `lanes/app/findings/T-0298.md`
