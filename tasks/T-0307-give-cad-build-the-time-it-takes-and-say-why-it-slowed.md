@@ -3,7 +3,7 @@ id: T-0307
 title: Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []
