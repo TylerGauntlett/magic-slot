@@ -424,13 +424,14 @@ GROW.forEach((step, s) => step.moves.forEach(mv => {
   if (mv.cover) growCovers.add(mv.cover);
 }));
 const ARRIVES = new Set(A.wall.units.filter(u => u.id.startsWith("addon-")).flatMap(u => u.instances));
+const growStep = fr => fr.grow && GROW[fr.grow - 1].op === fr.op ? GROW[fr.grow - 1] : null;      // the step this frame is, if it is one
 let growK = 1;                                  // how far the step the replay is on has got, 0 to 1
 const smooth = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function growAt(id, fr) {                       // { away } not there yet; { pose, pivot } on its way; null where cad draws it
   if (fr.grow == null || !growOf[id]) return null;
   const now = fr.grow - 1; let got = null;
   for (const mv of growOf[id]) {
-    const k = now > mv.s ? 1 : now < mv.s ? -1 : (growK - mv.t[0]) / (mv.t[1] - mv.t[0]);
+    const k = now > mv.s ? 1 : now < mv.s ? -1 : GROW[now].op !== fr.op ? 1 : (growK - mv.t[0]) / (mv.t[1] - mv.t[0]);
     if (k < 0) break;
     got = { mv, k: smooth(Math.min(1, k)) };
   }
@@ -455,10 +456,10 @@ function drawWallKey(fr) {                      // the count and the room, befor
   wallKey.style.display = fr.grow == null ? "none" : "block";
   if (fr.grow == null) return;
   const [stand, counted] = fr.wall, step = GROW[fr.grow - 1], w = counted === W1.columns ? W1 : W0, open = fr.grow > 0 && fr.grow < GROW.length;
-  wallKey.innerHTML = `<b>${counted === W1.columns ? "One column more" : fr.grow ? "Adding a column" : "The 2 × 2 starter"}</b>` + (step && GROW.some(s => s.op === fr.op) ? ` · ${fr.grow} of ${GROW.length}: ${esc(step.title)}` : "") +
+  wallKey.innerHTML = `<b>${counted === W1.columns ? "One column more" : fr.grow ? "Adding a column" : "The 2 × 2 starter"}</b>` + (growStep(fr) ? ` · ${fr.grow} of ${GROW.length}: ${esc(step.title)}` : "") +
     `<br>Counted by the machine: <b>${counted ? counted + " columns" : open ? "nothing while the end cap is off" : "not yet"}</b>` + (counted ? ` (the cart ran ${w.travel_mm} mm to the end cap)` : "") +
     `<br>Room for: <b>${num(w.cards)} cards</b> in ${w.pockets} pockets <span class="tag">${esc(w.tag)}</span>` + (w === W1 ? `, was ${num(W0.cards)} in ${W0.pockets}` : "") +
-    `<br><span class="note">Every piece takes the way shown here past cad's solids without touching, latch and snaps aside (join_check.py) <span class="tag">[measured in CAD]</span>. Whether the latch clicks and the rails line up in print waits for B-006.</span>`;
+    (!growStep(fr) ? "" : `<br><span class="note">Every piece takes the way shown here past cad's solids without touching, latch and snaps aside (join_check.py) <span class="tag">[measured in CAD]</span>. Whether the latch clicks and the rails line up in print waits for B-006.</span>`);
 }
 
 // ---- what a screen shows (ADR-0025, T-0145): a part whose model has a face gets the app's Home on it, at the face's
@@ -937,7 +938,6 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const growStep = fr => fr.grow ? GROW[fr.grow - 1].op === fr.op && GROW[fr.grow - 1] : null;
 const stepMs = () => (growStep(F[idx]) ? 1400 + 1000 * growStep(F[idx]).moves.length : F[idx].op === "measure_wall" ? 3600 : ["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {

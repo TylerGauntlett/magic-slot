@@ -75,8 +75,9 @@ def _near(a, b):
     return all(a[k] < b[k + 3] and b[k] < a[k + 3] for k in range(3))
 
 
-def sweep(doc: dict | None = None, built=None, stop_at_first: bool = False) -> dict:
-    """{(moving id, standing id): (most shared mm3, step, pose)} over every step, `gives` not taken off."""
+def sweep(doc: dict | None = None, built=None, only: tuple = ()) -> dict:
+    """{(moving id, standing id): (most shared mm3, step, pose)} over every step (or `only` the named ones; the others are
+    still carried out, unchecked), `gives` not taken off."""
     import assembly
     doc = doc or plan()
     manifest, solids = built or assembly.build()
@@ -103,7 +104,7 @@ def sweep(doc: dict | None = None, built=None, stop_at_first: bool = False) -> d
                 continue
             pivot, rest = mv.get("pivot", [0, 0]), {i: s for i, s in here.items() if i not in mv["ids"]}
             boxes = {i: _box(s) for i, s in rest.items()}
-            for pose in samples(mv["poses"]):
+            for pose in samples(mv["poses"]) if not only or step["op"] in only else ():
                 for i in mv["ids"]:
                     s = placed(drawn[i], pose, pivot)
                     bb = _box(s)
