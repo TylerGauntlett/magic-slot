@@ -3,7 +3,7 @@ id: T-0171
 title: Show the starter, a column being pushed on, the rails and rack meeting, and the count changing
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0192]
