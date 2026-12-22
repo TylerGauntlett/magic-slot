@@ -715,8 +715,11 @@ def build():
         else:
             module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
         solids["@" + tag] = placed
-        instances.append({"id": tag, "part": name, "module": module, "unit": unit, "position_mm": lo,
-                          "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
+        inst = {"id": tag, "part": name, "module": module, "unit": unit, "position_mm": lo,
+                "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder}
+        if kind != "reed":                           # this magnet closes a reed; it holds nothing, so the page does not count it as a pair
+            inst["closes"] = tag.replace("magnet_sense_", "reed_", 1)
+        instances.append(inst)
     # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182, M2 x 8 since T-0254): an M2 x 8 cup-point grub screw in each tray's lip and
     # boss, its point on the seated switch's lever. Bought, in a drawn hole, so designed; drawn at its tapping size.
     for tray in [i for i in instances if i["part"] == "bin_tray"]:

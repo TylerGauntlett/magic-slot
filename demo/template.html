@@ -370,8 +370,8 @@ const COVER_NAME = { lid: "lid plate", tower_lid: "tower lid", cap_lid: "cap lid
 const coverWhat = c => { const off = c.userData.inst.comes_off, h = off.hinge_yz_mm, last = off.poses[off.poses.length - 1];
   return h ? `top pulled back ${Math.max(...off.poses.map(p => p[0]))}° about the outer edge of its foot, lifted ${last[1]} mm off the base's tongues, carried back`
     : `lifted straight up, ${last[1]} mm clear of the wall`; };
-const coverHeld = c => { const id = c.userData.inst.id, n = A.instances.filter(i => i.seated_in === id).length, off = c.userData.inst.comes_off;
-  return `${n} magnets seated in it, each pulling on a partner on the fixed side (${n} pairs, ${n * 2} magnets); ${off.take_off_n} N to take off <span class="tag">${esc(off.take_off_evidence)}</span>`; };
+const coverHeld = c => { const id = c.userData.inst.id, seated = A.instances.filter(i => i.seated_in === id), n = seated.filter(i => !i.closes).length, off = c.userData.inst.comes_off;
+  return `${n} magnets seated in it, each pulling on a partner on the fixed side (${n} pairs, ${n * 2} magnets)${seated.length > n ? ", and one more that closes the reed sensor telling the machine it is on" : ""}; ${off.take_off_n} N to take off <span class="tag">${esc(off.take_off_evidence)}</span>`; };
 const coverKey = document.getElementById("coverkey"), coversBtn = document.getElementById("coversBtn");
 const fixingText = () => CF ? `The ${CF.covers} covers (lids and back covers) come off by hand, each alone with the others in place: ` +
   `${CF.magnets} magnets, ⌀${CF.magnet_mm[0]} × ${CF.magnet_mm[1]} mm <span class="tag">${esc(CF.magnet_evidence)}</span>, ${CF.pairs_per_cover} pairs to a cover, hold them; ` +
