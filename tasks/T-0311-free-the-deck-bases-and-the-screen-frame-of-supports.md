@@ -3,13 +3,13 @@ id: T-0311
 title: Redraw the two deck bases, the joint wall's notch and the screen frame's top bar so they print without supports
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0278]
 needs: none
 outputs: [cad/parts/, cad/manifest.lock.json, lanes/qa/supports.md, demo/cad_positions.json, human/bench/B-006-base-joint.md, lanes/cad/findings/T-0311.md]
-claimed_by:
+claimed_by: R-20261222-1212-worker-T-0311
 ---
 
 ## Goal
