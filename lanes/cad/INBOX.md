@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0178: (proposed) draw the eight cover-sensor seats and wire channels and have `cover_sensor.py` read positions from `bin_shell.py`; the 3.4 mm lid pocket leaves 0.6 mm of the lintel's 4 mm top plate and sits beside the clip slot at x 180 → see `lanes/elec/findings/T-0178.md`
 - from T-0180: (proposed) draw the cap's leaf, stop face and bumper and the switch web with its M2 slots; T-0191's saddle goes; `cad/parts/mast_cap.py:5` still says 1.98 to 3.14 N (1.93 to 3.14); the stop face and bumper have no Y/Z place in ICD-01 section 6 and the leaf overlaps the switch web by 1.1 mm in Y → see `lanes/mech/findings/T-0180.md`
 - from T-0210: bins must sit within ±2.5 mm and ±0.3° of drawn for calibration's ±3.0 mm limit to hold → see `lanes/fw/findings/T-0210.md`
 - from T-0151 (rework): the tray switch's pocket and lug shaft in `bin_shell.py` were cut around a D2F body the sheet does not support (lugs 1.6 × 0.4 in x, y; lever 12.8 mm); T-0151's rework re-seats them → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0288: when `mech` settles the plate's thickness, `cart_bridge.py` and the cart plate envelope follow. → see `lanes/qa/findings/T-0288.md`
 - from T-0287: nothing to change in the lintel. → see `lanes/mech/findings/T-0287.md`
 - from T-0290: T-0322 draws the plain nut and empties `ACCEPTED`. → see `lanes/mech/findings/T-0290.md`
+- from T-0296: T-0310 settles only the order for adding a column. → see `lanes/docs/findings/T-0296.md`
