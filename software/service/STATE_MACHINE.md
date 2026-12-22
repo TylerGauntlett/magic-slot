@@ -846,7 +846,7 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
 ## 12. The cover loop (T-0261)
 
 **What opens it.** One input, the firmware's `gcode_button cover_loop` on `^PA0` (ICD-02 section 6, ICD-03 section
-2): `PRESSED` is open, `RELEASED` closed. It opens when any lid or back cover is lifted (about 14 mm opens a reed,
+2): `PRESSED` is open, `RELEASED` closed. It opens when any lid or back cover is lifted (about 15 mm opens a reed,
 ICD-02 section 6 `[model, not bench]`), the end cap is off, a column joint is pulled apart, or a wire or contact
 breaks, and it cannot say which. **How the service reads it**: once at start-up, then as events from Moonraker's
 status subscription to `gcode_button cover_loop` (`state`); each change calls `cover_opened` or `cover_closed`
