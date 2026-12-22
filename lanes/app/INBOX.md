@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from review of T-0174: `retrieve` returns 0 and moves nothing when the wanted card is already on the retrieved tray; the app should say so rather than report a delivery (ICD-04, T-0150) → see `sync/runs/R-20261206-0841-synth.md`
 - from review of T-0085: an exact reading is never matched against a name_only card's candidates (phantom missing card): **T-0193** → see `sync/runs/R-20261206-0922-synth.md`
 - from T-0085: a review screen and ICD-04 endpoint that list `review_queue` name_only rows, show `ident_candidate` and write a user row, with bulk confirm (proposed, fits T-0150); the Moxfield exporter must treat a name_only card's set and number as unknown (proposed) → see `lanes/app/findings/T-0085.md`
 - from T-0176: the service has no park or calibration job and never sends `TOUCH SAMPLES` / `EXPECT`, so TH-H2's band has no service path; a hand-moved card's destination pocket stays wrong and unmarked until touched, so `/status` must not read "all trusted" as "verified" (proposed) → see `lanes/sim/findings/T-0176.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0291: ICD-04's `suspect_pocket` item lists the causes of `pocket_check_log.cause` ("each with a sentence for the screen", `docs/interfaces/ICD-04-service-api.md` line 289) and `software/app/wireframes.html` says "each of the eight causes"; → see `lanes/app/findings/T-0291.md`
 - from T-0279: the twin no longer refuses `goto_pocket(7)` or `goto_pocket(1)`; → see `lanes/sim/findings/T-0279.md`
 - from T-0282: the calibration step takes one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`), not three; → see `lanes/vision/findings/T-0282.md`
+- from T-0283: `software/service/STATE_MACHINE.md` section 12 now says 15 mm opens a reed, was 14 (corrected in review, nothing to do) → see `lanes/elec/findings/T-0283.md`

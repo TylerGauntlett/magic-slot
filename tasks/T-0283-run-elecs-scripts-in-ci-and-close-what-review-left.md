@@ -3,7 +3,7 @@ id: T-0283
 title: Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
