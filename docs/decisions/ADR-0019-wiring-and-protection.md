@@ -207,8 +207,9 @@ T-0087's "every other connection stays solder-free" was wrong: it did not count 
 and T-0187 (a contact pair at every joint) added after it. **Every power connection, every connection at the board and
 at the Pi, and every join between a part's run and its plug stays solder-free.** The soldering is on parts' own lugs
 and leads, done at the bench before the part goes into its seat, never inside the machine. The elec report says so
-(`lanes/elec/RECORD.md`, Summary). This is listed for Tyler in `human/REVIEW.md` (the report's "would need
-re-approval" names soldering beyond the three doubtful parts).
+(`lanes/elec/RECORD.md`, Summary). This is listed for Tyler in `human/REVIEW.md` (the report's "would
+need re-approval" names soldering inside the machine, soldering anything but parts' own lugs and leads, and bench joints
+well past about 64).
 
 ### 7. Stop button: no, with a hole reserved
 
@@ -331,6 +332,7 @@ input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is 
   holder's cost tagged from the register ($1.56); the Core Electronics link without its `.plain.md` suffix; every
   stored copy whose date was not kept now says so. The run to the board is 1.05 m (ICD-02 section 7). No decision
   changes.
+- 2026-12-22, T-0283: decision 6 quotes the elec report's re-approval line as T-0243 rewrote it. No decision changes.
 
 ## Alternatives not taken
 

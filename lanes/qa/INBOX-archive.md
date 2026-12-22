@@ -110,3 +110,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0215 (own lane, review): merged partly met; the proving run with the merged script is T-0225 → see `lanes/qa/findings/T-0215.md`
 - from T-0161 (own lane, review): merged; B-006 is T-0230; T-0164's carriage lift and idler-pin hold and T-0165's TH-Y7 restatement are still outside B-002 (proposed, small) → see `lanes/qa/findings/T-0161.md`
 - from T-0145: the demo's replay now carries a card from the front row, so the rule-line test sees a real draw-back (part of T-0195's wish) → see `lanes/demo/findings/T-0145.md`
+- from T-0169: `refuse.gcode` has 28 refusals with `MEASURE_WALL`; ICD-03's Verification counts re-taken → see `lanes/fw/findings/T-0169.md`

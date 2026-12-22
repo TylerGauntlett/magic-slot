@@ -16,6 +16,8 @@ length to buy is taken at the worst factor plus the end allowance.
 
     python3 lanes/elec/scripts/cable_runs.py
 
+CI (`elec cables`) runs it and `check_icd02.py`, which fails when a length here and in ICD-02 differ (T-0283).
+
 The cover loop's fixed wires (T-0178, ICD-02 section 6) are added by `cover_loop_runs()`: one harness per column,
 the same in every bin base, plus the tower's and the cap's lid sensor and the board's lead W15.
 """
@@ -209,10 +211,22 @@ def fixed_runs(f):
     return [("X home pair (W10)", _path(x_home, f)), ("24 V pair (W01)", _path(jack, f))]
 
 
+def to_cut(worst_mm):
+    """Length to buy or cut: the worst routing factor's length plus the end allowance, up to the next 50 mm."""
+    return math.ceil((worst_mm + END_ALLOWANCE) / 50.0) * 50
+
+
+def cut_lengths():
+    """{wire: (mm at factor 1.3, mm to buy or cut)} for the moving wires and the two fixed floor runs, by the names main()
+    prints. `check_icd02.py` compares these with ICD-02 (T-0283)."""
+    each = {f: [(n, sum(mm for _, mm in segs)) for n, segs in runs(f)] + fixed_runs(f) for f in ROUTE_FACTORS}
+    return {n: (at13, to_cut(max(each[f][i][1] for f in ROUTE_FACTORS))) for i, (n, at13) in enumerate(each[1.3])}
+
+
 def cover_loop_summary(ncols=3):
     """(wire to cut per leg with allowance, total cut, worst factor) for a wall of ncols columns."""
     worst = max(ROUTE_FACTORS)
-    rows = [(n, math.ceil((mm + END_ALLOWANCE) / 50.0) * 50) for n, mm in cover_loop_runs(worst, ncols)]
+    rows = [(n, to_cut(mm)) for n, mm in cover_loop_runs(worst, ncols)]
     return rows, sum(mm for _, mm in rows)
 
 
@@ -230,7 +244,7 @@ def main():
     print(f"{'wire':18s}" + "".join(f"  x{f:<5}" for f in ROUTE_FACTORS) + "  buy/cut (worst + 100 mm, to 50 mm up)")
     for i, (name, _) in enumerate(table[ROUTE_FACTORS[0]]):
         totals = [sum(mm for _, mm in table[f][i][1]) for f in ROUTE_FACTORS]
-        buy = math.ceil((max(totals) + END_ALLOWANCE) / 50.0) * 50
+        buy = to_cut(max(totals))
         print(f"{name:18s}" + "".join(f"  {t:6.0f}" for t in totals) + f"  {buy:6d} mm")
     print()
     print("Working at x1.3:")
@@ -241,7 +255,7 @@ def main():
     print("Fixed runs (T-0089 routes), cut at the worst factor + 100 mm, to 50 mm up:")
     for i, (name, _) in enumerate(fixed_runs(1.3)):
         vals = [fixed_runs(f)[i][1] for f in ROUTE_FACTORS]
-        buy = math.ceil((max(vals) + END_ALLOWANCE) / 50.0) * 50
+        buy = to_cut(max(vals))
         print(f"  {name:18s}" + "".join(f"  {v:6.0f}" for v in vals) + f"  {buy:6d} mm")
     print()
     print("Cover loop (T-0178), fixed 28 AWG single wires, cut at the worst factor + 100 mm, to 50 mm up:")

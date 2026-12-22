@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0165: the lip is 4 mm to z 67 with a grub screw and a visible magnet; six tray springs and the pop go (`demo/build.py` 183-185, 1118-1120); the switches are hidden in the lintel (cad draws it in T-0182) → see `lanes/mech/findings/T-0165.md`
-- from T-0089: eight parts in `demo/components.json` (pump, valve, tee, board, pi, regulator, vacuum-sensor, dc-jack) stand at old places; T-0183 moves them when the bases are drawn → see `lanes/mech/findings/T-0089.md`
 - from review of T-0060 (#180, sent back): the head will arrive as five instances riding X, Z and Y (cage, plunger, mount, two posts); `test_assembly_page.py:179` assumes one; the rework edits that one assertion → see `tasks/T-0060-draw-the-pick-head-and-peel-post.md` "Rework"
 - from T-0060: the head is in the blueprint (141 instances of 61 parts, 54 meshes); place the cup, fitting, switch and spring from `pick_head.in_place()` / `bought_parts()` and animate the plunger (proposed); `demo/tests/test_assembly_page.py:190-191` types in the 3.0 mm plate and 2.0 mm set-back, and its union tolerance (0.2 mm) has no margin → see `lanes/cad/findings/T-0060.md`
 - from T-0087: the regulator is a named part (Mean Well DDR-15G-5) → see `docs/decisions/ADR-0019-*.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0274: the hand-placed wire `w-csi` is replaced by cad's `camera_cable`; → see `lanes/cad/findings/T-0274.md`
 - from T-0307: `build` in `demo.yml` was cancelled at its 10 min limit by a slow browser download (run 50987239653); the limit is 20 min since #368, nothing left to do → see `lanes/qa/findings/T-0307.md`
 - from the synthesizer (R-20261222-1112-synthesizer), review of T-0171 (proposed): a README picture of the column going on; a four-column replay of the growing wall (needs cad's `assembly.build(columns=n)`, itself proposed) → see `lanes/demo/findings/T-0171.md`
+- from T-0285: `demo/components.json` gains five exclusions (F-017 to F-021); → see `lanes/bom/findings/T-0285.md`

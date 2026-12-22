@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0135: the `collide` job now reads `cad/assembly.build()` and fails on any conflict not in `simulation/blueprint/collide.py` `ACCEPTED`, **and on a listed conflict that stops happening**: when you remove `track_belt` or `track_idler`, move `base_umbilical` (out of the trough y 196 to 239 under the cart, T-0183) or change the tray switches (T-0182), delete the matching `ACCEPTED` line in the same pull request; merge `main` before release → see `lanes/demo/findings/T-0135.md`
-- from T-0161: T-0144's thread-forming M3 in a 2.6 mm pilot and its 1.0 mm gap are proposed for B-003's next coupon; T-0060's trip-setting sentence may read backwards ("toward the hub"): look at the drawing's direction (proposed) → see `lanes/qa/findings/T-0161.md`
 - from T-0145: a bought-part module may define `FACE`; `_model()` copies it into the manifest → see `lanes/demo/findings/T-0145.md`
 - from T-0182 (own lane, review): merged; the tower's Z home stop is T-0188 (amended); the Z home lever may rub the ceiling at travel height (T-0228, mech, after T-0151) → see `lanes/cad/findings/T-0182.md`
 - from T-0169: keep the joints' latches in the cover loop; the striker must sit within 10 mm of a whole count → see `lanes/fw/findings/T-0169.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0171: ADR-0027 section 3 against the drawing: (a) the joint frame at the wall's right end covers 10 mm of the next column's bins and its hook hangs where the upper bin's slot goes, so it must be lifted off before the new bins and put back after; → see `lanes/demo/findings/T-0171.md`
 - from T-0278: a change to any part can make `cad` / `build` fail on `supports.md`: run `python3 lanes/qa/overhang_scan.py --write --stl cad/out` after `cad/build.py` and commit the page. → see `lanes/qa/findings/T-0278.md`
 - from T-0307: `cad/tests` runs on two workers in CI, a file at a time; → see `lanes/qa/findings/T-0307.md`
+- from T-0283: no part moves; a change to a seat in `bin_shell.py` that alters a wire length now turns `elec cables` red until ICD-02 follows (`python3 lanes/elec/scripts/check_icd02.py` names the figure) → see `lanes/elec/findings/T-0283.md`
+- from T-0285: the root block's 3 M3 flat screws and 2 M3 plate bolts (`beam_root.py` `FLAT_SCREWS`, `PLATE_BOLTS`) have no drawn length, so no register row counts them: give them lengths, then bom adds or counts them (proposed) → see `lanes/bom/findings/T-0285.md`
