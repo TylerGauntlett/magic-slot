@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40     # was 15: the build takes 11 to 15 min since 2026-12-10 and three runs that day were cancelled at the limit (R-20261210-2205-synth, C-969)
+    timeout-minutes: 35     # 11 min over the slowest run seen (24.0 min on 2026-12-22, run 50964310559, one slow runner, tests still in series); with two workers the same runner needs about 18 (T-0307). Was 25 (C-969)
     steps:
       - name: Note the start time and the runner's processor (runner speed differs by up to 1.8 times, T-0307)
         run: |
@@ -54,6 +54,8 @@ jobs:
           python3 lanes/mech/cover_check.py
       - name: Cover sensors close seated and open by the stated lift, read against the drawn shell (ICD-02 section 6, T-0275)
         run: python3 lanes/elec/scripts/cover_sensor.py --test
+      # Two workers, each test file whole on one of them: 1.8 times the build step's time, not 2.9. Splitting files rebuilds
+      # their shared assembly in every worker, and 3 or 4 workers gained nothing measurable (T-0307). Every test still runs.
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
         run: python3 -m pytest cad/tests -q -n 2 --dist loadfile --no-loadscope-reorder --durations=10
       - name: Show that the size check fails on an oversize part
