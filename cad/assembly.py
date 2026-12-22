@@ -60,6 +60,7 @@ PRINTED = {
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
     "tower_top": ("bin_tower_top", "bin_tower_top"), "cap_top": ("bin_cap_top", "bin_cap_top"),
     "keeper_top": ("bin_keeper_top", "bin_keeper"), "keeper_back": ("bin_keeper_back", "bin_keeper"),   # one print, two ways in
+    "reed_holder": ("bin_reed_holder", "bin_reed_holder"),   # clips a back cover's reed in the rear slot (T-0308)
     "base_pi": ("bin_base_pi", "bin_base_pi"), "base_board": ("bin_base_board", "bin_base_board"),   # the starter's (T-0183)
     "deck_pi": ("bin_deck_pi", "bin_deck_pi"), "deck_board": ("bin_deck_board", "bin_deck_board"),   # their decks (T-0311)
     "board_tray": ("bin_board_tray", "bin_board_tray"), "bin_cam": ("bin_shell_cam", "bin_shell_cam"),
@@ -81,8 +82,8 @@ def _module(tag, piece):
         return "cap"
     if piece in ("base", "base_pi", "base_board", "board_tray", "deck_pi", "deck_board"):
         return "base"
-    if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "frame"):
-        return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
+    if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "reed_holder", "frame"):
+        return "lid"                              # the lid plates, the keepers and reed clips in the top guide rail, which is module "lid"
     if piece in ("back", "back_first"):
         return "back"                             # one back cover per bin column, base to lid (ADR-0018)
     if piece in ("tray", "plug"):
@@ -102,8 +103,8 @@ CAP_PIECES = ("cap", "cap_top", "cap_lid", "cap_base")
 # cover between frames with their four magnets, and the four keepers and magnets that hold them in the top rail's
 # slots; one 216 mm piece of each rail. No tray, no electronics, no wiring but the base's contact halves (R15).
 ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
-             "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
-             "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed
+             "bin_keeper_top": 2, "bin_keeper_back": 2, "bin_reed_holder": 1, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
+             "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed; T-0308: the clip
 
 
 def _unit(tag, piece, starter_columns):
@@ -716,13 +717,9 @@ def build():
                            "source": "cad/parts/bin_shell.py cover_sensors()", "bbox_mm": _bbox(solids[name]), "bom_id": REED_BOM,
                            "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, "
                                    "glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, "
-                                   "a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it "
+                                   "a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it "
                                    "(ICD-02 section 6). " + reed_59010.EVIDENCE}
-        if holder.startswith("top_guide_rail"):      # a back reed, in the rail piece over it: that piece's unit
-            k = int(holder.rsplit("_", 1)[1]) - 1 if holder[-1].isdigit() else 0
-            module, unit = "lid", f"addon-{k}" if k else "starter"
-        else:
-            module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
+        module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
         solids["@" + tag] = placed
         inst = {"id": tag, "part": name, "module": module, "unit": unit, "position_mm": lo,
                 "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder}

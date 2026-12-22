@@ -55,10 +55,7 @@ def test_every_cover_has_a_seated_reed_and_magnet(wall):
     assert len(reeds) == len(mags) == len(covers) == 2 * B.P.BLOCKS_WIDE + 2        # eight for the MVP
     assert {h for *_, h, _ in mags} == covers
     for name, _, _, holder, solid in sensors:
-        host = wall.get(holder)
-        if host is None:                                   # a back reed: in the rail's rear slot, not in a printed piece
-            assert holder.startswith("top_guide_rail"), name
-            continue
+        host = wall[holder]                                # a back reed's is its clip in the rail's rear slot (T-0308)
         assert (host & solid).volume < 1e-6, name          # in its seat, not in the plastic
         grown = B._bb(solid)
         probe = B.box(grown[0] - 0.25, grown[3] + 0.25, grown[1] - 0.25, grown[4] + 0.25, grown[2] - 0.25, grown[5] + 0.25)
@@ -137,3 +134,69 @@ def test_the_sensing_seats_are_as_deep_as_ICD_02_says():
     assert (lid & B.box(x - r, x + r, y - 0.5, y + 0.5, 0.0, B.LID_SENSE_DEEP - 0.05)).volume < 1e-9
     assert (lid & B.box(x - 0.5, x + 0.5, y - 0.5, y + 0.5, B.LID_SENSE_DEEP + 0.05, B.LID_T)).volume > 0.0
     assert math.isclose(B.LID_T - B.LID_SENSE_DEEP, 1.1, abs_tol=1e-9)
+
+
+# --- the back reeds' clip in the top rail's rear slot (T-0308) ---------------------------------------------------
+@pytest.fixture(scope="module")
+def bar():
+    """The top rail as the blueprint draws it (cad/bought/vslot2020.py), over the first column."""
+    from bought import vslot2020
+    return Pos(0, B.GUIDE_Y - B.RAIL / 2, B.RAIL_ZC - B.RAIL / 2) * vslot2020.build(B.W)
+
+
+def _vol(shape):
+    return shape.volume if shape is not None else 0.0
+
+
+def test_the_clip_presses_each_back_reed_up_under_the_lips(wall, bar):
+    held = {n: (h, s) for n, k, _, h, s in B.cover_sensors() if k == "reed" and n.startswith("reed_back")}
+    assert {n: h for n, (h, _) in held.items()} == {f"reed_back{c}": f"reed_holder{c}" for c in range(B.P.BLOCKS_WIDE)}
+    clip, reed = wall["reed_holder0"], held["reed_back0"][1]
+    assert _vol(clip & bar) < 1e-6 and _vol(reed & bar) < 1e-6                         # in the slot of the section as bought
+    assert _vol(Pos(0, 0.2, 0) * reed & clip) > 0.1 and _vol(Pos(0, -0.2, 0) * reed & clip) > 0.1   # roof and floor
+    assert _vol(Pos(-0.3, 0, 0) * reed & clip) > 0.1                                   # its closed end, on the left
+    for dx in (1.0, 5.0, 10.0, 20.0):                                                  # in and out at the right, between the arms
+        assert _vol(Pos(dx, 0, 0) * reed & clip) < 1e-6, dx
+    assert _vol(Pos(0, 0.5, 0) * clip & bar) > 0.5                                     # the barbs hold under the lips
+    assert _vol(Pos(0, -0.2, 0) * clip & bar) > 0.1                                    # and the slot's floor stops it going in
+
+
+def test_the_clip_goes_in_and_out_from_behind(bar):
+    """Pinched, it passes the slot's mouth; the arms bend that far without closing on the leads or passing 1 % strain."""
+    thin = B.reed_holder_pinched()
+    for back in (0.0, 0.5, 1.0, 2.0, 3.5, 5.0, 8.0):
+        assert _vol(Pos(0, back, 0) * thin & bar) < 1e-6, back
+    clip = B.build_reed_holder().bounding_box()
+    assert math.isclose(clip.max.Y - B.RAIL_SLOT / 2, B.RH_BARB, abs_tol=1e-6)
+    assert B.RH_PROUD <= B.BOSS_PROUD - 0.4                                            # the ears clear the back cover's inner face
+    arm = B.RH_ENDS[1] - B.RH_BARB_L / 2 - B.RH_X[1]
+    assert 1.5 * B.RH_ARM_T * B.RH_BARB / arm ** 2 < 0.01
+
+
+def test_the_reed_still_closes_wherever_the_cover_leaves_the_clip():
+    """The cover's boss keeps the clip within RH_BOSS_GAP along the slot; 0.25 across and 0.1 in depth are its own play.
+    The magnet 0.5 mm high as cover_sensor.py's worst case: over the extreme threshold at every blade span swept."""
+    name, reed, m = next(s for s in CS.layout(ncols=B.P.BLOCKS_WIDE)[0] if s[0] == "back1")
+    for span in (5.0, 7.0, 8.0):
+        need = CS.thresholds(span)[0]
+        for dx in (-B.RH_BOSS_GAP, B.RH_BOSS_GAP):
+            at = (reed[0] + dx, reed[1] - 0.1, reed[2] + B.RAIL_SLOT / 2 - B.RH_HALF)
+            assert CS._own(at, m, CS.GAP_TOL, span=span) > need, (span, dx)
+
+
+def test_the_back_reeds_two_wires_have_a_way_past_the_keeper(wall, bar):
+    """ICD-02: two 1.2 mm wires side by side want 3.0 x 1.5 mm. The mouth of the slot in front of the keeper gives it, with
+    the back cover on; then across to the post's channel at the seam."""
+    fixed = {n: s for n, _, _, s in B.cover_magnets()}
+    fixed.update({n: s for n, _, _, _, s in B.cover_sensors()})
+    for c in range(B.P.BLOCKS_WIDE):
+        ways = B.back_reed_wire_room(c)
+        assert ways[0].bounding_box().min.X <= wall[f"keeper_back{c}1"].bounding_box().min.X < ways[0].bounding_box().max.X
+        for way in ways:
+            size = way.bounding_box().size
+            assert size.Z >= 2 * B.WIRE_D + B.WIRE_CLEAR - 1e-6 and size.Y >= B.CH_DEEP - 1e-6
+            for n, s in list(wall.items()) + list(fixed.items()):
+                assert _vol(way & s) < 1e-6, (c, n)
+    assert _vol(B.back_reed_wire_room(0)[0] & bar) < 1e-6
+    post = B.back_reed_wire_room(0)[1].bounding_box()                                  # it ends in the post's channel, at its depth
+    assert math.isclose(post.max.Y, B.Y_BACK + B.CH_DEEP, abs_tol=1e-6) and post.size.X <= B.CH_W["post"]

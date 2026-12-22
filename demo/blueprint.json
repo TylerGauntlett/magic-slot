@@ -21,6 +21,7 @@
     "bin_back_first": "Back cover of the starter's first column, from the tower to the first joint frame",
     "bin_frame": "Joint frame at a column's right edge: strut at lid height, post down the back (ADR-0027)",
     "bin_window": "Bin window",
+    "bin_reed_holder": "Reed clip: holds a back cover's reed sensor in the top guide rail's rear slot (ICD-02 section 6)",
     "bin_tray": "Pull-out tray (feed, retrieved, reject)",
     "bin_base": "Base module",
     "bin_tower": "Lift tower segment (left end)",
