@@ -4,8 +4,8 @@ Found by the review of T-0264 with the real Klipper: with the head down and an i
 `E_UNKNOWN_POCKET` (`_GOTO` looks at the id before the head) where the twin said `E_HEAD_DOWN`; and machine.cfg carried
 out GOTO_POCKET to the photo station's two grid positions (7, and the camera bay 1), where there is no floor to touch.
 Since T-0313 both refuse those two with the id. Each command goes through the service's own `motion.Link`, as a job
-with that bug would send it, so it lands in the scenario's stream, and `simulation/klipper/replay.py` holds Klipper to the same answer, name and
-text, on the same line. Every number is the `[assumed]` twin's (`simulation/twin/params.py`).
+with that bug would send it, so it lands in the scenario's stream, and `simulation/klipper/replay.py` holds Klipper to
+the same answer, name and text, on the same line. Every number is the `[assumed]` twin's (`simulation/twin/params.py`).
 """
 from harness import P
 from test_e2e import as_full_as_the_mvp, filed_world
