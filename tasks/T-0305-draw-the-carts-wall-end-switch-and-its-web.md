@@ -3,7 +3,7 @@ id: T-0305
 title: Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0192]
