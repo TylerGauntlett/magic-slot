@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0145: the demo's replay now carries a card from the front row, so the rule-line test sees a real draw-back (part of T-0195's wish) → see `lanes/demo/findings/T-0145.md`
 - from T-0169: `refuse.gcode` has 28 refusals with `MEASURE_WALL`; ICD-03's Verification counts re-taken → see `lanes/fw/findings/T-0169.md`
 - from T-0170: TH-H1 (0.15 mm) against count × 0.305 mm on a full pocket may make a returned pocket `suspect` (cheap, never wrong) → see `lanes/app/findings/T-0170.md`
 - from T-0177: TH-H4's text names an old pocket id (T-0227); B-006 should measure base gap and tooth spacing apart (T-0230) → see `lanes/sim/findings/T-0177.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0270: B-006 is not touched (no change to `bin_base` or `bin_base_board`); → see `lanes/cad/findings/T-0270.md`
 - from T-0171: B-006 could try the joint in this order, including the frame's snap coming off and going back on → see `lanes/demo/findings/T-0171.md`
 - from T-0274: B-001 has no row for this cable. → see `lanes/cad/findings/T-0274.md`
+- from T-0282: T-0239's B-001 Part B row says "three or more with a card": five or more. → see `lanes/vision/findings/T-0282.md`

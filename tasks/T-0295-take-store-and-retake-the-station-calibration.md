@@ -18,7 +18,7 @@ The service owns a station calibration: it takes one, stores it, checks it befor
 
 ## Context
 
-- `lanes/vision/findings/T-0237.md` and `lanes/app/INBOX.md` (from T-0237, from T-0208): `recog.StationCalibration`, `calibrate`, `identify(..., station=)`; one empty picture and three or more with a card; without one `identify` falls back to `locate` and almost nothing at the station is confident (0 of 40 in CI).
+- `lanes/vision/findings/T-0237.md` and `lanes/app/INBOX.md` (from T-0237, from T-0208): `recog.StationCalibration`, `calibrate`, `identify(..., station=)`; one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`, T-0282; `calibrate` accepts fewer, so the service must hold the count, and raises `ValueError` with a sentence fit to show when a card is missing or far from the others: ask for the pictures again); without one `identify` falls back to `locate` and almost nothing at the station is confident (0 of 40 in CI).
 - ICD-06 sections 1 and 1a; ICD-05 has no row for the calibration; ICD-04 has no request for it (T-0261 edits ICD-04, T-0268 ICD-05: merge `main` first).
 - ICD-04 is stated twice: the document and `software/app/openapi.yaml`.
 
