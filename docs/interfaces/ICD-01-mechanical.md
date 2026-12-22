@@ -220,8 +220,8 @@ neighbouring ceilings can differ by, 0.82 (a loaded lid beside an empty one).
 
 ### 6. What ADR-0027 adds: the track drive and the pieces of a growing wall
 
-All `[assumed design value]` unless tagged, each checked in `lanes/mech/section_check.py` (blocks "T-0166" and "T-0180"); nothing
-is drawn yet (`cad`, T-0167). Riding parts are given from the mast centre, + toward the cap.
+All `[assumed design value]` unless tagged, each checked in `lanes/mech/section_check.py` (blocks "T-0166", "T-0180", "T-0255" and "T-0297"); drawn
+since by `cad` (T-0187, T-0190, T-0191, T-0251, T-0252, T-0254). Riding parts are given from the mast centre, + toward the cap.
 
 | Part | Envelope or rule | Tag |
 | --- | --- | --- |
@@ -276,8 +276,8 @@ today `[derived: lanes/mech/cover_check.py, on the drawn covers]` unless tagged 
 ## Open in this draft
 
 The top guide rail's 0.5 mm of play at the tower (section 5; asked of cad, T-0297); the twin still uses scratch pockets 8 and 9 (T-0196); the
-lid thickness and the load on top (section 5, T-0188); the bin
-placement tolerance the joints give (proposed by fw, T-0210). Closed since the first draft: Z home (ADR-0020), its
+figure other documents still quote for the load on a lid (T-0247; the lid is 5 mm, T-0188); the bin
+placement tolerance the joints give (proposed by fw, T-0210; T-0247). Closed since the first draft: Z home (ADR-0020), its
 ceiling (T-0198) and its lever against the ceiling (T-0228, T-0255), the wall-end leaf for the read lever (T-0255), scratch pockets (one per level, T-0094), depth, tray floor and lift tolerance (T-0094), the photo
 station's place (T-0088), the base's layout (drawn by T-0183), the covers (section 7, T-0198). Each is in
 [`README.md`](README.md).

@@ -3,7 +3,7 @@ id: T-0297
 title: Bring ICD-01 and the section check to the cut top rail on the frames' ribs and the 4.7 mm Z home lead-in
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0287]
