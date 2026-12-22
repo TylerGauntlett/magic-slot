@@ -3,13 +3,13 @@ id: T-0286
 title: Correct C7's assembly order, check the nut slot's front wall and the web's sweep, and name the bridge's stall case
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/, docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/findings/T-0286.md]
-claimed_by:
+claimed_by: R-20261222-1252-worker-T-0286
 ---
 
 ## Goal
