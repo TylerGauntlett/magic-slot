@@ -3,13 +3,13 @@ id: T-0320
 title: Bring the cart bridge's screws and washers in the register to C7 as corrected
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0286]
 needs: none
 outputs: [release/bom/, human/orders/, lanes/bom/, lanes/bom/findings/T-0320.md]
-claimed_by:
+claimed_by: R-20261222-2224-worker-T-0320
 ---
 
 ## Goal
