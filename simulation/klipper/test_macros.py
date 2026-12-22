@@ -1700,6 +1700,13 @@ def test_a_target_a_hair_to_the_left_is_a_ruled_move():
     x, over = 73.0 - 0.0005, m.c["arrive_over"]
     assert same(got, [(73.0, 107.0, 0), (73.0, 10.0, 0), (x - over, 10.0, 0), (x, 10.0, 0), (x, 107.0, 0)]), got
     assert same(got, MT.travel_path(start, where(m), carrying=True)), got
+    # Under the threshold neither moves the track first (T-0279: the twin tested `ruled` exactly until then).
+    m = Machine()
+    for line in ("HOME", "GOTO_POCKET POCKET=4", "GRIP", "SET_POCKET_OFFSET POCKET=4 DX=-0.0000005 DY=0"):
+        m.send(line)
+    start = where(m)
+    got = path_of(m, "GOTO_POCKET POCKET=4")
+    assert all(abs(p[1] - 107.0) < 1e-9 for p in got) and same(got, MT.travel_path(start, where(m), carrying=True)), got
     assert MT.ARRIVE_EPS_MM == 0.000001 and "{% set eps = 0.000001 %}" in m.cfg["gcode_macro _GOTO"]["gcode"]
     # The check bites: the macro of before T-0263 moves the track 1 mm with the held card forward of the line.
     cfg = parse_cfg(HERE / "config" / "machine.cfg")
