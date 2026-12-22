@@ -103,7 +103,7 @@ the card in the picture, and how the lights fit under one pocket. **Still open:*
 | Open | State | Where it is decided |
 | --- | --- | --- |
 | Whether crossed polarisers remove the glare, what exposure they need, and how foil cards look | `[assumed]` to work; no source was looked up and no picture taken | B-001 part A (A5, A8, A11) |
-| The software that finds the card from its calibrated place and the empty-station picture | In the recognition code (`recog.StationCalibration`, `recog.calibrate`, `identify(..., station=)`; ICD-06 section 1a's record), measured on drawn stand-ins only. The service does not yet take, store or pass the calibration | T-0237; the service's side is `app`'s (proposed in finding T-0237) |
+| The software that finds the card from its calibrated place and the empty-station picture | In the recognition code (`recog.StationCalibration`, `recog.calibrate`, `identify(..., station=)`; ICD-06 section 1a's record), measured on drawn stand-ins only: 98 % confident through a calibration made from five of them, 99 % with a perfect one, black border (T-0282). The service does not yet take, store or pass the calibration | T-0237; the service's side is `app`'s (proposed in finding T-0237) |
 | The station drawn in the bin, and the two films as parts | The bench stand is drawn (T-0061); the bin's station is T-0217 (`cad`); the films have no parts row (`bom`, proposed) | T-0217; finding T-0208 |
 | How the lights are wired | Cut strip needs clip-on leads (S-030, two at $1.29) or solder | ICD-02 (`elec`) |
 

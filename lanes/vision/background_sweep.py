@@ -23,6 +23,10 @@ outside the gap, the card off centre by up to the placing tolerance, the picture
 8. the alternatives: the card lowered into the pocket's narrow part, a gap that reads grey, a looser tolerance;
 9. that station with walls darker than section 1a's grey (they get a quarter to a third of the card's light).
 
+Section 10 (T-0282) stops assuming the calibration: sections 7 to 9 are told the drawn place and the exact empty
+station, section 10 makes each calibration with `recog.calibrate()` from pictures of stand-in cards; section 11 asks
+how far off the calibrated place lands with the mean or the median of how many cards.
+
 White-bordered cards are the stand-ins with their border repainted white; their collector line is printed white, so
 it vanishes and fewer of them are confident in every row. Compare white rows with each other, not with black rows.
 
@@ -255,7 +259,7 @@ def line(label, s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--sections", type=int, nargs="*", default=[1, 2, 3, 4, 5, 6, 7, 8, 9])
+    ap.add_argument("--sections", type=int, nargs="*", default=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
     a = ap.parse_args()
     n_index, n = (400, 20) if a.quick else (2000, 100)
     recs, specs, index, _ = build(n_index, seed=1)
@@ -284,6 +288,10 @@ def main():
         section8(index, recs, specs, n, out, head)
     if 9 in a.sections:
         section9(index, recs, specs, n, out, head)
+    if 10 in a.sections:
+        section10(index, recs, specs, n, out)
+    if 11 in a.sections:
+        section11(recs, specs, 20 if a.quick else 160, out)
 
 
 def section1(index, recs, specs, n, out, head):
@@ -412,6 +420,96 @@ def section9(index, recs, specs, n, out, head):
     for tol in (4.0, 6.0):                             # past the gap: the wall's edge hides up to tol - gap of the card
         out(line(f"wall reads 110, within ±{tol} mm, black border, {best}",
                  score_station(index, recs, specs, n, 29, best, tol=tol)))
+    sys.stdout.flush()
+
+
+def packed(img):                                       # a hundred whole frames do not fit in memory as arrays
+    return cv2.imencode(".png", img, [cv2.IMWRITE_PNG_COMPRESSION, 1])[1]
+
+
+def section10(index, recs, specs, n, out):
+    """Every identification uses its own calibration, made by `recog.calibrate()` from `cards` pictures drawn at random
+    from 30, so a row averages over calibrations and not over the luck of one."""
+    out("\n## 10. Section 7's station through a real calibration: `recog.calibrate()` on stand-in cards\n")
+    out(f"`synth.station_photo` (whole frames, the empty picture with its own noise), the card anywhere within ±{TOL} mm "
+        "and ±2° in the calibration pictures as in the others. Each photo is identified with its own calibration, made "
+        "from that many of 30 calibration pictures. \"Place off\": the calibrated place from the drawn one at the worst "
+        "corner, across or along. (a): the 25 places; (b): the difference from the empty station.\n")
+    out("| Case | Photos | Place off, mean | 95 % within | Worst | Name right | Confident | Confident and wrong |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for wb in (False, True):
+        rng = np.random.default_rng(30)
+        master = {}
+        for i in rng.permutation(len(recs))[:n]:
+            m = synth.render(**specs[recs[i]["id"]])
+            master[i] = card_and_alpha(m, wb)[0]
+        order = list(master)
+        shots = [(i, packed(synth.station_photo(master[i], rng)[0])) for i in order]
+        cal_rng = np.random.default_rng(31)
+        cal_shots = [synth.station_photo(master[order[j % len(order)]], cal_rng) for j in range(30)]
+        empty, nominal = cal_shots[0][1], cal_shots[0][2]
+        cal_shots = [packed(c[0]) for c in cal_shots]
+        cases = [(c, p) for p in ("(a) and (b)", "(a) alone", "(b) alone") for c in (0, 3, 5, 9)
+                 if not (wb and (p != "(a) and (b)" or c == 9)) and not (p == "(b) alone" and c in (5, 9))]
+        for cards, parts in cases:
+            pick = np.random.default_rng(32)
+            s = dict(name=0, conf=0, wrong=0)
+            err = []
+            for i, shot in shots:
+                use = pick.choice(30, max(cards, 1), replace=False)
+                cal = recog.calibrate(empty, [cv2.imdecode(cal_shots[j], cv2.IMREAD_COLOR) for j in use], PX)
+                if cards == 0:                         # the drawn place: what sections 7 to 9 assume
+                    x, y, w, h = [int(v) for v in (nominal[0][0] - recog.STATION_MARGIN_MM[0] * PX,
+                                                   nominal[0][1] - recog.STATION_MARGIN_MM[1] * PX,
+                                                   synth.MW + 2 * recog.STATION_MARGIN_MM[0] * PX,
+                                                   synth.MH + 2 * recog.STATION_MARGIN_MM[1] * PX)]
+                    cal = recog.StationCalibration(empty.shape[:2], (x, y, w, h), nominal - np.float32([x, y]),
+                                                   TOL * PX, empty[y:y + h, x:x + w].copy())
+                err.append(np.abs(cal.place + np.float32(cal.window[:2]) - nominal).max() / PX)
+                if parts == "(a) alone":
+                    cal.candidates = lambda window, c=cal: c.places()
+                elif parts == "(b) alone":
+                    cal.candidates = lambda window, c=cal: recog.locate_on_difference(window, c.empty)
+                res = index.identify(cv2.imdecode(shot, cv2.IMREAD_COLOR), station=cal)
+                r = recs[i]
+                s["name"] += res.name == r["name"]
+                s["conf"] += bool(res.confident)
+                s["wrong"] += bool(res.confident) and res.card_id != r["id"]
+            k = len(shots)
+            out(f"| {'white' if wb else 'black'} border, {'the drawn place' if cards == 0 else f'{cards} cards'}, {parts} | "
+                f"{k} | {np.mean(err):.2f} mm | {np.quantile(err, .95):.2f} mm | {max(err):.2f} mm | "
+                f"{100 * s['name'] / k:.1f} % | {100 * s['conf'] / k:.1f} % | {s['wrong']} |")
+            sys.stdout.flush()
+
+
+def section11(recs, specs, n, out):
+    """No identification: where one card is found, n times, then 2,000 calibrations of k cards drawn from those."""
+    out("\n## 11. How many cards a calibration needs, and mean or median\n")
+    out(f"{n} pictures as in section 10 (black border), each calibrated from alone to get where one card is found; then "
+        "2,000 sets of that many cards drawn from them. \"Place off\" as in section 10; the grid spans "
+        f"±{TOL} mm.\n")
+    rng = np.random.default_rng(33)
+    found = []
+    for j in range(n):
+        photo, empty, nominal = synth.station_photo(synth.render(**specs[recs[j]["id"]]), rng)
+        cal = recog.calibrate(empty, [photo], PX)
+        q = cal.place + np.float32(cal.window[:2])
+        side = q[3] - q[0]                             # the long side, which stands upright when the turn is 0
+        found.append([*((q.mean(axis=0) - nominal.mean(axis=0)) / PX), np.arctan2(-side[0], side[1])])
+    found = np.array(found)
+    corners = np.array([[x, y] for x in (-31.75, 31.75) for y in (-44.45, 44.45)])
+    out("| Cards | Taken as | Place off, middle | 95 % within | Worst | Further than the grid spans |\n"
+        "| --- | --- | --- | --- | --- | --- |")
+    for how, mid in (("median", np.median), ("mean", np.mean)):
+        for k in (3, 5, 7, 9):
+            err = []
+            for _ in range(2000):
+                dx, dy, t = mid(found[rng.integers(0, n, k)], axis=0)
+                turned = corners @ np.array([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]])
+                err.append(np.abs(turned + [dx, dy] - corners).max())
+            err = np.array(err)
+            out(f"| {k} | {how} | {np.median(err):.2f} mm | {np.quantile(err, .95):.2f} mm | {err.max():.2f} mm | "
+                f"{100 * (err > TOL).mean():.1f} % |")
     sys.stdout.flush()
 
 

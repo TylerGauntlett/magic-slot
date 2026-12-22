@@ -287,9 +287,32 @@ def station_frame(master, rng):
     return out[0], out[1], nominal
 
 
+STATION_TIME_LIMIT = 1.0            # s a card, mean, on the CI runner [assumed]: TH-R4's 3 s on a Pi 4 at 3 x the runner's time
+STATION_NAMED_SHARE = 0.9           # of the stand-ins named right; the sweep names all of them (BACKGROUND-SWEEP.md section 10)
+
+STATION_PLACE_LIMIT_MM = 3.0        # the calibrated place's worst corner: 1.45 mm and 2 degrees of a card's half length
+                                    # (1.55 mm) are the most that cards inside the tolerance can put it off
+
+
+def station_failures(mean_s, wrong, named, n, place_off_mm=0.0, limit=STATION_TIME_LIMIT):
+    """Why the station timing is red, one sentence each; empty when it is green (T-0282)."""
+    out = []
+    if mean_s > limit:
+        out.append(f"{mean_s:.2f} s a card on average, over the limit of {limit:.2f} s")
+    if wrong:
+        out.append(f"{wrong} of {n} confident and wrong; none may be")
+    if named < STATION_NAMED_SHARE * n:
+        out.append(f"{named} of {n} named right, under {STATION_NAMED_SHARE:.0%}")
+    if place_off_mm > STATION_PLACE_LIMIT_MM:
+        out.append(f"the calibrated place is {place_off_mm:.2f} mm off, over {STATION_PLACE_LIMIT_MM} mm")
+    return out
+
+
 def cmd_station_time(a):
     """Time per card at the station (ICD-06 section 1a's way of finding the card) against the full index: stand-in
-    cards are added to the stored index so that each one is found, read and decided as a real card would be."""
+    cards are added to the stored index so that each one is found, read and decided as a real card would be. Exits 1
+    when `station_failures` finds a reason, after the figures are printed. `--no-ocr` leaves out reading the collector
+    line, for a machine without tesseract: fewer cards come back confident, and the time is without the OCR."""
     url = run_url()
     tag = f"[verified: {url or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
     index = recog.Index.load(a.index)
@@ -301,46 +324,59 @@ def cmd_station_time(a):
                                                                  for r in recs], np.uint8)]))
     rng = np.random.default_rng(37)
     px = 2592 / 84.348
-    shots = [station_frame(masters[recs[i]["id"]], rng) for i in range(3)]
+    shots = [station_frame(masters[recs[i % len(recs)]["id"]], rng) for i in range(recog.CALIBRATION_CARDS)]
     t = time.perf_counter()
     cal = recog.calibrate(shots[0][1], [s[0] for s in shots], px)
     t_cal = time.perf_counter() - t
-    err = float(np.abs(cal.place + np.array(cal.window[:2], np.float32) - shots[0][2]).max()) / px
+    place = cal.place + np.array(cal.window[:2], np.float32)       # the outline from either end: both ways up are tried
+    err = min(float(np.abs(np.roll(place, r, axis=0) - shots[0][2]).max()) for r in (0, 2)) / px
     rows = {"station": [], "today": []}
     conf = {"station": 0, "today": 0}
     wrong = {"station": 0, "today": 0}
+    named = {"station": 0, "today": 0}
     for r in recs:
         photo, _, _ = station_frame(masters[r["id"]], rng)
         for how, st in (("station", cal), ("today", None)):
-            res = index.identify(photo, station=st)
+            res = index.identify(photo, use_ocr=not a.no_ocr, station=st)
             tm = dict(res.timings)
             t = time.perf_counter()
-            if res.timings.get("ocr", 0) < 1e-3 and how == "station":      # OCR not run (no close match): time it anyway
+            if res.timings.get("ocr", 0) < 1e-3 and how == "station" and not a.no_ocr:      # OCR not run (no close match): time it anyway
                 recog.ocr_collector_line(recog.warp(cal.crop(photo), cal.place, scale=3))
                 tm["ocr"] = time.perf_counter() - t
             rows[how].append(tm)
             conf[how] += bool(res.confident)
             wrong[how] += bool(res.confident) and res.card_id != r["id"]
+            named[how] += res.name == r["name"]
     print("## Time per card at the station, full index (T-0237)\n")
     print(f"Index: the stored one ({full:,} rows) plus {len(recs)} stand-in cards; measured by {url or 'a local run'} · "
           f"commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`, on a {platform.machine()} "
           f"{'GitHub-hosted runner' if os.environ.get('GITHUB_RUN_ID') else 'machine'} ({os.cpu_count()} CPUs), "
           "**not a Raspberry Pi**. Pictures: `synth.station_photo` enlarged to the sensor's 4608 x 2592 px "
-          f"(30.7 px/mm). Calibration from one empty picture and three with a card: {t_cal:.2f} s; its place is "
+          f"(30.7 px/mm). Calibration from one empty picture and {len(shots)} with a card: {t_cal:.2f} s; its place is "
           f"{err:.2f} mm from the drawn one at the worst corner.\n")
-    print("| Way of finding the card | Find (crop, outlines) | Hash search | OCR | **Total, mean** | Slowest | Confident | Confident and wrong | Tag |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    print("| Way of finding the card | Find (crop, outlines) | Hash search | OCR | **Total, mean** | Slowest | Named right | Confident | Confident and wrong | Tag |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for how, label in (("station", "ICD-06 section 1a: 25 places + the empty station (`station=`)"),
                        ("today", "`locate` on the whole picture (no calibration)")):
         ts = rows[how]
         tot = [sum(x.values()) for x in ts]
         m = {k: float(np.mean([x.get(k, 0.0) for x in ts])) for k in ("locate", "hash", "ocr")}
         print(f"| {label} | {m['locate']:.2f} s | {m['hash']:.2f} s | {m['ocr']:.2f} s | **{np.mean(tot):.2f} s** | "
-              f"{max(tot):.2f} s | {conf[how]} of {len(ts)} | {wrong[how]} | {tag} |")
+              f"{max(tot):.2f} s | {named[how]} of {len(ts)} | {conf[how]} of {len(ts)} | {wrong[how]} | {tag} |")
     print("\nBudget: TH-R4, recognition 3 s mean and 6 s slowest on the Pi 4, 5 s of the 18 s a filed card takes "
           "(`lanes/qa/thresholds.md`). A Pi 4 is several times slower than this runner `[assumed]`: B-001 B5 measures it.")
+    if a.no_ocr:
+        print("\n**Without OCR** (`--no-ocr`): the collector line was not read, so the times leave it out and fewer "
+              "cards are confident.")
     if a.summary:
         pathlib.Path(a.summary).write_text(json.dumps({k: [sum(x.values()) for x in v] for k, v in rows.items()}))
+    bad = station_failures(float(np.mean([sum(x.values()) for x in rows["station"]])), wrong["station"],
+                           named["station"], len(recs), err, a.limit)
+    print(f"\nVerdict: {'**failed**: ' + '; '.join(bad) if bad else 'passed'} (limits: {a.limit:.2f} s a card on "
+          f"average, 0 confident and wrong, {STATION_NAMED_SHARE:.0%} named right, the place within "
+          f"{STATION_PLACE_LIMIT_MM} mm).")
+    if bad:
+        sys.exit(1)
 
 
 # ---------------------------------------------------------------- report
@@ -645,7 +681,7 @@ def cmd_score(a):
         pathlib.Path(a.summary).write_text(json.dumps(summary, indent=1))
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("plan"); p.add_argument("--out", required=True); p.add_argument("--tmp", default="/tmp"); p.add_argument("--limit", type=int, default=0); p.set_defaults(fn=cmd_plan)
@@ -655,13 +691,14 @@ def main():
     q = sub.add_parser("probe"); q.add_argument("--index", required=True); q.set_defaults(fn=cmd_probe)
     y = sub.add_parser("memory"); y.add_argument("--index", required=True); y.add_argument("--built-by", default=""); y.set_defaults(fn=cmd_memory)
     st = sub.add_parser("station-time"); st.add_argument("--index", required=True); st.add_argument("--photos", type=int, default=20)
+    st.add_argument("--limit", type=float, default=STATION_TIME_LIMIT); st.add_argument("--no-ocr", action="store_true")
     st.add_argument("--summary", default=""); st.set_defaults(fn=cmd_station_time)
     v = sub.add_parser("verify"); v.add_argument("--index", required=True); v.add_argument("--manifest", required=True); v.set_defaults(fn=cmd_verify)
     c = sub.add_parser("score"); c.add_argument("--index", required=True); c.add_argument("--manifest", default="")
     c.add_argument("--photos", type=int, default=1500); c.add_argument("--need", type=int, default=1500)
     c.add_argument("--tmp", default="/tmp"); c.add_argument("--built-by", default=""); c.add_argument("--summary", default="")
     c.set_defaults(fn=cmd_score)
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     a.fn(a)
 
 
