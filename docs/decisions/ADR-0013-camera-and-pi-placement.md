@@ -5,6 +5,7 @@ height over the floorless position 19 (by column: 7) in the input/output bin, th
 from the card. See "Amendment 1" at the end; where it differs from the text above, the amendment wins.**
 **Amended 2026-12-11 (T-0269): the camera's mount and cable route as drawn — bosses 18.45 mm, not 15.5; the lens 6.15 mm
 off the hole pattern; the cable on top of bay 1's floor to the slot, never under it. See "Amendment 2" at the end.**
+Note 2026-12-22 (T-0283): Amendment 1's field at the card corrected to 150.0 × 84.3 mm (finding T-0237); the pixels per mm and every decision are unchanged.
 Note 2026-12-11 (T-0227): pocket ids here are in the old row-by-row numbering; by column (ICD-01 section 2) 19 is 7, 20 is 8, 1 and 2 stay, feed tray 28 is 10. The decision is unchanged.
 Lanes affected: elec, mech, vision, cad, fw, app, sim, bom, qa
 Tier: **headline**. This proposes decision 2 of `lanes/elec/RECORD.md` ("Where electronics live") and changes
@@ -182,7 +183,7 @@ floor (3.0) and wall top (40.8) **from its bin's underside**, and level 1's unde
 | Card face at travel height over 19 | 140.8 + 2.0 clearance = **Z 142.8** | [derived from assumed] `params.CARD_CLEARANCE_MM` | — |
 | Lens face | **Z 30.0**: where the demo draws the camera (centre Z 24.25, 11.5 mm deep). The board's back is at Z 18.5, on bosses 15.5 mm above bay 1's floor | [derived] `demo/components.json` "camera"; 11.5 mm [verified in ADR-0006] | — |
 | **Working distance** | 142.8 − 30.0 = **112.8 mm** (ICD-06 says 110) | [derived] | ok: inside the lens's range (focuses from 100 mm [verified in ADR-0006]); see "Why 112.8" below |
-| What the camera gets at 112.8 mm | field 146.6 × 84.1 mm; about **30.7 pixels per mm** (31.5 at 110, 2.5 % fewer); focus about 8.9 dioptres (9.1 at 110) | [derived] ADR-0006's figures × 112.8 / 110 | ok: the card plus ADR-0006's 5 mm allowance (98.9 × 73.5) is inside the field |
+| What the camera gets at 112.8 mm | field 150.0 × 84.3 mm (was 146.6 × 84.1, corrected by T-0283); about **30.7 pixels per mm** (31.5 at 110, 2.5 % fewer); focus about 8.9 dioptres (9.1 at 110) | [derived] field: 4608 × 2592 square pixels and the 41° vertical field, ICD-06 section 1 (T-0237); the rest ADR-0006's figures × 112.8 / 110 | ok: the card plus ADR-0006's 5 mm allowance (98.9 × 73.5) is inside the field |
 | Height repeatability | lift within ±0.5 mm of the calibrated travel height (ICD-01 section 4, T-0094) against ±2.5 mm asked (ICD-06) | [derived from assumed] | ok |
 | 125 mm clear below the card face | Z 17.8 to 142.8; the board's back at Z 18.5; bay 1's floor top at Z 3.0 | [derived] | ok |
 | Whole card in view past 19's walls | 19's opening is 64.9 × 90.3 from Z 100 to Z 136.5, then the lead-in widens it by 2.5 mm a side up to Z 140.8. Seen from the lens, the narrow edge at Z 136.5 hides nothing within 34.4 mm (short side) and 47.8 mm (long side) of the axis at the card's height: the card may sit **2.6 mm off centre across and 3.4 mm along** before an edge is hidden | [derived] `cad/parts/pocket_study.py` `POCKET_W`, `POCKET_L`, `LEAD_IN` 2.5, `LEAD_ANGLE_DEG` 30 [assumed] | ok against 1.45 mm: the 0.75 mm placing budget (ICD-01 section 4) plus the 0.7 mm a card can lie off centre in the feed tray's pocket. **Not** ICD-06's ±5 mm: see Consequences |
@@ -255,7 +256,7 @@ figure.
 ### Consequences of the amendment
 
 - `docs/interfaces/README.md` conflict 4 closes on the twin's layout; ICD-01 section 3's "position not settled" goes.
-- **ICD-06 section 1** (`vision`): lens to card 112.8 mm, field 146.6 × 84.1, about 30.7 pixels per mm, focus about
+- **ICD-06 section 1** (`vision`): lens to card 112.8 mm, field 150.0 × 84.3, about 30.7 pixels per mm, focus about
   8.9; "where the station is" = this amendment; the lights row becomes strips within ±29.9 mm, below bay 1's wall
   top, crossed polarisers. **Card position: ±5 mm cannot be shown through a 64.9 mm opening**; what the station gives
   is the whole card when it is within 2.6 mm (across) and 3.4 mm (along) of centre.
