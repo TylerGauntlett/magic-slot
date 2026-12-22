@@ -295,6 +295,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1411** | The boss's end (T-0254) | Rounded to y 0.03 (was 0.028 from T-0182's lever) | Keep the derived 0.0278 | None: 2 µm |
 | **C-1412** | The Z home cradle's floor (T-0254) | Left at b + 4.05, 1.15 mm under the read lugs at the lowest setting | Raise it with the case (mech's "may rise"): 0.3 mm under the case, the lugs into the floor | Re-raise the floor; a reprint of the root block |
 | **C-1413** | The Z home switch on the page (T-0254) | Drawn by cad (`z_home_switch()`) and checked there; the page's placement left to demo, with a task proposed | Edit `demo/components.json` here (another lane's file; it also needs a new kind of `moved_by`) | The demo task |
+| **C-1414** | How the floor's reference stops creeping (T-0268) | A new column `floor_top_z` (the land the floor was set against) compared in rule 2; `top_z` stays "as last touched" | Leave `top_z` unwritten while the floor is held, so `top_z` itself is the reference | One column and four lines in `floor_from`/`_keep`; the alternative loses the latest land, which partial jobs' level heights read |
+| **C-1415** | `pocket.column_no` (T-0268) | `NOT NULL` in ICD-05; `wall.fill_columns` kept for catalogs from before T-0268 | Drop `fill_columns` too | Delete one function and its call; no data depends on it |
 
 <!-- calls:previous -->
 The run before: C-1295 to C-1399, in [`human/calls/CALLS.md`](calls/CALLS.md).
