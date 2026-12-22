@@ -3,7 +3,7 @@ id: T-0296
 title: Rewrite the assembly guide's top rail steps for the cut rail on the frames' ribs and the cap with no socket
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
