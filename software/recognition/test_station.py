@@ -5,6 +5,8 @@ of the empty station, instead of by `locate` on the whole picture, which the gap
 cards in the synthetic station (`synth.station_photo`); `lanes/vision/BACKGROUND-SWEEP.md` section 7 has the
 figures on 100 photos a row.
 """
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -21,7 +23,7 @@ def station():
     index = recog.Index([recog.record_from_scryfall(r) for r in recs],
                         [recog.hash_card(synth.reference_image(masters[r["id"]])) for r in recs])
     rng = np.random.default_rng(7)
-    shots = [synth.station_photo(masters[recs[i]["id"]], rng) for i in range(3)]
+    shots = [synth.station_photo(masters[recs[i]["id"]], rng) for i in range(recog.CALIBRATION_CARDS)]
     empty, nominal = shots[0][1], shots[0][2]
     cal = recog.calibrate(empty, [s[0] for s in shots], PX, settings={"exposure_us": 20000, "gain": 1.0})
     return recs, masters, index, cal, empty, nominal
@@ -30,7 +32,7 @@ def station():
 def test_calibration_finds_the_cards_place_and_the_window(station):
     recs, masters, index, cal, empty, nominal = station
     place = cal.place + np.array(cal.window[:2], np.float32)
-    assert np.abs(place - nominal).max() < 1.0 * PX          # within 1 mm at every corner
+    assert np.abs(place - nominal).max() < 1.45 * PX         # inside the span of the grid, at every corner
     x, y, w, h = cal.window
     assert abs(w - (63.5 + 2 * 5.13) * PX) < 0.05 * w and abs(h - (88.9 + 2 * 5.88) * PX) < 0.05 * h
     assert cal.empty.shape[:2] == (h, w) and cal.frame == empty.shape[:2]
@@ -96,3 +98,81 @@ def test_calibration_refuses_a_picture_with_no_card(station):
     empty = station[4]
     with pytest.raises(ValueError, match="no card found"):
         recog.calibrate(empty, [empty.copy()], PX)
+
+
+def test_calibration_takes_the_middle_of_the_cards_and_refuses_one_far_from_the_others():
+    empty = np.full((2000, 1500, 3), 20, np.uint8)
+    w, h = int(63.5 * PX), int(88.9 * PX)
+
+    def card(dx_mm):
+        photo = empty.copy()
+        x, y = int(750 - w / 2 + dx_mm * PX), int(1000 - h / 2)
+        photo[y:y + h, x:x + w] = 200
+        return photo
+
+    def centre(cal):
+        return (cal.place.mean(axis=0) + cal.window[:2] - [750, 1000]) / PX
+
+    # the mean, not the median: 0.29 mm here, where the median would say 1.4
+    cal = recog.calibrate(empty, [card(d) for d in (1.4, 1.4, 1.4, -1.4, -1.35)], PX)
+    assert centre(cal) == pytest.approx([0.29, 0.0], abs=0.12)
+    with pytest.raises(ValueError, match="picture 5 found .* from the others"):
+        recog.calibrate(empty, [card(d) for d in (1.4, 1.4, 0.0, -1.4, 6.0)], PX)
+
+
+# ---------------------------------------------------------------- the two halves of the method (T-0282)
+
+def _off_centre(cal, nominal, dx, dy, **kw):
+    """`cal` with its place put (dx, dy) mm from the drawn one, so a centred card is that far off its place."""
+    place = nominal - np.array(cal.window[:2], np.float32) + np.array([dx, dy], np.float32) * PX
+    return dataclasses.replace(cal, place=place, **kw)
+
+
+def test_the_grid_carries_a_card_the_difference_picture_cannot_see(station):
+    """A card as dark as the station's gap: |photo - empty| finds no card outline, so only the grid of places can. The
+    card sits at a corner of the tolerance, so the grid's outer places are needed, not only the calibrated one."""
+    recs, masters, index, cal, empty, nominal = station
+    rng = np.random.default_rng(41)
+    named, named_by_difference, named_by_one_place = 0, 0, 0
+    corners = [(dx, dy) for dx in (-1.45, 1.45) for dy in (-1.45, 1.45)] * 2
+    for i, (dx, dy) in enumerate(corners):
+        r = recs[(5 * i + 2) % len(recs)]
+        dark = np.clip(masters[r["id"]] * 0.06 + 13.4, 0, 255).astype(np.uint8)     # 13 to 29 round the gap's 20
+        photo, _, _ = synth.station_photo(dark, rng, tol_mm=0.0)
+        here = _off_centre(cal, nominal, dx, dy)
+        named += index.identify(photo, use_ocr=False, station=here).name == r["name"]
+        one = dataclasses.replace(here, grid=1)
+        named_by_one_place += index.identify(photo, use_ocr=False, station=one).outcome != "none"
+        difference = dataclasses.replace(here)
+        difference.candidates = lambda w, c=here: recog.locate_on_difference(w, c.empty)
+        named_by_difference += index.identify(photo, use_ocr=False, station=difference).outcome != "none"
+    assert named == len(corners)
+    assert named_by_difference == 0                                      # the case is one the difference cannot see
+    assert named_by_one_place <= len(corners) // 2                       # and one the calibrated place alone cannot
+
+
+def test_the_difference_carries_a_card_past_the_grid(station):
+    """The place 4 mm wrong, past the grid's 1.45 mm: only the difference from the empty station can find the card."""
+    recs, masters, index, cal, empty, nominal = station
+    rng = np.random.default_rng(43)
+    named = 0
+    for i, (dx, dy) in enumerate([(-4, -4), (4, -4), (-4, 4), (4, 4)]):
+        r = recs[(7 * i + 1) % len(recs)]
+        photo, _, _ = synth.station_photo(masters[r["id"]], rng, tol_mm=0.0)
+        here = _off_centre(cal, nominal, dx, dy)
+        named += index.identify(photo, use_ocr=False, station=here).name == r["name"]
+        only_grid = dataclasses.replace(here)
+        only_grid.candidates = lambda w, c=here: c.places()
+        assert index.identify(photo, use_ocr=False, station=only_grid).outcome == "none"
+    assert named == 4
+
+
+@pytest.mark.parametrize("size", [(700, 1000), (720, 1000), (740, 1000), (800, 1000)])
+def test_the_difference_outline_is_centred_on_the_card(size):
+    """An even closing kernel put it 2 px right and down (0.3 mm at the station), and every calibration with it."""
+    w, h = size
+    empty = np.full((h, w, 3), 20, np.uint8)
+    photo = empty.copy()
+    photo[200:h - 200, 150:w - 150] = 200
+    centre = recog.locate_on_difference(photo, empty)[0].mean(axis=0)
+    assert np.abs(centre - [(w - 1) / 2, (h - 1) / 2]).max() <= 0.5

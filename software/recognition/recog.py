@@ -94,7 +94,7 @@ def hash_card(canon_bgr):
 
 def hamming(h, table):
     """Hamming distance from one hash (32 bytes) to every row of a table (N x 32 bytes). numpy 2 counts bits in
-    64-bit words, about three times faster on the full index (T-0237); older numpy uses a byte table. Same values."""
+    64-bit words (T-0237); older numpy uses a byte table. Same values."""
     if _BITWISE_COUNT and table.flags.c_contiguous and table.shape[1] % 8 == 0:
         h = np.ascontiguousarray(h, np.uint8)
         return np.bitwise_count(table.view(np.uint64) ^ h.view(np.uint64)).sum(axis=1, dtype=np.uint16)
@@ -104,17 +104,20 @@ def hamming(h, table):
 _BITWISE_COUNT = hasattr(np, "bitwise_count")
 
 
-def locate(photo_bgr):
+def locate(photo_bgr, k=None):
     """Find the card in a photo. Returns a list of candidate quads (4 x 2 float32, portrait, clockwise from top-left).
 
     The card is assumed to be the largest region that differs from the background, where the background is
     whatever colour the image corners have. Two candidates come back: the region itself, and the region grown
     by the border width, for the case where a black border vanished into a black background.
+
+    `k` is the side of the closing and opening kernel in px (default: a fortieth of the short side, at least 8). An
+    even one shifts the outline 2 px right and down (T-0282); `locate_on_difference` passes an odd one.
     """
     g = cv2.cvtColor(photo_bgr, cv2.COLOR_BGR2GRAY)
     g = cv2.GaussianBlur(g, (0, 0), 3)
     h, w = g.shape
-    k = max(8, min(h, w) // 40)
+    k = k or max(8, min(h, w) // 40)
     corners = np.concatenate([g[:k, :k].ravel(), g[:k, -k:].ravel(), g[-k:, :k].ravel(), g[-k:, -k:].ravel()])
     bg = float(np.median(corners))
     mask = (np.abs(g.astype(np.float32) - bg) > 18).astype(np.uint8) * 255
@@ -155,7 +158,8 @@ def locate_on_difference(photo_bgr, empty_bgr, max_side=1000):
                (slice(-k, None), slice(-k, None)))
     gain = float(np.median([g[c].mean() / max(1.0, e[c].mean()) for c in corners]))
     d = np.clip(np.abs(g - gain * e), 0, 255).astype(np.uint8)
-    return [q / f for q in locate(cv2.cvtColor(d, cv2.COLOR_GRAY2BGR))]
+    # An odd kernel: an even one puts the outline 2 px right and down of the card, 0.3 mm at the station (T-0282).
+    return [q / f for q in locate(cv2.cvtColor(d, cv2.COLOR_GRAY2BGR), k=k | 1)]
 
 
 # ---------------------------------------------------------------- the station calibration (ICD-06 section 1a, T-0237)
@@ -163,6 +167,7 @@ def locate_on_difference(photo_bgr, empty_bgr, max_side=1000):
 CARD_MM = (63.5, 88.9)              # the larger design card, short x long (ICD-06 section 1) [assumed] until B-004
 STATION_TOLERANCE_MM = 1.45         # the card sits within this of its calibrated place, each way (ICD-06 section 1)
 STATION_MARGIN_MM = (5.13, 5.88)    # window round the calibrated place: gap + 2.5 mm of wall, across x along
+CALIBRATION_CARDS = 5               # pictures with a card a calibration is made from, at least (T-0282)
 STATION_GRID = 5                    # 5 x 5 card outlines, out to the tolerance each way, offered to the hash search
 CALIBRATION_FORMAT = 1
 # What a calibration record holds, in the order ICD-06 section 1a's "The station calibration record" table lists
@@ -245,9 +250,12 @@ class StationCalibration:
 def calibrate(empty, with_card, px_per_mm, tolerance_mm=STATION_TOLERANCE_MM, margin_mm=STATION_MARGIN_MM,
               grid=STATION_GRID, settings=None):
     """Make a StationCalibration from pictures as captured: `empty`, the station with the head parked and no card,
-    and `with_card`, one or more pictures of a card held there (any card; three or more, picked up afresh each time,
-    give a place in the middle of where cards hang). The place is the card's size at `px_per_mm`, centred and turned
-    as the median of where the difference from `empty` puts each card. Raises ValueError if a card is not found."""
+    and `with_card`, pictures of a card held there (any cards, picked up afresh each time; the service takes
+    CALIBRATION_CARDS or more, fewer are accepted for tests). The place is the card's size at `px_per_mm`, centred and
+    turned as the mean of where the difference from `empty` puts each card: cards hang anywhere in the tolerance, and
+    the mean of five lands inside the grid's span where the median of three missed it one time in three
+    (`lanes/vision/BACKGROUND-SWEEP.md` section 10). Raises ValueError if a card is not found, or is found further
+    from the others than two cards inside the tolerance can be: a mean would carry that mistake into the place."""
     check_picture(empty)
     H, W = empty.shape[:2]
     cw, ch = CARD_MM[0] * px_per_mm, CARD_MM[1] * px_per_mm
@@ -264,7 +272,12 @@ def calibrate(empty, with_card, px_per_mm, tolerance_mm=STATION_TOLERANCE_MM, ma
             ang -= 90
         ang = (ang + 90) % 180 - 90
         found.append((cx, cy, ang))
-    cx, cy, ang = (float(np.median([f[i] for f in found])) for i in range(3))
+    mid = np.median([f[:2] for f in found], axis=0)
+    for i, f in enumerate(found):
+        off = float(np.abs(np.array(f[:2]) - mid).max()) / px_per_mm
+        if off > 2 * tolerance_mm + 0.5:              # 0.5 mm: how finely the difference places a card
+            raise ValueError(f"card in picture {i + 1} found {off:.1f} mm from the others: take the pictures again")
+    cx, cy, ang = (float(np.mean([f[i] for f in found])) for i in range(3))
     place = _quad_from_rect(cx, cy, cw, ch, ang)
     outer = _quad_from_rect(cx, cy, cw + 2 * margin_mm[0] * px_per_mm, ch + 2 * margin_mm[1] * px_per_mm, ang)
     x0, y0 = np.floor(outer.min(axis=0)).astype(int)
