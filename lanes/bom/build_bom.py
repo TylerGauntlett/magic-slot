@@ -48,6 +48,10 @@ READ_ON.update({i: "2026-12-11" for i in ("S-041", "S-077", "S-080")})
 READ_ON.update({"S-081": "2026-12-11"})
 # T-0266 on 2026-12-13: S-081 re-read through CI (price_urls.txt gained its line); S-002's box contents on the maker's page.
 READ_ON.update({"S-081": "2026-12-13"})
+# T-0285 on 2026-12-22: ADR-0016 C7's screws, F-013's swap to M3 x 12, and the rows that cover the rest, read again
+# (lanes/bom/findings/T-0285.md). F-001 and F-004 came back as stored copies, so they keep their 2026-12-05 date.
+READ_ON.update({i: "2026-12-22" for i in ("F-003", "F-005", "F-006", "F-011", "F-013", "F-017", "F-018", "F-019", "F-020",
+                                          "F-021")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -173,23 +177,23 @@ R = [
   "https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met", "add-to-cart shown; 5-10 business days to process (read by T-0077)", "O-003", "yes", "machine: track loop and mast loop",
   "Fruugo 10x10 nylon 1 m $30.95 + $15.49 shipping, ships from China, no bend radius stated https://www.fruugo.us/1-meter-nylon-cable-drag-chain-10x10-flexible-carrier-for-smooth-cable-management-cnc-3d-printer/p-459337717"),
  ("F-001", "Drop-in tee nut M5 for 20-series V-slot, 25 pack", 1, "5.24", "Rat Rig (US store)", "HW1031NK",
-  "https://us.ratrig.com/drop-in-tee-nuts.html", "In stock", "O-003", "yes", "B-002 stage 2; machine rail, mast and bracket fixings (count from cad)",
+  "https://us.ratrig.com/drop-in-tee-nuts.html", "In stock", "O-003", "yes", "B-002 stage 2; machine: the mast in the cart bridge's foot (2, T-0248)",
   "3D Printing USA 10-pack $3.99 (read 2026-12-05: 'Prices in USD'; stock unclear, 'Notify me when available' shown) https://3dprintingusa.com/products/m5-drop-in-t-nuts-for-v-slot-20-series-10-pack"),
  ("F-002", "Socket head cap screw M5 x 0.8 x 12 mm, low profile, black oxide, 100 pack", 1, "8.39", "Zoro", "G2997644 (Zoro Select M07080.050.0012)",
   "https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-low-profile-black-oxide-steel-12-mm-length-100-pk-m070800500012/i/G2997644/", "stock not shown on page", "O-003", "yes",
   "B-002 stage 2; machine: printed parts to tee nuts (lengths from cad)",
   "Zoro Select M5 x 16 low-profile zinc-plated 100 pack $11.65, M07090.050.0016 (read 2026-12-05; stock not shown) https://www.zoro.com/i/G2652435/"),
- ("F-003", "Socket head cap screw M3 x 0.5 x 10 mm, DIN 912, 316 stainless, 50 pack: motor mounting (4 per NEMA 17; holes 'M3 depth 4.5 min', C-220) and printed mounts", 1, "3.89", "Zoro", "G3276777 (Zoro Select M55050.030.0010)",
+ ("F-003", "Socket head cap screw M3 x 0.5 x 10 mm, DIN 912, 316 stainless, 50 pack: motor mounting (4 per NEMA 17; holes 'M3 depth 4.5 min', C-220) and the lift motor under the cart bridge's shelf (ADR-0016 C7)", 1, "3.89", "Zoro", "G3276777 (Zoro Select M55050.030.0010)",
   "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500300010/i/G3276777", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2 (motor on P-010, P-008 bracket); machine: three motor mounts (12) and printed mounts",
+  "B-002 stage 2 (motor on P-010, P-008 bracket); machine: lift motor to the bridge's 6 mm shelf (4)",
   "Zoro Select M3 x 8 button head 18-8 50 pack $2.15, M51030.030.0008 (read 2026-12-05; for a motor flange of 4 mm or less) https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510300300008/i/G9681196"),
  ("F-004", "Socket head cap screw M3 x 0.5 x 16 mm, DIN 912, 18-8 stainless, 50 pack: through-bolts for printed parts into a captive nut (C-220)", 1, "3.39", "Zoro", "G5339582 (Zoro Select M51050.030.0016)",
   "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-16-mm-length-50-pk-m510500300016/i/G5339582/", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2 (P-008 to P-010); machine printed mounts (count from cad)",
+  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), track motor mount to the cart bridge's lug (2, T-0248)",
   "Zoro Select M3 x 6 DIN 912 18-8 50 pack $1.39, M51050.030.0006 (read 2026-12-05; for thin clamps only) https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-6-mm-l-50-pk-m510500300006/i/G6209637/"),
  ("F-005", "Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across flats, 1.8 mm high, 100 pack: captive nuts in printed parts (C-220)", 1, "4.19", "Zoro", "G1843031 (Zoro Select M51090.030.0001)",
   "https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2 (P-008 to P-010); machine printed mounts",
+  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), cart bridge's tongue (2) and lug (2)",
   "Newport Fasteners M3 DIN 934 full nut, 2.4 mm high, A4, 100 pack $26.99, 104702-PR-100 (read 2026-12-05) https://www.zoro.com/newport-fasteners-hex-nut-m3-05-stainless-steel-not-graded-plain-240-mm-ht-100-pk-104702-pr-100/i/G206310320/"),
  # Machine parts decided after O-002 (T-0102).
  ("S-041", "Disc magnets 6 x 3 mm, N48, pack of 50 (ADR-0018 covers 32, ADR-0016 Amendment 4 trays 6, ADR-0005 Amendment 2 one sensing magnet per cover 8: 46 used at three columns; 56 at four, a second pack)", 1, "10.99", "Apex Magnets", "M6X3MMDI",
@@ -251,9 +255,9 @@ R = [
  ("S-059", "USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends (Pi to the SKR Mini E3 V3.0, Micro-B, T-0052; USB_PWR jumper off)", 1, "5.50", "SparkFun", "CAB-15428",
   "https://sparkfun.com/products/15428", "In stock (from a page summary)", "O-003", "yes", "B-002 stage 2 (setup L); machine: Pi to control board",
   "Adafruit 592 A to Micro-B 1 m $2.95, 'Out of stock' https://www.adafruit.com/products/592; L-com CSMUAMICB-05M 500 mm $21.63 at DigiKey (summary) https://www.digikey.com/en/products/detail/l-com/CSMUAMICB-05M/21289477"),
- ("F-006", "Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc plated, 100 pack ('often used in plastic'): screen frame to the tower, four (T-0144)", 2, "8.15", "Zoro", "G714476198 (M3C08SDPHTFSZ-100)",
+ ("F-006", "Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc plated, 100 pack ('often used in plastic'): screen frame to the tower, four (T-0144), board tray and the lift's stop (T-0253)", 2, "8.15", "Zoro", "G714476198 (M3C08SDPHTFSZ-100)",
   "https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198", "stock not shown; 'Sold in multiples of 2 pks for $16.30'", "O-003", "yes",
-  "machine: screen frame (4), board tray (4 x M3 x 8 and the 2 drawn as M3 x 6, T-0183, T-0205)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
+  "machine: screen frame (4), board tray (4 x M3 x 8 and the 2 drawn as M3 x 6, T-0183, T-0205), the lift's stop P-032 (2, T-0253)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
  # The machine's wiring (T-0204; ADR-0019 as revised by T-0194, ICD-02 section 8).
  ("S-060", "Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2 (W09: the regulator's output to the two strip clips, ADR-0019)", 3, "0.573", "Del City", "907061 (WAGO 221-413)",
   "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-3-conductor/", "'IN STOCK', '(1 MIN)' (price from a stored copy of unknown date, read 2026-12-10; stock also read through CI the same day)", "O-003", "yes",
@@ -300,15 +304,30 @@ R = [
  ("F-010", "Socket set screw M2 x 0.4 x 8 mm, cup point (ISO 4029 / DIN 916), 100 pack: the tray noses that press the hidden switches (M2 x 8, T-0228)", 1, "10.79", "Zoro", "G9977091 (Zoro Select M51260.020.0008)",
   "https://www.zoro.com/zoro-select-set-screw-m2-x-040mm-8mm-l-pk100-m512600200008/i/G9977091", "no stock wording on the page; material not named in the page's title", "O-003", "yes",
   "B-002 step 31 (the tray's nose); machine: tray noses (3)", "Newport Fasteners 878208-100, DIN 916 M2 x 8 A2-70, 100 pack $125.99 https://www.zoro.com/newport-fasteners-socket-set-screw-cup-point-din-916-m2-04-x-8mm-stainless-steel-a2-70-hex-socket-100pk-878208-100/i/G206333961/"),
- ("F-011", "Phillips flat (countersunk) machine screw M2.5 x 0.45 x 6 mm, 18-8 stainless, 100 pack (DIN 965 form): the reach motor to its printed mount (T-0203)", 1, "4.49", "Zoro", "G9903750 (Zoro Select M51300.025.0006)",
+ ("F-011", "Phillips flat (countersunk) machine screw M2.5 x 0.45 x 6 mm, 18-8 stainless, 100 pack (DIN 965 form): the back pair of the reach motor's face screws (ADR-0016 C7)", 1, "4.49", "Zoro", "G9903750 (Zoro Select M51300.025.0006)",
   "https://www.zoro.com/zoro-select-m25-045-x-6-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250006/i/G9903750/", "no stock wording on the page", "O-003", "yes",
-  "machine: reach motor mount (4)", "Aspen Fasteners M2.5 x 6 DIN 7991 hex-socket flat head, A4 (price not read) https://www.aspenfasteners.com/m2-5-0-45-x-6mm-din-7991-iso-10642-metric-flat-head-socket-cap-screws-a4-stainless-steel/"),
+  "machine: reach motor mount, back pair (2)", "Aspen Fasteners M2.5 x 6 DIN 7991 hex-socket flat head, A4 (price not read) https://www.aspenfasteners.com/m2-5-0-45-x-6mm-din-7991-iso-10642-metric-flat-head-socket-cap-screws-a4-stainless-steel/"),
  ("F-012", "Thread-cutting screw for plastic, M2.5 x 6 mm, pan head, Torx, zinc, 25 pack: the Pi (4) and the vacuum sensor (2) into printed bosses (T-0183)", 1, "10.15", "Zoro", "G0661936 (Zoro Select 1PY19)",
   "https://www.zoro.com/zoro-select-thread-cutting-screw-m25-x-6-mm-trivalent-clear-chromate-zinc-steel-pan-head-torx-drive-25-pk-1py19/i/G0661936/", "no stock wording on the page", "O-003", "yes",
   "machine: Pi (4), vacuum sensor (2)", "Zoro Select M2.5 x 5 of the same screw, 25 pack https://www.zoro.com/zoro-select-thread-cutting-screw-m25-x-5-mm-trivalent-clear-chromate-zinc-steel-pan-head-torx-drive-25-pk-1py16/i/G2697012/ (price not read)"),
- ("F-013", "Flat head socket cap screw M3 x 0.5 x 14 mm (ISO 10642), 18-8 stainless, 50 pack: the reach motor mount's lap onto the root block, into captured nuts (2; ADR-0016 names no length, so 14 mm is this row's choice)", 1, "2.85", "Zoro", "G2643965 (Zoro Select M51060.030.0014)",
-  "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-flat-plain-18-8-stainless-steel-14-mm-length-50-pk-m510600300014/i/G2643965", "no stock wording on the page", "O-003", "yes",
-  "machine: reach motor mount lap (2)", "M3 x 12 of the same, 50 pack $2.39 https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-flat-plain-18-8-stainless-steel-12-mm-length-50-pk-m510600300012/i/G7597095; M3 x 16, 316, 100 pack $9.19 https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-flat-plain-316-stainless-steel-16-mm-length-100-pk-fhs1xx0316-100p1/i/G2050666/"),
+ ("F-013", "Flat head socket cap screw M3 x 0.5 x 12 mm (ISO 10642), 18-8 stainless, 50 pack: the cart bridge's tongue to the bought cart plate, flush in its top (2, ADR-0016 C7, T-0248)", 1, "2.39", "Zoro", "G7597095 (Zoro Select M51060.030.0012)",
+  "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-flat-plain-18-8-stainless-steel-12-mm-length-50-pk-m510600300012/i/G7597095", "no stock wording on the page", "O-003", "yes",
+  "machine: cart bridge to cart plate (2)", "M3 x 14 of the same, 50 pack $2.85 (read 2026-12-11), 2 mm more past the nut https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-flat-plain-18-8-stainless-steel-14-mm-length-50-pk-m510600300014/i/G2643965"),
+ ("F-017", "Phillips flat (countersunk) machine screw M2.5 x 0.45 x 10 mm, 18-8 stainless, 100 pack (ISO 7046 / DIN 965, head 4.7 x 1.5 mm): the reach motor mount's flange to the root block (2, ADR-0016 C7)", 1, "4.99", "Zoro", "G9903629 (Zoro Select M51300.025.0010)",
+  "https://zoro.com/zoro-select-m25-045-x-10-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250010/i/G9903629", "no stock wording on the page", "O-003", "yes",
+  "machine: reach motor mount's flange (2)", "The same in 316, DIN 965, 50 pack $2.79 but 'Sold in multiples of 5 pks for $13.95' (read 2026-12-22) https://www.zoro.com/zoro-select-m25x045-x-10-mm-phillips-flat-machine-screw-passivated-stainless-steel-50-pk-32-mpf-25-10/i/G316462049/"),
+ ("F-018", "Thin hex nut M2.5 x 0.45, DIN 439B, 18-8 stainless, 5 mm across flats, 1.6 mm high, 50 pack: in the root block's slots, behind the reach motor mount's flange (2, ADR-0016 C7)", 1, "2.99", "Zoro", "G2041155 (Zoro Select JN9X00250-050P1)",
+  "https://www.zoro.com/zoro-select-jam-nut-m25-045-gr-a2-ss-plain-pk50-6cb38/i/G2041155/", "no stock wording on the page", "O-003", "yes",
+  "machine: reach motor mount's flange (2)", "Ampg NUT930M2.5C, full nut ISO 4032, 2 mm high, 316, $5.29 each, 'Sold in multiples of 2 for $10.58' (read 2026-12-22) https://www.zoro.com/ampg-hex-nut-m25-045-316-stainless-steel-not-graded-plain-2-mm-ht-nut930m25c/i/G6296241/"),
+ ("F-019", "Socket head cap screw M2.5 x 0.45 x 6 mm, DIN 912, black oxide steel, 100 pack (head 4.5 x 2.5 mm): the front pair of the reach motor's face screws (2, ADR-0016 C7)", 1, "4.25", "Zoro", "G1272765 (Zoro Select M07000.025.0006)",
+  "https://www.zoro.com/zoro-select-m25-045-cylindrical-socket-head-cap-screw-6-mm-l-100-pk-m070000250006/i/G1272765/", "no stock wording on the page", "O-003", "yes",
+  "machine: reach motor mount, front pair (2)", "Accu SSCF-M2.5-6-A2, stainless (price not read) https://accu-components.com/us/metric-cap-head-screws/3804-SSCF-M2-5-6-A2"),
+ ("F-020", "Socket head cap screw M5 x 0.8 x 20 mm, DIN 912, 18-8 stainless, 50 pack (head 8.5 x 5 mm): the mast in the cart bridge's foot, into two F-001 tee nuts (2, T-0248)", 1, "3.79", "Zoro", "G5346853 (Zoro Select M51050.050.0020)",
+  "https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-socket-plain-18-8-stainless-steel-20-mm-length-50-pk-m510500500020/i/G5346853/", "no stock wording on the page", "O-003", "yes",
+  "machine: mast to the cart bridge (2)", "Zoro Select SC22050200-14-100P1, the same in zinc plated steel, 100 pack $11.69 (read 2026-12-22) https://www.zoro.com/i/G0690383/"),
+ ("F-021", "Socket head cap screw M3 x 0.5 x 8 mm, DIN 912, 18-8 stainless, 50 pack (head 5.5 x 3 mm): the track motor to its printed mount (4, T-0190), 4.8 mm of plate under the head", 1, "1.29", "Zoro", "G5337324 (Zoro Select M51050.030.0008)",
+  "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510500300008/i/G5337324", "no stock wording on the page", "O-003", "yes",
+  "machine: track motor mount (4)", "Zoro Select M55050.030.0008, the same in 316, 50 pack (price not read) https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m550500300008/i/G0770752/"),
  ("F-014", "Dowel pin 3 x 10 mm, A4 stainless, 10 pack: the reach's tip idler pin, pressed through the flat (T-0168)", 1, "3.19", "Zoro", "G3411759 (Zoro Select M55580.030.0010)",
   "https://www.zoro.com/i/G3411759/", "no stock wording on the page", "O-003", "yes",
   "machine: reach tip idler (1)", "Zoro Select M39070.030.0010, plain steel, 50 pack $5.19 https://www.zoro.com/i/G3424657/"),
@@ -321,7 +340,7 @@ R = [
  ("S-070", "GT2 timing belt, 2 mm pitch, 6 mm wide, 5 m cut length, neoprene with fibreglass cords, goBILDA 3426-0006-0005: the reach's open loop, about 500 mm (T-0168)", 1, "14.99", "ServoCity", "3426-0006-0005",
   "https://www.servocity.com/2mm-pitch-gt2-timing-belt-6mm-width-5-meter-cut-length/", "'InStock' in the page data (read through CI 2026-12-11)", "O-003", "yes",
   "machine: reach belt", "GT2 6 mm belt by the metre at 3D Printing Canada, CAD 4.95 a metre, ships from Canada https://3dprintingcanada.com/products/gt2-6mm-timing-belt-1-metre; Adafruit 1184 is 'No longer stocked' (T-0204)"),
- ("S-071", "Shim stock, 0.020 in (0.51 mm) cold-rolled low-carbon steel, full hard, 6 x 100 in roll, Precision Brand 16590: the strip under the reach rail, about 150 x 8 mm (ADR-0016 Amendment 3)", 1, "12.15", "Zoro", "G2764221 (Precision Brand 16590)",
+ ("S-071", "Shim stock, 0.020 in (0.51 mm) cold-rolled low-carbon steel, full hard, 6 x 100 in roll, Precision Brand 16590: the strip under the reach rail, about 150 x 7 mm, the rail's width (ADR-0016 Amendment 3; cad/parts/beam_root.py)", 1, "12.15", "Zoro", "G2764221 (Precision Brand 16590)",
   "https://www.zoro.com/precision-brand-shim-stock-roll-cold-low-steel-00200-in-16590/i/G2764221/", "no stock wording on the page", "O-003", "yes",
   "machine: reach rail shim", "Precision Brand 16585, the same 0.020 in, two 6 x 25 in pieces, $13.19 https://zoro.com/precision-brand-shim-stock-cold-low-stl-00200-in-pk2-16585/i/G3104997"),
  ("S-072", "Rubber bumper feet, pack of 4, about 8 mm across and 4 mm tall, Adafruit 550: the pump's four feet in their printed collars (T-0089; T-0183 drew 10 x 5 mm feet, a size nobody looked up)", 2, "0.95", "Adafruit", "550",
@@ -370,7 +389,7 @@ R = [
 UNPRICED = [
     ("Cord grommet, tower base left wall (T-0089)", "1", "cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom", "cad, then bom"),
     ("PLA filament other than the grey (S-081 is the matte mid-grey spool)", "under 5.6 kg if solid; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
-    ("PETG filament, one 1 kg spool (the board tray, 16.6 cm3, T-0183; the reach motor mount, about 2 cm3, T-0203; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
+    ("PETG filament, one 1 kg spool (the cart bridge, 111.1 cm3, the board tray, 16.6, and the reach motor mount, 4.5: 132 cm3, about 168 g if solid at 1.27 g/cm3 [assumed]; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
 ]
 
 
@@ -459,8 +478,6 @@ ADDON_PRINTED = [
 ]
 ADDON_NOT_PRICED = [
     "four heat-shrink sleeves (S-080): the one order's pack has them over",
-    "the column's tray, if it has one: whether an add-on column has one is T-0192's, so not in the printed mass, nor its "
-    "magnet pair (two more magnets: 58, still two packs)",
 ]
 
 
@@ -670,11 +687,11 @@ SPARES = {
     "S-025": "1 used; **1 spare added by T-0120**: $4.95 in the Adafruit cart already; a flexible coupler is what a stalled lift cracks [assumed]",
     "S-026": "1 used; none spare ($13.09)",
     "S-039": "1 m for two loops; spare length not known until cad routes them [assumed]",
-    "F-001": "pack of 25; count from cad",
+    "F-001": "pack of 25, 2 drawn (the mast's, T-0248); B-002 stage 2 uses the rest as it needs",
     "F-002": "pack of 100; count from cad",
-    "F-003": "pack of 50; 12 at the motor mounts (the track motor's 4 into its printed mount, T-0190, drawn M3 x 8 [assumed], take these M3 x 10, T-0205)",
-    "F-004": "pack of 50; count from cad",
-    "F-005": "pack of 100; count from cad (2 more for the reach motor mount's lap, T-0203)",
+    "F-003": "pack of 50, 4 used in the machine (the lift motor, through the bridge's 6 mm shelf: 4 mm into holes 4.5 deep): 46 over for the bench and spare",
+    "F-004": "pack of 50, 4 used in the machine (pick head cage 2, the bridge's lug 2): 46 over for the bench and spare",
+    "F-005": "pack of 100, 6 used in the machine (pick head cage 2, the bridge's tongue 2 and lug 2): 94 over for the bench and spare",
     "S-041": "pack of 50, 46 used at three columns (32 in the eight covers' 16 pairs, 6 in the three trays' pairs, 8 sensing; T-0178): 4 spare. A fourth column adds 10 (its lid and back cover: 8 in four pairs, 2 sensing) for 56, more than a pack, so the add-on kit buys a second pack [derived: ADR-0018, ADR-0005 Amendment 2]",
     "S-042": "8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24)",
     "S-077": "27.4 m for 12.75 m at three columns: 14.6 m over, enough for a fifth column (19.45 m)",
@@ -713,20 +730,25 @@ SPARES = {
     "F-008": "pack of 50, 5 used: 45 spare",
     "F-009": "pack of 50, 5 used: 45 spare",
     "F-010": "pack of 100, 3 used: the smallest pack read",
-    "F-011": "pack of 100, 4 used",
+    "F-011": "pack of 100, 2 used",
     "F-012": "pack of 25, 6 used",
     "F-013": "pack of 50, 2 used",
+    "F-017": "pack of 100, 2 used: the smallest order read",
+    "F-018": "pack of 50, 2 used",
+    "F-019": "pack of 100, 2 used",
+    "F-020": "pack of 50, 2 used",
+    "F-021": "pack of 50, 4 used",
     "F-014": "pack of 10, 1 used: the smallest pack read",
     "F-015": "pack of 10, 2 used",
     "F-016": "pack of 10, 1 used",
     "S-070": "5 m, about 0.5 m used: the roll is its own spare",
-    "S-071": "a 6 x 100 in roll for one 150 x 8 mm strip: its own spare",
+    "S-071": "a 6 x 100 in roll for one 150 x 7 mm strip: its own spare",
     "S-072": "4 used; **1 spare pack added by T-0205**: $0.95 in the Adafruit cart already",
     "S-073": "two tubes for about 50 small joints: one is spare",
     "S-074": "10 ml for three drops: its own spare",
     "S-075": "a tool; none spare",
     "S-076": "pack of 100, 4 used",
-    "F-006": "two packs of 100 (sold in pairs), 10 used: the screen frame 4, the board tray 6 (its two M3 x 6 take these M3 x 8, T-0205)",
+    "F-006": "two packs of 100 (sold in pairs), 12 used: the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (its two M3 x 6 take these M3 x 8, T-0205)",
 }
 
 # Lines to re-read at the order point for a reason other than age: stock, end-of-life, or a page CI cannot read.
@@ -740,7 +762,7 @@ RECHECK = {
     "S-034": "the page showed both 'In stock' and 'Backorder'",
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-016, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076)",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-021, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076)",
     "S-047": "this exact page refuses both readers; its price and 'in stock' were read from the X1 page's same-series table (T-0205), whose warehouse is not named; the X1 showed US 'Backorder'",
     "S-058": "price per piece from a stored copy of unknown date; the copy said 'Call for Stock Availability', CI read 'IN STOCK'",
     "S-060": "price from a stored copy of unknown date",
@@ -1068,7 +1090,7 @@ def order_page():
     else:
         w("- (the guide's table was not found: check `release/guide/ASSEMBLY.md`)")
     w("")
-    w("A tool the guide names that is to be bought (calipers S-034; the M5 tap and glue under \"Not priced yet\") is a "
+    w("A tool the guide names that is to be bought (calipers S-034, the M5 tap S-075, glue S-073) is a "
       "line of this order instead. Filament is under \"Not priced yet\" until a slicer gives its mass.")
     w("")
     w("**For the bench tests** (B-001 and B-002, \"Already yours\"):")
