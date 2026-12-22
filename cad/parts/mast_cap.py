@@ -10,8 +10,10 @@ the left and right slots are left free for the lift wheels.
 
 Frame: the bin frame with the mast at x = 0 (the cap travels with the cart; the assembly places it at the well).
 `in_place(x)` gives the cap, the pin and the two bearings there; `build()` gives the cap turned to print: on its front
-face, so the prongs' 45 degree flanks and the pin hole need no support (the tongue's front face, which carries nothing,
-is a 5 mm overhang). Every number comes from lanes/mech/section_check.py through retriever_envelope.py, or is named here.
+face, so the front prong lies on the bed and the prongs' 45 degree flanks and the pin hole print bare. Two undersides hang:
+the tongue's front face, 5 mm out from the body, which prints bare within the assumed limit and carries nothing; and the rear
+prong's inner face, 5.4 mm wide, 14.7 mm above the bed and held at the body end only, 15 mm out. That one needs support
+(lanes/qa/supports.md); clean it flat, because it slides into the column 0.2 mm above the slot's floor. Every number comes from lanes/mech/section_check.py through retriever_envelope.py, or is named here.
 """
 import sys
 from pathlib import Path

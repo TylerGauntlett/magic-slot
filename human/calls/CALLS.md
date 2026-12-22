@@ -1528,3 +1528,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1504** | Where `--compare` runs in CI (T-0293) | Inside `sim twin`, from `test_icd.py` | A step of its own in the `service` workflow | Move one test |
 | **C-1505** | How the `HOME` case meets Klipper (T-0293) | Run Klipper's own `homing.py` on a simulated switch, since batch mode has no switches and skips this very check | A batch-mode stream, which would pass whatever the switch did | Delete one check |
 | **C-1506** | Mark ICD-03 ready to freeze (T-0293) | Not yet: T-0313 is open | Mark ready with it as a follow-up | One status line |
+| **C-1507** | How the overhang test joins B-003 (T-0312) | Two small prints on the same plate; the rack mesh pieces come off if the slicer says over two hours | A bench request of its own | Move three steps to a new page |
+| **C-1508** | What counts as a rung that passes (T-0312) | No loose strand and at most 0.5 mm of droop | Looks alone, or a tighter 0.2 mm | One number in B-003 |
+| **C-1509** | How wide the test bars are (T-0312) | 3 mm, like the bases' walls over the cable ports | A wide ceiling as well, which may bridge differently and which this does not measure | One more bar and a reprint of 5 cm³ |
+| **C-1510** | The mast cap's hanging prong (T-0312) | Left as drawn, with a support and a true comment | Redraw it now, which changes a part mech sized | The proposed task |
