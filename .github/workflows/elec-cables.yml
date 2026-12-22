@@ -1,0 +1,48 @@
+name: elec cables
+# T-0283. Runs elec's wire-length and flat-cable scripts and holds ICD-02 to what they print: a seat that moves in
+# cad/parts/bin_shell.py, or a figure edited in ICD-02 alone, turns this red instead of leaving the two apart.
+# Why its own workflow and not a step of `cad`: an edit of ICD-02 would then rebuild every printed part (about 20 min) to
+# check a sentence. This needs no CAD kernel and takes about a minute. The one half that does need cad's solids,
+# `pi_reach.py --test` (is the route this uses still the drawn one?), runs in `cad`, which starts on any change in cad/.
+on:
+  pull_request:
+    paths:
+      - "docs/interfaces/ICD-02-electrical.md"
+      - "lanes/elec/scripts/**"
+      - "cad/parts/bin_shell.py"
+      - "cad/parts/photo_station.py"
+      - "cad/parts/_camera_cable.py"
+      - "simulation/twin/params.py"
+      - ".github/workflows/elec-cables.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/interfaces/ICD-02-electrical.md"
+      - "lanes/elec/scripts/**"
+      - "cad/parts/bin_shell.py"
+      - "cad/parts/photo_station.py"
+      - "cad/parts/_camera_cable.py"
+      - "simulation/twin/params.py"
+      - ".github/workflows/elec-cables.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: ICD-02 matches the cable scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet numpy==2.5.3
+      - name: Wire lengths, from cad's seats
+        run: python3 lanes/elec/scripts/cable_runs.py
+      - name: Flat cables from the Pi (the recorded route; `cad` holds it to the drawing)
+        run: python3 lanes/elec/scripts/pi_reach.py
+      - name: ICD-02 states what the scripts give, and a changed figure is caught
+        run: python3 lanes/elec/scripts/check_icd02.py --self-test

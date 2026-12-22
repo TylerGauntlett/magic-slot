@@ -174,7 +174,8 @@ ADR-0016, finding T-0053. Judgment call? Yes: C-05 (two plugs), C-07 (camera fix
 no stop button.
 
 Where each part mounts is drawn (T-0183): the board on a PETG tray in base 2, the Pi, the regulator and the vacuum
-sensor in base 1, the jack, the fuse holder and the Pi's cord in the tower base's left wall; ICD-02 section 7 names
+sensor in base 1, the jack and the Pi's cord in the tower base's left wall, the fuse holder in a cradle on that base's
+floor; ICD-02 section 7 names
 each seat in `cad/parts/bin_shell.py` and says what the wiring needs of it. Not settled until the bench: the seats'
 sizes for the pump, the valve and the fuse holder (`[assumed]`, B-002). ADR-0016 also notes the camera could move to
 the foot of the lift tower and give back two pockets; nobody has decided that, and it would not change this picture.

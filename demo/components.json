@@ -3514,6 +3514,26 @@
    "reason": "fastener: M3 screws are not drawn one by one (T-0205 added the row)"
   },
   {
+   "bom_id": "F-017",
+   "reason": "fastener: M2.5 screws are not drawn one by one (T-0285 added the row)"
+  },
+  {
+   "bom_id": "F-018",
+   "reason": "fastener: M2.5 nuts are not drawn one by one (T-0285 added the row)"
+  },
+  {
+   "bom_id": "F-019",
+   "reason": "fastener: M2.5 screws are not drawn one by one (T-0285 added the row)"
+  },
+  {
+   "bom_id": "F-020",
+   "reason": "fastener: M5 screws are not drawn one by one (T-0285 added the row)"
+  },
+  {
+   "bom_id": "F-021",
+   "reason": "fastener: M3 screws are not drawn one by one (T-0285 added the row)"
+  },
+  {
    "bom_id": "F-014",
    "reason": "small part: the reach's 3 x 10 pin is cad's instance, not drawn in this list (T-0205 added the row)"
   },

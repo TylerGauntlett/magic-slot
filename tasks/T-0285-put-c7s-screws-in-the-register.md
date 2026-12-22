@@ -3,13 +3,13 @@ id: T-0285
 title: Put C7's screws in the register in place of C6's, with spares
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/bom/, lanes/bom/, human/orders/order-03-one-order.md, demo/components.json, lanes/bom/findings/T-0285.md]
-claimed_by:
+claimed_by: R-20261222-1244-worker-T-0285
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ T-0246 (merged, #324) replaced the reach motor mount's lap joint (ADR-0016 Amend
 
 ## Acceptance criteria
 
-- [ ] Every screw and nut C7 and the bridge need is a register row or is shown to be covered by an existing row's quantity (say which); C6's lap screws are dropped or their row's quantity reduced. Prices and availability read on the seller's page this run, `[verified: url, date]`.
-- [ ] `python3 lanes/bom/build_bom.py --check` passes; the finding gives the output of `--changes` against `main` (lines added, dropped, changed and the new totals).
-- [ ] Nothing is marked ordered or approved, and nothing is shown as awaiting approval (Tyler orders once, at the order point).
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Every screw and nut C7 and the bridge need is a register row or is shown to be covered by an existing row's quantity (say which); C6's lap screws are dropped or their row's quantity reduced. Prices and availability read on the seller's page this run, `[verified: url, date]`.
+- [x] `python3 lanes/bom/build_bom.py --check` passes; the finding gives the output of `--changes` against `main` (lines added, dropped, changed and the new totals).
+- [x] Nothing is marked ordered or approved, and nothing is shown as awaiting approval (Tyler orders once, at the order point).
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
