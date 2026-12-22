@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from review of T-0060 (#180, sent back): the head will arrive as five instances riding X, Z and Y (cage, plunger, mount, two posts); `test_assembly_page.py:179` assumes one; the rework edits that one assertion → see `tasks/T-0060-draw-the-pick-head-and-peel-post.md` "Rework"
 - from T-0060: the head is in the blueprint (141 instances of 61 parts, 54 meshes); place the cup, fitting, switch and spring from `pick_head.in_place()` / `bought_parts()` and animate the plunger (proposed); `demo/tests/test_assembly_page.py:190-191` types in the 3.0 mm plate and 2.0 mm set-back, and its union tolerance (0.2 mm) has no margin → see `lanes/cad/findings/T-0060.md`
 - from T-0087: the regulator is a named part (Mean Well DDR-15G-5) → see `docs/decisions/ADR-0019-*.md`
 - from T-0167: T-0171 now waits on T-0192 (the assembly as starter plus add-on); the bases gained a rack curb, nothing moves → see `lanes/cad/findings/T-0167.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0307: `build` in `demo.yml` was cancelled at its 10 min limit by a slow browser download (run 50987239653); the limit is 20 min since #368, nothing left to do → see `lanes/qa/findings/T-0307.md`
 - from the synthesizer (R-20261222-1112-synthesizer), review of T-0171 (proposed): a README picture of the column going on; a four-column replay of the growing wall (needs cad's `assembly.build(columns=n)`, itself proposed) → see `lanes/demo/findings/T-0171.md`
 - from T-0285: `demo/components.json` gains five exclusions (F-017 to F-021); → see `lanes/bom/findings/T-0285.md`
+- from T-0286: `cart-plate` is right at 3 mm. → see `lanes/mech/findings/T-0286.md`
