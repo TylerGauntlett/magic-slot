@@ -2384,12 +2384,12 @@ CUT_TOL = 1.5                   # mm [assumed] length error of a hand-cut or bou
 wedges = drawn("frame_rib", _rail_seat=lambda *a, **k: [None, None], _wedge=lambda a, b, *r, **k: (a, b))["frame_rib"]()   # -10 to -4, +6 to +12 about the seam
 for n in N_COLS:
     pcs = CR["top_rail_pieces"](n)
-    want = [(rail_x0, 2 * bin_w)] + [(c * bin_w, (c + 1) * bin_w) for c in range(2, n)]
-    off = max([abs(a - b) for p_, q in zip(pcs, want) for a, b in zip(p_, q)] + [99.0 * abs(len(pcs) - len(want))])
-    check(f"T-0297 top rail as drawn at {n} columns: pieces off ADR-0027's cuts (mm)", off, 0.01, off <= 0.01,
+    cut_want = [(rail_x0, 2 * bin_w)] + [(c * bin_w, (c + 1) * bin_w) for c in range(2, n)]
+    cut_off = max([abs(a - b) for p_, q in zip(pcs, cut_want) for a, b in zip(p_, q)] + [99.0 * abs(len(pcs) - len(cut_want))])
+    check(f"T-0297 top rail as drawn at {n} columns: pieces off ADR-0027's cuts (mm)", cut_off, 0.01, cut_off <= 0.01,
           f"{' + '.join(f'{b - a:.0f}' for a, b in pcs)} mm from the tower's stop at x {rail_x0:.0f}; every end flush with a column's right face, under a joint frame")
-    last = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + TONGUE[0] / 2    # the follower with the cart on the hard stop
-    check(f"T-0297 top rail as drawn at {n} columns: left past the follower at the hard stop (mm)", pcs[-1][1] - last, 5.0, pcs[-1][1] - last >= 5.0,
+    foll_end = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + TONGUE[0] / 2    # the follower with the cart on the hard stop
+    check(f"T-0297 top rail as drawn at {n} columns: left past the follower at the hard stop (mm)", pcs[-1][1] - foll_end, 5.0, pcs[-1][1] - foll_end >= 5.0,
           "so the cap needs no socket")
 cuts_n = max(N_COLS) - 2                                            # 2: the pieces left of the last seam at 4 columns (x 648), the starter's one of them
 drift = cuts_n * CUT_TOL + (68e-6 - 23e-6) * 10 * ((max(N_COLS) - 1) * bin_w - rail_x0)      # two cuts, and PLA against the rail over 10 K
