@@ -2016,8 +2016,8 @@ check("T-0286 assembly, reach as T-0246 told it (motor on the mount, then the fl
       "cannot be done: " + "; ".join(f"{a} by {b}" for a, b in bad) + f", {mot_x0 - MOUNT_LAP[1]:.1f} mm in front of their heads")
 
 # (b) The nut slots' front wall, and the slots where beam_root.py really cuts them
-SLOT_W = M25_NUT_AF + 0.2
-slot_wall = FL_SCREW_Y[0] - SLOT_W / 2 - 196.0
+FL_SLOT_W = M25_NUT_AF + 0.2
+slot_wall = FL_SCREW_Y[0] - FL_SLOT_W / 2 - 196.0
 LINE_W = 0.42                   # mm [assumed] an A1 print line from a 0.4 mm nozzle
 check("T-0286 flange nuts: front slot's wall to the block's front face, as two print lines (mm)", slot_wall, 2 * LINE_W, slot_wall >= 2 * LINE_W - 1e-9,
       f"under EDGE_HEAD's {EDGE_HEAD}, which is for a countersink's rim: no screw pulls on this wall, it only stops the nut turning (next row)")
@@ -2065,7 +2065,7 @@ slot_off = [99.0]
 if len(drawn_slots()) == len(FL_SCREW_Y):
     slot_off = []
     for y, (y_d, sl, hole, hole_l) in zip(FL_SCREW_Y, drawn_slots()):
-        want = (*NUT_POCKET_X, y - SLOT_W / 2, y + SLOT_W / 2, FLANGE_Z0, pocket_top)
+        want = (*NUT_POCKET_X, y - FL_SLOT_W / 2, y + FL_SLOT_W / 2, FLANGE_Z0, pocket_top)
         slot_off += [abs(a - b) for a, b in zip(sl, want)] + [abs(a - b) for a, b in zip(hole, (MOUNT_LAP[0], y, FL_SCREW_Z))]
         slot_off.append(max(0.0, hole[0] - hole_l - (MOUNT_LAP[1] - FL_SCREW_L)))     # the hole reaches the screw's tip
 check("T-0286 flange nuts: slots and holes as beam_root.py cuts them, off this file's figures (mm)", max(slot_off), 0.05, max(slot_off) <= 0.05,
