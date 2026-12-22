@@ -25,6 +25,7 @@ Gates ticked: G0, G1
 
 - `T-0311` [cad] P1 — Redraw the two deck bases, the joint wall's notch and the screen frame's top bar so they print without supports
 - `T-0312` [cad] P1 — Fix the print files B-001 and B-002 print first, and add a coupon that settles the overhang limits
+- `T-0317` [qa] P1 — Give demo's `collide` job the time it now takes, and say what in it grew
 - `T-0283` [elec] P2 — Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left
 - `T-0285` [bom] P2 — Put C7's screws in the register in place of C6's, with spares
 - `T-0286` [mech] P2 — Correct C7's assembly order, check the nut slot's front wall and the web's sweep, and name the bridge's stall case
@@ -377,6 +378,7 @@ Gates ticked: G0, G1
 | [T-0314](tasks/T-0314-make-the-twins-goto-station-use-the-stored-offset.md) | sim | ready |  | Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set |
 | [T-0315](tasks/T-0315-give-locate-an-odd-kernel-and-rescore.md) | vision | ready |  | Give `recog.locate` an odd closing kernel and re-score the scans and photos |
 | [T-0316](tasks/T-0316-let-test-build-reuse-the-build-the-job-made.md) | cad | ready |  | Let `cad/tests/test_build.py` reuse the build the CI job has just made |
+| [T-0317](tasks/T-0317-give-collide-the-time-it-now-takes.md) | qa | ready |  | Give demo's `collide` job the time it now takes, and say what in it grew |
 
 ## F2
 

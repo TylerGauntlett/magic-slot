@@ -2,7 +2,7 @@
 
 Rewritten by the synthesizer every run. Last update: 2026-12-22 about 11:30 UTC, run R-20261222-1112-synthesizer (#378).
 **Seven review notes folded in, all merges:** T-0270 (cad, the rework, partly met), T-0274 (cad), T-0171 (demo), T-0278 and
-T-0307 (qa), T-0279 (sim), T-0282 (vision). The reviewer created T-0308 to T-0316. Human input: none.
+T-0307 (qa), T-0279 (sim), T-0282 (vision). The reviewer created T-0308 to T-0316; this run T-0317. Human input: none.
 **Figures live in the files named here; read the file, do not copy from this page.** Earlier digests are in git.
 
 **ADR-0029 (2026-12-13, Tyler):** review is its own Opus role (`magic-slot reviewer`, at most `park_after_merges`
@@ -65,7 +65,7 @@ service, recognition, guides, blueprint, sweep, e2e, twin, BOM, order point, the
 | elec | T-0283, T-0240, T-0289 (amended twice: the post's place, the camera cable's route), T-0300 |
 | fw | T-0293, T-0299, **T-0313 (new)**, T-0213 |
 | mech | T-0286, T-0287, T-0290, T-0186, T-0247. Waiting: T-0297 (on T-0287) |
-| qa | T-0288 (amended: B-002's support notes), T-0239 (amended: the camera cable's bench row; five or more cards) |
+| qa | **T-0317 (new, P1: `collide`'s 8 min limit)**, T-0288 (amended: B-002's support notes), T-0239 (amended: the camera cable's bench row; five or more cards) |
 | sim | T-0304, **T-0314 (new)**, T-0130, T-0196 |
 | sys | T-0173, T-0200, T-0220, T-0250 |
 | vision | T-0294, T-0221, T-0238, **T-0315 (new, P3)** |
@@ -98,7 +98,7 @@ own lane's. Left as proposals this run: a README picture of the column going on 
   T-0306 (`test_every_transition…` catches a badly merged table). `simulation/twin` and the Klipper streams: T-0313, T-0314. `machine.cfg`: T-0299, T-0313.
   Bench pages: T-0239 (B-001, B-002), T-0288 (B-002), T-0311 (B-006), T-0312 (B-003); `thresholds.md`: T-0239, T-0288.
   `release/guide/`: T-0296, T-0292, T-0301, T-0162. `release/firmware/`: T-0213, T-0299. `build_bom.py`: T-0214,
-  T-0284, T-0285 (run `build_bom.py` after merging). `collide.py`'s `ACCEPTED`: T-0290, T-0304 (an edit to `ACCEPTED` needs `python3 demo/cad_sync.py` or `cad-positions` goes red). `cad.yml`: T-0316. `demo.yml`: T-0303.
+  T-0284, T-0285 (run `build_bom.py` after merging). `collide.py`'s `ACCEPTED`: T-0290, T-0304 (an edit to `ACCEPTED` needs `python3 demo/cad_sync.py` or `cad-positions` goes red). `cad.yml`: T-0316. `demo.yml`: T-0303, T-0317.
 - **ICD-01 against the drawing (T-0297):** section 5's Z home far-edge lead-in says 3.1, drawn 4.7 (`ZH_FAR`);
   the top rail is written as one piece in two sockets, drawn cut per column on the frames' ribs;
   `section_check.py` part 12 still checks the old rail. The overhang says 62.7, drawn 64.2 (T-0287).
@@ -107,7 +107,7 @@ own lane's. Left as proposals this run: a README picture of the column going on 
 - **The demo page is 2.44 MB of 3.0 MB (ADR-0026 decision 6, T-0270):** no task is held by the budget. **Any new piece of the add-on or the cap must be named in `demo/grow.json`** or `demo/build.py --check` fails (T-0171).
 - **ADR-0027 section 3's order of steps 2 and 4 cannot be done as drawn** (T-0310): the page and T-0172 follow `demo/grow.json`.
 - **`cad / build` has 35 min and two test workers (T-0307):** a new test in `cad/tests` must not write to a path
-  another test file uses. A run cancelled at the limit says so on the pull request. `demo.yml`'s `build` has 20 min.
+  another test file uses. A run cancelled at the limit says so on the pull request. `demo.yml`'s `build` has 20 min. **`collide` ran 7 min of its 8 min limit twice and was cancelled at it on #378 (T-0317, qa, P1):** not a design defect, re-run it with `rerun-failed-jobs`.
 - **Supports (T-0278):** `lanes/qa/supports.md` is generated and held by `cad / build`; its three limits are
   `[assumed]` (B-006 settles two, T-0312's coupon the angle). `pi_reach.py --test` runs in no CI step (T-0283).
 - **The D2F switches:** drawn as the datasheet reads (T-0254). ADR-0016 Amendment 4 still says M2 × 6 and a 0.25 mm
@@ -130,7 +130,7 @@ own lane's. Left as proposals this run: a README picture of the column going on 
   amended). **`bookkeep.py since` returns a synthesizer's own claim commit on its branch** (T-0250, amended): until
   fixed, the synthesizer takes the base from `git log --grep='^Synthesizer run' origin/main` (this run: 2880555b).
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API or some vendors; **CI can** (ladder rung 2).
-- **Numbers:** next free ADR-0030. Next bench request B-007. Next task **T-0317**. Next call: `meta/bookkeep.py`
+- **Numbers:** next free ADR-0030. Next bench request B-007. Next task **T-0318**. Next call: `meta/bookkeep.py`
   numbers them (nobody numbers calls by hand). Next `S-` ID **S-082**, `F-` **F-017**, `P-` **P-033**, risk RK-34.
   Take IDs last, just before release, and check open pull requests.
 - **Merge on CI, not on local suites (ADR-0029).** Merge `main` into the branch, push, and read its required checks;
