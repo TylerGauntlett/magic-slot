@@ -3,13 +3,13 @@ id: T-0310
 title: Settle the order a column goes on, where ADR-0027 section 3 and the drawing disagree
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0171]
 needs: none
 outputs: [docs/decisions/ADR-0027-wall-grows-by-columns.md, demo/grow.json, lanes/cad/findings/T-0310.md]
-claimed_by:
+claimed_by: R-20261222-2208-worker-T-0310
 ---
 
 ## Goal
