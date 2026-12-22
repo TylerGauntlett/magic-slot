@@ -111,3 +111,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0182 (own lane, review): merged; the tower's Z home stop is T-0188 (amended); the Z home lever may rub the ceiling at travel height (T-0228, mech, after T-0151) → see `lanes/cad/findings/T-0182.md`
 - from T-0169: keep the joints' latches in the cover loop; the striker must sit within 10 mm of a whole count → see `lanes/fw/findings/T-0169.md`
 - from T-0177: `ENCLOSURE_ENDCAP_MM` stays 50 until T-0191 redraws the cap, with the lock; `pockets()` in the manifest is in id order, by column → see `lanes/sim/findings/T-0177.md`
+- from T-0178: (proposed) draw the eight cover-sensor seats and wire channels and have `cover_sensor.py` read positions from `bin_shell.py`; the 3.4 mm lid pocket leaves 0.6 mm of the lintel's 4 mm top plate and sits beside the clip slot at x 180 → see `lanes/elec/findings/T-0178.md`

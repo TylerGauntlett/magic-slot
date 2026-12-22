@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0139: index row 11 is closed with ICD-01 listing the covers as its remainder (T-0198 amended) → see `lanes/sys/findings/T-0139.md`
 - from T-0122: the measured cost of the travel rule is 0.627 s mean on Klipper's clock against your 0.64 s → see `lanes/fw/findings/T-0122.md`
 - from T-0088: ICD-01 lines 96 and 163 are stale (T-0198's amendment) → see `lanes/elec/findings/T-0088.md`
 - from T-0187: `base_layout.py:51` still names the key ribs (T-0186) → see `lanes/cad/findings/T-0187.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0288: the bought cart plate is 3 mm and the bridge grips 6 mm. → see `lanes/qa/findings/T-0288.md`
 - from T-0311: the bases' rear pin is at y 106, z 50 (was 112, 45). → see `lanes/cad/findings/T-0311.md`
 - from T-0312: the mast cap's rear prong prints on a support, on the face that slides 0.2 mm above the column slot's floor; → see `lanes/cad/findings/T-0312.md`
+- from T-0296: how square a rail end must be cut is still open in the guide (`OPEN` under "Cut the bought metal") → see `lanes/docs/findings/T-0296.md`
