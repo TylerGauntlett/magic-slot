@@ -52,7 +52,7 @@ def test_an_add_on_column_is_fifteen_printed_pieces_two_rail_pieces_ten_magnets_
     # nothing of the starter's own kinds, and no tray: the input/output bin, the camera bin, the two fitted bases, the
     # first column's wider covers and the board's tray exist once, in the starter
     only_starter = {"bin_base_pi", "bin_base_board", "bin_shell_io", "bin_shell_cam", "bin_lid_first", "bin_back_first",
-                    "bin_tray", "bin_plug", "bin_board_tray", "tray_nose", "track_rail", "top_guide_rail"}
+                    "bin_tray", "bin_plug", "bin_board_tray", "bin_deck_pi", "bin_deck_board", "tray_nose", "track_rail", "top_guide_rail"}
     assert only_starter <= set(_unit(manifest, "starter")["parts"]) and not only_starter & set(addon["parts"])
     cap = _unit(manifest, "cap")
     assert cap["parts"] == {"bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "cover_magnet_z": 5,

@@ -1,4 +1,4 @@
-"""Base 1, under column 0: deck, Pi shelf and standoffs, sensor bosses, regulator seat, lever-connector comb. Geometry and checks live in `bin_shell.py` (T-0183)."""
+"""Base 1, under column 0: the deck's wall and screw posts (the deck is `bin_deck_pi`), regulator seat, lever-connector comb. Geometry and checks live in `bin_shell.py` (T-0183)."""
 import sys
 from pathlib import Path
 

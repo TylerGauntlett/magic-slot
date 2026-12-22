@@ -47,3 +47,11 @@ Created by R-20261214-1504-synth (2026-12-14).
 - [ ] **From T-0278 (#374):** `ASSEMBLY.md` gives the print settings beside the parts table and links `lanes/qa/supports.md` for the
       pieces that need supports; its `OPEN` on supports goes. Text to start from: finding T-0278, "Proposed next tasks", [docs].
       Material per piece belongs to the OP-9 print plan; do not invent it.
+
+## Amendment (R-20261222-1508-reviewer, 2026-12-22)
+
+- [ ] **From T-0311 (#379):** the two decks are plates of their own now. `ASSEMBLY.md`'s parts table gains `bin_deck_pi` and
+      `bin_deck_board` (one each) and its Pi base and board base rows lose the deck and the Pi's posts. Chapter 3 gains the step:
+      lay the track loop in its lane, set each deck on its wall and posts, drive three M3 x 8 screws (F-006). Check that the deck does
+      not press on the chain (1 mm of air). Say when the Pi goes on: its front left deck screw sits in front of the Pi, and whether a
+      driver reaches it with the Pi in place is not known. Source: `lanes/cad/findings/T-0311.md`, "Impacts", docs.

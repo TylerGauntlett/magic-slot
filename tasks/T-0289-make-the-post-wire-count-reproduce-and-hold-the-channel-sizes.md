@@ -59,3 +59,9 @@ T-0283 (#380) is merged: CI `elec cables` runs `lanes/elec/scripts/check_icd02.p
 - [ ] When the camera cable's used length is corrected (165 to 181 mm today, sections 3, 7 and 8), its three names come out of
       `PENDING` in `check_icd02.py`; the check fails until they do. The channel-size check this task adds goes beside it.
 - If the post's route or count changes the cover loop's lengths, section 6's totals and `W15` follow, or `elec cables` goes red.
+
+## Amendment (R-20261222-1508-reviewer, 2026-12-22)
+
+- [ ] **From T-0311 (#379):** ICD-02 section 7 says the Pi's, sensor's, valve's and tee's seats are on the deck *plates*
+      (`bin_deck_pi`, `bin_deck_board`, screwed on), at the same places, and that leads over a deck cross its 6 mm rear rib (top at z 29 of
+      the base) and, right of x 140, its front one. Source: `lanes/cad/findings/T-0311.md`, "Impacts", elec.
