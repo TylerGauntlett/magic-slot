@@ -1,0 +1,159 @@
+"""The photo station's camera and its calibration, as the service owns them (ICD-06 sections 1a and 2; T-0295).
+
+`recog` finds a card at the station only through a **station calibration**: a picture of the empty station and where a
+card hangs in it (`recog.StationCalibration`). Without one it falls back to `recog.locate`, which the gap round the card
+defeats: 0 of 40 confident [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/49081468768, 2026-12-13].
+So this module keeps the calibration, says whether it may be used, and is the only way the service reads a card there:
+
+- `why_not()`: None when the calibration may be used, else one of `WHY` with the settings that changed. Asked before every
+  cycle that needs the camera (`Machine._one_cycle`) and again with a card on the cup (`Machine._deliver`).
+- `capture()` and `identify()`: a picture, and ICD-06 section 2's record through `recog.Vision(..., station=)`. A failed
+  capture is `motion.SensorError` ("camera"), which ends in `FAULT` (`sensor_failed`); a cancelled one `motion.Cancelled`.
+- `keep()`: makes a calibration from the pictures `Machine.calibrate_camera` took, and stores it.
+
+**What is stored** (ICD-05 3.12): the record's file `station-<time>.npz` in the service's data folder, beside the catalog,
+and one row in `service_station_cal` naming it with its checksum and settings. The file is on disk under its final name
+before the row names it, and the old file goes only after that, so a power cut leaves the old calibration or the new one.
+
+`recog` needs numpy and OpenCV, so it is imported when a `Station` is made: a `Machine` without one (the twin's oracle
+answers for the camera, as in most tests) needs neither.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+import motion
+
+RETAKE = "retake the calibration"      # ICD-06 section 1a, `frame`: what a CaptureError says when the picture's size changed
+CAMERA_KEYS = ("px_per_mm", "exposure_us", "gain", "lens_position")     # what the service sets the camera to
+LEVEL_KEY = "level_offset_mm"          # the station's level's travel height offset, from ICD-05 3.11: moves the card in the picture
+WHY = ("not_taken", "unreadable", "picture_size", "settings")           # ICD-04 `CameraCalibration.why`
+
+
+def _recog():
+    folder = str(Path(__file__).resolve().parents[1] / "recognition")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    import recog  # noqa: PLC0415
+    return recog
+
+
+class Station:
+    """`camera` has `capture()` (ADR-0008); `index` is `recog.Index`; `camera_settings()` returns what the camera is set to
+    now, keys CAMERA_KEYS; `folder` is the service's data folder. `Machine` attaches its database and level offset."""
+
+    def __init__(self, camera, index, camera_settings, folder, use_ocr: bool = True):
+        self.recog = _recog()
+        self.camera, self.index, self.camera_settings, self.use_ocr = camera, index, camera_settings, use_ocr
+        self.folder = Path(folder)
+        self.cards = self.recog.CALIBRATION_CARDS                # five (T-0282): `calibrate` takes fewer, the service does not
+        self.db, self.level_offset = None, lambda: 0.0
+        self._loaded: tuple | None = None                        # (file, calibration or None): read from the card once
+
+    def attach(self, db, level_offset) -> None:
+        self.db, self.level_offset = db, level_offset
+
+    # ---- may it be used ----------------------------------------------------------------------------------------------
+
+    def settings(self) -> dict:
+        """Everything a calibration depends on that can change without the picture showing it, as it stands now."""
+        now = self.camera_settings()
+        return {**{k: float(now[k]) for k in CAMERA_KEYS}, LEVEL_KEY: float(self.level_offset())}
+
+    def _row(self) -> dict | None:
+        cur = self.db.execute("SELECT file, sha256, settings, stale, ts FROM service_station_cal")
+        row = cur.fetchone()
+        return row and dict(zip([d[0] for d in cur.description], row))
+
+    def _calibration(self, row: dict):
+        """The row's file, or None when it is missing, damaged, or of a format this `recog` does not read."""
+        if self._loaded is None or self._loaded[0] != row["file"]:
+            try:
+                path = self.folder / row["file"]
+                good = hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"]
+                cal = self.recog.StationCalibration.load(path) if good else None
+            except (OSError, ValueError, KeyError):
+                cal = None
+            self._loaded = (row["file"], cal)
+        return self._loaded[1]
+
+    def status(self) -> dict:
+        """ICD-04 `CameraCalibration`: `calibrated`; `taken_at` when there is one; `why` and `changed` when not usable."""
+        row = self._row()
+        if row is None:
+            return {"calibrated": False, "why": "not_taken"}
+        out = {"calibrated": False, "taken_at": row["ts"]}
+        if self._calibration(row) is None:
+            return {**out, "why": "unreadable"}
+        if row["stale"]:
+            return {**out, "why": row["stale"]}
+        then, now = json.loads(row["settings"]), self.settings()
+        changed = [k for k in now if then.get(k) is None or abs(then[k] - now[k]) > 1e-6]
+        if changed:
+            return {**out, "why": "settings", "changed": changed}
+        return {**out, "calibrated": True}
+
+    def why_not(self) -> str | None:
+        return self.status().get("why")
+
+    # ---- pictures ----------------------------------------------------------------------------------------------------
+
+    def _vision(self, calibration=None):
+        return self.recog.Vision(self.camera, self.index, self.use_ocr, station=calibration)
+
+    def _asked(self, call):
+        try:
+            return call()
+        except self.recog.CaptureError as err:
+            if RETAKE in str(err):                               # kept, so a restart still knows: nothing is filed with it again
+                with self.db:
+                    self.db.execute("UPDATE service_station_cal SET stale = 'picture_size'")
+            raise motion.SensorError("camera", err) from err
+        except asyncio.CancelledError as err:
+            raise motion.Cancelled("camera", err) from err
+
+    def capture(self):
+        return self._asked(self._vision().capture)
+
+    def identify(self) -> dict:
+        """ICD-06 section 2's record of the card in front of the camera. Only with a usable calibration (`why_not`)."""
+        why = self.why_not()
+        if why:
+            raise motion.SensorError("camera", ValueError(f"no usable station calibration ({why})"))
+        return self._asked(self._vision(self._calibration(self._row())).identify)
+
+    # ---- a new one ---------------------------------------------------------------------------------------------------
+
+    def keep(self, empty, with_card: list, settings: dict, ts: str, job_id=None) -> None:
+        """Make the calibration and store it. ValueError, in words a person can read, when `recog` refuses the pictures,
+        there are fewer than `cards`, or the settings changed while they were taken; the old one then stays as it was."""
+        if len(with_card) < self.cards:
+            raise ValueError(f"{len(with_card)} pictures with a card, {self.cards} needed")
+        if self.settings() != settings:
+            raise ValueError("the camera's settings changed while the pictures were taken: take them again")
+        cal = self.recog.calibrate(empty, with_card, settings["px_per_mm"], settings={"taken_at": ts, **settings})
+        self.folder.mkdir(parents=True, exist_ok=True)
+        name = "station-" + "".join(c for c in ts if c.isdigit()) + ".npz"
+        part = self.folder / ("part-" + name)
+        cal.save(part)
+        with open(part, "rb+") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+            os.fsync(f.fileno())
+        os.replace(part, self.folder / name)
+        folder = os.open(self.folder, os.O_RDONLY)
+        try:
+            os.fsync(folder)                                     # the name too, before the row relies on it
+        finally:
+            os.close(folder)
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO service_station_cal (one, file, sha256, settings, stale, ts, job_id) "
+                            "VALUES (1, ?, ?, ?, NULL, ?, ?)", (name, digest, json.dumps(settings), ts, job_id))
+        self._loaded = (name, cal)
+        for old in [*self.folder.glob("station-*.npz"), *self.folder.glob("part-station-*.npz")]:
+            if old.name != name:
+                old.unlink(missing_ok=True)

@@ -148,6 +148,15 @@ CREATE TABLE IF NOT EXISTS service_cup_cal (     -- the cup's effective radius a
   r_eff      REAL NOT NULL,
   ts         TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS service_station_cal ( -- at most one row: the camera's station calibration (3.12, T-0295)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  file       TEXT NOT NULL,                 -- ICD-06 section 1a's record, a file name in the service's data folder
+  sha256     TEXT NOT NULL,                 -- of that file
+  settings   TEXT NOT NULL,                 -- JSON: what it was taken with, compared before each use
+  stale      TEXT CHECK (stale IN ('picture_size')),   -- why it may not be used again; NULL: it may
+  ts         TEXT NOT NULL,
+  job_id     TEXT
+);
 """
 
 SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has taken in this process
@@ -176,7 +185,8 @@ def reading(answer) -> tuple[str | None, float | None, str | None]:
 
 class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
-    jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated).
+    jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated);
+    `camera_uncalibrated` (a card would be read at the station without a usable calibration, T-0295); `tray_not_empty`.
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
     a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card."""
 
@@ -234,7 +244,7 @@ class WallUncounted(Exception):
 
 
 class Machine:
-    def __init__(self, twin, db=None, calibrate=None):
+    def __init__(self, twin, db=None, calibrate=None, station=None):
         self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
         self.db = db or catalog.new_db(twin.pockets.values())
         self.db.executescript(SERVICE_DDL)
@@ -258,6 +268,11 @@ class Machine:
         # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
         # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
         self.calibrate = calibrate or self._calibrate
+        # The camera (`station.Station`, T-0295). None: the twin's oracle (`visible_printing`) answers for it and needs no
+        # calibration; for tests and simulation only. The service on the Pi always has one.
+        self.station = station
+        if station is not None:
+            station.attach(self.db, self._station_level_dz)
         self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
         self.check_stops = 0                                     # column checks in a row whose calibration stopped (CHECK_TRIES)
         self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
@@ -890,6 +905,64 @@ class Machine:
         self._go("IDLE", "calibrated")
         return self.calibration_record()
 
+    # ---- the camera's calibration (ICD-06 section 1a; ICD-04 `calibrate`, `what` `camera`; T-0295) --------------------
+
+    def _station_level_dz(self) -> float:
+        """The travel height offset of the station's level, as last sent (ICD-05 3.11); 0, the drawing's, before any."""
+        row = self.db.execute("SELECT dz FROM service_level_cal WHERE level = ?",
+                              (wall.level_of(self.twin.layout.station[0]),)).fetchone()
+        return row[0] if row else 0.0
+
+    @passes_cancel_on
+    def calibrate_camera(self, job_id=None) -> dict | None:
+        """ICD-04 `POST /jobs` kind `calibrate`, `what` `camera`. From `IDLE`: a picture of the empty station, then
+        `station.cards` (five) cards from the feed tray, one after another, each held at the station for a picture and
+        set down on the retrieved tray. Different cards, not one card five times: a card put down and picked up again
+        hangs where it hung before, and the calibration is the mean of where cards hang (judgment call, T-0295).
+
+        The cards get no catalog rows; the journal has each while it is carried, as a `transfer` with no `card_id`, so a
+        restart sets it down on the retrieved tray. Returns `station.status()`, or None when it did not finish:
+        `calibration_error` says why in `IDLE`, or the machine is in `FAULT`. A calibration that does not finish leaves
+        the earlier one as it was. A jam or a loose card raises `Stop`, as in any job."""
+        if self.state != "IDLE":
+            raise Stop("busy")
+        if self.station is None:
+            raise ValueError("this machine has no camera to calibrate")
+        if self._count(self.output):                              # someone's cards: do not bury them
+            raise Stop("tray_not_empty", self.output)
+        self.calibration_error = None
+        settings = self.station.settings()
+        self._go("WALL", "calibrate_camera")
+        try:
+            self._ready()
+            self.twin.goto_station()
+            empty = self._lit(self.station.capture)
+        except motion.HomeFailed:
+            self._fault("home_failed")
+            return None
+        except MotionError as err:                                # the camera's failure too: `sensor_failed`
+            self._go("RECOVER", "motion_error")
+            self._recover(err=err)
+            return None
+        self._go("IDLE", "empty_pictured")
+        pictures: list = []
+        try:
+            while len(pictures) < self.station.cards:             # a cycle that recovery finished gave no picture: another card
+                self._cycle("transfer", self.input, self.output, reason="calibrate_camera", job_id=job_id,
+                            snap=lambda: pictures.append(self.station.capture()))
+        except Stop as stop:
+            if stop.kind != "input_empty":
+                raise
+            self.calibration_error = (f"The feed tray ran out after {len(pictures)} of {self.station.cards} cards: put "
+                                      f"{self.station.cards} or more on it and start again")
+            return None
+        try:
+            self.station.keep(empty, pictures, settings, now(), job_id)
+        except (ValueError, OSError) as err:                      # recog refused the pictures, or the file could not be written
+            self.calibration_error = str(err)
+            return None
+        return self.station.status()
+
     @passes_cancel_on
     def empty_column(self, column: int, job_id=None) -> int:
         """"Empty a column" (ADR-0027 section 6): move every card in `column`'s storage pockets to free pockets in the
@@ -966,18 +1039,18 @@ class Machine:
     # ---- one card cycle ----------------------------------------------------------------------------
 
     def _cycle(self, kind: str, src: int, dst: int | None, *, card_id=None, reason=None, origin=None,
-               choose_dst=None, job_id=None, force=False) -> dict:
+               choose_dst=None, job_id=None, force=False, snap=None) -> dict:
         """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise. A count made inside
         the cycle is logged under `job_id` (T-0281)."""
         prev, self._job_id = self._job_id, job_id
         try:
             return self._one_cycle(kind, src, dst, card_id=card_id, reason=reason, origin=origin, choose_dst=choose_dst,
-                                   job_id=job_id, force=force)
+                                   job_id=job_id, force=force, snap=snap)
         finally:
             self._job_id = prev
 
     def _one_cycle(self, kind: str, src: int, dst: int | None, *, card_id, reason, origin, choose_dst, job_id,
-                   force) -> dict:
+                   force, snap=None) -> dict:
         if self.state in ("IDLE", "TRAY_OPEN"):
             try:
                 self._read_tray_switches()
@@ -1002,12 +1075,16 @@ class Machine:
             self._go("IDLE", "refused_column")
             raise Stop("column", blocked[0])
         trusted = force or kind in ("reverify", "resolve")       # reverify and resolve pass the camera, so doubt does not block them
+        if kind != "transfer" and self.station is not None and self.station.why_not():
+            self._go("IDLE", "refused_camera")                    # nothing is filed at the station without one (T-0295)
+            raise Stop("camera_uncalibrated")
         doubtful = [p for p in (src, dst) if p in self.suspect and p != self.input]
         if doubtful and not trusted:
             self._go("IDLE", "refused_suspect")
             raise Stop("suspect", doubtful[0])
         ctx = dict(kind=kind, card_id=card_id, src=src, dst=dst, origin=origin, reason=reason, job_id=job_id,
-                   scryfall_id=None, confidence=None, candidates=None, choose_dst=choose_dst, force=force)
+                   scryfall_id=None, confidence=None, candidates=None, choose_dst=choose_dst, force=force,
+                   snap=snap)                                     # calibrate_camera: takes the picture; never in the journal
         try:
             self._pick(ctx)
             return self._deliver(ctx)
@@ -1086,26 +1163,41 @@ class Machine:
         self._go("CARRY", "vacuum_ok")
         self.hook("carrying")
 
+    def _over_station(self, ctx: dict, read):
+        """Carry the card to the station, make sure it is still there, and return what `read` says with the lights on."""
+        self.twin.goto_station()                                  # a refusal here is CARRY -> RECOVER
+        self._go("STATION", "at_station")
+        self.hook("at_station")
+        if not self.twin.vacuum_ok():
+            return self._loose(ctx, "vacuum_lost")
+        return self._lit(read)
+
+    def _lit(self, read):
+        """`read()` with the station's lights on: the camera reads nothing in the dark (ADR-0013)."""
+        t = self.twin
+        t.lights(True)
+        try:
+            answer = read()
+        except motion.LinkError:                                  # already on the way to FAULT: if switching the lights
+            with contextlib.suppress(motion.LinkError):           # off fails too, keep the first error, so a cancellation
+                t.lights(False)                                   # still reaches the caller (T-0174)
+            raise
+        except BaseException:
+            t.lights(False)
+            raise
+        t.lights(False)
+        return answer
+
     def _deliver(self, ctx: dict) -> dict:
         """From CARRY to the logged place. Also the re-entry point when a restart finds the card still on the cup."""
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
-        if kind != "transfer" and ctx["scryfall_id"] is None:
-            t.goto_station()                                      # a refusal here is CARRY -> RECOVER
-            self._go("STATION", "at_station")
-            self.hook("at_station")
-            if not t.vacuum_ok():
-                return self._loose(ctx, "vacuum_lost")
-            t.lights(True)                                        # the camera reads nothing in the dark (ADR-0013)
-            try:
-                printing = t.visible_printing()                   # ICD-06 stands here
-            except motion.LinkError:                              # already on the way to FAULT: if switching the lights
-                with contextlib.suppress(motion.LinkError):       # off fails too, keep the first error, so a cancellation
-                    t.lights(False)                               # still reaches the caller (T-0174)
-                raise
-            except BaseException:
-                t.lights(False)
-                raise
-            t.lights(False)
+        if kind != "transfer" and ctx["scryfall_id"] is None and self.station is not None and self.station.why_not():
+            ctx["dst"] = self.reject                              # held already, and the calibration went (a fault was cleared, a
+            self._journal(dst=self.reject)                        # restart): never read it, never file it (T-0295)
+            self._go("TO_DST", "unread")
+        elif kind != "transfer" and ctx["scryfall_id"] is None:
+            read = t.visible_printing if self.station is None else self.station.identify    # ICD-06 stands here
+            printing = self._over_station(ctx, read)
             printing, confidence, candidates = reading(printing)  # exact, name_only (filed, listed for review) or none
             ctx["scryfall_id"], ctx["confidence"], ctx["candidates"] = printing, confidence, candidates
             if printing is None:
@@ -1115,6 +1207,9 @@ class Machine:
             self._journal(scryfall_id=printing, confidence=ctx["confidence"], candidates=candidates, dst=ctx["dst"])
             self._go("TO_DST", "identified" if printing else "unidentified")
             self.hook("photographed")
+        elif ctx.get("snap"):                                     # a card held for a calibration picture (T-0295)
+            self._over_station(ctx, ctx["snap"])
+            self._go("TO_DST", "pictured")
         else:
             self._go("TO_DST", "travel")
         blocked = 0
@@ -1163,7 +1258,8 @@ class Machine:
         t.lift()
         was_suspect = src in self.suspect
         if found == "mismatch":
-            self._mark(dst, "height_mismatch", ctx["job_id"])
+            if not self._uncatalogued(ctx):                       # two calibration cards at once: nothing in the catalog is in doubt
+                self._mark(dst, "height_mismatch", ctx["job_id"])
             if delta >= 1:                                        # extra cards arrived: they came off the source with this one
                 if src != self.input:
                     self._mark(src, "height_mismatch", ctx["job_id"])
@@ -1319,7 +1415,9 @@ class Machine:
         kind, src, dst, printing, job = ctx["kind"], ctx["src"], ctx["dst"], ctx["scryfall_id"], ctx["job_id"]
         candidates = ctx.get("candidates")                        # a name_only reading (ICD-05 3.4), else None
         with self.db:
-            if kind == "transfer":
+            if self._uncatalogued(ctx):                           # it was only pictured: a person takes it from the tray
+                card_id = None
+            elif kind == "transfer":
                 card_id = ctx["card_id"]
                 self._move(card_id, "transfer", src, dst, ctx["reason"], job)
             elif kind == "resolve" and delta >= 1:
@@ -1521,6 +1619,11 @@ class Machine:
                 self._mark(p, "reverify_stopped", row[2] if job_id is None else job_id)
         with self.db:
             self.db.execute("DELETE FROM service_reverify")
+
+    @staticmethod
+    def _uncatalogued(ctx: dict) -> bool:
+        """A calibration card (`calibrate_camera`): the journal's `transfer` with no catalog card. It gets no rows."""
+        return ctx["kind"] == "transfer" and ctx["card_id"] is None
 
     def _clear_journal(self) -> None:
         with self.db:
