@@ -3,7 +3,7 @@ id: T-0270
 title: Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0275]
@@ -24,7 +24,7 @@ The cover sensor is chosen and placed (T-0178) and is in the parts register with
 
 ## Acceptance criteria
 
-- [x] Each of the eight covers has a drawn seat for the Littelfuse 59010 reed sensor and a pocket for its 6 × 3 mm magnet, at the gap `cover_sensor.py` needs; the sensor and magnet are bought models named to S-042 and S-041.
+- [ ] Each of the eight covers has a drawn seat for the Littelfuse 59010 reed sensor and a pocket for its 6 × 3 mm magnet, at the gap `cover_sensor.py` needs; the sensor and magnet are bought models named to S-042 and S-041. (Review: partly met; the two back reeds are placed, but the printed holder that seats them is T-0308. The bases' channels are T-0309.)
 - [x] The wire channels take the wires that share them (two where the loop goes out and back); where ICD-02 section 6 says 1.5 mm and that is too small, propose the edit to elec in the finding rather than making it.
 - [x] `demo/components.json` no longer lists S-042 as not drawn; `python3 demo/cad_sync.py` leaves no drift; the collision sweep passes.
 - [x] `python3 cad/build.py` and the cad tests pass; nothing over 250 mm.

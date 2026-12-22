@@ -1,0 +1,41 @@
+---
+id: T-0309
+title: Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post
+lane: cad
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0270, T-0289]
+needs: bench:B-006
+outputs: [cad/parts/, cad/tests/test_cover_sensors.py, demo/cad_positions.json, lanes/cad/findings/T-0309.md]
+claimed_by:
+---
+
+## Goal
+
+T-0270 drew the loop's channels in the lintels, the joint frame and the end segments. In the bases the wire still has no
+way: from the joint contact under the floor, up the rear wall to the post's channel, and in the end bases' corner.
+
+## Context
+
+- Waits on B-006: it has Tyler print one `bin_base` and one `bin_base_board`, and a change to either before his result
+  makes those prints stale. If B-006 leads to a base redraw, do both in one change.
+- `lanes/cad/findings/T-0270.md` (Impacts: elec; Proposed next tasks), ICD-02 section 6 ("Wire", "Channels"),
+  `lanes/elec/scripts/cable_runs.py` (T-0289 settles the route and the wire counts), `bin_shell.py` `CONTACT_YZ`, `frame_channels()`
+
+## Acceptance criteria
+
+- [ ] Every base has the floor groove and the rear-wall channel, meeting the contact's seat at one end and the post's
+      channel (front face, y 241) at the other; the end bases' corner continues the end segments' groove. Each is as wide
+      as the wires `cable_runs.py` puts in it need, and `test_cover_sensors.py` probes them.
+- [ ] No line of sight into the machine opens (`verify()`), and the floor keeps at least the skin ICD-02 states.
+- [ ] `cad/build.py`, the cad tests, `demo/cad_sync.py --check`, the demo check and the collision sweep pass.
+- [ ] Evidence tags on every number that matters; finding written with Impacts (qa: which B-006 prints it changes),
+      Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- The back reed's holder (T-0308)
+
+Created by R-20261222-0604-reviewer (2026-12-22) from T-0270's review.
