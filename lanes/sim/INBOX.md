@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0174: the suite has no expected failure (21 passed); `harness.World.retrieve`'s retry now also finishes the stopped job's restore; `simulation/e2e/README.md`'s "known defect" section was rewritten by app; the double on the last restore is tested only in `software/service` → see `lanes/app/findings/T-0174.md`
 - from T-0060: the retriever envelope stays right with the drawn head → see `lanes/cad/findings/T-0060.md`
 - from T-0085: `harness.CameraEye` still collapses a reading to exact or none, so the camera scenario never files a name_only card; pass the whole Result through and count name_only with the true printing among candidates (proposed; COVERAGE.md lists `name_only` as uncovered) → see `lanes/app/findings/T-0085.md`
 - from review of T-0175 and T-0176: **T-0195** (unknown command inside a macro may pass the replay; refusals agree only on the bad stream; `home_failed` and PARK rows of COVERAGE.md); `spread` and `fault`-cause suspect scenarios have no test anywhere (proposed) → see `sync/runs/R-20261206-0922-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0268: the twin's catalog is built from ICD-05's SQL, so any `pocket` row it writes must carry `column_no` (`catalog.new_db` already does). → see `lanes/app/findings/T-0268.md`
 - from T-0271: when the twin's `ENCLOSURE_ENDCAP_MM` follows cad (82), update `demo/components.json` `frame.assumes.endcap` with it (`build.py --check` asks); → see `lanes/demo/findings/T-0271.md`
 - from T-0171: `measure_wall` frames of the replay now carry a `path`; → see `lanes/demo/findings/T-0171.md`
+- from T-0317: tests in `simulation/blueprint` run a file at a time on two workers: a new test must not write to a path another file uses, and a new file that needs cad's solids pays about 40 s to build them again → see `lanes/qa/findings/T-0317.md`

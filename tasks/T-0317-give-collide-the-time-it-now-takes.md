@@ -3,7 +3,7 @@ id: T-0317
 title: Give demo's `collide` job the time it now takes, and say what in it grew
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []
