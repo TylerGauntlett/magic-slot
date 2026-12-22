@@ -3,13 +3,13 @@ id: T-0314
 title: Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0279]
 needs: none
 outputs: [simulation/twin/, simulation/klipper/test_macros.py, lanes/sim/findings/T-0314.md]
-claimed_by:
+claimed_by: R-20261222-2219-worker-T-0314
 ---
 
 ## Goal
