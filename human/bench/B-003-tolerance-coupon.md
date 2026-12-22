@@ -56,7 +56,7 @@ real figure.
 
 Print:
 
-1. In Bambu Studio, import all nine files onto one plate. All nine fit side by side in about 207 × 198 mm, with the small ones inside the corner of the L, `[derived from the part sizes above]`.
+1. In Bambu Studio, import all nine files onto one plate. All nine fit side by side in about 207 × 197 mm, 3 mm apart, with small ones inside the corner of the L `[derived from the part sizes above]`.
 2. **Move parts by dragging only. Do not rotate any part and do not use auto-arrange with rotation.** The test
    compares the printer's X and Y directions, so each part must stay turned the way it was imported.
 3. Use the stock profile: 0.4 mm nozzle, 0.20 mm layer height, PLA, no supports, no brim, default everything
@@ -65,7 +65,8 @@ Print:
    **Keep supports off** even if the slicer warns about overhangs or floating parts: the two ladders are there to show what
    happens without them. Some of their longest rungs are expected to fail.
 4. Print. Write down the real print time, the filament brand and colour, and which build plate was used.
-5. Let the parts cool on the plate, then remove them. Do not sand, trim or clean up anything except loose strings.
+5. Let the parts cool on the plate, then remove them. Do not sand, trim or clean up anything except loose strings,
+   and leave even those on TC-08 and TC-09.
 
 Scale L (TC-01). The arm with **one** notch near its end ran along X; the arm with **two** notches ran along Y.
 
@@ -104,7 +105,7 @@ Rack mesh (TC-05, TC-06, TC-07). Stations are marked by 1, 2 or 3 notches in the
     **none**, **just felt**, or **clearly visible**.
 22. Repeat steps 19–21 on posts 2 and 3.
 
-Overhangs (TC-08, TC-09). Do not pull off loose strands: they are the result. A rung **passes** if its underside is whole, with
+Overhangs (TC-08, TC-09). A rung **passes** if its underside is whole, with
 no strand hanging free, and the calipers read no more than 0.5 mm over the design thickness `[assumed: a droop no machine
 part would notice]`. For each ladder, start at the easiest rung and write down the **last one that passes before the first
 that fails**, even if a harder one looks good.
