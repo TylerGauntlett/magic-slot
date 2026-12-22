@@ -3,13 +3,13 @@ id: T-0296
 title: Rewrite the assembly guide's top rail steps for the cut rail on the frames' ribs and the cap with no socket
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0296.md]
-claimed_by:
+claimed_by: R-20261222-1700-worker-T-0296
 ---
 
 ## Goal
