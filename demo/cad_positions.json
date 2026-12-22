@@ -1021,6 +1021,36 @@
    "note": "flexible coupler, motor shaft to lift screw; drawn as the real part, centred in the room the envelope gives it (20 mm across)",
    "part": "coupler"
   },
+  "deck_board": {
+   "box": [
+    231.0,
+    68.0,
+    -49.0,
+    417.0,
+    128.0,
+    -39.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_deck_board"
+  },
+  "deck_pi": {
+   "box": [
+    15.0,
+    64.0,
+    -49.0,
+    201.0,
+    128.0,
+    -41.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_deck_pi"
+  },
   "display_cable": {
    "box": [
     -99.0,
@@ -3257,6 +3287,7 @@
     "id": "starter",
     "instances": [
      "base0",
+     "deck_pi",
      "lid0",
      "back0",
      "frame0",
@@ -3277,6 +3308,7 @@
      "clip011",
      "clip012",
      "base1",
+     "deck_board",
      "board_tray",
      "lid1",
      "back1",
@@ -3397,6 +3429,8 @@
      "bin_base_pi": 1,
      "bin_board_tray": 1,
      "bin_clip": 6,
+     "bin_deck_board": 1,
+     "bin_deck_pi": 1,
      "bin_frame": 2,
      "bin_keeper_back": 4,
      "bin_keeper_top": 4,
@@ -3464,7 +3498,7 @@
      "track_wheels_rear": 1,
      "tray_nose": 3
     },
-    "printed_pieces": 55,
+    "printed_pieces": 57,
     "what": "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face",
     "x_mm": [
      -120.0,

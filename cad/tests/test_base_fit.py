@@ -39,6 +39,12 @@ def pieces():
     return {w: B.build_base_fit(w) for w in ("pi", "board", "tower")}
 
 
+@pytest.fixture(scope="module")
+def decks():
+    """The two deck plates (T-0311), in their bases' frames."""
+    return {w: B.build_deck(w) for w in ("pi", "board")}
+
+
 def _box(c):
     (x, y, z), (sx, sy, sz) = c["position_mm"], c["size_mm"]
     return (x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2, z - sz / 2, z + sz / 2)
@@ -87,13 +93,13 @@ def test_the_regulator_keeps_out_of_everything_the_layout_keeps_clear(layout):
     assert lo <= clear[0] and clear[1] <= hi and clear[2] >= 0.0 and clear[5] <= layout["LIMIT_TOP"]
 
 
-def test_the_pi_and_the_board_sit_on_their_standoffs(pieces):
+def test_the_pi_and_the_board_sit_on_their_standoffs(decks):
     pi = _box(COMPONENTS["pi"])
     assert abs(pi[4] - (B.DECK_TOP + B.PI_STANDOFF[1] - B.BASE_H)) < 1e-6
     for x, y in B.PI_HOLES:
         assert pi[0] + 3.0 < x < pi[1] - 3.0 and pi[2] + 3.0 < y < pi[3] - 3.0
         probe = B.box(x - 2.5, x - 1.5, y - 0.5, y + 0.5, B.DECK_TOP + 0.5, B.DECK_TOP + 1.5)   # in the boss, beside the pilot
-        assert B._vol(pieces["pi"] & probe) > 0.9, f"no standoff under the Pi's hole at ({x}, {y})"
+        assert B._vol(decks["pi"] & probe) > 0.9, f"no standoff under the Pi's hole at ({x}, {y})"
     board, tray = _box(COMPONENTS["board"]), B.build_board_tray()
     x0, _, y0, _ = B.TRAY_RECT
     assert abs(board[4] - (B.SHELL + B.BOARD_UNDER - B.BASE_H)) < 1e-6           # 7 mm over the PLA floor (RK-11)
@@ -105,7 +111,7 @@ def test_the_pi_and_the_board_sit_on_their_standoffs(pieces):
         assert B._vol(tray & ring) > 0.4, f"no standoff under the board's hole at ({x}, {y})"
 
 
-def test_the_deck_parts_stand_on_the_deck_and_the_pump_on_its_feet(pieces):
+def test_the_deck_parts_stand_on_the_deck_and_the_pump_on_its_feet(decks):
     for cid in ("valve", "tee"):
         assert abs(_box(COMPONENTS[cid])[4] - (B.DECK_TOP - B.BASE_H)) < 1e-6
     pump = _box(COMPONENTS["pump"])
@@ -115,13 +121,13 @@ def test_the_deck_parts_stand_on_the_deck_and_the_pump_on_its_feet(pieces):
     for (bx0, bx1), (by0, by1) in B.STRAPS:                                         # a strap slot each side, through the deck
         for x in (bx0 - B.STRAP_SLOT[2] - B.STRAP_SLOT[0] / 2, bx1 + B.STRAP_SLOT[2] + B.STRAP_SLOT[0] / 2):
             probe = B.box(x - 0.5, x + 0.5, (by0 + by1) / 2 - 0.5, (by0 + by1) / 2 + 0.5, B.DECK_TOP - B.DECK_T, B.DECK_TOP)
-            assert B._vol(pieces["board"] & (B.Pos(-B.W, 0, 0) * probe)) < 1e-6
+            assert B._vol(decks["board"] & (B.Pos(-B.W, 0, 0) * probe)) < 1e-6
 
 
 def test_nothing_is_added_in_the_joint_reserve_or_the_trough():
     for which, (lo, hi) in (("pi", B.DECK_X), ("board", B.DECK_X)):
         add, _ = B.base_fit(which)
-        for a in add:
+        for a in add + [B.build_deck(which)]:
             b = a.bounding_box()
             assert lo - 1e-6 <= b.min.X and b.max.X <= hi + 1e-6, f"{which}: a seat stands in the joint reserve"
             assert b.max.Y <= B.TROUGH_Y0 + 1e-6, f"{which}: a seat stands in the trough"
@@ -130,12 +136,66 @@ def test_nothing_is_added_in_the_joint_reserve_or_the_trough():
     assert all(a.bounding_box().max.Y <= B.TROUGH_Y0 for a in add)
 
 
-def test_the_loop_room_and_the_bases_share_no_volume(pieces):
+def test_a_deck_lies_on_its_wall_and_posts_and_its_screws_are_free(layout, pieces, decks):
+    under, top = B.DECK_TOP - B.DECK_T, B.DECK_TOP
+    head = 2.4                                                                     # mm, an M3 pan head [assumed]
+    for which, deck in decks.items():
+        base, ox = pieces[which], OFFSET[which][0]
+        assert deck.is_valid and len(deck.solids()) == 1 and B._vol(deck & base) < 1e-3
+        x0, x1 = B.DECK_X
+        rest = B.box(x0, x1, *B.DECK_WALL_Y, under - 0.1, under)
+        assert B._vol(base & rest) == pytest.approx(rest.volume, abs=1e-3), f"{which}: the deck wall does not reach the deck"
+        for xa, xb, xs, ys in B.DECK_POSTS[which]:
+            assert xa <= xs - B.DECK_SCREW[1] / 2 - 1.6 and xs + B.DECK_SCREW[1] / 2 + 1.6 <= xb, "a post's wall is under 1.6 mm"
+            shank = B._cyl_z(xs - ox, ys, under - B.DECK_SCREW[2] + 0.1, top, B.DECK_SCREW[1] / 2 - 0.05)
+            assert B._vol(base & shank) < 1e-3 and B._vol(deck & shank) < 1e-3, f"{which}: no way for the screw at x {xs}"
+            assert B._vol(base & B._cyl_z(xs - ox, ys, under - 1.0, under, 3.0)) > 5.0, f"{which}: no post under the screw at x {xs}"
+            seat = B._cyl_z(xs - ox, ys, top + 0.01, top + head, 2.8)
+            assert B._vol(deck & seat) < 1e-3, f"{which}: a rib stands where the screw's head at x {xs} goes"
+            hb = (xs - 2.8, xs + 2.8, ys - 2.8, ys + 2.8, top - B.BASE_H, top + head - B.BASE_H)
+            hits = {n: layout["overlap"](hb, body) for n, body in layout["bodies"].items()}
+            assert max(hits.values()) == 0.0, f"{which}: the screw's head at x {xs} meets {hits}"
+
+
+def test_the_ribs_and_posts_keep_out_of_what_stands_beside_them(layout):
+    for which in ("pi", "board"):
+        ribs = [(a, b, c, d, B.DECK_TOP - B.BASE_H, B.DECK_TOP + B.DECK_RIB_H - B.BASE_H) for a, b, c, d in B.DECK_RIBS[which]]
+        posts = [(a, b, B.DECK_POST_Y0[which], B.DECK_WALL_Y[0], B.SHELL - B.BASE_H, B.DECK_TOP - B.BASE_H) for a, b, _, _ in B.DECK_POSTS[which]]
+        bodies = dict(layout["bodies"], **{c: _box(COMPONENTS[c]) for c in ("regulator", "vacuum-sensor", "board", "tee", "valve")})
+        for part in ribs + posts:
+            hits = {n: layout["overlap"](part, body) for n, body in bodies.items() if n != "light regulator"}   # T-0089's unchosen one
+            assert max(hits.values()) == 0.0, f"{which}: {part} meets {[n for n, v in hits.items() if v]}"
+
+
+def test_the_decks_hold_their_load_off_the_loop():
+    run = subprocess.run([sys.executable, str(ROOT / "lanes" / "cad" / "deck_sag.py")], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
+def test_the_loop_notch_rises_at_45_degrees_and_clears_the_pin(pieces):
+    """T-0311: no part of a facing side wall is printed over air, and the rear pin's socket keeps its wall above the slope."""
+    y0, y1 = B.LOOP_LANES_Y
+    for which, xs in (("pi", (0.0, B.W - B.SHELL)), ("board", (0.0, B.W - B.SHELL)), ("tower", (B.TOWER - B.SHELL,))):
+        for x in xs:
+            for y in (y0 + 5.0, (y0 + y1) / 2, y1 - 5.0):
+                z = B.LOOP_TOP + y - y0
+                assert B._vol(pieces[which] & B.box(x, x + B.SHELL, y - 0.1, y + 0.1, B.SHELL, z - 0.2)) < 1e-6
+                if not any(abs(y - py) < 4 and abs(z + 1 - pz) < 4 for py, pz in B.PIN_YZ):
+                    assert B._vol(pieces[which] & B.box(x, x + B.SHELL, y - 0.1, y + 0.1, z + 0.2, z + 1.2)) > 0.5
+    y, z = B.PIN_YZ[1]
+    socket = B.PIN_D0 / 2 + B.PIN_FIT
+    assert (z - (B.LOOP_TOP + y - y0)) / 2 ** 0.5 - socket >= 1.6, "the rear socket's wall over the slope is under four lines"
+    assert y - B.PIN_BOSS / 2 >= B.PORT[1], "the rear pin's boss stands in the side port"
+    assert z + B.PIN_D0 / 2 < 55.0, "the rear pin stands where B-006's strap and pad bear"
+
+
+def test_the_loop_room_and_the_bases_share_no_volume(pieces, decks):
     room = B.box(-70.4, 425.0, B.LOOP_LANES_Y[0], 153.0, B.SHELL - B.BASE_H, B.LOOP_TOP - 1.0 - B.BASE_H)
     for which in pieces:
         ox, oz = OFFSET[which]
-        placed = B.Pos(ox, 0, -oz) * pieces[which]
-        assert B._vol(placed & room) < 1e-3, f"the {which} base stands in the loop's room"
+        for what in (pieces, decks):
+            if which in what:
+                assert B._vol((B.Pos(ox, 0, -oz) * what[which]) & room) < 1e-3, f"the {which} base or deck stands in the loop's room"
     plain = B.Pos(B.W, 0, -B.BASE_H) * B.build_base()                            # undrawn, it would block the loop
     assert B._vol(plain & room) > 100.0
 

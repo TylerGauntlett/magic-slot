@@ -35,3 +35,9 @@ T-0285 registered the cart bridge's screws from C7 as it stood; T-0286 then corr
 - The cover-loop wire's lengths (T-0284); any spacer T-0318 asks for, unless it has merged
 
 Created by R-20261222-1411-reviewer (2026-12-22) from T-0286's review.
+
+## Amendment (R-20261222-1508-reviewer, 2026-12-22)
+
+- [ ] **From T-0311 (#379):** six more M3 x 8 thread-forming screws (F-006) hold the two deck plates, so `build_bom.py`'s use count for
+      F-006 goes from 10 to 16; the pack of 200 already covers it. The starter also prints `bin_deck_pi` and `bin_deck_board`: wherever
+      the register gives a printed mass or a list of printed pieces, it follows `cad/manifest.lock.json`.

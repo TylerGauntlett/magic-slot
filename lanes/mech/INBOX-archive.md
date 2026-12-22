@@ -86,3 +86,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0087: switch seats are unchanged unless a pre-wired switch replaces the D2F (bom, proposed) → see `lanes/elec/findings/T-0087.md`
 - from review of T-0094: home ceiling not budgeted; T-0093's items; README count; 3 × 3 row: **T-0198** → see `sync/runs/R-20261206-1016-synth.md`
 - from T-0144: the screen cable cannot run up the tower front at y 0 to 10 (a held card comes to y 2.55); it runs at x −99 to −83 and across the tower base at z −21: amended into T-0186 → see `lanes/cad/findings/T-0144.md`
+- from T-0159: board standoffs at the four outer holes; about 19 N on the follower at the lowest lifting current with the 80/139 share (T-0179); amended into T-0186 → see `lanes/elec/findings/T-0159.md`
