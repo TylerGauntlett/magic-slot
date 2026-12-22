@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25     # was 15: the build takes 11 to 15 min since 2026-12-10 and three runs that day were cancelled at the limit (R-20261210-2205-synth, C-969)
+    timeout-minutes: 40     # was 15: the build takes 11 to 15 min since 2026-12-10 and three runs that day were cancelled at the limit (R-20261210-2205-synth, C-969)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
@@ -51,7 +51,7 @@ jobs:
       - name: Cover sensors close seated and open by the stated lift, read against the drawn shell (ICD-02 section 6, T-0275)
         run: python3 lanes/elec/scripts/cover_sensor.py --test
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
-        run: python3 -m pytest cad/tests -q
+        run: python3 -m pytest cad/tests -q --durations=25
       - name: Show that the size check fails on an oversize part
         run: |
           if python3 cad/build.py --parts cad/tests/fixtures --out /tmp/oversize --no-lock; then
