@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0156 (review): the real async service must keep the FAULT catch at every await; adapters of ADR-0008 should raise `SensorError` / `LinkError` → see `lanes/app/findings/T-0156.md`
 - from T-0100: the twin has a real shutdown (`fail_next(name, T.LOST_COMMS)`): after it `HOME` alone raises, `firmware_restart()` first; the service fakes shutdowns and does not restart (T-0184); `state`, `firmware_restart`, `emergency_stop` are not in `motion.LINKED` → see `lanes/sim/findings/T-0100.md`
 - from T-0174: the planner must plan each move from the catalog after the last one (`STATE_MACHINE.md` section 8); proposed, no task yet: a deck pull that digs once per pocket for every wanted card in it, and a measure of what returning extras costs → see `lanes/app/findings/T-0174.md`
 - from review of T-0174: `retrieve` returns 0 and moves nothing when the wanted card is already on the retrieved tray; the app should say so rather than report a delivery (ICD-04, T-0150) → see `sync/runs/R-20261206-0841-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0267: (a) the wireframe's `link_lost` frame says "the machine's power switch is on": the machine has no power switch; → see `lanes/docs/findings/T-0267.md`
 - from T-0281: both edit `pickplace.py`, `test_pickplace.py` and `STATE_MACHINE.md`. → see `lanes/app/findings/T-0281.md`
 - from T-0268: ICD-04 `GET /calibration` (proposed) can keep answering from `calibration_record`, whose keys are unchanged. → see `lanes/app/findings/T-0268.md`
+- from T-0291: ICD-04's `suspect_pocket` item lists the causes of `pocket_check_log.cause` ("each with a sentence for the screen", `docs/interfaces/ICD-04-service-api.md` line 289) and `software/app/wireframes.html` says "each of the eight causes"; → see `lanes/app/findings/T-0291.md`

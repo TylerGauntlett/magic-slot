@@ -120,6 +120,14 @@ CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycl
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS service_reverify (  -- at most one row: a re-verify that has not reached its floor (T-0291)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  pocket_id  INTEGER NOT NULL,              -- the pocket being verified
+  hold       INTEGER NOT NULL,              -- where its cards are set down
+  spare      INTEGER NOT NULL,              -- where a resolve puts a second card
+  job_id     TEXT,
+  ts         TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS service_pocket_cal (  -- the calibration job's record, one row per grid position (3.11)
   pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
@@ -194,6 +202,18 @@ def passes_cancel_on(method):
     return entry
 
 
+def closes_stopped_reverify(method):
+    """A person's answer, or start-up, that can finish the cycle a re-verify stopped in: afterwards the stopped job's
+    `hold` and `spare` are doubted (`Machine._close_stopped_reverify`, T-0291), after any mark the answer itself cleared."""
+    @functools.wraps(method)
+    def entry(self, *args, **kwargs):
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._close_stopped_reverify()
+    return entry
+
+
 class CountLost(MotionError):
     """The firmware has no count (`_CC.wall_columns` 0) while a card is on the cup, read just before a move to a pocket
     beyond the starter (T-0242). Only a firmware restart or the cover loop opening zeroes it. Nothing is sent. A restart
@@ -247,6 +267,7 @@ class Machine:
         self._job_id = None                                      # the job a count made inside a cycle or a check is logged under (T-0281)
         try:
             self._startup()
+            self._close_stopped_reverify()                       # a re-verify the power cut stopped (T-0291)
         finally:
             self._pass_cancel()
 
@@ -1333,8 +1354,9 @@ class Machine:
         if self.reads is not None:
             self.reads.append(dict(card=card_id, step=step, ids=ids, printing=printing, confidence=confidence,
                                    exact=candidates is None and printing is not None))
-        elif step != "new":
-            self._settle(card_id, printing, confidence, candidates)
+        # Outside a live re-verify (the card in flight logged after a jam, a fault or a restart stopped the job) the reading
+        # is placed card by card and settles nothing: only the floor's match may settle (T-0291). The pocket it lands on is
+        # doubted once the job is closed (`_close_stopped_reverify`).
         return card_id
 
     def _pick_found(self, origin, printing, dst, ids, candidates, confidence, job) -> tuple:
@@ -1387,8 +1409,14 @@ class Machine:
         reads = [r for r in reads if r["card"] in where]          # a card a later step moved out of the machine stays as it is
         if not reads:
             return
-        pool = list(dict.fromkeys([*start, *(r["card"] for r in reads)]))
-        lost = {r["card"] for r in reads if r["step"] == "missing"}
+        # Every missing card a reading could be takes part, not only those the readings took card by card: a lost
+        # `name_only` card whose partner was lost too must not be settled because its partner was not offered (T-0291).
+        printings = {p for r in reads for p in r["ids"]}
+        missing = [c for (c,) in self.db.execute(
+            "SELECT DISTINCT m.card_id FROM missing m JOIN card_option o ON o.card_id = m.card_id "
+            f"WHERE o.scryfall_id IN ({','.join('?' * len(printings))}) ORDER BY m.lost_seq", tuple(printings))]
+        pool = list(dict.fromkeys([*start, *(r["card"] for r in reads), *missing]))
+        lost = {r["card"] for r in reads if r["step"] == "missing"} | set(missing)
         options: dict[int, dict[str, int]] = {c: {} for c in pool}
         marks = ",".join("?" * len(pool))
         for c, printing, rank in self.db.execute(f"SELECT card_id, scryfall_id, rank FROM card_option WHERE card_id IN ({marks})", pool):
@@ -1396,15 +1424,16 @@ class Machine:
         ident = {c: (pr, out) for c, pr, out in self.db.execute(
             f"SELECT card_id, scryfall_id, outcome FROM card_identity WHERE card_id IN ({marks})", pool)}
         depth = {c: len(start) - 1 - i for i, c in enumerate(start)}  # 0 = the top card when the job began
-        def cost(r, c):
+        def cost(r, c, places=True):
             shared = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]]
             if not shared:
                 return None
             sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
-            place = (depth[c] - r["place"]) ** 2 if c in depth else 0
+            place = (depth[c] - r["place"]) ** 2 if c in depth and places else 0
             return ((0 if sure or not r["exact"] else self.PASS_COST) + (self.LOST_COST if c in lost else 0)
                     + self.PLACE_COST * place + min(shared))
         table = [[cost(r, c) for c in pool] for r in reads]
+        bare = [[cost(r, c, places=False) for c in pool] for r in reads]   # the same without the stack's order (T-0291)
         # Ties keep the one-by-one choice: each reading's own card a hair cheaper.
         own = [pool.index(r["card"]) for r in reads]
         weights = [[(w * 2 if w is not None else None) for w in row] for row in table]
@@ -1414,9 +1443,11 @@ class Machine:
         moves = {r["card"]: pool[j] for r, j in zip(reads, pick)}
         if any(a != b for a, b in moves.items()):
             self._reseat({where[old]: new for old, new in moves.items()}, set(moves) - set(moves.values()), job)
-        best = sum(table[i][j] for i, j in enumerate(pick))
+        # The stack's order is evidence for a settle only when every card the pocket held at the start was read: a card
+        # taken away unseen shifts every place above it (T-0291).
+        whole = set(start) <= {pool[j] for j in pick}
         for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what the evidence decides (section 6)
-            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, i, j, best):
+            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, i, j, whole):
                 self._settle(pool[j], r["printing"], r["confidence"], None)
 
     def _reseat(self, want: dict, out: set, job) -> None:
@@ -1443,19 +1474,53 @@ class Machine:
         for c in sorted(out):                                     # read as some other card: it is not here
             self._move(c, "correction", at(c), None, "missing", job)
 
-    def _decided(self, table: list[list], i: int, j: int, best: int) -> bool:
-        """May reading `i`, matched to `name_only` card `j`, settle it (T-0280)? Only when every complete match that gives
-        the reading another card is worse than the best by at least one step of the stack's order, or impossible. A rank
-        score alone never decides a settle: wrong best guesses invert it. Two `name_only` cards of one name, each filed
-        with the other's printing first, or two lost ones with the same candidates, are told apart by nothing else, so an
-        exact reading settles neither and both stay in the review queue."""
+    def _decided(self, table: list[list], bare: list[list], i: int, j: int, whole: bool) -> bool:
+        """May reading `i`, matched to `name_only` card `j`, settle it (T-0280, T-0291)? `table` holds the costs with the
+        stack's order, `bare` the same without it. A rank score alone never decides a settle: wrong best guesses invert it.
+        So, with every card of the pocket read (`whole`): every complete match that gives the reading another card is
+        worse by at least one step of the stack's order, or impossible; and the ranks do not prefer another card for it
+        (without the order, the best match that gives it another card is no cheaper). When the order and the ranks
+        disagree nothing tells right from wrong: two `name_only` partners each filed with the other's printing first,
+        and the same two filed rightly with their places swapped, read the same. With a card of the pocket unread, the
+        order is no evidence: only a margin of a whole step without it (an exact card, a lost card, or nothing else
+        possible) decides. Two lost `name_only` cards with the same candidates are told apart by nothing, so an exact
+        reading settles neither and both stay in the review queue."""
+        if whole:
+            return self._margin(table, i, j) >= self.PLACE_COST and self._margin(bare, i, j) >= 0
+        return self._margin(bare, i, j) >= self.PLACE_COST
+
+    @staticmethod
+    def _margin(table: list[list], i: int, j: int) -> float:
+        """How much more the cheapest complete match costs when reading `i` may not have card `j` than when it must."""
+        forced = [row[:] for row in table]
+        forced[i] = [w if c == j else None for c, w in enumerate(table[i])]
         without = [row[:] for row in table]
         without[i][j] = None
         try:
             other = assign(without)
         except ValueError:
-            return True
-        return sum(without[k][c] for k, c in enumerate(other)) - best >= self.PLACE_COST
+            return float("inf")
+        pick = assign(forced)
+        return sum(without[k][c] for k, c in enumerate(other)) - sum(forced[k][c] for k, c in enumerate(pick))
+
+    def _close_stopped_reverify(self, job_id=None) -> None:
+        """A re-verify that stopped before its floor (a jam, a fault, a loose card, a power cut: T-0291). Its cards were
+        placed on `hold` and `spare` card by card, one reading at a time, and that can be wrong (STATE_MACHINE.md section
+        6: a `name_only` reading whose wrong best guess is an exact card of the pocket takes that card). Nothing was
+        settled from them, but the catalog's order and choice of cards there is unchecked: once nothing is in flight and
+        no re-verify is running, each of the two that holds a card is doubted (`reverify_stopped`) and the row is closed.
+        Called where a stopped job comes back to rest: the job's own exit, `jam_cleared`, `loose_resolved`,
+        `fault_cleared`, start-up, and before the next re-verify. Written to the database, so a power cut loses nothing."""
+        if self.reads is not None or self._inflight():
+            return
+        row = self.db.execute("SELECT hold, spare, job_id FROM service_reverify").fetchone()
+        if row is None:
+            return
+        for p in row[:2]:
+            if self._count(p):
+                self._mark(p, "reverify_stopped", row[2] if job_id is None else job_id)
+        with self.db:
+            self.db.execute("DELETE FROM service_reverify")
 
     def _clear_journal(self) -> None:
         with self.db:
@@ -1614,12 +1679,16 @@ class Machine:
         cards back (`restore`) or leave them where they are. Returns the number of cards found."""
         hold = self.scratch[0] if hold is None else hold
         spare = self.scratch[1] if spare is None else spare
+        self._close_stopped_reverify()                            # an earlier job's doubt first: it may be this hold
         for p in (hold, spare):
             if p in self.suspect or self._count(p):
                 raise Stop("suspect" if p in self.suspect else "busy", p)
         found = 0
         start = [c for (c,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket,))]
         self.reads = []                                           # matched as a whole at the floor (T-0280)
+        with self.db:                                             # open until the floor; survives a restart (T-0291)
+            self.db.execute("INSERT OR REPLACE INTO service_reverify VALUES (1, ?, ?, ?, ?, ?)", (pocket, hold, spare, job_id, now()))
+        floor = False
         try:
             while True:
                 try:
@@ -1635,9 +1704,13 @@ class Machine:
                         raise Stop("suspect", hold)
             with self.db:
                 self._rematch(start, job_id)
+                self.db.execute("DELETE FROM service_reverify")
+            floor = True
             catalog.rebuild_placement(self.db)                    # the floor's own rows below read `placement`
         finally:
             self.reads = None                                     # a job that stops before its floor settles nothing (section 6)
+            if not floor:
+                self._close_stopped_reverify()                    # now, or when a person or a restart has finished the cycle
         with self.db:                                             # the floor was touched: whatever the catalog still lists here is not here
             for (card_id,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ?", (pocket,)).fetchall():
                 self._move(card_id, "correction", pocket, None, "missing", job_id)
@@ -1652,6 +1725,7 @@ class Machine:
     # ---- a person helps ------------------------------------------------------------------------------
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def jam_cleared(self, how: str) -> None:
         """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out")."""
         j = self._inflight()
@@ -1694,6 +1768,7 @@ class Machine:
             self._go("IDLE", "person_cleared_unverified")
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def loose_resolved(self) -> None:
         """A person looked for the loose card. Found or not, the catalog already says it left its pocket."""
         if self.state != "LOOSE":
@@ -1710,6 +1785,7 @@ class Machine:
         self._go("IDLE", "person_confirmed")
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def fault_cleared(self) -> dict | None:
         """A person has looked at the machine after a `FAULT` (a cup switch that never tripped or was already
         pressed, a failed `HOME`, recovery that kept failing, or no answer from the firmware) and says it is fixed. Recovery runs again from the
