@@ -199,3 +199,30 @@ def test_peak_memory_is_the_childs_own_not_the_parents():
                                  cwd=pathlib.Path(__file__).parent, capture_output=True, text=True, check=True).stdout)
     assert big.sum() > 0
     assert child < 250, f"child reported {child:.0f} MB: the parent's 300 MB leaked into its figure"
+
+
+# ---------------------------------------------------------------- station-time fails when it should (T-0282)
+
+def test_station_failures_names_each_reason():
+    assert full_index.station_failures(0.41, 0, 40, 40) == []
+    assert full_index.station_failures(1.0, 0, 36, 40) == []                      # at the limits: still green
+    slow, = full_index.station_failures(1.01, 0, 40, 40)
+    wrong, = full_index.station_failures(0.41, 1, 40, 40)
+    lost, = full_index.station_failures(0.41, 0, 35, 40)
+    assert "over the limit" in slow and "confident and wrong" in wrong and "named right" in lost
+
+
+def test_station_time_prints_its_figures_and_exits_1_over_the_limit(tmp_path, capsys):
+    recs, specs = synth.make_collection(3, seed=99)
+    recog.Index([recog.record_from_scryfall(r) for r in recs],
+                [recog.hash_card(synth.reference_image(synth.render(**specs[r["id"]]))) for r in recs]
+                ).save(tmp_path / "index.npz")
+    args = ["station-time", "--index", str(tmp_path / "index.npz"), "--photos", "2", "--no-ocr"]
+    full_index.main(args + ["--limit", "60"])
+    out = capsys.readouterr().out
+    assert "Verdict: passed" in out and "Without OCR" in out and "| 2 of 2 |" in out
+    with pytest.raises(SystemExit) as e:
+        full_index.main(args + ["--limit", "0"])
+    assert e.value.code == 1
+    out = capsys.readouterr().out
+    assert "Verdict: **failed**" in out and "named right" in out.lower() and "| Way of finding the card |" in out
