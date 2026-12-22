@@ -3,13 +3,13 @@ id: T-0307
 title: Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/cad.yml, lanes/qa/findings/T-0307.md]
-claimed_by:
+claimed_by: R-20261222-0540-worker-T-0307
 ---
 
 ## Goal
