@@ -3,7 +3,7 @@ id: T-0293
 title: Close what review left in ICD-03 section 6: the last column's +X wall, Restore, the times, and a check that holds its figures to the code
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
