@@ -41,3 +41,9 @@ guide's tool table should carry it where a step uses it (T-0266).
 - The top rail steps (T-0296); the bridge, mast and mount steps (T-0292); the setup guide's chapters 2 to 4 (T-0162).
 
 Created by R-20261214-1504-synth (2026-12-14).
+
+## Amendment (R-20261222-0802-reviewer, 2026-12-22)
+
+- [ ] **From T-0278 (#374):** `ASSEMBLY.md` gives the print settings beside the parts table and links `lanes/qa/supports.md` for the
+      pieces that need supports; its `OPEN` on supports goes. Text to start from: finding T-0278, "Proposed next tasks", [docs].
+      Material per piece belongs to the OP-9 print plan; do not invent it.

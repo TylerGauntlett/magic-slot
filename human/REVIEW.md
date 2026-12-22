@@ -293,6 +293,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1446** | The floor's guide rib (T-0274) | Removed: the cable no longer lies on the floor | Keep it as a marker | One box in bin00 |
 | **C-1447** | The two sharp folds (T-0274) | Allowed twice, pressed once, [assumed] until the bench tries them | Buy a ready-folded cable, or move the Pi to make room for a 4 mm roll | A register row, or the Pi's seat in base 1 |
 | **C-1448** | The cable's spare 51 mm (T-0274) | A loose loop in base 1, not drawn | A shorter 150 mm cable | One register row |
+| **C-1449** | What prints without support (T-0278) | A bridge up to 60 mm and a 6 mm one-sided overhang, B-006's own assumptions | Cautious limits (10 and 2 mm), which would put supports in 8 more pieces | Two numbers in the script, then `--write` |
+| **C-1450** | Where the check runs (T-0278) | A step in `cad` / `build`, reading the files it just built (about 30 s) | Its own workflow, which would rebuild every part | Move two lines |
+| **C-1451** | The seam saddle's leaf (T-0278) | Left bare, though it hangs 10 mm | Supported, which would fuse the spring to its recess | One line in `BARE` |
+| **C-1452** | `bin_shell_io`'s tray openings, 65 mm bridges (T-0278) | Supports, since they pass the 60 mm limit | Raise the limit to 65 mm | One number |
+| **C-1453** | Gauge for the leaf's twenty pushes (T-0278) | Keep the 4 mm key, 0.2 mm past the machine's own bend | A 4.2 mm stack of shims | One step in B-006 |
 
 <!-- calls:previous -->
 The run before: C-1400 to C-1429, in [`human/calls/CALLS.md`](calls/CALLS.md).
