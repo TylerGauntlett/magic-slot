@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0170: TH-H1 (0.15 mm) against count × 0.305 mm on a full pocket may make a returned pocket `suspect` (cheap, never wrong) → see `lanes/app/findings/T-0170.md`
 - from T-0177: TH-H4's text names an old pocket id (T-0227); B-006 should measure base gap and tooth spacing apart (T-0230) → see `lanes/sim/findings/T-0177.md`
 - from T-0178: a cover-loop open/close line for the bench with a threshold row (T-0234) → see `lanes/elec/findings/T-0178.md`
 - from T-0210: B-002 line 481 still says 19 mm/s (18); touch sd 0.050 mm on a slope is the line calibration rests on (T-0234) → see `lanes/fw/findings/T-0210.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0274: B-001 has no row for this cable. → see `lanes/cad/findings/T-0274.md`
 - from T-0282: T-0239's B-001 Part B row says "three or more with a card": five or more. → see `lanes/vision/findings/T-0282.md`
 - from T-0283: ICD-02 section 6's lift is 15 mm (T-0288 takes it, as its Context says). → see `lanes/elec/findings/T-0283.md`
+- from T-0286: B-002 stage 2 runs the lift on a rig. → see `lanes/mech/findings/T-0286.md`

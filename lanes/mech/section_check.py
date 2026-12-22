@@ -13,6 +13,7 @@ Coordinates: X along the wall from the first bin's left edge; Y from the front o
 front face is at -3, pockets end at 194, the back panel's inner face is at 241 and the outside back face at 244;
 Z up from the underside of the bottom bins (the top of the base module).
 """
+import ast
 import importlib.util
 import math
 import sys
@@ -37,7 +38,7 @@ HEAD_KG = 0.15                  # [assumed] ADR-0003: head carriage, cup, hose. 
                                 # it; the machine as drawn uses HEAD_DRAWN_KG (part 13, the T-0180 follower block, "11 as drawn")
 HEAD_DRAWN_KG = 0.027           # [derived: cad/parts/pick_head.py check() "head_g_with_bought", 27 g, finding T-0060] the drawn head with
                                 # every bought part on it, without the MGN7H carriage (RG_BLOCK_KG, 15 g); T-0203 puts it into parts 11
-                                # and 13. The one source of the drawn head's mass: pick_head.py is asked to assert against it (T-0246)
+                                # and 13. The one source of the drawn head's mass: pick_head.py verify() asserts against it (T-0246, T-0248)
 SPRING_RATE = 0.06              # N/mm [verified: RS 821-251 page, 2026-12-01, by T-0054]
 SPRING_FITTED = 24.1            # mm compression when the tray is shut: 34.1 free - 10 fitted [verified free length; fitted assumed]
 FRICTION = 0.3                  # [assumed] printed tray on printed runners
@@ -55,6 +56,23 @@ def check(name, value, limit, ok, note=""):
     rows.append((name, value, limit, "ok" if ok else "FAIL", note))
     if not ok:
         fails.append(name)
+
+
+def cad_part(name):
+    """A cad part's source as (syntax tree, its module constants), read without build123d: every top-level assignment that
+    can be worked out from plain numbers and this file's own names (`S.x` there is this module). T-0286."""
+    class Here:
+        def __getattr__(self, k):
+            return globals()[k]
+    tree = ast.parse((Path(__file__).resolve().parents[2] / "cad" / "parts" / name).read_text())
+    env = {"S": Here(), "math": math}
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            try:
+                exec(compile(ast.Module([node], []), name, "exec"), env)
+            except Exception:  # noqa: BLE001  a constant that needs the solids: not one this file reads
+                pass
+    return tree, env
 
 
 depth = P.PITCH_Y_MM * P.POCKET_ROWS_PER_BLOCK                 # 194
@@ -1659,12 +1677,12 @@ check("T-0180 follower load with the track motor against one MR52ZZ's rating", f
 # the new beam and the riding track motor. A lighter head pushes the mast top back harder, so these are the larger loads.
 land_min_drawn = foll_hi * E_STAR / (math.pi * BRG_OD / 2) / (1.6 * ALU_YIELD) ** 2
 bed_in_drawn = max(0.0, land_min_drawn - LIP_LAND)
-BACKSTOP = 0.2                  # mm [assumed design value, cad/parts/mast_cap.py BACKSTOP] the tongue's rear face in front of the lip
+BACKSTOP = cad_part("mast_cap.py")[1]["BACKSTOP"]   # 0.3 mm [assumed design value] the tongue's rear face in front of the lip: read from cad, the one value (T-0286; was typed 0.2 here)
 check("11 as drawn (T-0203): roller on the slot lip, bedding-in, the part 11 target of 0.1 (mm)", bed_in_drawn, 0.1, bed_in_drawn > 0.1,
       f"does NOT hold: a land of {land_min_drawn:.2f} mm carries {foll_hi:.2f} N (part 11 had {work_n:.2f} N with 150 g and no track motor). Once, before calibration; see the next row")
 check("11 as drawn (T-0203): bedding-in against the backstop tongue's gap, at the travel's ends (mm)", bed_in_drawn, BACKSTOP, bed_in_drawn <= BACKSTOP - 0.04,
       f"the tongue rides the lip the roller has bedded, so its gap stays {BACKSTOP} except where it overhangs the roller's track at the "
-      f"two ends of travel: {BACKSTOP - bed_in_drawn:.2f} mm left there. cad: BACKSTOP 0.3 restores 0.15 (proposed, T-0203); B-003 measures the land")
+      f"two ends of travel: {BACKSTOP - bed_in_drawn:.2f} mm left there. B-003 measures the land")
 check("11 as drawn (T-0203): pin's printed seat, working (MPa)", pin_seat_mpa(foll_hi), 5.0, pin_seat_mpa(foll_hi) <= 5.0, "PLA, sustained [assumed limit]")
 check("11 as drawn (T-0203): smallest load against what cover_check.py takes (N)", foll_lo, 1.7, foll_lo >= 1.7,
       "lanes/mech/cover_check.py FOLLOWER_LOAD_N copies 1.7 as the least the follower carries: still on the safe side")
@@ -1765,14 +1783,14 @@ check("T-0246 mount joint: flange bending where it leaves the plate (MPa)", fl_b
       f"the screws' {fl_pull:.1f} N, {R11_FACE - FL_SCREW_Z:.1f} mm under the plate, across the flange's {MOUNT_LAP[3] - MOUNT_LAP[2]:.1f} x {MOUNT_LAP[1] - MOUNT_LAP[0]:.1f} mm")
 
 
-def recess_mpa():
+def recess_mpa(t=MOUNT_T, rec=PILOT_REC, shaft_d=SHAFT_HOLE):
     """Worst bending in the plate between the flange and the motor's far edge: the motor as a rigid body tipping about
     its far edge (x mot_x0 + R11_SQ), its near face screws (x 37.1) pulling the plate down; the pilot boss bearing on
     the recess's wall takes the belt's pull. Swept across x, less the recess, the shaft hole and the face screws' holes."""
     pivot_x = mot_x0 + R11_SQ
     near_x = mount_holes[0][0]
-    t_screw = (belt_n * (belt_z - R11_FACE) - belt_n * PILOT_REC[1] / 2) / (pivot_x - near_x)
-    zmid = R11_FACE + MOUNT_T / 2
+    t_screw = (belt_n * (belt_z - R11_FACE) - belt_n * rec[1] / 2) / (pivot_x - near_x)
+    zmid = R11_FACE + t / 2
     worst = (0.0, 0.0)
     for i in range(1, 600):
         x = MOUNT_LAP[1] + i * (pivot_x - MOUNT_LAP[1]) / 600
@@ -1782,21 +1800,22 @@ def recess_mpa():
         for hx in (mount_holes[0][0], mount_holes[2][0]):
             w -= 2 * chord(M25_CLEAR / 2, abs(x - hx))
         d = abs(x - mot_xc)
-        c_rec, c_sh = chord(PILOT_REC[0] / 2, d), chord(SHAFT_HOLE / 2, d)
-        parts = [(w - c_rec, MOUNT_T, MOUNT_T / 2), (c_rec - c_sh, MOUNT_T - PILOT_REC[1], PILOT_REC[1] + (MOUNT_T - PILOT_REC[1]) / 2)]
+        c_rec, c_sh = chord(rec[0] / 2, d), chord(shaft_d / 2, d)
+        parts = [(w - c_rec, t, t / 2), (c_rec - c_sh, t - rec[1], rec[1] + (t - rec[1]) / 2)]
         area = sum(b_ * h for b_, h, _ in parts)
         zc = sum(b_ * h * z for b_, h, z in parts) / area
         inertia = sum(b_ * h ** 3 / 12 + b_ * h * (z - zc) ** 2 for b_, h, z in parts)
-        sig = m * max(zc, MOUNT_T - zc) / inertia + belt_n / area
+        sig = m * max(zc, t - zc) / inertia + belt_n / area
         if sig > worst[0]:
             worst = (sig, x)
     return worst
 
 
 rec_mpa, rec_x = recess_mpa()
+thru_mpa, thru_x = recess_mpa(4.0, (R11_PILOT_D + 0.2, 0.0), R11_PILOT_D + 0.2)   # T-0203's plate: the pilot right through 4.0 mm
 check("T-0246 mount plate: bending across the pilot recess, worst x (MPa)", rec_mpa, PRINT_MPA, rec_mpa <= PRINT_MPA,
       f"at x {rec_x:.1f}; a {PILOT_REC[0]} x {PILOT_REC[1]} recess under {MOUNT_T - PILOT_REC[1]:.1f} mm of plate and an {SHAFT_HOLE:.0f} mm shaft hole. "
-      f"T-0203's 22.2 mm through hole in 4.0 mm would see about 18 MPa")
+      f"T-0203's {R11_PILOT_D + 0.2:.1f} mm through hole in 4.0 mm would see {thru_mpa:.1f} MPa at x {thru_x:.1f}")
 check("T-0246 mount plate: the recess deeper than the pilot (mm)", PILOT_REC[1] - 1.5, 0.3, PILOT_REC[1] - 1.5 >= 0.3, "pilot 1.5 high [assumed: cad/bought/nema11.py]")
 check("T-0246 mount plate: top under the pulley's hub (mm)", HUB_BOTTOM - mount_top, GAP, HUB_BOTTOM - mount_top >= GAP - 1e-9)
 ledge_left = (RAIL_Z0 - 2.0) - (face_top + MOUNT_T)
@@ -1890,13 +1909,36 @@ br_pull = foll_m / (CART_PLATE_Y1 - BR_SCREWS[0][1]) / 2            # pivot on t
 br_cap = nut_bearing_n(M3_NUT_AF, M3_CLEAR)
 check("T-0246 bridge screws: capacity over the follower's pull, working (x)", br_cap / br_pull, 3.0, br_cap / br_pull >= 3.0,
       f"{foll_hi:.2f} N at z {sum(ROLLER_Z) / 2:.1f} lifts the bridge's rear: {br_pull:.1f} N a screw, {CART_PLATE_Y1 - BR_SCREWS[0][1]:.1f} mm from the edge")
-stall_m = stall_n * (CART_PLATE_Y1 - P.REAR_ROW_Y_BIN_MM)           # cup pushed up at the rear row: the bridge's front lifts, its rear presses down
-ledge_n = stall_m / ((CART_PLATE_Y1 + LEDGE_Y0) / 2 - BR_TONGUE[1])
+# The stall case (T-0286). The cup is pushed up at a row; the bridge's front lifts and its rear presses down. The follower
+# bears on the rear lip and pushes the mast top forward, which relieves the bridge. Its share comes from stiffness: the
+# rail on its frames (give_0027) and the column above the foot, at GUIDE_H, against the four track wheels (roll_k). All of the moment on the follower is the
+# most it can take, none of it the least.
+grip_arm = (CART_PLATE_Y1 + LEDGE_Y0) / 2 - BR_TONGUE[1]            # 19.75: ledge's middle to the tongue's front edge
+col_give = (sum(ROLLER_Z) / 2 - FOOT_TOP) ** 3 / (3 * E_ALU * RAIL_I)   # mm per N at the roller, the column held by the foot
+foll_k = GUIDE_H ** 2 / (give_0027 + col_give)
+foll_share = foll_k / (foll_k + roll_k)
+
+
+def stall_case(row_y, share):
+    """(couple in the bridge's grip, N; the follower's load, N) with the lift stalled at row_y."""
+    f = share * stall_n * (TRACK_Y - row_y) / GUIDE_H
+    return (stall_n * (CART_PLATE_Y1 - row_y) - f * (sum(ROLLER_Z) / 2 - (CART_PLATE_Z[0] + CART_PLATE_Z[1]) / 2)) / grip_arm, f
+
+
+STALLS = {"rear row, no follower": stall_case(P.REAR_ROW_Y_BIN_MM, 0.0), "rear row": stall_case(P.REAR_ROW_Y_BIN_MM, foll_share),
+          "front row": stall_case(P.FRONT_ROW_Y_BIN_MM, foll_share), "front row, all on the follower": stall_case(P.FRONT_ROW_Y_BIN_MM, 1.0),
+          "front row, no follower": stall_case(P.FRONT_ROW_Y_BIN_MM, 0.0)}
+stall_name = max((k for k in STALLS if k != "front row, no follower"), key=lambda k: STALLS[k][0])
+ledge_n = STALLS[stall_name][0]                                     # the worst with the mast cap in its rail
+bare_n = STALLS["front row, no follower"][0]
 br_ledge_mpa = ledge_n / ((CART_PLATE_Y1 - LEDGE_Y0) * PLATE)
 check("T-0246 bridge ledge on the plate's top at a lift stall (MPa)", br_ledge_mpa, PRINT_MPA, br_ledge_mpa <= PRINT_MPA,
-      f"a couple of {ledge_n:.0f} N: ledge down on the plate's last {CART_PLATE_Y1 - LEDGE_Y0} mm, tongue's front up under it; the screws carry none of it")
+      f"case: {stall_name}, the worst while the mast cap is in its rail; a couple of {ledge_n:.0f} N: ledge down on the plate's last {CART_PLATE_Y1 - LEDGE_Y0} mm, tongue's front up under it; the screws carry none of it")
 tongue_mpa = ledge_n / (2 * BR_TONGUE[0] * 3.0)
-check("T-0246 bridge tongue's front on the plate's underside at a lift stall (MPa)", tongue_mpa, PRINT_MPA, tongue_mpa <= PRINT_MPA, "over its first 3 mm [assumed]")
+check("T-0246 bridge tongue's front on the plate's underside at a lift stall (MPa)", tongue_mpa, PRINT_MPA, tongue_mpa <= PRINT_MPA, f"case: {stall_name}; over its first 3 mm [assumed]")
+bare_mpa = bare_n / (2 * BR_TONGUE[0] * 3.0)
+check("T-0286 bridge tongue at a front-row lift stall WITHOUT the follower (MPa)", bare_mpa, PRINT_MPA, bare_mpa > PRINT_MPA,
+      f"does NOT hold: {bare_n:.0f} N, ledge {bare_n / ((CART_PLATE_Y1 - LEDGE_Y0) * PLATE):.1f} MPa. The lift is not driven with a head over the front row until the mast cap is in the top rail")
 tm_stall = TM_NM / (PIN_R / 1000.0)
 tm_m = tm_stall * ((CART_PLATE_Z[0] + CART_PLATE_Z[1]) / 2 - (TM_TIP_Z + 1 + PIN_FACE / 2))
 tm_n = tm_m / (PLATE / 2 + BR_TONGUE[0])
@@ -1926,6 +1968,253 @@ print(f"T-0246 lift motor: shelf on its face z {LM_FACE_Z:.0f} to {LM_FACE_Z + S
       f"rib y {RIB_Y[0]:.2f} to {RIB_Y[1]:.1f}, z {LM_FACE_Z:.0f} to {WEB_TOP:+.0f}; web raised to z {WEB_TOP:+.0f}")
 print(f"T-0246 bridge to the bought plate (ends y {CART_PLATE_Y1}): ledge over y {LEDGE_Y0} to {CART_PLATE_Y1}, z -2 up; tongue x +-{BR_TONGUE[0]}, y {BR_TONGUE[1]:.0f} to {CART_PLATE_Y1}, "
       f"z {BR_TONGUE[2]:.0f} to {CART_PLATE_Z[0]:.0f}; 2 x M3 ISO 10642 flush in the plate at {BR_SCREWS}, nuts in the tongue")
+
+# ---- T-0286: C7's assembly order, the nut slots, the stall case, what the web and rib pass, the bought plate as read ---
+_rows_0286 = len(rows)
+# (a) Assembly order. Each step puts parts in place (boxes: x0, x1, y0, y1, z0, z1) and then turns screws; a screw needs a
+# straight way KEY_WAY long, as wide as its head, from the head outward. A row counts the screws an earlier step covers.
+KEY_WAY = 60.0                  # mm [assumed] an L key's long arm, or a short driver
+M3_SHCS_K, M5_SHCS_DK = 3.0, 8.5   # mm ISO 4762 M3 head height, M5 head diameter [assumed, not looked up]
+
+
+def key_way(at, axis, dk):
+    """The box a key needs: from the head at `at` along `axis` ('+x', '-y', '+z' ...), dk across."""
+    k, sign = "xyz".index(axis[1]), 1 if axis[0] == "+" else -1
+    out = []
+    for i in range(3):
+        out += sorted((at[i], at[i] + sign * KEY_WAY)) if i == k else [at[i] - dk / 2, at[i] + dk / 2]
+    return out
+
+
+def covered(steps):
+    """[(screw, part)] for every screw whose way out a part placed no later than it already blocks."""
+    placed, bad = {}, []
+    for step in steps:
+        placed.update(step.get("parts", {}))
+        for name, at, axis, dk in step.get("screws", ()):
+            w = key_way(at, axis, dk)
+            for part, bx in placed.items():
+                if all(w[2 * i] < bx[2 * i + 1] - 1e-9 and bx[2 * i] < w[2 * i + 1] - 1e-9 for i in range(3)):
+                    bad.append((name, part))
+    return bad
+
+
+# the reach, z from b
+R_BLOCK = {"root block": (-20.0, MOUNT_LAP[0], 196.0, 210.0, FLANGE_Z0, -1.0)}
+R_MOUNT = {"mount flange": (MOUNT_LAP[0], MOUNT_LAP[1], MOUNT_LAP[2], MOUNT_LAP[3], FLANGE_Z0, mount_top),
+           "mount plate": (MOUNT_LAP[1], MOUNT_X1, 196.0, MOUNT_Y1, R11_FACE, mount_top)}
+R_MOTOR = {"reach motor": (mot_x0, mot_x0 + R11_SQ, mot_yc - R11_SQ / 2, mot_yc + R11_SQ / 2, R11_FACE - R11_LEN, R11_FACE)}
+R_PULLEY = {"pulley": (mot_xc - PULLEY_FLANGE_R, mot_xc + PULLEY_FLANGE_R, mot_yc - PULLEY_FLANGE_R, mot_yc + PULLEY_FLANGE_R, HUB_BOTTOM, 8.0)}
+S_FLANGE = [(f"flange screw y {y}", (MOUNT_LAP[1], y, FL_SCREW_Z), "+x", M25_CSK_DK) for y in FL_SCREW_Y]
+S_FACE = [(f"face screw {h}", (h[0], h[1], mount_top), "+z", M25_SHCS_DK if h in m_front else M25_CSK_DK) for h in mount_holes]
+S_PLATE = [(f"plate bolt x {x}", (x, 196.0, -20.0), "-y", M3_SHCS_DK) for x in (-12.0, PLATE_BOLT[0])]
+ORDER_REACH = [{"parts": R_BLOCK, "screws": S_PLATE}, {"parts": R_MOUNT, "screws": S_FLANGE}, {"parts": R_MOTOR, "screws": S_FACE}, {"parts": R_PULLEY}]
+bad = covered(ORDER_REACH)
+check("T-0286 assembly, reach: screws an earlier part covers (nuts, flange, then the motor, then the pulley)", len(bad), 0, not bad, "; ".join(f"{a} by {b}" for a, b in bad))
+bad = covered([{"parts": R_BLOCK, "screws": S_PLATE}, {"parts": {**R_MOUNT, **R_MOTOR}, "screws": S_FACE + S_FLANGE}])
+check("T-0286 assembly, reach as T-0246 told it (motor on the mount, then the flange): screws covered", len(bad), 0, len(bad) > 0,
+      "cannot be done: " + "; ".join(f"{a} by {b}" for a, b in bad) + f", {mot_x0 - MOUNT_LAP[1]:.1f} mm in front of their heads")
+
+# (b) The nut slots' front wall, and the slots where beam_root.py really cuts them
+FL_SLOT_W = M25_NUT_AF + 0.2
+slot_wall = FL_SCREW_Y[0] - FL_SLOT_W / 2 - 196.0
+LINE_W = 0.42                   # mm [assumed] an A1 print line from a 0.4 mm nozzle
+check("T-0286 flange nuts: front slot's wall to the block's front face, as two print lines (mm)", slot_wall, 2 * LINE_W, slot_wall >= 2 * LINE_W - 1e-9,
+      f"under EDGE_HEAD's {EDGE_HEAD}, which is for a countersink's rim: no screw pulls on this wall, it only stops the nut turning (next row)")
+M25_TIGHTEN_NMM = 30.0          # N mm [assumed design value] the flange screws' torque: 60 N of preload at a nut factor of 0.2
+turn_n = M25_TIGHTEN_NMM / (M25_NUT_AF / math.sqrt(3))              # a nut turning bears at two opposite corners, one corner radius apart in z
+slot_l, slot_h = NUT_POCKET_X[1] - NUT_POCKET_X[0], M25_NUT_AF / math.sqrt(3)
+wall_mpa = turn_n * slot_l / 8 / (slot_h * slot_wall ** 2 / 6)
+preload = M25_TIGHTEN_NMM / (0.2 * 2.5)
+check("T-0286 flange nuts: that wall while the screw is tightened to 0.03 N m (MPa)", wall_mpa, PRINT_MPA, wall_mpa <= PRINT_MPA,
+      f"{turn_n:.1f} N from the nut's corner, the wall held at both ends of its {slot_l:.1f} mm")
+check("T-0286 flange nuts: the preload that torque gives over the worse screw's pull (x)", preload / fl_worst, 3.0, preload / fl_worst >= 3.0,
+      f"{preload:.0f} N against {fl_worst:.1f} N; the seat takes {fl_cap:.0f} N")
+
+
+class _Cut:
+    """Stands in for build123d while beam_root.py's own slot loop is run: remembers what it subtracts."""
+    def __init__(self, *a, **k):
+        self.a, self.cuts = a, []
+
+    def __mul__(self, o):
+        return _Cut(self, o)
+
+    def __isub__(self, o):
+        self.cuts.append(o)
+        return self
+
+
+def drawn_slots():
+    """[(y, the slot's box, the screw hole's (x, y, z), its length)] as beam_root.py root_block() cuts them."""
+    tree, env = cad_part("beam_root.py")
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "root_block")
+    loops = [n for n in fn.body if isinstance(n, ast.For) and isinstance(n.iter, ast.Name) and n.iter.id == "FL_Y"]
+    out = []
+    for y in env["FL_Y"] if len(loops) == 1 else ():
+        env.update(y=y, blk=_Cut(), Pos=_Cut, Rot=_Cut, Cylinder=_Cut, box=lambda *a: a, _C=None)
+        exec(compile(ast.Module(loops[0].body, []), "beam_root.py", "exec"), env)
+        slot = [c for c in env["blk"].cuts if isinstance(c, tuple)]
+        hole = [c for c in env["blk"].cuts if isinstance(c, _Cut)]
+        if len(slot) == len(hole) == 1:
+            out.append((y, slot[0], hole[0].a[0].a, hole[0].a[1].a[1].a[1]))
+    return out
+
+
+slot_off = [99.0]
+if len(drawn_slots()) == len(FL_SCREW_Y):
+    slot_off = []
+    for y, (y_d, sl, hole, hole_l) in zip(FL_SCREW_Y, drawn_slots()):
+        want = (*NUT_POCKET_X, y - FL_SLOT_W / 2, y + FL_SLOT_W / 2, FLANGE_Z0, pocket_top)
+        slot_off += [abs(a - b) for a, b in zip(sl, want)] + [abs(a - b) for a, b in zip(hole, (MOUNT_LAP[0], y, FL_SCREW_Z))]
+        slot_off.append(max(0.0, hole[0] - hole_l - (MOUNT_LAP[1] - FL_SCREW_L)))     # the hole reaches the screw's tip
+check("T-0286 flange nuts: slots and holes as beam_root.py cuts them, off this file's figures (mm)", max(slot_off), 0.05, max(slot_off) <= 0.05,
+      "read from root_block()'s own loop; 99 means the loop is no longer found: re-read it here")
+
+# (c) The web and the rib along the track. The rib runs from the shelf's far side, over the lift motor, to the web's side.
+RIB_X = (LM_AXIS[0] - MOTOR_SQ / 2, BRIDGE_X[0])                    # -76.8 to -32.5, from the mast
+x_lo, x_hi = -well_from_edge - HOME_OVER, last_col + STRIKER_GAP + STOP_PAST   # -40 to 619.5: homing's overtravel to the hard stop
+card_back = P.REAR_ROW_Y_BIN_MM + CARD_L / 2 + 0.75                 # 0.75 placing budget [assumed: ADR-0003]
+for label, value, least, note in (
+        ("bins' backs, web and rib (y)", BRIDGE_WEB_Y[0] - depth, GAP, "every bin, the whole way; the ledge, at y 196, has the next row"),
+        ("bins' backs, ledge (y)", LEDGE_Y0 - depth, GAP, "z -2 to +8"),
+        ("back cover, web (y)", depth + clear - BRIDGE_WEB_Y[1], GAP, ""),
+        ("trough floor, web (z)", MAST_FOOT_Z - FLOOR_Z, GAP, ""),
+        ("rack curb, web (y)", BRIDGE_WEB_Y[0] - RACK_TIP_Y, GAP, "the web stands behind the teeth"),
+        ("tower's outer wall, rib, in the well (x)", RIB_X[0] - well_from_edge - wall_x0, GAP, ""),
+        ("tower's outer wall, rib, at homing's farthest (x)", RIB_X[0] + x_lo - wall_x0, 0.0, "the same 0.2 the lift motor under it has: the rib adds nothing"),
+        ("cap's wall, web, at the hard stop (x)", wall_w + CAP_W_0027 - P.ENCLOSURE_SHELL_MM - (x_hi + BRIDGE_X[1]), GAP, "the track motor gets there first"),
+        ("a held card going down at the rear row, ledge (y)", LEDGE_Y0 - card_back, GAP, "the card passes z +8 only there; at travel height it is over 40"),
+        ("root block at the lowest pick, web and rib (z)", web_low, GAP, "and the mount's flange, level with it"),
+        ("reach motor at the lowest pick, web (x)", mot_x0 - BRIDGE_X[1], GAP, ""),
+        ("lift plate, web (y)", LIFT_PLATE_Y0 - BRIDGE_WEB_Y[1], GAP, ""),
+        ("lift nut arm, rib (y)", LIFT_PLATE_Y0 - RIB_Y[1], GAP, ""),
+        ("coupler, rib (y)", LM_AXIS[1] - 10.0 - RIB_Y[1], GAP, "")):
+    check(f"T-0286 passes the web or rib: {label} (mm)", value, least, value >= least - 1e-6 and value > 0.0, note)
+
+# (d) The bought cart plate as its seller states it. OpenBuilds' kit: a 3 mm plate, 6 mm spacers, low profile M5 x 25.
+PLATE_READ_T = 3.0              # mm [verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-22 (stored copy)] "Thickness: 3mm (1/8")", 6061-T5; Abra's page of the same plate says 3mm too
+KIT_SPACER = 6.0                # mm [verified: same page] "(2) Aluminum Spacers - 6mm", "(2) Eccentric Spacers - 6mm"
+WHEEL_HALF_STACK = 5.5          # mm wheel's middle to its bearing's outer face: two 625 bearings of 5 mm [verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05, via T-0077] and a 1 mm shim between them [assumed]
+LOW_HEAD_K = 1.5                # mm low profile M5 head [verified: https://makertechstore.com/products/low-profile-m5-screws, 2026-12-22] "Head Thickness - 1.5mm"
+kit_z0 = -11.0 - RAIL / 2 + WHEEL_HALF_STACK + KIT_SPACER           # -9.5
+KIT_PLATE_Z = (kit_z0, kit_z0 + PLATE_READ_T)                       # -9.5 to -6.5
+check("T-0286 bought cart plate: thickness against the 6 mm the bridge is drawn to grip (mm)", PLATE_READ_T, CART_PLATE_Z[1] - CART_PLATE_Z[0],
+      PLATE_READ_T < CART_PLATE_Z[1] - CART_PLATE_Z[0], "does NOT fill it: 3 mm loose. cad redraws the ledge and the tongue to z "
+      f"{KIT_PLATE_Z[1]:.1f} and {KIT_PLATE_Z[0]:.1f} (finding T-0286)")
+check("T-0286 bought cart plate, on the kit's spacers: over the track rail (mm)", KIT_PLATE_Z[0] + 11.0, 1.0, KIT_PLATE_Z[0] + 11.0 >= 1.0, "guided by the wheels on that rail, so 1.0 is enough [assumed]")
+check("T-0286 wheel axle heads as drawn (plate's top at z -2): under the bins (mm)", -CART_PLATE_Z[1] - LOW_HEAD_K, GAP, -CART_PLATE_Z[1] - LOW_HEAD_K < GAP, "does NOT hold, even with the kit's low heads")
+check("T-0286 wheel axle heads on the plate as bought: under the bins (mm)", -KIT_PLATE_Z[1] - LOW_HEAD_K, GAP, -KIT_PLATE_Z[1] - LOW_HEAD_K >= GAP, f"plate's top z {KIT_PLATE_Z[1]:.1f}, the kit's own screws")
+check("T-0286 bridge screws as M3 socket heads on the plate's top: under the bins (mm)", -KIT_PLATE_Z[1] - M3_SHCS_K, GAP, -KIT_PLATE_Z[1] - M3_SHCS_K >= GAP,
+      f"so the plate is drilled and not countersunk; a flush ISO 10642 would leave {PLATE_READ_T - M3_CSK_K:.2f} mm of its {PLATE_READ_T:.0f}")
+BR_NUT_TOP = -12.0              # mm [assumed design value] the tongue's nuts, 2.5 mm under the plate, as drawn under the 6 mm one
+nut_past = BR_NUT_TOP - 2.4 - (KIT_PLATE_Z[1] - 12.0)
+check("T-0286 bridge screws, M3 x 12 through the 3 mm plate: past the nut (mm)", nut_past, 0.5, nut_past >= 0.5 and KIT_PLATE_Z[1] - 12.0 > BR_TONGUE[2], f"nut's top at z {BR_NUT_TOP}")
+lift_front = MAST_Y - RAIL / 2 - (WHEEL_HALF_STACK + KIT_SPACER - RAIL / 2) - PLATE_READ_T   # 214.5: the lift carriage is the same kit
+check("T-0286 lift plate as bought: its front face behind where it is drawn (mm, y)", lift_front - LIFT_PLATE_Y0, 0.0, lift_front - LIFT_PLATE_Y0 > 0.0,
+      f"y {lift_front:.1f} against {LIFT_PLATE_Y0:.0f}: does NOT meet the root block, which is bolted to y {LIFT_PLATE_Y0:.0f}. More room, not less, for what passes; a mech task closes it (finding T-0286)")
+AXLE_HOLE = 7.2                 # mm [assumed] the plate's larger wheel hole, for an eccentric spacer's boss
+net_z = (PLATE - 2 * AXLE_HOLE) * PLATE_READ_T ** 2 / 6             # across the rear wheels' line, y 184.6
+plate_mpa = ledge_n * grip_arm / net_z
+check("T-0286 bought cart plate, 3 mm: bending at the rear wheels at a lift stall (MPa)", plate_mpa, ALU_YIELD, plate_mpa <= ALU_YIELD,
+      f"case: {stall_name}, the whole couple on {PLATE - 2 * AXLE_HOLE:.1f} mm of net width, against 6063-T5's yield, the weakest alloy a seller names")
+work_m = foll_hi * (sum(ROLLER_Z) / 2 - KIT_PLATE_Z[1])
+check("T-0286 bought cart plate, 3 mm: bending in service (MPa)", work_m / net_z, ALU_YIELD / 3, work_m / net_z <= ALU_YIELD / 3, "the follower's largest working load")
+plate_ei = E_ALU * PLATE * PLATE_READ_T ** 3 / 12
+plate_rad = d_moment * grip_arm / plate_ei
+without_plate = without_foot + plate_rad * (CART_PLATE_Y1 - P.FRONT_ROW_Y_BIN_MM)
+check("T-0286 cup height change WITHOUT the follower, the 3 mm plate's bending added (mm)", without_plate, TOUCH_SD, without_plate > TOUCH_SD,
+      f"does NOT hold, as before: {without_foot * 1000:.0f} to {without_plate * 1000:.0f} um at most. With the follower nothing changes: its rows already take the cart as free to roll")
+
+# (e) The rib as cad drew it: notched RIB_NOTCH wide over the two front motor screws, down to the shelf
+RIB_NOTCH = 7.0                 # mm [assumed design value: cad/parts/cart_bridge.py RIB_NOTCH, T-0248]
+in_x = LM_AXIS[0] + LM_HOLE / 2                                     # -40.15: the inner front screw
+notch_edge = in_x + RIB_NOTCH / 2                                   # -36.65: the notch's edge toward the web
+notch_m = stall_n * (notch_edge - LM_AXIS[0])
+notch_best = notch_m / (MOTOR_SQ * SHELF_T ** 2 / 6)                # the shelf's whole width at work
+notch_worst = notch_m / ((RIB_Y[1] + SHELF_T - LIFT_MOTOR_Y[0]) * SHELF_T ** 2 / 6)   # only what lies within 45 degrees of the rib it must hand over to
+check("T-0286 rib notched over the inner front screw (as drawn): the 6 mm shelf left there, at its best (MPa)", notch_best, PRINT_MPA, notch_best > PRINT_MPA,
+      f"does NOT hold: {notch_best:.1f} with the shelf's whole {MOTOR_SQ} mm at work, {notch_worst:.0f} with the strip the rib can take it from. The notch is refused")
+# so the inner front screw goes, and the rib is whole from the outer notch to the web; the load then sits on the line
+# between the outer front and the inner rear screw, half each
+out_edge = LM_AXIS[0] - LM_HOLE / 2 + RIB_NOTCH / 2                 # -67.65
+check("T-0286 rib whole between the outer notch and the web: reaches past the motor's axis (mm)", LM_AXIS[0] - out_edge, 10.0, LM_AXIS[0] - out_edge >= 10.0,
+      f"rib uncut from x {out_edge:.2f}: the T-0246 rows ({rib_mpa:.1f} bending, {rib_tau:.1f} twist) then stand as written")
+out_mpa = stall_n / 2 * (RIB_NOTCH / 2) / ((RIB_Y[1] + SHELF_T - LIFT_MOTOR_Y[0] - M3_CLEAR) * SHELF_T ** 2 / 6)
+check("T-0286 outer notch: the shelf under its own screw's half of a stall (MPa)", out_mpa, PRINT_MPA, out_mpa <= PRINT_MPA)
+M3_WASHER = 7.0                 # mm ISO 7089 M3 washer [assumed, not looked up]
+three_cap = head_pull_n(M3_WASHER, M3_CLEAR)
+check("T-0286 lift motor on three screws with washers: seat over a stall's half (x)", three_cap / (stall_n / 2), 3.0, three_cap / (stall_n / 2) >= 3.0,
+      f"{stall_n / 2:.0f} N against {three_cap:.0f}; without washers x{head_pull_n(M3_SHCS_DK, M3_CLEAR) / (stall_n / 2):.1f}")
+wash_edge = MOTOR_SQ / 2 - LM_HOLE / 2 - M3_WASHER / 2
+check("T-0286 lift motor's washers inside the shelf's edge and its notch (mm)", min(wash_edge, (RIB_NOTCH - M3_WASHER) / 2), 0.0, min(wash_edge, (RIB_NOTCH - M3_WASHER) / 2) >= 0.0,
+      "0.0 in the 7 mm notch: cad opens the outer notch to 8")
+
+# (f) The mast in the foot: two M5 x 20 along y into T-nuts in the column's front slot (as cad drew it), no end-bore M5
+M5_MAST_Z = (-57.0, -42.0)      # mm [assumed design value: cad/parts/cart_bridge.py M5_Z]
+M5_HOLE, M5_WASHER = 5.5, 10.0  # mm clearance hole; ISO 7089 M5 washer [assumed, not looked up]
+check("T-0286 mast by an M5 into its end bore (C6): room for a floor under the column (mm)", MAST_FOOT_Z - GAP - FLOOR_Z, M5_SHCS_DK / 2, MAST_FOOT_Z - GAP - FLOOR_Z < M5_SHCS_DK / 2,
+      "does NOT fit: no floor and no head under a column 3 mm off the trough's floor. Reason for two M5 from the front")
+
+
+def mast_m5_n(row_y, share):
+    """Pull on the upper M5 at a stall, N: the lift's wheels turn the column back about its lower front edge, both M5 stretch alike."""
+    m = stall_n * (LM_AXIS[1] - row_y) - share * stall_n * (TRACK_Y - row_y) / GUIDE_H * (sum(ROLLER_Z) / 2 - FOOT_TOP)
+    r = [z - MAST_FOOT_Z for z in M5_MAST_Z]
+    return m * max(r) / sum(v * v for v in r)
+
+
+m5_cases = {k: mast_m5_n(*v) for k, v in {"rear row, no follower": (P.REAR_ROW_Y_BIN_MM, 0.0), "rear row": (P.REAR_ROW_Y_BIN_MM, foll_share),
+                                          "front row": (P.FRONT_ROW_Y_BIN_MM, foll_share)}.items()}
+m5_name = max(m5_cases, key=m5_cases.get)
+m5_n = m5_cases[m5_name]
+m5_seat = lambda dk: m5_n / (math.pi / 4 * (dk ** 2 - M5_HOLE ** 2))  # noqa: E731
+check("T-0286 mast's upper M5 at a lift stall, bare head as drawn: seat in print (MPa)", m5_seat(M5_SHCS_DK), PRINT_MPA, m5_seat(M5_SHCS_DK) > PRINT_MPA,
+      f"does NOT hold: case {m5_name}, {m5_n:.0f} N (" + ", ".join(f"{k} {v:.0f}" for k, v in m5_cases.items()) + ")")
+check("T-0286 mast's upper M5 at a lift stall, on a 10 mm washer: seat in print (MPa)", m5_seat(M5_WASHER), PRINT_MPA, m5_seat(M5_WASHER) <= PRINT_MPA, "cad opens the counterbores from 9 to 10.5 mm")
+m5_work = foll_hi * (sum(ROLLER_Z) / 2 - FOOT_TOP) / (FOOT_TOP - M5_MAST_Z[0])
+m5_work_mpa = m5_work / (math.pi / 4 * (M5_WASHER ** 2 - M5_HOLE ** 2))
+check("T-0286 mast's lower M5 under the follower's working load: seat in print (MPa)", m5_work_mpa, PRINT_MPA / 3, m5_work_mpa <= PRINT_MPA / 3, f"{m5_work:.0f} N, the column turning forward about the foot's top edge")
+
+# (g) The bridge's order, z absolute: does a key reach the two M5 on the web's front, and the lift motor's screws?
+C_PLATE = {"cart plate": (*BRIDGE_X, CART_PLATE_Y1 - PLATE, CART_PLATE_Y1, *KIT_PLATE_Z),
+           **{f"rear wheel {n}": (s * WHEEL_X - WHEEL_OD / 2, s * WHEEL_X + WHEEL_OD / 2, TRACK_WHEEL_Y1 - WHEEL_OD, TRACK_WHEEL_Y1, WHEEL_Z0, WHEEL_Z0 + 10.2) for n, s in (("left", -1), ("right", 1))}}
+C_BRIDGE = {"tongue": (-BR_TONGUE[0], BR_TONGUE[0], BR_TONGUE[1], BRIDGE_WEB_Y[0], BR_TONGUE[2], KIT_PLATE_Z[0]),
+            "ledge": (*BRIDGE_X, LEDGE_Y0, BRIDGE_WEB_Y[0], KIT_PLATE_Z[1], WEB_TOP), "web": (*BRIDGE_X, *BRIDGE_WEB_Y, MAST_FOOT_Z, WEB_TOP),
+            "rib": (out_edge, BRIDGE_X[0], *RIB_Y, LM_FACE_Z, WEB_TOP)}
+C_MAST = {"mast": (-RAIL / 2, RAIL / 2, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_FOOT_Z, mast_top)}
+C_MOTOR = {"lift motor": (RIB_X[0], RIB_X[0] + MOTOR_SQ, *LIFT_MOTOR_Y, MAST_FOOT_Z, LM_FACE_Z)}
+C_COUPLER = {"coupler": (LM_AXIS[0] - 10.0, LM_AXIS[0] + 10.0, LM_AXIS[1] - 10.0, LM_AXIS[1] + 10.0, LM_FACE_Z, LM_FACE_Z + 25.0)}
+TRACK = {"track rail": (-1e3, 1e3, TRACK_Y - RAIL / 2, TRACK_Y + RAIL / 2, -11.0 - RAIL, -11.0), "rack curb": (-1e3, 1e3, CURB_Y0, RACK_TIP_Y, FLOOR_Z, CURB_TOP)}
+lm_screws = {(sx, sy): (f"lift motor screw {'outer' if sx < 0 else 'inner'} {'front' if sy < 0 else 'rear'}",
+                        (LM_AXIS[0] + sx * LM_HOLE / 2, LM_AXIS[1] + sy * LM_HOLE / 2, LM_FACE_Z + SHELF_T), "+z", M3_SHCS_DK) for sx in (-1, 1) for sy in (-1, 1)}
+S_BR = [(f"bridge screw x {x}", (x, y, KIT_PLATE_Z[1]), "+z", M3_SHCS_DK) for x, y in BR_SCREWS]
+S_M5 = [(f"mast M5 z {z:.0f}", (0.0, BRIDGE_WEB_Y[0], z), "-y", M5_SHCS_DK) for z in M5_MAST_Z]
+ORDER_CART = [{"parts": C_PLATE}, {"parts": C_BRIDGE, "screws": S_BR}, {"parts": C_MAST, "screws": S_M5},
+              {"parts": C_MOTOR, "screws": [v for k, v in lm_screws.items() if k != (1, -1)]}, {"parts": C_COUPLER}, {"parts": TRACK}]
+bad = covered(ORDER_CART)
+check("T-0286 assembly, cart: screws an earlier part covers (plate, bridge, mast, lift motor, then onto the track)", len(bad), 0, not bad, "; ".join(f"{a} by {b}" for a, b in bad))
+bad = covered([{"parts": {**C_PLATE, **C_BRIDGE, **TRACK}}, {"parts": C_MAST, "screws": S_M5}])
+check("T-0286 assembly, cart already on the track: mast M5 covered", len(bad), 0, len(bad) > 0, "cannot be done: " + "; ".join(f"{a} by {b}" for a, b in bad) + ". The mast goes in on the bench")
+bad = covered([{"parts": C_BRIDGE}, {"parts": C_MOTOR, "screws": [lm_screws[(1, -1)]]}])
+check("T-0286 lift motor's inner front screw under the whole rib: covered", len(bad), 0, len(bad) > 0, "reason it is left out: three screws hold the motor")
+
+# (h) The pinion's set screw. KHK's steel SS1-20A: M4, hub 10 mm; no page read gives its height on the hub.
+FLAT_L = 15.0                   # mm the shaft's flat, from its end [verified: the motor's page, above]
+hub_top = TM_TIP_Z + 1.0 + PIN_LEN                                  # -45
+flat_top = TM_TIP_Z + FLAT_L                                        # -51
+reach_flat = max(hub_top - j for j in (3.0, 4.0, 5.0, 6.0)) + 1.25  # the highest edge of its 2.5 mm point [assumed] over the heights it could have [assumed: the brass BSS1-20A's is 4]
+check("T-0286 pinion's set screw: top of the shaft's flat over the screw's point, 3 to 6 mm down the hub (mm)", flat_top - reach_flat, 0.0, flat_top - reach_flat < 0.0,
+      f"does NOT hold: at 4 mm the screw's middle is at z {hub_top - 4:.0f}, {hub_top - 4 - flat_top:.0f} over the flat's end at {flat_top:.0f}. At any height from 3 to 6 mm its point is partly on the round")
+FLAT_ADD = 6.0                  # mm [assumed design value] filed on, to the hub's end
+check("T-0286 pinion's set screw: the same with the flat filed 6 mm longer (mm)", flat_top + FLAT_ADD - reach_flat, 0.5, flat_top + FLAT_ADD - reach_flat >= 0.5, "whatever the hub's screw height")
+check("T-0286 the longer flat stops short of the motor's face (mm)", TM_FACE_Z - (flat_top + FLAT_ADD), 2.0, TM_FACE_Z - (flat_top + FLAT_ADD) >= 2.0, "clear of the pilot boss, 2 mm [assumed]")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0286:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print("T-0286 lift stall, the couple in the bridge's grip and the follower's load (N): " + "; ".join(f"{k} {c:.0f}, {f:.0f}" for k, (c, f) in STALLS.items())
+      + f"; the follower's share by stiffness {foll_share:.2f}")
 
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))

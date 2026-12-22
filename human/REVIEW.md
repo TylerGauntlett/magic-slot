@@ -290,6 +290,12 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1472** | The lift's stop screws (T-0285) | F-006's thread-forming M3 × 8, already bought | F-021's M3 × 8 machine screws, cutting their own way into the PLA pilot | None: both are in the order |
 | **C-1473** | The track motor's screws (T-0285) | Add the drawn M3 × 8 as a row ($1.29), though it is outside C7 | Leave M3 × 10 and wait for the motor's hole depth | Drop one line |
 | **C-1474** | F-013 (T-0285) | Change the row in place, since C6's screw was never ordered | Drop F-013 and give M3 × 12 a new ID | A text edit |
+| **C-1475** | The 0.9 mm wall of the front nut slot (T-0286) | Keep it, with a light tightening torque | Move the screw line 0.1 mm back (1.0 mm wall) | Reprint the root block and the mount |
+| **C-1476** | How the bridge is screwed to the bought plate (T-0286) | M3 socket heads standing on it: two plain drilled holes | Keep flush countersunk heads (1.14 mm of plate left under them) | Two screws; the holes can still be countersunk |
+| **C-1477** | Height of the bought plate (T-0286) | As its kit's 6 mm spacers put it, z −9.5 | Add 1.5 mm of shims to keep its underside at −8 as drawn | Reprint the bridge |
+| **C-1478** | Lift motor's front screws under the rib (T-0286) | Leave the inner one out, three screws with washers | A wider rib with an access hole through it, four screws | Reprint the bridge |
+| **C-1479** | Mast in the foot (T-0286) | Cad's two M5 into the front slot, with washers | C6's one M5 into the end bore (needs a floor there is no room for) | Reprint the bridge |
+| **C-1480** | The pinion's set screw (T-0286) | File the motor's flat 6 mm longer | Accept it on the round, or move the pinion down (no room over the floor) | None |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -3,13 +3,13 @@ id: T-0286
 title: Correct C7's assembly order, check the nut slot's front wall and the web's sweep, and name the bridge's stall case
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/, docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/findings/T-0286.md]
-claimed_by:
+claimed_by: R-20261222-1252-worker-T-0286
 ---
 
 ## Goal
@@ -29,11 +29,11 @@ T-0246 (#324) merged with all six criteria met. Its review left four points in C
 
 ## Acceptance criteria
 
-- [ ] C7 states an assembly order that can be done (say which screw goes in before which part hides it), and `section_check.py` has a row that fails if a part covers a screw that must go in after it.
-- [ ] A row holds the nut slot's wall to the block's front face; if 0.9 mm stays, C7 says why it is enough, otherwise the slot or the screw line moves (cad has not drawn it yet).
-- [ ] The bridge's rows name the stall case they use and why; the figure without the follower is computed in the script, not copied from the review.
-- [ ] The rib's x extent is stated, and a row checks the web and rib against everything they pass along the track's travel, not the root block only (or the finding says exactly what cad's sweep must check in T-0248).
-- [ ] Point 5 corrected. Every number that matters carries an allowed evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] C7 states an assembly order that can be done (say which screw goes in before which part hides it), and `section_check.py` has a row that fails if a part covers a screw that must go in after it.
+- [x] A row holds the nut slot's wall to the block's front face; if 0.9 mm stays, C7 says why it is enough, otherwise the slot or the screw line moves (cad has not drawn it yet).
+- [x] The bridge's rows name the stall case they use and why; the figure without the follower is computed in the script, not copied from the review.
+- [x] The rib's x extent is stated, and a row checks the web and rib against everything they pass along the track's travel, not the root block only (or the finding says exactly what cad's sweep must check in T-0248).
+- [x] Point 5 corrected. Every number that matters carries an allowed evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -43,9 +43,9 @@ T-0246 (#324) merged with all six criteria met. Its review left four points in C
 
 Review of T-0248 (cad drew C7; `lanes/cad/findings/T-0248.md`, `sync/runs/R-20261213-1623-synth.md`) adds these to this task:
 
-- [ ] **The bought cart plate's thickness.** `demo/components.json`:177 says 3 mm `[verified]`; cad draws and the bridge's ledge and tongue grip 6 mm `[assumed]`. Look it up, state it once, and say what the grip needs if it is 3 mm (cad redraws in a task this finding proposes).
-- [ ] The rib is notched 7 mm over the front motor screws (x −43.65 to −36.65), so at the shelf's root the rib is only the 6 mm shelf: C7's 4.8 / 7.1 MPa rows are recomputed for the part as drawn, or the notch is refused.
-- [ ] The mast is held by two M5 × 20 into T-nuts in its front slot, not one M5 into its end bore: C7 says which, with a row.
-- [ ] A row guards the nut slots' position in `beam_root.py` (moving them 30 mm passed every check) and says whether a key reaches the two M5 heads on the web's front (z −42, −57).
-- [ ] `BACKSTOP` is 0.3 in `mast_cap.py` and 0.2 at `section_check.py`:1653: one value.
-- [ ] The wheel axle screws' heads under the bins and the set screw 2 mm above the shaft's flat (both reported by T-0248, not drawn): a row each or a proposed task.
+- [x] **The bought cart plate's thickness.** `demo/components.json`:177 says 3 mm `[verified]`; cad draws and the bridge's ledge and tongue grip 6 mm `[assumed]`. Look it up, state it once, and say what the grip needs if it is 3 mm (cad redraws in a task this finding proposes).
+- [x] The rib is notched 7 mm over the front motor screws (x −43.65 to −36.65), so at the shelf's root the rib is only the 6 mm shelf: C7's 4.8 / 7.1 MPa rows are recomputed for the part as drawn, or the notch is refused.
+- [x] The mast is held by two M5 × 20 into T-nuts in its front slot, not one M5 into its end bore: C7 says which, with a row.
+- [x] A row guards the nut slots' position in `beam_root.py` (moving them 30 mm passed every check) and says whether a key reaches the two M5 heads on the web's front (z −42, −57).
+- [x] `BACKSTOP` is 0.3 in `mast_cap.py` and 0.2 at `section_check.py`:1653: one value.
+- [x] The wheel axle screws' heads under the bins and the set screw 2 mm above the shaft's flat (both reported by T-0248, not drawn): a row each or a proposed task.
