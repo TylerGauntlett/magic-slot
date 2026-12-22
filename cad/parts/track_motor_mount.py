@@ -81,6 +81,11 @@ M2_CLEAR, M2_NUT_AF, M2_NUT_T = 2.4, 4.0, 1.6   # mm [assumed] standard sizes, a
 M2_HEAD = (3.8, 2.0)                  # mm ISO 4762 M2 head, across and high [assumed]
 WE_SCREW_L = 10.0                     # mm M2 x 10 (F-008), its head on the case's rear face, its nut (F-009) in the web's groove
 WE_GROOVE = (1.0, M2_NUT_AF + 0.2)    # mm [assumed design value] deep and high: holds each nut from turning behind the motor; 2 mm of web is left
+# Setting it: with the cart in the wall the screws' heads stand 3.1 mm in front of the rear wall and no key gets in, and a
+# window there would open the enclosure (bin_shell.py verify() refuses it). So it is set on the bench, before the cart goes
+# in: measure the cap base's leaf face to its stop face (9.0 drawn) with calipers, take off the 2.5 mm the stop stands past the trip,
+# and slide the switch until it clicks with the lever that far (WE_SET, 6.5) behind the plate's far edge, which is the bumper.
+WE_SET = MOT_X[1] - S.WE_RD_TRIP_X    # 6.5 mm nominal [derived from assumed]
 
 
 
@@ -241,6 +246,9 @@ def wall_end():
     assert out["screw_past_nut_mm"] >= 0.0 and out["screw_end_to_motor_mm"] >= 1.0 and out["head_to_rear_wall_mm"] >= GAP
     out["web_to_motor_mm"] = round((wall_end_web() & B.box(0, 200, MOT_Y[1] + 0.01, 300, FACE_Z + 0.01, 0)).distance_to(motor_body), 2)
     assert out["web_to_motor_mm"] >= GAP - 1e-6, "the web is under the passing gap from the motor"
+
+    assert abs((B.STOP_U - B.STRIKER[0] - S.WE_RD_STOP_PAST) - WE_SET) < 1e-9, "the bench setting is not the cap's leaf to stop less the stop's 2.5"
+    out["set_lever_behind_bumper_mm"] = round(WE_SET, 2)
 
     # 2. the drawn (nominal) switch along the cart's last 7.5 mm. The leaf's face from the mast is leaf_x - past until it bends.
     lever_rest = d2f.FREE_TIP + d2f.LEVER_T                      # 8.3: the lever's outer face at rest, from the holes' line

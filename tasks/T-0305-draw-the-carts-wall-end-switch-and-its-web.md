@@ -3,7 +3,7 @@ id: T-0305
 title: Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0192]
@@ -27,12 +27,12 @@ knows it has reached the wall's end.
 
 ## Acceptance criteria
 
-- [ ] The wall-end switch and its web on the track motor mount are in the manifest; the striker closes the lever
+- [x] The wall-end switch and its web on the track motor mount are in the manifest; the striker closes the lever
       inside its travel at the cart's last position, and no interference with the cap or the rails
       `[measured in CAD]`; `assembly.py --check` and `pytest cad/tests` pass
-- [ ] Every printed piece ≤ 250 mm; `demo/cad_sync.py --check` matches and the demo check passes
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Every printed piece ≤ 250 mm; `demo/cad_sync.py --check` matches and the demo check passes
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
