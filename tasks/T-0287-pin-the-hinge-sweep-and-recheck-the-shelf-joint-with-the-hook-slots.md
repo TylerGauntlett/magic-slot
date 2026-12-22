@@ -3,7 +3,7 @@ id: T-0287
 title: Pin the hinge sweep, re-check the shelf joint with the hook slots, and bring ICD-01's lid row to the drawn lids
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -31,11 +31,11 @@ Two merges left mech work: T-0255 (#329, the Z home ride and the wall-end leaf) 
 
 ## Acceptance criteria
 
-- [ ] The hinge sweep asserts where the seat stops holding (0.64 and 2.66, or what the script now finds) so that a changed lever fails the script; mutating `SW_LEVER_T` to 0.9 goes red.
-- [ ] ICD-01 section 6 says at which point the leaf's clearance to the cap's wall is taken and what it is at the free end; a line in qa's inbox says so (T-0278 writes B-006 from it).
-- [ ] The shelf joint is re-checked with the slotted lintel, in a script, and ADR-0016 Amendment 1 says what changed; if a margin fails, say so at the top of the finding and propose the cad change. Say whether a B-005 coupon printed without the slot is still a fair test.
-- [ ] ICD-01's lid row and `LID_W` follow the drawn lids (both widths), with a change-log line; point 2's sentence and point 4's corrections are made.
-- [ ] `python3 lanes/mech/section_check.py`, `lift_tolerance.py`, `cover_check.py` and `pytest simulation/twin` pass (`sim-klipper` reads `lift_tolerance.py`). Allowed evidence tags only; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The hinge sweep asserts where the seat stops holding (0.64 and 2.66, or what the script now finds) so that a changed lever fails the script; mutating `SW_LEVER_T` to 0.9 goes red.
+- [x] ICD-01 section 6 says at which point the leaf's clearance to the cap's wall is taken and what it is at the free end; a line in qa's inbox says so (T-0278 writes B-006 from it).
+- [x] The shelf joint is re-checked with the slotted lintel, in a script, and ADR-0016 Amendment 1 says what changed; if a margin fails, say so at the top of the finding and propose the cad change. Say whether a B-005 coupon printed without the slot is still a fair test.
+- [x] ICD-01's lid row and `LID_W` follow the drawn lids (both widths), with a change-log line; point 2's sentence and point 4's corrections are made.
+- [x] `python3 lanes/mech/section_check.py`, `lift_tolerance.py`, `cover_check.py` and `pytest simulation/twin` pass (`sim-klipper` reads `lift_tolerance.py`). Allowed evidence tags only; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
