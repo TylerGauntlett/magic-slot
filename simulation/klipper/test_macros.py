@@ -336,7 +336,8 @@ class Machine:
             assert "z" not in moving, "a diagonal move in Z: not used, not modelled"
             self.check_sideways("G1 " + str(target), new["x"] + self.err["x"])
         lvl0, lvl1 = self.level_at(self.phys("z")), self.level_at(new["z"] + self.err["z"])
-        if self.pins["pump"] and ("x" in moving or lvl0 != lvl1):
+        # "The track moved" by _GOTO's own threshold, eps 1e-6 mm (T-0263): less is rounding, not a motor step (T-0279).
+        if self.pins["pump"] and (abs(new["x"] - self.pos["x"]) > MT.ARRIVE_EPS_MM or lvl0 != lvl1):
             y0, y1 = self.phys("y"), new["y"] + self.err["y"]
             if max(y0, y1) > RULE_LINE + 1e-6:
                 raise Crash("the %s moved with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
@@ -1718,7 +1719,7 @@ def test_a_target_a_hair_to_the_left_is_a_ruled_move():
         run(cfg)
     except Crash as e:
         assert "forward of the rule's line" in str(e), e
-        return 10, 0
+        return 11, 0
     raise AssertionError("T-0224's two thresholds went unnoticed")
 
 
