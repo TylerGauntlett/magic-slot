@@ -7,6 +7,7 @@ figures on 100 photos a row.
 """
 import dataclasses
 
+import cv2
 import numpy as np
 import pytest
 
@@ -100,6 +101,20 @@ def test_calibration_refuses_a_picture_with_no_card(station):
         recog.calibrate(empty, [empty.copy()], PX)
 
 
+def test_calibration_with_the_cards_long_side_across_the_picture():
+    """As the station's camera sees it: turns of +1 and -1 degree lie either side of +-90, and must not average to 0."""
+    empty = np.full((1500, 2000, 3), 20, np.uint8)
+    photos = []
+    for turn in (1.5, -1.5, 1.0, -1.0, 0.5):
+        box = cv2.boxPoints(((1000, 750), (88.9 * PX, 63.5 * PX), turn))
+        photos.append(cv2.fillPoly(empty.copy(), [np.round(box).astype(np.int32)], (200, 200, 200)))
+    for some in (photos, photos[::-1], photos[:2]):
+        cal = recog.calibrate(empty, some, PX)
+        across, along = np.ptp(cal.place[:, 1]) / PX, np.ptp(cal.place[:, 0]) / PX
+        assert along == pytest.approx(88.9, abs=1.0) and across == pytest.approx(63.5, abs=1.7)
+        assert cal.window[2] > cal.window[3]
+
+
 def test_calibration_takes_the_middle_of_the_cards_and_refuses_one_far_from_the_others():
     empty = np.full((2000, 1500, 3), 20, np.uint8)
     w, h = int(63.5 * PX), int(88.9 * PX)
@@ -122,6 +137,12 @@ def test_calibration_takes_the_middle_of_the_cards_and_refuses_one_far_from_the_
 
 # ---------------------------------------------------------------- the two halves of the method (T-0282)
 
+def _named(index, photo, cal, name):
+    """Identified, as this card: a "none" carries the nearest name too, which is no identification."""
+    r = index.identify(photo, use_ocr=False, station=cal)
+    return r.outcome != "none" and r.name == name
+
+
 def _off_centre(cal, nominal, dx, dy, **kw):
     """`cal` with its place put (dx, dy) mm from the drawn one, so a centred card is that far off its place."""
     place = nominal - np.array(cal.window[:2], np.float32) + np.array([dx, dy], np.float32) * PX
@@ -140,7 +161,7 @@ def test_the_grid_carries_a_card_the_difference_picture_cannot_see(station):
         dark = np.clip(masters[r["id"]] * 0.06 + 13.4, 0, 255).astype(np.uint8)     # 13 to 29 round the gap's 20
         photo, _, _ = synth.station_photo(dark, rng, tol_mm=0.0)
         here = _off_centre(cal, nominal, dx, dy)
-        named += index.identify(photo, use_ocr=False, station=here).name == r["name"]
+        named += _named(index, photo, here, r["name"])
         one = dataclasses.replace(here, grid=1)
         named_by_one_place += index.identify(photo, use_ocr=False, station=one).outcome != "none"
         difference = dataclasses.replace(here)
@@ -160,7 +181,7 @@ def test_the_difference_carries_a_card_past_the_grid(station):
         r = recs[(7 * i + 1) % len(recs)]
         photo, _, _ = synth.station_photo(masters[r["id"]], rng, tol_mm=0.0)
         here = _off_centre(cal, nominal, dx, dy)
-        named += index.identify(photo, use_ocr=False, station=here).name == r["name"]
+        named += _named(index, photo, here, r["name"])
         only_grid = dataclasses.replace(here)
         only_grid.candidates = lambda w, c=here: c.places()
         assert index.identify(photo, use_ocr=False, station=only_grid).outcome == "none"

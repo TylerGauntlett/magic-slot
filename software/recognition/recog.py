@@ -270,14 +270,16 @@ def calibrate(empty, with_card, px_per_mm, tolerance_mm=STATION_TOLERANCE_MM, ma
         (cx, cy), (rw, rh), ang = cv2.minAreaRect(quads[0])
         if rw > rh:                                   # describe the rectangle with its long side as height
             ang -= 90
-        ang = (ang + 90) % 180 - 90
         found.append((cx, cy, ang))
     mid = np.median([f[:2] for f in found], axis=0)
     for i, f in enumerate(found):
         off = float(np.abs(np.array(f[:2]) - mid).max()) / px_per_mm
         if off > 2 * tolerance_mm + 0.5:              # 0.5 mm: how finely the difference places a card
             raise ValueError(f"card in picture {i + 1} found {off:.1f} mm from the others: take the pictures again")
-    cx, cy, ang = (float(np.mean([f[i] for f in found])) for i in range(3))
+    cx, cy = (float(np.mean([f[i] for f in found])) for i in range(2))
+    # A turn and the same turn plus 180 degrees are one outline. At the station the card's long side runs along the
+    # sensor's, so turns fall either side of the +-90 seam and a plain mean of +89 and -89 would lay the card across.
+    ang = found[0][2] + float(np.mean([(f[2] - found[0][2] + 90) % 180 - 90 for f in found]))
     place = _quad_from_rect(cx, cy, cw, ch, ang)
     outer = _quad_from_rect(cx, cy, cw + 2 * margin_mm[0] * px_per_mm, ch + 2 * margin_mm[1] * px_per_mm, ang)
     x0, y0 = np.floor(outer.min(axis=0)).astype(int)

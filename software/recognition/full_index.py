@@ -290,8 +290,11 @@ def station_frame(master, rng):
 STATION_TIME_LIMIT = 1.0            # s a card, mean, on the CI runner [assumed]: TH-R4's 3 s on a Pi 4 at 3 x the runner's time
 STATION_NAMED_SHARE = 0.9           # of the stand-ins named right; the sweep names all of them (BACKGROUND-SWEEP.md section 10)
 
+STATION_PLACE_LIMIT_MM = 3.0        # the calibrated place's worst corner: 1.45 mm and 2 degrees of a card's half length
+                                    # (1.55 mm) are the most that cards inside the tolerance can put it off
 
-def station_failures(mean_s, wrong, named, n, limit=STATION_TIME_LIMIT):
+
+def station_failures(mean_s, wrong, named, n, place_off_mm=0.0, limit=STATION_TIME_LIMIT):
     """Why the station timing is red, one sentence each; empty when it is green (T-0282)."""
     out = []
     if mean_s > limit:
@@ -300,6 +303,8 @@ def station_failures(mean_s, wrong, named, n, limit=STATION_TIME_LIMIT):
         out.append(f"{wrong} of {n} confident and wrong; none may be")
     if named < STATION_NAMED_SHARE * n:
         out.append(f"{named} of {n} named right, under {STATION_NAMED_SHARE:.0%}")
+    if place_off_mm > STATION_PLACE_LIMIT_MM:
+        out.append(f"the calibrated place is {place_off_mm:.2f} mm off, over {STATION_PLACE_LIMIT_MM} mm")
     return out
 
 
@@ -323,7 +328,8 @@ def cmd_station_time(a):
     t = time.perf_counter()
     cal = recog.calibrate(shots[0][1], [s[0] for s in shots], px)
     t_cal = time.perf_counter() - t
-    err = float(np.abs(cal.place + np.array(cal.window[:2], np.float32) - shots[0][2]).max()) / px
+    place = cal.place + np.array(cal.window[:2], np.float32)       # the outline from either end: both ways up are tried
+    err = min(float(np.abs(np.roll(place, r, axis=0) - shots[0][2]).max()) for r in (0, 2)) / px
     rows = {"station": [], "today": []}
     conf = {"station": 0, "today": 0}
     wrong = {"station": 0, "today": 0}
@@ -365,9 +371,10 @@ def cmd_station_time(a):
     if a.summary:
         pathlib.Path(a.summary).write_text(json.dumps({k: [sum(x.values()) for x in v] for k, v in rows.items()}))
     bad = station_failures(float(np.mean([sum(x.values()) for x in rows["station"]])), wrong["station"],
-                           named["station"], len(recs), a.limit)
+                           named["station"], len(recs), err, a.limit)
     print(f"\nVerdict: {'**failed**: ' + '; '.join(bad) if bad else 'passed'} (limits: {a.limit:.2f} s a card on "
-          f"average, 0 confident and wrong, {STATION_NAMED_SHARE:.0%} named right).")
+          f"average, 0 confident and wrong, {STATION_NAMED_SHARE:.0%} named right, the place within "
+          f"{STATION_PLACE_LIMIT_MM} mm).")
     if bad:
         sys.exit(1)
 

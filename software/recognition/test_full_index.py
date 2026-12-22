@@ -209,7 +209,8 @@ def test_station_failures_names_each_reason():
     slow, = full_index.station_failures(1.01, 0, 40, 40)
     wrong, = full_index.station_failures(0.41, 1, 40, 40)
     lost, = full_index.station_failures(0.41, 0, 35, 40)
-    assert "over the limit" in slow and "confident and wrong" in wrong and "named right" in lost
+    off, = full_index.station_failures(0.41, 0, 40, 40, place_off_mm=94.5)       # T-0282: a card laid across
+    assert "94.50 mm off" in off and "over the limit" in slow and "confident and wrong" in wrong and "named right" in lost
 
 
 def test_station_time_prints_its_figures_and_exits_1_over_the_limit(tmp_path, capsys):
