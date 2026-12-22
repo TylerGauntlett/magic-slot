@@ -65,3 +65,12 @@ T-0283 (#380) is merged: CI `elec cables` runs `lanes/elec/scripts/check_icd02.p
 - [ ] **From T-0311 (#379):** ICD-02 section 7 says the Pi's, sensor's, valve's and tee's seats are on the deck *plates*
       (`bin_deck_pi`, `bin_deck_board`, screwed on), at the same places, and that leads over a deck cross its 6 mm rear rib (top at z 29 of
       the base) and, right of x 140, its front one. Source: `lanes/cad/findings/T-0311.md`, "Impacts", elec.
+
+## Amendment (R-20261222-2219-reviewer, 2026-12-22)
+
+T-0308 (#406) is merged: the back reeds sit in a clip, and their two wires pass in the slot's mouth in front of the right-hand keeper.
+
+- [ ] The **back** reeds' own leads are cut to about 40 mm, not 60, in ICD-02 section 6 and `cable_runs.py` (`SPLICE` is one constant for
+      every reed today): at 60 mm the heat-shrunk splice lands on the keeper (x0 + 174 to 186), where the way is 1.9 mm deep. The two
+      back-reed runs gain about 20 mm each; totals and `W15` follow. Source: `lanes/cad/findings/T-0308.md`, Impacts: elec.
+- ICD-02 section 6 ("Places") names the clip, `bin_reed_holder`, and the wires' way past the keeper (`bin_shell.py` `back_reed_wire_room()`).

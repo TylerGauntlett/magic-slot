@@ -1,0 +1,39 @@
+---
+id: T-0331
+title: Add a bench step that tries the back reed's printed clip in a rail offcut
+lane: qa
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0308]
+needs: none
+outputs: [human/bench/B-006-base-joint.md, lanes/qa/findings/T-0331.md]
+claimed_by:
+---
+
+## Goal
+
+The clip that holds each back cover's reed (`bin_reed_holder`, T-0308) snaps into the top rail's rear slot. Its fits are `[assumed]`:
+no page states the slot's lips, and nothing drawn can show a snap. One 0.6 cm³ print and a rail offcut settle them.
+
+## Context
+
+- `lanes/cad/findings/T-0308.md` (Evidence, Waiting on the physical world); `cad/parts/bin_shell.py` `RH_*`, `build_reed_holder()`
+- `human/bench/B-006-base-joint.md` Part B: it already has a rail offcut of S-023. Read its `Status:` and Record first
+- T-0330 edits B-006 steps 3.6 to 3.9: merge `main` before you push
+
+## Acceptance criteria
+
+- [ ] B-006 Part B prints one `bin_reed_holder` and has a step, with its Check and If not, that measures the offcut's slot (mouth width,
+      depth, lip thickness), snaps the clip in, pinches it out ten times and looks for a cracked arm
+- [ ] The step gives a threshold for each reading, each traced to the `RH_*` constant it settles, and says what to change when it misses
+- [ ] It uses only parts and tools the page's lists name (added there if new); Part A stays runnable as it is
+- [ ] The bench page checks pass; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks
+      and Judgment calls
+
+## Out of scope
+
+- Redrawing the clip (cad); the reed's magnetic margin
+
+Created by R-20261222-2219-reviewer (2026-12-22) from T-0308's review.
