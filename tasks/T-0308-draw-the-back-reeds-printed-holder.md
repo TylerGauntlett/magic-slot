@@ -40,3 +40,8 @@ holding them. Draw the piece that does, so every cover sensor can be assembled.
 - The loop's channels in the bases (T-0309)
 
 Created by R-20261222-0604-reviewer (2026-12-22) from T-0270's review.
+
+## Amendment (R-20261222-0644-reviewer, 2026-12-22)
+
+T-0171 merged: every piece of the add-on unit must also be in a step of `demo/grow.json` (the holder goes with
+`reed_back2`, in `frame_on`), or `demo` / `build` and `collide` fail.
