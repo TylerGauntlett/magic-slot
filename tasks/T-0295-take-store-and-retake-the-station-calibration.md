@@ -3,7 +3,7 @@ id: T-0295
 title: Take, store and retake vision's station calibration in the service, and refuse to file at the station without one
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

@@ -116,3 +116,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0178: a cover-loop open/close line for the bench with a threshold row (T-0234) → see `lanes/elec/findings/T-0178.md`
 - from T-0210: B-002 line 481 still says 19 mm/s (18); touch sd 0.050 mm on a slope is the line calibration rests on (T-0234) → see `lanes/fw/findings/T-0210.md`
 - from T-0180: B-006 should measure the wall-end switch's force and the leaf's strength (T-0230, if not yet merged; else proposed) → see `lanes/mech/findings/T-0180.md`
+- from T-0223: `refuse.gcode` is 29 refusals; OP-6's accepted list would be two entries once T-0151's rework merges → see `lanes/fw/findings/T-0223.md`
