@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from review of T-0175 and T-0176: **T-0195** (unknown command inside a macro may pass the replay; refusals agree only on the bad stream; `home_failed` and PARK rows of COVERAGE.md); `spread` and `fault`-cause suspect scenarios have no test anywhere (proposed) → see `sync/runs/R-20261206-0922-synth.md`
 - from T-0167: `RACK_BACKLASH_MM` 0.25 and `ENCLOSURE_ENDCAP_MM` 50 are still behind (T-0177); T-0191 (cad) needs the end cap at 82 → see `lanes/cad/findings/T-0167.md`
 - from T-0094: scratch pockets are 2 and 8 by column (20 and 2 along the wall); `ENCLOSED_ROLES` still has 20, 21: **T-0196**, after T-0177 → see `lanes/mech/findings/T-0094.md`
 - from T-0099: `mcu-linux.cfg` gains `COVER=gpio18`, `WALL_END=gpio19`, unused by `machine.cfg`; nothing in the twin changes → see `lanes/fw/findings/T-0099.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0317: tests in `simulation/blueprint` run a file at a time on two workers: a new test must not write to a path another file uses, and a new file that needs cad's solids pays about 40 s to build them again → see `lanes/qa/findings/T-0317.md`
 - from T-0293: `calibrate.Job.check` re-measures `RETRIES + 1` = 3 times and lets a pocket still over 0.5 mm into the fit; → see `lanes/fw/findings/T-0293.md`
 - from T-0295: the end-to-end suite still reads cards through `CameraEye` with no calibration; → see `lanes/app/findings/T-0295.md`
+- from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`

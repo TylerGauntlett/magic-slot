@@ -1,0 +1,41 @@
+---
+id: T-0326
+title: Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check
+lane: sim
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0310]
+needs: none
+outputs: [simulation/blueprint/join_check.py, simulation/blueprint/test_join_check.py, lanes/sim/findings/T-0326.md]
+claimed_by:
+---
+
+## Goal
+
+`release/guide/ASSEMBLY.md` steps 11.6 and 11.7 lower both top rail pieces, three joint frames and twelve keepers onto the
+wall as one set, with the end cap already standing. A sweep run once by T-0296 and not committed showed that way clear. CI
+should hold it, so a redrawn frame, cap or rib cannot close it unnoticed.
+
+## Context
+
+- `lanes/docs/findings/T-0296.md` ("Evidence": what the sweep met, and where); `release/guide/ASSEMBLY.md` chapter 11
+- `simulation/blueprint/join_check.py` `samples()`, `placed()`, `sweep()`, `problems()`; `demo/grow.json` holds the other
+  move (adding a column), which T-0310 may change: merge it first
+
+## Acceptance criteria
+
+- [ ] The check moves the set straight down onto the standing wall (cap on; lids and back covers off) and fails on any contact but
+      the snaps, which it names with their volumes.
+- [ ] A test shows it fails when the way is closed (for example the frames 0.25 mm off along the wall, or the add-on's piece
+      lowered alone onto a standing first set).
+- [ ] The poses live in one data file or table that names the guide's steps; `demo/grow.json` keeps its meaning.
+- [ ] `demo` / `collide` passes and stays inside its time limit; the finding gives the time it added.
+- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Whether the one snap holds when the set is carried (B-006); the page's animation (demo)
+
+Created by R-20261222-1912-reviewer (2026-12-22) from T-0296's review.
