@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261214-1504-synth, 2026-12-14).** Merged: T-0252 and T-0253 (T-0253 after a merge-only rework, C-1345). **The top guide rail is cut like the track rail (543 + 216 mm per add-on column) and sits on every joint frame's rib; the end cap has no socket and `CAP_RAIL_GAP` is gone** (`top_rail_pieces()`, `frame_rib()`; the tower socket stands `SOCKET_Y_PLAY` off the rail; the follower crosses the seam at x 432). **The lift's stop `bin_tower_stop` (P-032) is drawn in a recess of the tower lid (0 mm up, 1.5 mm down), with 45° lead-ins on every x-facing edge the Z home lever crosses** (`_zhome_line.py`, walked at 2, 3 and 4 columns). No headline changed. The far-edge lead-in is 4.7 mm as drawn and 3.1 in ICD-01 (mech, T-0297); two M3 × 8 for the stop have no register row (T-0285, amended); B-005's two shelf coupons gained a 35 mm³ lead-in (nothing measured changes). Seam step ≤ 0.2 mm and frame shrink stay `[assumed]` until B-006. In progress: T-0192 (#355). Ready: T-0254, T-0270, T-0274, T-0197.
+
 > **Status note (R-20261213-1623-synth, 2026-12-13).** Merged: T-0248, passed. **The cart bridge (`cart_bridge`, P-029, 123.3 × 62 × 72 mm) and the reach motor mount (`reach_motor_mount`, P-030) are drawn from ADR-0016 Amendment 3 C7**; the lowest-pick test passes and its six expected failures are gone. Three departures from C7, each a judgment call: the mast held by two M5 into T-nuts, the rib notched over two motor screws, the shelf strip not drawn (mech answers in T-0286). The cart plate is drawn 6 mm `[assumed]`; `demo/components.json` says 3 mm `[verified]` (T-0286). The lift nut's listed conflict stays, owned by T-0290. No headline changed.
 
 > **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0251 (after review re-locked a coupon the hook slot changed; `cad / build` was red for that alone). **The joint frame is drawn** (`bin_frame`, P-031, at x 216, 432, 648; a tab down a slot in each top bin's lintel) and the lids and back covers lie between frames: 195.6 mm, and 205.8 / 205.6 in the starter's first column (`bin_lid_first`, `bin_back_first`). 150 instances of 81 parts. Ready now: T-0252, T-0253, T-0248 (rewritten for mech's C7), T-0270, T-0274. Calls C-1268 to C-1272, and C-1289 for the fix made on review.
@@ -106,7 +108,8 @@ This lane turns the machine into printable parts, written as code and built by C
 if they would not fit the A1. The whole printed shell of the 3 × 2 machine is now drawn as eighteen distinct pieces, and CI
 assembles all 60 of them and checks that nothing overlaps, that the outside is 850 × 247 × 275 mm, that no side has
 an opening, that each of the eight magnetic covers comes off on its own, and that nothing printed stands where the
-retriever travels. **Nothing has been printed**: every fit is
+retriever travels. **The machine is drawn as a 2 × 2 starter, one 1 × 2 add-on column and the end cap (T-0192): CI checks
+that the starter is a whole machine with the cap on its own right face, and that a second add-on fits the first.** **Nothing has been printed**: every fit is
 `[assumed]`. Look first at decision 2: because the retriever's beam now crosses from bin to bin, **an upper bin can
 only be held along its front edge**, like a shelf. That is drawn and it closes, but it is the weakest thing in this
 lane and it needs either a test print or a change in how the retriever moves.
@@ -192,10 +195,32 @@ front edge down. No screws, no tools.
 | How it grows | Joint | Tag |
 | --- | --- | --- |
 | Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full). A 3 mm web on each land between front pockets ties the thin neck under the lintel to the lintel. A loose printed prop (P-011) holds the bin level while its clips go in | [derived from assumed]; not printed. B-005 tests it |
-| Sideways | Bins touch; neighbouring bases join at each seam by two tapered pins and a snap latch, with a contact half on each face and a seam saddle under the next track rail piece (ADR-0027, T-0187; the bow-tie keys are gone). Pocket spacing stays 72 mm across bins. Take off the cap, add base, bins, panels and lid, put the cap back | [assumed] |
+| Sideways | **One 1 × 2 column at a time, from the right (ADR-0027, Tyler's O-5; see "The wall as units" below).** Bins touch; neighbouring bases join at each seam by two tapered pins and a snap latch, with a contact half on each face and a seam saddle under the next track rail piece (T-0187). Pocket spacing stays 72 mm across bins. Take off the cap, push on the base, stack the two bins, set the joint frame with its top rail piece, lid and back cover, put the cap back | [assumed]; the grouping and both fits [measured in CAD: `assembly.unit_errors()`] |
 | Corridor | A back cover behind each new column, on the base's rear wall and held to the top guide rail by magnets; it goes on last. A third level makes it 300 mm: an extension is joined to it for good (ADR-0018) | [assumed] |
 | **The joint frame (T-0251, ADR-0027)** | **A fixed printed L (`bin_frame`, P-031) at every column's right edge, the last one against the cap: a 20 mm strut in the lids' plane from the bin fronts to the top rail, and a 20 × 6 mm post down the back, standing on the two bases' rear walls 3 mm proud of the covers (machine 254 mm deep lip to post). The strut hooks into both top bins by a 3 mm tab down through a slot in each lintel's top plate (x 2 to 10.2 from each bin end), bearing on the lintel's rear wall at y 14.4: that is what takes the mast's backward push. Lids and back covers lie between frames: 195.6 mm wide in an add-on column, 205.8 / 205.6 in the starter's first (from the tower), so adding a column replaces no cover. The cap's lid is 71.8 mm and its rear walls are notched for the last post. 61 g, prints flat as 249 × 205 × 20** | [measured in CAD: `bin_shell.verify()`, `cad/tests/test_covers.py`]; frame give [derived from assumed] ADR-0027; B-005 measures the bin fronts |
-| The two bought rails | The track rail drops onto two saddles in each base and lines the bases up. The top guide rail (808 mm) lies on two end seats, in the top tower and top cap segments, keyed into its rear slot; the mast pushes it back against them. Ribs under each lid piece only steady it | slot sizes of the rail [assumed], not looked up |
+| The two bought rails | Both are cut at the column faces: 543 mm in the starter (x −111 to 432) and 216 mm per add-on. The track rail drops onto two saddles in each base and its end rides onto the wedge rib of the seam saddle before it; a leaf pushes it toward the tower. The top guide rail's starter piece stands in the top tower segment's socket and is held by the joint frames' ribs; an add-on's piece is snapped on its frame's rib and goes on with the frame (T-0187, T-0252). The cap carries no rail | piece lengths [derived: `bin_shell.track_rail_pieces()`, `top_rail_pieces()`]; slot sizes of the rail [assumed], not looked up |
+
+**The wall as units (T-0192, 2026-12-14).** The drawn machine is no longer one 3 × 2 wall. `cad/assembly.py` gives
+every instance a `unit`, lists the units in the manifest (`wall.units`, copied into `demo/cad_positions.json`), and
+fails the build if the grouping is not true of the drawing:
+
+| Unit | What it is | Along the wall | Instances (printed) | Tag |
+| --- | --- | --- | --- | --- |
+| `starter` | The lift tower, columns 0 and 1, the retriever, the screen, the photo station, everything in the bases, both rails' 543 mm pieces. The smallest machine: 634 mm wide with the cap on its right face | x −120 to 432 | 118 (55), with the lift's stop (T-0253) | [measured in CAD] |
+| `addon-1` | One 1 × 2 column: a plain base (rack, seam saddle, leaf, contact halves), two storage bins with windows, three clips, the joint frame, a lid and a back cover with four keepers and eight magnets, a 216 mm piece of each rail. **No tray, no electronics, no wiring** | x 432 to 648 | 25 (15) | [measured in CAD]; the kit is `assembly.ADDON_KIT` |
+| `cap` | Cap base (rack stub, striker), two segments, lid, four magnets. Moves 216 mm right for each column added | x 648 to 730 | 8 (4) | [measured in CAD] |
+
+Outside width 634 / 850 / 1,066 mm at two, three and four columns `[derived: wall.grows; ADR-0027 section 7]`. What
+the build checks (`assembly.unit_errors()`, `cad/tests/test_units.py`, each shown to fail when broken): nothing of a
+unit reaches left into the unit before it, and nothing reaches right by more than the seam tongue's 12 mm, so a
+column goes on and comes off sideways; an add-on is exactly its kit and nothing bought but rail and cover magnets
+stands in it (R15); **the cap moved 216 mm left onto the starter shares no volume with the starter** (the
+three-column drawing only ever shows it against an add-on); **a second add-on beside the first shares nothing with it
+but the first's standing leaf**, which folds under the next rail by design. The cart's wheels and the top follower
+pass x 432, where both rails are cut, in 912 of the collision sweep's 5,518 exhaustive segments and 28 of the demo
+session's 167 `[measured: simulation/blueprint/collide.py on this branch, 2026-12-14]`. **Not shown by any of this:**
+that printed joints close, hold and line the rails and the rack up (B-003, B-005, B-006), or the retriever's moves at
+two and four columns in the sweep (it runs at three; proposed to `sim`).
 
 **The weak point, stated plainly.** Without the webs a full upper bin (600 cards) would hang about 0.4 mm at its
 back edge, 0.7 mm if PLA creeps to half its stiffness, and move about 0.2 mm between empty and full: two thirds of a
@@ -283,6 +308,8 @@ Next free: **P-033**.
 - The feed, retrieved or reject pile no longer coming out to you at the front.
 - A change in bin footprint or level height that Tyler would see: pockets per bin, cards per pocket, 216 × 247 × 100 mm.
 - The tower or the cap getting wider, or a second tower.
+- An add-on column gaining a tray, electronics or wiring of its own, or the starter no longer being a whole machine
+  at two columns (ADR-0027, R15).
 - More or other pieces coming off than the five lid plates and three back covers, a cover that needs a tool, or bins
   that need tools or fasteners to stack.
 - Posts, rails or brackets that show from outside, if the shelf joint turns out too soft.

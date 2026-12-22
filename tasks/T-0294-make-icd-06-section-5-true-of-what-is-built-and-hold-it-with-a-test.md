@@ -34,3 +34,7 @@ ICD-06 section 5 can be frozen: every sentence is either true of `install.sh` as
 - The service reading the index (app, proposed); `release/guide/SETUP.md` (T-0267).
 
 Created by R-20261213-1623-synth (2026-12-13).
+
+## Amendment (R-20261214-1504-synth, 2026-12-14)
+
+- **From T-0262 (#343, merged):** release `guide-20261213` exists, so section 5's "No guide archive is published yet" is out of date. Name the release and say it is not pinned by the install until T-0299; do not wait for T-0299.

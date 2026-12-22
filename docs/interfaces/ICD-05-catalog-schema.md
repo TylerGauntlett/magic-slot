@@ -76,8 +76,8 @@ CREATE TABLE pocket (
   role       TEXT NOT NULL CHECK (role IN ('storage','input','output','reject','scratch')),
   capacity   INTEGER NOT NULL CHECK (capacity > 0),
   enabled    INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
-  column_no  INTEGER CHECK (column_no BETWEEN 0 AND 3)   -- ADR-0027 column, 0 at the tower (ICD-01 section 2); NULL in
-                                                         -- rows written before T-0170, filled by the service at start-up
+  column_no  INTEGER NOT NULL CHECK (column_no BETWEEN 0 AND 3)   -- ADR-0027 column, 0 at the tower (ICD-01 section 2;
+                                                                  -- T-0268: every row has one)
 );
 
 -- Append-only. One row each time the service learns that a column of the wall came, went or was calibrated (3.10).
@@ -285,7 +285,8 @@ CREATE TABLE service_pocket_cal (           -- the calibration job's record, one
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
   dy         REAL,
   top_z      REAL,                          -- wall top beside it, Z_motion
-  floor_z    REAL,                          -- the floor kept, Z_motion: touched empty, else top_z less the pocket's own depth (3.11); NULL: the drawing's
+  floor_z    REAL,                          -- the floor kept, Z_motion, by the rule of 3.11 (touched empty; else held, or moved with a reseated bin; else the land less the drawn depth); NULL: the drawing's
+  floor_top_z REAL,                         -- the land floor_z was set against (3.11 rule 2 compares with it, not with top_z); NULL: top_z
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
@@ -332,7 +333,8 @@ CREATE TABLE service_cup_cal (              -- the cup's effective radius at the
 - **Pocket ids are numbered by column** (ADR-0027 section 6, ICD-01 section 2): `pocket_id = 12 × column + 6 × level
   + 3 × row + k + 1`, column 0 at the tower. **A column added at the right takes the next twelve ids, and no pocket
   that already exists changes its id**, so no filed card is renumbered (T-0170; `test_pickplace.py`,
-  `test_adding_a_column_keeps_every_filed_card_at_its_id`). `column_no` is the column of that formula. An id names a
+  `test_adding_a_column_keeps_every_filed_card_at_its_id`). `column_no` is the column of that formula, and every
+  `pocket` row has one (`NOT NULL`, T-0268): whoever writes the row knows its ICD-01 address. An id names a
   position on the wall, not a bin: a column taken off and put back at the right-hand end takes that end's ids (3.10).
   A catalog still numbered by row (the twin's default until T-0177) works at its width; a change of width with it is a
   fault.
@@ -685,24 +687,31 @@ partial calibration can build on it and the firmware's values can be sent again 
 
 | Table | Row | Written | Read |
 | --- | --- | --- | --- |
-| `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it; `floor_z` the floor kept (below) | After every job, for the positions it measured; a column left out keeps its row | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights |
+| `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it, as last touched; `floor_z` the floor kept (below); `floor_top_z` the land that floor was set against | After every job, for the positions it measured; a column left out keeps its row | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights |
 | `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | As soon as the firmware accepts each `SET_LEVEL_OFFSET`, before the job goes on (T-0265): a job that stops or faults after it leaves the row equal to what the firmware holds | A partial job never lowers a level below it |
 | `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | When a job measured a pocket with both X walls | A job whose pockets give no `r` (one bin again) uses it |
 
 - **The floor kept** (`floor_z`, and the floor table from it) for a storage or scratch pocket the job touched, from
   the land beside it (`top_z`, row c) and one touch at its drawn centre (row e). One rule, `Machine.floor_from`
   (T-0265), held by `test_the_floor_a_calibration_keeps_is_the_rule_icd05_states`:
-  1. The pocket is empty in the catalog and the touch lies no more than TH-H1 (0.15 mm) above the land less the drawn
-     land-to-floor depth (37.8 mm) `[assumed: drawn]`: the touched floor. A card left in a new bin reads 0.305 mm
-     high and is not taken for the floor (T-0226).
+  1. The pocket is empty in the catalog and the touch lies no more than TH-H1 (0.15 mm `[assumed: lanes/qa/thresholds.md
+     TH-H1]`) above the land less the drawn land-to-floor depth (37.8 mm) `[assumed: drawn]`: the touched floor. A
+     card left in a new bin reads 0.305 mm high `[verified: https://mtg.wiki/page/Card, 2026-12-01, via
+     simulation/twin/params.py]` and is not taken for the floor (T-0226).
   2. Otherwise (the pocket holds cards, so the touch met its stack; a touch past that bound; or Klipper's "No
-     trigger" past `CAL_TOUCH`'s bound, T-0216), with an earlier `floor_z` in this table: it **stays as it was**
-     while the land lies within TH-H1 of the earlier `top_z`, since that much is a touch's own scatter
-     `[judgment call, T-0265]`. A land further off means the bin was seated again: the floor moves with it, keeping
-     the earlier depth (`top_z` less `floor_z`).
+     trigger" past `CAL_TOUCH`'s bound, T-0216), with an earlier `floor_z` in this table: it **stays as it was**,
+     with its `floor_top_z`, while the land lies within TH-H1 of **`floor_top_z`, the land the floor was set
+     against** (`top_z` in a row written before T-0268), since that much is a touch's own scatter `[judgment call,
+     T-0265]`. Not the latest `top_z`: that is rewritten every job, so a land creeping by less than TH-H1 a job would
+     never move the floor (review of #309: +0.1 mm four times left the depth at 38.2 against 37.8; T-0268,
+     `test_a_land_that_creeps_less_than_th_h1_a_job_still_moves_the_floor`). A land further off means the bin was
+     seated again: the floor moves with it, keeping the depth it was set at (`floor_top_z` less `floor_z`), and
+     `floor_top_z` becomes this job's land. So the kept depth never differs from the set depth by more than TH-H1.
   3. Otherwise, with no earlier floor: the land less the drawn 37.8 mm, which carries the bin's own height error
      where the drawing's figure would not `[judgment call, C-1018 as revised by T-0226]`.
-  4. No land touched: the row's `floor_z` is left as it is (NULL: the drawing's).
+  4. No land touched: the row's `floor_z` and `floor_top_z` are left as they are (NULL: the drawing's).
+
+  Rules 1 and 3 set `floor_top_z` to this job's land.
 
   Once a pocket holds cards its check is touch against touch (3.8) anyway. Trays are not kept: their baseline is
   re-taken at every seating (3.8).
@@ -807,7 +816,7 @@ Open until G2:
 - The columns of `service_inflight` and `service_pocket_height`: they are the service's working state and may
   follow the service design (ICD-03 command names and error codes, a per-tray seated switch) without an ADR.
   The `cause` vocabulary may grow by amendment of 3.6.
-- Whether `image_ref` captures are kept, and for how long (needs ICD-06 and a storage budget).
+- ~~Whether `image_ref` captures are kept, and for how long~~: answered by ICD-04 section 2f (T-0261).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.
 - The three calibration tables (3.11, T-0226): the service's working state; their columns may follow the calibration
@@ -815,4 +824,4 @@ Open until G2:
   a middle column taken off should be calibrated again, not only touched: their bins moved one place along the wall
   and the firmware's offsets are by id.
 - The `column_log` events and `column_state` names (T-0170): they follow the service's handling of ADR-0027 and may
-  change with the first app screen that shows them. `pocket.column_no` is nullable only for rows written before T-0170.
+  change with the first app screen that shows them. `pocket.column_no` is `NOT NULL` since T-0268.

@@ -133,7 +133,8 @@ CREATE TABLE IF NOT EXISTS service_pocket_cal (  -- the calibration job's record
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
   dy         REAL,
   top_z      REAL,                          -- wall top beside it, Z_motion
-  floor_z    REAL,                          -- the floor kept, Z_motion: touched empty, else top_z less the pocket's own depth (3.11); NULL: the drawing's
+  floor_z    REAL,                          -- the floor kept, Z_motion, by the rule of 3.11 (touched empty; else held, or moved with a reseated bin; else the land less the drawn depth); NULL: the drawing's
+  floor_top_z REAL,                         -- the land floor_z was set against (3.11 rule 2 compares with it, not with top_z); NULL: top_z
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
@@ -253,7 +254,7 @@ class Machine:
         self.state, self.trace = "BOOT", []
         self.retries = 0
         self.reads: list[dict] | None = None                    # a re-verify's readings, matched as a whole at its floor (T-0280)
-        self._own_floors()                                       # what calibration touched (ICD-05 3.11) replaces the drawing's
+        self._own_floors()                                       # the floors the calibration record keeps (ICD-05 3.11) replace the drawing's
         # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
         # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
         self.calibrate = calibrate or self._calibrate
@@ -481,7 +482,7 @@ class Machine:
         """Never raises: whatever the machine is found in, the service comes up in a state a person or a job can act on
         (T-0141). A cycle the restart cannot finish stops in `JAMMED`, `LOOSE` or `FAULT`, as it would have running."""
         catalog.rebuild_placement(self.db)                       # ICD-05 3.3: the log wins
-        wall.fill_columns(self.db, self.twin.pockets.values())  # ICD-05 3.2: rows written before T-0170 get their column
+        wall.fill_columns(self.db, self.twin.pockets.values())  # ICD-05 3.2: rows written before T-0170 (nullable then) get their column
         for pocket in self.trays:                                # a tray may have been opened while we were off
             self._set_height(pocket, None)
         if self._inflight():
@@ -770,7 +771,8 @@ class Machine:
 
     def calibration_record(self) -> dict:
         """What the service holds from earlier calibrations (ICD-05 3.11): `r_eff`, `tops`, `level_dz`, `offsets`,
-        `floors` (touched empty floors only). ICD-04 `GET /calibration` (proposed) answers with it."""
+        `floors` (every floor kept by `floor_from`: touched empty, held, moved with a reseated bin, or the land less the
+        drawn depth). ICD-04 `GET /calibration` (proposed) answers with it."""
         r = self.db.execute("SELECT r_eff FROM service_cup_cal").fetchone()
         rows = self.db.execute("SELECT pocket_id, dx, dy, top_z, floor_z FROM service_pocket_cal").fetchall()
         return {"r_eff": r[0] if r else None,
@@ -780,49 +782,58 @@ class Machine:
                 "level_dz": dict(self.db.execute("SELECT level, dz FROM service_level_cal"))}
 
     def floor_from(self, pocket: int, top: float | None, touched: float | None,
-                   before: tuple | None = None) -> float | None:
+                   before: tuple | None = None) -> tuple[float | None, float | None]:
         """The floor to keep for a storage or scratch pocket from one job's two touches beside and in it (ICD-03
-        section 6 rows c and e; ICD-05 3.11, which states this rule). The land and the floor are one print, so:
+        section 6 rows c and e; ICD-05 3.11, which states this rule), and the land it is kept against: `(floor_z,
+        floor_top_z)`. The land and the floor are one print, so:
 
         1. The touched floor, if the catalog says the pocket is empty and it lies no more than TH-H1 (0.15 mm) above the
            land less the drawn depth `LAND_ABOVE_FLOOR` (37.8 mm). A card left in a new bin reads 0.305 mm high and
-           would otherwise become the floor its own check is measured from (T-0226).
+           would otherwise become the floor its own check is measured from (T-0226). Kept against this job's land.
         2. Otherwise (cards in it, a touch that met something, or "No trigger" past `CAL_TOUCH`'s bound: None, T-0216,
-           C-1018), with an earlier floor in the record (`before`: its `top_z`, `floor_z`): that floor stays as it was
-           while the land lies within TH-H1 of the earlier land, since a touch's own scatter is not the bin moving;
-           a land further off (the bin was taken off and seated again) moves the floor with it, at the depth the
-           record gives (`top_z` less `floor_z`; T-0265).
-        3. Otherwise, with no earlier floor: the land less the drawn 37.8 mm.
-        4. None when the land was not touched either: the earlier figure, or the drawing's, stands."""
+           C-1018), with an earlier floor in the record (`before`: its `top_z`, `floor_z`, `floor_top_z`): that floor
+           and its land stay as they were while this job's land lies within TH-H1 of **the land the floor was set
+           against** (`floor_top_z`; `top_z` for a row written before T-0268), since a touch's own scatter is not the
+           bin moving. Comparing with the latest `top_z` instead let a land creeping by less than TH-H1 a job never
+           move the floor (review of #309: +0.1 mm four times, depth 38.2 against 37.8; T-0268). A land further off
+           (the bin was taken off and seated again) moves the floor with it, at the depth the floor was set at
+           (`floor_top_z` less `floor_z`; T-0265), kept against this job's land.
+        3. Otherwise, with no earlier floor: the land less the drawn 37.8 mm, kept against this job's land.
+        4. `(None, None)` when the land was not touched either: the earlier figures, or the drawing's, stand."""
         if top is None:
-            return None
+            return None, None
         from_land = round(top - calibration.C.LAND_ABOVE_FLOOR, 4)   # [derived from assumed: the drawing's 37.8 mm]
         if touched is not None and not self._count(pocket) and touched <= from_land + MISMATCH_MM:
-            return touched
-        if before is not None and before[0] is not None and before[1] is not None:
-            if abs(top - before[0]) <= MISMATCH_MM:
-                return before[1]
-            return round(top - (before[0] - before[1]), 4)
-        return from_land
+            return touched, top
+        if before is not None and before[1] is not None:
+            ref = before[2] if len(before) > 2 and before[2] is not None else before[0]
+            if ref is not None:
+                if abs(top - ref) <= MISMATCH_MM:
+                    return before[1], ref
+                return round(top - (ref - before[1]), 4), top
+        return from_land, top
 
     def _keep(self, rec, job_id=None) -> None:
         """Write a job's record (ICD-05 3.11) and take each kept floor into the floor table (`floor_from`). Trays
         re-take their baseline at every seating (ICD-05 3.8), so their floors are not kept."""
         ts = now()
         roles = dict(self.db.execute("SELECT pocket_id, role FROM pocket"))
-        before = {p: (t, f) for p, t, f in self.db.execute("SELECT pocket_id, top_z, floor_z FROM service_pocket_cal")}
+        before = {p: (t, f, ft) for p, t, f, ft in
+                  self.db.execute("SELECT pocket_id, top_z, floor_z, floor_top_z FROM service_pocket_cal")}
         with self.db:
             for p in sorted(set(rec.offsets) | set(rec.tops)):
                 dx, dy = rec.offsets.get(p, (None, None))
-                floor = None
+                floor = land = None
                 if roles.get(p) in ("storage", "scratch"):
-                    floor = self.floor_from(p, rec.tops.get(p), rec.floors.get(p), before.get(p))
+                    floor, land = self.floor_from(p, rec.tops.get(p), rec.floors.get(p), before.get(p))
                 self.db.execute(
-                    "INSERT INTO service_pocket_cal (pocket_id, dx, dy, top_z, floor_z, ts, job_id) VALUES (?, ?, ?, ?, ?, ?, ?) "
+                    "INSERT INTO service_pocket_cal (pocket_id, dx, dy, top_z, floor_z, floor_top_z, ts, job_id) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
                     "ON CONFLICT (pocket_id) DO UPDATE SET dx = COALESCE(excluded.dx, dx), dy = COALESCE(excluded.dy, dy), "
                     "top_z = COALESCE(excluded.top_z, top_z), floor_z = COALESCE(excluded.floor_z, floor_z), "
+                    "floor_top_z = COALESCE(excluded.floor_top_z, floor_top_z), "
                     "ts = excluded.ts, job_id = excluded.job_id",
-                    (p, dx, dy, rec.tops.get(p), floor, ts, job_id))
+                    (p, dx, dy, rec.tops.get(p), floor, land, ts, job_id))
                 if floor is not None:
                     self.floors.set(p, floor)
             for level, dz in rec.level_dz.items():
@@ -831,7 +842,8 @@ class Machine:
                 self.db.execute("INSERT OR REPLACE INTO service_cup_cal (one, r_eff, ts) VALUES (1, ?, ?)", (rec.r_eff, ts))
 
     def _own_floors(self) -> None:
-        """At start: every floor calibration touched empty replaces the drawing's in the floor table (ICD-03 section 2)."""
+        """At start: every floor kept in the calibration record (ICD-05 3.11, by `floor_from`'s rule, not only floors
+        touched empty) replaces the drawing's in the floor table (ICD-03 section 2)."""
         for pocket, floor in self.db.execute("SELECT pocket_id, floor_z FROM service_pocket_cal WHERE floor_z IS NOT NULL"):
             if pocket in self.floors.z:
                 self.floors.set(pocket, floor)
@@ -1234,11 +1246,16 @@ class Machine:
 
     def _migrate(self) -> None:
         """`CREATE TABLE IF NOT EXISTS` adds no column to a table that is already there: a database made before T-0085
-        has a `service_inflight` without `candidates` (T-0193). Add what ICD-05 has and the table lacks."""
+        has a `service_inflight` without `candidates` (T-0193), one made before T-0268 a `service_pocket_cal` without
+        `floor_top_z`. Add what ICD-05 has and the table lacks."""
         have = {r[1] for r in self.db.execute("PRAGMA table_info(service_inflight)")}
         if "candidates" not in have:
             with self.db:
                 self.db.execute("ALTER TABLE service_inflight ADD COLUMN candidates TEXT")
+        have = {r[1] for r in self.db.execute("PRAGMA table_info(service_pocket_cal)")}
+        if "floor_top_z" not in have:                  # a record made before T-0268: rule 2 reads its top_z instead
+            with self.db:
+                self.db.execute("ALTER TABLE service_pocket_cal ADD COLUMN floor_top_z REAL")
 
     @staticmethod
     def _options(printing, candidates) -> list[str]:

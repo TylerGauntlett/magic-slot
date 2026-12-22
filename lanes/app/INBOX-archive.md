@@ -70,3 +70,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0071: trays are three Pi inputs (GPIO 17/27/22); the cover loop is read through Klipper. ADR-0008 must change: `Inputs` row, `trays_seated()` → `tray_seated(pocket_id)`, lines 128 to 139, open item at 197 (no task yet; noted in T-0170) → see `docs/interfaces/ICD-02-electrical.md`
 - from T-0163: the twin runs 2 to 4 columns (`P.Wall(n, "column")`, `add_column`, `remove_column`, `measure_wall`); offsets stay with ids across a wall change → see `lanes/sim/findings/T-0163.md` (T-0170 amended)
 - from T-0166: recalibrate from the old last column's third pocket on when a column is added or the cap refitted → see ICD-01 section 2, ADR-0027 Amendment 1
+- from T-0154: ICD-04 is furthest from Frozen (4 of 6 rows without a task); ICD-05 needs calibration tables and a stored column count → see `lanes/sys/findings/T-0154.md`

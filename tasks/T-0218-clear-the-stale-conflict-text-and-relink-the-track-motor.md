@@ -56,3 +56,8 @@ Created by R-20261209-1540-synth from the review of T-0134 (#236).
 
 - From T-0204 (merged): five drawn wires in `demo/components.json` still name S-035 (22 AWG, now bench only). Point them at S-066, S-067 (18 AWG red and black) and S-068 (24 AWG) by what each wire is in ICD-02 section 8; ten new rows were added to the page's exclusions and need no shape.
 - From T-0206 (merged): the guide's render list changed: A-1.1 and A-1.2 are new content, A-1.4 is gone, A-6.1's reason changed.
+
+## Amended by R-20261214-1535-reviewer (2026-12-14)
+
+- From T-0254 (merged, #359; the part of its criterion 2 it could not reach): place the Z home switch from cad's cradle, `beam_root.z_home_switch()` (case b + 7.6 to 14.1, hinge at the rear, y 193.8; A at y 179.85), and draw its lever **pressed in every frame**, since it rides the ceiling at travel height (T-0228). This needs a `moved_by` that is always on, or none with the pressed angle. Also correct the tray switches' notes: the lever stands free at rest and never rests on the plug → `lanes/cad/findings/T-0254.md`, Impacts: demo.
+- [ ] The page's Z home switch sits where `beam_root.z_home_switch()` puts it, lever pressed in every frame; the tray switches' notes say the lever is free at rest

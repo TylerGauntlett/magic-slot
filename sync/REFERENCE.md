@@ -12,7 +12,7 @@ Figures live in the files named here; read the file, do not copy from this page.
 - **CAD:** build123d 0.13.0 (ADR-0004); CI rejects a part over 250 mm, drift from the lock, an unlisted part file.
   `cad / build` takes 11 to 15 minutes in CI (limit 25).
 - **Form:** ADR-0015, ADR-0018 + Amendments 1 and 2, ADR-0025. **Joint frames (T-0251): `bin_frame` (P-031) at x 216, 432, 648, a tab down a slot in each top bin's lintel (`SLOT_X` 2 to 10.2, `SLOT_Y` 10.4 to 14.4, in every bin); lids and backs 195.6 mm (`bin_lid_first` 205.8, `bin_back_first` 205.6); heaviest lid 316 g, 8.6 N (`lanes/mech/cover_check.py`). The tab has no play backward (T-0252).** Drawn wall 850 × 247 × 275 at three columns; widths
-  634 / 850 / 1,066; end cap 82 mm with rack stub, leaf and stop (T-0191, `bin_shell.py` `cap_fit()`).
+  634 / 850 / 1,066; end cap 82 mm with rack stub, leaf and stop (T-0191, `bin_shell.py` `cap_fit()`). **Top rail (T-0252): cut 543 + 216 mm per add-on column on each frame's rib (`top_rail_pieces()`, `frame_rib()`); the cap has no socket; the tower socket stands `SOCKET_Y_PLAY` off the rail. Lift stop (T-0253): `bin_tower_stop` (P-032) in the tower lid, two M3 × 8; Z home lead-ins 4.7 mm (`ZH_FAR`), walked by `cad/tests/test_zhome_line.py`; ICD-01 section 5 still says 3.1 (T-0297).**
 - **ICD-01 and the lift's home:** `docs/interfaces/ICD-01-*.md` sections 4 to 6, `lanes/mech/lift_tolerance.py`,
   findings T-0198, T-0228, **T-0255: the Z home lever may trip at travel height; it never passes overtravel, the
   retract releases it, `Z_STOP` is read only by `G28 Z` (a `section_check.py` row reads `machine.cfg`); margins
@@ -55,7 +55,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   `BAND_Y` from mech's `lift_tolerance.py` by `ast`: keep them top-level literals); homing stays 10 (T-0249).** Every pocket is reached with the last track move to +X (T-0224). Install: `release/firmware/install.sh`
   (**T-0256: archive listings read from files; a re-run keeps an index newer than the pin unless
   `CARD_CATALOG_INDEX=pinned`, judged by `bulk_updated_at`; the swap is a ready marker and two renames, with the test
-  hook `CARD_CATALOG_TEST_STOP_AT`**; three edge defects, the Pi OS image and the flaky `fw-pi-install`: T-0213).
+  hook `CARD_CATALOG_TEST_STOP_AT`**; three edge defects, the Pi OS image and the flaky `fw-pi-install`: T-0213). **T-0263: `_GOTO` and `PARK` use one threshold `eps` = 1e-6 mm; `_CC.cols` is gone, one config replays 2 to 4 columns; `check_shims` fails on a macro-written `_CC` variable a restart leaves.**
 - **Service:** `pytest software` 361. ICD-04 is stated twice (the document and `software/app/openapi.yaml`, held
   by `test_icd04_openapi.py`; gaps T-0261). Wall count and restarts T-0235; **the count is read before every `GOTO_POCKET` beyond the starter
   (`Machine._to_pocket`, T-0242); left: `calibrate_wall` after a silent restart, and `count_lost` releasing a card
@@ -64,7 +64,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   service. One floor rule, ICD-05 3.11 and `Machine.floor_from` (T-0265; the creeping reference T-0268). **A re-verify matches its readings to the pocket's cards as a whole at the floor (`_rematch`, `assign`, `_decided`,
   T-0280; correction reason `rematch`, ICD-05 3.3 / 3.4); wrong settles at 50 % wrong guesses fell from 1.15 to 0.03 a
   run `[reviewer's measurement, seeds 0 to 39]`: a re-verify stopped by a jam or a restart still settles its card in
-  flight through `_log_found` (T-0291, priority 1, after T-0281). `soak_report.py physical --seeds N`.** `MotionError.detail` is new (T-0264); the service matches codes, not texts.
+  flight through `_log_found` (T-0291, priority 1, after T-0281). `soak_report.py physical --seeds N`.** `MotionError.detail` is new (T-0264); the service matches codes, not texts. **T-0261: ICD-04 has no open decision (2e decklists, 2f photos, calibration surface, `covers.closed`); `STATE_MACHINE.md` section 12 (cover loop) is written, not built (T-0298). T-0281: a held card is set down on a scratch pocket for a lost count (`count_lost_held`); `motion.timeout_s` gives the count 150 s.**
 - **Recognition:** index release `index-20261204` (102,848 faces); 0 confident and wrong on 1,500 photos, 52.4 % to
   review (T-0185); no audit gate or schedule (T-0238); **ICD-06 section 5 states where the index and guide pages live on the Pi
   (`~/card-catalog/index/`, `guide/`), the pin and checksums (T-0258); no service code reads them yet and the section
@@ -77,7 +77,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   metal by hand (docs report decision 3, a headline change); the guide's parts table is checked both ways against
   `demo/cad_positions.json` (`lanes/docs/check_guides.py`: a warning in draft, an error with `--release`), so a new
   printed part needs a row in `ASSEMBLY.md`; its tool list feeds the order page (run `build_bom.py` after editing
-  it); the machine is 271 mm front to back as drawn.** Open: T-0292 (after T-0286), T-0267, T-0162. Pocket ids are by column everywhere live (T-0227).
+  it); the machine is 271 mm front to back as drawn.** Open: T-0292 (after T-0286), T-0267, T-0162. Pocket ids are by column everywhere live (T-0227). **T-0262: `demo/guide/build_guide.py` builds flat offline pages; workflow `guide pages`; release `guide-20261213` (not pinned by the install: T-0299). T-0267: SETUP step 1.6 (one-minute wait), USER_MANUAL fault rows per visible `FaultCause`; `check_guides.py` accepts an indented command block.**
 - **One order, at the order point (Tyler 2026-12-04; ADR-0023).** Never shown as awaiting approval. The order is
   one generated page, O-003: `human/orders/order-03-one-order.md`; never edit it by hand.
 
@@ -109,7 +109,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   lines; machine total $1,251.92 for 77 rows; bench subset 41 lines, $759.31; 3 lines `UNPRICED`. `--changes <ref>`
   prints what changed: the synthesizer uses it for `human/REVIEW.md` section 3 (this run: `--changes 1dea2804`, no change;
   the next run uses this run's merge commit). The add-on kit is $53.71 (narrower lid). S-077's wire lengths in the register's text are behind ICD-02 (T-0284). Zoro, StepperOnline, DigiKey, Home Depot, Parts Express and Newegg
-  refuse the CI reader.
+  refuse the CI reader. **T-0266: `--check` fails when B-001 or B-002 cites a bought ID outside the bench subset, owned lines and `BENCH_MENTIONED`; bench subset 50 lines, $958.91; add-on kit $62.98 / $95.94.**
 - **Order point:** `python3 meta/order_point.py`; the `order point` workflow (dispatch only) runs nine gate
   workflows at one commit. **Keep `workflow_dispatch:` in `board`, `demo`, `sim-twin`, `sim-klipper`, `sim-e2e`,
   `service`, `vision-real`, `fw-board`, `fw-pi-install`.** OP-6 stays unmet while `ACCEPTED` is not empty.
