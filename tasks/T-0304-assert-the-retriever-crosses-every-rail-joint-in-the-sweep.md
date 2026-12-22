@@ -3,7 +3,7 @@ id: T-0304
 title: Assert in the collision sweep that the cart and the top follower cross every rail joint
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0192]
