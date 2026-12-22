@@ -35,3 +35,7 @@ Setup chapter 3: flash the Pi's card, install, flash the board, check versions, 
 ## Amendment (R-20261211-0846-synth, 2026-12-11)
 
 - T-0207 drafted the board flash as SETUP chapter 1 and renumbered the rest: this task now writes **chapters 2 to 4** (the Pi's card, the install, the version check). Chapter 1's wait step and checksum wording are T-0267; do not rewrite them here.
+
+## Amended by the reviewer (R-20261222-1814-reviewer, 2026-12-22)
+
+- [ ] From T-0295 (merged): `SETUP.md`'s `OPEN` on `camera_focus` is answered. After the full calibration comes a second button, "Calibrate the camera"; write the step from `lanes/app/findings/T-0295.md` ("What the setup guide's step must say"): five or more different cards on the feed tray, the retrieved tray empty, when to do it again. Without it no card can be added.

@@ -59,7 +59,7 @@ paths:
       operationId: startJob
       summary: Start a job (ICD-04 section 2.1)
       x-errors: [invalid, busy, tray_open, cover_open, needs_attention, machine_fault, wall_changing, wall_full,
-                 reject_tray_full, retrieved_tray_full]
+                 reject_tray_full, retrieved_tray_full, camera_uncalibrated]
       requestBody:
         required: true
         content:
@@ -271,7 +271,7 @@ paths:
     post:
       operationId: answerAttention
       summary: Answer a prompt
-      x-errors: [not_found, invalid, cover_open, busy]
+      x-errors: [not_found, invalid, cover_open, busy, camera_uncalibrated]
       requestBody:
         required: true
         content:
@@ -406,6 +406,7 @@ components:
     wall_changing: 409
     reject_tray_full: 409
     retrieved_tray_full: 409
+    camera_uncalibrated: 409
   responses:
     Error:
       description: Refused; `error` is one of x-error-codes
@@ -424,14 +425,14 @@ components:
         error:
           type: string
           enum: [invalid, not_found, busy, tray_open, cover_open, needs_attention, machine_fault, wall_full,
-                 wall_changing, reject_tray_full, retrieved_tray_full]
+                 wall_changing, reject_tray_full, retrieved_tray_full, camera_uncalibrated]
         message: {type: string, description: For a person}
         detail: {type: object, additionalProperties: true}
 
     # ---- section 2a ------------------------------------------------------------------------------------------
     Status:
       type: object
-      required: [state, counts, trays, covers, pockets, wall, screen_dim_after_s, version]
+      required: [state, counts, trays, covers, pockets, wall, camera, screen_dim_after_s, version]
       properties:
         state: {type: string, enum: [starting, idle, running, waiting_for_person, tray_open, fault]}
         fault_cause: {$ref: "#/components/schemas/FaultCause"}
@@ -472,6 +473,7 @@ components:
             storage: {type: integer}
             suspect: {type: integer}
         wall: {$ref: "#/components/schemas/Wall"}
+        camera: {$ref: "#/components/schemas/CameraCalibration"}
         screen_dim_after_s: {type: integer}
         version:
           type: object
@@ -608,7 +610,7 @@ components:
         stopped_because:
           type: string
           enum: [input_empty, delivered, cancelled, stopped, wall_full, column, reject_tray_full,
-                 retrieved_tray_full, fault, unavailable, calibration_stopped]
+                 retrieved_tray_full, fault, unavailable, calibration_stopped, camera_uncalibrated]
         fault_cause: {$ref: "#/components/schemas/FaultCause"}
         message: {type: string, description: "plain words for the screen; never parsed"}
     JobResult:
@@ -865,7 +867,7 @@ components:
         screen_dim_after_s: {type: integer, minimum: 30, maximum: 3600, default: 300}
     CalibrationRecord:
       type: object
-      required: [level_cal, pocket_cal]
+      required: [level_cal, pocket_cal, camera]
       properties:
         r_eff: {type: [number, "null"]}
         calibrated_at: {type: string, format: date-time}
@@ -880,6 +882,7 @@ components:
         pocket_cal:
           type: array
           items: {$ref: "#/components/schemas/PocketCal"}
+        camera: {$ref: "#/components/schemas/CameraCalibration"}
         last_stop:
           type: object
           required: [job_id, message, stopped_at]
@@ -888,6 +891,17 @@ components:
             pocket_id: {type: integer}
             message: {type: string}
             stopped_at: {type: string, format: date-time}
+    CameraCalibration:
+      type: object
+      required: [calibrated]
+      description: "ICD-05 3.12; calibrated false: nothing is read at the photo station until `calibrate` `camera` finishes"
+      properties:
+        calibrated: {type: boolean}
+        taken_at: {type: string, format: date-time}
+        why: {type: string, enum: [not_taken, unreadable, picture_size, settings]}
+        changed:
+          type: array
+          items: {type: string, enum: [px_per_mm, exposure_us, gain, lens_position, level_offset_mm]}
     PocketCal:
       type: object
       required: [pocket_id]

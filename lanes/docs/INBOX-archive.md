@@ -61,3 +61,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0167: T-0172 now waits on T-0192 → see `tasks/T-0172-*.md`
 - from T-0144: assembly order for the screen: display into the frame, cable through both slots, then the frame onto the lower tower segment → see `lanes/cad/findings/T-0144.md`
 - from T-0097: the manifest records the guides as Draft / Skeleton → see `lanes/sys/findings/T-0097.md`
+- from T-0168: one more printed piece, the beam root block (27.7 cm³, PLA; number to be allocated by cad's T-0202) → see `lanes/cad/findings/T-0168.md`
