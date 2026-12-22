@@ -71,3 +71,16 @@ From T-0290 (merged, #391; `lanes/mech/findings/T-0290.md`, ADR-0016 Amendment 3
 - [ ] The lift nut is a plain one. TH-H7's reason (`lanes/qa/thresholds.md`) and B-002's nut row stop naming an anti-backlash nut; the 0.23 mm
   limit stays. B-002 gains a caliper check of the nut in hand (flange's diameter and thickness, the barrel on both sides) against C8's
   limits, before the nut arm is printed, and says what a nut outside them means.
+
+## Amendment (R-20261222-1912-reviewer, 2026-12-22)
+
+From T-0296 (merged, #395; `lanes/docs/findings/T-0296.md`, Impacts: qa). This one line of B-006 is in scope here:
+
+- [ ] `human/bench/B-006-*.md` step 4.5 (or a record-only row beside it) also reads the joint the way the first build carries it: two
+  rail pieces joined by one frame's snap on a table edge, lifted by both pieces and set down again. Record whether the joint
+  opened. The guide's steps 11.6 and 11.7 rest on it, `[assumed]` meanwhile.
+
+From T-0297 (merged, #397; `lanes/mech/findings/T-0297.md`, Impacts: qa):
+
+- [ ] B-002 step 41 also reads the D2F lever's hinge with the calipers, record only: drawn 1.25 mm over the case's lever face and
+  1.16 mm in from its end `[assumed]`; under 0.64 mm up the tray seat breaks (ADR-0016 Amendment 4).

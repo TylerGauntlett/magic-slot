@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, 2026-12-13). Chapters 1, 6, 7 and 11 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall growing one column at a time (ADR-0027) is drawn in part: the track rail pieces, the 82 mm end cap and the joint frames are (T-0187, T-0191, T-0251); the top rail pieces and the starter plus one column are not (T-0252, T-0192). Chapters 1, 2, 6, 7 and 11 are rewritten when they are.
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, 2026-12-22). Chapters 1, 6, 7 and 11 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -48,7 +48,7 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Lift tower segment | `bin_tower` | 1 | 6 | Three walls in a U, 120 mm wide, no floor, with a frame for the screen on its front |
 | End cap segment | `bin_cap` | 1 | 6 | Three walls in a U, no floor |
 | Top lift tower segment | `bin_tower_top` | 1 | 7 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
-| Top end cap segment | `bin_cap_top` | 1 | 7 | Like the end cap segment, with a socket at the back of its top edge |
+| Top end cap segment | `bin_cap_top` | 1 | 7 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
 | Assembly prop (P-011) | `bin_prop` | 1 | 7 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
 | Clip | `bin_clip` | 9 | 7 | A tiny tapered bow-tie the size of a fingertip |
 | Screen frame | `screen_frame` | 1 | not written | A frame for the 5-inch screen, screwed to the front of the lift tower segment |
@@ -106,7 +106,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 > OPEN: how the three 3 mm dowel pins (one 3 × 10, F-014; two 3 × 16, F-015) are pressed into the reach's steel flat, and the 2 mm roller axle (F-016) into the mast cap, and with what → `mech` (proposed in finding T-0115; pins named by T-0205)
 
 ### Cut the bought metal
-<!-- source: lanes/bom/findings/T-0205.md (C-1078: cut by hand); release/bom/bom.csv rows S-020, S-023, S-071; lengths from cad: track_rail_pieces() and the 236 mm mast in cad/parts/bin_shell.py and cad/tests/test_assembly.py, LENGTH in cad/bought/t8_screw.py, shim() in cad/parts/beam_root.py -->
+<!-- source: lanes/bom/findings/T-0205.md (C-1078: cut by hand); release/bom/bom.csv rows S-020, S-023, S-071; lengths from cad: track_rail_pieces(), top_rail_pieces() and the 236 mm mast in cad/parts/bin_shell.py and cad/tests/test_assembly.py, LENGTH in cad/bought/t8_screw.py, shim() in cad/parts/beam_root.py -->
 
 Seven pieces are cut by hand before the chapters start. Mark each length from a square end, cut it in the mitre box,
 and file the burr off. The lengths are the drawing's `[derived from CAD: the files in the source comment]`:
@@ -114,7 +114,7 @@ and file the burr off. The lengths are the drawing's `[derived from CAD: the fil
 | Piece | Cut from | Length | Tools | Used in |
 | --- | --- | --- | --- | --- |
 | Track rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 2 |
-| Top guide rail, starter piece | S-023, bar 1 | 543 mm (the drawing still has one 800 mm rail; T-0252 cuts it in two) | hacksaw, mitre box, file | chapter 11 |
+| Top guide rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 11 |
 | Mast | S-023, bar 1 | 236 mm | hacksaw, mitre box, file | chapter 4 |
 | Track rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 2 |
 | Top guide rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 11 |
@@ -124,7 +124,7 @@ and file the burr off. The lengths are the drawing's `[derived from CAD: the fil
 Bar 1 gives 543 + 543 + 236 = 1,322 mm of its 1,500, bar 2 gives 216 + 216 = 432 mm `[derived: the lengths above]`;
 the rest, less the saw cuts, is spare.
 
-> OPEN: how close to length and how square a rail piece must be, and how the builder checks it with the steel ruler: the drawing leaves 2.0 mm at the end cap for the top rail, and the track pieces end flush with the columns' faces with no stated play → T-0252, `mech` (proposed in finding T-0257)
+> OPEN: how square a rail piece must be cut, and how the builder checks it with the steel ruler. Decided for its length: 1.5 mm too long or too short only moves the next joint by as much, inside the 12 mm that the joint's rib reaches past the seam `[derived: ADR-0027 section 2]`; nothing stands at the top guide rail's right-hand end. Where two top pieces meet, the gap must be 1 mm or less for the roller that runs under them `[derived: ADR-0027 section 2]` → `mech` (proposed in finding T-0257)
 
 > OPEN: the mast's cut: how close to 236 mm, and which end is cut (the cap is pressed onto its top) → `mech` (proposed in finding T-0257)
 
@@ -335,13 +335,13 @@ Do steps 7.1 to 7.4 twice more for the two other bins, each on a lower bin that 
 - **Parts:** 1 × top end cap segment (`bin_cap_top`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
-- **Way round:** As in step 7.5.
+- **Way round:** Open side toward the bins, grooved edge down, the two small blocks at the top.
 - **Do:** On top of the end cap segment, stand the top segment so its grooves drop over the tongues.
-- **Check:** The two segments make one flat outer wall, with a socket at the back of the top edge.
+- **Check:** The two segments make one flat outer wall. The top edge carries no socket: the top guide rail does not reach into the end cap.
 - **If not:** Turn it over, as in step 6.2.
 
 **Chapter check.** The front and both ends are closed to the full height; the back and the top are open. No upper
-bin moves when you press down on its back edge. Seen from the front, the two sockets stand at the same height.
+bin moves when you press down on its back edge. One socket stands open toward the sky, at the back of the lift tower.
 
 ## 8. Photo station: camera and lights
 <!-- source: ADR-0013, docs/ARCHITECTURE.md section 3. Position decided (7 over 1 by column), heights not (T-0088) -->
@@ -363,29 +363,35 @@ bin moves when you press down on its back edge. Seen from the front, the two soc
 > OPEN: the joins. Every join between a part's run and the short pre-crimped lead at the board (S-055) is a lever connector: WAGO 221-412 (S-058) for two wires, 23 of them always and up to 33, and 221-413 (S-060) for three, two of them, where the light regulator's output meets the two strip clips (`W09`) `[derived: ADR-0019 section 3's count]`. A lead thinner than 24 AWG is stripped twice the length and folded back before it goes in. A join sits only where the wire is clamped on both sides; none rides in a cable chain. The steps are not written → `docs` (proposed in finding T-0257)
 
 ## 11. Window panes, top guide rail, lids and back covers
-<!-- source: ADR-0016 Amendment 2, B3 steps 4 and 5; finding T-0147 "How it goes together"; ADR-0018 and finding T-0124 (covers on magnets); piece bin_window -->
+<!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket) and T-0296 (the order: whole rail lowered at once); ADR-0016 Amendment 2, B3 steps 4 and 5; finding T-0147 "How it goes together"; ADR-0018 and finding T-0124 (covers on magnets); piece bin_window -->
 
-Parts for this chapter: 5 window panes, 12 rail keepers, glue, 1 top guide rail, 1 first lid, 2 lids, 1 lift tower
-lid, 1 end cap lid, 1 first back cover, 2 back covers. Tools: steel ruler.
+Parts for this chapter: 5 window panes, 12 rail keepers, glue, 2 top guide rail pieces (543 and 216 mm), 3 joint
+frames, 1 first lid, 2 lids, 1 lift tower lid, 1 end cap lid, 1 first back cover, 2 back covers. Tools: steel ruler.
 
 The covers lift off: lids straight up, back covers by tipping back about their foot (ADR-0018). Magnets hold them;
 grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a lid
 `[derived from assumed: ADR-0018 Amendment 2, finding T-0188]`.
 
-> OPEN: the three joint frames (`bin_frame`) go on before the lids and back covers: each frame's tab goes down the slots in the two top bins at its column's right edge, and the lids and back covers lie between the frames (T-0251). The steps, and the top rail's place on the frames' ribs, wait for the top rail pieces → T-0252, then `docs` (proposed in finding T-0257)
+The top guide rail is two pieces, one for the first two columns and one for the third. They hang from the three joint
+frames: a rib under the back of each frame snaps into the rail's top slot, and the second frame's rib stands in both
+pieces and keeps their ends in line. You put rail and frames together on a table edge and lower them onto the wall as
+one. Where the pieces meet, the step is 0.2 mm or less, and the lift tower's socket leaves the rail 0.5 mm of room in
+front and behind `[assumed: ADR-0027 section 2 and finding T-0252; B-006 measures the step]`.
+
+> OPEN: the three sensors in the rail's back slot, one for each back cover (two in the long piece, one in the short one): the piece that holds them is not drawn, and when they and their wires go in is not decided → T-0308, then `docs` (proposed in finding T-0296)
 
 > OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
 
 > OPEN: the 32 magnets in the lids, back covers, keepers and top segments: which of each pair goes in first, and the tape trick that sets the second one the right way round (ADR-0018) for each piece → `docs`, after T-0188 settles the lids (proposed in finding T-0115)
 
-### Step 11.1 · Slide six keepers into one slot of the rail
+### Step 11.1 · Slide six keepers into one slot of the two rail pieces
 
-- **Parts:** 6 × rail keeper with its magnet in (`bin_keeper`, P- not allocated)
+- **Parts:** 1 × starter piece of the top guide rail (543 mm of S-023), 1 × add-on piece of the top guide rail (216 mm of S-023), 6 × rail keeper with its magnet in (`bin_keeper`, P- not allocated)
 - **Tools:** steel ruler
 - **Picture:** required (keeper in the slot; magnet hole facing out of the slot) — `img/A-11.1.png`, not rendered yet
-- **Way round:** Magnet facing the slot's opening. The end you slide them in from is now the rail's tower end.
-- **Do:** From the tower end of the top guide rail, slide six keepers into one slot, each to its distance in the Check.
-- **Check:** Measured from the tower end to the middle of each keeper: 133, 305, 349, 521, 565 and 737 mm `[derived: finding T-0147, 111 + 216 × column + 22 or 194]`.
+- **Way round:** Magnet facing the slot's opening. The end you slide them in from is now that piece's left end.
+- **Do:** From the left end of each piece, slide keepers into one slot, four in the long piece and two in the short one.
+- **Check:** From the left end to the middle of each keeper: 133, 305, 349 and 521 mm on the long piece, 22 and 194 mm on the short one `[derived from CAD: demo/cad_positions.json, "keeper_top00" to "keeper_top21"]`.
 - **If not:** A keeper that will not slide is turned the wrong way in the slot. Slide it out and turn it over.
 
 ### Step 11.2 · Slide six keepers into the slot beside it
@@ -393,50 +399,81 @@ grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a 
 - **Parts:** 6 × rail keeper with its magnet in (`bin_keeper`, P- not allocated)
 - **Tools:** steel ruler
 - **Picture:** none needed
-- **Way round:** As in step 11.1, in the slot at a right angle to the first one. That slot faces the back.
-- **Do:** From the same tower end, slide six keepers into the slot next to the first one, each to its distance in the Check.
-- **Check:** Measured from the tower end: 147, 291, 363, 507, 579 and 723 mm `[derived: finding T-0147, 111 + 216 × column + 36 or 180]`. Two slots are now full and two are empty.
+- **Way round:** As in step 11.1, in the slot that faces the back when the first slot faces up and the left end is at your left.
+- **Do:** From the same left ends, slide keepers into the back slot, four in the long piece and two in the short one.
+- **Check:** From the left end: 147, 291, 363 and 507 mm on the long piece, 36 and 180 mm on the short one `[derived from CAD: demo/cad_positions.json, "keeper_back00" to "keeper_back21"]`. On each piece two slots now hold keepers and two are empty.
 - **If not:** As in step 11.1.
 
 ### Step 11.3 · Glue each of the twelve keepers where it stands
 
-- **Parts:** glue (cyanoacrylate or epoxy, S- not allocated)
+- **Parts:** instant adhesive gel (S-073)
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** At each keeper, put one drop of glue where the keeper meets the inside of the slot's lip.
 - **Check:** Once the glue has set, no keeper moves when you push it along the slot with a finger.
 - **If not:** Slide a loose one back to its distance and glue it again.
 
-### Step 11.4 · Lower the top guide rail into its two sockets
+### Step 11.4 · Press two joint frames onto the long rail piece
 
-- **Parts:** 1 × top guide rail (2020 V-slot cut from S-023, 800 mm as drawn today)
+- **Parts:** 2 × joint frame (`bin_frame`, P- not allocated)
+- **Tools:** steel ruler
+- **Picture:** required (rail along the table edge, posts hanging down behind it, the second frame half over the rail's end) — `img/A-11.4.png`, not rendered yet
+- **Way round:** Rail along the table's back edge, top keepers up, back keepers facing off the table, left end at your left. Each frame's post hangs down behind the edge.
+- **Do:** At 317 and 533 mm from the rail's left end, press a frame's rib down into the top slot until it clicks.
+- **Check:** The distances are to each frame's left edge `[derived from CAD: demo/cad_positions.json, "frame0", "frame1" and "top_guide_rail"]`. The second frame's middle is over the rail's right end. Lift a frame: the rail comes with it.
+- **If not:** If a frame does not click, look for strings of plastic in the slot or on the rib. If it sits at the wrong distance, slide it along the rail.
+
+### Step 11.5 · Press the third joint frame onto the short rail piece
+
+- **Parts:** 1 × joint frame (`bin_frame`, P- not allocated)
+- **Tools:** steel ruler
+- **Picture:** none needed
+- **Way round:** As in step 11.4.
+- **Do:** At 206 mm from the short piece's left end, press the frame's rib down into the top slot until it clicks.
+- **Check:** The distance is to the frame's left edge `[derived from CAD: demo/cad_positions.json, "frame2" and "top_guide_rail_2"]`. The frame's middle is over the rail's right end. Lift the frame: the rail comes with it.
+- **If not:** As in step 11.4.
+
+### Step 11.6 · Press the short rail piece up into the second frame
+
+- **Parts:** none
 - **Tools:** none
-- **Picture:** required (keepers up and to the back; the empty bottom slot takes the roller on the mast) — `img/A-11.4.png`, not rendered yet
-- **Way round:** Top keepers facing up, back keepers facing the back, the tower end at the left, an empty slot underneath.
-- **Do:** Above the two sockets on the top segments, lower the rail straight down until both snaps click.
-- **Check:** Both rail ends lie on their sockets' ledges. Pulled gently upward, the rail does not come out.
-- **If not:** `OPEN`: what the builder does if the roller on the mast top does not enter the bottom slot; the rail in two pieces changes this step → T-0252
+- **Picture:** required (the two rail ends meeting under the second frame's rib) — `img/A-11.6.png`, not rendered yet
+- **Way round:** The short piece at the right of the long one, its keepers up and to the back like the long one's.
+- **Warning:** One snap holds both rail ends. Until step 11.7 is done, never lift the rail by one end: hold both pieces.
+- **Do:** Under the free half of the second frame, press the short piece's left end up onto the rib until it clicks.
+- **Check:** The two ends touch. A fingernail drawn along the underside, across the joint, does not catch.
+- **If not:** If there is a gap, push the two pieces together along the slot. If your nail catches, look for a burr on either cut end and file it off.
 
-### Step 11.5 · Push the rail toward the lift tower until it stops
+### Step 11.7 · Lower the rail and its three frames onto the wall
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (left end over the socket, three posts behind the bins, tabs over their slots) — `img/A-11.7.png`, not rendered yet
+- **Way round:** One hand on each rail piece, the empty slot underneath, the posts at the back, the left end over the lift tower's socket.
+- **Do:** Above the wall, lower the rail and frames straight down until the frames' tabs drop into their slots and the socket clicks.
+- **Check:** Each frame lies flat on the bins' fronts, its post stands on the bases' back walls, and the rail does not lift out of the socket.
+- **If not:** A frame that stands high has a tab beside its slot: slide it a little along the rail. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
+
+### Step 11.8 · Push the rail toward the lift tower until it stops
 
 - **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** At the end cap end, push the rail along its length toward the lift tower until it meets the stop.
-- **Check:** At the end cap end a small gap shows between the rail's end and that socket's stop `[derived from assumed: 2.0 mm, ADR-0016 Amendment 2, B3]`.
-- **If not:** If there is no gap at the end cap, the rail is too long for the wall. Lift it out and check its length against the parts list.
+- **Do:** At the end cap, push the rail's right end along its length toward the lift tower until it stops.
+- **Check:** At the lift tower the rail's end touches the socket's stop. Under the second frame the two pieces still touch.
+- **If not:** If a gap stays under the second frame, push the short piece alone. If the long piece will not reach the stop, look for plastic strings in the socket.
 
-### Step 11.6 · Lower a lid onto each of the three bin columns
+### Step 11.9 · Lower a lid onto each of the three bin columns
 
 - **Parts:** 1 × first lid (`bin_lid_first`, P- not allocated), 2 × lid (`bin_lid`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-11.6.png`, not rendered yet
+- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-11.9.png`, not rendered yet
 - **Way round:** Rib underneath, at the back. The first lid, the longer one, goes over the column next to the lift tower.
-- **Do:** Over each bin column, lower a lid straight down so its rib drops into the rail's top slot.
+- **Do:** Over each bin column, lower a lid straight down between the joint frames so its rib drops into the rail's top slot.
 - **Check:** Each lid lies flat on the bin's front and on the rail, and the magnets pull it down over the last few millimetres.
 - **If not:** A lid that rocks has its rib outside the slot. Lift it straight up and lower it again.
 
-### Step 11.7 · Lower the lift tower lid onto the lift tower
+### Step 11.10 · Lower the lift tower lid onto the lift tower
 
 - **Parts:** 1 × lift tower lid (`bin_tower_lid`, P- not allocated)
 - **Tools:** none
@@ -445,20 +482,20 @@ grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a 
 - **Check:** The lid lies flat and the magnets pull it down.
 - **If not:** Turn it end for end: the magnets only meet one way.
 
-### Step 11.8 · Lower the end cap lid onto the end cap
+### Step 11.11 · Lower the end cap lid onto the end cap
 
 - **Parts:** 1 × end cap lid (`bin_cap_lid`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Over the top end cap segment, lower the end cap lid straight down onto its three walls.
 - **Check:** The lid lies flat and the magnets pull it down.
-- **If not:** Turn it end for end, as in step 11.7.
+- **If not:** Turn it end for end, as in step 11.10.
 
-### Step 11.9 · Stand a back cover behind each bin column
+### Step 11.12 · Stand a back cover behind each bin column
 
 - **Parts:** 1 × first back cover (`bin_back_first`, P- not allocated), 2 × back cover (`bin_back`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-11.9.png`, not rendered yet
+- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-11.12.png`, not rendered yet
 - **Way round:** Bosses at the top, facing the machine. The first back cover, the wider one, goes behind the column next to the lift tower.
 - **Do:** Behind each bin column, set the cover's foot on the base's two rear tongues and tip its top in against the rail.
 - **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
