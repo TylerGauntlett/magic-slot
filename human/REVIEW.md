@@ -283,6 +283,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1468** | How far a cover must lift before the machine is said to notice (T-0283) | 15 mm: the old 14 plus the magnets it left out, resting on an assumed actuator magnet, with the other reading printed beside it | 19 mm, which covers both readings but asks less of the bench test; or keep 14 and require each cover's two holding magnets glued the same way up | One constant in `cover_sensor.py` and two figures in ICD-02; the bench measurement replaces it either way |
+| **C-1469** | Where the document check runs (T-0283) | Its own workflow, about a minute | A step of `cad`, so an edit of ICD-02 rebuilds every part | Move three lines between workflow files |
+| **C-1470** | The camera cable's stale 182 mm (T-0283) | Left to T-0289, which rewrites that text, and listed by name so it cannot be forgotten | Correct three figures here and leave section 5's route wrong around them | None |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
