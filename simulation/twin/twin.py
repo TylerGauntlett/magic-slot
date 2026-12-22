@@ -605,10 +605,18 @@ class Twin:
 
     def goto_pocket(self, pocket_id: int) -> None:
         """Travel to the travel height above a pocket's calibrated centre (nominal plus its SET_POCKET_OFFSET), by
-        way of the well when the pocket is on another level."""
+        way of the well when the pocket is on another level.
+
+        Refuses in machine.cfg `_GOTO`'s order (T-0279): `E_COVER_OPEN`; `E_NOT_HOMED`; an id outside 1 to 48 (bare
+        `E_UNKNOWN_POCKET`, even with the head down); `E_HEAD_DOWN`; an id past the wall. The photo station's two grid
+        positions are ids like any other to machine.cfg, so it goes there, and so does this: see `_goto_bare`."""
         self._command("goto_pocket")
         self._need_cover_closed()
-        self._need_ready_to_travel()
+        self._need_homed()
+        self._need_an_id(pocket_id)
+        self._need_head_up()
+        if pocket_id in self.layout.station:
+            return self._goto_bare(pocket_id)
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
             self._not_on_this_wall(pocket_id, self.offsets.get(pocket_id, (0.0, 0.0))[0])
@@ -621,6 +629,17 @@ class Twin:
         short = self.seam_shift_mm(pocket.xyz[0] + dx)         # less what the joints under the pinion's path took (T-0177),
         lag = self.backlash_lag_mm()                           # plus the backlash if it came moving left (none since T-0224)
         self.xy_error_mm = (self.rng.uniform(-e, e) + dx - mx - short + lag, self.rng.uniform(-e, e) + dy - my)
+
+    def _goto_bare(self, pocket_id: int) -> None:
+        """GOTO_POCKET to a grid position with no floor (the photo station or the camera bay under it), as machine.cfg
+        carries it out (T-0279): the cup over its centre plus its stored offset, `_CC.at` 2. It is not GOTO_STATION: no
+        picture is waited for, `at_station` stays False (so `visible_printing` reads nothing) and TOUCH is not refused
+        but finds no floor ("No trigger"). `at` is the grid id, which is no key of `pockets`."""
+        col, row, level = self.wall.position(pocket_id)
+        dx, dy = self.offsets.get(pocket_id, (0.0, 0.0))
+        self._travel(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + dx,
+                     P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM + dy, level, pocket_id)
+        self.at, self.at_station, self.over_pocket = pocket_id, False, True
 
     def goto_station(self) -> None:
         """Hold the cup over the photo station at the picture height (ADR-0013). The station is the grid position
@@ -645,7 +664,7 @@ class Twin:
         self._need_cover_closed()
         pocket = self.pockets.get(pocket_id)
         if pocket is None or not pocket.tray:
-            raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id} is not a tray")
+            raise MotionError("E_UNKNOWN_POCKET", "not a tray")
         if self.pump:
             raise MotionError("E_CARD_HELD")
         self._need_ready_to_travel()
@@ -855,8 +874,8 @@ class Twin:
             raise MotionError("E_NOT_AT_POCKET")      # at the station too (it has no floor): bare, as machine.cfg (T-0264)
         if not 1 <= samples <= P.TOUCH_SAMPLES_MAX:
             raise MotionError("E_BAD_PARAMETER", "SAMPLES")
-        pocket, lim = self.pockets[self.at], M.LIMITS
-        tz = self._tz(pocket.level)                       # with the level's SET_LEVEL_OFFSET (T-0131)
+        pocket, lim = self.pockets.get(self.at), M.LIMITS   # None over the station or the bay (`_goto_bare`): no floor
+        tz = self._tz(self.level)                         # with the level's SET_LEVEL_OFFSET (T-0131)
         lo = tz - lim.plunge - lim.touch_over             # the bound: this level's empty storage floor, less the overtravel
         z = self.z_mm
         again = z < tz - 0.01                              # the head is already down: measure only
@@ -874,6 +893,11 @@ class Twin:
             raise ValueError("Probe samples exceed samples_tolerance needs SAMPLES of 2 or more")
         if fault == TRIGGERED_PRIOR:                       # the switch reads pressed before the probe moves: nothing moves
             return self._probe_failed(TRIGGERED_PRIOR)
+        if pocket is None:                                 # nothing under the cup: the first probe runs to its bound (T-0279)
+            self.events.append(("no_trigger", self.at, ()))
+            self._charge("touch", M.find_s(start - lo))
+            self.down, self.depth_mm = True, round(tz - lo, 6)
+            return self._probe_failed(NO_TRIGGER)
         if start > z + 1e-9:                               # back off before a second touch
             self._charge("lift", M.lift_s(start - z))
         if self.down:
@@ -1037,7 +1061,7 @@ class Twin:
         cards, self.held = self.held, []
         uids = tuple(c.uid for c in cards)
         on_mouth, self._on_mouth, self.carry_offset_mm = self._on_mouth, False, 0.0
-        if self.at is None:                              # in the well or over the station (no floor): not in any pocket
+        if self.at not in self.pockets:                  # in the well or over the station or bay (no floor): not in any pocket
             self.lost.extend(cards)
             self.events.append(("dropped", None, uids))
         elif self.down and on_mouth:                     # let go while resting on a blocked mouth: it stays in the mouth
@@ -1139,11 +1163,11 @@ class Twin:
         for kind, seconds in M.travel_segments(here, to, carrying=self.pump, over=self.arrive_over_mm):
             self._charge(kind, seconds)
         for (x0, _, _), (x1, _, _) in zip(self.path, self.path[1:]):
-            if x1 != x0:
+            if abs(x1 - x0) > M.ARRIVE_EPS_MM:
                 self.x_dir = 1 if x1 > x0 else -1
         if self.pump:
             for (x0, y0, l0), (x1, y1, l1) in zip(self.path, self.path[1:]):
-                if x1 != x0 or l1 != l0:
+                if abs(x1 - x0) > M.ARRIVE_EPS_MM or l1 != l0:   # the firmware's "the track moves" (T-0263, T-0279)
                     self.carry_track_ys.append(max(y0, y1))
 
     def _need_tray(self, pocket_id: int) -> None:
@@ -1158,8 +1182,7 @@ class Twin:
         largest = P.Wall(P.COLUMNS_MAX, self.wall.numbering)
         if self.wall.numbering != "column":                       # the old by-row numbering: no firmware numbers so
             raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
-        if not 1 <= pocket_id <= largest.positions:
-            raise MotionError("E_UNKNOWN_POCKET")
+        self._need_an_id(pocket_id)
         col = largest.position(pocket_id)[0]
         self._need_on_the_wall(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + dx)
         raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))    # inside the counted wall yet not a pocket here: a twin
@@ -1171,9 +1194,20 @@ class Twin:
             raise MotionError("E_UNKNOWN_POCKET", "beyond the measured wall" if self._wall_columns
                               else "beyond the starter: the wall is not measured, MEASURE_WALL first")
 
+    def _need_an_id(self, pocket_id: int) -> None:
+        """machine.cfg's first look at an id (`_GOTO`, `CAL_TOUCH`): outside 1 to 48 it is no pocket of any wall. Bare."""
+        if not 1 <= pocket_id <= P.COLUMNS_MAX * P.POSITIONS_PER_COLUMN:
+            raise MotionError("E_UNKNOWN_POCKET")
+
     def _need_ready_to_travel(self) -> None:
+        self._need_homed()
+        self._need_head_up()
+
+    def _need_homed(self) -> None:
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
+
+    def _need_head_up(self) -> None:
         if self.down and not self.cal_down:              # after a CAL_TOUCH the travel rises by itself (machine.cfg `at` 4)
             raise MotionError("E_HEAD_DOWN")          # LIFT before travelling; bare, as machine.cfg (T-0264)
 
