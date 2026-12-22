@@ -3,13 +3,13 @@ id: T-0307
 title: Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/cad.yml, lanes/qa/findings/T-0307.md]
-claimed_by:
+claimed_by: R-20261222-0540-worker-T-0307
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] The finding has a table of the last ten or more `cad / build` runs on `main` and pull requests: total and per-step minutes, read from the Actions API `[measured: run ids]`, and says whether 24 min was one slow runner or a trend, and which step grew.
-- [ ] `timeout-minutes` is raised to a figure with stated headroom over the slowest run seen, with the reason in the comment beside it; if one step can be cached or skipped without weakening a check (say why it does not), do that too.
-- [ ] `python3 lanes/sys/check_trigger_paths.py` and `board` pass; no required check is removed or made to pass when it should fail.
-- [ ] Finding written with Impacts (cad, demo, sys), Proposed next tasks and Judgment calls.
+- [x] The finding has a table of the last ten or more `cad / build` runs on `main` and pull requests: total and per-step minutes, read from the Actions API `[measured: run ids]`, and says whether 24 min was one slow runner or a trend, and which step grew.
+- [x] `timeout-minutes` is raised to a figure with stated headroom over the slowest run seen, with the reason in the comment beside it; if one step can be cached or skipped without weakening a check (say why it does not), do that too.
+- [x] `python3 lanes/sys/check_trigger_paths.py` and `board` pass; no required check is removed or made to pass when it should fail.
+- [x] Finding written with Impacts (cad, demo, sys), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
