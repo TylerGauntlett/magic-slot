@@ -237,7 +237,7 @@ measured. A whole-pile powered eject would need a constant-force spring and a so
 Replaced 2026-12-05 (T-0126). The two lookups this section said were skipped have been made: see
 `lanes/bom/findings/T-0077.md` (rail lengths and prices, the tube's rated bend radius, the 2020 section, wheel,
 pulley, coupler, motor and switch sizes, all with sources) and Amendment 2, part B4, which takes them into the design.
-What is still `[assumed]` after that finding: the slot lip's thickness and shape, the T8 nut's flange, and every
+What is still `[assumed]` after that finding: the slot lip's thickness and shape, the T8 nut's flange (read since: C8), and every
 figure in this ADR that no page states (loop radii, masses, PLA properties).
 
 ## Amendment 1 (2026-12-05, T-0093): what carries an upper level, the top guide rail, and the drawn shell
@@ -485,6 +485,8 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 > **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
 > cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
+> **Lift nut chosen 2026-12-22 (T-0290): see C8 after C7.**
+>
 > **Completed 2026-12-13 (T-0246): see C7 after C6** (the motor mount's joint and plate, the heads near edges, what
 > carries the lift motor, how the bridge holds the bought cart plate, the mast's stiffness on the foot).
 
@@ -826,6 +828,36 @@ envelopes; import the constants from `section_check.py` (`MOUNT_T`, `MOUNT_X1`, 
 `RIB_Y`, `WEB_TOP`, `SHELF_T`, `BR_TONGUE`, `BR_SCREWS`). Of `bom`: M2.5 × 10 countersunk ×2 and nuts ×2 for the flange;
 M2.5 socket heads ×2 and countersunk ×2 for the motor; M3 × 12 ISO 10642 ×2 and nuts ×2 for the bridge; M3 socket heads
 ×4 for the lift motor (C6's M3 lap screws go).
+
+### C8. The lift nut: a plain flange nut, seated down in its arm (2026-12-22, T-0290)
+
+**The lift runs on a plain brass T8 × 8 flange nut, not a spring-loaded one** (ADR-0003 named an anti-backlash nut, S-021).
+Rows in `section_check.py` block "T-0290", calls in `lanes/mech/findings/T-0290.md`. Frames as C6: x from the mast, z from b.
+
+*Why.* The arm rides 141.6 mm between a pocket's bare floor and travel height, and 1.20 mm more at homing. Between the coupler's top
+(z 9.0) and the tower socket's ledge (z 178) that leaves **26.2 mm** for the nut, gaps included. A spring-loaded nut with
+this flange is **27 mm** long `[verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico-Anti-Backlash, 2026-12-22]`.
+It fits no way up, even with the socket's gusset cut away. A plain nut is 15 mm
+`[verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22]`, and 10 of them go inside the arm.
+
+| Item | Value |
+| --- | --- |
+| Nut | Flange 22 × 3.5, barrel 10.2 × 10 from the flange, four holes on 16 mm `[verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22]`; short end 1.5 `[derived]`. Buy **Pololu 2688**, M3 threads in the flange `[verified: https://www.pololu.com/product/2688, 2026-12-22]`; that its outline is this one is `[assumed]` until B-002 has it in hand (its drawing is an image) |
+| Seat | Flange on the arm's top (b − 18), barrel **down** in a 10.6 mm hole. The arm stays where it is drawn, b − 30 to b − 18 |
+| Gap at the top | **2.55 mm** at the end of homing with the cart at x −40: the flange's edge under the socket's printing gusset (z 172.35 there) |
+| Gap at the bottom | **2.50 mm**, arm to coupler, cup on a bare pocket floor |
+| Screws | 4 × M3 × 10 (F-003) **up** from the arm's underside into the flange, heads in 5.2 mm deep counterbores: 6.8 mm of print, 3.2 mm of thread |
+| Any other nut | Fits if it stands no more than **4.0 mm** over the arm's top at the flange's edge and **9.7 mm** at the barrel, and reaches no more than **12.5 mm** down |
+
+*What replaces the spring.* The carriage's own weight holds the nut on one flank. The parts whose mass is read come to 3.7 N; at
+full downward acceleration, with 1.0 N of drag `[assumed]` and the cup pushing up 1.5 N `[assumed]`, 1.1 N is left. Over 2.1 N of
+drag the nut would float while the cup touches, and its play would show. B-002 step 37 measures that play, limit 0.23 mm (TH-H7), and
+is read on this nut. The spring's friction also goes, so B-002's check that the unpowered carriage does not sink matters more.
+
+*What would break it.* A nut outside the limits above, more drag than that, or a longer coupler. **Remedy if TH-H7 fails:** weight on the
+lift plate first; a spring-loaded nut would need the lift motor lowered or a shorter one.
+
+*Asked of `cad`:* the nut's model and place, then the arm's hole and counterbores. *Of `bom`:* Pololu 2688 in S-021's place.
 
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 

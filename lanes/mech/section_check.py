@@ -16,6 +16,7 @@ Z up from the underside of the bottom bins (the top of the base module).
 import ast
 import importlib.util
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -2215,6 +2216,95 @@ for name, value, limit, verdict, note in rows[_rows_0286:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 print("T-0286 lift stall, the couple in the bridge's grip and the follower's load (N): " + "; ".join(f"{k} {c:.0f}, {f:.0f}" for k, (c, f) in STALLS.items())
       + f"; the follower's share by stiffness {foll_share:.2f}")
+
+# ---- T-0290: the lift nut in its room along the screw (ADR-0016 Amendment 3, C8) -----------------------------------------
+_rows_0290 = len(rows)
+# The nut: a plain brass T8 x 8 flange nut, no spring. Two sellers print the whole outline and two more its 15 mm; the nut
+# chosen (Pololu 2688) is that pattern with M3 threads in its flange, but its own drawing is an image no session could read.
+NUT_FL_D, NUT_FL_T = 22.0, 3.5  # mm flange [verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22]
+NUT_BODY_D, NUT_BODY_L = 10.2, 10.0   # mm barrel, and its length from the flange [verified: same]
+NUT_L = 15.0                    # mm overall [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22]
+NUT_STUB = NUT_L - NUT_FL_T - NUT_BODY_L                            # 1.5: the barrel's short end, on the flange's other side [derived]
+NUT_PCD = 16.0                  # mm its four holes' circle [verified: hta3d page above]
+AB_NUT_L = 27.0                 # mm a spring-loaded T8 x 8 nut with the same flange, overall [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico-Anti-Backlash,
+                                # 2026-12-22]; S-021's own length is in a drawing nobody could read, and cad draws it 25 [assumed]
+ARM_Z = (-30.0, -18.0)          # mm the nut arm, from b [cad: retriever_envelope.py NUT_BELOW, NUT_ARM_T]
+COUPLER_TOP = LM_FACE_Z + 25.0                                      # 9.0: S-025 is 25 mm long [verified: cad/bought/coupler_5x8.py], standing on the motor's face
+SOCK_GUSSET = 16.0              # mm [cad: bin_shell.py GUSSET] the tower socket's printing gusset: 45 degrees under the ledge from the outer wall (x -117)
+X_FAR = -40.0                   # mm the cart's furthest toward the tower, while homing [ADR-0016 C7: "x -40 to 619.5"]; the well is -37
+for _name, _want in (("retriever_envelope.py", {"NUT_BELOW": -ARM_Z[0], "NUT_ARM_T": ARM_Z[1] - ARM_Z[0], "COUPLER_L": 25.0}), ("bin_shell.py", {"GUSSET": SOCK_GUSSET})):
+    _src = (Path(__file__).resolve().parents[2] / "cad" / "parts" / _name).read_text()
+    for _k, _v in _want.items():
+        _m = re.search(rf"^{_k} = ([\d.]+)", _src, re.M)
+        _got = float(_m.group(1)) if _m else -1.0
+        check(f"T-0290 {_k} as {_name} has it (mm)", _got, _v, abs(_got - _v) < 1e-9, "the rows below stand on it")
+_cfg = (Path(__file__).resolve().parents[2] / "simulation/klipper/config/machine.cfg").read_text()
+_c = LT.H.worst_corner()
+home_over = (float(re.search(r"^variable_trip:\s*([\d.]+)", _cfg, re.M).group(1))       # the lift homes this far over travel height: trip and
+             + LT.H.stop_distance(LT.H.SPEEDS["first approach"], _c["mode_hz"], _c["rotor_steps"])["total"])   # stop, as collide.py takes it
+b_low = POCKET_FLOOR + P.CARD_THICKNESS_MM + P.HEAD_DROP_MM - 1.5   # 41.8: the cup on a pocket's last card, switch tripped
+b_empty = b_low - P.CARD_THICKNESS_MM                               # 41.5: the cup on a pocket's bare floor
+b_high = (P.BLOCKS_HIGH - 1) * P.PITCH_Z_MM + P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + P.CARD_THICKNESS_MM + P.HEAD_DROP_MM + home_over   # 184.3
+
+
+def over_nut(r, x_cart=X_FAR):
+    """Underside of the top rail's tower socket over a thing of radius r on the screw: the ledge, or the gusset where it reaches."""
+    return SOCKET_Z0 - max(0.0, SOCK_GUSSET - max(0.0, x_cart + LM_AXIS[0] - r - wall_x0))
+
+
+def nut_gaps(above, below):
+    """(gap over the nut at the top of homing, gap under it at the lowest pick). `above`: (radius, height over the arm's top) of each
+    step; `below`: how far it reaches down from the arm's top."""
+    return (min(over_nut(r) - (b_high + ARM_Z[1] + h) for r, h in above),
+            b_empty + min(ARM_Z[0], ARM_Z[1] - below) - COUPLER_TOP)
+
+
+g_top, g_bot = nut_gaps([(NUT_FL_D / 2, NUT_FL_T), (NUT_BODY_D / 2, NUT_FL_T + NUT_STUB)], NUT_BODY_L)
+check("T-0290 lift nut, flange on the arm's top, barrel down in it: to the socket over it, homing's overshoot in (mm)", g_top, GAP, g_top >= GAP,
+      f"lift {home_over:.2f} over travel height, cart at x {X_FAR:.0f}; the flange's edge is under the printing gusset (z {over_nut(NUT_FL_D / 2):.2f}), the stub under the ledge ({SOCKET_Z0:.0f})")
+check("T-0290 lift nut and its arm: to the coupler under them, cup on a bare pocket floor (mm)", g_bot, GAP, g_bot >= GAP, f"coupler's top z {COUPLER_TOP:.1f}; the barrel ends inside the arm")
+nut_room = [over_nut(NUT_FL_D / 2) - GAP - (b_high + ARM_Z[1]), over_nut(NUT_BODY_D / 2) - GAP - (b_high + ARM_Z[1]), b_empty + ARM_Z[1] - GAP - COUPLER_TOP]
+check("T-0290 barrel inside the arm (mm of arm under its end)", ARM_Z[1] - ARM_Z[0] - NUT_BODY_L, 1.0, ARM_Z[1] - ARM_Z[0] - NUT_BODY_L >= 1.0)
+# the spring-loaded nut, every way up: flange on the arm's top or let into its underside, body up or down
+ab_ways = {"flange on the arm, body down": nut_gaps([(NUT_FL_D / 2, NUT_FL_T)], AB_NUT_L - NUT_FL_T),
+           "flange on the arm, body up": nut_gaps([(NUT_FL_D / 2, NUT_FL_T), (NUT_BODY_D / 2, AB_NUT_L)], 0.0),
+           "flange let into the arm's underside, body up": nut_gaps([(NUT_BODY_D / 2, AB_NUT_L - (ARM_Z[1] - ARM_Z[0]))], 0.0)}
+ab_best = max(ab_ways, key=lambda k: min(ab_ways[k]))
+check(f"T-0290 a spring-loaded nut ({AB_NUT_L:.0f} mm), the best way up ({ab_best}): smaller end gap (mm)", min(ab_ways[ab_best]), GAP, min(ab_ways[ab_best]) < GAP,
+      "does NOT fit: " + "; ".join(f"{k} {a:.1f} over, {b:.1f} under" for k, (a, b) in ab_ways.items()) + ". Reason for the plain nut")
+room_all = over_nut(NUT_BODY_D / 2) - COUPLER_TOP - (b_high - b_empty)
+check("T-0290 the same with the arm placed anywhere: room between ledge and coupler less the travel, less the nut (mm)", room_all - AB_NUT_L, 2 * GAP, room_all - AB_NUT_L < 2 * GAP,
+      f"does NOT fit: {room_all:.2f} mm of room at the barrel's radius even with the gusset out of the way")
+
+# What the plain nut gives up is the spring. The carriage's weight does its work: it keeps the nut on one flank of the thread
+# as long as nothing pushes up harder. Only parts whose mass is read are counted; the plate, wheels, block and motor mount add to it.
+lift_n = (R11_KG + flat_kg + RG_RAIL_G_MM * RG_RAIL_L / 1000 + RG_BLOCK_KG + HEAD_DRAWN_KG) * g
+LIFT_DRAG_N = 1.0               # N [assumed] four V-wheels and the umbilical, resisting the carriage's own weight on the way down
+z_acc = float(re.search(r"^max_z_accel:\s*([\d.]+)", _cfg, re.M).group(1)) / 1000      # m/s2
+seat_travel = lift_n * (1 - z_acc / g) - LIFT_DRAG_N
+check("T-0290 plain nut: weight left on its flank, going down at full acceleration (N)", seat_travel, 0.0, seat_travel > 0.0,
+      f"{lift_n:.2f} N counted, drag {LIFT_DRAG_N} [assumed]: it floats, and its play shows, over {lift_n * (1 - z_acc / g):.1f} N of drag. B-002 step 37 measures it")
+check("T-0290 plain nut: the same while the cup touches (N)", seat_travel - TOUCH_N, 0.0, seat_travel - TOUCH_N > 0.0, f"touch {TOUCH_N} N [assumed]; the count of a stack rests on this one")
+
+# The nut on the arm: 4 x M3 x 10 (F-003) up through the arm into the flange's M3 threads, heads sunk in the arm's underside
+NUT_SCREW_L, NUT_CB = 10.0, 5.2 # mm; counterbore from the underside [assumed design values]
+nut_grip = ARM_Z[1] - ARM_Z[0] - NUT_CB                             # 6.8 mm of print under the head
+nut_thread = NUT_SCREW_L - nut_grip                                 # 3.2 of the flange's 3.5
+check("T-0290 nut screws: thread in the 3.5 mm flange (mm)", nut_thread, 2.5, 2.5 <= nut_thread <= NUT_FL_T, "five turns or more, and the tip stays under the flange's top")
+check("T-0290 nut screws: heads under flush in the arm's underside (mm)", NUT_CB - 3.0, 0.5, NUT_CB - 3.0 >= 0.5, "3.0 mm heads (DIN 912)")
+NUT_HOLE = NUT_BODY_D + 0.4     # mm the barrel's hole in the arm [assumed design value]
+check("T-0290 nut screws: print between a screw's hole and the barrel's (mm)", (NUT_PCD - M3_CLEAR - NUT_HOLE) / 2, 2 * LINE_W, (NUT_PCD - M3_CLEAR - NUT_HOLE) / 2 >= 2 * LINE_W)
+check("T-0290 nut screws: a head beside the barrel (mm)", (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2, 0.0, (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2 >= 0.0, "neither moves; they need only not overlap")
+nut_x = head_pull_n(M3_SHCS_DK, M3_CLEAR) / (stall_n / 4)
+check("T-0290 nut screws at a lift stall with the head held down: heads' seats over their share (x)", nut_x, 3.0, nut_x >= 3.0, f"{stall_n:.0f} N on four; held up, the flange presses on the arm instead")
+arm_l, arm_w = LM_AXIS[0] - BRIDGE_X[0], LM_AXIS[1] + NUT_FL_D / 2 - LIFT_PLATE_Y0        # to the lift plate's edge; 18.5 wide in y
+arm_mpa = stall_n * abs(arm_l) / (arm_w * (ARM_Z[1] - ARM_Z[0]) ** 2 / 6)
+check("T-0290 nut arm, 12 mm: bending at its root at a lift stall (MPa)", arm_mpa, PRINT_MPA, arm_mpa <= PRINT_MPA, "why the arm is not thinned to make room")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0290:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"T-0290 any nut fits this arm that stands no more than {nut_room[0]:.1f} mm over its top at the flange, {nut_room[1]:.1f} at the barrel, and reaches no more than {nut_room[2]:.1f} down from it")
 
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
