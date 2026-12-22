@@ -3,13 +3,13 @@ id: T-0171
 title: Show the starter, a column being pushed on, the rails and rack meeting, and the count changing
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0192]
 needs: none
 outputs: [demo/, simulation/blueprint/, lanes/demo/RECORD.md, lanes/demo/findings/T-0171.md]
-claimed_by:
+claimed_by: R-20261222-0540-worker-T-0171
 ---
 
 ## Goal
