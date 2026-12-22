@@ -3,7 +3,7 @@ id: T-0299
 title: Pin the guide pages release in the install, write the one-minute wait into the firmware README, and zero wall_travel when a cover opens
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

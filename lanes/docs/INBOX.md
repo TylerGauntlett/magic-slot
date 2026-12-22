@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0187: `ASSEMBLY.md` and `STYLE.md` still list eight `bin_key` and the key step (T-0206) → see `lanes/cad/findings/T-0187.md`
 - from T-0108: text for SETUP chapter 6 on the card data (T-0207) → see `lanes/vision/findings/T-0108.md`
 - from T-0143: no second microSD card; flash the board with the Pi's card first (T-0207)
 - from T-0114: a new `[assumed]` under `release/` now fails CI; lower the baseline when you remove one → see `lanes/qa/findings/T-0114.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0294: ICD-06 names you as a consumer; → see `lanes/vision/findings/T-0294.md`
 - from T-0295: the setup step above; → see `lanes/app/findings/T-0295.md`
 - from T-0298: the manual's cover page can say what happens: the machine stops, keeps its card, asks "nothing moved" or "I touched cards", then checks every pocket that holds cards before it goes on. → see `lanes/app/findings/T-0298.md`
+- from T-0299: a guide edit reaches the Pi only through a new release and a new pin. → see `lanes/fw/findings/T-0299.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0087: the vacuum sensor driver would read a SparkFun SEN-16476 at 0x18 `[assumed]` → see `lanes/elec/findings/T-0087.md`
 - from T-0094: `test_pickplace.py` names scratch 20 and 21 (moved by T-0196); the tray's 1.8 mm rise is settled; `pickplace.py:40` docstring is stale; the planner can choose the scratch pocket by level (proposed) → see `lanes/mech/findings/T-0094.md`
 - from T-0122: no command, parameter or error changed; a carried travel is 0.63 s slower on average (Klipper's clock, 812 travels, worst 1.35 s) → see `lanes/fw/findings/T-0122.md`
 - from T-0139: ICD-05 section 3.6's 0.15 mm mismatch threshold closes index row 10; `test_icd05.py` holds the service to it → see `lanes/sys/findings/T-0139.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0293: after a lost variables file nothing is re-sent, and even a full calibration skips a level whose *dz* equals the record's. → see `lanes/fw/findings/T-0293.md`
 - from T-0294: section 5's "What the service must do" is the contract for the index and guide task: five duties, the tag worked out from `bulk_file` for `version.index`, a staging folder named none of the install's eight names, and the install's own thre… → see `lanes/vision/findings/T-0294.md`
 - from T-0298: ICD-04's "Open in this draft" still says the cover loop is not in the service model. → see `lanes/app/findings/T-0298.md`
+- from T-0299: after a normal install `~/card-catalog/guide/index.html` exists, so T-0324's help link has pages to serve. → see `lanes/fw/findings/T-0299.md`
