@@ -3,7 +3,7 @@ id: T-0314
 title: Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0279]

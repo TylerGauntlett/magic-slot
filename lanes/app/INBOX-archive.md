@@ -80,3 +80,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0176: the service has no park or calibration job and never sends `TOUCH SAMPLES` / `EXPECT`, so TH-H2's band has no service path; a hand-moved card's destination pocket stays wrong and unmarked until touched, so `/status` must not read "all trusted" as "verified" (proposed) → see `lanes/sim/findings/T-0176.md`
 - from T-0087: the vacuum sensor driver would read a SparkFun SEN-16476 at 0x18 `[assumed]` → see `lanes/elec/findings/T-0087.md`
 - from T-0094: `test_pickplace.py` names scratch 20 and 21 (moved by T-0196); the tray's 1.8 mm rise is settled; `pickplace.py:40` docstring is stale; the planner can choose the scratch pocket by level (proposed) → see `lanes/mech/findings/T-0094.md`
+- from T-0122: no command, parameter or error changed; a carried travel is 0.63 s slower on average (Klipper's clock, 812 travels, worst 1.35 s) → see `lanes/fw/findings/T-0122.md`
