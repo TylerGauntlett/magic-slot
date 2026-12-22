@@ -32,6 +32,7 @@ import motion
 RETAKE = "retake the calibration"      # ICD-06 section 1a, `frame`: what a CaptureError says when the picture's size changed
 CAMERA_KEYS = ("px_per_mm", "exposure_us", "gain", "lens_position")     # what the service sets the camera to
 LEVEL_KEY = "level_offset_mm"          # the station's level's travel height offset, from ICD-05 3.11: moves the card in the picture
+POSITION = 7                           # ICD-01 section 3: the photo station's grid position, on the top level
 WHY = ("not_taken", "unreadable", "picture_size", "settings")           # ICD-04 `CameraCalibration.why`
 
 

@@ -9,6 +9,7 @@ the camera bay below it, neither a pocket.
 """
 import asyncio
 import re
+import sys
 import types
 from collections import Counter
 from pathlib import Path
@@ -3830,6 +3831,219 @@ def test_every_fault_cause_the_service_ends_in_is_a_row_of_icd04_section_2c():
     used |= {motion.fault_cause(e("x", OSError())) for e in (motion.LinkError, motion.SensorError, motion.Cancelled)}
     assert {"shutdown", "stopped", "link_lost", "home_failed"} <= used
     assert used == listed, f"in the service only: {sorted(used - listed)}; in ICD-04 only: {sorted(listed - used)}"
+
+
+# ---- the camera's station calibration (ICD-06 section 1a, ICD-05 3.12; T-0295) ---------------------------------------
+# The real recognition code on the simulated camera (`simulation/camera`, `software/recognition`): numpy and OpenCV.
+
+SCALE = 0.3                      # of the sensor's 4608 x 2592 px: 9.5 px/mm, quick enough and still read
+
+
+@pytest.fixture(scope="module")
+def cards_on_camera():
+    """Eight stand-in cards: their pictures and the recognition index over them. The twin's printings are their ids."""
+    sys.path[:0] = [str(Path(__file__).resolve().parents[2] / p) for p in ("software/recognition", "simulation/camera")]
+    import recog
+    import synth
+    recs, specs = synth.make_collection(8, seed=23)
+    images = {r["id"]: synth.render(**specs[r["id"]]) for r in recs}
+    index = recog.Index([recog.record_from_scryfall(r) for r in recs],
+                        [recog.hash_card(synth.reference_image(images[r["id"]])) for r in recs])
+    return [r["id"] for r in recs], images, index
+
+
+def with_camera(cards_on_camera, folder, feed, db=None, twin=None):
+    """A machine whose camera is the simulated one, at ICD-06's placement tolerance. `m.set` is what the camera is set to."""
+    import camera
+    import station
+    ids, images, index = cards_on_camera
+    if twin is None:
+        twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT)
+        twin.load(INPUT, [ids[i] if isinstance(i, int) else i for i in feed])
+    level = camera.LEVELS["expected"].replace(shift_mm=1.45, height_mm=0.5, tilt_deg=0.3)
+    cam = camera.TwinCamera(twin, images.get, level, seed=5, scale=SCALE)
+    settings = {"px_per_mm": camera.F_PX * SCALE / camera.DISTANCE_MM, "exposure_us": 20000, "gain": 1.0, "lens_position": 9.0}
+    m = Machine(twin, db, station=station.Station(cam, index, lambda: settings, folder, use_ocr=False))
+    m.set = settings
+    return twin, m
+
+
+def empty_the_retrieved_tray(twin, m):
+    m.tray_opened(OUTPUT)
+    twin.pockets[OUTPUT].stack.clear()
+    m.tray_closed(OUTPUT)
+
+
+def refused(m, job):
+    """`job` is refused for want of a calibration before anything moves."""
+    before = m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0]
+    with pytest.raises(Stop) as stop:
+        job()
+    assert stop.value.kind == "camera_uncalibrated" and m.trace[-1] == ("IDLE", "refused_camera", "IDLE")
+    assert m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0] == before and m._inflight() is None
+    return True
+
+
+def test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards(cards_on_camera, tmp_path):
+    """The whole of it: refused without one, taken with five cards the catalog never hears of, kept across a restart."""
+    ids = cards_on_camera[0]
+    twin, m = with_camera(cards_on_camera, tmp_path, [6, 7, 0, 1, 2, 3, 4])
+    assert m.station.status() == {"calibrated": False, "why": "not_taken"}
+    assert refused(m, lambda: m.intake(A)) and len(twin.pockets[INPUT].stack) == 7
+    log = record(twin, ["goto_pocket", "goto_station", "lights"])
+    done = m.calibrate_camera("J1")
+    assert done["calibrated"] and m.calibration_error is None and m.state == "IDLE" and not twin.lit
+    assert log[:3] == [("goto_station",), ("lights", True), ("lights", False)]         # the empty station first
+    assert log[3:8] == [("goto_pocket", INPUT), ("goto_station",), ("lights", True), ("lights", False), ("goto_pocket", OUTPUT)]
+    assert sum(c == ("goto_station",) for c in log) == 1 + 5
+    assert len(twin.pockets[OUTPUT].stack) == 5 and len(twin.pockets[INPUT].stack) == 2
+    assert not m.db.execute("SELECT * FROM card").fetchall() and not m.db.execute("SELECT * FROM move_log").fetchall()
+    assert m._inflight() is None and m.suspect == set()
+    assert [f.name for f in tmp_path.iterdir()] == [m.db.execute("SELECT file FROM service_station_cal").fetchone()[0]]
+    empty_the_retrieved_tray(twin, m)
+    assert m.intake(A)["printing"] == ids[7]
+    _, m2 = with_camera(cards_on_camera, tmp_path, None, db=m.db, twin=twin)            # the service starts again
+    m2.intake(A)
+    assert twin.printings() == {A: [ids[7], ids[6]]} and catalog.diff(twin, m2.db) == {} and m2.suspect == set()
+    m2.transfer(A, B)                                             # a transfer passes no camera
+
+
+def test_a_changed_setting_or_a_damaged_file_asks_for_the_calibration_again(cards_on_camera, tmp_path):
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    for key in ("exposure_us", "gain", "lens_position", "px_per_mm"):
+        was, m.set[key] = m.set[key], m.set[key] * 1.1
+        assert m.station.status()["why"] == "settings" and m.station.status()["changed"] == [key]
+        assert refused(m, lambda: m.intake(A))
+        m.set[key] = was
+        assert m.station.status()["calibrated"]                   # set back: the calibration is of this state again
+    m._level_sent(1, 0.4)                                         # the station's level travels higher: the card moved in the picture
+    assert m.station.status()["changed"] == ["level_offset_mm"] and refused(m, lambda: m.reverify(A))
+    m._level_sent(1, 0.0)
+    m._level_sent(0, 0.4)                                         # the other level is none of the camera's business
+    assert m.station.status()["calibrated"]
+    path = next(tmp_path.iterdir())
+    data = path.read_bytes()
+    for damage in (lambda: path.write_bytes(data[:-100]), path.unlink):
+        damage()
+        _, again = with_camera(cards_on_camera, tmp_path, None, db=m.db, twin=twin)
+        assert again.station.status()["why"] == "unreadable" and refused(again, lambda: again.intake(A))
+
+
+def test_a_picture_that_no_longer_fits_the_calibration_is_a_sensor_fault_and_the_card_goes_to_reject(cards_on_camera, tmp_path):
+    """The camera's picture size changed: recog says "retake the calibration". The card is held in `FAULT`; when a person
+    answers it is set down on the reject tray unread, not photographed into the same fault for ever."""
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 6, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    empty_the_retrieved_tray(twin, m)
+    m.station.camera.scale = SCALE / 2
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "sensor_failed" and not twin.lit
+    assert len(twin.held) == 1 and m._inflight()["phase"] == "carrying"
+    assert m.station.status()["why"] == "picture_size"
+    result = m.fault_cleared()
+    assert ("CARRY", "unread", "TO_DST") in m.trace and m.state == "IDLE"
+    assert result["dst"] == REJECT and result["printing"] is None and set(catalog.diff(twin, m.db)) == {REJECT}   # no name
+    m.station.camera.scale = SCALE                                # even set back: the row says so until one is taken
+    assert refused(m, lambda: m.intake(A))
+    twin.load(INPUT, [cards_on_camera[0][i] for i in range(5)])
+    m.tray_opened(INPUT)
+    m.tray_closed(INPUT)
+    assert m.calibrate_camera()["calibrated"] and m.intake(A)["dst"] == A
+
+
+def test_a_camera_calibration_that_does_not_finish_keeps_the_earlier_one_and_says_why(cards_on_camera, tmp_path):
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 0, 1, 2, 3, "blank", 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    first = m.station.status()
+    empty_the_retrieved_tray(twin, m)
+    assert m.calibrate_camera() is None and "no card found" in m.calibration_error and m.state == "IDLE"   # "blank" is not in the picture
+    assert m.station.status() == first
+    assert m.calibrate_camera() is None and "ran out after 3 of 5" in m.calibration_error    # three were left
+    assert m.station.status() == first and m.state == "IDLE" and len(list(tmp_path.iterdir())) == 1
+
+
+def test_a_camera_calibration_is_refused_over_someone_elses_cards(cards_on_camera, tmp_path):
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    empty_the_retrieved_tray(twin, m)
+    m.intake(A)
+    m.transfer(A, OUTPUT)
+    with pytest.raises(Stop) as stop:
+        m.calibrate_camera()
+    assert stop.value.kind == "tray_not_empty" and m.state == "IDLE"
+
+
+@pytest.mark.parametrize("point, state", [("carrying", "LOOSE"), ("over_dst", "LOOSE"), ("released", "IDLE")])
+def test_power_loss_in_a_camera_calibration_leaves_no_catalog_rows(cards_on_camera, tmp_path, point, state):
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3, 4])
+    cut_at(m, twin, point, where="here" if point == "released" else "corridor")
+    with pytest.raises(PowerCut):
+        m.calibrate_camera()
+    _, m2 = with_camera(cards_on_camera, tmp_path, None, db=m.db, twin=twin)
+    assert m2.state == state
+    if state == "LOOSE":
+        m2.loose_resolved()
+    assert m2.state == "IDLE" and m2._inflight() is None and m2.station.why_not() == "not_taken"
+    assert not m2.db.execute("SELECT * FROM card").fetchall() and not m2.db.execute("SELECT * FROM move_log").fetchall()
+
+
+def test_a_service_restart_with_a_calibration_card_on_the_cup_sets_it_on_the_retrieved_tray(cards_on_camera, tmp_path):
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3, 4])
+    def die(name):
+        if name == "carrying":
+            raise PowerCut                                        # the service only: the pump stays on
+    m.hook = die
+    with pytest.raises(PowerCut):
+        m.calibrate_camera()
+    _, m2 = with_camera(cards_on_camera, tmp_path, None, db=m.db, twin=twin)
+    assert m2.state == "IDLE" and len(twin.pockets[OUTPUT].stack) == 1 and not m2.db.execute("SELECT * FROM card").fetchall()
+
+
+def test_two_calibration_cards_at_once_doubt_nothing(cards_on_camera, tmp_path):
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
+    twin.force_next("double")
+    assert m.calibrate_camera()["calibrated"] and m.suspect == set()
+    assert len(twin.pockets[OUTPUT].stack) == 6
+
+
+def test_a_refusal_with_a_calibration_card_held_takes_one_card_more(cards_on_camera, tmp_path):
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
+    real, n = twin.goto_station, {"n": 0}
+    def refuse():
+        n["n"] += 1
+        if n["n"] == 3:
+            raise MotionError("E_HEAD_DOWN")
+        real()
+    twin.goto_station = refuse
+    assert m.calibrate_camera()["calibrated"] and len(twin.pockets[OUTPUT].stack) == 6
+
+
+def test_the_camera_failing_in_a_calibration_ends_in_fault(cards_on_camera, tmp_path):
+    """At the empty station (nothing held), then with a card held: it is set on the tray when the fault is answered."""
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3, 4])
+    capture = m.station.camera.capture
+    def fail():
+        raise RuntimeError("no frame")
+    m.station.camera.capture = fail
+    assert m.calibrate_camera() is None and m.fault == "sensor_failed" and not twin.lit and not twin.held
+    m.fault_cleared()
+    shots = iter([capture, fail])
+    m.station.camera.capture = lambda: next(shots)()
+    with pytest.raises(Stop) as stop:
+        m.calibrate_camera()
+    assert stop.value.kind == "fault" and m.fault == "sensor_failed" and len(twin.held) == 1
+    m.fault_cleared()
+    assert m.state == "IDLE" and len(twin.pockets[OUTPUT].stack) == 1 and m.station.why_not() == "not_taken"
+
+
+def test_the_station_calibration_is_icd06s_record_and_position():
+    import station
+    recog = station._recog()
+    assert set(station.CAMERA_KEYS) | {station.LEVEL_KEY, "taken_at"} == set(recog.CALIBRATION_SETTINGS)
+    assert station.POSITION == P.ENCLOSED_LAYOUT.station[0] and wall.level_of(station.POSITION) == 1
+    assert station.RETAKE in Path(recog.__file__).read_text()
 
 
 # ---- the document and the model say the same thing ----------------------------------------------------------

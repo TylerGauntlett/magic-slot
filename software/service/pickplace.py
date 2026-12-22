@@ -29,6 +29,7 @@ import calibration  # noqa: E402  (ICD-03 section 6: the calibration job, T-0226
 import catalog  # noqa: E402  (ICD-05 schema and replay, executed from the ICD's own text)
 import motion  # noqa: E402  (ICD-03 sections 2 and 3: error names, Klipper's messages, the floor table)
 import params as P  # noqa: E402
+import station as station_camera  # noqa: E402  (ICD-06 section 1a: the camera's calibration, T-0295)
 import wall  # noqa: E402  (ADR-0027: the wall's columns in the catalog, T-0170)
 from twin import MotionError  # noqa: E402
 
@@ -910,7 +911,7 @@ class Machine:
     def _station_level_dz(self) -> float:
         """The travel height offset of the station's level, as last sent (ICD-05 3.11); 0, the drawing's, before any."""
         row = self.db.execute("SELECT dz FROM service_level_cal WHERE level = ?",
-                              (wall.level_of(self.twin.layout.station[0]),)).fetchone()
+                              (wall.level_of(station_camera.POSITION),)).fetchone()
         return row[0] if row else 0.0
 
     @passes_cancel_on
