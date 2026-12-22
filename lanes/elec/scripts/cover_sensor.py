@@ -3,6 +3,8 @@
 
     python3 lanes/elec/scripts/cover_sensor.py            print the working; exit 1 if a sensor fails
     python3 lanes/elec/scripts/cover_sensor.py --test     the same, quietly, for CI
+    python3 lanes/elec/scripts/cover_sensor.py --place    a lid magnet's gap and offset against its opening lift
+    python3 lanes/elec/scripts/cover_sensor.py --search   is there any place that would open by 10 mm? (about 20 s)
 
 The cover loop (ICD-02 section 6) is one two-wire reed sensor per cover, in series. ADR-0018 Amendment 1 showed that
 a reed beside a holding magnet pair can never open, because the fixed half of the pair stays when the cover goes.
@@ -343,6 +345,21 @@ def lift_check(span=REED_SPAN, verbose=True):
     return ok, rows, need10
 
 
+def bench_gap(lift):
+    """{kind: mm} the widest gap (reed top to magnet face) at which one reed and its magnet alone on a bench, as B-002 step 43
+    measures them, may still open if a cover lifted `lift` is to open it in the machine: the gap where the magnet alone
+    gives what every magnet together gives there at the worst tolerance. Lowest over blade spans 5, 7 and 8 mm."""
+    tol, out = (-MOVE_TOL, 0.0, MOVE_TOL), {}
+    for span in (5.0, 7.0, 8.0):
+        for kind, case in lift_cases(span).items():
+            reed, m = case[:2]
+            seated = abs(np.dot(np.subtract(m[0], reed), m[1])) - REED_D / 2 - MAG_T / 2
+            there = max(_own(reed, m, lift, a, b, span) for a in tol for b in tol) + _others(case, span)(lift)
+            gap = float(seated + _lift_where(reed, m, there, span, False))
+            out[kind] = min(out.get(kind, gap), gap)
+    return out
+
+
 def lift_summary():
     """The figures ICD-02 section 6 states, over blade spans 5, 7 and 8 mm."""
     spans = {sp: lift_check(sp, verbose=False) for sp in (5.0, 7.0, 8.0)}
@@ -374,8 +391,31 @@ def place_search():
         print("  %5.1f  %4.1f  %4.1f  %6.1f %s" % (row + ("" if row[3] >= back_worst else "(below the back cover's)",)))
 
 
+def no_place_search():
+    """Is there any place for the S-041 disc that both closes the strongest reed seated and opens the weakest by 10 mm? (T-0283:
+    T-0275 answered it in a scratch search that was not kept.) Per blade span, the place whose smaller ratio is best:
+    seated / needs = its worst seated dPsi over close_max, 10 mm / allows = the weakest reed's release over its worst dPsi
+    lifted 10 mm. Both must reach 1. The neighbours are left out, which favours finding a place."""
+    reed, tol = (0.0, 0.0, 0.0), (-MOVE_TOL, 0.0, MOVE_TOL)
+    print("best place at each blade span (both ratios must reach 1 for 10 mm to be claimed):")
+    for span in (5.0, 7.0, 8.0):
+        close_max, _, _, release_min = thresholds(span)
+        best = (0.0,)
+        for gap in np.arange(0.3, 5.01, 0.4):              # mm reed top to magnet face, seated
+            for along in np.arange(0.0, 9.01, 0.5):        # mm along the reed from its centre
+                for across in (0.0, 1.0, 2.0, 3.0, 4.0, 6.0):
+                    m = magnet((along, across, REED_D / 2 + gap + MAG_T / 2), (0, 0, 1))
+                    seat = min(_own(reed, m, GAP_TOL, a, b, span) for a in tol for b in tol) / close_max
+                    open10 = release_min / max(_own(reed, m, 10.0, a, b, span) for a in tol for b in tol)
+                    best = max(best, (min(seat, open10), seat, open10, gap, along, across))
+        print("  span %.0f: %.2f (seated %.2f, 10 mm %.2f) at gap %.1f, %.1f along, %.1f across" % ((span,) + best))
+
+
 def main(argv):
     quiet = "--test" in argv
+    if "--search" in argv:
+        no_place_search()
+        return
     if "--place" in argv:
         place_search()
         return
@@ -420,6 +460,10 @@ def main(argv):
               f"  Read directly as 10 to 15 A: opens at {L['direct10'][0]:.1f} to {L['direct10'][1]:.1f} mm (10 A), "
               f"{L['direct15'][0]:.1f} to {L['direct15'][1]:.1f} mm (15 A): the stated lift does not cover that reading.\n"
               f"  Within 10 mm only if the pull-in is at least {L['need10']:.1f} A (span 7).")
+    if not quiet:
+        for lift in (STATED_LIFT, 10.0):
+            print(f"  On the bench (one reed, its magnet, B-002 step 43) a lift of {lift:.0f} mm holds if the opening gap is at most "
+                  + ", ".join(f"{g:.1f} mm ({k})" for k, g in bench_gap(lift).items() if k in ("lid", "back")) + ".")
     if not ok or bad:
         raise SystemExit("a cover sensor would not close with its cover on, or not open with it off")
     if not L["ok"]:
