@@ -93,7 +93,7 @@ def test_every_motion_command_of_the_demo_is_replayed():
     import build
     frames, _, _ = build.run_session()
     segs = C.from_trace(frames)
-    moving = [f for f in frames if f["op"] in ("home", "park", "goto_pocket", "goto_station", "tray_release", "touch", "lift")]
+    moving = [f for f in frames if f["op"] in ("home", "park", "goto_pocket", "goto_station", "tray_release", "touch", "lift", "measure_wall")]
     labelled = {s.label.split(":")[0] for s in segs}
     missing = [f["i"] for f in moving if f"frame {f['i']} {f['op']}{'' if f['pocket'] is None else ' ' + str(f['pocket'])}" not in labelled
                and not (f["op"] == "lift" and f["pose"]["depth"] == 0 and f["pocket"] is None)]

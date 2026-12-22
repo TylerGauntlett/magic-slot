@@ -7,19 +7,26 @@
   {"op": "base_on", "title": "Base pushed on", "say": "You push the new base on from the right: two pins find their sockets, the latch clicks, and its piece of track rail and its rack meet the ones before",
    "moves": [{"ids": ["base2", "track_rail_2"], "t": [0, 1], "poses": [[260, 0, 0], [0, 0, 0]]}]},
   {"op": "bins_on", "title": "Two bins in", "say": "The last joint frame lifts out of the way, the bottom bin goes down on the base, the upper bin on top of it with three clips from the front, and the frame goes back, now hooked into both columns' bins",
-   "moves": [{"ids": ["frame1"], "t": [0, 0.18], "poses": [[0, 0, 0], [0, 0, 150]]},
+   "moves": [{"ids": ["frame1"], "t": [0, 0.18], "poses": [[0, 0, 0], [0, 0, 215], [-60, 0, 230]]},
              {"ids": ["bin20", "pane20"], "t": [0.18, 0.42], "poses": [[0, 0, 260], [0, 0, 0]]},
              {"ids": ["bin21", "pane21"], "t": [0.42, 0.66], "poses": [[0, 0, 200], [0, 0, 0]]},
              {"ids": ["clip210", "clip211", "clip212"], "t": [0.66, 0.8], "poses": [[0, -80, 0], [0, 0, 0]]},
-             {"ids": ["frame1"], "t": [0.8, 1], "poses": [[0, 0, 150], [0, 0, 0]]}]},
+             {"ids": ["frame1"], "t": [0.8, 1], "poses": [[-60, 0, 230], [0, 0, 215], [0, 0, 0]]}]},
   {"op": "frame_on", "title": "Frame and top rail on", "say": "The new joint frame goes on with the top rail's piece already in it: left end first, up under the frame before it, then the right end down",
    "moves": [{"ids": ["frame2", "top_guide_rail_2", "keeper_top20", "keeper_top21", "keeper_back20", "keeper_back21", "magnet_keeper_top20", "magnet_keeper_top21", "magnet_keeper_back20", "magnet_keeper_back21"],
-              "t": [0, 1], "pivot": [432, 200], "poses": [[60, 0, 60, 2], [12, 0, 0, 2], [0, 0, 0, 2], [0, 0, 0, 0]]}]},
+              "t": [0, 1], "pivot": [432, 200], "poses": [[60, 0, 90, 2], [14, 0, -0.3, 2], [0, 0, -0.3, 2], [0, 0, 0, 0]]}]},
   {"op": "covers_on", "title": "Lid and back cover on", "say": "The lid drops on and the back cover swings in; magnets hold both",
    "moves": [{"cover": "back2", "t": [0, 0.5]}, {"cover": "lid2", "t": [0.5, 1]}]},
   {"op": "cap_on", "title": "End cap back on", "say": "The end cap goes onto the new end, one column further out; the cover loop closes",
    "moves": [{"ids": ["cap_base", "cap0", "cap1", "cap_lid", "magnet_cap_lid0", "magnet_cap_wall0", "magnet_cap_lid1", "magnet_cap_wall1"], "t": [0, 1],
               "poses": [[20, -330, 0], [46, 0, 0], [0, 0, 0]]}]}
  ],
- "gives": []
+ "gives": [
+  {"moving": "base2", "standing": "base1", "mm3": 45, "why": "the latch arm on the starter's last base bends out of the way and springs back behind the wall (LATCH_BARB, cad/parts/bin_shell.py)"},
+  {"moving": "cap_base", "standing": "base1", "mm3": 45, "why": "the same latch, let go to take the cap off"},
+  {"moving": "cap_base", "standing": "base2", "mm3": 45, "why": "the same latch, on the new base"},
+  {"moving": "track_rail_2", "standing": "base1", "mm3": 20, "why": "the leaf that holds the track rail's end is drawn unbent; the rail presses it down (ADR-0027 section 2)"},
+  {"moving": "frame1", "standing": "top_guide_rail", "mm3": 2.5, "why": "the legs of the snap that hangs the top rail from the frame let go of it, and take it again (frame_rib(), cad/parts/bin_shell.py)"},
+  {"moving": "top_guide_rail_2", "standing": "frame1", "mm3": 2.5, "why": "the same snap's other half takes the new rail piece's end"}
+ ]
 }
