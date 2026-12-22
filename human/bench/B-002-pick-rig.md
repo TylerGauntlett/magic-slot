@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the 18 mm/s ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate before drilling) and the head's supports by T-0288 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
@@ -62,7 +62,12 @@ Already yours:
 
 Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_head.py`, `pick_head_plunger.py`,
 `pick_head_mount.py`, `peel_post_1.py` to `peel_post_3.py`); the pocket, lip inserts and handle are not. The names are
-this page's and may change when `cad` issues its print plan.
+this page's and may change when `cad` issues its print plan. **Supports** (`lanes/qa/supports.md`, whose limits are
+`[assumed]`): turn them on in the slicer for `pick_head` (a thin flange between its walls, 9 mm up) and
+`pick_head_plunger` (the feet of its two post legs, 3.3 mm up, and two edges under its hub), and clear every scrap from the
+plunger's sliding faces before step 1. `pick_head_mount` needs them only as its file lies today, wide face up: **turn it
+over in the slicer so it stands on that face, and print it without** (`cad`'s T-0312 turns the file itself; if the
+wide face is already down when you open it, leave it). The three posts need none.
 
 | Item | ID | Notes |
 | --- | --- | --- |
@@ -211,15 +216,16 @@ Added by T-0234 (finding T-0228; ADR-0016 D4):
 
 41. **Sort the switches by where they trip.** The D2F's operating position (OP, the lever tip's height over the line
     through its two mounting holes when it clicks) is 6.8 ± 1.5 mm `[verified: https://www.farnell.com/datasheets/659393.pdf,
-    2026-12-10, in finding T-0228]`, and the lift's home switch needs **OP of 5.9 mm or more**: below it, the case's
+    2026-12-10, in finding T-0228]`, and the lift's home switch needs **a measured OP of 6.0 mm or more**: below a true 5.9, the case's
     top comes closer to the ceiling at the trip than the over-travel budget allows `[derived from verified: finding
-    T-0228]`. For each of the ten switches in the S-015 pack, numbered with a marker: (a) measure the case from its
+    T-0228]`, and this measurement is good to about ±0.1 mm (two caliper readings and a click found by hand)
+    `[assumed: finding T-0255]`. For each of the ten switches in the S-015 pack, numbered with a marker: (a) measure the case from its
     base to its lever face with the calipers (C). (b) Clip the meter across COM and NC on continuity (it beeps). Put
     the case's base on the calipers' fixed outside jaw and close the moving jaw slowly onto the lever's tip until the
     beep stops; read (L). Three times; write down each. (c) Open the jaws until the moving jaw just touches the tip
     with the lever free; read (F). OP is L − C + 5.0 mm (the lever face is 5.0 mm over the holes' line `[verified:
-    same datasheet, in finding T-0228]`), so OP ≥ 5.9 means L − C ≥ 0.9 mm. Fit the switch with the **highest** OP as
-    the lift's home switch in stage 2. If none reaches 5.9 mm, fit the highest anyway (the rig's flat stop has room for it), write it down in Results, and stop before
+    same datasheet, in finding T-0228]`), so OP ≥ 6.0 means L − C ≥ 1.0 mm. Fit the switch with the **highest** OP as
+    the lift's home switch in stage 2. If none reaches 6.0 mm, fit the highest anyway (the rig's flat stop has room for it), write it down in Results, and stop before
     any bin is printed for the wall: `mech` and `fw` then choose between another switch and a lower band.
 42. **The home lever rides a seam** (finding T-0228). On the machine, the home switch's lever is pressed up against
     the bins' undersides at travel height, up to 3.1 mm `[derived from verified: finding T-0228]`, never as far as its trip, and drags along them as the cart
@@ -256,7 +262,7 @@ Added by T-0234 (finding T-0228; ADR-0016 D4):
 | — | Step 36 (b): socket kind, photographed | record only: the pigtails S-055 fit, or what does | |
 | — | Step 36 (c): folded thin wire in a WAGO 221 under 10 N, three times | holds every time (ADR-0019 section 3 `[assumed adequate]`) | |
 | — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
-| — | Step 41: for each of the ten switches, C, three readings of L, F (mm); OP = L − C + 5.0; which one is the home switch | the home switch's OP ≥ 5.9 mm (finding T-0228 `[derived from verified]`); the rest record only | |
+| — | Step 41: for each of the ten switches, C, three readings of L, F (mm); OP = L − C + 5.0; which one is the home switch | the home switch's measured OP ≥ 6.0 mm, so L − C ≥ 1.0 (5.9 mm `[derived from verified: finding T-0228]` plus 0.1 for the measurement `[assumed: finding T-0255]`); the rest record only | |
 | — | Step 42: catches and trips in 500 + 500 passes over the seam, and 100 + 100 over the 0.1 mm step; F before and after (mm); the stacks' height used | no catch and no trip in any pass; F within 0.1 mm of step 41's `[assumed]` | |
 | — | Anything that did not fit or had to be improvised | record only | |
 
@@ -359,11 +365,11 @@ feeler blade for step 31
 (not bought; the assembly guide's tool list names 0.25, 0.9 and 1.0 mm, finding T-0234 asks for 0.15 to be added).
 
 For steps 43 and 44 (the cover loop, ICD-02 section 6): the machine's **eight cover reeds**, Littelfuse
-59010-1-T-02-F (chosen by T-0178; register row **S-042**, ten bought, eight in the MVP), each with its 300 mm leads; **eight
+59010-1-T-02-F (chosen by T-0178; register row **S-042**, ten on the order, eight in the MVP), each with its 300 mm leads; **eight
 magnets from the S-041 pack**, the covers' own sensing magnets, used loose; the **four S-051 contact pairs** (the
 machine's own, N + 1 for three columns, none spare: step 44 says how they are joined so they still go in); about
 2 m of thin hook-up wire for the bench: the loop's own 28 AWG wire **S-077** (a 27 m spool `[verified: register
-S-077]`; the machine uses about 12.9 m `[derived: ICD-02 section 6]`) or any you own (its resistance at the
+S-077, 2026-12-11]`; the machine uses about 12.9 m `[derived from assumed route: ICD-02 section 6]`) or any you own (its resistance at the
 machine's lengths is computed, not measured here); solder and insulating tape for step 44's bench joints (the machine's heat-shrink S-080 is not
 used here: those joints are cut off); the 120 bulk cards as spacers.
 
@@ -554,8 +560,10 @@ Added by T-0090:
     thickness with the calipers: that is the closest gap. Write down any message Klipper gives and any click or crunch
     from the switch. Ten times, fresh clay each time.
     (b) The same ten times with `homing_speed: 20`. This is past the budget's ceiling on purpose: the lift's first
-    homing approach may be at most **18 mm/s** (18.66, rounded down; ICD-03 section 4 `[derived from assumed:
-    lanes/fw/home_overtravel.py, finding T-0210]`), and (b) shows how much room is left beyond it.
+    homing approach may be at most **12 mm/s** (12.56, rounded down; ICD-03 sections 4 and 5 `[derived from assumed:
+    lanes/fw/home_overtravel.py with mech's 0.37 mm relief, finding T-0249]`), and the machine uses 10. At 20 the carriage
+    runs on far enough past the trip for the clay to show how the overrun grows with speed. It is safe for the switch: at
+    worst 0.32 mm of the lever's 0.55 `[derived from assumed: same script]`. A gap under (a)'s mark is expected here and fails nothing.
     (c) Back to the machine's values (`homing_speed: 10`, `second_homing_speed: 2`, `homing_retract_dist: 2`) and
     `HOME` ten times, clay as in (a) each time.
     (d) Step 29's ten `HOME`s again with `second_homing_speed: 5`: report the spread of the ten averages beside step
@@ -631,14 +639,21 @@ Added by T-0146:
     jaws reach. Photograph the cut end square on with the ruler beside it.
 
 Added by T-0234 (the cover loop: ADR-0018, ICD-02 section 6, finding T-0178). Every cover of the machine carries a
-magnet over one end of a reed in the wall; all eight reeds and the four joint contacts are one ring on the board's
+magnet over a reed in the wall, near its middle under a lid and over one end behind a back cover; all eight reeds and the four joint contacts are one ring on the board's
 `cover` input, which reads closed (`RELEASED`) only while every cover is on and every column joined. The reed's
 release distance is not published, so these two steps measure what the design rests on. Keep every reed at least
 50 mm from any magnet but its own while you work, the contacts' included `[assumed: ICD-02 section 6 keeps 10 mm]`.
 
 43. **Where each reed closes and opens** (TH-V2 (a) to (c)). Tape one reed flat on the table, its leads to the meter
-    on continuity. Mark its body 4.5 mm from the middle toward one end: the covers carry their magnet over that point
-    `[derived: ICD-02 section 6, "Sensing magnet", from lanes/elec/scripts/cover_sensor.py; the seats are not drawn yet]`.
+    on continuity. The two kinds of cover hold their magnet at different places, so **number the reeds 1 to 8 and give
+    each its own place**, then mark its body there, from the middle toward one end `[derived: ICD-02 section 6, "Sensing
+    magnet" and "Lift that opens a reed", from lanes/elec/scripts/cover_sensor.py]`:
+
+    | Reeds | For | Mark, from the middle | Seated stack for (c), (d) and step 44 | Opening gap that still shows a 15 mm lift |
+    | --- | --- | --- | --- | --- |
+    | 1 to 5 | the five lids: tower, three bins, cap | **3.0 mm** | **1.6 mm** (1.1 mm as drawn + 0.5 high) | **14.6 mm** or less |
+    | 6 to 8 | the three back covers | **4.5 mm** (over the end) | **2.5 mm** (2.0 mm as drawn + 0.5 high) | **15.7 mm** or less |
+
     Lay about ten cards either side of the reed so their top is level with the reed's top, and build a stack of cards
     across the three, so the stack lies flat on the reed. One S-041 magnet goes flat on top of the stack, its centre
     over the mark (its axis toward the reed, as in a cover). The gap is the stack's thickness over the reed: measure
@@ -646,17 +661,21 @@ release distance is not published, so these two steps measure what the design re
     (a) **Coming down**: start with about 25 mm of stack (the meter silent) and take cards off, a few at a time and
     then one at a time, until it beeps. Measure: the closing gap. (b) **Going up**: add cards one at a time until the
     beep stops. Measure: the opening gap. Three times each way, then once each way with the magnet turned over.
-    (c) **Seated out of place**: a stack of about 0.8 mm (the drawn 0.3 mm gap, 0.5 mm high, ICD-02 section 6), the
+    An opening gap above the table's figure is **not a build fault** and nothing is to be redone: write it down and carry
+    on. The gaps go to `elec`, which moves the magnet's seat to suit the real reeds. It may well happen: the 15 mm rests
+    on an assumed magnet inside the maker's test actuator, and the other way to read the reed's rating has some
+    covers opening their reed only at 18.2 mm of lift `[derived from verified and assumed: finding T-0283]`.
+    (c) **Seated out of place**: the reed's own seated stack from the table (no thinner), the
     magnet's centre moved 1 mm along the reed each way, then 1 mm across it each way: does it beep every time?
-    Do (a) to (c) for each of the eight reeds with its own magnet; number the reeds and keep each with its magnet.
+    Do (a) to (c) for each of the eight reeds with its own magnet, at its own place; keep each reed with its magnet.
     (d) **How fast the board sees it.** Wire one reed to TH0 in place of setup O's short wire, and give `rig.cfg`'s
     `[gcode_button cover]` the line `press_gcode: {action_respond_info("cover open")}` `[assumed: written for this
-    page]`. Magnet on a 0.8 mm stack: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`. Lift the magnet straight up and
-    away in one movement, ten times: does "cover open" appear in the console within about half a second, by eye?
-    (0.5 s is ICD-02 section 6's bench row `[assumed]`.)
+    page]`. Magnet on the reed's seated stack: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`. Lift the magnet straight up and
+    away in one movement, 20 mm or more, ten times: does "cover open" appear in the console within about half a second, by eye?
+    (ICD-02 section 6's bench row: within 0.5 s of a cover lifting 15 mm `[assumed]`.)
 44. **The loop through four joints** (TH-V2 (d); ICD-02 section 6's bench row: under 100 Ω over 20 mates of each
-    joint). The four S-051 pairs and the eight reeds are **the machine's own** (four pairs bought, none spare; ten
-    reeds, two spare `[verified: register S-051, S-042]`), so every joint made here must let them go into the machine
+    joint). The four S-051 pairs and the eight reeds are **the machine's own** (four pairs on the order, none spare; ten
+    reeds, two spare `[verified in repo: register rows S-051 and S-042, 2026-12-22]`), so every joint made here must let them go into the machine
     afterwards unchanged:
     - **Contacts.** Solder each S-051 half as ICD-02 says: the out leg on pins 1 and 6 joined, the return on pins 3
       and 4 joined, 2 and 5 left free. Those two bridges are the machine's and stay. Solder one bench tail of thin
@@ -672,10 +691,28 @@ release distance is not published, so these two steps measure what the design re
     reed joins joint 1's out pins to its return pins; each of the three columns runs its out leg from its left joint through its lid reed and its back
     reed to its right joint, and its return leg straight through; the cap's lid reed joins joint 4's out pins to its
     return pins; break the return leg in column 1 for the two ends that go to the board. Close every reed with its
-    magnet on a 0.8 mm stack. (a) Meter on its lowest ohms range across the two ends: the loop's resistance. Then
+    magnet at its own mark, on its own seated stack (step 43's table). (a) Meter on its lowest ohms range across the two ends: the loop's resistance. Then
     part and re-mate each of the four joints 20 times, measuring the loop after every mate; write down the highest
     reading for each joint. (b) Wire the two ends to TH0: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`; part each
-    joint in turn and lift each magnet in turn: `PRESSED` every time, and `RELEASED` again when it is put back.
+    joint in turn and lift each magnet in turn, 20 mm or more: `PRESSED` every time, and `RELEASED` again when it is put back.
+
+Added by T-0288 (ADR-0016 Amendment 3 C7; findings T-0246 and T-0248):
+
+45. **Before you drill the cart plate.** The machine's cart is the second S-024 kit. Its plate gets two 3.2 mm holes for the
+    printed cart bridge (`cad/parts/cart_bridge.py`), whose tongue passes between two of the wheels. The rig does not use this plate, and
+    nothing here drills it: **no hole until all three readings below are in and agree with the drawing**. Fit the kit's four
+    wheels as its maker says and put the plate on a piece of the S-023 bar, so the wheels sit as they will run. Pick one of
+    the two edges that run along the bar and call it the rear edge; the two wheels nearest it are the rear wheels.
+    (a) **Rear wheels.** For each, measure how far it stands out past the plate's side edge, the wheel's diameter, and
+    the plate's width along the bar. Its distance from the plate's centre line is half the width, plus how far it stands
+    out, less half the diameter. The design has 22.5 mm (65 wide, 1.95 out, 23.9 diameter)
+    `[assumed: lanes/mech/section_check.py WHEEL_X]`. Read the clear gap between the two wheels as a check: about 21.1 mm.
+    (b) **Thickness**, at three places. The seller says 3 mm `[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm,
+    2026-12-04, in demo/components.json]`; the bridge is drawn for 6 mm `[assumed]`, so its ledge and tongue would hold a
+    3 mm plate loosely. Until `cad` has a bridge drawn for the thickness you read, do not drill.
+    (c) **Holes already there.** Mark the two screw places: 16.5 mm in from the rear edge, 4 mm either side of the
+    centre line `[derived from assumed: section_check.py BR_SCREWS (±4, 181), plate edge at y 197.5]`. Measure from each mark to the
+    nearest edge of any hole or slot the plate came with, and photograph the plate with the ruler beside it.
 
 ## Stage 2: record
 
@@ -683,7 +720,7 @@ release distance is not published, so these two steps measure what the design re
 | --- | --- | --- | --- |
 | TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (since T-0137 it refuses 0.7 % of them at 0.050 mm, `[derived from assumed]`). Above 0.050 mm: fail | |
 | — | Step 11: standard deviation at 10 mm/s and at 20 mm/s, cup empty (mm) | record only: the fastest that meets TH-H2 becomes the touch speed | |
-| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each: **0.050 mm is the line calibration rests on** (finding T-0210: worst pocket 0.457 mm of 200 builds at 0.050, 0.531 at 0.070 `[derived from assumed]`). 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at the measured sd and give leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
+| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each: **0.050 mm is the line calibration rests on** (findings T-0210 and T-0260: worst pocket 0.440 mm of 200 builds at 0.050, 0.553 at 0.070 `[derived from assumed: lanes/fw/calibration_sim.py]`). 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at the measured sd and give leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
 | — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: how far the service's expectation is off. It no longer sets a firmware value (T-0137 removed `touch_margin`) | |
 | TH-P1 | Doubles or drops **not flagged** by the sensor or the touch height (hand count against the log) | 0 in the 500 cycles and 0 in the 300 condition cycles (steps 14, 15) | |
 | TH-P2 | Double picks, all, flagged or not | ≤ 10 in 500; ≤ 2 in each 100-cycle condition run | |
@@ -700,8 +737,8 @@ release distance is not published, so these two steps measure what the design re
 | TH-P14 | Step 22: cards landing flat out of 20, at 1.0 / 1.5 / 2.0 / 2.5 mm, each direction | 20 of 20 at 2.0 mm and below, both directions; 2.5 mm is record only | |
 | TH-H3 | Step 27: touch height with two cards on the cup minus with one, 20 pairs (mm) | between 0.20 and 0.40 mm in 20 of 20 | |
 | TH-H4 | Step 29: spread of the ten averages after ten homes (max − min, mm); the average after the pushed-down home | ≤ 0.06 mm. 0.06 to 0.10 mm: passes only with the datum touch after every `HOME` (ICD-03 section 6 (a)). Above 0.10 mm: fail. The eleventh average inside the same spread | |
-| TH-H6 | Step 29b (a) and (c): squashed clay at the lever and at the highest point, ten each (mm); the paper stack's thickness; lever bottomed?; Klipper's messages | every gap ≥ 0.4 mm; the gap at the lever never below the stack's thickness less 0.55 mm; never "still triggered after retract" | |
-| — | Step 29b (b) at 20 mm/s: the same gaps; (d): spread of ten averages at a 5 mm/s second approach against step 29's | record only: (d) decides the second approach speed | |
+| TH-H6 | Step 29b (a) and (c): squashed clay at the lever and at the highest point, ten each (mm); the paper stack's thickness; lever bottomed?; Klipper's messages | every gap at least **the stack's thickness less 0.43 mm** (0.57 mm with a 1.00 mm stack; why: `lanes/qa/thresholds.md` TH-H6); the gap at the lever never below the stack's thickness less 0.55 mm; never "still triggered after retract" | |
+| — | Step 29b (b) at 20 mm/s, past the 12 mm/s ceiling on purpose: the same gaps; (d): spread of ten averages at a 5 mm/s second approach against step 29's | record only: (d) decides the second approach speed | |
 | TH-E1 | Step 30 (a) to (d) | (a), (b): ready by itself and `HOME` runs. (c): nothing moves, nothing warm. (d): outputs off | |
 | TH-Y1 | Step 23: tray face position over 30 closings, 50 cards and 100 cards (mm) | every reading within ±0.7 mm of the first; within ±0.3 mm is the design target, noted | |
 | TH-Y3 | Step 23: tray floor height over the same closings (mm) | within ±0.5 mm of the first | |
@@ -724,10 +761,13 @@ release distance is not published, so these two steps measure what the design re
 | — | Setup P (a): `wall_end` lever free and held, ten each; plug pulled | `RELEASED` free and `PRESSED` held, ten times of ten; `PRESSED` with the plug pulled (finding T-0244) | |
 | — | Setup P (b): the ten rounds' `PRESSES` counts; whether the 3.3 kΩ resistor was fitted | every round adds exactly 100 presses and 100 releases (ADR-0019 decision 9, `[assumed]` threshold) | |
 | — | Step 40: rail slot opening at the end and 100 mm in; lip thickness; flat at the lip's edge; cavity across (mm); photo | record only: replaces the `[assumed]` slot 6.0, lip 1.8, edge 0.35 and cavity 11 mm in `lanes/mech/section_check.py` part 11, which `mech` re-runs (contact stress on the lip, the rail's room to move on the roller) | |
-| TH-V2 | Step 43 (a), (b): for each of the eight reeds, the closing gap and the opening gap, three each and once turned over (mm) | every opening gap **≤ 10 mm** (a cover lifted 10 mm is seen: the distance is finding T-0178's qa line `[assumed]`; ICD-02 section 6's bench row names only the 0.5 s); every closing gap ≥ 0.8 mm | |
-| TH-V2 | Step 43 (c): each reed at 0.8 mm with its magnet 1 mm off along and across, four ways | closed every time | |
+| TH-V2 | Step 43 (a), (b): for each of the eight reeds, the closing gap and the opening gap, three each and once turned over (mm) | every opening gap **≤ 14.6 mm** for reeds 1 to 5 (lids) and **≤ 15.7 mm** for 6 to 8 (back covers): then a cover lifted 15 mm is seen (ICD-02 section 6) `[derived from verified and assumed: python3 lanes/elec/scripts/cover_sensor.py]`. Above it: not a build fault; the gaps go to `elec`. Noted, not marked: ≤ 10.1 and ≤ 11.3 mm would show a 10 mm lift. Every closing gap at least the reed's seated stack (1.6 or 2.5 mm) | |
+| TH-V2 | Step 43 (c): each reed at its seated stack (1.6 mm for 1 to 5, 2.5 mm for 6 to 8) with its magnet 1 mm off along and across, four ways | closed every time | |
 | TH-V2 | Step 43 (d): "cover open" after a lift, ten times | within about 0.5 s every time | |
 | TH-V2 | Step 44: loop resistance through eight reeds and four mated joints (Ω), highest after 20 mates of each joint; `cover` with each joint parted and each magnet lifted | **under 100 Ω** every reading; `PRESSED` for every part and lift, `RELEASED` when whole | |
+| — | Step 45 (a): each rear wheel's distance from the cart plate's centre line; the clear gap between them (mm) | each **≥ 22.45 mm**: the bridge's tongue then keeps 2.0 mm to the wheel; **and ≤ 23.5 mm**: the wheels stay 5 mm on the rail at its end `[derived from assumed: section_check.py]`. Outside that: do not drill, the figure goes to `mech` | |
+| — | Step 45 (b): cart plate's thickness, three places (mm) | equals the thickness the cart bridge is drawn for on the day (6 mm now, 3 mm expected). If not: do not drill, the figure goes to `cad` and `mech` | |
+| — | Step 45 (c): from each screw mark to the nearest edge of a hole the plate came with (mm); photo | **≥ 5.4 mm**: 2 mm of metal outside the 6.7 mm countersink `[assumed]`. Under it: do not drill, the photo goes to `mech` | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |
@@ -740,8 +780,9 @@ re-homes after its motor has been off, and TH-H4 is whether that re-homing can b
 can be trusted not to crush the switch or hit the bin above; TH-H7 and TH-P16 are the two terms of the lift's ±0.5 mm
 budget at travel height that nothing else measures (`lanes/mech/lift_tolerance.py`). TH-H5 is whether
 calibration by touch works on a sloped wall. TH-V2 is whether the machine can tell that a cover is off: the reed's
-release is not published, and the model of it puts the opening gap anywhere from about 7 to 15 mm (finding T-0234),
-so it is the one row of this page the design may well miss. Steps 11, 12 and 34 and TH-P7 bring back the numbers that decide
+release is not published, and the model puts step 43's opening gap anywhere from about 6 to 16 mm under a lid's magnet and 7 to 18
+under a back cover's, depending on how the reed's rating is read `[derived from verified and assumed: finding T-0288]`,
+so it is the one row of this page the design may well miss, and missing it costs a moved magnet seat, not a rebuild. Steps 11, 12 and 34 and TH-P7 bring back the numbers that decide
 whether 100 cards can be filed in 30 minutes (TH-T1): on the twin's clock they cannot with the limits as typed
 into the configuration, and can with the two-speed touch (`lanes/qa/thresholds.md` section 3). TH-Y1 at ±0.7 mm leans
 on TH-P14 passing at 2.0 mm.
