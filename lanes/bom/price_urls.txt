@@ -55,3 +55,5 @@ rail-openbuilds-ps https://openbuildspartstore.com/v-slot-20x20-linear-rail/ (?i
 cuts-openbuilds https://support.openbuilds.com/support/solutions/articles/65000167794-custom-cuts-and-tapping (?i)(\$\s?\d|cut|fee|charge|price|mm|toleran)
 # T-0285 (2026-12-22): F-013 (now M3 x 12) and F-017 to F-021 are Zoro pages, which answer a runner with 403 (header), so
 # they have no line here; a session read them (lanes/bom/findings/T-0285.md).
+# T-0320 (2026-12-22): S-021 is now Pololu's plain nut. F-013, F-022 and F-023 are Zoro pages (403, header): a session read them.
+nut-pololu https://www.pololu.com/product/2688 (?i)(\$\s?\d|stock|backorder|price|M3)

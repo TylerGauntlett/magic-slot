@@ -397,7 +397,7 @@ R = [
 # They are named in the machine total, never estimated. (what, quantity, why there is no row, who closes it)
 UNPRICED = [
     ("Cord grommet, tower base left wall (T-0089)", "1", "cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom", "cad, then bom"),
-    ("PLA filament other than the grey (S-081 is the matte mid-grey spool)", "under 5.6 kg if solid; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
+    ("PLA filament other than the grey (S-081 is the matte mid-grey spool)", "under 9 kg if solid, about 3 kg at the 0.35 fill the add-on kit assumes [assumed]; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
     ("PETG filament, one 1 kg spool (the cart bridge, 111.1 cm3, the board tray, 16.6, and the reach motor mount, 4.5: 132 cm3, about 168 g if solid at 1.27 g/cm3 [assumed]; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
 ]
 
@@ -485,9 +485,28 @@ ADDON_PRINTED = [
     ("bin_back", 1, "the back cover"), ("bin_window", 2, "a window per bin"), ("bin_clip", 3, "three wedge clips"),
     ("bin_keeper", 4, "four magnet keepers"), ("bin_frame", 1, "the joint frame (P-031, T-0251)"),
 ]
+# Every other PLA piece of the first build, the starter and the cap [derived: demo/cad_positions.json wall.units, 2026-12-22,
+# T-0320], with the assembly prop. The add-on column's pieces are ADDON_PRINTED. Left out: the grey photo station (S-081)
+# and the PETG pieces (UNPRICED names them). A new printed piece in cad needs a line here.
+STARTER_PRINTED = {
+    "beam_root": 1, "bin_back": 1, "bin_back_first": 1, "bin_base_board": 1, "bin_base_pi": 1, "bin_clip": 6,
+    "bin_deck_board": 1, "bin_deck_pi": 1, "bin_frame": 2, "bin_keeper": 8, "bin_lid": 1, "bin_lid_first": 1, "bin_plug": 3,
+    "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
+    "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "mast_cap": 1, "peel_post_2": 2, "pick_head": 1,
+    "pick_head_mount": 1, "pick_head_plunger": 1, "screen_frame": 1, "track_motor_mount": 1,
+    "bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "bin_prop": 1,
+}
 ADDON_NOT_PRICED = [
     "four heat-shrink sleeves (S-080): the one order's pack has them over",
 ]
+
+
+def pla_solid_kg():
+    """The first build's PLA (three columns) if printed solid, from cad's manifest volumes: the figure UNPRICED rounds up."""
+    import json
+    vol = json.loads(MANIFEST.read_text())
+    pieces = list(STARTER_PRINTED.items()) + [(p, n) for p, n, _ in ADDON_PRINTED]
+    return sum(D(str(vol[p]["volume_mm3"])) * n for p, n in pieces) / 1000 * PLA_DENSITY / 1000
 
 
 def addon_kit():

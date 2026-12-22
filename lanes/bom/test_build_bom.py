@@ -229,5 +229,17 @@ class BenchSubset(unittest.TestCase):
             self.assertIn(i, b.order_page().split("## How to read a line")[0])
 
 
+class FirstBuildPla(unittest.TestCase):
+    """T-0320: the filament line's "under 9 kg if solid, about 3 kg" stays true of cad's manifest."""
+
+    def test_the_unpriced_line_matches_the_manifest(self):
+        solid = b.pla_solid_kg()
+        line = next(q for what, q, _, _ in b.UNPRICED if what.startswith("PLA"))
+        self.assertIn("under 9 kg", line)
+        self.assertLess(solid, 9)
+        self.assertGreater(solid, 7)
+        self.assertEqual(round(solid * b.PRINT_FILL), 3)
+
+
 if __name__ == "__main__":
     unittest.main()
