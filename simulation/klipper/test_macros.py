@@ -637,6 +637,32 @@ def test_calibration_offsets_are_kept_and_applied():
     assert m.pos["x"] == 73 + 72 * 8 + 0.4, "offsets survive a restart"
 
 
+def test_the_station_is_reached_where_the_twin_reaches_it_with_an_offset_stored():
+    """T-0314: calibration stores an offset for the photo station (ICD-03 section 6), and `GOTO_STATION` applies it. The twin
+    must stop at the same X and Y by the same corners, from any pocket, pump on or off: the end-to-end replay compares
+    answers, not positions, so nothing else would see a twin that went to the drawn centre."""
+    import twin as T
+    station, n = PARAMS["STATION_POCKETS"][0], 0
+    most = PARAMS["MAX_POCKET_OFFSET_MM"]
+    for dx, dy in ((0.0, 0.0), (0.4, -0.25), (-0.7, 0.9), (most, most), (-most, -most)):
+        for pump in (False, True):
+            m, t = Machine(), T.Twin(layout=T.P.ENCLOSED_LAYOUT, params=T.P.Params(faults=T.P.FaultRates()))
+            m.send("HOME"); t.home(); t.measure_wall()                                  # the model counts at its HOME
+            m.send("SET_POCKET_OFFSET POCKET=%d DX=%g DY=%g" % (station, dx, dy))
+            t.set_pocket_offset(station, dx, dy)
+            if pump:
+                m.send("GRIP"); t.grip()
+            for start in (1 + station, 4 + station - 1, 14, 28, 36):                    # beside, before, below and far off
+                m.send("GOTO_POCKET POCKET=%d" % start); t.goto_pocket(start)
+                corners = path_of(m, "GOTO_STATION")
+                t.goto_station()
+                assert abs(m.pos["x"] - (73 + dx)) < 1e-9 and abs(m.pos["y"] - (10 + dy)) < 1e-9, (dx, dy, m.pos)
+                assert same([where(m)], [(t.x_mm, t.y_mm, t.level)]), (dx, dy, pump, start, where(m), t.x_mm, t.y_mm)
+                assert same(corners, t.path), (dx, dy, pump, start, corners, t.path)
+                n += 1
+    return n, 0
+
+
 def test_tray_release_presses_and_comes_back_up():
     m = Machine()
     m.send("HOME"); m.send("TRAY_RELEASE POCKET=11")

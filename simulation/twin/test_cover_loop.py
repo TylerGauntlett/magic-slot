@@ -80,7 +80,7 @@ def test_a_command_running_when_it_opens_finishes_and_the_head_holds_there():
     x = t.x_mm
     t.open_cover()
     assert t.cover_open and not t.homed and t.wall_columns == 0 and t.x_mm == x
-    assert ("cover_opened", None, ()) in t.events
+    assert ("cover_opened", far, ()) in t.events and t.at == far
     assert refused(t.goto_pocket, 2).code == "E_COVER_OPEN"
     t.close_cover()
     assert not t.cover_open and t.events[-1][0] == "cover_closed"
@@ -91,6 +91,46 @@ def test_a_command_running_when_it_opens_finishes_and_the_head_holds_there():
     assert e.code == "E_UNKNOWN_POCKET" and "MEASURE_WALL first" in str(e)
     t.measure_wall()
     t.goto_pocket(far)
+
+
+def test_a_release_with_a_cover_off_lays_the_card_on_the_pile_the_cup_rests_on():
+    """T-0314: the head holds where it is (ICD-03 section 4), so RELEASE, which still works, does what it does with the
+    cover on: down on a pile the card joins it, over the pocket it falls into the mouth, at the station it is lost."""
+    for where, ends in (("down", "stack"), ("up", "lodged"), ("station", "lost")):
+        t = machine()
+        t.load(2, ["below"])
+        t.load(3, ["card"])
+        t.goto_pocket(3), t.touch(), t.grip(), t.lift()
+        if where == "station":
+            t.goto_station(), t.lights(True)
+        else:
+            t.goto_pocket(2)
+        if where == "down":
+            t.touch()
+        t.open_cover()
+        assert t.held and t.at == (None if where == "station" else 2) and t.homed is False
+        assert t.visible_printing() == ("card" if where == "station" else None)     # still over the camera, still lit
+        t.release()
+        pocket = t.pockets[2]
+        assert [c.printing for c in {"stack": pocket.stack[1:], "lodged": pocket.lodged, "lost": t.lost}[ends]] == ["card"], where
+        assert not t.held and t.count() == 2
+
+
+@pytest.mark.parametrize("order", ("grip, open", "open, grip"))
+def test_a_cup_gripping_a_pile_takes_the_card_when_home_raises_it(order):
+    """T-0314: LIFT is refused with the cover off, and HOME, the first move after it closes, raises the lift with the pump
+    on: that is where the card comes off the pile, and it is still on the cup in the well."""
+    t = machine()
+    t.load(2, ["below", "top"])
+    t.goto_pocket(2), t.touch()
+    for step in order.split(", "):
+        t.grip() if step == "grip" else t.open_cover()
+    assert refused(t.lift).code == "E_COVER_OPEN" and not t.held
+    t.close_cover()
+    assert refused(t.lift).code == "E_NOT_HOMED" and not t.held
+    t.home()
+    assert [c.printing for c in t.held] == ["top"] and t.vacuum_ok() and t.at is None and not t.down
+    assert t.printings() == {2: ["below"]} and t.count() == 2
 
 
 def test_opened_during_measure_wall_the_search_stops_where_it_is():
