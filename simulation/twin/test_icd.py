@@ -1,20 +1,29 @@
 """The twin against the interface documents, read from their own text so neither side can drift (T-0063).
 
 ICD-01 section 2 to 4 (grid, numbering, reserved positions, travel) and ICD-03 sections 1 and 3 (command and
-error names). When one of these fails, either the twin or the ICD changed without the other: fix the one that is
+error names), and ICD-03 section 6 (b)'s calibration figures (T-0293; those also against the service's job). When one of these fails, either the twin or the ICD changed without the other: fix the one that is
 wrong, in its owner's lane (`mech` owns ICD-01, `fw` owns ICD-03, `sim` owns the twin).
 """
 import inspect
+import math
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
+import as_built
+import calibrate as C
 import movetime as M
 import params as P
 import twin as T
 
-DOCS = Path(__file__).resolve().parents[2] / "docs" / "interfaces"
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "software" / "service"), str(ROOT / "lanes" / "fw")]
+import calibration as S  # noqa: E402  software/service/calibration.py: the job the machine runs
+import calibration_sim  # noqa: E402  lanes/fw/calibration_sim.py: runs either job on built walls
+
+DOCS = ROOT / "docs" / "interfaces"
 ICD01 = (DOCS / "ICD-01-mechanical.md").read_text()
 ICD03 = (DOCS / "ICD-03-motion.md").read_text()
 NUM = r"(\d+(?:\.\d+)?)"
@@ -251,3 +260,197 @@ def test_the_command_numbers_are_icd03s():
     assert f"`DZ` within {P.LEVEL_DZ_MIN_MM:.1f} to +{P.LEVEL_DZ_MAX_MM:.1f} mm".replace("-", "−") in commands      # T-0131
     assert f"`DX` within ±{P.PITCH_X_MM / 2:g}, `DY` within ±{P.PITCH_Y_MM / 2:g} (half a pitch)" in commands
     assert f"After {P.IDLE_TIMEOUT_S:g} s with no command" in section(ICD03, "4. Rules the firmware keeps")
+
+
+# ---- ICD-03 section 6 (b): the calibration's figures (T-0293) ----------------------------------------------------
+# Review of T-0260 changed six figures in the section's prose, and two constants in the code, with CI green. Each test
+# below finds the sentence by its words, reads the number out of it, and holds it to the constant or, where the code
+# has no name for it (the eight touches, the walls never sent, the refusal), to what the job does.
+
+CAL = " ".join(section(ICD03, "6. Calibration").replace("−", "-").replace("**", "").split())     # one line: no wraps, no bold
+CAL_B = CAL[CAL.index("#### (b)"):CAL.index("#### (c)")]
+COUNT = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "twice": 2}
+JOBS = pytest.mark.parametrize("job", [C.Job, S.Job], ids=["twin", "service"])
+
+
+def said(pattern: str, times: int = 1) -> list[float]:
+    """The numbers in section 6 (b)'s sentence `pattern` (`#`: a number; `@`: a count in words). It must stand there
+    exactly `times` times and say the same each time: a reworded sentence fails here, so the test is moved with it."""
+    regex = re.escape(pattern).replace(r"\ ", " ").replace(r"\#", r"(-?\d+(?:\.\d+)?)").replace("@", r"(\w+)")
+    found = [m if isinstance(m, tuple) else (m,) for m in re.findall(regex, CAL_B)]
+    assert len(found) == times, f"section 6 (b) says {pattern!r} {len(found)} times, not {times}"
+    assert len(set(found)) == 1, f"section 6 (b) says {pattern!r} with different figures: {found}"
+    return [float(COUNT[v]) if v in COUNT else float(v) for v in found[0]]
+
+
+@pytest.mark.parametrize("pattern, times, values", [
+    ("`DX=∓#` or `DY=∓#`", 1, [C.start("x"), C.start("y")]),
+    ("lip (radius #)", 1, [C.CUP_R_DRAWN]),
+    ("30° slope, # mm wide and # mm tall", 1, [P.LEAD_IN_WIDTH_MM, round(C.LEAD_H, 2)]),
+    ("step # mm toward the wall; land: # mm back", 1, [C.STEP, C.STEP]),
+    ("followed by a second # mm away", 1, [C.PAIR]),
+    ("not on the slope, # mm the other way", 1, [C.PAIR]),
+    ("the line through the two reaches # mm below the measured wall top", 1, [C.REF_BELOW_TOP]),
+    ("the reference height (# mm under the wall top)", 1, [C.REF_BELOW_TOP]),
+    ("*h*ₓ = 32.45 + 2.5 - 0.29 = # mm, *h*ᵧ = 45.15 + 2.5 - 0.29 = # mm", 1, [round(C.h_ref("x"), 2), round(C.h_ref("y"), 2)]),
+    ("differs from the others' by more than # mm", 1, [C.STEP_TAKEN_MM / 2]),
+    ("A pocket with no centre, or past ±# mm, is measured again", 1, [P.MAX_POCKET_OFFSET_MM]),
+    ("Any offset, read or fitted, past ±# mm stops the job", 1, [P.MAX_POCKET_OFFSET_MM]),
+    ("so is any more than # mm from where the bin's other pockets put it. Up to @ times.", 1, [C.CHECK_MM, C.RETRIES + 1]),
+    ("there are @ or more X readings", 1, [C.STEP_MIN]),
+    ("kept only when it comes out at # mm or more", 1, [C.STEP_TAKEN_MM]),
+    ("until two readings agree within # mm, up to @ readings", 1, [S.CHECK_MM, S.TRAY_READS]),
+    ("`CAL_TOUCH POCKET=<id> DX=# DY=0`", 1, [P.PITCH_X_MM / 2]),
+    ("(the last column), `DX=#`", 1, [-P.PITCH_X_MM / 2]),
+    ("held to `SET_LEVEL_OFFSET`'s # to +#;", 1, [P.LEVEL_DZ_MIN_MM, P.LEVEL_DZ_MAX_MM]),
+    ("the drawn top (travel height - # + #)", 1, [P.LIFT_REACH_ABOVE_LEVEL_MM, round(C.LAND_ABOVE_FLOOR, 1)]),
+    ("the touch's bound (# mm under the level's floor)", 1, [M.LIMITS.touch_over]),
+    ("give 0 to # unequal by ±#", 1, [as_built.ASSUMED.give_mm[1], as_built.ASSUMED.give_diff_mm]),
+])
+def test_section_6b_says_the_calibrations_constants(pattern, times, values):
+    assert said(pattern, times) == pytest.approx(values)
+
+
+def test_the_give_is_the_same_in_section_6d():
+    """Section 6 (d) said +-0.05 where (b) and `as_built.ASSUMED` say +-0.1 (review of T-0260)."""
+    m = re.search(rf"on a slope than on the flat, each side \| 0 to {NUM} mm, unequal by up to ±{NUM} between opposite walls", CAL)
+    assert m and tuple(map(float, m.groups())) == (as_built.ASSUMED.give_mm[1], as_built.ASSUMED.give_diff_mm)
+
+
+class Script:
+    """Stands in for the twin in `Job.edge`: `CAL_TOUCH` answers from `answer(n)`, the n-th touch (from 0)."""
+
+    def __init__(self, answer):
+        self.answer, self.at = answer, []
+        self.wall, self.layout = P.Wall(3), P.ENCLOSED_LAYOUT
+        self.pockets = T.Twin(layout=P.ENCLOSED_LAYOUT).pockets
+
+    def cal_touch(self, pid, dx, dy):
+        self.at.append(dx or dy)
+        z = self.answer(len(self.at) - 1)
+        if isinstance(z, Exception):
+            raise z
+        return z
+
+
+MIDDLE = 14        # column 1, second pocket column of the bin: both X walls are touched
+P_AS_DRAWN = as_built.BuildErrors()    # every built error zero
+TOP, FLOOR = 0.0, -C.LAND_ABOVE_FLOOR
+
+
+@JOBS
+def test_a_walls_search_is_section_6bs(job):
+    """The touches on one wall as step 4 states them: how many, how far apart, and what counts as floor, land and slope."""
+    most, = said("At most @ touches; none on the slope ends the search with nothing found")
+    step, _ = said("step # mm toward the wall; land: # mm back")
+    pair, = said("followed by a second # mm away")
+    begin, _ = said("`DX=∓#` or `DY=∓#`")
+    for z, way in ((FLOOR, 1), (TOP, -1)):                               # floor: on toward the wall; land: back
+        link = Script(lambda n, z=z: z)
+        assert job(link).edge(MIDDLE, "x", 1, TOP, FLOOR) is None
+        assert link.at == pytest.approx([begin + way * step * n for n in range(int(most))])
+    for z, way in ((-0.9 * C.LEAD_H, 1), (-0.3 * C.LEAD_H, -1)):         # lower half: up the slope, outward; upper: down it
+        link = Script(lambda n, z=z: z if n == 0 else TOP)               # and the other way when that one is not on it
+        assert job(link).edge(MIDDLE, "x", 1, TOP, FLOOR) is None
+        assert link.at == pytest.approx([begin, begin + way * pair, begin - way * pair])
+    over_floor, no_floor = said("under the pocket's touched floor + # (or, with no floor, # under the drawn slope's foot")
+    under_top, = said("land if above the measured top - #;")
+    kind, e = job.kind, 1e-3
+    assert [kind(FLOOR + over_floor + d, TOP, FLOOR) for d in (-e, e)] == ["floor", "slope"]
+    assert [kind(TOP - C.LEAD_H - no_floor + d, TOP) for d in (-e, e)] == ["floor", "slope"]
+    assert [kind(TOP - under_top + d, TOP, FLOOR) for d in (-e, e)] == ["slope", "land"]
+
+
+@JOBS
+def test_the_refusal_that_ends_a_walls_search_is_section_6bs(job):
+    """The refusal step 4 names, and no other, ends a wall's search with nothing found; and it is the twin's answer."""
+    codes = re.findall(r"`(E_[A-Z_]+)(?: outside the reach`\)|` \(outside the reach\))", CAL_B)
+    assert len(codes) == 2 and len(set(codes)) == 1, codes
+    link = Script(lambda n: T.MotionError(codes[0], "outside the reach"))
+    assert job(link).edge(MIDDLE, "y", 1, TOP, FLOOR) is None and len(link.at) == 1
+    for other in set(names(ERRORS)) - {codes[0]}:
+        with pytest.raises(T.MotionError):
+            job(Script(lambda n: T.MotionError(other, "x"))).edge(MIDDLE, "y", 1, TOP, FLOOR)
+    twin = calibration_sim.build(P_AS_DRAWN, 0.0, 0)
+    twin.home()
+    twin.measure_wall()
+    with pytest.raises(T.MotionError) as refused:
+        twin.cal_touch(1 + 12, 0.0, -C.start("y"))                       # a rear-row pocket's back wall
+    assert refused.value.code == codes[0] and "outside the reach" in str(refused.value)
+
+
+@JOBS
+@pytest.mark.parametrize("columns", [2, 3, 4])
+def test_the_walls_never_sent_are_section_6bs(job, columns):
+    """Step 4: every pocket's four walls in the order -X, +X, -Y, +Y, except the two walls never sent."""
+    assert "in the order -X, +X, -Y, +Y, except the two never sent: the first column's -X and the last column's +X" in CAL_B
+    twin = calibration_sim.build(P_AS_DRAWN, 0.0, 0, columns)
+    sent, plain = {}, twin.cal_touch
+
+    def cal_touch(pid, dx, dy):
+        if abs(dx) != P.PITCH_X_MM / 2 and (dx or dy):                    # not the land beside it, not the floor
+            wall = ("x", int(math.copysign(1, dx))) if dx else ("y", int(math.copysign(1, dy)))
+            if wall not in sent.setdefault(pid, []):
+                sent[pid].append(wall)
+        return plain(pid, dx, dy)
+    twin.cal_touch = cal_touch
+    calibration_sim.run_job(twin, "service" if job is S.Job else "twin")
+    assert set(sent) == set(twin.pockets)
+    for pid, walls in sent.items():
+        col = twin.wall.position(pid)[0]
+        never = {("x", -1)} if col == 0 else {("x", 1)} if col == twin.wall.pocket_cols - 1 else set()
+        assert walls == [w for w in (("x", -1), ("x", 1), ("y", -1), ("y", 1)) if w not in never], pid
+
+
+def test_a_trays_readings_are_section_6bs():
+    """The service reads a tray until two readings agree within the section's distance, and no more often than it says."""
+    near, most = said("until two readings agree within # mm, up to @ readings")
+    job = S.Job(T.Twin(layout=P.ENCLOSED_LAYOUT))
+    tray, reads = P.ENCLOSED_LAYOUT.trays[0], []
+    job.walls = lambda pid: None
+    job.centre = lambda pid: reads.append(pid) or (2.0 * near * len(reads), 0.0)      # never two that agree
+    with pytest.raises(S.CalibrationStopped):
+        job.tray(tray, (0.0, 0.0))
+    assert len(reads) + 1 == most
+    job.centre = lambda pid: (0.98 * near, 0.0)
+    assert job.tray(tray, (0.0, 0.0)) == pytest.approx((0.49 * near, 0.0))
+
+
+@JOBS
+def test_a_pocket_off_its_bins_fit_is_measured_again_as_section_6b_says(job):
+    far, most = said("so is any more than # mm from where the bin's other pockets put it. Up to @ times.")
+    ids = [p for p, q in T.Twin(layout=P.ENCLOSED_LAYOUT).pockets.items() if (q.column, q.level) == (1, 0)]
+    for off, times in ((far * 0.98, 0), (far * 1.02, most)):
+        j = job(T.Twin(layout=P.ENCLOSED_LAYOUT))
+        again = []
+        j.walls = again.append
+        odd = ids[0]
+        # Only `odd` can be flagged: every other pocket's reading is the fit's own, so hold the fit still at zero.
+        j.centre = lambda pid: (0.0, off) if pid == odd else (0.0, 0.0)
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(C, "fit_bin", lambda t, meas, far=None: lambda p: (0.0, 0.0))
+            kept = j.check((1, 0), {p: j.centre(p) for p in ids})
+            assert again == [odd] * int(times)
+            assert kept[odd] == (0.0, off)                               # "goes into the fit as it is": no stop
+
+
+@pytest.mark.parametrize("columns", [2, 3, 4])
+def test_the_times_are_section_6bs(columns):
+    """The first calibration's minutes and touches at each width, on 20 built walls, against the table's round figures."""
+    minutes, touches, twins, twin_touches = said("about # minutes, about # touches, unattended, pockets empty (twin's job: # min, #)")
+    two, four = said("Two columns about # min, four about #")
+    r = calibration_sim.case(calibration_sim.sweeps.BASE, 0.030, 20, "service", columns)
+    assert r["minutes"] == pytest.approx({2: two, 3: minutes, 4: four}[columns], abs=0.5)
+    if columns == 3:
+        t = calibration_sim.case(calibration_sim.sweeps.BASE, 0.030, 20, "twin")
+        assert (r["touches"], t["touches"]) == (pytest.approx(touches, abs=10), pytest.approx(twin_touches, abs=10))
+        assert t["minutes"] == pytest.approx(twins, abs=0.5)
+
+
+def test_the_two_jobs_agree_as_section_6b_says(capsys):
+    """`calibration_sim.py --compare`, in CI (T-0293): the service's job and the reference this lane sweeps give the same
+    answer within the section's bands, on 48 built walls at the assumed unknowns and at the two pinned limits."""
+    band, = said("The two agree within # mm on every statistic below")
+    station, = said("--compare`; the station within #)")
+    assert (band, station) == (calibration_sim.BAND_MM, calibration_sim.STATION_BAND_MM)
+    assert calibration_sim.main(["--compare"]) == 0, capsys.readouterr().out

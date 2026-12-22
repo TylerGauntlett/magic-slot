@@ -16,17 +16,20 @@ offsets the twin holds afterwards against the twin's ground truth. Two jobs:
     readings agree.
   * `twin`: `simulation/twin/calibrate.Job`, the reference the sim lane sweeps in CI (`test_calibration.py` pins the
     bar's limits on it) and the one replayed through real Klipper (`simulation/e2e`). It differs from the service's
-    in two named ways (ICD-03 section 6 b, "The two runners").
+    in the three ways ICD-03 section 6 (b), "The two runners", names: it sends `HOME` and `MEASURE_WALL` itself; it
+    touches each pocket's wall top just before its floor and sets the levels after every pocket is measured; and it
+    reads a tray once and keeps that reading.
 
 `--compare` runs both on the same walls and fails if they disagree by more than BAND_MM on any statistic it prints:
-that is the test that the stated procedure and the swept reference give the same answer.
+that is the test that the stated procedure and the swept reference give the same answer. CI runs it: `sim twin`, from
+`simulation/twin/test_icd.py` (T-0293).
 
 Run:  python3 lanes/fw/calibration_sim.py                    the sweep table, 200 walls a case, the service's job
       python3 lanes/fw/calibration_sim.py --quick            40 walls a case
       python3 lanes/fw/calibration_sim.py --job twin         the twin's reference job instead
       python3 lanes/fw/calibration_sim.py --touch-sd 0.062 --give-diff 0.4     one case: TH-H5's re-run at measured values
       python3 lanes/fw/calibration_sim.py --compare          both jobs, assumed case and the two pinned limits; exit 1 if apart
-      python3 lanes/fw/calibration_sim.py --one-bin          touches and minutes to calibrate one bin again
+      python3 lanes/fw/calibration_sim.py --one-bin          one bin again: touches, minutes, and its accuracy with its own r and the wall's
 Standard library only (the twin's own); writes nothing. Every figure it prints is [computed from assumed].
 """
 from __future__ import annotations
@@ -163,20 +166,51 @@ def compare(walls: int) -> int:
     return bad
 
 
-def one_bin(walls: int) -> None:
-    """A bin taken off and put back: the service's job on that bin's six pockets, with the first calibration's record."""
-    touches, minutes = [], []
-    for seed in range(walls):
-        t = build(sweeps.BASE, 0.030, seed)
-        first = run_job(t, "service")
-        prior = {"r_eff": first.r_eff, "tops": first.tops, "level_dz": first.level_dz}
-        pockets = [p for p, q_ in t.pockets.items() if q_.column == 1 and q_.level == 0]   # a storage bin
-        t0, c0 = t.clock_s, 0
-        rec = S.Job(t, prior).run(pockets)
-        touches.append(rec.touches - c0)
-        minutes.append((t.clock_s - t0) / 60)
-    print(f"one bin again ({len(pockets)} pockets, r measured again from them): {sum(touches) / walls:.0f} touches, "
-          f"{sum(minutes) / walls:.1f} min, over {walls} walls")
+class KeepR(S.Job):
+    """The service's job with one change, to price it (T-0293): a part run places its pockets with the wall's stored *r*
+    instead of the median of its own pockets'."""
+
+    def centre(self, pid):
+        self.own_r = getattr(self, "own_r", self.rec.r_eff)
+        self.rec.r_eff = self.prior_r
+        return super().centre(pid)
+
+
+def one_bin(walls: int) -> dict:
+    """A bin taken off and put back: the service's job on that bin's six pockets, with the first calibration's record;
+    for every bin of six storage pockets on `walls` walls, and again keeping the wall's *r* (`KeepR`)."""
+    out: dict = {}
+    for name, job in (("own r (today)", S.Job), ("the wall's r", KeepR)):
+        touches, minutes, worst, apart, stops = [], [], [], [], 0
+        for seed in range(walls):
+            t = build(sweeps.BASE, 0.030, seed)
+            first = run_job(t, "service")
+            prior = {"r_eff": first.r_eff, "tops": first.tops, "level_dz": first.level_dz}
+            bins: dict = {}
+            for p, q_ in t.pockets.items():
+                bins.setdefault((q_.column, q_.level), []).append(p)
+            for pockets in (b for b in bins.values() if len(b) == 6 and not set(b) & set(t.layout.trays)):
+                t0 = t.clock_s
+                j = job(t, prior)
+                try:
+                    rec = j.run(pockets)
+                except C.CalibrationStopped:
+                    stops += 1
+                    continue
+                e = C.errors(t)
+                worst.append(max(e[p] for p in pockets))
+                apart.append(abs(getattr(j, "own_r", rec.r_eff) - first.r_eff))
+                touches.append(rec.touches)
+                minutes.append((t.clock_s - t0) / 60)
+        n = len(worst)
+        out[name] = {"bins": n, "stops": stops, "touches": sum(touches) / n, "minutes": sum(minutes) / n,
+                     "median": q(worst, 0.5), "p95": q(worst, 0.95), "max": max(worst),
+                     "r_p95": q(apart, 0.95), "r_max": max(apart)}
+    for name, r in out.items():
+        print(f"one bin again, {name:<14} {r['bins']} bins ({r['stops']} stopped): {r['touches']:.0f} touches, {r['minutes']:.1f} min; "
+              f"worst pocket median {r['median']:.3f}, p95 {r['p95']:.3f}, max {r['max']:.3f} mm; "
+              f"the bin's r is off the wall's by p95 {r['r_p95']:.3f}, max {r['r_max']:.3f}")
+    return out
 
 
 def main(argv=None) -> int:
@@ -194,7 +228,7 @@ def main(argv=None) -> int:
     if o.compare:
         return compare(min(walls, 48))
     if o.one_bin:
-        one_bin(min(walls, 20))
+        one_bin(min(walls, 100))
         return 0
     if o.touch_sd is not None or o.give_diff is not None:
         errors = replace(sweeps.BASE, give_diff_mm=o.give_diff) if o.give_diff is not None else sweeps.BASE
