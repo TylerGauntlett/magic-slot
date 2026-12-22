@@ -3,13 +3,13 @@ id: T-0288
 title: Bring the pick-rig bench page and the thresholds to three merges: the cover loop's 14 mm, the 12 mm/s home ceiling and the bought cart plate
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0288.md]
-claimed_by:
+claimed_by: R-20261222-1254-worker-T-0288
 ---
 
 ## Goal
