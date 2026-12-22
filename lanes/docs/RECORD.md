@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261214-1504-synth, 2026-12-14).** Merged: T-0267. **The setup guide has the one-minute wait before power is cut (step 1.6) and takes the pinned card-data release; the user manual has the 450 g limit on top, the loose-card steps 8.8 to 8.12, one row per visible fault cause (eight) and a name table.** No headline changed. `OPEN`s left with owners: app (T-0302), elec (T-0300), docs (T-0301). Ready: T-0296 (the top rail steps, created by review), T-0162, T-0301. Waiting: T-0292 (on T-0286), T-0172 (on T-0192).
+
 > **Status note (R-20261213-1623-synth, 2026-12-13).** Merged: T-0257, after review corrected the machine's depth (271 mm front to back as drawn, not 247) and the parts table (the bridge and mount as drawn). **Decision 3 changed, a headline: the builder cuts the rails, the mast and the lift screw by hand** (hacksaw and mitre box); listed in `human/REVIEW.md` (C-1315). The parts table lists every printed piece and is checked both ways against the drawing. Next: the bridge, mast and mount steps and the tags review questioned (T-0292, after T-0286); the setup and user guides (T-0267, T-0162).
 
 > **Status note (T-0257, 2026-12-13).** **Decision 3 changed in place: the reader now cuts metal by hand.** Four rail
