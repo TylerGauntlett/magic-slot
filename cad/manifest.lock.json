@@ -77,8 +77,8 @@
       247.0,
       71.6
     ],
-    "stl_sha256": "365b08040ea01771b222e4aa6b2d871ee5434781bb3b184df58ae36ef6f54fbe",
-    "volume_mm3": 178229.75
+    "stl_sha256": "f03b2a1835f79abc2a80b1f4ea6e9285fed4fcd2c0353973657ad365cd62345d",
+    "volume_mm3": 178212.65
   },
   "bin_cap_lid": {
     "size_mm": [
@@ -178,6 +178,15 @@
     ],
     "stl_sha256": "ebda8d056cfbf85975f58c88e9a02bb4423697eea9696eeafb933d1ad4940120",
     "volume_mm3": 51393.92
+  },
+  "bin_reed_holder": {
+    "size_mm": [
+      35.0,
+      7.2,
+      6.9
+    ],
+    "stl_sha256": "7674a0e588419bb3b289b39d50416fa3ae55717bc3721c957d711ea6bdd25f83",
+    "volume_mm3": 572.65
   },
   "bin_shell": {
     "size_mm": [
@@ -416,10 +425,10 @@
   "track_motor_mount": {
     "size_mm": [
       74.5,
-      42.3,
-      8.0
+      51.6318,
+      48.0
     ],
-    "stl_sha256": "ef24f0f2d61c3c707ba17e52ec29b65f4c9e4a0a0811be0c08420d1c442706ba",
-    "volume_mm3": 16898.42
+    "stl_sha256": "5b9e6376d338ff0cde5a2d7ee36dc2351d39b7b1e2ec5d5c7a7b70b136859354",
+    "volume_mm3": 18885.62
   }
 }

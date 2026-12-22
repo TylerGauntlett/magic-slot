@@ -79,6 +79,9 @@ RUNS_ON = {           # not checked at all against these: they roll on them (as 
     # against the bases with the band of the teeth taken out, and track_motor_mount.mesh() checks the mesh itself
     "track_pinion": ("bin_base", "bin_base_pi", "bin_base_board", "bin_cap_base"),   # the cap's stub too (T-0191)
     "track-pinion": ("bin_base", "bin_base_pi", "bin_base_board", "bin_cap_base"),     # demo/components.json's entry, placed on cad's instance
+    # the wall-end switch's lever meets the end cap's striker leaf, which is how the count ends (T-0305): checked, with the leaf
+    # bending, by track_motor_mount.wall_end(), and against the rest of the cap by retriever_envelope.verify() 4f
+    "wall_end_lever": ("bin_cap_base",),
     "follower-bearing-1": ("top_guide_rail", "top_guide_rail_addon"), "follower-bearing-2": ("top_guide_rail", "top_guide_rail_addon"),
 }
 GUIDED = {            # checked for overlap, but run in the rail's slot by design: no clearance reported

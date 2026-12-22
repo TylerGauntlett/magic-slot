@@ -1,6 +1,6 @@
 """The printed shell of the machine (ADR-0015, mechanics ADR-0016; T-0065, T-0067).
 
-Pieces: storage bin, input/output bin, tray, back cover, lid, base, pane, joint clip, rail keeper, and a
+Pieces: storage bin, input/output bin, tray, back cover, lid, base, pane, joint clip, rail keeper, reed clip, and a
 segment (lower and top), lid and base each for the lift tower (left end) and the end cap (right end); the assembly prop.
 The five lids and three back covers lift off, held by magnet pairs (ADR-0018, T-0124): `cover_magnets()`.
 `build()` here returns the storage bin. The other pieces are built by the functions below and exposed to
@@ -333,6 +333,25 @@ BACK_REED_X = W / 2           # 108: a back cover's reed, in the top rail's rear
 BACK_REED_DEPTH = RAIL_LIP + 0.1 + REED_D / 2   # 3.4: its axis behind the rail's back face, the reed up under the lips
 BACK_MAG_OFFSET = REED_L / 2  # 4.5: a back cover's sensing magnet over the reed's end (T-0178; T-0275 kept it)
 BACK_SENSE_X = BACK_REED_X + BACK_MAG_OFFSET    # 112.5: a third boss on the back cover holds it, 3.1 mm seat like the pairs'
+# The back reed's holder (T-0308): a clip pushed into the rail's rear slot from behind, reed and all, with the back cover
+# off. Its body is a tunnel round the reed; two pairs of arms run on along the slot from its ends, each with a barb that
+# springs out under a lip and an ear that stands out of the slot to be pinched. x from the reed's centre; depths from the
+# rail's back face. Slot 6.0 to 6.3 wide and 5.5 deep [verified: cad/bought/vslot2020.py, two makers' pages, T-0077]; its lips
+# and cavity [assumed] there. Every size below is a design value [assumed] until a print is tried in a bar.
+RH_DEEP = 5.4                 # mm how deep it stands in the slot: 0.1 off the 5.5 mm floor, which stops it going in
+RH_HALF = 2.75                # mm half its width in the slot's 6.0 mm mouth: 0.25 a side
+RH_TOP = 0.3                  # mm its face stands behind the rail's back face, under the cover's sensing boss
+RH_ARM_T = 1.0                # mm an arm's thickness; 3.5 mm is left between two arms: the reed goes in there, its two leads come out
+RH_END_T = 1.2                # mm wall behind the reed's closed end
+RH_BARB = 0.6                 # mm a barb reaches under its lip, and so what an arm bends going in: 0.45 in a 6.3 mm slot
+RH_BARB_L = 4.5               # mm a barb along the slot, at the arm's end
+RH_PROUD = 1.5                # mm the ears and the ridge stand out of the slot: 0.5 short of the back cover's inner face
+RH_BOSS_GAP = 0.5             # mm from the cover's sensing boss to the ridge on its left and the ears on its right: the boss keeps
+                              # the holder at its place along the slot, so the reed is never more than this off its magnet
+RH_LEAD = 1.0                 # mm 45 degree lead-in on those edges: a holder set up to 1.5 mm off is pushed right by the cover
+RH_X = (-(REED_SEAT_L / 2 + RH_END_T), REED_SEAT_L / 2)   # -5.9 to 4.7: the body
+RH_BOSS = (BACK_MAG_OFFSET - BOSS_W / 2, BACK_MAG_OFFSET + BOSS_W / 2)   # -0.5 to 9.5: where the cover's sensing boss stands
+RH_ENDS = (-18.0, 17.0)       # mm the arms' ends: about 10 mm from an arm's root to its barb, both sides
 END_REED_IN = 8.5             # mm an end lid's reed centre from the end module's outer face, in a corner boss (cover_sensor.py)
 END_REED_Y = 4.5              # mm its y: in a boss behind the front wall, y 0 to 9; the beam never comes forward of 18.5
 END_REED_BOSS = (2 * END_REED_Y, END_REED_IN + REED_SEAT_L / 2 + 1.0, 12.0)   # 9 deep, to x 14.2, 12 tall at the wall
@@ -913,6 +932,59 @@ def keeper_in_place(slot):
     return Pos(0, RAIL_BACK - RAIL_LIP - KEEPER_CLEAR - KEEPER[2], RAIL_ZC) * Rot(-90, 0, 0) * k
 
 
+def build_reed_holder():
+    """The clip that holds a back cover's reed in the top rail's rear slot, as it prints: slot floor on the plate (T-0308).
+
+    The reed is pushed into the tunnel from the right, between the two arms there, its leads trailing out the same way
+    toward the joint frame's post. The clip is then pushed into the slot from behind: each barb's lower slope bends its
+    arm in, and it springs out under the lip. The ears pinched together let it out again; pulled straight out, the
+    barbs' 45 degree upper slopes do. x = 0 is the reed's centre, y = 0 the slot's middle, z = 0 its deepest face.
+    """
+    top, tip = RH_DEEP - RH_TOP, RH_DEEP + RH_PROUD
+    under = RH_DEEP - RAIL_LIP - 0.1               # 3.5: a barb's upper face, 0.1 under the lips like a keeper's
+    axis = RH_DEEP - BACK_REED_DEPTH               # 2.0: the reed's axis, where cover_sensor.py has it
+    r = REED_SEAT_W / 2
+    k = box(*RH_X, -RH_HALF, RH_HALF, 0, top)
+    k -= box(RH_X[0] + RH_END_T, RH_X[1] + 1, -r, r, axis - r, axis + r)     # 0.4 mm floor under the reed, 1.5 mm roof over it
+    ridge = RH_BOSS[0] - RH_BOSS_GAP               # the fixed ridge on the boss's left: also what a firm pull holds
+    k += prism_y([(RH_X[0], top - 0.5), (ridge, top - 0.5), (ridge, tip - RH_LEAD), (ridge - RH_LEAD, tip), (RH_X[0], tip)],
+                 -RH_HALF, RH_HALF)
+    slot, out = RAIL_SLOT / 2, RAIL_SLOT / 2 + RH_BARB
+    barb = [(RH_HALF - 0.5, 0), (RH_HALF, 0), (out, 1.8), (out, under - RH_BARB), (slot, under), (RH_HALF - 0.5, under)]
+    for sy in (1, -1):
+        ya, yb = sorted((sy * RH_HALF, sy * (RH_HALF - RH_ARM_T)))
+        side = _ccw([(sy * y, z) for y, z in barb])
+        k += box(RH_X[1] - 0.5, RH_ENDS[1], ya, yb, 0, top)
+        k += box(RH_ENDS[0], RH_X[0] + 0.5, ya, yb, 0, top)
+        k += prism_x(side, RH_ENDS[1] - RH_BARB_L, RH_ENDS[1]) + prism_x(side, RH_ENDS[0], RH_ENDS[0] + RH_BARB_L)
+        ear = RH_BOSS[1] + RH_BOSS_GAP
+        k += prism_y([(ear, top - 0.5), (RH_ENDS[1], top - 0.5), (RH_ENDS[1], tip), (ear + RH_LEAD, tip), (ear, tip - RH_LEAD)], ya, yb)
+        k += box(RH_ENDS[0], RH_ENDS[0] + RH_BARB_L, ya, yb, top - 0.5, tip)
+    return k
+
+
+def reed_holder_in_place():
+    """The reed holder in the top guide rail's rear slot, in the wall frame of column 0."""
+    from build123d import Rot
+    return Pos(BACK_REED_X, RAIL_BACK - RH_DEEP, RAIL_ZC) * Rot(-90, 0, 0) * build_reed_holder()
+
+
+def reed_holder_pinched(squeeze=RH_BARB + 0.05):
+    """The room the holder in place takes with its ears pinched together: its outline cut back to what still passes the mouth
+    (an arm bends, so this is the envelope of the bent shape at its barbs, not the bent solid)."""
+    half = RAIL_SLOT / 2 + RH_BARB - squeeze
+    return reed_holder_in_place() & box(-W, 2 * W, 0, D + CORRIDOR, RAIL_ZC - half, RAIL_ZC + half)
+
+
+def back_reed_wire_room(c):
+    """The way the back reed's two loop wires take in column c (ICD-02 section 6: 3.0 x 1.5 mm, side by side): along the
+    mouth of the rear slot, in front of the right-hand keeper, then out to the post's channel at the seam. Two boxes."""
+    w = 2 * WIRE_D + WIRE_CLEAR
+    xs = (c + 1) * W
+    return [box(c * W + BACK_REED_X + RH_ENDS[1], xs, RAIL_BACK - CH_DEEP, RAIL_BACK, RAIL_ZC - w / 2, RAIL_ZC + w / 2),
+            box(xs - w / 2, xs + w / 2, RAIL_BACK - CH_DEEP, Y_BACK + CH_DEEP, RAIL_ZC - w / 2, RAIL_ZC + w / 2)]
+
+
 def _tab(side):
     """One hook tab under the strut (frame frame: seam at x = 0, strut underside at z = 0), `side` -1 or +1."""
     x_in, x_out = SLOT_X[0] + TAB_FIT, FRAME_HALF
@@ -1232,12 +1304,23 @@ TRIP_U = -PX / 2 + _S.STRIKER_GAP                             # -31: the mast at
 LEAF_U = TRIP_U + _S.WE_RD_TRIP_X                             # 69.5: the leaf's lever-side face [derived from assumed] ICD-01 section 6 (T-0255; was 69.8)
 STRIKER = (LEAF_U, LEAF_U + _S.WE_RD_LEAF_T, _S.WE_Y - _S.WE_RD_LEAF_B / 2, _S.WE_Y + _S.WE_RD_LEAF_B / 2, _S.FLOOR_Z, _S.LEAF_TOP)   # u0, u1, y0, y1, z0, z1:
                                                               # 1.8 x 8 mm for the read lever (T-0255; T-0180 drew 2.0), y 229 to 237, floor (-67) to -10 [assumed design value]
+# The leaf's front top corner is cut away (T-0305): the web that carries the cart's wall-end switch reaches y 230.1 and must shut
+# the lower screw's slot (z -12.85 to -10.45, to x +98.1) where an unbent leaf stands at the hard stop. Everything cut is over the
+# lever's tip A (z -15.95), so the leaf's loaded length, stiffness and stress are T-0255's.
+LEAF_RELIEF = (230.9, -15.0)  # mm [assumed design value] y: the leaf starts here above z: 0.8 behind the web, the shoulder 0.95 over A
 STOP_U = TRIP_U + _S.WE_RD_STOP_PAST + _S.TM_X1                     # 78.5: the stop face, 2.5 mm past the trip, where the mount's far side is
 STOP_SIDE = math.sqrt(_S.STOP_AREA)                           # 8 mm square [assumed design value] T-0180; ICD-01 gives it no y or z:
 STOP_FACE = (STOP_U, CAP - SHELL + 0.01, _S.TM_Y - STOP_SIDE / 2, _S.TM_Y + STOP_SIDE / 2, _S.TM_FACE_Z - STOP_SIDE, _S.TM_FACE_Z)
                                                               # centred on the motor's axis, level with the mount's 8 mm plate (z -50 to -42),
                                                               # whose far edge at +107 is the bumper (T-0191 judgment call)
 STRIKER_CLEAR = (227.0, 239.0, -2.0)                          # y0, y1, z top: nothing else in the cap there (ICD-01 section 6)
+
+
+def striker_box(face=0.0, z0=None):
+    """The striker leaf as drawn, its corner relieved, for a cap whose joint face stands at x = `face` (bin frame)."""
+    u0, u1, y0, y1, zb, z1 = STRIKER
+    zb = zb if z0 is None else z0
+    return box(face + u0, face + u1, y0, y1, zb, LEAF_RELIEF[1]) + box(face + u0, face + u1, LEAF_RELIEF[0], y1, zb, z1)
 
 
 def cap_fit(width=None):
@@ -1247,7 +1330,7 @@ def cap_fit(width=None):
     u0, u1, y0, y1, z0, z1 = STRIKER
     s0, s1, sy0, sy1, sz0, sz1 = STOP_FACE
     return [Pos(width - STUB_L, 0, 0) * _rack.rack(teeth=STUB_TEETH, base_h=BASE_H, shell=SHELL),
-            box(width - u1, width - u0, y0, y1, SHELL - 0.01, z1 + BASE_H),
+            Pos(width - u0 - u1, 0, BASE_H) * striker_box(z0=SHELL - 0.01 - BASE_H),      # the same box either way round in x
             box(width - s1, width - s0, sy0, sy1, sz0 + BASE_H, sz1 + BASE_H)]
 
 
@@ -1683,6 +1766,7 @@ def wall_assembly():
             "back_first": build_back(first=True), "lid_first": build_lid(first=True), "frame": build_frame(),
             "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(), "plug": build_plug(),
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear"),
+            "reed_holder": reed_holder_in_place(),
             "base_pi": build_base_fit("pi"), "base_board": build_base_fit("board"), "board_tray": build_board_tray(),
             "deck_pi": build_deck("pi"), "deck_board": build_deck("board"),
             "bin_cam": build_shell_cam(), "tower_stop": build_tower_stop()}
@@ -1710,6 +1794,7 @@ def wall_assembly():
             put(f"keeper_top{c}{i}", "keeper_top", c * W + x, 0, 0)
         for i, x in enumerate(BACK_MAG_X):
             put(f"keeper_back{c}{i}", "keeper_back", c * W + x, 0, 0)
+        put(f"reed_holder{c}", "reed_holder", c * W, 0, 0)
         for lv in range(nz):
             is_io = (c, lv) == (io_col, io_level)
             put(f"bin{c}{lv}", "io" if is_io else "bin_cam" if (c, lv) == (0, 0) else "bin", c * W, 0, lv * H)
@@ -1763,8 +1848,8 @@ def cover_magnets():
 def cover_sensors():
     """The cover loop's reeds and sensing magnets where they sit (T-0270): a list of (instance name, kind "reed" or
     "magnet", axis, holder instance, solid). One reed and one magnet per cover, eight covers for the MVP. A lid reed lies
-    in its top bin's lintel, a back reed in the top rail's rear slot (holder: the rail piece over it), an end lid's in its
-    top segment's corner boss; each sensing magnet is in its cover. Places as ICD-02 section 6 and cover_sensor.py."""
+    in its top bin's lintel, a back reed in its clip in the top rail's rear slot (T-0308), an end lid's in its top
+    segment's corner boss; each sensing magnet is in its cover. Places as ICD-02 section 6 and cover_sensor.py."""
     import sys as _sys
     _sys.path.insert(0, str(_HERE.parent))
     from bought import reed_59010
@@ -1775,19 +1860,13 @@ def cover_sensors():
     disc_y = Rot(90, 0, 0) * disc_z
     reed_z = top - REED_TOP_BELOW - REED_D / 2
     sense_z = top + LID_SENSE_REC + MAG_T / 2
-    pieces = top_rail_pieces()
-
-    def rail_at(x):
-        k = next(i for i, (a, b) in enumerate(pieces) if a <= x <= b)
-        return "top_guide_rail" if k == 0 else f"top_guide_rail_{k + 1}"
-
     out = []
     for c in range(P.BLOCKS_WIDE):
         x0 = c * W
         out.append((f"reed_lid{c}", "reed", "x", f"bin{c}{NZ - 1}", Pos(x0 + LID_REED_X, LID_REED_Y, reed_z) * reed))
         out.append((f"magnet_sense_lid{c}", "magnet", "z", f"lid{c}", Pos(x0 + LID_SENSE_X, LID_REED_Y, sense_z) * disc_z))
         bx = x0 + BACK_REED_X
-        out.append((f"reed_back{c}", "reed", "x", rail_at(bx), Pos(bx, RAIL_BACK - BACK_REED_DEPTH, RAIL_ZC) * reed))
+        out.append((f"reed_back{c}", "reed", "x", f"reed_holder{c}", Pos(bx, RAIL_BACK - BACK_REED_DEPTH, RAIL_ZC) * reed))
         out.append((f"magnet_sense_back{c}", "magnet", "y", f"back{c}",
                      Pos(x0 + BACK_SENSE_X, RAIL_BACK + rec + MAG_T / 2, RAIL_ZC) * disc_y))
     for name, outer, sx in (("tower", -TOWER, 1), ("cap", P.BLOCKS_WIDE * W + CAP, -1)):
@@ -2049,8 +2128,9 @@ def _cap_checks(at, kind):
     assert stub_end - pin_x >= _S.MESH_HALF, "under two teeth of the stub ahead of the pinion's axis at the hard stop (section_check.py MESH_HALF)"
     # the striker leaf and the stop face
     u0, u1, y0, y1, z0, z1 = STRIKER
-    leaf_box = box(face + u0, face + u1, y0, y1, z0 + 0.01, z1)
+    leaf_box = striker_box(face, z0 + 0.01)
     assert abs(_vol(cap & leaf_box) - _vol(leaf_box)) < eps, "the striker leaf is not where ICD-01 section 6 puts it"
+    assert _vol(cap & box(face + u0, face + u1, y0, LEAF_RELIEF[0], LEAF_RELIEF[1], z1)) < eps, "the leaf's corner is not relieved for the switch's web"
     for dx in (-0.02, 0.02):
         assert _vol(cap & box(face + (u0 if dx < 0 else u1) + dx - 0.01, face + (u0 if dx < 0 else u1) + dx + 0.01, y0, y1, z0 + 0.5, z1 - 0.5)) < eps, \
             "the leaf is not free on both faces: it must bend"
@@ -2216,6 +2296,34 @@ def _frame_checks(at, kind, top_rail, eps=1e-3):
                 frame_rib_mm=(-FRAME_HALF, SEAM_TONGUE), top_rail_seams_held=sorted(seams),
                 joint_frame_g=round(PIECES["bin_frame"]().volume / 1000 * PLA_G_CM3),
                 hook_tabs_bearing=tension, hook_tab_bearing_mm2=round(area, 1), cover_x_mm=widths)
+
+
+def _reed_holder_checks(at, top_rail, eps=1e-3):
+    """The back reeds' clips (T-0308): in, held, reached by hand with the back cover off, and the two wires' way clear."""
+    out = {}
+    assert 2 * (RH_HALF - RH_ARM_T - RH_BARB - 0.05) >= WIRE_D, "a pinched pair of arms closes on the reed's leads"
+    for c in range(P.BLOCKS_WIDE):
+        t, dx = f"reed_holder{c}", c * W
+        h = at[t]
+        assert h.is_valid and len(h.solids()) == 1, f"{t} is not one solid"
+        assert _common(h, top_rail) < eps, f"{t} does not fit the rail's rear slot"
+        assert _common(Pos(0, 0.5, 0) * h, top_rail) > 0.5, f"{t}'s barbs do not hold under the slot's lips"
+        assert _common(Pos(0, 0.3, 0) * h, at[f"back{c}"]) < eps, f"{t} is within 0.3 mm of its back cover"
+        gap = RH_BOSS_GAP
+        for s in (1, -1):                          # the cover's sensing boss keeps it at its place along the slot
+            assert _common(Pos(s * (gap - 0.01), 0, 0) * h, at[f"back{c}"]) < eps < _common(Pos(s * (gap + 0.05), 0, 0) * h, at[f"back{c}"]), \
+                f"{t} is not kept within {gap} mm by its cover's boss"
+        thin = Pos(dx, 0, 0) * reed_holder_pinched()
+        others = [s for o, s in at.items() if o not in (t, f"back{c}") and _touch(_bb(s), _bb(h), grow=20.0)]
+        for back in (0.5, 1.0, 2.0, 3.5, 5.0, 8.0, 15.0):     # pinched, straight out of the slot, only its own back cover off
+            m = Pos(0, back, 0) * thin
+            assert _common(m, top_rail) < eps and all(_common(m, s) < eps for s in others), f"{t} does not come out {back} mm with its ears pinched"
+        for way in back_reed_wire_room(c):
+            for o, s in list(at.items()) + [("the top rail", top_rail)]:
+                assert _common(way, s) < eps, f"{o} stands in the way of the back reed's wires in column {c}"
+    out["reed_holder_play_along_mm"] = RH_BOSS_GAP
+    out["reed_holder_arm_strain_pct"] = round(150 * RH_ARM_T * RH_BARB / (RH_ENDS[1] - RH_BARB_L / 2 - RH_X[1]) ** 2, 2)
+    return out
 
 
 def _top_rail_checks(at, kind, top_rail, eps=1e-3):
@@ -2433,6 +2541,7 @@ def verify():
     # lifted off its tongues and carried back, each pose clear of every other piece.
     covers_come_off(at, kind)
     out.update(_frame_checks(at, kind, top_rail))
+    out.update(_reed_holder_checks(at, top_rail))
     mags = cover_magnets()
     assert len(mags) == 32, "ADR-0018 has 32 magnets in the MVP: two pairs on each of eight covers"
     for name, _, holder, s in mags:
@@ -2580,6 +2689,7 @@ PIECES = {
     "bin_cap": lambda: _on_plate(_mirror(build_end(CAP, framed=True), CAP)),
     "bin_cap_top": lambda: _on_plate(_mirror(build_end(CAP, top=True, end="cap", framed=True), CAP)),
     "bin_keeper": lambda: _on_plate(build_keeper()),               # hole up
+    "bin_reed_holder": lambda: _on_plate(build_reed_holder()),     # slot floor down: the arms bend in the layers' plane (T-0308)
     "bin_prop": lambda: _on_plate(build_prop()),                   # P-011, a loose tool; stands on its foot
     "bin_cap_lid": lambda: _lid_down(_mirror(build_lid(CAP, end=True, framed=True), CAP)),
     "bin_cap_base": lambda: _on_plate(_mirror(build_base(CAP, end="cap"), CAP)),

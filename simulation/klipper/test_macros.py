@@ -420,7 +420,7 @@ class Machine:
             self.c[k] = 0
         self.c["level"] = self.c["touch_level"] = -1
         self.c["touch_k"] = self.c["touch_z"] = 0.0
-        self.c["wall_columns"] = 0
+        self.c["wall_columns"], self.c["wall_travel"] = 0, 0.0
         true = {a: self.phys(a) for a in "xyz"}
         self.pos = {"x": 0.0, "y": 0.0, "z": 0.0}       # Klipper starts at zero, unhomed
         self.err = true
@@ -1540,8 +1540,10 @@ def test_with_the_cover_loop_open_no_move_starts():
     m = wall_machine(3)
     m.send("MEASURE_WALL")
     m.send("GOTO_POCKET POCKET=8")
+    assert m.c["wall_columns"] == 3 and m.c["wall_travel"] > 0.0
     m.open_cover()
     assert m.c["wall_columns"] == 0 and m.c["level"] == -1
+    assert m.c["wall_travel"] == 0.0                        # as after a restart, not the old wall's travel (T-0299)
     moving = ("HOME", "PARK", "LIFT", "TOUCH", "GOTO_POCKET POCKET=4", "GOTO_STATION", "TRAY_RELEASE POCKET=10",
               "CAL_TOUCH POCKET=4 DX=0 DY=0", "MEASURE_WALL")
     for line in moving:

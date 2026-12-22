@@ -258,3 +258,127 @@ def test_the_replay_is_clear():
     frames, _, _ = build.run_session()
     res = C.check(C.from_trace(frames), processes=2)
     assert not res.interferences, [(s.label, n, t) for s, n, t, _ in res.interferences[:5]]
+
+
+# --- T-0304: the retriever crosses every rail joint, at every width the wall can have --------------------------------
+# What runs on or in each rail, by the manifest's ids: each must be carried from wholly on one side of a joint to wholly
+# on the other. The wheels are asked for one by one as well as by their two envelopes.
+RAILS = {
+    "track rail": (("track_rail", "track_rail_addon"),
+                   {"track_wheels_front", "track_wheels_rear", "cart-wheel-1", "cart-wheel-2", "cart-wheel-3", "cart-wheel-4"}),
+    "top guide rail": (("top_guide_rail", "top_guide_rail_addon"), {"follower_bearing_lower", "follower_bearing_upper", "mast_cap"}),
+}
+JOINT_TOUCH = 1e-3     # mm: two drawn rail pieces closer than this meet in a joint (drawn touching)
+
+
+def _obstacles_at(columns):
+    """What stands at another width, from cad's three-column drawing: the starter as it is, the add-on column repeated or
+    left out, the cap moved to the last column's face. cad states these units and checks that the pieces fit each other
+    this way (`wall.units`, `assembly.unit_errors()`, T-0192); `assembly.build(columns=n)` does not exist."""
+    from build123d import Pos, Shape
+    m, _ = C.cad()
+    unit = {i: u["id"] for u in m["wall"]["units"] for i in u["instances"]}
+    assert set(unit.values()) == {"starter", "addon-1", "cap"}, "cad draws another wall than a starter, one add-on and the cap"
+    drawn, step = m["wall"]["blocks_wide"], m["wall"]["grows"]["cap_moves_mm_per_column"]
+
+    def moved(o, by, tag=""):
+        if not by:
+            return o
+        s = Shape.cast((Pos(by * step, 0, 0) * o[2]).wrapped)
+        return o[0] + tag, o[1], s, C.B._bb(s)
+
+    out = []
+    for o in C.obstacles():
+        where = unit.get(o[0], "starter")       # demo/components.json's own fixed parts all stand in the starter
+        if where == "addon-1":
+            out += [moved(o, k, f"+{k}") for k in range(columns - C.P.COLUMNS_MIN)]
+        else:
+            out.append(moved(o, columns - drawn) if where == "cap" else o)
+    return out
+
+
+def _exhaustive_at(columns, monkeypatch):
+    """`exhaustive()` over the grid of a wall this wide (the twin's `Wall`), and MEASURE_WALL out to its striker."""
+    import functools
+    import twin as T
+    wall = C.P.Wall(columns)
+    with monkeypatch.context() as mp:
+        mp.setattr(T, "default_pockets", functools.partial(T.default_pockets, wall=wall))
+        assert len(C.grid()) == wall.positions
+        segs = C.exhaustive()
+    b = C.R.b_travel(C.R.NZ - 1)                # it starts parked: the top level
+    well, end = C.Pose(C.R.X_WELL, C.Y_HOME, b), C.Pose(C.x_bin(wall.striker_travel_mm), C.Y_HOME, b)
+    return segs + [C.Seg("travel", "MEASURE_WALL: to the end cap", well, end, False), C.Seg("travel", "MEASURE_WALL: back to the well", end, well, False)]
+
+
+def _joints(obstacles):
+    """{rail: [x of each joint]} of the rail pieces that stand there."""
+    out = {}
+    for rail, (parts, _) in RAILS.items():
+        spans = sorted((o[3][0], o[3][3]) for o in obstacles if o[1] in parts)
+        assert spans, f"no {rail} is drawn"
+        assert all(abs(b[0] - a[1]) < JOINT_TOUCH for a, b in zip(spans, spans[1:])), f"the {rail}'s pieces do not touch: {spans}"
+        out[rail] = [round(a[1], 3) for a, _ in zip(spans, spans[1:])]
+    return out
+
+
+def _runners(ids):
+    found = [b for b in C.moving() if b.ident in ids]
+    assert {b.ident for b in found} == set(ids), f"no longer swept on their own: {sorted(set(ids) - {b.ident for b in found})}"
+    return found
+
+
+def _not_crossed(segs, joints):
+    """[(rail, joint x, body)] no single move carries across: the body's swept box must hold the whole body on both sides."""
+    along = {}                                  # swept() looks at the x of a pose for these bodies, so one move per pair of x will do
+    for s in segs:
+        along.setdefault((s.a.x, s.b.x), s)
+    boxes = [C.swept(s) for (xa, xb), s in along.items() if xa != xb]
+    return [(rail, x, b.name) for rail, xs in joints.items() for x in xs for b in _runners(RAILS[rail][1])
+            if not any(bx[b.name][0] <= x - (b.box[1] - b.box[0]) and bx[b.name][1] >= x + (b.box[1] - b.box[0]) for bx in boxes)]
+
+
+def _pulled_short(segs, x_max):
+    """The same moves by a retriever that cannot get past `x_max`."""
+    from dataclasses import replace
+    cut = lambda p: replace(p, x=min(p.x, x_max))   # noqa: E731
+    return [replace(s, a=cut(s.a), b=cut(s.b)) for s in segs]
+
+
+def _demo_trace():
+    import build
+    return C.from_trace(build.run_session()[0])
+
+
+@pytest.mark.parametrize("moves", ["exhaustive", "trace"])
+def test_the_wheels_and_the_follower_cross_every_rail_joint_of_the_drawn_wall(moves):
+    """ADR-0027 cuts both rails at the column faces; the last pockets lie past the last joint (T-0192's criterion 2)."""
+    joints = _joints(C.obstacles())
+    columns = C.cad()[0]["wall"]["blocks_wide"]
+    assert joints == {rail: [c * C.B.W for c in range(C.P.COLUMNS_MIN, columns)] for rail in RAILS} and all(joints.values()), joints
+    segs = C.exhaustive() if moves == "exhaustive" else _demo_trace()
+    assert _not_crossed(segs, joints) == []
+    # and the check bites: stop each runner half a millimetre before it has left the joint behind, and it alone or it among
+    # others is named; half a millimetre further, it is not
+    for rail, xs in joints.items():
+        for b in _runners(RAILS[rail][1]):
+            clear = xs[-1] - (b.box[0] - C.REF.x)              # mast x at which its left side leaves the last joint
+            assert clear < max(s.b.x for s in segs)
+            assert (rail, xs[-1], b.name) in _not_crossed(_pulled_short(segs, clear - 0.5), joints), b.name
+            assert (rail, xs[-1], b.name) not in _not_crossed(_pulled_short(segs, clear + 0.5), joints), b.name
+
+
+@pytest.mark.parametrize("columns", [2, 4])
+def test_the_sweep_is_clear_at_the_other_widths(columns, monkeypatch):
+    """`collide.py` sweeps the drawn three columns. The starter alone and the widest wall are swept here to and from every
+    position of their last column, which is where they differ: what stands beside it, the joints before it and the length
+    of the move. The other positions meet parts the three-column sweep has already met from the same side."""
+    here = _obstacles_at(columns)
+    joints = _joints(here)
+    assert joints == {rail: [c * C.B.W for c in range(C.P.COLUMNS_MIN, columns)] for rail in RAILS}, joints   # none in the starter
+    segs = [s for s in _exhaustive_at(columns, monkeypatch) if max(s.a.x, s.b.x) > (columns - 1) * C.B.W]
+    assert {round(s.b.x, 3) for s in segs if s.cls == "plunge"} == {round((columns - 1) * C.B.W + (k + 0.5) * C.P.PITCH_X_MM, 3) for k in range(3)}
+    assert _not_crossed(segs, joints) == []
+    monkeypatch.setattr(C, "_OBST", here)
+    res = C.check(segs, processes=2)
+    assert not res.interferences, [(s.label, n, t, v) for s, n, t, v in res.interferences[:5]]

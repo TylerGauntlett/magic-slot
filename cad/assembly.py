@@ -60,6 +60,7 @@ PRINTED = {
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
     "tower_top": ("bin_tower_top", "bin_tower_top"), "cap_top": ("bin_cap_top", "bin_cap_top"),
     "keeper_top": ("bin_keeper_top", "bin_keeper"), "keeper_back": ("bin_keeper_back", "bin_keeper"),   # one print, two ways in
+    "reed_holder": ("bin_reed_holder", "bin_reed_holder"),   # clips a back cover's reed in the rear slot (T-0308)
     "base_pi": ("bin_base_pi", "bin_base_pi"), "base_board": ("bin_base_board", "bin_base_board"),   # the starter's (T-0183)
     "deck_pi": ("bin_deck_pi", "bin_deck_pi"), "deck_board": ("bin_deck_board", "bin_deck_board"),   # their decks (T-0311)
     "board_tray": ("bin_board_tray", "bin_board_tray"), "bin_cam": ("bin_shell_cam", "bin_shell_cam"),
@@ -81,8 +82,8 @@ def _module(tag, piece):
         return "cap"
     if piece in ("base", "base_pi", "base_board", "board_tray", "deck_pi", "deck_board"):
         return "base"
-    if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "frame"):
-        return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
+    if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "reed_holder", "frame"):
+        return "lid"                              # the lid plates, the keepers and reed clips in the top guide rail, which is module "lid"
     if piece in ("back", "back_first"):
         return "back"                             # one back cover per bin column, base to lid (ADR-0018)
     if piece in ("tray", "plug"):
@@ -102,8 +103,8 @@ CAP_PIECES = ("cap", "cap_top", "cap_lid", "cap_base")
 # cover between frames with their four magnets, and the four keepers and magnets that hold them in the top rail's
 # slots; one 216 mm piece of each rail. No tray, no electronics, no wiring but the base's contact halves (R15).
 ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
-             "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
-             "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed
+             "bin_keeper_top": 2, "bin_keeper_back": 2, "bin_reed_holder": 1, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
+             "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed; T-0308: the clip
 
 
 def _unit(tag, piece, starter_columns):
@@ -254,6 +255,9 @@ RETRIEVER = {
     "track motor": ("track_motor", "bought", "17HS15-1504S1 riding the cart, shaft down, under the rear pocket row beyond the reach motor; "
                                              "turns the pinion on the rack in the bases (ADR-0027 Amendment 1, ICD-01 section 6)"),
     "track pinion": (None, None, None), "track motor mount": (None, None, None),
+    # the wall-end switch behind the track motor and the web that carries it (T-0305), drawn by the same file (TRACK below)
+    "wall-end web": (None, None, None), "wall-end web, head": (None, None, None),
+    "wall-end switch": (None, None, None), "wall-end lever": (None, None, None),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 # The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
@@ -292,9 +296,14 @@ REACH = {
 TRACK = {
     "track_motor_mount": ("track_motor_mount", "printed", "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, "
                                                           "four M3 from below in counterbores, and an arm onto the cart bridge's lug "
-                                                          "and against its cap-side face, two M3 down through it into nuts in the lug"),
+                                                          "and against its cap-side face, two M3 down through it into nuts in the lug; behind the "
+                                                          "motor a slotted web carries the wall-end switch (T-0305)"),
     "track_pinion": ("track_pinion", "bought", "KHK SS1-20A, module 1, 20 teeth, on the track motor's shaft, hub up; meshes with the rack "
                                                "in every base at 0.45 mm of backlash (axis y 203.62, ICD-01 section 6)"),
+    "wall_end_switch": ("wall_end_switch", "bought", "wall-end switch: a D2F-01FL on edge behind the track motor, two M2 x 10 through its web's slots; "
+                                                     "the end cap's striker leaf trips it 5 mm past the last column, and the travel is the "
+                                                     "column count (ICD-01 section 6, T-0305)"),
+    "wall_end_lever": ("wall_end_lever", "bought", "the wall-end switch's hinge lever, toward the cap, drawn at rest"),
 }
 # The cart bridge and the reach motor mount (ADR-0016 Amendment 3 C7, T-0248): piece -> (manifest part, kind, group, note).
 BRIDGE = {
@@ -430,7 +439,7 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
 def _track(mount_bx, parts, instances, solids):
     """The drawn track drive (T-0190) where the envelope "track motor mount" stands: the mast at its x less the arm's start."""
     import track_motor_mount as TM
-    from bought import _model, khk_ss1_20a as KHK, rotation_distance
+    from bought import _model, d2f, khk_ss1_20a as KHK, rotation_distance
     from build123d import Pos
     x = mount_bx[0] - TM.ARM_X0
     for piece, placed in TM.in_place(x).items():
@@ -449,6 +458,11 @@ def _track(mount_bx, parts, instances, solids):
                                        "tag": "[assumed] the page's convention, the same as the track motor's shaft it is on"},
                              "through_mm": [_r(x + TM.AXIS_X), _r(TM.AXIS_Y), 0.0],
                              "source": "simulation/klipper/config/machine.cfg [stepper_x] rotation_distance"}
+        elif piece == "wall_end_switch":
+            parts[name]["model"] = _model("Omron D2F-01FL micro switch, hinge lever", "d2f", "S-015", d2f.EVIDENCE, d2f.ENVELOPE, d2f.COLOUR)
+        elif piece == "wall_end_lever":
+            parts[name]["model"] = _model("Omron D2F-01FL: its hinge lever", "d2f", "S-015", d2f.EVIDENCE,
+                                          (d2f.LEVER_L, d2f.LEVER_W, d2f.LEVER_T), d2f.LEVER_COLOUR)
         instances.append(inst)
 
 
@@ -716,13 +730,9 @@ def build():
                            "source": "cad/parts/bin_shell.py cover_sensors()", "bbox_mm": _bbox(solids[name]), "bom_id": REED_BOM,
                            "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, "
                                    "glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, "
-                                   "a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it "
+                                   "a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it "
                                    "(ICD-02 section 6). " + reed_59010.EVIDENCE}
-        if holder.startswith("top_guide_rail"):      # a back reed, in the rail piece over it: that piece's unit
-            k = int(holder.rsplit("_", 1)[1]) - 1 if holder[-1].isdigit() else 0
-            module, unit = "lid", f"addon-{k}" if k else "starter"
-        else:
-            module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
+        module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
         solids["@" + tag] = placed
         inst = {"id": tag, "part": name, "module": module, "unit": unit, "position_mm": lo,
                 "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder}

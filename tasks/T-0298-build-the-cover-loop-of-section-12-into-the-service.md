@@ -3,13 +3,13 @@ id: T-0298
 title: Build the cover loop of STATE_MACHINE section 12 into the service, with the right cause when a cover stays open in mid-carry
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0291]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, lanes/app/findings/T-0298.md]
-claimed_by:
+claimed_by: R-20261222-1912-worker-T-0298
 ---
 
 ## Goal

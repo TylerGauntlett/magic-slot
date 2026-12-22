@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0094: ADR-0016's D5 bullet now says the tray switches are hidden in the lintel → see `lanes/mech/findings/T-0094.md`
-- from T-0168: the reach is drawn (155 instances of 72 parts); the placeholder `track_idler` lies 4.0 mm in the NEMA 11's path (T-0151 amended); the page turns the reach shaft by 40 until fw sets 32 (T-0201); `photo_station` and its frame go in `not_machine_parts` when T-0061 merges → see `lanes/cad/findings/T-0168.md`
-- from T-0102 and T-0143: relink drawn parts to S-044 to S-054 (T-0134's amendment), S-043 and S-056 (T-0145's amendment)
 - from T-0088 (proposed): move the light strips to x 6.1 / 65.9 and clear the `replaced_by` notes, after T-0208 → see `lanes/elec/findings/T-0088.md`
 - from T-0116 (proposed, two tasks): render the guide pictures to spec (1200 × 900 PNG, at most 250 KB, no words); build the guide pages with print CSS in the `demo` workflow → see `lanes/docs/findings/T-0116.md`
 - from T-0115 (proposed): the first render list is 13 pictures → see `lanes/docs/findings/T-0115.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0317: `collide` in `demo.yml` has a 15 min limit, runs `pytest simulation/blueprint` on two workers and says on the pull request when it was cancelled rather than failed; → see `lanes/qa/findings/T-0317.md`
 - from T-0290: the accepted conflict's text on the page changed; → see `lanes/mech/findings/T-0290.md`
 - from T-0296: the pictures to render in chapter 11 are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.12`; → see `lanes/docs/findings/T-0296.md`
+- from T-0299: the released pages are behind `release/guide/`; → see `lanes/fw/findings/T-0299.md`
+- from T-0305: the switch is in the manifest with its lever at rest, so while the replay counts the columns the lever is drawn into the leaf instead of moving → see `lanes/cad/findings/T-0305.md`
+- from T-0308: `demo/grow.json` (`frame_on`) and `demo/blueprint.json` (one label) edited here, because the page and the join check fail without the first. → see `lanes/cad/findings/T-0308.md`
