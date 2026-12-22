@@ -3,13 +3,13 @@ id: T-0290
 title: Fit the lift's T8 nut in the room the drawn retriever leaves along the screw, and clear the accepted lift-nut conflict
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, docs/decisions/ADR-0016-bin-module-mechanics.md, simulation/blueprint/collide.py, lanes/mech/findings/T-0290.md]
-claimed_by:
+claimed_by: R-20261222-1522-worker-T-0290
 ---
 
 ## Goal
