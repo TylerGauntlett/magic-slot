@@ -459,7 +459,7 @@ function drawWallKey(fr) {                      // the count and the room, befor
   wallKey.innerHTML = `<b>${counted === W1.columns ? "One column more" : fr.grow ? "Adding a column" : "The 2 × 2 starter"}</b>` + (growStep(fr) ? ` · ${fr.grow} of ${GROW.length}: ${esc(step.title)}` : "") +
     `<br>Counted by the machine: <b>${counted ? counted + " columns" : open ? "nothing while the end cap is off" : "not yet"}</b>` + (counted ? ` (the cart ran ${w.travel_mm} mm to the end cap)` : "") +
     `<br>Room for: <b>${num(w.cards)} cards</b> in ${w.pockets} pockets <span class="tag">${esc(w.tag)}</span>` + (w === W1 ? `, was ${num(W0.cards)} in ${W0.pockets}` : "") +
-    (!growStep(fr) ? "" : `<br><span class="note">Every piece takes the way shown here past cad's solids without touching, latch and snaps aside (join_check.py) <span class="tag">[measured in CAD]</span>. Whether the latch clicks and the rails line up in print waits for B-006.</span>`);
+    (!growStep(fr) ? "" : `<br><span class="note">Every piece takes the way shown here past cad's solids without sharing room, but for a latch, a leaf and a snap that bend (join_check.py) <span class="tag">[measured in CAD]</span>. Whether the latch clicks and the rails line up in print waits for B-006.</span>`);
 }
 
 // ---- what a screen shows (ADR-0025, T-0145): a part whose model has a face gets the app's Home on it, at the face's

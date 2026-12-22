@@ -6,6 +6,12 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261222-0540-worker-T-0171, 2026-12-22).** Tyler's O-5 is on the page: **the replay opens with a 2 × 2
+> starter that grows by a 1 × 2 column** (headline 5, new). The person's six steps are swept with cad's solids in CI
+> (`simulation/blueprint/join_check.py`), which found that the last joint frame must come off before the new bins go in and
+> that the end cap comes off sideways in one piece; ADR-0027 section 3 says otherwise (cad, proposed). The replay is 250 frames and 7 min 42 s
+> of machine time `[derived from assumed]`, 2 min 22 s of it the new act. The page is 2.91 MB of its 3.0 MB, down from 2.96.
+
 > **Status note (R-20261222-0510-synth, 2026-12-22).** Merged: T-0271. **The page's "conflicts in cad" are the collision sweep's own `ACCEPTED` table**, copied by `demo/cad_sync.py` and held by a test; the coarse second sweep and its four false notes are gone, and the page's text takes the wall's length, the tower, the end cap and the rail pieces from cad (`drawn_wall()`). `cad_sync.py` no longer warns about a part in the retriever's path: `collide` is the only check. **The page weighs 2.96 MB of ADR-0026 decision 6's 3.0 MB**; T-0270's rework (cad) decides the budget, and until it merges any task that adds parts can fail `demo` / `build`. No headline changed. Ready: T-0171 (unblocked by T-0192), T-0218 (amended: the Z home switch from cad's cradle), T-0222, T-0303.
 
 > **Status note (R-20261214-1504-synth, 2026-12-14).** Merged: T-0262. **The guide pages are built in CI (`demo/guide/build_guide.py`, workflow `guide pages`) and published as release `guide-20261213`**; a broken link, a missing step or picture, raw HTML or a Markdown image fails the build. No headline changed. Not pinned by the install yet (fw, T-0299); every page says "Picture not drawn yet" (proposed). In progress: T-0271 (#356). Ready: T-0218, T-0222, T-0303 (the pages beside the demo on GitHub Pages). Waiting: T-0171 (on T-0192).
@@ -141,9 +147,20 @@ from what the replay is doing at each frame (T-0145). The phone on the table sta
 2026-12-05 (O-2, `human/REVIEW.md` section 0). Judgment call? The screen is Tyler's; what its glass shows on the page
 (a live Home rather than a still) is this lane's (finding T-0145).
 
+### 5. The replay opens with the wall growing (Tyler's override O-5)
+
+Chosen: before any card is filed, the page shows the 2 × 2 starter alone, a person adding a 1 × 2 column in six steps,
+the end cap going back one column further out, and the machine running to it and counting. A panel states the count and
+the room before and after: 2 columns and 1,700 cards, then 3 and 2,900 `[derived from assumed: 100 cards a pocket]`.
+Every piece follows poses stated once in `demo/grow.json` and checked against cad's solids in CI, so the page cannot
+show a step that passes one part through another; where a latch, leaf or snap bends, the file says so. Why: Tyler,
+2026-12-05 (O-5), and ADR-0027 is not done as a headline until the blueprint shows it. Evidence: finding T-0171,
+`simulation/blueprint/test_join_check.py`, `demo/tests/test_grow_in_browser.py`. Judgment call? yes: that it comes
+first, and that it shows the order the drawing allows rather than ADR-0027's.
+
 ## What the blueprint shows now
 
-- The twin's replay of filing and retrieval, unchanged, with the enclosure Closed, X-ray or off.
+- The starter growing by a column and counting itself (decision 5), then the twin's replay of filing and retrieval, with the enclosure Closed, X-ray or off.
 - Motion: the three steppers, track rail and top guide rail, the cart
   plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
   four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's two springs.

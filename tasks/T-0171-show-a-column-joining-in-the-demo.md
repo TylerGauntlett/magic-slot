@@ -23,11 +23,11 @@ The blueprint must show Tyler's O-5: a 2 × 2 starter, a 1 × 2 column joining i
 
 ## Acceptance criteria
 
-- [ ] A step in the walk-through adds the column: parts move, the joint closes, the measure move runs, the page states the count and capacity before and after
-- [ ] The page tests in `demo/tests` cover it; the demo check and collision sweep pass; pictures are rendered by CI, none committed
-- [ ] `lanes/demo/RECORD.md` updated
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] A step in the walk-through adds the column: parts move, the joint closes, the measure move runs, the page states the count and capacity before and after
+- [x] The page tests in `demo/tests` cover it; the demo check and collision sweep pass; pictures are rendered by CI, none committed
+- [x] `lanes/demo/RECORD.md` updated
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

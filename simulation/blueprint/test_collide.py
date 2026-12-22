@@ -96,7 +96,8 @@ def test_every_motion_command_of_the_demo_is_replayed():
     moving = [f for f in frames if f["op"] in ("home", "park", "goto_pocket", "goto_station", "tray_release", "touch", "lift", "measure_wall")]
     labelled = {s.label.split(":")[0] for s in segs}
     missing = [f["i"] for f in moving if f"frame {f['i']} {f['op']}{'' if f['pocket'] is None else ' ' + str(f['pocket'])}" not in labelled
-               and not (f["op"] == "lift" and f["pose"]["depth"] == 0 and f["pocket"] is None)]
+               and not (f["op"] == "lift" and f["pose"]["depth"] == 0 and f["pocket"] is None)
+               and len(f.get("path", "??")) > 1]          # a travel of one corner went nowhere: PARK when already parked (T-0171)
     assert not missing, f"frames with motion but no swept move: {missing}"
     # The demo no longer has the head press a tray's release (ADR-0016 Amendment 4: a person pulls the tray by its lip, T-0182);
     # the exhaustive set still sweeps the twin's tray_release until sim removes it.
