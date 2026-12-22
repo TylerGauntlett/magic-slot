@@ -23,17 +23,16 @@ Frame: the bin frame of ICD-01 (x along the wall, tower at x -120 to 0; y back f
 face at y = -3; z up from the underside of the bottom bins). `in_place()` gives the frame, the display and the cable
 where they sit; `build()` gives the frame turned to print: standing on its bottom edge, without supports. The top bar over
 the pocket grows out of the back plate at 45 degrees behind the panel (`gusset()`, T-0311), so only its last 6 mm, over the
-panel's own thickness, hangs level; the other overhangs are the tops of its holes and slot (`verify()` step 8 scans them all). `tower_cuts()` and `tower_bosses()` are what `bin_shell.build_end()`
+panel's own thickness, hangs level; the other overhangs are the tops of its holes and slot (`verify()` step 8 measures them all). `tower_cuts()` and `tower_bosses()` are what `bin_shell.build_end()`
 cuts into the lower tower segment. Numbers are named here with their evidence.
 """
 import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Box, Cylinder, Plane, Polygon, Pos, Rot, extrude
+from build123d import Align, Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, extrude
 
 _HERE = Path(__file__).resolve().parent
-_QA = _HERE.parents[1] / "lanes" / "qa"
 for _p in (_HERE, _HERE.parent, _HERE.parents[1] / "simulation" / "twin"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
@@ -92,6 +91,7 @@ PORT_RUN_Y = 60.0                    # mm the run through the tower base's side 
 PI_SOCKET = (21.0, 98.0, -28.0)      # the Pi's display socket: SD-card end of the Pi at (60, 98), top face z -28 (T-0089) [derived from assumed]
 END_ALLOWANCE = 10.0                 # mm per end: the bend out of each socket (T-0142's allowance)
 
+REACH = 6.0                          # mm an overhang held along one side prints bare [assumed] lanes/qa/supports.md
 E_PLA = 3000.0                       # MPa [assumed] short-term; creep roughly halves it
 PRESS_N = 10.0                       # N a firm press on the glass [assumed]; capacitive touch needs far less
 
@@ -240,20 +240,16 @@ def bending():
 
 
 def overhangs(printed):
-    """What `lanes/qa/overhang_scan.py` finds hanging on the frame as printed: the area that needs support, and the widest
-    bridge and longest one-sided reach the rest relies on."""
-    import tempfile
-    from build123d import export_stl
-    if str(_QA) not in sys.path:
-        sys.path.append(str(_QA))
-    import overhang_scan as O
-    with tempfile.TemporaryDirectory() as tmp:
-        stl = Path(tmp) / "screen_frame.stl"
-        export_stl(printed, str(stl))
-        found = O.scan("screen_frame", tri=O.read_stl(str(stl)))
-    return {"needs_support_mm2": round(sum(g["bare"] for g in O.needs(found)), 1),
-            "widest_bridge_mm": round(max(g["use_bridge"] for g in found["groups"]), 1),
-            "one_sided_reach_mm": round(max(g["use_reach"] for g in found["groups"]), 1)}
+    """The widest face of the frame as printed that is past 45 degrees: its narrower side, mm. A hole's round wall counts by
+    its box. Stricter than the scan behind lanes/qa/supports.md (T-0278), which also lets a wider face be a bridge."""
+    worst = 0.0
+    for face in printed.faces():
+        b = face.bounding_box()
+        flat = face.geom_type == GeomType.PLANE
+        if b.min.Z < 0.2 or (flat and face.normal_at().Z > -math.sin(math.radians(45.0)) - 1e-3):
+            continue                                                 # on the plate, or it prints on what is under it
+        worst = max(worst, min(b.size.X, b.size.Y))
+    return worst
 
 
 def verify():
@@ -334,13 +330,13 @@ def verify():
     # 7. the screws' pull under that press: a press pushes the frame onto the face, so it can only tip about the top of
     #    its seat (z 97); the two lower screws hold that, and the upper two carry nothing
     out["m3_pull_n"] = round(PRESS_N * (Z1 - SEAT_Z1) / (SEAT_Z1 - FRAME_SCREW_Z[0]) / 2, 2)
-    # 8. it prints standing without supports: every face past 45 degrees is bridged or within the one-sided reach, by the
-    #    limits lanes/qa/supports.md states (T-0278, both [assumed])
+    # 8. it prints standing without supports: no face past 45 degrees is more than 6 mm across, the one-sided reach
+    #    lanes/qa/supports.md takes to print bare (T-0278, [assumed]; B-006 settles it)
     printed = build()
     pb = printed.bounding_box()
     out["as_printed_mm"] = (round(pb.size.X, 2), round(pb.size.Y, 2), round(pb.size.Z, 2))
-    out.update(overhangs(printed))
-    assert out["needs_support_mm2"] == 0.0, f"the frame needs {out['needs_support_mm2']} mm2 of support as printed"
+    out["overhang_across_mm"] = round(overhangs(printed), 2)
+    assert out["overhang_across_mm"] <= REACH, f"a face {out['overhang_across_mm']} mm across hangs in the air as the frame is printed"
     return out
 
 
