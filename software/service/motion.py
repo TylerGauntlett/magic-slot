@@ -63,6 +63,7 @@ KLIPPER_PHRASES = {
 PROBE_ERRORS = {"no_trigger", "triggered_prior", "samples"}   # after any of these nothing moves until HOME (T-0109)
 SWITCH_FAILED = {"no_trigger", "triggered_prior"}             # the cup switch cannot be trusted: a person must look
 
+NOT_HOMED = "refused:E_NOT_HOMED"     # `classify`: the firmware has forgotten where it is
 COVER_OPEN = "refused:E_COVER_OPEN"   # `classify`: nothing moved, a person has a cover off (section 4; `COVER`, T-0298)
 
 _NAME = re.compile(r"(?<![A-Z0-9_])E_[A-Z0-9_]*[A-Z0-9]")
@@ -228,7 +229,7 @@ def classify(err: BaseException | None) -> str | None:
 
 def needs_home(kind: str | None) -> bool:
     """After this error, nothing may move until `HOME` succeeds (ICD-03 sections 3 and 4)."""
-    return kind in PROBE_ERRORS or kind == "refused:E_NOT_HOMED" or kind == "endstop_stuck"
+    return kind in PROBE_ERRORS or kind == NOT_HOMED or kind == "endstop_stuck"
 
 
 def nominal_floor_z(level: int, tray: bool) -> float:

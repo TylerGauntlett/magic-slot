@@ -4341,6 +4341,21 @@ def test_a_cover_opened_during_the_count_waits_and_counts_again(job):
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
 
 
+def test_a_cover_off_for_a_moment_between_the_home_and_the_count_is_not_a_wall_that_cannot_be_counted():
+    """`MEASURE_WALL` is refused `E_NOT_HOMED`: the head's place is lost, the wall is not. `HOME`, and the next cycle counts."""
+    twin, m = filed(["a", "b"])
+    twin.firmware_restart()
+    home = twin.home
+    def then_lifted():
+        twin.home = home
+        home(), twin.open_cover(), twin.close_cover()
+    twin.home = then_lifted
+    assert m.count_wall() is None and m.fault is None
+    assert m.trace[-2:] == [("WALL", "motion_error", "RECOVER"), ("RECOVER", "nothing_in_flight", "IDLE")]
+    m.transfer(A, B)
+    assert m.wall_known and catalog.diff(twin, m.db) == {}
+
+
 @pytest.mark.parametrize("command", ["home", "cal_touch"])
 def test_a_cover_opened_during_a_calibration_waits_and_the_calibration_is_asked_for_again(command):
     twin, m, w, feed = by_column(2)
@@ -4477,6 +4492,78 @@ def test_a_next_cycle_whose_owed_touches_fail_does_not_start():
     assert stop.value.kind == "fault" and m.fault == "shutdown" and m._inflight() is None
 
 
+def test_a_card_set_down_for_the_count_stays_on_scratch_when_the_touches_doubt_where_it_was_going():
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR), m.intake(FAR2)
+    open_at(twin, m, "CARRY", True)
+    with pytest.raises(Stop):
+        m.transfer(FAR, FAR2)
+    taken = twin.pockets[FAR2].stack.pop()                        # by the person at the open cover
+    close(twin, m)
+    with pytest.raises(Stop) as stop:
+        m.cover_answered("cards_touched")
+    assert (stop.value.kind, stop.value.pocket) == ("suspect", FAR2) and m.state == "IDLE" and m.suspect == {FAR2}
+    assert twin.printings()[m.scratch[0]] == ["b"] and m._count(m.scratch[0]) == 1 and taken.printing == "c"
+    assert m._inflight() is None and m.touched is None
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_covers_lifted_at_random_drop_nothing_and_lose_nothing(seed):
+    """The loop opens at random commands of random jobs, told or not, closed at once or left open; nobody moves a card. After
+    every answer the catalog is the machine, nothing has fallen, no pocket is doubted, and no `FAULT` was ever seen.
+
+    Not right after the touch that sets a card down: `RELEASE` still works with a cover off, and lays the card on the pile
+    the head rests on, but the twin forgets where the head is when the loop opens and drops it in no pocket (sim, proposed
+    in finding T-0298)."""
+    import random
+    rng = random.Random(seed)
+    twin, m, w, feed = by_column(4, [f"c{i}" for i in range(12)])
+    pockets = [A, B, FAR, FAR2, LOW, 43]
+    for i in range(12):
+        m.intake(pockets[i % 6])
+    opened = []
+    for name in ("home", "goto_pocket", "goto_station", "touch", "lift", "grip", "release", "measure_wall"):
+        real = getattr(twin, name)
+        def call(*args, _real=real, _name=name, **kwargs):
+            out = _real(*args, **kwargs)
+            if not twin.cover_open and rng.random() < 0.04 and not (_name == "touch" and twin.held):
+                told, stays = rng.random() < 0.7, rng.random() < 0.6
+                opened.append((told, stays))
+                twin.open_cover()
+                if told:
+                    m.cover_opened()
+                if not stays:
+                    twin.close_cover()
+                    if told:
+                        m.must_home = True                        # the event's own work waits until this call returns
+            return out
+        setattr(twin, name, call)
+    for _ in range(40):
+        if not any(m._count(p) for p in pockets):                 # every card has been retrieved
+            break
+        src = rng.choice([p for p in pockets if m._count(p)])
+        try:
+            if rng.random() < 0.2:
+                m.retrieve(rng.choice(m._cards(src)))
+            else:
+                m.transfer(src, rng.choice([p for p in pockets if p != src]))
+        except Stop as stop:
+            assert stop.kind in ("cover_open", "fault", "empty", "busy"), stop
+        for _ in range(200):
+            if m.state == "IDLE" and not twin.cover_open:
+                break
+            twin.close_cover()
+            m.cover_closed()
+            if m.state == "COVER" and m.cover_item:
+                try:
+                    m.cover_answered("nothing_moved")
+                except Stop as stop:
+                    assert stop.kind in ("cover_open", "fault"), stop   # `fault`: refused on the way on from scratch
+        assert m.state == "IDLE" and catalog.diff(twin, m.db) == {} and m._inflight() is None and not twin.held, m.trace[-8:]
+        assert not fell(twin) and not twin.lost and m.suspect == set() and not any(s[2] == "FAULT" for s in m.trace)
+    assert len(opened) >= 5
+
+
 # ---- a catalog made before a check cause was added (ICD-05 3.6; T-0298) ----------------------------------------------
 
 def test_a_catalog_made_before_reverify_stopped_opens_keeps_its_log_and_can_be_marked():
@@ -4493,7 +4580,7 @@ def test_a_catalog_made_before_reverify_stopped_opens_keeps_its_log_and_can_be_m
         rows = m.db.execute(f"SELECT * FROM {table}").fetchall()
         if rows:
             old.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * len(rows[0]))})", rows)
-    log = [(3, "t0", A, "suspect", "jam", "7"), (4, "t1", A, "verified", "user", None), (9, "t2", B, "suspect", "spread", None)]
+    log = [(3, "t0", A, "suspect", "jam", "7"), (4, "t1", A, "verified", "user", None), (9, "t2", B, "suspect", "pick_failed", None)]
     old.executemany("INSERT INTO pocket_check_log VALUES (?, ?, ?, ?, ?, ?)", log)
     old.executescript(pickplace.SERVICE_DDL)
     old.execute("INSERT INTO service_reverify VALUES (1, ?, ?, ?, NULL, 't3')", (C, A, S2))    # stopped when the power went

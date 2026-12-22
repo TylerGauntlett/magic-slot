@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11; the cover loop specified in section 12 by T-0261, not yet in the model; never releases a held card for a lost count since T-0281, section 4). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11; the cover loop specified in section 12 by T-0261 and in the model since T-0298; never releases a held card for a lost count since T-0281, section 4). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -37,6 +37,7 @@ These are the only inputs. The right-hand column is where each comes from.
 | Camera | ICD-06's reading of the card over the photo station: its printing (`exact`), its name with the printings it may be (`name_only`: a best guess and a candidate list), or "no match" (`none`) | ICD-06; the station is passed only on the way out of the feed tray and during a re-verify (ADR-0013) |
 | Motion error | A command was refused, timed out, or the firmware shut down | Moonraker error text, `notify_klippy_shutdown` (finding T-0015). The adapter searches the text for an ICD-03 section 3 (a) name anywhere (Klipper wraps it), else for Klipper's own wording (3 b); a shutdown is told by the firmware state, never by text (3 c) |
 | Homed | Whether the firmware still knows where the axes are | `toolhead.homed_axes` |
+| Cover loop | A lid, a back cover or the end cap is off, or a column joint or wire is open; it cannot say which. Read before every cycle, at start-up and on every pass of recovery, and only believed from a firmware that is `ready`; its changes also arrive as events (`cover_opened`, `cover_closed`) | `gcode_button cover_loop` `state`, `PRESSED` = open (ICD-03 section 2; section 12, T-0298) |
 | Tray seated | Each of the three front trays (feed, retrieved, reject) is pushed fully in, within 0.7 mm [assumed, ADR-0015] | A switch per tray, read by the Pi (ADR-0015 addendum 2; the twin's `tray_seated`). Read as a level before every cycle, and as events (`tray_opened`, `tray_closed`) |
 
 A touch is sorted into one of five classes. `t` is one card, 0.305 mm [verified: https://mtg.wiki/page/Card, 2026-12-01, via `simulation/twin/params.py`].
@@ -120,7 +121,7 @@ journal says it is in the air.
 | --- | --- | --- | --- | --- | --- |
 | `BOOT` | `journal_empty` | `WALL` | Service start, no cycle recorded | Rebuild `placement` by replay (ICD-05 3.3); fill `pocket.column_no`; forget the three tray heights; `HOME`; then count the columns (section 11) | `test_start_up_counts_the_columns_and_carries_on_when_they_match` |
 | `WALL` | `wall_counted` | `IDLE` | `MEASURE_WALL` gave a count the service can use | Bring the catalog into line (`wall.reconcile`, ICD-05 3.10): carry on, add or bring back columns as `uncalibrated`, or mark columns `absent`; seed a new column's floors from the drawing | `test_start_up_counts_the_columns_and_carries_on_when_they_match`, `test_adding_a_column_keeps_every_filed_card_at_its_id` |
-| `WALL` | `wall_count` | `FAULT` | No trip (cap off, switch failed), a travel off a whole number of columns by more than 10 mm, a count outside 2 to 4, any refusal of `MEASURE_WALL`, or a change of width on a catalog numbered by row | Nothing more is sent; `wall_error` holds the plain message; the app asks a person to look at the cap and the joints. `fault_cleared` re-homes and counts again | `test_a_wall_that_cannot_be_counted_ends_in_fault_until_it_can`, `test_a_change_of_width_on_a_catalog_numbered_by_row_is_a_fault` |
+| `WALL` | `wall_count` | `FAULT` | No trip (cap off, switch failed), a travel off a whole number of columns by more than 10 mm, a count outside 2 to 4, any refusal of `MEASURE_WALL` but `E_COVER_OPEN` and `E_NOT_HOMED` (a cover off now, or for a moment since the `HOME`: `motion_error`, T-0298), or a change of width on a catalog numbered by row | Nothing more is sent; `wall_error` holds the plain message; the app asks a person to look at the cap and the joints. `fault_cleared` re-homes and counts again | `test_a_wall_that_cannot_be_counted_ends_in_fault_until_it_can`, `test_a_change_of_width_on_a_catalog_numbered_by_row_is_a_fault` |
 | `WALL` | `home_failed` | `FAULT` | The `HOME` before a count (the cover loop closed) or before parking for "Add a column" fails | As `BOOT`'s | `test_a_home_or_a_count_that_fails_when_the_cover_closes_ends_in_fault` |
 | `WALL` | `link_lost` | `FAULT` | `HOME` or `MEASURE_WALL` got no answer | As `BOOT`'s | `test_a_home_or_a_count_that_fails_when_the_cover_closes_ends_in_fault` |
 | `WALL` | `shutdown` | `FAULT` | `HOME` or `MEASURE_WALL` was answered by the firmware shutting down: the state reads `shutdown` or `error`, so it is not `home_failed` or `wall_count` (ICD-03 section 3 c; T-0184) | As `RECOVER`'s `shutdown` | `test_a_shutdown_under_home_or_the_count_is_shutdown_not_home_failed` |
@@ -179,8 +180,8 @@ journal says it is in the air.
 | `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
 | `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | `test_a_mouth_blocked_twice_diverts_the_card_to_the_reject_tray` |
 | `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Mark it suspect (`obstructed`); lower, `RELEASE`, `LIFT`; journal `jammed` | `test_reject_tray_blocked_as_well_waits_for_a_person` |
-| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0, **and the vacuum reads the card gone**: the firmware restarted since the last read, so the pump stopped and the card fell (T-0242, T-0281) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
-| `TO_DST` | `count_lost_held` | `TO_DST` | The same read of 0, **with the vacuum reading the card still held**: the cover loop opened and closed under the cycle (ICD-03 section 4: the head holds, the pump stays on, not homed, the count forgotten). `MEASURE_WALL` refuses a held card and the firmware refuses the pocket until it counts (T-0281) | Never `RELEASE`. `HOME` (the card stays on the cup); the destination becomes the first scratch pocket neither suspect nor unusable (in the starter), journal updated; the card is placed and logged there as any move; then a transfer from there to the first destination, which counts first as every cycle does. With no such scratch pocket, the reject tray, and the job ends there | `test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carries_it_on`, `test_a_card_held_with_no_scratch_pocket_to_wait_on_goes_to_the_reject_tray` |
+| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0, **and the vacuum reads the card gone**: the firmware restarted since the last read, so the pump stopped and the card fell (T-0242, T-0281). Also with the card still held, when the service was told that the loop opened (`cover_opened`): recovery then goes to `COVER` first (section 12, T-0298) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
+| `TO_DST` | `count_lost_held` | `TO_DST` | The same read of 0, **with the vacuum reading the card still held**: the cover loop opened and closed under the cycle (ICD-03 section 4: the head holds, the pump stays on, not homed, the count forgotten), and either nobody told the service or the `cover_open` item has been answered (section 12). `MEASURE_WALL` refuses a held card and the firmware refuses the pocket until it counts (T-0281) | Never `RELEASE`. `HOME` (the card stays on the cup); the destination becomes the first scratch pocket neither suspect nor unusable (in the starter), journal updated; the card is placed and logged there as any move; then a transfer from there to the first destination, which counts first as every cycle does, then does the touches owed (section 12). With no such scratch pocket, the reject tray, and the job ends there | `test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carries_it_on`, `test_a_card_held_with_no_scratch_pocket_to_wait_on_goes_to_the_reject_tray` |
 | `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_probe_error_with_the_card_held_homes_then_finishes_the_move` |
 | `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
@@ -466,6 +467,9 @@ firmware forgets its position. What the service knows is the journal row.
    into the base. Whether the pump may run that long is B-002's to measure (the pick rig, where the pump is; T-0161
    adds the continuous-run step) [assumed: continuous duty];
    `test_a_card_held_in_fault_stays_on_the_cup_with_the_pump_on_until_a_person_answers`.
+   **A cover off** is asked next, on every pass (section 12, T-0298): the loop reads open, the error is `E_COVER_OPEN`, or
+   the loop opened unasked under the job running. Nothing is sent, the error is not one of the 3, and the state is `COVER`
+   until the loop closes (and, under a job, a person answers); then recovery starts again here with a `HOME` owed.
 1. If the journal is empty: `HOME`, done. Nothing was in the air.
 2. If the phase is `jammed` or `loose`: `HOME` and show the same prompt again.
 3. If the firmware is still homed (or only owes a `HOME`) and the vacuum is present, the card is still on the cup:
@@ -780,13 +784,13 @@ software/service/soak_report.py physical --seeds 40`, on this branch and on `mai
   | `visible_printing` (the twin's stand-in), `station.Station.capture` and `identify` | the camera (ICD-06) | `sensor_failed` |
   | `state` (`/printer/info`), `firmware_restart`, `emergency_stop` | Moonraker (ICD-03 sections 2 and 3 c; T-0184) | `link_lost` |
   | `wall_columns` (`_CC.wall_columns`) | Moonraker (ICD-03 section 2; T-0235) | `link_lost` |
+  | `cover_open` (`gcode_button cover_loop`) | Moonraker (ICD-03 section 2; T-0298) | `link_lost` |
 
   Not wrapped: `KeyboardInterrupt` and `SystemExit` (the process is ending; the journal makes the restart safe),
   and exceptions from the service's own code and the catalog database, which are bugs, not the machine.
-- A restart does not know it was in `FAULT` (no journal phase for it, a judgment call in finding T-0141). Once the
-  cover loop of ADR-0018 exists, no recovery move starts while a cover is off, which is what keeps a restart from
-  moving the machine with a person's hand inside; until then, a person who restarts the service is taken to want it
-  to carry on.
+- A restart does not know it was in `FAULT` (no journal phase for it, a judgment call in finding T-0141): a person who
+  restarts the service is taken to want it to carry on. No recovery move starts while a cover is off (section 12, T-0298),
+  which is what keeps a restart from moving the machine with a person's hand inside.
 - The floor table is the drawings' until the calibration job (T-0226) measures each floor (ICD-05 3.11); a floor that is off moves
   every height in that pocket alike, so touch-against-touch comparisons are unaffected and only the empty-floor
   (`floor`) class and the never-touched estimate (count × t) see it.
@@ -853,50 +857,72 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
 - **A catalog numbered by row** (the twin's default until T-0177) counts and carries on, but any change of width is
   a `wall_count` fault, since new ids would collide.
 
-## 12. The cover loop (T-0261)
+## 12. The cover loop (T-0261, T-0298)
 
 **What opens it.** One input, the firmware's `gcode_button cover_loop` on `^PA0` (ICD-02 section 6, ICD-03 section
 2): `PRESSED` is open, `RELEASED` closed. It opens when any lid or back cover is lifted (about 15 mm opens a reed,
 ICD-02 section 6 `[model, not bench]`), the end cap is off, a column joint is pulled apart, or a wire or contact
-breaks, and it cannot say which. **How the service reads it**: once at start-up, then as events from Moonraker's
-status subscription to `gcode_button cover_loop` (`state`); each change calls `cover_opened` or `cover_closed`
-(`pickplace.py`), which the model already has. ICD-04 `covers.closed` is that reading, `null` while the firmware
-cannot be read. **What the firmware does meanwhile** (ICD-03 section 4): no move starts while it is open, every
+breaks, and it cannot say which. **How the service reads it**: as a value at start-up, before every cycle and on every
+pass of recovery, and as events from Moonraker's status subscription to `gcode_button cover_loop` (`state`); each change
+calls `cover_opened` or `cover_closed` (`pickplace.py`). ICD-04 `covers.closed` is that reading (`Machine.covers`), `null`
+while the firmware cannot be read. **A firmware that is not `ready` is not believed**: it still answers with the button
+as it was when it stopped, and no closing would change that `[assumed: not tried on Klipper]` (`test_a_loop_a_stopped_firmware_reports_is_not_believed`).
+**What the firmware does meanwhile** (ICD-03 section 4): no move starts while it is open, every
 command that moves a motor is refused `E_COVER_OPEN` first; a command already running finishes and the head holds
 there, motors on, pump as it was; the head counts as not homed and the wall as uncounted until `HOME` and
 `MEASURE_WALL` after it closes. So the loop opening never drops a held card; a firmware restart does (section 4,
 `count_lost`).
 
 **Asked or unasked.** An opening is *asked* when a prompt told the person to lift a cover: a jam (`JAMMED`), a loose
-card (`LOOSE`), a fault (`FAULT`), "Add a column" (`WALL`, parked). Every other opening is *unasked*. Between jobs
+card (`LOOSE`), a fault (`FAULT`), "Add a column" (parked). Every other opening is *unasked*. Between jobs
 an unasked opening is ordinary (taking off an emptied column, looking inside) and costs only the count. **During a
 job it costs a touch of every storage pocket that holds cards**, because a hand may have been in any of them and
 the loop cannot say where `[assumed: T-0219's call, kept by T-0261]`: one empty-cup `TOUCH` each, as the jam check
 does, at most 29 pockets at three columns. A touch finds a card added or taken; it cannot find two cards swapped in
 place, so ICD-04's `cards_touched` answer also sends the person to mark the pockets they moved cards in (ICD-04 2b).
 
-**Not in the model yet.** The rows below are this document's specification for the service; the model has
-`cover_opened` and `cover_closed` but takes none of these transitions, and an `E_COVER_OPEN` reaching it today goes
-down the plain `motion_error` path (section 7), where three in a row end in `recovery_failed`. Building them is app
-work (proposed in finding T-0261), after T-0281, which handles a card held over a cover opened and closed in
-mid-carry (`count_lost_held`).
+**In the model since T-0298.** Before it, a cover off in the middle of a cycle ended in `FAULT` (`home_failed`): the
+refused `HOME` was taken for a broken one, and with the head over or in a pocket the card was released first
+`[measured: finding T-0298]`. What a job is: every job method of `pickplace.py`, or a stretch of calls the job runner wraps
+in `Machine.job()`. A job method that meets `COVER` stops with `Stop("cover_open")`, as it does for a jam; after the
+answer (`cover_answered`, which finishes the cycle in flight and does the touches) the job runner asks for the rest again.
+**A card photographed with a cover off is not believed** (daylight on it): the picture is thrown away and the card goes
+back to the station after `COVER`.
 
 | From | Signal | To | When | What the service does | Checked by |
 | --- | --- | --- | --- | --- | --- |
-| `BOOT` | `cover_open_at_start` | `BOOT` | At service start the loop reads open, or cannot be read | Sends nothing (a `HOME` would be refused `E_COVER_OPEN`); ICD-04 `state` stays `starting`; on `cover_closed` it goes on with `journal_empty` or `journal_found` | not exercised: specified for the service (T-0261) |
-| `IDLE` | `cover_opened` | `IDLE` | The loop opens with no job running (`TRAY_OPEN` the same) | `cover_opened`: forget the count. No item; a job asked for while it is open is refused `409 cover_open`. On `cover_closed`: `HOME`, count, check a column added or put back (section 11, `IDLE` `count_wall`) | not exercised as a row: the model's `cover_opened` sets no transition (used by `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back`) |
-| `IDLE` | `cover_opened_in_job` | `COVER` | The loop opens while a job runs, between two of its cycles, and no prompt asked for it | Forget the count; open a `cover_open` item (ICD-04 2b, `{opened_at}`); the job is `waiting_for_person` | not exercised: specified for the service (T-0261) |
-| `RECOVER` | `cover_open` | `COVER` | The error that started recovery, or a command of recovery, is `E_COVER_OPEN`, or the loop's event arrived while recovering: the loop opened under a cycle, a count or a check, with no prompt asking | Checked before anything else in recovery: nothing more is sent, the error is not counted toward `RECOVER_TRIES`, the journal is kept; a card on the cup stays there, pump on. A `cover_open` item only if a job runs (recovery at start or after `fault_cleared` just waits for the loop) | not exercised: specified for the service (T-0261) |
-| `COVER` | `cover_closed_answered` | `RECOVER` | The loop reads closed, and the `cover_open` item, if there is one, is answered (an answer while it is open is refused `409 cover_open`; closing alone does not answer it) | `HOME` (a held card stays on the cup), count, then section 7 from the journal, which finishes the cycle in flight; the cup is then empty. The touches of the next row are owed | not exercised: specified for the service (T-0261) |
-| `IDLE` | `cover_touches` | `IDLE` | Recovery after `cover_closed_answered` ended in `IDLE`, inside the job, the touches owed | One empty-cup touch of every storage pocket holding cards, before the job's next cycle, nearest the tower first; a disagreement is touched again and two in a row make the pocket `suspect` (`height_mismatch`) and offer a re-verify (ICD-04 2b `suspect_pocket`); then the job carries on round it. Moves nothing | not exercised: specified for the service (T-0261) |
-| `JAMMED` | `cover_opened_asked` | `JAMMED` | The loop opens while the jam prompt waits (asked) | Forget the count; the answer is refused `409 cover_open` until the loop closes; then the jam's own rows (`HOME`, count, one touch: section 5) | not exercised as a row: the jam's answer already counts first (`test_jam_waits_for_a_person_then_logs_the_move`) |
-| `LOOSE` | `cover_opened_asked` | `LOOSE` | The loop opens while the loose-card prompt waits (asked) | As `JAMMED`'s; `looked` then `HOME`, no touch (ICD-04 2b) | not exercised: specified for the service (T-0261) |
-| `FAULT` | `cover_opened_asked` | `FAULT` | The loop opens while a fault waits (asked: the prompt sends the person to look) | Forget the count; `fault_cleared` is refused `409 cover_open` until it closes (except cause `cancelled`, which moves nothing); then recovery as section 7, which counts | not exercised: specified for the service (T-0261) |
-| `WALL` | `cover_opened_asked` | `WALL` | The retriever is parked for "Add a column" (asked) | Forget the count; the loop closing answers the `add_column` item: `cover_closed` homes, counts and checks the new column (section 11) | not exercised as a row: `cover_opened` and `cover_closed` are what `test_adding_a_column_keeps_every_filed_card_at_its_id` drives |
+| `BOOT` | `cover_open_at_start` | `BOOT` | At service start the loop reads open, or the start-up `HOME` is refused for it. A loop that cannot be read is `link_lost` instead, as a `HOME` with no answer is: a person has to be told, and waiting for a loop nobody can read would say nothing (corrected by T-0298) | Sends nothing; ICD-04 `state` stays `starting`; on `cover_closed` it goes on with `journal_empty` or `journal_found` | `test_the_service_started_with_a_cover_off_waits_for_it_and_sends_nothing`, `test_a_loop_that_cannot_be_read_at_start_is_link_lost_and_refuses_no_answer` |
+| `BOOT` | `stopped` | `FAULT` | Stop now pressed while start-up waits for the loop | As `IDLE`'s `stopped`: the loop closing then restarts nothing | `test_stop_now_while_waiting_for_a_cover_is_fault_stopped` |
+| `IDLE` | `cover_opened` | `IDLE` | The loop opens with no job running | Forget the count. No item. On `cover_closed`: `HOME`, count, check a column added or put back (section 11, `IDLE` `count_wall`) | `test_a_cover_opened_between_jobs_costs_a_count_and_refuses_every_job_until_it_closes` |
+| `TRAY_OPEN` | `cover_opened` | `TRAY_OPEN` | The same with a tray out | The same; closing the loop with the tray still out leaves the count to the next cycle | `test_a_cover_opened_between_jobs_costs_a_count_and_refuses_every_job_until_it_closes` |
+| `IDLE` | `refused_cover` | `IDLE` | A job asked for while the loop is open | Nothing is sent: `Stop("cover_open")`, ICD-04's `409 cover_open`. Jobs that begin with no cycle (calibrate, check columns, "Add a column") are refused the same way before any state changes | `test_a_cover_opened_between_jobs_costs_a_count_and_refuses_every_job_until_it_closes` |
+| `IDLE` | `cover_opened_in_job` | `COVER` | The loop opens while a job runs, between two of its cycles, and no prompt asked for it; or the next cycle's read finds it open | Forget the count; open a `cover_open` item (ICD-04 2b, `{opened_at}`); the job is `waiting_for_person`; the touches are owed | `test_a_cover_opened_between_two_cycles_of_a_job_pauses_it_and_the_job_run_again_finishes` |
+| `TRAY_OPEN` | `cover_opened_in_job` | `COVER` | The same with a tray out between two cycles | The same; the next cycle reads the tray again | `test_a_job_of_many_calls_is_one_job_to_the_cover_loop` |
+| `RECOVER` | `cover_open` | `COVER` | The error that started recovery, or a command of recovery, is `E_COVER_OPEN`; or the loop reads open; or its event arrived under a cycle, a count, a check or recovery itself, with no prompt asking | After the link and the firmware's state, before anything else in recovery: nothing more is sent, the error is not counted toward `RECOVER_TRIES`, the journal is kept; a card on the cup stays there, pump on. The `cover_open` item and the touches only if a job runs. With no job (recovery at start or after `fault_cleared`, the count after a cover closes) only the loop has to close; if it already has, recovery homes and goes on without `COVER` | `test_a_cover_opened_at_any_state_of_a_cycle_waits_in_cover_and_the_job_carries_on`, `test_a_cover_opened_again_and_again_in_one_cycle_is_never_counted_as_a_failure`, `test_a_cover_opened_in_a_recovery_no_job_runs_waits_for_the_loop_alone`, `test_a_cover_opened_and_closed_in_a_recovery_no_job_runs_homes_and_goes_on`, `test_a_cover_opened_during_the_count_waits_and_counts_again`, `test_a_cover_off_for_a_moment_between_the_home_and_the_count_is_not_a_wall_that_cannot_be_counted` |
+| `COVER` | `cover_closed_answered` | `RECOVER` | The loop reads closed, and the `cover_open` item, if there is one, is answered (an answer while it is open is refused `409 cover_open`; closing alone does not answer it) | `HOME` (a held card stays on the cup), then section 7 from the journal, which finishes the cycle in flight; the cup is then empty. The count comes before the first touch of an empty cup; with a card held `MEASURE_WALL` would be refused, so it waits until the card is down (`count_lost_held` if it was bound beyond the starter; corrected by T-0298, which had it before section 7). Then the touches, if owed | `test_a_cover_opened_at_any_state_of_a_cycle_waits_in_cover_and_the_job_carries_on` |
+| `COVER` | `stopped` | `FAULT` | Stop now pressed while the item waits | As `IDLE`'s `stopped`; the item is closed. The touches stay owed | `test_stop_now_while_waiting_for_a_cover_is_fault_stopped` |
+| `IDLE` | `cover_touches` | `WALL` | Touches are owed and recovery after `cover_closed_answered` ended in `IDLE`, or, if a prompt or a fault came between, the next cycle of any job begins | One empty-cup touch of every storage pocket holding cards, nearest the tower first, except those already `suspect` or not on the wall. In `WALL` rather than `IDLE` (corrected by T-0298): the machine is moving, and a refusal, a failed `HOME` or count is `WALL`'s own row. A disagreement is touched again; twice in a row makes the pocket `suspect` (`height_mismatch`; `jam` if a card lies across its mouth) and offers a re-verify (ICD-04 2b `suspect_pocket`). Moves no card | `test_the_touches_after_a_cover_find_a_card_taken_added_or_left_in_a_mouth`, `test_touches_cut_short_stay_owed_and_are_finished_before_the_next_cycle` |
+| `WALL` | `cover_touched` | `IDLE` | Every one of those pockets has been touched | Nothing is owed; the job carries on round a pocket now `suspect`. Cut short, the pockets not yet touched stay owed | the same two |
+| `JAMMED` | `cover_opened_asked` | `JAMMED` | The loop opens while the jam prompt waits (asked) | Forget the count; the answer is refused `409 cover_open` until the loop closes; then the jam's own rows (`HOME`, count, one touch: section 5) | `test_a_cover_lifted_because_a_prompt_asked_costs_no_touches_and_the_answer_waits_for_it` |
+| `LOOSE` | `cover_opened_asked` | `LOOSE` | The loop opens while the loose-card prompt waits (asked) | As `JAMMED`'s; `looked` then `HOME`, no touch (ICD-04 2b) | `test_a_cover_lifted_because_a_prompt_asked_costs_no_touches_and_the_answer_waits_for_it` |
+| `FAULT` | `cover_opened_asked` | `FAULT` | The loop opens while a fault waits (asked: the prompt sends the person to look) | Forget the count; `fault_cleared` is refused `409 cover_open` until it closes, except cause `cancelled`, which sent nobody to the machine: that answer is taken and recovery waits in `COVER` for the loop; then recovery as section 7, which counts | `test_a_fault_is_not_cleared_with_a_cover_off` |
+| `IDLE` | `cover_opened_asked` | `IDLE` | The retriever is parked for "Add a column" (asked). `parked` left the model in `IDLE`, so the row starts there and not in `WALL` (corrected by T-0298) | Forget the count; the loop closing answers the `add_column` item: `cover_closed` homes, counts and checks the new column (section 11) | `test_adding_a_column_keeps_every_filed_card_at_its_id` |
+
+**What the service does when nobody told it.** An opening and closing shorter than Moonraker's status interval (0.25 s
+`[assumed]`) may bring no event. It then costs only the `HOME` and the count, with one exception: with a card on its way beyond the starter the count
+reads 0 with the card still held, which only the loop does: the cycle carries on by itself (`count_lost_held`) and the touches are owed
+(`test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carries_it_on`). **When the loop opens under the job's last command**
+there is no cycle left to pause: no item, and the touches come before the next cycle, whichever job asks for it
+(`test_a_cover_opened_under_a_job_s_last_command_owes_the_touches_and_asks_nothing`). **A card set down on scratch for the
+count stays there** if the touches then doubt the pocket it was bound for: the cycle stops with `suspect`, the card is
+catalogued on scratch, and the job plans again
+(`test_a_card_set_down_for_the_count_stays_on_scratch_when_the_touches_doubt_where_it_was_going`). Openings at random
+commands of random jobs drop and lose nothing (`test_covers_lifted_at_random_drop_nothing_and_lose_nothing`). A re-verify that `COVER` stops ends as any stopped re-verify does (section
+6; resuming it is T-0306), and a calibration is asked for again.
 
 **`COVER` is not kept across a restart.** A service restart in `COVER` starts as section 7 does: the loop is read
 at start-up (`cover_open_at_start`), then `HOME`, count and recovery from the journal; the item and the touches it
-owed are dropped `[judgment call, finding T-0261]`, since the start-up count and the cycle's own touches remain.
+owed are dropped (`test_a_service_restart_in_cover_with_the_card_held_finishes_the_move_and_owes_no_touches`) `[judgment call, finding T-0261]`, since the start-up count and the cycle's own touches remain.
 
 ## 13. The camera's station calibration (T-0295)
 

@@ -584,9 +584,9 @@ class Machine:
         except motion.LinkError:
             raise
         except (MotionError, wall.WallError) as err:            # the firmware found no count (T-0169), any refusal, or a count it cannot use
-            if isinstance(err, MotionError) and motion.classify(err) == motion.COVER_OPEN:
-                self.wall_known = False                          # a cover is off, perhaps opened during the search: `COVER` (T-0298)
-                raise
+            if isinstance(err, MotionError) and motion.classify(err) in (motion.COVER_OPEN, motion.NOT_HOMED):
+                self.wall_known = False                          # a cover is off, perhaps opened during the search, or was off
+                raise                                            # for a moment since the `HOME`: not a wall it cannot count (T-0298)
             self.wall_error, self.wall_known = motion.text(err), False
             raise WallUncounted(self.wall_error) from err
         for c in self.wall_notice["added"]:                      # a new column's floors: the drawing's until calibrated
@@ -605,7 +605,7 @@ class Machine:
         except WallUncounted:
             self._fault("wall_count")
             return
-        except MotionError as err:                               # the cover refusal: a cover came off before or during the count
+        except MotionError as err:                               # a cover came off before or during the count, or since the `HOME`
             self._go("RECOVER", "motion_error")
             self._recover(err=err)
             return
@@ -684,7 +684,7 @@ class Machine:
             self._recover(err=err)
             return None
         self._count_wall(job_id)
-        notice = self.wall_notice if self.state == "IDLE" else None
+        notice = self.wall_notice if self.state == "IDLE" and self.wall_known else None
         if notice and (notice["added"] or notice["returned"]):
             self.check_stops = 0                                 # a person changed the wall: the check gets its tries again
         self._check_new(job_id)                                  # a column added or put back is checked at once (T-0226)
