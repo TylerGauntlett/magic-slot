@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0087: a wiring chapter from ICD-02 section 8 (W01 to W23, labels by wire ID and socket, trays A, B, C); the promise is now "solder only the switch wires" (up to 20 joints) → see `docs/decisions/ADR-0019-*.md`
 - from T-0167: T-0172 now waits on T-0192 → see `tasks/T-0172-*.md`
 - from T-0144: assembly order for the screen: display into the frame, cable through both slots, then the frame onto the lower tower segment → see `lanes/cad/findings/T-0144.md`
 - from T-0097: the manifest records the guides as Draft / Skeleton → see `lanes/sys/findings/T-0097.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0274: the guide needs the two folds: the first begins 3 mm out of the camera's socket, turning the cable toward the front; → see `lanes/cad/findings/T-0274.md`
 - from T-0278: ASSEMBLY.md's open line on supports (line 79) can close: link `lanes/qa/supports.md` and use the text below. → see `lanes/qa/findings/T-0278.md`
 - from T-0285: the finding's first table gives each cart and reach joint its screw row; M5 × 20 needs a 4 mm hex key, M3 × 12 flat and M2.5 socket heads a 2 mm one → see `lanes/bom/findings/T-0285.md`
+- from T-0286: the guide follows C7 item 7. → see `lanes/mech/findings/T-0286.md`

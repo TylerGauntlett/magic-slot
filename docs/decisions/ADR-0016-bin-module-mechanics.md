@@ -689,7 +689,9 @@ the roller's track at the two ends of travel, where **0.05 mm** is left. cad is 
 Run: R-20261213-0748-worker-T-0246. Tier: incremental. Every figure is a row of `lanes/mech/section_check.py` block
 "T-0246" (at the end of the file), each failing if it stops holding; geometry is `[derived from assumed design values]`,
 printed parts are held to 10 MPa sustained `[assumed limit]`, and nothing is measured. Where C6 items 3 and 4 disagree
-with this, this holds. Judgment calls: `lanes/mech/findings/T-0246.md`. Frames as C6: x from the mast, y from the front
+with this, this holds. Judgment calls: `lanes/mech/findings/T-0246.md`. **Corrected 2026-12-22 (T-0286)** where marked,
+and item 7 (assembly order) added; rows in block "T-0286", calls in `lanes/mech/findings/T-0286.md`. Cad's drawing
+(T-0248) does not have T-0286's changes to the bridge yet. Frames as C6: x from the mast, y from the front
 of the pockets; z from b for what rides the lift, absolute for what rides the cart.
 
 **1. The motor mount is one print: plate and flange; the root block is not extended.** C6's lap put both M3 on one line
@@ -708,9 +710,15 @@ The belt presses the flange onto the block; its moment tips the plate's far end 
 screws 18.0 mm below take it: **11.4 N on the worse screw against 116 N (×10.2; row fails under ×3)**. The flange bends
 5.7 MPa where it leaves the plate; the plate 4.1 MPa where it leaves the flange and **8.6 MPa at worst across the recess**
 (x 46.2, the motor tipping on its far edge, its near screws pulling down; the 22.2 mm through hole in 4.0 mm would see
-about 18). The plate's top is 2.2 mm under the sockets' ledge after the ledge prints 0.2 low `[assumed]`, and 4.5 under
+15.4 by the same sweep, T-0286). The plate's top is 2.2 mm under the sockets' ledge after the ledge prints 0.2 low `[assumed]`, and 4.5 under
 the pulley's hub. Nut slots keep 0.66 mm from the plate bolt's counterbore (x 20, b − 20), 1.3 mm from each other, 14.6
 under the corner pins; the screw's tip 0.8 mm from the plate bolt's hole.
+
+*T-0286:* the front slot (y 196.9 to 202.1) leaves **0.9 mm** to the block's front face, and that stays. The 1.0 mm rule is
+for a countersink's rim. No screw pulls on this wall: it only stops the nut turning, and two print lines (0.84 mm
+`[assumed]`) make it solid. It sees 7.3 MPa while the flange screws are tightened to **0.03 N m** `[assumed design value]`,
+so they are tightened by hand with the key's short arm and no more; that gives 60 N, 5 times the belt's pull. A row now reads
+where `beam_root.py` really cuts the slots and holes, and fails if they leave this item's figures by 0.05 mm.
 
 **2. Heads near edges, sizes read from the standards.** ISO 10642 M3: dk 6.72, k 1.86 `[verified:
 https://engineersedge.com/hardware/bs_en_iso_10642_14583.htm, 2026-12-13]`; ISO 7046 M2.5: dk 4.7, k 1.5 `[verified:
@@ -729,6 +737,18 @@ to +8**, joins it to the web, and the **web rises to z +8** (it stopped at −8 
 part over it, comes down to 11.8 at the lowest pick (3.8 mm). At a lift stall (139 N, part 5) the rib bends 4.8 MPa and
 twists 7.1; the shelf across its hole 9.0. Nothing of it is behind y 208 within x ±34.5 (C6's window holds).
 
+*T-0286:* the rib runs over **x −76.8 to −32.5**, from the shelf's far side to the web. **Three screws hold the motor, not
+four.** The rib covers the two front ones. Cad notched it over both, down to the shelf; over the inner one (x −40.15) that
+leaves the 6 mm shelf alone to carry the stall 4 mm from the web, **10.4 MPa at best and 29 if only the strip beside the rib
+works**, so that notch is refused. The inner front screw is left out and the rib is whole from x −67.65 to the web, where
+the 4.8 and 7.1 MPa above hold as written. The outer front screw keeps its notch, opened to 8 mm. The stall then sits on
+the line between the outer front and inner rear screws, 70 N each, on **M3 washers** (×4.2; ×2.1 without).
+
+*What the web and rib pass* (T-0286, a row each), from homing's farthest (x −40) to the hard stop: the bins' backs 4.55 mm
+(the ledge 2.0), the rack's curb 4.55, the trough floor 3.0, the tower's outer wall 3.2 in the well and 0.2 at homing's
+3 mm overtravel (the lift motor's own figure, which the rib does not worsen), a held card going down at the rear row 5.3, and from what rides the lift
+the root block and mount flange 3.8, the reach motor and lift plate 2.0, the nut arm 4.5.
+
 **4. How the bridge holds the bought cart plate**, which ends at **y 197.5** (65 mm on the track rail's centre). In
 front of y 196 nothing may stand on the plate (its top, z −2, is 2 mm under the bins), so the bridge grips the plate's
 rear edge:
@@ -739,20 +759,67 @@ rear edge:
 | Tongue | under the plate between the rear track wheels: **x ±8.5, y 177.0 to 197.5, z −20 to −8** (2.05 mm from the wheels' rims at x ±22.5 `[assumed]`, 2.0 behind the rail) |
 | Screws | **2 × M3 ISO 10642, flush in the plate's top**, at (±4.0, 181.0); nuts in slots in the tongue. The holes are **drilled and countersunk through the bought plate**, the printed tongue as the jig (a build step) |
 
-A lift stall (cup pushed up at the rear row) is a couple of 366 N between the ledge (3.8 MPa on the plate's top) and
-the tongue's front (7.2 MPa): the screws carry none of it. The follower's 3.68 N lifting the bridge's rear is 20.3 N a
+*Corrected by T-0286 (stall case).* A lift stall is a couple between the ledge and the tongue's front; the screws carry
+none of it. T-0246 used the rear row with no help from the follower (366 N) without saying so. The worst case with the
+mast cap in its rail is the **front row**, where the follower takes 81 % of the tipping by stiffness: **442 N**, 4.5 MPa on
+the ledge and 8.7 on the tongue. (All of it on the follower: 299 N; rear row: 265.) **Without the follower the front row
+gives 1,049 N, 10.8 and 20.6 MPa, and does not hold**: the lift is not driven with the head over the front row until the
+mast cap is in the top rail. The follower's 3.68 N lifting the bridge's rear is 20.3 N a
 screw against 171 (×8.4). A track motor stall (45 N, 55 mm under the plate) is a 60 N couple, ledge's far end to the
 tongue's edge, compression only. **The track motor's mount** (ADR-0027) is fixed to the foot's and web's cap-side face,
 x 32.5, which replaces the drop bracket's.
 
+*The bought plate is 3 mm, not 6 (T-0286).* The seller states "Thickness: 3mm", 6061-T5, two 6 mm spacers, two 6 mm
+eccentric spacers and four low profile M5 × 25 `[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-22,
+stored copy]`. On those spacers the plate stands at **z −9.5 to −6.5** `[derived; the 1 mm shim between a wheel's bearings is
+assumed]`, 1.5 mm over the track rail, not at −8 to −2. This replaces the z figures in the table above:
+
+| Piece | As bought |
+| --- | --- |
+| Ledge | from **z −6.5** up; y unchanged |
+| Tongue | **z −20 to −9.5**; the nuts' tops at z −12; x and y unchanged |
+| Screws | **2 × M3 × 12 ISO 4762 socket heads standing on the plate**, 3.5 mm under the bins. The plate is drilled 3.4 mm and **not countersunk** (a flush head would leave 1.14 mm of it) |
+| Wheel axles | the kit's own low profile M5 (head 1.5 mm `[verified: https://makertechstore.com/products/low-profile-m5-screws, 2026-12-22]`) pass 5.0 mm under the bins. With the plate's top at z −2 they had 0.5 |
+
+The 3 mm plate bends 115 MPa at the worst stall against 145 `[assumed: 6063-T5, the weakest alloy a seller names]`, and 9
+in service. The lift carriage is the same kit, so its plate's front face is at y 214.5, not 210: open, see the finding.
+
 **5. The mast below the follower, held only by the foot** (z −35.2): part 11's "without the follower" figure becomes
 **66 µm** (65 with the clamp at the track rail's top; the column's own bending 16 µm, was 14), the printed bridge taken
-as rigid `[assumed]`. It still does not hold TH-H2, as before; with the follower nothing changes.
+as rigid `[assumed]` (up to 117 with the 3 mm plate's own bending, T-0286). It still does not hold TH-H2, as before; with the
+follower nothing changes.
+
+*How the foot holds the mast (T-0286).* **Two M5 × 20 along y, from the web's front into T-nuts in the column's front slot, at
+z −42 and −57**, as cad drew it. C6's M5 into the end bore is dropped: only 1 mm is left for a floor under the column. At a
+lift stall the upper one pulls 413 N (rear row, no follower; 395 at the front row with it): 12.5 MPa under a bare head, which
+does not hold, and **7.5 on a 10 mm washer**, so both get washers and the counterbores open from 9 to 10.5 mm.
 
 **6. The head's mass has one source**, `HEAD_DRAWN_KG` (27 g, `[derived: cad/parts/pick_head.py check()]`, finding
-T-0060), which every as-drawn row uses; `pick_head.py` is asked to assert against it (cad, T-0248) instead of the 150 g.
+T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts against it (T-0248) instead of the 150 g.
 
-What it asks of `cad` (T-0248): draw the mount as one print (plate, recess, flange; no root block extension) and the
+**7. The order it goes together (T-0286).** A row fails if a part placed earlier covers a screw's way out.
+
+*The reach, on the bench:*
+
+1. Bolt the root block to the lift plate: two M3 from its front face.
+2. Push the two M2.5 nuts up their slots from the block's underside. Stand the mount's flange on the block's side and drive
+   the **two flange screws from the cap side**. They go in before the motor, whose body will stand 2 mm in front of them.
+3. Bring the motor up under the plate, its shaft through the 8 mm hole. Drive the four face screws from above: socket heads
+   in front, countersunk at the back.
+4. Then the pulley, then the belt.
+
+*The cart, on the bench, before it goes on the track:*
+
+1. Wheels on the bought plate. Slide the bridge's tongue under its rear edge and drill the two holes through it.
+2. Nuts up into the tongue, two M3 down from the plate's top.
+3. Two T-nuts in the mast's front slot, the mast into the foot, two M5 with washers from the front. **On the track the rack's
+   curb covers the lower one** (z −57); the upper stays reachable.
+4. The lift motor up under the shelf, three M3 with washers from above; then the coupler.
+5. File the track motor shaft's flat **6 mm longer** (to 21 mm from its end) before the pinion goes on. As sold the flat ends
+   at z −51 and the pinion's set screw stands above it; no page read gives the steel SS1-20A's screw height, and at any
+   height from 3 to 6 mm down the hub `[assumed]` the longer flat carries it.
+
+What it asked of `cad` (T-0248, drawn; T-0286's changes are a task its finding proposes): draw the mount as one print (plate, recess, flange; no root block extension) and the
 flange's nut slots and clearance holes in `beam_root.py`; the bridge as one print (ledge, tongue, web to z +8, foot,
 shelf, rib) with the track motor mount on its cap-side face; replace the "drop bracket" and "reach motor mount"
 envelopes; import the constants from `section_check.py` (`MOUNT_T`, `MOUNT_X1`, `MOUNT_Y1`, `FL_SCREW_*`, `PILOT_REC`,
