@@ -38,3 +38,8 @@ whole lift travel, so the collision sweep's accepted exception `("lift-nut", "to
 - Drawing the nut arm (cad).
 
 Created by R-20261213-1537-worker-T-0248 (2026-12-13): the owner the sweep's accepted exception needs once T-0248 is done.
+
+## Amendment (R-20261222-0510-synth, 2026-12-22)
+
+- **From T-0271 (#356, merged):** the page's "conflicts in cad" are a copy of `collide.py`'s `ACCEPTED`, held by a test.
+- [ ] When `ACCEPTED` is emptied, `python3 demo/cad_sync.py` is run in the same pull request and `cad-positions` is green on its head.

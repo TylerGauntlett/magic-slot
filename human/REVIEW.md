@@ -307,6 +307,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1423** | Rows shown after a swapped pair is not settled (T-0291) | Accepted: the placement still follows the stack, so each place shows the other card's best guess first; both printings are in the review queue | Place by the ranks when nothing settles (changes the crossed-partner case the other way) | The cost order in `_rematch` |
 | **C-1424** | Missing cards in the floor match (T-0291) | Every missing card a reading could be takes part | Only those the readings took card by card (T-0280) | One query in `_rematch` |
 | **C-1425** | The soak's planner stand-in (T-0291) | May re-verify onto any empty, trusted storage pocket after the scratch and reserve pockets | Only the five (then stopped jobs use them up and suspect pockets are left over) | `empties` in `test_pickplace.soak` |
+| **C-1426** | G2 after six merges (R-20261222-0510-synth) (synthesizer) | Not ticked: all six ICDs are Draft, four freeze-plan rows are open (2, 5, 8, 18) and the sweep still carries one ACCEPTED line (T-0290) | Tick G2 on the green sim e2e alone | None: the gate is ticked the run its criteria hold |
+| **C-1427** | Which of T-0291's three open proposals becomes a task (synthesizer) | One: resume a stopped re-verify onto its own hold (T-0306, app, after T-0298); the name_only row and the planner's empty pockets stay proposals so app holds at four | Create all three now | Low: each is a task file away |
+| **C-1428** | Who raises the cad build's 25 min limit after a 24 min run (synthesizer) | qa, as T-0307 at priority 1 (cad already has four ready and qa owns checks that fail when they should) | A cad task, or the synthesizer editing the workflow itself | Low: one line in cad.yml |
+| **C-1429** | The demo page's 3 MB budget with main at 2.96 MB (synthesizer) | T-0270's rework decides it (raised to priority 1); no separate demo or sys task and no ADR-0026 amendment by the synthesizer | Amend ADR-0026 decision 6 now to a larger budget | Low: T-0270's worker may still amend it |
 
 <!-- calls:previous -->
 The run before: C-1295 to C-1399, in [`human/calls/CALLS.md`](calls/CALLS.md).

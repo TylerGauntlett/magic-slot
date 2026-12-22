@@ -4,7 +4,7 @@ title: Draw the cover sensors' seats, their magnets' pockets and the wire channe
 lane: cad
 phase: F1
 status: rework
-priority: 2
+priority: 1
 model: opus
 depends_on: [T-0275]
 needs: none
@@ -69,3 +69,7 @@ Review of #361 (closed; branch `task/T-0270`, head b7984036). The drawing itself
 Accepted in review, so not to be redone: the back reed's printed holder and the base channels as child tasks (the reviewer creates
 them at the merge), the channels on the seam, and the well room carved round the tower reed's boss. Tick the
 acceptance boxes above that are met.
+
+## Amendment (R-20261222-0510-synth, 2026-12-22)
+
+- Priority raised to 1: `main`'s page is 2.96 MB of ADR-0026 decision 6's 3.0, so T-0274, T-0305, T-0171 and T-0218 can fail `demo` / `build` the same way until this task's first rework box decides the budget. The two child tasks (the back reed's printed holder, the loop's channels in the bases) are created at its merge.

@@ -50,3 +50,8 @@ T-0255 (merged, #329) made the wall-end leaf 1.8 mm thick and takes its stiffnes
 ## Amendment (R-20261214-1504-synth, 2026-12-14)
 
 - **From T-0252 (#339, merged):** the top rail is now cut per column and has seams. B-006 should read the step at a top-rail seam (≤ 0.2 mm `[assumed]`) as it does for the track rail, and whether the snap on the frame's rib holds both ends up under the lids; the frame's print shrink over 214.6 mm (≤ 0.23 % `[assumed]`) can be read off the first frame print. Add the rows where B-006's parts allow it (say which part of B-006), without making Part A need anything bought.
+
+## Amendment (R-20261222-0510-synth, 2026-12-22)
+
+- **From T-0254 (#359, merged):** B-006 Part B's striker leaf changed (1.8 mm thick at 69.5, not the 2 mm, 57 mm fin the page describes in its questions table and steps 3.6 to 3.9); Part A is unchanged and nothing is printed yet.
+- [ ] B-006 Part B's rows and TH-J2k describe the leaf as drawn; the page says Part A's two prints did not change.
