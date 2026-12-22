@@ -58,8 +58,8 @@ def expected_box(box, pose, hinge):
 
 
 def at_rest(o):
-    """The page at its first frame, not exploded, with the shell shown, so the covers stand where the manifest puts them."""
-    o.page.evaluate("setShell('closed'); go(0, true); explodeK = explodeTo = 0; pose = to; applyPose(pose)")
+    """The page at the first frame with the whole wall standing (the replay opens with a column being added, T-0171), not exploded, with the shell shown, so the covers stand where the manifest puts them."""
+    o.page.evaluate("setShell('closed'); go(F.findIndex(f => f.grow == null), true); explodeK = explodeTo = 0; pose = to; applyPose(pose)")
 
 
 def set_k(o, cid, k):

@@ -283,6 +283,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1436** | End lid wire route (T-0270) | A groove 1.5 mm into the outer wall's inner face at y 4.5, every end segment's whole height (no tongue runs there) | A loose run in the corner | One box in `end_reed_cuts()` |
 | **C-1437** | The page's 3 MB budget (rework) (T-0270) | Keep 3 MB; write the page's triangle indices in 16 bits (same triangles, 0.56 MB free) | Coarser seats and channels, or a larger limit in ADR-0026 | One function in `demo/build.py` and one line in the template |
 | **C-1438** | How a sensing magnet is told from a holding one (rework) (T-0270) | A manifest field `closes` naming its reed | A separate part name for the same bought magnet | One field; the page and one test read it |
+| **C-1439** | Where the act goes (T-0171) | First: the page now opens on the starter, grows, then files cards, some into the new column | Last, after the retrieval; the column holding filed cards would have to vanish first | One call moved in `run_session()` and the page's tests |
+| **C-1440** | What the page shows where the ADR's order and the drawing disagree (T-0171) | The order that is clear in CAD, with the disagreement reported | The ADR's order, passing plastic through plastic | The poses in `demo/grow.json` |
+| **C-1441** | Which growth is shown (T-0171) | Two columns to three, the wall cad draws | Three to four, with a copied column cad has not drawn in place | Waits for a four-column manifest |
+| **C-1442** | How much of the new column's check is shown (T-0171) | One bare-floor touch in each of the twelve pockets | The service's full calibration as well (`STATE_MACHINE.md` section 11), several minutes of small touches | Add `cal_touch` frames |
+| **C-1443** | Where the cap waits (T-0171) | Standing in front of its final place | Hidden while it is off | Two poses |
 
 <!-- calls:previous -->
 The run before: C-1400 to C-1429, in [`human/calls/CALLS.md`](calls/CALLS.md).
