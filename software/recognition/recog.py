@@ -253,8 +253,8 @@ def calibrate(empty, with_card, px_per_mm, tolerance_mm=STATION_TOLERANCE_MM, ma
     and `with_card`, pictures of a card held there (any cards, picked up afresh each time; the service takes
     CALIBRATION_CARDS or more, fewer are accepted for tests). The place is the card's size at `px_per_mm`, centred and
     turned as the mean of where the difference from `empty` puts each card: cards hang anywhere in the tolerance, and
-    the mean of five lands inside the grid's span where the median of three missed it one time in three
-    (`lanes/vision/BACKGROUND-SWEEP.md` section 10). Raises ValueError if a card is not found, or is found further
+    the mean of five misses the grid's span about one time in 50, the median of three four times in ten
+    (`lanes/vision/BACKGROUND-SWEEP.md` section 11). Raises ValueError if a card is not found, or is found further
     from the others than two cards inside the tolerance can be: a mean would carry that mistake into the place."""
     check_picture(empty)
     H, W = empty.shape[:2]

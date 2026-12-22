@@ -3,7 +3,7 @@ id: T-0282
 title: Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []

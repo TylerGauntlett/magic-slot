@@ -24,7 +24,8 @@ outside the gap, the card off centre by up to the placing tolerance, the picture
 9. that station with walls darker than section 1a's grey (they get a quarter to a third of the card's light).
 
 Section 10 (T-0282) stops assuming the calibration: sections 7 to 9 are told the drawn place and the exact empty
-station, section 10 makes each calibration with `recog.calibrate()` from pictures of stand-in cards.
+station, section 10 makes each calibration with `recog.calibrate()` from pictures of stand-in cards; section 11 asks
+how far off the calibrated place lands with the mean or the median of how many cards.
 
 White-bordered cards are the stand-ins with their border repainted white; their collector line is printed white, so
 it vanishes and fewer of them are confident in every row. Compare white rows with each other, not with black rows.
@@ -258,7 +259,7 @@ def line(label, s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--sections", type=int, nargs="*", default=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    ap.add_argument("--sections", type=int, nargs="*", default=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
     a = ap.parse_args()
     n_index, n = (400, 20) if a.quick else (2000, 100)
     recs, specs, index, _ = build(n_index, seed=1)
@@ -289,6 +290,8 @@ def main():
         section9(index, recs, specs, n, out, head)
     if 10 in a.sections:
         section10(index, recs, specs, n, out)
+    if 11 in a.sections:
+        section11(recs, specs, 20 if a.quick else 160, out)
 
 
 def section1(index, recs, specs, n, out, head):
@@ -477,6 +480,37 @@ def section10(index, recs, specs, n, out):
                 f"{k} | {np.mean(err):.2f} mm | {np.quantile(err, .95):.2f} mm | {max(err):.2f} mm | "
                 f"{100 * s['name'] / k:.1f} % | {100 * s['conf'] / k:.1f} % | {s['wrong']} |")
             sys.stdout.flush()
+
+
+def section11(recs, specs, n, out):
+    """No identification: where one card is found, n times, then 2,000 calibrations of k cards drawn from those."""
+    out("\n## 11. How many cards a calibration needs, and mean or median\n")
+    out(f"{n} pictures as in section 10 (black border), each calibrated from alone to get where one card is found; then "
+        "2,000 sets of that many cards drawn from them. \"Place off\" as in section 10; the grid spans "
+        f"±{TOL} mm.\n")
+    rng = np.random.default_rng(33)
+    found = []
+    for j in range(n):
+        photo, empty, nominal = synth.station_photo(synth.render(**specs[recs[j]["id"]]), rng)
+        cal = recog.calibrate(empty, [photo], PX)
+        q = cal.place + np.float32(cal.window[:2])
+        side = q[3] - q[0]                             # the long side, which stands upright when the turn is 0
+        found.append([*((q.mean(axis=0) - nominal.mean(axis=0)) / PX), np.arctan2(-side[0], side[1])])
+    found = np.array(found)
+    corners = np.array([[x, y] for x in (-31.75, 31.75) for y in (-44.45, 44.45)])
+    out("| Cards | Taken as | Place off, middle | 95 % within | Worst | Further than the grid spans |\n"
+        "| --- | --- | --- | --- | --- | --- |")
+    for how, mid in (("median", np.median), ("mean", np.mean)):
+        for k in (3, 5, 7, 9):
+            err = []
+            for _ in range(2000):
+                dx, dy, t = mid(found[rng.integers(0, n, k)], axis=0)
+                turned = corners @ np.array([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]])
+                err.append(np.abs(turned + [dx, dy] - corners).max())
+            err = np.array(err)
+            out(f"| {k} | {how} | {np.median(err):.2f} mm | {np.quantile(err, .95):.2f} mm | {err.max():.2f} mm | "
+                f"{100 * (err > TOL).mean():.1f} % |")
+    sys.stdout.flush()
 
 
 if __name__ == "__main__":
