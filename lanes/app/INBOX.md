@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from review of T-0085: an exact reading is never matched against a name_only card's candidates (phantom missing card): **T-0193** → see `sync/runs/R-20261206-0922-synth.md`
 - from T-0085: a review screen and ICD-04 endpoint that list `review_queue` name_only rows, show `ident_candidate` and write a user row, with bulk confirm (proposed, fits T-0150); the Moxfield exporter must treat a name_only card's set and number as unknown (proposed) → see `lanes/app/findings/T-0085.md`
 - from T-0176: the service has no park or calibration job and never sends `TOUCH SAMPLES` / `EXPECT`, so TH-H2's band has no service path; a hand-moved card's destination pocket stays wrong and unmarked until touched, so `/status` must not read "all trusted" as "verified" (proposed) → see `lanes/sim/findings/T-0176.md`
 - from T-0087: the vacuum sensor driver would read a SparkFun SEN-16476 at 0x18 `[assumed]` → see `lanes/elec/findings/T-0087.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0279: the twin no longer refuses `goto_pocket(7)` or `goto_pocket(1)`; → see `lanes/sim/findings/T-0279.md`
 - from T-0282: the calibration step takes one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`), not three; → see `lanes/vision/findings/T-0282.md`
 - from T-0283: `software/service/STATE_MACHINE.md` section 12 now says 15 mm opens a reed, was 14 (corrected in review, nothing to do) → see `lanes/elec/findings/T-0283.md`
+- from T-0293: after a lost variables file nothing is re-sent, and even a full calibration skips a level whose *dz* equals the record's. → see `lanes/fw/findings/T-0293.md`

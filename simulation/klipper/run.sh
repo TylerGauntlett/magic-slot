@@ -82,7 +82,7 @@ if echo "$problems" | grep -qE 'Config error|Internal error|Unhandled exception|
 echo "ok: every refusal in refuse.gcode was reported, and nothing else went wrong"
 
 # 3. The macros rendered with Jinja2 against a model of the machine (no Klipper needed for this part).
-"$WORK/venv/bin/python" "$HERE/test_macros.py"
+CC_KLIPPER="$K" "$WORK/venv/bin/python" "$HERE/test_macros.py"   # T-0293: one check runs Klipper's own homing.py
 
 # 4. The Klipper documentation and source lines this config relies on; fails if a relied-on message has changed.
 "$HERE/facts.sh" "$K"

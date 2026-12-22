@@ -3,13 +3,13 @@ id: T-0293
 title: Close what review left in ICD-03 section 6: the last column's +X wall, Restore, the times, and a check that holds its figures to the code
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-03-motion.md, lanes/fw/calibration_sim.py, simulation/klipper/test_macros.py, simulation/twin/test_icd.py, lanes/fw/findings/T-0293.md]
-claimed_by:
+claimed_by: R-20261222-1507-worker-T-0293
 ---
 
 ## Goal
@@ -24,13 +24,13 @@ ICD-03 section 6 (b) says only what the calibration job does, and a test fails w
 
 ## Acceptance criteria
 
-- [ ] Step 4 names both walls never sent (the first column's −X and the last column's +X).
-- [ ] Restore says what runs today (Verify is not built); the four-column time agrees with `calibration_sim.py --columns 4` (review read 19.5 min against "about 18.5"); the give is ±0.1 everywhere (`as_built.ASSUMED`), not ±0.05.
-- [ ] "One bin again" measures *r* from that bin alone today (corrected on review of T-0260): the finding says whether a part run should keep the wall's *r* instead, and if so proposes the app task.
-- [ ] A test reads section 6 (b)'s figures (touch counts, tolerances, readings, the refusal code) and fails when the twin's or the service's constants differ; `CHECK_MM` and `TRAY_READS` are held by a test.
-- [ ] A `HOME` case with the Z switch pressed at the start is in `simulation/klipper/test_macros.py` and replays on Klipper v0.14.0.
-- [ ] `calibration_sim.py --compare` runs in a CI job or the finding says why not; its docstring names the three ways the ICD names.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Step 4 names both walls never sent (the first column's −X and the last column's +X).
+- [x] Restore says what runs today (Verify is not built); the four-column time agrees with `calibration_sim.py --columns 4` (review read 19.5 min against "about 18.5"); the give is ±0.1 everywhere (`as_built.ASSUMED`), not ±0.05.
+- [x] "One bin again" measures *r* from that bin alone today (corrected on review of T-0260): the finding says whether a part run should keep the wall's *r* instead, and if so proposes the app task.
+- [x] A test reads section 6 (b)'s figures (touch counts, tolerances, readings, the refusal code) and fails when the twin's or the service's constants differ; `CHECK_MM` and `TRAY_READS` are held by a test.
+- [x] A `HOME` case with the Z switch pressed at the start is in `simulation/klipper/test_macros.py` and replays on Klipper v0.14.0.
+- [x] `calibration_sim.py --compare` runs in a CI job or the finding says why not; its docstring names the three ways the ICD names.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
