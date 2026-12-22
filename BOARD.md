@@ -23,13 +23,8 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0270` [cad] P1 — Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
-- `T-0171` [demo] P1 — Show the starter, a column being pushed on, the rails and rack meeting, and the count changing
-- `T-0307` [qa] P1 — Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red
-- `T-0274` [cad] P2 — Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid
-- `T-0278` [qa] P2 — Run the overhang scan over every printed piece and write the supports table the print plan needs
-- `T-0279` [sim] P2 — Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally
-- `T-0282` [vision] P2 — Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should
+- `T-0311` [cad] P1 — Redraw the two deck bases, the joint wall's notch and the screen frame's top bar so they print without supports
+- `T-0312` [cad] P1 — Fix the print files B-001 and B-002 print first, and add a coupon that settles the overhang limits
 - `T-0283` [elec] P2 — Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left
 - `T-0285` [bom] P2 — Put C7's screws in the register in place of C6's, with spares
 - `T-0286` [mech] P2 — Correct C7's assembly order, check the nut slot's front wall and the web's sweep, and name the bridge's stall case
@@ -44,6 +39,10 @@ Gates ticked: G0, G1
 - `T-0299` [fw] P2 — Pin the guide pages release in the install, write the one-minute wait into the firmware README, and zero wall_travel when a cover opens
 - `T-0304` [sim] P2 — Assert in the collision sweep that the cart and the top follower cross every rail joint
 - `T-0305` [cad] P2 — Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker
+- `T-0308` [cad] P2 — Draw the printed holder that keeps each back cover's reed in the top rail's rear slot
+- `T-0310` [cad] P2 — Settle the order a column goes on, where ADR-0027 section 3 and the drawing disagree
+- `T-0313` [fw] P2 — Refuse the photo station's two positions in GOTO_POCKET, in the firmware, the twin and ICD-03 together
+- `T-0314` [sim] P2 — Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0172` [docs] P3 — Write "Adding a column" in the user guide
@@ -69,6 +68,8 @@ Gates ticked: G0, G1
 - `T-0301` [docs] P3 — Write what four merges left for the guides: a decklist brings any printing, the stop tab's setting step, the first-power check and the 0.15 mm feeler
 - `T-0302` [app] P3 — Answer the manual's three app questions: Stop now's hold time, the restart for a recurring recovery_failed, and the link_lost wording
 - `T-0303` [demo] P3 — Publish the built guide pages beside the 3D demo on GitHub Pages
+- `T-0315` [vision] P3 — Give `recog.locate` an odd closing kernel and re-score the scans and photos
+- `T-0316` [cad] P3 — Let `cad/tests/test_build.py` reuse the build the CI job has just made
 
 ## F0
 
@@ -230,7 +231,7 @@ Gates ticked: G0, G1
 | [T-0168](tasks/T-0168-draw-the-reach-guide-and-drive.md) | cad | done |  | Draw the reach guide and drive of ADR-0016 Amendment 3 and replace the reach envelope |
 | [T-0169](tasks/T-0169-drive-the-track-by-rack-and-measure-the-wall.md) | fw | done |  | Drive the track by the rack and add MEASURE_WALL: rotation distance, limits for four columns, faults, ICD-03 |
 | [T-0170](tasks/T-0170-let-the-service-find-and-use-columns.md) | app | done |  | Let the service count the columns and use them: new, missing and emptied columns, numbering and capacity |
-| [T-0171](tasks/T-0171-show-a-column-joining-in-the-demo.md) | demo | ready |  | Show the starter, a column being pushed on, the rails and rack meeting, and the count changing |
+| [T-0171](tasks/T-0171-show-a-column-joining-in-the-demo.md) | demo | done |  | Show the starter, a column being pushed on, the rails and rack meeting, and the count changing |
 | [T-0172](tasks/T-0172-write-adding-a-column-in-the-user-guide.md) | docs | ready |  | Write "Adding a column" in the user guide |
 | [T-0173](tasks/T-0173-point-three-older-decisions-at-adr-0027-and-name-the-new-checks.md) | sys | ready |  | Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol |
 | [T-0174](tasks/T-0174-deliver-the-right-card-after-a-double.md) | app | done |  | Make the retrieve job deliver the right card after a double pick, and take the three expected failures out of the end-to-end suite |
@@ -329,19 +330,19 @@ Gates ticked: G0, G1
 | [T-0267](tasks/T-0267-close-what-review-left-in-the-setup-and-user-guides.md) | docs | done |  | Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries |
 | [T-0268](tasks/T-0268-close-what-review-left-in-the-floor-rule-and-tighten-column-no.md) | app | done |  | Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures |
 | [T-0269](tasks/T-0269-route-the-stations-camera-cable-where-the-decision-puts-it.md) | cad | done |  | Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses |
-| [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | ready |  | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
+| [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | done |  | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
 | [T-0271](tasks/T-0271-clear-the-false-path-notes-and-the-stale-cap-words-on-the-page.md) | demo | done |  | Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page |
 | [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | done |  | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
 | [T-0273](tasks/T-0273-close-what-review-left-in-b-006.md) | qa | done |  | Close what review left in bench request B-006 before Tyler prints from it |
-| [T-0274](tasks/T-0274-draw-the-camera-cable-as-a-part.md) | cad | ready |  | Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid |
+| [T-0274](tasks/T-0274-draw-the-camera-cable-as-a-part.md) | cad | done |  | Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid |
 | [T-0275](tasks/T-0275-make-the-cover-sensor-model-run-and-see-a-lifted-lid.md) | elec | done |  | Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range |
 | [T-0276](tasks/T-0276-close-what-review-left-in-b-006-second-pass.md) | qa | done |  | Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements |
 | [T-0277](tasks/T-0277-close-what-review-left-in-b-002.md) | qa | done |  | Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit |
-| [T-0278](tasks/T-0278-a-supports-table-for-every-printed-piece.md) | qa | ready |  | Run the overhang scan over every printed piece and write the supports table the print plan needs |
-| [T-0279](tasks/T-0279-the-last-goto-pocket-disagreements-before-a-count.md) | sim | ready |  | Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally |
+| [T-0278](tasks/T-0278-a-supports-table-for-every-printed-piece.md) | qa | done |  | Run the overhang scan over every printed piece and write the supports table the print plan needs |
+| [T-0279](tasks/T-0279-the-last-goto-pocket-disagreements-before-a-count.md) | sim | done |  | Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally |
 | [T-0280](tasks/T-0280-match-a-re-verifys-readings-to-the-pocket-as-a-whole.md) | app | done |  | Match a re-verify's readings to the pocket's cards as a whole, count wrong settles in the soak, and correct what the state machine document says is left |
 | [T-0281](tasks/T-0281-close-what-review-left-in-the-count-before-a-move.md) | app | done |  | Close what review left in the count read before a move, in the calibrate job after a silent restart, and when a cover is opened with a card held |
-| [T-0282](tasks/T-0282-hold-the-station-grid-with-a-test-and-say-what-the-100-percent-assumes.md) | vision | ready |  | Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should |
+| [T-0282](tasks/T-0282-hold-the-station-grid-with-a-test-and-say-what-the-100-percent-assumes.md) | vision | done |  | Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should |
 | [T-0283](tasks/T-0283-run-elecs-scripts-in-ci-and-close-what-review-left.md) | elec | ready |  | Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left |
 | [T-0284](tasks/T-0284-bring-the-cover-loop-wire-figures-in-the-register-in-line-with-icd-02.md) | bom | ready |  | Bring the cover-loop wire's lengths in the parts register and the order page in line with ICD-02 |
 | [T-0285](tasks/T-0285-put-c7s-screws-in-the-register.md) | bom | ready |  | Put C7's screws in the register in place of C6's, with spares |
@@ -366,7 +367,16 @@ Gates ticked: G0, G1
 | [T-0304](tasks/T-0304-assert-the-retriever-crosses-every-rail-joint-in-the-sweep.md) | sim | ready |  | Assert in the collision sweep that the cart and the top follower cross every rail joint |
 | [T-0305](tasks/T-0305-draw-the-carts-wall-end-switch-and-its-web.md) | cad | ready |  | Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker |
 | [T-0306](tasks/T-0306-resume-a-stopped-re-verify-onto-its-own-hold.md) | app | todo | waits on T-0298 | Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle |
-| [T-0307](tasks/T-0307-give-cad-build-the-time-it-takes-and-say-why-it-slowed.md) | qa | ready |  | Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red |
+| [T-0307](tasks/T-0307-give-cad-build-the-time-it-takes-and-say-why-it-slowed.md) | qa | done |  | Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red |
+| [T-0308](tasks/T-0308-draw-the-back-reeds-printed-holder.md) | cad | ready |  | Draw the printed holder that keeps each back cover's reed in the top rail's rear slot |
+| [T-0309](tasks/T-0309-draw-the-cover-loops-channels-in-the-bases.md) | cad | todo | waits on T-0289 | Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post |
+| [T-0310](tasks/T-0310-settle-the-order-a-column-goes-on-in-adr-0027.md) | cad | ready |  | Settle the order a column goes on, where ADR-0027 section 3 and the drawing disagree |
+| [T-0311](tasks/T-0311-free-the-deck-bases-and-the-screen-frame-of-supports.md) | cad | ready |  | Redraw the two deck bases, the joint wall's notch and the screen frame's top bar so they print without supports |
+| [T-0312](tasks/T-0312-fix-three-print-files-and-add-an-overhang-coupon.md) | cad | ready |  | Fix the print files B-001 and B-002 print first, and add a coupon that settles the overhang limits |
+| [T-0313](tasks/T-0313-refuse-the-stations-two-positions-in-goto-pocket.md) | fw | ready |  | Refuse the photo station's two positions in GOTO_POCKET, in the firmware, the twin and ICD-03 together |
+| [T-0314](tasks/T-0314-make-the-twins-goto-station-use-the-stored-offset.md) | sim | ready |  | Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set |
+| [T-0315](tasks/T-0315-give-locate-an-odd-kernel-and-rescore.md) | vision | ready |  | Give `recog.locate` an odd closing kernel and re-score the scans and photos |
+| [T-0316](tasks/T-0316-let-test-build-reuse-the-build-the-job-made.md) | cad | ready |  | Let `cad/tests/test_build.py` reuse the build the CI job has just made |
 
 ## F2
 
