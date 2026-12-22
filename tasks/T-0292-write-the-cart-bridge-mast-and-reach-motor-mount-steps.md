@@ -47,3 +47,11 @@ T-0286 (#384) corrected C7; this task now also waits for T-0319, which redraws t
       with washers hold the lift motor; both mast screws take washers; the track motor's flat is filed 6 mm longer; the lift is
       not driven with the head over the front row until the mast cap is in the top rail.
 - [ ] `ASSEMBLY.md`'s parts table has a row for `bin_tower_stop` (`test_parts_table_agrees_with_the_drawn_wall` fails on `main` without it; found by T-0288).
+
+## Amendment (R-20261222-2112-reviewer, 2026-12-22)
+
+T-0305 (#403) drew the wall-end switch on the track motor's mount. No key reaches its screws once the cart is in the wall.
+
+- [ ] The switch is fitted and set on the bench, before the cart goes into the bases: nuts in the web's grooves before the motor
+      goes on, two M2 × 10 from behind, then the setting of `lanes/cad/findings/T-0305.md` (Impacts: mech, docs) or of ICD-01
+      section 6 if T-0330 has merged. The tool list no longer gives the 2.5 mm hex key for this.

@@ -1232,12 +1232,23 @@ TRIP_U = -PX / 2 + _S.STRIKER_GAP                             # -31: the mast at
 LEAF_U = TRIP_U + _S.WE_RD_TRIP_X                             # 69.5: the leaf's lever-side face [derived from assumed] ICD-01 section 6 (T-0255; was 69.8)
 STRIKER = (LEAF_U, LEAF_U + _S.WE_RD_LEAF_T, _S.WE_Y - _S.WE_RD_LEAF_B / 2, _S.WE_Y + _S.WE_RD_LEAF_B / 2, _S.FLOOR_Z, _S.LEAF_TOP)   # u0, u1, y0, y1, z0, z1:
                                                               # 1.8 x 8 mm for the read lever (T-0255; T-0180 drew 2.0), y 229 to 237, floor (-67) to -10 [assumed design value]
+# The leaf's front top corner is cut away (T-0305): the web that carries the cart's wall-end switch reaches y 230.1 and must shut
+# the lower screw's slot (z -12.85 to -10.45, to x +98.1) where an unbent leaf stands at the hard stop. Everything cut is over the
+# lever's tip A (z -15.95), so the leaf's loaded length, stiffness and stress are T-0255's.
+LEAF_RELIEF = (230.9, -15.0)  # mm [assumed design value] y: the leaf starts here above z: 0.8 behind the web, the shoulder 0.95 over A
 STOP_U = TRIP_U + _S.WE_RD_STOP_PAST + _S.TM_X1                     # 78.5: the stop face, 2.5 mm past the trip, where the mount's far side is
 STOP_SIDE = math.sqrt(_S.STOP_AREA)                           # 8 mm square [assumed design value] T-0180; ICD-01 gives it no y or z:
 STOP_FACE = (STOP_U, CAP - SHELL + 0.01, _S.TM_Y - STOP_SIDE / 2, _S.TM_Y + STOP_SIDE / 2, _S.TM_FACE_Z - STOP_SIDE, _S.TM_FACE_Z)
                                                               # centred on the motor's axis, level with the mount's 8 mm plate (z -50 to -42),
                                                               # whose far edge at +107 is the bumper (T-0191 judgment call)
 STRIKER_CLEAR = (227.0, 239.0, -2.0)                          # y0, y1, z top: nothing else in the cap there (ICD-01 section 6)
+
+
+def striker_box(face=0.0, z0=None):
+    """The striker leaf as drawn, its corner relieved, for a cap whose joint face stands at x = `face` (bin frame)."""
+    u0, u1, y0, y1, zb, z1 = STRIKER
+    zb = zb if z0 is None else z0
+    return box(face + u0, face + u1, y0, y1, zb, LEAF_RELIEF[1]) + box(face + u0, face + u1, LEAF_RELIEF[0], y1, zb, z1)
 
 
 def cap_fit(width=None):
@@ -1247,7 +1258,7 @@ def cap_fit(width=None):
     u0, u1, y0, y1, z0, z1 = STRIKER
     s0, s1, sy0, sy1, sz0, sz1 = STOP_FACE
     return [Pos(width - STUB_L, 0, 0) * _rack.rack(teeth=STUB_TEETH, base_h=BASE_H, shell=SHELL),
-            box(width - u1, width - u0, y0, y1, SHELL - 0.01, z1 + BASE_H),
+            Pos(width - u0 - u1, 0, BASE_H) * striker_box(z0=SHELL - 0.01 - BASE_H),      # the same box either way round in x
             box(width - s1, width - s0, sy0, sy1, sz0 + BASE_H, sz1 + BASE_H)]
 
 
@@ -2049,8 +2060,9 @@ def _cap_checks(at, kind):
     assert stub_end - pin_x >= _S.MESH_HALF, "under two teeth of the stub ahead of the pinion's axis at the hard stop (section_check.py MESH_HALF)"
     # the striker leaf and the stop face
     u0, u1, y0, y1, z0, z1 = STRIKER
-    leaf_box = box(face + u0, face + u1, y0, y1, z0 + 0.01, z1)
+    leaf_box = striker_box(face, z0 + 0.01)
     assert abs(_vol(cap & leaf_box) - _vol(leaf_box)) < eps, "the striker leaf is not where ICD-01 section 6 puts it"
+    assert _vol(cap & box(face + u0, face + u1, y0, LEAF_RELIEF[0], LEAF_RELIEF[1], z1)) < eps, "the leaf's corner is not relieved for the switch's web"
     for dx in (-0.02, 0.02):
         assert _vol(cap & box(face + (u0 if dx < 0 else u1) + dx - 0.01, face + (u0 if dx < 0 else u1) + dx + 0.01, y0, y1, z0 + 0.5, z1 - 0.5)) < eps, \
             "the leaf is not free on both faces: it must bend"
