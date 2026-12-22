@@ -10,7 +10,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > starter that grows by a 1 × 2 column** (headline 5, new). The person's six steps are swept with cad's solids in CI
 > (`simulation/blueprint/join_check.py`), which found that the last joint frame must come off before the new bins go in and
 > that the end cap comes off sideways in one piece; ADR-0027 section 3 says otherwise (cad, proposed). The replay is 250 frames and 7 min 42 s
-> of machine time `[derived from assumed]`, 2 min 22 s of it the new act. The page is 2.91 MB of its 3.0 MB, down from 2.96.
+> of machine time `[derived from assumed]`, 2 min 22 s of it the new act. Frames carry only what changed, which
+> takes about 0.08 MB off the page; T-0270 (16-bit indices) merged after this was measured, so read the size from `demo` / `build`.
 
 > **Status note (R-20261222-0510-synth, 2026-12-22).** Merged: T-0271. **The page's "conflicts in cad" are the collision sweep's own `ACCEPTED` table**, copied by `demo/cad_sync.py` and held by a test; the coarse second sweep and its four false notes are gone, and the page's text takes the wall's length, the tower, the end cap and the rail pieces from cad (`drawn_wall()`). `cad_sync.py` no longer warns about a part in the retriever's path: `collide` is the only check. **The page weighs 2.96 MB of ADR-0026 decision 6's 3.0 MB**; T-0270's rework (cad) decides the budget, and until it merges any task that adds parts can fail `demo` / `build`. No headline changed. Ready: T-0171 (unblocked by T-0192), T-0218 (amended: the Z home switch from cad's cradle), T-0222, T-0303.
 
