@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0056: MuJoCo stays out; if physics ever returns, do not feed MuJoCo meshes from any CAD tool (it collides a mesh by its convex hull: a card fell 2 mm through a pocket floor): build MJCF from cad's manifest with box geoms → see `lanes/cad/findings/T-0056.md`
 - from review of T-0100: idle's park consumes a failure queued with `fail_next("park")` (`twin.py:746`); an injected shutdown counts as mid travel even for a command that would have refused; `README.md:225-226` still says there is no shutdown state; `startup` and `error` are not modelled (proposed, no task while the lane holds four ready) → see `sync/runs/R-20261206-0448-synth.md`
 - from T-0165: nothing presses a tray now: remove `TRAY_POP_MM` (`params.py:103`), `tray_release` (`twin.py`, `COMMANDS`, `controller.py:97`) and their tests, in one PR with fw's `TRAY_RELEASE` and ICD-03 lines 43 and 116 (proposed) → see `lanes/mech/findings/T-0165.md`
 - from T-0174: the suite has no expected failure (21 passed); `harness.World.retrieve`'s retry now also finishes the stopped job's restore; `simulation/e2e/README.md`'s "known defect" section was rewritten by app; the double on the last restore is tested only in `software/service` → see `lanes/app/findings/T-0174.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0252: `simulation/blueprint/collide.py` `RUNS_ON` and `GUIDED` name `top_guide_rail_addon` next to `top_guide_rail`, as T-0187 did for the track rail; → see `lanes/cad/findings/T-0252.md`
 - from T-0263: the twin's `travel_path` still tests `ruled` as `x1 != x0` (exact) while the firmware now uses `> 1e-6`. → see `lanes/fw/findings/T-0263.md`
 - from T-0192: the sweep runs at three columns only. → see `lanes/cad/findings/T-0192.md`
+- from T-0268: the twin's catalog is built from ICD-05's SQL, so any `pocket` row it writes must carry `column_no` (`catalog.new_db` already does). → see `lanes/app/findings/T-0268.md`
