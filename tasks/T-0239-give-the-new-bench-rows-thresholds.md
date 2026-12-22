@@ -63,3 +63,9 @@ From T-0287 (merged, #389; `lanes/mech/findings/T-0287.md`, Impacts: qa):
   "never as far as its trip" go, and the pass line for the second ride says what a held trip should beep.
 - [ ] `human/bench/B-005-shelf-joint.md` (added to this task's outputs) says that a `shelf_lower` printed before the hook slot was cut
   (T-0251) is still usable, with pass lines 0.257, 0.086 and 0.429 mm (TH-J1a to c) for such a print.
+
+From T-0290 (merged, #391; `lanes/mech/findings/T-0290.md`, ADR-0016 Amendment 3 C8):
+
+- [ ] The lift nut is a plain one. TH-H7's reason (`lanes/qa/thresholds.md`) and B-002's nut row stop naming an anti-backlash nut; the 0.23 mm
+  limit stays. B-002 gains a caliper check of the nut in hand (flange's diameter and thickness, the barrel on both sides) against C8's
+  limits, before the nut arm is printed, and says what a nut outside them means.

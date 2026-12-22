@@ -30,7 +30,7 @@ the fallback for Z. Nothing here is proven on hardware: two bench checks are nam
 | Axis | Recommended | Fallback | Travel, 3 × 2 MVP | Resolution (1/16 microstep) |
 | --- | --- | --- | --- | --- |
 | Track X | GT2 6 mm belt, 20-tooth pulley, 2020 V-slot rail, V-wheel carriage | Printed rack on each bottom block, pinion on picker (spec baseline) | 576 mm *[2026-12-04, ADR-0016: 649 mm, home at the well in the lift tower]* | 0.0125 mm |
-| Lift Z | T8 leadscrew, 8 mm lead (4-start), anti-backlash nut, V-slot column | Same screw size with 2 mm lead (self-locking, 4× slower) | about 160 mm *[2026-12-04, ADR-0016: 141.3 mm for two levels at a 100 mm level pitch]* | 0.0025 mm |
+| Lift Z | T8 leadscrew, 8 mm lead (4-start), anti-backlash nut *[2026-12-22, ADR-0016 C8: a plain flange nut; a spring-loaded one does not fit]*, V-slot column | Same screw size with 2 mm lead (self-locking, 4× slower) | about 160 mm *[2026-12-04, ADR-0016: 141.3 mm for two levels at a 100 mm level pitch]* | 0.0025 mm |
 | Reach Y | GT2 6 mm belt clamped to a sliding arm, motor fixed on the lift carriage *[2026-12-04, ADR-0016: belt moves the head along a fixed beam; no sliding arm]* | Printed rack on the arm, pinion on the motor | about 200 mm *[2026-12-04, ADR-0016: 117 mm]* | 0.0125 mm |
 
 ## Context
@@ -192,7 +192,8 @@ tower at the left end of the wall.]*
   and nut, and one firmware number changed (400 → 1600 steps/mm). Take it if the bench check shows the carriage
   sinking.
 - Meets ±0.15 mm for stack-height counting on resolution (0.0025 mm per microstep, 0.04 mm per full step);
-  nut backlash is taken out by always approaching the stack downward plus an anti-backlash nut `[assumed]`.
+  nut backlash is taken out by always approaching the stack downward plus an anti-backlash nut `[assumed]`. *[2026-12-22: the nut is plain; the carriage's weight
+  holds it on one flank, ADR-0016 Amendment 3 C8.]*
 - **Extends**: buy a **400 mm** screw and 500 mm column from the start. Usable travel about 340 mm `[assumed 60 mm
   lost to coupler, nut and bearing]` covers three levels (2 × 90 + 56.5 + margin ≈ 250 mm), which is the 4,000-card
   expansion. A fourth level needs a 500 mm screw.
