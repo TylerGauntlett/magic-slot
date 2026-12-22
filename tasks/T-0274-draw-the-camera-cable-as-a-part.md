@@ -3,7 +3,7 @@ id: T-0274
 title: Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []

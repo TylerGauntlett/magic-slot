@@ -645,8 +645,137 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the board's +x edge, dropping beside the board onto the top of bay 1's floor, running forward on it beside a guide rib and going down only through the bin's slot at y 115 to 118, in front of y 128: nothing of it is under the floor, where the cart passes (ADR-0013 Amendment 2, T-0269)",
+   "note": "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the board's +x edge (drawn as its own part, camera_cable: ADR-0013 Amendment 3, T-0274)",
    "part": "camera"
+  },
+  "camera_cable": {
+   "box": [
+    45.462,
+    73.5,
+    -38.0,
+    69.28,
+    153.5,
+    20.23
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the camera's own 200 mm flat cable (part of S-002), drawn along its route: out of the camera's socket, folded forward over bay 1's floor, down through the bin's slot in front of y 128, forward under the bin over the Pi, folded toward +x, down into the Pi's camera socket; 149 mm used, every bend 4 mm or more, two 45 degree folds pressed flat once at assembly (ADR-0013 Amendment 3, T-0274)",
+   "part": "camera_cable",
+   "pieces": [
+    [
+     45.462,
+     137.5,
+     19.921,
+     64.5,
+     153.5,
+     20.23
+    ],
+    [
+     48.5,
+     137.0,
+     19.611,
+     64.5,
+     153.5,
+     19.921
+    ],
+    [
+     48.5,
+     120.5,
+     19.611,
+     64.5,
+     137.0,
+     19.92
+    ],
+    [
+     48.5,
+     116.346,
+     15.766,
+     64.5,
+     120.5,
+     19.921
+    ],
+    [
+     48.5,
+     116.346,
+     -6.0,
+     64.5,
+     116.654,
+     15.766
+    ],
+    [
+     48.5,
+     112.5,
+     -10.155,
+     64.5,
+     116.654,
+     -6.0
+    ],
+    [
+     48.5,
+     90.0,
+     -10.155,
+     64.5,
+     112.5,
+     -9.845
+    ],
+    [
+     48.5,
+     73.5,
+     -10.155,
+     64.5,
+     90.0,
+     -9.846
+    ],
+    [
+     48.5,
+     73.5,
+     -10.463,
+     64.7,
+     89.5,
+     -10.155
+    ],
+    [
+     64.7,
+     73.5,
+     -10.463,
+     65.126,
+     89.5,
+     -10.154
+    ],
+    [
+     65.126,
+     73.5,
+     -15.502,
+     69.28,
+     89.5,
+     -10.154
+    ],
+    [
+     64.02,
+     73.5,
+     -31.483,
+     69.105,
+     89.5,
+     -15.413
+    ],
+    [
+     63.846,
+     73.5,
+     -32.586,
+     64.316,
+     89.5,
+     -31.394
+    ],
+    [
+     63.846,
+     73.5,
+     -38.0,
+     64.154,
+     89.5,
+     -32.586
+    ]
+   ]
   },
   "camera_lens": {
    "box": [
@@ -2960,6 +3089,7 @@
      "camera_lens",
      "light_strip0",
      "light_strip1",
+     "camera_cable",
      "mast_cap",
      "follower_pin",
      "follower_bearing_lower",
@@ -3034,6 +3164,7 @@
      "bin_tray": 3,
      "bin_window": 3,
      "camera": 1,
+     "camera_cable": 1,
      "camera_lens": 1,
      "cart_bridge": 1,
      "coupler": 1,
