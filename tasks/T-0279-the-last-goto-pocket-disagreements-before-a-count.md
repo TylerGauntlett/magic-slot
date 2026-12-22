@@ -3,13 +3,13 @@ id: T-0279
 title: Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/, simulation/e2e/, simulation/klipper/, lanes/sim/findings/T-0279.md]
-claimed_by:
+claimed_by: R-20261222-0644-worker-T-0279
 ---
 
 ## Goal
