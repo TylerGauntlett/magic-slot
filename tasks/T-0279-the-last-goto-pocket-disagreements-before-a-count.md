@@ -3,13 +3,13 @@ id: T-0279
 title: Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/, simulation/e2e/, simulation/klipper/, lanes/sim/findings/T-0279.md]
-claimed_by:
+claimed_by: R-20261222-0644-worker-T-0279
 ---
 
 ## Goal
@@ -29,11 +29,11 @@ T-0264 (merged, #310) made `SET_POCKET_OFFSET` and `CAL_TOUCH` agree between twi
 
 ## Acceptance criteria
 
-- [ ] Cases 1 and 2 give the same refusal name, text and order in the twin and in the Klipper replay, each with a stream in `simulation/e2e` at two, three and four columns; `KNOWN` stays empty.
-- [ ] A twin unit test pins the bare texts of case 3 so a local run fails when one changes.
-- [ ] Cases 4 and 5 are closed or shown not to be defects, with the command and its output in the finding.
-- [ ] `pytest simulation/twin`, `simulation/e2e`, `software` and `simulation/klipper` pass; `python3 simulation/e2e/coverage.py` regenerated; the finding and run log carry the counts of this run, not an earlier one.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Cases 1 and 2 give the same refusal name, text and order in the twin and in the Klipper replay, each with a stream in `simulation/e2e` at two, three and four columns; `KNOWN` stays empty.
+- [x] A twin unit test pins the bare texts of case 3 so a local run fails when one changes.
+- [x] Cases 4 and 5 are closed or shown not to be defects, with the command and its output in the finding.
+- [x] `pytest simulation/twin`, `simulation/e2e`, `software` and `simulation/klipper` pass; `python3 simulation/e2e/coverage.py` regenerated; the finding and run log carry the counts of this run, not an earlier one.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

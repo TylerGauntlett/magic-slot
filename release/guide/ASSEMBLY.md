@@ -76,7 +76,7 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 5 | A tiny insert, pushed into each of the plunger's legs |
 | **In all** | | **73** | | |
 
-> OPEN: which printed pieces need supports, and with what settings each is printed: `bin_base_board` and `bin_base_pi` need supports as drawn; a supports table is being written → T-0278
+> OPEN: which printed pieces need supports, and with what settings each is printed: the pieces that need supports, and where, are in `lanes/qa/supports.md`; the settings are not written here yet → T-0301
 
 ### Tools you must own
 <!-- source: release/guide/STYLE.md "Who we write for"; ADR-0019 section 6 and decision 8; ADR-0016 Amendment 3 (finding T-0164) and Amendment 4 (D3, D4); findings T-0147, T-0187 (the 2 mm release), T-0205 (hand cuts, the M5 tap), T-0228 (the 0.15 mm feeler) -->
