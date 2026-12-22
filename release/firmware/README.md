@@ -7,7 +7,7 @@ machine by copying a file someone else built.
 | --- | --- | --- | --- |
 | Klipper's controller half (`firmware.bin`) | the SKR Mini E3 V3.0 board | one file, copied to a microSD card | CI, `fw-board` workflow, from `versions.env` and `skr-mini-e3-v3.config` |
 | Klipper's host half, Moonraker, the machine config | the Raspberry Pi 4 | Raspberry Pi OS Lite, then `install.sh`, which fetches the pinned versions | the Pi itself, by the script (Klipper's host compiles a small helper library on first start; nobody types a build command) |
-| The recognition index, the guide pages | the Raspberry Pi 4, for the Card Catalog service | `install.sh` downloads them from this repository's releases, pinned in `versions.env` | CI: `vision-index` builds and publishes the index (ICD-06 section 5); the guide pages are not built yet |
+| The recognition index, the guide pages | the Raspberry Pi 4, for the Card Catalog service | `install.sh` downloads them from this repository's releases, pinned in `versions.env` | CI: `vision-index` builds and publishes the index (ICD-06 section 5); `guide-pages` builds and publishes the guides in `release/guide/` as web pages |
 
 ## The route, in outline (the setup guide turns this into steps)
 
@@ -15,7 +15,9 @@ machine by copying a file someone else built.
    Raspberry Pi Imager, setting the user name, Wi-Fi and SSH in the Imager's settings. Check the download against
    `PIOS_SHA256` if fetched by hand.
 2. **Board card.** Copy `firmware.bin` (from this release) onto an empty FAT32 microSD card, named exactly
-   `firmware.bin`. Put it in the board's slot, power the board, wait, power off, take the card out. Klipper's own
+   `firmware.bin`. Put it in the board's slot, power the board, wait one full minute, power off, take
+   the card out. The minute is six times what the board's maker gives, "the update will complete after 10S"
+   [verified: https://global.bttwiki.com/SKR%20MINI%20E3.html, 2026-12-13]; do not cut the power before it is over. Klipper's own
    instructions for this board flash it this way [verified: Klipper v0.14.0 config/generic-bigtreetech-skr-mini-e3-v3.0.cfg,
    2026-12-05]. The board keeps the firmware; it is never flashed again unless `KLIPPER_REF` changes.
 3. **Copy this repository to the Pi.** Log in to the Pi (keyboard and screen, or `ssh <user>@<hostname>.local` with
@@ -46,7 +48,7 @@ machine by copying a file someone else built.
    | What | Where on the Pi | From | Checked |
    | --- | --- | --- | --- |
    | Recognition index (`index.npz`, `index.json`) | `~/card-catalog/index/`; the one it replaced in `~/card-catalog/index/previous/` | release `INDEX_TAG` (`index-20261204`), never a newer one by itself | both files' SHA256 as pinned; `index.json` names that `index.npz` and format `INDEX_FORMAT`, hash version `INDEX_HASH_VERSION` |
-   | Guide pages (`index.html` and the rest) | `~/card-catalog/guide/`, served by the service for its help link | asset `GUIDE_ASSET` of release `GUIDE_TAG`; none is published yet, so the script says so and skips it | the archive's SHA256 as pinned; only plain files and folders inside its own folder |
+   | Guide pages (`index.html` and the rest) | `~/card-catalog/guide/`, served by the service for its help link | asset `GUIDE_ASSET` of release `GUIDE_TAG` (`guide-20261213`), never a newer one by itself | the archive's SHA256 as pinned; only plain files and folders inside its own folder |
 
    A newer index comes only from the app's "Check for an update", on your say (ICD-06 section 5), or from a new
    `INDEX_TAG` here and the script run again. The pin is a floor: running the script again over an index newer than
@@ -75,11 +77,11 @@ machine by copying a file someone else built.
 
 | File | What |
 | --- | --- |
-| `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, the firmware's SHA256, the index release and its two SHA256s, the guide release (empty) |
+| `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, the firmware's SHA256, the index release and its two SHA256s, the guide release and its SHA256 |
 | `skr-mini-e3-v3.config` | Klipper's build options for the board (six lines; `make olddefconfig` fills in the rest) |
 | `install.sh` | Step 4 on the Pi: Klipper, Moonraker, the machine config and both services (T-0158), the index and the guide pages (T-0212), every version from `versions.env` |
 | `pip-constraints-klipper.txt`, `pip-constraints-moonraker.txt` | The exact Python packages in each environment; `install.sh` installs nothing else |
-| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice on arm64 Debian 13 with systemd, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; the index (wrong checksum of either file and format refused, a pin change keeping the old one, a newer index kept, a run killed at each point of the swap), a stand-in guide archive and unsafe ones (also with the bad entry among 6,000), and runs with no network |
+| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice on arm64 Debian 13 with systemd, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; the index (wrong checksum of either file and format refused, a pin change keeping the old one, a newer index kept, a run killed at each point of the swap), the guide pages (the pinned release file for file, a wrong checksum refused, a new pin, no pin) and unsafe archives (also with the bad entry among 6,000), and runs with no network |
 | `build.sh` | Builds `firmware.bin`, fails unless its SHA256 is `FIRMWARE_SHA256`, then loads the real board's pin file and `machine.cfg` against the board's own data dictionary and runs `smoke.gcode` in batch mode; a wrong pin name must be rejected |
 
 `firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. The file

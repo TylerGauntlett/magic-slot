@@ -42,3 +42,8 @@ Created by R-20261214-1504-synth (2026-12-14).
 ## Amended by the reviewer (R-20261222-1814-reviewer, 2026-12-22)
 
 - [ ] From T-0295 (merged): `wireframes.html` shows "Calibrate the camera" on Setup (cards on the feed tray, progress of five, how it ended) and the `camera_uncalibrated` message with each `camera.why` on Add cards, in ICD-04's words; its calibration note names `full | bin | camera`, not `columns | levels | camera_focus`.
+
+## Amended by the reviewer (R-20261222-2007-reviewer, 2026-12-22)
+
+- [ ] From T-0298 (merged): ICD-04's "Open in this draft" no longer says the cover loop is missing from the service model
+      (decklists and photos still are).
