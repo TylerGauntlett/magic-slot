@@ -179,6 +179,15 @@
     "stl_sha256": "ebda8d056cfbf85975f58c88e9a02bb4423697eea9696eeafb933d1ad4940120",
     "volume_mm3": 51393.92
   },
+  "bin_reed_holder": {
+    "size_mm": [
+      35.0,
+      7.2,
+      6.9
+    ],
+    "stl_sha256": "7674a0e588419bb3b289b39d50416fa3ae55717bc3721c957d711ea6bdd25f83",
+    "volume_mm3": 572.65
+  },
   "bin_shell": {
     "size_mm": [
       216.0,
