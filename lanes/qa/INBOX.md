@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0179: a bench line: bin floor temperature over the standing track motor after 30 min at 0.4 A against 45 °C (computed worst case 46 °C, so the mark has 1 °C less than the model) (T-0239) → see `lanes/elec/findings/T-0179.md`
 - from T-0184: a B-001 or B-002 step: time `FIRMWARE_RESTART` to `ready` on the real board (the service waits 30 reads 1 s apart `[assumed]`) (T-0239) → see `lanes/app/findings/T-0184.md`
 - from T-0185: TH-R1a and TH-R1b's CI marks are met on the full index: `thresholds.md` section 6 can cite run 48576770395 (1,500 photos, 0 confident and wrong, 52.4 % to review) → see `lanes/vision/findings/T-0185.md`
 - from T-0208: B-001 gained steps 7c, 7d and rows A9 to A11 with no `TH-` number; A3's 5 mm becomes 1.45 mm (T-0239) → see `lanes/vision/findings/T-0208.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0312: B-003 steps 23 to 25 settle `BRIDGE_MM` (reading + 0.5), `REACH_MM` (reading + 0.25) and `LIMIT_DEG` (the reading); → see `lanes/cad/findings/T-0312.md`
 - from T-0295: B-001 Part B can take its bench calibration through the same code (`station.Station.keep`), and should watch memory while six full pictures are held → see `lanes/app/findings/T-0295.md`
 - from T-0296: B-006 step 4.5 tries the tilted way only. → see `lanes/docs/findings/T-0296.md`
+- from T-0297: B-002 step 41 could read the D2F's hinge with the calipers (drawn 1.25 mm over the lever face, 1.16 in from the case's end; → see `lanes/mech/findings/T-0297.md`

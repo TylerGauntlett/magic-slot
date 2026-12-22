@@ -342,6 +342,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1524** | How the top rail goes on in a first build of three columns (T-0296) | Both pieces and all three frames joined on a table edge and lowered straight down as one, the cap already standing | Leave the end cap off until the rail is on, and fit the third column's piece tilted, as when a column is added: chapters 1, 6 and 7 each lose a step and the cap is built apart and pushed on last | Text only: steps 1.5, 6.3, 7.6 and 11.6 to 11.8 |
 | **C-1525** | Where frames and rail are joined (T-0296) | On a table edge, rail right way up, posts hanging behind the edge | Upside down on the table, posts in the air | Two steps' wording |
 | **C-1526** | How the builder places the frames (T-0296) | By steel ruler from the rail's left end; the slots give the final place | A printed spacer | One small printed piece |
+| **C-1527** | The rail's play at the tower (T-0297) | State it in ICD-01 as open, with its cost, and ask cad for a pad that is set to touch | Call it covered because every pocket is reached from the same side and the push never reverses; true only if friction never holds the rail part-way | One sentence and one check row |
+| **C-1528** | How the check reads the drawing (T-0297) | Runs `bin_shell.py`'s own small functions without build123d | Typed copies of the figures, which is how 3.1 and the 800 mm rail went stale | One helper |
+| **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes, one sentence matched by its words | Leave the document unchecked | Delete four lines |
+| **C-1530** | Part 11's rows on the 800 mm rail (T-0297) | Kept, labelled as the record | Remove them: ADR-0016 quotes them | One edit |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
