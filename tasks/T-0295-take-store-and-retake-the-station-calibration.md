@@ -3,7 +3,7 @@ id: T-0295
 title: Take, store and retake vision's station calibration in the service, and refuse to file at the station without one
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,11 +24,11 @@ The service owns a station calibration: it takes one, stores it, checks it befor
 
 ## Acceptance criteria
 
-- [ ] The service takes the calibration through the simulated camera, stores it with its `settings`, compares them before use and asks for a retake when they differ; it passes it to `recog.Vision(..., station=)`.
-- [ ] Filing at the station without a valid calibration is refused with a named reason; a `CaptureError` saying "retake the calibration" is a `sensor_failed` fault; both are in `STATE_MACHINE.md` with tests.
-- [ ] ICD-05 gains the row and ICD-04 the request ("Calibrate the camera"), with `openapi.yaml` and `test_icd04_openapi.py` in step.
-- [ ] `pytest software` passes; the finding tells docs what the setup step must say.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The service takes the calibration through the simulated camera, stores it with its `settings`, compares them before use and asks for a retake when they differ; it passes it to `recog.Vision(..., station=)`.
+- [x] Filing at the station without a valid calibration is refused with a named reason; a `CaptureError` saying "retake the calibration" is a `sensor_failed` fault; both are in `STATE_MACHINE.md` with tests.
+- [x] ICD-05 gains the row and ICD-04 the request ("Calibrate the camera"), with `openapi.yaml` and `test_icd04_openapi.py` in step.
+- [x] `pytest software` passes; the finding tells docs what the setup step must say.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

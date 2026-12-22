@@ -3960,6 +3960,13 @@ def test_a_camera_calibration_that_does_not_finish_keeps_the_earlier_one_and_say
     empty_the_retrieved_tray(twin, m)
     assert m.calibrate_camera() is None and "no card found" in m.calibration_error and m.state == "IDLE"   # "blank" is not in the picture
     assert m.station.status() == first
+    twin.load(INPUT, [cards_on_camera[0][i] for i in range(5)])
+    m.tray_opened(INPUT)
+    m.tray_closed(INPUT)
+    m.hook = lambda name: m.set.update(gain=2.0)
+    assert m.calibrate_camera() is None and "settings changed" in m.calibration_error
+    m.hook = lambda name: None
+    m.set["gain"] = 1.0
     assert m.calibrate_camera() is None and "ran out after 3 of 5" in m.calibration_error    # three were left
     assert m.station.status() == first and m.state == "IDLE" and len(list(tmp_path.iterdir())) == 1
 

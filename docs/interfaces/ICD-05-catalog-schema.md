@@ -11,7 +11,8 @@ T-0265, 2026-12-11: sections 2, 3.11; an `exact` reading matched to `exact` card
 3.9; a re-verify's readings matched to the pocket's cards as a whole at its floor, settling only what the stack's order
 decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.3, 3.4; a re-verify stopped before its
 floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
-order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9). Frozen at G2. Owner: `app`.
+order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
+2026-12-22: sections 2, 3.12). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -299,6 +300,15 @@ CREATE TABLE service_cup_cal (              -- the cup's effective radius at the
   one        INTEGER PRIMARY KEY CHECK (one = 1),
   r_eff      REAL NOT NULL,
   ts         TEXT NOT NULL
+);
+CREATE TABLE service_station_cal (          -- at most one row: the camera's station calibration (3.12, T-0295)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  file       TEXT NOT NULL,                 -- ICD-06 section 1a's record, a file name in the service's data folder
+  sha256     TEXT NOT NULL,                 -- of that file
+  settings   TEXT NOT NULL,                 -- JSON: what it was taken with, compared before each use
+  stale      TEXT CHECK (stale IN ('picture_size')),   -- why it may not be used again; NULL: it may
+  ts         TEXT NOT NULL,
+  job_id     TEXT
 );
 ```
 
@@ -717,6 +727,28 @@ partial calibration can build on it and the firmware's values can be sent again 
   re-taken at every seating (3.8).
 - Positions, not bins, as in 3.10: when a middle column is taken and the catalog shifts its cards (`column_shift`),
   these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (open, below).
+
+### 3.12 The camera's station calibration (`service_station_cal`; T-0295)
+
+Recognition finds a card at the photo station only through the record of ICD-06 section 1a (`recog.StationCalibration`).
+The service takes it (`Machine.calibrate_camera`), stores it and decides whether it may be used
+(`software/service/station.py`). Working state like 3.11: one row, replaced whole by the next calibration.
+
+- **The record itself is a file** (`file`, an `.npz` in the service's data folder beside this database), because most of
+  it is a picture; the row names it. It is written, synced and renamed before the row is committed, and the file it
+  replaces is deleted after, so a power cut leaves the old calibration or the new one, never a row without its file. **A
+  copy of the database without the folder has no camera calibration**: it is taken again.
+- **It may be used** only while all of these hold, checked before every cycle that passes the camera: the row exists; the
+  file is there, matches `sha256` and loads; `stale` is NULL; and each key of `settings` (`px_per_mm`, `exposure_us`,
+  `gain`, `lens_position`, `level_offset_mm`) equals what the service has now. `level_offset_mm` is `dz` of level 1, the
+  station's, in `service_level_cal` (3.11), 0 before any. A setting put back makes the calibration usable again.
+- `stale` is set when a picture did not fit the calibration's `frame` (`recog.CaptureError`, "retake the calibration").
+  Only a new calibration clears it.
+- **Without a usable one nothing is filed at the station**: intake, re-verify and resolve cycles are refused before
+  anything moves (`STATE_MACHINE.md` section 4, `refused_camera`).
+- **The cards it is taken with are not catalogued.** `service_inflight` holds each while it is carried, as `kind`
+  `transfer` with `card_id` NULL and `reason` `calibrate_camera`; placing it writes no `move_log`, `ident_log` or `card`
+  row, only the tray's height (3.8).
 
 ## 4. Example queries
 
