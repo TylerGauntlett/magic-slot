@@ -309,6 +309,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1491** | The collision sweep's time limit (T-0317) | 15 min, 6 over what the slowest runner needed | 10 to 12, tighter and likelier to be hit as the machine's drawing grows; or 20 like the page build | One number in `demo.yml`. A hung run costs 7 min more before it stops |
 | **C-1492** | Two test workers for a small gain (T-0317) | Yes, 18 to 26 s on every pull request, with the tool `cad / build` already uses (`pytest-xdist` 3.9.0) | Leave the tests in series: one tool fewer, one build of the manifest fewer | Delete the flags on one line |
 | **C-1493** | What a sweep cancelled at the limit looks like (T-0317) | Still `cancelled` (blocks the merge), with a message saying no step had failed | An automatic re-run, which could hide a real hang | Delete one step |
+| **C-1494** | How the hinge sweep is held (T-0287) | Three pinned figures (0.64, 2.66, 1.15 to 1.28) that must be changed by hand with the documents that quote them | Read the figures out of ADR-0016 and the RECORD | One helper |
+| **C-1495** | How the slotted shelf is judged (T-0287) | A bound (both ends carry nothing) plus a joint-face model | A finite-element model of the lintel: closer, but the clip and the printed layers would still be guesses, and B-005 measures them | A new script; the bound stays valid |
+| **C-1496** | Which lid the load figure is for (T-0287) | The narrower (195.6 mm), one figure for every lid | A figure per lid (0.55 kg on the first column's) | One sentence in the guide |
+| **C-1497** | Old tags in finding T-0255 (T-0287) | Corrected in place, with a note at its top | Leave the merged finding as it was | None |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).

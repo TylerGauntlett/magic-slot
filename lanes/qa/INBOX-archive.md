@@ -113,3 +113,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0169: `refuse.gcode` has 28 refusals with `MEASURE_WALL`; ICD-03's Verification counts re-taken → see `lanes/fw/findings/T-0169.md`
 - from T-0170: TH-H1 (0.15 mm) against count × 0.305 mm on a full pocket may make a returned pocket `suspect` (cheap, never wrong) → see `lanes/app/findings/T-0170.md`
 - from T-0177: TH-H4's text names an old pocket id (T-0227); B-006 should measure base gap and tooth spacing apart (T-0230) → see `lanes/sim/findings/T-0177.md`
+- from T-0178: a cover-loop open/close line for the bench with a threshold row (T-0234) → see `lanes/elec/findings/T-0178.md`

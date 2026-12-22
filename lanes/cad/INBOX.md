@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0169: keep the joints' latches in the cover loop; the striker must sit within 10 mm of a whole count → see `lanes/fw/findings/T-0169.md`
 - from T-0177: `ENCLOSURE_ENDCAP_MM` stays 50 until T-0191 redraws the cap, with the lock; `pockets()` in the manifest is in id order, by column → see `lanes/sim/findings/T-0177.md`
 - from T-0178: (proposed) draw the eight cover-sensor seats and wire channels and have `cover_sensor.py` read positions from `bin_shell.py`; the 3.4 mm lid pocket leaves 0.6 mm of the lintel's 4 mm top plate and sits beside the clip slot at x 180 → see `lanes/elec/findings/T-0178.md`
 - from T-0180: (proposed) draw the cap's leaf, stop face and bumper and the switch web with its M2 slots; T-0191's saddle goes; `cad/parts/mast_cap.py:5` still says 1.98 to 3.14 N (1.93 to 3.14); the stop face and bumper have no Y/Z place in ICD-01 section 6 and the leaf overlaps the switch web by 1.1 mm in Y → see `lanes/mech/findings/T-0180.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0285: the root block's 3 M3 flat screws and 2 M3 plate bolts (`beam_root.py` `FLAT_SCREWS`, `PLATE_BOLTS`) have no drawn length, so no register row counts them: give them lengths, then bom adds or counts them (proposed) → see `lanes/bom/findings/T-0285.md`
 - from T-0286: `cart_bridge.py` changes (ledge from z −6.5, tongue's top at −9.5 and its nuts at −12, no notch and no screw hole at x −40.15, outer notch 8 mm, M5 counterbores 10.5 mm). → see `lanes/mech/findings/T-0286.md`
 - from T-0288: when `mech` settles the plate's thickness, `cart_bridge.py` and the cart plate envelope follow. → see `lanes/qa/findings/T-0288.md`
+- from T-0287: nothing to change in the lintel. → see `lanes/mech/findings/T-0287.md`
