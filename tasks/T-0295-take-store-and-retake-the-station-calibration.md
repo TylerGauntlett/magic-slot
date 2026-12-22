@@ -3,13 +3,13 @@ id: T-0295
 title: Take, store and retake vision's station calibration in the service, and refuse to file at the station without one
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-catalog-schema.md, software/service/STATE_MACHINE.md, lanes/app/findings/T-0295.md]
-claimed_by:
+claimed_by: R-20261222-1700-worker-T-0295
 ---
 
 ## Goal
