@@ -12,11 +12,13 @@
 #      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
 #      previous/; an index newer than the pin is kept on a re-run, and CARD_CATALOG_INDEX=pinned goes back to the pin
 #      from previous/; a run killed at each point of the swap, then run again, loses nothing and leaves nothing
-#   7. the guide pages (T-0212, T-0256): skipped while versions.env names none; a stand-in archive is unpacked to
-#      ~/card-catalog/guide and served; an archive reaching outside its folder, or holding a link, is refused, also
+#   7. the guide pages (T-0212, T-0256, T-0299): the pinned release is in ~/card-catalog/guide, file for file, and
+#      served; a wrong checksum is refused by name with the pages left as they were; with GUIDE_TAG empty the step is
+#      skipped; a new pin (a stand-in archive, from incoming/) replaces the pages; an archive reaching outside its folder, or holding a link, is refused, also
 #      with the bad entry first among 6,000 (which the T-0212 lines accepted)
 # With the argument "offline" (the workflow has disconnected the container's network) it checks instead that an
-# installed machine with no network changes nothing, says the index is missing (exit 3), and takes it from incoming/.
+# installed machine with no network changes nothing, says the index and the guide pages are missing (exit 3), and takes
+# them from incoming/.
 # The simulated controller is the only change to what install.sh left: a systemd drop-in that adds Klipper's
 # "-o FILE -d DICT" to the unit's own command line, so Klipper writes what it would send the board to a file.
 set -euo pipefail
@@ -60,23 +62,27 @@ if [ "${1:-}" = offline ]; then
   cfgsums() { find "$DATA/config" "$DATA/systemd" -type f | sort | xargs sha256sum; }
   before_pids="$(pids)"; before_cfg="$(cfgsums)"
   mkdir -p /root/saved; cp "$IDX/index.npz" "$IDX/index.json" /root/saved/
-  rm -rf "$IDX/index.npz" "$IDX/index.json" "$IDX/previous"
+  rm -rf "$IDX/index.npz" "$IDX/index.json" "$IDX/previous" "$CC/guide"
   run_install
-  [ "$rc" -eq 3 ] && ok "exit 3 with the index missing and no network" || fail "exit $rc, want 3"
+  [ "$rc" -eq 3 ] && ok "exit 3 with the index and the guide pages missing and no network" || fail "exit $rc, want 3"
   echo "$out" | grep -q 'WARNING: no network' && ok "it says there is no network" || fail "no 'no network' warning"
   echo "$out" | grep -q "NOT DONE: index: $INDEX_TAG is not on this Pi.*$CC/incoming/" && ok "it says the index is missing and where to copy it" || fail "no NOT DONE line naming incoming/"
+  echo "$out" | grep -q "NOT DONE: guide pages: $GUIDE_TAG is not on this Pi.*$CC/incoming/" && ok "it says the guide pages are missing and where to copy them" || fail "no NOT DONE line for the guide pages"
+  [ ! -e "$CC/guide" ] && [ -z "$(leftovers)" ] && ok "no empty guide folder made, nothing left behind" || fail "guide folder or leftovers: $(leftovers)"
   [ "$(pids)" = "$before_pids" ] && ok "services not restarted" || fail "PIDs moved: $before_pids -> $(pids)"
   [ "$(cfgsums)" = "$before_cfg" ] && ok "config unchanged" || fail "config changed offline"
   systemctl is-active --quiet klipper && systemctl is-active --quiet moonraker && ok "both services still running" || fail "a service stopped"
   # Copied in by hand, under other names: the checksum decides, not the name.
   install -o "$U" -g "$U" -m 0644 /root/saved/index.npz "$CC/incoming/copied-from-usb.npz"
   install -o "$U" -g "$U" -m 0644 /root/saved/index.json "$CC/incoming/manifest (1).json"
+  install -o "$U" -g "$U" -m 0644 /root/real/guide-pages.tar.gz "$CC/incoming/guide-pages (1).tar.gz"
   run_install
   [ "$rc" -eq 0 ] && ok "exit 0 once the files are in incoming/" || fail "exit $rc, want 0"
   index_is "$IDX" "$INDEX_SHA256" "$INDEX_JSON_SHA256" && echo "$out" | grep -q "from $CC/incoming$" && ok "the pinned index installed from incoming/" || fail "index not installed from incoming/"
+  [ "$(cat "$CC/guide/.release")" = "$GUIDE_TAG $GUIDE_SHA256" ] && [ -f "$CC/guide/index.html" ] && echo "$out" | grep -q "guide pages: installed $GUIDE_TAG into $CC/guide" && ok "the pinned guide pages installed from incoming/" || fail "guide pages not installed from incoming/"
   [ -z "$(ls -A "$CC/incoming")" ] && echo "$out" | grep -q "removed $CC/incoming/copied-from-usb.npz (a copy of a file now installed)" && ok "the copies taken from incoming/ removed, and said" || fail "incoming/ not emptied: $(ls -A "$CC/incoming")"
   run_install
-  [ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && ok "a further offline run: index unchanged, exit 0" || fail "further offline run: exit $rc"
+  [ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && echo "$out" | grep -q "guide pages: unchanged ($GUIDE_TAG)" && ok "a further offline run: index and guide pages unchanged, exit 0" || fail "further offline run: exit $rc"
   [ "$bad" -eq 0 ] && echo "PASS: offline" || echo "FAILED"
   exit "$bad"
 fi
@@ -265,8 +271,30 @@ index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && ok "back to $INDEX_TAG" || fail "cou
 rm -rf "$IDX/previous"
 
 echo "== 7. the guide pages"
-echo "$second" | grep -q 'guide pages: none published yet' && ok "with GUIDE_TAG empty the install says none is published and goes on" || fail "no 'none published yet' line"
-[ ! -e "$CC/guide" ] && ok "no guide folder made" || fail "$CC/guide exists with no guide release"
+guide_is() { [ "$(cat "$CC/guide/.release" 2> /dev/null)" = "$1 $2" ]; }  # guide_is TAG SHA
+# The release's archive, downloaded here a second time: what is on the Pi must be its files and nothing else. Kept for
+# the offline run, which has no network to fetch it with.
+curl -fsSL --retry 3 -o /root/real/guide-pages.tar.gz "https://github.com/TylerGauntlett/magic-slot/releases/download/$GUIDE_TAG/$GUIDE_ASSET"
+[ "$(sha /root/real/guide-pages.tar.gz)" = "$GUIDE_SHA256" ] && ok "release $GUIDE_TAG holds the archive versions.env pins" || fail "$GUIDE_ASSET of $GUIDE_TAG is $(sha /root/real/guide-pages.tar.gz), not the pin"
+rm -rf /root/real/guide; mkdir -p /root/real/guide; tar -xzf /root/real/guide-pages.tar.gz -C /root/real/guide --no-same-owner
+real_guide() { guide_is "$GUIDE_TAG" "$GUIDE_SHA256" && diff -r --exclude=.release /root/real/guide "$CC/guide"; }
+real_guide && ok "the first run installed $GUIDE_TAG into $CC/guide: $(find "$CC/guide" -name '*.html' -printf '%f ')" || fail "the pinned guide pages are not in $CC/guide"
+[ "$(stat -c %U "$CC/guide/index.html")" = "$U" ] && ok "owned by $U" || fail "guide owner $(stat -c %U "$CC/guide/index.html")"
+echo "$second" | grep -q "guide pages: unchanged ($GUIDE_TAG)" && ok "the second run said the guide pages are unchanged" || fail "the second run did not say 'guide pages: unchanged'"
+as_pi "nohup python3 -m http.server --bind 127.0.0.1 8099 -d $CC/guide > /tmp/http.log 2>&1 &"
+if wait_for 20 curl -fsS http://127.0.0.1:8099/user-manual.html && curl -fsS http://127.0.0.1:8099/ > /tmp/guide-index && grep -q '<title>Card Catalog guides' /tmp/guide-index; then
+  ok "a static web server run as $U serves $CC/guide (stand-in for the service's help link)"
+else fail "the pages could not be served"; cat /tmp/http.log; fi
+pkill -f 'http.server --bind 127.0.0.1 8099' || true
+
+echo "-- 7a. a pin the release does not match, no pin, and a new pin"
+set_pins "GUIDE_SHA256=$FX_NPZ"
+run_install
+[ "$rc" -eq 1 ] && echo "$out" | grep -q "$GUIDE_ASSET from .*/$GUIDE_TAG/$GUIDE_ASSET has SHA256 $GUIDE_SHA256, versions.env pins $FX_NPZ" && ok "$GUIDE_ASSET downloaded with the wrong checksum: exit 1, named" || fail "wrong-checksum $GUIDE_ASSET: exit $rc"
+real_guide && [ -z "$(leftovers)" ] && ok "pages left as they were, nothing left behind" || fail "after the refusal: left $(leftovers)"
+set_pins "GUIDE_TAG=" "GUIDE_SHA256="
+run_install
+[ "$rc" -eq 0 ] && echo "$out" | grep -q 'guide pages: none pinned' && real_guide && ok "with GUIDE_TAG empty the install says none is pinned, leaves the pages and goes on" || fail "GUIDE_TAG empty: exit $rc"
 G=/root/guide-src; rm -rf "$G"; mkdir -p "$G/good/pictures"
 printf '<!doctype html><title>Card Catalog guides (stand-in)</title><a href="user-manual.html">User manual</a>\n' > "$G/good/index.html"
 printf '<!doctype html><title>User manual (stand-in)</title>\n' > "$G/good/user-manual.html"
@@ -276,17 +304,12 @@ GSHA="$(sha "$G/guide-pages.tar.gz")"
 install -o "$U" -g "$U" -m 0644 "$G/guide-pages.tar.gz" "$CC/incoming/guide-pages.tar.gz"
 set_pins "GUIDE_TAG=guide-29991231" "GUIDE_SHA256=$GSHA"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q 'guide pages: installed guide-29991231' && ok "stand-in guide archive installed: exit 0" || fail "guide archive: exit $rc"
-[ -f "$CC/guide/index.html" ] && [ -f "$CC/guide/user-manual.html" ] && [ -f "$CC/guide/pictures/step-1-1.png" ] && ok "pages at $CC/guide" || fail "pages not at $CC/guide"
-[ "$(cat "$CC/guide/.release")" = "guide-29991231 $GSHA" ] && ok ".release names the tag and checksum" || fail ".release wrong"
+[ "$rc" -eq 0 ] && echo "$out" | grep -q 'guide pages: installed guide-29991231' && ok "a new pin, a stand-in archive from incoming/, installed: exit 0" || fail "guide archive: exit $rc"
+[ -f "$CC/guide/index.html" ] && [ -f "$CC/guide/user-manual.html" ] && [ -f "$CC/guide/pictures/step-1-1.png" ] && [ ! -e "$CC/guide/setup.html" ] && ok "its pages at $CC/guide, none of the old ones" || fail "pages not at $CC/guide"
+guide_is guide-29991231 "$GSHA" && ok ".release names the tag and checksum" || fail ".release wrong"
 [ "$(stat -c %U "$CC/guide/index.html")" = "$U" ] && ok "owned by $U" || fail "guide owner $(stat -c %U "$CC/guide/index.html")"
 run_install
 [ "$rc" -eq 0 ] && echo "$out" | grep -q 'guide pages: unchanged (guide-29991231)' && ok "a second run: guide unchanged" || fail "guide second run: exit $rc"
-as_pi "nohup python3 -m http.server --bind 127.0.0.1 8099 -d $CC/guide > /tmp/http.log 2>&1 &"
-if wait_for 20 curl -fsS http://127.0.0.1:8099/user-manual.html && curl -fsS http://127.0.0.1:8099/ | grep -q 'Card Catalog guides (stand-in)'; then
-  ok "a static web server run as $U serves $CC/guide (stand-in for the service's help link)"
-else fail "the pages could not be served"; cat /tmp/http.log; fi
-pkill -f 'http.server --bind 127.0.0.1 8099' || true
 echo "-- 7b. archives that reach outside their folder, or hold a link: refused, pages left alone"
 mkdir -p "$G/evil"; printf 'x' > "$G/evil/index.html"
 # Written with Python's tarfile: GNU tar strips a leading "../" when it creates an archive.
@@ -325,11 +348,13 @@ for a in dotdot link big-dotdot big-link; do
   run_install
   [ "$rc" -eq 1 ] && echo "$out" | grep -qE 'holds (something other than files|a path outside)' && ok "$a archive refused: exit 1" || fail "$a archive: exit $rc"
   [ -z "$(leftovers)" ] && [ -f "$CC/incoming/$a.tar.gz" ] && ok "$a: nothing left behind, incoming/ kept the file" || fail "$a: left $(leftovers)"
-  [ "$(cat "$CC/guide/.release")" = "guide-29991231 $GSHA" ] && [ ! -e "$CC/guide/link.html" ] && ok "pages left as they were" || fail "pages changed by the $a archive"
+  guide_is guide-29991231 "$GSHA" && [ ! -e "$CC/guide/link.html" ] && ok "pages left as they were" || fail "pages changed by the $a archive"
 done
 [ -z "$(find "$H" -name escaped.html)" ] && ok "nothing written outside the guide folder" || fail "a file landed outside the guide folder"
-rm -f "$CC/incoming/"*; rm -rf "$CC/guide"
+rm -f "$CC/incoming/"*
 cp /root/versions.env.orig "$VENV"
+run_install
+[ "$rc" -eq 0 ] && real_guide && ok "back to $GUIDE_TAG" || fail "could not go back to $GUIDE_TAG: exit $rc"
 
 rm -f /etc/systemd/system/klipper.service.d/ci-simulated-board.conf
 [ "$bad" -eq 0 ] && echo "PASS: install.sh on $(. /etc/os-release; echo "$PRETTY_NAME") $(uname -m)" || echo "FAILED"

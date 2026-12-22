@@ -1559,3 +1559,5 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1535** | A pocket already doubted (T-0298) | Not touched; its re-verify settles it | Touch it too | One set in `_cover_touches` |
 | **C-1536** | A card photographed with a cover off (T-0298) | Photograph it again after the cover is closed | Trust the picture | Delete one check; saves about one station visit |
 | **C-1537** | Old catalogs (T-0298) | Upgraded when the service opens them | Say that catalogs from before the freeze are not carried over | None: the upgrade does nothing to a current catalog |
+| **C-1538** | Which guide release to pin (T-0299) | `guide-20261213`, the newest that exists, though two merged guide edits are not in it | Publish a new release from this run and pin that | One dispatch and two lines in `versions.env`; three more guide edits are already queued |
+| **C-1539** | `GUIDE_TAG` empty over installed pages (T-0299) | Leave the pages, say none is pinned (as built; now tested) | Remove them | One line in `install.sh` |

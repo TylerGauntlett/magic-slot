@@ -347,6 +347,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes | Leave it unchecked | Four lines |
 | **C-1530** | The 800 mm rail's rows (T-0297) | Kept as the record | Remove them | One edit |
 | **C-1531** to **C-1537** | A cover lifted during a job (T-0298): seven calls | See `CALLS.md` | | |
+| **C-1538** to **C-1539** | The pinned guide pages (T-0299) | See `CALLS.md` | | |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
