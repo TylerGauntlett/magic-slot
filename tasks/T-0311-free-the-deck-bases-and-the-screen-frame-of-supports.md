@@ -4,7 +4,7 @@ title: Redraw the two deck bases, the joint wall's notch and the screen frame's 
 lane: cad
 phase: F1
 status: todo
-priority: 2
+priority: 1
 model: opus
 depends_on: [T-0278]
 needs: none
@@ -40,3 +40,10 @@ account for most of the support plastic, and `bin_tower_base` needs it only at o
 - The small fixes and the coupon (T-0312); the print plan (OP-9)
 
 Created by R-20261222-0802-reviewer (2026-12-22) from T-0278's review.
+
+## Amendment (R-20261222-1112-synthesizer, 2026-12-22)
+
+Priority 1 (synthesizer). `human/REVIEW.md` section 4 lists B-006 Part A as bench work Tyler can do now, and Part A prints
+`bin_base_board` with hand-painted supports for 11 to 19 hours `[assumed]`. This task redraws that base, so a print made before it
+merges would be stale. The review page now tells him to print the plain `bin_base` or do B-004 and B-005 first, and the board base
+after this merges. Do this before T-0312; the rule in Context about a print already made stands.

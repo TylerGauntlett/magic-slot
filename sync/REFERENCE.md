@@ -10,7 +10,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   Q-008. Remote access off the MVP (ADR-0011). Which document wins: ADR-0021 (Tyler > bench > ICD > owning lane's
   newest ADR > the rest); a part's position is stated once, in cad's manifest.
 - **CAD:** build123d 0.13.0 (ADR-0004); CI rejects a part over 250 mm, drift from the lock, an unlisted part file.
-  `cad / build` takes 11 to 15 minutes in CI (limit 25). **The wall as units (T-0192):** every instance has a `unit` (starter, add-on, cap); `unit_errors()` in `--check` holds R15. Both D2F seats as the datasheet reads (T-0254; `cad/tests/test_d2f_seats.py`).
+  `cad / build` has a 35 min limit and runs `pytest cad/tests` on two workers, each file whole (T-0307; times in `lanes/qa/findings/T-0307.md`): a new test must not write to a path another test file uses. **The eight cover reeds, their magnets and the loop's channels are drawn (T-0270; `cad/tests/test_cover_sensors.py`); the back reeds' holder is not (T-0308), nor the channels in the bases (T-0309, after B-006).** **The wall as units (T-0192):** every instance has a `unit` (starter, add-on, cap); `unit_errors()` in `--check` holds R15. Both D2F seats as the datasheet reads (T-0254; `cad/tests/test_d2f_seats.py`).
 - **Form:** ADR-0015, ADR-0018 + Amendments 1 and 2, ADR-0025. **Joint frames (T-0251): `bin_frame` (P-031) at x 216, 432, 648, a tab down a slot in each top bin's lintel (`SLOT_X` 2 to 10.2, `SLOT_Y` 10.4 to 14.4, in every bin); lids and backs 195.6 mm (`bin_lid_first` 205.8, `bin_back_first` 205.6); heaviest lid 316 g, 8.6 N (`lanes/mech/cover_check.py`). The tab has no play backward (T-0252).** Drawn wall 850 × 247 × 275 at three columns; widths
   634 / 850 / 1,066; end cap 82 mm with rack stub, leaf and stop (T-0191, `bin_shell.py` `cap_fit()`). **Top rail (T-0252): cut 543 + 216 mm per add-on column on each frame's rib (`top_rail_pieces()`, `frame_rib()`); the cap has no socket; the tower socket stands `SOCKET_Y_PLAY` off the rail. Lift stop (T-0253): `bin_tower_stop` (P-032) in the tower lid, two M3 × 8; Z home lead-ins 4.7 mm (`ZH_FAR`), walked by `cad/tests/test_zhome_line.py`; ICD-01 section 5 still says 3.1 (T-0297).**
 - **ICD-01 and the lift's home:** `docs/interfaces/ICD-01-*.md` sections 4 to 6, `lanes/mech/lift_tolerance.py`,
@@ -36,13 +36,14 @@ Figures live in the files named here; read the file, do not copy from this page.
   parses `bin_shell.py` by `ast` and nothing runs it or `pi_reach.py` (T-0283). Report decision 3: solder at the
   bench only, about 64 joints (T-0243).**
 - **Photo station:** ADR-0013 Amendment 1 **and Amendment 2 (T-0269)**, ICD-06 sections 1 and 1a,
-  `cad/parts/photo_station.py`. Camera on 18.45 mm bosses, lens at Z 30.0. **The camera cable runs on bay 1's floor
-  top to `CAM_SLOT` at y 115 to 118 (`cable_route()`); the floor is whole behind y 128
-  (`cad/tests/test_base_fit.py`). It is a polyline, not a body (T-0274). Its length is measured by `lanes/elec/scripts/pi_reach.py`
-  (needs build123d; run by no CI step yet, T-0283): 165 to 182 mm of the camera's own 200 mm, limit 190 (T-0272).
+  `cad/parts/photo_station.py`. Camera on 18.45 mm bosses, lens at Z 30.0. **The camera's flat cable is a drawn part, `camera_cable` (`cad/parts/_camera_cable.py`, T-0274), on the route of
+  ADR-0013 Amendment 3 (T-0269's floor-top route could not be built): every build of `bin_shell_cam` checks it against the bin,
+  bay 1's floor whole behind y 128, no plastic, no retriever sweep, contacts the right way round. `CAM_SLOT` moved in x; the
+  floor's guide rib is gone. The 4 mm bend, two pressed folds and the contacts' direction are `[assumed]` until B-001; figures in
+  `lanes/cad/findings/T-0274.md`. ICD-02 sections 5 and 7 still give the old route (T-0289); `pi_reach.py` runs in no CI step yet (T-0283).
   Cover-loop channels 3.0 × 1.5 mm, the post 4.2 × 1.5 (ICD-02 section 6; the post's count does not reproduce, T-0289).** The card is found in its picture by `recog` from a stored station calibration (T-0237: `StationCalibration`,
-  `calibrate`, `identify(..., station=)`; field 150.0 × 84.3 mm); the service does not take or store one yet
-  (app, proposed), and without one almost nothing at the station is confident. Grey walls print
+  `calibrate`, `identify(..., station=)`; field 150.0 × 84.3 mm); a calibration is five or more cards and their mean, refusing an odd one out (T-0282, replacing C-1218; `software/recognition/test_station.py`); the service does not take or store one yet
+  (T-0295), and without one almost nothing at the station is confident. Grey walls print
   from S-081 (T-0236).
 - **Firmware:** stock Klipper and Moonraker pinned in `release/firmware/versions.env`; the config is
   `simulation/klipper/config/machine.cfg`; any fault switches everything off and needs `HOME`. `MEASURE_WALL`
@@ -86,7 +87,7 @@ Figures live in the files named here; read the file, do not copy from this page.
 - **Blueprint:** 150 instances (re-read from `demo/cad_positions.json`). A PR that moves a cad part must
   run `python3 demo/cad_sync.py`. **A change to `build_shell()` changes a coupon: run `cad/build.py --parts cad/coupons …
   --lock cad/coupons/manifest.lock.json` too (#327 was red on it).** A new cover piece kind needs a `COVER_OFF` entry. Page tests in `demo/tests`
-  (`DEMO_BROWSER_REQUIRED=1`; `npm ci --prefix demo` first). Never commit PNGs. The page is 2.96 MB of a 3.0 MB budget (ADR-0026 decision 6; `PAGE_MAX_BYTES` in `demo/build.py`); T-0270 decides it.
+  (`DEMO_BROWSER_REQUIRED=1`; `npm ci --prefix demo` first). Never commit PNGs. The page is 2.44 MB of a 3.0 MB budget since T-0270 (16-bit triangle indices, `page_mesh()`) (ADR-0026 decision 6; `PAGE_MAX_BYTES` in `demo/build.py`). **The replay opens with the wall growing (T-0171): poses in `demo/grow.json`, swept by `simulation/blueprint/join_check.py` in `collide`; a new piece of the add-on or the cap must be named there.** `demo.yml`'s `build` limit is 20 min.
 - **Collision sweep:** `simulation/blueprint/collide.py`; `ACCEPTED` has one line (owner T-0290). The job fails on
   any other conflict AND on a listed one that stops happening. Wires and tubes are not swept; a riding component
   left out of `moving()` fails no test (T-0222). `demo/cad_positions.json` lists four false station conflicts (T-0271). The page's conflict list is a copy of `ACCEPTED` (`demo/cad_sync.py`, T-0271): whoever edits `ACCEPTED` re-runs `cad_sync.py`.
@@ -97,7 +98,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   `pytest simulation/klipper`: 59 tests, about 4.5 min locally with a Klipper build.
 - **Twin:** 798 pass. `Twin.wall_columns` is 0 until `measure_wall` and after a restart or a wall change; a bare
   `Twin` driven past column 5 must `home()` then `measure_wall()`. `SET_POCKET_OFFSET` and `CAL_TOUCH` answer as
-  the firmware does before a count (T-0264). Calibration pins in `simulation/twin/test_calibration.py` (0.706,
+  the firmware does before a count (T-0264). `GOTO_POCKET` answers in `_GOTO`'s order and the `ruled` test uses the firmware's threshold (T-0279); the firmware still moves to the station's positions 7 and 1 by pocket (T-0313) and `goto_station` ignores the stored offset (T-0314). Calibration pins in `simulation/twin/test_calibration.py` (0.706,
   1.021; station touch pair 0.085 / 0.090 `[computed from assumed]`); a twin change that shifts the random stream
   can trip a pin (move the pair). `SWEEPS` moved to `simulation/twin/sweeps.py`. `test_icd.py` reads ICD-01 and
   ICD-03: change document and twin together. `ENCLOSURE_ENDCAP_MM` 50 is behind the drawn 82 (sim, proposed, after
@@ -120,7 +121,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   `claimed_by`. **Keep `claimed_by` when a task goes to done.**
 - **`lanes/qa/overhang_scan.py` (T-0273):** builds a part from source and lists overhangs (about 25 s a part).
   `bin_base_board` and `bin_base_pi` need supports as drawn; `bin_base` does not. B-006 carries the recipe
-  (tree(manual), three named faces, T-0276). T-0278 runs it on every piece.
+  (tree(manual), three named faces, T-0276). **T-0278: it runs on every piece and writes `lanes/qa/supports.md`, which `cad / build` holds to the parts; the three limits are `[assumed]` (B-006 settles two, T-0312's coupon the angle). Redraws: T-0311, T-0312.**
 - **The lock (ADR-0028):** a STALE lock holds nothing; `lock-sweep.yml` relabels it `orphaned` every 30 min;
   `pick` offers `resume=#N`; runs checkpoint, keep a Resume block and park at 90 min (a reviewer also after
   `park_after_merges` merges); a task orphaned twice is split. `pick` refuses at the review cap (`meta/limits.json`).

@@ -32,3 +32,9 @@ T-0243 (merged, #322) re-measured the cover loop's wire along the drawn bases: 1
 ## Out of scope
 
 - What four reviews left in the register (T-0266); fewer sellers (T-0214)
+
+## Amendment (R-20261222-1112-synthesizer, 2026-12-22)
+
+T-0270 holds the cover loop's wires in the strut's open groove with Kapton tape where it crosses the open bins (C-1432,
+`lanes/cad/findings/T-0270.md`). The register has no row for the tape. Decide here whether it is a row (with a page and a price
+read by lookup) or a thing the guides ask Tyler to own, and say which in the finding; the assembly guide's step is docs'.
