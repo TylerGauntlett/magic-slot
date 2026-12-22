@@ -3,13 +3,13 @@ id: T-0297
 title: Bring ICD-01 and the section check to the cut top rail on the frames' ribs and the 4.7 mm Z home lead-in
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0287]
 needs: none
 outputs: [docs/interfaces/ICD-01-mechanical.md, lanes/mech/section_check.py, lanes/mech/findings/T-0297.md]
-claimed_by:
+claimed_by: R-20261222-1705-worker-T-0297
 ---
 
 ## Goal
