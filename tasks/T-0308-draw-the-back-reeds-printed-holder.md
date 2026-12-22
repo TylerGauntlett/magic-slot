@@ -3,13 +3,13 @@ id: T-0308
 title: Draw the printed holder that keeps each back cover's reed in the top rail's rear slot
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0270]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, demo/cad_positions.json, lanes/cad/findings/T-0308.md]
-claimed_by:
+claimed_by: R-20261222-2111-worker-T-0308
 ---
 
 ## Goal
