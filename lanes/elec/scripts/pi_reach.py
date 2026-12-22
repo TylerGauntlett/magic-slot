@@ -6,8 +6,9 @@ to the screen on the front of the lift tower (ADR-0025). This sweeps the Pi's ce
 quarter turns of the board, and reports the region where both cables reach, for each display cable length.
 
 The camera's cable is measured along its route, not a straight line (T-0272): inside bin00 it is cad's drawn route
-(`cad/parts/photo_station.py` `cable_route()`, socket edge to the floor's underside at `CAM_SLOT`, T-0269); below the
-floor nothing is drawn, so it is modelled as the taut way the flat cable must go: straight down, forward along y,
+(`cad/parts/photo_station.py` `cable_route()`, socket edge to the floor's underside at `CAM_SLOT`, T-0274); below the
+floor cad draws it for the Pi's drawn place only (`_camera_cable.py`, T-0274: `--test` holds this script to it), so for
+any other place it is modelled as the taut way the flat cable must go: straight down, forward along y,
 across along x, down into the Pi's socket (the three legs at right angles, because a flat cable turns in its own
 plane only by a crease fold), times a slack factor.
 
@@ -82,7 +83,7 @@ CSI_CABLE = 200.0
 CSI_SLACK = 10.0
 CSI_LIMIT = CSI_CABLE - CSI_SLACK
 CSI_INSERT = 4.0                # mm of cable inside each socket, both ends [assumed: the stiffened end, about 4 mm]
-CSI_FOLDS = 16.0                # two 45-degree crease folds, one on bay 1's floor and one over the Pi, 8 mm each
+CSI_FOLDS = 16.0                # two 45-degree crease folds, one beside the camera and one over the Pi, 8 mm each
                                 # [assumed, as T-0269]; a crease adds no centre-line length in theory, so this is slack
 UNDER_FACTORS = (1.0, 1.1, 1.2)  # the undrawn run below the floor: taut, sagging, a loop to plug it [assumed]
 BEND_R_MIN = 4.0                # mm: no maker's figure for the camera cable was found. Molex Premo-Flex (a 1 mm pitch FFC)
@@ -120,8 +121,8 @@ _BAY = None
 
 def bay_run():
     """(length, foot): cad's drawn route inside bin00, from the camera's socket edge to the floor's underside at
-    CAM_SLOT, and that last point. Read from cad when build123d is there; else the figures T-0272 read (55.613 mm,
-    (52, 116.5, 0)), which `--test` holds to cad's whenever it can."""
+    CAM_SLOT, and that last point. Read from cad when build123d is there; else the figures T-0274 recorded (60.113 mm,
+    (56.5, 116.5, 0)), which `--test` holds to cad's whenever it can."""
     global _BAY
     if _BAY is None:
         try:
@@ -131,7 +132,7 @@ def bay_run():
             pts = PH.cable_route(*B.bay_1(), B.CAM_SLOT)
             _BAY = (sum(math.dist(a, b) for a, b in zip(pts, pts[1:])), pts[-1], pts, True)
         except ImportError:
-            _BAY = (55.613, (52.0, 116.5, 0.0), None, False)
+            _BAY = (60.113, (56.5, 116.5, 0.0), None, False)
     return _BAY
 
 
@@ -173,13 +174,13 @@ def camera_report(out=print):
     sock = (*connector(PI_AT, 0, CSI_ON_BOARD), SOCKET_Z)
     legs = (abs(foot[2] - sock[2]), abs(foot[1] - sock[1]), abs(foot[0] - sock[0]))
     out(f"Camera cable (S-002's {CSI_CABLE:.0f} mm, {CSI_SLACK:.0f} mm kept slack: route at most {CSI_LIMIT:.0f} mm)")
-    out(f"  in bin00, as drawn ({'cad photo_station.cable_route()' if from_cad else 'figures recorded by T-0272; build123d absent'}): "
+    out(f"  in bin00, as drawn ({'cad photo_station.cable_route()' if from_cad else 'figures recorded by T-0274; build123d absent'}): "
         f"{bay:.2f} mm, socket edge to the floor's underside at {tuple(round(v, 2) for v in foot)}")
     if pts:
         out("    " + " -> ".join(f"({x:.2f}, {y:.2f}, {z:.2f})" for x, y, z in pts))
     out(f"  Pi from cad's PI_HOLES: centre {PI_AT}, rotation 0; camera socket at ({sock[0]:.1f}, {sock[1]:.1f}), "
         f"cable leaves at z {sock[2]:.1f}")
-    out(f"  below the floor (not drawn): down {legs[0]:.1f} + forward {legs[1]:.1f} + across {legs[2]:.1f} = {sum(legs):.1f} mm")
+    out(f"  below the floor, at right angles: down {legs[0]:.1f} + forward {legs[1]:.1f} + across {legs[2]:.1f} = {sum(legs):.1f} mm")
     out(f"  plus {2 * CSI_INSERT:.0f} mm in the two sockets and {CSI_FOLDS:.0f} mm for two crease folds")
     res = {}
     for f in UNDER_FACTORS:
@@ -228,13 +229,17 @@ def test():
     if not from_cad:
         print("pi_reach --test needs build123d to read cad's route: pip install -r cad/requirements.txt")
         return 2
-    assert abs(bay - 55.613) < 0.01 and math.dist(foot, (52.0, 116.5, 0.0)) < 0.01, \
+    assert abs(bay - 60.113) < 0.01 and math.dist(foot, (56.5, 116.5, 0.0)) < 0.01, \
         f"cad's camera route changed ({bay:.3f} mm to {foot}): update the recorded figures and ICD-02 sections 5 and 7"
     res = camera_report(out=lambda *_: None)
     assert max(res.values()) <= CSI_LIMIT, f"camera cable {max(res.values()):.1f} mm over {CSI_LIMIT:.0f} at the drawn Pi"
+    import bin_shell as B
+    import _camera_cable as CC
+    drawn = CC.length(*B.bay_1(), B.CAM_SLOT)                       # the body cad draws, socket to socket (T-0274)
+    assert drawn <= min(res.values()) and CC.BEND_R >= BEND_R_MIN, f"cad draws {drawn:.1f} mm, this model says {min(res.values()):.1f}"
     assert all(fits(*PI_AT, 0, 457.0, k, dz) for k in ROUTE_FACTORS for dz in DISPLAY_Z), "a cable fails at the drawn Pi"
-    print(f"pi_reach: camera cable {min(res.values()):.1f} to {max(res.values()):.1f} mm of {CSI_CABLE:.0f}, "
-          f"limit {CSI_LIMIT:.0f}; the screen's 457 mm reaches: ok")
+    print(f"pi_reach: camera cable {min(res.values()):.1f} to {max(res.values()):.1f} mm of {CSI_CABLE:.0f} "
+          f"({drawn:.1f} as cad draws it), limit {CSI_LIMIT:.0f}; the screen's 457 mm reaches: ok")
     return 0
 
 
