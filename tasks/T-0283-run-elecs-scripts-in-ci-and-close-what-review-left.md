@@ -3,13 +3,13 @@ id: T-0283
 title: Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/elec/, docs/interfaces/ICD-02-electrical.md, docs/decisions/ADR-0019-wiring-and-protection.md, docs/decisions/ADR-0013-camera-and-pi-placement.md, .github/workflows/, lanes/elec/findings/T-0283.md]
-claimed_by:
+claimed_by: R-20261222-1212-worker-T-0283
 ---
 
 ## Goal
@@ -33,10 +33,10 @@ T-0243 (#322) and T-0275 (#320) merged with ICD-02 sections 6 and 7 matching the
 
 ## Acceptance criteria
 
-- [ ] CI runs `cable_runs.py` and `pi_reach.py` on any change to `cad/parts/bin_shell.py`, `cad/parts/photo_station.py`, ICD-02 or the scripts, and fails when a cut length the script prints differs from ICD-02's; `check_trigger_paths.py` passes. Say which workflow and why.
-- [ ] Points 1 to 3: ICD-02 section 6 states what the 14 mm assumes and the lift under the other reading (re-derive it in the script; do not copy the reviewer's figures); the lift check includes the neighbours; the stated lift is read from one place or a check fails on drift. If the stated lift changes, say so at the top of the finding: qa's TH-V2 (T-0277) and cad's seats (T-0270) follow it.
-- [ ] Points 4 to 7 and the ADR-0013 field figure corrected; ICD-02, ADR-0019 and ADR-0013 each get a change-log line; no decision changes.
-- [ ] Every number that matters carries an evidence tag (the model is not bench evidence: B-002 step 43 is); finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] CI runs `cable_runs.py` and `pi_reach.py` on any change to `cad/parts/bin_shell.py`, `cad/parts/photo_station.py`, ICD-02 or the scripts, and fails when a cut length the script prints differs from ICD-02's; `check_trigger_paths.py` passes. Say which workflow and why.
+- [x] Points 1 to 3: ICD-02 section 6 states what the 14 mm assumes and the lift under the other reading (re-derive it in the script; do not copy the reviewer's figures); the lift check includes the neighbours; the stated lift is read from one place or a check fails on drift. If the stated lift changes, say so at the top of the finding: qa's TH-V2 (T-0277) and cad's seats (T-0270) follow it.
+- [x] Points 4 to 7 and the ADR-0013 field figure corrected; ICD-02, ADR-0019 and ADR-0013 each get a change-log line; no decision changes.
+- [x] Every number that matters carries an evidence tag (the model is not bench evidence: B-002 step 43 is); finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

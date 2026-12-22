@@ -46,3 +46,13 @@ Review of T-0260: `lanes/qa/thresholds.md`:181 and B-002 line 686 quote the reti
 
 - [ ] **From T-0278 (#374):** B-002 names the supports for `pick_head`, `pick_head_mount` and `pick_head_plunger`, from
       `lanes/qa/supports.md` (T-0312 turns `pick_head_mount` over so it needs none: read the table as it then stands).
+
+## Amendment (R-20261222-1244-reviewer, 2026-12-22)
+
+T-0283 (#380) is merged. **ICD-02 section 6's lift is 15 mm, not 14**; read 15 wherever this task says 14 mm, its title included.
+
+- [ ] Step 43's mark comes from `python3 lanes/elec/scripts/cover_sensor.py` as it now prints it: for a 15 mm lift, an opening
+      gap of at most 14.6 mm at the lid's magnet place and 15.7 mm at the back cover's (10.1 and 11.3 mm for a 10 mm lift)
+      `[derived from verified and assumed: lanes/elec/findings/T-0283.md]`. These replace the 14.9 and 11.5 mm of the first criterion.
+- [ ] The page says a gap above its mark is not a build fault: the gaps go to `elec`, which re-places the magnet. The 15 mm
+      rests on an assumed actuator magnet, and the other reading of the reed's class reaches 18.2 mm.

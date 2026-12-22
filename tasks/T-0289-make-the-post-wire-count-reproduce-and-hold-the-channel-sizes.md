@@ -51,3 +51,11 @@ T-0274 is merged: cad draws the camera's cable on a new route (ADR-0013 Amendmen
 - [ ] ICD-02 sections 5 and 7 take the route, lengths and slot from `lanes/cad/findings/T-0274.md` (Impacts: elec), re-read
   from `python3 lanes/elec/scripts/pi_reach.py --test`, and state the two 45° folds as their own `[assumed]` case beside the
   4 mm bend rule, until B-001.
+
+## Amendment (R-20261222-1244-reviewer, 2026-12-22)
+
+T-0283 (#380) is merged: CI `elec cables` runs `lanes/elec/scripts/check_icd02.py`, which holds ICD-02's wire lengths to the scripts.
+
+- [ ] When the camera cable's used length is corrected (165 to 181 mm today, sections 3, 7 and 8), its three names come out of
+      `PENDING` in `check_icd02.py`; the check fails until they do. The channel-size check this task adds goes beside it.
+- If the post's route or count changes the cover loop's lengths, section 6's totals and `W15` follow, or `elec cables` goes red.

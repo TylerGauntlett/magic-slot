@@ -3,6 +3,8 @@
 
     python3 lanes/elec/scripts/cover_sensor.py            print the working; exit 1 if a sensor fails
     python3 lanes/elec/scripts/cover_sensor.py --test     the same, quietly, for CI
+    python3 lanes/elec/scripts/cover_sensor.py --place    a lid magnet's gap and offset against its opening lift
+    python3 lanes/elec/scripts/cover_sensor.py --search   is there any place that would open by 10 mm? (about 20 s)
 
 The cover loop (ICD-02 section 6) is one two-wire reed sensor per cover, in series. ADR-0018 Amendment 1 showed that
 a reed beside a holding magnet pair can never open, because the fixed half of the pair stays when the cover goes.
@@ -41,13 +43,19 @@ Geometry is the wall frame (cad/parts/bin_shell.py; X along the wall from the fi
 of the pocket block, Z up from the underside of the bottom bins). The constants are read from bin_shell.py's source
 (`read_bin_shell()`; it needs build123d to import, so its plain assignments are evaluated on their own).
 
-How far a cover must lift before its reed opens (T-0275, `lift_check()`). The sensing magnet is moved away along its
-own axis (a lid straight up; a back cover's head pulled back, which at z 190 is a move along y) until its dPsi at the
-reed falls under the reed's release, worst over the 1 mm tolerances. The release is unknown, so it is taken across the
-whole pull-in range the model allows (`thresholds()`, close_min to close_max) times the 59020's ratio: the weakest reed
-is the one that opens last. Asserted: every reed opens at or before STATED_LIFT (ICD-02 section 6) for every pull-in in
-that range and every blade span swept, and closes seated at the worst stack-up (`check()`). The gaps are contact
-physics: the model is not bench evidence; B-002 step 43 measures them.
+How far a cover must lift before its reed opens (T-0275; T-0283, `lift_check()`). The sensing magnet is moved away along
+its own axis (a lid straight up; a back cover's head pulled back, which at z 190 is a move along y) until its dPsi at
+the reed, plus every other magnet's at worst polarity, falls under the reed's release: worst over the 1 mm tolerances,
+over walls of 2, 3 and 4 columns and both cap widths. "Every other magnet" is the neighbours check() sums and the
+cover's own holding magnets, which rise with it (T-0283: they were left out). The release is a pull-in times the 59020's
+ratio. The pull-in is not known in the model's unit, so it is read two ways:
+- **through the actuator** (thresholds(), close_min to close_max): what the 57020 gives at the published distance. Its low
+  end rests on the magnet inside the 57020 being at least 0.25 T [assumed]; the maker does not say what it is.
+- **directly** (T_AT): the class's 10 to 15 ampere-turns taken as the potential difference itself. A coil puts at most
+  its ampere-turns across the blades, so this is the most the class allows a reed to need, not the least [derived].
+Asserted: every reed opens at or before STATED_LIFT (ICD-02 section 6) on the first reading, at every blade span swept.
+The second reading is printed, not asserted: its weakest reed opens later than STATED_LIFT. The gaps are contact physics
+and the model is not bench evidence; B-002 step 43 measures them. `check_icd02.py` holds ICD-02's figures to this file.
 """
 import ast
 import math
@@ -132,7 +140,8 @@ BACK_MAG_OFFSET = REED_L / 2 # mm a back cover's: stays over the end (T-0178). I
 LID_SENSE_REC = 0.9          # mm a lid's SENSING magnet's face above the lid's underside (T-0275; was SEAT_REC 0.1): a
                              # 3.9 mm blind seat in the 5 mm lid, 1.1 mm skin. The lid's gap to its reed becomes 1.1 mm,
                              # nearer the back cover's 2.0; the pairs' seats are unchanged
-STATED_LIFT = 14.0           # mm a cover lifted this far opens its reed, whatever the pull-in (ICD-02 section 6) [derived]
+STATED_LIFT = 15.0           # mm a cover lifted this far opens its reed, for the actuator reading of the pull-in (ICD-02
+                             # section 6; was 14, T-0275, before the other magnets counted) [derived from assumed]
 MOVE_TOL = 1.0               # mm a cover may sit off along X or Y on its locating features [assumed]
 GAP_TOL = 0.5                # mm a cover may sit high (dirt, a print 0.5 out) [assumed]
 MARGIN_CLOSE_AT = 3.0        # own dPsi over the class's top AT, at the worst tolerance (the design case)
@@ -270,11 +279,11 @@ def _own(reed, m, lift=0.0, dx=0.0, ds=0.0, span=REED_SPAN):
     return abs(dpsi(reed, (1, 0, 0), span, (tuple(c),) + tuple(m[1:])))
 
 
-def _lift_where(reed, m, target, span, worst):
-    """Smallest lift (mm, to 0.01) at which the magnet's dPsi falls under `target`: with worst=True, the highest over
-    the cover's 1 mm tolerances along and across (it opens last); else nominal. dPsi falls monotonically with lift."""
+def _lift_where(reed, m, target, span, worst, others=None):
+    """Smallest lift (mm, to 0.01) at which the magnet's dPsi, plus `others(lift)`, falls under `target`: with worst=True,
+    the highest over the cover's 1 mm tolerances along and across (it opens last); else nominal. It falls with lift."""
     tol = (-MOVE_TOL, 0.0, MOVE_TOL) if worst else (0.0,)
-    f = lambda lift: max(_own(reed, m, lift, a, b, span) for a in tol for b in tol)
+    f = lambda lift: max(_own(reed, m, lift, a, b, span) for a in tol for b in tol) + (others(lift) if others else 0.0)
     lo, hi = 0.0, 0.5
     while f(hi) >= target:
         lo, hi = hi, hi + 0.5
@@ -288,29 +297,81 @@ def _lift_where(reed, m, target, span, worst):
     return round(hi, 2)
 
 
-def lift_check(span=REED_SPAN, verbose=True, ncols=3, cap=CAP):
-    """Per kind of cover: the lift at which the reed closes again coming down (nominal) and opens going up (worst),
-    for the lowest and the highest pull-in the model allows. Returns (ok, rows, need10): ok if every opening lift at the
-    lowest pull-in is at most STATED_LIFT; need10 the lowest pull-in (A) at which every reed opens within 10 mm."""
+def lift_cases(span):
+    """{kind of cover: (reed, sensing magnet, fixed, pairs)}: the worst `fixed` (A, every magnet that stays when this cover
+    goes, summed at worst polarity) over 2, 3 and 4 columns and both caps, and the cover's own holding magnets."""
+    out = {}
+    for ncols in (2, 3, 4):
+        for cap in CAPS:
+            sensors, mags = layout(ncols, cap)
+            for name, reed, m in sensors:
+                stay = [x for _, owner, x in mags if owner != name] + [s[2] for s in sensors if s[0] != name]
+                fixed = sum(abs(dpsi(reed, (1, 0, 0), span, x)) for x in stay)
+                kind = name.rstrip("0123456789")
+                if kind not in out or fixed > out[kind][2]:
+                    out[kind] = (reed, m, fixed, [x for _, owner, x in mags if owner == name])
+    return out
+
+
+def _others(case, span):
+    """lift -> dPsi (A) of every magnet but the sensing one: the fixed ones, and the cover's own pairs risen with it."""
+    reed, m, fixed, pairs = case
+    return lambda lift: fixed + sum(_own(reed, x, lift, span=span) for x in pairs)
+
+
+def lift_check(span=REED_SPAN, verbose=True):
+    """Per kind of cover: the lift at which the reed closes again coming down (nominal, its own magnet alone) and opens
+    going up (worst, every other magnet against it), for each reading of the pull-in. Returns (ok, rows, need10): rows
+    is [(kind, {reading: (pull-in A, closes mm, opens mm)})]; ok if every opening lift on the actuator reading is at most
+    STATED_LIFT; need10 the lowest pull-in (A) at which every reed opens within 10 mm."""
     close_max, close_min, ratio, _ = thresholds(span)
-    sensors, _ = layout(ncols, cap)
+    pulls = {"actuator, weakest": close_min, "actuator, strongest": close_max,
+             "direct, 10 AT": T_AT[0], "direct, 15 AT": T_AT[1]}
     tol = (-MOVE_TOL, 0.0, MOVE_TOL)
-    rows, seen, ok, need10 = [], set(), True, 0.0
-    for name, reed, m in sensors:
-        kind = name.rstrip("0123456789")
-        if kind in seen:
-            continue
-        seen.add(kind)
-        row = [kind] + [(c, _lift_where(reed, m, c, span, False), _lift_where(reed, m, c * ratio, span, True))
-                        for c in (close_min, close_max)]
-        ok &= row[1][2] <= STATED_LIFT
-        at10 = max(_own(reed, m, 10.0, a, b, span) for a in tol for b in tol)
+    rows, ok, need10 = [], True, 0.0
+    for kind, case in lift_cases(span).items():
+        reed, m = case[:2]
+        others = _others(case, span)
+        row = {k: (c, _lift_where(reed, m, c, span, False), _lift_where(reed, m, c * ratio, span, True, others))
+               for k, c in pulls.items()}
+        ok &= all(v[2] <= STATED_LIFT for k, v in row.items() if k.startswith("actuator"))
+        at10 = max(_own(reed, m, 10.0, a, b, span) for a in tol for b in tol) + others(10.0)
         need10 = max(need10, at10 / ratio)        # it opens by 10 mm once its release, ratio x pull-in, exceeds this
-        rows.append(row)
+        rows.append((kind, row))
         if verbose:
-            print(f"  {kind:10s}" + "".join(f"   pull-in {c:5.1f} A: closes at {cl:5.2f}, opens at {op:5.2f} mm"
-                                            for c, cl, op in row[1:]) + f"   (10 mm needs >= {at10 / ratio:5.1f} A)")
+            print(f"  {kind} (other magnets {others(STATED_LIFT):.2f} A at {STATED_LIFT:.0f} mm; 10 mm needs a pull-in >= {at10 / ratio:.1f} A)")
+            for k, (c, cl, op) in row.items():
+                print(f"    {k:20s} pull-in {c:5.1f} A: closes at {cl:5.2f}, opens at {op:5.2f} mm")
     return ok, rows, need10
+
+
+def bench_gap(lift):
+    """{kind: mm} the widest gap (reed top to magnet face) at which one reed and its magnet alone on a bench, as B-002 step 43
+    measures them, may still open if a cover lifted `lift` is to open it in the machine: the gap where the magnet alone
+    gives what every magnet together gives there at the worst tolerance. Lowest over blade spans 5, 7 and 8 mm."""
+    tol, out = (-MOVE_TOL, 0.0, MOVE_TOL), {}
+    for span in (5.0, 7.0, 8.0):
+        for kind, case in lift_cases(span).items():
+            reed, m = case[:2]
+            seated = abs(np.dot(np.subtract(m[0], reed), m[1])) - REED_D / 2 - MAG_T / 2
+            there = max(_own(reed, m, lift, a, b, span) for a in tol for b in tol) + _others(case, span)(lift)
+            gap = float(seated + _lift_where(reed, m, there, span, False))
+            out[kind] = min(out.get(kind, gap), gap)
+    return out
+
+
+def lift_summary():
+    """The figures ICD-02 section 6 states, over blade spans 5, 7 and 8 mm."""
+    spans = {sp: lift_check(sp, verbose=False) for sp in (5.0, 7.0, 8.0)}
+    opens = lambda key, pick: pick(row[key][2] for _, rows, _ in spans.values() for _, row in rows)
+    closes = [row["actuator, weakest"][1] for _, row in spans[REED_SPAN][1]]
+    pulls = spans[REED_SPAN][1][0][1]
+    return {"ok": all(k for k, _, _ in spans.values()), "stated": STATED_LIFT,
+            "worst": opens("actuator, weakest", max), "pull_min": pulls["actuator, weakest"][0],
+            "pull_max": pulls["actuator, strongest"][0], "closes": (min(closes), max(closes)),
+            "direct10": (opens("direct, 10 AT", min), opens("direct, 10 AT", max)),
+            "direct15": (opens("direct, 15 AT", min), opens("direct, 15 AT", max)),
+            "need10": spans[REED_SPAN][2]}
 
 
 def place_search():
@@ -330,8 +391,31 @@ def place_search():
         print("  %5.1f  %4.1f  %4.1f  %6.1f %s" % (row + ("" if row[3] >= back_worst else "(below the back cover's)",)))
 
 
+def no_place_search():
+    """Is there any place for the S-041 disc that both closes the strongest reed seated and opens the weakest by 10 mm? (T-0283:
+    T-0275 answered it in a scratch search that was not kept.) Per blade span, the place whose smaller ratio is best:
+    seated / needs = its worst seated dPsi over close_max, 10 mm / allows = the weakest reed's release over its worst dPsi
+    lifted 10 mm. Both must reach 1. The neighbours are left out, which favours finding a place."""
+    reed, tol = (0.0, 0.0, 0.0), (-MOVE_TOL, 0.0, MOVE_TOL)
+    print("best place at each blade span (both ratios must reach 1 for 10 mm to be claimed):")
+    for span in (5.0, 7.0, 8.0):
+        close_max, _, _, release_min = thresholds(span)
+        best = (0.0,)
+        for gap in np.arange(0.3, 5.01, 0.4):              # mm reed top to magnet face, seated
+            for along in np.arange(0.0, 9.01, 0.5):        # mm along the reed from its centre
+                for across in (0.0, 1.0, 2.0, 3.0, 4.0, 6.0):
+                    m = magnet((along, across, REED_D / 2 + gap + MAG_T / 2), (0, 0, 1))
+                    seat = min(_own(reed, m, GAP_TOL, a, b, span) for a in tol for b in tol) / close_max
+                    open10 = release_min / max(_own(reed, m, 10.0, a, b, span) for a in tol for b in tol)
+                    best = max(best, (min(seat, open10), seat, open10, gap, along, across))
+        print("  span %.0f: %.2f (seated %.2f, 10 mm %.2f) at gap %.1f, %.1f along, %.1f across" % ((span,) + best))
+
+
 def main(argv):
     quiet = "--test" in argv
+    if "--search" in argv:
+        no_place_search()
+        return
     if "--place" in argv:
         place_search()
         return
@@ -366,25 +450,27 @@ def main(argv):
         print(f"\nSwept: 2, 3, 4 columns x cap 50 and 82 mm x blade span 5, 7, 8 mm: {len(cases) - len(bad)} of "
               f"{len(cases)} pass" + (f"; fail: {bad}" if bad else ""))
     if not quiet:
-        print(f"\nLifting a cover (T-0275): lift from seated at which the reed closes coming down (nominal) and opens going"
-              f" up (worst over 1 mm along and across), at the lowest and the highest pull-in the model allows;"
-              f" blade span {REED_SPAN:.0f} mm:")
-    lift_ok, _, need10 = lift_check(REED_SPAN, verbose=not quiet)
-    worst_open = 0.0
-    for sp in (5.0, 7.0, 8.0):
-        k, rows, _ = lift_check(sp, verbose=False)
-        lift_ok &= k
-        worst_open = max([worst_open] + [r[1][2] for r in rows])
+        print(f"\nLifting a cover (T-0275, T-0283): lift from seated at which the reed closes coming down (nominal) and opens"
+              f" going up (worst over 1 mm along and across, every other magnet against it), blade span {REED_SPAN:.0f} mm:")
+        lift_check(REED_SPAN)
+    L = lift_summary()
     if not quiet:
-        print(f"  Every reed opens by {worst_open:.2f} mm over blade spans 5 to 8 mm, against the stated {STATED_LIFT:.1f} mm "
-              f"(ICD-02 section 6). Within 10 mm only if the pull-in is at least {need10:.1f} A (span 7).")
+        print(f"  Over blade spans 5 to 8 mm, read through the actuator (magnet of at least {ACT_BR[0]} T [assumed]): every reed "
+              f"opens by {L['worst']:.2f} mm, against the stated {STATED_LIFT:.0f} mm (ICD-02 section 6).\n"
+              f"  Read directly as 10 to 15 A: opens at {L['direct10'][0]:.1f} to {L['direct10'][1]:.1f} mm (10 A), "
+              f"{L['direct15'][0]:.1f} to {L['direct15'][1]:.1f} mm (15 A): the stated lift does not cover that reading.\n"
+              f"  Within 10 mm only if the pull-in is at least {L['need10']:.1f} A (span 7).")
+    if not quiet:
+        for lift in (STATED_LIFT, 10.0):
+            print(f"  On the bench (one reed, its magnet, B-002 step 43) a lift of {lift:.0f} mm holds if the opening gap is at most "
+                  + ", ".join(f"{g:.1f} mm ({k})" for k, g in bench_gap(lift).items() if k in ("lid", "back")) + ".")
     if not ok or bad:
         raise SystemExit("a cover sensor would not close with its cover on, or not open with it off")
-    if not lift_ok:
+    if not L["ok"]:
         raise SystemExit(f"a cover lifted {STATED_LIFT} mm would not open its reed at the weakest pull-in")
     if quiet:
         print(f"cover_sensor: {len(cases) + 1} walls, every sensor closes and opens; every reed opens by "
-              f"{worst_open:.2f} mm of lift (stated {STATED_LIFT:.1f})")
+              f"{L['worst']:.2f} mm of lift (stated {STATED_LIFT:.1f}; up to {L['direct10'][1]:.1f} if the class's 10 AT is read directly)")
 
 
 if __name__ == "__main__":
