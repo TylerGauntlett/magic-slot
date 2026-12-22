@@ -3,7 +3,7 @@ id: T-0282
 title: Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
@@ -27,11 +27,11 @@ T-0237 (merged, #316) put the card-finding method into `recog` with a stored sta
 
 ## Acceptance criteria
 
-- [ ] A test in which the difference picture fails (say, a card the colour of the station's floor) and the grid must carry; it fails when the grid is dropped.
-- [ ] The sweep (or a test) measures the method through `recog.calibrate()` on three or more stand-in cards, and ICD-06 states both figures and what each assumes; if the calibrated place can be more than the grid's span off, say whether the grid widens, more cards are used, or the difference picture is the method, and record it as a judgment call.
-- [ ] The CI step fails when the mean time per card passes a stated limit or a confident answer is wrong, and writes its figures to the job summary; `RESULTS-station.md` says which run it copies or is removed. The step does not fail on a package mirror outage alone.
-- [ ] Point 4 corrected where the files are vision's.
-- [ ] `pytest software/recognition` and `vision real` pass; ICD-06 says whether it is still ready to freeze, with a change-log line; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] A test in which the difference picture fails (say, a card the colour of the station's floor) and the grid must carry; it fails when the grid is dropped.
+- [x] The sweep (or a test) measures the method through `recog.calibrate()` on three or more stand-in cards, and ICD-06 states both figures and what each assumes; if the calibrated place can be more than the grid's span off, say whether the grid widens, more cards are used, or the difference picture is the method, and record it as a judgment call.
+- [x] The CI step fails when the mean time per card passes a stated limit or a confident answer is wrong, and writes its figures to the job summary; `RESULTS-station.md` says which run it copies or is removed. The step does not fail on a package mirror outage alone.
+- [x] Point 4 corrected where the files are vision's.
+- [x] `pytest software/recognition` and `vision real` pass; ICD-06 says whether it is still ready to freeze, with a change-log line; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
