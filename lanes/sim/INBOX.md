@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0167: `RACK_BACKLASH_MM` 0.25 and `ENCLOSURE_ENDCAP_MM` 50 are still behind (T-0177); T-0191 (cad) needs the end cap at 82 → see `lanes/cad/findings/T-0167.md`
 - from T-0094: scratch pockets are 2 and 8 by column (20 and 2 along the wall); `ENCLOSED_ROLES` still has 20, 21: **T-0196**, after T-0177 → see `lanes/mech/findings/T-0094.md`
 - from T-0099: `mcu-linux.cfg` gains `COVER=gpio18`, `WALL_END=gpio19`, unused by `machine.cfg`; nothing in the twin changes → see `lanes/fw/findings/T-0099.md`
 - from T-0122: the firmware's path equals `movetime.travel_path(here, to, carrying=pump)`; changing `travel_path` turns `sim-klipper` red; no e2e scenario asserts the rule (T-0195 amended); cad's `PLACE_ERR` 0.75 is not tied by a test to `RULE_SLACK_MM` (proposed) → see `lanes/fw/findings/T-0122.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0293: `calibrate.Job.check` re-measures `RETRIES + 1` = 3 times and lets a pocket still over 0.5 mm into the fit; → see `lanes/fw/findings/T-0293.md`
 - from T-0295: the end-to-end suite still reads cards through `CameraEye` with no calibration; → see `lanes/app/findings/T-0295.md`
 - from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`
+- from T-0298: the twin forgets where the head is when the loop opens (`_open_cover_now` sets `at` to None), though ICD-03 section 4 says the head holds there. → see `lanes/app/findings/T-0298.md`

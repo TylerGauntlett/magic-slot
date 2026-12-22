@@ -2970,52 +2970,6 @@ def test_a_check_whose_calibration_keeps_stopping_is_tried_twice_then_waits_for_
 SHUTDOWN = "Shutdown: Lost communication with MCU 'mcu'"           # Klipper's text (ICD-03 section 3 c); classified `other`
 
 
-def holds_the_starter(twin):
-    """Make the twin do what machine.cfg does since T-0223 and the twin does not yet (sim, proposed): until a
-    `MEASURE_WALL` has counted the wall since the firmware started, a pocket beyond the two-column starter is refused.
-    A power loss or a `firmware_restart` restarts the firmware, which forgets the count (and `_CC.wall_columns` reads
-    0: `motion._twin_wall_columns`, T-0235). Returns the log of what was sent."""
-    starter = set(wall.column_pockets(0)) | set(wall.column_pockets(1))
-    real_goto, real_measure, real_loss = twin.goto_pocket, twin.measure_wall, twin.power_loss
-    real_restart = twin.firmware_restart
-    fw = {"counted": False, "log": []}
-
-    def goto_pocket(pocket):
-        fw["log"].append(("goto_pocket", pocket))
-        if pocket not in starter and not fw["counted"]:
-            raise MotionError("E_UNKNOWN_POCKET beyond the starter: the wall is not measured, MEASURE_WALL first")
-        return real_goto(pocket)
-
-    def measure_wall():
-        fw["log"].append(("measure_wall", None))
-        travel = real_measure()
-        fw["counted"] = travel is not None
-        return travel
-
-    def power_loss():
-        fw["log"].append(("power_loss", None))
-        fw["counted"] = False
-        real_loss()
-
-    def firmware_restart():
-        fw["log"].append(("power_loss", None))                    # the same start-up for the count (ICD-03 section 1)
-        fw["counted"] = False
-        real_restart()
-
-    twin.goto_pocket, twin.measure_wall, twin.power_loss = goto_pocket, measure_wall, power_loss
-    twin.firmware_restart = firmware_restart
-    return fw
-
-
-def counted_before_beyond(fw):
-    """Since the last power loss, `MEASURE_WALL` came before any move to a pocket beyond the starter."""
-    starter = set(wall.column_pockets(0)) | set(wall.column_pockets(1))
-    after = fw["log"][max(i for i, e in enumerate(fw["log"]) if e[0] == "power_loss"):]
-    first_far = next((i for i, (c, p) in enumerate(after) if c == "goto_pocket" and p not in starter), None)
-    first_count = next((i for i, (c, _) in enumerate(after) if c == "measure_wall"), None)
-    return first_far is None or (first_count is not None and first_count < first_far)
-
-
 def shutdown_at(m, twin, point):
     """In the cycle, at `point`: mains goes with the head between pockets, and Klipper answers with its shutdown text
     (as `simulation/e2e/harness.shutdown_in_transit`). The service carries on running: it recovers inside the cycle."""
@@ -3033,15 +2987,12 @@ FAR, FAR2 = 31, 34              # column 2, top level: beyond the starter (wall.
 @pytest.mark.parametrize("columns", [3, 4])
 def test_a_shutdown_recovered_in_a_cycle_counts_the_wall_before_any_pocket_beyond_the_starter(columns):
     twin, m, w, feed = by_column(columns, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True                                            # the wrapper's firmware starts uncounted: count again
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     shutdown_at(m, twin, "carrying")
     with pytest.raises(Stop) as stop:
         m.transfer(FAR, FAR2)                                     # the card falls in the corridor: a loose card
     assert stop.value.kind == "fault" and m.state == "LOOSE", m.trace[-4:]
-    assert counted_before_beyond(fw) and ("measure_wall", None) in fw["log"][-6:]
+    assert len(refusals(m)) == 1 and counts(twin) == 2            # the shutdown itself; the twin refused no move uncounted
     assert m.wall_known and m.fault is None
     m.loose_resolved()
     m.tray_opened(feed)                                           # the person puts it back on the feed pile
@@ -3053,9 +3004,6 @@ def test_a_shutdown_recovered_in_a_cycle_counts_the_wall_before_any_pocket_beyon
 
 def test_a_shutdown_with_nothing_in_flight_counts_before_the_next_cycle():
     twin, m, w, feed = by_column(3, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     goto = twin.goto_pocket
     def shut(pocket):                                             # on the way to the source, nothing gripped yet
@@ -3068,49 +3016,40 @@ def test_a_shutdown_with_nothing_in_flight_counts_before_the_next_cycle():
     assert m.trace[-1] == ("RECOVER", "nothing_in_flight", "IDLE") and twin.wall_columns == 0   # HOME only: no pocket
                                                                   # visited; the firmware has forgotten, the service reads it next
     m.transfer(FAR, FAR2)                                         # the next cycle counts first (section 11)
-    assert counted_before_beyond(fw) and m.wall_known and catalog.diff(twin, m.db) == {}
+    assert len(refusals(m)) == 1 and counts(twin) == 2 and m.wall_known and catalog.diff(twin, m.db) == {}
 
 
 def test_a_power_cut_that_restarts_the_service_with_a_journal_beyond_the_starter_counts_before_its_touches():
     twin, m, w, feed = by_column(4, ["a", "b"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     cut_at(m, twin, "lifted", "corridor")
     with pytest.raises(PowerCut):
         m.transfer(FAR, FAR2)
     m2 = Machine(twin, m.db)                                      # power returns: both start again; the journal is found
-    assert m2.state == "LOOSE" and counted_before_beyond(fw)
-    assert [c for c, _ in fw["log"]].count("measure_wall") == 2   # once in recovery, not again after it
+    assert m2.state == "LOOSE" and not refusals(m2)
+    assert counts(twin) == 2                                      # once in recovery, not again after it
     m2.loose_resolved()
     assert m2.state == "IDLE" and catalog.diff(twin, m2.db) == {}
 
 
 def test_a_wall_that_cannot_be_counted_after_a_restart_ends_in_fault_with_the_journal_kept():
     twin, m, w, feed = by_column(3, ["a", "b"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     shutdown_at(m, twin, "carrying")
     twin.wall_closed = False                                      # the cap knocked off in the dark: no trip
     with pytest.raises(Stop):
         m.transfer(FAR, FAR2)
     assert m.state == "FAULT" and m.fault == "wall_count" and m.wall_error and m._inflight() is not None
-    assert m.trace[-1] == ("RECOVER", "wall_count", "FAULT") and counted_before_beyond(fw)
+    assert m.trace[-1] == ("RECOVER", "wall_count", "FAULT") and len(refusals(m)) == 1
     twin.wall_closed = True                                       # a person puts the cap back and says so
     m.fault_cleared()
-    assert m.state == "LOOSE" and m.wall_known and counted_before_beyond(fw)
+    assert m.state == "LOOSE" and m.wall_known and len(refusals(m)) == 1
     m.loose_resolved()
     assert catalog.diff(twin, m.db) == {}
 
 
 def test_a_journal_pocket_whose_column_came_off_in_the_dark_ends_in_fault():
     twin, m, w, feed = by_column(3, ["a", "b"])
-    holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(A), m.intake(A)
     cut_at(m, twin, "carrying", "corridor")
     with pytest.raises(PowerCut):
@@ -3125,9 +3064,6 @@ def test_a_journal_pocket_whose_column_came_off_in_the_dark_ends_in_fault():
 @pytest.mark.parametrize("cap_on", [True, False])
 def test_a_jam_waiting_through_a_power_cut_counts_the_wall_before_its_touch(cap_on):
     twin, m, w, feed = by_column(3, ["a", "b"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     twin.force_next("jam")
     with pytest.raises(Stop):
@@ -3140,9 +3076,9 @@ def test_a_jam_waiting_through_a_power_cut_counts_the_wall_before_its_touch(cap_
     twin.wall_closed = cap_on
     m2.jam_cleared("top")
     if cap_on:
-        assert m2.state == "IDLE" and counted_before_beyond(fw) and m2.suspect == set() and catalog.diff(twin, m2.db) == {}
+        assert m2.state == "IDLE" and not refusals(m2) and m2.suspect == set() and catalog.diff(twin, m2.db) == {}
     else:                                                         # the person's answer is kept; the touch waits for a count
-        assert m2.trace[-1] == ("JAMMED", "wall_count", "FAULT") and counted_before_beyond(fw)
+        assert m2.trace[-1] == ("JAMMED", "wall_count", "FAULT") and not refusals(m2)
         assert catalog.diff(twin, m2.db) == {} and m2._inflight() is None
         twin.wall_closed = True
         m2.fault_cleared()
@@ -3156,9 +3092,6 @@ def test_a_restart_seen_as_a_dropped_link_counts_before_any_pocket_beyond_the_st
     sees no answer (`link_lost`), not a shutdown. When the person says it is fixed, the firmware is `ready` again but has
     forgotten its count: `_CC.wall_columns` reads 0, so recovery counts after its `HOME` and before its first touch."""
     twin, m, w, feed = by_column(4, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     link = Link(twin)
     def hook(name):
@@ -3173,8 +3106,8 @@ def test_a_restart_seen_as_a_dropped_link_counts_before_any_pocket_beyond_the_st
     assert twin.state == "ready" and twin.wall_columns == 0
     link.up()
     m.fault_cleared()
-    assert m.state == "LOOSE" and counted_before_beyond(fw), (m.trace[-3:], fw["log"][-6:])
-    assert [c for c, _ in fw["log"]].count("measure_wall") == 2 and m.wall_known
+    assert m.state == "LOOSE" and not refusals(m), m.trace[-3:]
+    assert counts(twin) == 2 and m.wall_known
     assert ("RECOVER", "recovery_failed", "FAULT") not in m.trace
     m.loose_resolved()
     m.tray_opened(feed)
@@ -3190,22 +3123,24 @@ def test_a_restart_while_idle_counts_before_the_next_cycle_goes_beyond_the_start
     of the board alone, or a restart made by hand from Mainsail). The next cycle reads `_CC.wall_columns` 0 before it
     starts, so it homes and counts first; nothing is refused and the service never thinks it knows a count it lost."""
     twin, m, w, feed = by_column(4, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     assert m.wall_status()["counted"]
     getattr(twin, how)()
     assert m.state == "IDLE" and m.wall_known                     # the service has not heard,
     assert not m.wall_status()["counted"]                         # but /status reads the firmware and says so at once
     m.transfer(FAR, FAR2)
-    assert counted_before_beyond(fw), fw["log"][-6:]
     assert m.state == "IDLE" and m.wall_known and m.trace[-1][2] == "IDLE"
     assert ("WALL", "wall_counted", "IDLE") in m.trace[-12:] and not any(s[1] == "motion_error" for s in m.trace[-12:])
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
 
 
 # ---- one helper reads the count before any pocket beyond the starter (T-0242) -------------------------------------
+
+def counts(twin):
+    """How many times the wall was measured. The twin refuses a pocket beyond the starter until it has been since the
+    firmware started (T-0245), as machine.cfg does, so a move sent too early shows as one of the `refusals`."""
+    return [e[0] for e in twin.events].count("measure_wall")
+
 
 def refusals(m):
     """The steps where a command was refused and recovery began."""
@@ -3218,15 +3153,11 @@ def test_check_columns_after_an_idle_restart_counts_before_touching_a_pocket_bey
     went back to `IDLE` with `wall_known` still true, and did the same on every call until a card cycle ran. Now it reads
     `_CC.wall_columns` first, counts, and touches 34."""
     twin, m, w, feed = by_column(4, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m._mark(FAR2, "wall_changed")
     twin.firmware_restart()
     assert m.state == "IDLE" and m.wall_known                     # nothing told the service
     before = len(m.trace)
     left = m.check_columns()
-    assert counted_before_beyond(fw), fw["log"][-6:]
     assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
     assert left == [] and FAR2 not in m.suspect and m.state == "IDLE" and m.wall_known and twin.wall_columns == 4
     assert ("WALL", "columns_checked", "IDLE") == m.trace[-1]
@@ -3239,9 +3170,6 @@ def test_a_silent_restart_in_a_cycle_before_the_grip_counts_before_the_source_an
     refused beyond the starter, and recover by homing alone: the job stopped and `wall_known` stayed true until the next
     cycle. Now the move to the source reads the count first, so it homes, counts and carries on, with nothing refused."""
     twin, m, w, feed = by_column(4, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     real_go = m._go
     def go(state, signal):
@@ -3252,7 +3180,7 @@ def test_a_silent_restart_in_a_cycle_before_the_grip_counts_before_the_source_an
     m._go = go
     before = len(m.trace)
     out = m.transfer(FAR, FAR2)
-    assert out["dst"] == FAR2 and counted_before_beyond(fw), fw["log"][-8:]
+    assert out["dst"] == FAR2
     assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
     assert m.state == "IDLE" and m.wall_known and twin.wall_columns == 4
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
@@ -3263,9 +3191,6 @@ def test_a_silent_restart_before_the_grip_with_no_count_to_be_had_ends_in_fault_
     stops in `FAULT` (`wall_count`) with nothing moved beyond the starter; when the cap is back and a person says so,
     the next cycle counts and the move is made."""
     twin, m, w, feed = by_column(4, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     real_go = m._go
     def go(state, signal):
@@ -3278,7 +3203,7 @@ def test_a_silent_restart_before_the_grip_with_no_count_to_be_had_ends_in_fault_
     with pytest.raises(Stop) as stop:
         m.transfer(FAR, FAR2)
     assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "wall_count", m.trace[-4:]
-    assert m.trace[-1] == ("TO_SRC", "wall_count", "FAULT") and counted_before_beyond(fw) and m._inflight() is None
+    assert m.trace[-1] == ("TO_SRC", "wall_count", "FAULT") and not refusals(m) and m._inflight() is None
     twin.wall_closed = True
     m.fault_cleared()
     assert m.state == "IDLE" and m.wall_known
@@ -3291,21 +3216,17 @@ def test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse
     stopped, the card fell. The move to the destination reads the count first, finds 0, and sends nothing:
     recovery homes, counts and looks for the card, as after any restart in a cycle."""
     twin, m, w, feed = by_column(4, ["a", "b", "c"])
-    fw = holds_the_starter(twin)
-    m.must_home = True
-    m.count_wall()
     m.intake(FAR), m.intake(FAR)
     def hook(name):
         if name == "carrying":
             m.hook = lambda name: None
             cut_power(twin, "corridor")
     m.hook = hook
-    sent = len(fw["log"])
+    log = sent_with(twin, ("measure_wall", "goto_pocket", "power_loss"))
     with pytest.raises(Stop):
         m.transfer(FAR, FAR2)
-    log = fw["log"][sent:]
     after = log[log.index(("power_loss", None)):]
-    assert counted_before_beyond(fw) and after[1] == ("measure_wall", None), log   # nothing sent before the count
+    assert after[1] == ("measure_wall", None), log   # nothing sent before the count
     assert any(s[1:] == ("count_lost", "RECOVER") for s in m.trace) and not refusals(m), m.trace[-8:]
     assert m.state == "LOOSE" and m.wall_known and twin.wall_columns == 4
     settle(twin, m)
@@ -3366,7 +3287,9 @@ def test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carr
     forgets the count (and its position) but the pump stays on, so the card is still held. The service read the 0 as a
     restart, sent `RELEASE` and dropped the card (`LOOSE`). Now it never releases a card the vacuum switch says is held:
     it homes, sets the card down on a scratch pocket, counts, and moves it on to 34. `told`: the service is also told of
-    the loop (`cover_opened`, `cover_closed`), as when Klipper's button is read."""
+    the loop (`cover_opened`, `cover_closed`), as when Klipper's button is read: then nothing moves until a person has
+    answered (`COVER`, T-0298). Not told (an opening shorter than Moonraker's status interval), it carries on by itself.
+    Either way the touches are owed and done."""
     twin, m, w, feed = by_column(4, ["a", "b", "c"])
     m.intake(FAR), m.intake(FAR)
     def hook(name):
@@ -3382,8 +3305,16 @@ def test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carr
     m.hook = hook
     log = sent_with(twin)
     card = m._top(FAR)
-    moved = m.transfer(FAR, FAR2, job_id=5)
-    assert ("TO_DST", "count_lost_held", "TO_DST") in m.trace and ("TO_DST", "count_lost", "RECOVER") not in m.trace
+    if told:
+        with pytest.raises(Stop) as stop:
+            m.transfer(FAR, FAR2, job_id=5)
+        assert stop.value.kind == "cover_open" and m.state == "COVER" and m.covers()["closed"] and len(twin.held) == 1
+        assert [c for c, _ in log if c != "goto_pocket"] == []    # one refused move at most, no HOME, no RELEASE
+        moved = m.cover_answered("nothing_moved")
+    else:
+        moved = m.transfer(FAR, FAR2, job_id=5)
+    assert ("WALL", "cover_touched", "IDLE") in m.trace and m.touched is None
+    assert ("TO_DST", "count_lost_held", "TO_DST") in m.trace and (("TO_DST", "count_lost", "RECOVER") in m.trace) == told
     assert not any(e[0] in ("dropped", "dropped_by_restart") for e in twin.events), twin.events[-6:]
     park = m.scratch[0]
     i_park, i_count = first_of(log, "goto_pocket", lambda p: p == park), first_of(log, "measure_wall")
@@ -4051,6 +3982,628 @@ def test_the_station_calibration_is_icd06s_record_and_position():
     assert set(station.CAMERA_KEYS) | {station.LEVEL_KEY, "taken_at"} == set(recog.CALIBRATION_SETTINGS)
     assert station.POSITION == P.ENCLOSED_LAYOUT.station[0] and wall.level_of(station.POSITION) == 1
     assert station.RETAKE in Path(recog.__file__).read_text()
+
+
+# ---- the cover loop (STATE_MACHINE.md section 12, T-0298) -----------------------------------------------------------
+
+def open_at(twin, m, where, told, times=1):
+    """The loop opens as the state machine enters `where` (a command already sent has finished, ICD-03 section 4)."""
+    real_go, left = m._go, [times]
+    def go(state, signal):
+        real_go(state, signal)
+        if state == where and left[0]:
+            left[0] -= 1
+            twin.open_cover()
+            if told:
+                m.cover_opened()
+    m._go = go
+
+
+def close(twin, m):
+    twin.close_cover()
+    return m.cover_closed()
+
+
+def fell(twin):
+    return [e for e in twin.events if e[0] in ("dropped", "dropped_by_restart") or "crash" in e[0]]
+
+
+def storage_with_cards(m):
+    return [p for (p,) in m.db.execute("SELECT DISTINCT k.pocket_id FROM pocket k JOIN placement USING (pocket_id) "
+                                       "WHERE k.role = 'storage' ORDER BY k.pocket_id")]
+
+
+def owed_touches(twin, m):
+    """Watch the touches owed: `went`, the pockets visited for them, and `due`, the storage pockets that held cards then."""
+    went, due, on = [], [], []
+    real_go, goto = m._go, twin.goto_pocket
+    def go(state, signal):
+        real_go(state, signal)
+        if signal == "cover_touches":
+            on.append(1)
+            due.extend(storage_with_cards(m))
+        elif state != "WALL":
+            on.clear()
+    def visit(pocket):
+        if on:
+            went.append(pocket)
+        return goto(pocket)
+    m._go, twin.goto_pocket = go, visit
+    return went, due
+
+
+@pytest.mark.parametrize("told", [True, False])
+@pytest.mark.parametrize("job", ["intake", "transfer", "beyond"])
+@pytest.mark.parametrize("where", ["TO_SRC", "GRIP", "CARRY", "STATION", "TO_DST"])
+def test_a_cover_opened_at_any_state_of_a_cycle_waits_in_cover_and_the_job_carries_on(where, job, told):
+    """Before T-0298 every one of these ended in `FAULT`: `home_failed`, the refused `HOME` taken for a broken one, and
+    for some the card released over the mouth it was held at. Now nothing is sent while the loop is open, a card on the
+    cup stays on it, the person is asked to close the cover, and the cycle is finished from the journal."""
+    if where == "STATION" and job != "intake":
+        pytest.skip("a transfer does not pass the camera")
+    twin, m, w, feed = by_column(4, ["a", "b", "c", "d"])
+    m.intake(FAR), m.intake(FAR), m.intake(A)
+    dst = FAR2 if job == "beyond" else B
+    act = (lambda: m.intake(dst)) if job == "intake" else (lambda: m.transfer(FAR, dst))
+    open_at(twin, m, where, told)
+    with pytest.raises(Stop) as stop:
+        act()
+    assert stop.value.kind == "cover_open" and m.state == "COVER" and m.fault is None and m.cover_item["opened_at"], m.trace[-4:]
+    held = len(twin.held)
+    assert held == (where in ("CARRY", "STATION", "TO_DST")) and twin.pump == (where != "TO_SRC") and not fell(twin)
+    assert m.covers()["closed"] is False
+    log = sent_with(twin)
+    for refused in (lambda: m.cover_answered("nothing_moved"), act):   # an answer, or another request, while it is open
+        with pytest.raises(Stop) as stop:
+            refused()
+        assert stop.value.kind == "cover_open" and m.state == "COVER" and log == []
+    close(twin, m)
+    assert m.state == "COVER" and log == [] and len(twin.held) == held   # closing alone does not answer it
+    went, due = owed_touches(twin, m)
+    done = m.cover_answered("nothing_moved")
+    assert m.state == "IDLE" and [s[1] for s in m.trace].count("cover_touched") == 1 and m.touched is None, m.trace[-6:]
+    assert went == due and len(due) >= 2                          # one visit each, nearest the tower first
+    if done is None:                                              # nothing was on the cup: the job asks for the card again
+        assert where in ("TO_SRC", "GRIP")
+        done = act()
+    assert done["dst"] == dst and m._count(dst) == 1 and not fell(twin) and not twin.lost
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and m._inflight() is None and not twin.held
+
+
+def test_a_cover_opened_again_and_again_in_one_cycle_is_never_counted_as_a_failure():
+    """The refusal is not one of the RECOVER_TRIES errors in a row: a person may lift a cover as often as they like."""
+    twin, m = filed(["a", "b"])
+    open_at(twin, m, "TO_DST", True, times=pickplace.RECOVER_TRIES + 2)
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    for _ in range(pickplace.RECOVER_TRIES + 1):
+        close(twin, m)
+        assert m.cover_answered("nothing_moved") is None
+        assert m.state == "COVER" and m.cover_item and len(twin.held) == 1 and not fell(twin)
+    close(twin, m)
+    assert m.cover_answered("nothing_moved")["dst"] == B and m.state == "IDLE" and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("told", [True, False])
+def test_a_cover_opened_between_two_cycles_of_a_job_pauses_it_and_the_job_run_again_finishes(told):
+    """Told, the job pauses as the loop opens; not told, the next cycle's read finds it. The retrieve is asked for again
+    after the answer, as after any prompt, and ends with exactly the wanted card on the tray."""
+    twin, m = filed(["a", "b", "c", "d"])
+    real, n = m.transfer, []
+    def transfer(*args, **kwargs):
+        if len(n) == 1:
+            twin.open_cover()
+            if told:
+                m.cover_opened()
+        n.append(args)
+        return real(*args, **kwargs)
+    m.transfer = transfer
+    with pytest.raises(Stop) as stop:
+        m.retrieve(card(m, "b"))
+    assert stop.value.kind == "cover_open" and ("IDLE", "cover_opened_in_job", "COVER") == m.trace[-1] and m._inflight() is None
+    close(twin, m)
+    assert m.cover_answered("cards_touched") is None and m.state == "IDLE"
+    m.retrieve(card(m, "b"))
+    assert twin.printings() == {A: ["a", "c", "d"], OUTPUT: ["b"]} and catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_job_of_many_calls_is_one_job_to_the_cover_loop():
+    """The job runner files a pile with one `intake` a card inside `job()`: an opening between two of them is unasked."""
+    twin, m = setup(["a", "b", "c"])
+    with m.job():
+        m.intake(A)
+        m.tray_opened(OUTPUT)
+        twin.open_cover()
+        m.cover_opened()
+        assert m.trace[-1] == ("TRAY_OPEN", "cover_opened_in_job", "COVER") and m.cover_item
+        m.tray_closed(OUTPUT)
+        close(twin, m)
+        m.cover_answered("nothing_moved")
+        m.intake(A), m.intake(A)
+    assert m.state == "IDLE" and twin.count() == 3 and catalog.diff(twin, m.db) == {}
+
+
+def test_the_touches_after_a_cover_find_a_card_taken_added_or_left_in_a_mouth():
+    """What a hand did while the cover was off: a card taken from one pocket, one added to another, one left across a
+    third's mouth. The first two read wrong twice (`height_mismatch`), the third is a `jam`; a pocket nobody touched stays
+    trusted, and one already doubted is not visited."""
+    twin, m = setup(list("abcdefgh"))
+    p = [19, 20, 21, 22, 15]
+    for pocket in p + p[:3]:
+        m.intake(pocket)
+    m._mark(p[4], "user")
+    open_at(twin, m, "CARRY", True)
+    with pytest.raises(Stop):
+        m.transfer(p[3], 23)
+    twin.pockets[p[0]].stack.pop()
+    twin.pockets[p[1]].stack.append(twin.pockets[p[0]].stack.pop())
+    twin.pockets[p[2]].lodged.append(twin.pockets[p[2]].stack.pop())
+    close(twin, m)
+    went, _ = owed_touches(twin, m)
+    done = m.cover_answered("cards_touched")
+    assert done["dst"] == 23 and m.state == "IDLE" and went == [p[0], p[1], p[2], 23]
+    why = dict(m.db.execute("SELECT pocket_id, cause FROM pocket_state WHERE state = 'suspect'"))
+    assert why == {p[0]: "height_mismatch", p[1]: "height_mismatch", p[2]: "jam", p[4]: "user"}
+
+
+@pytest.mark.parametrize("journal", [False, True])
+def test_the_service_started_with_a_cover_off_waits_for_it_and_sends_nothing(journal):
+    twin, m = filed(["a", "b"])
+    if journal:
+        cut_at(m, twin, "carrying", "corridor")
+        with pytest.raises(PowerCut):
+            m.transfer(A, B)
+    twin.open_cover()
+    log = sent_with(twin)
+    m2 = Machine(twin, m.db)
+    assert m2.trace == [("BOOT", "cover_open_at_start", "BOOT")] and log == [] and m2.covers() == {"closed": False, "opened_at": None}
+    with pytest.raises(Stop):
+        m2.intake(A)
+    m2.cover_opened()                                             # the edge arriving late changes nothing
+    assert m2.state == "BOOT" and log == []
+    close(twin, m2)
+    assert m2.state == ("LOOSE" if journal else "IDLE") and m2.wall_known and m2.touched is None
+    assert catalog.diff(twin, m2.db) == {}
+
+
+def test_a_service_restart_in_cover_with_the_card_held_finishes_the_move_and_owes_no_touches():
+    """Only the service restarts: the firmware still holds the card. `COVER` is not kept; the loop is read again."""
+    twin, m = filed(["a", "b"])
+    open_at(twin, m, "CARRY", True)
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "BOOT" and len(twin.held) == 1
+    close(twin, m2)
+    assert m2.state == "IDLE" and twin.printings() == {A: ["a"], B: ["b"]} and catalog.diff(twin, m2.db) == {}
+    assert not any(s[1] == "cover_touches" for s in m2.trace)
+
+
+def test_a_loop_a_stopped_firmware_reports_is_not_believed():
+    """A firmware that has shut down answers with the button as it was. Believed, a service started then would wait for a
+    cover that is already on. It restarts the firmware first (nothing moves) and lets `HOME` say whether one is off."""
+    twin, m = setup(["a"])
+    twin.shutdown()
+    twin.open_cover()
+    assert m.covers()["closed"] is None
+    m2 = Machine(twin, m.db)
+    assert twin.state == "ready" and m2.trace == [("BOOT", "cover_open_at_start", "BOOT")]
+    close(twin, m2)
+    assert m2.state == "IDLE" and m2.wall_known
+
+
+def test_a_loop_that_cannot_be_read_at_start_is_link_lost_and_refuses_no_answer():
+    twin, m = filed(["a", "b"])
+    f = Fails(m)
+    f.fail("cover_open", TimeoutError("no answer"))
+    assert m.covers() == {"closed": None, "opened_at": None}
+    m.state = "BOOT"
+    m._begin()
+    assert m.trace[-1] == ("BOOT", "link_lost", "FAULT") and m.fault == "link_lost"
+    m.fault_cleared()                                             # the answer is taken; recovery finds the link still down
+    assert m.trace[-1] == ("RECOVER", "link_lost", "FAULT")
+    f.clear()
+    m.fault_cleared()
+    assert m.state == "IDLE" and m.wall_known
+    f.fail("cover_open", asyncio.CancelledError())
+    with pytest.raises(asyncio.CancelledError):
+        m.covers()
+    with pytest.raises(asyncio.CancelledError):
+        m.calibrate_wall()
+    assert m.state == "IDLE"                                      # nothing had been sent
+
+
+def test_a_cover_opened_in_a_recovery_no_job_runs_waits_for_the_loop_alone():
+    """`fault_cleared` finishes a move with nobody's job running: no item and no touches; the loop closing is enough."""
+    twin, m = held_in_fault()[:2]
+    open_at(twin, m, "CARRY", False)
+    assert m.fault_cleared() is None
+    assert m.trace[-1] == ("RECOVER", "cover_open", "COVER") and m.cover_item is None and len(twin.held) == 1
+    with pytest.raises(Stop):
+        m.cover_answered("nothing_moved")
+    close(twin, m)
+    assert m.state == "IDLE" and not twin.held and catalog.diff(twin, m.db) == {}
+    assert ("COVER", "cover_closed_answered", "RECOVER") in m.trace and not any(s[1] == "cover_touches" for s in m.trace)
+
+
+def test_a_cover_opened_and_closed_in_a_recovery_no_job_runs_homes_and_goes_on():
+    """The loop is closed again by the time recovery's next command is refused: nothing would ever close it a second
+    time, so there is nothing to wait for."""
+    twin, m = held_in_fault()[:2]
+    real_go = m._go
+    def go(state, signal):
+        real_go(state, signal)
+        if state == "TO_DST":
+            m._go = real_go
+            twin.open_cover(), m.cover_opened(), twin.close_cover(), m.cover_closed()
+    m._go = go
+    m.fault_cleared()
+    assert m.state == "IDLE" and not twin.held and not fell(twin) and catalog.diff(twin, m.db) == {}
+    assert not any("COVER" in s for s in m.trace)
+
+
+def test_a_cover_lifted_because_a_prompt_asked_costs_no_touches_and_the_answer_waits_for_it():
+    twin, m = filed(["a", "b", "c"])
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    twin.open_cover(), m.cover_opened()
+    assert m.trace[-1] == ("JAMMED", "cover_opened_asked", "JAMMED")
+    twin.clear_jam(B, "top")
+    with pytest.raises(Stop) as stop:
+        m.jam_cleared("top")
+    assert stop.value.kind == "cover_open" and m.state == "JAMMED" and m._inflight()
+    close(twin, m)
+    m.jam_cleared("top")
+    assert m.state == "IDLE" and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+    shutdown_at(m, twin, "carrying")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    assert m.state == "LOOSE"
+    twin.open_cover(), m.cover_opened()
+    assert m.trace[-1] == ("LOOSE", "cover_opened_asked", "LOOSE")
+    with pytest.raises(Stop) as stop:
+        m.loose_resolved()
+    assert stop.value.kind == "cover_open" and m.state == "LOOSE" and m._inflight()
+    m._need_cover_closed = lambda: None                           # lifted again between the read and the `HOME`
+    with pytest.raises(Stop) as stop:
+        m.loose_resolved()
+    assert stop.value.kind == "cover_open" and m.state == "LOOSE" and m._inflight()
+    del m._need_cover_closed
+    close(twin, m)
+    m.loose_resolved()
+    assert m.state == "IDLE" and m._inflight() is None and not any(s[1] == "cover_touches" for s in m.trace)
+
+
+@pytest.mark.parametrize("cause", ["link_lost", "cancelled"])
+def test_a_fault_is_not_cleared_with_a_cover_off(cause):
+    """`fault_cleared` is refused until the loop closes, except after `cancelled`, where nobody was sent to the machine: that
+    answer is taken and recovery waits for the loop by itself."""
+    twin, m = held_in_fault()[:2]
+    m.fault = cause
+    twin.open_cover(), m.cover_opened()
+    assert m.trace[-1] == ("FAULT", "cover_opened_asked", "FAULT")
+    if cause == "cancelled":
+        assert m.fault_cleared() is None and m.state == "COVER" and m.cover_item is None
+        close(twin, m)
+    else:
+        with pytest.raises(Stop) as stop:
+            m.fault_cleared()
+        assert stop.value.kind == "cover_open" and m.state == "FAULT" and m.fault == cause
+        close(twin, m)
+        m.fault_cleared()
+    assert m.state == "IDLE" and not twin.held and not fell(twin) and catalog.diff(twin, m.db) == {}
+
+
+def test_a_cover_opened_between_jobs_costs_a_count_and_refuses_every_job_until_it_closes():
+    twin, m = filed(["a", "b"])
+    twin.open_cover(), m.cover_opened()
+    assert m.trace[-1] == ("IDLE", "cover_opened", "IDLE") and m.covers()["closed"] is False and m.covers()["opened_at"]
+    log = sent_with(twin)
+    jobs = [lambda: m.transfer(A, B), lambda: m.intake(A), lambda: m.reverify(A), lambda: m.retrieve(m._top(A) - 1),
+            lambda: m.check_columns(), lambda: m.calibrate_wall(), lambda: m.add_column()]
+    for job in jobs:
+        with pytest.raises(Stop) as stop:
+            job()
+        assert stop.value.kind == "cover_open" and m.state == "IDLE" and log == []
+    assert ("IDLE", "refused_cover", "IDLE") in m.trace
+    assert close(twin, m)["event"] == "same" and m.wall_known and m.covers() == {"closed": True, "opened_at": None}
+    m.tray_opened(OUTPUT)
+    twin.open_cover(), m.cover_opened()
+    assert m.trace[-1] == ("TRAY_OPEN", "cover_opened", "TRAY_OPEN")
+    close(twin, m)
+    m.tray_closed(OUTPUT)
+    m.transfer(A, B)                                              # counts first: the loop closed with a tray out
+    assert catalog.diff(twin, m.db) == {} and not any(s[1] == "cover_touches" for s in m.trace)
+
+
+@pytest.mark.parametrize("job", [False, True])
+def test_a_cover_opened_during_the_count_waits_and_counts_again(job):
+    """`MEASURE_WALL` is the one command that reads the loop while it runs (ICD-03 section 1): the search stops where it
+    is. That is a cover off, not a wall that cannot be counted (`wall_count`)."""
+    twin, m, w, feed = by_column(3, ["a", "b"])
+    m.intake(FAR)
+    twin.firmware_restart()
+    twin.open_cover(during="measure_wall")
+    if job:
+        with pytest.raises(Stop) as stop:
+            m.transfer(FAR, FAR2)
+        assert stop.value.kind == "cover_open"
+    else:
+        assert m.count_wall() is None
+    assert m.trace[-2:] == [("WALL", "motion_error", "RECOVER"), ("RECOVER", "cover_open", "COVER")] and bool(m.cover_item) == job
+    close(twin, m)
+    if job:
+        m.cover_answered("nothing_moved")
+    assert m.state == "IDLE" and m.wall_known and twin.wall_columns == 3 and m.fault is None
+    m.transfer(FAR, FAR2)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_cover_off_for_a_moment_between_the_home_and_the_count_is_not_a_wall_that_cannot_be_counted():
+    """`MEASURE_WALL` is refused `E_NOT_HOMED`: the head's place is lost, the wall is not. `HOME`, and the next cycle counts."""
+    twin, m = filed(["a", "b"])
+    twin.firmware_restart()
+    home = twin.home
+    def then_lifted():
+        twin.home = home
+        home(), twin.open_cover(), twin.close_cover()
+    twin.home = then_lifted
+    assert m.count_wall() is None and m.fault is None
+    assert m.trace[-2:] == [("WALL", "motion_error", "RECOVER"), ("RECOVER", "nothing_in_flight", "IDLE")]
+    m.transfer(A, B)
+    assert m.wall_known and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("command", ["home", "cal_touch"])
+def test_a_cover_opened_during_a_calibration_waits_and_the_calibration_is_asked_for_again(command):
+    twin, m, w, feed = by_column(2)
+    m.must_home = True
+    real = getattr(twin, command)
+    def opened(*args, **kwargs):
+        setattr(twin, command, real)
+        twin.open_cover()
+        return real(*args, **kwargs)
+    setattr(twin, command, opened)
+    assert m.calibrate_wall() is None and m.state == "COVER" and m.cover_item
+    close(twin, m)
+    m.cover_answered("nothing_moved")
+    assert m.state == "IDLE" and m.calibrate_wall() is not None
+
+
+def test_a_check_after_an_idle_restart_with_the_cover_lifted_under_its_home_waits():
+    twin, m, w, feed = by_column(3)
+    twin.firmware_restart()
+    real = twin.home
+    def home():
+        twin.home = real
+        twin.open_cover()
+        return real()
+    twin.home = home
+    m.check_columns()
+    assert m.state == "COVER"
+    close(twin, m)
+    m.cover_answered("nothing_moved")
+    assert m.state == "IDLE" and m.check_columns() == []
+
+
+def test_a_cover_opened_again_as_it_closes_waits_again():
+    """`cover_closed` counts; the loop opens again before its `HOME`. Then a new column's check meets the same."""
+    twin, m, w, feed = by_column(2)
+    m.cover_opened()                                              # the edges only: the loop reads open when `HOME` is sent
+    twin.open_cover()
+    assert m.cover_closed() is None and m.trace[-1] == ("RECOVER", "cover_open", "COVER") and m.cover_item is None
+    close(twin, m)
+    assert m.state == "IDLE" and m.wall_known
+    m.add_column(), m.cover_opened()
+    twin.add_column()
+    m._count_wall_real, m._count_wall = m._count_wall, lambda job_id=None: (m._count_wall_real(job_id), twin.open_cover())
+    m.cover_closed()                                              # counted, and lifted again before the check starts
+    assert m.state == "IDLE" and wall.states(m.db)[2] == "uncalibrated"
+    m._count_wall = m._count_wall_real
+    close(twin, m)
+    assert m.state == "IDLE" and wall.states(m.db)[2] == "ready"
+
+
+@pytest.mark.parametrize("where", ["COVER", "BOOT"])
+def test_stop_now_while_waiting_for_a_cover_is_fault_stopped(where):
+    twin, m = filed(["a", "b"])
+    open_at(twin, m, "CARRY", True)
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    if where == "BOOT":
+        m = Machine(twin, m.db)
+    m.stop()
+    assert m.trace[-1] == (where, "stopped", "FAULT") and m.cover_item is None and not twin.held
+    close(twin, m)
+    assert m.state == "FAULT"                                     # the loop closing restarts nothing
+    m.fault_cleared()
+    settle(twin, m)
+    assert m.state == "IDLE" and m.wall_known
+
+
+def test_a_cover_opened_under_a_job_s_last_command_owes_the_touches_and_asks_nothing():
+    """The loop opens as the last card is let go: no command is left to refuse and no cycle to pause. The touches come
+    before the next cycle, whichever job asks for it."""
+    twin, m = filed(["a", "b", "c"])
+    lift, n = twin.lift, []
+    def last():
+        lift()
+        n.append(1)
+        if len(n) == 2:
+            twin.open_cover(), m.cover_opened()
+    twin.lift = last
+    m.transfer(A, B)
+    assert m.state == "IDLE" and m.touched == set() and not m.cover_event
+    twin.lift = lift
+    close(twin, m)
+    m.transfer(A, B)
+    assert ("IDLE", "cover_touches", "WALL") in m.trace and m.touched is None and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("fails", ["refused", "home", "count", "cover"])
+def test_touches_cut_short_stay_owed_and_are_finished_before_the_next_cycle(fails):
+    twin, m, w, feed = by_column(3, ["a", "b", "c", "d"])
+    m.intake(A), m.intake(B), m.intake(C), m.intake(FAR)
+    m._owe_touches()
+    if fails == "home":
+        m.must_home = True
+        twin.fail_next("home", HOME_NO_TRIGGER)
+        twin.firmware_restart()
+    elif fails == "count":
+        twin.firmware_restart()
+        twin.wall_closed = False
+    else:
+        real, n = twin.goto_pocket, []
+        def goto(pocket):
+            n.append(pocket)
+            if len(n) == 2:
+                twin.goto_pocket = real
+                if fails == "cover":
+                    twin.open_cover()
+                else:
+                    raise MotionError("E_NOT_AT_POCKET")
+            return real(pocket)
+        twin.goto_pocket = goto
+    with m.job():
+        m._cover_touches()
+    state = {"refused": "IDLE", "home": "FAULT", "count": "FAULT", "cover": "COVER"}[fails]
+    assert m.state == state and m.touched == ({A} if fails == "refused" else set())
+    twin.wall_closed = True
+    if fails == "cover":
+        close(twin, m)
+        m.cover_answered("nothing_moved")
+    elif state == "FAULT":
+        m.fault_cleared()
+    log = sent_with(twin)
+    m.transfer(A, B)
+    visits = [p for c, p in log if c == "goto_pocket"]
+    assert visits == {"refused": [B, C, FAR], "cover": []}.get(fails, [A, B, C, FAR]) + [A, B] and m.touched is None
+    assert m.state == "IDLE" and catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_next_cycle_whose_owed_touches_fail_does_not_start():
+    twin, m = filed(["a", "b"])
+    m._owe_touches()
+    twin.fail_next("goto_pocket", LOST_COMMS)
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "fault" and m.fault == "shutdown" and m._inflight() is None
+
+
+def test_a_card_set_down_for_the_count_stays_on_scratch_when_the_touches_doubt_where_it_was_going():
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR), m.intake(FAR2)
+    open_at(twin, m, "CARRY", True)
+    with pytest.raises(Stop):
+        m.transfer(FAR, FAR2)
+    taken = twin.pockets[FAR2].stack.pop()                        # by the person at the open cover
+    close(twin, m)
+    with pytest.raises(Stop) as stop:
+        m.cover_answered("cards_touched")
+    assert (stop.value.kind, stop.value.pocket) == ("suspect", FAR2) and m.state == "IDLE" and m.suspect == {FAR2}
+    assert twin.printings()[m.scratch[0]] == ["b"] and m._count(m.scratch[0]) == 1 and taken.printing == "c"
+    assert m._inflight() is None and m.touched is None
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_covers_lifted_at_random_drop_nothing_and_lose_nothing(seed):
+    """The loop opens at random commands of random jobs, told or not, closed at once or left open; nobody moves a card. After
+    every answer the catalog is the machine, nothing has fallen, no pocket is doubted, and no `FAULT` was ever seen.
+
+    Not right after the touch that sets a card down: `RELEASE` still works with a cover off, and lays the card on the pile
+    the head rests on, but the twin forgets where the head is when the loop opens and drops it in no pocket (sim, proposed
+    in finding T-0298)."""
+    import random
+    rng = random.Random(seed)
+    twin, m, w, feed = by_column(4, [f"c{i}" for i in range(12)])
+    pockets = [A, B, FAR, FAR2, LOW, 43]
+    for i in range(12):
+        m.intake(pockets[i % 6])
+    opened = []
+    for name in ("home", "goto_pocket", "goto_station", "touch", "lift", "grip", "release", "measure_wall"):
+        real = getattr(twin, name)
+        def call(*args, _real=real, _name=name, **kwargs):
+            out = _real(*args, **kwargs)
+            if not twin.cover_open and rng.random() < 0.04 and not (_name == "touch" and twin.held):
+                told, stays = rng.random() < 0.7, rng.random() < 0.6
+                opened.append((told, stays))
+                twin.open_cover()
+                if told:
+                    m.cover_opened()
+                if not stays:
+                    twin.close_cover()
+                    if told:
+                        m.must_home = True                        # the event's own work waits until this call returns
+            return out
+        setattr(twin, name, call)
+    for _ in range(40):
+        if not any(m._count(p) for p in pockets):                 # every card has been retrieved
+            break
+        src = rng.choice([p for p in pockets if m._count(p)])
+        try:
+            if rng.random() < 0.2:
+                m.retrieve(rng.choice(m._cards(src)))
+            else:
+                m.transfer(src, rng.choice([p for p in pockets if p != src]))
+        except Stop as stop:
+            assert stop.kind in ("cover_open", "fault", "empty", "busy"), stop
+        for _ in range(200):
+            if m.state == "IDLE" and not twin.cover_open:
+                break
+            twin.close_cover()
+            m.cover_closed()
+            if m.state == "COVER" and m.cover_item:
+                try:
+                    m.cover_answered("nothing_moved")
+                except Stop as stop:
+                    assert stop.kind in ("cover_open", "fault"), stop   # `fault`: refused on the way on from scratch
+        assert m.state == "IDLE" and catalog.diff(twin, m.db) == {} and m._inflight() is None and not twin.held, m.trace[-8:]
+        assert not fell(twin) and not twin.lost and m.suspect == set() and not any(s[2] == "FAULT" for s in m.trace)
+    assert len(opened) >= 5
+
+
+# ---- a catalog made before a check cause was added (ICD-05 3.6; T-0298) ----------------------------------------------
+
+def test_a_catalog_made_before_reverify_stopped_opens_keeps_its_log_and_can_be_marked():
+    """`CREATE TABLE IF NOT EXISTS` changes no `CHECK`: in a catalog from before T-0291 the mark of a stopped re-verify
+    was refused by SQLite, inside start-up too. The service rebuilds the table as it opens the catalog."""
+    import sqlite3
+    twin, m = filed(["a", "b"])
+    ddl = catalog._block("sql")
+    old = sqlite3.connect(":memory:")
+    old.execute("PRAGMA foreign_keys = ON")
+    old.executescript(ddl.replace(",'reverify_stopped'", ""))
+    assert "reverify_stopped" not in old.execute("SELECT sql FROM sqlite_master WHERE name = 'pocket_check_log'").fetchone()[0]
+    for table in ("pocket", "card", "printing", "move_log", "ident_log", "ident_candidate", "column_log"):
+        rows = m.db.execute(f"SELECT * FROM {table}").fetchall()
+        if rows:
+            old.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * len(rows[0]))})", rows)
+    log = [(3, "t0", A, "suspect", "jam", "7"), (4, "t1", A, "verified", "user", None), (9, "t2", B, "suspect", "pick_failed", None)]
+    old.executemany("INSERT INTO pocket_check_log VALUES (?, ?, ?, ?, ?, ?)", log)
+    old.executescript(pickplace.SERVICE_DDL)
+    old.execute("INSERT INTO service_reverify VALUES (1, ?, ?, ?, NULL, 't3')", (C, A, S2))    # stopped when the power went
+    old.commit()
+    with pytest.raises(sqlite3.IntegrityError):
+        old.execute("INSERT INTO pocket_check_log (ts, pocket_id, event, cause) VALUES ('t', ?, 'suspect', 'reverify_stopped')", (A,))
+    old.rollback()
+
+    m2 = Machine(twin, old)                                       # start-up itself makes the mark
+    assert m2.state == "IDLE" and m2.suspect == {A, B}
+    assert old.execute("SELECT * FROM pocket_check_log WHERE seq < 10").fetchall() == log
+    assert old.execute("SELECT seq, pocket_id, cause FROM pocket_check_log WHERE seq > 9").fetchall() == [(10, A, "reverify_stopped")]
+    shape = lambda db: sorted((t, n, re.sub(r'[\s"]+', " ", s or "")) for t, n, s in db.execute(
+        "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"))
+    assert shape(old) == shape(m.db)                              # views, index and append-only triggers as in a new catalog
+    for sql in ("DELETE FROM pocket_check_log", "UPDATE pocket_check_log SET ts = 'x'"):
+        with pytest.raises(sqlite3.IntegrityError):
+            old.execute(sql)
+        old.rollback()
+    assert old.execute("PRAGMA foreign_key_check").fetchall() == [] and old.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+    before = old.total_changes
+    m2._migrate()
+    assert old.total_changes == before                            # once is enough
 
 
 # ---- the document and the model say the same thing ----------------------------------------------------------
