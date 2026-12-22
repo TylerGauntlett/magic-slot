@@ -3,7 +3,7 @@ id: T-0298
 title: Build the cover loop of STATE_MACHINE section 12 into the service, with the right cause when a cover stays open in mid-carry
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0291]
