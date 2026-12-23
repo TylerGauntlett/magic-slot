@@ -111,7 +111,7 @@ def test_retrieve_a_decklist(columns, faults, record_time):
     picks = [world.card_of(p) for p in deck]                             # the app resolves each line to a copy
     places = [db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (c,)).fetchone() for c in picks]
     uids = [uid_of(world, p, q) for p, q in places]
-    snap = Snapshot(world)
+    snap, doubles = Snapshot(world), world.events("double")
     for card_id in picks:
         world.retrieve(card_id)
     delivered = Counter(c.printing for c in world.twin.pockets[world.m.output].stack) == Counter(deck)
@@ -122,7 +122,8 @@ def test_retrieve_a_decklist(columns, faults, record_time):
     settled(world)                                                      # the catalog is right, whatever was delivered
     got = world.person.empty_tray(world.m.output)
     assert Counter(got) == Counter(deck)                                # exactly the list, doubles or not (T-0174)
-    assert len(snap.service_moves()) >= snap.t0019_moves(uids)          # T-0019 groups a pocket's cards; the job does not
+    # T-0019 groups a pocket's cards; the job does not. A double carries two cards in one logged move (T-0346)
+    assert len(snap.service_moves()) + world.events("double") - doubles >= snap.t0019_moves(uids)
 
 
 # ---- 4. double picks --------------------------------------------------------------------------------------------
@@ -210,7 +211,7 @@ def test_firmware_shutdown_mid_move_during_a_retrieval(columns, when):
     # the first back to the source (a restore; nothing else is carried there during the job)
     shot = shutdown_in_transit(world, to={"dig": None, "deliver": world.m.output, "restore": pocket}[when])
     world.retrieve(card_id)
-    assert shot["fired"] and world.events("power_loss") == 1 and len(world.twin.lost) == 1
+    assert shot["fired"] and world.events("power_loss") == 1 and world.twin.lost == shot["held"]
     assert world.person.asked.get("loose") == 1 and world.twin.homed   # HOME ran before anything else moved
     v = world.verdict()
     assert v.ok and v.lost is None                                      # the dropped card is in ICD-05's `missing` view
