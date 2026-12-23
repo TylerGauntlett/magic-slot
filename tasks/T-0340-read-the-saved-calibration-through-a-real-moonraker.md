@@ -3,13 +3,13 @@ id: T-0340
 title: Read the firmware's saved calibration through a real Moonraker, and say what a damaged variables file does
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0323]
 needs: none
 outputs: [release/firmware/test-install.sh, lanes/fw/calibration_sim.py, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0340.md]
-claimed_by:
+claimed_by: R-20261223-0319-worker-T-0340
 ---
 
 ## Goal
