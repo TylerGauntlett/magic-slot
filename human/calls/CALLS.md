@@ -1604,3 +1604,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1580** | Both card data and camera calibration missing (T-0324) | Says "no card data" first; the camera can still be calibrated meanwhile | Ask for the calibration first, or refuse it too | One line in `Machine._cannot_read` |
 | **C-1581** | A new index put on the Pi by the install (T-0324) | Used after the service restarts | Watch the folder and reload by itself | A few lines once the server exists |
 | **C-1582** | Help link with no guide installed (T-0324) | An error the app shows as a sentence | A small built-in help page | One page; no contract change |
+| **C-1583** | Which screw (T-0328) | M2 × 5 socket head, 36 spare in the pack, head in a 1 mm counterbore | M3 × 8 thread-forming as mech suggested: also on the list, but its head stands 2.9 mm behind the posts, the machine's rearmost line | Five constants, one reprint of `bin_tower_top` |
+| **C-1584** | How the play is taken out (T-0328) | A screw set once by hand | A paper or plastic shim slid behind the rail: no print change, but it can fall out and comes in steps; or a printed spring, which gives under the push | One reprint |
+| **C-1585** | The front web's 0.5 mm (T-0328) | Kept: nothing pushes the rail forward | A second screw in front | One hole |
+| **C-1586** | How it is set (T-0328) | Paper strip, then a quarter turn, the mast leaning the rail back | A feeler gauge, more exact, one more tool | One guide step |
+| **C-1587** | The screw in the 3D picture (T-0328) | Not drawn, as the machine's other small screws | A bought-part model for it | One small model |

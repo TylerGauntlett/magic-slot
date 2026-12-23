@@ -99,11 +99,12 @@ def test_the_drawn_gaps_are_the_ones_the_pull_model_checks():
     mp.main()                                                     # raises if a pair holds less than its cover needs
 
 
-def test_the_top_rail_stands_on_the_tower_socket_and_the_frames_ribs_and_the_checks_fail_when_broken(wall):
+def test_the_top_rail_stands_on_the_tower_socket_and_the_frames_ribs_and_the_checks_fail_when_broken(wall, monkeypatch):
     """T-0252 (ADR-0027 section 2), replacing T-0147's two-socket test: the top rail is cut 543 + 216 mm like the track
     rail; the tower socket carries its tower end against the stop and stands SOCKET_Y_PLAY off it across; the cap carries
     no socket; every joint frame's rib is in the slot of both pieces at a seam, with no play across. Each check fails
-    with a plant: a socket put back in the cap, the pad moved onto the rail, a frame without its rib, a rib cut short."""
+    with a plant: a socket put back in the cap, the pad moved onto the rail, no hole for the
+    pad screw or one too short or too long (T-0328), a frame without its rib, a rib cut short."""
     at = {t: s for t, _, s in wall}
     kind = {t: B.SAME_KIND.get(p, p) for t, p, _ in wall}
     top, track = B.top_rail_body(), B.track_rail_body()
@@ -125,6 +126,24 @@ def test_the_top_rail_stands_on_the_tower_socket_and_the_frames_ribs_and_the_che
     planted["tower1"] = at["tower1"] + B.box(x_in, x_in + B.END_SEAT_L, B.GUIDE_Y + B.RAIL / 2, B.Y_BACK, lv + 80, lv + 98)
     with pytest.raises(AssertionError, match="rear pad is not 0.5 mm off"):
         B._top_rail_checks(planted, kind, top)
+    # T-0328: the pad screw, set to touch the rail anywhere in that play
+    assert out["pad_screw_at_mm"] == (-91.0, 183.4) and out["pad_screw_head_y_mm"][1] <= B.FRAME_Y1
+    planted = dict(at)                                                          # no hole: nothing to set
+    planted["tower1"] = at["tower1"] + B.box(-95.0, -87.0, B.RAIL_BACK + B.SOCKET_Y_PLAY, B.Y_BACK + B.SHELL, 180.5, 186.0)
+    with pytest.raises(AssertionError, match="no tapped hole for the pad screw"):
+        B._top_rail_checks(planted, kind, top)
+    with monkeypatch.context() as m:                                            # 1 mm shorter: home before it meets the rail
+        m.setattr(B, "PAD_SCREW_L", 4.0)
+        with pytest.raises(AssertionError, match="head is home before its tip meets"):
+            B._pad_screw_checks(at, "tower1", top)
+    with monkeypatch.context() as m:                                            # as long as the M3 x 8 already on the list
+        m.setattr(B, "PAD_SCREW_L", 8.0)
+        with pytest.raises(AssertionError, match="stands out behind the joint frames' posts"):
+            B._pad_screw_checks(at, "tower1", top)
+    planted = dict(at)                                                          # something behind the machine in the key's way
+    planted["cap1"] = at["cap1"] + B.box(-95.0, -87.0, 270.0, 275.0, 180.0, 190.0)
+    with pytest.raises(AssertionError, match="cannot be driven from straight behind"):
+        B._pad_screw_checks(planted, "tower1", top)
     no_rib = dict(at)
     no_rib["frame1"] = at["frame1"] - B.box(2 * B.W - 20, 2 * B.W + 20, B.GUIDE_Y - 4, B.GUIDE_Y + 4, B.NZ * B.H - 8, B.NZ * B.H - 1e-3)
     with pytest.raises(AssertionError, match="frame1 has no rib"):
