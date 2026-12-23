@@ -3,7 +3,7 @@ id: T-0342
 title: Check delivered cards out of the catalog when the retrieved tray is emptied
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0324, T-0339]
