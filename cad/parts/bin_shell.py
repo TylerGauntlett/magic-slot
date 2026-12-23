@@ -331,6 +331,34 @@ TAB_FIT, TAB_T, TAB_DOWN = 0.2, 3.0, 6.0   # mm the tab's play at the slot's inn
                               # reaches down from the strut: through the 4 mm plate and 2 mm down the lintel's rear wall
                               # [assumed]. Flush with the frame's face at its outer end; its inner edge slopes at 45 degrees,
                               # so the frame prints flat without support under either tab
+# The frame is two pieces (ADR-0027 Amendment 4, T-0332): the post with the rib and the snap (`bin_frame`) stays on the wall and
+# holds the rail; the strut in front of it (`bin_strut`) lifts out while the next column's bins go in, and drops back. They
+# lap in the strut's own thickness, one profile across the whole width, so both print flat without support: the strut's
+# tongue lies on the plate, a ridge under it stands in a groove across the plate. The mast's push pulls the groove's front
+# face back against the ridge: no play backward. Two screws clamp the lap, because the rail hangs 12 mm in front of the
+# post: a loose joint would be a hinge there, and the post would lean forward until the tabs' 1 mm of room is used up
+# (section_check.py, block "T-0332"). z from the strut's underside. All [assumed design value].
+JOINT_Y = 200.0               # mm the front end of the piece that stays: 6 mm behind the bins (y 194) coming down in front of it
+JOINT_LAP = (JOINT_Y, 216.6)  # mm the plate's thinned part; the rail starts at 219
+JOINT_Z = 3.0                 # mm the lap's plane: 3 of plate below, 2 of tongue above
+JOINT_GROOVE = (208.0, 2.2)   # mm the groove's front face, and its floor's z: 0.7 left over the loop's channel
+JOINT_RIDGE = (3.2, 0.7)      # mm the ridge along y, and how deep it stands in the 0.8 mm groove
+JOINT_BACK = 0.0              # mm from the groove's front face to the ridge's: no play backward, the way the mast pushes
+JOINT_FIT = 0.2               # mm room behind the ridge, behind the tongue and in front of the plate, so the strut drops in
+JOINT_SCREWS = ((-6.0, 204.0), (6.0, 204.0))   # (x, y) of two M2 x 5 (F-007) from above: heads on the tongue, tips level with z 0
+JOINT_SCREW_L, JOINT_HOLE = 5.0, 2.4           # mm; their holes through the tongue. They cut their thread in the plate (TAP_M2)
+# The frame's snap (T-0332): two legs in the top rail's slot, rooted high in the strut's thickness (a pocket round them) so
+# that they are long enough to bend. A leg goes inward by SNAP_REACH - RAIL_SLOT / 2 to pass the slot's lips.
+PLA_YIELD_STRAIN = 2.9        # % printed flat, bent in the layers' plane [verified: https://cdn.shopify.com/s/files/1/1745/6181/files/PRUSA_PLA_TechSheet_ENG.pdf,
+                              # 2026-12-22, Prusament PLA; the page's table extracts badly, so a tentative reading]
+SNAP_STRAIN_MAX = 0.6 * PLA_YIELD_STRAIN   # 1.74 %: 60 % of yield, the snap-fit guide's figure for repeated use; 70 % for one use
+                              # [verified: https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf, 2026-12-22]
+SNAP_T = 0.9                  # mm a leg's thickness: two lines of a 0.4 nozzle
+SNAP_ROOT = 4.0               # mm its root above the rail's top face, in the 5 mm strut
+SNAP_SHELF = RAIL_LIP + 0.2   # 2.0: the barb's flat shelf below the rail's top face, 0.2 under the lips
+SNAP_REACH = 3.4              # mm the barb's half width: 0.4 a side past a 6.0 slot's lips, 0.25 past a 6.3 slot's
+SNAP_X = (-3.0, 5.0)          # mm the shelf along the rail, from the seam: under the lips of both rail ends
+SNAP_ROOM = 0.4               # mm clear round the legs along x
 COVER_X = (FRAME_HALF + COVER_SEAM, W - FRAME_HALF - COVER_SEAM)   # 10.2 to 205.8: a lid or back cover between two frames
 FIRST_X0 = {"lid": 0.0, "back": COVER_SEAM}   # the starter's first column has no frame at the tower: its covers start here
 
@@ -557,7 +585,7 @@ def _rail_x0():
 def top_rail_pieces(nx=None):
     """The top guide rail as ADR-0027 cuts it (T-0252): (x0, x1) of each piece, the same cuts as the track rail's. The
     starter's runs from the tower socket's stop to the right face of its second column (543 mm); each add-on's is its
-    column's width (216 mm), flush with its faces. Each seam is held from above by the joint frame's rib (`frame_rib()`)."""
+    column's width (216 mm), flush with its faces. Each seam is held from above by the joint frame's rib (`frame_wedges()`)."""
     nx = P.BLOCKS_WIDE if nx is None else nx
     return [(_rail_x0(), 2 * W)] + [(c * W, (c + 1) * W) for c in range(2, nx)]
 
@@ -1030,54 +1058,103 @@ def _tab(side):
 
 
 def build_frame():
-    """The joint frame (ADR-0027 section 2 and Amendment 1, T-0251), modelled as it sits: the seam at x = 0, the strut's
-    underside (the lids' plane, z 200) at z = 0, y as the wall.
+    """The joint frame's piece that stays on the wall (P-031; ADR-0027 section 2 and Amendment 4, T-0251, T-0332), modelled
+    as it sits: the seam at x = 0, the strut's underside (the lids' plane, z 200) at z = 0, y as the wall.
 
-    Strut: FRAME_HALF either side of the seam, LID_T thick, from FRAME_Y0 to the back of the post; it lies on the two top
-    bins' fronts and on the top guide rail. Post: POST_T deep in the back covers' plane, standing on the two bases' rear
-    walls. Hook: a tab under the strut's front end at each side of the seam, down through the slot in each top bin's
-    lintel plate (SLOT_X, SLOT_Y); the mast's backward push pulls the strut back, and the tabs bear on the slots' rear
-    faces (y 14.4), which are the hollow lintel's rear wall. Over the cap the right tab hangs free in the cap's room,
-    in front of the beam tip (ADR-0027: the same piece at every joint). Holds no magnet: it is not a cover.
+    Post: POST_T deep in the back covers' plane, standing on the two bases' rear walls. From its head a plate as thick as
+    the lids runs forward over the top guide rail to JOINT_Y, FRAME_HALF either side of the seam; under it the rib and the
+    snap that hold the rail (`frame_wedges()`, `frame_snap()`), its front end is the lap `build_strut()` is
+    screwed onto. Holds no magnet: it is not a cover.
     """
-    f = box(-FRAME_HALF, FRAME_HALF, FRAME_Y0, FRAME_Y1, 0, LID_T)
+    f = box(-FRAME_HALF, FRAME_HALF, JOINT_Y, FRAME_Y1, 0, LID_T)
     f += box(-FRAME_HALF, FRAME_HALF, Y_BACK, FRAME_Y1, -NZ * H, 0)
-    for side in (-1, 1):
-        f += _tab(side)
-    for part in frame_rib():
+    g0, g1 = JOINT_GROOVE
+    f -= box(-FRAME_HALF - 1, FRAME_HALF + 1, JOINT_LAP[0] - 1, JOINT_LAP[1], JOINT_Z, LID_T + 1)
+    f -= box(-FRAME_HALF - 1, FRAME_HALF + 1, g0, g0 + JOINT_BACK + JOINT_RIDGE[0] + JOINT_FIT, g1, JOINT_Z + 1)
+    for x, y in JOINT_SCREWS:
+        f -= _cyl_z(x, y, -0.01, JOINT_Z + 0.01, TAP_M2 / 2)
+    for part in frame_wedges():
         f += part
-    for side in (-1, 1):                                                     # the Z home line under the strut (T-0253)
-        f -= lead_in(side * FRAME_HALF, -side, 0.0, ZH_LEAD)
+    pocket, legs = frame_snap()
+    f -= pocket
+    for leg in legs:
+        f += leg
     for cut in frame_channels():
         f -= cut
     return f
 
 
+def build_strut():
+    """The joint frame's front piece (P-033; ADR-0027 Amendment 4, T-0332), in the same frame as `build_frame()`.
+
+    It lies on the two top bins' fronts and on the post's plate, two screws through the lap. Hook: a tab under its front end at each side of the seam,
+    down through the slot in each top bin's lintel plate (SLOT_X, SLOT_Y); the mast's backward push, which reaches it
+    through the groove's face on its ridge, pulls it back, and the tabs bear on the slots' rear faces (y 14.4), which are the hollow
+    lintel's rear wall. Over the cap the right tab hangs free in the cap's room, in front of the beam tip (ADR-0027: the
+    same pieces at every joint). With its two screws out it lifts straight up."""
+    y1 = JOINT_GROOVE[0] + JOINT_BACK
+    f = box(-FRAME_HALF, FRAME_HALF, FRAME_Y0, JOINT_LAP[0] - JOINT_FIT, 0, LID_T)
+    f += box(-FRAME_HALF, FRAME_HALF, JOINT_LAP[0] - JOINT_FIT, JOINT_LAP[1] - JOINT_FIT, JOINT_Z, LID_T)
+    f += box(-FRAME_HALF, FRAME_HALF, y1, y1 + JOINT_RIDGE[0], JOINT_Z - JOINT_RIDGE[1], JOINT_Z)
+    for x, y in JOINT_SCREWS:
+        f -= _cyl_z(x, y, JOINT_Z - 0.01, LID_T + 0.01, JOINT_HOLE / 2)
+    for side in (-1, 1):
+        f += _tab(side)
+    for side in (-1, 1):                                                     # the Z home line under the strut (T-0253)
+        f -= lead_in(side * FRAME_HALF, -side, 0.0, ZH_LEAD)
+    return f - box(-CH_W["strut"] / 2, CH_W["strut"] / 2, LID_REED_Y - CH_W["strut"] / 2, JOINT_Y, -0.01, CH_DEEP)
+
+
+def joint_screws():
+    """The strut's two screws in place (frame frame), thread and head: bought (F-007), not drawn in the wall."""
+    return [_cyl_z(x, y, LID_T - JOINT_SCREW_L, LID_T, 1.0) + _cyl_z(x, y, LID_T, LID_T + PAD_HEAD[1], PAD_HEAD[0] / 2) for x, y in JOINT_SCREWS]
+
+
 def frame_channels():
-    """The cover loop's channels in the joint frame (T-0270), frame frame. Both centred on the seam, between the two hook
-    tabs (whose roots start 2.2 mm out): along the strut's underside from over the lintel's channel (y LID_REED_Y) to the
-    post, and down the post's front face (the machine's inside, behind the corridor) its whole height, CH_W["post"] wide
-    (ICD-02's 4.2 mm: three wires at its top). The back reed's two wires leave the post's channel at the rail's centre
-    height and cross the 2 mm to the rail's rear slot in the open. Over the rail the strut's channel is a tunnel above the
-    rib. On the post's back face a channel joined to the inside would be a line of sight into the machine (verify())."""
+    """The cover loop's channels in the piece that stays (T-0270), frame frame; the strut's own runs on in front of it.
+    Both centred on the seam, between the two hook tabs (whose roots start 2.2 mm out): along the underside from over the
+    lintel's channel (y LID_REED_Y) to the post, passing under the joint, and down the post's front face (the machine's
+    inside, behind the corridor) its whole height, CH_W["post"] wide (ICD-02's 4.2 mm: three wires at its top). The back
+    reed's two wires leave the post's channel at the rail's centre height and cross the 2 mm to the rail's rear slot in the
+    open. Over the rail the channel is a tunnel above the rib, through the snap's legs. On the post's back face a channel
+    joined to the inside would be a line of sight into the machine (verify())."""
     ws, wp = CH_W["strut"] / 2, CH_W["post"] / 2
-    strut = box(-ws, ws, LID_REED_Y - ws, Y_BACK + CH_DEEP, -0.01, CH_DEEP)
+    strut = box(-ws, ws, JOINT_Y - 0.01, Y_BACK + CH_DEEP, -0.01, CH_DEEP)
     post = box(-wp, wp, Y_BACK - 0.01, Y_BACK + CH_DEEP, -NZ * H - 0.01, 0.01)
     return [strut, post]
 
 
-def frame_rib():
-    """The rib under the strut's rear end (ADR-0027 section 2, T-0252), frame frame (seam at x = 0, strut underside z = 0):
-    it stands down in the top guide rail's top slot from FRAME_HALF left of the seam to SEAM_TONGUE right of it, so it is
-    in the slot of both rail ends at a seam. Two wedge lengths line the ends up (the slot's lips sit on their flanks: no
-    play across), and between them one snap's legs, straddling the seam, hook under the lips of both ends and hold them
-    up against the lids' weight. The same frame at every column edge: at x 216 the starter's piece runs on under it, and
-    at the last edge the part right of the seam stands in free air in the cap's room."""
-    x0, x1 = -FRAME_HALF, SEAM_TONGUE
-    seat = _rail_seat(x0, x1, GUIDE_Y, 0.0, up=-1)
-    xm = (x0 + x1) / 2
-    wedges = [_wedge(a, b, 0.0, yc=GUIDE_Y, up=-1) for a, b in ((x0, xm - PRONG_L / 2 - 1.0), (xm + PRONG_L / 2 + 1.0, x1))]
-    return wedges + seat[2:]
+def frame_wedges():
+    """The rib under the plate's rear end (ADR-0027 section 2, T-0252), frame frame (seam at x = 0, underside z = 0): it stands
+    down in the top guide rail's top slot from FRAME_HALF left of the seam to SEAM_TONGUE right of it, so it is in the slot of
+    both rail ends at a seam. Two wedge lengths line the ends up (the slot's lips sit on their flanks: no play across), and
+    between them the snap's legs (`frame_snap()`), straddling the seam, hook under the lips of both ends and hold them up
+    against the lids' weight. The same frame at every column edge: at x 216 the starter's piece runs on under it, and at the
+    last edge the part right of the seam stands in free air in the cap's room."""
+    return [_wedge(a, b, 0.0, yc=GUIDE_Y, up=-1) for a, b in
+            ((-FRAME_HALF, SNAP_X[0] - SNAP_SHELF - SNAP_ROOM - 0.1), (SNAP_X[1] + SNAP_ROOM + 0.6, SEAM_TONGUE))]
+
+
+def frame_snap():
+    """(the pocket, [two legs]) of the frame's snap, frame frame (T-0332). The legs hang from SNAP_ROOT up in the plate, so each
+    is SNAP_ROOT + SNAP_SHELF = 6 mm from root to barb. Printed flat on its left face the frame would have to start the legs
+    in mid air: their left edge and the pocket's slope at 45 degrees instead, so both grow out of the plate."""
+    x0, x1, tip = SNAP_X[0], SNAP_X[1], SNAP_SHELF + 2.4
+    edge = lambda z, more=0.0: x0 - SNAP_SHELF - z - more                    # the left edge's x at height z: x0 at the shelf
+    pocket = prism_y(_ccw([(edge(0, SNAP_ROOM), -0.01), (x1 + SNAP_ROOM, -0.01), (x1 + SNAP_ROOM, SNAP_ROOT), (edge(SNAP_ROOT, SNAP_ROOM), SNAP_ROOT)]),
+                     GUIDE_Y - SNAP_REACH, GUIDE_Y + SNAP_REACH)
+    side = prism_y(_ccw([(edge(-tip), -tip), (x1, -tip), (x1, SNAP_ROOT + 0.01), (edge(SNAP_ROOT + 0.01), SNAP_ROOT + 0.01)]), GUIDE_Y - 5, GUIDE_Y + 5)
+    out, inn = SEAT_RIB_W / 2, SEAT_RIB_W / 2 - SNAP_T
+    prof = [(inn, SNAP_ROOT + 0.01), (out, SNAP_ROOT + 0.01), (out, -SNAP_SHELF), (SNAP_REACH, -SNAP_SHELF), (SNAP_REACH, -SNAP_SHELF - 0.6), (inn + 0.5, -tip), (inn, -tip)]
+    return pocket, [prism_x([(GUIDE_Y + s * y, z) for y, z in prof], edge(SNAP_ROOT + 1), x1) & side for s in (-1, 1)]
+
+
+def snap_leg_strain(thick=None, give=None, length=None):
+    """% strain at the root of a frame's snap leg as it passes the narrowest slot's lips: a cantilever of one thickness,
+    1.5 t d / L2. Its width grows toward the root as drawn, which lowers the real figure."""
+    t = SNAP_T if thick is None else thick
+    d = SNAP_REACH - RAIL_SLOT / 2 if give is None else give
+    return 150.0 * t * d / (SNAP_ROOT + SNAP_SHELF if length is None else length) ** 2
 
 
 def frame_x():
@@ -1801,7 +1878,7 @@ def wall_assembly():
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     _, io_col, io_level, _, _ = tray_pockets()[0]
     made = {"bin": build_shell(), "io": build_shell(io=True), "back": build_back(), "lid": build_lid(), "base": build_base(),
-            "back_first": build_back(first=True), "lid_first": build_lid(first=True), "frame": build_frame(),
+            "back_first": build_back(first=True), "lid_first": build_lid(first=True), "frame": build_frame(), "strut": build_strut(),
             "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(), "plug": build_plug(),
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear"),
             "reed_holder": reed_holder_in_place(),
@@ -1828,6 +1905,7 @@ def wall_assembly():
         put(f"lid{c}", "lid_first" if c == 0 else "lid", c * W, 0, nz * H)
         put(f"back{c}", "back_first" if c == 0 else "back", c * W, 0, 0)
         put(f"frame{c}", "frame", (c + 1) * W, 0, nz * H)
+        put(f"strut{c}", "strut", (c + 1) * W, 0, nz * H)                  # the frame's front piece (T-0332)
         for i, x in enumerate(LID_MAG_X):
             put(f"keeper_top{c}{i}", "keeper_top", c * W + x, 0, 0)
         for i, x in enumerate(BACK_MAG_X):
@@ -2281,6 +2359,7 @@ def covers_between_frames(at, kind):
             assert b[0] >= lo - 1e-6 and b[3] <= hi + 1e-6, f"{t} spans x {b[0]:.1f} to {b[3]:.1f}: wider than its column between frames"
             for f in frames:
                 assert _common(at[t], at[f]) < 1e-3, f"{t} runs into {f}"
+                assert _common(at[t], at[f.replace("frame", "strut")]) < 1e-3, f"{t} runs into {f}'s strut"
             out[t] = (round(b[0], 2), round(b[3], 2))
     return out
 
@@ -2290,23 +2369,45 @@ def _frame_checks(at, kind, top_rail, eps=1e-3):
     frames = sorted((t for t in at if kind[t] == "frame"), key=lambda t: _bb(at[t])[0])
     widths = covers_between_frames(at, kind)
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
-    _sz = PIECES["bin_frame"]().bounding_box().size
-    printed = sorted((_sz.X, _sz.Y, _sz.Z))
-    assert printed[-1] <= 250.0 and printed[0] <= FRAME_HALF + SEAM_TONGUE + 1e-6, f"the joint frame does not print flat on the A1: {printed}"
+    printed = {}
+    for name in ("bin_frame", "bin_strut"):
+        _sz = PIECES[name]().bounding_box().size
+        printed[name] = sorted((_sz.X, _sz.Y, _sz.Z))
+        assert printed[name][-1] <= 250.0 and printed[name][0] <= FRAME_HALF + SEAM_TONGUE + 1e-6, f"{name} does not print flat on the A1: {printed[name]}"
     tension = {}
     for c, t in enumerate(frames):
-        f = at[t]
+        f, st = at[t], at[t.replace("frame", "strut")]
+        assert f.is_valid and st.is_valid and len(f.solids()) == len(st.solids()) == 1, f"{t} or its strut is not one solid"
+        # the joint (T-0332): the strut lies on the plate's lap, the groove's front face bears on its ridge the moment the rail
+        # is pushed back, its screws have thread to bite and a head to stand on; it lifts straight out with everything else in
+        # place, and the piece that stays is behind the bins that come down in front of it
+        assert _common(f, st) < eps, f"{t} and its strut do not fit"
+        lap = box(-1e4, 1e4, JOINT_LAP[0], JOINT_LAP[1], -1e4, 1e4)
+        assert _vol(f & lap & Pos(0, 0, -0.01) * st) / 0.01 > 150.0, f"{t}'s strut does not lie on the post's plate"
+        assert _common(Pos(0, 0.01, 0) * f, st) > 0.1, f"{t} has play backward on its strut"
+        assert _common(Pos(0, -JOINT_FIT + 0.01, 0) * f, st) < eps, f"{t}'s strut has no room to drop in"
+        for screw in joint_screws():
+            sc = Pos((c + 1) * W, 0, nz * H) * screw
+            assert _common(sc, f) > 0.8 * math.pi / 4 * (4.0 - TAP_M2 ** 2) * JOINT_Z and _common(sc, st) < eps, f"{t}: a strut's screw has no thread or no hole"
+            assert _common(Pos(0, 0, -0.01) * sc, st) > 0.01 and _bb(sc)[2] >= nz * H - 1e-6, f"{t}: a strut's screw stands under the ceiling or its head on nothing"
+            assert all(_common(sc, at[o]) < eps for o in at if o not in (t, t.replace("frame", "strut")) and _touch(_bb(sc), _bb(at[o]))), f"{t}: a strut's screw meets a cover"
+        for up in (0.1, 1.0, 2.5, 6.0, 12.0):
+            m = Pos(0, 0, up) * st
+            for o, so in at.items():
+                if o != t.replace("frame", "strut") and _touch(_bb(m), _bb(so)):
+                    assert _common(m, so) < eps, f"{o} is in the way of {t}'s strut coming out"
+        assert _bb(f)[1] >= max(_bb(at[o])[4] for o in at if kind[o] in ("bin", "io")) + 1.0, f"{t} stands over the bins: it would have to come off for the next column"
         assert _vol(f & Pos(0, 0, 0.01) * top_rail) > 1e-4, f"{t}'s strut does not lie on the top guide rail"
         below = [f"base{c}", f"base{c + 1}" if c + 1 < nx else "cap_base"]
         for b in below:
             assert _vol(f & Pos(0, 0, 0.01) * at[b]) > 1e-4, f"{t}'s post does not stand on {b}'s rear wall"
         tops = [f"bin{c}{nz - 1}"] + ([f"bin{c + 1}{nz - 1}"] if c + 1 < nx else [])
         for b in tops:
-            assert _vol(f & Pos(0, 0, 0.01) * at[b]) > 1e-4, f"{t}'s strut does not lie on {b}'s front"
+            assert _vol(st & Pos(0, 0, 0.01) * at[b]) > 1e-4, f"{t}'s strut does not lie on {b}'s front"
             # the hook: pulled back by the mast's push, the tab bears on the slot's rear face at once (no play backward),
             # and has room forward
-            assert _vol(Pos(0, 0.01, 0) * f & at[b]) > 1e-4, f"{t}'s tab does not bear on the rear face of {b}'s slot"
-            assert _common(Pos(0, -(SLOT_Y[1] - SLOT_Y[0] - TAB_T) + 0.01, 0) * f, at[b]) < eps, f"{t}'s tab has no room in {b}'s slot"
+            assert _vol(Pos(0, 0.01, 0) * st & at[b]) > 1e-4, f"{t}'s tab does not bear on the rear face of {b}'s slot"
+            assert _common(Pos(0, -(SLOT_Y[1] - SLOT_Y[0] - TAB_T) + 0.01, 0) * st, at[b]) < eps, f"{t}'s tab has no room in {b}'s slot"
             tension[t] = tension.get(t, 0) + 1
     # T-0252: the rib under the strut's rear end stands in the top rail's top slot from 10 mm left of the seam to 12 mm
     # right of it. It fits (no overlap), it is in the slot of the piece on each side of a seam, and it has no play across:
@@ -2329,9 +2430,17 @@ def _frame_checks(at, kind, top_rail, eps=1e-3):
                 piece = next(rail_body(x0, x1, GUIDE_Y, nz * H, up=-1, far_slot=True) for x0, x1 in top_rail_pieces() if x0 < (a + b) / 2 < x1)
                 assert _common(Pos(0, 0.05, 0) * (f & box(a, b, 0, 300, nz * H - 6.0, nz * H)), piece) > eps, \
                     f"{t}'s rib is not in the slot of the rail piece at x {a:g} to {b:g}"
+        # the snap (T-0332): 0.2 mm of slack, then its barbs hold the rail's lips, those of both ends at a seam
+        assert _common(Pos(0, 0, 0.19) * f, top_rail) < eps, f"{t}'s snap is tight in the rail's slot"
+        for a, b in ((xs + SNAP_X[0], xs), (xs, xs + SNAP_X[1])):
+            if b <= top_rail_span()[1] + 1e-6:
+                assert _common(Pos(0, 0, 0.4) * f & box(a, b, 0, 300, 0, 300), top_rail) > 0.1, f"{t}'s snap does not hold the rail at x {a:g} to {b:g}"
+    assert snap_leg_strain() <= SNAP_STRAIN_MAX, f"the frame's snap legs would be strained {snap_leg_strain():.1f} % going in; {SNAP_STRAIN_MAX:.2f} is the limit"
     tab = _tab(1)
     area = _vol(tab & box(-50, 50, SLOT_Y[1] - 0.05, SLOT_Y[1], -50, 50)) / 0.05
-    return dict(joint_frames=len(frames), joint_frame_printed_mm=tuple(round(v, 1) for v in printed),
+    return dict(joint_frames=len(frames), joint_frame_printed_mm=tuple(round(v, 1) for v in printed["bin_frame"]),
+                joint_strut_printed_mm=tuple(round(v, 1) for v in printed["bin_strut"]), joint_strut_g=round(PIECES["bin_strut"]().volume / 1000 * PLA_G_CM3),
+                frame_snap_strain_pct=(round(snap_leg_strain(), 2), round(SNAP_STRAIN_MAX, 2)),
                 frame_rib_mm=(-FRAME_HALF, SEAM_TONGUE), top_rail_seams_held=sorted(seams),
                 joint_frame_g=round(PIECES["bin_frame"]().volume / 1000 * PLA_G_CM3),
                 hook_tabs_bearing=tension, hook_tab_bearing_mm2=round(area, 1), cover_x_mm=widths)
@@ -2507,6 +2616,7 @@ def verify():
              "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
     import screen_frame as SF                                                  # the screen's screws and display close what
     closed = {"front": SF.front_closures(), "left": left_closures()}                                    # its frame needs cut in the tower's face (T-0144)
+    closed["top"] = [Pos(x, 0, nz * H) * screw for x in frame_x() for screw in joint_screws()]   # the struts' screws fill their holes (T-0332)
     for name, (axis, a, b, depths) in faces.items():
         area = 0.0
         for xa, xb in (zip(cols, cols[1:]) if axis else [(a, b)]):
@@ -2748,6 +2858,7 @@ PIECES = {
     "bin_back_first": lambda: _on_plate(build_back(first=True).rotate(Axis.X, -90)),
     "bin_frame": lambda: _on_plate(build_frame().rotate(Axis.Y, -90)),   # P-031: lies on its left face, the L flat, the rib's
                                                                       # 2 mm past the right face on top (ADR-0027, T-0252)
+    "bin_strut": lambda: _on_plate(build_strut().rotate(Axis.Y, -90)),   # P-033: the same way (T-0332)
     "bin_base": lambda: _on_plate(build_base()),
     "bin_window": lambda: _on_plate(build_window()),
     "bin_clip": lambda: _flat(build_clip()),                       # stands on its big end; layers cross the pull
