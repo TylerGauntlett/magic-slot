@@ -3,13 +3,13 @@ id: T-0328
 title: Take the top rail's 0.5 mm of play out at the tower socket with a rear pad that is set to touch the rail
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/bin_shell.py, lanes/mech/section_check.py, docs/interfaces/ICD-01-mechanical.md, lanes/cad/findings/T-0328.md]
-claimed_by:
+claimed_by: R-20261223-0109-worker-T-0328
 ---
 
 ## Goal
