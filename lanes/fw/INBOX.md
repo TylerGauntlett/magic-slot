@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0161: the lift rig has no Klipper configuration (`rig.cfg` and the 500-cycle script: (proposed), needed before B-002 stage 2); ICD-03 line 178 should say step 29b (T-0210 amended); `firmware.bin` as a durable release asset (proposed) → see `lanes/qa/findings/T-0161.md`
 - from T-0169 (own lane, review): merged partly met; **T-0223 (priority 1)** holds an unmeasured wall to the starter and stops a dead wall-end switch from driving into the cap; T-0224 is one-sided arrival with the fourth column's id bound and `TRAY_RELEASE`'s refusal order; `[verified]` tags on Klipper source should carry a URL → see `sync/runs/R-20261209-2207-synth.md`
 - from T-0170: the service sends `MEASURE_WALL` after the start-up `HOME` and after a cover closes, counts from the travel itself, and needs the cover loop's edges as events (`gcode_button cover_loop`) → see `lanes/app/findings/T-0170.md`
 - from T-0177: `max_offset` ±3.0 against accumulated joints (T-0210 amended); `lanes/fw/calibration_sim.py` line 46 is still by row (T-0227) → see `lanes/sim/findings/T-0177.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0353: `service moonraker` runs on changes to `machine.cfg`, `install.sh` and the pinned versions, about 25 minutes. → see `lanes/app/findings/T-0353.md`
 - from T-0358: nothing now. → see `lanes/mech/findings/T-0358.md`
 - from T-0367: `E_REACH_LIMIT`'s text, limit and place in `_GOTO`'s order are now held to the twin; → see `lanes/sim/findings/T-0367.md`
+- from T-0354: `~/card-catalog-service/` and the unit `card-catalog` are the service's. → see `lanes/app/findings/T-0354.md`

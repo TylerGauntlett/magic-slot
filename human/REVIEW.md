@@ -353,6 +353,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1758 to C-1760** | How the simulator is asked for a move no command asks for, and who corrects ICD-03's text (T-0367) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1761 to C-1764** | How the X home switch's nuts, wires and fillets are drawn, and how the sweep takes a contact on purpose (T-0379) | See [`CALLS.md`](calls/CALLS.md) | – | Reprint the tower base (before it is printed: nothing) |
 | **C-1765 to C-1767** | A calibration file damaged by a power cut: every one kept, and only the Pi's log says so (T-0348) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1768 to C-1773** | The service's install: port 80, off until it can run the machine, five restarts at most (T-0354) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
