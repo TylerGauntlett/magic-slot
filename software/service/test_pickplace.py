@@ -2906,7 +2906,7 @@ def test_a_lost_variables_file_is_sent_again_from_the_record_before_anything_mov
     twin, m, w, feed = calibrated_wall(["a", "b"])
     offsets, levels = dict(twin.offsets), dict(twin.level_dz)
     far = 27                                                      # the last column; the starter's pockets are in the walk too
-    card = m.intake(far)["card_id"]
+    m.intake(far)
     if how == "shutdown":
         twin.emergency_stop()
     lose_the_file(twin)
@@ -2915,7 +2915,7 @@ def test_a_lost_variables_file_is_sent_again_from_the_record_before_anything_mov
     if how == "service_start":
         m = Machine(twin, db=m.db)
         assert m.state == "IDLE" and twin.offsets == offsets      # at start-up, before any job is asked for
-    m.retrieve(card)
+    m.transfer(far, B)
     m.intake(A)
     assert twin.offsets == offsets and twin.level_dz == levels
     assert off and max(off) <= WORST_MM and catalog.diff(twin, m.db) == {} and m.suspect == set()
@@ -2986,17 +2986,28 @@ def test_a_full_run_sends_every_level_so_none_is_left_at_0_after_a_loss():
             assert abs(dz - prior["level_dz"][level]) <= 0.2, seed
 
 
+def no_answer():
+    def silent(*args):
+        raise TimeoutError("30 s")
+    return silent
+
+
 def test_a_value_the_firmware_will_not_take_back_stops_the_machine_with_a_plain_message():
     """Going on would mean the drawn centre. No answer to the command is `link_lost`, as for any command."""
-    for error, cause in ((MotionError("E_BAD_PARAMETER", "DX"), "wall_count"), (TimeoutError("30 s"), "link_lost")):
+    for error, cause in ("E_BAD_PARAMETER", "wall_count"), (None, "link_lost"):
         twin, m, w, feed = calibrated_wall(columns=2)
         lose_the_file(twin)
-        fail_at(twin, "set_pocket_offset", 3, error)
+        if error:
+            fail_at(twin, "set_pocket_offset", 3, error)
+        else:
+            real, twin.set_pocket_offset = twin.set_pocket_offset, no_answer()
         off = aims(twin)
         m = Machine(twin, db=m.db)
         assert (m.state, m.fault, off) == ("FAULT", cause, [])
         assert cause != "wall_count" or "would not take back the place of pocket" in m.wall_error
-        m.fault_cleared()                                         # the rest is sent on the next try
+        if not error:
+            twin.set_pocket_offset = real
+        m.fault_cleared()                                         # what is still missing is sent on the next try
         assert m.state == "IDLE" and worst(twin) <= WORST_MM
 
 
