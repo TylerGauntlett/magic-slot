@@ -50,7 +50,10 @@ machine by copying a file someone else built.
    own address only, no update manager), and enables and starts the `klipper` and `moonraker` services. Plug the board
    in by USB first; if it was not, run the script again once it is. Running it again is always harmless: nothing
    already in place is rewritten, and a service restarts only when something it runs changed. The calibration file
-   (`card-catalog-variables.cfg`) is never touched. Updates are off: a version changes only when this file changes and
+   (`card-catalog-variables.cfg`) is never touched by the script. The `klipper` service reads it before each start, with
+   `~/printer_data/systemd/check-variables.py`: a file that lost power half written, on which Klipper would not start, is
+   moved to `card-catalog-variables.cfg.damaged` beside it (`.damaged-2` and so on if there is one already), and
+   `journalctl -u klipper` says so (ICD-03 section 3 c). Updates are off: a version changes only when this file changes and
    the script runs again. The Card Catalog service is installed after this, by its own script (`release/software/`).
 
    The same run puts two things there for the service (T-0212), which reads them where they are and does not fetch
