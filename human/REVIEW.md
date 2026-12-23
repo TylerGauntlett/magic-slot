@@ -336,6 +336,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1736** | How far the coupler stands off the ring (T-0374) | One Magic card, 0.3 mm, as the gauge | 0.5 mm, which leaves exactly the 2.0 mm limit | One figure |
 | **C-1737** | What carries the lift's weight (T-0374) | The lift screw stands on the shaft's end | The coupler carries it, and gives like a spring | One step in the guide |
 | **C-1738** | The flange's Phillips screws (T-0374) | Kept, with the driver held by its bare shank | Socket countersunk M2.5 × 10 with a 1.5 mm key | One line of the register |
+| **C-1739** | How the Pi OS image runs in CI (T-0213) | Its files as a container beside the Debian one, same steps for both | `systemd-nspawn`, or a full emulated boot | One workflow step |
+| **C-1740** | Another Debian or a 32-bit system (T-0213) | The install refuses before changing anything | Warn and go on (it would fail at the Python packages) | Remove one check, and pin files for the other Python |
+| **C-1741** | Python packages (T-0213) | One SHA256 each, for the file a 64-bit Pi takes; pypi.org only | All files of each version, or no hashes | Run `pin-hashes.py` with a wider rule |
+| **C-1742** | System packages (T-0213) | Newest from Debian, no versions | A dated snapshot mirror, without security updates | One apt source line |
+| **C-1743** | First release tag (T-0213) | At gate G3 | A tag now | One command, and `--branch` in the guide |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

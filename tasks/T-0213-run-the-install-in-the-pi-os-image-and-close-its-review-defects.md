@@ -3,7 +3,7 @@ id: T-0213
 title: Run the install script inside the pinned Pi OS image and close the defects review found
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

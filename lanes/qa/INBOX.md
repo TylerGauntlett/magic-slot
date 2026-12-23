@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0231: B-001 and B-002 still say the film and the meter have no register row: S-078, S-079 (T-0234, amended) → see `lanes/bom/findings/T-0231.md`
 - from T-0226: the service's bare-floor rule needs the printed land-to-floor depth within 0.15 mm of 37.8 `[assumed]`: a reading for B-002 or B-003 (proposed) → see `lanes/app/findings/T-0226.md`
 - from the synthesizer (R-20261211-0846-synth): T-0230 sent back: B-006 asked for the wrong pair of bases and its strap step bears on the latch (T-0230, rework, amended) → see pull request #303
 - from T-0191: B-006 should check the cap's 57 × 2 mm leaf prints straight and survives (**T-0273**) → see `lanes/cad/findings/T-0191.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0359: Stop now during a firmware restart needs a look on real Klipper, with T-0353's check of Stop now in mid-move. → see `lanes/app/findings/T-0359.md`
 - from T-0373: B-002 step 45 reads the cart plate; → see `lanes/mech/findings/T-0373.md`
 - from T-0374: B-002 uses the same motor and coupler. → see `lanes/mech/findings/T-0374.md`
+- from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`

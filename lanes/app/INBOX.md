@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0138: `service.yml` is dispatched by `order point`: keep `workflow_dispatch:`
 - from T-0181: the vision adapter catches `recog.CaptureError` and raises `SensorError("camera")` (ends in `FAULT`, `sensor_failed`); a `reason` starting `recognition failed:` is an ordinary `none`; counting them to spot a broken install is (proposed) → see `lanes/vision/findings/T-0181.md`
 - from T-0145: the Home on the demo's glass is drawn from the replay, not the app's code; if Home's layout changes, `screenState`/`drawScreens` in `demo/template.html` follow → see `lanes/demo/findings/T-0145.md`
 - from T-0146: B-001 Part C uses `wireframes.html#boot` as the status page's stand-in; point step 13 at the real page when it exists (proposed) → see `lanes/qa/findings/T-0146.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0359: T-0360's `retrieve` needs nothing more for its prompts; → see `lanes/app/findings/T-0359.md`
 - from T-0349: T-0353's client must pass `Machine(pause=time.sleep)` (the default does not wait, so start-up would give up at once), hold every request to `motion.timeout_s`, read Moonraker's refusal while Klipper restarts as `startup`, and serve `state`… → see `lanes/app/findings/T-0349.md`
 - from T-0366: T-0306 (resume a stopped re-verify) now edits `Machine.reverify_begin`, `reverify_one` and `reverify_give_up`; → see `lanes/app/findings/T-0366.md`
+- from T-0213: the service's install (T-0354) can copy the Pi OS machine in `fw-pi-install.yml`, and must itself pass `PIP_CONFIG_FILE=/dev/null` or accept piwheels; → see `lanes/fw/findings/T-0213.md`
