@@ -14,13 +14,13 @@ claimed_by:
 
 ## Goal
 
-`release/guide/ASSEMBLY.md` steps 11.6 and 11.7 lower both top rail pieces, three joint frames and twelve keepers onto the
+`release/guide/ASSEMBLY.md` steps 11.6 and 12.2 lower both top rail pieces, three joint frames and twelve keepers onto the
 wall as one set, with the end cap already standing. A sweep run once by T-0296 and not committed showed that way clear. CI
 should hold it, so a redrawn frame, cap or rib cannot close it unnoticed.
 
 ## Context
 
-- `lanes/docs/findings/T-0296.md` ("Evidence": what the sweep met, and where); `release/guide/ASSEMBLY.md` chapter 11
+- `lanes/docs/findings/T-0296.md` ("Evidence": what the sweep met, and where); `release/guide/ASSEMBLY.md` chapters 11 and 12
 - `simulation/blueprint/join_check.py` `samples()`, `placed()`, `sweep()`, `problems()`; `demo/grow.json` holds the other
   move (adding a column), which T-0310 may change: merge it first
 
@@ -39,3 +39,8 @@ should hold it, so a redrawn frame, cap or rib cannot close it unnoticed.
 - Whether the one snap holds when the set is carried (B-006); the page's animation (demo)
 
 Created by R-20261222-1912-reviewer (2026-12-22) from T-0296's review.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+T-0327 (#423) renumbered the guide: the rail and frames are joined in steps 11.4 to 11.6, and the set is lowered in step **12.2** (chapter 12).
+The set now also carries three reed clips with their sensors (`bin_reed_holder`, `reed_back`), so it is swept with them in.
