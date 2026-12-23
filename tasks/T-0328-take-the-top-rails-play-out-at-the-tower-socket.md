@@ -3,7 +3,7 @@ id: T-0328
 title: Take the top rail's 0.5 mm of play out at the tower socket with a rear pad that is set to touch the rail
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
@@ -28,15 +28,15 @@ the frames print at.
 
 ## Acceptance criteria
 
-- [ ] The rear pad can be set to touch the rail over the whole ±0.5 mm of play (mech suggests an M3 screw through it), and the
+- [x] The rear pad can be set to touch the rail over the whole ±0.5 mm of play (mech suggests an M3 screw through it), and the
       setting is reachable with the rail in and the lids and back covers off; or the finding shows a cheaper way that leaves no play.
-- [ ] The rail still drops in from above and slides to its stop; the snap still holds it; the front web may keep its 0.5 mm.
-- [ ] `_top_rail_checks()` checks the new state; the "T-0297 cup height" row of `section_check.py` is restated so that it now holds,
+- [x] The rail still drops in from above and slides to its stop; the snap still holds it; the front web may keep its 0.5 mm.
+- [x] `_top_rail_checks()` checks the new state; the "T-0297 cup height" row of `section_check.py` is restated so that it now holds,
       and a planted value that brings the play back fails; ICD-01's row and its "Open in this draft" line say what is drawn.
-- [ ] The stale comments go: `cad/parts/retriever_envelope.py` ("part 12 still checks ADR-0016's 800 mm rail") and
+- [x] The stale comments go: `cad/parts/retriever_envelope.py` ("part 12 still checks ADR-0016's 800 mm rail") and
       `cad/parts/bin_shell.py` ("part 12's centred 800 mm rail").
-- [ ] `cad`, `demo` / `collide` and `sim-klipper` pass; every number that matters carries an evidence tag.
-- [ ] Finding written with Impacts (bom: the screw, if one; docs: the setting step), Proposed next tasks and Judgment calls.
+- [x] `cad`, `demo` / `collide` and `sim-klipper` pass; every number that matters carries an evidence tag.
+- [x] Finding written with Impacts (bom: the screw, if one; docs: the setting step), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

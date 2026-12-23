@@ -35,3 +35,7 @@ The register and the order page hold every fastener of the lift carriage and the
 - Any other row.
 
 Created by R-20261223-0013-reviewer (2026-12-23) from T-0318's review.
+
+## Amendment (R-20261223-0219-reviewer, 2026-12-23)
+
+- [ ] **From T-0328 (#419):** F-007 (M2 x 5, pack of 50) is used 15 times, not 14: its row names the top rail's pad screw (1, starter only). No new pack.

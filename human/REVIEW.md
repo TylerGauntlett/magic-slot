@@ -342,11 +342,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1524** | Top rail in a first build (T-0296) | Both pieces and three frames joined on a table edge, lowered as one, the cap standing | Cap last, third piece tilted on | Guide text only |
 | **C-1525** | Where frames and rail are joined (T-0296) | On a table edge, rail right way up | Upside down on the table | Two steps' wording |
 | **C-1526** | Placing the frames (T-0296) | By steel ruler; the slots give the final place | A printed spacer | One small piece |
-| **C-1527** | The rail's play at the tower (T-0297) | Stated as open; cad draws a pad set to touch (T-0328) | Call it covered | One sentence, one check row |
 | **C-1528** | How the check reads the drawing (T-0297) | Runs `bin_shell.py`'s own functions | Typed copies | One helper |
 | **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes | Leave it unchecked | Four lines |
 | **C-1530** | The 800 mm rail's rows (T-0297) | Kept as the record | Remove them | One edit |
-| **C-1531** to **C-1582** | Calls of T-0298, T-0299, T-0304, T-0305, T-0308, T-0310, T-0313, T-0314, T-0318, T-0320, T-0322, T-0323, T-0324 | See `CALLS.md` | | |
+| **C-1531** to **C-1587** | Calls of T-0298, T-0299, T-0304, T-0305, T-0308, T-0310, T-0313, T-0314, T-0318, T-0320, T-0322, T-0323, T-0324, T-0328 | See `CALLS.md` | | |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
