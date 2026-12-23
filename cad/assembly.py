@@ -227,11 +227,15 @@ def _placeholders(B, P):
 # datasheet (cad/bought, ADR-0026). The held card is not a part of the machine and is left out.
 RETRIEVER = {
     # envelope name in retriever_envelope.py: (manifest id, kind, note)
-    "cart plate": ("track_cart", "bought", "65 x 65 gantry plate over the track rail, ending at y 197.5; the cart bridge grips its rear edge"),
+    "cart plate": ("track_cart", "bought", "the kit's 65.5 x 65.5 x 3 gantry plate over the track rail, ending at y 197.75, on its own 6 mm spacers, eccentrics in "
+                   "front; the cart bridge grips its rear edge (ADR-0016 C7 item 9)"),
+    # the heads on it: swept with the cart by verify(), not drawn, as no screw of the retriever is
+    "cart axle heads, front": (None, None, None), "cart axle heads, rear": (None, None, None), "cart bridge's screw head": (None, None, None),
     "track wheels, front": ("track_wheels_front", "bought", "V-wheels on the front face of the track rail"),
     "track wheels, rear": ("track_wheels_rear", "bought", "V-wheels on the rear face of the track rail"),
-    # the cart bridge (ADR-0016 Amendment 3 C7, T-0248): these seven envelopes are filled by the drawn bridge (BRIDGE below)
-    "cart bridge, ledge": (None, None, None), "cart bridge, tongue": (None, None, None), "cart bridge, web": (None, None, None),
+    # the cart bridge (ADR-0016 Amendment 3 C7, T-0248, T-0319): these nine envelopes are filled by the drawn bridge (BRIDGE below)
+    "cart bridge, ledge": (None, None, None), "cart bridge, pads": (None, None, None), "cart bridge, stem": (None, None, None),
+    "cart bridge, haunch": (None, None, None), "cart bridge, web": (None, None, None),
     "cart bridge, foot": (None, None, None), "cart bridge, shelf": (None, None, None), "cart bridge, rib": (None, None, None),
     "cart bridge, lug": (None, None, None),
     "lift motor": ("lift_motor", "bought", "NEMA 17 in the base trough, left of the mast; turns the lift screw"),
@@ -308,10 +312,10 @@ TRACK = {
 }
 # The cart bridge and the reach motor mount (ADR-0016 Amendment 3 C7, T-0248): piece -> (manifest part, kind, group, note).
 BRIDGE = {
-    "cart_bridge": ("cart_bridge", "printed", "cart", "P-030 cart bridge: grips the bought plate's rear edge (ledge over, tongue under, two "
-                    "M3 flush through the plate), rises as a web 2 mm in front of the root block's lip, holds the mast's lowest 28.8 mm in a "
-                    "socket in its foot (two M5 into the column's front slot), the lift motor under a shelf tied in by a rib, and "
-                    "the track motor mount's arm on a lug"),
+    "cart_bridge": ("cart_bridge", "printed", "cart", "P-030 cart bridge: grips the bought plate's rear edge (ledge over, stem under between "
+                    "the wheels, one M5 through the plate's own middle hole), rises as a web 2 mm in front of the root block's lip, holds the mast's lowest "
+                    "28.3 mm in a socket in its foot (two M5 on washers into the column's front slot), the lift motor under a shelf tied in "
+                    "by a rib (three M3), and the track motor mount's arm on a lug"),
     "reach_motor_mount": ("reach_motor_mount", "printed", "lift", "P-029 reach motor mount: a 4.5 mm plate on the NEMA 11's face "
                           "(pilot in a blind recess, four M2.5) and a flange screwed along x to the root block's side face by two "
                           "M2.5 into nuts in the block"),

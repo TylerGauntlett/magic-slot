@@ -74,3 +74,8 @@ From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts):
 
 - [ ] The guides give the app's address as the machine's number or its host name (alone or with `.local`), and say what "Open the app at the
       machine's own address" means.
+
+From T-0342 (merged, #442; `lanes/app/findings/T-0342.md`, Impacts: docs; by R-20261223-0937-reviewer):
+
+- [ ] `USER_MANUAL.md` says: take all the cards out of the retrieved tray and push it in; the machine reaches over to look at it by itself, so keep hands out
+      once it is shut, and marks the cards as taken out. Take only some and the app asks: "I took them all" or "all back".

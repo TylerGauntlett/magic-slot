@@ -125,6 +125,8 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
     for name, pocket in zip(TRAY_NAMES, (m.input, m.output, m.reject)):
         if pocket in m.trays_open or not _seated(m, pocket):
             return Refused("tray_open", f"Shut the {name} tray.", tray=name)
+    if m.looking:                                                # T-0342: a few seconds after the retrieved tray is pushed in
+        return Refused("busy", "The machine is looking at the retrieved tray.", job=None)
     if m.parked or state == "WALL":
         return Refused("wall_changing", "The wall is being counted or checked.")
     if state != "IDLE":                                          # a cycle with no job: finishing one after a prompt

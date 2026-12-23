@@ -79,3 +79,8 @@ T-0305 (#403) drew the wall-end switch on the track motor's mount. No key reache
 
 - [ ] From T-0338 (#432): P-028 prints standing on its lip's foot with a brim. Before the lift plate goes on, the two grooves in the underside of its
       body are cleared of support, since the M4 heads go in along them, and the hook's underside is filed flat (`PRINT_NOTE` in `beam_root.py`).
+
+## Amendment (R-20261223-0937-reviewer, 2026-12-23)
+
+- [ ] From T-0319 (#441), which drew the bridge as C7 items 5, 7, 8 and 9 say: the `OPEN` line in chapter 2 that calls the bridge undrawn and the tongue a jig goes.
+      The bridge prints with supports at three places (shelf, stem, haunch), none of them in the nut's pocket. It is not printed before B-002 step 45 has read the plate.
