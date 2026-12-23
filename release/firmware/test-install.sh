@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# CI's check of install.sh (T-0158; workflow fw-pi-install). Runs as root inside an arm64 Debian 13 container whose
-# PID 1 is systemd, after install.sh has run once as the user `pi`. It checks, in order:
-#   1. both services are enabled and running, Moonraker reaches Klipper, Klipper says it cannot reach the board
+# CI's check of install.sh (T-0158; workflow fw-pi-install). Runs as root inside an arm64 container whose PID 1 is
+# systemd, once on Debian 13 and once on the pinned Raspberry Pi OS Lite image's own files (T-0213), after install.sh has run once as the user `pi`. It checks, in order:
+#   1. both services are enabled and running, neither waits for the network, Moonraker reaches Klipper, Klipper says it cannot reach the board
 #   2. a second run of install.sh changes nothing: no file rewritten, no service restarted
-#   3. the Python environments hold exactly the versions in pip-constraints-*.txt
+#   3. the Python environments hold exactly the versions in pip-build-tools.txt and pip-constraints-*.txt
 #   4. with Klipper's controller simulated (Klipper's own file-output mode, against the real board's data dictionary,
 #      built here from the installed Klipper tree), HOME and the smoke commands sent through Moonraker's HTTP API run;
 #      host and board report the same pinned version; a refusal comes back through Moonraker with its E_ name
@@ -18,8 +18,11 @@
 #   7. the guide pages (T-0212, T-0256, T-0299): the pinned release is in ~/card-catalog/guide, file for file, and
 #      served; a wrong checksum is refused by name with the pages left as they were; with GUIDE_TAG empty the step is
 #      skipped; a new pin (a stand-in archive, from incoming/) replaces the pages; an archive reaching outside its folder, or holding a link, is refused, also
-#      with the bad entry first among 6,000 (which the T-0212 lines accepted)
-# With the argument "offline" (the workflow has disconnected the container's network) it checks instead that an
+#      with the bad entry first among 6,000; a run killed at each point of the swap, then run again, ends whole
+#   8. (T-0213) an edited file in a clone is not overwritten; a program that fails (pip, git, apt-get) ends the install
+#      with 1 and a FAIL line; with pypi.org gone and an environment missing it changes nothing and ends with 2
+# With the argument "offline" (the workflow has disconnected the container's network and restarted it) it checks
+# instead that both services came up without a network, and that an
 # installed machine with no network changes nothing, says the index and the guide pages are missing (exit 3), and takes
 # them from incoming/.
 # The simulated controller is the only change to what install.sh left: a systemd drop-in that adds Klipper's
@@ -52,6 +55,10 @@ run_install() {  # run_install [VAR=VALUE...]: install.sh as pi, with those vari
   if out="$(as_pi "$* magic-slot/release/firmware/install.sh" 2>&1)"; then rc=0; else rc=$?; fi
   echo "$out" | sed 's/^/    | /'
 }
+# said [GREP OPTIONS] PATTERN: the last run_install printed it. No pipe: under pipefail "echo | grep -q" fails when grep
+# leaves at the first match while echo is still writing (T-0340, T-0213).
+said() { grep -q "$@" <<< "$out"; }
+said_second() { grep -q "$@" <<< "$second"; }  # the same of section 2's run
 leftovers() { find "$CC" -maxdepth 1 -name '.*' -printf '%f '; }  # the swap's and staging folders, if any
 index_is() {  # index_is DIR NPZ_SHA JSON_SHA
   [ -f "$1/index.npz" ] && [ "$(sha "$1/index.npz")" = "$2" ] && [ "$(sha "$1/index.json")" = "$3" ]
@@ -61,6 +68,9 @@ if [ "${1:-}" = offline ]; then
   echo "== offline: an installed machine with no network"
   if timeout 10 bash -c 'exec 3<> /dev/tcp/github.com/443' 2> /dev/null; then fail "github.com is still reachable: the test is not offline"; exit 1; fi
   ok "github.com cannot be reached"
+  # The workflow restarted the container after cutting its network: systemd has started everything again from nothing.
+  answers() { curl -fsS -m 10 "$API/server/info"; }
+  wait_for 120 answers && systemctl is-active --quiet klipper && systemctl is-active --quiet moonraker && ok "started with no network: both services running, Moonraker answers $(systemd-analyze time 2> /dev/null | head -1 || true)" || { fail "started with no network: klipper $(systemctl is-active klipper), moonraker $(systemctl is-active moonraker)"; systemctl list-jobs --no-pager; }
   pids() { for s in klipper moonraker; do systemctl show -p MainPID --value "$s"; done | tr '\n' ' '; }
   cfgsums() { find "$DATA/config" "$DATA/systemd" -type f | sort | xargs sha256sum; }
   before_pids="$(pids)"; before_cfg="$(cfgsums)"
@@ -68,9 +78,9 @@ if [ "${1:-}" = offline ]; then
   rm -rf "$IDX/index.npz" "$IDX/index.json" "$IDX/previous" "$CC/guide"
   run_install
   [ "$rc" -eq 3 ] && ok "exit 3 with the index and the guide pages missing and no network" || fail "exit $rc, want 3"
-  echo "$out" | grep -q 'WARNING: no network' && ok "it says there is no network" || fail "no 'no network' warning"
-  echo "$out" | grep -q "NOT DONE: index: $INDEX_TAG is not on this Pi.*$CC/incoming/" && ok "it says the index is missing and where to copy it" || fail "no NOT DONE line naming incoming/"
-  echo "$out" | grep -q "NOT DONE: guide pages: $GUIDE_TAG is not on this Pi.*$CC/incoming/" && ok "it says the guide pages are missing and where to copy them" || fail "no NOT DONE line for the guide pages"
+  said 'WARNING: no network' && ok "it says there is no network" || fail "no 'no network' warning"
+  said "NOT DONE: index: $INDEX_TAG is not on this Pi.*$CC/incoming/" && ok "it says the index is missing and where to copy it" || fail "no NOT DONE line naming incoming/"
+  said "NOT DONE: guide pages: $GUIDE_TAG is not on this Pi.*$CC/incoming/" && ok "it says the guide pages are missing and where to copy them" || fail "no NOT DONE line for the guide pages"
   [ ! -e "$CC/guide" ] && [ -z "$(leftovers)" ] && ok "no empty guide folder made, nothing left behind" || fail "guide folder or leftovers: $(leftovers)"
   [ "$(pids)" = "$before_pids" ] && ok "services not restarted" || fail "PIDs moved: $before_pids -> $(pids)"
   [ "$(cfgsums)" = "$before_cfg" ] && ok "config unchanged" || fail "config changed offline"
@@ -81,11 +91,11 @@ if [ "${1:-}" = offline ]; then
   install -o "$U" -g "$U" -m 0644 /root/real/guide-pages.tar.gz "$CC/incoming/guide-pages (1).tar.gz"
   run_install
   [ "$rc" -eq 0 ] && ok "exit 0 once the files are in incoming/" || fail "exit $rc, want 0"
-  index_is "$IDX" "$INDEX_SHA256" "$INDEX_JSON_SHA256" && echo "$out" | grep -q "from $CC/incoming$" && ok "the pinned index installed from incoming/" || fail "index not installed from incoming/"
-  [ "$(cat "$CC/guide/.release")" = "$GUIDE_TAG $GUIDE_SHA256" ] && [ -f "$CC/guide/index.html" ] && echo "$out" | grep -q "guide pages: installed $GUIDE_TAG into $CC/guide" && ok "the pinned guide pages installed from incoming/" || fail "guide pages not installed from incoming/"
-  [ -z "$(ls -A "$CC/incoming")" ] && echo "$out" | grep -q "removed $CC/incoming/copied-from-usb.npz (a copy of a file now installed)" && ok "the copies taken from incoming/ removed, and said" || fail "incoming/ not emptied: $(ls -A "$CC/incoming")"
+  index_is "$IDX" "$INDEX_SHA256" "$INDEX_JSON_SHA256" && said "from $CC/incoming$" && ok "the pinned index installed from incoming/" || fail "index not installed from incoming/"
+  [ "$(cat "$CC/guide/.release")" = "$GUIDE_TAG $GUIDE_SHA256" ] && [ -f "$CC/guide/index.html" ] && said "guide pages: installed $GUIDE_TAG into $CC/guide" && ok "the pinned guide pages installed from incoming/" || fail "guide pages not installed from incoming/"
+  [ -z "$(ls -A "$CC/incoming")" ] && said "removed $CC/incoming/copied-from-usb.npz (a copy of a file now installed)" && ok "the copies taken from incoming/ removed, and said" || fail "incoming/ not emptied: $(ls -A "$CC/incoming")"
   run_install
-  [ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && echo "$out" | grep -q "guide pages: unchanged ($GUIDE_TAG)" && ok "a further offline run: index and guide pages unchanged, exit 0" || fail "further offline run: exit $rc"
+  [ "$rc" -eq 0 ] && said "index: unchanged ($INDEX_TAG)" && said "guide pages: unchanged ($GUIDE_TAG)" && ok "a further offline run: index and guide pages unchanged, exit 0" || fail "further offline run: exit $rc"
   [ "$bad" -eq 0 ] && echo "PASS: offline" || echo "FAILED"
   exit "$bad"
 fi
@@ -94,7 +104,9 @@ echo "== 1. services after the first run"
 for s in klipper moonraker; do
   systemctl is-enabled --quiet "$s" && systemctl is-active --quiet "$s" && ok "$s enabled and running" || fail "$s not enabled and running"
 done
+connected() { [ "$(curl -fsS "$API/server/info" | jq_py "d['result']['klippy_connected']")" = True ]; }
 if wait_for 60 curl -fsS "$API/server/info"; then
+  wait_for 60 connected || true  # Moonraker answers a moment before it has reached Klipper (run 48686348883)
   info="$(curl -fsS "$API/server/info")"
   echo "$info" | jq_py "'klippy_connected', d['result']['klippy_connected'], 'state', d['result']['klippy_state']"
   [ "$(echo "$info" | jq_py "d['result']['klippy_connected']")" = True ] && ok "Moonraker is connected to Klipper's socket" || fail "Moonraker is not connected to Klipper"
@@ -108,6 +120,9 @@ if wait_for 60 curl -fsS "$API/server/info"; then
 else
   fail "Moonraker did not answer on $API"; journalctl -u moonraker --no-pager | tail -30
 fi
+
+units="$(systemctl show -p Requires -p Wants -p After klipper moonraker)"
+case "$units" in *network*) fail "a service waits for the network: $units";; *) ok "neither service waits for the network";; esac
 
 echo "== 2. a second run changes nothing"
 pids() { for s in klipper moonraker; do systemctl show -p MainPID --value "$s"; done | tr '\n' ' '; }
@@ -123,17 +138,17 @@ if echo "$second" | grep -E 'wrote |installed$| at v| started$| restarted$| enab
 echo "== 3. Python environments hold the constraints exactly"
 for e in klipper:klippy-env moonraker:moonraker-env; do
   name="${e%%:*}"; env="$H/${e##*:}"
-  got="$("$env/bin/pip" freeze --all | grep -viE '^pip==' | sort -f)"
-  want="$(grep -vE '^\s*(#|$)' "$REPO/release/firmware/pip-constraints-$name.txt" | sort -f)"
+  got="$("$env/bin/pip" freeze --all | sort -f)"
+  want="$(sed -n 's/^\([^ #]*==[^ ]*\).*/\1/p' "$REPO/release/firmware/pip-build-tools.txt" "$REPO/release/firmware/pip-constraints-$name.txt" | sort -f)"
   echo "--- $name freeze (python $("$env/bin/python" -c 'import platform; print(platform.python_version(), platform.machine())'))"; echo "$got"
-  if [ "$got" = "$want" ]; then ok "$name environment = pip-constraints-$name.txt"; else fail "$name environment differs from pip-constraints-$name.txt:"; diff <(echo "$want") <(echo "$got") || true; fi
+  if [ "$got" = "$want" ]; then ok "$name environment = pip-build-tools.txt and pip-constraints-$name.txt"; else fail "$name environment differs from pip-constraints-$name.txt:"; diff <(echo "$want") <(echo "$got") || true; fi
 done
 
 echo "== 4. HOME through Moonraker to a simulated board"
 # The board's data dictionary (its command set and pin names), built from the installed tree with Debian's Arm
 # toolchain. Only the dictionary is used; the firmware file itself is fw-board's job (a different compiler here).
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi binutils-arm-none-eabi make > /dev/null
-rm -rf /tmp/kb; cp -r "$H/klipper" /tmp/kb
+rm -rf /tmp/kb; cp -R "$H/klipper" /tmp/kb
 cp "$REPO/release/firmware/skr-mini-e3-v3.config" /tmp/kb/.config
 make -C /tmp/kb olddefconfig > /tmp/kb-make.log 2>&1 && make -C /tmp/kb -j"$(nproc)" >> /tmp/kb-make.log 2>&1 || { tail -30 /tmp/kb-make.log; exit 1; }
 install -m 0644 /tmp/kb/out/klipper.dict /tmp/board.dict
@@ -326,7 +341,7 @@ index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && ok "after the first run: $INDEX_TAG 
 [ ! -e "$IDX/previous" ] && ok "a first install has no previous index" || fail "$IDX/previous exists after a first install"
 [ "$(stat -c %U "$IDX/index.npz")" = "$U" ] && ok "owned by $U" || fail "owner $(stat -c %U "$IDX/index.npz")"
 python3 -c 'import sys,zipfile; n=sorted(zipfile.ZipFile(sys.argv[1]).namelist()); print(n); sys.exit(n != ["hashes.npy","records.npy"])' "$IDX/index.npz" && ok "index.npz holds hashes and records" || fail "index.npz is not the expected archive"
-echo "$second" | grep -q "index: unchanged ($INDEX_TAG)" && ok "the second run said the index is unchanged" || fail "the second run did not say 'index: unchanged'"
+said_second "index: unchanged ($INDEX_TAG)" && ok "the second run said the index is unchanged" || fail "the second run did not say 'index: unchanged'"
 # A stand-in index: any bytes do, the script checks checksums and the manifest only.
 F=/root/fixture; rm -rf "$F"; mkdir -p "$F"
 head -c 4096 /dev/urandom > "$F/index.npz"
@@ -340,13 +355,13 @@ echo "-- 6a. pins that the release does not match: download refused, index left 
 mkdir -p /root/real; cp "$IDX/index.npz" "$IDX/index.json" /root/real/
 set_pins "INDEX_SHA256=$FX_NPZ" "INDEX_JSON_SHA256=$FX_JSON"
 run_install
-[ "$rc" -eq 1 ] && echo "$out" | grep -q 'index.json from .* versions.env pins' && ok "index.json downloaded with the wrong checksum: exit 1, said so" || fail "wrong-checksum index.json: exit $rc"
+[ "$rc" -eq 1 ] && said 'index.json from .* versions.env pins' && ok "index.json downloaded with the wrong checksum: exit 1, said so" || fail "wrong-checksum index.json: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && [ ! -e "$IDX/previous" ] && ok "index left as it was" || fail "the index changed after a refused download"
 [ -z "$(leftovers)" ] && ok "no staging files left" || fail "left in $CC: $(leftovers)"
 # index.json as pinned, index.npz not: the second download is the one refused.
 set_pins "INDEX_SHA256=$FX_NPZ"
 run_install
-[ "$rc" -eq 1 ] && echo "$out" | grep -q 'index.npz from .* versions.env pins' && ok "index.npz downloaded with the wrong checksum: exit 1, said so" || fail "wrong-checksum index.npz: exit $rc"
+[ "$rc" -eq 1 ] && said 'index.npz from .* versions.env pins' && ok "index.npz downloaded with the wrong checksum: exit 1, said so" || fail "wrong-checksum index.npz: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && [ ! -e "$IDX/previous" ] && ok "index left as it was" || fail "the index changed after a refused index.npz"
 [ -z "$(leftovers)" ] && ok "no staging files left (about 11 MB were downloaded)" || fail "left in $CC: $(leftovers)"
 
@@ -355,7 +370,7 @@ install -o "$U" -g "$U" -m 0644 "$F/index.npz" "$CC/incoming/index.npz"
 install -o "$U" -g "$U" -m 0644 "$F/index-f2.json" "$CC/incoming/index.json"
 set_pins "INDEX_SHA256=$FX_NPZ" "INDEX_JSON_SHA256=$FX_F2"
 run_install
-[ "$rc" -eq 1 ] && echo "$out" | grep -q 'format 2' && ok "format 2 refused: exit 1" || fail "format 2: exit $rc"
+[ "$rc" -eq 1 ] && said 'format 2' && ok "format 2 refused: exit 1" || fail "format 2: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && ok "index left as it was" || fail "the index changed after a refused format"
 [ -f "$CC/incoming/index.npz" ] && [ -z "$(leftovers)" ] && ok "incoming/ kept its files, no staging files left" || fail "after the refusal: incoming $(ls -A "$CC/incoming"), left $(leftovers)"
 
@@ -363,7 +378,7 @@ echo "-- 6c. a new pin: the old index goes to previous/"
 install -o "$U" -g "$U" -m 0644 "$F/index.json" "$CC/incoming/index.json"
 set_pins "INDEX_TAG=index-29991231" "INDEX_SHA256=$FX_NPZ" "INDEX_JSON_SHA256=$FX_JSON"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed index-29991231 .* from $CC/incoming; the one it replaced (Default Cards of 20261204, [0-9]* printings) is in $IDX/previous" && ok "new pin installed from incoming/, the line says where the old one went: exit 0" || fail "new pin: exit $rc"
+[ "$rc" -eq 0 ] && said "index: installed index-29991231 .* from $CC/incoming; the one it replaced (Default Cards of 20261204, [0-9]* printings) is in $IDX/previous" && ok "new pin installed from incoming/, the line says where the old one went: exit 0" || fail "new pin: exit $rc"
 index_is "$IDX" "$FX_NPZ" "$FX_JSON" && ok "current = the new pin" || fail "current is not the new pin"
 index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "previous = $INDEX_TAG" || fail "previous does not hold $INDEX_TAG"
 [ -z "$(ls -A "$CC/incoming")" ] && ok "the files taken from incoming/ removed" || fail "incoming/ holds $(ls -A "$CC/incoming")"
@@ -371,13 +386,23 @@ index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "previous = $INDEX_TAG" 
 echo "-- 6d. a re-run over an index newer than the pin keeps it and says so; CARD_CATALOG_INDEX=pinned goes back"
 cp /root/versions.env.orig "$VENV"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: kept the one in $IDX (Default Cards of 29991231, 3 printings): it is newer than the pinned $INDEX_TAG" && ok "the newer index kept: exit 0, said so" || fail "newer index: exit $rc"
+[ "$rc" -eq 0 ] && said "index: kept the one in $IDX (Default Cards of 29991231, 3 printings): it is newer than the pinned $INDEX_TAG" && ok "the newer index kept: exit 0, said so" || fail "newer index: exit $rc"
 index_is "$IDX" "$FX_NPZ" "$FX_JSON" && index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "current and previous untouched" || fail "a newer index was changed"
 run_install CARD_CATALOG_INDEX=pinned
-[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed $INDEX_TAG .* from $IDX/previous; the one it replaced (Default Cards of 29991231, 3 printings) is in $IDX/previous$" && ok "CARD_CATALOG_INDEX=pinned: $INDEX_TAG back from previous/, exit 0" || fail "back to the pin: exit $rc"
+[ "$rc" -eq 0 ] && said "index: installed $INDEX_TAG .* from $IDX/previous; the one it replaced (Default Cards of 29991231, 3 printings) is in $IDX/previous$" && ok "CARD_CATALOG_INDEX=pinned: $INDEX_TAG back from previous/, exit 0" || fail "back to the pin: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && index_is "$IDX/previous" "$FX_NPZ" "$FX_JSON" && ok "current = $INDEX_TAG, previous = the stand-in" || fail "current/previous wrong after going back"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && ok "and once more: unchanged" || fail "after going back, a further run: exit $rc"
+[ "$rc" -eq 0 ] && said "index: unchanged ($INDEX_TAG)" && ok "and once more: unchanged" || fail "after going back, a further run: exit $rc"
+
+echo "-- 6d2. a copy from incoming/ that is cut short (a full card): refused, index left alone (T-0213)"
+head -c 8000000 /dev/urandom > "$F/c.npz"
+printf '{"format": 1, "hash_version": 1, "sha256": "%s", "printings": 5, "faces": 5, "bulk_updated_at": "2999-12-29T00:00:00+00:00"}\n' "$(sha "$F/c.npz")" > "$F/c.json"
+install -o "$U" -g "$U" -m 0644 "$F/c.npz" "$F/c.json" "$CC/incoming/"
+set_pins "INDEX_TAG=index-29991229" "INDEX_SHA256=$(sha "$F/c.npz")" "INDEX_JSON_SHA256=$(sha "$F/c.json")"
+run_install "ulimit -f 4096;"  # no file above 4 MiB: cp stops half way, as it does with no space left
+[ "$rc" -eq 1 ] && said 'FAIL: index.npz could not be copied whole from' && ok "a cut-off copy refused: exit 1, said so" || fail "cut-off copy: exit $rc"
+index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && [ -z "$(leftovers)" ] && [ -f "$CC/incoming/c.npz" ] && ok "index left as it was, nothing left behind, incoming/ kept" || fail "after the cut-off copy: left $(leftovers)"
+rm -f "$CC/incoming/"*; cp /root/versions.env.orig "$VENV"
 
 echo "-- 6e. interrupted at each point of the swap, then run again: nothing lost, nothing left behind"
 # State before each: current = $INDEX_TAG, previous = stand-in A. The pin becomes stand-in B, from incoming/, so a
@@ -386,19 +411,19 @@ head -c 4096 /dev/urandom > "$F/b.npz"
 printf '{"format": 1, "hash_version": 1, "sha256": "%s", "printings": 4, "faces": 4, "bulk_updated_at": "2999-12-30T00:00:00+00:00"}\n' "$(sha "$F/b.npz")" > "$F/b.json"
 FXB_NPZ="$(sha "$F/b.npz")"; FXB_JSON="$(sha "$F/b.json")"
 real_kept() { index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" || index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" || index_is "$CC/.index.old" "$REAL_NPZ" "$REAL_JSON"; }
-for point in index-built index-ready index-old-moved index-new-in; do
+for point in index-built index-marker-written index-ready index-old-moved index-new-in; do
   rm -rf "$IDX"; mkdir -p "$IDX/previous"
   cp /root/real/index.npz /root/real/index.json "$IDX/"; cp "$F/index.npz" "$IDX/previous/index.npz"; cp "$F/index.json" "$IDX/previous/index.json"
   chown -R "$U:$U" "$IDX"
   install -o "$U" -g "$U" -m 0644 "$F/b.npz" "$CC/incoming/b.npz"; install -o "$U" -g "$U" -m 0644 "$F/b.json" "$CC/incoming/b.json"
   set_pins "INDEX_TAG=index-29991230" "INDEX_SHA256=$FXB_NPZ" "INDEX_JSON_SHA256=$FXB_JSON"
   run_install CARD_CATALOG_TEST_STOP_AT="$point"
-  [ "$rc" -eq 137 ] && echo "$out" | grep -q "test: stopping at $point" && ok "$point: killed there (exit 137)" || fail "$point: not killed there, exit $rc"
+  [ "$rc" -eq 137 ] && said "test: stopping at $point" && ok "$point: killed there (exit 137)" || fail "$point: not killed there, exit $rc"
   real_kept && ok "$point: $INDEX_TAG still on the Pi after the kill (left: $(leftovers))" || fail "$point: $INDEX_TAG lost by the kill"
   run_install
   [ "$rc" -eq 0 ] && ok "$point: the next run exits 0" || fail "$point: the next run exit $rc"
   index_is "$IDX" "$FXB_NPZ" "$FXB_JSON" && index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "$point: current = the new pin, previous = $INDEX_TAG (both files)" || fail "$point: current/previous wrong: $(ls -A "$IDX" "$IDX/previous" 2>&1 | tr '\n' ' ')"
-  echo "$out" | grep -q "the older one that was in $IDX/previous (Default Cards of 29991231, 3 printings) was removed" && ok "$point: the removed index has its line" || fail "$point: no line for the removed index"
+  said "the older one that was in $IDX/previous (Default Cards of 29991231, 3 printings) was removed" && ok "$point: the removed index has its line" || fail "$point: no line for the removed index"
   [ -z "$(leftovers)" ] && [ -z "$(ls -A "$CC/incoming")" ] && ok "$point: no swap folders left, incoming/ emptied" || fail "$point: left $(leftovers), incoming $(ls -A "$CC/incoming")"
 done
 cp /root/versions.env.orig "$VENV"
@@ -416,7 +441,7 @@ rm -rf /root/real/guide; mkdir -p /root/real/guide; tar -xzf /root/real/guide-pa
 real_guide() { guide_is "$GUIDE_TAG" "$GUIDE_SHA256" && diff -r --exclude=.release /root/real/guide "$CC/guide"; }
 real_guide && ok "the first run installed $GUIDE_TAG into $CC/guide: $(find "$CC/guide" -name '*.html' -printf '%f ')" || fail "the pinned guide pages are not in $CC/guide"
 [ "$(stat -c %U "$CC/guide/index.html")" = "$U" ] && ok "owned by $U" || fail "guide owner $(stat -c %U "$CC/guide/index.html")"
-echo "$second" | grep -q "guide pages: unchanged ($GUIDE_TAG)" && ok "the second run said the guide pages are unchanged" || fail "the second run did not say 'guide pages: unchanged'"
+said_second "guide pages: unchanged ($GUIDE_TAG)" && ok "the second run said the guide pages are unchanged" || fail "the second run did not say 'guide pages: unchanged'"
 as_pi "nohup python3 -m http.server --bind 127.0.0.1 8099 -d $CC/guide > /tmp/http.log 2>&1 &"
 if wait_for 20 curl -fsS http://127.0.0.1:8099/user-manual.html && curl -fsS http://127.0.0.1:8099/ > /tmp/guide-index && grep -q '<title>Card Catalog guides' /tmp/guide-index; then
   ok "a static web server run as $U serves $CC/guide (stand-in for the service's help link)"
@@ -426,11 +451,11 @@ pkill -f 'http.server --bind 127.0.0.1 8099' || true
 echo "-- 7a. a pin the release does not match, no pin, and a new pin"
 set_pins "GUIDE_SHA256=$FX_NPZ"
 run_install
-[ "$rc" -eq 1 ] && echo "$out" | grep -q "$GUIDE_ASSET from .*/$GUIDE_TAG/$GUIDE_ASSET has SHA256 $GUIDE_SHA256, versions.env pins $FX_NPZ" && ok "$GUIDE_ASSET downloaded with the wrong checksum: exit 1, named" || fail "wrong-checksum $GUIDE_ASSET: exit $rc"
+[ "$rc" -eq 1 ] && said "$GUIDE_ASSET from .*/$GUIDE_TAG/$GUIDE_ASSET has SHA256 $GUIDE_SHA256, versions.env pins $FX_NPZ" && ok "$GUIDE_ASSET downloaded with the wrong checksum: exit 1, named" || fail "wrong-checksum $GUIDE_ASSET: exit $rc"
 real_guide && [ -z "$(leftovers)" ] && ok "pages left as they were, nothing left behind" || fail "after the refusal: left $(leftovers)"
 set_pins "GUIDE_TAG=" "GUIDE_SHA256="
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q 'guide pages: none pinned' && real_guide && ok "with GUIDE_TAG empty the install says none is pinned, leaves the pages and goes on" || fail "GUIDE_TAG empty: exit $rc"
+[ "$rc" -eq 0 ] && said 'guide pages: none pinned' && real_guide && ok "with GUIDE_TAG empty the install says none is pinned, leaves the pages and goes on" || fail "GUIDE_TAG empty: exit $rc"
 G=/root/guide-src; rm -rf "$G"; mkdir -p "$G/good/pictures"
 printf '<!doctype html><title>Card Catalog guides (stand-in)</title><a href="user-manual.html">User manual</a>\n' > "$G/good/index.html"
 printf '<!doctype html><title>User manual (stand-in)</title>\n' > "$G/good/user-manual.html"
@@ -440,12 +465,12 @@ GSHA="$(sha "$G/guide-pages.tar.gz")"
 install -o "$U" -g "$U" -m 0644 "$G/guide-pages.tar.gz" "$CC/incoming/guide-pages.tar.gz"
 set_pins "GUIDE_TAG=guide-29991231" "GUIDE_SHA256=$GSHA"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q 'guide pages: installed guide-29991231' && ok "a new pin, a stand-in archive from incoming/, installed: exit 0" || fail "guide archive: exit $rc"
+[ "$rc" -eq 0 ] && said 'guide pages: installed guide-29991231' && ok "a new pin, a stand-in archive from incoming/, installed: exit 0" || fail "guide archive: exit $rc"
 [ -f "$CC/guide/index.html" ] && [ -f "$CC/guide/user-manual.html" ] && [ -f "$CC/guide/pictures/step-1-1.png" ] && [ ! -e "$CC/guide/setup.html" ] && ok "its pages at $CC/guide, none of the old ones" || fail "pages not at $CC/guide"
 guide_is guide-29991231 "$GSHA" && ok ".release names the tag and checksum" || fail ".release wrong"
 [ "$(stat -c %U "$CC/guide/index.html")" = "$U" ] && ok "owned by $U" || fail "guide owner $(stat -c %U "$CC/guide/index.html")"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q 'guide pages: unchanged (guide-29991231)' && ok "a second run: guide unchanged" || fail "guide second run: exit $rc"
+[ "$rc" -eq 0 ] && said 'guide pages: unchanged (guide-29991231)' && ok "a second run: guide unchanged" || fail "guide second run: exit $rc"
 echo "-- 7b. archives that reach outside their folder, or hold a link: refused, pages left alone"
 mkdir -p "$G/evil"; printf 'x' > "$G/evil/index.html"
 # Written with Python's tarfile: GNU tar strips a leading "../" when it creates an archive.
@@ -467,22 +492,15 @@ for name, bad in (("big-link", "link"), ("big-dotdot", "dotdot")):
         ti = tarfile.TarInfo(f"pages/page-{i:05d}-of-a-long-guide.html"); ti.size = 1; t.addfile(ti, io.BytesIO(b"x"))
     t.close()
 PY
-# The T-0212 check, verbatim, run as install.sh ran it (under pipefail): it accepts both big archives. Shown here so
-# a reader can see that 7b would fail on the old lines.
-t0212_accepts() {
-  bash -c 'set -euo pipefail; a="$1"
-    if tar -tzvf "$a" | awk "{print substr(\$1,1,1)}" | grep -qv "^[-d]$"; then exit 1; fi
-    if tar -tzf "$a" | grep -qE "(^/|(^|/)\.\.(/|\$))"; then exit 1; fi' _ "$1" 2> /dev/null
-}
-for a in big-link big-dotdot; do
-  t0212_accepts "$G/$a.tar.gz" && ok "the T-0212 lines accept $a.tar.gz (the defect)" || fail "the T-0212 lines refuse $a.tar.gz: this case no longer shows the defect"
-done
+# What let the T-0212 script accept both big archives was "tar | grep -q" under pipefail, and whether it did depended on
+# timing. So the lines themselves are looked for, not the accident: install.sh pipes nothing into "grep -q".
+if grep -nE '^[^#]*\|[[:space:]]*grep -[a-zA-Z]*q' "$REPO/release/firmware/install.sh"; then fail "install.sh pipes into grep -q (above)"; else ok "install.sh pipes nothing into grep -q"; fi
 for a in dotdot link big-dotdot big-link; do
   rm -f "$CC/incoming/"*
   install -o "$U" -g "$U" -m 0644 "$G/$a.tar.gz" "$CC/incoming/$a.tar.gz"
   set_pins "GUIDE_TAG=guide-bad-$a" "GUIDE_SHA256=$(sha "$G/$a.tar.gz")"
   run_install
-  [ "$rc" -eq 1 ] && echo "$out" | grep -qE 'holds (something other than files|a path outside)' && ok "$a archive refused: exit 1" || fail "$a archive: exit $rc"
+  [ "$rc" -eq 1 ] && said -E 'holds (something other than files|a path outside)' && ok "$a archive refused: exit 1" || fail "$a archive: exit $rc"
   [ -z "$(leftovers)" ] && [ -f "$CC/incoming/$a.tar.gz" ] && ok "$a: nothing left behind, incoming/ kept the file" || fail "$a: left $(leftovers)"
   guide_is guide-29991231 "$GSHA" && [ ! -e "$CC/guide/link.html" ] && ok "pages left as they were" || fail "pages changed by the $a archive"
 done
@@ -492,6 +510,57 @@ cp /root/versions.env.orig "$VENV"
 run_install
 [ "$rc" -eq 0 ] && real_guide && ok "back to $GUIDE_TAG" || fail "could not go back to $GUIDE_TAG: exit $rc"
 
+echo "-- 7c. the guide swap interrupted at each point, then run again"
+for point in guide-built "guide pages-marker-written" "guide pages-ready" "guide pages-old-moved" "guide pages-new-in"; do
+  rm -rf "$CC/guide"; cp -R /root/real/guide "$CC/guide"; echo "$GUIDE_TAG $GUIDE_SHA256" > "$CC/guide/.release"; chown -R "$U:$U" "$CC/guide"
+  install -o "$U" -g "$U" -m 0644 "$G/guide-pages.tar.gz" "$CC/incoming/guide-pages.tar.gz"
+  set_pins "GUIDE_TAG=guide-29991231" "GUIDE_SHA256=$GSHA"
+  run_install "CARD_CATALOG_TEST_STOP_AT='$point'"
+  [ "$rc" -eq 137 ] && said "test: stopping at $point" && ok "$point: killed there (exit 137)" || fail "$point: not killed there, exit $rc"
+  { real_guide || guide_is guide-29991231 "$GSHA" || diff -r --exclude=.release /root/real/guide "$CC/.guide.old"; } > /dev/null && ok "$point: a whole set of pages still on the Pi (left: $(leftovers))" || fail "$point: pages lost by the kill"
+  run_install
+  [ "$rc" -eq 0 ] && guide_is guide-29991231 "$GSHA" && diff -r --exclude=.release "$G/good" "$CC/guide" && ok "$point: the next run ends with the new pages, whole: exit 0" || fail "$point: the next run: exit $rc"
+  [ -z "$(leftovers)" ] && [ -z "$(ls -A "$CC/incoming")" ] && ok "$point: no swap folders left, incoming/ emptied" || fail "$point: left $(leftovers), incoming $(ls -A "$CC/incoming")"
+done
+cp /root/versions.env.orig "$VENV"
+run_install
+[ "$rc" -eq 0 ] && real_guide && ok "back to $GUIDE_TAG" || fail "could not go back to $GUIDE_TAG: exit $rc"
+
+echo "== 8. what stops the install says so and ends it with 1; nothing is thrown away (T-0213)"
+said_fail() { [ "$rc" -eq 1 ] && said 'install: FAIL: '; }
+echo "-- 8a. an edited file in ~/klipper when the pin moves"
+echo '# a local edit' >> "$H/klipper/README.md"
+set_pins "KLIPPER_REF=v0.13.0" "KLIPPER_COMMIT=61c0c8d2ef40340781835dd53fb04cc7a454e37a"
+head_before="$(as_pi "git -C klipper rev-parse HEAD")"
+run_install
+said_fail && said "$H/klipper has local changes" && ok "refused: exit 1, says which folder" || fail "local edit: exit $rc"
+[ "$(tail -1 "$H/klipper/README.md")" = '# a local edit' ] && [ "$(as_pi "git -C klipper rev-parse HEAD")" = "$head_before" ] && ok "the edit is still there and the tree did not move" || fail "the edit or the commit was lost"
+cp /root/versions.env.orig "$VENV"; as_pi "git -C klipper checkout --quiet README.md"
+echo "-- 8b. a program the install calls fails"
+run_install PIP_PROGRESS_BAR=no-such-bar  # pip's own usage error: its status is 2
+said_fail && said 'a step stopped with status 2' && ok "pip ending with 2: exit 1 and a FAIL line" || fail "pip ending with 2: exit $rc"
+mkdir -p "$H/fake"; printf '#!/bin/sh\necho "fatal: made to fail" >&2; exit 128\n' > "$H/fake/git"; chmod 755 "$H/fake" "$H/fake/git"
+run_install "PATH=$H/fake:\$PATH"
+said_fail && said 'a step stopped with status 128' && ok "git ending with 128: exit 1 and a FAIL line" || fail "git ending with 128: exit $rc"
+rm -rf "$H/fake"
+dpkg --purge --force-depends libopenjp2-7 > /dev/null 2>&1; echo 'not { a configuration' > /etc/apt/apt.conf.d/99-ci-broken
+run_install
+said_fail && said 'a step stopped with status 100' && ok "apt-get ending with 100: exit 1 and a FAIL line" || fail "apt-get ending with 100: exit $rc"
+rm -f /etc/apt/apt.conf.d/99-ci-broken
+run_install
+[ "$rc" -eq 0 ] && said 'installing libopenjp2-7' && ok "put right and run again: exit 0" || fail "after apt was put right: exit $rc"
+echo "-- 8c. pypi.org cannot be reached"
+cp /etc/hosts /root/hosts.orig; echo '127.0.0.1 pypi.org' >> /etc/hosts
+run_install
+[ "$rc" -eq 0 ] && said 'WARNING: pypi.org cannot be reached' && ok "everything in place: exit 0" || fail "no pypi.org, everything in place: exit $rc"
+mv "$H/moonraker-env" /root/moonraker-env.kept
+run_install
+[ "$rc" -eq 2 ] && said 'the Python packages of Klipper and Moonraker are not all installed yet. Nothing was changed' && ok "clones there, a Python environment missing: exit 2, nothing changed" || fail "no pypi.org, no environment: exit $rc"
+[ ! -e "$H/moonraker-env" ] && ok "no environment begun" || fail "a half environment was made"
+rm -rf "$H/moonraker-env"; mv /root/moonraker-env.kept "$H/moonraker-env"; cat /root/hosts.orig > /etc/hosts
+run_install
+[ "$rc" -eq 0 ] && ok "with everything put back: exit 0" || fail "with everything put back: exit $rc"
+
 rm -f /etc/systemd/system/klipper.service.d/ci-simulated-board.conf
-[ "$bad" -eq 0 ] && echo "PASS: install.sh on $(. /etc/os-release; echo "$PRETTY_NAME") $(uname -m)" || echo "FAILED"
+[ "$bad" -eq 0 ] && echo "PASS: install.sh on $(. /etc/os-release; echo "$PRETTY_NAME") $(uname -m)$( [ ! -f /etc/rpi-issue ] || echo ", $(head -1 /etc/rpi-issue)")" || echo "FAILED"
 exit "$bad"

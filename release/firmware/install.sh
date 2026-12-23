@@ -25,21 +25,22 @@
 # touched. The Card Catalog service (app's, release/software/) is installed by its own script, after this one; it
 # reads the index and the guide pages where this script puts them and does not fetch them again.
 #
-# With no network (github.com or pypi.org unreachable): before anything is installed, the script changes nothing, says
-# so and exits 2; once Klipper and Moonraker are in place, everything already installed passes "unchanged" and only
+# With no network (github.com or pypi.org unreachable): until Klipper, Moonraker and their Python packages are in, the
+# script changes nothing, says so and exits 2; once they are in, what is installed passes "unchanged" and only
 # what must be downloaded is missed. Interrupted at any point, it loses nothing: run it again (step 6 says how).
 # A pinned file that cannot be downloaded can be copied into ~/card-catalog/incoming/ from another computer (USB
 # stick or scp; any file name is accepted if its SHA256 is the pinned one); then run this again.
 #
 # Exit status: 0 all in place; 2 no network and nothing installed yet (nothing changed); 3 everything in place except
-# the index or the guide pages, which could not be fetched (what to do is printed last); 1 anything else.
+# the index or the guide pages, which could not be fetched (what to do is printed last); 1 anything else, always with a
+# "FAIL:" line, also when a program the script calls (apt-get, git, pip) is what failed (T-0213).
 #
 # Environment (all optional):
 #   CARD_CATALOG_MCU_SERIAL  the board's serial path, if the board is not plugged in or more than one is
 #   CARD_CATALOG_SKIP_APT=1  do not run apt (the packages are already there)
 #   CARD_CATALOG_INDEX=pinned  install INDEX_TAG even over a newer index (which then goes to previous/)
 # shellcheck source-path=SCRIPTDIR
-set -euo pipefail
+set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -66,6 +67,14 @@ missed=()
 
 say() { printf '%s\n' "install: $*"; }
 die() { printf '%s\n' "install: FAIL: $*" >&2; exit 1; }
+# A program that fails where nothing here handles it ends the run with status 1 and a line, never with its own status:
+# pip can end with 2, which this script keeps for "nothing was changed" (T-0213). In a subshell the trap leaves the
+# status alone; the main shell then comes here with it.
+failed() {
+  [ "$BASH_SUBSHELL" -eq 0 ] || return 0
+  die "a step stopped with status $1 (line $2: ${3%%$'\n'*}); what it said is above. Nothing is lost: put that right and run $0 again"
+}
+trap 'failed "$?" "$LINENO" "$BASH_COMMAND"' ERR
 # HOST reachable on 443 (bash's own /dev/tcp: works before apt has installed anything). Two hosts matter: github.com
 # (Klipper, Moonraker, the index and the guide pages; release files are then served from a GitHub download host,
 # whose failure is caught by curl) and pypi.org (the Python packages). apt's mirror is whatever the Pi is set to.
@@ -85,8 +94,16 @@ say "on $PRETTY_NAME ($(uname -m)), user $(id -un); Klipper $KLIPPER_REF, Moonra
 case "${VERSION_CODENAME:-}" in trixie) ;; *) say "WARNING: versions.env pins Raspberry Pi OS on Debian 13 trixie; this is ${VERSION_CODENAME:-unknown}";; esac
 
 # 0. Network. A first install downloads Klipper, Moonraker, their Python packages and the index; with either host
-# missing it would stop half way, so it stops here instead, before changing anything. Once both are installed, a run
+# missing it would stop half way, so it stops here instead, before changing anything. The same without pypi.org while a
+# Python environment lacks a pinned package (a first run cut off after the clones). Once all of that is in, a run
 # without a host still does everything that does not need it (pip is told not to look for packages without pypi.org).
+pins() { sed -n 's/^\([A-Za-z0-9_.-]*==[^ ]*\).*/\1/p' "$@"; }  # the name==version lines of pip-*.txt, without hashes
+env_ready() {  # env_ready ENV CONSTRAINTS: ENV holds every pinned package at its version
+  local have
+  [ -x "$1/bin/pip" ] || return 1
+  have="$("$1/bin/pip" freeze --all 2> /dev/null)" || return 1
+  [ -z "$(pins "$HERE/pip-build-tools.txt" "$2" | grep -vxF -f <(printf '%s\n' "$have") || true)" ]
+}
 github=0; pypi=0
 if reach github.com; then github=1; fi
 if reach pypi.org; then pypi=1; fi
@@ -94,8 +111,14 @@ unreached="$( [ "$github" = 1 ] || printf 'github.com '; [ "$pypi" = 1 ] || prin
 unreached="${unreached% }"
 if [ "$github" = 1 ] || [ "$pypi" = 1 ]; then net=1; else net=0; fi
 if [ -n "$unreached" ]; then
+  lacking=""
   if [ ! -d "$KDIR/.git" ] || [ ! -d "$MDIR/.git" ]; then
-    say "no network: ${unreached// / and } cannot be reached, and Klipper and Moonraker are not installed yet. Nothing was changed."
+    lacking="Klipper and Moonraker are not installed yet"
+  elif [ "$pypi" = 0 ] && ! { env_ready "$KENV" "$HERE/pip-constraints-klipper.txt" && env_ready "$MENV" "$HERE/pip-constraints-moonraker.txt"; }; then
+    lacking="the Python packages of Klipper and Moonraker are not all installed yet"
+  fi
+  if [ -n "$lacking" ]; then
+    say "no network: ${unreached// / and } cannot be reached, and $lacking. Nothing was changed."
     say "Connect the Pi to the internet (the Wi-Fi set in Raspberry Pi Imager, or an Ethernet cable) and run $0 again."
     exit 2
   fi
@@ -110,24 +133,26 @@ fi
 # 1. System packages: what Klipper's host and Moonraker need to build their Python environments and run.
 # Klipper's host compiles a small C helper (gcc); Moonraker's libnacl needs libsodium, Pillow needs libjpeg and zlib.
 # Not installed: Klipper's board toolchains (the board firmware is prebuilt by CI), PackageKit and polkit rules
-# (only Moonraker's update manager and machine control use them, and both are off).
+# (only Moonraker's update manager and machine control use them, and both are off). No versions are given: Debian's
+# mirrors keep only the newest version of a package, so a pinned one would stop the install at the next security
+# update (T-0213). What was installed is in /var/log/apt/history.log. A fresh Pi may be updating itself: wait for it.
 PKGS=(git python3-venv python3-dev libffi-dev build-essential libsodium-dev zlib1g-dev libjpeg-dev libopenjp2-7 curl)
 if [ "${CARD_CATALOG_SKIP_APT:-0}" = 1 ]; then
   say "apt skipped (CARD_CATALOG_SKIP_APT=1)"
 else
   missing=()
-  for p in "${PKGS[@]}"; do dpkg-query -W -f='${Status}' "$p" 2> /dev/null | grep -q 'install ok installed' || missing+=("$p"); done
+  for p in "${PKGS[@]}"; do [[ "$(dpkg-query -W -f='${Status}' "$p" 2> /dev/null || true)" = *"install ok installed" ]] || missing+=("$p"); done
   if [ "${#missing[@]}" -eq 0 ]; then
     say "system packages unchanged"
   else
     [ "$net" = 1 ] || die "packages ${missing[*]} are missing and there is no network; connect the Pi and run this again"
     say "installing ${missing[*]}"
-    sudo apt-get update -q
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends "${missing[@]}"
+    sudo apt-get -o DPkg::Lock::Timeout=600 update -q
+    sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -q --no-install-recommends "${missing[@]}"
   fi
 fi
 # The serial port to the board belongs to group dialout (Raspberry Pi OS puts the first user in it already).
-if id -nG | tr ' ' '\n' | grep -qx dialout; then :; else sudo usermod -aG dialout "$(id -un)"; say "added $(id -un) to dialout"; fi
+case " $(id -nG) " in *" dialout "*) ;; *) sudo usermod -aG dialout "$(id -un)"; say "added $(id -un) to dialout";; esac
 
 # 2. Source at the pinned commit. A clone of the tag (not of a bare commit) keeps the tag, so Klipper reports
 # "v0.14.0-0-gc9559fa", the same version string the board firmware carries (README step 5).
@@ -135,8 +160,14 @@ checkout() {  # checkout DIR URL REF COMMIT -> sets changed=1 if the tree moved
   local dir="$1" url="$2" ref="$3" commit="$4" got
   changed=0
   if [ ! -d "$dir/.git" ]; then
-    git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$ref" "$url" "$dir"
+    rm -rf "$dir.part"  # cloned beside and renamed, so a run cut off in the clone does not leave half a tree as $dir
+    git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$ref" "$url" "$dir.part"
+    mv -T "$dir.part" "$dir" || die "$dir is in the way (it is not a clone of $url); move it aside and run again"
     changed=1
+  fi
+  # Before anything is moved: "checkout --force" below would throw an edited file away without a word (T-0213).
+  if [ -n "$(git -C "$dir" status --porcelain --untracked-files=no)" ]; then
+    die "$dir has local changes; move it aside and run again"
   fi
   got="$(git -C "$dir" rev-parse HEAD)"
   if [ "$got" != "$commit" ]; then
@@ -147,9 +178,6 @@ checkout() {  # checkout DIR URL REF COMMIT -> sets changed=1 if the tree moved
   fi
   got="$(git -C "$dir" rev-parse HEAD)"
   [ "$got" = "$commit" ] || die "$url $ref is $got, versions.env pins $commit"
-  if [ -n "$(git -C "$dir" status --porcelain --untracked-files=no)" ]; then
-    die "$dir has local changes; move it aside and run again"
-  fi
   if [ "$changed" = 1 ]; then say "$dir at $ref ($commit)"; else say "$dir unchanged ($ref)"; fi
 }
 checkout "$KDIR" https://github.com/Klipper3d/klipper "$KLIPPER_REF" "$KLIPPER_COMMIT"
@@ -157,17 +185,25 @@ checkout "$KDIR" https://github.com/Klipper3d/klipper "$KLIPPER_REF" "$KLIPPER_C
 checkout "$MDIR" https://github.com/Arksine/moonraker "$MOONRAKER_REF" "$MOONRAKER_COMMIT"
 [ "$changed" = 0 ] || restart_moonraker=1
 
-# 3. Python environments, from each project's own requirements file at the pinned commit, held to the exact
-# versions CI installed (pip-constraints-*.txt; a requirement that moves outside them fails here, not on the Pi).
+# 3. Python environments. pip-constraints-*.txt list every package of each at an exact version with the SHA256 of its
+# files; pip takes nothing else (--require-hashes, --no-deps). Three packages have no ready-made file for a 64-bit Pi
+# and are compiled: with the pip and setuptools of pip-build-tools.txt, not with whatever pip would fetch for it.
+# Then each project's own requirements file at the pinned commit is held against the result, so a requirement that
+# moved outside the pins fails here. pypi.org only: Raspberry Pi OS also names piwheels.org, whose files are built
+# elsewhere and hash differently, so pip's configuration files are not read.
+export PIP_CONFIG_FILE=/dev/null PIP_DISABLE_PIP_VERSION_CHECK=1
 venv() {  # venv ENV REQUIREMENTS CONSTRAINTS -> sets changed=1 if anything was installed
-  local env="$1" req="$2" con="$3" before after
+  local env="$1" req="$2" con="$3" before after unmet
   changed=0
-  [ -x "$env/bin/python" ] || { python3 -m venv "$env"; changed=1; }
+  [ -x "$env/bin/pip" ] || { python3 -m venv "$env"; changed=1; }  # pip comes last: without it the last run was cut off
   before="$("$env/bin/pip" freeze --all 2> /dev/null | sort)"
-  # From the requirements file's folder: Moonraker's names a wheel folder relative to it.
-  (cd "$(dirname "$req")" && "$env/bin/pip" install --quiet --disable-pip-version-check -r "$req" -c "$con")
+  "$env/bin/python" -m pip install --quiet --require-hashes --no-deps --only-binary :all: -r "$HERE/pip-build-tools.txt"
+  "$env/bin/python" -m pip install --quiet --require-hashes --no-deps --no-build-isolation -r "$con"
   after="$("$env/bin/pip" freeze --all 2> /dev/null | sort)"
   [ "$before" = "$after" ] || changed=1
+  # From the requirements file's folder: Moonraker's names a wheel folder relative to it.
+  unmet="$( (cd "$(dirname "$req")" && "$env/bin/python" -m pip install --dry-run --no-index --no-deps -r "$req" 2>&1 && "$env/bin/python" -m pip check 2>&1) | grep -v -e '^Requirement already satisfied' -e '^No broken requirements' -e '^Looking in links' -e '^Ignoring ' -e '^WARNING' || true)"
+  [ -z "$unmet" ] || die "$con does not meet $req: $unmet"
   if [ "$changed" = 1 ]; then say "$env installed"; else say "$env unchanged"; fi
 }
 venv "$KENV" "$KDIR/scripts/klippy-requirements.txt" "$HERE/pip-constraints-klipper.txt"
@@ -235,13 +271,14 @@ place "$TMP/moonraker.conf" "$DATA/config/moonraker.conf" moonraker
 printf 'MOONRAKER_DATA_PATH="%s"\n' "$DATA" > "$TMP/moonraker.env"
 place "$TMP/moonraker.env" "$DATA/systemd/moonraker.env" moonraker
 
-# 5. Services. Klipper's command line is the one Klipper's own installer writes, with the paths above.
+# 5. Services. Klipper's command line is the one Klipper's own installer writes, with the paths above. Neither waits for
+# the network, as the projects' own units do: both talk only within this Pi, and the machine must start with the Wi-Fi
+# down (T-0213).
 user="$(id -un)"
 cat > "$TMP/klipper.service" << EOF
 # Written by release/firmware/install.sh (T-0158).
 [Unit]
 Description=Klipper host (Card Catalog)
-After=network-online.target
 Wants=udev.target
 Before=moonraker.service
 
@@ -261,8 +298,7 @@ cat > "$TMP/moonraker.service" << EOF
 # Written by release/firmware/install.sh (T-0158).
 [Unit]
 Description=Moonraker, Klipper's API server (Card Catalog)
-Requires=network-online.target
-After=network-online.target klipper.service
+After=klipper.service
 
 [Service]
 Type=simple
@@ -337,8 +373,11 @@ finish_swap() {
 # swap_in WHAT DIR NEW OLD READY NOTE: NEW is complete; make it DIR.
 swap_in() {
   local what="$1" dir="$2" new="$3" old="$4" ready="$5" note="$6"
+  # The marker is written inside NEW, which is dropped while there is no marker, and renamed out: whole or not there.
+  printf '%s' "$note" > "$new/.ready"
   sync
-  printf '%s' "$note" > "$ready"
+  stop_at "$what-marker-written"
+  mv "$new/.ready" "$ready"
   sync
   stop_at "$what-ready"
   rm -rf "$old"
@@ -365,7 +404,12 @@ fetch_pinned() {
   for f in "$INCOMING"/*; do
     [ -f "$f" ] || continue
     [ -n "${INCOMING_SHA["$f"]:-}" ] || INCOMING_SHA["$f"]="$(sha "$f")"
-    if [ "${INCOMING_SHA["$f"]}" = "$want" ]; then cp "$f" "$dest"; say "$name: taken from $f"; got_from+=("$INCOMING"); return 0; fi
+    [ "${INCOMING_SHA["$f"]}" = "$want" ] || continue
+    # The copy is what gets installed, so the copy is what is hashed: "set -e" is off in here (the caller tests it).
+    if ! cp "$f" "$dest" || [ "$(sha "$dest")" != "$want" ]; then
+      rm -f "$dest"; die "$name could not be copied whole from $f (is the Pi's card full?); nothing was replaced"
+    fi
+    say "$name: taken from $f"; got_from+=("$INCOMING"); return 0
   done
   [ "$github" = 1 ] || return 1
   if ! curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 15 --max-time 600 -o "$dest" "$url"; then
@@ -512,6 +556,7 @@ else
     [ -f "$new/index.html" ] || die "$GUIDE_ASSET of $GUIDE_TAG has no index.html at its top level"
     chmod -R u=rwX,go=rX "$new"
     printf '%s %s\n' "$GUIDE_TAG" "$GUIDE_SHA256" > "$new/.release"
+    stop_at guide-built
     swap_in "guide pages" "$GUIDE" "$new" "$CC/.guide.old" "$CC/.guide.ready" ""
     say "guide pages: installed $GUIDE_TAG into $GUIDE ($(find "$GUIDE" -name '*.html' | wc -l) pages)"
   else
