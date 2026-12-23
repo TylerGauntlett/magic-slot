@@ -3,7 +3,7 @@ id: T-0352
 title: Run jobs over HTTP: start, watch, cancel and Stop now, for intake, calibration and the wall
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0341]
