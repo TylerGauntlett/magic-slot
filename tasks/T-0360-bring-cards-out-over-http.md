@@ -3,13 +3,13 @@ id: T-0360
 title: Bring cards out over HTTP: the retrieve job, its estimate and the decklist reader
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0352, T-0359]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0360.md]
-claimed_by:
+claimed_by: R-20261223-2145-worker-T-0360
 ---
 
 ## Goal
