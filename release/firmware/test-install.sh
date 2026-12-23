@@ -537,11 +537,11 @@ said_fail && said "$H/klipper has local changes" && ok "refused: exit 1, says wh
 [ "$(tail -1 "$H/klipper/README.md")" = '# a local edit' ] && [ "$(as_pi "git -C klipper rev-parse HEAD")" = "$head_before" ] && ok "the edit is still there and the tree did not move" || fail "the edit or the commit was lost"
 cp /root/versions.env.orig "$VENV"; as_pi "git -C klipper checkout --quiet README.md"
 echo "-- 8b. a program the install calls fails"
-run_install PIP_PROGRESS_BAR=no-such-bar  # pip's own usage error: its status is 2
-said_fail && said 'a step stopped with status 2' && ok "pip ending with 2: exit 1 and a FAIL line" || fail "pip ending with 2: exit $rc"
-mkdir -p "$H/fake"; printf '#!/bin/sh\necho "fatal: made to fail" >&2; exit 128\n' > "$H/fake/git"; chmod 755 "$H/fake" "$H/fake/git"
+run_install PIP_PROGRESS_BAR=no-such-bar  # pip refuses its configuration and ends with 3, the install's own "NOT DONE"
+said_fail && said 'a step stopped with status 3' && ok "pip ending with 3: exit 1 and a FAIL line" || fail "pip ending with 3: exit $rc"
+mkdir -p "$H/fake"; printf '#!/bin/sh\necho "fatal: made to fail" >&2; exit 2\n' > "$H/fake/git"; chmod 755 "$H/fake" "$H/fake/git"
 run_install "PATH=$H/fake:\$PATH"
-said_fail && said 'a step stopped with status 128' && ok "git ending with 128: exit 1 and a FAIL line" || fail "git ending with 128: exit $rc"
+said_fail && said 'a step stopped with status 2' && ok "git ending with 2: exit 1 and a FAIL line" || fail "git ending with 2: exit $rc"
 rm -rf "$H/fake"
 dpkg --purge --force-depends libopenjp2-7 > /dev/null 2>&1; echo 'not { a configuration' > /etc/apt/apt.conf.d/99-ci-broken
 run_install
@@ -549,6 +549,11 @@ said_fail && said 'a step stopped with status 100' && ok "apt-get ending with 10
 rm -f /etc/apt/apt.conf.d/99-ci-broken
 run_install
 [ "$rc" -eq 0 ] && said 'installing libopenjp2-7' && ok "put right and run again: exit 0" || fail "after apt was put right: exit $rc"
+echo "-- 8b2. another Debian generation"
+cp /etc/os-release /root/os-release.orig; sed -i 's/^VERSION_CODENAME=.*/VERSION_CODENAME=forky/' "$(readlink -f /etc/os-release)"
+run_install
+said_fail && said 'made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is forky, arm64. Nothing was changed' && ok "refused before anything is done: exit 1, says what to write" || fail "another Debian: exit $rc"
+cat /root/os-release.orig > "$(readlink -f /etc/os-release)"
 echo "-- 8c. pypi.org cannot be reached"
 cp /etc/hosts /root/hosts.orig; echo '127.0.0.1 pypi.org' >> /etc/hosts
 run_install

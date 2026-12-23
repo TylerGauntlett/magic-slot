@@ -240,7 +240,7 @@ listed in `release/firmware/versions.env`; the install reads them from there, an
         git clone --depth 1 https://github.com/TylerGauntlett/magic-slot ~/magic-slot
 
 - **Check:** The `$` line comes back, and no line above it starts with `fatal:`.
-- **If not:** If it says the folder already exists and is not empty, the copy is already there: go on to step 3.5. If it says the address could not be resolved or reached, the Pi has no internet: check your router, and type the command again. `OPEN`: the copy is the project's newest state, not a numbered release, because none exists yet → T-0213
+- **If not:** If it says the folder already exists and is not empty, the copy is already there: go on to step 3.5. If it says the address could not be resolved or reached, the Pi has no internet: check your router, and type the command again. The copy is the project's newest state: the first numbered release is made when the whole design has passed its checks, and this command then names it.
 
 ### Step 3.5 · Run the install
 
@@ -519,7 +519,7 @@ for the camera to be calibrated.
 | The install ends with `NOT DONE: …` lines (exit status 3) | Everything is installed except the card data or the guide pages | Run it again once the Pi is online, or do steps 6.2 to 6.4 |
 | The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.4 again, from the release the `NOT DONE` line names |
 | The install prints `WARNING: no board found` | The control board is off or not connected, or it has not taken its firmware | Check that the 24 V plug is in and the USB cable (S-059) is pushed home at both ends, and do step 3.5 again. If the line comes again, do steps 4.5 and 4.6 and what follows them |
-| The install prints `WARNING: versions.env pins Raspberry Pi OS on …; this is …` | The card holds another generation of Raspberry Pi OS than the one this release was tested on | If the version it names as yours is older, write the card again from step 2.1. `OPEN`: what to do when Raspberry Pi Imager offers only a newer one → T-0213 |
+| The install stops with `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of Raspberry Pi OS, or a 32-bit one; nothing was changed | Write the card again from step 2.1. If Imager's **Raspberry Pi OS Lite (64-bit)** is newer than Debian 13, choose **Raspberry Pi OS (Legacy) Lite (64-bit)** if that one is Debian 13. If neither is, this release of the project is too old for a new card: use a newer release |
 | The install ends with a line that has `FAIL:` in it | It stopped there; the line says why | Do what the line says, and step 3.5 again |
 | The install ends with neither a `done.` line nor a `FAIL:` line, or the connection to the Pi is lost | It was cut short; what it had finished is kept | Steps 3.2 and 3.5 again: running it again does no harm |
 | Step 4.2 does not say `ready` | The Pi's half of the firmware is not talking to the board | The **If not** line of step 4.2 |

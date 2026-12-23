@@ -72,8 +72,9 @@ jobs:
           sudo mkdir -p /mnt/pios; sudo mount -o ro,noload "${loop}p2" /mnt/pios; sudo mount -o ro "${loop}p1" /mnt/pios/boot/firmware
           sudo tar -C /mnt/pios --numeric-owner --xattrs -c . | docker import - pios-files
           sudo umount -R /mnt/pios; sudo losetup -d "$loop"; rm -f "$img"
-          # What is changed of the image, and nothing else: no disks to mount (fstab), the network left to Docker, the
-          # first-start wizard and cloud-init off, and what Raspberry Pi Imager's settings do on the first start: a user
+          # What is changed of the image, and nothing else: no disks to mount, grow or swap to (fstab, zram: a
+          # container has none, and systemd waits 90 s for each), the network left to Docker, the first-start wizard and
+          # cloud-init off, and what Raspberry Pi Imager's settings do on the first start: a user
           # with sudo. Nothing is installed.
           docker build -t pi-trixie - <<'EOF'
           FROM pios-files
@@ -81,7 +82,7 @@ jobs:
               for p in git python3-venv python3-dev libffi-dev build-essential libsodium-dev zlib1g-dev libjpeg-dev libopenjp2-7 curl iproute2 procps; do dpkg-query -W -f='${Package} ${Version} ${Status}\n' $p 2>&1 || true; done; \
               systemctl list-unit-files --state=enabled --no-pager || true
           RUN : > /etc/fstab; \
-              for u in NetworkManager NetworkManager-wait-online systemd-networkd userconfig cloud-init-local cloud-init-main cloud-init-network cloud-config cloud-final; do ln -sf /dev/null /etc/systemd/system/$u.service; done; \
+              for u in NetworkManager NetworkManager-wait-online systemd-networkd userconfig cloud-init-local cloud-init-main cloud-init-network cloud-config cloud-final systemd-growfs-root rpi-resize systemd-zram-setup@zram0; do ln -sf /dev/null /etc/systemd/system/$u.service; done; ln -sf /dev/null /etc/systemd/system/dev-zram0.swap; \
               id pi 2>/dev/null || useradd -m -s /bin/bash -G sudo,dialout pi; \
               usermod -aG sudo pi; echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/010_pi-nopasswd; id pi
           STOPSIGNAL SIGRTMIN+3
@@ -91,12 +92,13 @@ jobs:
         run: |
           docker run -d --name pi --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
             --tmpfs /run --tmpfs /run/lock pi-trixie
-          for i in $(seq 60); do
+          for i in $(seq 120); do
             s="$(docker exec pi systemctl is-system-running 2>/dev/null || true)"
             case "$s" in running|degraded) break;; esac; sleep 1
           done
           echo "systemd: $s"; docker exec pi sh -c '. /etc/os-release; echo "$PRETTY_NAME $(uname -m)"; python3 --version 2>&1 || true'
           docker exec pi systemctl --failed --no-pager || true; docker exec pi systemctl list-jobs --no-pager || true
+          case "$s" in running|degraded) ;; *) echo "::error::the machine did not finish starting"; exit 1;; esac
           docker exec pi apt-get update -q > /dev/null
           docker cp "$GITHUB_WORKSPACE" pi:/home/pi/magic-slot
           docker exec pi chown -R pi:pi /home/pi/magic-slot

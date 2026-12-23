@@ -68,7 +68,7 @@ missed=()
 say() { printf '%s\n' "install: $*"; }
 die() { printf '%s\n' "install: FAIL: $*" >&2; exit 1; }
 # A program that fails where nothing here handles it ends the run with status 1 and a line, never with its own status:
-# pip can end with 2, which this script keeps for "nothing was changed" (T-0213). In a subshell the trap leaves the
+# pip can end with 2 or 3, which this script keeps for "nothing was changed" and "NOT DONE" (T-0213). In a subshell the trap leaves the
 # status alone; the main shell then comes here with it.
 failed() {
   [ "$BASH_SUBSHELL" -eq 0 ] || return 0
@@ -91,7 +91,11 @@ done
 # shellcheck disable=SC1091
 . /etc/os-release
 say "on $PRETTY_NAME ($(uname -m)), user $(id -un); Klipper $KLIPPER_REF, Moonraker $MOONRAKER_REF"
-case "${VERSION_CODENAME:-}" in trixie) ;; *) say "WARNING: versions.env pins Raspberry Pi OS on Debian 13 trixie; this is ${VERSION_CODENAME:-unknown}";; esac
+# The Python packages are pinned as files for Debian 13's Python on 64-bit Arm, so on anything else pip would refuse them
+# half way through: refuse first, with what to do (T-0213; release/firmware/README.md step 1).
+if [ "${VERSION_CODENAME:-}" != trixie ] || [ "$(dpkg --print-architecture)" != arm64 ]; then
+  die "this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is ${VERSION_CODENAME:-unknown}, $(dpkg --print-architecture). Nothing was changed. Write the card again with that system: if Raspberry Pi Imager's Lite (64-bit) is newer than Debian 13, take the Legacy Lite (64-bit) if that is Debian 13"
+fi
 
 # 0. Network. A first install downloads Klipper, Moonraker, their Python packages and the index; with either host
 # missing it would stop half way, so it stops here instead, before changing anything. The same without pypi.org while a
