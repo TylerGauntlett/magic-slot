@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261223-1743-worker-T-0362, 2026-12-23). Headline decision 3's count changed: about 76 soldered joints, was 64; its rule did not.** A column's sensor wires now join its base through a small 2-pin plug at the foot of the post (Molex 2181130204, one a column, three in the MVP), because the base goes on first and the post last. Its two halves are soldered to their wires at the bench; on the machine they are pushed together by hand. Left apart, the machine reads "open" and does not move. Loop wire 12.10 m at three columns (was 13.00) `[derived from assumed routing]`. Open: the plug's pocket and the channels in the bases (T-0309).
+
 > **Status note (R-20261223-1141-worker-T-0289, 2026-12-23). No headline changed.** The cover loop's wires now follow the drawn joint frame, and CI fails if a channel is too small for the wires in it; the post carries two, not three. Loop wire 13.00 m at three columns (was 12.90) `[derived from assumed routing]`. The lid sensors' solder joints are taped, not sleeved, because a sleeve would hang into the beam's way. The camera's own 200 mm cable uses 165 to 181 mm on its drawn route, limit 190. Open: how a column's wires join its base's contact (T-0362), the channels in the bases (T-0309).
 
 > **Status note (R-20261223-1241-synthesizer, 2026-12-23).** Merged: T-0283. CI runs the cable scripts against ICD-02 (workflow `elec cables`) and `pi_reach.py --test`; the cover lift that opens a reed is 15 mm, not 14. No headline changed. In review: T-0289 (#450), which four tasks wait on. Ready: T-0240 (also the tube row, 22 mm short at four columns), T-0300; then T-0362 (how an added column's sensor wires join the contacts; it may add a plug to the parts list).
@@ -67,7 +69,7 @@ Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already ma
 
 ## Summary
 
-This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains. **You do pick up a soldering iron, at the bench, for parts' own lugs and leads only**: the eight contact switches, the eight cover reeds and the joint contacts, about 64 joints in all; every power wire and every connection at the board and the Pi is a plug or a lever connector (ADR-0019 decision 6, corrected by T-0194; this line said "never pick up a soldering iron" until then). **Nothing has been bought or powered up**: the power budget rests on allowances for the pump and valve. The control board's output limits are read from the maker's documents (heater output 8 A, bed 10 A, fans 1 A, under 15 A in all, from the V3.0.1 manual in the maker's folder at a pinned commit; T-0052, re-read by T-0159), and so are its five mounting holes (ICD-02 section 7, T-0159). The wiring itself is designed in ADR-0019 and ICD-02 section 8. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
+This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains. **You do pick up a soldering iron, at the bench, for parts' own lugs and leads only**: the eight contact switches, the eight cover reeds, the joint contacts and three small plugs, about 76 joints in all; every power wire and every connection at the board and the Pi is a plug or a lever connector (ADR-0019 decision 6, corrected by T-0194; this line said "never pick up a soldering iron" until then). **Nothing has been bought or powered up**: the power budget rests on allowances for the pump and valve. The control board's output limits are read from the maker's documents (heater output 8 A, bed 10 A, fans 1 A, under 15 A in all, from the V3.0.1 manual in the maker's folder at a pinned commit; T-0052, re-read by T-0159), and so are its five mounting holes (ICD-02 section 7, T-0159). The wiring itself is designed in ADR-0019 and ICD-02 section 8. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
 
 ## Headline decisions
 
@@ -192,9 +194,9 @@ iron only at the bench for parts' own lugs and leads.** ADR-0019 decides it (rev
 ICD-02 section 8. Changed on 2026-12-13 by T-0243 (status note above): until then rule 1 read "no soldering and no
 crimping".
 
-1. **Solder only at the bench, only parts' own lugs and leads: about 64 joints** (ADR-0019 decision 6): the eight
+1. **Solder only at the bench, only parts' own lugs and leads: about 76 joints** (ADR-0019 decision 6; 64 before T-0362): the eight
    D2F switches' lugs (16), the eight cover reeds' leads to their runs (16) and the joint contacts' pins (about 32,
-   four pins on each of eight halves) `[derived: ADR-0019 decision 6, MVP counts]`. Each part is soldered before it
+   four pins on each of eight halves) and the three plugs at the posts' feet (12) `[derived: ADR-0019 decision 6, MVP counts]`. Each part is soldered before it
    goes into its seat, never inside the machine. **No crimping**: the board's plugs come as pre-crimped pigtails.
    **Everything else is solder-free**: every power connection, every connection at the board and the Pi, and every
    join between a part's run and its plug, which is a **WAGO 221 lever connector** (23 to 33 of them, ADR-0019
@@ -228,7 +230,7 @@ ADR-0019 decision 6). Judgment call? Yes: the solder promise narrowed (C-917), a
 - The builder having to wire mains voltage, or mains entering the machine's shell.
 - One wall plug instead of two, or the reverse once ticked (it changes parts, cost and a wiring step).
 - Soldering inside the machine, soldering anything but parts' own lugs and leads, or the bench joints growing well past
-  about 64 (decision 3); any crimping by the builder.
+  about 76 (decision 3; was 64 until T-0362); any crimping by the builder.
 - A different control board family or different firmware, or a machine voltage other than 24 V.
 - Electronics other than motors and switches riding on the retriever (camera, Pi, pump, sensor).
 - The parts in decision 1's table costing more than about $240 in total (a quarter over today's $190.60) [assumed threshold].
@@ -270,7 +272,7 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
 | Control board | SKR Mini E3 V3.0, drivers built in | SKR Pico ($39.85) or Manta E3EZ ($55.99 plus drivers) | New pin table and firmware file; wiring similar |
 | Camera and Pi (C-07) | Fixed in the base; each card photographed once at intake | Camera riding the lift on an extender pair | About £14 and a heavier carriage (ADR-0013) |
 | Stopping the machine | Pull the 24 V plug; no stop button or power switch | A latching stop button or inline switch on the 24 V lead | One bought part and one hole in the base |
-| Wiring rules (decision 3) | Solder at the bench on parts' own lugs and leads only (about 64 joints), lever connectors for every join, one table, labelled leads, cable chain | No solder at all: pre-wired D2HW switches (0.75 N against 0.25 N, new seats) and a crimped or wire-lead joint contact (none found); or soldered joins throughout, fewer lever connectors | Pre-wired: new switch seats and part rows; solder throughout: about 23 to 33 lever connectors fewer and a harder guide |
+| Wiring rules (decision 3) | Solder at the bench on parts' own lugs and leads only (about 76 joints), lever connectors for every join, one table, labelled leads, cable chain | No solder at all: pre-wired D2HW switches (0.75 N against 0.25 N, new seats) and a crimped or wire-lead joint contact (none found); or soldered joins throughout, fewer lever connectors | Pre-wired: new switch seats and part rows; solder throughout: about 23 to 33 lever connectors fewer and a harder guide |
 | Report approval notice | Not added to `human/INBOX.md`, which ADR-0014 retired; the synthesizer lists this report in `human/REVIEW.md` | Append to the archived inbox as the task's older wording says | One line |
 
 ## Waiting on the physical world

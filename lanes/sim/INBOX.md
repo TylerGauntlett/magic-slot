@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0223: (proposed) the twin holds `goto_pocket` and `cal_touch` to the starter until `measure_wall`; `MEASURE_WALL` is now about 12 / 31 / 50 s against the twin's 13 / 20 / 26 (T-0229) → see `lanes/fw/findings/T-0223.md`
 - from T-0180: no twin change; `collide.py` sweeps the leaf, stop and switch once cad draws them → see `lanes/mech/findings/T-0180.md`
 - from T-0208: `simulation/camera/camera.py` is still the 110 mm ADR-0006 station; the decided one is 112.8 mm, strips ±29.9, crossed polarisers, card found by software from an empty-station picture (proposed; no longer waits on T-0208) → see `lanes/vision/findings/T-0208.md`
 - from T-0233: `simulation/klipper/replay.py` `KNOWN` was emptied by app (the task required it); `holds_the_starter` in `software/service/test_pickplace.py` stands in for the twin holding `goto_pocket` and `cal_touch` to the starter until `measure_wall` and forgetting on `power_loss` and `firmware_restart` (proposed) → see `lanes/app/findings/T-0233.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0349: the twin's `shutdown(LOST_COMMS)` always drops the card; → see `lanes/app/findings/T-0349.md`
 - from T-0351: a `Machine` with a `station` and an index writes real names into `printing`; → see `lanes/app/findings/T-0351.md`
 - from T-0366: `simulation/e2e/COVERAGE.md` regenerated; → see `lanes/app/findings/T-0366.md`
+- from T-0353: the twin's `HOME_NO_TRIGGER` and `HOME_STILL_TRIGGERED` name the switch `z` [assumed]; → see `lanes/app/findings/T-0353.md`

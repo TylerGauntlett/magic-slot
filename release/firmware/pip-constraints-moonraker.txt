@@ -1,35 +1,73 @@
-# Exact Python package versions for the moonraker environment, as installed by CI on arm64 Debian 13 (fw-pi-install,
-# T-0158). install.sh holds pip to these; regenerate with the workflow's printed freeze when a pin in versions.env moves.
-aiofiles==25.1.0
-apprise==1.13.0
-certifi==2026.11.20
-charset-normalizer==3.5.3
-click==8.5.1
-dbus-fast==5.0.22
-distro==1.9.0
-idna==3.21
-ifaddr==0.2.0
-importlib_metadata==9.0.0
-inotify-simple==2.0.1
-Jinja2==3.1.6
-ldap3==2.9.1
-libnacl==2.1.0
-Markdown==3.11.4
-MarkupSafe==3.0.4
-oauthlib==4.0.1
-paho-mqtt==2.1.0
-pillow==12.3.0
-preprocess_cancellation==0.2.1
-pyasn1==0.6.5
-pyserial==3.4
-python-periphery==2.4.1
-PyYAML==6.0.4
-requests==2.34.2
-requests-oauthlib==2.0.0
-smart_open==10.0.3
-streaming-form-data==2.1.0
-tornado==6.5.8
-urllib3==2.8.0
-wrapt==2.5.2
-zeroconf==0.150.0
-zipp==4.1.2
+# Every Python package of the moonraker environment besides pip-build-tools.txt, exactly: versions as CI installed them on
+# arm64 Debian 13 [measured: fw-pi-install job 148103229269, 2026-12-09], each with the SHA256 of the one file a 64-bit
+# Pi takes [verified: https://pypi.org/pypi/<name>/<version>/json, 2026-12-23]. install.sh takes nothing else. When a
+# pin in versions.env moves: change the versions here, run pin-hashes.py, and let fw-pi-install compare the freeze.
+
+aiofiles==25.1.0 \
+    --hash=sha256:abe311e527c862958650f9438e859c1fa7568a141b22abcd015e120e86a85695
+apprise==1.13.0 \
+    --hash=sha256:cc8f4e2b138a46ff0397f649d73622ab268ddb94a0954399ff318a29a30146c8
+certifi==2026.11.20 \
+    --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+charset-normalizer==3.5.3 \
+    --hash=sha256:d4e7ecaa25f0dae672ac783c2e5aa9054a62e011749d64ff47b887af360a3e82 \
+    --hash=sha256:fd0341b9dea133d187d7c5a2cd7e21ae6449a7b68ea8c2454f9cf77def11ec1b
+click==8.5.1 \
+    --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
+dbus-fast==5.0.22 \
+    --hash=sha256:de10ff3b3cb2acb1c09fe17158a470519000d37bb5ee5fd69c4075e81ce8dcf5
+distro==1.9.0 \
+    --hash=sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2
+idna==3.21 \
+    --hash=sha256:387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7
+ifaddr==0.2.0 \
+    --hash=sha256:085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748
+importlib_metadata==9.0.0 \
+    --hash=sha256:2d21d1cc5a017bd0559e36150c21c830ab1dc304dedd1b7ea85d20f45ef3edd7
+inotify-simple==2.0.1 \
+    --hash=sha256:e5da495f2064889f8e68b67f9358b0d102e03b783c2d42e5b8e132ab859a5d8a
+Jinja2==3.1.6 \
+    --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+ldap3==2.9.1 \
+    --hash=sha256:5869596fc4948797020d3f03b7939da938778a0f9e2009f7a072ccf92b8e8d70
+libnacl==2.1.0 \
+    --hash=sha256:a8546b221afe8b72b6a9f298cd92a4c1f90570d7b5baa295acb1913644e230a5
+Markdown==3.11.4 \
+    --hash=sha256:2e30b19cead1968f391206e184ca67dfe6805c2eb8f383fb07b4dc90f8288075
+MarkupSafe==3.0.4 \
+    --hash=sha256:7018d4af1cd272e847aa5917983ab5e83e4f6579f9dbfecd4a79c0ca80b144c2
+oauthlib==4.0.1 \
+    --hash=sha256:498a298876e996301950a5b053d12c31628bb7b895db03666430c69ce182eb61
+paho-mqtt==2.1.0 \
+    --hash=sha256:6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee
+pillow==12.3.0 \
+    --hash=sha256:f7401aebd7f581d7f83a439d87d474999317ee099218e5ad25d125290990ba65
+preprocess_cancellation==0.2.1 \
+    --hash=sha256:1b7e7f63057d09d3f85bd545c28700afdadc350be3380a1f7e5ff9f4cefea129
+pyasn1==0.6.5 \
+    --hash=sha256:4017b0fce125096b8573b39c989fdb1a4b19cf761e683398184550fea0e66587
+pyserial==3.4 \
+    --hash=sha256:e0770fadba80c31013896c7e6ef703f72e7834965954a78e71a3049488d4d7d8
+python-periphery==2.4.1 \
+    --hash=sha256:8ab14002e7520966fae7a3b9c56d98ddaf4c1b78c5f5b2c7153cedc3846fd56a
+PyYAML==6.0.4 \
+    --hash=sha256:41b4669c3a8fd5750e594dff59d3e62d40e321fec467b50449603710ed0a68f3
+requests==2.34.2 \
+    --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0
+requests-oauthlib==2.0.0 \
+    --hash=sha256:7dd8a5c40426b779b0868c404bdef9768deccf22749cde15852df527e6269b36
+smart_open==10.0.3 \
+    --hash=sha256:675c34412305b63eb8baa4d85e92f4bf939b7393b68fe1bdcabf8977cecc07ab
+# source only: compiled on the Pi
+streaming-form-data==2.1.0 \
+    --hash=sha256:2c5c81fc9c451ea133083bc6da959f87e9b91fba3effe99411f1f90461ea7c5b
+tornado==6.5.8 \
+    --hash=sha256:7e2360a0ffbe145eca8af0b19cb7203d79b1a98dd4cccdd6b368f6f49c2e3808
+urllib3==2.8.0 \
+    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3
+wrapt==2.5.2 \
+    --hash=sha256:e1af6136ac5bcfab17190a70b25d8437eb8d8f9ca2b821a0655d39275a8cb7e7
+zeroconf==0.150.0 \
+    --hash=sha256:8f9ba6980ad92820f56a02a5035e21338c116145db44749462fc46f8f50028bb
+zipp==4.1.2 \
+    --hash=sha256:b30cb6cd253122169c47de245ca24a86bac2a5d3802ba15bf7ba6414eb9e144d

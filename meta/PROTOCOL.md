@@ -235,7 +235,7 @@ pull request repeat (`sim twin`, `sim camera` and `service` all show as `test`):
 | Runs on | Workflow |
 | --- | --- |
 | Every pull request | `board`, `release checks`, `demo` (its jobs `cad / build`, `build`, `collide`, `cad-positions`) |
-| Its own paths | `cad`, `sim twin`, `sim camera`, `sim-klipper`, `sim e2e`, `sim pi parity` (shows as `arm64-trixie`), `service`, `fw-board`, `fw-pi-install`, `vision real`, `vision index`, `bom`, `elec cables`, `guide pages` |
+| Its own paths | `cad`, `sim twin`, `sim camera`, `sim-klipper`, `sim e2e`, `sim pi parity` (shows as `arm64-trixie`), `service`, `service moonraker` (about 25 min), `fw-board`, `fw-pi-install`, `vision real`, `vision index`, `bom`, `elec cables`, `guide pages` |
 | Advisory | `demo`'s jobs `blueprint-diff` and `blueprint-publish` (they only draw the before/after comment); `run lock` (`lock.py` decides who holds a lane); `solidcraft` and the page readers `bom prices`, `elec board`, `elec pages`, `elec wiring`, `demo-datasheets`, `cad-camera-drawing` (they start only when their own files change, and hang on outside sites) |
 
 - `skipped` is fine. `cancelled` is not green: re-run it (`rerun-failed-jobs`).

@@ -34,3 +34,11 @@ The twin plays what the control board does when its USB cable comes out, so end-
 - The real Moonraker (T-0353).
 
 Created by R-20261223-1609-reviewer (2026-12-23) from review of T-0349 (#461).
+
+## Amendment (R-20261223-1910-reviewer, 2026-12-23)
+
+From T-0353 (#467; `lanes/app/findings/T-0353.md`, Evidence, Impacts: sim, Proposed next tasks):
+
+- [ ] The twin's `HOME_NO_TRIGGER` and `HOME_STILL_TRIGGERED` name the lift's switch `stepper_z`, as real Klipper does, not `z`.
+- [ ] A stop that found Klipper still starting (before it had read who the board is), then `firmware_restart` with the cable out, silences Moonraker. The twin plays it, and
+      `motion.next_restart` sends `restart` first there, or the finding says why not. If that grows, split it off as an `app` task.

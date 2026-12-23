@@ -252,15 +252,15 @@ install. Any other name there is the service's to use (ICD-04 puts `photos/` the
 | Exit | Meaning |
 | --- | --- |
 | 0 | Everything is in place. The index may be the pin or a newer one that was kept |
-| 1 | Anything else the install itself refuses, said in a `FAIL:` line: a wrong checksum, manifest or archive; also an installed Pi without the network that lacks a system package or must move to another Klipper or Moonraker version. **A program it calls that fails unexpectedly (`apt-get`, `git`, `pip`) ends the run with that program's own status and no `FAIL:` line**, which need not be 1 and can be 2 (`fw`, proposed: turn these into 1). So a reader of the status treats 2 as "nothing changed" only when the "Nothing was changed" line is there too |
-| 2 | Klipper or Moonraker is not installed yet and `github.com` **or** `pypi.org` cannot be reached. Nothing was changed |
+| 1 | Anything else the install itself refuses, said in a `FAIL:` line: a wrong checksum, manifest or archive; also an installed Pi without the network that lacks a system package or must move to another Klipper or Moonraker version. A program it calls that fails (`apt-get`, `git`, `pip`) ends the run this way too, whatever that program's own status was (T-0213). What was done before it stays, and running the install again carries on from there |
+| 2 | Klipper or Moonraker is not installed yet and `github.com` **or** `pypi.org` cannot be reached; or both are cloned but their Python packages are not all in, and `pypi.org` cannot be reached (T-0213). Nothing was changed |
 | 3 | Everything is in place except the index, the guide pages or both, which could not be had: no network, **or a download that failed with the network up** (a release or asset that is missing, a transfer that broke). One `NOT DONE:` line for each. An index that was already there still works |
 
 [measured: `install.sh` step 0, `die()`, `fetch_pinned()` and its last lines]; 1, 2 and 3 [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/51015949334, 2026-12-22]
 (3 there is the no-network case). 3 with the network up and a release that does not exist, the index in place left
-as it was [measured: steps 6 and 7 of `install.sh` run on their own, 2026-12-22, finding T-0294]. A called program's own
-status: `git` ends the run with 128 [measured: `git clone` of a missing repository under `set -e`, 2026-12-22]; 2 is
-`pip`'s status for an error it did not expect [measured: `pip._internal.cli.status_codes`, 2026-12-22]
+as it was [measured: steps 6 and 7 of `install.sh` run on their own, 2026-12-22, finding T-0294]. `pip` ending
+with 3, `git` with 2 and `apt-get` with 100 each end the install with 1 and a `FAIL:` line, and `pypi.org` out of
+reach with a Python environment missing ends it with 2 [measured: `test-install.sh` section 8, fw-pi-install run 51393837232, 2026-12-23]
 
 #### What the service must do
 
