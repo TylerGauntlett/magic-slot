@@ -71,37 +71,23 @@ def test_the_sensing_magnets_sit_where_the_model_puts_them():
         assert max(abs(a - b) for a, b in zip((c.X, c.Y, c.Z), centre)) < 1e-6, name
 
 
-def _count(runs, keep):
-    return sum(1 for pts in runs if any(keep(a, b) for a, b in zip(pts, pts[1:])))
-
-
 def test_every_channel_takes_the_wires_routed_along_it():
-    """n from cable_runs.py's own polylines: a wire counts in a run if one of its legs lies along that run."""
-    f = 1.0
-    paths = []
-    real = CR._path
-    CR._path = lambda pts, _f: paths.append(pts) or 0.0
-    try:
-        CR.cover_loop_runs(f)
-    finally:
-        CR._path = real
-    lz, sz, ry = CR.LID_REED[2], CR.STRUT_Z, CR.REAR_Y
-    near = lambda u, v: abs(u - v) < 1e-6  # noqa: E731
-    col0 = [p for p in paths if all(-1 <= q[0] <= B.W + 1 for q in p) and p[0][0] >= 0]
-    n = {
-        # along x at the lid reed's y, from the frame to the reed: the lintel's channel
-        "lintel": _count(col0, lambda a, b: near(a[1], b[1]) and near(a[1], CR.LID_REED[1]) and not near(a[0], b[0])),
-        # along y at the strut's height
-        "strut": _count(col0, lambda a, b: near(a[2], sz) and near(b[2], sz) and not near(a[1], b[1])),
-        # up or down the post behind the back cover, over its top 11 mm (where the most share it)
-        "post": _count(col0, lambda a, b: near(a[1], ry) and near(b[1], ry) and min(a[2], b[2]) <= CR.BACK_REED[2] < max(a[2], b[2])),
-    }
-    ends = [p for p in paths if p[0][0] < 0]
-    n["end"] = _count(ends, lambda a, b: near(a[1], CR.END_REED_Y) and near(b[1], CR.END_REED_Y) and not near(a[2], b[2]))
-    assert n == {"lintel": 2, "strut": 2, "post": 3, "end": 2}, n
+    """n from cable_runs.py's own polylines, at the most crowded cross-section of each run (T-0289)."""
+    n = {CR.CHANNELS[name][2]: wires for name, (wires, _, _) in CR.channels().items() if CR.CHANNELS[name][2]}
+    assert n == {"lintel": 2, "strut": 2, "post": 2, "end": 2}, n
     for k, wires in n.items():
         assert B.CH_W[k] >= wires * B.WIRE_D + B.WIRE_CLEAR - 1e-9, k
         assert B.CH_WIRES[k] >= wires, k
+
+
+def test_the_wires_are_routed_where_the_channels_are_drawn():
+    """cable_runs.py's lines lie in the middle of the frame's drawn channels, and in the way past the back keeper."""
+    strut, post = (c.bounding_box() for c in B.frame_channels())
+    top = B.NZ * B.H
+    assert strut.min.X < CR.POST_X - B.W < strut.max.X and strut.min.Z + top < CR.STRUT_Z < strut.max.Z + top
+    assert post.min.X < CR.POST_X - B.W < post.max.X and post.min.Y < CR.REAR_Y < post.max.Y
+    way = B.back_reed_wire_room(0)[0].bounding_box()
+    assert way.min.Y < CR.SLOT_Y < way.max.Y and way.min.Z < CR.BACK_REED[2] < way.max.Z
 
 
 def test_the_channels_are_drawn_at_their_widths():
