@@ -174,10 +174,12 @@ def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKE
 
     With a `layout`: its roles, its trays, and its two station positions left out, because they are not pockets
     (nothing can be stored or addressed there). `with_station=True` keeps them, with role "station", for drawing.
-    With bare `roles` (the call from before T-0063, still used by cad/): all 36 positions, no trays, no station.
+    With bare `roles` (cad/ calls it this way, for where the positions are): all 36 positions, no trays, no station.
+    Such a list is not a machine: `Twin` needs a layout, and one with a photo station.
+    With neither: `P.ENCLOSED_LAYOUT`, the one machine.
     """
     if layout is None:
-        layout = P.Layout("custom", roles) if roles is not None else P.DEFAULT_LAYOUT
+        layout = P.Layout("bare roles", roles) if roles is not None else P.ENCLOSED_LAYOUT
     wall = wall or P.MVP_WALL
     layout = wall.layout(layout)
     pockets = []
@@ -214,13 +216,12 @@ class Twin:
         if columns is not None:
             wall = P.Wall(columns, wall.numbering)
         self.wall = wall
-        if layout is None:                # bare pockets (the call from before T-0063): whatever they are, no station
-            if pockets is None:
-                layout = P.DEFAULT_LAYOUT
-            elif wall != P.MVP_WALL:
-                raise ValueError("bare pockets carry their own numbering: give a layout with a wall")
-            else:
-                layout = P.Layout("custom", {p.pocket_id: p.role for p in pockets}, trays=tuple(p.pocket_id for p in pockets if p.tray))
+        if layout is None:
+            if pockets is not None:
+                raise ValueError("bare pockets do not say where the photo station is: give the layout they were built from")
+            layout = P.ENCLOSED_LAYOUT
+        if not layout.station:
+            raise ValueError(f"layout {layout.name!r} has no photo station: every machine has one (ADR-0013)")
         self._icd01_layout = layout       # as given, in ICD-01's ids: kept so the wall can change between runs
         self.layout = wall.layout(layout)
         self.pockets: dict[int, Pocket] = {p.pocket_id: p for p in (pockets or default_pockets(layout=layout, wall=wall))}
@@ -648,8 +649,6 @@ class Twin:
         self._command("goto_station")
         self._need_cover_closed()
         self._need_ready_to_travel()
-        if not self.layout.station:
-            raise MotionError("E_UNKNOWN_POCKET", "this layout has no photo station")
         col, row, level = self.station_position
         station = self.layout.station[0]
         dx, dy = self.offsets.get(station, (0.0, 0.0))
@@ -1089,10 +1088,9 @@ class Twin:
 
     def visible_printing(self) -> str | None:
         """What the camera looking up at the held card reports. Cards travel face down, so with two on
-        the cup it sees the lower one, not the one the cup is touching. In a layout with a photo station the
-        camera sees a card only there, with the lights on; a layout without one keeps the older stand-in
-        (a camera that sees the card wherever it is)."""
-        if self.layout.station and not (self.at_station and self.lit):
+        the cup it sees the lower one, not the one the cup is touching. It sees a card only at the photo station,
+        with the lights on."""
+        if not (self.at_station and self.lit):
             return None
         return self.held[0].printing if self.held else None
 
