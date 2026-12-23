@@ -593,7 +593,7 @@ holds cards. The extra re-verifies read about 0.15 more cards `none` a run, each
   rule here can fix that: it is the measurement. `lanes/qa/thresholds.md` TH-H2 fails a head above 0.050 mm and
   passes 0.030 to 0.050 only if every touch is a three-sample touch (`TOUCH SAMPLES=3`) and the firmware accepts such a
   touch at that noise, which it does only after T-0137 (TH-H2 as restated by T-0113). The service sends no `SAMPLES` yet.
-- The 0.05 mm row moved from the open-wall run (T-0059: 4.00 suspect, 0.35 wrong, 0.00 suspect after) for two
+- The 0.05 mm row moved from the run on the layout before T-0092 (T-0059: 4.00 suspect, 0.35 wrong, 0.00 suspect after) for two
   reasons: the threshold is now TH-H1's 0.15 mm instead of half a card, 0.1525 mm (with the old figure the same
   enclosed run gives 3.80, 0.50 and 0.00), and the twin's random stream differs on another layout. The 0.25
   suspect after is the soak's own limit: in 2 of 20 runs its re-verify loop found no two empty, trusted pockets left.
@@ -972,6 +972,8 @@ read, set down on the retrieved tray. Then `recog.calibrate` and the store.
   ICD-06's `settings` have no key for it (proposed to `vision`, finding T-0295).
 
 ## 14. Card data (T-0324)
+
+`serve.py` starts all this in order (T-0341): the catalog, the card data, the station, the machine, the guide.
 
 A card is read against the recognition index the firmware install puts in `~/card-catalog/index/` (ICD-06 section 5).
 `card_data.py` reads it: `CardData.load()` at service start settles a swap that was cut off, checks the pair, and gives

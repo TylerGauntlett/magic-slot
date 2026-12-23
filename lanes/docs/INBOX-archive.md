@@ -76,3 +76,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0146: the guide says "a 2 GB Pi is enough" or "buy the 4 GB one" by TH-R6; `[assumed]` 2 GB until B-001 Part C reports → see `lanes/qa/findings/T-0146.md`
 - from T-0170: "Add a column" and "Take a column off" follow ICD-04's `add_column` and `column_missing` items → see `lanes/app/findings/T-0170.md`
 - from T-0177: the old-id sweep of live documents is yours: T-0227 → see `lanes/sim/findings/T-0177.md`
+- from T-0180: an assembly step for setting the wall-end switch in its slots with a 2.5 mm hex key (T-0206 or T-0207) → see `lanes/mech/findings/T-0180.md`
+- from T-0184: the guide needs a "controller stopped" prompt: a ninth fault cause `shutdown`, and the `loose_card` item now follows `fault_cleared` → see `lanes/app/findings/T-0184.md`

@@ -3,6 +3,7 @@ name: service
 # software/service/STATE_MACHINE.md and the model list the same transitions; and ICD-04 against its OpenAPI file
 # (T-0219: software/app/test_icd04_openapi.py). Standard library plus pytest and PyYAML,
 # and numpy, OpenCV and Pillow for the camera's station calibration on the simulated camera (T-0295).
+# The service's program is started and asked over a socket (T-0341): Starlette and uvicorn at the Pi's versions, jsonschema.
 on:
   pull_request:
     paths: ["software/service/**", "software/app/**", "software/recognition/recog.py", "software/recognition/synth.py", "simulation/camera/camera.py", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "release/firmware/install.sh", "release/firmware/versions.env", ".github/workflows/vision-index.yml", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
@@ -24,6 +25,6 @@ jobs:
         with:
           python-version: "3.13"
       - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-dejavu-core   # the stand-in cards' text (synth.py)
-      - run: pip install pytest pyyaml numpy opencv-python-headless Pillow
+      - run: pip install pytest pyyaml jsonschema numpy opencv-python-headless Pillow -r software/service/requirements.txt
       - run: python3 -m pytest software/service -q
       - run: python3 -m pytest software/app -q

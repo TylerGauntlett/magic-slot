@@ -3510,10 +3510,6 @@
    "reason": "fastener: M2.5 screws are not drawn one by one (T-0205 added the row)"
   },
   {
-   "bom_id": "F-013",
-   "reason": "fastener: M3 screws are not drawn one by one (T-0205 added the row)"
-  },
-  {
    "bom_id": "F-017",
    "reason": "fastener: M2.5 screws are not drawn one by one (T-0285 added the row)"
   },
@@ -3540,6 +3536,26 @@
   {
    "bom_id": "F-023",
    "reason": "fastener: washers are not drawn one by one (T-0320 added the row)"
+  },
+  {
+   "bom_id": "F-024",
+   "reason": "fastener: M4 screws are not drawn one by one (T-0337 added the row)"
+  },
+  {
+   "bom_id": "F-025",
+   "reason": "fastener: M4 nuts are not drawn one by one (T-0337 added the row)"
+  },
+  {
+   "bom_id": "F-026",
+   "reason": "fastener: M5 screws are not drawn one by one (T-0337 added the row)"
+  },
+  {
+   "bom_id": "F-027",
+   "reason": "fastener: M5 nuts are not drawn one by one (T-0337 added the row)"
+  },
+  {
+   "bom_id": "S-082",
+   "reason": "tool: M3 tap (T-0337 added the row)"
   },
   {
    "bom_id": "F-014",

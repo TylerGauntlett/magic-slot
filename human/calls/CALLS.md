@@ -1630,3 +1630,24 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1606** | A damaged file that stops Klipper (T-0340) | Describe the repair by hand now, propose the automatic one | Change `install.sh` in this task, outside its outputs and where T-0213 works | The proposed fw task |
 | **C-1607** | The silent Moonraker with no board connected (T-0340) | Held in CI as known behaviour, so an upgrade that changes it turns the job red | Only report it | Delete one case |
 | **C-1608** | Borrowing the CI runner's own serial port to show the case with a port (T-0340) | Used when there is one; the job says "not shown" when there is none | A stand-in driver, or leave it to the bench | Delete one case |
+| **C-1609** | The M3 tap (T-0337) | A line marked "if not owned", two for $10.70 because it is sold in pairs | Assume Tyler has one, as the guide does for the M2 tap | Strike one line |
+| **C-1610** | The 2.5 mm bit and the 3 mm key (T-0337) | Taken as owned, named on the order page | A $1.89 line for the bit | One row |
+| **C-1611** | The dropped M3 × 12 (T-0337) | Retire F-013; the M5 screw gets a new ID | Reuse F-013 for the M5 screw | A text edit |
+| **C-1612** | The guide's stale 3.2 mm drill row (T-0337) | Leave it out of the order page and say why | Keep listing a tool nobody needs until the guide is edited | One list entry |
+| **C-1613** | The service's web library (T-0341) | Starlette and uvicorn, instead of the FastAPI the baseline named | FastAPI, which adds generated documentation and more dependencies | Small: FastAPI is built on Starlette, so the routes would carry over |
+| **C-1614** | Where its version comes from (T-0341) | Debian's packages, older but patched by Debian and never downloaded separately | The newest from PyPI in a folder of its own | One install step and `requirements.txt` |
+| **C-1615** | Running with no hardware named (T-0341) | Refuses and asks which: simulated or real | Simulate by default (ADR-0008), which on a Pi would look like a working machine | One line |
+| **C-1616** | When it starts to answer (T-0341) | As soon as the machine exists, saying "starting" while it homes and counts | Only when the machine is ready, over a minute later | One line; the app would show "not answering" meanwhile |
+| **C-1617** | Address (T-0341) | Port 8080, open to the whole home network, no password (ICD-04) | Port 80 now, or only the Pi's own screen | A command-line option |
+| **C-1618** | A feed tray nobody has touched (T-0341) | Shown as holding cards, number unknown | Shown as empty, which could grey out "Start" on a full tray | One line |
+| **C-1619** | Watching the trays and covers while idle (T-0341) | Read twice a second | Events from the switches | A few lines once the Pi's inputs are written |
+| **C-1620** | Stopping the service in mid-card (T-0341) | Waits 10 s, then leaves; the next start finishes the card from its journal | Wait as long as the card takes | One number |
+| **C-1621** | What a twin does with a layout that has no photo station (T-0130) | Refuses to build it | Build it and refuse `GOTO_STATION`, as before | A few lines in `twin.py` |
+| **C-1622** | `DEFAULT_LAYOUT` now that it has one value (T-0130) | Deleted; `Twin()` names the enclosed layout | Keep it as an alias | One line |
+| **C-1623** | The name `ENCLOSED_LAYOUT` (T-0130) | Kept, because cad, demo, mech, fw and the service use it | Rename it to `LAYOUT` | A rename across six lanes |
+| **C-1624** | Which Raspberry Pi OS the reader writes (T-0162) | The newest Lite (64-bit) in Imager's own list, so user, Wi-Fi and SSH can be set; the install warns if its generation is not the tested one | The exact pinned image, downloaded by hand, which Imager may not customise, so the reader needs a keyboard and screen or hand-made files | Step 2.1 and two or three new steps |
+| **C-1625** | How the reader reaches the Pi (T-0162) | `ssh` from a computer, password login, hostname `card-catalog` | Keyboard and screen on the Pi (the sockets may not be reachable); SSH keys | Steps 3.2 and the table in chapter 2 |
+| **C-1626** | Who does the cold read (T-0162) | The author, with the gap stated, since `CLAUDE.md` forbids subagents and the task asks for one | Start a sub-session against the rule | One qa task |
+| **C-1627** | Chapter 4's subject (T-0162) | "Check the firmware"; the screen's start is one `OPEN` line there | Keep "First power-up", with the version check inside chapter 3 | Headings only |
+| **C-1628** | A board that did not take its file (T-0162) | Flash again with another card; with only one card, chapters 1 to 3 again | Copy `firmware.bin` onto the Pi card's own boot partition (nobody has shown the board reads it) | One paragraph |
+| **C-1629** | One minute's wait after `sudo poweroff` (T-0162) | A minute by the clock, a chosen margin, not a sourced figure | Watch the Pi's light, if it can be seen | One step |

@@ -11,8 +11,8 @@ guide pages in `guide/`. `release/firmware/install.sh` puts them there and repla
   result; with None the machine refuses every cycle that reads a card (`Stop("no_card_data")`).
 - `CardData.tag`: ICD-04 `version.index`, worked out from the manifest at each `load()`, because a re-run of the install
   may have changed the pair.
-- `Guide.page()`: the file behind the help link, or a `GuideError` whose code and message the route answers with. The
-  route itself comes with the HTTP server, which does not exist yet.
+- `Guide.page()`: the file behind the help link, or a `GuideError` whose code and message the route answers with
+  (`api.py`, T-0341).
 
 Nothing here reaches the network: fetching is the install's, or "Check for an update" (ICD-06, not built).
 """

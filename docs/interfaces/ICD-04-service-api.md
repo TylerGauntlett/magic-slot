@@ -7,9 +7,9 @@ lane: `app` · Consumer lanes: `app` (the web UI, on a phone and on the machine'
 
 Drafted by `sys` from the eight screens of `lanes/app/RECORD.md`, ICD-05 and the service state machine (finding
 T-0059); T-0150 added what the wireframes (`software/app/wireframes.html`, T-0076) draw and the service state machine
-(`software/service/STATE_MACHINE.md`) now reports. **No route exists yet**: every path and field name below is
-`[assumed]` until the app shell is built against it, but each one now has a screen that reads it and a service state
-or ICD-05 row that feeds it. T-0219 removed the places where the document disagreed with itself and wrote it out as
+(`software/service/STATE_MACHINE.md`) now reports. **Two routes exist** (T-0341, `software/service/api.py`): `GET /status`
+and `GET /guide/{path}`. Every other path and field name below is `[assumed]` until its route and the app shell are built
+against it, but each one now has a screen that reads it and a service state or ICD-05 row that feeds it. T-0219 removed the places where the document disagreed with itself and wrote it out as
 `software/app/openapi.yaml`, held to this text by a test.
 
 ## What crosses this boundary
@@ -235,14 +235,17 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
 - **`state`** maps the service's states (`STATE_MACHINE.md` section 4): `BOOT`/`RECOVER` → `starting`; `IDLE` with
   no job → `idle`; a cycle under a job → `running`; `JAMMED`, `LOOSE`, a tray held over, an open `retrieved_tray`
   or `cover_open` prompt, `COVER` → `waiting_for_person`; `TRAY_OPEN` → `tray_open`; `FAULT` → `fault`. `fault_cause` is set
-  only in `fault`, one of section 2c. `job` is the running or paused job, null when none; `last_job` the last one
+  only in `fault`, one of section 2c. `WALL` (a count, a check, a calibration) → `running` under a job, else `starting`:
+  start-up's, or after the covers closed. `job` is the running or paused job, null when none; `last_job` the last one
   that ended, null before the first.
 - **`trays`**, one per tray, feed first. `state`: `holding` — cards were delivered by a job still running;
   **`ready_to_empty`** — the retrieval ended and its cards wait to be taken (the Retrieve screen's "Ready: 2 cards in
   the retrieved tray"); `open` — the tray is out. `cards_estimate` is the pile's last touched height ÷ 0.305 mm a
   card `[verified: https://mtg.wiki/page/Card, 2026-12-01, via params.py]`, rounded, and `null` once the tray has been
   opened, until it is touched again (the service forgets the height, `STATE_MACHINE.md` section 4). The screens print
-  it as "about N". `full` is true at the tray's `capacity` (ICD-05 `pocket.capacity`, 100 `[assumed]`).
+  it as "about N". The feed tray's cards are not in the catalog, so its `state` is `empty` only when a touch found it so and
+  `holding` otherwise, `cards_estimate` null saying "not known yet"; the other two go by the catalog while the estimate is
+  null, and the reject tray's cards are `ready_to_empty` too when no job runs (T-0341). `full` is true at the tray's `capacity` (ICD-05 `pocket.capacity`, 100 `[assumed]`).
 - **`covers.closed`** is the cover loop (ADR-0018, ICD-02 section 6, `^PA0`), read by the service from the firmware's
   `gcode_button cover_loop` (ICD-03 section 2: `RELEASED` closed, `PRESSED` open) through Moonraker's status
   subscription, and once at start-up (`STATE_MACHINE.md` section 12, T-0261): `true` when the loop is whole, `false`
@@ -257,11 +260,14 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
   is on, by: "Still open. Check that every lid and back cover is down, the end cap is on, and every column is pushed
   up against the one before. If all are, a wire or a contact may be broken: see the guide." The answer buttons stay
   grey until the loop closes (`409 cover_open` otherwise).
+- **`counts`**: `stored` is the cards in storage and scratch pockets, a column that is not connected included; `checked_out`,
+  `missing` and `review` are the ICD-05 views; `attention` the items `GET /attention` would list, one for each suspect
+  pocket. `pockets.storage` leaves out columns not on the wall (T-0341).
 - **`counts.missing`** is the ICD-05 `missing` view's size. **`pockets.suspect` = 0 means "no doubt recorded", not
   "verified"**: a card moved by hand stays unmarked until the next touch there (finding T-0176). No screen says
   "verified" from it.
 - **`wall`** (ADR-0027, T-0170; `software/service/wall.py` `capacity`, `Machine.wall_status`):
-  - `columns`: columns on the wall now (2 to 4); `counted` false while the count is unknown (the cover loop opened
+  - `columns`: columns on the wall now (2 to 4; 0 on a new machine until its first count has ended, T-0341); `counted` false while the count is unknown (the cover loop opened
     and has not closed, the firmware restarted and the service has not yet counted again (T-0233), or a `wall_count`
     fault). The service reads the firmware's own count for it (ICD-03 section 2 `_CC.wall_columns`), so `counted`
     turns false as soon as the firmware has restarted, even one nobody reported (T-0235); `travel_mm` the last
@@ -279,7 +285,7 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
     off, the columns the person may name (the `column_missing` item, 2b); empty otherwise. Read from the catalog
     (ICD-05 3.10), so a restart between the question and the answer asks it again; empty once a person answered
     `taken` (T-0226).
-- **`version`**: `service` and `app` are the release's version strings; `index` is the card-data release the
+- **`version`**: `service` and `app` are the release's version strings (`app` empty while the Pi has no web app); `index` is the card-data release the
   recogniser uses, `index-YYYYMMDD` (ICD-06 section 5, finding T-0108): worked out from the installed manifest each time
   the index is loaded, and the empty string with no card data or a manifest that names no date. Shown under Setup.
 - **`card_data`** (`card_data.CardData.status`, T-0324): `loaded` is whether the service has an index to read cards
@@ -463,8 +469,10 @@ Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on 
   number per column, an object for the wall, as `wall.py` returns them). Since T-0261 also when a quoted
   vocabulary differs from the field's `enum`, or a `?` from `required`, in any object at any depth. It does not check
   the meaning of anything.
-- To add with the app shell: the service's routes checked against `openapi.yaml` (a route the file lacks, or the
-  reverse, fails); a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
+- **The service's routes** (T-0341): `software/service/test_serve.py` starts the program on the twin and the simulated camera
+  and asks over a socket. Every `Status` and `Error` it gets must fit `openapi.yaml`, a field the file does not list
+  failing too, and a route the file lacks fails.
+- To add with the app shell: that every path of the file has a route; a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
   (`sim`) drives intake, search, retrieve, review, a correction and a jam through this API against the twin.
 - Cold-read: `docs` writes the user manual from this table and the eight screens only.
 
@@ -475,8 +483,8 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - **T-0281** (in review) and **T-0291** may reword section 2.1's `calibrate` row and section 2b; neither adds a name.
 - The service reads the cover loop as `STATE_MACHINE.md` section 12 says, and parses decklists and keeps photos as
   2e and 2f say: none of the three is in the service model yet (app, proposed in finding T-0261).
-- The service's half of the contract test: no route exists, so nothing yet checks the service against
-  `openapi.yaml` (proposed with the app shell, finding T-0219).
+- The routes other than `/status` and `/guide/{path}`: their tasks are proposed in finding T-0341, each adding its answers to
+  the contract test there.
 - Authentication: none, because the API is not reachable from outside the home (ADR-0011). Remote access, if it
   returns, comes with an ADR that amends this document.
 
@@ -546,3 +554,6 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-22, T-0324: the service without card data: error and job end `no_card_data`, `Status.card_data` (`CardData`),
   `version.index` always present and empty with none, decklists matched against the catalog then; the guide pages at
   `GET /guide/{path}` with `guide_not_installed`.
+- 2026-12-23, T-0341: the first two routes exist. Said what the service found unsaid: `state` for `WALL`, the feed and
+  reject trays' `state`, what `counts` and `pockets.storage` count, `version.app` empty without an app, and `wall.columns`
+  0 before the first count (the file said 2 or more). No field, state, code or path added.

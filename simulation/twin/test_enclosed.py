@@ -123,10 +123,14 @@ def test_station_refusals():
     with pytest.raises(MotionError) as e:
         t.goto_station()
     assert e.value.code == "E_HEAD_DOWN"
-    open_wall = Twin(layout=P.OPEN_WALL_LAYOUT)                  # pinned: a layout without a station refuses the command
-    open_wall.home()
-    with pytest.raises(MotionError):
-        open_wall.goto_station()
+
+
+def test_a_machine_without_a_station_is_refused():
+    """T-0130: the camera reads a card only at the station, so a twin without one could never read a card."""
+    with pytest.raises(ValueError, match="no photo station"):
+        Twin(layout=P.Layout("no station", P.ENCLOSED_ROLES))
+    with pytest.raises(ValueError, match="give the layout"):     # pockets built from bare roles do not say where it is
+        Twin(default_pockets(P.ENCLOSED_ROLES))
 
 
 def test_a_card_released_over_the_station_is_lost_not_filed():
