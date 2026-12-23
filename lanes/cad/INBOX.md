@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0151 (rework): the tray switch's pocket and lug shaft in `bin_shell.py` were cut around a D2F body the sheet does not support (lugs 1.6 × 0.4 in x, y; lever 12.8 mm); T-0151's rework re-seats them → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`
 - from T-0151: `bin_shell_io` and `bin_plug` changed for the read D2F (plug 13.2 to 14.35 mm; shaft ±6.18); T-0190 owns the lift nut's accepted conflict now; `seated_switch()` has a 0.3 mm nose-on-lever overlap to solve after mech redoes part 14 (proposed) → see `lanes/demo/findings/T-0151.md`
 - from T-0179: the track motor's connector faces front, toward the loop's arm `[assumed]`; the X home channel must jog round the rail end stop → see `lanes/elec/findings/T-0179.md`
 - from T-0208: T-0217 is ready: two 75 mm strips at ±29.9 mm with their face at Z 32.0, diffuser and film seats, a lens polariser holder, grey pocket walls and a black bay; no plate on the head; the station is position 7, not 19 → see `lanes/vision/findings/T-0208.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0296: T-0310 settles only the order for adding a column. → see `lanes/docs/findings/T-0296.md`
 - from T-0297: the tower socket's rear pad stands 0.5 mm behind the rail, so the rail's tower end is held by nothing until it has moved back that far. → see `lanes/mech/findings/T-0297.md`
 - from T-0304: `assembly.build(columns=n)` is no longer needed for the retriever's sweep. → see `lanes/sim/findings/T-0304.md`
+- from T-0318: T-0319 draws the lift side from the table above. → see `lanes/mech/findings/T-0318.md`

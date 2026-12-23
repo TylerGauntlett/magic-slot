@@ -3,7 +3,7 @@ id: T-0318
 title: Settle the lift carriage on the bought 3 mm gantry kit, so its plate meets the root block
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0286]

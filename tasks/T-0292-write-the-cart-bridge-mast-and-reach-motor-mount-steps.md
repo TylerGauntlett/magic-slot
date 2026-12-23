@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0286, T-0319]
+depends_on: [T-0286, T-0319, T-0338]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, lanes/docs/findings/T-0292.md]
 claimed_by:
@@ -55,3 +55,8 @@ T-0305 (#403) drew the wall-end switch on the track motor's mount. No key reache
 - [ ] The switch is fitted and set on the bench, before the cart goes into the bases: nuts in the web's grooves before the motor
       goes on, two M2 × 10 from behind, then the setting of `lanes/cad/findings/T-0305.md` (Impacts: mech, docs) or of ICD-01
       section 6 if T-0330 has merged. The tool list no longer gives the 2.5 mm hex key for this.
+
+## Amendment (R-20261223-0013-reviewer, 2026-12-23)
+
+- [ ] From T-0318 (#409): the lift plate's steps follow ADR-0016 C7 **item 8's order**: two holes drilled 2.5 and tapped M3, eccentrics on
+      the tower side, block on before the plate goes onto the column. The cart plate's drilling follows T-0336, not the figures above.
