@@ -281,9 +281,11 @@ class CarriageFasteners(unittest.TestCase):
         self.assertTrue({"F-024", "F-025", "F-026", "F-027", "S-082"} <= ids)
         self.assertNotIn("F-013", ids, "the M3 x 12 left with the bridge's old tongue; its ID is not used again")
         tools = b.order_page().split("## You need to own")[1].split("**For the bench tests**")[0]
-        self.assertIn("- A 2.5 mm drill bit", tools)
-        self.assertIn("- A 3 mm hex key", tools)
-        self.assertNotIn("- A 3.2 mm drill bit", tools)
+        # since T-0292 both come from the guide's own table, so each is listed once
+        self.assertEqual(tools.count("- A drill, a 2.5 mm bit for metal"), 1)
+        self.assertRegex(tools, r"- A metric hex key set that includes [^:]*\b3 and 4 mm:")
+        self.assertNotIn("Also needed, not in the guide's table yet", tools)
+        self.assertNotIn("3.2 mm drill bit", tools)
 
 
 if __name__ == "__main__":

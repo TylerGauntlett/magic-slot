@@ -1,6 +1,6 @@
 # Guide style: how every step is written
 
-Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09, and T-0257, 2026-12-13). Applies to `ASSEMBLY.md`, `SETUP.md` and
+Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09, T-0257, 2026-12-13, and T-0292, 2026-12-23). Applies to `ASSEMBLY.md`, `SETUP.md` and
 `USER_MANUAL.md` in this folder. `python3 lanes/docs/check_guides.py` checks the rules marked ✔; its own tests are
 `python3 -m pytest lanes/docs -q`.
 
@@ -18,7 +18,7 @@ What the reader is and is not asked to do:
 | Solder parts' own lugs and leads at the bench, before the part goes into the machine: about 64 joints (eight switches, eight reeds, the joint contacts) | Solder inside the machine, solder any power connection or any join at the board or the Pi (those are plugs and lever connectors), or crimp | ADR-0019 section 6, which narrowed the elec report's no-solder promise (`lanes/elec/RECORD.md`, decision 3) |
 | Plug in two sealed power adapters | Wire mains | ADR-0005, `lanes/elec/RECORD.md` |
 | Copy one ready-made firmware file to a microSD card and run one script | Compile firmware or choose versions | `lanes/fw/RECORD.md`, decision 4 ("nobody compiles"; a setup step that asks the builder to compile is on its re-approval list) |
-| Drill and tap ten M2 holes in the steel beam; tap the plunger's M5 ports | — | ADR-0016 Amendment 3, finding T-0164; finding T-0205 (S-075) |
+| Drill and tap ten M2 holes in the steel beam and two M3 holes in the lift plate; tap the plunger's M5 ports | Drill the cart plate | ADR-0016 Amendment 3, finding T-0164, and C7 items 8 and 9; finding T-0205 (S-075) |
 | Cut the light strip on its marks with scissors; cut four rail pieces and the mast from two 1.5 m bars and trim the lift screw from 200 to 182 mm, by hand with a hacksaw in a mitre box; cut the shim strip with tin snips | Cut on a machine (every cut is by hand), or cut anything the guide's cut list does not name | ADR-0019; finding T-0205 (C-1078: hand cuts, which replaced T-0115's "no hacksaw", C-559) |
 
 Every tool the guides need is listed once, at the start of `ASSEMBLY.md` ("Tools you must own"), and each step names
@@ -67,7 +67,7 @@ Rules that make this work:
    the print plan (`release/MANIFEST.md`); ✔ for `S-` and `F-` IDs today. A part with no ID yet is marked
    `P- not allocated` (printed: cite its CAD file name in code type), `S- not allocated` (bought) or `F- not allocated`
    (fastener). The checker counts all three ✔, and a guide cannot be released with any ✔.
-4. **Chapters are short**: at most 12 steps ✔ `[assumed; a limit chosen here, not a tested one]`. In the assembly
+4. **Chapters are short**: at most 12 steps ✔ (a limit chosen here, not a tested one). In the assembly
    guide each chapter opens with one line, `Parts for this chapter: … Tools: …`, gathered from its steps ✔. Each
    chapter with steps ends with a paragraph that starts `**Chapter check.**` after its last step ✔: one check of the
    whole chapter. Where that check cannot be written yet, a `> OPEN:` line stands in its place ✔. A chapter may have
@@ -153,7 +153,10 @@ Where the example's facts come from:
 
 - A draft guide carries the project's evidence tags like any other file: `[verified: <url>, <date>]`,
   `[measured: B-xxx]`, `[assumed]`.
-- A step with an `[assumed]` in it is a draft step. The released guides contain none (`meta/PHASES.md`, F5); the
+- A figure the design fixes, or that follows from another, says so: `[derived: <source>]`, or `[derived from CAD: <file>]`. If the
+  source itself rests on an assumption, the tag begins "derived from assumed" and counts as one. One line may carry the tag for the
+  figures of several steps, if it names the steps. There is no tag "decided": a decision is not evidence, its ADR is the source.
+- A step whose figures rest on an assumption is a draft step. The released guides contain none (`meta/PHASES.md`, F5); the
   checker's `--release` mode fails on any, anywhere in the guide ✔. (This file's worked example stays a draft step and
   is not held to the release rules.)
 - A guide does not state a time, a force or a count that no bench result or test supports.
@@ -167,7 +170,7 @@ Each guide starts with one status line, and it is one of:
 | `Skeleton` | Headings only. Each heading has a comment naming where it came from ✔ no other text |
 | `Draft` | Steps written from the design; not yet followed on hardware |
 | `Built once` | Followed by Tyler on the first build; stumbles fixed |
-| `Released` | Cold-read passed; no `[assumed]`, no `OPEN`, no unallocated part |
+| `Released` | Cold-read passed; no assumption tag, no `OPEN`, no unallocated part |
 
 ## How the guides reach the reader
 

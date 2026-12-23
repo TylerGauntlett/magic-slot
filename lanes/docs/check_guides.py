@@ -12,7 +12,8 @@ Rules checked (STYLE.md marks each with a tick):
   * the title starts with an imperative verb from VERBS (add a verb there when a new one is needed);
   * **Do** is one sentence of at most DO_WORDS words, with no "then";
   * every item under **Parts** carries an ID (`S-`, `P-` or `F-` and three digits) or the marker `S- not allocated`,
-    `P- not allocated` or `F- not allocated`; S- and F- IDs must be in release/bom/bom.csv; markers are counted;
+    `P- not allocated` or `F- not allocated`; markers are counted;
+  * every S- and F- ID anywhere in a guide (a step's Tools or Do, a table, an OPEN) is a row of release/bom/bom.csv (T-0292);
   * **Picture** is `none needed` or `required (<reason>) — `img/<letter>-<step>.png``, followed by
     `, not rendered yet` until the file exists;
   * `OPEN` inside a field has the form `` `OPEN`: <what> → <task> ``; a chapter-level gap is `> OPEN: <what> → <task>`;
@@ -29,6 +30,7 @@ Rules checked (STYLE.md marks each with a tick):
     (T-0206, T-0257): a row's count differs, a row names no drawn piece, or a drawn printed piece has no row; and its
     `**In all**` row is the sum of the rows. In draft mode these are warnings, since cad adds and removes pieces in its
     own pull requests and may not edit this lane's guide; with --release they are errors;
+  * that table has its `**In all**` row: an error in draft mode too, since only this lane can delete it (T-0292);
   * STYLE.md contains at least one well-formed step (the worked example).
 With --release: no assumption tag (`[assumed`, `[derived from assumed`, any `[... assumed ...]`), no `OPEN` and no
 unallocated part anywhere in the three guides, and no skeleton.
@@ -54,8 +56,8 @@ GUIDES = ["ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md"]  # STYLE.md is checked fo
 DO_WORDS = 25    # STYLE.md "Words": sentences under about 25 words; enforced on Do (T-0115)
 MAX_STEPS = 12   # STYLE.md rule 4 [assumed; a limit chosen in T-0021]
 VERBS = {
-    "add", "align", "answer", "ask", "attach", "check", "choose", "clean", "clip", "close", "connect", "copy", "download", "eject", "empty", "erase",
-    "feed", "fill", "find", "fit", "flash", "fold", "glue", "hold", "insert", "label", "lay", "lead", "lift", "load", "look",
+    "add", "align", "answer", "ask", "attach", "bolt", "check", "clamp", "choose", "clean", "clip", "close", "connect", "copy", "download", "drill", "eject", "empty", "erase",
+    "feed", "file", "fill", "find", "fit", "flash", "fold", "glue", "hold", "insert", "label", "lay", "lead", "lift", "load", "look",
     "lower", "make", "mark", "measure", "mount", "open", "peel", "pick", "place", "plug", "press", "print", "pull", "push",
     "put", "read", "remove", "return", "route", "run", "screw", "seat", "set", "slide", "solder", "stand", "start", "strip",
     "switch", "take", "tap", "thread", "tighten", "turn", "type", "unload", "unplug", "wait", "wipe", "write",
@@ -192,9 +194,6 @@ def check_fields(name, st, ids, release, errors, warnings, counts):
             for item in split_items(text):
                 if not ID.search(item) and not MARKER.search(item):
                     errors.append(f"{where}: part without an ID or a 'not allocated' marker: {item!r}")
-            for pid in ID.findall(text):
-                if pid[0] in "SF" and pid not in ids:
-                    errors.append(f"{where}: {pid} is not in release/bom/bom.csv")
             for kind in MARKER.findall(text):
                 counts[kind] += 1
                 (errors if release else warnings).append(f"{where}: {kind}- not allocated (a part without an ID)")
@@ -292,6 +291,11 @@ def check_text(name, text, ids, release=False):
         if release:
             errors.append(f"{name}: still a skeleton")
     sts = list(steps(lines))
+    for i, line in enumerate(lines, 1):
+        at = next((f"step {s['num']}: " for s in sts if s["line"] <= i <= s["end"]), "")
+        for pid in ID.findall(line):
+            if pid[0] in "SF" and pid not in ids:
+                errors.append(f"{name}:{i}: {at}{pid} is not in release/bom/bom.csv")
     for st in sts:
         check_fields(name, st, ids, release, errors, warnings, counts)
     if name != "STYLE.md":
@@ -340,6 +344,12 @@ def parts_table(text):
     return rows, total
 
 
+def check_table_total(text):
+    """The printed-pieces table without its 'In all' row, which nothing else would miss (T-0257's review, T-0292)."""
+    rows, total = parts_table(text)
+    return ["ASSEMBLY.md: the printed-pieces table has no '**In all**' row"] if rows and total is None else []
+
+
 def check_parts_table(text, drawn):
     """Where the assembly guide's printed-pieces table and the drawn machine disagree, both ways (T-0206, T-0257)."""
     out = []
@@ -379,6 +389,7 @@ def main(argv=None):
         if name == "ASSEMBLY.md":
             table = check_parts_table(path.read_text(), drawn_counts())
             (errors if release else warnings).extend(table)
+            errors += check_table_total(path.read_text())
         marks = ", ".join(f"{v} × {k}- not allocated" for k, v in counts.items() if v)
         print(f"{name}: {'skeleton, ' if skeleton else ''}{n} step(s){'; ' + marks if marks else ''}")
     for w in warnings:

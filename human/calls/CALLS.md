@@ -1713,3 +1713,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1689** | Where the wire runs in a base (T-0289) | x0 + 210, 6 mm inside the base | On the seam like the frame's channels: straight, but between two bases' side walls | One constant; nothing is drawn yet |
 | **C-1690** | Slack in the strut's two wires (T-0289) | 30 mm each, counted in the cut length | None, relying on the 100 mm end allowance | One constant |
 | **C-1691** | The post's channel, now for two wires (T-0289) | Left at the drawn 4.2 mm | Narrow it to 3.0 mm: one size everywhere, but every frame changes | One number in `CH_WIRES`, three reprints |
+| **C-1692** | How the cart's work is split over chapters (T-0292) | Chapter 2 is the track motor and bridge on the bench; chapter 4 the mast, lift motor and rail. The rail moves from chapter 2 to 4, so the cart goes in after the electronics of chapter 3 | A new chapter, which renumbers every later one | Move the steps; numbers are free until the first build |
+| **C-1693** | When the coupler goes on (T-0292) | Before the motor goes under the shelf | After, as C7 item 7 says, if its screw can be reached | Swap two steps |
+| **C-1694** | The lip's left-hand M4 (T-0292) | Last, after the eccentric spacers are set, as T-0357 (#445, in review) corrects C7 item 8 | With the other one, as item 8 reads on `main` | Move one step |
+| **C-1695** | Evidence tags in the new chapters (T-0292) | One line a chapter that names the steps it covers | A tag on every figure, and a higher limit in the release check | Split the lines; raise one number |
+| **C-1696** | Parts table rows owned by T-0301 and T-0345 (T-0292) | Added now, so that the tests pass; their steps are left to those tasks | Leave the tests red | None |
