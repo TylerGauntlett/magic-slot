@@ -229,6 +229,19 @@ def test_stop_now_reaches_the_status_with_its_cause(running):
     assert s["covers"] == {"closed": None}
 
 
+def test_a_shutdown_reaches_the_status_with_klippers_words(running):
+    """T-0349: ICD-04 2a `fault_message`. `r.status()` holds the answer to openapi.yaml, unlisted fields failing."""
+    r = running()
+    r.until(lambda s: s["state"] == "idle")
+    words = "Unable to parse existing variable file\n\nOnce the underlying issue is corrected"
+    def shut_down(m):
+        r.hw.motion.shutdown(words)
+        m._fault("home_failed")                                  # what a `HOME` the firmware shut down under ends in
+    r.do(shut_down)
+    s = r.status()
+    assert s["fault_cause"] == "shutdown" and s["fault_message"] == words
+
+
 def test_every_state_of_the_state_machine_has_a_name_in_the_contract():
     table = (HERE / "STATE_MACHINE.md").read_text().split("## 4. States")[1].split("\n## 5. ")[0]
     states = {s for row in re.findall(r"^\| `([A-Z_]+)` \| `[^`]+` \| `([A-Z_]+)`", table, re.M) for s in row}

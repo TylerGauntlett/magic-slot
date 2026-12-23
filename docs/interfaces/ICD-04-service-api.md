@@ -227,7 +227,7 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
 ```
 Status = {
   state: "starting" | "idle" | "running" | "waiting_for_person" | "tray_open" | "fault",
-  fault_cause?,
+  fault_cause?, fault_message?,
   job?: Job,
   last_job?: {job_id, kind, state, ended_at},
   counts: {stored, checked_out, missing, review, attention},
@@ -251,7 +251,9 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
 - **`state`** maps the service's states (`STATE_MACHINE.md` section 4): `BOOT`/`RECOVER` → `starting`; `IDLE` with
   no job → `idle`; a cycle under a job → `running`; `JAMMED`, `LOOSE`, a tray held over, an open `retrieved_tray`
   or `cover_open` prompt, `COVER`, the retriever parked for "Add a column" → `waiting_for_person`; `TRAY_OPEN` → `tray_open`; `FAULT` → `fault`. `fault_cause` is set
-  only in `fault`, one of section 2c. `WALL` (a count, a check, a calibration) → `running` under a job, else `starting`:
+  only in `fault`, one of section 2c. **`fault_message`** goes with two of them (T-0349): for `shutdown` it is Klipper's own words
+  (`state_message`, ICD-03 section 3 c), for `wall_count` the service's `wall_error`. Several lines, for a person, never parsed; the app
+  shows the first line that is not empty under its own text for the cause. Absent when nothing is known beyond the cause. `WALL` (a count, a check, a calibration) → `running` under a job, else `starting`:
   start-up's, or after the covers closed; but `running` while the service looks at the retrieved tray that was just closed
   (T-0342), job or none. A job that does not need the retrieved tray goes on beside an open `retrieved_tray` prompt and shows
   `running`; the item is counted in `attention`. `job` is the running or paused job, null when none; `last_job` the last one
@@ -345,7 +347,7 @@ for a person ("the lid over column 2, the middle one").
 | `cover_open` | The cover loop opened while a job runs, with no prompt asking for it (`STATE_MACHINE.md` section 12: not a jam, loose card or fault prompt, not "Add a column"). Between jobs an opening opens no item (2a shows it): a person who empties a column takes it off then | `nothing_moved`, `cards_touched` | The job is paused where the firmware stopped it: a card on the cup stays held, pump on. The answer is taken only once the loop is closed (`409 cover_open` before). Then the service homes, counts, finishes the cycle in flight (section 7 of `STATE_MACHINE.md`) and **touches every storage pocket that holds cards** before the job's next cycle, because the loop cannot say which cover was lifted (2a) `[assumed: T-0219, T-0261]`; a pocket that disagrees twice becomes suspect (`height_mismatch`) and is offered for a re-verify. `cards_touched` also sends the app to the wall map (`GET /pockets`, Setup) so the person marks the pockets whose cards they moved (`POST /pockets/{pocket_id}/suspect`): a touch finds a card added or taken, not two cards swapped in place | `{opened_at}` |
 | `add_column` | An `add_column` job has parked the retriever (ADR-0027 section 3, steps 2 to 5) | none: the cover loop closing answers it | Counts, calibrates and touches the new column; closes the item; the job ends with `results: [{column, state}]` | `{steps}`: `["cap", "base", "bins", "frame", "lid", "cap"]`, words for each step in the guide |
 | `column_missing` | A count found fewer columns than the catalog (ADR-0027 section 6) | `put_back`, `gone`, and when `wall.ask_which` is not empty `taken` with `{column}` from it | `put_back`: nothing until the count rises (the column comes back `uncalibrated` and is checked). `gone`: its cards become missing (`column_gone`, ICD-05 3.10); the item closes. `taken`: the catalog follows the columns that shifted (`column_shift`), then a `check_columns` job touches them | `{absent, cards, ask_which}`; `absent` is a list of columns |
-| `fault` | `FAULT` (section 2c) | `fault_cleared` | Runs recovery from the journal (`STATE_MACHINE.md` section 7): it finishes the cycle, or ends in `fault` again with the same or a new cause | `{cause, card_held, sensor?}`; `card_held` true when a card is on the cup with the pump on |
+| `fault` | `FAULT` (section 2c) | `fault_cleared` | Runs recovery from the journal (`STATE_MACHINE.md` section 7): it finishes the cycle, or ends in `fault` again with the same or a new cause | `{cause, card_held, sensor?, message?}`; `message` as `Status.fault_message` (2a); `card_held` true when a card is on the cup with the pump on |
 
 ### 2c. Fault causes
 
@@ -361,8 +363,8 @@ says what to look at.
 | `sensor_failed` | A read of the Pi's own sensors failed (`detail.sensor`: `vacuum`, `camera`, `tray_switch`) | Check that sensor's cable. When it is the camera and `camera.why` (2a) reads `picture_size`, the cable is fine: after `fault_cleared` the held card is set down on the reject tray unread, and the camera must be calibrated again |
 | `cancelled` | The service's own call was cancelled; nothing physical went wrong | Nothing: the app may answer `fault_cleared` by itself (`STATE_MACHINE.md` section 8) |
 | `stopped` | A person pressed Stop now (`POST /stop`), during a job or during the recovery after an earlier fault or a service start: nothing restarts the controller or homes until a person answers (T-0235) | Say when it is safe to go on; `fault_cleared` restarts the controller and homes, and a card that dropped becomes a `loose_card` item then |
-| `shutdown` | The controller shut down by itself (ICD-03 section 3 c: lost contact with its board, a driver fault, an emergency stop from elsewhere), or did not come back after a restart, or shut down again during the recovery `fault_cleared` started (that one is not restarted for the person: T-0235); told by the firmware state (T-0184) | Check the controller's USB cable and power; a card that was carried has dropped. `fault_cleared` restarts the controller, waits for it, homes and looks for the card |
-| `wall_count` | `MEASURE_WALL` found no usable column count (`detail.message`, the service's `wall_error`): the end cap missing or its switch failed, a joint not pushed home (a travel off a whole number of columns), more than four columns, or a change of width on a catalog still numbered by row. Also after a firmware restart (a power cut, or one seen only as a lost connection: T-0235) when the count before recovery's touches fails, or a card was on its way to a pocket in a column no longer on the wall (T-0233) | Check the cap is on and every column is pushed up against the one before (put back a column taken off while the power was off); `fault_cleared` counts again and finishes the recovery |
+| `shutdown` | The controller shut down by itself (ICD-03 section 3 c: lost contact with its board, a driver fault, an emergency stop from elsewhere), or did not come back after a restart, or shut down again during the recovery `fault_cleared` started (that one is not restarted for the person: T-0235); told by the firmware state (T-0184), with Klipper's words in `fault_message`: `Unable to connect` is a cable or power, `Unable to parse existing variable file` a file only a person can move (ICD-03 section 3 c) | Check the controller's USB cable and power; a card that was carried has dropped, or, if only the USB cable came out, drops when the controller is back. `fault_cleared` restarts the controller the way its state asks for (T-0349), homes and looks for the card. With the cable still out that takes 90 s, then the fault is back; `state` is not `fault` meanwhile |
+| `wall_count` | `MEASURE_WALL` found no usable column count (`fault_message`, the service's `wall_error`): the end cap missing or its switch failed, a joint not pushed home (a travel off a whole number of columns), more than four columns, or a change of width on a catalog still numbered by row. Also after a firmware restart (a power cut, or one seen only as a lost connection: T-0235) when the count before recovery's touches fails, or a card was on its way to a pocket in a column no longer on the wall (T-0233) | Check the cap is on and every column is pushed up against the one before (put back a column taken off while the power was off); `fault_cleared` counts again and finishes the recovery |
 
 All nine are the service's (`wall_count` since T-0170; `stopped` and `shutdown` since T-0184, `Machine.stop` and
 `STATE_MACHINE.md` section 7). `test_pickplace.py` holds this table to every cause the service can end in. A dropped
@@ -594,3 +596,6 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-23, T-0352: jobs and Stop now exist. Error `wrong_address` and "Whose requests" (section 1); job end `restarted`; which
   open items refuse a job; when a job waits, what a cancel does to each kind, that no job goes on after a restart, and what `done`,
   `results`, `message` and `stopped_because` hold for each kind. No path or field added.
+- 2026-12-23, T-0349: `Status.fault_message` (`shutdown`: Klipper's words; `wall_count`: the message 2c promised and no field held), and
+  the same as `message` in the `fault` item's detail. What `fault_cleared` sends, and how long it takes with the cable out. No path,
+  cause or error added.

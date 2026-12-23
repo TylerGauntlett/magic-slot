@@ -105,7 +105,8 @@ RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the 
 SAVED_MM = 0.0005              # T-0323: a saved offset or level nearer than this to the record is the same: both are sent to 0.001 mm
 CHECK_TRIES = 2                # [assumed] T-0265: column checks in a row whose calibration stopped before the service stops starting one by itself
 RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
-RESTART_POLLS = 30             # [assumed] T-0184: reads before giving up, 30 s in all: six times the twin's FIRMWARE_RESTART_S [assumed 5 s]
+RESTART_POLLS = 120            # T-0349: reads before giving up on one start. Klipper looks for its board for 90 s before it says there is none [measured: CI job 158660945731, 91.4 s at most]
+RESTART_SEEN_POLLS = 10        # T-0349: reads for which an unchanged answer may still be the old one: 1.4 s at most in CI job 158660945731, times seven [assumed: enough on a Pi]
 
 # State the service keeps across restarts. Defined in ICD-05 since T-0075, so these statements find the tables
 # already there; test_icd05.py fails if this copy differs from the ICD.
@@ -294,7 +295,7 @@ class WallUncounted(Exception):
 
 
 class Machine:
-    def __init__(self, twin, db=None, calibrate=None, station=None, announce=None):
+    def __init__(self, twin, db=None, calibrate=None, station=None, announce=None, pause=None):
         self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
         self.db = db or catalog.new_db(twin.pockets.values())
         self.db.executescript(SERVICE_DDL)
@@ -307,9 +308,12 @@ class Machine:
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
         self.must_home = False                                   # a probe error or a not-homed refusal: HOME before anything moves
+        self.fault_message: str | None = None                    # in FAULT `shutdown`: Klipper's words for it; `wall_count`: `wall_error` (ICD-04 `fault_message`, T-0349)
         self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost, sensor_failed, cancelled, shutdown, stopped, wall_count)
         self.stopping = False                                    # a person pressed Stop now (`stop`) and has not yet answered the fault
-        self.pause = lambda seconds: None                        # between state reads after a restart; the twin's restart charges its own time
+        # Between state reads after a restart, start-up's included. The twin's restart charges its own time, so nothing by
+        # default; on a real machine it must be `time.sleep`, or the service gives up at once (T-0349; T-0353 passes it).
+        self.pause = pause or (lambda seconds: None)
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
@@ -524,8 +528,23 @@ class Machine:
                 if isinstance(err, motion.Cancelled):
                     self.cancel = err.cause
                 why = motion.fault_cause(err)
+        self.fault_message = self._fault_words(why)
         self.fault, self.cover_item = why, None
         self._go("FAULT", why)
+
+    def _fault_words(self, why: str) -> str | None:
+        """What is known of the fault beyond its cause, for the screen (ICD-04 `Status.fault_message`, T-0349). Klipper that
+        cannot be asked gives none: the cause stands."""
+        if why == "wall_count":
+            return self.wall_error
+        if why != "shutdown":
+            return None
+        try:
+            return (self.twin.shutdown_message or "").strip() or None
+        except motion.LinkError as err:
+            if isinstance(err, motion.Cancelled):
+                self.cancel = err.cause
+            return None
 
     # ---- the firmware's shutdown (ICD-03 section 3 c; T-0184) ---------------------------------------------------------
 
@@ -537,21 +556,51 @@ class Machine:
     def _shutdown_cause(self) -> str:
         return "stopped" if self.stopping else "shutdown"
 
-    def _restart(self) -> None:
-        """`POST /printer/firmware_restart`, then read the state until it is `ready` (RESTART_POLLS reads, RESTART_POLL_S
-        apart). Raises `motion.NotReady` if it never is. A restart is a start-up: nothing moves until `HOME` (ICD-03
-        section 4), and Klipper has forgotten the wall's count (section 1 `MEASURE_WALL`, T-0223), so the service
-        forgets it too and counts before the next cycle."""
-        self.twin.firmware_restart()
-        self.must_home, self.wall_known = True, False
+    def _firmware(self) -> tuple[str, str]:
+        """The firmware's state and Klipper's words for it (`/printer/info`: `state`, `state_message`), belonging together:
+        they are two reads here, so the state is read again after the words, in case Klipper restarted between them."""
         state = self.twin.state
-        for _ in range(RESTART_POLLS):
-            if state == motion.READY:
-                return
+        while True:
+            words, again = self.twin.shutdown_message or "", self.twin.state
+            if again == state:
+                return state, words
+            state = again
+
+    def _settled(self, old: tuple[str, str] | None = None) -> tuple[str, str]:
+        """`_firmware()` once Klipper has finished starting: read every RESTART_POLL_S until it is not `startup`, at most
+        RESTART_POLLS times. `old`: what it was when a restart was asked for; the same answer again within
+        RESTART_SEEN_POLLS reads is taken for the old one (Moonraker may still serve it, T-0340). Stop now ends the wait."""
+        now_ = self._firmware()
+        for n in range(RESTART_POLLS):
+            if self.stopping or (now_[0] != motion.STARTUP and (now_ != old or n >= RESTART_SEEN_POLLS)):
+                break
             self.pause(RESTART_POLL_S)
-            state = self.twin.state
-        if state != motion.READY:
-            raise motion.NotReady(state)
+            now_ = self._firmware()
+        return now_
+
+    def _restart(self) -> None:
+        """Bring back a firmware that is not `ready` (ICD-03 section 3 c; T-0184, T-0349): wait while it reads `startup`, then
+        send what `motion.next_restart` names until it is `ready`. Each reason is acted on once, so at most three requests.
+        Raises `motion.NotReady` if it does not get there, or Stop now was pressed meanwhile. A restart is a start-up: nothing moves until `HOME` (ICD-03 section 4), and Klipper has forgotten the wall's count (section 1
+        `MEASURE_WALL`, T-0223), so the service forgets it too and counts before the next cycle."""
+        self.must_home, self.wall_known = True, False
+        found = self._firmware()
+        last, tried = None, set()
+        if found[0] == motion.STARTUP:
+            found, last = self._settled(), motion.STARTUP
+        while found[0] != motion.STARTUP and not self.stopping:
+            step = motion.next_restart(*found, last)
+            if step is None or step[1] in tried:
+                break
+            last = step[0]
+            tried.add(step[1])
+            if last == "restart":
+                self.twin.restart()
+            else:
+                self.twin.firmware_restart()
+            found = self._settled(old=found)
+        if found[0] != motion.READY or self.stopping:
+            raise motion.NotReady(found[0])
 
     @passes_cancel_on
     def stop(self) -> None:
@@ -630,7 +679,7 @@ class Machine:
                 self._no_answer(err)
                 return
             except motion.NotReady:
-                self._fault("shutdown")
+                self._fault(self._shutdown_cause())
                 return
             except MotionError:                                  # the cover refusal: open since the read, or read too late (a
                 self._go("BOOT", "cover_open_at_start")          # firmware that was down could not say)
@@ -680,7 +729,10 @@ class Machine:
         Not sent: the pockets of an `absent` column. The firmware refuses them once it has counted, and a column put back
         is calibrated again before it is used. A value the firmware refuses raises `WallUncounted` with a plain message:
         going on would mean the drawn centre, unnoticed."""
-        offsets, levels = dict(self.twin.offsets), dict(self.twin.level_dz)
+        offsets, levels = self.twin.offsets, self.twin.level_dz
+        if offsets is None or levels is None:                    # `null`: not known, which is not "nothing stored" (T-0349)
+            raise motion.NotServed()
+        offsets, levels = dict(offsets), dict(levels)
         rec = self.calibration_record()
         with self.db:
             for p in set(offsets) - set(rec["offsets"]):
@@ -2585,7 +2637,7 @@ class Machine:
             raise Stop("busy")
         if self.fault != "cancelled":                            # ICD-04: that one sends nobody to the machine; recovery waits
             self._need_cover_closed()                            # for the loop by itself (`COVER`)
-        self.fault, self.must_home, self.stopping = None, True, False
+        self.fault, self.fault_message, self.must_home, self.stopping = None, None, True, False
         self._go("RECOVER", "person_repaired")
         result = self._recover(restart=True)                     # a shut-down firmware is restarted: the person has looked
         if self.state == "IDLE" and not self.wall_known:         # after `wall_count`, or a restart that never counted
@@ -2669,7 +2721,7 @@ class Machine:
             raise motion.HomeFailed(MotionError(None, "HOME"))
         if kind in motion.SWITCH_FAILED:                          # no EXPECT was sent, so the switch has failed (ICD-03 3 b)
             self._home()                                          # out of the pocket; a card on the cup stays there, pump on
-            self.fault = "switch_failed"
+            self.fault, self.fault_message = "switch_failed", None
             self._go("FAULT", "switch_failed")
             return None
         if j is None:                                             # the error came before anything was gripped

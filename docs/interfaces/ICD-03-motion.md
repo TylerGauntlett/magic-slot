@@ -114,9 +114,10 @@ one touch's noise and costs about 1.6 s a touch `[derived from assumed: lanes/qa
 | Touch height | `gcode_macro _CC` variable `touch_z` after `TOUCH` or `CAL_TOUCH` (since T-0109; **not** `probe.last_probe_position`, which is now in a frame shifted for the length of the probe) | Z_motion at which the switch tripped: 0 is the lift's home at the top of the tower, so heights are **negative** (section 5). The service converts it to a height above the pocket floor with its own per-pocket floor table (section 6, item d) |
 | Homed axes | `toolhead.homed_axes` | `xyz` when positions can be trusted. Anything less means `HOME` first: after a restart, after a failed `HOME`, and after the firmware has released the motors on idle. **One exception:** after a probe error (section 3 b) it still reads `xyz` though the lift's frame is shifted; every motion command then answers `E_NOT_HOMED` until `HOME`, so go by that answer |
 | Firmware state | Moonraker `/printer/info`: `ready`, `startup`, `error`, `shutdown` | See section 3 |
+| Its reason | `state_message` of the same answer | Klipper's own words, several lines. Two phrases in it choose the restart (section 3 c), and the app shows it with the fault `shutdown` (ICD-04 2a `fault_message`, T-0349). Take both from one answer |
 | Cup switch now | `QUERY_PROBE` | "triggered" or "open"; lets the service check the cup is free before a move |
 | Column count | `gcode_macro _CC` variables `wall_columns` and `wall_travel` after `MEASURE_WALL` | 2, 3 or 4, and the travel from the well to where the switch was first read pressed, mm (never short of the trip, at most 0.5 mm past it). `wall_columns` is 0, and `wall_travel` with it (T-0299), before a `MEASURE_WALL` since start-up (every firmware restart included) and after the cover loop opens; while 0, every X move is held to the two-column starter (section 1, T-0223) |
-| Saved calibration | Klipper's `save_variables` object, field `variables`: `p<id>_dx`, `p<id>_dy`, `l<level>_dz` | What `SET_POCKET_OFFSET` and `SET_LEVEL_OFFSET` have stored, loaded from disk when the firmware starts `[verified: https://www.klipper3d.org/Command_Templates.html, 2026-12-23]`; a name that is missing counts as 0. The macros read the same object. The service compares it with its record before every count of the wall and sends again what is missing or different (section 6 b, "Restore"; T-0323). Ask Moonraker `GET /printer/objects/query?save_variables=variables`; the values are at `result.status.save_variables.variables`, as numbers, right after the command and again after a firmware restart `[measured: CI job 158274648535, Klipper v0.14.0 and Moonraker v0.11.0 as installed, a simulated board; T-0340]`. Nothing stored reads `{}`. **While the firmware is in the state `error` it reads `null`, with HTTP 200**: read it only in the state `ready` |
+| Saved calibration | Klipper's `save_variables` object, field `variables`: `p<id>_dx`, `p<id>_dy`, `l<level>_dz` | What `SET_POCKET_OFFSET` and `SET_LEVEL_OFFSET` have stored, loaded from disk when the firmware starts `[verified: https://www.klipper3d.org/Command_Templates.html, 2026-12-23]`; a name that is missing counts as 0. The macros read the same object. The service compares it with its record before every count of the wall and sends again what is missing or different (section 6 b, "Restore"; T-0323). Ask Moonraker `GET /printer/objects/query?save_variables=variables`; the values are at `result.status.save_variables.variables`, as numbers, right after the command and again after a firmware restart `[measured: CI job 158274648535, Klipper v0.14.0 and Moonraker v0.11.0 as installed, a simulated board; T-0340]`. Nothing stored reads `{}`. **While the firmware is in the state `error` it reads `null`, with HTTP 200**: read it only in the state `ready`. The service takes `null` for "not known", never for "nothing stored": it stores and sends nothing, and reads the firmware's state (T-0349) |
 | Cover loop | `gcode_button cover_loop` `state`; `QUERY_BUTTON BUTTON=cover_loop` | `PRESSED` = the loop is open (a lid, a back cover or the end cap off, a column apart), `RELEASED` = closed (ICD-02 section 6) |
 | Wall-end switch | `gcode_button wall_end` `state` | `PRESSED` with the cart's lever on the striker. Only `MEASURE_WALL` acts on it |
 
@@ -166,7 +167,43 @@ Klipper source by simulation/klipper/facts.sh on every CI run]`:
 
 **(c) Shutdown.** State `shutdown` or `error`: lost communication (`Lost communication with MCU`), a driver
 fault, emergency stop (`Shutdown due to webhooks request`). Pump, valve and lights go off, so the card is dropped,
-and position is lost. Recovery is `POST /printer/firmware_restart`, then `HOME`.
+and position is lost. Recovery is `POST /printer/firmware_restart`, then `HOME`. **One exception: a board that only lost its
+USB cable does not know it.** With its power kept, its outputs stay as they were, so the pump runs and a card stays on the cup
+until Klipper reaches the board again; either restart then switches them off `[measured: CI job 158687557702, one output of
+Klipper's Linux-process board; T-0349]`.
+
+**Which restart, and when** (T-0349; the service's `motion.next_restart`). Moonraker has two: `POST /printer/firmware_restart`
+resets the board and starts Klipper again; `POST /printer/restart` only starts Klipper again, and Klipper then sets every
+output to its starting value.
+
+| The state is | And `state_message` | Send |
+| --- | --- | --- |
+| `startup` | – | Nothing: wait. Klipper looks for its board for 90 s before it gives up `[measured: CI job 158660945731, 91.4 s at most]`, so the service waits up to 120 s for one start `[derived from measured]` |
+| `shutdown` | ends `Printer is shutdown` | `firmware_restart` |
+| `shutdown` | ends `Error configuring printer` or `Printer is halted`: Klipper never started, and an emergency stop came after | As `error` |
+| `error` | `Can not update MCU 'mcu' config as it is shutdown`: the board is there and still shut down | `firmware_restart` |
+| `error` | `mcu 'mcu': Unable to connect`, after a restart or a wait: there is no board | Nothing: a person must look |
+| `error` | anything else, `Failed automated reset of MCU 'mcu'` and a damaged file (below) included | `restart` |
+
+Repeat until `ready`, each row at most once; `HOME` next, and the count of the wall is gone. So **a board that was unplugged
+and is back needs one or two requests**, by what happened to it meanwhile `[measured: CI job 158676619040, Klipper v0.14.0, its
+Linux-process board, a cable that could be pulled]`:
+
+| The board | Cleared once the cable is back (state `shutdown`) | Cleared too early, then again (state `error`) |
+| --- | --- | --- |
+| Kept its power and ran on | `firmware_restart` (`Failed automated reset`: the reset could not be sent), `restart` | `restart` |
+| Kept its power, and had shut down | `firmware_restart` (`… as it is shutdown`), `firmware_restart` | `restart` (`… as it is shutdown`), `firmware_restart` |
+| Lost its power too | `firmware_restart` | `restart` |
+
+**Every request has a time limit**, and one that gets no answer in it ends in the service's fault `link_lost`, with nothing more
+sent (T-0349). The client also reads Moonraker's own refusal while Klipper restarts as `startup`, not as no answer `[assumed;
+T-0353 shows it]`.
+
+| Request | Limit |
+| --- | --- |
+| A status read or an endpoint | 10 s `[assumed]`: it moves nothing and is answered at once or never |
+| A command | 30 s `[assumed: STATE_MACHINE.md section 4]` |
+| `MEASURE_WALL` | 150 s `[derived from assumed: T-0281]` |
 
 **The state `error` is not always a shutdown: Klipper may not have been able to start.** `/printer/info`'s
 `state_message` says why. Two cases, both `[measured: CI job 158274648535, a simulated board; T-0340]`:
@@ -183,7 +220,7 @@ and position is lost. Recovery is `POST /printer/firmware_restart`, then `HOME`.
 
 The first three mend themselves: the service compares every value with its record before it counts the wall (section 6 b,
 "Restore"). The last does not: no command runs, and a firmware restart, `POST /printer/restart` or power off and on all
-end in `error` again. The app shows the fault `shutdown`, and clearing it brings it back. **What the person does**, on
+end in `error` again. The app shows the fault `shutdown` with this message, and clearing it brings it back. **What the person does**, on
 the Pi: move the file aside (`mv ~/printer_data/config/card-catalog-variables.cfg ~/card-catalog-variables.damaged`), turn
 the machine off and on, and clear the fault if it still shows. Klipper starts with nothing stored and the service sends its record again;
 no calibration is needed unless the record is lost too. Nothing does this by itself yet (proposed, T-0340).
@@ -192,9 +229,10 @@ no calibration is needed unless the record is lost too. Nothing does this by its
 state `error` then fails inside Klipper before it closes Moonraker's connection: Klipper starts again, but **Moonraker
 answers no request about Klipper from then on**, `/printer/info` included, until the Klipper process itself is restarted
 (`sudo systemctl restart klipper`, or power off and on). With a port there it answers, `ready`. `POST /printer/restart`,
-which does not reset the board, answered in the state `error` with no port. So a client must put a **time limit on every
-request**; `restart` instead of `firmware_restart` in the state `error` is proposed for the service, which sends
-`firmware_restart` today. After a `shutdown`, `firmware_restart` works as above.
+which does not reset the board, answered in the state `error` with no port. So the service sends `restart` in the state
+`error`, and `firmware_restart` there only once the board has answered (the table above; T-0349). After a `shutdown`,
+`firmware_restart` works as above, also with the cable out: Klipper then looks for the board for 90 s and ends in `error`
+`[measured: CI job 158660945731]`.
 
 Emergency stop is Moonraker's `POST /printer/emergency_stop`, never `M112` through the script endpoint, which
 "will not immediately stop the printer" `[verified: same Moonraker page, 2026-12-01, by T-0015]`.
@@ -547,6 +585,10 @@ between this file and the **service** is caught for names only, by `software/ser
 
 ## Change log
 
+- 2026-12-23, T-0349 (`app`): **which restart the service sends in which state, and a time limit for every request.** Section 3
+  (c): `restart` in the state `error`, `firmware_restart` after a `shutdown`, waiting in `startup` (up to 120 s, was 30); what a
+  board that comes back after being unplugged needs; that its outputs stay on while only its USB cable is out. Section 2:
+  `state_message`, and what `null` for the saved calibration means. No command or error name changed.
 - 2026-12-23, T-0340 (`fw`): **the saved calibration is read through a real Moonraker, and a damaged variables file is
   described.** Section 2: how to ask for it, and that it reads `null` in the state `error`. Section 3 (c): what Klipper
   does with a missing, cut or zeroed file, what the person does, and that `firmware_restart` in the state `error` with no

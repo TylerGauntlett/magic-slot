@@ -148,6 +148,8 @@ def status(machine, data: card_data.CardData, db) -> dict:
     }
     if fault:
         out["fault_cause"] = fault
+        if words := machine.fault_message:                       # written before the state too
+            out["fault_message"] = words
     return out
 
 

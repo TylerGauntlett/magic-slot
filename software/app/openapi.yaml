@@ -456,6 +456,7 @@ components:
       properties:
         state: {type: string, enum: [starting, idle, running, waiting_for_person, tray_open, fault]}
         fault_cause: {$ref: "#/components/schemas/FaultCause"}
+        fault_message: {type: string, description: "with fault_cause shutdown or wall_count: more about it, for a person; may have several lines; never parsed"}
         job:
           oneOf: [{$ref: "#/components/schemas/Job"}, {type: "null"}]
         last_job:
@@ -617,6 +618,7 @@ components:
           items: {type: integer}
         card_held: {type: boolean}
         sensor: {type: string, enum: [vacuum, camera, tray_switch]}
+        message: {type: string, description: "a fault's, as Status.fault_message"}
 
     # ---- section 2d ------------------------------------------------------------------------------------------
     Job:
