@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, 2026-12-23). Chapters 1, 6, 7, 11 and 12 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0345, 2026-12-23). Chapters 1, 6, 7, 11, 12 and the cover sensors' part of 10 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -57,7 +57,8 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Window pane | `bin_window` | 5 | 11 | A thin strip with round ends |
 | Rail keeper | `bin_keeper` | 12 | 11 | A small block with a round hole for a magnet |
 | Reed clip | `bin_reed_holder` | 3 | 11 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
-| Joint frame | `bin_frame` | 3 | 11 | A flat L, 249 by 205 mm: a strut at lid height and a post down the back, one at each bin column's right edge |
+| Joint frame, rear piece | `bin_frame` | 3 | 10, 11 | A post 205 mm tall and 47 mm deep, with a short plate on top and a rib under it, one at each bin column's right edge |
+| Joint frame, strut | `bin_strut` | 3 | 10 | A flat bar 218 mm long with two tabs, screwed onto the rear piece's plate |
 | First lid | `bin_lid_first` | 1 | 12 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
 | Lid | `bin_lid` | 2 | 12 | A flat plate as wide as a bin, with a rib underneath near the back |
 | Lift tower lid | `bin_tower_lid` | 1 | 12 | A narrower lid |
@@ -75,7 +76,7 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 5 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 5 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 5 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **76** | | |
+| **In all** | | **79** | | |
 
 > OPEN: which printed pieces need supports, and with what settings each is printed: the pieces that need supports, and where, are in `lanes/qa/supports.md`; the settings are not written here yet → T-0301
 
@@ -89,20 +90,20 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9 mm, 1.5 mm, 2 mm and 2.5 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 1.5 mm for the M2 × 5 screw that steadies the top guide rail (chapter 12); 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots | ADR-0016 Amendment 4, findings T-0187, T-0180, T-0328 |
+| A metric hex key set that includes 0.9 mm, 1.5 mm, 2 mm and 2.5 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 1.5 mm for the M2 × 5 screws of the joint frames' struts (chapter 10) and the one that steadies the top guide rail (chapter 12); 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots | ADR-0016 Amendment 4, findings T-0187, T-0180, T-0328 |
 | A small flat screwdriver | The power jacks' screw terminals | ADR-0019 |
-| A soldering iron, solder and a heat gun for the heat-shrink (S-080) | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it | ADR-0019 section 6 |
-| A multimeter | The check at the power jack, before the control board is connected: +24 V on the red wire | ADR-0019 decision 8 |
+| A soldering iron, solder and a heat gun for the heat-shrink (S-080) | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it (the cover sensors' in chapter 10; the back sensors' six joints alone take heat-shrink) | ADR-0019 section 6 |
+| A multimeter | The check at the power jack, before the control board is connected: +24 V on the red wire; that each cover sensor closes (chapter 10) | ADR-0019 decision 8 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
-| A wire stripper | Wire ends for the lever connectors | ADR-0019 section 3 |
-| Scissors | Cutting the light strip on its marks | ADR-0019 section 4 |
+| A wire stripper | Wire ends for the lever connectors; the cover sensors' 28 and 30 AWG wire (chapter 10) | ADR-0019 section 3; ICD-02 section 6 |
+| Scissors | Cutting the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 10) | ADR-0019 section 4 |
 | An M2 tap with a tap wrench, and a drill with the bit the tap names | Ten M2 holes in the steel beam | ADR-0016 Amendment 3, finding T-0164 |
 | An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it | The M5 threads in the pick head plunger's ports (chapter 5) | finding T-0205 |
 | A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast and the lift screw square ("Cut the bought metal", below) | finding T-0205 (C-1078) |
 | A 3.2 mm drill bit and a 90° countersink | Two holes through the bought cart plate, drilled through the cart bridge's tongue as a jig (chapter 2) | finding T-0246 |
 | A flat file | Taking the burr off each cut end | finding T-0205 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts; setting the rail keepers (chapter 11) | findings T-0147, T-0205 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts; the sensors' wires (chapters 10 and 12); setting the rail keepers (chapter 11) | findings T-0147, T-0205 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 12) | finding T-0328 |
 
 > OPEN: how the three 3 mm dowel pins (one 3 × 10, F-014; two 3 × 16, F-015) are pressed into the reach's steel flat, and the 2 mm roller axle (F-016) into the mast cap, and with what → `mech` (proposed in finding T-0115; pins named by T-0205)
@@ -356,34 +357,187 @@ bin moves when you press down on its back edge. One socket stands open toward th
 > OPEN: the tray seat of ADR-0016 Amendment 4 is not drawn → T-0182
 
 ## 10. Cables and tube
-<!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23) -->
+<!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23); the cover sensors: ICD-02 section 6 ("Reed leads and their joints", "Order at a joint frame"), lanes/elec/scripts/cable_runs.py, findings T-0289, T-0332; pieces bin_frame, bin_strut -->
 
-> OPEN: the wiring is designed (ICD-02 section 8; ADR-0019, T-0194, T-0243) and the chapter is not written. Decided for it: every power wire is 18 AWG `[decided: ADR-0019 decision 2]`; every soldered joint, about 64 (eight switches, eight reeds, the joint contacts), is made at the bench before the part goes into the machine, never inside it `[derived: ADR-0019 section 6]`; the jack, fuse and power run are wired with the board end free, and a meter on the two free ends reads +24 V on red before they go into the board's `POWER IN` `[decided: ADR-0019 decision 8]` → `docs` (proposed in finding T-0206)
-
-> OPEN: the back covers' reed sensors (S-042), soldered at the bench before chapter 11. Decided for them: cut both leads to 40 mm, so that the soldered joint lies beside the rail keeper and not on it `[derived from CAD: finding T-0308]` (ICD-02 section 6 still says 60 mm for every reed). Both wires of a column's lid sensor are led through the short tunnel under the joint frame's strut, and one of them is soldered to the back sensor only after that: the tunnel is 1.5 mm high and a sensor is 3 mm thick `[derived from CAD: frame_channels() in cad/parts/bin_shell.py]`. So the two sensors of a column reach chapter 11 tied to their joint frame. The steps are not written → `elec` for the 40 mm, then `docs` (proposed in finding T-0327)
+> OPEN: the wiring is designed (ICD-02 section 8; ADR-0019, T-0194, T-0243), and of this chapter only the cover sensors' part is written; the rest needs chapters of its own. Decided for it: every power wire is 18 AWG `[decided: ADR-0019 decision 2]`; every soldered joint, about 64 (eight switches, eight reeds, the joint contacts), is made at the bench before the part goes into the machine, never inside it `[derived: ADR-0019 section 6]`; the jack, fuse and power run are wired with the board end free, and a meter on the two free ends reads +24 V on red before they go into the board's `POWER IN` `[decided: ADR-0019 decision 8]` → `docs` (proposed in finding T-0206)
 
 > OPEN: the switches' wiring. Each of the five switches on the control board (X, Y and Z home, the cup, the wall end) is soldered on its common (C) and normally-closed (NC) lugs, so a broken wire reads as pressed and the machine stops; the three tray switches on the Pi use the contact that is closed while the tray is home `[decided: ADR-0019 decision 11, ICD-02 sections 2 and 3; the firmware reads them so since T-0244]`. Which lug is which on the D2F, and the step that checks it with the meter, are not written → `docs` (proposed in finding T-0257)
 
 > OPEN: the joins. Every join between a part's run and the short pre-crimped lead at the board (S-055) is a lever connector: WAGO 221-412 (S-058) for two wires, 23 of them always and up to 33, and 221-413 (S-060) for three, two of them, where the light regulator's output meets the two strip clips (`W09`) `[derived: ADR-0019 section 3's count]`. A lead thinner than 24 AWG is stripped twice the length and folded back before it goes in. A join sits only where the wire is clamped on both sides; none rides in a cable chain. The steps are not written → `docs` (proposed in finding T-0257)
 
+Parts for this chapter: 8 reed sensors, sensor wire, 3 joint frame rear pieces, 3 joint frame struts, 6 screws M2 × 5,
+polyimide tape, heat-shrink, 2 cover magnets for the chapter check. Tools: scissors, steel ruler, wire stripper,
+soldering iron and solder, 1.5 mm hex key, heat gun, multimeter.
+
+A reed sensor is a switch in glass that closes when a magnet comes near. Every cover has one: three **back sensors** for
+the back covers, and five **lid sensors** for the three bin lids, the lift tower lid and the end cap lid. If a cover comes
+off, its sensor opens and the machine stops.
+
+Each joint frame is two prints: the **rear piece** (a post, with a short plate and a rib on top) and the **strut** in
+front of it. From step 10.6 on they are one L, and "joint frame" means both. Each frame carries the lid sensor and the
+back sensor of the bin column on its left. Do all of this on the bench. Nothing is soldered in the machine.
+
+Cut the wires for the sensors to these lengths:
+
+| Wire | How many | Length | From | To |
+| --- | --- | --- | --- | --- |
+| L | 3 | 1450 mm | a bin column's lid sensor | the joint at the column's left |
+| Link | 3 | 650 mm | a bin column's lid sensor | the same column's back sensor |
+| R | 3 | 900 mm | a bin column's back sensor | the joint at the column's right |
+| T | 2 | 700 mm | the lift tower's lid sensor | the joint at the tower's right |
+| C | 2 | 600 mm | the end cap's lid sensor | the joint at the end cap's left |
+
+The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, are design values that nobody has tried yet
+`[derived from assumed: ICD-02 section 6 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; places from CAD]`.
+
+> OPEN: how the free ends of the wires L, R, T and C, and the wires that run straight from joint to joint, meet the magnetic contacts in the bases; no plug or connector between them is named → T-0362
+
+### Step 10.1 · Cut the leads of the eight reed sensors
+
+- **Parts:** 8 × reed sensor (S-042)
+- **Tools:** scissors, steel ruler
+- **Picture:** none needed
+- **Way round:** Measure from the sensor's body. Both leads of one sensor get the same length.
+- **Warning:** Do not bend a lead right at the body, and never squeeze the body: it has glass inside.
+- **Do:** Cut both leads of five sensors to 60 mm, and both leads of the other three to 40 mm.
+- **Check:** Five sensors have long leads: these are the lid sensors. Three have short leads: these are the back sensors.
+- **If not:** A lead cut too short cannot be used. Take a new sensor: the parts list has two spare.
+
+### Step 10.2 · Cut the thirteen sensor wires
+
+- **Parts:** 28 AWG sensor wire (S-077)
+- **Tools:** scissors, steel ruler
+- **Picture:** none needed
+- **Do:** Cut the wires in the table above, and lay each kind in a heap of its own.
+- **Check:** Side by side, the wires of one heap are equally long. There are three each of L, Link and R, and two each of T and C.
+- **If not:** All the wire is black. If two got mixed up, measure them: every kind has its own length.
+
+### Step 10.3 · Strip the ends of the wires and the leads
+
+- **Parts:** none
+- **Tools:** wire stripper
+- **Picture:** none needed
+- **Do:** At both ends of every wire and at the end of every lead, strip off about 5 mm of insulation.
+- **Check:** Bare strands show at every end, and none is cut off or sticks out sideways.
+- **If not:** If strands came off with the insulation, use the stripper's next larger notch. On a wire, cut the end off and strip again. On a lead, strip a little further back.
+
+### Step 10.4 · Solder two wires to each of the five lid sensors
+
+- **Parts:** none
+- **Tools:** soldering iron and solder
+- **Picture:** required (the lead's and the wire's bare ends side by side, pointing opposite ways) — `img/A-10.4.png`, not rendered yet
+- **Way round:** Three sensors get one wire L and one Link each. The fourth gets both wires T, the fifth both wires C. Either lead takes either wire.
+- **Do:** Lay each lead's bare end along the bare end of its wire, and solder the two together.
+- **Check:** Each joint is smooth, hardly thicker than the wire, and holds when you pull lightly.
+- **If not:** If a joint is a blob or has a spike, melt it again and draw the iron off along the wire. A thick joint does not fit its groove.
+
+### Step 10.5 · Wrap each of the ten joints in tape
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** scissors
+- **Picture:** none needed
+- **Warning:** Use no heat-shrink here. It is thicker than the groove is deep, and the retriever's beam passes just under it.
+- **Do:** Around each of the ten joints, wrap two turns of tape.
+- **Check:** No bare metal shows, and the two joints of a sensor cannot touch metal to metal.
+- **If not:** Peel the tape off and wrap again. Do not add a third turn.
+
+### Step 10.6 · Screw a strut onto each of the three rear pieces
+
+- **Parts:** 3 × joint frame rear piece (`bin_frame`, P- not allocated), 3 × joint frame strut (`bin_strut`, P- not allocated), 6 × socket head screw M2 × 5 (F-007)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (both pieces on their sides; the strut's thin end on the plate, its ridge in the plate's groove; the two screws) — `img/A-10.6.png`, not rendered yet
+- **Way round:** Lay both pieces on their sides, so that they make an L. The strut's thin end lies on the plate, on the side away from the post, with its ridge in the plate's groove. The strut's two tabs point the same way as the post.
+- **Warning:** A strut that is only laid in works loose, and the pick head then stands at a slightly different place each time.
+- **Do:** Through the two holes in the strut's thin end, turn two screws into each plate until their heads touch.
+- **Check:** The screws cut their own thread, so they turn stiffly. Post and strut do not rock against each other.
+- **If not:** If they rock, the ridge is beside its groove: take the screws out, slide the strut until the ridge drops in, and screw again.
+
+### Step 10.7 · Lead both wires of a lid sensor through each frame's tunnel
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the frame upside down: the groove along the strut, the short tunnel over the rib, the groove down the post) — `img/A-10.7.png`, not rendered yet
+- **Way round:** Stand the frame upside down, the strut's top on the table and the post pointing up. A groove runs along the strut. Between plate and rib it becomes a short tunnel. Take a sensor with the wires L and Link.
+- **Do:** From the strut's side, push the free ends of L and Link through the tunnel, and draw them on toward the post.
+- **Check:** Both wires come out at the post. The sensor is still at the strut's front end: it is too thick to go through.
+- **If not:** If a wire stops inside, turn it a little as you push, or send the wires through one after the other.
+
+### Step 10.8 · Tape the wires into the groove of each strut
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** steel ruler
+- **Picture:** required (wires side by side in the groove; tape across it in four places; the leads leaving at the front end) — `img/A-10.8.png`, not rendered yet
+- **Way round:** The frame is still upside down. At the front end the leads leave the groove, with 36 mm free between groove and sensor. Put no tape within 20 mm of the front end, or on the plate.
+- **Do:** Along the strut, press the two wires side by side into the groove and stick short strips of tape across it.
+- **Check:** Lay the ruler's edge along the strut, over the groove: it touches the strut all the way. The wrapped joints lie in the groove, about 25 mm from its front end.
+- **If not:** If the ruler rocks on a joint, press the joint flat into the groove. If it still rocks, unwrap that joint, melt it flatter and wrap it again: the beam would hit it.
+
+### Step 10.9 · Slide a sleeve of heat-shrink onto each Link and each R
+
+- **Parts:** 3/32 inch heat-shrink (S-080)
+- **Tools:** scissors
+- **Picture:** none needed
+- **Way round:** On the Link, the shorter of the two wires that came through the tunnel, at its free end. On R, at either end.
+- **Do:** Cut six sleeves 15 mm long, and slide one onto each wire, well away from the bare end.
+- **Check:** Each of the three Links and the three wires R carries one loose sleeve.
+- **If not:** After soldering, a sleeve no longer goes on. Count them now.
+
+### Step 10.10 · Solder a back sensor to the Link and an R at each frame
+
+- **Parts:** none
+- **Tools:** soldering iron and solder
+- **Picture:** required (the frame with its two sensors: Link and L through the tunnel, the back sensor on Link and R) — `img/A-10.10.png`, not rendered yet
+- **Way round:** One lead of the back sensor goes to the Link, the other to R, at the ends with the sleeves. L stays free.
+- **Do:** Lay each back sensor's two leads along the bare ends of the Link and R, and solder them.
+- **Check:** Each frame now has two sensors that cannot be taken off it, and two long free ends, L and R. L is the longer wire.
+- **If not:** If the short Link is the one left free, melt the joint on L and solder the Link there instead.
+
+### Step 10.11 · Shrink the six sleeves over the joints
+
+- **Parts:** none
+- **Tools:** heat gun
+- **Picture:** none needed
+- **Warning:** Keep the hot air off the sensor, the tape and the printed frame: the frame goes soft.
+- **Do:** Slide each sleeve over its joint and warm it until it grips the wire all round.
+- **Check:** No bare metal shows at either end of a sleeve, and it does not slide.
+- **If not:** If metal shows, wrap the gap in two turns of tape.
+
+### Step 10.12 · Tape L and R into the groove of each post
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** steel ruler
+- **Picture:** required (the frame on its side; Link and R leaving the groove to the left, 10 mm below the plate; L and R going down) — `img/A-10.12.png`, not rendered yet
+- **Way round:** Lay the frame on its side, the post's groove toward you. 10 mm below the plate, Link and R turn out of the groove to the left: the side where the rib ends level with the plate. On the other side the rib stands out 2 mm. Leave 135 mm of both between the groove and the back sensor.
+- **Do:** Down the post, lay L and R side by side in the groove and stick strips of tape flat across it.
+- **Check:** L and R leave the groove at the post's foot. A light pull on L slides it under the tape: it needs that when a column is added later.
+- **If not:** If a wire does not slide, the tape is pressed down onto it. Lift the tape and lay it flat across the edges of the groove.
+
+**Chapter check.** Set the multimeter to beep when its two tips are joined, and hold them on the bare ends of L and R
+of one frame: it is silent. Lay one spare cover magnet (S-041) flat against each of the frame's two sensors, over one
+half of the sensor and not over its middle: it beeps. Take either magnet away: it stops. Stick a flag of tape with its
+letter on each of the two ends, and do the same at the other two frames. Check the two sensors with the wires T and C
+with one magnet each. A sensor that stays silent has a bad joint or is broken: find it now, while you can still reach
+it.
+
 ## 11. Window panes and top guide rail
-<!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket), T-0296 (the order: whole rail lowered at once) and T-0308 (the reed clips); ADR-0016 Amendment 2, B3 step 4; finding T-0147 "How it goes together"; piece bin_window -->
+<!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket), T-0296 (the order: whole rail lowered at once; the 0.2 mm step and the 0.5 mm of room in the socket are design values, B-006 measures the step), T-0308 (the reed clips) and T-0332 (the frame in two pieces); ADR-0016 Amendment 2, B3 step 4; finding T-0147 "How it goes together"; piece bin_window -->
 
 Parts for this chapter: 5 window panes, 12 rail keepers, glue, 2 top guide rail pieces (543 and 216 mm), 3 joint
-frames, 3 reed clips, 3 reed sensors with their wires soldered on, tape. Tools: steel ruler.
+frames with their sensors from chapter 10, 3 reed clips, tape. Tools: steel ruler.
 
 The top guide rail is two pieces, one for the first two columns and one for the third. They hang from the three joint
-frames: a rib under the back of each frame snaps into the rail's top slot, and the second frame's rib stands in both
-pieces and keeps their ends in line. You put rail and frames together on a table edge and lower them onto the wall as
-one. Where the pieces meet, the step is 0.2 mm or less, and the lift tower's socket leaves the rail 0.5 mm of room in
-front and behind `[assumed: ADR-0027 section 2 and finding T-0252; B-006 measures the step]`. One small screw behind the
-socket takes up the room behind; you set it in steps 12.4 to 12.6.
+frames: a rib under the plate of each frame's rear piece snaps into the rail's top slot, and the second frame's rib
+stands in both pieces and keeps their ends in line. You put rail and frames together on a table edge and lower them
+onto the wall as one. The lift tower's socket leaves the rail a little room in front and behind. One small screw
+behind the socket takes up the room behind; you set it in steps 12.4 to 12.6.
 
-Three reed sensors sit in the rail's back slot, one for each back cover. The machine stops when a cover comes off. Each
-sensor lies in a printed clip that you can pinch out again later, with only its back cover off. Its two wires leave to
-the right: one comes from the joint frame's strut, the other goes on down the frame's post.
+The three back sensors sit in the rail's back slot. Each lies in a printed clip that you can pinch out again later, with
+only its back cover off. Its two wires leave to the right, to the joint frame: the Link goes up to the strut, R goes on
+down the frame's post.
 
-> OPEN: where the two wires that leave the foot of each joint frame's post go on: the bases have no channel for them yet, so as drawn the post would stand on them in step 12.2 → T-0309
+From step 11.4 on, sensors hang from the frames on thin wires. Never lift a frame by a wire, and let no sensor drop.
+
+> OPEN: where the wires L and R go on from the foot of each joint frame's post: the bases have no channel for them yet, so as drawn the post would stand on them in step 12.2 → T-0309
 
 > OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
 
@@ -420,17 +574,17 @@ the right: one comes from the joint frame's strut, the other goes on down the fr
 
 ### Step 11.4 · Press two joint frames onto the long rail piece
 
-- **Parts:** 2 × joint frame (`bin_frame`, P- not allocated)
+- **Parts:** 2 × joint frame from chapter 10 (`bin_frame` with its strut, P- not allocated)
 - **Tools:** steel ruler
-- **Picture:** required (rail along the table edge, posts hanging down behind it, the second frame half over the rail's end) — `img/A-11.4.png`, not rendered yet
-- **Way round:** Rail along the table's back edge, top keepers up, back keepers facing off the table, left end at your left. Each frame's post hangs down behind the edge.
+- **Picture:** required (rail along the table edge, posts hanging down behind it, struts reaching forward over the table, the second frame half over the rail's end) — `img/A-11.4.png`, not rendered yet
+- **Way round:** Rail along the table's back edge, top keepers up, back keepers facing off the table, left end at your left. Each frame's post hangs down behind the edge, its strut reaches forward over the table, and its back sensor hangs out to the left of the post.
 - **Do:** At 317 and 533 mm from the rail's left end, press a frame's rib down into the top slot until it clicks.
-- **Check:** The distances are to each frame's left edge `[derived from CAD: demo/cad_positions.json, "frame0", "frame1" and "top_guide_rail"]`. The second frame's middle is over the rail's right end. Lift a frame: the rail comes with it.
-- **If not:** If a frame does not click, look for strings of plastic in the slot or on the rib. If it sits at the wrong distance, slide it along the rail.
+- **Check:** The distances are to each frame's left edge `[derived from CAD: demo/cad_positions.json, "frame0", "frame1" and "top_guide_rail"]`. Link and R come out to the left between rail and post, not pinched. The second frame's middle is over the rail's right end. Lift a frame: the rail comes with it.
+- **If not:** If a frame does not click, look for strings of plastic in the slot or on the rib. If it sits at the wrong distance, slide it along the rail. If a wire is pinched, pull the frame off and lead the wire out to the left first.
 
 ### Step 11.5 · Press the third joint frame onto the short rail piece
 
-- **Parts:** 1 × joint frame (`bin_frame`, P- not allocated)
+- **Parts:** 1 × joint frame from chapter 10 (`bin_frame` with its strut, P- not allocated)
 - **Tools:** steel ruler
 - **Picture:** none needed
 - **Way round:** As in step 11.4.
@@ -449,9 +603,9 @@ the right: one comes from the joint frame's strut, the other goes on down the fr
 - **Check:** The two ends touch. A fingernail drawn along the underside, across the joint, does not catch.
 - **If not:** If there is a gap, push the two pieces together along the slot. If your nail catches, look for a burr on either cut end and file it off.
 
-### Step 11.7 · Slide a reed sensor into each of the three clips
+### Step 11.7 · Slide a back sensor into each of the three clips
 
-- **Parts:** 3 × reed clip (`bin_reed_holder`, P- not allocated), 3 × reed sensor with its two wires soldered on (S-042)
+- **Parts:** 3 × reed clip (`bin_reed_holder`, P- not allocated), 3 × back sensor from chapter 10 (S-042)
 - **Tools:** none
 - **Picture:** required (the tunnel's open end between the two arms; the wires trailing out) — `img/A-11.7.png`, not rendered yet
 - **Way round:** The tunnel is open at one end only. The sensor goes in with its bare end first, its wires last.
@@ -479,24 +633,36 @@ the right: one comes from the joint frame's strut, the other goes on down the fr
 - **Check:** From the rail piece's left end to the clip's left end: 201 and 417 mm on the long piece, 90 mm on the short one, each within 1.5 mm `[derived from CAD: demo/cad_positions.json, "reed_holder0" to "reed_holder2"; finding T-0308]`. A light pull does not bring it out.
 - **If not:** At the wrong place, slide it along the slot. To take it out, pinch the ears at one end and lift that end, then do the same at the other.
 
-### Step 11.10 · Lay each clip's two wires along the slot to the joint frame
+### Step 11.10 · Tape each clip's two wires into the slot, up to the joint frame
 
-- **Parts:** thin tape (S- not allocated)
+- **Parts:** polyimide tape (S- not allocated)
 - **Tools:** none
-- **Picture:** required (two wires side by side in the slot's mouth, past the keeper, into the groove in the post) — `img/A-11.10.png`, not rendered yet
-- **Way round:** The groove is in the post's front face, the one toward the rail. Put no tape over a keeper: the back cover rests on the rail there.
-- **Do:** From each clip, tape its two wires side by side in the mouth of the back slot and into the post's groove.
-- **Check:** No wire stands out past the rail's back face. In the groove one of the two goes up to the strut and one goes down.
-- **If not:** If the wires stand out at the keeper, they are crossed or the soldered joint lies on it: lay them flat and pull the slack back toward the clip.
+- **Picture:** required (two wires side by side in the slot's mouth, past the keeper, to the post; the spare length folded beside the clip) — `img/A-11.10.png`, not rendered yet
+- **Way round:** Fold the spare length, about 30 mm, into the slot between the clip and the keeper. The two sleeves lie there too. Put no tape over a keeper: the back cover rests on the rail there.
+- **Do:** From each clip to the post, lay its two wires side by side in the mouth of the back slot and tape them there.
+- **Check:** No wire or sleeve stands out past the rail's back face. Both wires pass flat in front of the keeper.
+- **If not:** If the wires stand out at the keeper, they are crossed or a sleeve lies on it: lay them flat and pull the spare length back toward the clip.
+
+### Step 11.11 · Tape each lid sensor to the top of its strut
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** none
+- **Picture:** required (the leads leaving the groove straight to the left, in front of the tab, round the strut's edge; the sensor on top) — `img/A-11.11.png`, not rendered yet
+- **Way round:** The leads run straight out to the strut's left edge, in front of the tab, and up round it. There they drop into a groove in the bin when the rail goes on.
+- **Do:** At the front end of each strut, lead the sensor round the left edge and stick it on top with one strip.
+- **Check:** Under the strut the two leads lie side by side, square to the edge and without a loop. Nothing hangs below the tabs.
+- **If not:** If the leads run askew or hang loose, lift the tape, draw the sensor further over the top and stick it again.
 
 **Chapter check.** Rail and frames lie on the table edge as one set. The top slot holds six keepers, the back slot six
-keepers and three clips, and the other two slots are empty. The frames' posts hang free, each with two wires leaving its foot.
+keepers and three clips, and the other two slots are empty. The frames' posts hang free, each with the
+wires L and R leaving its foot. Each strut carries its lid sensor on top.
 
 ## 12. Rail onto the wall, lids and back covers
-<!-- source: findings T-0296 (the rail lowered as one set) and T-0328 (the pad screw and how it is set); ADR-0016 Amendment 2, B3 step 5; ADR-0018 and finding T-0124 (covers on magnets) -->
+<!-- source: findings T-0296 (the rail lowered as one set), T-0328 (the pad screw and how it is set) and T-0332 (the struts are screwed on); ADR-0016 Amendment 2, B3 step 5; ADR-0018 and finding T-0124 (covers on magnets) -->
 
-Parts for this chapter: the top guide rail with its three joint frames from chapter 11, 1 screw M2 × 5, 1 first lid, 2
-lids, 1 lift tower lid, 1 end cap lid, 1 first back cover, 2 back covers. Tools: 1.5 mm hex key, strip of printer paper.
+Parts for this chapter: the top guide rail with its three joint frames from chapter 11, 1 screw M2 × 5, glue,
+2 lid sensors with the wires T and C from chapter 10, tape, 1 first lid, 2 lids, 1 lift tower lid, 1 end cap lid, 1 first
+back cover, 2 back covers. Tools: 1.5 mm hex key, strip of printer paper, steel ruler.
 
 The covers lift off: lids straight up, back covers by tipping back about their foot (ADR-0018). Magnets hold them;
 grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a lid
@@ -504,8 +670,6 @@ grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a 
 
 Set the screw behind the rail (steps 12.4 to 12.6) while every lid and back cover is still off. Without it the rail's
 left end stays loose, and the pick head stands at a slightly different height each time it stops near the lift tower.
-
-> OPEN: the three lid sensors, which hang on their wires from the front of the joint frames' struts: each goes into the pocket on top of its column's upper bin after step 12.2 and before the lids; the step is not written → `docs` (proposed in finding T-0327)
 
 ### Step 12.1 · Start the screw behind the lift tower's socket
 
@@ -521,11 +685,11 @@ left end stays loose, and the pick head stands at a slightly different height ea
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (left end over the socket, three posts behind the bins, tabs over their slots) — `img/A-12.2.png`, not rendered yet
-- **Way round:** One hand on each rail piece, the empty slot underneath, the posts at the back, the left end over the lift tower's socket.
-- **Do:** Above the wall, lower the rail and frames straight down until the frames' tabs drop into their slots and the socket clicks.
-- **Check:** Each frame lies flat on the bins' fronts, its post stands on the bases' back walls, and the rail does not lift out of the socket.
-- **If not:** A frame that stands high has a tab beside its slot: slide it a little along the rail. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
+- **Picture:** required (left end over the socket, three posts behind the bins, the struts' tabs over their slots) — `img/A-12.2.png`, not rendered yet
+- **Way round:** One hand on each rail piece, the empty slot underneath, the posts at the back, the struts to the front, the left end over the lift tower's socket.
+- **Do:** Above the wall, lower the rail and frames straight down until the struts' tabs drop into their slots and the socket clicks.
+- **Check:** Each strut lies flat on the bins' fronts, the leads of its sensor lie in the groove at its left, its post stands on the bases' back walls, and the rail does not lift out of the socket.
+- **If not:** A strut that stands high has a tab beside its slot, or a lead under it. For a tab, slide the frame a little along the rail. For a lead, undo that strut's two screws, lift its front end, lay the leads in the groove and screw it down again as in step 10.6. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
 
 ### Step 12.3 · Push the rail toward the lift tower until it stops
 
@@ -565,17 +729,38 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Check:** At the lift tower, press the rail toward the back with a finger: it does not move.
 - **If not:** If it moves, turn the screw back one full turn and do step 12.5 again. If you turned too far, do the same.
 
-### Step 12.7 · Lower a lid onto each of the three bin columns
+### Step 12.7 · Press the five lid sensors into their pockets
+
+- **Parts:** instant adhesive gel (S-073), 1 × lid sensor with the wires T and 1 × lid sensor with the wires C from chapter 10 (S-042)
+- **Tools:** none
+- **Picture:** required (the pocket on top of an upper bin's front wall, near its right-hand end; the pocket in the front outer corner of the lift tower) — `img/A-12.7.png`, not rendered yet
+- **Way round:** Peel the three sensors off the struts. In a bin: the pocket near the right-hand end of the front wall, the leads toward the strut. In the lift tower (wires T) and the end cap (wires C): the pocket in the front outer corner, the leads toward the outer wall, its wires hanging down inside.
+- **Warning:** Press with a fingertip and never with a tool: the sensor has glass inside.
+- **Do:** Into each of the five pockets, press its sensor flat onto one small drop of glue.
+- **Check:** A finger drawn across each pocket, and across the groove beside it, feels nothing standing out `[derived from CAD: lid_reed_cuts() and end_reed_cuts() in cad/parts/bin_shell.py]`.
+- **If not:** If a lead stands out, lay it in the groove beside the pocket. If a sensor stands out, look for strings of plastic under it before the glue sets.
+
+### Step 12.8 · Tape the wires T and C into their corner grooves
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** steel ruler
+- **Picture:** required (seen from above into the lift tower: the groove down the outer wall, next to the front wall) — `img/A-12.8.png`, not rendered yet
+- **Way round:** The groove runs down the inside of the outer wall, next to the front wall, through both levels.
+- **Do:** Inside the lift tower and the end cap, lay the two wires side by side in the groove and stick tape across it.
+- **Check:** Down both levels no wire and no wrapped joint stands out of the groove. Pull lightly: the wires stay in.
+- **If not:** Where your hand does not reach, hold the tape on the end of the steel ruler and press it on with that.
+
+### Step 12.9 · Lower a lid onto each of the three bin columns
 
 - **Parts:** 1 × first lid (`bin_lid_first`, P- not allocated), 2 × lid (`bin_lid`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-12.7.png`, not rendered yet
+- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-12.9.png`, not rendered yet
 - **Way round:** Rib underneath, at the back. The first lid, the longer one, goes over the column next to the lift tower.
-- **Do:** Over each bin column, lower a lid straight down between the joint frames so its rib drops into the rail's top slot.
+- **Do:** Over each bin column, lower a lid straight down between the struts so its rib drops into the rail's top slot.
 - **Check:** Each lid lies flat on the bin's front and on the rail, and the magnets pull it down over the last few millimetres.
 - **If not:** A lid that rocks has its rib outside the slot. Lift it straight up and lower it again.
 
-### Step 12.8 · Lower the lift tower lid onto the lift tower
+### Step 12.10 · Lower the lift tower lid onto the lift tower
 
 - **Parts:** 1 × lift tower lid (`bin_tower_lid`, P- not allocated)
 - **Tools:** none
@@ -584,20 +769,20 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Check:** The lid lies flat and the magnets pull it down.
 - **If not:** Turn it end for end: the magnets only meet one way.
 
-### Step 12.9 · Lower the end cap lid onto the end cap
+### Step 12.11 · Lower the end cap lid onto the end cap
 
 - **Parts:** 1 × end cap lid (`bin_cap_lid`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Over the top end cap segment, lower the end cap lid straight down onto its three walls.
 - **Check:** The lid lies flat and the magnets pull it down.
-- **If not:** Turn it end for end, as in step 12.8.
+- **If not:** Turn it end for end, as in step 12.10.
 
-### Step 12.10 · Stand a back cover behind each bin column
+### Step 12.12 · Stand a back cover behind each bin column
 
 - **Parts:** 1 × first back cover (`bin_back_first`, P- not allocated), 2 × back cover (`bin_back`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-12.10.png`, not rendered yet
+- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-12.12.png`, not rendered yet
 - **Way round:** Bosses at the top, facing the machine. The first back cover, the wider one, goes behind the column next to the lift tower.
 - **Do:** Behind each bin column, set the cover's foot on the base's two rear tongues and tip its top in against the rail.
 - **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.

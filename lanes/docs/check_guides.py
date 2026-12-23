@@ -59,6 +59,7 @@ VERBS = {
     "lower", "make", "mark", "measure", "mount", "open", "peel", "pick", "place", "plug", "press", "print", "pull", "push",
     "put", "read", "remove", "return", "route", "run", "screw", "seat", "set", "slide", "solder", "stand", "start", "strip",
     "switch", "take", "tap", "thread", "tighten", "turn", "type", "unload", "unplug", "wait", "wipe", "write",
+    "cut", "shrink", "tape", "wrap",
 }
 STEP = re.compile(r"^### Step (\d+)\.(\d+)([a-z]?) · (.+)$")
 FIELD = re.compile(r"^- \*\*(.+?):\*\* ?(.*)$")

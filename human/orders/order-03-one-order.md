@@ -367,19 +367,19 @@ Not bought in this order.
 **Tools the assembly guide asks for** (`release/guide/ASSEMBLY.md`, "Tools you must own"; read by this script, so the list follows the guide):
 
 - A Bambu Lab A1: Every printed piece
-- A metric hex key set that includes 0.9 mm, 1.5 mm, 2 mm and 2.5 mm: The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 1.5 mm for the M2 × 5 screw that steadies the top guide rail (chapter 12); 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots
+- A metric hex key set that includes 0.9 mm, 1.5 mm, 2 mm and 2.5 mm: The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 1.5 mm for the M2 × 5 screws of the joint frames' struts (chapter 10) and the one that steadies the top guide rail (chapter 12); 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots
 - A small flat screwdriver: The power jacks' screw terminals
-- A soldering iron, solder and a heat gun for the heat-shrink (S-080): Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it
-- A multimeter: The check at the power jack, before the control board is connected: +24 V on the red wire
+- A soldering iron, solder and a heat gun for the heat-shrink (S-080): Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it (the cover sensors' in chapter 10; the back sensors' six joints alone take heat-shrink)
+- A multimeter: The check at the power jack, before the control board is connected: +24 V on the red wire; that each cover sensor closes (chapter 10)
 - Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm: Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9)
-- A wire stripper: Wire ends for the lever connectors
-- Scissors: Cutting the light strip on its marks
+- A wire stripper: Wire ends for the lever connectors; the cover sensors' 28 and 30 AWG wire (chapter 10)
+- Scissors: Cutting the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 10)
 - An M2 tap with a tap wrench, and a drill with the bit the tap names: Ten M2 holes in the steel beam
 - An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it: The M5 threads in the pick head plunger's ports (chapter 5)
 - A fine-tooth hacksaw and a mitre box: Cutting the rails, the mast and the lift screw square ("Cut the bought metal", below)
 - A flat file: Taking the burr off each cut end
 - Tin snips: Cutting the shim strip from the roll (S-071)
-- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts; setting the rail keepers (chapter 11)
+- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts; the sensors' wires (chapters 10 and 12); setting the rail keepers (chapter 11)
 - A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 12)
 
 **Also needed, not in the guide's table yet** (ADR-0016 C7 items 8 and 9; that you own them is `[assumed]`):
