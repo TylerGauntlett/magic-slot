@@ -1634,3 +1634,11 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1610** | The 2.5 mm bit and the 3 mm key (T-0337) | Taken as owned, named on the order page | A $1.89 line for the bit | One row |
 | **C-1611** | The dropped M3 × 12 (T-0337) | Retire F-013; the M5 screw gets a new ID | Reuse F-013 for the M5 screw | A text edit |
 | **C-1612** | The guide's stale 3.2 mm drill row (T-0337) | Leave it out of the order page and say why | Keep listing a tool nobody needs until the guide is edited | One list entry |
+| **C-1613** | The service's web library (T-0341) | Starlette and uvicorn, instead of the FastAPI the baseline named | FastAPI, which adds generated documentation and more dependencies | Small: FastAPI is built on Starlette, so the routes would carry over |
+| **C-1614** | Where its version comes from (T-0341) | Debian's packages, older but patched by Debian and never downloaded separately | The newest from PyPI in a folder of its own | One install step and `requirements.txt` |
+| **C-1615** | Running with no hardware named (T-0341) | Refuses and asks which: simulated or real | Simulate by default (ADR-0008), which on a Pi would look like a working machine | One line |
+| **C-1616** | When it starts to answer (T-0341) | As soon as the machine exists, saying "starting" while it homes and counts | Only when the machine is ready, over a minute later | One line; the app would show "not answering" meanwhile |
+| **C-1617** | Address (T-0341) | Port 8080, open to the whole home network, no password (ICD-04) | Port 80 now, or only the Pi's own screen | A command-line option |
+| **C-1618** | A feed tray nobody has touched (T-0341) | Shown as holding cards, number unknown | Shown as empty, which could grey out "Start" on a full tray | One line |
+| **C-1619** | Watching the trays and covers while idle (T-0341) | Read twice a second | Events from the switches | A few lines once the Pi's inputs are written |
+| **C-1620** | Stopping the service in mid-card (T-0341) | Waits 10 s, then leaves; the next start finishes the card from its journal | Wait as long as the card takes | One number |

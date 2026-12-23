@@ -177,7 +177,8 @@ chosen here from T-0019's recommendation.
 ## Free to change without re-approval
 
 - The names, layout and look of screens, and how many taps a job takes, as long as the eight jobs above remain.
-- Web framework and service framework (the baseline names React and FastAPI; neither is verified as a choice yet).
+- Web framework (the baseline names React; not verified as a choice yet). The service's HTTP library is chosen: Starlette on
+  uvicorn, from Debian's packages, in place of the baseline's FastAPI (T-0341, `software/service/requirements.txt`).
 - Table and column names in the catalog, indexes, and how search is implemented.
 - Planner tuning: how many pockets are kept for returns or kept empty, which copy of a card is taken, the order of a deck pull.
 - The exact wording of prompts and the thresholds behind them (those belong to `qa`).

@@ -524,7 +524,7 @@ components:
       type: object
       required: [columns, counted, travel_mm, column_states, capacity, not_connected, ask_which]
       properties:
-        columns: {type: integer, minimum: 2, maximum: 4}
+        columns: {type: integer, minimum: 0, maximum: 4, description: "2 to 4; 0 until the wall has been counted once"}
         counted: {type: boolean}
         travel_mm: {type: [number, "null"]}
         column_states:
