@@ -212,6 +212,13 @@ def check(base=None):
                 assert gap >= floor - 1e-6, f"the {r} passes the {n} by {gap:.2f} mm with the cart {where}"
                 if gap < near.get((where, n), (9e9,))[0]:
                     near[(where, n)] = (round(gap, 2), r)
+    # The nib leans just ahead of the rear wheels, which follow the plate's edge: their box (32.5 a side) and the wheels themselves (mech's 31.95).
+    for where, mast in (("in the well", at_well), ("on the post", at_post)):
+        tip_ = leaned(nib(), max(0.0, face - (mast + edge)))
+        b = R._shift(R.CART["track wheels, rear"], mast)
+        gaps = [round(R.solid((mast - half, *b[1:])).distance_to(tip_), 2) for half in (-R.CART["track wheels, rear"][0], S.xh_wheel)]
+        assert B._common(R.solid(b), tip_) < eps and gaps[1] >= 0.3, f"the rear wheels pass the nib by {gaps[1]} mm with the cart {where}"
+        out[f"rear_wheels_to_the_nib_{where.replace(' ', '_')}_mm"] = {"their box": gaps[0], "the wheels": gaps[1]}
     out["nearest_that_rides"] = {f"{n}, cart {w}": v for (w, n), v in near.items()}
     plate = R.solid(R._shift(R.CART["cart plate"], at_post))
     assert B._common(Pos(-0.05, 0, 0) * plate, po) > eps and B._common(plate, po) < eps, "the plate's edge does not meet the post"
