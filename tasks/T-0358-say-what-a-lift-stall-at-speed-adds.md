@@ -4,7 +4,7 @@ title: Say what a lift that stalls at speed adds to the static push, against the
 lane: mech
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0344]
 needs: none
@@ -38,3 +38,12 @@ momentum of its motor, screw and carriage. The project knows whether that breaks
 - Changing a speed or a current (`fw`, `elec`); redrawing a part (`cad`); editing B-002 (`qa`).
 
 Created by R-20261223-0746-reviewer (2026-12-23) from review of T-0344 (#433).
+
+## Amendment (R-20261223-1711-reviewer, 2026-12-23)
+
+From T-0374 (#462; ADR-0016 C8): the lift screw now stands on the motor's cut shaft, so every push and pull of the lift ends in the motor's bearings or the coupler's set screws.
+
+- [ ] A NEMA 17's allowed push along its shaft is read from a maker's page (17HS19-2004S1's own if one says it) and compared with the lift's 11 N at rest and 51 N at a stall.
+- [ ] The other way: when the cup is pushed down onto something, the screw is pulled **up**, off the shaft, and only the coupler's four set screws and its springy body hold it. A row
+      says what they hold, and how far the coupler stretches at the touch's force and at a stall. If either does not hold, the remedy is named (C8's way back is a
+      motor with its lead screw in one piece), before the order is placed.

@@ -331,6 +331,16 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1731** | Cards of a doubted scratch pocket (T-0366) | Go to the storage pocket each came from | Back into the scratch pocket | One function |
 | **C-1732** | A cancel while cards are put back (T-0366) | Stops after the card in hand; the rest stay in the hold | Finishes putting back first | A few lines |
 | **C-1733** | Progress of a check (T-0366) | Counts moves, out and back, so the bar does not stand still in the second half | Counts cards | Two queries |
+| **C-1734** | How the shaft and the lift screw fit in one 25 mm coupler (T-0374) | Cut the lift motor's shaft to 15.5 mm by hand | A motor with its lead screw in one piece (no coupler, no cut), not priced | Another motor and nut, new places for both; before the order nothing is lost |
+| **C-1735** | Where the 2 mm for the ring come from (T-0374) | The nut's arm, 10 mm thick over the coupler | A shorter coupler, or the motor lower in the base | One figure: the arm is not drawn yet |
+| **C-1736** | How far the coupler stands off the ring (T-0374) | One Magic card, 0.3 mm, as the gauge | 0.5 mm, which leaves exactly the 2.0 mm limit | One figure |
+| **C-1737** | What carries the lift's weight (T-0374) | The lift screw stands on the shaft's end | The coupler carries it, and gives like a spring | One step in the guide |
+| **C-1738** | The flange's Phillips screws (T-0374) | Kept, with the driver held by its bare shank | Socket countersunk M2.5 × 10 with a 1.5 mm key | One line of the register |
+| **C-1739** | How the Pi OS image runs in CI (T-0213) | Its files as a container beside the Debian one, same steps for both | `systemd-nspawn`, or a full emulated boot | One workflow step |
+| **C-1740** | Another Debian or a 32-bit system (T-0213) | The install refuses before changing anything | Warn and go on (it would fail at the Python packages) | Remove one check, and pin files for the other Python |
+| **C-1741** | Python packages (T-0213) | One SHA256 each, for the file a 64-bit Pi takes; pypi.org only | All files of each version, or no hashes | Run `pin-hashes.py` with a wider rule |
+| **C-1742** | System packages (T-0213) | Newest from Debian, no versions | A dated snapshot mirror, without security updates | One apt source line |
+| **C-1743** | First release tag (T-0213) | At gate G3 | A tag now | One command, and `--branch` in the guide |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
