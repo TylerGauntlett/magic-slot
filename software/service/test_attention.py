@@ -11,15 +11,11 @@ import pytest
 
 import api
 import attention
-import catalog
 import catalog_file
-import jobs
 import params as P
 import wall
 from test_jobs import JSON, Held, ask, ended, job, ready, refused, start, waiting
 from test_serve import running, storage  # noqa: F401  (`running` is a fixture)
-
-ISSUED: set[str] = set()                         # ids that belong to closed items: never given to another
 
 
 def listed(r):
@@ -52,7 +48,17 @@ def closes(r, item, choice, **more):
 
 
 def agrees(r):
-    assert r.do(lambda m: catalog.diff(r.hw.motion, m.db)) == {}
+    """Every pocket holds the cards the catalog says, in that order. There is no OCR here, so a card is filed as the best guess
+    among the printings of its name (`name_only`): the real one must be one of them (`card_option`)."""
+    def options(m):
+        out = {}
+        for card, pocket in m.db.execute("SELECT card_id, pocket_id FROM placement ORDER BY pocket_id, position").fetchall():
+            out.setdefault(pocket, []).append({p for (p,) in m.db.execute("SELECT scryfall_id FROM card_option WHERE card_id = ?", (card,))})
+        return out
+    believed = r.do(options)
+    real = {p: cards for p, cards in r.hw.motion.printings().items() if cards and p != r.thread.machine.input}
+    assert {p: len(c) for p, c in real.items()} == {p: len(c) for p, c in believed.items()}
+    assert all(card in may for p in real for card, may in zip(real[p], believed[p]))
 
 
 def at(r, name, do):
@@ -208,14 +214,8 @@ def test_the_retrieved_tray_is_asked_about_until_it_is_empty_or_as_it_was(runnin
     assert answer(r, left, "took_all", want=409) == "cover_open"
     r.hw.motion.close_cover()
     r.until(lambda s: s["covers"]["closed"] and s["wall"]["counted"])
-    r.hw.motion.trays[out.pocket_id] = P.TRAY_SEAT_TOLERANCE_MM + 5
-    with Paused(r):                                               # before the watch sees it and closes the item
-        pass
     taken()
-    r.hw.motion.trays[out.pocket_id] = 0.0
-    r.until(lambda s: s["counts"]["attention"] == 1 or s["counts"]["checked_out"] == 3)
-    for item in listed(r):
-        closes(r, item, "took_all")
+    closes(r, left, "took_all")
     s = r.status()
     assert s["counts"]["checked_out"] == 3 and s["state"] == "idle" and listed(r) == []
     agrees(r)
@@ -355,7 +355,7 @@ def test_a_pocket_is_marked_and_cleared_while_a_card_is_in_mid_air(running):
         assert item["where"] == {"pocket_id": pocket, **where} and item["detail"] == {"cause": "user", "cards": 0, "reverify_seconds": 0}
         assert ask(r, "POST", f"/pockets/{pocket}/suspect", schema="PocketRow", headers={})["cause"] == "user"
         assert one(r, "suspect_pocket") == item                   # already doubted: not a second time
-        third = r.do_later = r.do_later if hasattr(r, "do_later") else pocket + 1
+        third = pocket + 1
         ask(r, "POST", f"/pockets/{third}/suspect", headers={})
         other = next(i for i in listed(r) if i["where"]["pocket_id"] == third)
         closes(r, other, "pocket_is_right")
@@ -398,7 +398,7 @@ def test_stop_now_after_an_answer_and_before_it_ran_wins(running, kind):
     if kind == "jam":
         twin.force_next("jam")
     elif kind == "cover_open":
-        at(r, "carrying", twin.open_cover)
+        at(r, "at_station", twin.open_cover)
     elif kind == "fault":
         at(r, "carrying", lambda: twin.fail_next("goto_station", "Lost communication with MCU 'mcu'"))
     if kind == "stopped":

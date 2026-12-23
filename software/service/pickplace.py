@@ -922,7 +922,7 @@ class Machine:
         """The cover loop closed. From `IDLE`: `HOME`, count, and if columns were added or put back, calibrate and touch
         them (ADR-0027 section 3, step 6); returns the count's notice. In `BOOT`, start-up goes on. In `COVER` with no
         item, recovery goes on; with one, closing alone does not answer it (`cover_answered`)."""
-        self.must_home = True
+        self.must_home, self.opened_at = True, None               # the next opening has a time of its own
         if self.state == "BOOT":
             self._begin()
         elif self.state == "COVER" and self.cover_item is None:
