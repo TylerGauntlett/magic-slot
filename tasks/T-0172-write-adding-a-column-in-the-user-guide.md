@@ -3,13 +3,13 @@ id: T-0172
 title: Write "Adding a column" in the user guide
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0192]
 needs: none
 outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0172.md]
-claimed_by:
+claimed_by: R-20261223-0937-worker-T-0172
 ---
 
 ## Goal
