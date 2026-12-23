@@ -8,7 +8,7 @@ Description=Card Catalog service: the machine, its catalog and the app's address
 After=klipper.service moonraker.service
 Wants=klipper.service moonraker.service
 # A machine that fails, starts and homes again for ever helps nobody: after 5 starts within 30 minutes it stays off
-# until the Pi is switched off and on, or `sudo systemctl reset-failed card-catalog` [assumed: both numbers].
+# until the Pi is switched off and on, or `sudo systemctl reset-failed card-catalog` (a choice, finding T-0354).
 StartLimitIntervalSec=1800
 StartLimitBurst=5
 
