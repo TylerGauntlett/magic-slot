@@ -1,0 +1,13 @@
+# The HTTP server's libraries (T-0341), at the versions Debian 13 "trixie" has, which is what the Pi runs: there they come
+# from apt (`python3-starlette`, `python3-uvicorn`), as every library of the service does (ADR-0008 section 4), so nothing
+# is downloaded at start and Debian's security team patches them. This file gives CI on x86 the same upstream versions;
+# `sim pi parity` runs the packages themselves, and `test_serve.py` fails there if Debian's version stops matching.
+#
+# starlette 0.46.1, BSD-3-Clause, 2025-03-08 [verified: https://pypi.org/pypi/starlette/0.46.1/json, 2026-12-23]; Debian's
+#   is 0.46.1-3+deb13u3, with the fixes of DSA-6478-1 [verified: https://tracker.debian.org/pkg/starlette and
+#   https://security-tracker.debian.org/tracker/DSA-6478-1, 2026-12-23]. PyPI's 0.46.1 lacks those fixes: do not install
+#   this file on a Pi.
+# uvicorn 0.32.0, BSD, 2024-10-15 [verified: https://pypi.org/pypi/uvicorn/0.32.0/json, 2026-12-23]; Debian's is 0.32.0-3
+#   [verified: https://tracker.debian.org/pkg/python-uvicorn, 2026-12-23].
+starlette==0.46.1
+uvicorn==0.32.0
