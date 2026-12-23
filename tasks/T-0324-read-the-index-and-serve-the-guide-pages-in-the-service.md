@@ -3,7 +3,7 @@ id: T-0324
 title: Read the installed recognition index and serve the guide pages in the service, as ICD-06 section 5 says
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0295]
@@ -27,14 +27,14 @@ recognition when there is none. Until this exists nothing on a Pi can identify a
 
 ## Acceptance criteria
 
-- [ ] At start the service settles a cut-off swap, then opens `index/index.npz` and `index/index.json` by path and checks
+- [x] At start the service settles a cut-off swap, then opens `index/index.npz` and `index/index.json` by path and checks
       `sha256`, `format` and `hash_version`; tests use a stand-in index in a temporary home, with every kill point's leftovers.
-- [ ] With no index, or one that fails a check, the service starts, says there is no card data, and refuses jobs that read
+- [x] With no index, or one that fails a check, the service starts, says there is no card data, and refuses jobs that read
       cards with a named reason (ICD-04, `openapi.yaml` and `STATE_MACHINE.md` in step); retrievals still work.
-- [ ] `version.index` is the tag worked out from `bulk_file`, read each time the index is loaded; empty with no index.
-- [ ] The guide pages are served from `guide/`; with no `guide/index.html` the answer says they are not installed.
-- [ ] ICD-06 section 5's four rows read `Built: ` with the function that does each, and `test_icd06.py` passes.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `version.index` is the tag worked out from `bulk_file`, read each time the index is loaded; empty with no index.
+- [x] The guide pages are served from `guide/`; with no `guide/index.html` the answer says they are not installed.
+- [x] ICD-06 section 5's four rows read `Built: ` with the function that does each, and `test_icd06.py` passes.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

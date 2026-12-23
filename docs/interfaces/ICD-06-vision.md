@@ -264,16 +264,17 @@ status: `git` ends the run with 128 [measured: `git clone` of a missing reposito
 
 #### What the service must do
 
-**None of this is built**: no code in `software/service/` reads the index, its manifest or the guide pages
-[measured: `grep` for `card-catalog`, `index.json` and `guide` there, 2026-12-22]. The first four duties are
-T-0324 (`app`), the fifth is proposed (findings T-0258 and T-0294), and the paths and rules here are what they build to.
+The first four duties are built (T-0324, `software/service/card_data.py`; its tests, `test_card_data.py`, run the
+install's own `finish_swap()` on the same leftovers and compare). The fifth is proposed (findings T-0258, T-0294 and
+T-0324), and the paths and rules here are what it builds to. Two things are still missing on a Pi: the program that
+starts the service and its HTTP server, which will call these functions, do not exist yet (`app`, proposed).
 
 | Duty | Rule | State |
 | --- | --- | --- |
-| Read the index | At start, first settle a swap that was cut off, by the rule in "How a pair is swapped in". Then `index/index.npz` and `index/index.json`, opened by path. The manifest's `sha256` must be that `index.npz`'s, and its `format` and `hash_version` ones `recog` reads. If not, or with no index, **the service starts without recognition** and says there is no card data; it does not fail to start | Not built: `app`, T-0324 |
-| Say which release is installed | ICD-04 `/status` `version.index` is the tag worked out from `bulk_file` ("Which release is installed" above), read from the file each time the index is loaded, not remembered: a re-run of the install may have changed it. Empty with no index. The setup screen shows it with the date and `printings` | Not built: `app`, T-0324 |
-| Fetch nothing at its own install | The service's install assumes the firmware install ran first and downloads neither the index nor the guide pages | Not built: `app`, T-0324 |
-| Serve the guide pages | `guide/`, for the help link. With no `guide/index.html`, say the pages are not installed | Not built: `app`, T-0324 |
+| Read the index | At start, first settle a swap that was cut off, by the rule in "How a pair is swapped in". Then `index/index.npz` and `index/index.json`, opened by path. The manifest's `sha256` must be that `index.npz`'s, and its `format` and `hash_version` ones `recog` reads. If not, or with no index, **the service starts without recognition** and says there is no card data; it does not fail to start | Built: `card_data.CardData.load` (the swap: `card_data.settle`); the machine refuses to read cards without it, `pickplace.Machine._cannot_read`, ICD-04 `no_card_data` |
+| Say which release is installed | ICD-04 `/status` `version.index` is the tag worked out from `bulk_file` ("Which release is installed" above), read from the file each time the index is loaded, not remembered: a re-run of the install may have changed it. Empty with no index. The setup screen shows it with the date and `printings` | Built: `card_data.CardData.load` works it out (`release_tag`), kept as `CardData.tag`; the date and `printings` are `CardData.status`, ICD-04 `card_data` |
+| Fetch nothing at its own install | The service's install assumes the firmware install ran first and downloads neither the index nor the guide pages | Built: `card_data.CardData.load` and `card_data.Guide` read the folders and nothing else, and a test refuses an import that could reach a network. The service's own install script is not written yet (`app`, proposed) and must keep to this |
+| Serve the guide pages | `guide/`, for the help link. With no `guide/index.html`, say the pages are not installed | Built: `card_data.Guide.page`, ICD-04 `GET /guide/{path}` and `guide_not_installed`; the route waits for the HTTP server |
 | "Check for an update" | **Only when the user asks**, from the setup screen ("Card data: date, printings. Check for an update"); never in the background in the MVP. Look for an `index-*` release dated later than the installed one whose `format` and `hash_version` it reads. Download both files to a folder of the service's own under `~/card-catalog/`, **named none of the install's names above**, and check `sha256`, `format` and `hash_version`. Then, between two cards and never during an identification, swap the pair in **exactly as "How a pair is swapped in" says, with the same three `.index.*` names**, so that either program can finish what the other left, and `index/previous/` holds the pair replaced. What `.index.ready` holds is text: the install prints it at the end of its line when it finishes the swap. Keep the published `index.json` unchanged: its `bulk_updated_at` is what makes a re-run of the install keep the update. No catalog record is rewritten: a filed card keeps its Scryfall `id` | Not built: `app`, proposed. That Scryfall ids do not change across bulk files is [assumed] |
 
 ## Verification
@@ -287,7 +288,7 @@ T-0324 (`app`), the fifth is proposed (findings T-0258 and T-0294), and the path
 - Index (section 5): `test_icd06.py` reads section 5 and holds its folders, reserved names, pin names, format, hash
   version, exit codes, manifest fields and tag rule to `install.sh`, `versions.env` and `vision-index.yml`, and refuses a
   citation by line number; `vision-real` runs it when any of these files changes. What the install does is tested by
-  `test-install.sh` (`fw-pi-install`). The release's `sha256` is checked by the install; the publishing workflow scores
+  `test-install.sh` (`fw-pi-install`); what the service does with it by `software/service/test_card_data.py` (`service`). The release's `sha256` is checked by the install; the publishing workflow scores
   1,500 photos.
 - Bench: B-001 part A (geometry, glare, focus, background), part B (accuracy and time on the Pi, with the index from
   the release).
@@ -349,3 +350,5 @@ T-0324 (`app`), the fifth is proposed (findings T-0258 and T-0294), and the path
   copies in `incoming/` are removed once installed; guide release `guide-20261213` exists and is not pinned yet (T-0299);
   the monthly refresh is not built (T-0238). Citations are by step or function. `fw` and `docs` are consumer lanes. No
   path, pin name or field was renamed. Still ready to freeze.
+- 2026-12-22, T-0324 (`app`): section 5's first four duties of the service are built (`software/service/card_data.py`);
+  their State cells name the functions. No rule changed.

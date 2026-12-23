@@ -3939,6 +3939,73 @@ def test_a_service_restart_with_a_calibration_card_on_the_cup_sets_it_on_the_ret
     assert m2.state == "IDLE" and len(twin.pockets[OUTPUT].stack) == 1 and not m2.db.execute("SELECT * FROM card").fetchall()
 
 
+# ---- no card data (ICD-06 section 5; T-0324): what is in the folder is `test_card_data.py`'s -------------------------
+
+def test_without_card_data_nothing_is_read_and_retrievals_still_work(cards_on_camera, tmp_path):
+    """The index comes from the folder the install fills. Without it the service starts, refuses what reads a card before
+    anything moves and brings cards out (a dig included); once it is back, cards are read again."""
+    import hashlib
+    import json
+    import card_data
+    ids, images, index = cards_on_camera
+    pair = tmp_path / "index"
+    pair.mkdir()
+    index.save(pair / "index.npz")
+    (pair / "index.json").write_text(json.dumps({
+        "format": 1, "hash_version": 1, "bulk_file": "default-cards-20261204100628.jsonl.gz", "printings": 8,
+        "sha256": hashlib.sha256((pair / "index.npz").read_bytes()).hexdigest()}))
+    data = card_data.CardData(tmp_path)
+    photos = tmp_path / "service"
+    twin, m = with_camera((ids, images, data.load()), photos, [5, 6, 7, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    empty_the_retrieved_tray(twin, m)
+    m.intake(A)
+    m.intake(A)
+    assert twin.printings()[A] == [ids[7], ids[6]]                # card 5 waits on the feed tray
+
+    pair.rename(tmp_path / "gone")
+    _, m = with_camera((ids, images, data.load()), photos, None, db=m.db, twin=twin)     # the service starts again
+    assert data.status() == {"loaded": False, "why": "none"} and m.state == "IDLE" and m.station.status()["calibrated"]
+    for job in (lambda: m.intake(A), lambda: m.reverify(A)):
+        before = m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0]
+        log = record(twin, ["goto_pocket", "goto_station", "lights"])
+        with pytest.raises(Stop) as stop:
+            job()
+        assert stop.value.kind == "no_card_data" and m.trace[-1] == ("IDLE", "refused_card_data", "IDLE")
+        assert log == [] and m._inflight() is None
+        assert m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0] == before
+    under = m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position LIMIT 1", (A,)).fetchone()[0]
+    m.retrieve(under)                                             # below the other card: a dig, the delivery, the restore
+    assert twin.printings() == {A: [ids[6]], OUTPUT: [ids[7]], INPUT: [ids[5]]} and catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+    (tmp_path / "gone").rename(pair)
+    m.station.index = data.load()
+    assert data.tag == "index-20261204" and m.intake(A)["printing"] == ids[5]
+
+
+def test_a_card_on_the_cup_when_the_service_starts_without_card_data_goes_to_reject_unread(cards_on_camera, tmp_path):
+    ids, images, index = cards_on_camera
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    empty_the_retrieved_tray(twin, m)
+    def die(name):
+        if name == "carrying":
+            raise PowerCut                                        # the service only: the pump stays on
+    m.hook = die
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    _, m2 = with_camera((ids, images, None), tmp_path, None, db=m.db, twin=twin)
+    assert m2.state == "IDLE" and ("CARRY", "unread", "TO_DST") in m2.trace and not twin.held
+    assert len(twin.pockets[REJECT].stack) == 1 and not twin.pockets[A].stack and m2._inflight() is None
+
+
+def test_the_camera_can_be_calibrated_without_card_data_and_still_reads_nothing(cards_on_camera, tmp_path):
+    _, m = with_camera((*cards_on_camera[:2], None), tmp_path, [0, 1, 2, 3, 4])
+    assert m.calibrate_camera()["calibrated"]                     # pictures need no index
+    with pytest.raises(motion.SensorError):
+        m.station.identify()
+
+
 def test_two_calibration_cards_at_once_doubt_nothing(cards_on_camera, tmp_path):
     twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
     twin.force_next("double")
