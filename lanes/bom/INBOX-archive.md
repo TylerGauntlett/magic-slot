@@ -70,3 +70,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0119 (review): an unknown `required` value counts in no total without a warning (T-0204); `order-01-bench.md` line 35 is stale (T-0120)
 - from T-0114: S-019 at `human/bench/B-002-pick-rig.md:252` has no row (T-0204)
 - from T-0115: the guide assumes rails bought cut to length and names tools, glue and an 800 mm rail with no row (T-0205) → see `lanes/docs/findings/T-0115.md`
+- from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)

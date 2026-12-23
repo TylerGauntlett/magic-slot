@@ -95,6 +95,7 @@ class MachineThread(threading.Thread):
             log.critical("the machine's thread ended", exc_info=err)
         finally:
             if self.machine is not None:
+                self.jobs.leave()
                 self.machine.db.close()
             self.announced.set()
             self.started_up.set()

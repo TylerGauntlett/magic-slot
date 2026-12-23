@@ -1748,3 +1748,15 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1724** | A deck with every card back (T-0351) | Leaves the list, and opening it says it is no longer there | Listed with 0 cards | One query |
 | **C-1725** | Review's number when only a part is shown (T-0351) | Always the whole queue | The number shown | One line |
 | **C-1726** | An old calibration failure (T-0351) | Shown until the same sort of calibration (wall or camera) succeeds | Any success clears it | One line |
+| **C-1727** | A check stopped by a jam, a cover or a fault (T-0366) | Goes on by itself with the rest of the pocket; the cards already set down become a second doubted pocket | Ends, and the person asks again | A few lines |
+| **C-1728** | How often one check may start over (T-0366) | Three times, then it gives up | Until no empty pocket is left | One number |
+| **C-1729** | A doubted tray (T-0366) | Only "it is right" is offered: the person can see the cards | The machine checks the retrieved tray too | One condition, and a test with that tray |
+| **C-1730** | No two empty pockets (T-0366) | `wall_full`, "the machine is full", with its own message | A new error code | One code in ICD-04, `openapi.yaml` and the app |
+| **C-1731** | Cards of a doubted scratch pocket (T-0366) | Go to the storage pocket each came from | Back into the scratch pocket | One function |
+| **C-1732** | A cancel while cards are put back (T-0366) | Stops after the card in hand; the rest stay in the hold | Finishes putting back first | A few lines |
+| **C-1733** | Progress of a check (T-0366) | Counts moves, out and back, so the bar does not stand still in the second half | Counts cards | Two queries |
+| **C-1734** | How the shaft and the lift screw fit in one 25 mm coupler (T-0374) | Cut the lift motor's shaft to 15.5 mm by hand | A motor with its lead screw in one piece (no coupler, no cut), not priced | Another motor and nut, new places for both; before the order nothing is lost |
+| **C-1735** | Where the 2 mm for the ring come from (T-0374) | The nut's arm, 10 mm thick over the coupler | A shorter coupler, or the motor lower in the base | One figure: the arm is not drawn yet |
+| **C-1736** | How far the coupler stands off the ring (T-0374) | One Magic card, 0.3 mm, as the gauge | 0.5 mm, which leaves exactly the 2.0 mm limit | One figure |
+| **C-1737** | What carries the lift's weight (T-0374) | The lift screw stands on the shaft's end | The coupler carries it, and gives like a spring | One step in the guide |
+| **C-1738** | The flange's Phillips screws (T-0374) | Kept, with the driver held by its bare shank | Socket countersunk M2.5 × 10 with a 1.5 mm key | One line of the register |
