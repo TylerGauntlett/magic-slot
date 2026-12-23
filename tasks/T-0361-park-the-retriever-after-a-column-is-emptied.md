@@ -3,7 +3,7 @@ id: T-0361
 title: End "Empty a column" with the retriever parked and holding, and ask the person to take the column off
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0359]
@@ -25,13 +25,13 @@ cart can still reach into the column beside it; the user manual has the person p
 
 ## Acceptance criteria
 
-- [ ] `empty_column` parks and holds before it says the column can come off, then waits for the wall to change as `add_column` does; a cancel leaves the
+- [x] `empty_column` parks and holds before it says the column can come off, then waits for the wall to change as `add_column` does; a cancel leaves the
       wall as it was. ICD-04 says so.
-- [ ] A test on the twin empties the last column, takes it off without a second job, and ends with the right count and no card missing, at three columns and at four.
-- [ ] The person's one answer that the column is gone is enough, or the finding says why two stay (from four columns the manual found two).
-- [ ] The words of `column_missing` and its choices are in ICD-04, so the manual's `OPEN` in step 15.5 can close.
-- [ ] Every answer validates against `openapi.yaml`; `service`, `sim e2e` and `sim pi parity` pass.
-- [ ] Finding written with evidence tags, Impacts (docs: which steps change), Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A test on the twin empties the last column, takes it off without a second job, and ends with the right count and no card missing, at three columns and at four.
+- [x] The person's one answer that the column is gone is enough, or the finding says why two stay (from four columns the manual found two).
+- [x] The words of `column_missing` and its choices are in ICD-04, so the manual's `OPEN` in step 15.5 can close.
+- [x] Every answer validates against `openapi.yaml`; `service`, `sim e2e` and `sim pi parity` pass.
+- [x] Finding written with evidence tags, Impacts (docs: which steps change), Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
