@@ -345,6 +345,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1745** | More soldering at the bench (T-0362) | 12 more joints, about 76 in all | Fewer joints with crimped plugs, which need a crimping tool | Buy other leads; no printed part changes |
 | **C-1746** | Which plug (T-0362) | Molex PicoBlade, thin enough for the 6 mm post, a few dollars a column | JST PH at about $1.50 a pair, with the post made thicker and the machine deeper | A new pocket and the post reprinted, three in the MVP |
 | **C-1747** | Tower and cap (T-0362) | No plug; wires soldered at both ends at the bench | A plug there too, so every sensor is alike: two more parts and more soldering | Add the plugs; there is room in the corners |
+| **C-1749** | `HOME`'s time limit (T-0353) | 60 s | One longer limit for every command, so a dead link would take longer to show | One number and one ICD row |
+| **C-1750** | A command that finds Moonraker without Klipper (T-0353) | Counts as refused by the firmware: the service waits for Klipper, homes and goes on | `link_lost`: a person must answer after every restart of Klipper's process | One line in `moonraker.py` |
+| **C-1751** | A stop that finds no Klipper (T-0353) | Sent again for up to 10 s, then `link_lost` | Report success, since nothing answers: wrong if only Moonraker had restarted, because Klipper then keeps moving | One loop |
+| **C-1748, C-1752, C-1753** | How the client is tested, and the pocket table split off (T-0353) | See [`CALLS.md`](calls/CALLS.md) | – | Little: test set-up only |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

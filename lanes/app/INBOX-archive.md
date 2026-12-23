@@ -91,3 +91,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0209: the setup screen's "Check for an update" uses the release URL; "printings" is `printings` in `index.json` (101,510) → see `lanes/vision/findings/T-0209.md`
 - from T-0138: `service.yml` is dispatched by `order point`: keep `workflow_dispatch:`
 - from T-0181: the vision adapter catches `recog.CaptureError` and raises `SensorError("camera")` (ends in `FAULT`, `sensor_failed`); a `reason` starting `recognition failed:` is an ordinary `none`; counting them to spot a broken install is (proposed) → see `lanes/vision/findings/T-0181.md`
+- from T-0145: the Home on the demo's glass is drawn from the replay, not the app's code; if Home's layout changes, `screenState`/`drawScreens` in `demo/template.html` follow → see `lanes/demo/findings/T-0145.md`

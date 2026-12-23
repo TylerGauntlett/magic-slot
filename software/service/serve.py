@@ -169,7 +169,7 @@ class Service:
             db = catalog_file.open_catalog(self.catalog_path, hw.motion.pockets.values())
             index = self.data.load()
             camera = station.Station(hw.camera, index, hw.camera_settings, self.folder, use_ocr=hw.use_ocr)
-            return Machine(hw.motion, db, station=camera, announce=announce)
+            return Machine(hw.motion, db, station=camera, announce=announce, pause=hw.pause)
 
         self.machine_thread = MachineThread(make, on_death)
         self.machine_thread.start()
