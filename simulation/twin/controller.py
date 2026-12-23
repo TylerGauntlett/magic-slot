@@ -11,7 +11,7 @@ Checks it makes, each of which can be switched off to see what the fault does un
 - an optional camera check of every card in transit against the catalog;
 - the tray switches before every job: a tray that is not seated stops the job (`tray_open`).
 
-In a layout with a photo station every look at a card is a trip there: GOTO_STATION, LIGHTS on, picture, LIGHTS off.
+Every look at a card is a trip to the photo station: GOTO_STATION, LIGHTS on, picture, LIGHTS off.
 It stays the naive baseline: `software/service/pickplace.py` (lane `app`) is the real state machine.
 """
 from __future__ import annotations
@@ -118,10 +118,8 @@ class Controller:
                 raise Fault("tray_open", pocket_id, "push the tray shut until it latches")
 
     def _look(self) -> str | None:
-        """Take the card on the cup to the camera and read it. Without a station the camera sees it where it is."""
+        """Take the card on the cup to the camera and read it."""
         t = self.twin
-        if not t.layout.station:
-            return t.visible_printing()
         t.goto_station()
         t.lights(True)
         seen = t.visible_printing()

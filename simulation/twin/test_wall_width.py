@@ -113,7 +113,7 @@ def test_a_wall_outside_two_to_four_columns_is_refused():
     with pytest.raises(ValueError):
         P.Wall(3, "diagonal")
     with pytest.raises(ValueError):
-        T.Twin(pockets=T.default_pockets(), columns=2)       # bare pockets carry their own numbering
+        T.Twin(pockets=T.default_pockets(), columns=2)       # bare pockets do not say what machine they are
 
 
 @pytest.mark.parametrize("n", WIDTHS)
@@ -139,12 +139,6 @@ def test_set_pocket_offset_takes_every_position_of_this_wall_and_no_more(n):
 @pytest.mark.parametrize("n", WIDTHS)
 def test_the_station_is_the_same_place_at_every_width(n):
     assert homed(n).station_position == T.Twin(layout=P.ENCLOSED_LAYOUT).station_position == (0, 0, 1)
-
-
-def test_the_open_wall_layout_is_the_same_five_places_at_two_columns():
-    pockets = T.default_pockets(layout=P.OPEN_WALL_LAYOUT, wall=by_column(2))
-    roles = {p.pocket_id: p.role for p in pockets if p.role != "storage"}
-    assert roles == {1: "input", 2: "output", 3: "reject", 13: "scratch", 14: "scratch"}    # cols 3 and 4 are in column 1
 
 
 # ---- counting the columns (ADR-0027 section 6) -------------------------------------------------------------------------
