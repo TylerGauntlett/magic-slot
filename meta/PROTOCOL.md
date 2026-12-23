@@ -201,8 +201,8 @@ request it merges carries its own bookkeeping, so a run that dies loses at most 
    take: the oldest `review` ones by task id, at most `park_after_merges`), open a draft PR titled
    `Reviewer run <run-id>` labelled `synthesizer`, then `lock.py hold` and `lock.py mine … reviewer --run <run-id>`.
 1. **For each pull request, in task-id order:**
-   a. Merge `main` into its branch (resolve conflicts keeping both sides) and push. Read its required checks
-      (`board`, `cad`, `sim-*`, `demo`, and `sim e2e` for `simulation/`, `release/firmware/`, `software/service/`).
+   a. Merge `main` into its branch (resolve conflicts keeping both sides) and push. Read the checks of the
+      new head against "Checks that must be green" below.
       Red → it fails. Pending → review the diff meanwhile, then wait for them.
    b. Review `gh api repos/…/pulls/<n>/files` (the diff) and the task's acceptance criteria and the hard rules in
       `CLAUDE.md`. Open only files the diff or the criteria name. **Never** rebuild CAD, build Klipper, run the twin,
@@ -224,6 +224,24 @@ request it merges carries its own bookkeeping, so a run that dies loses at most 
    otherwise close it with one line. `git pull` on `main`, then `python3 meta/lock.py capacity` and act on every
    `NEXT:` line (see "Chaining"). Do not rewrite `sync/DIGEST.md` or `human/REVIEW.md` sections 0 to 4: that is the
    synthesizer's.
+
+### Checks that must be green
+
+**Every workflow GitHub started on the head must be green, except the advisory ones.** GitHub enforces none of them
+(`main` has no required-check rule), so this list is the rule. Read them by workflow name, because the names on the
+pull request repeat (`sim twin`, `sim camera` and `service` all show as `test`):
+`gh api "repos/TylerGauntlett/magic-slot/actions/runs?head_sha=<sha>&per_page=100" --jq '.workflow_runs[]|[.name,.status,.conclusion]|@tsv'`
+
+| Runs on | Workflow |
+| --- | --- |
+| Every pull request | `board`, `release checks`, `demo` (its jobs `cad / build`, `build`, `collide`, `cad-positions`) |
+| Its own paths | `cad`, `sim twin`, `sim camera`, `sim-klipper`, `sim e2e`, `sim pi parity` (shows as `arm64-trixie`), `service`, `fw-board`, `fw-pi-install`, `vision real`, `vision index`, `bom`, `elec cables`, `guide pages` |
+| Advisory | `demo`'s jobs `blueprint-diff` and `blueprint-publish` (they only draw the before/after comment); `run lock` (`lock.py` decides who holds a lane); `solidcraft` and the page readers `bom prices`, `elec board`, `elec pages`, `elec wiring`, `demo-datasheets`, `cad-camera-drawing` (they start only when their own files change, and hang on outside sites) |
+
+- `skipped` is fine. `cancelled` is not green: re-run it (`rerun-failed-jobs`).
+- A path-filtered workflow that did not start is not needed: `board` fails when a filter misses a file its tests read
+  (`lanes/sys/check_trigger_paths.py`; its blind spots are T-0250's). A pull request with a merge conflict starts none.
+- A new workflow must be green until it is listed here as advisory.
 
 ## Synthesizer session
 
