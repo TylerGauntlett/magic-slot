@@ -3,13 +3,13 @@ id: T-0348
 title: Move a damaged variables file aside before Klipper starts, so off and on is the whole repair
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0213, T-0340]
 needs: none
 outputs: [release/firmware/install.sh, release/firmware/test-install.sh, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0348.md]
-claimed_by:
+claimed_by: R-20261223-2021-worker-T-0348
 ---
 
 ## Goal
