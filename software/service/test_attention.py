@@ -445,16 +445,18 @@ def test_an_emptied_column_left_on_is_counted_and_said(running):
 
 
 def test_a_move_refused_while_the_job_finds_out_which_column_went_is_made_again(running):
-    """A check cut short proves nothing: the emptied middle column is not taken for the one that went until every touch was made."""
+    """A check cut short proves nothing: here the last column went, not the emptied middle one, and the job must not conclude the
+    opposite from doubts that a refusal left standing."""
     r = ready(running)
     widened(r, 4)
     job_id, item = emptied(r, 2)
+    went = r.do(lambda m: len(m._cards(wall.column_pockets(3)[0])))
     refused_once = []
     r.do(lambda m: setattr(m, "_probe", refusing(m, refused_once)))
-    take_off(r, item, 2)
-    assert ended(r, job_id)["state"] == "finished" and refused_once
-    assert one(r, "column_missing")["choices"] == ["put_back", "gone"]
-    agrees(r)
+    take_off(r, item, 3)
+    got = ended(r, job_id)
+    assert refused_once and got["state"] == "finished" and f"{went} cards went with it" in got["message"], got
+    assert one(r, "column_missing")["detail"] == {"absent": [3], "cards": went, "ask_which": []}
 
 
 def refusing(m, once):
@@ -463,7 +465,7 @@ def refusing(m, once):
     def probe(pocket):
         if not once:
             once.append(pocket)
-            raise motion.MotionError("Probe triggered prior to movement")
+            raise motion.MotionError("E_HEAD_DOWN")
         return real(pocket)
     return probe
 

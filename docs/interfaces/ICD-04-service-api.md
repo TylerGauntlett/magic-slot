@@ -332,7 +332,7 @@ AttentionItem   = {id, kind, opened_at, closed_at?, job_id?, where?: Where, cove
 Where           = {pocket_id?, column, k?, level?, row?, near?}
 Cover           = {kind: "lid" | "back", column}
 AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "retrieved" | "reject", holding_card?,
-                   cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?,
+                   cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?, column?,
                    ask_which?, card_held?, sensor?: "vacuum" | "camera" | "tray_switch", message?}
 ```
 
