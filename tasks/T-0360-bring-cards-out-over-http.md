@@ -3,7 +3,7 @@ id: T-0360
 title: Bring cards out over HTTP: the retrieve job, its estimate and the decklist reader
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0352, T-0359]
