@@ -46,3 +46,8 @@ Created by R-20261209-1540-synth from findings T-0138 and T-0150.
 ## Amendment (R-20261214-1504-synth, 2026-12-14)
 
 - **From T-0261 (#342, merged):** rows 3 and 6 of T-0154's ICD-04 table can close as well (ICD-04 has no open decision left: sections 2e, 2f, the calibration surface and `covers.closed`). The third criterion now reads: rows 1, 3, 4, 5 and 6 closed; say what rows 2 and 7 still wait on.
+
+## Amendment (R-20261223-0609-reviewer, 2026-12-23)
+
+- [ ] From T-0341 (#429): ADR-0008 section 1 says `MAGIC_SLOT_HARDWARE` defaults to `twin`. The program has no default and refuses to start without one
+      (C-1615: a simulated machine on a Pi would look like a working one). Amend that line.

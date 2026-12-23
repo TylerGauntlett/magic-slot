@@ -36,7 +36,7 @@ READ_ON.update({i: "2026-12-09" for i in ("S-043", "S-056", "S-057", "S-059", "F
 READ_ON.update({i: "2026-12-10" for i in ("S-020", "S-044", "S-048", "S-058", "S-060", "S-061", "S-062", "S-063", "S-064",
                                           "S-065", "S-066", "S-067", "S-068", "S-069")})
 # T-0205 on 2026-12-11: the small mechanical parts and S-047's re-read (lanes/bom/findings/T-0205.md).
-READ_ON.update({i: "2026-12-11" for i in ("F-007", "F-008", "F-009", "F-010", "F-011", "F-012", "F-013", "F-014", "F-015",
+READ_ON.update({i: "2026-12-11" for i in ("F-007", "F-008", "F-009", "F-010", "F-011", "F-012", "F-014", "F-015",
                                           "F-016", "S-070", "S-071", "S-072", "S-073", "S-074", "S-075", "S-076")})
 # T-0231 on 2026-12-11: the bench subset's two new lines (lanes/bom/findings/T-0231.md).
 READ_ON.update({i: "2026-12-11" for i in ("S-078", "S-079")})
@@ -50,11 +50,15 @@ READ_ON.update({"S-081": "2026-12-11"})
 READ_ON.update({"S-081": "2026-12-13"})
 # T-0285 on 2026-12-22: ADR-0016 C7's screws, F-013's swap to M3 x 12, and the rows that cover the rest, read again
 # (lanes/bom/findings/T-0285.md). F-001 and F-004 came back as stored copies, so they keep their 2026-12-05 date.
-READ_ON.update({i: "2026-12-22" for i in ("F-003", "F-005", "F-006", "F-011", "F-013", "F-017", "F-018", "F-019", "F-020",
+READ_ON.update({i: "2026-12-22" for i in ("F-003", "F-005", "F-006", "F-011", "F-017", "F-018", "F-019", "F-020",
                                           "F-021")})
 # T-0320 on 2026-12-22: C7 as T-0286 corrected it (F-013's swap to a socket head, the washers F-022 and F-023) and C8's plain
 # lift nut in S-021 (lanes/bom/findings/T-0320.md). S-024 came back as a stored copy of unknown date, so it keeps 2026-12-05.
 READ_ON.update({i: "2026-12-22" for i in ("S-021", "F-022", "F-023")})
+# T-0337: ADR-0016 C7 items 8 and 9 (lanes/bom/findings/T-0337.md). F-024 was read on its page by T-0318 on 2026-12-22 and was not
+# readable again; the rest were read on 2026-12-23. F-013 (M3 x 12) left with the bridge's old tongue: its ID is not used again.
+READ_ON.update({"F-024": "2026-12-22"})
+READ_ON.update({i: "2026-12-23" for i in ("F-025", "F-026", "F-027", "S-082")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -77,6 +81,7 @@ USE = {
     "S-034": "bench only",   # calipers, a tool
     "S-035": "bench only",   # T-0194 dropped 22 AWG from the machine; B-002 still wires its bench switch with it (T-0204)
     "S-075": "bench only",   # the M5 tap, a tool like the calipers (T-0205)
+    "S-082": "bench only",   # the M3 tap for the lift plate's two holes, a tool (T-0337)
 }
 
 # id, part, qty, unit price, vendor, vendor pn, url, stock note, order, required, used in, substitute
@@ -190,13 +195,13 @@ R = [
   "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500300010/i/G3276777", "stock not shown on page", "O-003", "yes",
   "B-002 stage 2 (motor on P-010, P-008 bracket); machine: lift motor to the bridge's 6 mm shelf (3), lift nut to its arm (4)",
   "Zoro Select M3 x 8 button head 18-8 50 pack $2.15, M51030.030.0008 (read 2026-12-05; for a motor flange of 4 mm or less) https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510300300008/i/G9681196"),
- ("F-004", "Socket head cap screw M3 x 0.5 x 16 mm, DIN 912, 18-8 stainless, 50 pack: through-bolts for printed parts into a captive nut (C-220)", 1, "3.39", "Zoro", "G5339582 (Zoro Select M51050.030.0016)",
+ ("F-004", "Socket head cap screw M3 x 0.5 x 16 mm, DIN 912, 18-8 stainless, 50 pack: through-bolts for printed parts into a captive nut (C-220), and the root block's two upper screws into the lift plate's own tapped holes (2, ADR-0016 C7 item 8)", 1, "3.39", "Zoro", "G5339582 (Zoro Select M51050.030.0016)",
   "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-16-mm-length-50-pk-m510500300016/i/G5339582/", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), track motor mount to the cart bridge's lug (2, T-0248)",
+  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), track motor mount to the cart bridge's lug (2, T-0248), root block to the lift plate (2, T-0318)",
   "Zoro Select M3 x 6 DIN 912 18-8 50 pack $1.39, M51050.030.0006 (read 2026-12-05; for thin clamps only) https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-6-mm-l-50-pk-m510500300006/i/G6209637/"),
  ("F-005", "Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across flats, 1.8 mm high, 100 pack: captive nuts in printed parts (C-220)", 1, "4.19", "Zoro", "G1843031 (Zoro Select M51090.030.0001)",
   "https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), cart bridge's tongue (2) and lug (2)",
+  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), cart bridge's lug (2)",
   "Newport Fasteners M3 DIN 934 full nut, 2.4 mm high, A4, 100 pack $26.99, 104702-PR-100 (read 2026-12-05) https://www.zoro.com/newport-fasteners-hex-nut-m3-05-stainless-steel-not-graded-plain-240-mm-ht-100-pk-104702-pr-100/i/G206310320/"),
  # Machine parts decided after O-002 (T-0102).
  ("S-041", "Disc magnets 6 x 3 mm, N48, pack of 50 (ADR-0018 covers 32, ADR-0016 Amendment 4 trays 6, ADR-0005 Amendment 2 one sensing magnet per cover 8: 46 used at three columns; 56 at four, a second pack)", 1, "10.99", "Apex Magnets", "M6X3MMDI",
@@ -295,9 +300,9 @@ R = [
  # The small mechanical parts (T-0205): fasteners, pins, belt, shim, feet, glue, compound, tap, ties. Read 2026-12-11 on
  # the seller's page by this run's page reader (Zoro refuses the CI runner) or through CI (ServoCity, Adafruit); Zoro
  # pages show no stock wording, so every Zoro line is on "Re-read before ordering" through S-005's line.
- ("F-007", "Socket head cap screw M2 x 0.4 x 5 mm, DIN 912, 316 stainless, 50 pack: reach rail to the beam (10) and pick head mount to the rail carriage (4), M2 x 5 by T-0202", 1, "4.95", "Zoro", "G1075934 (Zoro Select M55050.020.0005)",
+ ("F-007", "Socket head cap screw M2 x 0.4 x 5 mm, DIN 912, 316 stainless, 50 pack: reach rail to the beam (10) and pick head mount to the rail carriage (4), M2 x 5 by T-0202; the pad screw behind the top rail (1, T-0328); the joint frames' struts, two each (6, T-0332)", 1, "4.95", "Zoro", "G1075934 (Zoro Select M55050.020.0005)",
   "https://www.zoro.com/zoro-select-m2-040-socket-head-cap-screw-socket-plain-316-stainless-steel-5-mm-length-50-pk-m550500200005/i/G1075934", "no stock wording on the page", "O-003", "yes",
-  "machine: reach rail (10), carriage (4)", "Foreverbolt FB3MSHCS245P50, M2 x 5 316, 50 pack $16.69 https://www.zoro.com/foreverbolt-m2-040-socket-head-cap-screw-socket-nl-19-316-stainless-steel-5-mm-length-50-pk-fb3mshcs245p50/i/G215821084/"),
+  "machine: reach rail (10), carriage (4), top rail's pad screw (1), three joint frames' struts (6)", "Foreverbolt FB3MSHCS245P50, M2 x 5 316, 50 pack $16.69 https://www.zoro.com/foreverbolt-m2-040-socket-head-cap-screw-socket-nl-19-316-stainless-steel-5-mm-length-50-pk-fb3mshcs245p50/i/G215821084/"),
  ("F-008", "Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 stainless, 50 pack: pick head switch (2), Z home cradle (2, drawn as button heads: T-0205 buys socket heads), pick head cage (1, drawn as M2 x 12), the cart's wall-end switch (2, T-0305)", 1, "4.29", "Zoro", "G5333447 (Zoro Select M51050.020.0010)",
   "https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447", "no stock wording on the page", "O-003", "yes",
   "machine: pick head (3), Z home cradle (2), wall-end switch (2)", "Zoro Select M55050.020.0010, the same in 316, 50 pack $5.49 https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500200010/i/G0312042"),
@@ -313,9 +318,6 @@ R = [
  ("F-012", "Thread-cutting screw for plastic, M2.5 x 6 mm, pan head, Torx, zinc, 25 pack: the Pi (4) and the vacuum sensor (2) into printed bosses (T-0183)", 1, "10.15", "Zoro", "G0661936 (Zoro Select 1PY19)",
   "https://www.zoro.com/zoro-select-thread-cutting-screw-m25-x-6-mm-trivalent-clear-chromate-zinc-steel-pan-head-torx-drive-25-pk-1py19/i/G0661936/", "no stock wording on the page", "O-003", "yes",
   "machine: Pi (4), vacuum sensor (2)", "Zoro Select M2.5 x 5 of the same screw, 25 pack https://www.zoro.com/zoro-select-thread-cutting-screw-m25-x-5-mm-trivalent-clear-chromate-zinc-steel-pan-head-torx-drive-25-pk-1py16/i/G2697012/ (price not read)"),
- ("F-013", "Socket head cap screw M3 x 0.5 x 12 mm, DIN 912 (ISO 4762), 316 stainless, 50 pack (head 5.5 x 3 mm): the cart bridge's tongue to the bought 3 mm cart plate, heads standing on it, plate drilled 3.4 mm and not countersunk (2, ADR-0016 C7 as T-0286 corrected it)", 1, "4.49", "Zoro", "G1985611 (Zoro Select M55050.030.0012)",
-  "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-12-mm-length-50-pk-m550500300012/i/G1985611", "no stock wording on the page", "O-003", "yes",
-  "machine: cart bridge to cart plate (2)", "Zoro Select M07000.030.0012, the same in black oxide steel, 100 pack $6.65 (read 2026-12-22) https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-12-mm-length-100-pk-m070000300012/i/G2341586"),
  ("F-017", "Phillips flat (countersunk) machine screw M2.5 x 0.45 x 10 mm, 18-8 stainless, 100 pack (ISO 7046 / DIN 965, head 4.7 x 1.5 mm): the reach motor mount's flange to the root block (2, ADR-0016 C7)", 1, "4.99", "Zoro", "G9903629 (Zoro Select M51300.025.0010)",
   "https://zoro.com/zoro-select-m25-045-x-10-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250010/i/G9903629", "no stock wording on the page", "O-003", "yes",
   "machine: reach motor mount's flange (2)", "The same in 316, DIN 965, 50 pack $2.79 but 'Sold in multiples of 5 pks for $13.95' (read 2026-12-22) https://www.zoro.com/zoro-select-m25x045-x-10-mm-phillips-flat-machine-screw-passivated-stainless-steel-50-pk-32-mpf-25-10/i/G316462049/"),
@@ -337,6 +339,18 @@ R = [
  ("F-023", "Flat washer M5, DIN 125-1A, 18-8 stainless, 50 pack: 10 mm outside, as C7 assumes, 5.48 inside, 0.9 to 1.1 thick: under the mast's two screws in the bridge's foot (2, ADR-0016 C7, T-0286)", 1, "1.59", "Zoro", "G5355752 (Zoro Select M51420.050.0001)",
   "https://zoro.com/zoro-select-flat-washer-for-screw-size-m5-stainless-steel-plain-finish-50-pk-m514200500001/i/G5355752", "no stock wording on the page", "O-003", "yes",
   "machine: mast to the cart bridge (2)", "Midwest Fastener 55152, 10 mm outside, 100 pack $6.99 but 'Sold in multiples of 2 pks for $13.98' (read 2026-12-22) https://www.zoro.com/midwest-fastener-flat-washer-for-screw-size-m5-18-8-stainless-steel-100-pk-55152/i/G902519461/; not a DIN 9021 washer, 15 mm outside, which the 10.5 mm counterbore refuses"),
+ ("F-024", "Button head socket cap screw M4 x 0.7 x 10 mm, ISO 7380, black oxide steel, 100 pack (head 7.6 x 2.2 mm): the root block's lip to the bought lift plate's own 5.1 mm holes (2, ADR-0016 C7 item 8)", 1, "5.89", "Zoro", "G2651367 (Zoro Select M07151.040.0010)",
+  "https://www.zoro.com/zoro-select-m4-070-button-socket-head-cap-screw-10-mm-l-100-pk-m071510400010/i/G2651367", "no stock wording on the page (read by T-0318, 2026-12-22)", "O-003", "yes",
+  "machine: root block to the lift plate (2)", "Newport Fasteners 599094-100, the same size in zinc plated alloy steel, 100 pack $48.99 (read 2026-12-23) https://www.zoro.com/newport-fasteners-m4-070-socket-head-cap-screw-zinc-plated-alloy-steel-10-mm-length-100-pk-599094-100/i/G206344271/"),
+ ("F-025", "Hex nut M4 x 0.7, 18-8 stainless, 7 mm across flats, 3.2 mm high, 50 pack: behind the lift plate, on F-024 (2, ADR-0016 C7 item 8)", 1, "1.15", "Zoro", "G5337595 (Zoro Select M51080.040.0001)",
+  "https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595", "no stock wording; price read on Zoro's M4 nut listing (https://www.zoro.com/kbmt/m4-hex-nut/), the page itself by T-0318 on 2026-12-22 at the same price", "O-003", "yes",
+  "machine: root block to the lift plate (2)", "Zoro Select M55080.040.0001, the same in 316, 50 pack $3.79 (read 2026-12-23) https://www.zoro.com/zoro-select-hex-nut-m4-070-316-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m550800400001/i/G1304152/"),
+ ("F-026", "Button head socket cap screw M5 x 0.8 x 20 mm, ISO 7380, 18-8 stainless, 50 pack (head 9.5 x 2.8 mm, 3 mm key): the cart bridge's stem through the bought cart plate's own middle hole, nothing drilled (1, ADR-0016 C7 item 9)", 1, "3.59", "Zoro", "G1777072 (Zoro Select M51030.050.0020)",
+  "https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-button-plain-18-8-stainless-steel-20-mm-length-50-pk-m510300500020/i/G1777072", "no stock wording on the page", "O-003", "yes",
+  "machine: cart bridge to the cart plate (1)", "Zoro Select M07151.050.0020, the same in zinc plated steel, 100 pack (price not read) https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-button-zinc-plated-steel-20-mm-length-100-pk-m071510500020/i/G2651227; not F-020, whose 5 mm head does not fit under the bins"),
+ ("F-027", "Hex nut M5 x 0.8, DIN 934, A2 stainless, 8 mm across flats, 4 mm high, 50 pack: in the pocket of the cart bridge's stem, on F-026 (1, ADR-0016 C7 item 9)", 1, "2.69", "Zoro", "G5337832 (Zoro Select M51080.050.0001)",
+  "https://www.zoro.com/zoro-select-hex-nut-m5-080-a2-stainless-steel-not-graded-plain-4-mm-ht-50-pk-m510800500001/i/G5337832/", "no stock wording on the page", "O-003", "yes",
+  "machine: cart bridge to the cart plate (1)", "none read"),
  ("F-014", "Dowel pin 3 x 10 mm, A4 stainless, 10 pack: the reach's tip idler pin, pressed through the flat (T-0168)", 1, "3.19", "Zoro", "G3411759 (Zoro Select M55580.030.0010)",
   "https://www.zoro.com/i/G3411759/", "no stock wording on the page", "O-003", "yes",
   "machine: reach tip idler (1)", "Zoro Select M39070.030.0010, plain steel, 50 pack $5.19 https://www.zoro.com/i/G3424657/"),
@@ -364,6 +378,9 @@ R = [
  ("S-075", "Hand tap M5 x 0.8, HSS, 4-flute taper (tap drill 4.2 mm), Drill America T/AT5X.8: cuts the M5 threads in the printed plunger's ports (T-0060); a tool", 1, "8.69", "Zoro", "G1857100 (Drill America T/AT5X.8)",
   "https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100", "no stock wording on the page", "O-003", "yes",
   "B-002 (the head's two M5 ports, before the cup and fitting); tool: M5 ports of the pick head plunger", "Kodiak 5510945 M5 x 0.8 HSS hand tap $10.15 https://www.zoro.com/kodiak-cutting-tools-m5x08-high-speed-steel-standard-hand-tap-metric-5510945/i/G8575159/"),
+ ("S-082", "Hand tap M3 x 0.5, high speed steel, 3-flute taper (tap drill 2.5 mm), Drill America DWTT3X.5: cuts two threads in the bought 3 mm aluminium lift plate (ADR-0016 C7 item 8); a tool", 2, "5.35", "Zoro", "G1847687 (Drill America DWTT3X.5)",
+  "https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/", "no stock wording on the page; 'Sold in multiples of 2 for $10.70'", "O-003", "if-not-owned",
+  "tool: the lift plate's two M3 holes", "Drill America DWTCS3X.5P, a carbon steel plug tap, $2.15 but 'Sold in mult. of 5 for $10.75' (read on a listing, 2026-12-23) https://www.zoro.com/drill-america-m3-x-5-carbon-steel-3-flute-plug-tap-dwtcs3x5p/i/G922702782/"),
  ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
   "machine: valve and tee (4)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
@@ -485,21 +502,47 @@ ADDON_PRINTED = [
     ("bin_back", 1, "the back cover"), ("bin_window", 2, "a window per bin"), ("bin_clip", 3, "three wedge clips"),
     ("bin_keeper", 4, "four magnet keepers"), ("bin_frame", 1, "the joint frame (P-031, T-0251)"),
     ("bin_strut", 1, "its strut (P-033, T-0332)"),
+    ("bin_reed_holder", 1, "the back reed's holder (T-0308)"),
 ]
 # Every other PLA piece of the first build, the starter and the cap [derived: demo/cad_positions.json wall.units, 2026-12-22,
-# T-0320], with the assembly prop. The add-on column's pieces are ADDON_PRINTED. Left out: the grey photo station (S-081)
-# and the PETG pieces (UNPRICED names them). A new printed piece in cad needs a line here.
+# T-0320], with the assembly prop. The add-on column's pieces are ADDON_PRINTED. What is
+# left out is named in PRINTED_LEFT_OUT. A new printed piece in cad needs a line in one of the three: printed_gaps() fails --check.
 STARTER_PRINTED = {
     "beam_root": 1, "bin_back": 1, "bin_back_first": 1, "bin_base_board": 1, "bin_base_pi": 1, "bin_clip": 6,
     "bin_deck_board": 1, "bin_deck_pi": 1, "bin_frame": 2, "bin_keeper": 8, "bin_lid": 1, "bin_lid_first": 1, "bin_plug": 3,
-    "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_strut": 2, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
+    "bin_reed_holder": 2, "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_strut": 2, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
     "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "mast_cap": 1, "peel_post_2": 2, "pick_head": 1,
     "pick_head_mount": 1, "pick_head_plunger": 1, "screen_frame": 1, "track_motor_mount": 1,
     "bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "bin_prop": 1,
 }
+# Pieces of cad's manifest that are not PLA of the first build, and why (T-0337).
+PRINTED_LEFT_OUT = {
+    "bin_board_tray": "PETG: UNPRICED's PETG line", "cart_bridge": "PETG: UNPRICED's PETG line",
+    "reach_motor_mount": "PETG: UNPRICED's PETG line",
+    "photo_station": "B-001's stand, in the grey spool S-081", "photo_station_frame": "B-001's stand, in the grey spool S-081",
+    "photo_station_frame_wide": "B-001's stand, in the grey spool S-081",
+    "peel_post_1": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
+    "pocket_study": "a bench study of the pocket's lead-in (T-0057), not a piece of the machine",
+    "sample_tray": "the toolchain's first sample (T-0012), not a piece of the machine",
+    "retriever_envelope": "the space the retriever sweeps, a drawing aid that is never printed",
+}
 ADDON_NOT_PRICED = [
+    "two M2 x 5 screws (F-007) for the strut: the one order's pack has them over",
     "four heat-shrink sleeves (S-080): the one order's pack has them over",
 ]
+
+
+def printed_gaps(manifest=None):
+    """Messages for pieces of cad's manifest in none of ADDON_PRINTED, STARTER_PRINTED and PRINTED_LEFT_OUT, for a piece both
+    counted and left out, and for a listed piece the manifest does not have. [] = clean (T-0337)."""
+    import json
+    drawn = set(json.loads(MANIFEST.read_text()) if manifest is None else manifest)
+    counted = {p for p, _, _ in ADDON_PRINTED} | set(STARTER_PRINTED)
+    out = [f"{p}: in cad's manifest, in no printed list (count it in ADDON_PRINTED or STARTER_PRINTED, or say why not in "
+           f"PRINTED_LEFT_OUT)" for p in sorted(drawn - counted - set(PRINTED_LEFT_OUT))]
+    out += [f"{p}: both counted and left out" for p in sorted(counted & set(PRINTED_LEFT_OUT))]
+    out += [f"{p}: listed here, not in cad's manifest" for p in sorted((counted | set(PRINTED_LEFT_OUT)) - drawn)]
+    return out
 
 
 def pla_solid_kg():
@@ -719,8 +762,8 @@ SPARES = {
     "F-001": "pack of 25, 2 drawn (the mast's, T-0248); B-002 stage 2 uses the rest as it needs",
     "F-002": "pack of 100; count from cad",
     "F-003": "pack of 50, 7 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4): 43 over for the bench and spare",
-    "F-004": "pack of 50, 4 used in the machine (pick head cage 2, the bridge's lug 2): 46 over for the bench and spare",
-    "F-005": "pack of 100, 6 used in the machine (pick head cage 2, the bridge's tongue 2 and lug 2): 94 over for the bench and spare",
+    "F-004": "pack of 50, 6 used in the machine (pick head cage 2, the bridge's lug 2, the root block 2): 44 over for the bench and spare",
+    "F-005": "pack of 100, 4 used in the machine (pick head cage 2, the bridge's lug 2): 96 over for the bench and spare",
     "S-041": "pack of 50, 46 used at three columns (32 in the eight covers' 16 pairs, 6 in the three trays' pairs, 8 sensing; T-0178): 4 spare. A fourth column adds 10 (its lid and back cover: 8 in four pairs, 2 sensing) for 56, more than a pack, so the add-on kit buys a second pack [derived: ADR-0018, ADR-0005 Amendment 2]",
     "S-042": "8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24)",
     "S-077": "27.4 m for 12.75 m at three columns: 14.6 m over, enough for a fifth column (19.45 m)",
@@ -755,13 +798,12 @@ SPARES = {
     "S-068": "21 m for about 20 m of signal runs [derived from assumed: ADR-0019]: about 1 m spare",
     "S-069": "800 labels, 46 used: the sheets are their own spare",
     "S-059": "1 used; none spare",
-    "F-007": "pack of 50, 14 used (rail 10, carriage 4): 36 spare",
+    "F-007": "pack of 50, 21 used (rail 10, carriage 4, the top rail's pad 1, the joint frames' struts 6): 29 spare; each added column takes 2",
     "F-008": "pack of 50, 7 used: 43 spare",
     "F-009": "pack of 50, 7 used: 43 spare",
     "F-010": "pack of 100, 3 used: the smallest pack read",
     "F-011": "pack of 100, 2 used",
     "F-012": "pack of 25, 6 used",
-    "F-013": "pack of 50, 2 used",
     "F-017": "pack of 100, 2 used: the smallest order read",
     "F-018": "pack of 50, 2 used",
     "F-019": "pack of 100, 2 used",
@@ -769,6 +811,10 @@ SPARES = {
     "F-021": "pack of 50, 4 used",
     "F-022": "pack of 50, 3 used",
     "F-023": "pack of 50, 2 used",
+    "F-024": "pack of 100, 2 used: the smallest pack read",
+    "F-025": "pack of 50, 2 used",
+    "F-026": "pack of 50, 1 used",
+    "F-027": "pack of 50, 1 used",
     "F-014": "pack of 10, 1 used: the smallest pack read",
     "F-015": "pack of 10, 2 used",
     "F-016": "pack of 10, 1 used",
@@ -778,6 +824,7 @@ SPARES = {
     "S-073": "two tubes for about 50 small joints: one is spare",
     "S-074": "10 ml for three drops: its own spare",
     "S-075": "a tool; none spare",
+    "S-082": "a tool, sold in pairs: the second is the spare",
     "S-076": "pack of 100, 4 used",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (its two M3 x 6 take these M3 x 8, T-0205)",
 }
@@ -793,7 +840,7 @@ RECHECK = {
     "S-034": "the page showed both 'In stock' and 'Backorder'",
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-023, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076)",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-027, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-082)",
     "S-047": "this exact page refuses both readers; its price and 'in stock' were read from the X1 page's same-series table (T-0205), whose warehouse is not named; the X1 showed US 'Backorder'",
     "S-058": "price per piece from a stored copy of unknown date; the copy said 'Call for Stock Availability', CI read 'IN STOCK'",
     "S-060": "price from a stored copy of unknown date",
@@ -833,6 +880,19 @@ BENCH_OWN = [
     ("Test cards: 100 chosen for B-001; 120 unsleeved bulk cards for B-002", "B-001, B-002"),
     ("About 1.5 kg of anything that can be strapped to the carriage", "B-002 stage 2"),
     ("A 0.15 mm feeler blade (the guide's set names 0.25, 0.9 and 1.0 mm; T-0228, T-0234)", "B-002 step 31"),
+]
+
+# Tools ADR-0016 C7 items 8 and 9 need that the assembly guide's table does not name yet, taken as owned (T-0337).
+TOOLS_OWNED = [
+    ("A 2.5 mm drill bit for metal", "the tap drill for the lift plate's two M3 holes, turned in the drill the guide names; if you "
+     "have none, Chicago-Latrobe 47253 was $1.89 at Zoro (G1830516, a stored copy of 2026-10-23)"),
+    ("A 3 mm hex key", "the cart bridge's M5 button head (F-026) and the lift carriage's upper axle"),
+]
+# Rows of the guide's tools table a later decision made unnecessary: (how the row starts, why). The page leaves them out and
+# says so; an entry whose row the guide has dropped does nothing (T-0337).
+TOOLS_DROPPED = [
+    ("A 3.2 mm drill bit and a 90° countersink", "no hole is drilled in the cart plate any more (ADR-0016 C7 item 9, T-0336); the guide's "
+     "row goes when its chapter 2 follows"),
 ]
 
 TYLER = [
@@ -1117,11 +1177,21 @@ def order_page():
     w("")
     if tools:
         for t, why in tools:
-            w(f"- {t}: {why}")
+            if not any(t.startswith(d) for d, _ in TOOLS_DROPPED):
+                w(f"- {t}: {why}")
     else:
         w("- (the guide's table was not found: check `release/guide/ASSEMBLY.md`)")
     w("")
-    w("A tool the guide names that is to be bought (calipers S-034, the M5 tap S-075, glue S-073) is a "
+    w("**Also needed, not in the guide's table yet** (ADR-0016 C7 items 8 and 9; that you own them is `[assumed]`):")
+    w("")
+    for t, why in TOOLS_OWNED:
+        w(f"- {t}: {why}")
+    w("")
+    for t, why in TOOLS_DROPPED:
+        if any(g.startswith(t) for g, _ in tools):
+            w(f"Left out of the list above: {t[0].lower() + t[1:]}: {why}.")
+            w("")
+    w("A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a "
       "line of this order instead. Filament is under \"Not priced yet\" until a slicer gives its mass.")
     w("")
     w("**For the bench tests** (B-001 and B-002, \"Already yours\"):")
@@ -1163,6 +1233,8 @@ def validate():
     assert MAG_USED == 46 and f"{MAG_USED} used" in SPARES["S-041"], "S-041's count and the magnet tally disagree"
     gaps = bench_gaps()
     assert not gaps, "bench subset: " + "; ".join(gaps)
+    gaps = printed_gaps()
+    assert not gaps, "printed pieces: " + "; ".join(gaps)
 
 
 if __name__ == "__main__":

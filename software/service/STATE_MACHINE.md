@@ -982,6 +982,8 @@ read, set down on the retrieved tray. Then `recog.calibrate` and the store.
 
 ## 14. Card data (T-0324)
 
+`serve.py` starts all this in order (T-0341): the catalog, the card data, the station, the machine, the guide.
+
 A card is read against the recognition index the firmware install puts in `~/card-catalog/index/` (ICD-06 section 5).
 `card_data.py` reads it: `CardData.load()` at service start settles a swap that was cut off, checks the pair, and gives
 `station.Station` the index, or None. It never raises, so the service starts either way.
