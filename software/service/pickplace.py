@@ -320,7 +320,8 @@ class Machine:
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
-        self.reads: list[dict] | None = None                    # a re-verify's readings, matched as a whole at its floor (T-0280)
+        self.reads: list[dict] | None = None                    # an open re-verify's readings, matched as a whole at its floor (T-0280)
+        self.reads_start: list[int] = []                         # the pocket's cards when it began, bottom first
         self._own_floors()                                       # the floors the calibration record keeps (ICD-05 3.11) replace the drawing's
         # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
         # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
@@ -911,7 +912,8 @@ class Machine:
         a job running a `cover_open` item waits for an answer and the touches are owed; without one (recovery at start or
         after `fault_cleared`, a count) only the loop has to close."""
         self.cover_event, self.wall_known, self.must_home = False, False, True
-        self.cover_item = None
+        self.reads = None                                        # hands may have been in a re-verify's pockets: it is given up,
+        self.cover_item = None                                   # and its hold doubted once the answer has come (T-0366)
         if self._jobs:
             self.cover_item = {"asked_at": now(), "opened_at": self.opened_at or now(), "choose_dst": choose_dst}
             self._owe_touches()
@@ -2492,51 +2494,80 @@ class Machine:
     @a_job
     def reverify(self, pocket: int, hold: int | None = None, spare: int | None = None, restore: bool = True, job_id=None) -> int:
         """Empty `pocket` through the photo station onto `hold`, correcting the catalog card by card; then put the
-        cards back (`restore`) or leave them where they are. Returns the number of cards found."""
+        cards back (`restore`) or leave them where they are. Returns the number of cards found. In one piece; the job runner
+        does the same one card at a time (`jobs._reverify`, T-0366)."""
         hold = self.scratch[0] if hold is None else hold
         spare = self.scratch[1] if spare is None else spare
-        self._close_stopped_reverify()                            # an earlier job's doubt first: it may be this hold
-        for p in (hold, spare):
-            if p in self.suspect or self._count(p):
-                raise Stop("suspect" if p in self.suspect else "busy", p)
+        self.reverify_begin(pocket, hold, spare, job_id)
         found = 0
-        start = [c for (c,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket,))]
-        self.reads = []                                           # matched as a whole at the floor (T-0280)
-        with self.db:                                             # open until the floor; survives a restart (T-0291)
-            self.db.execute("INSERT OR REPLACE INTO service_reverify VALUES (1, ?, ?, ?, ?, ?)", (pocket, hold, spare, job_id, now()))
-        floor = False
         try:
-            while True:
-                try:
-                    result = self._cycle("reverify", pocket, hold, origin=pocket, reason="reverify", job_id=job_id)
-                except Stop as stop:
-                    if stop.kind == "floor":
-                        break
-                    raise
-                found += 1
-                if result["delta"] == 1 and result["dst"] == hold:
-                    found += 1
-                    if not self._resolve_top(hold, spare, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id):
-                        raise Stop("suspect", hold)
-            with self.db:
-                self._rematch(start, job_id)
-                self.db.execute("DELETE FROM service_reverify")
-            floor = True
-            catalog.rebuild_placement(self.db)                    # the floor's own rows below read `placement`
+            while more := self.reverify_one(job_id):
+                found += more
         finally:
-            self.reads = None                                     # a job that stops before its floor settles nothing (section 6)
-            if not floor:
-                self._close_stopped_reverify()                    # now, or when a person or a restart has finished the cycle
-        with self.db:                                             # the floor was touched: whatever the catalog still lists here is not here
-            for (card_id,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ?", (pocket,)).fetchall():
-                self._move(card_id, "correction", pocket, None, "missing", job_id)
-        catalog.rebuild_placement(self.db)
-        self._verify(pocket, "reverify")
+            if self.reads is not None:                           # a tray came out between two cards
+                self.reverify_give_up()
         if restore:
             for back in (spare, hold):
                 while self._count(back):
                     self.transfer(back, pocket, "restore", job_id)
         return found
+
+    def reverify_begin(self, pocket: int, hold: int, spare: int, job_id=None) -> None:
+        """A re-verify of `pocket` is open: its readings are kept (`reads`) until its floor (`reverify_one`), or until it is
+        given up. `Stop` (`suspect`, `busy`) if `hold` or `spare` is not empty and trusted. Moves nothing."""
+        self._close_stopped_reverify()                            # an earlier job's doubt first: it may be this hold
+        for p in (hold, spare):
+            if p in self.suspect or self._count(p):
+                raise Stop("suspect" if p in self.suspect else "busy", p)
+        with self.db:                                             # open until the floor; survives a restart (T-0291)
+            self.db.execute("INSERT OR REPLACE INTO service_reverify VALUES (1, ?, ?, ?, ?, ?)", (pocket, hold, spare, job_id, now()))
+        self.reads, self.reads_start = [], self._cards(pocket)    # matched as a whole at the floor (T-0280)
+
+    @passes_cancel_on
+    @a_job
+    def reverify_one(self, job_id=None) -> int:
+        """The next card of the open re-verify, through the station onto its hold. Returns the cards found by it (2: a double,
+        sorted out), or 0 at the floor: the readings are matched, the catalog is written, the pocket is verified and the
+        re-verify is closed. Any `Stop` gives the re-verify up, except `tray_open` before the card was touched: nothing
+        moved, so it may be asked again once the tray is in."""
+        if self.reads is None:                                    # a cover came off since the last card (`_pause_for_cover`)
+            raise Stop("cover_open")
+        pocket, hold, spare = self.db.execute("SELECT pocket_id, hold, spare FROM service_reverify").fetchone()
+        waits = False
+        try:
+            try:
+                result = self._cycle("reverify", pocket, hold, origin=pocket, reason="reverify", job_id=job_id)
+            except Stop as stop:
+                if stop.kind != "floor":
+                    waits = stop.kind == "tray_open"
+                    raise
+            else:
+                if result["delta"] != 1 or result["dst"] != hold:
+                    waits = True
+                    return 1
+                if not self._resolve_top(hold, spare, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id):
+                    raise Stop("suspect", hold)
+                waits = True
+                return 2
+            with self.db:
+                self._rematch(self.reads_start, job_id)
+                self.db.execute("DELETE FROM service_reverify")
+        finally:
+            if not waits:                                         # a re-verify that stops before its floor settles nothing
+                self.reverify_give_up()                           # (section 6); after the floor there is no row left to doubt
+        catalog.rebuild_placement(self.db)                        # the floor's own rows below read `placement`
+        with self.db:                                             # the floor was touched: whatever the catalog still lists here is not here
+            for card_id in self._cards(pocket):
+                self._move(card_id, "correction", pocket, None, "missing", job_id)
+        catalog.rebuild_placement(self.db)
+        self._verify(pocket, "reverify")
+        return 0
+
+    def reverify_give_up(self) -> None:
+        """The open re-verify ends before its floor. Its hold and spare are doubted now, or when a person or a restart has
+        finished the cycle in flight (`_close_stopped_reverify`)."""
+        self.reads = None
+        self._close_stopped_reverify()
 
     # ---- a person helps ------------------------------------------------------------------------------
 

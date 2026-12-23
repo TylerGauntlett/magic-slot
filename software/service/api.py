@@ -317,7 +317,7 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         stops = machine.stops                                    # first: Stop now pressed from here on wins
         with reading(catalog_path) as db:
             item = attention.look(machine, db, item_id, asked, machine_thread.started_up.is_set())
-        if item["kind"] == "suspect_pocket":
+        if asked["choice"] == "pocket_is_right":
             with writing(catalog_path) as db:
                 attention.pocket_is_right(db, item)
         else:
