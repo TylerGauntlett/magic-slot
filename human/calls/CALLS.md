@@ -1656,3 +1656,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1632** | Reach motor 1.75 mm from the plate's edge (T-0338) | Accept it: neither moves against the other | Move the motor and its belt 0.25 mm out | Reprint the mount; the overhang to the cap grows |
 | **C-1633** | The root block's print direction (T-0338) | Standing on the lip's foot, as before, with a brim and two more supported faces | On its cap side, with a stronger lip | One reprint; no drawing changes |
 | **C-1634** | The plate on the page (T-0338) | Its envelope, a plain 3 mm plate | The plate with its 15 holes | One model file in `cad/bought` |
+| **C-1635** | The stall's limit (T-0344) | 60 N, where the first printed seat reaches its limit | 63 N, the lift plate's yield | One figure in two files |
+| **C-1636** | Where the push is read (T-0344) | Under the carriage, by the column | Under the cup itself: truer to the fault, but it crushes the cup and bends the bracket | Reword one step |
+| **C-1637** | How the push is read on a 5 kg scale (T-0344) | A board on two pencils halves it | A scale to 10 kg, bought | Drop the board; buy a scale |
+| **C-1638** | How the stall is reached (T-0344) | Steps of 0.1 then 0.02 mm by hand, stopping at the first slip | One slow move into the block: quicker, but the motor slips again and again | Reword one step |
+| **C-1639** | When P-030 is printed (T-0344) | After step 45's readings | Print at once and reprint if the plate differs | None: a print and a few hours at risk |
