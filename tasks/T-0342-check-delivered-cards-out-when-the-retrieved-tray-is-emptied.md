@@ -3,13 +3,13 @@ id: T-0342
 title: Check delivered cards out of the catalog when the retrieved tray is emptied
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0324, T-0339]
 needs: none
 outputs: [software/service/, lanes/app/findings/T-0342.md]
-claimed_by:
+claimed_by: R-20261223-0843-worker-T-0342
 ---
 
 ## Goal
