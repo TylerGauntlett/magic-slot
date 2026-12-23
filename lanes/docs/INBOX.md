@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261211-0846-synth): review of T-0207 left a flash step with no wait, an assumed hold time stated as fact, a checksum refusal the install does not make, and the lid's 0.45 kg unsaid (T-0267); T-0162 now writes chapters 2 to 4 (amended) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0226: the guides can say a new column is checked by itself after any start; a stopped check is tried again at the next count → see `lanes/app/findings/T-0226.md`
 - from T-0229 and T-0265: "Add a column" can say the count takes about a minute and a half at four columns and that the machine tries the check twice by itself (with T-0162 or T-0267) → see `lanes/sim/findings/T-0229.md`, `lanes/app/findings/T-0265.md`
 - from T-0191: `release/guide/ASSEMBLY.md:15` says 50 / 818 (T-0257, amended); from T-0232: the wiring chapter can name S-077 and S-080 → see `lanes/cad/findings/T-0191.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0349: with the cable still out, "it is fixed" takes 90 s to come back as a fault. → see `lanes/app/findings/T-0349.md`
 - from T-0351: a search ignores capitals, accents and curly quotes; → see `lanes/app/findings/T-0351.md`
 - from T-0366: the manual's "Needs attention" chapter may now offer "check this pocket"; → see `lanes/app/findings/T-0366.md`
+- from T-0374: T-0375: step 4.4's height is one Magic card over the ring, top 27.3 mm over the motor's face and 27.5 at most, and its `OPEN` goes; → see `lanes/mech/findings/T-0374.md`

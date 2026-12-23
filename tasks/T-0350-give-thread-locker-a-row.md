@@ -49,3 +49,10 @@ From T-0292 (#453; `lanes/docs/findings/T-0292.md`):
 - [ ] The guide's thread locker joints are steps 2.12, 5.5, 5.6 and 5.12 of `ASSEMBLY.md`; the marker "S- not allocated" there takes this row's ID.
 - [ ] S-024: the order of the parts in one wheel (bearings, thin washers) and the spanner size of its eccentric spacer (8 or 10 mm), from the seller or the
       maker, dated; or a line in the finding that neither says, and the bench step that reads it from the kit.
+
+## Amendment (R-20261223-1711-reviewer, 2026-12-23)
+
+From T-0374 (#462; `lanes/mech/findings/T-0374.md`, Impacts: bom), while the register is open here:
+
+- [ ] S-020 is trimmed to 175 mm, not 182 (its name and any spares note). S-026's row says its shaft is cut to 15.5 mm, so it cannot be returned afterwards.
+- [ ] A vice is a tool the build needs: name it in `TOOLS_OWNED`, or give it a row marked "if not owned".
