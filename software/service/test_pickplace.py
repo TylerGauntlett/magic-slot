@@ -2922,6 +2922,16 @@ def test_a_lost_variables_file_is_sent_again_from_the_record_before_anything_mov
     assert set(m.calibration_resent["pockets"]) == set(offsets) and m.calibration_resent["levels"] == [0, 1]
 
 
+def test_a_restart_in_the_middle_of_a_check_sends_the_calibration_again_before_a_starter_pocket():
+    """A pocket of the starter needs no count, so a check that goes on after a silent restart would not come through
+    `MEASURE_WALL`: `_to_pocket` compares there too."""
+    twin, m, w, feed = calibrated_wall()
+    lose_the_file(twin)
+    off = aims(twin)
+    m._probe(A)
+    assert len(off) == 1 and off[0] <= WORST_MM and worst(twin) <= WORST_MM and not m.wall_known
+
+
 def test_the_calibration_is_sent_again_only_where_the_firmware_differs():
     """An older file put back: one pocket and one level differ, one pocket is missing; those three are sent and no more."""
     twin, m, w, feed = calibrated_wall()

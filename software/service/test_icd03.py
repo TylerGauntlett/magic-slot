@@ -12,6 +12,7 @@ import asyncio
 import re
 from pathlib import Path
 
+import calibration
 import motion
 import pickplace
 import twin
@@ -163,6 +164,13 @@ def test_what_the_link_wraps_and_the_cause_each_ends_in():
                                   ("tray_seated", asyncio.CancelledError(), "cancelled")]:
         err = motion._wrap(name, cause)
         assert isinstance(err, motion.LinkError) and motion.classify(err) == "link" and motion.fault_cause(err) == expected
+
+
+def test_section_6b_says_the_services_two_calibration_limits():
+    """T-0323: how far a part run's own *r* may be from the record's, and when a saved value counts as different."""
+    text = " ".join(section("6. Calibration").replace("**", "").split())
+    assert re.findall(r"its own pockets' \*r\* is more than ([\d.]+) mm from it", text) == [str(calibration.KEEP_R_MM)]
+    assert [float(v) for v in re.findall(r"missing or more than ([\d.]+) mm different", text)] == [pickplace.SAVED_MM]
 
 
 def test_the_link_wraps_a_status_value_as_it_is_read():

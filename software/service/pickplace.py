@@ -579,8 +579,8 @@ class Machine:
         """Homed: `MEASURE_WALL`, the count, and the catalog brought into line (`wall.reconcile`). Changes no state.
         A count the firmware refused or the service cannot use raises `WallUncounted` (the plain message kept in
         `wall_error`); no answer raises the `LinkError` as it is, and so is the refusal of a cover that is off.
-        First the firmware's saved calibration is compared with the record (`_restore_calibration`): every start and
-        every firmware restart comes through here before a pocket is approached (T-0323)."""
+        First the firmware's saved calibration is compared with the record (`_restore_calibration`, T-0323): every start
+        and every firmware restart comes through here before a cycle begins (`_to_pocket` covers one in mid-job)."""
         self._restore_calibration()
         try:
             travel = self.twin.measure_wall()
@@ -696,7 +696,9 @@ class Machine:
                     self.wall_error = (f"Pocket {pocket} is in a column that is not on the wall or not calibrated since "
                                        "the wall was counted again in the middle of a job: put the column back, or empty it")
                     raise WallUncounted(self.wall_error)
-        self.twin.goto_pocket(pocket)
+        elif not carrying and self.wall_known and not self._count_kept():
+            self._restore_calibration()                          # restarted since the last read: the starter needs no count,
+        self.twin.goto_pocket(pocket)                            # but the firmware may have lost its offsets (T-0323)
 
     def _wall_before_move(self, pockets=()) -> None:
         """Recovery, homed, about to move to a pocket: count first if the count was forgotten (a firmware restart,

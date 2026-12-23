@@ -3,7 +3,7 @@ id: T-0323
 title: Send the calibration again from the service's record when the firmware has lost it, and let a full run send every level
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []

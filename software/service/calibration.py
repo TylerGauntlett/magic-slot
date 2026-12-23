@@ -46,8 +46,9 @@ import params as P
 
 CHECK_MM = C.CHECK_MM          # [assumed] ICD-03 section 6 b step 5: 0.5 mm, a pocket off its bin's fit; two tray readings agree
 TRAY_READS = 2 + C.RETRIES     # [assumed] same: a tray is read twice, then up to twice more until two readings agree: 4 in all
-KEEP_R_MM = 0.25               # [derived from assumed] ICD-03 section 6 b: a part run's own r further than this from the record's is
-                               # another cup (T-0323). One bin's r scatters 0.109 mm at p95, 0.172 at most round the wall's (T-0293)
+KEEP_R_MM = 0.18               # [derived from assumed] ICD-03 section 6 b: a part run's own r further than this from the record's is
+                               # another cup (T-0323). One bin's r is at most 0.172 mm off the wall's with the same cup; at 0.25 a
+                               # cup changed by 0.3 mm left 23 of 399 bins past 0.5 mm, at 0.18 none (lanes/app/part_run_r.py)
 
 CalibrationStopped = C.CalibrationStopped
 Record = C.Record
