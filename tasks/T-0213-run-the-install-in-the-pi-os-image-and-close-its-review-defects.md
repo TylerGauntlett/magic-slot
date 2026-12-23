@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/install.sh, release/firmware/test-install.sh, release/firmware/README.md, release/firmware/versions.env, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0213.md]
-claimed_by: R-20261223-1412-worker-T-0213
+claimed_by: R-20261223-1711-worker-T-0213
 ---
 
 ## Goal
