@@ -18,8 +18,8 @@ Which refusals a healthy service meets, and which only a wrong command can produ
   own `motion.Link`, as a job with that bug would, so the stream holds exactly what Moonraker would have been sent.
 * **Met when a person opens a cover**: `E_COVER_OPEN` (T-0229: the twin has the cover loop; the replay opens Klipper's
   with `_SIM_BUTTON`). Every motor command refuses it first; after the loop closes, `E_NOT_HOMED` until `HOME`.
-* **Not reachable in the twin**: `E_REACH_LIMIT` (`twin.FIRMWARE_ONLY_ERRORS` says why). It runs only in
-  `simulation/klipper/refuse.gcode` and `test_macros.py`.
+* **Not reachable by any command the service has**: `E_REACH_LIMIT`, the answer to an extra reach only machine.cfg's
+  internal `_GOTO` takes. `simulation/klipper/test_macros.py` sends the twin and Klipper the same lines (T-0367).
 
 Every number here is from the `[assumed]` twin (`simulation/twin/params.py`); nothing is measured on a machine.
 """

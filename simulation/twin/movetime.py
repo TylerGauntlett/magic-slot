@@ -83,6 +83,7 @@ class Limits:
     touch_back: float            # _CC touch_back: then rises this much (never above travel height) and measures at touch_speed
     touch_below: float           # _CC touch_below: TOUCH EXPECT= probes at most this far below EXPECT
     arrive_over: float           # _CC arrive_over: a pocket left of the cart is passed by this much and come back to (T-0224)
+    held_y_max: float            # _CC held_y_max: with the pump on no move goes further forward than this (E_REACH_LIMIT, T-0109)
 
 
 # Where each limit comes from. "config" = read from machine.cfg at import; "default" = Klipper's own default,
@@ -116,6 +117,7 @@ LIMIT_TAGS = {
     "touch_back": "[assumed] finding T-0137 via ICD-03 section 5: equal to [probe] sample_retract_dist; machine.cfg _CC",
     "touch_below": "[assumed] finding T-0109 via ICD-03 section 5 (16 cards); machine.cfg _CC",
     "arrive_over": "[derived from assumed] finding T-0224: longer than the rack's most backlash, 0.70 (params.RACK_BACKLASH_RANGE_MM); ADR-0027 Amendment 1's 1 mm; machine.cfg _CC",
+    "held_y_max": "[derived] finding T-0109 via ICD-03 section 1: cad/parts/retriever_envelope.py what-if 4, a held card at the bin's front wall; machine.cfg _CC",
 }
 
 KLIPPER_DEFAULT_CRUISE_RATIO = 0.5      # see LIMIT_TAGS["minimum_cruise_ratio"]
@@ -147,7 +149,7 @@ def limits(path: Path = MACHINE_CFG) -> Limits:
         release_dwell=g4("RELEASE"), press_depth=float(cc["tray_press"]), press_speed=float(press.group(1)) / 60,
         press_dwell=g4("TRAY_RELEASE"), trip=float(cc["trip"]), plunge=float(cc["plunge"]), pitch_z=float(cc["pitch_z"]),
         touch_over=float(cc["touch_over"]), touch_fast=float(cc["touch_fast"]), touch_back=float(cc["touch_back"]), touch_below=float(cc["touch_below"]),
-        arrive_over=float(cc["arrive_over"]))
+        arrive_over=float(cc["arrive_over"]), held_y_max=float(cc["held_y_max"]))
 
 
 LIMITS = limits()
