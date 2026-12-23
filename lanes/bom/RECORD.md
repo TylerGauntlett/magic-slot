@@ -3,6 +3,11 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0337, 2026-12-23).** **The lift plate's and the cart bridge's last fasteners are in the register:** M4 × 10 and M4
+> nut (F-024, F-025), M5 × 20 and M5 nut (F-026, F-027), and an M3 tap if you have none (S-082). F-013 (M3 × 12) is gone. Register
+> 102 rows; O-003 99 lines, 31 sellers, $1,498.97 (was $1,479.44); machine $1,285.68 for 87 rows; bench subset and add-on kit
+> unchanged. `--check` now fails when cad draws a printed piece no list names. No headline changed. Finding `findings/T-0337.md`.
+
 > **Status note (T-0320, 2026-12-22).** **The register follows C7 as corrected and C8:** S-021 is now a plain lift nut (Pololu
 > 2688, $9.95), F-013 is a socket head, washers F-022 and F-023 are new, and S-024 names what to buy with a plate alone. Register
 > 98 rows; O-003 95 lines, 31 sellers, $1,479.44 (was $1,471.36); machine $1,276.85 for 84 rows; bench subset $961.91; the add-on
@@ -97,9 +102,9 @@ you decided on 2026-12-04 to order only after the design is integration tested a
 | Orders are lists | Nothing is ordered by an agent and no page asks for your approval; you order when the order point is declared | `CLAUDE.md`, ADR-0023 |
 
 **Where the parts come from** (the largest carts of O-003; each price `[verified: row url in release/bom/bom.csv,
-its date_verified]`, totals `[derived: build_bom.py, 2026-12-22]`): Zoro $285.56 (34 lines, most of the small fasteners, pins and
+its date_verified]`, totals `[derived: build_bom.py, 2026-12-23]`): Zoro $305.09 (38 lines, most of the small fasteners, pins and
 consumables since T-0205), SparkFun $171.25, VXB $129.89, Adafruit $98.40, DigiKey $96.29 (the reeds alone, T-0232), Mouser $66.26, OpenBuilds
-$63.98, PiShop.us $54.95, then 23 more sellers under $45 each. **31 sellers, $1,479.44.**
+$63.98, PiShop.us $54.95, then 23 more sellers under $45 each. **31 sellers, $1,498.97.**
 
 **The honest weak point:** 31 carts. Only Zoro and SparkFun show a free-shipping line, and both carts pass it; the
 rest is an allowance of about $290 `[assumed: $10 a paid parcel]`, roughly a fifth of the parts. Twenty sellers carry
@@ -128,7 +133,7 @@ rule, which parts are alternates, and accepting many parcels for now (finding T-
 | `B-nnn` | A bench request, never a part | the task that writes the request | B-002, the pick rig |
 
 IDs are never reused or renumbered. Things you already own that are not part of the machine (a ruler, test cards)
-get no ID. S-001 to S-081 and F-001 to F-021 are allocated; the next free ones are **S-082** and **F-022** `[verified: lanes/bom/build_bom.py, 2026-12-22]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
+get no ID. S-001 to S-082 and F-001 to F-027 are allocated (F-013 is retired); the next free ones are **S-083** and **F-028** `[verified: lanes/bom/build_bom.py, 2026-12-23]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
 assembly manifest under these same IDs (ADR-0017).
 
 **Why:** before this, the two bench requests used four overlapping schemes and `B-` meant both a bench request and
@@ -146,15 +151,15 @@ that is what you read at the bench; T-0066 corrects the ADR.
 **Chosen:** one machine total, computed by the register from read prices and bought quantities, with every decided
 part that has no read price named beside it rather than estimated (T-0102).
 
-**The machine total is $1,276.85** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
-2026-12-22, from rows verified on 2026-12-04 to 2026-12-22]`. **That is past this report's own re-approval line of
+**The machine total is $1,285.68** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
+2026-12-23, from rows verified on 2026-12-04 to 2026-12-23]`. **That is past this report's own re-approval line of
 about $600**, before the 3 unpriced lines below are added.
 
 | Block | Amount | Tag |
 | --- | --- | --- |
-| **Machine total**: 84 rows whose `use` is machine, the cord (if not owned) among them | **$1,276.85** | `[derived from verified rows]` |
-| Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap, the USB-C meter | $202.59 | same: this is `build_bom.py`'s "use 'bench only'" figure, every row whose `use` is bench only; the order page's "Bench only" line ($8.69, one line) leaves out the alternates and the optional lines, which it counts in their own lines (T-0266) |
-| **The one order (O-003)**: both of the above | **$1,479.44** over 95 lines | same |
+| **Machine total**: 87 rows whose `use` is machine, the cord (if not owned) among them | **$1,285.68** | `[derived from verified rows]` |
+| Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap, the M3 tap (if not owned), the USB-C meter | $213.29 | same: this is `build_bom.py`'s "use 'bench only'" figure, every row whose `use` is bench only; the order page's "Bench only" line ($8.69, one line) leaves out the alternates and the optional lines, which it counts in their own lines (T-0266) |
+| **The one order (O-003)**: both of the above | **$1,498.97** over 99 lines | same |
 | Owned, not in any total: Pi 4, card, supply | $103.45 if bought | you own a 4 GB Pi 4 |
 | **Not priced (3 lines, named by the script and on the order page)**: the cord grommet (waits on cad's hole shape); PLA and PETG filament | — | PLA is $16.99 to $22.99 a kg `[verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09]` and the mass needs a slicer; PETG's price did not read (finding T-0205) |
 
@@ -167,7 +172,7 @@ about $600**, before the 3 unpriced lines below are added.
 | Ten 6 × 3 mm magnets, S-041: 8 in the lid's and back cover's four pairs, 2 sensing | $10.99: 46 + 10 = 56 is over the order's pack of 50, so a second pack (was $2.20, a tenth of a pack, until T-0266) | $10.99 (a pack) | `[derived: ADR-0018 two pairs a cover, ADR-0005 Amendment 2 one sensing magnet a cover; build_bom.py MAG_*]` |
 | Two reed sensors, S-042 | $19.26 (2 at $9.629, the order's two spares: the one order already holds a fourth column's pair) | $22.06 (two at $11.03, the price for one) | `[verified: DigiKey, 2026-12-10]` |
 | 3.35 m of 28 AWG cover-loop wire, S-077 | $1.22 (of a 27.4 m spool) | $9.95 (a spool) | `[verified price; derived length: ICD-02 section 6]` |
-| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, the joint frame (P-031), about 748 g of PLA | $17.20 | $22.99 (a spool) | `[assumed: 1,723 cm³ solid from cad's manifest × 1.24 g/cm³ × 0.35 fill, until a slicer runs]` |
+| Printed: 2 bins, a base, a lid, a back cover, 2 windows, 3 clips, 4 keepers, the joint frame (the post, P-031, and its strut, P-033), the back reed's holder, about 748 g of PLA | $17.20 | $22.99 (a spool) | `[assumed: 1,723 cm³ solid from cad's manifest × 1.24 g/cm³ × 0.35 fill, until a slicer runs]` |
 | **Total** | **$62.96** | **$95.94** | `[derived: build_bom.py addon_kit()]` |
 | Not in it | four heat-shrink sleeves (the order's S-080 pack has them over) (an add-on column has no tray: T-0192) | | |
 
@@ -228,7 +233,7 @@ count from an ADR), and `[verified in repo: <path>]` (or `[verified: register S-
 this repository that itself carries a `[verified]` tag. A derived figure is only as good as its weakest input: say
 `[derived from assumed: …]` when one input is assumed. Nothing else: no `[estimated]`, no `[recalled]`.
 
-**Two "bench" figures.** `build_bom.py` prints "use 'bench only'" ($202.59 on 2026-12-13): every row whose `use` is
+**Two "bench" figures.** `build_bom.py` prints "use 'bench only'" ($213.29 on 2026-12-23): every row whose `use` is
 bench only, alternates and optional lines included. The order page's "Bench only" line ($8.69) counts only the
 `bench only` lines that are not alternates, optional or if-not-owned, because the page gives those their own lines.
 The "bench subset" ($961.91, 50 lines) is a third thing: every line a bench page uses, machine lines included
@@ -238,7 +243,7 @@ The "bench subset" ($961.91, 50 lines) is a third thing: every line a bench page
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,276.85, the one order $1,479.44 (needed $1,331.88), bench subset $961.91 (50 lines), add-on column $62.96 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0320 on 2026-12-22 |
+| The totals: machine $1,285.68, the one order $1,498.97 (needed $1,340.71), bench subset $961.91 (50 lines), add-on column $62.96 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0337 on 2026-12-23 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $290 | `[assumed]`; two sellers' free-shipping lines were read, the rest appear only in the cart |

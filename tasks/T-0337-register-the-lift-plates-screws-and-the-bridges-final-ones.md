@@ -3,7 +3,7 @@ id: T-0337
 title: Register the lift plate's M4 screws and nuts, and the cart bridge's screws as T-0336 leaves them
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0320, T-0336]
