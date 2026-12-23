@@ -40,7 +40,8 @@ def key(name: str) -> str:
 class Names:
     """The names a line may carry: each card's whole name, and a double-faced card's front face where no card has that name."""
 
-    def __init__(self, names: Iterable[str]):
+    def __init__(self, names: Iterable[str], *more: Names):
+        self._more = more                                        # asked in turn when these do not have it
         self._whole: dict[str, str] = {}
         front: dict[str, str] = {}
         for name in names:
@@ -52,7 +53,7 @@ class Names:
 
     def find(self, text: str) -> str | None:
         k = key(text)
-        return self._whole.get(k) or self._front.get(k)
+        return self._whole.get(k) or self._front.get(k) or next(filter(None, (names.find(text) for names in self._more)), None)
 
 
 class Unreadable(ValueError):

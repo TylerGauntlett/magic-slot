@@ -337,6 +337,7 @@ CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T
   stopped_because TEXT,                     -- ICD-04 section 2d
   fault_cause     TEXT,                     -- while it waits: the fault it waits in, so a restart can say so
   message         TEXT,
+  detail          TEXT,                     -- JSON, a retrieval's: what no log has of it (T-0360)
   CHECK ((ended_at IS NULL) = (state IN ('running','waiting_for_person')))
 );
 CREATE UNIQUE INDEX service_job_open ON service_job (ended_at IS NULL) WHERE ended_at IS NULL;   -- one job at a time
