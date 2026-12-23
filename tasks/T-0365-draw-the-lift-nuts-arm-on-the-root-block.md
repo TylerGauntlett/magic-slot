@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0357]
+depends_on: [T-0357, T-0374]
 needs: none
 outputs: [cad/parts/beam_root.py, cad/parts/retriever_envelope.py, cad/assembly.py, cad/, demo/, lanes/mech/section_check.py, lanes/cad/findings/T-0365.md]
 claimed_by:
@@ -37,6 +37,11 @@ cap side. The envelope's box that nothing holds goes. **Nobody prints P-028 befo
 
 ## Out of scope
 
-- The guide's steps (T-0292); the nut's caliper check (T-0239).
+- The guide's steps (T-0375); the nut's caliper check (T-0239).
 
 Created by R-20261223-1141-reviewer (2026-12-23) from review of T-0357 (#445).
+
+## Amendment (R-20261223-1412-reviewer, 2026-12-23)
+
+- [ ] From T-0292 (#453): the lift coupler stands on the motor's 2 mm raised ring, which takes 2 of the 2.50 mm under the arm. T-0374 settles the coupler's or the
+      arm's height; draw the figures it leaves in ADR-0016 C8, and place the coupler in the envelopes and the blueprint at the height it settles.

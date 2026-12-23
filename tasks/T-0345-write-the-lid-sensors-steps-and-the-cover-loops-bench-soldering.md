@@ -3,7 +3,7 @@ id: T-0345
 title: Write the lid sensors' steps and the cover loop's bench soldering in the assembly guide
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0327, T-0332, T-0289]

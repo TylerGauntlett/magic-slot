@@ -10,7 +10,8 @@ Drafted by `sys` from the eight screens of `lanes/app/RECORD.md`, ICD-05 and the
 T-0059); T-0150 added what the wireframes (`software/app/wireframes.html`, T-0076) draw and the service state machine
 (`software/service/STATE_MACHINE.md`) now reports. **These routes exist** (`software/service/api.py`): `GET /status`
 and `GET /guide/{path}` (T-0341); `POST /jobs` (every kind but `retrieve`), `GET /jobs`, `GET /jobs/{job_id}`,
-`POST /jobs/{job_id}/cancel` and `POST /stop` (T-0352). Every other path and field name below is `[assumed]` until its route and the app shell are built
+`POST /jobs/{job_id}/cancel` and `POST /stop` (T-0352); `GET /attention`, `POST /attention/{id}` (every choice but `reverify`)
+and `POST /pockets/{pocket_id}/suspect` (T-0359). Every other path and field name below is `[assumed]` until its route and the app shell are built
 against it, but each one now has a screen that reads it and a service state or ICD-05 row that feeds it. T-0219 removed the places where the document disagreed with itself and wrote it out as
 `software/app/openapi.yaml`, held to this text by a test.
 
@@ -66,7 +67,7 @@ Error = {error, message, detail?: {...}}
   | `needs_attention` | 409 | A job was asked for while a prompt is open | The banner and the prompt |
   | `machine_fault` | 409 | A job was asked for in `fault`; `detail.cause` is the cause (section 2c) | The fault prompt |
   | `wall_full` | 409 | Intake asked for with no storage pocket able to take a card: `wall.capacity.free` is 0 in the `ready` columns (2a); or "Empty a column" whose cards do not fit in the other columns | "The machine is full", with Retrieve, Export and "Add a column" |
-  | `wall_changing` | 409 | A job was asked for while the wall is being changed: parked for "Add a column", or a column `uncalibrated` and its check running | "Finish adding the column first", with its progress |
+  | `wall_changing` | 409 | A job was asked for while the wall is being changed: parked for "Add a column", or being counted. A column's check is a job: `busy` (T-0359) | "Finish adding the column first", with its progress |
   | `reject_tray_full` | 409 | Intake asked for with the reject tray at its capacity | "Empty the reject tray" |
   | `retrieved_tray_full` | 409 | A retrieval asked for whose cards would not fit on the retrieved tray with what is already there; or `calibrate` `camera` while delivered cards lie on it | "Empty the retrieved tray first", or the estimate splits it |
   | `camera_uncalibrated` | 409 | A job that reads cards at the photo station (intake, a re-verify) asked for without a usable camera calibration: `camera.calibrated` is false (2a). Retrievals do not need one | "Calibrate the camera first", with why (`camera.why`) and the button that starts it |
@@ -88,7 +89,7 @@ Error = {error, message, detail?: {...}}
   asks again, `STATE_MACHINE.md` section 8), not an error.
 - **Which open items refuse a job** (T-0352): `needs_attention` is for the prompts the machine itself waits in (`jam`,
   `loose_card`, `cover_open`). An open `suspect_pocket` or `column_missing` refuses nothing: jobs work round both.
-  `busy` carries the running `Job` in `detail.job`. `wall_changing` is also the answer while the service checks a column by itself.
+  `busy` carries the running `Job` in `detail.job`, a check the service started by itself included (T-0359).
   A request the service cannot use at all is `invalid` before any of these. `retrieve` answers `invalid` until it is built.
 - **Whose requests** (T-0352). There is no password, so the service answers only this machine's own page, and no page at
   all (an address typed, a program). It checks two headers of every request; anything else is `wrong_address`:
@@ -124,8 +125,8 @@ Every endpoint, with its request, the body of its success answer and its own err
 | `GET /review` | Review | `?outcome=&candidates=` (both optional: `outcome` `name_only` or `none`; `candidates=2` for the two-choice lane) | `200` `ReviewQueue` | `invalid` (another value) | The `review_queue` view (ICD-05). `candidates` is `ident_candidate`, best guess first; empty for `none` |
 | `POST /review` | Review | `ReviewAnswers` | `200` `ReviewCount` | `invalid` (an answer whose `scryfall_id` is not in the card data), `not_found` (a card no longer in the queue), `no_card_data` | Bulk confirm: one identity row per answer, as `POST /cards/{card_id}/identity`, all in one transaction (one bad answer refuses them all); returns the queue's new count. A page of best guesses is confirmed only by the person's tap; the service never confirms a guess by itself |
 | `GET /attention` | Needs attention | — | `200` `AttentionList` | — | Open prompts, section 2b |
-| `POST /attention/{id}` | Needs attention, prompts | `Answer` | `202` `AttentionItem` | `not_found`, `invalid` (a choice not in its `choices`; `taken` without a `column` from `ask_which`), `cover_open` (the loop open and the answer is followed by a touch or `HOME`: every kind but `retrieved_tray_not_empty`'s `put_back`, `suspect_pocket` and `fault` with cause `cancelled`), `busy` (`reverify` while a job runs: the item stays open), `camera_uncalibrated` or `no_card_data` (`reverify` without a usable camera calibration, or without card data: the item stays open) | The service acts as 2b says and closes the item, or keeps it open while its check runs |
-| `POST /pockets/{pocket_id}/suspect` | Search, Setup | — | `200` `PocketRow` | `not_found` (no such pocket, or one in a `gone` column), `invalid` (not a storage pocket: trays and scratch have no catalog to doubt) | A person says a pocket was disturbed ("I moved cards in here by hand"): a `suspect` row, cause `user` (ICD-05 3.6). The planner works round it and a re-verify is offered |
+| `POST /attention/{id}` | Needs attention, prompts | `Answer` | `202` `AttentionItem` | `not_found`, `invalid` (a choice not in its `choices`; `taken` without a `column` from `ask_which`), `cover_open` (the loop open and the answer is followed by a touch or `HOME`: every kind but `retrieved_tray_not_empty`'s `put_back`, `suspect_pocket` and `fault` with cause `cancelled`), `machine_fault` (Stop now was pressed after the answer was sent: `detail.cause` `stopped`; or `took_all` or `taken` in a fault), `needs_attention` and `wall_changing` (`took_all` or `taken` while the machine waits for another answer, or for "Add a column"), `tray_open` (`took_all` with the retrieved tray out, `taken` with any), `busy` (`taken` or `reverify` while a job runs: the item stays open), `camera_uncalibrated` or `no_card_data` (`reverify` without a usable camera calibration, or without card data: the item stays open) | The service acts as 2b says and closes the item, or keeps it open while its check runs. The answer comes within about 2 s `[assumed]`, done or not: with `closed_at` if the item has closed by then |
+| `POST /pockets/{pocket_id}/suspect` | Search, Setup | — | `200` `PocketRow` | `not_found` (no such pocket, or one in a `gone` column), `invalid` (not a storage pocket: trays and scratch have no catalog to doubt) | A person says a pocket was disturbed ("I moved cards in here by hand"): a `suspect` row, cause `user` (ICD-05 3.6). The planner works round it and a re-verify is offered. Taken at once, also in the middle of a card's move, and the next move goes by it; a pocket already suspect keeps its first `cause` (T-0359) |
 | `GET /pockets` | Setup | — | `200` `PocketList` | — | Every pocket, for the wall map; pockets of a `gone` column are left out |
 | `GET /photos/{card_id}` | Review, Search | — | `200` `image/jpeg` | `not_found` (no such card, or no photo kept of it) | The machine's own photo of the card, as section 2f keeps it. The app never builds this path: it uses the `photo_url` it was given |
 | `GET /guide/{path}` | Help link, every screen | — | `200`, the file | `not_found` (no such page), `guide_not_installed` | The guide pages from `~/card-catalog/guide/` (ICD-06 section 5; `card_data.Guide.page`), each with its own media type. `path` may contain `/`; the help link opens `/guide/index.html`, and the pages' own links are relative. Read from the folder at each request, so newly installed pages need no restart; only files inside that folder, never one whose name starts with a dot |
@@ -280,7 +281,7 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
   grey until the loop closes (`409 cover_open` otherwise).
 - **`counts`**: `stored` is the cards in storage and scratch pockets, a column that is not connected included; `checked_out`,
   `missing` and `review` are the ICD-05 views; `attention` the items `GET /attention` would list, one for each suspect
-  pocket. `pockets.storage` leaves out columns not on the wall (T-0341).
+  pocket but one whose jam is open (2b, T-0359). `pockets.storage` leaves out columns not on the wall (T-0341).
 - **`counts.missing`** is the ICD-05 `missing` view's size. **`pockets.suspect` = 0 means "no doubt recorded", not
   "verified"**: a card moved by hand stays unmarked until the next touch there (finding T-0176). No screen says
   "verified" from it.
@@ -325,14 +326,32 @@ AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "re
 ```
 
 A job that needs the item answered is paused (`state: "waiting_for_person"`) until it is. `closed_at` is set only on
-the `attention` event that says the item closed. `AttentionDetail` holds the fields of the table's last column; an
-item carries only its own kind's.
+the `attention` event that says the item closed, and in the answer to the `POST` that closed it. `AttentionDetail` holds the
+fields of the table's last column; an item carries only its own kind's.
+
+**What an item is** (T-0359, `software/service/attention.py`):
+
+- **`id`** is opaque and names one occurrence. It stays the same while the item is open and is never used again: the next jam, or
+  the same fault coming back after `fault_cleared`, is another item. A jam, a loose card, a suspect pocket and a missing column
+  keep theirs across a restart of the service; `opened_at` of a jam or a loose card is then the restart's.
+- **Order**: what the machine waits for first, then `column_missing`, then suspect pockets.
+- **A jammed pocket is one item, `jam`,** though the pocket is suspect too. If the check after the answer disagrees, its
+  `suspect_pocket` item is listed then.
+- **An answer that moves the machine may take minutes** (a recovery, a count). The `POST` does not wait for that: it returns the
+  item, still open, and the list and `/status` say how it goes on. A second answer meanwhile is accepted and changes nothing.
+  An answer that led to something else (a fault cleared, then a loose card found) closes its item, and the new one is listed.
+- **Stop now wins over an answer** that was sent before it and has not begun: `machine_fault`, the machine ends in `fault`
+  (`stopped`) and nothing has moved. The item answered is asked again after that fault is cleared, if it still stands. An answer that
+  only writes the catalog (`pocket_is_right`, `gone`, the tray's `put_back`) is kept.
+- **`reverify` is not in `choices` yet**: it comes with its job (T-0366). Until then a doubted pocket is settled by `pocket_is_right` only.
+- `tray_open` is not opened by the service yet (`STATE_MACHINE.md` section 4): with a card held the machine waits in `tray_open`.
 
 **Where to look.** `where` gives the pocket by ICD-01 section 2's integers (section 1): `column`, `k`, `level` (0
 bottom, 1 top), `row` (0 rear, 1 front). `cover` is the cover to lift, one lid and one back cover per bin column
 (ADR-0027, ICD-01 joint frame), **chosen by the service, so the app never computes covers from pocket ids**. Level 1
-is reached through the lid, level 0 through the back cover (ADR-0018). For a `loose_card`, `where` has only the
-`column` the head was over and `near: true` (where the card fell is not known). The app words column numbers from 1
+is reached through the lid, level 0 through the back cover (ADR-0018). For a `loose_card`, `where` has only a
+`column` and `near: true` (where the card fell is not known): the column the card was going to, or came from if that was not
+decided yet, and `cover` is its lid (T-0359). The app words column numbers from 1
 for a person ("the lid over column 2, the middle one").
 
 | `kind` | Opened when | `choices` | What the service does with the answer | `detail` |
@@ -385,7 +404,9 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   on by itself once the tray is shut or the prompt answered (T-0352). A calibration or a check that was cut begins again.
 - **A job does not go on after a restart of the service.** The start finishes the card in flight and the job is `failed`
   with `restarted`; its `results` have that card too. What is left is asked for again (T-0352; for `retrieve`, its own task decides).
-- **A check of a new column that the service starts by itself has no job id yet**: `state` is `running` and `job` null (T-0352).
+- **A check of a new column that the service starts by itself is a job like any other** (T-0359): in `/status` `job` with its id,
+  listed, and cancelled the same way. It starts when the count that found the column has ended, if a job could (not with a tray
+  out: then once it is in). Under a job, a count's check is part of that job. A cancelled one is made again after the next count.
 - `done` is the number of `results` for `intake` and `empty_column`, pockets measured for a calibration or a check, and
   pictures for `camera`; `total` is null until known.
 - `started_at` for "started 10:42". `total` is null for intake (the feed pile is not counted); `feed_estimate` is
@@ -504,6 +525,8 @@ Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on 
   and asks over a socket. Every `Status` and `Error` it gets must fit `openapi.yaml`, a field the file does not list
   failing too, and a route the file lacks fails.
 - **Jobs and Stop now** (T-0352): `software/service/test_jobs.py`, the same way; and that another page's requests are refused.
+- **Attention** (T-0359): `software/service/test_attention.py`, the same way: each kind the service can open, answered in an intake
+  that then goes on, with the catalog held to the twin; and Stop now against an answer.
 - To add with the app shell: that every path of the file has a route; a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
   (`sim`) drives intake, search, retrieve, review, a correction and a jam through this API against the twin.
 - Cold-read: `docs` writes the user manual from this table and the eight screens only.
@@ -594,3 +617,7 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-23, T-0352: jobs and Stop now exist. Error `wrong_address` and "Whose requests" (section 1); job end `restarted`; which
   open items refuse a job; when a job waits, what a cancel does to each kind, that no job goes on after a restart, and what `done`,
   `results`, `message` and `stopped_because` hold for each kind. No path or field added.
+- 2026-12-23, T-0359: attention items can be listed and answered, and a pocket marked. What an item's `id` is, that a jammed pocket is one
+  item, that an answer does not wait for the machine, and that Stop now wins over it (2b); `closed_at` also in the answer that
+  closed the item. `POST /attention/{id}` also answers `machine_fault`, `needs_attention`, `wall_changing` and `tray_open`. The check the
+  service starts by itself is a job, so a start meanwhile is `busy`, no longer `wall_changing`. No path, field or cause added.

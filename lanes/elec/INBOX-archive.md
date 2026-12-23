@@ -54,3 +54,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0166: the track motor is 17HS15-1504S1 (1.5 A) at +85.85, y 203; loop's moving end on an arm at +44; trough keep-out behind y 128; ICD-02 and `cable_runs.py` predate it (T-0179) → see ADR-0027 Amendment 1
 - from T-0071 (review): the cover sensor is not chosen (T-0178); the wall-end switch at dx 70 is inside the motor's span (mech, T-0180)
 - from T-0164: a stalled lift puts 80 N on the follower, not 67 (`lift_current.py` line 5; T-0179) → see ADR-0016 Amendment 2
+- from T-0153: the reed beside a fixed magnet pair is marked superseded in ADR-0018 → see Amendment 1
+- from T-0165: beam tube loop R 12.5: `cable_runs.py:40` and ICD-02 line 94 follow; tray switch wires leave at z 58 to 64 (in T-0179) → see `lanes/mech/findings/T-0165.md`

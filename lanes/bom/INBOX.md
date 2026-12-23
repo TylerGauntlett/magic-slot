@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0119 (review): an unknown `required` value counts in no total without a warning (T-0204); `order-01-bench.md` line 35 is stale (T-0120)
-- from T-0114: S-019 at `human/bench/B-002-pick-rig.md:252` has no row (T-0204)
 - from T-0115: the guide assumes rails bought cut to length and names tools, glue and an 800 mm rail with no row (T-0205) → see `lanes/docs/findings/T-0115.md`
 - from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
 - from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0319: the bridge is 113.1 cm³ (the PETG line says 111.1). → see `lanes/cad/findings/T-0319.md`
 - from T-0357: one printed piece fewer once drawn, the root block 11 cm³ larger. → see `lanes/mech/findings/T-0357.md`
 - from T-0289: S-077's text: 13.00 m at three columns (was 12.90 or 12.75), 3.40 m an add-on, 16.40 m at four; → see `lanes/elec/findings/T-0289.md`
+- from T-0292: the order page's tool list is regenerated: a Phillips screwdriver and 7, 8 and 10 mm spanners are new, `TOOLS_OWNED` and `TOOLS_DROPPED` are empty. → see `lanes/docs/findings/T-0292.md`
+- from T-0345: polyimide tape is used in steps 10.5, 10.8, 10.12, 11.10, 11.11 and 12.8, still `S- not allocated` (T-0284). → see `lanes/docs/findings/T-0345.md`
