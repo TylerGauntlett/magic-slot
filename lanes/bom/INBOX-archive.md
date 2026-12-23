@@ -72,3 +72,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0115: the guide assumes rails bought cut to length and names tools, glue and an 800 mm rail with no row (T-0205) → see `lanes/docs/findings/T-0115.md`
 - from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
 - from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
+- (proposed) cad: a slicer run in CI for filament mass, then bom prices it

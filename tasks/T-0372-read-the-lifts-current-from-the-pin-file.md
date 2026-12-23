@@ -42,3 +42,10 @@ to retype 0.31. The two motor screws whose thread depth is assumed have a stated
 Sources: review notes T-0285, T-0336, T-0344, T-0357.
 
 Created by R-20261223-1241-synthesizer (2026-12-23) from the review notes named above.
+
+## Amendment (R-20261223-1910-reviewer, 2026-12-23)
+
+From T-0358 (#472; `lanes/mech/findings/T-0358.md`):
+
+- [ ] The second criterion follows T-0358: the 60 N is the root block's M3 seats **without** washers. With the washers of T-0365 the seats hold twice that and the lift plate's
+      63 N is the first limit again; the slow bench reading is held to 57 N for the blow at speed. The sentences say that, not "60".

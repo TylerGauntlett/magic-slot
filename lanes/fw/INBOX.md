@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0135: the sweep's HOME ceiling now uses your figures (`machine.cfg` `variable_trip` 1.0 + `home_overtravel.py`'s 0.199 = 1.199 mm); a change to either changes the sweep → see `lanes/demo/findings/T-0135.md`
 - from T-0215: `fw-pi-install` was green at 9aef9e5 but red in T-0138's proving run; the race is not shown closed (T-0213) → see `lanes/qa/findings/T-0215.md`
 - from T-0161: the lift rig has no Klipper configuration (`rig.cfg` and the 500-cycle script: (proposed), needed before B-002 stage 2); ICD-03 line 178 should say step 29b (T-0210 amended); `firmware.bin` as a durable release asset (proposed) → see `lanes/qa/findings/T-0161.md`
 - from T-0169 (own lane, review): merged partly met; **T-0223 (priority 1)** holds an unmeasured wall to the starter and stops a dead wall-end switch from driving into the cap; T-0224 is one-sided arrival with the fourth column's id bound and `TRAY_RELEASE`'s refusal order; `[verified]` tags on Klipper source should carry a URL → see `sync/runs/R-20261209-2207-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0373: `homing_speed` 40 for X stands. → see `lanes/mech/findings/T-0373.md`
 - from T-0349: ICD-03 section 3 (c) no longer says that every shutdown switches the pump off: with only the USB cable out it keeps running. → see `lanes/app/findings/T-0349.md`
 - from T-0353: `service moonraker` runs on changes to `machine.cfg`, `install.sh` and the pinned versions, about 25 minutes. → see `lanes/app/findings/T-0353.md`
+- from T-0358: nothing now. → see `lanes/mech/findings/T-0358.md`
