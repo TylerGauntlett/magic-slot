@@ -3,13 +3,13 @@ id: T-0374
 title: Settle the lift coupler's height over the motor's raised ring, and correct two lines of the carriage's assembly order
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0357]
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/section_check.py, lanes/mech/findings/T-0374.md]
-claimed_by:
+claimed_by: R-20261223-1455-worker-T-0374
 ---
 
 ## Goal
