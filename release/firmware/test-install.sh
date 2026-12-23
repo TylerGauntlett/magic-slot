@@ -260,7 +260,9 @@ else fail "firmware_restart in the state error now gives '$st': put ICD-03 secti
 echo "--- why: Klipper's own code after its main loop, and its log"
 sed -n 185,199p "$H/klipper/klippy/klippy.py"
 sed -n '/def _handle_disconnect/,/^$/p' "$H/klipper/klippy/webhooks.py"
-grep -n -A14 'Unhandled exception during post run' "$DATA/logs/klippy.log" | tail -16 || true
+grep -A60 'Unhandled exception during post run' "$DATA/logs/klippy.log" | sed '1,/^Start printer at/!d' | tail -50 || true
+grep -n -A12 'def arduino_reset\|def cheetah_reset\|def stk500v2_leave' "$H/klipper/klippy/serialhdl.py" || true
+grep -n -B2 -A22 'def _firmware_restart\|def firmware_restart\|def _restart_arduino\|def _restart_via_command' "$H/klipper/klippy/mcu.py" || true
 restarted sv_restart
 [ "$st" = ready ] && ok "a new Klipper process (as after power off and on) brings it back: ready" || fail "state $st after a new Klipper process"
 
