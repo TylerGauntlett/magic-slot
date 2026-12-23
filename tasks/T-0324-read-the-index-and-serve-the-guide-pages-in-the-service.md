@@ -3,7 +3,7 @@ id: T-0324
 title: Read the installed recognition index and serve the guide pages in the service, as ICD-06 section 5 says
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0295]
