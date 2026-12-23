@@ -3,13 +3,13 @@ id: T-0332
 title: Cut the joint frame in two so the top rail never hangs free, and give its rail snap legs that can bend
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0310]
 needs: none
 outputs: [cad/parts/bin_shell.py, demo/grow.json, docs/decisions/ADR-0027-wall-grows-by-columns.md, lanes/cad/findings/T-0332.md]
-claimed_by:
+claimed_by: R-20261223-0311-worker-T-0332
 ---
 
 ## Goal
