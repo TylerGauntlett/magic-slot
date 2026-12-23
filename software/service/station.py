@@ -54,7 +54,7 @@ class Station:
         self.camera, self.index, self.camera_settings, self.use_ocr = camera, index, camera_settings, use_ocr
         self.folder = Path(folder)
         self.cards = self.recog.CALIBRATION_CARDS                # five (T-0282): `calibrate` takes fewer, the service does not
-        self.db, self.level_offset = None, lambda: 0.0
+        self.db, self.level_offset = None, lambda db: 0.0      # `db`: the connection to read it from
         self._loaded: tuple | None = None                        # (file, calibration or None): read from the card once
 
     def attach(self, db, level_offset) -> None:
@@ -62,31 +62,34 @@ class Station:
 
     # ---- may it be used ----------------------------------------------------------------------------------------------
 
-    def settings(self) -> dict:
+    # `status` and what it calls take a `db`: a request's own connection, on its own thread (`api.py`); None: the machine's.
+
+    def settings(self, db=None) -> dict:
         """Everything a calibration depends on that can change without the picture showing it, as it stands now."""
         now = self.camera_settings()
-        return {**{k: float(now[k]) for k in CAMERA_KEYS}, LEVEL_KEY: float(self.level_offset())}
+        return {**{k: float(now[k]) for k in CAMERA_KEYS}, LEVEL_KEY: float(self.level_offset(db or self.db))}
 
-    def _row(self) -> dict | None:
-        cur = self.db.execute("SELECT file, sha256, settings, stale, ts FROM service_station_cal")
+    def _row(self, db=None) -> dict | None:
+        cur = (db or self.db).execute("SELECT file, sha256, settings, stale, ts FROM service_station_cal")
         row = cur.fetchone()
         return row and dict(zip([d[0] for d in cur.description], row))
 
     def _calibration(self, row: dict):
         """The row's file, or None when it is missing, damaged, or of a format this `recog` does not read."""
-        if self._loaded is None or self._loaded[0] != row["file"]:
+        loaded = self._loaded                                    # read once: another thread may put a newer one there
+        if loaded is None or loaded[0] != row["file"]:
             try:
                 path = self.folder / row["file"]
                 good = hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"]
                 cal = self.recog.StationCalibration.load(path) if good else None
             except (OSError, ValueError, KeyError):
                 cal = None
-            self._loaded = (row["file"], cal)
-        return self._loaded[1]
+            self._loaded = loaded = (row["file"], cal)
+        return loaded[1]
 
-    def status(self) -> dict:
+    def status(self, db=None) -> dict:
         """ICD-04 `CameraCalibration`: `calibrated`; `taken_at` when there is one; `why` and `changed` when not usable."""
-        row = self._row()
+        row = self._row(db)
         if row is None:
             return {"calibrated": False, "why": "not_taken"}
         out = {"calibrated": False, "taken_at": row["ts"]}
@@ -94,7 +97,7 @@ class Station:
             return {**out, "why": "unreadable"}
         if row["stale"]:
             return {**out, "why": row["stale"]}
-        then, now = json.loads(row["settings"]), self.settings()
+        then, now = json.loads(row["settings"]), self.settings(db)
         changed = [k for k in now if then.get(k) is None or abs(then[k] - now[k]) > 1e-6]
         if changed:
             return {**out, "why": "settings", "changed": changed}

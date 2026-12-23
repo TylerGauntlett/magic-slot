@@ -260,7 +260,7 @@ class WallUncounted(Exception):
 
 
 class Machine:
-    def __init__(self, twin, db=None, calibrate=None, station=None):
+    def __init__(self, twin, db=None, calibrate=None, station=None, announce=None):
         self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
         self.db = db or catalog.new_db(twin.pockets.values())
         self.db.executescript(SERVICE_DDL)
@@ -304,6 +304,8 @@ class Machine:
         self.touched: set[int] | None = None                     # the touches owed after an unasked opening: pockets done; None: none owed
         self.parked = False                                      # "Add a column" sent the person to the end cap: an opening is asked
         self._jobs, self._job_cycles = 0, 0                      # jobs running, one inside another; cycles the outermost has begun
+        if announce is not None:                                 # start-up moves for a minute or more and may stop in FAULT:
+            announce(self)                                       # `/status` and Stop now need the machine before it ends (T-0341)
         try:
             self._startup()
             self._close_stopped_reverify()                       # a re-verify the power cut stopped (T-0291)
@@ -1164,10 +1166,10 @@ class Machine:
 
     # ---- the camera's calibration (ICD-06 section 1a; ICD-04 `calibrate`, `what` `camera`; T-0295) --------------------
 
-    def _station_level_dz(self) -> float:
+    def _station_level_dz(self, db=None) -> float:
         """The travel height offset of the station's level, as last sent (ICD-05 3.11); 0, the drawing's, before any."""
-        row = self.db.execute("SELECT dz FROM service_level_cal WHERE level = ?",
-                              (wall.level_of(station_camera.POSITION),)).fetchone()
+        row = (db or self.db).execute("SELECT dz FROM service_level_cal WHERE level = ?",
+                                      (wall.level_of(station_camera.POSITION),)).fetchone()
         return row[0] if row else 0.0
 
     @passes_cancel_on
@@ -1270,18 +1272,19 @@ class Machine:
             return moved
         raise ValueError(f"no answer {choice!r}")
 
-    def wall_status(self) -> dict:
+    def wall_status(self, db=None) -> dict:
         """ICD-04 `/status` `wall`. `counted` is false as soon as the firmware reads no count (`_CC.wall_columns` 0: it
         restarted, T-0235), even before the next cycle makes the service forget its own; a read with no answer reports
-        the service's own. Changes nothing."""
+        the service's own. Changes nothing. `db`: a request's own connection (`api.py`); None: the machine's."""
+        db = db or self.db
         known = self.wall_known
         if known:
             try:
                 known = bool(self.twin.wall_columns)
             except motion.LinkError:
                 pass
-        out = wall.capacity(self.db, self.wall_travel, known)
-        out["ask_which"] = wall.ask_which(self.db)               # from the catalog: survives a restart (T-0226)
+        out = wall.capacity(db, self.wall_travel, known)
+        out["ask_which"] = wall.ask_which(db)               # from the catalog: survives a restart (T-0226)
         return out
 
     def tray_opened(self, pocket: int) -> None:
