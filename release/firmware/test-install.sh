@@ -246,25 +246,47 @@ as_pi "mv $VARS $VARS.damaged"; restarted pl_restart
 [ "$st" = ready ] && ok "the file moved aside, then POST /printer/restart: ready" || fail "state $st with the file moved aside, after /printer/restart"
 saved_is "nothing is stored then" '{}'
 
-echo "--- firmware_restart in the state error, which ICD-03 section 3 c told the service to send"
-damage; as_pi "mv $VARS $VARS.damaged"
-starts0="$(starts)"
-code="$(curl -sS -m 30 -o /tmp/reply.json -w '%{http_code}' -X POST "$API/printer/firmware_restart" || true)"
-echo "firmware_restart: HTTP $code $(head -c 200 /tmp/reply.json)"
+# With no serial port at the board's path (the board unplugged or without power, and this container always),
+# firmware_restart fails inside Klipper before it closes Moonraker's connection, so Moonraker waits for ever on the old
+# one. This is about the port, not the damaged file: the same request with a port there is the second case.
+PORT="$(sed -n 's/^serial: *//p' "$DATA/config/mcu-skr-mini-e3-v3.cfg" | head -1)"
 again() { [ "$(starts)" -gt "$starts0" ]; }
-wait_for 30 again || true; sleep 5
-n="$(($(starts) - starts0))"; st="$(state || echo 'no answer')"
-echo "Klipper started $n time(s) since; Moonraker's answer to printer/info in 10 s: $st"
-if [ "$n" -ge 1 ] && [ "$st" = "no answer" ]; then ok "KNOWN (ICD-03 section 3 c): Klipper restarts, and Moonraker answers nothing from then on"
-else fail "firmware_restart in the state error now gives '$st': put ICD-03 section 3 c right"; fi
-echo "--- why: Klipper's own code after its main loop, and its log"
-sed -n 185,199p "$H/klipper/klippy/klippy.py"
-sed -n '/def _handle_disconnect/,/^$/p' "$H/klipper/klippy/webhooks.py"
-grep -A60 'Unhandled exception during post run' "$DATA/logs/klippy.log" | sed '1,/^Start printer at/!d' | tail -50 || true
-grep -n -A12 'def arduino_reset\|def cheetah_reset\|def stk500v2_leave' "$H/klipper/klippy/serialhdl.py" || true
-grep -n -B2 -A22 'def _firmware_restart\|def firmware_restart\|def _restart_arduino\|def _restart_via_command' "$H/klipper/klippy/mcu.py" || true
+fw_restart_in_error() {  # sets n (Klipper starts since) and st (Moonraker's answer, or "no answer")
+  damage; as_pi "mv $VARS $VARS.damaged"; starts0="$(starts)"
+  code="$(curl -sS -m 30 -o /tmp/reply.json -w '%{http_code}' -X POST "$API/printer/firmware_restart" || true)"
+  wait_for 30 again || true; sleep 5
+  n="$(($(starts) - starts0))"; st="$(state || echo 'no answer')"
+  echo "firmware_restart: HTTP $code; Klipper started $n time(s) since; printer/info in 10 s: $st"
+}
+echo "--- firmware_restart in the state error, no serial port at $PORT"
+[ -e "$PORT" ] && fail "$PORT exists: this case needs it missing"
+fw_restart_in_error
+if [ "$n" -ge 1 ] && [ "$st" = "no answer" ]; then ok "known (ICD-03 section 3 c): Klipper restarts, Moonraker answers nothing from then on"
+else fail "Moonraker now answers '$st': put ICD-03 section 3 c right"; fi
+grep 'could not open port' "$DATA/logs/klippy.log" | tail -1 || true
 restarted sv_restart
 [ "$st" = ready ] && ok "a new Klipper process (as after power off and on) brings it back: ready" || fail "state $st after a new Klipper process"
+echo "--- the same with a serial port there"
+# A pseudo-terminal has no DTR line, which Klipper's reset needs, so borrow one of the runner's own ports if it has one.
+tty="$(python3 - <<'EOF' || true
+import fcntl, glob, os, struct, sys, termios
+for p in sorted(glob.glob("/dev/ttyAMA*") + glob.glob("/dev/ttyS*")):
+    try:
+        fd = os.open(p, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        fcntl.ioctl(fd, termios.TIOCMBIS, struct.pack("I", termios.TIOCM_DTR))
+        termios.tcgetattr(fd)
+        print(p); break
+    except OSError as e:
+        print(p, e, file=sys.stderr)
+EOF
+)"
+if [ -n "$tty" ]; then
+  mkdir -p "$(dirname "$PORT")"; ln -s "$tty" "$PORT"; chmod a+rw "$tty"
+  fw_restart_in_error
+  [ "$st" = ready ] && ok "with a port there ($tty): Klipper restarts and Moonraker answers, ready" || fail "with a port there ($tty): '$st'"
+  grep -A45 'Unhandled exception during post run' "$DATA/logs/klippy.log" | tail -46 | grep 'Error\|Exception' || true
+  rm -f "$PORT"; restarted sv_restart
+else echo "not shown: this runner has no serial port with a DTR line"; fi
 
 echo "--- control: firmware_restart in the state shutdown"
 curl -fsS -m 10 -X POST "$API/printer/emergency_stop" > /dev/null
