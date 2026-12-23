@@ -3,7 +3,7 @@ id: T-0338
 title: Draw the lift plate as bought and the root block's lip that meets it
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0318]
