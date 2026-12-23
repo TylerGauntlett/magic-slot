@@ -3,13 +3,13 @@ id: T-0323
 title: Send the calibration again from the service's record when the firmware has lost it, and let a full run send every level
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/calibration.py, software/service/pickplace.py, docs/interfaces/ICD-03-motion.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0323.md]
-claimed_by:
+claimed_by: R-20261223-0038-worker-T-0323
 ---
 
 ## Goal
