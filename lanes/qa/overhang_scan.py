@@ -63,7 +63,7 @@ NOTES = {
                  "bare but bears on the lift plate: file it flat",
     "bin_shell_io": "the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit",
     "bin_tower_top": "the inner corner of the top rail's socket, outside its gusset, over the open well",
-    "cart_bridge": "the shelf and the tongue, as its own print note says",
+    "cart_bridge": "the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem",
     "mast_cap": "the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot "
                 "with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare",
     "pick_head": "the thin flange between the walls, 9 mm up",
