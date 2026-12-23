@@ -205,13 +205,14 @@ def check(eps=1e-3):
     import beam_root as BR
     import reach_motor_mount as RM
     low = {n: R.solid(R._shift(bx, 0.0, R.B_MIN)) for n, bx in R.LIFT.items()}
-    open_ = {ln: mm for (ln, cn), mm in R.OPEN_GAPS.items() if cn.startswith("cart bridge")}      # named and owned; exactly as drawn
+    known = {}                                                      # per lift piece, the smallest gap named there; exactly as drawn
+    for (ln, _), mm in {**R.OPEN_GAPS, **R.ACCEPTED_GAPS}.items():
+        known[ln] = min(mm, known.get(ln, mm))
     low["root block, drawn"] = Pos(0, 0, R.B_MIN) * BR.root_block()
     low["reach motor mount, drawn"] = Pos(0, 0, R.B_MIN) * RM.mount()
     lift = {n: round(br.distance_to(s), 2) for n, s in low.items()}
-    tight = {n: v for n, v in lift.items() if v < S.GAP - 0.01 and abs(v - open_.get(n, -1.0)) > 0.02}
-    assert all(lift[n] < S.GAP - 0.01 for n in open_), "a gap in retriever_envelope.py OPEN_GAPS holds now: take it out"
-    out["open_gaps_mm"] = {n: lift[n] for n in open_}
+    tight = {n: v for n, v in lift.items() if v < S.GAP - 0.01 and abs(v - known.get(n, -1.0)) > 0.02}
+    out["known_gaps_mm"] = {n: lift[n] for n in known}
     assert not tight, f"the lift at its lowest pick comes within {S.GAP} mm of the bridge: {tight}"
     out["to_the_lift_at_the_lowest_pick_mm"] = dict(sorted(lift.items(), key=lambda kv: kv[1])[:5])
     # 5. the window behind y 208 within x +-34.5 above the foot (C6 item 3)

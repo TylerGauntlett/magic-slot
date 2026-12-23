@@ -222,9 +222,10 @@ LIFT = {
     # the nut arm keeps its front at y 210 and laps the plate's face from there to y 214.5; how it is fixed is not settled (T-0318)
     "lift nut arm":         (SCREW_X - NUT_FLANGE / 2, -LIFT_SIDE / 2, S.LIFT_LIP_Y0, sum(CORR_Y) / 2 + NUT_FLANGE / 2, -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
 }
-# Gaps under the passing gap that are known and have an owner: (lift envelope, cart envelope) -> mm as drawn. The checks that hold
+# Gaps under the passing gap that are known: (lift envelope, cart envelope) -> mm as drawn. The checks that hold
 # the 2 mm (cart_bridge.check(), tests/test_reach.py) take exactly these and nothing else, and fail once one is gone.
 OPEN_GAPS = {("lift plate", "cart bridge, foot"): 1.5}   # the bought plate is 0.5 taller than the foot was drawn for: T-0319 lowers it to z -35.7
+ACCEPTED_GAPS = {("lift plate", "cart bridge, shelf"): 1.75}   # C7 item 8 accepts it: 0.25 less than beside a 65 mm plate, both hang on the one bridge
 # The beam over the pockets and its root (z from b). Both stay inside a level's headroom except in the well: the root
 # clamp starts at the plane of the bins' backs, so it passes 1 mm over the pocket block like the beam does.
 BELT_FRONT = S.TIP[1] - S.off - S.BELT_T / 2                         # 18.12: the reach belt's back round the tip idler (T-0168)

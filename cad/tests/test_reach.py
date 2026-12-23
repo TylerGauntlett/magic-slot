@@ -119,8 +119,8 @@ def too_near(cart=None):
 
 def test_the_bridge_keeps_the_passing_gap_to_the_lift_at_the_lowest_pick():
     """Touching is not enough where they pass: the bridge's pieces keep 2 mm to every lift envelope (C6 item 3, C7 item 3),
-    but for the gaps R.OPEN_GAPS names, which must be exactly as it says: T-0319 closes the last one and empties it."""
-    assert {(ln, cn): mm for ln, cn, mm in too_near()} == pytest.approx(R.OPEN_GAPS, abs=0.02)
+    but for the gaps R.OPEN_GAPS (T-0319 closes its one and empties it) and R.ACCEPTED_GAPS name, exactly as they say."""
+    assert {(ln, cn): mm for ln, cn, mm in too_near()} == pytest.approx({**R.OPEN_GAPS, **R.ACCEPTED_GAPS}, abs=0.02)
 
 
 def test_the_check_finds_the_old_cart_plate():
