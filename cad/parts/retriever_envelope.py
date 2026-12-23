@@ -435,6 +435,8 @@ _AT_HOME = 0.2                               # the lift motor to the tower's out
 END_FLOORS = {"lift motor": _AT_HOME, "cart bridge, shelf": _AT_HOME, "cart bridge, rib": _AT_HOME,
               "track motor": 0.0,            # its flange ends level with its mount, over the same stop face; 4f holds STOP_CLEAR to the cap's wall
               "track motor mount": 0.0,      # it is what meets the cap base's stop face
+              "track wheels, rear": 1.3,     # to the X home stem's legs (T-0379): their box is 32.5 wide and goes to 3 mm past the well; the wheels' 31.95 and
+                                             # the stop post, which ends the cart 2.75 past it, leave 2.1 (section_check.py "a rear wheel clear of the legs")
               "wall-end web": 1.0, "wall-end web, head": 0.8,   # to the striker's leaf at the hard stop: WE_WEB_X1 and WE_HEAD_Z0 below (T-0305)
               "wall-end switch": 0.0, "wall-end lever": 0.0}   # they meet the striker's leaf: track_motor_mount.wall_end() works it out
 

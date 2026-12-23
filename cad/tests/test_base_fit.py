@@ -244,9 +244,10 @@ def test_the_drawn_stem_and_post_stand_in_the_room_mech_checked(layout, pieces):
 
 
 def test_the_demo_places_the_switch_and_its_wire_where_cad_draws_them():
-    case = X.hardware()["switch"].bounding_box()
-    at = _box(COMPONENTS["x-home-switch"])
-    assert (case.max.Z, case.min.Z, case.min.Y, case.max.Y) == pytest.approx((at[5], at[4], at[2], at[3]), abs=0.01)
+    c, case = COMPONENTS["x-home-switch"], X.hardware()["switch"].bounding_box()       # its x runs from the lugs' ends to the plunger's
+    assert c["rotation_deg"] == [0, 90, 0]                                             # hinge up, lever toward the cart
+    centre = (case.min.X + X.d2f.LUG[2] + X.d2f.HEIGHT / 2, (case.min.Y + case.max.Y) / 2, (case.min.Z + case.max.Z) / 2)
+    assert centre == pytest.approx(c["position_mm"], abs=0.01)
     doc = json.loads((ROOT / "demo" / "components.json").read_text())
     wire = next(e for part in doc.values() if isinstance(part, list) for e in part if isinstance(e, dict) and e.get("id") == "w-x-home")
     assert [tuple(p) for p in wire["points_mm"][-5:]] == X.WIRE_PATH[1:]
@@ -262,7 +263,7 @@ def test_the_cart_homes_against_the_drawn_switch_and_ends_on_the_drawn_post(piec
     ("XH_NIB_X", X.S.XH_NIB_X - 3.0, "past its trip before the nib"),                   # the nib 3 mm away from the cart: the lever is crushed
     ("XH_NIB_X", X.S.XH_NIB_X + 0.3, "may never trip"),
     ("XH_POST_X", X.S.XH_POST_X + 1.5, "before the cart has run on"),
-    ("XH_POST_X", X.S.XH_POST_X - 3.0, "hits the tower base before the post"),
+    ("XH_POST_X", X.S.XH_POST_X - 3.0, "with the cart on the post|before the post stops"),            # the wheels reach the legs, the lift motor the wall
 ])
 def test_the_check_bites(monkeypatch, name, value, says):
     monkeypatch.setattr(X.S, name, value)
