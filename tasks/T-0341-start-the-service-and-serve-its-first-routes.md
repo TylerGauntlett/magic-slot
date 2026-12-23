@@ -3,13 +3,13 @@ id: T-0341
 title: Give the service a program that starts it and an HTTP server with its first routes, status and the guide pages
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0324]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-06-vision.md, lanes/app/findings/T-0341.md]
-claimed_by:
+claimed_by: R-20261223-0506-worker-T-0341
 ---
 
 ## Goal
