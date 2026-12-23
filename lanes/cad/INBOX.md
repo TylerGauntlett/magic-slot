@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0183: (own lane, merged) the PETG floor patch of bin 1 over the parked track motor is not drawn (T-0190 amended); the finding's "143 instances of 75 parts" is 141 of 73 after main was merged in, and "seven parts match exactly" is six plus the sensor's centre → see `lanes/cad/findings/T-0183.md`
 - from T-0189: draw the track motor at Y_bin 203.62 from ICD-01 section 6; `_rack.py` should read `S.TM_Y` (T-0190 amended, now ready) → see `lanes/mech/findings/T-0189.md`
 - from T-0194: clamp points within 30 mm either side of any lever connector on the cart or lift carriage, outside the chains; the regulator's clip is 90 × 54.5 mm flat, 17.5 mm tall (proposed) → see `lanes/elec/findings/T-0194.md`
 - from T-0198: draw the lift's stop tab on two vertical slots, from the ceiling plane (z 200) down 1.5 mm and never higher; pick the lid's thickness against ICD-01 section 5's lid row, not ADR-0018's table (5 mm carries about 0.5 kg, 2 kg needs 8 mm; review's sweep of the load's place gives 0.49 / 0.93 / 1.53 / 2.28 kg for 5 to 8 mm, about 3 % under the finding's middle-load figures); `cover_check.py` and `test_covers.py` should apply the lift's budget; ADR-0018 Amendment 1's 2 kg follows whatever is picked (T-0188 amended) → see `lanes/mech/findings/T-0198.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0320: the M5 washer is 0.9 to 1.1 mm thick, so the mast's M5 × 20 goes only 3.95 to 4.15 mm past the column's face, against the 4 to 6 `cart_bridge.py` wants. → see `lanes/bom/findings/T-0320.md`
 - from T-0336: T-0319 can draw the bridge from the table above; → see `lanes/mech/findings/T-0336.md`
 - from T-0327: T-0309 also decides whether the rail can be lowered with the wires on: today the posts would pinch them. → see `lanes/docs/findings/T-0327.md`
+- from T-0337: a new printed piece in `cad/manifest.lock.json` now turns the `bom` workflow red until it is in `ADDON_PRINTED`, `STARTER_PRINTED` or `PRINTED_LEFT_OUT`; → see `lanes/bom/findings/T-0337.md`

@@ -1623,3 +1623,14 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1599** | How the strut is held to the post (T-0332) | Two M2 × 5 screws on top, undone when a column is added | A joint that only drops in (no tool, but the cup can shift about 0.2 mm) | Reprint two small pieces per frame |
 | **C-1600** | Screw heads on the lids' level (T-0332) | Stand 2 mm proud on top of the machine | Sunk flush, with a thinner or thicker joint | Same reprint |
 | **C-1601** | How firmly the rail snaps in (T-0332) | Gentle legs that will not crack; a barb 0.4 mm deep | A stiffer, deeper snap that may break at first use, or a screw into the rail | Reprint `bin_frame` |
+| **C-1602** | How a moved tray is told from two cards (T-0339) | Touch the source, only when the first reading is off | Touch every tray empty after each seating (one more trip each time, and it would also reveal a card left on the tray only if the tray moved less than half a card), or trust the first reading blindly | One function, `_settle_seat` |
+| **C-1603** | One card left on, or quietly taken from, a tray that was put back (T-0339) | Accepted without a word | Mark the tray, which would also mark most trays that merely moved | One number, `SEAT_MM` |
+| **C-1604** | How far off a first touch may be (T-0339) | 0.55 mm: TH-Y3's 0.5 and 0.05 for scatter | 0.5 mm (more false doubts), or 0.6 (two cards left would often pass) | One number and one ICD sentence, held equal by a test |
+| **C-1605** | The tray's floor after a seating (T-0339) | The calibrated floor stays; only the stored height is taken anew | Move the floor to each new seat, which would let errors add up | A few lines |
+| **C-1606** | A damaged file that stops Klipper (T-0340) | Describe the repair by hand now, propose the automatic one | Change `install.sh` in this task, outside its outputs and where T-0213 works | The proposed fw task |
+| **C-1607** | The silent Moonraker with no board connected (T-0340) | Held in CI as known behaviour, so an upgrade that changes it turns the job red | Only report it | Delete one case |
+| **C-1608** | Borrowing the CI runner's own serial port to show the case with a port (T-0340) | Used when there is one; the job says "not shown" when there is none | A stand-in driver, or leave it to the bench | Delete one case |
+| **C-1609** | The M3 tap (T-0337) | A line marked "if not owned", two for $10.70 because it is sold in pairs | Assume Tyler has one, as the guide does for the M2 tap | Strike one line |
+| **C-1610** | The 2.5 mm bit and the 3 mm key (T-0337) | Taken as owned, named on the order page | A $1.89 line for the bit | One row |
+| **C-1611** | The dropped M3 × 12 (T-0337) | Retire F-013; the M5 screw gets a new ID | Reuse F-013 for the M5 screw | A text edit |
+| **C-1612** | The guide's stale 3.2 mm drill row (T-0337) | Leave it out of the order page and say why | Keep listing a tool nobody needs until the guide is edited | One list entry |

@@ -606,9 +606,23 @@ The earlier touch has to survive a restart, so it is stored here.
 - `height_mm` is the height above **that pocket's own floor** at which an empty cup's contact switch would close
   now: the last touch, lowered by one card when the service picks from the pocket and raised by one when it places.
 - No row means there is nothing to compare with. For a catalogued pocket the service then falls back, once, to
-  count × 0.305 mm; for the feed tray it accepts whatever the first touch reads.
+  count × 0.305 mm above the floor kept (3.11); for the feed tray it accepts whatever the first touch reads.
+- **A tray's first touch after it was put back is its baseline** (T-0339). A tray's floor may move by up to 0.5 mm at each
+  seating `[assumed: lanes/qa/thresholds.md TH-Y3]`, more than a card. So where a catalogued tray (retrieved, reject)
+  has no row, a first touch within **0.55 mm** of the fallback is stored and raises no doubt (0.5 and 0.05 for the
+  touches' scatter `[judgment call, T-0339]`; two cards are 0.61 mm). Two rules keep a real error from passing as the seat:
+  - *A card set down* that reads more than TH-H1 off: the source is touched with an empty cup first. It lost only the one
+    card: the reading is the seat, or, past 0.55 mm, only the tray is doubted. It lost more: that many cards came, and
+    3.6 applies as for any double.
+  - *A card taken off*: only for a plain transfer of a catalogued card. A re-verify or a double being sorted out compares
+    as before.
+
+  What this cannot see: one card left on the tray, or taken from it, without the catalog being told (it is counted into the
+  baseline), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
+  second touch on, a tray is compared touch against touch, to TH-H1.
 - The row is written after every touch; set to the measured value for the destination inside the cycle's transaction
-  (3.3); and **deleted** when a tray is opened (the pile may have changed) or when a touch reads in the pocket mouth.
+  (3.3); and **deleted** when a tray is opened (the pile may have changed), when a calibration changes a tray's floor (the height
+  was measured from the old one), or when a touch reads in the pocket mouth.
 - It is working state, not a log: it cannot be rebuilt by replay, and losing it costs only the fallback above.
 - A pile on a tray sits 1.8 mm higher than in a storage pocket [assumed: CAD figure, `lanes/cad/findings/T-0065.md`,
   not measured]. That offset is a per-pocket calibration value for ICD-01/ICD-03; this table is already
@@ -705,7 +719,7 @@ partial calibration can build on it and the firmware's values are sent again if 
 | `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | As soon as the firmware accepts each `SET_LEVEL_OFFSET`, before the job goes on (T-0265): a job that stops or faults after it leaves the row equal to what the firmware holds. A full job sends and writes every level, changed or not (T-0323). Taken from the firmware when this table has no row for a level it holds | A partial job never lowers a level below it; compared and sent again as `dx`, `dy` are |
 | `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | By a full job, by the first, and by a partial job whose own pockets' `r` is more than 0.18 mm from it (`calibration.KEEP_R_MM`: the cup was changed); any other partial job leaves the row as it is (T-0323) | Every other partial job places its pockets with it |
 
-- **The floor kept** (`floor_z`, and the floor table from it) for a storage or scratch pocket the job touched, from
+- **The floor kept** (`floor_z`, and the floor table from it) for a storage or scratch pocket or a tray the job touched, from
   the land beside it (`top_z`, row c) and one touch at its drawn centre (row e). One rule, `Machine.floor_from`
   (T-0265), held by `test_the_floor_a_calibration_keeps_is_the_rule_icd05_states`:
   1. The pocket is empty in the catalog and the touch lies no more than TH-H1 (0.15 mm `[assumed: lanes/qa/thresholds.md
@@ -727,8 +741,13 @@ partial calibration can build on it and the firmware's values are sent again if 
 
   Rules 1 and 3 set `floor_top_z` to this job's land.
 
-  Once a pocket holds cards its check is touch against touch (3.8) anyway. Trays are not kept: their baseline is
-  re-taken at every seating (3.8).
+  Once a pocket holds cards its check is touch against touch (3.8) anyway.
+
+  **Trays** (T-0339): the same rule, with a drawn depth of 36.0 mm (37.8 less the tray's 1.8 mm rise `[assumed: CAD
+  figure, lanes/cad/findings/T-0065.md]`), and in rule 1 a touch more than 0.55 mm below the land less that depth is not
+  taken either: it is the bay under a tray left open. The feed pile is not in the catalog, so rule 1 always counts the feed
+  tray as empty and its upper bound alone keeps cards on it from being taken for its floor. This floor is what a tray's
+  first touch after a seating is compared with (3.8); a seating does not change it.
 - Positions, not bins, as in 3.10: when a middle column is taken and the catalog shifts its cards (`column_shift`),
   these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (open, below).
 
