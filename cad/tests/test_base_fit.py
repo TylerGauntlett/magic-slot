@@ -16,6 +16,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "parts"))
+import _xhome as X  # noqa: E402
 import bin_shell as B  # noqa: E402
 
 LAYOUT = ROOT / "lanes" / "mech" / "base_layout.py"
@@ -133,7 +134,8 @@ def test_nothing_is_added_in_the_joint_reserve_or_the_trough():
             assert b.max.Y <= B.TROUGH_Y0 + 1e-6, f"{which}: a seat stands in the trough"
     add, _ = B.base_fit("tower")
     assert all(a.bounding_box().max.X <= B.TOWER - B.SHELL - B.FIT_RESERVE + 1e-6 for a in add)
-    assert all(a.bounding_box().max.Y <= B.TROUGH_Y0 for a in add)
+    behind = [a for a in add if a.bounding_box().max.Y > B.TROUGH_Y0]              # only what the cart meets on purpose (T-0379)
+    assert len(behind) == 2 and sum(map(B._vol, behind)) == pytest.approx(B._vol(X.stem()) + B._vol(X.post()), abs=1e-3)
 
 
 def test_a_deck_lies_on_its_wall_and_posts_and_its_screws_are_free(layout, pieces, decks):
@@ -217,3 +219,58 @@ def test_the_jack_grommet_knockout_and_x_home_groove_are_in_the_tower_base(piece
     assert B._vol(t & B.box(c0, c1, 0.0, ys + 1.5, B.SHELL + 0.01, B.BASE_H)) == pytest.approx(
         B._vol(B.build_base(B.TOWER, end="tower") & B.box(c0, c1, 0.0, ys + 1.5, B.SHELL + 0.01, B.BASE_H)), abs=1e-3), \
         "something stands over the groove that the plain tower base does not have"
+
+
+# --- the X home switch's stem and the stop post (T-0379; sized by mech, T-0373) ---------------------------------------
+def test_the_drawn_stem_and_post_stand_in_the_room_mech_checked(layout, pieces):
+    """Drawn from section_check.py's XH_* names; all of it inside base_layout.py's boxes but for the 45 degree undersides and the fillets."""
+    S, put = X.S, B.Pos(-B.TOWER, 0, -B.BASE_H)
+    drawn = X.stem() + X.post()
+    assert X.POST_STEP == layout["POST_STEP"] and X.WEB_X0 == pytest.approx(layout["web_x"][0])
+    room = None
+    for n, bx in {**{k: v for k, v in layout["SEAT"].items() if "stem" in k}, **layout["POST"]}.items():
+        room = B.box(*bx) if room is None else room + B.box(*bx)
+    for bx in ((X.WEB_X0, X.LEG_X[0], S.XH_LEGS_Y[0][0], S.XH_LEGS_Y[1][1], X.HEAD_Z0 - 5.0, X.HEAD_Z0),         # behind the legs, under the head
+               (X.LEG_X[1], S.XH_NIB_X, *S.XH_WEB_Y, S.XH_NIB_Z[0] - 4.2, S.XH_NIB_Z[0]),                          # under the nib
+               (X.POST_STEP[0], S.XH_POST_X, *S.XH_POST_Y, X.POST_STEP[1], X.POST_STEP[1] + 4.0),
+               (X.LEG_X[0] - X.FILLET, X.LEG_X[1] + X.FILLET, S.XH_LEGS_Y[0][0], S.XH_LEGS_Y[1][1], S.FLOOR_Z, S.FLOOR_Z + X.FILLET)):
+        room += B.box(*bx)
+    above = drawn & B.box(-200, 100, 0, 250, S.FLOOR_Z, 50)
+    assert B._vol(above - room) < 1e-2
+    assert B._vol(above - put * pieces["tower"]) < 1e-2, "the tower base does not hold all of it"
+    for y in S.XH_LEGS_Y:                                                              # each leg is mech's section where it bends
+        cut = X.stem() & B.box(-90, -60, *y, -45.0, -44.0)
+        assert B._vol(cut) == pytest.approx(S.XH_LEG_T * S.XH_LEG_W, rel=1e-6)
+
+
+def test_the_demo_places_the_switch_and_its_wire_where_cad_draws_them():
+    case = X.hardware()["switch"].bounding_box()
+    at = _box(COMPONENTS["x-home-switch"])
+    assert (case.max.Z, case.min.Z, case.min.Y, case.max.Y) == pytest.approx((at[5], at[4], at[2], at[3]), abs=0.01)
+    doc = json.loads((ROOT / "demo" / "components.json").read_text())
+    wire = next(e for part in doc.values() if isinstance(part, list) for e in part if isinstance(e, dict) and e.get("id") == "w-x-home")
+    assert [tuple(p) for p in wire["points_mm"][-5:]] == X.WIRE_PATH[1:]
+
+
+def test_the_cart_homes_against_the_drawn_switch_and_ends_on_the_drawn_post(pieces):
+    out = X.check(pieces["tower"])
+    assert out["lever_past_its_trip_at_the_nib_mm"] == pytest.approx(B.P.CARD_THICKNESS_MM, abs=1e-3)       # the gauge is a Magic card
+    assert out["trip_to_the_stop_post_least_mm"] == pytest.approx(X.S.xh_room, abs=0.01)                      # drawn as mech worked it out
+
+
+@pytest.mark.parametrize("name, value, says", [
+    ("XH_NIB_X", X.S.XH_NIB_X - 3.0, "past its trip before the nib"),                   # the nib 3 mm away from the cart: the lever is crushed
+    ("XH_NIB_X", X.S.XH_NIB_X + 0.3, "may never trip"),
+    ("XH_POST_X", X.S.XH_POST_X + 1.5, "before the cart has run on"),
+    ("XH_POST_X", X.S.XH_POST_X - 3.0, "hits the tower base before the post"),
+])
+def test_the_check_bites(monkeypatch, name, value, says):
+    monkeypatch.setattr(X.S, name, value)
+    with pytest.raises(AssertionError, match=says):
+        X.check()
+
+
+def test_the_check_fails_when_a_driver_cannot_reach_the_lower_screw(monkeypatch):
+    monkeypatch.setattr(X, "POST_TOP", -2.0)
+    with pytest.raises(AssertionError, match="no way for the driver"):
+        X.check()

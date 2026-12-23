@@ -1561,7 +1561,7 @@ GROMMET = (52.0, 25.0, 8.0, 6.0)   # tower base: y, z, width, height of the Pi c
 KNOCKOUT = (72.0, 25.0, 16.0, 0.6)  # tower base: y, z, diameter, skin left at the outer face (ADR-0019 decision 5); place [assumed]
 FUSE = (55.0, 95.0, 14.0, 30.0, 10.0, 2.0)   # tower frame x0, x1, y0, y1 between the cheeks, cheek height, cheek wall:
                               # Del City 78325 inline holder lying in a cradle [assumed size 40 x 16 x 12; ADR-0019 decision 1]
-XHOME = (3.0, 6.0, 2.0, _xhome.S.XH_Y)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
+XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
                               # (1 mm of floor left), from the front wall back to y 185.5, then across to the switch: a pair of
                               # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
 XHOME_SWITCH_X = -77.5        # bin x the groove runs across to, less 1.5: it ends at x -76, between the legs of the switch's stem and 0.2 mm
@@ -2678,6 +2678,8 @@ def verify():
     under = box(span[0], x_room, TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                    # the trough, less what holds the rail
     under -= box(span[0], x_room, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
     under -= box(span[0], x_room, _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
+    for fixed in (_xhome.stem(), _xhome.post()):                                              # and the X home switch's stem and the stop post,
+        under, well = under - fixed, well - fixed                                             # which the cart meets on purpose (_xhome.check())
     top_rail, track = top_rail_body(), track_rail_body()
     track_fit = track                                                           # less the leaves, which a rail lying over folds flat
     for c in range(nx):

@@ -490,6 +490,11 @@ def verify():
     bases = ("base", "base_pi", "base_board", "cap_base")   # the cap's base carries the rack's 22-tooth stub (T-0191)
     cap_pieces = ("cap_base", "cap", "cap_top", "cap_lid")   # ADR-0027's 82 mm cap (T-0191): checked like any piece, and in 4f to the hard stop
 
+    # The cart plate's left edge pushes the X home switch's stem and ends on the stop post, by design (T-0379): step 4i has both. What
+    # begins right of that edge follows it and can meet neither the nib, which leans ahead of it, nor the post.
+    import _xhome
+    x_home = {"stem": _xhome.stem(), "nib": _xhome.nib(), "post": _xhome.post()}
+
     # 1. Zero overlap, with and without a held card, everywhere; and the smallest clearance of each envelope.
     closest = {}                                  # envelope name -> (clearance, where, piece)
     seen = set()
@@ -507,6 +512,8 @@ def verify():
                 checked += 1
                 if name in MEETS_LEAF and piece == "cap_base":      # the leaf bends out of their way past the last column (4f)
                     s = s - B.striker_box(NX_BINS * B.W)
+                if piece == "tower_base" and where == CART_WHERE and bx[0] - X_HOME >= CART["cart plate"][0] - 1e-9:
+                    s = s - (x_home["stem"] if name == "cart plate" else x_home["nib"]) - x_home["post"]   # the plate's edge ends on them (4i)
                 if name == "track pinion" and piece in bases:
                     rest = body - mesh_band
                     assert B._common(rest, s) < eps, f"{name} hits {tag} outside the rack's teeth ({where})"
@@ -758,6 +765,9 @@ def verify():
         assert closest[h][0] >= GAP - ROUND, f"the {h} pass the bins by {closest[h][0]:.2f} mm"
     out["heads_under_the_bins_mm"] = {h: round(closest[h][0], 2) for h in heads}
 
+    # 4i. Homing X: the switch on its bending stem, its wires, and the stop post, the cart in the well and on the post (T-0379).
+    out["x_home"] = _xhome.check()
+
     # 5. The envelope CI locks is one solid and fits the printer's limit like any part.
     part = build_envelope()
     size = part.bounding_box().size
@@ -785,7 +795,7 @@ def _checked_once():
     for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION,
                  _HERE / "mast_cap.py", _HERE.parent / "bought" / "mr52zz.py", _HERE.parent / "bought" / "dowel.py",
                  _HERE.parent / "bought" / "vslot2020.py", _HERE / "beam_root.py", _HERE / "pick_head.py",
-                 _HERE / "track_motor_mount.py", _HERE / "_rack.py", _HERE / "cart_bridge.py", _HERE / "reach_motor_mount.py",
+                 _HERE / "track_motor_mount.py", _HERE / "_rack.py", _HERE / "_xhome.py", _HERE / "cart_bridge.py", _HERE / "reach_motor_mount.py",
                  *[_HERE.parent / "bought" / f"{m}.py" for m in ("mgn7", "f623zz", "gt2_16t", "nema11", "nema17", "nema17_39", "khk_ss1_20a")]):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-retriever-{digest.hexdigest()[:20]}.verified"
