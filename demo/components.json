@@ -405,9 +405,9 @@
     "w-x-home"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0071",
-   "note": "Fixed in the tower's base behind the rail, where the cart's rear wheels meet it in the well. Moved by T-0110 off cad's track motor placeholder.",
+   "source": "lanes/mech/findings/T-0373.md",
+   "replaced_by": null,
+   "note": "On edge behind the track rail, hinge up, on a printed bending stem in the tower base (not drawn yet; lanes/mech/section_check.py block T-0373 sizes it): the cart plate's left edge presses the lever's tip in the well. A printed nib beside it takes the plate 0.3 mm after the trip.",
    "outside": false,
    "model": "d2f_01fl",
    "moved_by": {
@@ -2860,14 +2860,19 @@
      -68
     ],
     [
-     -80,
+     -78,
      185.5,
      -68
     ],
     [
-     -77.5,
-     186,
-     -24
+     -78,
+     185.5,
+     -10
+    ],
+    [
+     -79,
+     181.1,
+     0
     ]
    ],
    "closed": false,
@@ -2881,7 +2886,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "Along the floor wire lane and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch, under everything the cart sweeps (T-0183)."
+   "note": "Along the floor wire lane and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch's stem, under everything the cart sweeps (T-0183), and up behind the stem to the lugs (T-0373)."
   },
   {
    "id": "w-trays",
