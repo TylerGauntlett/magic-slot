@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0102 (own lane, review): merged partly met; 22 lines unpriced, three prices dated 2026-12-05, S-020 and S-024 not re-read → T-0204, T-0205
-- from T-0143 (review): IDs renumbered at merge, S-056 to S-059; no microSD row (T-0204)
-- from T-0119 (review): an unknown `required` value counts in no total without a warning (T-0204); `order-01-bench.md` line 35 is stale (T-0120)
 - from T-0114: S-019 at `human/bench/B-002-pick-rig.md:252` has no row (T-0204)
 - from T-0115: the guide assumes rails bought cut to length and names tools, glue and an 800 mm rail with no row (T-0205) → see `lanes/docs/findings/T-0115.md`
 - from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0338: no change beyond T-0318's: 2 × M4 × 10 button heads and 2 × M4 nuts are now drawn, and T-0337 (#430) has since given them register rows → see `lanes/cad/findings/T-0338.md`
 - from T-0344: the owned list may name a stiff board about 300 mm long and a scale that reads to 5 kg (it says "kitchen scale reading 1 g"); → see `lanes/qa/findings/T-0344.md`
 - from T-0319: the bridge is 113.1 cm³ (the PETG line says 111.1). → see `lanes/cad/findings/T-0319.md`
+- from T-0357: one printed piece fewer once drawn, the root block 11 cm³ larger. → see `lanes/mech/findings/T-0357.md`
+- from T-0289: S-077's text: 13.00 m at three columns (was 12.90 or 12.75), 3.40 m an add-on, 16.40 m at four; → see `lanes/elec/findings/T-0289.md`
+- from T-0292: the order page's tool list is regenerated: a Phillips screwdriver and 7, 8 and 10 mm spanners are new, `TOOLS_OWNED` and `TOOLS_DROPPED` are empty. → see `lanes/docs/findings/T-0292.md`

@@ -4,7 +4,7 @@ title: Run the install script inside the pinned Pi OS image and close the defect
 lane: fw
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none

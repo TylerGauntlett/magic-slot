@@ -65,3 +65,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0097: the architecture states a parts figure of about $710 for the first build, over this report's $600 line; decision 3 and 'about $380' are stale; `order-02` still lists 3 of S-026 (T-0102, T-0120) → see `lanes/sys/findings/T-0097.md`
 - from T-0144: four M3 × 8 thread-forming screws; the frame about 115 g of PLA: amended into T-0143 → see `lanes/cad/findings/T-0144.md`
 - from T-0168: the reach's bought parts are drawn and none has a row; pins are one 3 × 10 and two 3 × 16, belt about 500 mm open, rail screws M2 × 5, plus three M3 flat screws and two M3 plate bolts (T-0102 amended) → see `lanes/cad/findings/T-0168.md`
+- from T-0102 (own lane, review): merged partly met; 22 lines unpriced, three prices dated 2026-12-05, S-020 and S-024 not re-read → T-0204, T-0205
+- from T-0143 (review): IDs renumbered at merge, S-056 to S-059; no microSD row (T-0204)
+- from T-0119 (review): an unknown `required` value counts in no total without a warning (T-0204); `order-01-bench.md` line 35 is stale (T-0120)

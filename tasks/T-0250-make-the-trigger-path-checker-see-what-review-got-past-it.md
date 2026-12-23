@@ -46,3 +46,5 @@ Created by R-20261210-2205-synth (2026-12-10).
 
 - [ ] From T-0173 (#448): `board` fails when a workflow with a `pull_request` trigger is not named in "Checks that must be green"
       (`meta/PROTOCOL.md`); a test shows it. The finding's required-check table starts from that section.
+
+Amended by R-20261223-1241-synthesizer (2026-12-23): `bookkeep.py since` and `human-input --diff` also fail on a shallow clone (the previous synthesizer's merge is outside it, so `since` falls back to the run's own claim commit and says "no human input"). Make them deepen the clone or stop with a message; a wrong "none" must not be possible.

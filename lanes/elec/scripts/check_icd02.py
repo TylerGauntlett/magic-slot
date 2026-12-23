@@ -29,12 +29,7 @@ NUM = r"([\d,]+(?:\.\d+)?)"
 
 # A figure ICD-02 is known to have wrong, and the task that corrects it. The check prints it and passes; once the figure
 # is right it FAILS until the name is taken out of here, so an exemption cannot outlive its reason.
-PENDING = {
-    "camera cable used, section 3": "T-0289",
-    "camera cable used, section 7": "T-0289",
-    "camera cable used, W17": "T-0289",
-}
-
+PENDING = {}
 
 def section(text, name):
     """The text of `### <name>. ...` up to the next heading of its level or above."""
@@ -144,18 +139,42 @@ def self_test(text, todo):
     return tried
 
 
+def self_test_channels(text):
+    """Shrink every channel ICD-02 states by 0.1 mm, change its wire count, then give each route a wire more than cad's width
+    takes: each must be named. Returns how many were tried."""
+    tried = 0
+    for name, (n, wide, deep) in CR.stated_channels(text).items():
+        row = f"| **{name}** | {n} | {wide} × {deep} mm |"
+        assert text.count(row) == 1, row
+        for wrong in (f"| **{name}** | {n} | {CR.width_for(n) - 0.1:.1f} × {deep} mm |", f"| **{name}** | {n + 1} | {wide} × {deep} mm |",
+                      f"| **{name}** | {n} | {wide} × {deep - 0.5:.1f} mm |"):
+            if not any(p.startswith(name + ":") for p in CR.channel_problems(text.replace(row, wrong))):
+                raise SystemExit(f"check_icd02 --self-test: {row} changed to {wrong} went unnoticed")
+            tried += 1
+        need = CR.channels()
+        more = 4                               # wires: more than any width drawn or stated takes
+        need[name] = (more, CR.width_for(more), need[name][2])
+        if not any(p.startswith(f"{name}: {more} wires need") for p in CR.channel_problems(text, need)):
+            raise SystemExit(f"check_icd02 --self-test: {more} wires in {name} went unnoticed")
+        tried += 1
+    return tried
+
+
 def main(argv):
     text = ICD.read_text()
     todo = rules()
     problems, pending = compare(text, todo)
     for p in pending:
         print("pending: " + p)
+    problems += CR.channel_problems(text)      # section 6's channel table against the routes and cad's widths (T-0289)
     if problems:
         print("ICD-02 and elec's scripts differ:\n  " + "\n  ".join(problems))
         return 1
-    print(f"check_icd02: {len(todo) - len(pending)} statements of ICD-02 agree with cable_runs.py, pi_reach.py and cover_sensor.py")
+    print(f"check_icd02: {len(todo) - len(pending)} statements of ICD-02 agree with cable_runs.py, pi_reach.py and cover_sensor.py; "
+          f"{len(CR.stated_channels(text))} channels take their wires")
     if "--self-test" in argv:
         print(f"check_icd02 --self-test: {self_test(text, todo)} figures changed one at a time, every one caught")
+        print(f"check_icd02 --self-test: {self_test_channels(text)} changes to the cover loop's channels, every one caught")
     return 0
 
 

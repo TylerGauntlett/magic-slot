@@ -46,3 +46,11 @@ table and steps 11.4 to 12.2 describe a piece that no longer exists.
 - [ ] The steps say when each strut goes on (before or after the rail is lowered: choose, with the lid sensors' wires in mind, and give the reason
       in the finding), that it is screwed and not only laid in, and why (loose, the cup moves up to about 0.2 mm: finding T-0332).
 - [ ] Every sentence in chapters 10 to 12 on the frame's "strut", "tabs", "tunnel" and "groove" is true of the two pieces as drawn.
+
+## Amendment (R-20261223-1316-reviewer, 2026-12-23)
+
+T-0289 (#450) is merged. ICD-02 section 6 ("Reed leads and their joints", "Order at a joint frame") is the source for the soldering steps.
+
+- [ ] Lid sensors' leads are cut to 60 mm and their joints wrapped in two turns of polyimide tape, back sensors' to 40 mm and sleeved. A Check has the
+      reader lay a straight edge over the channel: a taped joint that stands out would sit in the beam's way under the strut.
+- Chapter 10's `OPEN` can drop "ICD-02 still says 60 mm for every reed".

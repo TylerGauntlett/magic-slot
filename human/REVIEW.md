@@ -1,57 +1,52 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-22 about 11:30 UTC, R-20261222-1112-synthesizer (seven merges by the reviewer since this morning's update, folded in here).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-23 about 13:30 UTC, R-20261223-1241-synthesizer (48 merges by the reviewer since yesterday's update, folded in here).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
 ## 0. For you now
 
-1. **Bench work you can do now, nothing to buy** (section 4): B-004 (measure real cards, about 10 minutes) and
-   B-005 (the shelf joint) are unchanged and can be done today. **Two prints are about to change, so the order
-   matters:** B-006 Part A's board base (`bin_base_board`, 11 to 19 hours `[assumed]` with hand-painted supports)
-   is being redrawn to print with no supports (T-0311, moved to the front of the CAD queue, C-1465): print the
-   plain `bin_base` now if you like, and the board base after T-0311 merges; this page will say so. B-003's
-   coupon is unchanged and still a fair print; a second small coupon for overhangs is being added to it
-   (T-0312). If you have already printed either, say so and the redraw keeps the faces your print tests. No
-   gate (G4, G5) and no lane report is waiting for you. You sent no input since the last update.
-2. **The parts lists: no line added, dropped or swapped, and every total is the same** (section 3): $1,306.95
-   for all needed lines, $1,454.51 for everything on the page before shipping and tax, the machine itself
-   $1,251.92 for 77 priced lines with 3 decided lines still unpriced. Queued, and it will change lines: the
-   screws for the cart bridge, the mount and the lift's stop (T-0285). **The design has not reached the point
-   you named** ("fully integration tested and plans finalized"): gate G2 is not met and most of the fourteen
-   order-point lines are open (section 3). This page will say at the top when all fourteen are met.
-3. **The demo now opens with the wall growing (T-0171, merged; C-1439 to C-1443). This is your O-5, shown.**
-   The 2 × 2 starter counts itself, a person pushes one 1 × 2 column on in six steps, the end cap goes back
-   one column further out, and the machine runs to it, counts three columns and touches the twelve new
-   pockets; a panel gives the count and the room before and after (1,700 cards, then 2,900 `[derived from
-   assumed: 100 cards a pocket]`). An automatic check moves the real drawn parts through every step, so the
-   page cannot show a part passing through another. One thing it found: the order of steps written in the
-   decision (ADR-0027 section 3) cannot be done with the parts as drawn, so the page shows an order that can
-   (C-1440); T-0310 settles which changes, the text or the parts. Left under O-5: "Adding a column" in the user
-   guide (T-0172).
-4. **The cover sensors are drawn and merged (T-0270; C-1430 to C-1438). This is the last piece of your O-1,
-   but for one holder.** All eight reed sensors and their magnets sit where the electrical check proves they
-   work, and the wire's channels are drawn in the lintels, the joint frame and the end pieces. Every bin, lid,
-   back cover, frame and end piece changed shape a little; the B-005 and B-006 prints did not. Not drawn yet:
-   the small printed holder for the two back sensors (T-0308), and the channels in the bases, which wait for
-   your B-006 result so your base prints stay a fair test (T-0309, C-1435). The demo page's size limit was kept
-   at 3 MB: the page was made smaller instead and weighs 2.44 MB (C-1437).
-5. **The camera's flat cable is a drawn part, end to end (T-0274, merged; C-1444 to C-1448).** The route
-   written earlier could not be built, so there is a new one (ADR-0013 Amendment 3): the cable turns forward
-   beside the camera, over the bay's floor, with two pressed folds. Whether the real cable takes a 4 mm bend
-   and the folds, and which way its contacts face, are `[assumed]` until bench test B-001; if the contacts
-   face the other way a curled route works with no new part.
-6. **There is now a table of every printed piece and whether it needs supports (T-0278, merged; C-1449 to
-   C-1453):** `lanes/qa/supports.md`, kept true by the automatic build. Most pieces print bare. It found four
-   pieces worth redrawing so they need none (the two bases with a deck, the joint wall's notch, the screen
-   frame: T-0311) and two drawing slips in pieces the bench tests print first (the photo stand's frame and the
-   pick head's mount: T-0312). Its three limits (a 60 mm bridge, a 6 mm one-sided overhang, the angle) are
-   `[assumed]`; B-006 and B-003's new coupon measure them.
-7. **Smaller merges.** The simulated machine and the real motion firmware now answer the move command the
-   same way in the two cases that differed (T-0279); the firmware still goes to the photo station's two
-   positions when asked for them as pockets, which T-0313 refuses. Calibrating the photo station now takes
-   five or more cards, not three, and refuses a set with an odd one out (T-0282; C-1457, C-1459). The automatic
-   CAD build has 35 minutes, not 25, and says why when it is cancelled (T-0307).
+1. **Bench work you can do now, nothing to buy** (section 4). **Yesterday's advice on B-006 is replaced:** both
+   of its Part A bases were redrawn (T-0311), so print the plain base and the board base **together, from the
+   same build of the files, with no supports**. A plain base printed before 2026-12-22 does not fit a board
+   base printed now; if you printed one, say so and it is reprinted or the test is adjusted. B-003 has two more
+   small prints (nine files; the seven old ones are unchanged, T-0312). B-004 (measure real cards, about 10
+   minutes) and B-005 (the shelf joint) are unchanged. No gate (G4, G5) and no lane report is waiting for you.
+   You sent no input since the last update.
+2. **The parts lists changed (section 3): twelve lines added, one dropped, one swapped; needed lines $1,340.71,
+   was $1,306.95; everything on the page $1,498.97, was $1,454.51**, before shipping and tax. All of it is the
+   screws, washers and nuts of the retriever's cart and lift as now drawn, a dearer lift nut ($9.95 for $6.95),
+   and an M3 tap only if you have none. **The design has not reached the point you named** ("fully integration
+   tested and plans finalized"): gate G2 is not met and most of the fourteen order-point lines are open
+   (section 3). This page will say at the top when all fourteen are met.
+3. **The retriever's cart and lift are settled to the parts that are bought, and drawn (ADR-0016 Amendment 3,
+   C7 items 7 to 9 and C8; T-0286, T-0318, T-0336, T-0319, T-0338, T-0290, T-0322, T-0357).** The bought wheel
+   plate is 3 mm thick on its own spacers with its wheels closer together than first read, so the printed
+   bridge now grips it by a stem and one M5 screw through a hole the plate already has: **you drill nothing on it**
+   (start with C-1498, C-1675). The lift's plate gets two M3 threads cut with a tap (S-082, a new line). The lift's nut is a plain brass one (Pololu 2688), because a
+   spring-loaded nut does not fit; its arm is one print with the block that carries the reach. The collision
+   check now lists no conflict at all. Still to draw: that arm on the block (T-0365). Two things rest on a
+   seller's drawing of the plate and are read on the bench before the bridge is printed (B-002 step 45).
+4. **A column is now added with one tool, a 1.5 mm hex key, and every column goes on the same way (your O-5;
+   ADR-0027 Amendments 3 and 4; T-0310, T-0332, T-0172).** The demo had shown that the written order could not
+   be done; the order is corrected, the joint frame became two prints so the fourth column does not open the
+   finished third, and the user manual has the chapters for adding and taking off a column. With the power
+   on, the motors hold the retriever for ten minutes only (T-0369 settles what happens after).
+5. **Every printed piece but one now prints with no supports (T-0311, T-0312):** `lanes/qa/supports.md`. The
+   two bases with a deck carry it as a flat plate on three screws. The one left is the mast's cap (one
+   support, 15 mm). The limits behind the table are `[assumed]` until B-006 and B-003's new ladders.
+6. **The catalog service is a program you could start (T-0341, T-0352, and eight more app merges).** It answers
+   over HTTP, runs intake, calibration and column jobs, pauses with the card held when a cover is lifted, puts
+   back a calibration the controller lost, and takes the camera's calibration from five or more cards. All of
+   it is on the simulated machine; nothing has run on a Pi. **One behaviour to know (C-1658): a few seconds
+   after you push the retrieved-cards tray back in, the machine moves by itself to look at it.** One limit
+   accepted on purpose (C-1603): a single card left on, or quietly taken from, a tray that was put back is not
+   noticed. Override either if you disagree.
+7. **Smaller merges.** The eight cover sensors are complete: the two back ones have a printed clip (T-0308),
+   and a cover is noticed at 15 mm of lift, not 14 (T-0283). The cart's wall-end switch is drawn and is set on
+   the bench with calipers (T-0305, T-0330). The top rail's tower end is backed by one small screw (T-0328).
+   The setup guide has its chapters 2 to 4, the assembly guide builds the top rail as drawn and places the
+   sensor clips (T-0162, T-0296, T-0327). Three older decisions say at the top what ADR-0027 replaced (T-0173).
 
 8. **Your four changes of 2026-12-05.** Your words, recorded by the human-assist session R-20261205-0135 after
    you looked at the demo:
@@ -68,10 +63,10 @@ Everything else is for you to look at when you like and override if you disagree
 
    | | What you asked | Where it stands |
    | --- | --- | --- |
-   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Drawn (T-0124) and in the demo.** The decision matches what was drawn and says **2 kg** may sit on top, not 5 (T-0153). **What may stand on top is 0.45 kg, not the 2 kg first written (T-0188; item 9).** **The sensor that tells the machine a cover is off is drawn: eight reed switches (chosen in T-0178, in the parts list since T-0232), their magnets and the wire's channels (T-0270, merged); it sees a lid lifted 14 mm, not 10.** Still to come: the printed holder for the two back sensors (T-0308). The lids are one column wide between joint frames (T-0251). **The demo shows each cover lifting away and going back (T-0152, merged)** |
+   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Drawn (T-0124) and in the demo.** The decision matches what was drawn and says **2 kg** may sit on top, not 5 (T-0153). **What may stand on top is 0.45 kg, not the 2 kg first written (T-0188; item 9).** **The sensor that tells the machine a cover is off is drawn: eight reed switches (chosen in T-0178, in the parts list since T-0232), their magnets and the wire's channels (T-0270, merged); it sees a lid lifted 15 mm (T-0283).** The two back sensors' printed clip is drawn (T-0308, merged). The lids are one column wide between joint frames (T-0251). **The demo shows each cover lifting away and going back (T-0152, merged)** |
    | O-2 | A screen on the machine showing the catalog | Decided (ADR-0025); what it shows is sketched (T-0076). Its wiring is settled (T-0142): it plugs into the Pi's display socket with a 457 mm flat cable and takes power from three header pins; the Pi's supply carries it (about 1.9 A of 3.0 A `[assumed]` loads). The Pi now has a place both cables reach, on a shelf in the first base (T-0089, merged). Its frame is drawn and merged (T-0144). **It is in the parts list now (T-0143): $54.95, with its cable, the converter and the screws, $110.51 in all.** **The demo shows it, with its Home page on the glass (T-0145, merged);** what the screen shows is in the app's API (T-0150, merged); its load is in bench test B-001 (T-0146, merged) |
-   | O-3 | The top rail must do something; the rails must visibly connect | **Drawn and in the demo (T-0147):** a roller on a cap at the mast's top rides the top rail; both rails sit in drop-in sockets. **The track rail is now drawn in per-column pieces (T-0187);** the frames the top rail's pieces sit on are drawn (T-0251, merged); **the top rail is drawn in pieces on those frames (T-0252, merged)** |
-   | O-4 | Every part as lifelike and functional as possible, at real size | **The seven switches and eight springs are real shapes that move with the machine (T-0133):** levers press, springs shorten. The reach's motor, ball rail, bearings and pulley are real shapes (T-0168). **Every drawn bought part now names its parts-list line (T-0134, merged): 21 of 55 bought parts are real shapes, the rest are still boxes of the right size.** **The lift's screw, coupler and nut and the track's pinion are real shapes now, and the micro-switch follows its datasheet (T-0151, merged): 26 of 56 bought parts are real shapes**. **The camera's flat cable is a drawn part (T-0274, merged)** |
+   | O-3 | The top rail must do something; the rails must visibly connect | **Drawn and in the demo (T-0147):** a roller on a cap at the mast's top rides the top rail; both rails sit in drop-in sockets. **The track rail is now drawn in per-column pieces (T-0187);** the frames the top rail's pieces sit on are drawn (T-0251, merged); **the top rail is drawn in pieces on those frames (T-0252, merged)**; the assembly guide builds it as drawn (T-0296, merged) |
+   | O-4 | Every part as lifelike and functional as possible, at real size | **The seven switches and eight springs are real shapes that move with the machine (T-0133):** levers press, springs shorten. The reach's motor, ball rail, bearings and pulley are real shapes (T-0168). **Every drawn bought part now names its parts-list line (T-0134, merged): 21 of 55 bought parts are real shapes, the rest are still boxes of the right size.** **The lift's screw, coupler and nut and the track's pinion are real shapes now, and the micro-switch follows its datasheet (T-0151, merged): 26 of 56 bought parts are real shapes**. **The camera's flat cable is a drawn part (T-0274, merged)**. **The lift's nut, the wheel plates, the cart bridge and the lift side are drawn as bought and as built (T-0322, T-0319, T-0338, merged)** |
 
    I read "no rendering software, no physics engine" (ADR-0017) as still standing, and "considering" and
    "potentially" as decided, since you answered "All 3" (C-140). Say so if either is wrong.
@@ -90,66 +85,65 @@ Everything else is for you to look at when you like and override if you disagree
    base; each column carries its own rail, extended by joining) and R16 (the machine detects the columns and uses
    them) added. **How the design meets it: ADR-0027 (calls C-275 to C-289) and its Amendment 1 (C-331 to C-338).** The track
    motor has a place that fits, and everything the starter must hold is shown to fit in its bases (T-0089, merged;
-   C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; **the track motor rides the cart on the rack (T-0190, merged)**; **the 82 mm end cap with the rack's last stub is drawn (T-0191, merged)**; **the whole assembly is drawn as a starter, an add-on column and the cap, held by a check (T-0251 to T-0253 and T-0192, merged)**; **the demo opens with a column joining and the machine counting it (T-0171, merged)**; the user guide's chapter is next (T-0172). **A column added mid-collection and a middle column taken off and put back both run end to end in simulation (T-0229, merged).** **The machine detects the columns and uses them in simulation: firmware (T-0169), service (T-0170), the whole suite at two, three and four columns (T-0177); the count now survives every kind of controller restart (T-0235); what stands in the starter's bases is drawn (T-0183).**
+   C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; **the track motor rides the cart on the rack (T-0190, merged)**; **the 82 mm end cap with the rack's last stub is drawn (T-0191, merged)**; **the whole assembly is drawn as a starter, an add-on column and the cap, held by a check (T-0251 to T-0253 and T-0192, merged)**; **the demo opens with a column joining and the machine counting it (T-0171, merged)**; **the order a column goes on is corrected and the joint frame is two prints, so every column goes on alike with one hex key (T-0310, T-0332, merged)**; **the user manual has the chapters (T-0172, merged)**. **A column added mid-collection and a middle column taken off and put back both run end to end in simulation (T-0229, merged).** **The machine detects the columns and uses them in simulation: firmware (T-0169), service (T-0170), the whole suite at two, three and four columns (T-0177); the count now survives every kind of controller restart (T-0235); what stands in the starter's bases is drawn (T-0183).**
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. Its last run built and published the page with all seven merges (run 51042684061 at commit b296e24, 2026-12-22 about 11:30 UTC). This run could not open the page (the session's network refuses the address).
+`main` by the `demo` workflow. Its last finished run built and published the page at commit 53c22e6 (run 51328680344, 2026-12-23 about 12:30 UTC), with every merge above but the last (T-0357, which changes no drawing); a run at the newest commit was still building when this was written. This run could not open the page (the session's network refuses the address).
 
-**What changes on the page with these merges:** it opens with the starter alone and a column being added
-(T-0171); the eight cover sensors, their magnets and the wire channels are on it (T-0270); the camera's cable
-is a part on its new route (T-0274). The page weighs 2.44 MB of its 3 MB limit.
+**What changes on the page with these merges:** the cart and the lift are the bought plates at their real size
+and place, with the redrawn bridge and the plain lift nut (T-0319, T-0338, T-0322); a column goes on in the
+corrected order, with the joint frame in two pieces (T-0310, T-0332); the back sensors sit in their clips
+(T-0308); the cart carries its wall-end switch (T-0305); the lift's home switch sits in the drawing's own seat
+(T-0338). The page is under its 3 MB limit.
 
 **Where the page is behind the design:**
 
-- The growing wall is shown from two columns to three, the wall that is drawn (C-1441); a four-column replay
-  and a README picture of the column going on are proposed, not tasks.
-- The two back cover sensors are shown in place with nothing holding them (T-0308).
-- The cart plate is drawn 6 mm thick; the seller's page says 3 (T-0286). The lift's nut overlaps the tower
-  (T-0290). The bridge's and mount's screws are not drawn.
-- The lift's home switch on the page is still placed by the demo's own table, not by the drawing's seat, and
-  is shown pressed only at home (T-0218).
-- The four new base pieces have no label when clicked, and five wires name a parts-list line that is now bench
-  only (T-0218). The cable loop under the cart is drawn as a straight run (demo, proposed).
-- The cart's wall-end switch (T-0305), the wire channels in the bases (T-0309), the lens polariser's holder and
-  the light strips' leads (cad, proposed) are not drawn. The head's cup, fitting, switch and spring are not on
-  it (demo, proposed). About half of the bought parts are still plain boxes of the right size.
+- The lift nut's arm is still a plain block round the nut (T-0365).
+- The printed prop that holds things while a column goes on is not shown (T-0334). The growing wall is shown
+  from two columns to three; a four-column replay is proposed, not a task.
+- The wall-end switch's lever is drawn at rest while the machine counts the wall, so it passes through the
+  cap's leaf in the replay (demo, proposed). The home switch's lever is shown pressed only at home (T-0218).
+- Small screws (the struts', the pad screw, the bridge's) are not drawn, on purpose (C-1587); the gantry plates
+  are plain plates without their holes (cad, proposed).
+- The wire channels in the bases (T-0309, after your B-006), the lens polariser's holder and the light strips'
+  leads (cad, proposed) are not drawn. About half of the bought parts are still plain boxes of the right size.
 - The guide pages are not beside the demo yet (T-0303), and their pictures are not drawn (demo, proposed).
 
-**Collision check:** green with **one** listed conflict, on `[assumed]` sizes: the lift's nut against the tower
-(T-0290). The steps of adding a column are checked the same way (T-0171). Wires and tubes are not checked, but the camera's cable is checked against its bin on every build (T-0274).
+**Collision check:** green with **no** listed conflict (T-0322). It now also proves every wheel, the mast's cap
+and both top rollers are carried across every joint between rail pieces (T-0304). Two gaps are 1.75 mm where
+the project's own rule is 2.0, accepted with reasons (C-1654, C-1632). Wires and tubes are not checked, but the
+camera's cable is checked against its bin on every build.
 
 ## 2. Lane reports
 
 Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `human/GATES.md` completes a lane; no
-work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked. One headline was
-added: demo's decision 5, "The replay opens with the wall growing" (T-0171), which is how the blueprint shows
-your O-5.** No lane has finished its tasks, so none is at "report ready for final review".
-Merged since the last update: cad T-0270, T-0274; demo T-0171; qa T-0278, T-0307; sim T-0279; vision T-0282.
+work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked. No headline was
+added or changed by these 48 merges.** The lift nut's kind changed (plain, not spring-loaded, C-1498); the lift's
+drive, which is the headline, did not. No lane has finished its tasks, so none is at "report ready for final review".
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 30 of 34 | Proposed. Nothing merged. Next: the station calibration in the service, now five or more cards (T-0295), the cover loop built (T-0298), the manual's three questions (T-0302); then a re-check that resumes (T-0306). Look first at C-1419, C-1421 | not yet |
-| [bom](../lanes/bom/RECORD.md) | 15 of 18 | Proposed. Nothing merged; no order line or total changed. Next: the bridge's, mount's and stop's screws (T-0285), fewer sellers (T-0214), the cover-loop wire's lengths in the register's text (T-0284). Look first at C-1374, C-1375 | not yet |
-| [cad](../lanes/cad/RECORD.md) | 36 of 44 | Proposed. **Merged: the cover sensors, their magnets and the wire channels (T-0270); the camera's cable as a part on a new route (T-0274).** Next: the deck bases and screen frame without supports (T-0311, first), two print-file slips and an overhang coupon (T-0312), the cart's wall-end switch (T-0305), the back sensors' holder (T-0308), the order a column goes on (T-0310). Look first at C-1437, C-1432, C-1447 | not yet |
-| [demo](../lanes/demo/RECORD.md) | 18 of 21 | Proposed. **Merged: the replay opens with the wall growing (T-0171; a new headline, decision 5).** Next: labels, wire lines and the home switch from the drawing (T-0218), proof that no moving part is left out (T-0222), the guide beside the demo (T-0303). Look first at C-1439, C-1440 | not yet |
-| [docs](../lanes/docs/RECORD.md) | 10 of 15 | Proposed. Nothing merged. Next: the top rail steps for the cut rail (T-0296), the setup guide's chapters 2 to 4 (T-0162), lines other merges left, now with the print settings (T-0301), "Adding a column" following the demo's steps (T-0172); then the bridge, mast and mount steps (T-0292, after T-0286). Look first at C-1315 (you cut metal by hand), C-1089 | not yet |
-| [elec](../lanes/elec/RECORD.md) | 15 of 19 | Proposed. Nothing merged. Next: its scripts run by the automatic checks (T-0283), the station's lights in the wiring document (T-0240), the post's wire count and the camera cable's new route in the wiring document (T-0289), how the Pi's cables are reached with the machine closed (T-0300). Look first at C-1280, C-1238 | not yet |
-| [fw](../lanes/fw/RECORD.md) | 23 of 27 | Proposed. Nothing merged. Next: what review left in the calibration's write-up (T-0293), the guide release pinned in the install (T-0299), the station's two positions refused as pockets (T-0313), the Pi OS image run (T-0213). Look first at C-1302, C-1454 | not yet |
-| [mech](../lanes/mech/RECORD.md) | 24 of 30 | Proposed. Nothing merged. Next: the cart plate's thickness and the bridge's assembly order (T-0286), the hinge sweep and the shelf joint (T-0287), the lift nut's room (T-0290), the base check (T-0186), the tower standing low (T-0247); then the interface document brought to the drawing (T-0297). Look first at C-1262, C-1273 | not yet |
-| [qa](../lanes/qa/RECORD.md) | 21 of 24 | Proposed. **Merged: the supports table for every printed piece (T-0278); room and a clear message for the CAD build (T-0307).** Next: room for the collision check's time limit, which cancelled one run today (T-0317), the pick-rig page brought to three merges (T-0288), thresholds for the station's bench rows and the camera cable's row (T-0239). Look first at C-1449, C-1451 | not yet |
-| [sim](../lanes/sim/RECORD.md) | 27 of 31 | Proposed. **Merged: the simulated machine and the firmware answer the move command alike (T-0279).** Next: a test that the cart and top roller cross every rail joint (T-0304), the station's stored offset in the simulated machine (T-0314), the scratch pockets by column (T-0196), T-0130. Look first at C-1454 | not yet |
-| [sys](../lanes/sys/RECORD.md) | 14 of 18 | Proposed. Nothing merged. Next: three older decisions pointed at ADR-0027 (T-0173), the architecture's cost and depth (T-0200), two amendments and the freeze plan's rows (T-0220), the trigger checker (T-0250). Look first at C-946, C-514 | not yet |
-| [vision](../lanes/vision/RECORD.md) | 16 of 20 | Proposed. **Merged: tests for both halves of finding the card at the station; a calibration from five or more cards (T-0282).** Next: the interface document's section 5 made true (T-0294), a camera job that fails when it should (T-0221), a scheduled index refresh (T-0238), a 2 px shift left in one path (T-0315). Look first at C-1457, C-1459 | not yet |
+| [app](../lanes/app/RECORD.md) | 40 of 50 | Proposed. **Merged, ten: the service runs as a program with jobs over HTTP; the cover pause; the camera's calibration; lost calibration put back; trays put back off their seat.** Next: answering a waiting job over HTTP (T-0359, in review), the catalog's read routes (T-0351), the install on the Pi (T-0354), then the client that drives the real controller (T-0353). Look first at C-1658, C-1603 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 18 of 21 | Proposed. **Merged, three: every fastener of the cart and lift, the plain nut.** Totals in section 3. Next: fewer sellers (T-0214), the cover wire and its tape (T-0284), thread locker (T-0350). Look first at C-1471 | not yet |
+| [cad](../lanes/cad/RECORD.md) | 46 of 51 | Proposed. **Merged, ten: the cart bridge and lift side as built; the joint frame in two; the bases and frames without supports; the wall-end switch; the sensor clip.** Next: the nut's arm on its block (T-0365), rail snaps that can bend (T-0333). Look first at C-1654, C-1632 | not yet |
+| [demo](../lanes/demo/RECORD.md) | 18 of 22 | Proposed. Nothing of its own merged; the page follows cad. Next: labels and the home switch's lever (T-0218), proof that no moving part is left out (T-0222), the guide beside the demo (T-0303), the prop (T-0334) | not yet |
+| [docs](../lanes/docs/RECORD.md) | 14 of 18 | Proposed. **Merged, four: setup chapters 2 to 4, the top rail as drawn, the sensor clips, adding and removing a column.** Next: the bridge, mast and mount steps (T-0292, in review), lines other merges left (T-0301), the guides' own tests run automatically (T-0370). Look first at C-1524 (the rail is lowered as one set), C-1315 | not yet |
+| [elec](../lanes/elec/RECORD.md) | 16 of 20 | Proposed. **Merged: its cable scripts are run by the automatic checks (T-0283).** Next: the post's wires and the camera cable's route in the wiring document (T-0289, in review), the station's lights (T-0240), reaching the Pi's plugs (T-0300), an added column's sensor wires (T-0362). Look first at C-1468 | not yet |
+| [fw](../lanes/fw/RECORD.md) | 27 of 32 | Proposed. **Merged, four: the motion interface is marked ready to freeze; the guide release is pinned.** Next: the install run in the Pi's system image (T-0213), the board's firmware as a download (T-0356), the ten-minute motor hold (T-0369). Look first at C-1302 | not yet |
+| [mech](../lanes/mech/RECORD.md) | 32 of 35 | Proposed. **Merged, eight: the cart bridge's grip, the lift plate, the plain nut and its arm, the top rail and wall-end switch in the interface document.** Next: the base check (T-0186, in review), the tower standing low (T-0247), a stall at speed (T-0358), the current read from its file (T-0372). Look first at C-1498, C-1675, C-1677 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 24 of 28 | Proposed. **Merged, three: the pick-rig page brought to the design; time for the collision check.** Next: thresholds for the new bench rows (T-0239), the bench marks held to their scripts (T-0321), a cold read of the setup guide (T-0355). Look first at C-1449 | not yet |
+| [sim](../lanes/sim/RECORD.md) | 30 of 33 | Proposed. **Merged, three: one simulated machine, not two; every wheel proven across every rail joint.** Next: the last case the simulated machine answers differently from the firmware (T-0367), the scratch pockets (T-0196). Look first at C-1541 | not yet |
+| [sys](../lanes/sys/RECORD.md) | 15 of 18 | Proposed. **Merged: three older decisions pointed at ADR-0027; the list of checks that must be green (T-0173).** Next: the architecture's cost and depth (T-0200), part numbers and the freeze plan's settled rows (T-0371). Look first at C-1668 | not yet |
+| [vision](../lanes/vision/RECORD.md) | 17 of 21 | Proposed. **Merged: the vision interface is ready to freeze with nothing left on its list (T-0294).** Next: a camera job that fails when it should (T-0221), the station's offset and the calibration (T-0325). Look first at C-1457 | not yet |
 
-**Gate G2 (the agents' own) is not met (C-1467).** It needs a whole-process simulation passing and the six interface
-documents frozen. On the first: the two move-command cases that differed are closed (T-0279); the collision check
-still carries one listed conflict, not none (the lift's nut, T-0290). On the second: all six interface documents
-are at Draft. The vision one (ICD-06) is marked ready and lost an open task (T-0282); the motion one (ICD-03) gained
-one (T-0313); the electrical one (ICD-02) still gives the camera cable's old route and the old place of the
-wire's post (T-0289); the mechanical one (ICD-01) disagrees with the drawing in two places (T-0297). Four conflict
-rows are open in the freeze plan (2, 5, 8, 18).
+**Gate G2 (the agents' own) is not met (C-1679).** It needs a whole-process simulation passing and the six interface
+documents frozen. On the first: the whole-process run is green and the collision check lists no conflict; one
+case is still tested only against the real firmware (T-0367), and the full set must be shown again at one
+commit. On the second: two of the six documents are marked ready (motion ICD-03, vision ICD-06); the mechanical
+one needs two tasks (T-0196, T-0247), the electrical one three (T-0289 in review, T-0240, T-0300), and the
+service's two (ICD-04, ICD-05) are still gaining names as the HTTP routes are built.
 
 **Gate G3 is the order point (C-147).** G4 and G5 are yours and nothing about them is ready.
 
@@ -164,111 +158,114 @@ generated from the register (`release/bom/bom.csv`) and kept in step by an autom
 ([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
 to it.
 
-**Changes since the last update (2026-12-22, about 05:40 UTC)** (`python3 lanes/bom/build_bom.py --changes 2880555b`):
+**Changes since the last update (2026-12-22, about 11:30 UTC)** (`python3 lanes/bom/build_bom.py --changes 6ead9e82`; T-0285, T-0320, T-0337):
 
-- **Added: none. Dropped: none. Swapped: none. No wording changed.** The register has 91 rows, as before, and
-  every total below is the same.
-- **Queued, and it will change lines (T-0285):** the reach motor mount, the cart bridge and the lift's stop use
-  2 × M2.5 × 10 and 2 × M2.5 × 6 countersunk, 2 × M2.5 × 6 and 4 × M3 × 10 socket head, 2 × M3 × 12 countersunk
-  and four nuts, 2 × M5 × 20 with two M5 T-nuts, 2 × M3 × 16 with two M3 nuts, and 2 × M3 × 8 for the stop; the
-  one M5 into the mast's end and the earlier design's screws go. Pennies each, but lines. If the cart plate is
-  3 mm and not 6, a line may change with it (T-0286).
-- Queued, changing no line or total: the cover-loop wire's lengths in the register's text (T-0284); the add-on
-  kit's note about a tray goes, since an add-on column has none (T-0285). The tray screws the drawing now uses
-  (M2 × 8) are the ones already on the list (F-010).
-- New this run, changing no line yet: the cover wire is held in its open groove with Kapton tape where it crosses the open bins (C-1432); the tape is not a line of the register yet (T-0284, amended, decides whether it becomes one). The camera cable is the camera's own 200 mm cable on its new route; no line changes.
+- **Added, twelve lines, all at Zoro, $44.31:** F-017 M2.5 × 10 countersunk screws ($4.99), F-018 M2.5 thin nuts
+  ($2.99), F-019 M2.5 × 6 socket screws ($4.25), F-020 M5 × 20 socket screws ($3.79), F-021 M3 × 8 socket screws
+  ($1.29), F-022 M3 washers ($1.39), F-023 M5 washers ($1.59), F-024 M4 × 10 button-head screws ($5.89), F-025 M4
+  nuts ($1.15), F-026 M5 × 20 button-head screws ($3.59), F-027 M5 nuts ($2.69): one pack each, for the cart
+  bridge, the lift plate, the reach motor's mount and the lift's stop. And **S-082, two M3 hand taps ($10.70),
+  only if you do not own one** (it cuts two threads in the bought lift plate).
+- **Dropped, one line:** F-013, the M3 × 14 countersunk screws ($2.85); the joint they were for is gone.
+- **Swapped, one line:** S-021, the lift's nut: a plain brass nut from Pololu ($9.95) in place of the
+  spring-loaded one from ZYLtech ($6.95). The seller count stays 31.
+- **Wording only, no price:** eight lines now name more places they are used (F-003, F-004, F-006, F-007, F-008,
+  F-009, F-011, S-071), and S-024, the wheel-and-plate kit, says exactly which screws and spacers the design
+  rests on. The register has 102 rows, was 91.
+- **Queued, and it may change lines:** thread locker for two joints (T-0350); the tape that holds the cover
+  wire and the reed clip in the add-on's printed list (T-0284); a plug for an added column's sensor wires
+  (T-0362). No Zoro page read states stock, so each Zoro line is checked in the cart.
 
 **The design has not reached the point you named: gate G2 is not met and the order-point script finds 1 of the 14 lines met, 7 not met and 6 it leaves to a person or to the hand-started job.**
 
 | Total | Last update | Now |
 | --- | --- | --- |
-| All needed lines | $1,306.95 | $1,306.95, all in O-003 |
-| Only if you do not own one | $5.86 | $5.86 |
+| All needed lines | $1,306.95 | **$1,340.71**, all in O-003 |
+| Only if you do not own one | $5.86 | **$16.56** (the taps) |
 | Optional lines | $141.70 | $141.70 |
-| Everything on the page | $1,454.51 | $1,454.51 before shipping (about $290 `[assumed: $10 a paid parcel]`, 31 sellers, 2 of them free) and tax |
-| **The machine itself** (every priced line used in the finished machine) | $1,251.92 for 77 lines | $1,251.92 for 77 lines; 3 decided lines unpriced, so not yet a total |
-| The bench subset (what B-001 and B-002 use; most of it goes into the machine afterwards) | 50 lines, $958.91 | 50 lines, $958.91, 24 sellers |
-| One more column, as a kit | $62.98; $95.94 alone | $62.98; $95.94 alone |
+| Everything on the page | $1,454.51 | **$1,498.97** for 99 lines, before shipping (about $290 `[assumed: $10 a paid parcel]`, 31 sellers, 2 of them free) and tax |
+| **The machine itself** (every priced line used in the finished machine) | $1,251.92 for 77 lines | **$1,285.68 for 87 lines**; 3 decided lines unpriced, so not yet a total |
+| The bench subset (what B-001 and B-002 use; most of it goes into the machine afterwards) | 50 lines, $958.91 | 50 lines, **$961.91**, 24 sellers |
+| One more column, as a kit | $62.98; $95.94 alone | $62.96; $95.94 alone |
 
-**How sure the prices are.** No price was re-read this run.
-Prices were read on the sellers' pages between
-2026-12-04 and 2026-12-13. The oldest read passes 30 days on 2027-01-03, twelve days from now; from then every line older than 30 days
-is re-read before ordering. The reed sensor's US price is the read of 2026-12-10 and is listed under "Re-read
-before ordering". Sixteen Zoro prices rest on a session's read. The wheel-and-plate kit S-024 still reads
-"Unavailable" and is kept (C-974). The grey spool's substitute was not re-read (C-1187; T-0214).
-
-**Announced and not yet in the lists:** the screws above (T-0285); the 82 mm end cap, the track motor's printed
-mount and the joint frames add a little filament to the unpriced PLA line; three `bin_plug` prints are not in
-the print count (cad, proposed). Tools the guides ask you to own, not lines: a multimeter, feeler gauges (0.15,
-0.9 and 1.0 mm), a hacksaw, a mitre box, a file, snips, a 3.2 mm drill bit and a countersink (T-0257).
+**How sure the prices are.** The new lines were read on 2026-12-22 and 23; no older price was re-read this run.
+The oldest read (2026-12-04) passes 30 days on 2027-01-03, eleven days from now; from then every line older
+than 30 days is re-read before ordering. The reed sensor's US price is listed under "Re-read before ordering".
+Forty-eight prices ($556.76) rest on one session's read, because those sellers' pages refuse the automatic
+reader. The wheel-and-plate kit S-024 still reads "Unavailable" and is kept (C-974); its substitute is a plate
+with wheels, and the row says what to buy with it. The grey spool's substitute was not re-read (C-1187; T-0214).
 
 **Decided and still unpriced, three lines** (the page lists them under "Not priced yet"): the cord grommet (cad
-makes its hole round first); PLA filament other than the grey (under 5.6 kg; a slicer run gives the real figure;
-$22.99 a kilo read); one spool of PETG (no page showed a price to a reader).
+makes its hole round first); PLA filament other than the grey (about 3 kg at the assumed fill, under 9 kg if
+printed solid; yesterday's "under 5.6 kg" was wrong and a check now holds the figure to the drawing; $22.99 a
+kilo read); one spool of PETG (no page showed a price to a reader). Tools the guides ask you to own, not
+lines: a multimeter, feeler gauges (0.15, 0.9 and 1.0 mm), a hacksaw, a mitre box, a file, snips, hex keys
+including 1.5 mm, calipers. The cart bridge no longer needs the 3.2 mm drill bit and countersink; the guide's
+tool table still lists them until T-0292 merges.
 
 **Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
-hold at one commit. The "Script" column is what `python3 meta/order_point.py` printed on this run's tree
-(1 met, 7 not met, 6 it leaves to a person or to the hand-started job). The hand-started job has run once on
-`main` (T-0225: run 48686220295 at commit bb880b3): 3 met (OP-2, OP-12, OP-13), 10 not met, 1 by hand (OP-14).
-It has not been run since. It reports; it declares nothing.
+hold at one commit. The "Script" column is what `python3 meta/order_point.py` printed on this run's tree. The
+hand-started job has run once on `main` (T-0225: run 48686220295 at commit bb880b3) and not since. It reports;
+it declares nothing.
 
 | | Line | Script | Today |
 | --- | --- | --- | --- |
-| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: the whole-process test through the real motion firmware is green on `main`; all six interface documents are at Draft; four conflict rows open in the freeze plan (2, 5, 8, 18); the collision check carries one listed conflict |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | met at commit bb880b3 in the recorded run (T-0225); not run since. It is run again at the commit that is declared |
-| OP-3 | No part is a box | by hand | not met. Drawn since the last update: the cover sensors, their magnets and channels (T-0270), the camera cable as a part (T-0274). Not drawn on `main`: the back sensors' holder (T-0308), the channels in the bases (T-0309), the cart's wall-end switch (T-0305), the lens polariser's holder and the strips' leads (cad, proposed) |
-| OP-4 | Every bought part drawn as the part it is | by hand | not met: the recorded run counted 14 of 35 bought part kinds with no model |
-| OP-5 | Every position stated once | not met | 29 positions are stated by both the CAD and the demo; the travel height is stated twice, 0.015 mm apart (T-0197) |
-| OP-6 | The full collision check, bought parts included | not met | green with one listed conflict: the lift's nut against the tower (T-0290); not met until that list is empty |
-| OP-7 | The demo shows everything you asked for | not met | one of the twenty-five tasks named in your changes' table is open: the back sensors' holder (T-0308, added to the O-1 row this run, C-1466). The wall growing by columns (O-5) is shown (T-0171, merged). One lane report (sys) still carries a "not yet shown in the blueprint" note |
-| OP-8 | One priced parts list, read within 30 days | not met | 3 lines unpriced: the grommet, the rest of the PLA and PETG by mass; the cover sensor's US price is marked to re-read; sixteen Zoro prices rest on a session's read |
-| OP-9 | Print files and a print plan | not met | no print plan and no print set in the release folder; the table of which pieces need supports now covers every piece (T-0278, merged), with redraws queued (T-0311, T-0312) |
-| OP-10 | Firmware and Pi software at draft in the release folder | not met | the guide pages now have a published archive (T-0262), not yet pinned by the install (T-0299); the install has three edge defects left and has not run in the Pi OS image (T-0213); the catalog service has no install script (app, proposed) |
-| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | the setup guide's and manual's review defects and the fault entries are written (T-0267, merged); not written: the top rail steps as drawn (T-0296), the bridge, mast and mount steps (T-0292), the stop's setting step and a first-power check (T-0301), the setup guide's chapters 2 to 4 (T-0162) |
-| OP-12 | The bench tests can start the day parts arrive | by hand | met in the recorded run; since then every bought part the two bench pages name is in the bench subset and a check holds it (T-0266, merged); the cover sensor's pass mark still says 10 mm and the home ceiling 18 mm/s where the documents now say 14 and 12 (T-0288); the photo station's rows have no thresholds yet (T-0239); two pieces those tests print first have drawing slips (T-0312) |
+| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: two of six interface documents are marked ready; three conflict rows are open in the freeze plan (5, 8, 18), two of them settled and waiting to be closed (T-0371) |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | met at commit bb880b3 in the recorded run (T-0225); run again at the commit that is declared |
+| OP-3 | No part is a box | by hand | not met. Drawn since the last update: the cart bridge, the lift side, the wall-end switch, the sensor clip, the struts. Not drawn: the nut's arm (T-0365), the channels in the bases (T-0309), the polariser's holder and the strips' leads (cad, proposed) |
+| OP-4 | Every bought part drawn as the part it is | by hand | not met: the recorded run counted 14 of 35 bought part kinds with no model; the lift nut is a model now (T-0322) |
+| OP-5 | Every position stated once | not met | 29 positions are stated by both the CAD and the demo (T-0197 takes the travel height) |
+| OP-6 | The full collision check, bought parts included | not met | the list of accepted conflicts is empty on `main` (T-0322); the script judges it from the hand-started job's output at the declared commit |
+| OP-7 | The demo shows everything you asked for | not met | every task named in your changes' table is merged; one lane report (sys) still carries a "not yet shown in the blueprint" note |
+| OP-8 | One priced parts list, read within 30 days | not met | 3 lines unpriced: the grommet, the rest of the PLA and PETG by mass; the reed sensor's US price is marked to re-read |
+| OP-9 | Print files and a print plan | not met | no print plan and no print set in the release folder; the supports table covers every piece and all but one print bare (T-0311, T-0312) |
+| OP-10 | Firmware and Pi software at draft in the release folder | not met | the install pins the guide pages (T-0299) and has not run in the Pi OS image (T-0213); the service is a program (T-0341) with no install script yet (T-0354); the board's firmware has no download address (T-0356) |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | written since the last update: the top rail, the sensor clips, setup chapters 2 to 4, adding a column. Not written: the bridge, mast and mount steps (T-0292, in review), the lid sensors and the frame in two pieces (T-0345), the deck plates and first-power check (T-0301). No cold read by a second reader (T-0355) |
+| OP-12 | The bench tests can start the day parts arrive | by hand | the pick-rig page now matches the design (T-0288, T-0344); the photo station's rows and several new rows have no thresholds yet (T-0239) |
 | OP-13 | Every bench result you have sent is used | met | none sent yet |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand | partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met |
 
 ## 4. Bench work you can do any time (nothing to buy)
 
-- **B-006 — the joint between two bases, and the rack across it. Print the plain base now; leave the board base
-  until T-0311 merges.** `human/bench/B-006-base-joint.md`. Part A (chapters 1 and 2), nothing bought: one
-  `bin_base_board` and one `bin_base` (the machine's columns 1 and 2; each 228 × 247 × 72 mm, stock 0.20 mm PLA,
-  no brim; up to about 1 kg for the pair if printed solid and 11 to 19 hours a base `[assumed]`, not sliced; both
-  are kept if they pass). The plain base needs no supports and its file is not about to change. **The board base
-  as drawn today needs supports under its deck and the two notch tops, painted by hand; T-0311 (first in the CAD
-  queue) redraws it to print bare, so a board base printed today would be the old shape.** Neither file changed
-  in this run's merges. Then join them and read, with calipers over two filament rods: the leaf's height, the gap
-  between the bases (pass at 0.30 mm or less), the tooth spacing across the seam (±0.10 mm), the step across the
-  seam (0.20 mm or less) and 20 latch cycles `[pass marks computed from assumed]`; about 2 hours. You need
-  calipers with a depth rod, a 2 mm hex key, a sheet of paper, a book or block at least 15 mm
-  thick and a strap or belt of at least 1.5 m. Part B (with parts from the order) now describes the end cap's
-  1.8 mm leaf, and Part C (on the first build) reads the step at a top-rail seam (T-0278, merged).
+- **B-006 — the joint between two bases, and the rack across it. Print both bases now, from one build of the
+  files, no supports.** `human/bench/B-006-base-joint.md`. Part A (chapters 1 and 2), nothing bought: one
+  `bin_base_board` and one `bin_base` (the machine's columns 1 and 2; stock 0.20 mm PLA, no brim; up to about
+  1 kg for the pair if printed solid and 11 to 19 hours a base `[assumed]`, not sliced; both are kept if they
+  pass). **Both changed on 2026-12-22 (T-0311):** the board base's deck is now a separate flat plate, so neither
+  base needs supports, and an older plain base does not fit a new board base. Take both files from the same
+  run of the `cad` workflow's `print-files` artifact, dated after that merge. Then join them and read, with
+  calipers over two filament rods: the leaf's height, the gap between the bases (pass at 0.30 mm or less), the
+  tooth spacing across the seam (±0.10 mm), the step across the seam (0.20 mm or less) and 20 latch cycles
+  `[pass marks computed from assumed]`; about 2 hours. You need calipers with a depth rod, a 2 mm hex key, a
+  sheet of paper, a book or block at least 15 mm thick and a strap or belt of at least 1.5 m. Part B (with
+  parts from the order) prints the end cap's base, which changed by one corner of its leaf (T-0305). More
+  steps are being added to Parts B and C (the sensor clip, the rail's snap; T-0331); Part A will not change.
 - **B-005 — the shelf joint:** `human/bench/B-005-shelf-joint.md`. Print one column of two real bins (one
   plate, about 8 to 13 hours `[assumed]`, at most about 350 g), clip them together, put 100 cards in each of the
   upper piece's two pockets, and read two gaps with calipers: empty, full, after a day and after a week. About 30
-  minutes of your time. The files did not change since 2026-12-14, though the bins they are cut from gained sensor seats (T-0270); a piece
-  already printed is still a fair test. It says whether an
-  upper bin stays level as it fills, before six bins are printed.
-  The print files come from the `cad` workflow's `print-files` artifact.
+  minutes of your time. The files did not change; a piece already printed is still a fair test.
 - **B-004 — measure real cards** (about 10 minutes, calipers or a ruler): `human/bench/B-004-measure-cards.md`.
   Settles 63 × 88 vs 63.5 × 88.9 mm, which sets the pocket size, and the card thickness the height check uses.
-- **B-003 — A1 tolerance coupon** (print about 1.3–2 h, then measure): `human/bench/B-003-tolerance-coupon.md`.
-  Gives the real clearances for every printed fit. The coupon is unchanged; T-0312 adds a second small one that
-  measures how steep an overhang and how long a bridge your printer manages bare, which the supports table rests on.
+- **B-003 — A1 tolerance coupon** (print, then measure): `human/bench/B-003-tolerance-coupon.md`. **Nine files
+  now (T-0312):** the seven you may already have printed are unchanged, and two small ladders are new, one for
+  bridges and one for overhangs, which the supports table rests on. If the slicer says over two hours, step 3
+  says what to leave off.
 
 B-003, B-005 and B-006 need calipers; if you have none, they are an optional line of the parts page (S-034).
 
-After you order: **B-001** (recognition; its stand is drawn, three prints; print it from the current files;
-Part C measures recognition with the screen running; its frame has a drawing slip to fix first, T-0312) and **B-002** (pick rig, both stages; stage 2 sorts the ten
-micro-switches, runs the home switch's lever along a strip about 1,200 times and tries each cover sensor with
-its magnet). Neither page has a verdict. Stage 1 also needs five small printed parts (T-0060) and assumes a
-soldering iron, a multimeter, a phone charger and a spare USB cable.
+**Do not print yet:** the block that carries the reach and the lift nut (P-028; T-0365 is still joining the
+nut's arm to it) and the cart bridge (P-030; it is printed after B-002 step 45 reads the bought plate).
 
-Proposed and not yet written into a page: timing recognition on the Pi through a station calibration taken on the bench (T-0239, from T-0237); a row in B-001 that the camera's flat cable takes its 4 mm bend and two pressed folds and that its contacts face as drawn (T-0239, from T-0274); lifting each real cover 14 mm on the first build (from T-0234, T-0275);
-the lift's stop at home read from a mark, and the install script run with the board plugged in (T-0161); a magnet
-pair on a kitchen scale (T-0153); whether 5.2 mm keyboard keys are usable on the screen (T-0150); how far a held
-card tilts on the cup (T-0160); three more shapes for B-003's coupon (T-0165).
+After you order: **B-001** (recognition; three prints, the frame from files made after 2026-12-22, T-0312) and
+**B-002** (pick rig, both stages; its page changed in two merges, so a printed copy is stale: step 45 now reads
+the bare wheel plate and drills nothing, and the pick head's mount is printed from files made after
+2026-12-22). Neither page has a verdict. Stage 1 also needs five small printed parts (T-0060) and assumes a
+soldering iron, a multimeter, a phone charger, a spare USB cable, a stiff board and a scale that reads to 5 kg.
+
+Proposed and not yet written into a page (T-0239 takes most): the camera cable's bends; the lift nut's size
+with calipers, before P-028 is printed; whether the cup lifts or holds on a bare tray floor; Stop now with a
+move in flight; how far a tray sits off its last seat when put back (±0.5 mm is `[assumed]`, and the service
+now relies on it); the friction that holds the block on the lift plate; the micro-switch's hinge.
 
 ## 5. Calls you can override
 
@@ -276,80 +273,30 @@ Agents decided these instead of asking. To override one, write your choice besid
 "override C-n: …"; the synthesizer turns it into rework. Only the two newest batches are on this page; every call
 is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
-**C-1430 to C-1467 are the newest (the reviewer's seven merges and this run's three); start with C-1439 and C-1440 (the demo opens with the wall growing, in the order the drawing allows and not the decision's), C-1432 (the cover wire lies in an open groove, taped where it crosses the open bins), C-1437 (the page's 3 MB limit kept), C-1447 (the camera cable folded sharply twice), C-1457 and C-1459 (five calibration cards, and a refusal if one is odd), C-1465 (the board base redrawn before you print it).**
+**C-1468 to C-1682 are the newest (the reviewer's 48 merges and this run's four); start with C-1498 (the lift's nut is plain, not spring-loaded), C-1675 to C-1677 (the nut's arm is one print with its block, and a stall at full current lets it slip a quarter millimetre), C-1524 (the top rail is lowered onto the wall as one set), C-1658 (the machine moves by itself after the retrieved tray is shut), C-1603 (one card left on a tray that was put back is not noticed), C-1654 and C-1632 (two gaps of 1.75 mm where the rule is 2), C-1587 (small screws are not drawn in the demo), C-1668 (every automatic check must be green unless listed as advisory).**
 
 <!-- calls:new -->
 ### New since the last synthesizer run
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-1468** | How far a cover must lift before the machine is said to notice (T-0283) | 15 mm: the old 14 plus the magnets it left out, resting on an assumed actuator magnet, with the other reading printed beside it | 19 mm, which covers both readings but asks less of the bench test; or keep 14 and require each cover's two holding magnets glued the same way up | One constant in `cover_sensor.py` and two figures in ICD-02; the bench measurement replaces it either way |
-| **C-1469** | Where the document check runs (T-0283) | Its own workflow, about a minute | A step of `cad`, so an edit of ICD-02 rebuilds every part | Move three lines between workflow files |
-| **C-1470** | The camera cable's stale 182 mm (T-0283) | Left to T-0289, which rewrites that text, and listed by name so it cannot be forgotten | Correct three figures here and leave section 5's route wrong around them | None |
-| **C-1471** | M2.5 nuts for the flange (T-0285) | Thin nuts, 1.6 mm, $2.99 for 50 | C7's full ISO 4032 nut, 2 mm, $10.58 for two | One small line; the slot takes either |
-| **C-1472** | The lift's stop screws (T-0285) | F-006's thread-forming M3 × 8, already bought | F-021's M3 × 8 machine screws, cutting their own way into the PLA pilot | None: both are in the order |
-| **C-1473** | The track motor's screws (T-0285) | Add the drawn M3 × 8 as a row ($1.29), though it is outside C7 | Leave M3 × 10 and wait for the motor's hole depth | Drop one line |
-| **C-1474** | F-013 (T-0285) | Change the row in place, since C6's screw was never ordered | Drop F-013 and give M3 × 12 a new ID | A text edit |
-| **C-1475** | The 0.9 mm wall of the front nut slot (T-0286) | Keep it, with a light tightening torque | Move the screw line 0.1 mm back (1.0 mm wall) | Reprint the root block and the mount |
-| **C-1476** | How the bridge is screwed to the bought plate (T-0286) | M3 socket heads standing on it: two plain drilled holes | Keep flush countersunk heads (1.14 mm of plate left under them) | Two screws; the holes can still be countersunk |
-| **C-1477** | Height of the bought plate (T-0286) | As its kit's 6 mm spacers put it, z −9.5 | Add 1.5 mm of shims to keep its underside at −8 as drawn | Reprint the bridge |
-| **C-1478** | Lift motor's front screws under the rib (T-0286) | Leave the inner one out, three screws with washers | A wider rib with an access hole through it, four screws | Reprint the bridge |
-| **C-1479** | Mast in the foot (T-0286) | Cad's two M5 into the front slot, with washers | C6's one M5 into the end bore (needs a floor there is no room for) | Reprint the bridge |
-| **C-1480** | The pinion's set screw (T-0286) | File the motor's flat 6 mm longer | Accept it on the round, or move the pinion down (no room over the floor) | None |
-| **C-1481** | Which reeds are tested at which magnet place (T-0288) | Reeds 1 to 5 as lids and 6 to 8 as back covers, each at its own place only | Every reed at both places (about twice the readings) | One table in step 43; the reeds are still there to re-test |
-| **C-1482** | What an opening gap over its mark means (T-0288) | The row is missed and the gaps go to `elec`, but the page says it is not a build fault and to carry on | Make the row record only | One sentence |
-| **C-1483** | TH-H6's mark (T-0288) | Restated as the set trip gap less 0.43 mm, so it matches the machine's own budget | Only add 0.07 to the old 0.4 (0.47), which still forgets that the rig's gap is 1.0 and the machine's 0.9 | One figure in two files |
-| **C-1484** | Step 29b (b)'s speed (T-0288) | Kept at 20 mm/s, past the 12 mm/s ceiling on purpose, record only | 12 mm/s, where the overrun differs from 10 mm/s by 0.02 mm, too little for clay and calipers | One number |
-| **C-1485** | Where the cart plate is read (T-0288) | A new step 45 in B-002 stage 2, on the second gantry kit, though the rig does not use that plate | A step in the assembly guide only, met after the bridge is printed | Move the step |
-| **C-1486** | Clear plate asked for round each drilled hole (T-0288) | 2 mm outside the screw's 5.5 mm head, 4.8 mm from the centre (on review: T-0286 dropped the countersink) | Less, since the bridge's tongue backs the plate | One figure |
-| **C-1487** | How a deck prints without supports (T-0311) | A separate flat plate on three screws in each starter base | One piece with painted supports (up to 120 to 150 cm³ of space to fill), or a thin break-away wall under the deck | Redraw two functions in `bin_shell.py`; two fewer parts, six fewer screws |
-| **C-1488** | Ribs on the decks (T-0311) | 6 mm tall, along the rear edge and back from the screws | No ribs: the board's deck would use half of its 1 mm under its own load | One constant, `DECK_RIB_H` |
-| **C-1489** | The joint's rear pin (T-0311) | Moved 6 mm forward and 5 mm up, so the notch can slope at 45° | Keep it and support the notch in every starter base | One constant, `PIN_YZ`; free until the bases are printed |
-| **C-1490** | Screen frame's top (T-0311) | A slope behind the panel, the frame looks the same | Leave the pocket open at the top, or print the frame on its back, which needs a 1 mm step moved to the tower | One function, `gusset()` |
-| **C-1491** | The collision sweep's time limit (T-0317) | 15 min, 6 over what the slowest runner needed | 10 to 12, tighter and likelier to be hit as the machine's drawing grows; or 20 like the page build | One number in `demo.yml`. A hung run costs 7 min more before it stops |
-| **C-1492** | Two test workers for a small gain (T-0317) | Yes, 18 to 26 s on every pull request, with the tool `cad / build` already uses (`pytest-xdist` 3.9.0) | Leave the tests in series: one tool fewer, one build of the manifest fewer | Delete the flags on one line |
-| **C-1493** | What a sweep cancelled at the limit looks like (T-0317) | Still `cancelled` (blocks the merge), with a message saying no step had failed | An automatic re-run, which could hide a real hang | Delete one step |
-| **C-1494** | How the hinge sweep is held (T-0287) | Three pinned figures (0.64, 2.66, 1.15 to 1.28) that must be changed by hand with the documents that quote them | Read the figures out of ADR-0016 and the RECORD | One helper |
-| **C-1495** | How the slotted shelf is judged (T-0287) | A bound (both ends carry nothing) plus a joint-face model | A finite-element model of the lintel: closer, but the clip and the printed layers would still be guesses, and B-005 measures them | A new script; the bound stays valid |
-| **C-1496** | Which lid the load figure is for (T-0287) | The narrower (195.6 mm), one figure for every lid | A figure per lid (0.55 kg on the first column's) | One sentence in the guide |
-| **C-1497** | Old tags in finding T-0255 (T-0287) | Corrected in place, with a note at its top | Leave the merged finding as it was | None |
-| **C-1498** | Which kind of lift nut (T-0290) | A plain nut held on one flank by the carriage's weight | Keep the spring-loaded nut and lower the lift motor or shorten the coupler | A $7 nut, plus a redrawn bridge shelf or a shorter coupler |
-| **C-1499** | Whose plain nut (T-0290) | Pololu 2688, $9.95: a US seller already in the parts list, stock shown, threaded flange so no nuts to capture | A cheaper unbranded one (about $1 to $4) from a European or marketplace seller | One register row; plain 3.5 mm holes would need another fastening |
-| **C-1500** | How the nut is held (T-0290) | Four screws up from under the arm | Screws from above into captive nuts, after drilling out the flange's threads | Reprint the arm |
-| **C-1501** | Drag on the lift carriage (T-0290) | 1.0 N `[assumed]`, with the figure that breaks it printed | Wait for the bench | Weight on the lift plate if TH-H7 fails |
-| **C-1502** | Where the text and the code disagreed (Restore, step 5's tries) (T-0293) | Correct the ICD to what runs, and propose the code changes to their owners | Keep the ICD's intent and mark the code wrong, leaving the test red or loose | A few sentences and one test row each, when the code changes |
-| **C-1503** | Whether a part run keeps the wall's *r* (T-0293) | Yes, proposed to `app`, with a limit that notices a changed cup | Leave it as it is: it holds the bar | None now; the ICD states today's behaviour |
-| **C-1504** | Where `--compare` runs in CI (T-0293) | Inside `sim twin`, from `test_icd.py` | A step of its own in the `service` workflow | Move one test |
-| **C-1505** | How the `HOME` case meets Klipper (T-0293) | Run Klipper's own `homing.py` on a simulated switch, since batch mode has no switches and skips this very check | A batch-mode stream, which would pass whatever the switch did | Delete one check |
-| **C-1506** | Mark ICD-03 ready to freeze (T-0293) | Not yet: T-0313 is open | Mark ready with it as a follow-up | One status line |
-| **C-1507** | How the overhang test joins B-003 (T-0312) | Two small prints on the same plate; the rack mesh pieces come off if the slicer says over two hours | A bench request of its own | Move three steps to a new page |
-| **C-1508** | What counts as a rung that passes (T-0312) | No loose strand and at most 0.5 mm of droop | Looks alone, or a tighter 0.2 mm | One number in B-003 |
-| **C-1509** | How wide the test bars are (T-0312) | 3 mm, like the bases' walls over the cable ports | A wide ceiling as well, which may bridge differently and which this does not measure | One more bar and a reprint of 5 cm³ |
-| **C-1510** | The mast cap's hanging prong (T-0312) | Left as drawn, with a support and a true comment | Redraw it now, which changes a part mech sized | The proposed task |
-| **C-1511** | How the installed release is known (T-0294) | Worked out from `bulk_file` | Add a `release` field to the manifest; firmer, but the published release lacks it, so the rule is needed anyway | One field in the publish job and one line here |
-| **C-1512** | How the app's update swaps the index in (T-0294) | With the install's own `.index.*` names and order, so either program finishes what the other left | A swap of the service's own, which the install could not repair | One function in the service, not written yet |
-| **C-1513** | The pinned tag's value in the ICD (T-0294) | Left to `versions.env`; the ICD holds only names, format and hash version | State the value and test it, so every new index needs an ICD edit after the freeze | One line and one assertion |
-| **C-1514** | Where the test runs for firmware changes (T-0294) | Two firmware files and `vision-index.yml` added to `vision-real`'s path filter, about 12 min of CI on rare edits; `sim-pi-parity` gains `vision-index.yml` too, as `check_trigger_paths.py` requires; both workflows are outside this task's outputs | A one-minute workflow of its own | One small workflow file |
-| **C-1515** | Still ready to freeze with the service half unbuilt (T-0294) | Yes: a freeze covers names and shapes, and none is open | Withdraw "ready" until app builds it, which would hold G2 | One word in the Status line and the README row |
-| **C-1516** | Which cards the calibration uses (T-0295) | Five different cards from the feed tray, each photographed once and set on the retrieved tray | One card, put back and picked up five times (it would hang in the same place each time `[assumed]`, so five pictures would count as one) | The loop in `Machine.calibrate_camera` |
-| **C-1517** | What becomes of those cards (T-0295) | Not catalogued; the person takes them from the retrieved tray and may feed them again | File them in the same job, reading their pictures with the new calibration | A second pass in the same job; ICD-04's paragraph |
-| **C-1518** | Asking for a retake (T-0295) | Refuse adding cards and show why; never retake by itself, no attention item, retrievals go on | An attention item, which would block every job until answered | One item kind in ICD-04 |
-| **C-1519** | A card already held when the calibration goes (T-0295) | After the person answers the fault, to the reject tray unread | Hold it until a new calibration, which needs the cup empty | One branch in `Machine._deliver` |
-| **C-1520** | Where it is stored (T-0295) | A file beside the database, named by a row with its checksum | Inside the database (every backup grows by the picture, but a copied database keeps its calibration) | `station.keep` and `_calibration`; retake once |
-| **C-1521** | Any change of a setting ends it (T-0295) | Exact comparison, as ICD-06 says, so a full wall calibration that changes level 1's height by any amount asks for the camera again | A tolerance, for example 0.1 mm of height | One line in `Station.status` |
-| **C-1522** | A machine built without a camera (`station=None`) (T-0295) | Allowed, the twin's stand-in answers; for tests and simulation | Refuse to run without one, and give every test a calibration | The default in `Machine.__init__` and the tests' `setup` |
-| **C-1523** | `service` workflow (T-0295) | Installs numpy, OpenCV, Pillow and a font so the real `recog` runs in it | A stand-in for `recog`, which would not hold the two to each other | One workflow file |
-| **C-1524** | Top rail in a first build (T-0296) | Both pieces and three frames joined on a table edge, lowered as one, the cap standing | Cap last, third piece tilted on | Guide text only |
-| **C-1525** | Where frames and rail are joined (T-0296) | On a table edge, rail right way up | Upside down on the table | Two steps' wording |
-| **C-1526** | Placing the frames (T-0296) | By steel ruler; the slots give the final place | A printed spacer | One small piece |
-| **C-1527** | The rail's play at the tower (T-0297) | Stated as open; cad draws a pad set to touch (T-0328) | Call it covered | One sentence, one check row |
-| **C-1528** | How the check reads the drawing (T-0297) | Runs `bin_shell.py`'s own functions | Typed copies | One helper |
-| **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes | Leave it unchecked | Four lines |
-| **C-1530** | The 800 mm rail's rows (T-0297) | Kept as the record | Remove them | One edit |
-| **C-1531** to **C-1670** | Calls of 20-odd tasks from T-0298 on, each named with its call | See `CALLS.md` | | |
+| **C-1683** | What the check does with the X home switch and the screen cable's end, which it finds wrong but may not fix (T-0186) | Prints KNOWN and passes; the row turns to ok when the drawing changes | Fail, which stops every cad pull request until another lane acts | Delete the `accept=` argument on three rows |
+| **C-1684** | The floor budget row (limit 517 cm², could not fail) (T-0186) | Printed as a figure (261 cm²; ADR-0027 budgeted 270); the overlap checks decide | A tighter limit, which would be a number with no source | One line |
+| **C-1685** | Tray wires' way down (T-0186) | Tower base's right wall, over the side port, down between pin and port | Down the outer wall and along the lane with the X home pair (longer) | None; wires only |
+| **C-1686** | Room at the control board's far end (T-0186) | 6 mm in front of y 68; 2.5 mm beside the deck's post, which cad drew there | Move the deck's third post | Reprint base 2 and its deck |
+| **C-1687** | Room behind the stop button's knockout (T-0186) | 30 mm deep, 18 mm across | None kept until a button is chosen | None |
+| **C-1688** | How a lid sensor's solder joints are insulated (T-0289) | Two turns of polyimide tape, so they lie flush in the 1.5 mm channel | Heat-shrink as before, with a deeper pocket cut in the strut: tougher, but it changes a printed part | One cut in `build_strut()` and one line in ICD-02 |
+| **C-1689** | Where the wire runs in a base (T-0289) | x0 + 210, 6 mm inside the base | On the seam like the frame's channels: straight, but between two bases' side walls | One constant; nothing is drawn yet |
+| **C-1690** | Slack in the strut's two wires (T-0289) | 30 mm each, counted in the cut length | None, relying on the 100 mm end allowance | One constant |
+| **C-1691** | The post's channel, now for two wires (T-0289) | Left at the drawn 4.2 mm | Narrow it to 3.0 mm: one size everywhere, but every frame changes | One number in `CH_WIRES`, three reprints |
+| **C-1692** | How the cart's work is split over chapters (T-0292) | Chapter 2 is the track motor and bridge on the bench; chapter 4 the mast, lift motor and rail. The rail moves from chapter 2 to 4, so the cart goes in after the electronics of chapter 3 | A new chapter, which renumbers every later one | Move the steps; numbers are free until the first build |
+| **C-1693** | When the coupler goes on (T-0292) | Before the motor goes under the shelf | After, as C7 item 7 says, if its screw can be reached | Swap two steps |
+| **C-1694** | The lip's left-hand M4 (T-0292) | Last, after the eccentric spacers are set, as T-0357 (#445, in review) corrects C7 item 8 | With the other one, as item 8 reads on `main` | Move one step |
+| **C-1695** | Evidence tags in the new chapters (T-0292) | One line a chapter that names the steps it covers | A tag on every figure, and a higher limit in the release check | Split the lines; raise one number |
+| **C-1696** | Parts table rows owned by T-0301 and T-0345 (T-0292) | Added now, so that the tests pass; their steps are left to those tasks | Leave the tests red | None |
 
 <!-- calls:previous -->
-The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).
+The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 <!-- calls:end -->
 
@@ -357,32 +304,29 @@ Already decided by you: filing 100 cards in about 30 minutes is fine; an overnig
 no fixed day-one card count (Q-008). Remote access stays off the MVP (Q-007, ADR-0011). Enclosed stackable bins with
 front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in CI, no Blender, no physics engine
 (ADR-0017, 2026-12-04).
-
 ## 6. Changes to requirements or architecture
 
 **Neither `docs/REQUIREMENTS.md` nor `docs/ARCHITECTURE.md` changed.** The architecture is still behind in
-four places, all in T-0200: line 40 says the lids carry about 2 kg (decided: 0.45 kg); its line on the photo
-station (line 175); its cost section (about $710; the parts list says $1,251.92 and rising); and its depth, which
-leaves out the screen's frame (271 mm front to back as drawn).
+five places, all in T-0200: line 40 says the lids carry about 2 kg (decided: 0.45 kg); its line on the photo
+station (line 175); its cost section (about $710; the parts list says $1,285.68 and rising); its depth, which
+leaves out the screen's frame (271 mm front to back as drawn); and it says the motion interface has nine
+commands (it has fourteen).
 
-Decisions, interfaces and reports that changed since the last update (all six interface documents are still Draft):
+Decisions and interfaces that changed since the last update (all six interface documents are still Draft):
 
-- **The demo report has a new headline, decision 5, "The replay opens with the wall growing" (T-0171; C-1439 to
-  C-1443).** You had not ticked the report. With it ADR-0027 (the wall grows by columns) is shown in the blueprint.
-- **ADR-0027 section 3 disagrees with the drawing** (not edited; T-0310): its order of steps 2 and 4 for adding a
-  column cannot be done with the parts as drawn. The demo shows an order that can.
-- **ADR-0013 Amendment 3 (T-0274; C-1444 to C-1448):** the camera cable's new route; Amendment 2's cable row is
-  marked superseded. The electrical interface ICD-02 sections 5 and 7 still give the old route, and its section
-  6 puts the wire's post 6 mm from where it is drawn (T-0289).
-- **ADR-0026 decision 6 gained one sentence** (T-0270; C-1437): the page's triangle indices are 16 bits. Its 3 MB
-  limit is unchanged.
-- **The vision interface ICD-06 (T-0282; C-1457 to C-1461): section 1a** gives two figures for finding the card
-  and what each assumes, and a calibration is five or more cards (C-1218, three and their median, is replaced).
-  Section 1 had one phrase edited by cad for the cable (T-0274); nothing optical changed.
-- **The motion interface ICD-03** is not edited yet; T-0313 will change what the move command refuses.
-- ADR-0016 Amendment 4 still disagrees with the drawing (M2 × 6 and a 0.25 mm feeler where the drawing, the parts
-  list and the guide say M2 × 8 and 0.15 mm; T-0297), as does ICD-01 in two places (T-0297); ADR-0016 Amendment 3
-  C7 says one M5 into the mast's end where the drawing has two into its slot (T-0286).
+- **ADR-0016 Amendment 3, C7 items 7 to 9 and C8 (mech; C-1498, C-1675 to C-1678):** how the cart and lift are
+  built on the bought plates, nothing drilled; the plain lift nut and its arm. The first thing to give if the
+  lift stalls is at 60 N, against about 51 N of push; two sentences of the ADR still say 63 (T-0372).
+- **ADR-0027 Amendment 3 (T-0310) and Amendment 4 (T-0332):** the order a column goes on, and the joint frame as
+  two prints. Its sentence that the motors hold the retriever meanwhile is true for ten minutes (T-0369, C-1680).
+- **ADR-0002, ADR-0003, ADR-0018** say at the top what ADR-0027 superseded (T-0173); no decision was rewritten.
+  ADR-0013 and ADR-0019 had figures and a quote corrected (T-0283).
+- **ICD-01 (mechanical):** the top rail, the lids and covers, the Z home lead-in (4.7 mm) and the wall-end
+  switch as drawn. **ICD-02 (electrical):** a cover is noticed at 15 mm; a check holds its lengths to the scripts.
+  **ICD-03 (motion): marked ready to freeze**; the move command refuses the photo station's two positions.
+  **ICD-04 and ICD-05 (service and catalog):** the HTTP jobs, the cover pause, the tray looks, the kept
+  calibration; new tables `service_job` and `service_tray_look`. **ICD-06 (vision): ready to freeze.**
+- **`meta/PROTOCOL.md`** names the checks that must be green before a merge (T-0173).
 
 ## How to respond
 

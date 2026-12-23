@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261223-1241-synthesizer, 2026-12-23).** Merged: T-0162 (partly met), T-0172, T-0296, T-0327. The setup guide has chapters 2 to 4 and the camera's calibration; the assembly guide builds the top rail as drawn (rail, frames and keepers joined on a table edge and lowered as one, C-1524) and places the back reed clips and the pad screw; the manual says how a column is added and taken off (chapters 12 to 15, ADR-0027 Amendments 3 and 4). The steps still describe the joint frame as one piece (T-0345). `pytest lanes/docs` fails one test on `main` and no workflow runs it (T-0370, new). The Pi shows the pinned `guide-20261213`, older than all of this (T-0329). No headline changed. In review: T-0292 (#453). Ready: T-0301, T-0370; waiting: T-0345, T-0363.
+
 > **Status note (T-0172, 2026-12-23).** The user manual says how a column is added (chapters 12 and 13, 21 steps) and taken off
 > (14 and 15, 17 steps), following ADR-0027 Amendments 3 and 4. No decision changed. Two gaps it names: how the new post's
 > sensor wires join the new base, and the app's words for a column that is gone.
