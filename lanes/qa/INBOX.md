@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0228: B-002 gains the OP sort of the four switches and a ride test of the Z home lever; TH-Y4 uses a 0.15 mm feeler (T-0234, amended) → see `lanes/mech/findings/T-0228.md`
 - from T-0212: B-001 part B loads the index from `~/card-catalog/index/index.npz` (in T-0239's pass over B-001) → see `lanes/fw/findings/T-0212.md`
 - from T-0206: `pytest lanes/docs` (25 tests) is not run in CI; add it to `release checks` (proposed) → see `lanes/docs/findings/T-0206.md`
 - from T-0204: the release-check baseline moved with the new rows; `[assumed]` under `release/` stays 16 → see `lanes/bom/findings/T-0204.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0336: B-002 step 45 no longer guards a drilling. → see `lanes/mech/findings/T-0336.md`
 - from T-0332: B-006 step 4.5 speaks of one frame: its strut goes on after the rail piece, and the "tab to rib" length now spans two prints and their joint. → see `lanes/cad/findings/T-0332.md`
 - from T-0339: TH-Y3 (±0.5 mm) now sets a number in the service, 0.55 mm. → see `lanes/app/findings/T-0339.md`
+- from T-0346: B-002 needs a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times. → see `lanes/app/findings/T-0346.md`

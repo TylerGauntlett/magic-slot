@@ -14,7 +14,8 @@ floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_s
 order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
 2026-12-22: sections 2, 3.12; the calibration record compared with the firmware's and sent again, by T-0323,
 2026-12-23: section 3.11; delivered cards checked out by the service when it finds the retrieved tray empty
-(`service_tray_look`), by T-0342, 2026-12-23: sections 1, 2, 3.5, 3.8). Frozen at G2. Owner: `app`.
+(`service_tray_look`), by T-0342, 2026-12-23: sections 1, 2, 3.5, 3.8; when the feed tray counts as empty, by T-0346,
+2026-12-23: section 3.8). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -638,6 +639,12 @@ The earlier touch has to survive a restart, so it is stored here.
   What this cannot see: one card left on the tray, or taken from it, without the catalog being told (it is counted into the
   baseline; on the retrieved tray a card taken is asked about, 3.5), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
   second touch on, a tray is compared touch against touch, to TH-H1.
+- **The feed tray: a grip says when it is empty, not its height** (T-0346). It moves at each load like the other two, and
+  one card on a tray that sits low reads as its floor. So from **0.65 mm** under the floor kept to 0.65 mm over it (TH-Y3's
+  0.5 `[assumed]`, and TH-H1's 0.15 for the touch and the calibrated floor) the service tries to pick. No vacuum on the
+  last attempt: intake ends (`input_empty`), and the person is told that a card may still lie there. Vacuum, but no
+  printing read: before anything is logged the feed tray is touched again, and if it is as high as before the pick there was
+  no card, nothing is written to `move_log` or `card`, and intake ends. Lower than 0.65 mm under: there is no tray.
 - The row is written after every touch; set to the measured value for the destination inside the cycle's transaction
   (3.3); and **deleted** when a tray is opened (the pile may have changed), when a calibration changes a tray's floor (the height
   was measured from the old one), or when a touch reads in the pocket mouth.
