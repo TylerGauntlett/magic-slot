@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0089: pump feet, M2.5 standoffs and screws, a cord grommet: implied by the layout, no row, no price (in T-0102) → see `lanes/mech/findings/T-0089.md`
-- from T-0060 and T-0087: new parts for T-0102 (amended): M5 tap, M2 screws and nuts, two M3 × 16; and ADR-0019's list (sensor swap S-010 → SparkFun SEN-16476, regulator, fuse holder and fuses, lever connectors, pigtails, cables, wire, labels) → see `tasks/T-0102-*.md`
-- from T-0087: read Omron's D2HW datasheet through GitHub Actions from a distributor's mirror and pick a pre-wired NC switch, so the switch wires need no solder (proposed; up to 20 solder joints otherwise) → see `lanes/elec/findings/T-0087.md`
 - from T-0097: the architecture states a parts figure of about $710 for the first build, over this report's $600 line; decision 3 and 'about $380' are stale; `order-02` still lists 3 of S-026 (T-0102, T-0120) → see `lanes/sys/findings/T-0097.md`
 - from T-0144: four M3 × 8 thread-forming screws; the frame about 115 g of PLA: amended into T-0143 → see `lanes/cad/findings/T-0144.md`
 - from T-0168: the reach's bought parts are drawn and none has a row; pins are one 3 × 10 and two 3 × 16, belt about 500 mm open, rail screws M2 × 5, plus three M3 flat screws and two M3 plate bolts (T-0102 amended) → see `lanes/cad/findings/T-0168.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0322: the page and the model now draw the Pololu 2688 that register row S-021 names since T-0320; → see `lanes/cad/findings/T-0322.md`
 - from T-0328: F-007 (M2 × 5) is used 15 times, not 14; → see `lanes/cad/findings/T-0328.md`
 - from T-0330: `human/orders/order-03-one-order.md`'s hex key line gives the 2.5 mm key to the wall-end switch; → see `lanes/mech/findings/T-0330.md`
+- from T-0336: T-0337 registers 1 × M5 × 20 button head (ISO 7380, Zoro G1777072) and 1 × M5 nut (Zoro G5337832) for the bridge. → see `lanes/mech/findings/T-0336.md`
+- from T-0327: the wires' tape is `S- not allocated` in step 11.10; → see `lanes/docs/findings/T-0327.md`
+- from T-0332: `bin_strut` is added to `build_bom.py`'s two printed lists. → see `lanes/cad/findings/T-0332.md`

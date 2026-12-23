@@ -42,14 +42,14 @@ def test_the_mvp_is_a_starter_one_add_on_and_the_cap(built):
     assert [i["id"] for i in manifest["instances"] if i["unit"] is None] == ["prop"]       # a tool, in no unit
 
 
-def test_an_add_on_column_is_sixteen_printed_pieces_two_rail_pieces_ten_magnets_and_two_reeds(built):
+def test_an_add_on_column_is_seventeen_printed_pieces_two_rail_pieces_ten_magnets_and_two_reeds(built):
     manifest, _ = built
     addon = _unit(manifest, "addon-1")
     assert addon["parts"] == assembly.ADDON_KIT == {
-        "bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
+        "bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_strut": 1, "bin_lid": 1, "bin_back": 1,
         "bin_keeper_top": 2, "bin_keeper_back": 2, "bin_reed_holder": 1, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
         "track_rail_addon": 1, "top_guide_rail_addon": 1}                  # T-0270: the cover loop's reeds and sensing magnets
-    assert addon["printed_pieces"] == 16 and len(addon["instances"]) == 30
+    assert addon["printed_pieces"] == 17 and len(addon["instances"]) == 31
     # nothing of the starter's own kinds, and no tray: the input/output bin, the camera bin, the two fitted bases, the
     # first column's wider covers and the board's tray exist once, in the starter
     only_starter = {"bin_base_pi", "bin_base_board", "bin_shell_io", "bin_shell_cam", "bin_lid_first", "bin_back_first",
@@ -104,7 +104,7 @@ def test_the_starter_alone_check_fails_when_the_cap_does_not_fit(built):
     cap = assembly._static_items(manifest, solids, lambda i: i["unit"] == "cap")
     assert assembly._shared(B, starter, cap, -B.W) == []
     bites = {(a, b) for a, b, _ in assembly._shared(B, starter, cap, -B.W - 0.5)}
-    assert ("base1", "cap_base moved") in bites and ("bin10", "cap0 moved") in bites and ("frame1", "cap_lid moved") in bites, bites
+    assert ("base1", "cap_base moved") in bites and ("bin10", "cap0 moved") in bites and ("strut1", "cap_lid moved") in bites, bites
 
 
 def test_a_second_add_on_meets_the_first_only_at_the_leaf(built):
@@ -139,47 +139,63 @@ def test_the_cart_and_the_roller_cross_the_seam_on_their_way_to_the_add_on():
         assert well[name][1] < seam_top < last[name][0], (name, well[name], last[name])
 
 
-# --- the order a column goes on (ADR-0027 Amendment 3, T-0310). The poses are demo/grow.json's; that nothing is met on the
+# --- the order a column goes on (ADR-0027 Amendments 3 and 4, T-0310, T-0332). The poses are demo/grow.json's; that nothing is met on the
 # way is simulation/blueprint/join_check.py's to say. Here: what the pieces stand on while the person's hands are elsewhere.
-def _parked_frame():
-    """Where grow.json leaves the last joint frame while the new bins go in: (dx, dy, dz)."""
+def _parked_strut():
+    """Where grow.json leaves the last joint frame's strut while the new bins go in: (dx, dy, dz)."""
     step = next(s for s in json.loads((CAD.parent / "demo" / "grow.json").read_text())["steps"] if s["op"] == "bins_on")
-    ways = [m["poses"] for m in step["moves"] if m["ids"] == ["frame1"]]
-    assert len(ways) == 2 and ways[0][-1] == ways[1][0] and ways[1][-1] == [0, 0, 0], "the last frame does not come off, wait and go back"
+    ways = [m["poses"] for m in step["moves"] if m["ids"] == ["strut1"]]
+    assert len(ways) == 2 and ways[0][-1] == ways[1][0] and ways[1][-1] == [0, 0, 0], "the last strut does not come out, wait and go back"
     return ways[0][-1]
 
 
-def test_the_last_joint_frame_waits_on_the_lid_beside_it(built):
+def test_the_last_strut_waits_on_the_lid_beside_it(built):
+    """It stands on its hook tabs, drawn level; let go, its tail comes down 6 mm onto the same lid."""
     from build123d import Pos
     B, (_, solids) = assembly._shell(), built
-    dx, dy, dz = _parked_frame()
-    frame, lid = solids["@frame1"], solids["@lid1"]
-    assert B._common(Pos(dx, dy, dz) * frame, lid) < 1e-3 and B._common(Pos(dx, dy, dz - 0.05) * frame, lid) > 1e-3, "it hangs in the air"
-    assert (Pos(dx, dy, dz) * frame).bounding_box().max.X < 2 * B.W - 5, "it stands over the new column's bins"
-    # its weight falls between its hook tabs (y 11 to 14) and its rib over the rail, and over the lid
-    c = (Pos(dx, dy, dz) * frame).center()
-    assert B.SLOT_Y[1] < c.Y < B.GUIDE_Y and lid.bounding_box().min.X < c.X < lid.bounding_box().max.X
-    # its wires (T-0270) come from the base below it and stay on: how far the post's foot goes from where it stood
-    assert (dx ** 2 + dy ** 2 + (dz + 1) ** 2) ** 0.5 < 30.0, "more slack than ADR-0027 Amendment 3 asks of the loop's wires"
+    dx, dy, dz = _parked_strut()
+    strut, lid = solids["@strut1"], solids["@lid1"]
+    assert B._common(Pos(dx, dy, dz) * strut, lid) < 1e-3 and B._common(Pos(dx, dy, dz - 0.05) * strut, lid) > 1e-3, "it hangs in the air"
+    s, lb = (Pos(dx, dy, dz) * strut).bounding_box(), lid.bounding_box()
+    assert s.max.X < 2 * B.W - 5, "it stands over the new column's bins"
+    assert lb.min.X < s.min.X and s.max.X < lb.max.X and s.max.Y < lb.max.Y, "its tail does not come down on the lid"
+    # its wires (T-0270) come up the post and stay on: how far its rear end goes from where they enter it
+    assert (dx ** 2 + dy ** 2 + (dz + 1) ** 2) ** 0.5 < 30.0, "more slack than ADR-0027 asks of the loop's wires"
 
 
-def test_the_top_rail_stays_on_the_socket_and_the_first_frame_while_the_last_is_off(built):
-    """Moments about the first frame's snap (x 216), N mm: what is left of it must hold the rail's tower end down on the
-    socket's ledge against what is right of it. Aluminium 2.70 g/cm3 on the lighter maker's section; the lids' rear share
-    is taken with their front edge bearing at y 5 [assumed]."""
-    from bought import vslot2020
+def test_no_rail_piece_is_ever_let_go_while_a_column_goes_on(built):
+    """T-0332: the post's piece of every standing frame stays, with the rail on it; the new bins come down in front of it,
+    and it is the strut alone that stands in their way. The same step then serves the third column and the fourth."""
     B, (_, solids) = assembly._shell(), built
-    x0, x1 = B.top_rail_pieces()[0]
-    rail = min(vslot2020.AREA_PUBLISHED) * (x1 - x0) * 2.70e-6 * 9.81
-    dx, dy, _dz = _parked_frame()
+    doc = json.loads((CAD.parent / "demo" / "grow.json").read_text())
+    moved = [i for s in doc["steps"] for m in s["moves"] for i in m.get("ids", [])]
+    assert not {"frame0", "frame1", "top_guide_rail", "strut0"} & set(moved) and moved.count("strut1") == 2
+    assert moved.count("frame2") == moved.count("top_guide_rail_2") == 1
+    depth = max(solids[f"@bin2{lv}"].bounding_box().max.Y for lv in range(B.NZ))
+    way = B.box(2 * B.W, 3 * B.W, -B.SHELL, depth + 1.0, 0, B.NZ * B.H + 300.0)           # what the two new bins sweep, from above
+    assert B._common(solids["@frame1"], way) < 1e-6 < B._common(solids["@strut1"], way)
 
-    def on_rail(tag, mx=0.0, my=0.0):               # (N on the rail, x)
-        s, c = solids["@" + tag], solids["@" + tag].center()
-        return s.volume * 1e-6 * B.PLA_G_CM3 * 9.81 * (c.Y + my - 5.0) / (B.GUIDE_Y - 5.0), c.X + mx
-    loads = [(rail, (x0 + x1) / 2), on_rail("lid0"), on_rail("lid1"), on_rail("frame1", dx, dy)]
-    left, right = (sum(f * abs(x - B.W) for f, x in loads if (x < B.W) == side) for side in (True, False))
-    assert left > right, (left, right)
-    print(f"tower end down {left:.0f} against {right:.0f} N mm; the first frame's snap carries about {sum(f for f, _ in loads):.1f} N")
+
+def test_the_snaps_legs_can_bend_and_the_old_ones_could_not(built, monkeypatch):
+    """T-0332: the frame's snap is held under the strain limit; the legs drawn before (1.9 mm thick, 0.7 mm in 3.2 mm) fail."""
+    import bin_shell as B
+    assert B.snap_leg_strain() <= B.SNAP_STRAIN_MAX < B.PLA_YIELD_STRAIN
+    assert B.snap_leg_strain(1.9, 0.7, 3.2) > 10 * B.SNAP_STRAIN_MAX
+    # the solid is what the formula is told: a leg SNAP_T thick, clear all round up to its root, bent in without meeting its twin
+    _, legs = B.frame_snap()
+    frame, z = B.build_frame(), B.SNAP_ROOT
+    ribs = B.SEAT_RIB_W / 2
+    for s in (-1, 1):
+        ya, yb = sorted((B.GUIDE_Y + s * (ribs - B.SNAP_T), B.GUIDE_Y + s * ribs))
+        assert abs(B._common(frame, B.box(3.0, 4.0, B.GUIDE_Y - 5 if s < 0 else B.GUIDE_Y, B.GUIDE_Y if s < 0 else B.GUIDE_Y + 5, 0.0, z)) -
+                   (z * B.SNAP_T + (5.0 - B.SNAP_REACH) * z)) < 1e-3
+        assert B._common(frame, B.box(3.0, 4.0, ya, yb, 0.0, z)) == pytest.approx(z * B.SNAP_T, abs=1e-3)
+    assert B._common(B.Pos(0, 0.4, 0) * legs[0], B.Pos(0, -0.4, 0) * legs[1]) < 1e-6
+    monkeypatch.setattr(B, "SNAP_T", 1.9)
+    at = {t: s for t, _, s in B.wall_assembly()}
+    kind = {t: B.SAME_KIND.get(p, p) for t, p, _ in B.wall_assembly()}
+    with pytest.raises(AssertionError, match="snap legs would be strained"):
+        B._frame_checks(at, kind, B.top_rail_body())
 
 
 def test_the_prop_holds_the_new_upper_bin_and_comes_out_at_the_back(built):
@@ -188,8 +204,8 @@ def test_the_prop_holds_the_new_upper_bin_and_comes_out_at_the_back(built):
     late, cap = set(_unit(manifest, "addon-1")["instances"]), set(_unit(manifest, "cap")["instances"])
     drawn = {i["id"]: solids["@" + i["id"]] for i in assembly.static_instances(manifest) if "@" + i["id"] in solids}
     clips = {"clip210", "clip211", "clip212"}
-    low = {i: s for i, s in drawn.items() if i not in late | cap | {"frame1"}} | {i: drawn[i] for i in ("base2", "track_rail_2", "bin20", "pane20")}
-    low["frame1"] = Pos(*_parked_frame()) * drawn["frame1"]
+    low = {i: s for i, s in drawn.items() if i not in late | cap | {"strut1"}} | {i: drawn[i] for i in ("base2", "track_rail_2", "bin20", "pane20")}
+    low["strut1"] = Pos(*_parked_strut()) * drawn["strut1"]
     high = low | {i: drawn[i] for i in {"bin21", "pane21", "reed_lid2"} | clips}
     prop = B.build_prop()
     xs = 2 * B.W + B.W / 2

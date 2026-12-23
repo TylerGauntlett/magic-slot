@@ -59,7 +59,7 @@ def test_a_cover_widened_back_to_216_meets_the_frames(wall, tag):
     planted, kind = _widened(wall, tag)
     with pytest.raises(AssertionError, match="wider than its column between frames"):
         B.covers_between_frames(planted, kind)
-    only = {t: planted[t] for t in planted if t in (tag, "frame0", "frame1") or t.startswith("bin") and t.endswith("1")}
+    only = {t: planted[t] for t in planted if t in (tag, "frame0", "frame1", "strut0", "strut1") or t.startswith("bin") and t.endswith("1")}
     with pytest.raises(AssertionError, match=f"in the way of {tag} coming off"):
         B.covers_come_off(only, kind)
 

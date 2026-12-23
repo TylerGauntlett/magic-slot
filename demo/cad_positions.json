@@ -1214,7 +1214,7 @@
   "frame0": {
    "box": [
     206.0,
-    -2.0,
+    200.0,
     0.0,
     228.0,
     247.0,
@@ -1229,7 +1229,7 @@
   "frame1": {
    "box": [
     422.0,
-    -2.0,
+    200.0,
     0.0,
     444.0,
     247.0,
@@ -1244,7 +1244,7 @@
   "frame2": {
    "box": [
     638.0,
-    -2.0,
+    200.0,
     0.0,
     660.0,
     247.0,
@@ -2949,6 +2949,51 @@
    "note": "the screen's frame (no P-number yet: T-0106's list is numbering the shell): fixed by four M3 x 8 screws to the lower tower segment only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them",
    "part": "screen_frame"
   },
+  "strut0": {
+   "box": [
+    206.0,
+    -2.0,
+    194.0,
+    226.0,
+    216.4,
+    205.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_strut"
+  },
+  "strut1": {
+   "box": [
+    422.0,
+    -2.0,
+    194.0,
+    442.0,
+    216.4,
+    205.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_strut"
+  },
+  "strut2": {
+   "box": [
+    638.0,
+    -2.0,
+    194.0,
+    658.0,
+    216.4,
+    205.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_strut"
+  },
   "top_guide_rail": {
    "box": [
     -111.0,
@@ -3406,6 +3451,7 @@
      "lid0",
      "back0",
      "frame0",
+     "strut0",
      "keeper_top00",
      "keeper_top01",
      "keeper_back00",
@@ -3429,6 +3475,7 @@
      "lid1",
      "back1",
      "frame1",
+     "strut1",
      "keeper_top10",
      "keeper_top11",
      "keeper_back10",
@@ -3560,6 +3607,7 @@
      "bin_shell": 2,
      "bin_shell_cam": 1,
      "bin_shell_io": 1,
+     "bin_strut": 2,
      "bin_tower": 1,
      "bin_tower_base": 1,
      "bin_tower_lid": 1,
@@ -3620,7 +3668,7 @@
      "wall_end_lever": 1,
      "wall_end_switch": 1
     },
-    "printed_pieces": 59,
+    "printed_pieces": 61,
     "what": "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face",
     "x_mm": [
      -120.0,
@@ -3637,6 +3685,7 @@
      "lid2",
      "back2",
      "frame2",
+     "strut2",
      "keeper_top20",
      "keeper_top21",
      "keeper_back20",
@@ -3675,6 +3724,7 @@
      "bin_lid": 1,
      "bin_reed_holder": 1,
      "bin_shell": 2,
+     "bin_strut": 1,
      "bin_window": 2,
      "cover_magnet_y": 5,
      "cover_magnet_z": 5,
@@ -3682,7 +3732,7 @@
      "top_guide_rail_addon": 1,
      "track_rail_addon": 1
     },
-    "printed_pieces": 16,
+    "printed_pieces": 17,
     "what": "a 1 x 2 add-on column, pushed on from the right: base, two bins, joint frame, lid, back cover and one 216 mm piece of each rail (ADR-0027 section 3)",
     "x_mm": [
      432.0,

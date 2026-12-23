@@ -39,3 +39,11 @@ Created by R-20261223-0013-reviewer (2026-12-23) from T-0318's review.
 ## Amendment (R-20261223-0219-reviewer, 2026-12-23)
 
 - [ ] **From T-0328 (#419):** F-007 (M2 x 5, pack of 50) is used 15 times, not 14: its row names the top rail's pad screw (1, starter only). No new pack.
+- [ ] **From T-0336 (#417):** the cart bridge takes 1 × M5 × 20 button head (ISO 7380, Zoro G1777072) and 1 × M5 nut (DIN 934, Zoro G5337832), stock not
+      stated on either page. Its two M3 × 12 (F-013) and their nuts go; F-013 leaves the order if nothing else uses it. A 3 mm hex key is listed.
+      The 3.2 mm drill and countersink are no longer needed for the cart plate.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+- [ ] **From T-0332 (#425):** F-007 (M2 x 5, pack of 50) is used **21** times in the first build, not 15: two per joint frame, and 2 more for each added
+      column. No new pack. Register rows that give the joint frame (P-031) as one L name its strut, `bin_strut` (P-033).

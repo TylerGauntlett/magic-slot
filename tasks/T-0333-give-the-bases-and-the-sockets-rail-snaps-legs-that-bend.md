@@ -37,3 +37,8 @@ Every `_rail_seat()` with a snap has the same short legs as the joint frame's (a
 - The joint frame (T-0332); the tower socket's rear pad (T-0328)
 
 Created by R-20261222-2311-reviewer (2026-12-22) from T-0310's review.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+T-0332 (#425) merged: the limit is `SNAP_STRAIN_MAX` (1.74 %) and the formula `snap_leg_strain()` in `cad/parts/bin_shell.py`. The 2.9 % yield behind it is a
+tentative reading of a badly extracted table; if a second source is found, correct it there.
