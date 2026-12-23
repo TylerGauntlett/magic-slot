@@ -564,6 +564,8 @@ class Machine:
         if err is not None:
             self._no_answer(err)
             return
+        if self.state == "FAULT" and self.fault == "stopped":    # the cut command's own recovery came here already
+            return
         if self.state in ("BOOT", "IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT"):   # BOOT: waiting for the loop
             self._fault("stopped")
 

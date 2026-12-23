@@ -5061,6 +5061,14 @@ def test_stop_now_before_start_up_has_moved_anything_is_not_undone_by_start_up()
     m.fault_cleared()
     settle(twin, m)
     assert m.state == "IDLE" and m.wall_known
+    twin.shutdown()                                               # and in a fault with another cause, it is `stopped` from then on
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    assert m.fault == "shutdown"
+    m.stop()
+    assert m.fault == "stopped" and m.trace[-1] == ("FAULT", "stopped", "FAULT")
+    m.stop()
+    assert m.trace[-2] != m.trace[-1]
 
 
 def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():

@@ -217,9 +217,9 @@ def test_what_refuses_a_start_and_nothing_moves(running):
     r.until(lambda s: "opened_at" in s["covers"])
     twin.close_cover()
     r.until(lambda s: s["wall"]["counted"] and s["state"] == "idle")
-    r.do(lambda m: m._go("JAMMED", "test"))
+    r.do(lambda m: setattr(m, "state", "JAMMED"))
     refused(r, "needs_attention", kind="check_columns")
-    r.do(lambda m: m._go("IDLE", "test"))
+    r.do(lambda m: setattr(m, "state", "IDLE"))
     r.do(lambda m: m._fault("link_lost"))
     assert refused(r, "machine_fault", kind="check_columns") == {"cause": "link_lost"}
     assert ask(r, "GET", "/jobs", schema="JobList") == {"jobs": []}
