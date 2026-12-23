@@ -21,6 +21,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Klipper set up (the next step needs it; the whole of run.sh follows)
+        run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
+      - name: A stalled track motor and the idle timeout, on Klipper with a board that steps (T-0369)
+        run: python3 simulation/klipper/live_track.py simulation/klipper/.work
       - name: Sample config loads and the smoke G-code runs
         run: simulation/klipper/run.sh
       - name: The pin files against ICD-02 and Klipper's own config for the board (T-0099)
@@ -55,8 +59,6 @@ jobs:
             -i $W/carry.gcode -o $W/carry.serial -v -d $W/klipper/out/klipper.dict > $W/carry.log 2>&1
           grep -vE '^DEBUG:' $W/carry.log | grep -E 'Config error|Internal error|Unknown command|Unhandled exception|Move out of range|shutdown|Error evaluating' && exit 1
           python3 simulation/klipper/carry_clock.py check $W/carry.log
-      - name: A stalled track motor and the idle timeout, on Klipper with a board that steps (T-0369)
-        run: python3 simulation/klipper/live_track.py simulation/klipper/.work
       - name: Show what Klipper sent to the controller
         if: always()
         run: |
