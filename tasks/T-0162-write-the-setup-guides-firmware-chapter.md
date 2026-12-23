@@ -3,13 +3,13 @@ id: T-0162
 title: Write the setup guide's firmware chapter
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0158]
 needs: none
 outputs: [release/guide/SETUP.md, lanes/docs/findings/T-0162.md]
-claimed_by:
+claimed_by: R-20261223-0634-worker-T-0162
 ---
 
 ## Goal

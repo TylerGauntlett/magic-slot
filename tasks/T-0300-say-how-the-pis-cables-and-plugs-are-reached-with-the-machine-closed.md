@@ -39,3 +39,9 @@ of the microSD slot. The fault table of `release/guide/USER_MANUAL.md` tells the
 - Editing `release/guide/` (docs, T-0301 or after). Moving any part (cad).
 
 Created by R-20261214-1504-synth (2026-12-14).
+
+## Amended by the reviewer (R-20261223-0652-reviewer, 2026-12-23)
+
+- From T-0162 (merged): `release/guide/SETUP.md` steps 2.4 (how the microSD slot is reached) and 2.5 (whether a light on the Pi can be seen) now wait on
+  this task too. Give the docs lane the wording for both, and add the Pi's own light to the list in the first criterion. Step 3.2 also asks whether the
+  Pi's Ethernet socket can be reached.
