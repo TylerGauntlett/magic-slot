@@ -3,13 +3,13 @@ id: T-0322
 title: Draw the plain lift nut where ADR-0016 C8 seats it, and empty the collision sweep's accepted table
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0290]
 needs: none
 outputs: [cad/bought/t8_nut.py, demo/components.json, demo/cad_positions.json, simulation/blueprint/collide.py, lanes/cad/findings/T-0322.md]
-claimed_by:
+claimed_by: R-20261223-0013-worker-T-0322
 ---
 
 ## Goal
