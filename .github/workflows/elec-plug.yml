@@ -1,0 +1,30 @@
+name: elec plug
+# T-0362, PROTOCOL ladder rung 2: reads the PicoBlade pages of a Molex catalogue (drawings a session cannot see).
+on:
+  pull_request:
+    paths: [".github/workflows/elec-plug.yml"]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils imagemagick
+      - run: |
+          note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
+          for u in https://www.farnell.com/datasheets/1599963.pdf https://www.farnell.com/datasheets/2632884.pdf; do
+            n=$(basename $u .pdf)
+            curl -sL -A 'Mozilla/5.0 (X11; Linux x86_64) magic-slot-ci' --max-time 60 -w '%{http_code} %{size_download}\n' $u -o $n.pdf | tee $n.url; note "fetch $n" $n.url
+            for p in $(seq 1 $(pdfinfo $n.pdf | awk '/^Pages/{print $2}')); do
+              pdftotext -layout -f $p -l $p $n.pdf p.txt
+              if grep -q -E '51047|51021' p.txt; then
+                note "$n page $p" p.txt
+                pdftoppm -r 110 -gray -f $p -l $p -png $n.pdf pg-$n-$p
+              fi
+            done
+          done
+          ls -la *.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: pages, path: "pg-*.png"}
