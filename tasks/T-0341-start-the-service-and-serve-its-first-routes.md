@@ -3,7 +3,7 @@ id: T-0341
 title: Give the service a program that starts it and an HTTP server with its first routes, status and the guide pages
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0324]

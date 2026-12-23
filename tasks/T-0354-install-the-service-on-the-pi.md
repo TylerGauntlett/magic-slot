@@ -1,0 +1,38 @@
+---
+id: T-0354
+title: Write the service's install script and its systemd unit, tested on the Pi's system in CI
+lane: app
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0341]
+needs: none
+outputs: [release/software/, .github/workflows/, docs/interfaces/ICD-06-vision.md, lanes/app/findings/T-0354.md]
+claimed_by:
+---
+
+## Goal
+
+One documented command puts the service on a Pi beside the firmware install, so that switching the machine on starts it.
+
+## Context
+
+- `lanes/app/findings/T-0341.md` (Impacts: fw, docs; Proposed next tasks); `software/service/serve.py` (`STOP_S`, exit statuses), `requirements.txt` (apt only on a Pi)
+- `release/firmware/install.sh` and `test-install.sh` for the pattern; ICD-06 section 5, "Fetch nothing at its own install"
+
+## Acceptance criteria
+
+- [ ] The script installs the service's packages from Debian, never with pip, puts the code in place, and a second run changes nothing. It downloads
+      neither the index nor the guide pages.
+- [ ] A systemd unit starts it after Moonraker, as the user that owns `~/card-catalog`, restarts it when it exits 1 and not when it exits 2, with
+      `TimeoutStopSec` above `serve.STOP_S`. It listens on port 80 without running as root, or the finding says why it stays on 8080.
+- [ ] CI runs the script on arm64 Debian 13 and the installed program answers `GET /status` there on the simulated machine. Until `--hardware pi` runs, the
+      unit is installed disabled and the script says so.
+- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- The web app's files; "Check for an update"; the real adapters.
+
+Created by R-20261223-0609-reviewer (2026-12-23) from review of T-0341 (#429).
