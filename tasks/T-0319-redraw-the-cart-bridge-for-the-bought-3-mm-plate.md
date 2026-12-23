@@ -26,14 +26,14 @@ drawing follows ADR-0016 C7 as T-0286 corrected it. **Nobody prints P-030 before
 
 ## Acceptance criteria
 
-- [ ] The bridge follows C7: ledge from z −6.5, tongue's top at −9.5 with its nuts at −12, plain screw holes, no notch and no
+- [x] The bridge follows C7: ledge from z −6.5, tongue's top at −9.5 with its nuts at −12, plain screw holes, no notch and no
       screw hole at x −40.15, the outer notch 8 mm, the M5 counterbores 10.5 mm. `CART_Z` and `CART_PLATE_Z` move together to −9.5 to −6.5.
-- [ ] T-0318's result is drawn: the lift plate at its real place, and the root block or spacers that meet it.
-- [ ] The wheel axle and bridge screw heads are in the model and clear the bins by 2 mm or more; the check reported by T-0248 now holds.
-- [ ] The cart's sweep runs from homing's farthest to the hard stop (x −40 to 619.5), not from the well to the last column.
-- [ ] The rows of `section_check.py` that say "does NOT hold" only because of the old drawing are retired or turned into rows that hold.
-- [ ] Prints without supports or `lanes/qa/supports.md` says otherwise; the lock, the demo's pictures and positions are regenerated; CI is green.
-- [ ] Allowed evidence tags only; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] T-0318's result is drawn: the lift plate at its real place, and the root block or spacers that meet it.
+- [x] The wheel axle and bridge screw heads are in the model and clear the bins by 2 mm or more; the check reported by T-0248 now holds.
+- [x] The cart's sweep runs from homing's farthest to the hard stop (x −40 to 619.5), not from the well to the last column.
+- [x] The rows of `section_check.py` that say "does NOT hold" only because of the old drawing are retired or turned into rows that hold.
+- [x] Prints without supports or `lanes/qa/supports.md` says otherwise; the lock, the demo's pictures and positions are regenerated; CI is green.
+- [x] Allowed evidence tags only; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -45,13 +45,13 @@ Created by R-20261222-1411-reviewer (2026-12-22) from T-0286's review.
 
 From T-0318 (#409): the grip in C7 item 4 does not fit between the wheels, so this task waits for **T-0336**, and the lift side is **T-0338**.
 
-- [ ] The second criterion above is T-0338's now. This task lowers the foot's top to z −35.7 (`FOOT_TOP`, item 8).
-- [ ] The grip follows T-0336, which replaces the tongue's and screws' figures in the first criterion wherever they differ; the cart plate is drawn with
+- [x] The second criterion above is T-0338's now. This task lowers the foot's top to z −35.7 (`FOOT_TOP`, item 8).
+- [x] The grip follows T-0336, which replaces the tongue's and screws' figures in the first criterion wherever they differ; the cart plate is drawn with
       its wheels at x ±20.0 and its side 65.5, the web and face staying ±32.5.
 
 From T-0320 (#412; `lanes/bom/findings/T-0320.md`, Impacts: cad):
 
-- [ ] The mast's M5 washer (F-023) is 0.9 to 1.1 mm thick, so the M5 × 20 goes 3.95 to 4.15 mm past the column's face, against the 4 to 6
+- [x] The mast's M5 washer (F-023) is 0.9 to 1.1 mm thick, so the M5 × 20 goes 3.95 to 4.15 mm past the column's face, against the 4 to 6
       `cart_bridge.py` asserts without a washer. The counterbores go about 1 mm deeper with the print left under them checked (or the finding asks bom for
       an M5 × 22), and the assert counts the washer.
 
@@ -59,15 +59,15 @@ From T-0320 (#412; `lanes/bom/findings/T-0320.md`, Impacts: cad):
 
 From T-0336 (#417). **ADR-0016 C7 item 9 replaces the tongue and the two M3 screws**: `lanes/mech/findings/T-0336.md` has the table of constants to move.
 
-- [ ] The grip is item 9's: stem x ±6 with its haunch, two pads against the plate's edge, one M5 × 20 through the plate's own middle hole, the nut's flats
+- [x] The grip is item 9's: stem x ±6 with its haunch, two pads against the plate's edge, one M5 × 20 through the plate's own middle hole, the nut's flats
       toward the wheels. "Tongue's top at −9.5 with its nuts at −12, plain screw holes" in the first criterion is void; "ledge from z −6.5" is −6.4.
-- [ ] `WHEEL_X`, `BR_TONGUE`, `BR_SCREWS`, `CART_PLATE_Y1` and `CART_PLATE_Z` in `section_check.py` take the `GR_*` and `KP_*` figures, and the rows of the old grip
+- [x] `WHEEL_X`, `BR_TONGUE`, `BR_SCREWS`, `CART_PLATE_Y1` and `CART_PLATE_Z` in `section_check.py` take the `GR_*` and `KP_*` figures, and the rows of the old grip
       that the finding names retire. The full-size stem (29 mm up, 12 wide) and the haunch are checked in the cart's sweep.
 
 ## Amendment (R-20261223-0746-reviewer, 2026-12-23)
 
 From T-0338 (#432), which drew the lift side. "The lift plate at its real place" is done.
 
-- [ ] With `FOOT_TOP` at −35.7, `OPEN_GAPS` in `retriever_envelope.py` is empty and the row "lift plate over the foot at the lowest pick" of
+- [x] With `FOOT_TOP` at −35.7, `OPEN_GAPS` in `retriever_envelope.py` is empty and the row "lift plate over the foot at the lowest pick" of
       `section_check.py` says it holds; both fail on purpose until then. `ACCEPTED_GAPS` (the shelf, 1.75 mm) stays.
-- [ ] `SPACER` and `PLATE_T` in `retriever_envelope.py` are the cart's alone now: they take the bought plate's figures or go.
+- [x] `SPACER` and `PLATE_T` in `retriever_envelope.py` are the cart's alone now: they take the bought plate's figures or go.
