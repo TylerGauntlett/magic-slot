@@ -3,13 +3,13 @@ id: T-0373
 title: Give the X home switch a place, a seat and something on the cart that presses it
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0186]
 needs: none
 outputs: [lanes/mech/base_layout.py, lanes/mech/section_check.py, demo/components.json, lanes/mech/findings/T-0373.md]
-claimed_by:
+claimed_by: R-20261223-1412-worker-T-0373
 ---
 
 ## Goal
