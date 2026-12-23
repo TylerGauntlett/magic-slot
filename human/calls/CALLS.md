@@ -1581,3 +1581,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1557** | Where the last frame waits (T-0310) | On the lid beside it, wires connected | On the table, wires unplugged or peeled off | Two poses in `demo/grow.json` |
 | **C-1558** | The prop when adding a column (T-0310) | Used, the starter's own | Hold the bin by hand while clipping it | One sentence |
 | **C-1559** | Undoing the rail's snap when the wall grows (T-0310) | Accepted, at most twice in the machine's life | A screw or a removable pin at each frame | Part of the snap's redraw |
+| **C-1560** | Where the station's random placing error comes from (T-0314) | A random stream of its own, so older seeded runs keep theirs | The twin's one stream, which moves every seeded run that takes a picture and the pins that rest on it | One argument, and re-pinning the tests |
+| **C-1561** | What an off-centre picture does in the twin (T-0314) | It is recorded (`xy_error_mm`) and the camera still reads the card | Refuse past ICD-06's limits, before the synthetic camera models the decided station | A few lines in `visible_printing` |
+| **C-1562** | `HOME` with a card gripped on a pile (T-0314) | It takes the card, with the same chance of a miss or a double as `LIFT` | Leave the card on the pile, as before | One call in `home` |

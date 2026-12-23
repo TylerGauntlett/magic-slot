@@ -91,6 +91,27 @@ def test_the_camera_sees_a_card_only_at_the_station_with_the_lights_on():
     assert not t.at_station and t.visible_printing() is None
 
 
+def test_the_picture_is_off_centre_as_a_pocket_is_by_what_the_offset_leaves():
+    """T-0314: GOTO_STATION goes to the drawn centre plus the station's stored offset (machine.cfg `_GOTO`), so the
+    picture's error is the station's real misplacement less that offset, plus the placing error, as over a pocket. The
+    placing error is drawn from a stream of its own: a visit to the station moves no other draw of a seeded run."""
+    t = machine()
+    e = t.params.place_error_mm
+    assert e > 0
+    t.misplaced[STATION] = (0.8, -0.5)
+    for offset, left in (((0.0, 0.0), (-0.8, 0.5)), ((0.8, -0.5), (0.0, 0.0)), ((1.8, -0.5), (1.0, 0.0))):
+        t.set_pocket_offset(STATION, *offset)
+        stream, seen = t.rng.getstate(), set()
+        for _ in range(20):
+            t.goto_station()
+            assert abs(t.xy_error_mm[0] - left[0]) <= e and abs(t.xy_error_mm[1] - left[1]) <= e, (offset, t.xy_error_mm)
+            seen.add(t.xy_error_mm)
+        assert len(seen) == 20 and t.rng.getstate() == stream
+    before = t.x_mm, t.y_mm
+    t.set_pocket_offset(STATION, 0.0, 0.0)                       # storing moves nothing; the next visit uses it
+    assert (t.x_mm, t.y_mm) == before and before != (t.goto_station(), (t.x_mm, t.y_mm))[1]
+
+
 def test_station_refusals():
     t = machine()
     pick(t, FEED)
