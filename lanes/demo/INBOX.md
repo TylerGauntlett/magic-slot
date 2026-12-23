@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0129: `collide.py` `ceiling_b()` uses the cup switch's 1.5 mm for the lift's trip; should be 1.0 + 0.20, home row 0.70 mm (T-0135 amended) → see `lanes/fw/findings/T-0129.md`
 - from T-0120: the numbers panel now reads one order, O-003, and `none` for owned rows; no change needed → see `lanes/bom/findings/T-0120.md`
 - from T-0061: the stand's three pieces are in `not_machine_parts`; the strips move to ±29.9 mm when T-0217 draws the station → see `lanes/cad/findings/T-0061.md`
 - from T-0134 (review): stale conflict text and the track motor's links are T-0218; (proposed) draw the cable chains as rolling loops
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0318: the lift plate, its wheels and the root block move when cad redraws them; → see `lanes/mech/findings/T-0318.md`
 - from T-0320: `demo/components.json` gains two exclusions (F-022, F-023); → see `lanes/bom/findings/T-0320.md`
 - from T-0322: the page lists no conflict from cad's sweep any more; → see `lanes/cad/findings/T-0322.md`
+- from T-0327: pictures to render are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.10`, `A-12.1`, `A-12.2`, `A-12.4`, `A-12.5`, `A-12.7`, `A-12.10` → see `lanes/docs/findings/T-0327.md`
