@@ -143,6 +143,7 @@ journal says it is in the air.
 | `IDLE` | `check_columns` | `WALL` | After any count that finds a column `uncalibrated` (added, put back, or a check cut short): the start-up count, a job's first cycle, the cover loop closing, `fault_cleared`; after a person answers which column was taken; or the app asks (T-0226) | The calibration job (`calibration.py`) on the uncalibrated columns' pockets and the third pocket column before each (ADR-0027 Amendment 1), both read from the catalog each time (`wall.to_recalibrate`); `GOTO_POCKET`, `TOUCH`, `LIFT` on each pocket to check | `test_adding_a_column_keeps_every_filed_card_at_its_id`, `test_until_a_new_column_is_checked_nothing_is_filed_there`, `test_a_column_found_at_start_up_is_checked_by_itself`, `test_a_column_found_at_a_jobs_first_cycle_is_checked_before_the_cycle`, `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated` |
 | `IDLE` | `calibrate` | `WALL` | The app asks for a calibration (ICD-04 `calibrate`): the whole wall, or one bin. The wall is counted first if it is not | `HOME` if needed; the calibration job (ICD-03 section 6): wall tops, `SET_LEVEL_OFFSET`, floors, walls, the fit, `PARK`, `SET_POCKET_OFFSET` | `test_the_service_calibrates_a_built_wall_through_its_motion_port` |
 | `IDLE` | `calibrate_camera` | `WALL` | The app asks for `calibrate` `camera` (ICD-04), and no delivered card lies on the retrieved tray (else the job gets `tray_not_empty`) | `HOME` if needed; `GOTO_STATION` with nothing on the cup; `LIGHTS ON=1`; capture; `LIGHTS ON=0` | `test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards`, `test_a_camera_calibration_is_refused_over_someone_elses_cards` |
+| `IDLE` | `refused_card_data` | `IDLE` | The cycle passes the camera (`intake`, `reverify`, `resolve`) and the service has no recognition index: none installed, or one that failed a check at start (section 14; T-0324). Asked before the calibration, which would not help | Refuse before anything moves; the job gets `no_card_data`; the app says there is no card data and why (ICD-04 `card_data`). A `transfer` is not refused, so retrievals work | `test_without_card_data_nothing_is_read_and_retrievals_still_work` |
 | `IDLE` | `refused_camera` | `IDLE` | The cycle passes the camera (`intake`, `reverify`, `resolve`) and there is no usable station calibration: none taken, its file unreadable, a picture that did not fit it, or a setting changed since (ICD-05 3.12; T-0295) | Refuse before anything moves; the job gets `camera_uncalibrated`; the app asks for "Calibrate the camera" and says why (ICD-04 `camera`). A `transfer` is not refused | `test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards`, `test_a_changed_setting_or_a_damaged_file_asks_for_the_calibration_again` |
 | `IDLE` | `refused_column` | `IDLE` | Source or destination is in an `absent` or `uncalibrated` column (ICD-05 3.10). No kind of cycle is exempt, a forced one included | Refuse; the job gets `column` | `test_until_a_new_column_is_checked_nothing_is_filed_there`, `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back` |
 | `IDLE` | `refused_suspect` | `IDLE` | Source or destination is suspect | Refuse; the job gets `suspect` | `test_rule4_a_suspect_pocket_is_not_picked_from_or_filed_onto` |
@@ -166,7 +167,7 @@ journal says it is in the air.
 | `GRIP` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_firmware_shutdown_while_gripping_finds_the_card_at_its_source` |
 | `CARRY` | `at_station` | `STATION` | Kind passes the camera and no photo is recorded yet; `GOTO_STATION` done | Check vacuum; `LIGHTS ON=1`; settle; capture; ICD-06; `LIGHTS ON=0` | `test_intake_goes_to_the_station_and_lights_up_before_reading_the_card` |
 | `CARRY` | `travel` | `TO_DST` | `transfer`, or the photo is already in the journal | `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_retrieve_digs_delivers_and_restores` |
-| `CARRY` | `unread` | `TO_DST` | A card that must pass the camera is already held and there is no usable station calibration: recovery after a fault or a restart (T-0295) | No photo; the destination becomes the reject tray, where it is logged as an unidentified card. So answering the fault below does not run into it again | `test_a_picture_that_no_longer_fits_the_calibration_is_a_sensor_fault_and_the_card_goes_to_reject` |
+| `CARRY` | `unread` | `TO_DST` | A card that must pass the camera is already held and there is no usable station calibration, or no card data: recovery after a fault or a restart (T-0295, T-0324) | No photo; the destination becomes the reject tray, where it is logged as an unidentified card. So answering the fault below does not run into it again | `test_a_picture_that_no_longer_fits_the_calibration_is_a_sensor_fault_and_the_card_goes_to_reject`, `test_a_card_on_the_cup_when_the_service_starts_without_card_data_goes_to_reject_unread` |
 | `CARRY` | `motion_error` | `RECOVER` | `GOTO_STATION` failed | Section 7 | `test_station_move_refused_with_the_card_held_resumes_through_recovery` |
 | `STATION` | `identified` | `TO_DST` | ICD-06 returns `exact`, or `name_only` (the name is certain; the printing is a best guess among candidates, T-0085) | The planner chooses the destination; journal the printing, the candidates of a `name_only` reading, and the destination; `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `STATION` | `unidentified` | `TO_DST` | ICD-06 returns `none`: no match, low confidence, or no card in the picture (a camera read that *raises* is `motion_error` below) | Destination becomes the reject tray; journal it | `test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray` |
@@ -524,6 +525,7 @@ homing sequence, not this state machine.
 | `missed`, `jam_at_source` | Nothing moved; the pocket is marked | Re-plan; tell the user |
 | `jam`, `loose` | The machine is waiting for a person | Pause the job; resume after the prompt |
 | `tray_open` | A tray is out | Wait |
+| `no_card_data` | Refused: the service has no recognition index; nothing moved | End the job; say there is no card data, with why (section 14). A re-verify the service would start by itself waits until there is |
 | `camera_uncalibrated` | Refused: the camera has no usable station calibration; nothing moved | End the job; ask for "Calibrate the camera" (section 13) |
 | `tray_not_empty` | "Calibrate the camera" refused: delivered cards lie on the retrieved tray | Ask the person to empty it |
 | `fault` | Recovery ran and could not finish the cycle | Read the state: `IDLE` → re-plan; `FAULT` → pause and ask a person to look at the machine, naming the cause (`switch_failed`, `home_failed`, `recovery_failed`, `link_lost`, `sensor_failed`, `cancelled`; `fault_cleared` when done; after `cancelled` nothing physical went wrong and the app may call it itself); otherwise as `jam`/`loose` |
@@ -960,3 +962,19 @@ read, set down on the retrieved tray. Then `recog.calibrate` and the store.
   picture of another size. The service cannot see the station reprinted or the camera knocked: the person retakes it.
 - **Not checked**: the station's own X and Y offset (ICD-05 3.11, position 7) also moves the card in the picture, and
   ICD-06's `settings` have no key for it (proposed to `vision`, finding T-0295).
+
+## 14. Card data (T-0324)
+
+A card is read against the recognition index the firmware install puts in `~/card-catalog/index/` (ICD-06 section 5).
+`card_data.py` reads it: `CardData.load()` at service start settles a swap that was cut off, checks the pair, and gives
+`station.Station` the index, or None. It never raises, so the service starts either way.
+
+- **Without card data** every cycle that reads a card is refused (`refused_card_data`), and a card already on the cup
+  goes to the reject tray unread (`unread`). Everything else works: retrievals, moves, the wall's calibration, and "Calibrate the
+  camera", which takes pictures and reads none
+  (`test_the_camera_can_be_calibrated_without_card_data_and_still_reads_nothing`).
+- **The index is loaded at start only.** After a re-run of the install the service must be restarted to use the new pair;
+  a service that keeps running keeps the index it has in memory. "Check for an update" will load it between two cards
+  (ICD-06 section 5, not built).
+- **What is checked**: the manifest's `sha256` against the `index.npz` that is loaded, and its `format` and
+  `hash_version` against `card_data.READS`. The tests of the files, the kill points among them, are `test_card_data.py`.
