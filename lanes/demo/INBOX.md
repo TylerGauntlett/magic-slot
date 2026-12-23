@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0135 (review): a moving bought part can drop out of the sweep with no test failing, the lift motor's conflict is hidden under the bracket's, and `collide.json` lacks the counts OP-6 needs: T-0222; `not_machine_parts` still names `retriever_envelope`: T-0218 (amended); the T8 nut against the tower is T-0151's (amended); (proposed) sweep the wire and tube runs once elec places them (T-0179, T-0194) → see `lanes/demo/findings/T-0135.md`
 - from T-0215: OP-6 reads `drawn_retriever`, `bought_obstacles`, `interferences` and `accepted` from `collide.json` (T-0222) → see `lanes/qa/findings/T-0215.md`
 - from T-0145 (own lane, review): merged; reading the Touch Display 2 drawing through CI and showing attention prompts on the glass are (proposed) → see `lanes/demo/findings/T-0145.md`
 - from T-0182: Z home switch into its cradle, drop the `tray_release` label (T-0218 amended); tray switches are placed from `instance:plugN` → see `lanes/cad/findings/T-0182.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0162: `S-2.4.png` is a new picture to render; → see `lanes/docs/findings/T-0162.md`
 - from T-0338: the lift plate is 65.5 × 3 mm at its real place, its wheels at x ±19.85 and centred on the mast's depth. → see `lanes/cad/findings/T-0338.md`
 - from T-0319: `demo/components.json` changed here so the page stays true: the cart plate is 65.5 mm and centred (its misfit is gone, so the test now expects none), the four wheels are at the rail's height (they were drawn 4 mm high), and the old "bridge… → see `lanes/cad/findings/T-0319.md`
+- from T-0172: pictures to render: `U-12.2` to `U-12.5`, `U-12.7` to `U-12.9`, `U-12.11`, `U-13.1` to `U-13.3`, `U-13.5`, `U-14.8` → see `lanes/docs/findings/T-0172.md`
