@@ -9,7 +9,9 @@
 #      host and board report the same pinned version; a refusal comes back through Moonraker with its E_ name
 #   4b. the saved calibration (T-0340; ICD-03 section 2): SET_POCKET_OFFSET and SET_LEVEL_OFFSET sent, save_variables read
 #      back through Moonraker, and again after a firmware restart; then with Klipper's variables file deleted, emptied,
-#      cut short at five places and filled with zero bytes, what Klipper does at start-up, and which restart brings it back
+#      cut short at five places and filled with zero bytes, what Klipper does at start-up, and which restart brings it back;
+#      (T-0348) a new Klipper process moves a file aside that Klipper would refuse, leaves any other as it is, and starts
+#      whatever happens to that check; the check reads the file as the installed Klipper does (test-check-variables.py)
 #   5. Moonraker listens on the Pi's own address only, and its update manager is absent; the README's clone works
 #   6. the recognition index (T-0212, T-0256): the pinned pair in ~/card-catalog/index; a wrong checksum (either file)
 #      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
@@ -197,7 +199,8 @@ restarted() {  # restarted CMD...: do it, wait for Klipper to start and settle; 
   wait_for 90 settled || fail "Klipper did not settle after '$*'"
   st="$(state)"
 }
-sv_restart() { systemctl restart klipper; }  # a new Klipper process, as after power off and on
+# A new Klipper process, as after power off and on. reset-failed: systemd refuses a sixth start within 10 s.
+sv_restart() { systemctl reset-failed klipper; systemctl restart klipper; }
 fw_restart() { curl -fsS -m 30 -X POST "$API/printer/firmware_restart"; }  # as the service recovers (ICD-03 section 3 c)
 saved() {  # the calibration as the service will ask for it: ICD-03 section 2's object and field, on one line
   curl -fsS -m 10 "$API/printer/objects/query?save_variables=variables" | jq_py "json.dumps(d['result']['status']['save_variables']['variables'], sort_keys=True)"
@@ -229,13 +232,24 @@ starts_with() {  # starts_with WHAT TEXT JSON: Klipper starts on this file, and 
   put_vars "$2"; restarted fw_restart
   if [ "$st" = ready ]; then ok "$1: Klipper starts, no error"; saved_is "$1: what it then holds" "$3"; else fail "$1: state $st"; show_error; fi
 }
-refuses() {  # refuses WHAT TEXT: Klipper does not start on this file
+asides() { find "$DATA/config" -name "$(basename "$VARS").damaged*" -printf '%f\n' | sort; }  # the files moved aside
+sums_aside() { (cd "$DATA/config" && asides | xargs -r sha256sum); }
+refuses() {  # refuses WHAT TEXT: Klipper does not start on this file; a new process moves it aside and does (T-0348)
+  local was n before after
   cat /root/variables.good > "$VARS"; restarted sv_restart  # from a Klipper that runs
   [ "$st" = ready ] || fail "$1: not ready before the case"
-  put_vars "$2"; restarted fw_restart
+  put_vars "$2"; was="$(sha "$VARS")"; before="$(sums_aside)"; n="$(asides | wc -l)"
+  restarted fw_restart  # the same process: the check does not run
   if [ "$st" = error ]; then ok "$1: Klipper does not start (state error)"; else fail "$1: state $st, want error"; fi
   show_error
   curl -sS -m 10 "$API/printer/info" | grep 'Unable to parse existing variable file' > /dev/null && ok "$1: the message names the variable file" || fail "$1: another message"
+  restarted sv_restart
+  [ "$st" = ready ] && ok "$1: a new Klipper process (as after power off and on) starts: ready" || { fail "$1: state $st in a new Klipper process"; show_error; }
+  saved_is "$1: nothing is stored then" '{}'
+  after="$(sums_aside)"
+  [ "$(asides | wc -l)" -eq $((n + 1)) ] && [ "$(grep -c "^$was " <<< "$after")" -eq 1 ] && ok "$1: the damaged file is kept beside it, byte for byte" || fail "$1: kept: $after; want one more, with $was"
+  # Every line there was before is still there: an earlier damaged file is neither overwritten nor renamed.
+  [ -z "$before" ] || { [ -z "$(grep -vxF -f <(printf '%s\n' "$after") <<< "$before")" ] && ok "$1: the $n moved aside before it are untouched" || fail "$1: before: $before; after: $after"; }
 }
 starts_with "file emptied" '' '{}'
 starts_with "cut between two lines" '[Variables]\nl0_dz = -1.25\n' '{"l0_dz": -1.25}'
@@ -245,16 +259,65 @@ refuses "cut inside a name" '[Variables]\nl0_dz = -1.25\nl1_'
 refuses "cut inside the first line" '[Varia'
 refuses "filled with zero bytes" '\0\0\0\0\0\0\0\0\0\0\0\0'
 
-echo "--- what brings it back from there"
+echo "--- moved aside by the check:"; asides
+[ "$(asides | tr '\n' ' ')" = "$(basename "$VARS").damaged $(basename "$VARS").damaged-2 $(basename "$VARS").damaged-3 $(basename "$VARS").damaged-4 " ] && ok "four damaged files, four names" || fail "names: $(asides | tr '\n' ' ')"
+said_in_journal="$(journalctl -u klipper --no-pager -o cat | grep '^check-variables: ' || true)"
+printf '%s\n' "$said_in_journal"
+[ "$(grep -c 'was damaged .* Moved to ' <<< "$said_in_journal")" -eq 4 ] && ok "the service's journal names each one and why" || fail "the journal does not name four"
+
+echo "--- a file Klipper accepts is left as it is by a new Klipper process (T-0348)"
+rm -f "$VARS".damaged*
+id_of() { stat -c '%i %s %y %z %U %a' "$VARS"; sha "$VARS"; }  # also its inode and times: not even rewritten
+left_alone() {  # left_alone WHAT TEXT JSON
+  local was; put_vars "$2"; was="$(id_of)"; restarted sv_restart
+  [ "$st" = ready ] && [ "$(id_of)" = "$was" ] && [ -z "$(asides)" ] && ok "$1: ready, the file untouched, nothing beside it" || fail "$1: state $st; before: $was; after: $(id_of); beside it: $(asides)"
+  saved_is "$1: what Klipper holds" "$3"
+}
+left_alone "a good file" "$(cat /root/variables.good)\n" "$WANT"
+left_alone "an empty file" '' '{}'
+left_alone "a file cut between two lines" '[Variables]\nl0_dz = -1.25\n' '{"l0_dz": -1.25}'
+CHECK="$DATA/systemd/check-variables.py"
+pre="$(sed -n 's/^ExecStartPre=-//p' /etc/systemd/system/klipper.service)"  # the unit's own command, run as its user
+case "$pre" in *" $CHECK $VARS") ok "the service runs the check on $VARS";; *) fail "the service's check: '$pre'";; esac
+conf="$(sed -n '/^\[save_variables\]/,/^filename:/s/^filename: *//p' "$DATA/config/printer.cfg")"
+[ "${conf/#\~/$H}" = "$VARS" ] && ok "and that is the file printer.cfg names" || fail "printer.cfg names '$conf'"
+rm -f "$VARS"
+as_pi "$pre" && [ ! -e "$VARS" ] && [ -z "$(asides)" ] && ok "a missing file: the check ends with 0 and makes nothing" || fail "a missing file: the check failed or made something"
+restarted sv_restart
+[ "$st" = ready ] && saved_is "a missing file: Klipper starts and makes its own" '{}' || fail "a missing file: state $st"
+
+echo "--- the check reads the file as the installed Klipper does"
+as_pi "klippy-env/bin/python magic-slot/release/firmware/test-check-variables.py klipper" || fail "check-variables.py and the installed Klipper differ (lines above)"
+
+echo "--- a check that fails never stops Klipper"
+cat /root/variables.good > "$VARS"; cp -p "$CHECK" /root/check-variables.py
+broken() {  # broken WHAT: with the check in the state it is in now, a new Klipper process starts on the good file
+  local t0=$SECONDS; restarted sv_restart
+  [ "$st" = ready ] && ok "$1: Klipper starts, ready ($((SECONDS - t0)) s)" || fail "$1: state $st"
+  saved_is "$1: the calibration is there" "$WANT"
+}
+echo 'raise RuntimeError("test")' > "$CHECK"; broken "the check raises an error"
+echo 'import os; os.kill(os.getpid(), 9)' > "$CHECK"; broken "the check is killed"
+rm -f "$CHECK"; broken "the check is missing"
+echo 'import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(3600)' > "$CHECK"; broken "the check hangs and ignores being told to stop"
+rm -f "$CHECK"; cp -p /root/check-variables.py "$CHECK"
+# A damaged file it cannot move (no write permission on the folder): Klipper is started all the same, and refuses it.
+put_vars '[Variables]\nl0_'; chmod a-w "$DATA/config"; restarted sv_restart; chmod u+w "$DATA/config"
+[ "$st" = error ] && [ -z "$(asides)" ] && ok "a damaged file that cannot be moved: Klipper is started, and says so (state error)" || fail "a damaged file that cannot be moved: state $st, beside it: $(asides)"
+restarted sv_restart
+[ "$st" = ready ] && ok "and the next start moves it: ready" || fail "state $st once the folder can be written again"
+rm -f "$VARS".damaged*
+
+echo "--- what brings it back from there without a new Klipper process"
+pl_restart() { curl -fsS -m 30 -X POST "$API/printer/restart"; }  # Klipper's RESTART: the same process, the board not reset
+# Klipper restarted in the same process, because a new one would mend the file.
+damage() { cat /root/variables.good > "$VARS"; restarted sv_restart; put_vars '[Variables]\nl0_'; restarted fw_restart; [ "$st" = error ] || fail "not in the state error before the case: $st"; }
+damage
 code="$(curl -sS -m 10 -o /tmp/reply.json -w '%{http_code}' "$API/printer/objects/query?save_variables=variables")"
 echo "save_variables asked for in that state: HTTP $code $(head -c 200 /tmp/reply.json)"
 code="$(curl -sS -m 10 -o /tmp/reply.json -w '%{http_code}' -X POST "$API/printer/gcode/script" --data-urlencode script=HOME)"
 echo "HOME in that state: HTTP $code $(head -c 200 /tmp/reply.json)"
 [ "$code" != 200 ] && ok "no command runs in that state" || fail "HOME was accepted with Klipper in error"
-restarted sv_restart
-[ "$st" = error ] && ok "a new Klipper process (as after power off and on) does not help: error again" || fail "state $st after restarting the service"
-pl_restart() { curl -fsS -m 30 -X POST "$API/printer/restart"; }  # Klipper's RESTART: the same process, the board not reset
-damage() { cat /root/variables.good > "$VARS"; restarted sv_restart; put_vars '[Variables]\nl0_'; restarted sv_restart; [ "$st" = error ] || fail "not in the state error before the case: $st"; }
 restarted pl_restart
 [ "$st" = error ] && ok "POST /printer/restart on the damaged file: error again, and Moonraker answers" || fail "state $st after /printer/restart"
 as_pi "mv $VARS $VARS.damaged"; restarted pl_restart

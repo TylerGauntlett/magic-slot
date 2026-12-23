@@ -11,6 +11,8 @@
 #   - the machine config (simulation/klipper/config: printer.cfg, machine.cfg, mcu-skr-mini-e3-v3.cfg) and
 #     moonraker.conf in ~/printer_data/config, with the board's /dev/serial/by-id name written into the pin file
 #   - two systemd services, klipper and moonraker, enabled and started
+#   - a check that the klipper service runs before Klipper, ~/printer_data/systemd/check-variables.py: a calibration file
+#     that lost power half written, on which Klipper would not start, is moved aside (T-0348; ICD-03 section 3 c)
 #   - the recognition index (ICD-06 section 5) in ~/card-catalog/index: index.npz and index.json from the release
 #     INDEX_TAG, both checked against versions.env; the one it replaces is kept in ~/card-catalog/index/previous (T-0212);
 #     an installed index newer than INDEX_TAG (the service's "Check for an update") is kept and said (T-0256)
@@ -21,8 +23,8 @@
 # and this script runs again. (A newer index on the user's say is the service's "Check for an update", not this.)
 #
 # Running it twice is harmless: a step whose result is already in place says "unchanged" and does nothing; a service
-# is restarted only when something it runs changed. The calibration file (card-catalog-variables.cfg) is never
-# touched. The Card Catalog service (app's, release/software/) is installed by its own script, after this one; it
+# is restarted only when something it runs changed. This script never touches the
+# calibration file (card-catalog-variables.cfg). The Card Catalog service (app's, release/software/) is installed by its own script, after this one; it
 # reads the index and the guide pages where this script puts them and does not fetch them again.
 #
 # With no network (github.com or pypi.org unreachable): until Klipper, Moonraker and their Python packages are in, the
@@ -82,6 +84,7 @@ reach() { timeout 10 bash -c "exec 3<> /dev/tcp/$1/443" 2> /dev/null; }
 
 [ "$(id -u)" -ne 0 ] || die "run this as the Pi's normal user, not root (the services run as that user)"
 command -v sudo > /dev/null || die "sudo is needed"
+[ -f "$HERE/check-variables.py" ] || die "$HERE/check-variables.py is missing: run this from a full copy of the repository"
 for f in printer.cfg machine.cfg mcu-skr-mini-e3-v3.cfg; do
   [ -f "$SRC_CFG/$f" ] || die "$SRC_CFG/$f is missing: run this from a full copy of the repository"
 done
@@ -278,6 +281,11 @@ place "$TMP/moonraker.env" "$DATA/systemd/moonraker.env" moonraker
 # 5. Services. Klipper's command line is the one Klipper's own installer writes, with the paths above. Neither waits for
 # the network, as the projects' own units do: both talk only within this Pi, and the machine must start with the Wi-Fi
 # down (T-0213).
+# Before each new Klipper process, check-variables.py moves a variables file aside that Klipper would refuse to start on
+# (T-0348). It can never keep Klipper from starting: "-" ignores how it ends, and timeout ends it when it hangs, because
+# systemd's own time limit on an ExecStartPre fails the service in spite of the "-". A changed copy of the script needs no
+# restart: the next start runs it. The file named here is the one printer.cfg's [save_variables] names.
+place "$HERE/check-variables.py" "$DATA/systemd/check-variables.py"
 user="$(id -un)"
 cat > "$TMP/klipper.service" << EOF
 # Written by release/firmware/install.sh (T-0158).
@@ -291,6 +299,7 @@ Type=simple
 User=$user
 RemainAfterExit=yes
 WorkingDirectory=$KDIR
+ExecStartPre=-/usr/bin/timeout -k 5 30 $KENV/bin/python $DATA/systemd/check-variables.py $DATA/config/card-catalog-variables.cfg
 ExecStart=$KENV/bin/python $KDIR/klippy/klippy.py $DATA/config/printer.cfg -I $DATA/comms/klippy.serial -l $DATA/logs/klippy.log -a $DATA/comms/klippy.sock
 Restart=always
 RestartSec=10

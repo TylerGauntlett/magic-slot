@@ -221,14 +221,19 @@ refused is sent again until a Klipper takes it, for its 10 s: Moonraker may be t
 | Missing, or empty | starts, `ready`; makes an empty file if it is missing | Nothing (`{}`): every offset counts as 0 |
 | Cut between two lines | starts, `ready`, no message | The lines that are left |
 | Cut inside a number (`0.35` to `0.3`) | starts, `ready`, no message | **The shorter number**, which is nearer 0 than the true one or equal to it (values are stored to 0.001 mm, so never in the form `5e-05`) |
-| Cut inside a name, after the `=`, or inside the first line; or filled with zero bytes | **does not start**: `error`, `Unable to parse existing variable file` | – |
+| Cut inside a name, after the `=`, or inside the first line; or filled with zero bytes | **does not start on it**: `error`, `Unable to parse existing variable file` | – . At the next power-on the file is moved aside, and it is as if missing (below) |
 
-The first three mend themselves: the service compares every value with its record before it counts the wall (section 6 b,
-"Restore"). The last does not: no command runs, and a firmware restart, `POST /printer/restart` or power off and on all
-end in `error` again. The app shows the fault `shutdown` with this message, and clearing it brings it back. **What the person does**, on
-the Pi: move the file aside (`mv ~/printer_data/config/card-catalog-variables.cfg ~/card-catalog-variables.damaged`), turn
-the machine off and on, and clear the fault if it still shows. Klipper starts with nothing stored and the service sends its record again;
-no calibration is needed unless the record is lost too. Nothing does this by itself yet (proposed, T-0340).
+**All of them mend themselves when the power comes back** (T-0348). Before each new Klipper process, the `klipper` service
+runs `check-variables.py` (`release/firmware/`, installed by `install.sh`). It reads the file as Klipper does, and one that
+Klipper would refuse is moved to `card-catalog-variables.cfg.damaged` beside it, or to `.damaged-2`, `-3` and so on when
+that name is taken: no damaged file is overwritten or deleted. Any other file is left as it is. Klipper then starts with
+nothing stored, and the service, which compares every value with its record before it counts the wall (section 6 b,
+"Restore"), sends its record again. No calibration is needed unless the record is lost too. A check that fails, or hangs
+(it is ended after 30 s `[assumed]`), never keeps Klipper from starting `[measured: CI job 158920725942, a simulated board]`.
+
+**What the person does:** nothing after a power cut. If the app shows the fault `shutdown` with this message all the same, turn
+the machine off and on, and clear the fault if it still shows. Clearing it alone does not help: `firmware_restart` and `POST
+/printer/restart` keep the same Klipper process, so the check does not run and the state is `error` again.
 
 *No serial port at the board's path* (its USB cable is out, or it has no power). `firmware_restart` asked for in the
 state `error` then fails inside Klipper before it closes Moonraker's connection: Klipper starts again, but **Moonraker
@@ -583,7 +588,9 @@ between this file and the **service** is caught for names only, by `software/ser
 - Through a real Moonraker (`fw-pi-install`, `release/firmware/test-install.sh`, on a change under `release/firmware/` or
   `simulation/klipper/config/`): the installed Klipper and Moonraker with a simulated board take `HOME` and every line
   of `smoke.gcode`, answer `homed_axes`, return a refusal with its `E_` name (T-0158), serve the saved calibration, and
-  show section 3 (c)'s damaged files and restarts (T-0340).
+  show section 3 (c)'s damaged files and restarts (T-0340), and that a new Klipper process moves each refused file aside
+  and starts (T-0348). `test-check-variables.py` holds the check to the installed Klipper's own reading, on a saved
+  calibration cut at every byte; a Klipper that reads the file otherwise turns the job red.
 - The service's own client through a real Moonraker (`service moonraker`, `software/service/moonraker_live/`, on a change to the client,
   `machine.cfg` or the pinned versions; T-0353): the installed Klipper and Moonraker with a board that steps in real time and whose
   switches answer from the steps. It runs every command and status read, the column count and its refusal, touch heights, the cover loop,
@@ -595,6 +602,9 @@ between this file and the **service** is caught for names only, by `software/ser
 
 ## Change log
 
+- 2026-12-23, T-0348 (`fw`): **a damaged variables file is moved aside at power-on, so the person types nothing on the Pi.**
+  Section 3 (c): what the `klipper` service does before each start, and what is left for the person (off and on, only if
+  the message ever shows). No command, error name, limit or status value changed.
 - 2026-12-23, T-0367 (`sim`): Verification only. The twin answers `E_REACH_LIMIT` as the shared travel macro does, and
   `test_macros.py` sends the twin and Klipper the same lines. No command, error name, limit or rule changed.
 - 2026-12-23, T-0353 (`app`): **the service's client exists and has been run against real Moonraker and Klipper.** Section 3 (c):

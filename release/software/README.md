@@ -1,0 +1,56 @@
+# `release/software/` — how the Card Catalog service reaches the Pi
+
+The service is the program that drives the machine, keeps the catalog and answers the app. It goes on the Pi after the
+firmware half (`release/firmware/README.md` step 4), from the same copy of this repository, as the same user:
+
+```
+~/magic-slot/release/software/install.sh
+```
+
+**In this release the service is installed but not switched on.** The program cannot run the real machine yet: parts of
+it are not written (the script names them). The release that has them switches the service on by itself when this
+script is run again. Until then the program can be watched on a simulated machine; the script's last line gives the
+command.
+
+| What | Where | From |
+| --- | --- | --- |
+| The libraries it uses | the system's own | Debian's packages, by `apt`; nothing by `pip` |
+| The program | `~/card-catalog-service/` | this repository: a copy, so updating or deleting the repository's folder does not touch a running service |
+| The service `card-catalog` | `/etc/systemd/system/card-catalog.service` | `card-catalog.service` here, with the user's name filled in |
+
+The catalog itself (`~/card-catalog/catalog.db`) is never touched by the script. It downloads neither the card data nor the
+guide pages: the firmware install put them in `~/card-catalog/` (ICD-06 section 5), and the script says so if the
+card data is not there.
+
+Running it again is harmless: what is in place is left, and the service restarts only if its program or unit changed.
+A card on its way at that moment is finished from the service's journal after the restart. Changes made by hand to the
+program or the unit are overwritten; to keep one, use `sudo systemctl edit card-catalog`, which the script leaves alone.
+
+It ends with 0 when all is in place and with 1 and a `FAIL:` line otherwise. Without a network it fails only if a package
+is missing.
+
+## The address
+
+`http://<host name>.local`, or the Pi's number (`http://192.168.…`), with no port. The host name is the one set in
+Raspberry Pi Imager. The service answers only to the Pi's own host name and to numbers (ICD-04 section 1); after changing the
+host name, restart the Pi.
+
+**Two machines with one host name on the same network:** the network gives the second one another name, usually with `-2`, and
+the service refuses that name ("Open the app at the machine's own address"). Its number still works. Give it a name of its own:
+`sudo hostnamectl set-hostname card-catalog-b`, then restart the Pi.
+
+## If it does not answer
+
+- `systemctl status card-catalog` says whether it runs, and `journalctl -u card-catalog` what it said.
+- It waits up to two minutes at power-on for Moonraker, and the app shows "Starting up". After that it says that the machine does not
+  answer.
+- It is started again 10 s after a failure, at most five times in half an hour. After that it stays off until the Pi is restarted, or
+  `sudo systemctl reset-failed card-catalog && sudo systemctl start card-catalog`.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `install.sh` | The install |
+| `card-catalog.service` | The systemd unit it fills in |
+| `test-install.sh` | CI's check of both (workflow `service install`), on arm64 Debian 13 and on the files of the pinned Raspberry Pi OS Lite image |
