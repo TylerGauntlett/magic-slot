@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0151 (own lane): sent back as rework (#251 closed): D2F drawing misread, and `bin_shell` shares volume with the read D2F after T-0182; branch `task/T-0151` holds the reviewer's merge and correction → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`
 - from T-0151: (own lane, merged) `cad/bought/d2f.py:64`'s `EVIDENCE` string still calls the lugs' width `[assumed]` though page 4 was read; the screw's turning is not visible (a marker under 60 kB, proposed); `ACCEPTED` is two entries (T-0183, T-0190) → see `lanes/demo/findings/T-0151.md`
 - from T-0208: the station's strips are at ±29.9 mm (`demo/components.json:1630` draws ±31) with polarisers over strips and lens → see `lanes/vision/findings/T-0208.md`
 - from T-0179: the wall-end switch wires and the track motor's lead run from the loop's arm at +44; no shape changed → see `lanes/elec/findings/T-0179.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0292: 30 new pictures are named, `img/A-1.5.png` to `img/A-5.11.png` → see `lanes/docs/findings/T-0292.md`
 - from T-0345: pictures to render: new `A-10.4`, `A-10.6`, `A-10.7`, `A-10.8`, `A-10.10`, `A-10.12`, `A-11.11`, `A-12.7`, `A-12.8`; → see `lanes/docs/findings/T-0345.md`
 - from T-0373: the switch and its wire's end are moved in `demo/components.json`; → see `lanes/mech/findings/T-0373.md`
+- from T-0374: the blueprint shows shaft and screw in one place until T-0365 → see `lanes/mech/findings/T-0374.md`
