@@ -1617,3 +1617,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1593** | T-0318's 59 N (T-0336) | Corrected to the script's 51 N, computed instead of typed | Keep 59 as an unexplained margin | One constant |
 | **C-1594** | Where the eccentric spacers go on the cart (T-0336) | The front side, in reach with the bridge on | The rear side, which also holds | Swap four spacers |
 | **C-1595** | A jam that stalls the track motor (T-0336) | The bridge may slip 0.8 mm; re-square and recalibrate | A second fastener to hold it still | A drilled hole and a screw |
+| **C-1596** | How 20 steps fit a limit of 12 a chapter (T-0327) | Split chapter 11 in two, 10 steps each; the last chapter becomes 13 | Keep one chapter by putting several actions in one step, against STYLE.md rule 1 | Renumbering; free until the first build starts |
+| **C-1597** | When the reed clips go in (T-0327) | On the table, before the rail is lowered | From behind once the rail is on the wall: also possible, but the clips would hang loose by their wires while the rail is lowered | Move four steps |
+| **C-1598** | What holds the wires in the slot (T-0327) | Thin tape, beside the keepers and never on them | Drops of the keepers' glue: nothing to buy, but a dead sensor is then harder to change | One step's text |
