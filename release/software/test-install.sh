@@ -89,7 +89,8 @@ sleep 1
 systemctl start card-catalog
 again() { [ "$(prop NRestarts)" -ge 1 ]; }
 check "the port taken: started again" wait_for 60 again
-is "because it ended with" "$(prop ExecMainStatus)" 1
+said_exit_1() { grep -q 'status=1/' <<< "$(journalctl -u card-catalog --no-pager)"; }   # the property is the newest start's, which may be running
+check "because it ended with 1" said_exit_1
 kill "$taken"; wait "$taken" 2> /dev/null || true
 check "once the port is free it answers GET /api/v1/status on port 80" wait_for 60 answers
 curl -s http://localhost/api/v1/status; echo
@@ -105,7 +106,7 @@ systemctl stop card-catalog
 is "after a stop" "$(systemctl is-active card-catalog || true) $(prop ExecMainStatus)" "inactive 0"
 
 echo "== 5. a running service"
-systemctl reset-failed card-catalog; systemctl start card-catalog
+systemctl start card-catalog
 wait_for 60 answers || fail "no answer"
 pid="$(prop MainPID)"
 run_install
