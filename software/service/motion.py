@@ -20,8 +20,10 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
    (`asyncio.CancelledError`, a `BaseException`) raises `Cancelled`. All three are `LinkError`s, so every path that
    catches one catches the others; `fault_cause()` gives the `FAULT` cause each ends in.
 5. **When the firmware has shut down** (ICD-03 section 3 c; T-0184). The state (`/printer/info`: `ready`, `startup`,
-   `error`, `shutdown`) is read through the link like `homed`, and so are Moonraker's `firmware_restart` and
-   `emergency_stop`: a call to any of them that gets no answer is a `LinkError` (`link_lost`), never a raw exception.
+   `error`, `shutdown`) is read through the link like `homed`, and so are Klipper's reason (`shutdown_message`, which
+   stands for `/printer/info`'s `state_message`) and Moonraker's `restart`, `firmware_restart` and `emergency_stop`: a call
+   to any of them that gets no answer is a `LinkError` (`link_lost`), never a raw exception. `next_restart` says which of
+   the two restarts the firmware needs next, and in which state either would make things worse (T-0349).
 6. **Whether the firmware still has the wall's count** (ICD-03 section 2 `_CC.wall_columns`; T-0235). It reads 0 after
    any firmware restart (a power loss, `Lost communication with MCU`, `firmware_restart`, however the service heard of
    it) and after the cover loop opens; the service reads it before every cycle and before recovery's touches, and
@@ -31,7 +33,8 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
 
 8. **What the firmware holds of the calibration** (ICD-03 section 2, Klipper's `save_variables`; T-0323): the twin's
    `offsets` and `level_dz`, which stand for `p<id>_dx`, `p<id>_dy` and `l<level>_dz`. The service compares them with its
-   own record before every count of the wall, so before anything moves over a pocket after a start or a restart.
+   own record before every count of the wall, so before anything moves over a pocket after a start or a restart. Either may
+   be `None`, as Moonraker serves it outside `ready`: "not known", never "nothing stored" (`NotServed`, T-0349).
 
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
 The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
@@ -88,13 +91,19 @@ class HomeFailed(MotionError):
 # at two, three and four columns and about 112 s with a switch that never trips (every window searched, then `HOME`)
 # [derived from assumed: simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]. 150 s allows the longest with
 # more than a quarter to spare (T-0281; `test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin`).
+# A status read or one of Moonraker's endpoints moves nothing and answers at once, or never (ICD-03 section 3 c): 10 s
+# [assumed; the reads in `release/firmware/test-install.sh` use the same]. Every request has a limit (T-0349).
 COMMAND_TIMEOUT_S = 30.0          # [assumed]
 TIMEOUT_S = {"measure_wall": 150.0}   # [derived from assumed]
+READ_TIMEOUT_S = 10.0             # [assumed]
 
 
-def timeout_s(command: str) -> float:
-    """The service's wait for `command`'s answer, in seconds (the Moonraker client sets it per request)."""
-    return TIMEOUT_S.get(command, COMMAND_TIMEOUT_S)
+def timeout_s(name: str) -> float:
+    """The service's wait for the answer to a command, a status read or an endpoint, in seconds (the Moonraker client sets
+    it per request)."""
+    if name in READS_LINKED | ENDPOINTS_LINKED:
+        return READ_TIMEOUT_S
+    return TIMEOUT_S.get(name, COMMAND_TIMEOUT_S)
 
 
 class LinkError(MotionError):
@@ -123,28 +132,68 @@ class Cancelled(LinkError):
 # What the service asks Moonraker for (ICD-03 sections 1 and 2): every firmware command (the twin's list, which
 # test_icd.py holds to section 1), the status reads, `toolhead.homed_axes`, `_CC.touch_z`, `_CC.wall_columns`
 # (T-0235), the cover loop (`gcode_button cover_loop`, the twin's `cover_open`, T-0298), the saved calibration
-# (`save_variables.variables`, the twin's `offsets` and `level_dz`, T-0323) and the firmware state (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
-# `POST /printer/emergency_stop` (T-0184).
+# (`save_variables.variables`, the twin's `offsets` and `level_dz`, T-0323), the firmware state and its reason
+# (`/printer/info` `state` and `state_message`, the twin's `state` and `shutdown_message`), and Moonraker's three endpoints
+# (section 3 c): `POST /printer/firmware_restart`, `POST /printer/emergency_stop` (T-0184) and `POST /printer/restart` (T-0349).
 COMMANDS_LINKED = frozenset(COMMANDS)
-READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns", "cover_open", "offsets", "level_dz"})
-ENDPOINTS_LINKED = frozenset({"firmware_restart", "emergency_stop"})
+READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns", "cover_open", "offsets", "level_dz",
+                          "shutdown_message"})
+ENDPOINTS_LINKED = frozenset({"firmware_restart", "restart", "emergency_stop"})
 # What the service reads from the Pi itself, not through the firmware (ICD-03 section 2, ICD-02 section 3; ICD-06).
 SENSORS = frozenset({"vacuum_ok", "tray_seated", "visible_printing"})
 LINKED = COMMANDS_LINKED | READS_LINKED | ENDPOINTS_LINKED | SENSORS
 
 # ICD-03 section 2: the firmware states `/printer/info` reports. Only `ready` takes commands; `startup` is on its way
-# there (after a restart), `error` and `shutdown` need `firmware_restart` (section 3 c).
+# there (after a restart), `error` and `shutdown` need a restart: which one is `next_restart`'s (section 3 c).
 READY = "ready"
+STARTUP = "startup"
 FIRMWARE_STATES = ("ready", "startup", "error", "shutdown")
+
+# What in Klipper's `state_message` decides which restart is sent (ICD-03 section 3 c; T-0349). If a Klipper upgrade words the
+# first two otherwise, the service sends one `restart` too many, or stops for a person.
+NO_BOARD = "Unable to connect"                    # Klipper looked for the board for 90 s and there is none
+BOARD_SHUT_DOWN = "config as it is shutdown"      # the board answered: it is there, still shut down from before
+# Klipper that never started ends its message in one of these. After an emergency stop (Stop now) it reads `shutdown`, message
+# unchanged, but it is still the state `error` in all that matters.
+NEVER_STARTED = ("Error configuring printer", "Printer is halted")
+
+
+def next_restart(state: str, message: str, last: str | None) -> tuple[str, str] | None:
+    """(endpoint, why) for a firmware that has settled in `state` with `message` (ICD-03 section 3 c; T-0349); None when
+    nothing is to be sent: it is `ready`, or only a person can help. `last` is what this recovery did last: an endpoint,
+    `STARTUP` (it only waited), or None.
+
+    `firmware_restart` resets the board, but only over a link that is up. After a `shutdown` Klipper has the board's own
+    reset command, so it is safe to ask for. In `error` it may not, and with no board there it leaves Moonraker silent
+    until Klipper's process is restarted: `restart` comes first, and `firmware_restart` only once the board has answered
+    that it is still shut down."""
+    if state == READY:
+        return None
+    if BOARD_SHUT_DOWN in message:
+        return "firmware_restart", "board_shut_down"
+    if NO_BOARD in message and last is not None:                 # Klipper has just looked
+        return None
+    if state == "shutdown" and not any(text_ in message for text_ in NEVER_STARTED):
+        return "firmware_restart", "shutdown"
+    return "restart", "error"
 
 
 class NotReady(MotionError):
-    """`firmware_restart` was sent but the firmware did not read `ready` within the service's wait (T-0184): the board
-    did not come back (a USB cable out, the controller without power). A person must look (`FAULT`, `shutdown`)."""
+    """The restarts the firmware needed were sent, but it does not read `ready` (T-0184, T-0349): the board did not come
+    back (a USB cable out, the controller without power), or Klipper cannot start. A person must look (`FAULT`, `shutdown`)."""
 
     def __init__(self, state: str):
-        super().__init__(None, f"firmware still {state!r} after firmware_restart")
+        super().__init__(None, f"firmware still {state!r} after a restart")
         self.state = state
+
+
+class NotServed(MotionError):
+    """The saved calibration was asked for and the answer was `null` (ICD-03 section 2; T-0349): the firmware is not
+    `ready`, so what it holds is not known. Nothing may be stored or sent because of it. The state machine handles it as any
+    refused command: it reads the firmware's state, which says why."""
+
+    def __init__(self):
+        super().__init__(None, "the saved calibration reads null: the firmware is not ready")
 
 
 def fault_cause(err: LinkError) -> str:

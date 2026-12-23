@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0177: `FILE_TO` and the page are in the new ids; tray switches are `tray-switch-10` to `-12` → see `lanes/sim/findings/T-0177.md`
-- from T-0148 (own lane): merged; first run of `pictures` and `pictures-publish` on `main` to be checked; (proposed) strip nested markers in `bound_text`, correct the "nothing written" wording, add a `dependabot.yml` for `github-actions` → see `lanes/demo/findings/T-0148.md`
 - from T-0151 (own lane): sent back as rework (#251 closed): D2F drawing misread, and `bin_shell` shares volume with the read D2F after T-0182; branch `task/T-0151` holds the reviewer's merge and correction → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`
 - from T-0151: (own lane, merged) `cad/bought/d2f.py:64`'s `EVIDENCE` string still calls the lugs' width `[assumed]` though page 4 was read; the screw's turning is not visible (a marker under 60 kB, proposed); `ACCEPTED` is two entries (T-0183, T-0190) → see `lanes/demo/findings/T-0151.md`
 - from T-0208: the station's strips are at ±29.9 mm (`demo/components.json:1630` draws ±31) with polarisers over strips and lens → see `lanes/vision/findings/T-0208.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0357: the arm's box changes shape when cad draws it, and the nut's barrel then sits in a real hole → see `lanes/mech/findings/T-0357.md`
 - from T-0186: `x-home-switch` is drawn with its lever pressed at home, but nothing on the cart reaches it; → see `lanes/mech/findings/T-0186.md`
 - from T-0292: 30 new pictures are named, `img/A-1.5.png` to `img/A-5.11.png` → see `lanes/docs/findings/T-0292.md`
+- from T-0345: pictures to render: new `A-10.4`, `A-10.6`, `A-10.7`, `A-10.8`, `A-10.10`, `A-10.12`, `A-11.11`, `A-12.7`, `A-12.8`; → see `lanes/docs/findings/T-0345.md`
+- from T-0373: the switch and its wire's end are moved in `demo/components.json`; → see `lanes/mech/findings/T-0373.md`

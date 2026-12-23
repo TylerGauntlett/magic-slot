@@ -363,6 +363,10 @@ CREATE UNIQUE INDEX service_job_open ON service_job (ended_at IS NULL) WHERE end
 - Reloading `printing` is an upsert. A printing that a later bulk file no longer contains is kept, never
   deleted, because `ident_log` refers to it. Scryfall's docs do not say whether a card `id` can change or
   be merged [verified: https://www.scryfall.com/docs/api/bulk-data, 2026-12-01]; that `id`s are stable enough to use as a permanent key is [assumed].
+- **What the service writes today** (T-0351): not the bulk file's rows but one row per printing that a card of the catalog is or may
+  be, from the recognition index (ICD-06 section 5): `name`, `set_code`, `collector_number`. The index has nothing else, so `set_name`,
+  `lang`, `layout` and `released_at` are empty and `oracle_id` is `name:<name>`, which groups the printings of one name. Rows are
+  brought up to the installed index at each start. Without card data a new row is named by its id until there is an index.
 - Foil, condition and language are deliberately absent (R5).
 
 ### 3.2 Pockets

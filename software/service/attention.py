@@ -80,7 +80,7 @@ def _prompt(m: Machine, db, p: dict) -> dict:
     detail = {"card": p["card"]}
     if p["kind"] == "fault":
         detail = {"cause": p["cause"], "card_held": _card_held(m, db),
-                  "sensor": p["sensor"] and SENSORS.get(p["sensor"], "camera")}
+                  "sensor": p["sensor"] and SENSORS.get(p["sensor"], "camera"), "message": p["message"]}
     return _item(p["kind"], p["key"], p["opened_at"], detail, p["job_id"], where)
 
 

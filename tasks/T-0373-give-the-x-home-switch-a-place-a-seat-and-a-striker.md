@@ -3,13 +3,13 @@ id: T-0373
 title: Give the X home switch a place, a seat and something on the cart that presses it
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0186]
 needs: none
 outputs: [lanes/mech/base_layout.py, lanes/mech/section_check.py, demo/components.json, lanes/mech/findings/T-0373.md]
-claimed_by:
+claimed_by: R-20261223-1412-worker-T-0373
 ---
 
 ## Goal
@@ -28,15 +28,15 @@ presses it and what holds it, so cad can draw the seat and the checks lose their
 
 ## Acceptance criteria
 
-- [ ] One place, one striker and one way of holding the switch are chosen, with the alternative stated. The switch trips before any
+- [x] One place, one striker and one way of holding the switch are chosen, with the alternative stated. The switch trips before any
       hard contact, and nothing on the cart touches its case, over the operating point's spread and the stop distance at the
       homing speed; the lever's overtravel is not exceeded, or what takes up the rest (a bent leaf, a cam, a slower second pass) is named.
-- [ ] `base_layout.py` passes with no KNOWN row about this switch, and its `accept=` arguments for it are gone; a one-line change
+- [x] `base_layout.py` passes with no KNOWN row about this switch, and its `accept=` arguments for it are gone; a one-line change
       that puts the striker out of reach turns it red.
-- [ ] `demo/components.json` has the switch at its new place, pressed at home by the part that really presses it; `demo` is green.
-- [ ] The wire still reaches: the groove's end (`XHOME_SWITCH_X`) and ICD-02 section 2's row are corrected, or named for the task that does.
-- [ ] A child task for `cad` to draw the seat (and a striker, if the cart plate needs one) is proposed with its dimensions.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `demo/components.json` has the switch at its new place, pressed at home by the part that really presses it; `demo` is green.
+- [x] The wire still reaches: the groove's end (`XHOME_SWITCH_X`) and ICD-02 section 2's row are corrected, or named for the task that does.
+- [x] A child task for `cad` to draw the seat (and a striker, if the cart plate needs one) is proposed with its dimensions.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

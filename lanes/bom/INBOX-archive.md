@@ -68,3 +68,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0102 (own lane, review): merged partly met; 22 lines unpriced, three prices dated 2026-12-05, S-020 and S-024 not re-read → T-0204, T-0205
 - from T-0143 (review): IDs renumbered at merge, S-056 to S-059; no microSD row (T-0204)
 - from T-0119 (review): an unknown `required` value counts in no total without a warning (T-0204); `order-01-bench.md` line 35 is stale (T-0120)
+- from T-0114: S-019 at `human/bench/B-002-pick-rig.md:252` has no row (T-0204)
+- from T-0115: the guide assumes rails bought cut to length and names tools, glue and an 800 mm rail with no row (T-0205) → see `lanes/docs/findings/T-0115.md`

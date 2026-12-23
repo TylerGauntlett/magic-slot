@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261210-2348-synth): review of T-0206 left `STYLE.md:18`, `RECORD.md:26`, stale pointers, the `bin_board_tray` row and a one-way parts check (T-0257); steps for chapters 4 and 5 after T-0248 (proposed) → see `sync/runs/R-20261210-2348-synth.md`
-- from T-0202: part numbers P-012 to P-026 stay docs'; cad took P-027 to P-030; next free P-031 → see `lanes/cad/findings/T-0202.md`
-- from T-0219: ICD-04's fields were renamed; read names from `software/app/openapi.yaml` → see `lanes/app/findings/T-0219.md`
 - from T-0205: `ASSEMBLY.md:61` "Nothing in this guide is cut with a saw" is now false: rails and the lift screw are cut by hand; tools M5 tap, hacksaw, mitre box, snips; pins F-014 to F-016 (T-0257, amended) → see `lanes/bom/findings/T-0205.md`
 - from the synthesizer (R-20261211-0846-synth): review of T-0207 left a flash step with no wait, an assumed hold time stated as fact, a checksum refusal the install does not make, and the lid's 0.45 kg unsaid (T-0267); T-0162 now writes chapters 2 to 4 (amended) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0226: the guides can say a new column is checked by itself after any start; a stopped check is tried again at the next count → see `lanes/app/findings/T-0226.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0357: the parts table loses the lift nut arm as a piece of its own; → see `lanes/mech/findings/T-0357.md`
 - from T-0289: T-0345: lid reeds' leads 60 mm, back reeds' 40; → see `lanes/elec/findings/T-0289.md`
 - from T-0359: the manual's "Needs attention" chapter must not promise "check this pocket" before T-0366; → see `lanes/app/findings/T-0359.md`
+- from T-0373: setting the X home switch is a step with a Magic card as the gauge, done with the cart in the well and the tower top off. → see `lanes/mech/findings/T-0373.md`
+- from T-0349: with the cable still out, "it is fixed" takes 90 s to come back as a fault. → see `lanes/app/findings/T-0349.md`
+- from T-0351: a search ignores capitals, accents and curly quotes; → see `lanes/app/findings/T-0351.md`

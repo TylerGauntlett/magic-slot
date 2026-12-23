@@ -1,5 +1,5 @@
 """ICD-04 over HTTP: the routes the service answers today: `/status` and `/guide/{path}` (T-0341), `/jobs…` and `/stop`
-(T-0352), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359).
+(T-0352), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), and what only reads the catalog (`catalog_read.py`, T-0351).
 
 **Threads.** The machine works on a thread of its own (`serve.MachineThread`), because one of its commands can take
 minutes. Each request here runs on a thread of the server's pool: the handlers are plain functions, which Starlette
@@ -39,6 +39,7 @@ from starlette.routing import Route
 
 import attention
 import card_data
+import catalog_read
 import jobs
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
@@ -138,6 +139,8 @@ def status(machine, data: card_data.CardData, db) -> dict:
     }
     if fault:
         out["fault_cause"] = fault
+        if words := machine.fault_message:                       # written before the state too
+            out["fault_message"] = words
     return out
 
 
@@ -338,6 +341,24 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         with reading(catalog_path) as db:
             return JSONResponse(attention.pocket_row(db, int(pocket)), headers=FRESH)
 
+    def reads(answer):
+        """A route that only reads the catalog: `answer(db, request)`, from a connection of this request's own (T-0351)."""
+        def handler(request: Request) -> Response:
+            with reading(catalog_path) as db:
+                return JSONResponse(answer(db, request), headers=FRESH)
+        return answered(handler)
+
+    many = lambda request, name: request.query_params.getlist(name)
+    catalog_routes = {
+        "/cards": lambda db, r: catalog_read.search(db, many(r, "q")),
+        "/printings/{scryfall_id}/copies": lambda db, r: catalog_read.copies(db, r.path_params["scryfall_id"]),
+        "/decks": lambda db, r: catalog_read.decks(db),
+        "/decks/{deck_id}": lambda db, r: catalog_read.deck(db, r.path_params["deck_id"]),
+        "/review": lambda db, r: catalog_read.review(db, many(r, "outcome"), many(r, "candidates")),
+        "/pockets": lambda db, r: catalog_read.pockets(db),
+        "/calibration": lambda db, r: catalog_read.calibration(db, machine_thread.machine.station.status(db)),
+    }
+
     def get_status(request: Request) -> Response:
         with reading(catalog_path) as db:
             return JSONResponse(status(machine_thread.machine, data, db), headers=FRESH)
@@ -363,4 +384,5 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         Route(f"{BASE}/attention/{{id}}", post_answer, methods=["POST"]),
         Route(f"{BASE}/pockets/{{pocket_id}}/suspect", answered(doubt_pocket), methods=["POST"]),
         Route(f"{BASE}/stop", stop, methods=["POST"]),
+        *(Route(BASE + path, reads(answer), methods=["GET"]) for path, answer in catalog_routes.items()),
     ], exception_handlers={404: _unknown}, middleware=[Middleware(OwnPages, names=own_names(names))])
