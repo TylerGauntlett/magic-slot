@@ -50,6 +50,7 @@ import params as P          # noqa: E402  simulation/twin/params.py: the twin's 
 import pocket_study as PS   # noqa: E402  cad/parts/pocket_study.py: the pocket and its mouth (T-0057)
 import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids and positions
 import _rack                # noqa: E402  cad/parts/_rack.py: the track rack in every bin base (ADR-0027, T-0167)
+import _xhome               # noqa: E402  cad/parts/_xhome.py: the X home switch's stem and the stop post in the tower's base (T-0379)
 
 _SECTION = _HERE.parents[1] / "lanes" / "mech" / "section_check.py"
 
@@ -1560,10 +1561,11 @@ GROMMET = (52.0, 25.0, 8.0, 6.0)   # tower base: y, z, width, height of the Pi c
 KNOCKOUT = (72.0, 25.0, 16.0, 0.6)  # tower base: y, z, diameter, skin left at the outer face (ADR-0019 decision 5); place [assumed]
 FUSE = (55.0, 95.0, 14.0, 30.0, 10.0, 2.0)   # tower frame x0, x1, y0, y1 between the cheeks, cheek height, cheek wall:
                               # Del City 78325 inline holder lying in a cradle [assumed size 40 x 16 x 12; ADR-0019 decision 1]
-XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
+XHOME = (3.0, 6.0, 2.0, _xhome.S.XH_Y)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
                               # (1 mm of floor left), from the front wall back to y 185.5, then across to the switch: a pair of
                               # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
-XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [demo/components.json "x-home-switch", T-0110]
+XHOME_SWITCH_X = -77.5        # bin x the groove runs across to, less 1.5: it ends at x -76, between the legs of the switch's stem and 0.2 mm
+                              # past their backs, where the pair turns up. Not the switch's place: that is `_xhome.py`'s (T-0373, T-0379)
 CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, in front of y 128
                               # (ADR-0013 Amendment 1) and straight under the lane it runs forward in, x 48.5 to 64.5
                               # (`photo_station.CABLE_LANE_X`, T-0274; T-0183 had x 38 to 62, on a straight line to the Pi's socket); 24 x 3
@@ -1694,6 +1696,7 @@ def base_fit(which):
         cut.append(_cyl_x(ky, kz, skin, SHELL + 0.5, kd / 2))
         fx0, fx1, fy0, fy1, fh, fw = FUSE
         add += [box(fx0, fx1, fy0 - fw, fy0, SHELL, SHELL + fh), box(fx0, fx1, fy1, fy1 + fw, SHELL, SHELL + fh)]
+        add += [Pos(TOWER, 0, BASE_H) * p for p in (_xhome.stem(), _xhome.post())]     # the X home switch's stem, the stop post
         c0, c1, deep, ys = XHOME
         cut.append(box(c0, c1, -0.01, ys + 1.5, SHELL - deep, SHELL + 0.01))     # along the outer wall, under the rail's stop
         cut.append(box(c0, TOWER + XHOME_SWITCH_X + 1.5, ys - 1.5, ys + 1.5, SHELL - deep, SHELL + 0.01))   # across to the switch
@@ -2893,7 +2896,7 @@ def _checked_once():
     import tempfile
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py", _SECTION,
-                 _HERE / "photo_station.py", _HERE / "_camera_cable.py",
+                 _HERE / "photo_station.py", _HERE / "_camera_cable.py", _HERE / "_xhome.py",
                  _HERE.parent / "bought" / "d2f.py",
                  _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())
