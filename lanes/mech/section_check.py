@@ -714,7 +714,7 @@ lift_low = b_low + LIFT_PLATE_TOP - KP_SIDE                         # -33.7
 wheels_low = b_low + LIFT_WHEEL_Z0                                  # -32.9
 BRIDGE_WEB_Y = (TRACK_WHEEL_Y1 + GAP, LIFT_LIP_Y0 - GAP)           # 198.55 to 208: the web, and where the cart plate ends
 BRIDGE_X = (-PLATE / 2, PLATE / 2)                                  # the web as wide as the cart plate
-FOOT_TOP = -35.2                # mm [assumed design value] the foot's top behind the web, as cart_bridge.py draws it. OPEN: T-0319 lowers it to LC_FOOT_TOP, -35.7
+FOOT_TOP = b_low + LIFT_PLATE_TOP - PLATE - GAP                     # -35.2: the foot's top behind the web, drawn for a 65 mm plate. OPEN: T-0319 lowers it to LC_FOOT_TOP, -35.7
 WINDOW_HALF = PLATE / 2 + GAP                                       # 34.5: no cart part above FOOT_TOP behind y 208 within this
 check("T-0203 cart plate as one envelope, against the lift plate at the lowest pick (mm)", lift_low - CART_PLATE_Z[1], GAP, lift_low - CART_PLATE_Z[1] < GAP,
       f"does NOT hold: the plate reaches z {lift_low:.1f} through the cart plate's z {CART_PLATE_Z[0]:.0f} to {CART_PLATE_Z[1]:.0f} at y {LIFT_PLATE_Y0:.1f} on. Reason for the bridge below")
