@@ -3,7 +3,7 @@ id: T-0340
 title: Read the firmware's saved calibration through a real Moonraker, and say what a damaged variables file does
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0323]

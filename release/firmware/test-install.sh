@@ -9,7 +9,7 @@
 #      host and board report the same pinned version; a refusal comes back through Moonraker with its E_ name
 #   4b. the saved calibration (T-0340; ICD-03 section 2): SET_POCKET_OFFSET and SET_LEVEL_OFFSET sent, save_variables read
 #      back through Moonraker, and again after a firmware restart; then with Klipper's variables file deleted, emptied,
-#      and cut short at five places, what Klipper does at start-up, and what brings it back
+#      cut short at five places and filled with zero bytes, what Klipper does at start-up, and which restart brings it back
 #   5. Moonraker listens on the Pi's own address only, and its update manager is absent; the README's clone works
 #   6. the recognition index (T-0212, T-0256): the pinned pair in ~/card-catalog/index; a wrong checksum (either file)
 #      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
@@ -284,7 +284,6 @@ if [ -n "$tty" ]; then
   mkdir -p "$(dirname "$PORT")"; ln -s "$tty" "$PORT"; chmod a+rw "$tty"
   fw_restart_in_error
   [ "$st" = ready ] && ok "with a port there ($tty): Klipper restarts and Moonraker answers, ready" || fail "with a port there ($tty): '$st'"
-  grep -A45 'Unhandled exception during post run' "$DATA/logs/klippy.log" | tail -46 | grep 'Error\|Exception' || true
   rm -f "$PORT"; restarted sv_restart
 else echo "not shown: this runner has no serial port with a DTR line"; fi
 
