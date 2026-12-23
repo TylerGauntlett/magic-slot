@@ -173,7 +173,7 @@ echo "--- the installed Klipper's save_variables.py: how the file is read and wr
 sed -n '/def __init__/,$p' "$H/klipper/klippy/extras/save_variables.py"
 starts() { grep -c '^Start printer at' "$DATA/logs/klippy.log" || true; }
 # Every question here has a time limit: Moonraker can hold one for ever (the last part of this section).
-state() { curl -sS -m 10 "$API/printer/info" 2> /dev/null | jq_py "d['result']['state'] if 'result' in d else 'none: ' + str(d.get('error', {}).get('message'))"; }
+state() { curl -sS -m 10 "$API/printer/info" 2> /dev/null | jq_py "d['result']['state'] if 'result' in d else 'none: ' + str(d.get('error', {}).get('message'))" 2> /dev/null; }
 settled() { [ "$(starts)" -gt "$starts0" ] && case "$(state)" in ready|error|shutdown) true;; *) false;; esac; }
 # Klipper's old state can still be read just after a restart is asked for, so wait for a new start in its log first.
 restarted() {  # restarted CMD...: do it, wait for Klipper to start and settle; sets st, the state it settled in
@@ -238,20 +238,38 @@ echo "HOME in that state: HTTP $code $(head -c 200 /tmp/reply.json)"
 [ "$code" != 200 ] && ok "no command runs in that state" || fail "HOME was accepted with Klipper in error"
 restarted sv_restart
 [ "$st" = error ] && ok "a new Klipper process (as after power off and on) does not help: error again" || fail "state $st after restarting the service"
+pl_restart() { curl -fsS -m 30 -X POST "$API/printer/restart"; }  # Klipper's RESTART: the same process, the board not reset
+damage() { cat /root/variables.good > "$VARS"; restarted sv_restart; put_vars '[Variables]\nl0_'; restarted sv_restart; [ "$st" = error ] || fail "not in the state error before the case: $st"; }
+restarted pl_restart
+[ "$st" = error ] && ok "POST /printer/restart on the damaged file: error again, and Moonraker answers" || fail "state $st after /printer/restart"
+as_pi "mv $VARS $VARS.damaged"; restarted pl_restart
+[ "$st" = ready ] && ok "the file moved aside, then POST /printer/restart: ready" || fail "state $st with the file moved aside, after /printer/restart"
+saved_is "nothing is stored then" '{}'
 
-echo "--- a firmware restart asked for in the state error, as the service does (ICD-03 section 3 c)"
+echo "--- firmware_restart in the state error, which ICD-03 section 3 c told the service to send"
+damage; as_pi "mv $VARS $VARS.damaged"
 starts0="$(starts)"
 code="$(curl -sS -m 30 -o /tmp/reply.json -w '%{http_code}' -X POST "$API/printer/firmware_restart" || true)"
 echo "firmware_restart: HTTP $code $(head -c 200 /tmp/reply.json)"
-sleep 10
-echo "Klipper started $(($(starts) - starts0)) time(s) since; now: $(state || echo 'no answer from Moonraker in 10 s')"
-echo "--- klippy's side: what closes Moonraker's connection on a restart"
-grep -n "klippy:disconnect\|def handle_disconnect\|def _handle_disconnect\|run_result\|def request_exit" "$H/klipper/klippy/webhooks.py" "$H/klipper/klippy/klippy.py" || true
-tail -12 "$DATA/logs/moonraker.log"
+again() { [ "$(starts)" -gt "$starts0" ]; }
+wait_for 30 again || true; sleep 5
+n="$(($(starts) - starts0))"; st="$(state || echo 'no answer')"
+echo "Klipper started $n time(s) since; Moonraker's answer to printer/info in 10 s: $st"
+if [ "$n" -ge 1 ] && [ "$st" = "no answer" ]; then ok "KNOWN (ICD-03 section 3 c): Klipper restarts, and Moonraker answers nothing from then on"
+else fail "firmware_restart in the state error now gives '$st': put ICD-03 section 3 c right"; fi
+echo "--- why: Klipper's own code after its main loop, and its log"
+sed -n 185,199p "$H/klipper/klippy/klippy.py"
+sed -n '/def _handle_disconnect/,/^$/p' "$H/klipper/klippy/webhooks.py"
+grep -n -A14 'Unhandled exception during post run' "$DATA/logs/klippy.log" | tail -16 || true
+restarted sv_restart
+[ "$st" = ready ] && ok "a new Klipper process (as after power off and on) brings it back: ready" || fail "state $st after a new Klipper process"
 
-as_pi "mv $VARS $VARS.damaged"; restarted sv_restart
-[ "$st" = ready ] && ok "the file moved aside, then a new Klipper process: ready" || fail "state $st with the file moved aside"
-saved_is "nothing is stored then" '{}'
+echo "--- control: firmware_restart in the state shutdown"
+curl -fsS -m 10 -X POST "$API/printer/emergency_stop" > /dev/null
+is_shutdown() { [ "$(state)" = shutdown ]; }
+wait_for 20 is_shutdown && ok "emergency stop: state shutdown" || fail "no shutdown after the emergency stop: $(state)"
+restarted fw_restart
+[ "$st" = ready ] && ok "firmware_restart after a shutdown: ready, and Moonraker answers" || fail "state '$st' after firmware_restart from shutdown"
 rm -f "$VARS.damaged"
 cat /root/variables.good > "$VARS"; restarted fw_restart
 saved_is "a copy of the good file put back: all of it is there again" "$WANT"
