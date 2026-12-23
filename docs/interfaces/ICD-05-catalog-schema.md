@@ -12,7 +12,8 @@ T-0265, 2026-12-11: sections 2, 3.11; an `exact` reading matched to `exact` card
 decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.3, 3.4; a re-verify stopped before its
 floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
 order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
-2026-12-22: sections 2, 3.12). Frozen at G2. Owner: `app`.
+2026-12-22: sections 2, 3.12; the calibration record compared with the firmware's and sent again, by T-0323,
+2026-12-23: section 3.11). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -695,14 +696,14 @@ catalog (`software/service/wall.py`, `reconcile`). What it learns is appended to
 ### 3.11 The calibration record (`service_pocket_cal`, `service_level_cal`, `service_cup_cal`; T-0226)
 
 What the calibration job (ICD-03 section 6; `software/service/calibration.py`) learnt, kept by the service so that a
-partial calibration can build on it and the firmware's values can be sent again if its variables file is lost
-(ICD-03 section 6, "Restore"). Working state like 3.8: rows are updated in place, nothing is replayed.
+partial calibration can build on it and the firmware's values are sent again if its variables file is lost
+(ICD-03 section 6 b, "Restore"; `Machine._restore_calibration`, T-0323). Working state like 3.8: rows are updated in place, nothing is replayed.
 
 | Table | Row | Written | Read |
 | --- | --- | --- | --- |
-| `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it, as last touched; `floor_z` the floor kept (below); `floor_top_z` the land that floor was set against | After every job, for the positions it measured; a column left out keeps its row | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights |
-| `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | As soon as the firmware accepts each `SET_LEVEL_OFFSET`, before the job goes on (T-0265): a job that stops or faults after it leaves the row equal to what the firmware holds | A partial job never lowers a level below it |
-| `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | When a job measured a pocket with both X walls | A job whose pockets give no `r` (one bin again) uses it |
+| `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it, as last touched; `floor_z` the floor kept (below); `floor_top_z` the land that floor was set against | After every job, for the positions it measured; a column left out keeps its row. `dx`, `dy` alone are also taken from the firmware when this table has none for a position the firmware holds (the catalog was lost, not the firmware's file) | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights; **`dx`, `dy` are compared with the firmware's before every count of the wall, and sent again where it has lost them or holds others** (not for an `absent` column) |
+| `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | As soon as the firmware accepts each `SET_LEVEL_OFFSET`, before the job goes on (T-0265): a job that stops or faults after it leaves the row equal to what the firmware holds. A full job sends and writes every level, changed or not (T-0323). Taken from the firmware when this table has no row for a level it holds | A partial job never lowers a level below it; compared and sent again as `dx`, `dy` are |
+| `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | By a full job, by the first, and by a partial job whose own pockets' `r` is more than 0.18 mm from it (`calibration.KEEP_R_MM`: the cup was changed); any other partial job leaves the row as it is (T-0323) | Every other partial job places its pockets with it |
 
 - **The floor kept** (`floor_z`, and the floor table from it) for a storage or scratch pocket the job touched, from
   the land beside it (`top_z`, row c) and one touch at its drawn centre (row e). One rule, `Machine.floor_from`

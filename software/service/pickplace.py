@@ -94,6 +94,7 @@ def assign(cost: list[list]) -> list[int]:
         raise ValueError("no assignment avoids a forbidden pair")
     return out
 RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
+SAVED_MM = 0.0005              # T-0323: a saved offset or level nearer than this to the record is the same: both are sent to 0.001 mm
 CHECK_TRIES = 2                # [assumed] T-0265: column checks in a row whose calibration stopped before the service stops starting one by itself
 RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
 RESTART_POLLS = 30             # [assumed] T-0184: reads before giving up, 30 s in all: six times the twin's FIRMWARE_RESTART_S [assumed 5 s]
@@ -289,6 +290,7 @@ class Machine:
         if station is not None:
             station.attach(self.db, self._station_level_dz)
         self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
+        self.calibration_resent: dict | None = None              # the last time the firmware's saved calibration was not the record's: what was sent again (T-0323)
         self.check_stops = 0                                     # column checks in a row whose calibration stopped (CHECK_TRIES)
         self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
         self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
@@ -577,7 +579,10 @@ class Machine:
     def _measure_wall(self, job_id=None) -> None:
         """Homed: `MEASURE_WALL`, the count, and the catalog brought into line (`wall.reconcile`). Changes no state.
         A count the firmware refused or the service cannot use raises `WallUncounted` (the plain message kept in
-        `wall_error`); no answer raises the `LinkError` as it is, and so is the refusal of a cover that is off."""
+        `wall_error`); no answer raises the `LinkError` as it is, and so is the refusal of a cover that is off.
+        First the firmware's saved calibration is compared with the record (`_restore_calibration`, T-0323): every start
+        and every firmware restart comes through here before a cycle begins (`_to_pocket` covers one in mid-job)."""
+        self._restore_calibration()
         try:
             travel = self.twin.measure_wall()
             n = wall.columns_from_travel(travel)
@@ -594,6 +599,47 @@ class Machine:
             for pocket in set(wall.column_pockets(c)) - set(self.floors.z):
                 self.floors.set(pocket, motion.nominal_floor_z(wall.level_of(pocket), False))
         self.wall_travel, self.wall_known, self.wall_error, self.parked = travel, True, None, False
+
+    def _restore_calibration(self) -> None:
+        """The firmware's saved offsets and levels (ICD-03 section 2) against the record (ICD-05 3.11; T-0323). What the
+        firmware lacks or holds differently is sent again, so a lost variables file never leaves the machine at the drawn
+        centres and travel heights. What only the firmware holds (the catalog was lost, not the file) is taken into the
+        record, so a later part run does not lower a level it knows nothing of. Moves nothing but a head waiting at a level
+        whose height changes. Two status reads when nothing is wrong, and nothing sent.
+
+        Not sent: the pockets of an `absent` column. The firmware refuses them once it has counted, and a column put back
+        is calibrated again before it is used. A value the firmware refuses raises `WallUncounted` with a plain message:
+        going on would mean the drawn centre, unnoticed."""
+        offsets, levels = dict(self.twin.offsets), dict(self.twin.level_dz)
+        rec = self.calibration_record()
+        with self.db:
+            for p in set(offsets) - set(rec["offsets"]):
+                self.db.execute("INSERT INTO service_pocket_cal (pocket_id, dx, dy, ts) VALUES (?, ?, ?, ?) ON CONFLICT "
+                                "(pocket_id) DO UPDATE SET dx = excluded.dx, dy = excluded.dy", (p, *offsets[p], now()))
+            for level in set(levels) - set(rec["level_dz"]):
+                self.db.execute("INSERT INTO service_level_cal (level, dz, ts) VALUES (?, ?, ?)", (level, levels[level], now()))
+        absent = {p for c, s in wall.states(self.db).items() if s == "absent" for p in wall.column_pockets(c)}
+        lost_levels = {n: dz for n, dz in sorted(rec["level_dz"].items())
+                       if n not in levels or abs(levels[n] - dz) > SAVED_MM}
+        lost = {p: d for p, d in sorted(rec["offsets"].items()) if p not in absent
+                and (p not in offsets or any(abs(a - b) > SAVED_MM for a, b in zip(offsets[p], d)))}
+        if not lost and not lost_levels:
+            return
+        what = ""
+        try:
+            for level, dz in lost_levels.items():
+                what = f"the travel height of level {level}"
+                self.twin.set_level_offset(level, dz)
+            for p, (dx, dy) in lost.items():
+                what = f"the place of pocket {p}"
+                self.twin.set_pocket_offset(p, dx, dy)
+        except MotionError as err:
+            if not (motion.classify(err) or "").startswith("refused:"):
+                raise
+            self.wall_error, self.wall_known = (f"The controller lost its calibration and would not take back {what} "
+                                                f"({motion.text(err)})"), False
+            raise WallUncounted(self.wall_error) from err
+        self.calibration_resent = {"ts": now(), "levels": list(lost_levels), "pockets": list(lost)}
 
     def _count_wall(self, job_id=None) -> None:
         """In `WALL`, homed: `_measure_wall`. Ends in `IDLE` (`wall_counted`) or `FAULT` (`wall_count`, or the cause of
@@ -651,7 +697,9 @@ class Machine:
                     self.wall_error = (f"Pocket {pocket} is in a column that is not on the wall or not calibrated since "
                                        "the wall was counted again in the middle of a job: put the column back, or empty it")
                     raise WallUncounted(self.wall_error)
-        self.twin.goto_pocket(pocket)
+        elif not carrying and self.wall_known and not self._count_kept():
+            self._restore_calibration()                          # restarted since the last read: the starter needs no count,
+        self.twin.goto_pocket(pocket)                            # but the firmware may have lost its offsets (T-0323)
 
     def _wall_before_move(self, pockets=()) -> None:
         """Recovery, homed, about to move to a pocket: count first if the count was forgotten (a firmware restart,
@@ -1059,7 +1107,8 @@ class Machine:
                     self.floors.set(p, floor)
             for level, dz in rec.level_dz.items():
                 self.db.execute("INSERT OR REPLACE INTO service_level_cal (level, dz, ts) VALUES (?, ?, ?)", (level, dz, ts))
-            if rec.r_eff == rec.r_eff:                           # not NaN
+            held = self.db.execute("SELECT r_eff FROM service_cup_cal").fetchone()
+            if rec.r_eff == rec.r_eff and (held is None or held[0] != rec.r_eff):   # not NaN; a part run kept the wall's
                 self.db.execute("INSERT OR REPLACE INTO service_cup_cal (one, r_eff, ts) VALUES (1, ?, ?)", (rec.r_eff, ts))
 
     def _own_floors(self) -> None:
@@ -1140,6 +1189,15 @@ class Machine:
         self._need_cover_closed()
         if self._count(self.output):                              # someone's cards: do not bury them
             raise Stop("tray_not_empty", self.output)
+        try:
+            kept = self._count_kept()                            # a firmware that restarted while we waited may have lost the
+        except motion.LinkError as err:                          # station's offset: the count compares it first (T-0323)
+            self._no_answer(err)
+            return None
+        if not kept:
+            self.count_wall(job_id)
+            if self.state != "IDLE":
+                return None
         self.calibration_error = None
         settings = self.station.settings()
         self._go("WALL", "calibrate_camera")

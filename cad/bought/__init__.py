@@ -191,7 +191,7 @@ def dress(parts, instances, solids):
 LOOSE = {
     "d2f_01fl": (d2f, "S-015", "Omron D2F-01FL micro switch, hinge lever"),
     "s016_spring": (s016, "S-016", "Lee Spring CI 010D 13 S316 compression spring"),
-    "t8_nut": (t8_nut, "S-021", "T8 anti-backlash nut, brass, ZYLtech HW-SC-ANTB-NUT-P"),
+    "t8_nut": (t8_nut, "S-021", "T8 x 8 plain flange nut, brass, Pololu 2688 (ADR-0016 C8)"),
     "khk_ss1_20a": (khk_ss1_20a, "S-044", "KHK SS1-20A spur gear, module 1, 20 teeth"),
 }
 
