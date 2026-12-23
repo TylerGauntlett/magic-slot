@@ -3,7 +3,7 @@ id: T-0328
 title: Take the top rail's 0.5 mm of play out at the tower socket with a rear pad that is set to touch the rail
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
