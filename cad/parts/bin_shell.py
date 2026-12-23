@@ -63,6 +63,13 @@ def _d2f():
     return d2f
 
 
+def _vslot():
+    """cad/bought/vslot2020.py, the bought rail's real section (its V is wider at the face than the slot drawn here)."""
+    _d2f()                                          # puts cad/ on the path
+    from bought import vslot2020
+    return vslot2020
+
+
 def section():
     """lanes/mech/section_check.py, loaded once per process and kept in sys.modules: part 14 places the tray's lip, its magnet
     seats, the seated switch and its nose (T-0165, T-0182); part 13 the reach (retriever_envelope.py reads it here too).
@@ -90,7 +97,7 @@ CORRIDOR = P.ENCLOSURE_CORRIDOR_MM                         # 50 mm [assumed] ADR
 TOWER = P.ENCLOSURE_TOWER_MM                               # 120 mm lift tower [assumed] ADR-0016
 CAP = _rack.S.CAP_W_0027                                   # 82 mm end cap [assumed design value] ADR-0027 Amendments 1 and 2,
                               # ICD-01 section 6, read from section_check.py. The twin's ENCLOSURE_ENDCAP_MM is still ADR-0016's 50:
-                              # its change (and section_check.py part 12's centred 800 mm rail) is proposed to sim and mech (T-0191);
+                              # its change is proposed to sim (T-0191);
                               # cad/tests/test_end_cap.py holds this against ICD-01's figure
 CARD_GAP, CARD_T = P.CARD_CLEARANCE_MM, P.CARD_THICKNESS_MM  # 2.0 mm under a travelling card [assumed]; 0.305 mm card [verified, params.py]
 SHELL = P.ENCLOSURE_SHELL_MM                               # 3 mm front wall, back panel, lid, base walls [assumed]
@@ -155,8 +162,22 @@ SOCKET_WALL = 2.0             # mm ledge under the rail, web in front of it, pad
 SOCKET_Y_PLAY = 0.5           # mm the tower socket's web and pad stand off the rail, each side [assumed] (T-0252). The joint frames
                               # locate the top rail across (their tabs, through their ribs); the socket only carries it and stops
                               # it along the wall, so the two cannot fight. 0.5 covers the frame printing 0.23 % short or long
-                              # over its 214.6 mm from tab to rib; the guide force never reverses (section_check.py part 11), so
-                              # whatever play is left is taken up one way
+                              # over its 214.6 mm from tab to rib. Behind the rail the pad screw below takes this play out (T-0328);
+                              # in front it stays: the guide force never points that way (section_check.py part 11)
+# The pad screw (T-0328): one M2 x 5 socket head screw (F-007) driven from behind through the tower's back wall and the rear
+# pad, turned in until its tip touches the rail, wherever the frames hold it. The follower's push is backward, so from then
+# on the rail's tower end is backed from the start. Set once, after the rail is on its stop and before the lids go on.
+PAD_SCREW_X = SHELL + RAIL_END_GAP + END_SEAT_L / 2   # 29.0 from the tower's outer face, X_bin -91: where section_check.py's
+                              # `span_starter` starts, between the two screws of the lift's stop in the front web
+PAD_SCREW_UP = 3.4            # mm its axis over the rail's underside: the middle of the flat land under the rear slot's V, 1.8 over
+                              # the lip the follower pushes on (z 181.6), so the push hardly rolls the rail
+PAD_SCREW_D, PAD_SCREW_L = 2.0, 5.0   # mm; it cuts its thread in a TAP_M2 hole
+PAD_HEAD = (3.8, 2.0)         # mm head across and high [assumed: DIN 912 M2]
+PAD_BORE = (4.6, 1.0)         # mm the head's counterbore in the back wall, across and deep: with 5 mm of screw the tip then reaches
+                              # 0.5 mm past the most forward rail before the head is home, and the head stays inside the posts'
+                              # line. An M3 x 8 would stand 2.9 mm out behind it, over the 254 mm the machine is deep
+PAD_SET = 0.1                 # mm the tip may stand off the rail once set, or push it forward [assumed]: set on a strip of paper about
+                              # 0.1 thick, then a quarter turn (0.1 mm) with the paper out
 STOP_T = {"tower": RAIL_END_GAP}   # mm the stop block at the tower end: the rail is pushed against it (the datum)
 SNAP_FROM_STOP = (10.0, 30.0) # mm where along a socket the rib and snap stand, measured from the stop's face (B5)
 GUSSET = 16.0                 # mm the tower socket's printing gusset: 45 degrees under the front web, from the outer wall. It ends
@@ -581,7 +602,8 @@ def _rail_socket(end="tower"):
     fixes it along the wall (the rail is pushed against it: the datum), and a snap stands on the ledge in the rail's
     bottom slot, 10 to 30 mm from the stop, to keep a lid being pulled off from lifting it. Across, the socket does not
     locate the rail: the front web and rear pad stand SOCKET_Y_PLAY off its faces and the snap's legs are sprung, because
-    the joint frames' tabs and ribs locate it (T-0252); two locators would fight over the frame's print error.
+    the joint frames' tabs and ribs locate it (T-0252); two locators would fight over the frame's print error. A screw
+    through the rear pad is then set to touch the rail where the frames hold it (T-0328, `pad_screw()`).
     The roller on the mast uses the same slot, but never comes nearer than 32 mm to the socket.
 
     Nothing may hang below the ledge (z 178) behind the web: the umbilical passes there at z 176. In front, under the web,
@@ -597,12 +619,27 @@ def _rail_socket(end="tower"):
                                                     # (END_BOSS); web and pad end 2 mm under the lid, which lies on the rail
     s = box(x_in, x1, y_f - w, Y_BACK, z_r - SOCKET_WALL, z_r)          # ledge, bridging 21 mm between web and pad
     s += box(x_in, x1, y_f - w, y_f, z_r, top)                          # front web
-    s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad: a backstop, SOCKET_Y_PLAY behind the rail
+    s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad, SOCKET_Y_PLAY behind the rail:
+                                                                        # it carries the pad screw (pad_screw_hole)
     s += box(x_in, x_stop, y_f, y_b, z_r, top)                          # stop
     for part in _rail_seat(x_stop + SNAP_FROM_STOP[0], x_stop + SNAP_FROM_STOP[1], GUIDE_Y, z_r, up=1)[2:]:   # the snap's legs
         s += part
     s += socket_gusset()
     return s
+
+
+def pad_screw_hole():
+    """The pad screw's hole and its head's counterbore through the tower's back wall and the socket's rear pad (tower frame, top segment's
+    underside at z = 0). Cut in `build_end`, where the wall and the pad are one piece (T-0328)."""
+    y_pad, y_out, z = RAIL_BACK + SOCKET_Y_PLAY, Y_BACK + SHELL, H - RAIL + PAD_SCREW_UP   # 239.5: the pad's face
+    return _cyl_y(PAD_SCREW_X, z, y_pad - 0.01, y_out + 0.01, TAP_M2 / 2) + \
+        _cyl_y(PAD_SCREW_X, z, y_out - PAD_BORE[1], y_out + 0.01, PAD_BORE[0] / 2)
+
+
+def pad_screw(tip_y):
+    """The pad screw in the bin frame with its tip at `tip_y`: (thread, head). Bought (F-007), not drawn in the wall."""
+    x, z, y1 = PAD_SCREW_X - TOWER, NZ * H - RAIL + PAD_SCREW_UP, tip_y + PAD_SCREW_L
+    return _cyl_y(x, z, tip_y, y1, PAD_SCREW_D / 2), _cyl_y(x, z, y1, y1 + PAD_HEAD[1], PAD_HEAD[0] / 2)
 
 
 def socket_gusset():
@@ -1725,6 +1762,7 @@ def build_end(width, top=False, end="tower", screen=False, framed=False):
     if top:
         if end == "tower":
             s += _rail_socket(end)                  # the cap's top segment has none since T-0252 (ADR-0027 section 3)
+            s -= pad_screw_hole()                   # the screw set to touch the rail's back face (T-0328)
         s += _end_boss()
         s += end_reed_boss()
     for cut in end_reed_cuts(top):                  # the end lid's reed and its two wires down the corner (T-0270)
@@ -2273,7 +2311,8 @@ def _frame_checks(at, kind, top_rail, eps=1e-3):
     # T-0252: the rib under the strut's rear end stands in the top rail's top slot from 10 mm left of the seam to 12 mm
     # right of it. It fits (no overlap), it is in the slot of the piece on each side of a seam, and it has no play across:
     # moved 0.05 mm either way along y, its wedges meet the slot's lips. So the frame, located by its tabs (no play
-    # backward, above), locates the rail; the tower socket stands SOCKET_Y_PLAY off the rail (`_top_rail_checks()`).
+    # backward, above), locates the rail; the tower socket stands SOCKET_Y_PLAY off the rail and its pad screw is set to
+    # it (`_top_rail_checks()`).
     seams = {round(x0, 6) for x0, _ in top_rail_pieces()[1:]}
     for t in frames:
         f, xs = at[t], _bb(at[t])[0] + FRAME_HALF
@@ -2332,7 +2371,8 @@ def _top_rail_checks(at, kind, top_rail, eps=1e-3):
     Pieces: 543 mm for the starter and 216 per add-on, the same cuts as the track rail, ending at the last column's face.
     The tower socket carries the starter's tower end: it fits, the rail lies on its ledge and against its stop (the datum),
     nothing of it hangs below z 178 behind its web or reaches the lid's underside, and across it stands SOCKET_Y_PLAY off
-    the rail each side, so it does not locate it (the frames do: `_frame_checks()`). The cap carries nothing of the rail.
+    the rail each side, so it does not locate it (the frames do: `_frame_checks()`). A screw through the rear pad is set to
+    touch the rail wherever in that play the frames hold it (T-0328: `_pad_screw_checks()`). The cap carries nothing of it.
     """
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     pieces, span = top_rail_pieces(), top_rail_span()
@@ -2368,7 +2408,43 @@ def _top_rail_checks(at, kind, top_rail, eps=1e-3):
             assert _vol(at[t] & room) < eps, f"{t} still has something of a top-rail socket (ADR-0027: the cap carries no rail)"
     assert _vol(Pos(0, 0, 0) * top_rail & box(face, face + CAP, 0, 300, 0, 300)) < eps, "the top guide rail reaches into the cap"
     return dict(top_rail_pieces_mm=[round(b - a, 1) for a, b in pieces], top_rail_x=(round(span[0], 1), round(span[1], 1)),
-                top_rail_sockets=len(seats), tower_socket_y_play_mm=SOCKET_Y_PLAY)
+                top_rail_sockets=len(seats), tower_socket_y_play_mm=SOCKET_Y_PLAY, **_pad_screw_checks(at, seats[0], top_rail))
+
+
+def _pad_screw_checks(at, seat, top_rail, eps=1e-3):
+    """The screw that takes out the socket's play behind the rail (T-0328). Returns its numbers.
+
+    Backed off to the pad's face it leaves the rail's way down from above free; turned in, its tip meets the flat land of
+    the rail's back face with the rail anywhere in its play, before its head is home; its thread runs the whole way from
+    the pad's face to the counterbore; its head stays inside the joint frames' posts; and it is driven from straight
+    behind with everything else in place.
+    """
+    y_pad, y_seat, z = RAIL_BACK + SOCKET_Y_PLAY, Y_BACK + SHELL - PAD_BORE[1], NZ * H - RAIL + PAD_SCREW_UP
+    s = at[seat]
+    others = [o for t, o in at.items() if t != seat]
+    thread, _ = pad_screw(y_pad)
+    bite = math.pi / 4 * (PAD_SCREW_D ** 2 - TAP_M2 ** 2) * (y_seat - y_pad)
+    assert abs(_common(s, thread) - bite) < 0.05 * bite, "the rear pad has no tapped hole for the pad screw, or it is cut short"
+    for up in (0.0, 5.0, 10.0, 15.0, RAIL):                 # the rail comes down from above, as far back as the pad lets it
+        assert _common(thread, Pos(0, SOCKET_Y_PLAY - 0.01, up) * top_rail) < eps, "the pad screw backed off stands in the rail's way down"
+    # the land: under the V of a real 2020 V-slot (wider than the plain slot drawn here) and over the profile's corner round
+    v_face = _vslot().V_FACE
+    assert NZ * H - RAIL + 1.5 <= z - PAD_SCREW_D / 2 and z + PAD_SCREW_D / 2 <= RAIL_ZC - v_face / 2, \
+        "the pad screw's tip does not land on the flat of the rail's back face"
+    full = math.pi / 4 * PAD_SCREW_D ** 2 * 0.05
+    for dy in (-SOCKET_Y_PLAY, 0.0, SOCKET_Y_PLAY):         # the frames may hold the rail anywhere in the socket's play
+        thread, head = pad_screw(RAIL_BACK + dy)
+        rail = Pos(0, dy, 0) * top_rail
+        assert _common(thread, rail) < eps and abs(_common(Pos(0, -0.05, 0) * thread, rail) - full) < 0.05 * full, \
+            f"the pad screw's tip does not touch the rail with the rail {dy:+g} mm from its place"
+        assert _common(head, s) < eps and _bb(head)[1] - y_seat >= 2 * PAD_SET, \
+            f"the pad screw's head is home before its tip meets a rail {dy:+g} mm from its place"
+        assert _bb(head)[4] <= FRAME_Y1 + eps, "the pad screw's head stands out behind the joint frames' posts"
+        y_h = _bb(head)[4]
+        way = _cyl_y(PAD_SCREW_X - TOWER, z, y_h, y_h + 100.0, 8.0)                            # the key and the fingers on it
+        assert _common(way, s) < eps and all(_common(way, o) < eps for o in others), "the pad screw cannot be driven from straight behind"
+    return dict(pad_screw_at_mm=(round(PAD_SCREW_X - TOWER, 1), round(z, 1)), pad_screw_thread_mm=round(y_seat - y_pad, 2),
+                pad_screw_head_y_mm=tuple(round(RAIL_BACK + d + PAD_SCREW_L + PAD_HEAD[1], 1) for d in (-SOCKET_Y_PLAY, SOCKET_Y_PLAY)))
 
 
 def verify():

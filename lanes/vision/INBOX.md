@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0018: ICD-06 output must be a Scryfall card `id` (or none) plus a confidence; failures are logged too; recognition targets the Default Cards set only → see `docs/interfaces/ICD-05-catalog-schema.md`
 - from T-0014: lights are budgeted as a switched 24 V output with 5 W allowed; ADR-0006 chose a 5 V strip: settled in T-0050. B-001 needs only the Pi and its official supply → see `docs/decisions/ADR-0005-controller-and-power.md`
 - from T-0010: the camera cannot see a double pick (the second card hides behind the first); the camera cable shares the X and Z umbilical with the 4 mm vacuum tube → see `docs/decisions/ADR-0002-pick-head.md`
 - from T-0001: no outside example of recognition running on a Pi alone was found, so T-0017 should report time and memory per card on Pi-class hardware; stream the 420 MB Default Cards file; Moss Machine code is CC BY-NC-SA, reference only → see `docs/evidence-audit.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0312: B-001's card rest `photo_station_frame` has an open mouth now; → see `lanes/cad/findings/T-0312.md`
 - from T-0295: ICD-06 section 1a's last lines (where the service stores it, "proposed in finding T-0237") are answered by ICD-05 3.12 and `software/service/station.py` (T-0294 can fold it in); → see `lanes/app/findings/T-0295.md`
 - from T-0299: ICD-06 section 5, "The guide pages", can drop "but the install takes it only once `versions.env` pins it (`fw`, T-0299)"; → see `lanes/fw/findings/T-0299.md`
+- from T-0324: `card_data.READS` lists the (format, hash version) pairs the service reads, because `recog` has no constant for either; → see `lanes/app/findings/T-0324.md`

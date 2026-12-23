@@ -68,6 +68,8 @@ Error = {error, message, detail?: {...}}
   | `reject_tray_full` | 409 | Intake asked for with the reject tray at its capacity | "Empty the reject tray" |
   | `retrieved_tray_full` | 409 | A retrieval asked for whose cards would not fit on the retrieved tray with what is already there; or `calibrate` `camera` while delivered cards lie on it | "Empty the retrieved tray first", or the estimate splits it |
   | `camera_uncalibrated` | 409 | A job that reads cards at the photo station (intake, a re-verify) asked for without a usable camera calibration: `camera.calibrated` is false (2a). Retrievals do not need one | "Calibrate the camera first", with why (`camera.why`) and the button that starts it |
+  | `no_card_data` | 409 | The service has no card data (`card_data.loaded` false, 2a) and the request needs it: a job that reads cards (intake, a re-verify), or naming a card's printing. Asked before `camera_uncalibrated`. Retrievals do not need it (T-0324) | "No card data on this machine", with why (`card_data.why`): run the install again with the network connected, then restart |
+  | `guide_not_installed` | 404 | `GET /guide/{path}` with no guide pages on the Pi (no `guide/index.html`) | "The guide pages are not installed on this machine", where the page would be |
 
 - **One job moves cards at a time, and a second request is refused with `409 busy`, not queued** (decided by T-0150,
   judgment call in its finding). The screens grey the start buttons while a job runs. Jobs the service starts itself
@@ -92,24 +94,25 @@ Every endpoint, with its request, the body of its success answer and its own err
 | `GET /status` | Home | — | `200` `Status` (2a) | — | The machine's state. The machine screen reads `screen_dim_after_s` from it at boot |
 | `GET /events` | Home | — | `200` `text/event-stream`, one event per change: `status` (`Status`), `job_progress` (`Job`), `attention` (`AttentionItem`, with `closed_at` set when it closed), `review` (`ReviewCount`) | — | Server-sent events, so the page does not poll |
 | `POST /stop` | Home | — | `202`, no body | — | **Stop now**: the firmware's stop (ICD-03 section 3), everything off at once, pump included; a carried card drops and becomes a `loose_card` prompt after the fault is answered. Always accepted, in every state. It is a software stop, not a hardware one, and screens and guides call it "Stop now" and nothing else (ADR-0025 decision 4). Afterwards `state` is `fault` with cause `stopped`, until a person answers. The app sends it only after a press held for 1 s `[assumed: T-0150, so a brush of the panel does not drop a card]` |
-| `POST /jobs` | Add, Retrieve, Setup | `JobRequest` | `201` `JobCreated` | `invalid`, `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full`, `retrieved_tray_full`, `camera_uncalibrated` | Starts a job of one of the kinds in 2.1; which codes each kind can get is there |
+| `POST /jobs` | Add, Retrieve, Setup | `JobRequest` | `201` `JobCreated` | `invalid`, `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full`, `retrieved_tray_full`, `camera_uncalibrated`, `no_card_data` | Starts a job of one of the kinds in 2.1; which codes each kind can get is there |
 | `POST /jobs/estimate` | Retrieve | `JobRequest` (kind `retrieve`) | `200` `Estimate` | `invalid` | Moves nothing. What a retrieval would bring out, how many moves and how long (2.1) |
 | `GET /jobs/{job_id}` | any | — | `200` `Job` (2d) | `not_found` | One job, running or ended |
 | `GET /jobs` | Home, Add | `?limit=` (1 to 100, default 20 `[assumed]`) | `200` `JobList`, newest first | `invalid` | For the "last job" lines on Home and Add |
 | `POST /jobs/{job_id}/cancel` | any | — | `202` `Job` | `not_found` | **Stop after this card**: the current card move finishes first; a dig in progress is finished or undone (`STATE_MACHINE.md` section 8). The job ends `cancelled`. `not_found` for a job that has already ended |
 | `GET /cards` | Search | `?q=<text>` | `200` `SearchResult` | `invalid` (no `q`) | One row per printing owned (ICD-05 section 4, "Search by name"). `not_connected` counts copies in a column that is not on the wall (ICD-05 3.10); they are in `in_machine` too. `printing_sure` false means the copies are filed under a best guess (ICD-05 3.4, `name_only`); `printings_possible` is then the number of candidate printings, which the screen words as "one of N printings (not reviewed)" |
 | `GET /printings/{scryfall_id}/copies` | Search | — | `200` `CopyList` | `not_found` (no copy owned) | Every copy of one printing, with where it is (`place`). The way to a single card, for a correction or a write-off |
-| `POST /cards/{card_id}/identity` | Search, Decks, Review | `IdentityRequest` | `200` `Identity` | `not_found` (no such card), `invalid` (a `scryfall_id` not in the card data) | **Correct a card (R4)**: appends a `source = 'user'` row to `ident_log` with `printing_sure = 1` (ICD-05 3.4), whatever the card's outcome was, `exact` included. Any printing is allowed (the person holds the card); a different name is allowed too. Moves nothing |
+| `POST /cards/{card_id}/identity` | Search, Decks, Review | `IdentityRequest` | `200` `Identity` | `not_found` (no such card), `invalid` (a `scryfall_id` not in the card data), `no_card_data` | **Correct a card (R4)**: appends a `source = 'user'` row to `ident_log` with `printing_sure = 1` (ICD-05 3.4), whatever the card's outcome was, `exact` included. Any printing is allowed (the person holds the card); a different name is allowed too. Moves nothing |
 | `POST /cards/{card_id}/write_off` | Decks | — | `200` `WriteOff` | `not_found`, `invalid` (the card is in a pocket or on a tray: take it out with a retrieval first) | Writes off a card that is **missing or checked out**: a `remove` row with both pockets NULL (ICD-05 3.3, 3.7). Moves nothing |
 | `GET /decks` | Decks | — | `200` `DeckList` | — | Decks with the cards checked out to each, and the missing cards (ICD-05 `missing` view) |
 | `GET /decks/{deck_id}` | Decks | — | `200` `Deck` | `not_found` | One deck and its copies |
 | `GET /review` | Review | `?outcome=&candidates=` (both optional: `outcome` `name_only` or `none`; `candidates=2` for the two-choice lane) | `200` `ReviewQueue` | `invalid` (another value) | The `review_queue` view (ICD-05). `candidates` is `ident_candidate`, best guess first; empty for `none` |
-| `POST /review` | Review | `ReviewAnswers` | `200` `ReviewCount` | `invalid` (an answer whose `scryfall_id` is not in the card data), `not_found` (a card no longer in the queue) | Bulk confirm: one identity row per answer, as `POST /cards/{card_id}/identity`, all in one transaction (one bad answer refuses them all); returns the queue's new count. A page of best guesses is confirmed only by the person's tap; the service never confirms a guess by itself |
+| `POST /review` | Review | `ReviewAnswers` | `200` `ReviewCount` | `invalid` (an answer whose `scryfall_id` is not in the card data), `not_found` (a card no longer in the queue), `no_card_data` | Bulk confirm: one identity row per answer, as `POST /cards/{card_id}/identity`, all in one transaction (one bad answer refuses them all); returns the queue's new count. A page of best guesses is confirmed only by the person's tap; the service never confirms a guess by itself |
 | `GET /attention` | Needs attention | — | `200` `AttentionList` | — | Open prompts, section 2b |
-| `POST /attention/{id}` | Needs attention, prompts | `Answer` | `202` `AttentionItem` | `not_found`, `invalid` (a choice not in its `choices`; `taken` without a `column` from `ask_which`), `cover_open` (the loop open and the answer is followed by a touch or `HOME`: every kind but `retrieved_tray_not_empty`'s `put_back`, `suspect_pocket` and `fault` with cause `cancelled`), `busy` (`reverify` while a job runs: the item stays open), `camera_uncalibrated` (`reverify` without a usable camera calibration: the item stays open) | The service acts as 2b says and closes the item, or keeps it open while its check runs |
+| `POST /attention/{id}` | Needs attention, prompts | `Answer` | `202` `AttentionItem` | `not_found`, `invalid` (a choice not in its `choices`; `taken` without a `column` from `ask_which`), `cover_open` (the loop open and the answer is followed by a touch or `HOME`: every kind but `retrieved_tray_not_empty`'s `put_back`, `suspect_pocket` and `fault` with cause `cancelled`), `busy` (`reverify` while a job runs: the item stays open), `camera_uncalibrated` or `no_card_data` (`reverify` without a usable camera calibration, or without card data: the item stays open) | The service acts as 2b says and closes the item, or keeps it open while its check runs |
 | `POST /pockets/{pocket_id}/suspect` | Search, Setup | — | `200` `PocketRow` | `not_found` (no such pocket, or one in a `gone` column), `invalid` (not a storage pocket: trays and scratch have no catalog to doubt) | A person says a pocket was disturbed ("I moved cards in here by hand"): a `suspect` row, cause `user` (ICD-05 3.6). The planner works round it and a re-verify is offered |
 | `GET /pockets` | Setup | — | `200` `PocketList` | — | Every pocket, for the wall map; pockets of a `gone` column are left out |
 | `GET /photos/{card_id}` | Review, Search | — | `200` `image/jpeg` | `not_found` (no such card, or no photo kept of it) | The machine's own photo of the card, as section 2f keeps it. The app never builds this path: it uses the `photo_url` it was given |
+| `GET /guide/{path}` | Help link, every screen | — | `200`, the file | `not_found` (no such page), `guide_not_installed` | The guide pages from `~/card-catalog/guide/` (ICD-06 section 5; `card_data.Guide.page`), each with its own media type. `path` may contain `/`; the help link opens `/guide/index.html`, and the pages' own links are relative. Read from the folder at each request, so newly installed pages need no restart; only files inside that folder, never one whose name starts with a dot |
 | `GET /calibration` | Setup | — | `200` `CalibrationRecord` | — | What the service holds from its calibrations (ICD-05 3.11, `Machine.calibration_record`) and how the last one that stopped stopped. Moves nothing |
 | `GET /export/moxfield.csv` | Export | `?deck_id=` (optional) | `200` `text/csv` | `not_found` (no such deck) | A file; moves nothing (ADR-0011, call C-06). Missing cards are left out; `name_only` cards are exported by name only (ICD-05 3.4, 3.7) |
 | `GET /export/decklist.txt` | Export | `?deck_id=` (optional) | `200` `text/plain` | `not_found` (no such deck) | The same as a plain decklist |
@@ -166,9 +169,9 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
 
   | `kind` | Fields | Refused with | What it does |
   | --- | --- | --- | --- |
-  | `intake` | — | `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full`, `camera_uncalibrated` | Reads and files every card on the feed tray; ends `input_empty` |
-  | `retrieve` | `wanted` (each a `scryfall_id` or a `name`, and a `count` of 1 or more) or `decklist` (the pasted text, parsed by the service: section 2e), `deck_name` optional | as intake, without `wall_full`, `reject_tray_full` and `camera_uncalibrated`, with `retrieved_tray_full` | Brings the cards out to the retrieved tray; the estimate first, always (`POST /jobs/estimate`, the same body) |
-  | `calibrate` | `what`: **`full`** (T-0098's full calibration: every pocket with a floor, the station from its bin's fit, both levels), **`bin`** with `column` and `level` (that one bin's pockets; the cup's radius and the levels' heights are kept from the record, a level only ever raised), or **`camera`** ("Calibrate the camera": the station calibration of ICD-06 section 1a, below). `verify` and `restore` (ICD-03 section 6) join this list by amendment when the service has them (T-0261) | as intake, without `wall_full`, `reject_tray_full` and `camera_uncalibrated`; `camera` also `retrieved_tray_full` | ICD-03 section 6 through the service's motion port (`software/service/calibration.py`; `Machine.calibrate_wall`). `full` and `bin` need the wall counted, and count first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0281). The job ends `finished` with the record in `GET /calibration`, or `failed` with `stopped_because` `calibration_stopped` and `message` naming the pocket and why (ICD-03 section 6 (b) step 5) |
+  | `intake` | — | `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full`, `camera_uncalibrated`, `no_card_data` | Reads and files every card on the feed tray; ends `input_empty` |
+  | `retrieve` | `wanted` (each a `scryfall_id` or a `name`, and a `count` of 1 or more) or `decklist` (the pasted text, parsed by the service: section 2e), `deck_name` optional | as intake, without `wall_full`, `reject_tray_full`, `camera_uncalibrated` and `no_card_data`, with `retrieved_tray_full` | Brings the cards out to the retrieved tray; the estimate first, always (`POST /jobs/estimate`, the same body) |
+  | `calibrate` | `what`: **`full`** (T-0098's full calibration: every pocket with a floor, the station from its bin's fit, both levels), **`bin`** with `column` and `level` (that one bin's pockets; the cup's radius and the levels' heights are kept from the record, a level only ever raised), or **`camera`** ("Calibrate the camera": the station calibration of ICD-06 section 1a, below). `verify` and `restore` (ICD-03 section 6) join this list by amendment when the service has them (T-0261) | as intake, without `wall_full`, `reject_tray_full`, `camera_uncalibrated` and `no_card_data`; `camera` also `retrieved_tray_full` | ICD-03 section 6 through the service's motion port (`software/service/calibration.py`; `Machine.calibrate_wall`). `full` and `bin` need the wall counted, and count first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0281). The job ends `finished` with the record in `GET /calibration`, or `failed` with `stopped_because` `calibration_stopped` and `message` naming the pocket and why (ICD-03 section 6 (b) step 5) |
   | `add_column` | — | as calibrate | "Add a column" (ADR-0027 section 3): the retriever parks in the tower and holds; an `add_column` item (2b) says what to do; the job waits for the cover loop to close, then counts, calibrates and touches the new column (`STATE_MACHINE.md` section 11) and ends with the new `wall` |
   | `check_columns` | — | as calibrate | Calibrates and touches every `uncalibrated` column and every pocket doubted for `wall_changed`. Like `calibrate` it needs the wall counted, and counts first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0242), so what it touches is read after the count. What it calibrates (the uncalibrated columns and the third pocket column before each, ADR-0027 Amendment 1) is read from the catalog each time it runs. The service starts it by itself after any count that finds a column `uncalibrated` (the start-up count, a job's first cycle, the cover loop closing, after a fault; T-0226), and after a `column_missing` answer `taken`. A check whose calibration stopped twice in a row (`CHECK_TRIES` 2 `[assumed]`, T-0265) is not started by itself again until a person changes the wall or the service restarts: the column stays `uncalibrated` and Setup offers "Check the column again", which is this request |
   | `empty_column` | `column`: 2 or more (the starter does not come off) and `ready` | as calibrate, and `wall_full` before anything moves when its cards do not fit | "Empty a column" (ADR-0027 section 6): moves the column's cards to free pockets in the other ready columns (`Machine.empty_column`, the reference choice of pockets); the job ends saying the column can come off |
@@ -217,9 +220,11 @@ Status = {
   pockets: {storage, suspect},
   wall: Wall,
   camera: CameraCalibration,
+  card_data: CardData,
   screen_dim_after_s,
-  version: {service, app, index?}
+  version: {service, app, index}
 }
+CardData = {loaded, why?: "none" | "unreadable" | "mismatched" | "format", date?, printings?}
 Tray = {tray: "feed" | "retrieved" | "reject", pocket_id, seated, cards_estimate, full,
         state: "empty" | "holding" | "ready_to_empty" | "open"}
 Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "uncalibrated" | "absent",
@@ -275,7 +280,13 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
     (ICD-05 3.10), so a restart between the question and the answer asks it again; empty once a person answered
     `taken` (T-0226).
 - **`version`**: `service` and `app` are the release's version strings; `index` is the card-data release the
-  recogniser uses (ICD-06 section 5, finding T-0108). Shown under Setup.
+  recogniser uses, `index-YYYYMMDD` (ICD-06 section 5, finding T-0108): worked out from the installed manifest each time
+  the index is loaded, and the empty string with no card data or a manifest that names no date. Shown under Setup.
+- **`card_data`** (`card_data.CardData.status`, T-0324): `loaded` is whether the service has an index to read cards
+  against. `date` (YYYY-MM-DD) and `printings` are the Default Cards file it was built from and how many printings it
+  holds; Setup shows both. When false, `why`: `none` (nothing is installed), `unreadable` (a file is missing or
+  damaged), `mismatched` (the two files are not of one release) or `format` (made for another version of this
+  software). Every one has the same way out: run the install again, then restart the service.
 
 ### 2b. Attention items (`GET /attention`)
 
@@ -376,6 +387,7 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   | `fault` | `failed` | The machine went to `fault` and a person restarted the service instead of answering; `fault_cause` names the cause |
   | `calibration_stopped` | `failed` | `calibrate`, `check_columns` or `add_column`: the calibration stopped at a pocket still wrong after its re-measure (ICD-03 section 6 (b) step 5); `message` names it. Nothing is in flight; the columns it was making usable stay `uncalibrated` |
   | `camera_uncalibrated` | `failed` | An intake or a re-verify: the camera's calibration stopped being usable during the job (`camera.why`, 2a). Nothing is in flight; cards already filed stay filed |
+  | `no_card_data` | `failed` | An intake or a re-verify: the service has no card data. A job a person asks for is refused before it starts; this is for one the service starts itself. Nothing is in flight |
   | `unavailable` | `finished` | Retrieval: some cards could not be reached (a pocket became suspect, or a pick found no vacuum on its third attempt `[assumed: pickplace.py PICK_ATTEMPTS, STATE_MACHINE.md section 4 no_vacuum_final]`); listed in `results` |
 
 ### 2e. Decklists (`JobRequest.decklist`)
@@ -398,6 +410,9 @@ pasted text unchanged, so the estimate and the job read it the same way and one 
   planner takes the copies cheapest to reach, `name_only` copies included (their name is certain, ICD-05 3.4). A
   printing written on the line is not honoured, because a site's export names the printing chosen on the site, not
   the one in the machine; a person who wants one printing retrieves it by `scryfall_id` (Search → copies).
+- **With no card data** (`card_data.loaded` false) names are matched against the catalog's own printings (ICD-05
+  `printing.name`) instead, so a deck can still be brought out; a name not there goes in `not_owned`, since the service
+  cannot tell a misspelt card from one the person does not own (T-0324).
 - **The same name on several lines** adds up. Fewer copies in the machine than wanted: the shortfall is in the
   estimate's `not_owned` (`{name, count}`), and copies that exist but cannot come out are in `unavailable`, as for
   `wanted`.
@@ -528,3 +543,6 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   document said three; `CameraCalibration` in `Status` and `CalibrationRecord`; error and job end `camera_uncalibrated`;
   `retrieved_tray_full` also answers a camera calibration over delivered cards; what `sensor_failed` means when the
   picture's size changed. No path added.
+- 2026-12-22, T-0324: the service without card data: error and job end `no_card_data`, `Status.card_data` (`CardData`),
+  `version.index` always present and empty with none, decklists matched against the catalog then; the guide pages at
+  `GET /guide/{path}` with `guide_not_installed`.

@@ -116,6 +116,7 @@ one touch's noise and costs about 1.6 s a touch `[derived from assumed: lanes/qa
 | Firmware state | Moonraker `/printer/info`: `ready`, `startup`, `error`, `shutdown` | See section 3 |
 | Cup switch now | `QUERY_PROBE` | "triggered" or "open"; lets the service check the cup is free before a move |
 | Column count | `gcode_macro _CC` variables `wall_columns` and `wall_travel` after `MEASURE_WALL` | 2, 3 or 4, and the travel from the well to where the switch was first read pressed, mm (never short of the trip, at most 0.5 mm past it). `wall_columns` is 0, and `wall_travel` with it (T-0299), before a `MEASURE_WALL` since start-up (every firmware restart included) and after the cover loop opens; while 0, every X move is held to the two-column starter (section 1, T-0223) |
+| Saved calibration | Klipper's `save_variables` object, field `variables`: `p<id>_dx`, `p<id>_dy`, `l<level>_dz` | What `SET_POCKET_OFFSET` and `SET_LEVEL_OFFSET` have stored, loaded from disk when the firmware starts `[verified: https://www.klipper3d.org/Command_Templates.html, 2026-12-23]`; a name that is missing counts as 0. The macros read the same object. The service compares it with its record before every count of the wall and sends again what is missing or different (section 6 b, "Restore"; T-0323). Read through Moonraker like `_CC`; not yet run through a real Moonraker, like everything here |
 | Cover loop | `gcode_button cover_loop` `state`; `QUERY_BUTTON BUTTON=cover_loop` | `PRESSED` = the loop is open (a lid, a back cover or the end cap off, a column apart), `RELEASED` = closed (ICD-02 section 6) |
 | Wall-end switch | `gcode_button wall_end` `state` | `PRESSED` with the cart's lever on the striker. Only `MEASURE_WALL` acts on it |
 
@@ -283,12 +284,14 @@ T-0060's scan and T-0131's twin):
 effective radius at that height (lip, bellows give on a slope, slope angle together): for each pocket with both X
 walls, *h*ₓ less half its X span; the job takes the **median of all of them**, and leaves out the second pockets' spans
 when their median differs from the others' by more than 0.1 mm (a joint then sits inside them). It is a property of
-the head, so one number serves the wall; a per-pocket radius was worse (finding T-0131). A run that measures no pocket with both X walls keeps the stored *r*; **one bin again does measure them, so it
-takes a new *r* from that bin's pockets alone** and writes it over the wall's (as `run(pockets)` does today). Keeping
-the wall's *r* would be a little better: the bin's own differs from it by 0.11 mm at the 95th percentile (0.17 at
-worst), and the bin's worst pocket is 0.25 mm at the 95th percentile with the wall's *r* against 0.28 with its own
-`[computed from assumed: python3 lanes/fw/calibration_sim.py --one-bin, T-0293]`. Both hold the 0.5 mm; proposed to
-`app` in finding T-0293.
+the head, so one number serves the wall; a per-pocket radius was worse (finding T-0131). A run that measures no pocket with both X walls keeps the stored *r*. **A run on some
+pockets only** (one bin again, a new column) **places them with the record's *r* and leaves the record's as it is, unless
+its own pockets' *r* is more than 0.18 mm from it**: then the cup was changed, and it uses its own and writes that over
+the record's (T-0323). With the same cup a bin's own *r* differs from the wall's by 0.11 mm at the 95th percentile and
+0.17 at worst, and the bin's worst pocket is 0.25 mm at the 95th percentile with the wall's *r* against 0.28 with its
+own. With a cup changed by 0.1 to 0.5 mm, 2 of about 2,000 bins end past 0.5 mm (0.53 at worst); a limit of 0.25 lets 43
+past `[computed from assumed: python3 lanes/app/part_run_r.py, 100 walls a case]`. **After changing the cup, run a full
+calibration**: a part run corrects only its own pockets.
 
 **The job, in the order it sends commands** (pockets empty, nothing held):
 
@@ -298,9 +301,10 @@ worst), and the bin's worst pocket is 0.25 mm at the 95th percentile with the wa
 2. **Wall tops** (row c). For every pocket measured: `CAL_TOUCH POCKET=<id> DX=36 DY=0`, the land half a column
    pitch to the right; if that is refused (the last column), `DX=-36`.
 3. **Level heights** (row d). For each level, from its highest wall top: *dz* = that top − the drawn top (travel
-   height − 41.3 + 37.8), held to `SET_LEVEL_OFFSET`'s −2.0 to +0.9; `SET_LEVEL_OFFSET LEVEL=<n> DZ=<dz>`, sent only
-   when it changes the stored value. The service keeps each as soon as it is accepted (ICD-05 section 3.11). A run on
-   some pockets only takes the highest of this run's tops and the record's, and never lowers a level. **This order
+   height − 41.3 + 37.8), held to `SET_LEVEL_OFFSET`'s −2.0 to +0.9; `SET_LEVEL_OFFSET LEVEL=<n> DZ=<dz>`. **A
+   full run sends every level, changed or not** (T-0323). The service keeps each as soon as it is accepted (ICD-05
+   section 3.11). A run on some pockets only takes the highest of this run's tops and the record's, never lowers a level,
+   and sends only what it raises. **This order
    costs more than it saves** `[computed from assumed: calibration_sim.py, T-0260]`: a level is raised by its
    *highest* bin, and the touch's bound (2.0 mm under the level's floor) moves up with it, so on a sagging shelf (wall
    tops sd 0.8) a low bin's floor falls past the bound **531 times in 200 walls** with levels set here, against 131
@@ -356,14 +360,18 @@ re-reads `[computed from assumed]`.
 
 **Verify** (cheap check; not yet in the service, proposed): one pocket per bin measured again; more than **0.3 mm** from
 its stored centre → that bin is calibrated again. The service would run it after two jams or failed picks in one bin
-within 50 moves `[assumed]` and on request. **Restore**: if the firmware's variables file is lost (SD card
-re-imaged), **nothing is sent again today**: the service does not notice, the firmware goes to every pocket's drawn
-centre at the drawn travel heights, and the way back is a **full calibration** (`calibrate`, `what` `full`). Even that
-leaves a gap while the service still has its record: it sends `SET_LEVEL_OFFSET` only when the new *dz* differs from the
-record's (step 3), so a level the record already holds at the same value, above all one held to +0.9, is not sent and
-the firmware keeps 0. Both are proposed to `app` in finding T-0293: re-send every offset and level from the record
-(ICD-05 section 3.11 keeps them for this), and a full run always sends every level. **One bin again**
-is the same job on that bin's pockets (`run(pockets)`); it measures *r* again from those pockets alone (above).
+within 50 moves `[assumed]` and on request. **Restore** (T-0323): if the firmware's variables file is
+lost or replaced by an older one (an SD card re-imaged), the firmware goes to every pocket's drawn centre at the drawn
+travel heights and says nothing. So **the service compares the saved calibration (section 2) with its record (ICD-05
+section 3.11) just before every `MEASURE_WALL`**, which it sends after every start, firmware restart and cover opening
+before a job's first move over a pocket (a restart found in the middle of a job is compared at the next `GOTO_POCKET`). It sends `SET_LEVEL_OFFSET`, then `SET_POCKET_OFFSET`, for each value that is
+missing or more than 0.0005 mm different; nothing when all agree. **The record wins** where both hold a value. A value
+only the firmware holds (the catalog was lost, not the file) is taken into the record. The pockets of an `absent` column
+are not sent: the firmware refuses them once it has counted, and a column put back is calibrated before use. A value the
+firmware refuses stops the machine with a plain message (`FAULT`, `wall_count`), since going on would mean the drawn
+centre. `HOME` comes before the comparison and uses the top level's stored height, or 0 when it is lost: it stays in the
+well. If **both** the file and the record are lost, nothing can be compared: a **full calibration** is the way back.
+**One bin again** is the same job on that bin's pockets (`run(pockets)`), placed with the record's *r* (above).
 
 How well and how long: three columns, 200 built walls a case, every input `[assumed]` (`as_built.ASSUMED`: bin shift
 ±2.5 mm, turn ±0.3°, print scale ±0.2 %, pocket print sd 0.05, lip 5.5 to 6.5, give 0 to 0.3 unequal by ±0.1, level
@@ -507,6 +515,10 @@ between this file and the **service** is caught for names only, by `software/ser
 
 ## Change log
 
+- 2026-12-23, T-0323 (`app`): **the service sends the calibration again when the firmware has lost it.** Section 2 gains
+  a row, the saved calibration (`save_variables`). Section 6 (b): Restore says what now runs (compared before every
+  `MEASURE_WALL`, the record wins); a full run sends every level, changed or not; a run on some pockets keeps the
+  record's *r* unless its own is more than 0.18 mm from it. No command, error name or firmware limit changed.
 - 2026-12-22, T-0313 (`fw`): **`GOTO_POCKET` refuses the photo station (7) and the camera bay (1)**, `E_UNKNOWN_POCKET`
   with `CAL_TOUCH`'s texts, straight after the id's bounds and before the head is looked at (section 1, "Which pockets
   `GOTO_POCKET` takes"; section 3 a). It went there, and the `TOUCH` that followed found no floor and locked the machine

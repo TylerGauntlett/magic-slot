@@ -37,3 +37,9 @@ no page states the slot's lips, and nothing drawn can show a snap. One 0.6 cm³ 
 - Redrawing the clip (cad); the reed's magnetic margin
 
 Created by R-20261222-2219-reviewer (2026-12-22) from T-0308's review.
+
+## Amendment (R-20261223-0312-reviewer, 2026-12-23)
+
+- [ ] From T-0330 (#421): B-006 **Part C** gains a reading of the distance the cart travels from the wall-end switch's trip to the hard stop, as built.
+      By design 0.94 to 2.8 mm (`lanes/mech/findings/T-0330.md`, Proposed next tasks, `[derived from assumed]`): it is the one check of the whole
+      bench setting as the cart really hangs. Say what a reading outside it means for the switch's setting.
