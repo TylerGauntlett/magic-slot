@@ -588,7 +588,7 @@ def test_home_keeps_the_travel_rule_by_homing_the_reach_first():
         assert m.phys("y") > RULE_LINE and m.pins["pump"]
         if not order_ok:
             text = m.cfg["homing_override"]["gcode"]
-            swapped, n = re.subn(r"G28 Y(\s+)G28 X", r"G28 X\1G28 Y", text)
+            swapped, n = re.subn(r"G28 Y(\s+SET_GCODE_VARIABLE MACRO=_TRACK [^\n]*\s+)G28 X", r"G28 X\1G28 Y", text)
             assert n == 1, "homing_override no longer homes Y just before X: update this check"
             m.homing = m.env.from_string(swapped)
         try:
