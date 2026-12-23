@@ -3,13 +3,13 @@ id: T-0379
 title: Draw the X home switch's bending stem, web and nib, and the stop post, in the tower base
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0373]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/tests/test_base_fit.py, cad/, demo/, docs/interfaces/ICD-01-mechanical.md, lanes/cad/findings/T-0379.md]
-claimed_by:
+claimed_by: R-20261223-1711-worker-T-0379
 ---
 
 ## Goal
