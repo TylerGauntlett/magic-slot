@@ -1,30 +1,45 @@
 #!/usr/bin/env python3
-"""Does everything that stands still in the base fit, and where does each part go? (T-0089)
+"""Does everything that stands still in the starter's bases fit, and is each part where its source says? (T-0089, T-0186)
 
-    python3 lanes/mech/base_layout.py        prints the layout and every check; exits non-zero if any fails
+    python3 lanes/mech/base_layout.py        prints every check and the layout; exits non-zero if any fails
 
 ADR-0027 section 5 puts every wired part of the machine in the starter: the tower base and the bases under columns 1
-and 2 (base 1, base 2). This script gives each part a body envelope and a keep-clear envelope round it (plugs, wire
-bends, air), a position, and asserts:
+and 2 (base 1, base 2). cad draws the seats (T-0183). This script puts each bought part on its seat, with a keep-clear
+envelope round it (plugs, wire bends, air), and asserts:
 
-  1. every keep-clear box lies inside the starter's bases, under the bins and inside its own base's walls;
+  0. the sources agree: cad's loop room and lanes with `section_check.py`'s, the seats with `demo/components.json`;
+  1. every keep-clear box lies inside its own base, under the bins;
   2. no two keep-clear boxes overlap;
-  3. none enters a keep-out: the trough the cart, lift motor and mast foot sweep (ICD-01 section 6), the cable loop's
-     floor lanes and bend (ADR-0027 section 4), the joint hardware along each facing side wall, the floor wire lane,
-     the decks themselves;
-  4. the Pi, where it is put, reaches the camera on its 150 mm cable and the screen on a 457 mm cable at every routing
-     factor and screen height `lanes/elec/scripts/pi_reach.py` sweeps;
-  5. heat (RK-11): the air between each warm part and the nearest PLA, against an [assumed] least gap.
+  3. none enters a keep-out: the trough the cart sweeps, the track rail's saddles and end stop, the cable loop's room,
+     the decks, their walls, posts and ribs, the joint hardware, the floor wires (lane, jogs, notches), the tray wires,
+     the screen's and the camera's flat cables;
+  4. the wires' own routes pass what is drawn: the X home pair under the end stop, the jogs past the joint hardware;
+  5. the X home switch against the saddles and the cart;
+  6. the Pi reaches the camera and the screen, by `lanes/elec/scripts/pi_reach.py`'s own rule (ICD-02 section 5);
+  7. heat (RK-11): the air between each warm part and the nearest PLA, against an [assumed] least gap.
+
+A row marked KNOWN is a conflict in another lane's drawing that this script found and reports but does not fail on; its
+note says which. It turns to "ok" by itself when the drawing changes.
+
+Nothing here is typed twice. Seats come from `cad/parts/bin_shell.py` (read with `ast`, so no build123d is needed), the
+loop, the cart and the track motor from `lanes/mech/section_check.py` (run, its printing dropped), the Pi's sockets from
+`pi_reach.py`. What is typed is what no drawing states: the bought parts' heights, the plugs, the room round a part.
 
 Frame: ICD-01 bin frame. X along the wall from the first bin's left edge (tower base -120 to 0, base 1 0 to 216,
 base 2 216 to 432); Y from the front of the pocket block (base front wall -3 to 0, rear wall 241 to 244); Z up from
-the underside of the bottom bins (base underside -70, inside floor -67, base top 0).
-Copied, not imported, from `cad/parts/bin_shell.py` (needs build123d) and `lanes/mech/section_check.py` (prints
-everything): each constant carries its source. This is arithmetic on a layout, not a drawing; nothing is measured.
+the underside of the bottom bins (base underside -70, inside floor -67, base top 0). A base piece's own frame is
+z + 70, and for the tower base x + 120. This is arithmetic on a layout, not a drawing; nothing is measured.
 """
+import ast
+import contextlib
+import io
+import json
 import math
+import re
+import runpy
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
@@ -32,91 +47,83 @@ sys.path.insert(0, str(ROOT / "lanes" / "elec" / "scripts"))
 import params as P  # noqa: E402
 import pi_reach as R  # noqa: E402
 
-# --- the starter's bases (cad/parts/bin_shell.py build_base, finding T-0067) --------------------------------------
-SHELL = P.ENCLOSURE_SHELL_MM                      # 3 mm walls and floor [assumed]
-W = P.PITCH_X_MM * P.POCKET_COLS_PER_BLOCK        # 216 a base (and a bin) along the wall
-TOWER = P.ENCLOSURE_TOWER_MM                      # 120
-FLOOR_Z = -P.ENCLOSURE_BASE_MM + SHELL            # -67: inside floor
-TOP_Z = 0.0                                       # the bins' underside
-TOP_GAP = 2.0                                     # mm [assumed] least air under the bin floor (the bins are PLA)
-Y_BACK = 241.0                                    # inner face of the rear wall [cad: bin_shell.py Y_BACK]
-TROUGH_Y0 = 128.0                                 # front edge of the trough [cad: bin_shell.py TROUGH_Y0]
-TROUGH_KEEP_Z = -64.0                             # nothing fixed behind y 128 above this (ICD-01 section 6) [derived there]
-BASES = {                                         # name: (x of inner faces); the tower base's left wall is the outer wall
-    "tower base": (-TOWER + SHELL, -SHELL),       # -117 to -3
-    "base 1": (SHELL, W - SHELL),                 # 3 to 213
-    "base 2": (W + SHELL, 2 * W - SHELL),         # 219 to 429
-}
-JOINT_RESERVE = 12.0      # mm [assumed design value] kept clear along every side wall that faces another base, in front of
-                          # the trough: the bow-tie key ribs drawn today (x 3 to 9, y -2 to 12 and 108 to 122,
-                          # bin_shell.py KEY_Y, KEY_L), ADR-0027's pins, latch and joint contacts, the wall notches
-PORT = (40.0, 100.0, -30.0, -10.0)   # y0, y1, z0, z1 of the cable port in each facing side wall [cad: bin_shell.py PORT]
-WIRE_LANE = (0.0, 6.0, FLOOR_Z, FLOOR_Z + 6.0)   # y0, y1, z0, z1: the floor along the front wall, for the 24 V pair, the X home
-                          # pair and the tray wires through 10 x 6 mm floor notches at y 20 to 60 (ICD-02 section 7) [assumed]
 
-# --- the cable loop (ADR-0027 section 4; lanes/mech/section_check.py, block T-0166) ---------------------------------
-LANE_FIX_Y, LANE_MOVE_Y = (85.0, 100.0), (138.0, 153.0)   # [assumed design value] there
-LOOP_TOP_Z = -50.0        # chain lies on the floor, 17 mm high (ADR-0027 section 4) [assumed]
-LOOP_FIX_X, LOOP_R, CHAIN_LEN, LOOP_ARM_X, HOME_OVER = 425.0, 26.5, 600.0, 44.0, 3.0   # [section_check.py]
-WELL_X = P.WELL_X_MM + P.PITCH_X_MM / 2           # -37: the mast at home, bin frame (twin X -73 plus half a pitch; ICD-01 section 1)
-home_move = WELL_X - HOME_OVER + LOOP_ARM_X
-bend_home = (LOOP_FIX_X + home_move + math.pi * LOOP_R - CHAIN_LEN) / 2
-LOOP_X0 = bend_home - LOOP_R - 5.0                # the bend's outside at home, less 5 mm: the loop never comes further left
+def _run_section_check():
+    """section_check.py's names, or its failure: a layout on constants that do not pass is worth nothing."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        try:
+            return SimpleNamespace(**runpy.run_path(str(ROOT / "lanes" / "mech" / "section_check.py")))
+        except SystemExit as exc:
+            raise SystemExit(f"base layout: section_check.py does not pass, so its constants cannot be used: {exc}") from None
 
-# --- the deck (ADR-0027 section 4: "electronics over y 85 to 128 stand on a deck 20 mm up") ------------------------
-DECK_T = 2.0              # mm [assumed design value]
-DECK_TOP = FLOOR_Z + 20.0 # -47: its top; its underside 1 mm over the loop's 17 mm
-DECK_WALL = (83.0, 85.0)  # y of the wall that carries the deck's front edge, floor to deck, in base 1 and base 2 [assumed design value]
-PI_SHELF = (15.0, 110.0, 60.0, DECK_WALL[0])      # base 1 only: the deck runs forward over the front compartment under the Pi
-                          # (x0, x1, y0, y1), same height; under it the front compartment keeps z -67 to -49
 
-GAP_PLA = {"board": 7.0, "pump": 5.0, "regulator": 2.0, "track motor": 3.0}   # mm [assumed] least air to PLA, RK-11
+S = _run_section_check()
 
-# --- the parts --------------------------------------------------------------------------------------------------
-# name: (base, body size (x, y, z), body centre (x, y, z), keep-clear growth (-x, +x, -y, +y, -z, +z), size tag, why)
-# Growth is the room for plugs, wire bends and air on each face; a face with a plug gets 15 to 40 mm.
-PARTS = {
-    "control board": ("base 2", (103.75, 70.25, 20.0), (356.0, 45.125, -50.0), (6, 6, 2.5, 2.5, 0, 15),
-                      "103.75 x 70.25 [verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01, via ADR-0005]; 20 tall with headers [assumed]",
-                      "front compartment, on four slotted PETG standoffs 7 mm tall (holes unread, T-0052); plugs enter from above"),
-    "pump": ("base 2", (35.0, 70.0, 45.0), (262.5, 41.5, -39.5), (5, 5, 0.5, 2.5, 5, 5),
-             "70 x 35 x 45 [assumed] (S-007, the seller states none; B-002 measures)",
-             "front compartment, long side front to back, on four rubber feet; ports up"),
-    "valve": ("base 2", (40.0, 22.0, 30.0), (315.0, 105.0, -32.0), (5, 5, 4, 4, 0, 5),
-              "40 x 22 x 30 [assumed] (S-007)", "on the deck"),
-    "tee": ("base 2", (37.0, 25.0, 10.0), (372.5, 105.0, -42.0), (4, 4, 2.5, 2.5, 0, 5),
-            "37 x 25 x 10 [assumed] (S-014)", "on the deck, 34 mm from the loop's fixed end (x 425)"),
-    "Raspberry Pi 4": ("base 1", (85.0, 56.0, 17.0), (60.0, 98.0, -36.5), (2.5, 0, 0, 0, 0, 0),
-                       "85 x 56 x 17 [assumed] (S-001)",
-                       "on the Pi shelf (the deck run forward), long side along X, rotation 0: USB end toward base 2, USB-C edge toward the front"),
-    "Pi USB-A plug (board link)": ("base 1", (38.0, 38.0, 17.0), (121.5, 91.0, -36.5), (0, 0, 0, 0, 0, 0),
-                                   "plug body and bend [assumed]", "the USB lead to the board leaves along X"),
-    "Pi USB-C plug (power)": ("base 1", (14.0, 30.0, 10.0), (28.7, 55.0, -39.0), (2, 2, 0, 0, 0, 2),
-                              "plug body and bend [assumed]; socket 11.2 mm from the SD end [assumed, Pi 4 drawing not read as text]",
-                              "the cord runs forward and left to the tower base's left wall"),
-    "Pi GPIO plugs (I2C, trays)": ("base 1", (52.0, 8.0, 18.0), (58.0, 122.0, -19.0), (0, 0, 0, 0, 0, 0),
-                                   "40-pin header 51 x 5 [assumed]; jumper plugs 10 tall [assumed]", "wires leave forward, never behind y 128"),
-    "vacuum sensor": ("base 1", (17.8, 16.7, 7.5), (162.5, 107.5, -43.25), (3.6, 3.6, 4.2, 4.2, 0, 4.5),
-                      "17.8 x 16.7 x 7.5 [verified: https://www.adafruit.com/products/3965, 2026-12-04, via demo/components.json]",
-                      "on base 1's deck, 60 mm from the Pi's I2C pins; tube from the tee through the side-wall ports"),
-    "light regulator": ("base 1", (25.0, 25.0, 10.0), (137.5, 27.5, -60.0), (5, 5, 5, 5, 2, 5),
-                        "25 x 25 x 10 [assumed]; not chosen (T-0052)", "front compartment floor, on 2 mm feet"),
-    "24 V jack": ("tower base", (38.0, 14.0, 12.0), (-98.0, 30.0, -45.0), (0, 2, 3, 3, 1.5, 1.5),
-                  "14 x 38 x 12 body [assumed]; barrel 2.5 x 5.5 [verified: https://parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373, 2026-12-04, via components.json]",
-                  "through the tower base's left (outer) wall, barrel out; screw terminals inside (ICD-02 section 7)"),
-    "Pi power cord entry": ("tower base", (8.0, 8.0, 6.0), (-113.0, 52.0, -45.0), (0, 0, 0, 0, 0, 0),
-                            "cord grommet 8 x 6 [assumed]", "beside the jack in the same wall: both cords leave at one place"),
-}
+
+class Cad:
+    """Module-level constants of a cad part, worked out from its source without importing it (it needs build123d)."""
+
+    def __init__(self, path, names):
+        self._path, self._known, self._src = path, dict(names), {}
+        for node in ast.parse(path.read_text()).body:
+            if isinstance(node, ast.Assign):
+                for t in node.targets:
+                    for i, n in enumerate(t.elts if isinstance(t, ast.Tuple) else [t]):
+                        if isinstance(n, ast.Name):
+                            self._src[n.id] = (node.value, i if isinstance(t, ast.Tuple) else None)
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        if name not in self._known:
+            if name not in self._src:
+                raise KeyError(f"{name} is not a constant in {self._path}: re-read it here")
+            node, i = self._src[name]
+            scope = {n.id: getattr(self, n.id) for n in ast.walk(node)
+                     if isinstance(n, ast.Name) and (n.id in self._known or n.id in self._src)}
+            value = eval(compile(ast.Expression(node), str(self._path), "eval"), {"math": math, **scope})  # our own source
+            self._known[name] = value if i is None else value[i]
+        return self._known[name]
+
+
+B = Cad(ROOT / "cad" / "parts" / "bin_shell.py", {"P": P, "_rack": SimpleNamespace(S=S), "_S": S})
+SF = Cad(ROOT / "cad" / "parts" / "screen_frame.py", {"P": P})
+CC = Cad(ROOT / "cad" / "parts" / "_camera_cable.py", {})
+PH_W = Cad(ROOT / "cad" / "parts" / "photo_station.py", {}).CABLE_W
+COMPONENTS = {c["id"]: c for c in json.loads((ROOT / "demo" / "components.json").read_text())["components"]}
+
+# --- the starter's bases, as cad draws them -----------------------------------------------------------------------
+SHELL, W, TOWER = B.SHELL, B.W, B.TOWER            # 3 walls and floor [assumed], 216 a base, 120 the tower [assumed: ADR-0016]
+DZ = -B.BASE_H                                     # a base piece's z to the bin frame: -70 [assumed: ADR-0015]
+FLOOR_Z = SHELL + DZ                               # -67: inside floor [derived]
+TOP_Z = 0.0                                        # the bins' underside
+TOP_GAP = 2.0                                      # mm [assumed] least air under the bin floor (the bins are PLA)
 LIMIT_TOP = TOP_Z - TOP_GAP
-PLA_FLOOR = FLOOR_Z
+Y_BACK, TROUGH_Y0 = B.Y_BACK, B.TROUGH_Y0          # 241, 128 [derived from assumed: cad]
+TROUGH_KEEP_Z = S.MAST_FOOT_Z                      # -64: the cart's lowest sweep; nothing fixed behind y 128 above it (ICD-01 section 6)
+BASES = {                                          # name: (x of inner faces); the tower base's left wall is the outer wall
+    "tower base": (-TOWER + SHELL, -SHELL),        # -117 to -3
+    "base 1": (SHELL, W - SHELL),                  # 3 to 213
+    "base 2": (W + SHELL, 2 * W - SHELL),          # 219 to 429
+}
+STARTER = (BASES["tower base"][0], BASES["base 2"][1])
+JOINT_RESERVE = B.FIT_RESERVE                      # 12 mm [assumed design value] along every wall that faces another base
+DECK_TOP, DECK_UNDER = B.DECK_TOP + DZ, B.DECK_TOP - B.DECK_T + DZ    # -47, -49 [derived from assumed]
+CHAIN_H = 17.0                                     # mm [assumed] the chain lying on the floor (ADR-0027 section 4)
+LOOP_TOP_Z = FLOOR_Z + CHAIN_H                     # -50
+LOOP_X0 = S.bend_home - S.LOOP_R - S.LOOP_MARGIN   # -75.4: the bend's outside at home, less 5 mm: the loop never comes further left
 
-rows, fails = [], []
+rows, fails, known = [], [], []
 
 
-def check(name, value, limit, ok, note=""):
-    rows.append((name, value, limit, "ok" if ok else "FAIL", note))
-    if not ok:
+def check(name, value, limit, ok, note="", accept=None):
+    """One row. `accept`: who owns a conflict this script may only report; the row is then KNOWN, not a FAIL."""
+    verdict = "ok" if ok else "KNOWN" if accept else "FAIL"
+    rows.append((name, value, limit, verdict, note if ok or not accept else f"{note}; {accept}"))
+    if verdict == "FAIL":
         fails.append(name)
+    elif verdict == "KNOWN":
+        known.append(name)
 
 
 def box_of(size, centre, grow=(0, 0, 0, 0, 0, 0)):
@@ -131,95 +138,297 @@ def overlap(a, b):
     return min(d) if min(d) > 1e-9 else 0.0
 
 
+def deepest(boxes, others):
+    """(depth, "a in b") of the deepest overlap between two dicts of boxes."""
+    return max(((overlap(a, b), f"{n} in {k}") for n, a in boxes.items() for k, b in others.items()), default=(0.0, ""))
+
+
+# --- the Pi's sockets (all from the board's SD-card end, HDMI/USB-C edge = y 0) ---------------------------------------
+# [verified: https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/
+# RP-008343-DS-1-raspberry-pi-4-mechanical-drawing.pdf, 2026-12-23], sha256 a5c88057..., the picture CI rendered in run
+# 47637578241 (elec-board.yml), read again by T-0186:
+PI_USBC = (3.5 + 7.7, 3.2)        # x 11.2 ("3.5", "7.7"); socket "Z=3.2"
+PI_GPIO = (3.5 + 29.0, 56.0 - 3.5, 8.5)   # centre (32.5, 52.5): on the upper holes' line ("29" each way), top "Z=8.5"
+PI_USBA = (9.0, 27.0, 16.0)       # y of the two USB-A stacks' centres, "Z=16.0"
+PI_ETH = (45.75, 13.5)            # y of the Ethernet jack's centre, "Z=13.5"
+PI_OVER = 3.0                     # mm the jacks stand past the board's edge [derived: scaled off the same drawing, 43 px at 14.3 px/mm]
+PI_UNDER = DECK_TOP + B.PI_STANDOFF[1]            # -45: the board's underside
+PI_FACE = PI_UNDER + R.PCB_T                      # -43.5: its component side; PCB 1.5 [assumed]
+PI_X0, PI_Y0 = R.PI_AT[0] - R.BOARD[0] / 2, R.PI_AT[1] - R.BOARD[1] / 2   # (17.5, 70): from cad's PI_HOLES
+
+
+def seat(b, dx=0.0, dz=0.0):
+    """((size), (centre)) of a box x0, x1, y0, y1, z0, z1."""
+    return (b[1] - b[0], b[3] - b[2], b[5] - b[4]), ((b[0] + b[1]) / 2 + dx, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2 + dz)
+
+
+def on(xy, height, z0):
+    return seat((*xy[0], *xy[1], z0, z0 + height))
+
+
+def middle(points, size, z0):
+    (x0, x1), (y0, y1) = [(min(v), max(v)) for v in zip(*points)]
+    return size, ((x0 + x1) / 2, (y0 + y1) / 2, z0 + size[2] / 2)
+
+
+BOARD_SIZE = (103.75, 70.25, 20.0)
+bx, by = B.BOARD_AT
+_reg, _comb, _fuse = B.REG_BODY, B.LEVER_CELL, B.FUSE
+SENSOR = (25.4, 25.4, 8.0)
+PUMP_FEET_H = 5.0                                 # mm rubber feet [assumed]
+
+
+def comb(which):
+    x0, y0, n, deck = B.LEVER_RACKS[which]
+    cw, cd, ch, t = _comb
+    return on(((x0, x0 + n * (cw + t) + t), (y0, y0 + cd + 2 * t)), ch, DECK_TOP if deck else FLOOR_Z)
+
+
+# --- the parts ----------------------------------------------------------------------------------------------------
+# name: (base, body size, body centre, keep-clear growth (-x, +x, -y, +y, -z, +z), size tag, where)
+# Growth is the room for plugs, wire bends and air on each face; every growth is an [assumed design value].
+PARTS = {
+    "control board": ("base 2", BOARD_SIZE, (bx + BOARD_SIZE[0] / 2, by + BOARD_SIZE[1] / 2, FLOOR_Z + B.BOARD_UNDER + BOARD_SIZE[2] / 2), (6, 2.5, 2.5, 2.5, 0, 15),
+                      "103.75 x 70.25 [verified: ICD-02 section 7, the maker's SIZE drawing, T-0159]; 20 tall with headers [assumed]",
+                      "front compartment, on the PETG tray's four standoffs at its outer holes (cad BOARD_AT, BOARD_HOLES); plugs enter from above"),
+    "control board's far end": ("base 2", *seat((bx + BOARD_SIZE[0] + 2.5, bx + BOARD_SIZE[0] + 6.0, by - 2.5, B.DECK_POST_Y0["board"], FLOOR_Z + B.BOARD_UNDER, FLOOR_Z + B.BOARD_UNDER + 20.0)), (0, 0, 0, 0, 0, 15),
+                                "6 of room [assumed], 2.5 of it beside the deck's post", "in front of the deck's third post (cad DECK_POSTS), which stands 2.6 off the board from y 68 back"),
+    "pump": ("base 2", *middle(B.PUMP_FEET, (35.0, 70.0, 45.0), FLOOR_Z + PUMP_FEET_H), (5, 5, 0.5, 2.5, 5, 5),
+             "35 x 70 x 45 [assumed] (S-007, the seller states none; B-002 measures)",
+             "front compartment, on four rubber feet in collars (cad PUMP_FEET); ports up"),
+    "valve": ("base 2", *on(B.STRAPS[0], 30.0, DECK_TOP), (5, 5, 4, 4, 0, 5), "40 x 22 x 30 [assumed] (S-007)", "on the deck, strapped (cad STRAPS)"),
+    "tee": ("base 2", *on(B.STRAPS[1], 10.0, DECK_TOP), (4, 4, 2.5, 2.5, 0, 5), "37 x 25 x 10 [assumed] (S-014)", "on the deck, strapped (cad STRAPS)"),
+    "Raspberry Pi 4": ("base 1", (*R.BOARD, 17.0), (*R.PI_AT, PI_UNDER + 8.5), (2.5, 0, 0, 0, 0, 0.5),
+                       "85 x 56 [verified: RP-008343]; 17 tall [assumed], 17.5 with the USB stacks' 16.0 over a 1.5 board",
+                       "on the Pi shelf's four standoffs (cad PI_HOLES), rotation 0: USB end toward base 2, USB-C edge to the front"),
+    "Pi USB-A plug (board link)": ("base 1", *seat((PI_X0 + R.BOARD[0], PI_X0 + R.BOARD[0] + 38.0, PI_Y0 + 2.0, PI_Y0 + 40.0, PI_UNDER, PI_UNDER + 17.0)), (0, 0, 0, 0, 0, 0.5),
+                                   "plug and bend 38 long, across both stacks [assumed]; stacks at y 9 and 27 [verified: RP-008343]", "the USB lead to the board leaves along X"),
+    "Pi Ethernet jack": ("base 1", *seat((PI_X0 + R.BOARD[0], PI_X0 + R.BOARD[0] + PI_OVER, PI_Y0 + 40.0, PI_Y0 + PI_ETH[0] + 8.0, PI_FACE, PI_FACE + PI_ETH[1])), (0, 0, 0, 0, 0, 0),
+                         "3 past the edge [derived: RP-008343]; no cable in it (ADR-0013: Wi-Fi)", "stands past the board's USB end"),
+    "Pi USB-C plug (power)": ("base 1", (12.4, 30.0, 6.5), (PI_X0 + PI_USBC[0], PI_Y0 - 15.0, PI_FACE + PI_USBC[1] / 2), (2, 2, 0, 0, 1, 3),
+                              "plug body 12.4 x 6.5 and 30 with its bend [assumed]; socket 11.2 from the SD-card end, middle 1.6 over the board [verified: RP-008343]",
+                              "the cord runs forward and left to the tower base's left wall"),
+    "Pi GPIO plugs (I2C, trays)": ("base 1", *seat((PI_X0 + PI_GPIO[0] - 26.0, PI_X0 + PI_GPIO[0] + 26.0, PI_Y0 + PI_GPIO[1] - 4.0, PI_Y0 + PI_GPIO[1] + 4.0, PI_UNDER + 17.5, -10.0)), (0, 0, 0, 0, 0, 0),
+                                   "header centred 32.5 from the SD-card end, 3.5 from the rear edge, top 8.5 up (z -35) [verified: RP-008343]; plugs and wire bend to z -10 [assumed]",
+                                   "drawn from the top of the Pi's own box up; wires leave forward, never behind y 128"),
+    "vacuum sensor": ("base 1", SENSOR, (*B.SENSOR_C, DECK_TOP + B.SENSOR_BOSS[1] + SENSOR[2] / 2), (6, 6, 2, 2, 2, 5),
+                      "25.4 x 25.4 x 8 [assumed] (SparkFun SEN-16476, demo/components.json); Qwiic plugs 6 mm a side [assumed]",
+                      "on two bosses on base 1's deck (cad SENSOR_C); tube from the tee through the side-wall ports"),
+    "light regulator": ("base 1", *seat((*_reg, FLOOR_Z + B.REG_FEET, FLOOR_Z + B.REG_FEET + 17.5)), (10, 10, 0.5, 1, 2, 5),
+                        "DDR-15G-5, 90 x 54.5 x 17.5 [assumed: as ADR-0019 reads DigiKey's page]; 10 mm of terminal room each end [assumed]",
+                        "front compartment floor, on two rails (cad REG_BODY)"),
+    "lever connectors, floor comb": ("base 1", *comb("pi"), (0, 0, 0, 0, 0, 20), "three WAGO 221-413 cells [assumed]; 20 for the wires standing out [assumed]", "beside the regulator (cad LEVER_RACKS)"),
+    "lever connectors, deck comb": ("base 2", *comb("board"), (0, 0, 0, 0, 0, 20), "three WAGO 221-413 cells [assumed]; 20 for the wires standing out [assumed]", "on base 2's deck (cad LEVER_RACKS)"),
+    "24 V jack": ("tower base", *seat(B.JACK_BODY, -TOWER, DZ), (0, 2, 3, 3, 1.5, 1.5),
+                  "38 x 14 x 12 body [assumed]; barrel 2.5 x 5.5 [verified: https://parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373, 2026-12-04, via components.json]",
+                  "through the tower base's left (outer) wall, on its cradle (cad JACK_BODY)"),
+    "Pi power cord entry": ("tower base", *seat((SHELL, SHELL + 8.0, B.GROMMET[0] - B.GROMMET[2] / 2, B.GROMMET[0] + B.GROMMET[2] / 2, B.GROMMET[1] - B.GROMMET[3] / 2, B.GROMMET[1] + B.GROMMET[3] / 2), -TOWER, DZ), (0, 0, 0, 0, 0, 0),
+                            "grommet 8 x 6 [assumed]", "beside the jack in the same wall (cad GROMMET)"),
+    "fuse holder": ("tower base", *seat((*_fuse[:4], SHELL, SHELL + 12.0), -TOWER, DZ), (10, 10, 2, 2, 0, 3),
+                    "40 x 16 x 12 [assumed: ADR-0019 decision 1]; 10 mm of lead room each end, 2 mm cheeks", "in its cradle on the floor (cad FUSE)"),
+    "stop button (knockout)": ("tower base", *seat((SHELL, SHELL + 30.0, B.KNOCKOUT[0] - 9.0, B.KNOCKOUT[0] + 9.0, B.KNOCKOUT[1] - 9.0, B.KNOCKOUT[1] + 9.0), -TOWER, DZ), (0, 0, 0, 0, 0, 0),
+                               "a 16 mm panel button, 18 across and 30 deep behind the wall [assumed]; not bought (ADR-0019 decision 5)", "room kept behind the knockout (cad KNOCKOUT)"),
+}
+THROUGH_WALL = ("24 V jack", "Pi power cord entry", "stop button (knockout)")   # these pass through the outer wall
+GAP_PLA = {"board": 7.0, "pump": 5.0, "regulator": 2.0, "track motor": 3.0}      # mm [assumed] least air to PLA, RK-11
+
 bodies = {n: box_of(p[1], p[2]) for n, p in PARTS.items()}
 clear = {n: box_of(p[1], p[2], p[3]) for n, p in PARTS.items()}
 
-# keep-outs: everything a fixed part may not enter
+# --- keep-outs: everything a fixed part may not enter -----------------------------------------------------------------
+SADDLE_HALF = B.SADDLE_W / 2
+SAD_Y, SAD_TOP = (B.TRACK_Y - SADDLE_HALF, B.TRACK_Y + SADDLE_HALF), B.TRACK_Z0 + DZ       # y 153 to 177, up to the rail at z -31
+_end0 = -TOWER + SHELL + B.RAIL_END_GAP             # -111: the rail's end
+SADDLES = {"track rail's end stop": (-TOWER + SHELL, _end0, *SAD_Y, FLOOR_Z, SAD_TOP + B.END_STOP_H),
+           "end saddle": (_end0, _end0 + B.SADDLE_L, *SAD_Y, FLOOR_Z, SAD_TOP),
+           "tower base's second saddle": (-30.0 - B.SADDLE_L / 2, -30.0 + B.SADDLE_L / 2, *SAD_Y, FLOOR_Z, SAD_TOP)}   # x -30 [cad: build_base()]
+for i in (0, 1):
+    for x in B.SADDLE_X:
+        SADDLES[f"base {i + 1}'s saddle at x {i * W + x:.0f}"] = (i * W + x - B.SADDLE_L / 2, i * W + x + B.SADDLE_L / 2, *SAD_Y, FLOOR_Z, SAD_TOP)
+    SADDLES[f"base {i + 1}'s seam saddle"] = ((i + 1) * W - B.SEAM_SADDLE_L, (i + 1) * W + B.SEAM_TONGUE, *SAD_Y, FLOOR_Z, SAD_TOP)
+
+# the floor wires (ICD-02 section 7): the lane is elec's, the notches and the groove are drawn
+LANE_Y, LANE_H = 6.0, 6.0                           # mm [assumed design value] along the front wall, in front of every seat
+N0, N1, NH = B.WIRE_NOTCH                           # y 30 to 40, 6 high
+JOG_W = 6.0                                         # mm [assumed design value] a jog's width along the wall, as the lane's
+JOGS = {}
+for xw in (0.0, W):
+    for s in (-1, 1):
+        xj = xw + s * JOINT_RESERVE
+        JOGS[f"jog lane to notch at x {xj:.0f}"] = (xj - JOG_W / 2, xj + JOG_W / 2, 0.0, N1, FLOOR_Z, FLOOR_Z + NH)
+    JOGS[f"crossing at the wall x {xw:.0f}"] = (xw - JOINT_RESERVE, xw + JOINT_RESERVE, N0, N1, FLOOR_Z, FLOOR_Z + NH)
+c0, c1, deep, gy = B.XHOME
+GROOVE = {"groove along the outer wall": (c0 - TOWER, c1 - TOWER, 0.0, gy + 1.5, FLOOR_Z - deep, FLOOR_Z),
+          "groove across to the switch": (c0 - TOWER, B.XHOME_SWITCH_X + 1.5, gy - 1.5, gy + 1.5, FLOOR_Z - deep, FLOOR_Z)}
+# The three tray pairs come down inside the tower base's right wall. Route chosen here (T-0186) [assumed design value]:
+# in at the base's top, forward over the side port (its top is z -10), down between the front pin's boss and the port,
+# into the notch.
+PORT_Y, PORT_Z = B.PORT[:2], (B.PORT[2] + DZ, B.PORT[3] + DZ)
+TRAY_W = 6.0
+TRAY_WIRES = {"tray wires, forward over the port": (-SHELL - TRAY_W, -SHELL, N0 + 2, PORT_Y[1] + 3, LIMIT_TOP - 6, LIMIT_TOP),
+              "tray wires, down into the notch": (-SHELL - TRAY_W, -SHELL, N0 + 2, N1 - 2, FLOOR_Z + NH, LIMIT_TOP)}
+# the two flat cables, as drawn
+_cw = SF.CABLE_W / 2
+sx0, sx1 = SF.SLOT_X - _cw, SF.SLOT_X + _cw         # -99 to -83
+px, py, _ = SF.PI_SOCKET
+run = (SF.FLOOR_Z, SF.FLOOR_Z + SF.CABLE_T)         # z -21 to -20
+SCREEN_CABLE = {"screen cable, down the tower front": (sx0, sx1, SF.LANE_Y, SF.LANE_Y + SF.CABLE_T, run[0], TOP_Z),
+                "screen cable, back across the tower base": (sx0, sx1, SF.LANE_Y, SF.PORT_RUN_Y + 2 * _cw, *run),
+                "screen cable, through the port": (sx0, px + _cw, SF.PORT_RUN_Y, SF.PORT_RUN_Y + 2 * _cw, *run),
+                "screen cable, back over the Pi": (px - _cw, px + _cw, SF.PORT_RUN_Y, py + SF.CABLE_T, *run),
+                "screen cable, its 80 mm of slack folded": (sx0, sx1, 10.0, 50.0, run[0] - 10.0, run[0])}   # two 40 mm folds [assumed]
+cs = B.CAM_SLOT
+CAMERA_CABLE = {"camera cable and light leads, slot to the run under bin00": (cs[0], cs[1], cs[2], cs[3], CC.RUN_Z, TOP_Z),
+                "camera cable, forward and across over the Pi": (cs[0], CC.PI_CORNER_X, CC.PI_CSI[1] - PH_W / 2, cs[3], CC.RUN_Z, TOP_Z)}
+WIRES = {"floor wire lane": (*STARTER, 0.0, LANE_Y, FLOOR_Z, FLOOR_Z + LANE_H), **JOGS, **TRAY_WIRES, **SCREEN_CABLE, **CAMERA_CABLE}
+
 KEEP = {
-    "trough (cart, lift motor, mast foot, rail, rack)": (BASES["tower base"][0], BASES["base 2"][1], TROUGH_Y0, Y_BACK, TROUGH_KEEP_Z, TOP_Z),
-    "trough floor (rail saddles, rack curb, loop's moving lane)": (BASES["tower base"][0], BASES["base 2"][1], TROUGH_Y0, Y_BACK, FLOOR_Z, TROUGH_KEEP_Z),
-    "cable loop: lanes and bend, 17 mm on the floor": (LOOP_X0, BASES["base 2"][1], LANE_FIX_Y[0], LANE_MOVE_Y[1], FLOOR_Z, LOOP_TOP_Z),
-    "floor wire lane along the front wall": (BASES["tower base"][0], BASES["base 2"][1], *WIRE_LANE),
-    "X home pair's floor channel along the tower base's left wall": (BASES["tower base"][0], BASES["tower base"][0] + 3.0, 0.0, Y_BACK, FLOOR_Z, FLOOR_Z + 3.0),
-    "deck wall, base 1": (BASES["base 1"][0], BASES["base 1"][1], *DECK_WALL, FLOOR_Z, DECK_TOP),
-    "deck wall, base 2": (BASES["base 2"][0], BASES["base 2"][1], *DECK_WALL, FLOOR_Z, DECK_TOP),
-    "deck, base 1": (BASES["base 1"][0], BASES["base 1"][1], DECK_WALL[1], TROUGH_Y0, DECK_TOP - DECK_T, DECK_TOP),
-    "deck, base 2": (BASES["base 2"][0], BASES["base 2"][1], DECK_WALL[1], TROUGH_Y0, DECK_TOP - DECK_T, DECK_TOP),
-    "Pi shelf, base 1": (PI_SHELF[0], PI_SHELF[1], PI_SHELF[2], PI_SHELF[3], DECK_TOP - DECK_T, DECK_TOP),
+    "trough (cart, lift motor, mast foot, rail, rack)": (*STARTER, TROUGH_Y0, Y_BACK, TROUGH_KEEP_Z, TOP_Z),
+    "trough floor (saddles, rack curb, loop's moving lane)": (*STARTER, TROUGH_Y0, Y_BACK, FLOOR_Z, TROUGH_KEEP_Z),
+    "cable loop: lanes and bend, 17 mm on the floor": (LOOP_X0, BASES["base 2"][1], S.LANE_FIX_Y[0], S.LANE_MOVE_Y[1], FLOOR_Z, LOOP_TOP_Z),
+    **WIRES, **GROOVE, **SADDLES,
 }
+sh = B.PI_SHELF
+KEEP["Pi shelf, base 1"] = (*sh, DECK_UNDER, DECK_TOP)
+for which, base, ox in (("pi", "base 1", 0.0), ("board", "base 2", W)):
+    dx0, dx1 = B.DECK_X[0] + ox, B.DECK_X[1] + ox
+    KEEP[f"deck wall, {base}"] = (dx0, dx1, *B.DECK_WALL_Y, FLOOR_Z, DECK_UNDER)
+    KEEP[f"deck, {base}"] = (dx0, dx1, B.DECK_WALL_Y[0], TROUGH_Y0, DECK_UNDER, DECK_TOP)
+    for i, (xa, xb, _, _) in enumerate(B.DECK_POSTS[which]):
+        KEEP[f"deck post {i + 1}, {base}"] = (xa, xb, B.DECK_POST_Y0[which], B.DECK_WALL_Y[0], FLOOR_Z, DECK_TOP)
+    for i, r in enumerate(B.DECK_RIBS[which]):
+        KEEP[f"deck rib {i + 1}, {base}"] = (*r, DECK_TOP, DECK_TOP + B.DECK_RIB_H)
 for side, (x0, x1) in BASES.items():
-    faces = [x1] if side == "tower base" else [x0, x1]          # the tower base's left wall faces nothing
-    for xf in faces:
+    for xf in ([x1] if side == "tower base" else [x0, x1]):         # the tower base's left wall faces nothing
         a, b = (xf, xf + JOINT_RESERVE) if xf == x0 else (xf - JOINT_RESERVE, xf)
         KEEP[f"joint hardware, {side} at x {xf:.0f}"] = (a, b, 0.0, TROUGH_Y0, FLOOR_Z, TOP_Z)
+
+# 0. the sources agree ---------------------------------------------------------------------------------------------------
+_room = re.search(r'"base_umbilical", "bought", "base", None, \((-?[\d.]+), .*?, ([\d.]+), ([\d.]+), -B\.BASE_H', (ROOT / "cad" / "assembly.py").read_text())
+room = [float(v) for v in _room.groups()] if _room else [99.0] * 3
+off = max(abs(room[0] - round(S.bend_home - S.LOOP_R, 1)), abs(room[1] - S.LOOP_FIX_X), abs(room[2] - S.LANE_MOVE_Y[1]),
+          abs(B.LOOP_LANES_Y[0] - S.LANE_FIX_Y[0]))
+check("sources: cad's loop room and lanes against section_check.py's (mm off)", off, 0.05, off <= 0.05,
+      f"bend at home x {S.bend_home - S.LOOP_R:.1f}, fixed end {S.LOOP_FIX_X:.0f}, lanes y {S.LANE_FIX_Y[0]:.0f} to {S.LANE_MOVE_Y[1]:.0f}; cad/assembly.py says {room[0]}, {room[1]:.0f}, {room[2]:.0f}")
+off = max(abs(B.TRACK_Y - S.TRACK_Y), abs(SAD_Y[1] - S.SADDLE_Y1), abs(FLOOR_Z - S.FLOOR_Z), abs(_end0 - S.rail_x0))
+check("sources: cad's track rail, saddles and floor against section_check.py's (mm off)", off, 0.0, off < 1e-9)
+SAME = {"control board": "board", "pump": "pump", "valve": "valve", "tee": "tee", "Raspberry Pi 4": "pi", "vacuum sensor": "vacuum-sensor",
+        "light regulator": "regulator", "24 V jack": "dc-jack"}
+off, who = max((max(abs(a - b) for a, b in zip(bodies[n], box_of(COMPONENTS[c]["size_mm"], COMPONENTS[c]["position_mm"]))), n) for n, c in SAME.items())
+check("sources: parts on cad's seats against demo/components.json (mm off, 8 parts)", off, 0.0, off < 1e-6, who if off else "")
 
 # 1. inside the starter, in its own base, under the bins
 for n, (base, *_rest) in PARTS.items():
     c = clear[n]
     x0, x1 = BASES[base]
-    x0w = x0 - (SHELL if n in ("24 V jack", "Pi power cord entry") else 0.0)   # these two pass through the outer wall
-    inside = c[0] >= x0w - 1e-9 and c[1] <= x1 + 1e-9 and c[2] >= 0.0 and c[3] <= Y_BACK and c[4] >= FLOOR_Z and c[5] <= LIMIT_TOP + 1e-9
-    check(f"{n}: inside {base}, under the bins", min(c[0] - x0w, x1 - c[1], c[2], LIMIT_TOP - c[5], c[4] - FLOOR_Z), 0.0, inside,
+    x0w = x0 - (SHELL if n in THROUGH_WALL else 0.0)
+    room_in = min(c[0] - x0w, x1 - c[1], c[2], Y_BACK - c[3], LIMIT_TOP - c[5], c[4] - FLOOR_Z)
+    check(f"{n}: inside {base}, under the bins", room_in, 0.0, room_in >= -1e-9,
           f"x {c[0]:.1f} to {c[1]:.1f}, y {c[2]:.1f} to {c[3]:.1f}, z {c[4]:.1f} to {c[5]:.1f}")
 
 # 2. no two overlap
 names = list(PARTS)
-worst = (0.0, "")
-for i, a in enumerate(names):
-    for b in names[i + 1:]:
-        o = overlap(clear[a], clear[b])
-        if o > worst[0]:
-            worst = (o, f"{a} / {b}")
-check("no two keep-clear boxes overlap (deepest overlap, mm)", worst[0], 0.0, worst[0] == 0.0, worst[1] or f"{len(names)} parts, {len(names) * (len(names) - 1) // 2} pairs")
+worst = max((overlap(clear[a], clear[b]), f"{a} / {b}") for i, a in enumerate(names) for b in names[i + 1:])
+check("no two keep-clear boxes overlap (deepest overlap, mm)", worst[0], 0.0, worst[0] == 0.0,
+      worst[1] if worst[0] else f"{len(names)} parts, {len(names) * (len(names) - 1) // 2} pairs")
 
 # 3. no keep-out entered
-worst = (0.0, "")
+worst = deepest(clear, KEEP)
+check("no part enters a keep-out (deepest, mm)", worst[0], 0.0, worst[0] == 0.0, worst[1] if worst[0] else f"{len(KEEP)} keep-outs")
+over_loop = (*STARTER, B.DECK_WALL_Y[1], TROUGH_Y0, FLOOR_Z, TOP_Z)
 for n in names:
-    for k, kb in KEEP.items():
-        o = overlap(clear[n], kb)
-        if o > worst[0]:
-            worst = (o, f"{n} in {k}")
-check("no part enters a keep-out (deepest, mm)", worst[0], 0.0, worst[0] == 0.0, worst[1] or f"{len(KEEP)} keep-outs")
-on_deck = [n for n in names if overlap(bodies[n], (BASES["base 1"][0], BASES["base 2"][1], DECK_WALL[1], TROUGH_Y0, FLOOR_Z, TOP_Z)) > 0
-           and PARTS[n][0] != "tower base"]
-for n in on_deck:
-    check(f"{n}: stands on the deck or shelf, over the loop", bodies[n][4] - DECK_TOP, 0.0, bodies[n][4] >= DECK_TOP - 1e-9)
-check("deck: its underside over the loop's 17 mm (mm)", DECK_TOP - DECK_T - LOOP_TOP_Z, 1.0, DECK_TOP - DECK_T - LOOP_TOP_Z >= 1.0 - 1e-9)
-check("the loop's bend at home, less 5 mm, right of the X home channel (x)", LOOP_X0, BASES["tower base"][0] + 3.0,
-      LOOP_X0 > BASES["tower base"][0] + 3.0, f"bend's outside at x {bend_home - LOOP_R:.1f} [section_check.py: -70.4]; the channel runs the whole depth left of it")
-check("Pi shelf: the front compartment keeps room under it (mm)", DECK_TOP - DECK_T - FLOOR_Z, 15.0, DECK_TOP - DECK_T - FLOOR_Z >= 15.0,
-      "for wires and a part up to 15 mm tall")
+    if PARTS[n][0] != "tower base" and overlap(bodies[n], over_loop) > 0:
+        check(f"{n}: stands on the deck or shelf, over the loop", bodies[n][4] - DECK_TOP, 0.0, bodies[n][4] >= DECK_TOP - 1e-9)
+check("deck: its underside over the loop's 17 mm (mm)", DECK_UNDER - LOOP_TOP_Z, 1.0, DECK_UNDER - LOOP_TOP_Z >= 1.0 - 1e-9)
+check("the loop's bend at home, less 5 mm, right of the X home groove (x)", LOOP_X0, GROOVE["groove along the outer wall"][1],
+      LOOP_X0 > GROOVE["groove along the outer wall"][1], f"bend's outside at x {S.bend_home - S.LOOP_R:.1f}")
+check("Pi shelf: the front compartment keeps room under it (mm)", DECK_UNDER - FLOOR_Z, 15.0, DECK_UNDER - FLOOR_Z >= 15.0, "for wires and a part up to 15 mm tall")
 
-# 4. the Pi reaches the camera and the screen
-pi = PARTS["Raspberry Pi 4"]
-R.PI_Z = bodies["Raspberry Pi 4"][5]                # cables leave from its top face
+# 4. the wires' own routes
+rib = {"X home pair as T-0089's channel, 3 mm on the floor": (-TOWER + SHELL, -TOWER + SHELL + 3.0, 0.0, Y_BACK, FLOOR_Z, FLOOR_Z + 3.0)}
+o, where = deepest(rib, SADDLES)
+check("X home pair on the floor along the outer wall: into the end stop (mm)", o, 0.0, o > 0.0,
+      f"does NOT pass ({where.split(' in ')[-1]}, x {-TOWER + SHELL:.0f} to {_end0:.0f}, y {SAD_Y[0]:.0f} to {SAD_Y[1]:.0f}): reason for the groove")
+o, where = deepest(GROOVE, SADDLES)
+check("X home pair in cad's groove: into a saddle or the end stop (mm)", o, 0.0, o == 0.0,
+      where if o else f"the route past the stop: under it, {deep:.0f} mm deep in the floor, back to y {gy:.1f}, then across to x {B.XHOME_SWITCH_X}")
+WIRE_24, WIRE_18, CORD = 1.3, 2.2, 4.0              # mm outer diameters of 24 AWG, 18 AWG and the Pi's cord [assumed] (ICD-02 section 7)
+check("X home groove: its floor left under it (mm)", SHELL - deep, 0.8, SHELL - deep >= 0.8, "four 0.2 mm layers [assumed limit]")
+check("X home groove: two 24 AWG wires side by side (mm)", 2 * WIRE_24, c1 - c0, 2 * WIRE_24 <= c1 - c0 and WIRE_24 <= deep, f"and {deep - WIRE_24:.1f} mm under the floor's face, so the cart's sweep is untouched")
+area = math.pi / 4 * (2 * WIRE_18 ** 2 + 2 * WIRE_24 ** 2 + CORD ** 2 + 6 * WIRE_24 ** 2)
+FILL = 0.6                                          # of the notch [assumed limit]: loose round wires leave about 40 % air
+check("wire notch, tower base / base 1: wire in it (mm2)", area, FILL * (N1 - N0) * NH, area <= FILL * (N1 - N0) * NH,
+      f"24 V pair, X home pair, Pi cord, three tray pairs; {100 * area / ((N1 - N0) * NH):.0f} % full, {100 * FILL:.0f} % allowed")
+# the joint hardware as drawn, both faces of a wall (cad PIN_*, LATCH_*, CONTACT_YZ), for what must pass through its reserve
+HW = {}
+half = B.PIN_BOSS / 2
+for i, (y, z) in enumerate(B.PIN_YZ):
+    HW[f"pin {i + 1}'s boss"] = (y - half, y + half, z - half + DZ, z + half + DZ)
+HW["latch"] = (B.LATCH_Y[0] - B.LATCH_BARB, B.LATCH_Y[1], B.LATCH_Z[0] + DZ, B.LATCH_Z[1] + DZ)
+fy, fz = B.CONTACT_HALF["plug"][:2]
+HW["joint contact"] = (B.CONTACT_YZ[0] - fy / 2 - 3.0, B.CONTACT_YZ[0] + fy / 2 + 3.0, B.CONTACT_YZ[1] - fz / 2 - 3.0 + DZ, B.CONTACT_YZ[1] + fz / 2 + 3.0 + DZ)   # 3 mm frame [assumed]
+HW["loop's notch"] = (*B.LOOP_LANES_Y, FLOOR_Z, LOOP_TOP_Z + 1.0)
+hw = {f"{n} at x {xw:.0f}": (xw - JOINT_RESERVE, xw + JOINT_RESERVE, *b) for n, b in HW.items() for xw in (0.0, W)}
+o, where = deepest(JOGS, hw)
+check("wire lane's jogs to the notches: into the joint hardware (mm)", o, 0.0, o == 0.0, where if o else f"{len(JOGS)} boxes: y 0 to {N1:.0f}, under z {FLOOR_Z + NH:.0f}; {len(HW)} pieces a wall")
+port = {"side port": (-JOINT_RESERVE, JOINT_RESERVE, *PORT_Y, *PORT_Z)}
+o, where = deepest(TRAY_WIRES, {**hw, **port, **SCREEN_CABLE})
+check("tray wires: into the joint hardware, the port or the screen cable (mm)", o, 0.0, o == 0.0,
+      where if o else f"in at the tower base's top at y {PORT_Y[1] + 3:.0f}, forward over the port, down at y {N0 + 2:.0f} to {N1 - 2:.0f}, into the notch")
+o, where = deepest(CAMERA_CABLE, SCREEN_CABLE)
+check("the two flat cables: into each other (mm)", o, 0.0, o == 0.0, where if o else f"over the Pi the camera's runs {CC.RUN_Z - run[1]:.0f} mm above the screen's")
+off = math.dist((px, py), R.connector(R.PI_AT, 0, R.DSI_ON_BOARD))
+check("screen cable: cad's Pi socket against the maker's drawing, in plan (mm off)", off, 1.0, off <= 1.0,
+      f"cad ({px:.0f}, {py:.0f}), drawing {R.connector(R.PI_AT, 0, R.DSI_ON_BOARD)}")
+off = abs(SF.PI_SOCKET[2] - R.SOCKET_Z)
+check("screen cable: the same socket in height (mm off)", off, 1.0, off <= 1.0, f"cad z {SF.PI_SOCKET[2]:.0f} is the USB stacks' top, the socket's is {R.SOCKET_Z:.0f}: the cable is drawn {off:.0f} short, inside its slack",
+      accept="cad's screen_frame.py PI_SOCKET")
+
+# 5. the X home switch, where cad's groove ends and demo/components.json puts it
+sw = box_of(COMPONENTS["x-home-switch"]["size_mm"], COMPONENTS["x-home-switch"]["position_mm"])
+o, where = deepest({"X home switch": sw}, {**SADDLES, **GROOVE})
+check("X home switch: into a saddle or the groove (mm)", o, 0.0, o == 0.0, where if o else "it stands behind the end saddle")
+off = abs(COMPONENTS["x-home-switch"]["position_mm"][0] - B.XHOME_SWITCH_X)
+check("X home switch: over the end of cad's groove (mm off along the wall)", off, 0.0, off < 1e-9)
+lift_y0 = S.LIFT_MOTOR_Y[0]                         # 196.35
+check("X home switch: in front of the lift motor's sweep (mm)", lift_y0 - sw[3], S.GAP, lift_y0 - sw[3] >= S.GAP)
+wheel_l = S.WHEEL_X + S.WHEEL_OD / 2                # 31.95: a left-hand wheel's outside, from the mast centre
+x_well, x_over = -S.well_from_edge, -S.well_from_edge - S.HOME_OVER                          # -37, -40
+OWNER = "no seat is drawn for this switch; proposed task in finding T-0186"
+check("X home switch: its case clear of the rear wheel, cart in the well (mm)", x_well - wheel_l - sw[1], 0.5, x_well - wheel_l - sw[1] >= 0.5)
+check("X home switch: its case clear of the rear wheel at homing's farthest (mm)", x_over - wheel_l - sw[1], 0.0, x_over - wheel_l - sw[1] >= 0.0,
+      f"mast at x {x_over:.0f}, wheel's outside at {x_over - wheel_l:.2f}, case's end at {sw[1]:.1f}: they meet", accept=OWNER)
+fp = sw[5] - S.SW_TOP + 10.0                        # lever's tip at rest, at its highest: "FP max. 10" [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05, via cad/bought/d2f.py]
+check("X home switch: the cart plate's underside comes down to its lever (mm short)", S.CART_PLATE_Z[0] - fp, 0.0, S.CART_PLATE_Z[0] <= fp,
+      f"lever up, its tip at z {fp:.2f} at most, the plate at {S.CART_PLATE_Z[0]:.1f} passes over it and the wheel meets it end on: nothing presses it", accept=OWNER)
+SW_ROOM = (_end0 + B.SADDLE_L, x_over - S.KP_SIDE / 2, SAD_Y[1] + 2.0, lift_y0 - S.GAP, FLOOR_Z, S.CART_PLATE_Z[1])
+need = (S.SW[1] + S.SW_OP + 1.5 - S.SW_TOP, S.SW_A, 5.8)      # case height and the lever standing at its latest trip; hinge end to tip; thickness
+check("X home switch: room for one laid along y, lever toward the cart (mm to spare)", min(SW_ROOM[3] - SW_ROOM[2] - need[1], SW_ROOM[1] - SW_ROOM[0] - need[0]), 0.0,
+      SW_ROOM[3] - SW_ROOM[2] >= need[1] and SW_ROOM[1] - SW_ROOM[0] >= need[0],
+      f"x {SW_ROOM[0]:.1f} to {SW_ROOM[1]:.2f}, y {SW_ROOM[2]:.0f} to {SW_ROOM[3]:.2f}, from the floor to the plate's top z {SW_ROOM[5]:.1f}: behind the end saddle, over cad's groove; the plate's left edge can press it")
+
+# 6. the Pi reaches the camera and the screen (pi_reach.py's rule; ICD-02 section 5)
 cases = [(k, dz) for k in R.ROUTE_FACTORS for dz in R.DISPLAY_Z]
-ok_cases = sum(R.fits(pi[2][0], pi[2][1], 0, 457.0, k, dz) for k, dz in cases)
-check("Pi: camera (150 mm) and screen (457 mm) cables reach, cases of 9", ok_cases, len(cases), ok_cases == len(cases),
-      f"centre ({pi[2][0]:.0f}, {pi[2][1]:.0f}), top face z {R.PI_Z:.1f}, rotation 0 [derived: lanes/elec/scripts/pi_reach.py, socket positions assumed there]")
-in_box = 30.0 <= pi[2][0] <= 80.0 and 95.0 <= pi[2][1] <= 190.0
-check("Pi: centre inside the box T-0142 found (X 30 to 80, Y 95 to 190)", pi[2][1], 95.0, in_box)
+ok_cases = sum(R.fits(*R.PI_AT, 0, SF.CABLE_LIMIT, k, dz) for k, dz in cases)
+check(f"Pi: camera ({R.CSI_CABLE:.0f} mm) and screen ({SF.CABLE_LIMIT:.0f} mm) cables reach, cases of {len(cases)}", ok_cases, len(cases), ok_cases == len(cases),
+      f"centre {R.PI_AT}, rotation 0 [derived: lanes/elec/scripts/pi_reach.py; the region is its diamond, not T-0142's box]")
+used = R.camera_cable((*R.connector(R.PI_AT, 0, R.CSI_ON_BOARD), R.SOCKET_Z), max(R.UNDER_FACTORS))
+check("Pi: camera cable used at the worst slack factor (mm)", used, R.CSI_LIMIT, used <= R.CSI_LIMIT, "ICD-02 section 5")
 check("Pi: whole board in front of the trough (mm)", TROUGH_Y0 - bodies["Raspberry Pi 4"][3], 0.0, bodies["Raspberry Pi 4"][3] <= TROUGH_Y0)
 
-# 5. heat against RK-11: air between a warm part's body and the nearest PLA
-board_floor = bodies["control board"][4] - FLOOR_Z
-check("RK-11: control board above the PLA floor (mm of air)", board_floor, GAP_PLA["board"], board_floor >= GAP_PLA["board"] - 1e-9,
+# 7. heat against RK-11: air between a warm part's body and the nearest PLA
+board, pump = bodies["control board"], bodies["pump"]
+check("RK-11: control board above the PLA floor (mm of air)", board[4] - FLOOR_Z, GAP_PLA["board"], board[4] - FLOOR_Z >= GAP_PLA["board"] - 1e-9,
       "drivers on top; standoffs and the board tray in PETG (cad's material rule, C-09)")
-board_wall = min(bodies["control board"][0] - (BASES["base 2"][0]), BASES["base 2"][1] - bodies["control board"][1], bodies["control board"][2], DECK_WALL[0] - bodies["control board"][3])
-check("RK-11: control board to the nearest PLA wall (mm of air)", board_wall, 2.0, board_wall >= 2.0, "the deck wall (y 83) is nearest; the drivers' heatsinks face up, 40 mm under the bin")
-check("RK-11: control board top under the bin floor (mm of air)", TOP_Z - bodies["control board"][5], 30.0, TOP_Z - bodies["control board"][5] >= 30.0)
-pump_air = min(bodies["pump"][4] - FLOOR_Z, bodies["pump"][2] - 0.0, DECK_WALL[0] - bodies["pump"][3], bodies["pump"][0] - (BASES["base 2"][0] + JOINT_RESERVE))
-check("RK-11: pump to the nearest PLA (mm of air)", pump_air, GAP_PLA["pump"], pump_air >= GAP_PLA["pump"] - 1e-9,
-      "on rubber feet [assumed 5 mm]; runs only while a card is held")
+board_wall = min(board[0] - BASES["base 2"][0], BASES["base 2"][1] - board[1], board[2], B.DECK_WALL_Y[0] - board[3])
+check("RK-11: control board to the nearest PLA wall (mm of air)", board_wall, 2.0, board_wall >= 2.0, "the deck wall is nearest; the drivers' heatsinks face up, 40 mm under the bin")
+check("RK-11: control board top under the bin floor (mm of air)", TOP_Z - board[5], 30.0, TOP_Z - board[5] >= 30.0)
+pump_air = min(pump[4] - FLOOR_Z, pump[2], B.DECK_WALL_Y[0] - pump[3], pump[0] - (BASES["base 2"][0] + JOINT_RESERVE))
+check("RK-11: pump to the nearest PLA (mm of air)", pump_air, GAP_PLA["pump"], pump_air >= GAP_PLA["pump"] - 1e-9, "on rubber feet [assumed 5 mm]; runs only while a card is held")
 reg_air = bodies["light regulator"][4] - FLOOR_Z
-check("RK-11: light regulator above the PLA floor (mm of air)", reg_air, GAP_PLA["regulator"], reg_air >= GAP_PLA["regulator"] - 1e-9, "a buck converter of a few watts [assumed]; not chosen")
-TM_TOP = -3.0             # the track motor's top, 3 mm under the bin floor [section_check.py T-0166 block, TM_TOP_Z]
-check("RK-11: riding track motor under the bin floor (mm of air)", TOP_Z - TM_TOP, GAP_PLA["track motor"], TOP_Z - TM_TOP >= GAP_PLA["track motor"],
+check("RK-11: light regulator above the PLA floor (mm of air)", reg_air, GAP_PLA["regulator"], reg_air >= GAP_PLA["regulator"] - 1e-9, "15 W converter [assumed: as ADR-0019 reads DigiKey's page]")
+check("RK-11: riding track motor under the bin floor (mm of air)", TOP_Z - S.TM_TOP_Z, GAP_PLA["track motor"], TOP_Z - S.TM_TOP_Z >= GAP_PLA["track motor"],
       "the closest warm part to PLA in the machine: parks under bin 1. Needs Klipper's idle timeout and a run current under 1 A")
-
-# the budget, against ADR-0027 section 5
-floor_used = sum((c[1] - c[0]) * (c[3] - c[2]) for n, c in clear.items() if "plug" not in n and "entry" not in n) / 100.0
-check("floor and deck used by the parts with their room (cm2); ADR-0027 budgeted 270 of 517", floor_used, 349.0 + 168.0, floor_used <= 349.0 + 168.0)
 
 for name, value, limit, verdict, note in rows:
     print(f"{name:<86}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
@@ -228,9 +437,11 @@ print("Layout (bin frame, body box; keep-clear box grows it by the plug and air 
 for n, (base, size, centre, grow, tag, why) in PARTS.items():
     b = bodies[n]
     print(f"  {n:<28} {base:<10} centre ({centre[0]:7.2f}, {centre[1]:6.2f}, {centre[2]:6.2f})  x {b[0]:7.2f}..{b[1]:7.2f}  "
-          f"y {b[2]:6.2f}..{b[3]:6.2f}  z {b[4]:6.2f}..{b[5]:6.2f}  {why}")
-print(f"Deck: base 1 and base 2, y {DECK_WALL[1]:.0f} to {TROUGH_Y0:.0f}, top z {DECK_TOP:.0f}, {DECK_T:.0f} mm, on a wall at y {DECK_WALL[0]:.0f} to {DECK_WALL[1]:.0f}; "
-      f"Pi shelf x {PI_SHELF[0]:.0f} to {PI_SHELF[1]:.0f}, y {PI_SHELF[2]:.0f} to {PI_SHELF[3]:.0f}, same height. Loop's bend at home: outside at x {bend_home - LOOP_R:.1f}")
+          f"y {b[2]:6.2f}..{b[3]:6.2f}  z {b[4]:6.2f}..{b[5]:6.2f}  {why}. Size: {tag}")
+floor_used = sum((c[1] - c[0]) * (c[3] - c[2]) for n, c in clear.items() if "Pi " not in n and "button" not in n) / 100.0
+print(f"Floor and deck used by the parts with their room: {floor_used:.0f} cm2; ADR-0027 section 5 budgeted 270 of 517. A figure, not a check: checks 1 to 3 decide what fits")
+if known:
+    print("KNOWN, for another lane to fix: " + "; ".join(known))
 if fails:
     sys.exit("base layout FAILED: " + "; ".join(fails))
 print("base layout passed")

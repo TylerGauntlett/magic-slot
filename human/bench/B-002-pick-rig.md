@@ -370,7 +370,7 @@ For steps 43 and 44 (the cover loop, ICD-02 section 6): the machine's **eight co
 magnets from the S-041 pack**, the covers' own sensing magnets, used loose; the **four S-051 contact pairs** (the
 machine's own, N + 1 for three columns, none spare: step 44 says how they are joined so they still go in); about
 2 m of thin hook-up wire for the bench: the loop's own 28 AWG wire **S-077** (a 27 m spool `[verified: register
-S-077, 2026-12-11]`; the machine uses about 12.9 m `[derived from assumed route: ICD-02 section 6]`) or any you own (its resistance at the
+S-077, 2026-12-11]`; the machine uses about 13.0 m `[derived from assumed route: ICD-02 section 6]`) or any you own (its resistance at the
 machine's lengths is computed, not measured here); solder and insulating tape for step 44's bench joints (the machine's heat-shrink S-080 is not
 used here: those joints are cut off); the 120 bulk cards as spacers.
 

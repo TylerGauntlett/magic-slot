@@ -54,3 +54,10 @@ the post's channel from its foot (finding T-0332, Impacts: elec).
 
 - [ ] From T-0172 (#446): the channel also takes what T-0362 chooses for joining the post's wires to the base's contact, plug included, and it can be
       joined by hand with the base already on the wall and the post going on last.
+
+## Amendment (R-20261223-1316-reviewer, 2026-12-23)
+
+- [ ] From T-0289 (#450): two runs in each base, 3.0 × 1.5 mm for two wires: the floor groove at x0 + 210, and up the rear wall to the post's front
+      channel on the seam (ICD-02 section 6, channel table). Once drawn, `cable_runs.py` `CHANNELS` reads their widths from `bin_shell.py`.
+- The comments at `CH_WIRES` and `frame_channels()` in `bin_shell.py` still say three wires in the post; it is two, and the drawn 4.2 mm stays.
+- Worth weighing while that file is open: a pocket in the strut over y 20 to 45 would let a lid reed's joint be sleeved instead of taped.

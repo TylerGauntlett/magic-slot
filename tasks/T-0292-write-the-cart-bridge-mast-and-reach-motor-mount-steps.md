@@ -6,7 +6,7 @@ phase: F1
 status: review
 priority: 2
 model: opus
-depends_on: [T-0286, T-0319, T-0338]
+depends_on: [T-0286, T-0319, T-0338, T-0365]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, lanes/docs/findings/T-0292.md]
 claimed_by: R-20261223-1141-worker-T-0292
@@ -84,3 +84,12 @@ T-0305 (#403) drew the wall-end switch on the track motor's mount. No key reache
 
 - [x] From T-0319 (#441), which drew the bridge as C7 items 5, 7, 8 and 9 say: the `OPEN` line in chapter 2 that calls the bridge undrawn and the tongue a jig goes.
       The bridge prints with supports at three places (shelf, stem, haunch), none of them in the nut's pocket. It is not printed before B-002 step 45 has read the plate.
+
+## Amendment (R-20261223-1141-reviewer, 2026-12-23)
+
+From T-0357 (#445), ADR-0016 C8 "The arm" and C7 item 8's corrected order; this task now also waits for T-0365, which draws it.
+
+- [ ] P-028 prints on its **cap side** with a brim (this replaces "standing on its lip's foot" above; the supports to clear are the ones T-0365 names), and the
+      parts table loses the lift nut arm as a piece of its own.
+- [ ] The tower-side M4 goes in **last**, after the eccentrics are set. The nut goes on the arm with its four screws a turn loose, the carriage is wound up and
+      down once on the lift screw, and the screws are tightened from below with the lift high.

@@ -1,0 +1,44 @@
+---
+id: T-0372
+title: Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth
+lane: mech
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0372.md]
+claimed_by:
+---
+
+## Goal
+
+The lift's stall rows follow the current the firmware really sets, so raising `run_current` turns `section_check.py` red without anyone remembering
+to retype 0.31. The two motor screws whose thread depth is assumed have a stated worst case.
+
+## Context
+
+- Review note of T-0336: `LIFT_RUN_A` is typed (0.31), not read from the pin file. Note of T-0344: the stall's first limit is 60 N (the root block's M3
+  seats), not 63; of T-0357: friction holds the block with 1.15 to spare on an assumed coefficient of 0.2
+- Review note of T-0285: the reach motor's M2.5 × 6 has about three threads on an assumed hole depth; the track motor's depth rests on another
+  motor's sheet; the root block's five M3 screws had no drawn length (T-0338 and T-0365 draw the block: read what they left)
+- `lanes/elec/scripts/lift_current.py`; ICD-02's pin file as `check_icd02.py` reads it; `section_check.py` blocks "T-0318", "T-0336", "T-0357"
+
+## Acceptance criteria
+
+- [ ] `section_check.py` (or `lift_current.py`, whichever states it once) reads the lift's run current from the file the firmware is built from; a
+      changed current is shown turning the stall rows red.
+- [ ] Any sentence of ADR-0016 Amendment 3 or `lanes/mech/RECORD.md` that still gives 63 N as the lift's first limit says 60, with T-0344's reason.
+- [ ] The reach motor's and the track motor's screws: thread engagement at the least and the most hole depth the sheets allow, each with its tag; a
+      row fails if a screw can bottom or holds under two threads. If the sheet cannot be read, a caliper row is proposed to `qa` for B-002.
+- [ ] The finding says whether the root block's friction (1.15 to spare) wants a bench reading, and proposes the row to `qa` if so.
+- [ ] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Changing the current (`elec`, `fw`); redrawing a part (`cad`); editing B-002 (`qa`).
+
+Sources: review notes T-0285, T-0336, T-0344, T-0357.
+
+Created by R-20261223-1241-synthesizer (2026-12-23) from the review notes named above.
