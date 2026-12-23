@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0194: clamp points within 30 mm either side of any lever connector on the cart or lift carriage, outside the chains; the regulator's clip is 90 × 54.5 mm flat, 17.5 mm tall (proposed) → see `lanes/elec/findings/T-0194.md`
 - from T-0198: draw the lift's stop tab on two vertical slots, from the ceiling plane (z 200) down 1.5 mm and never higher; pick the lid's thickness against ICD-01 section 5's lid row, not ADR-0018's table (5 mm carries about 0.5 kg, 2 kg needs 8 mm; review's sweep of the load's place gives 0.49 / 0.93 / 1.53 / 2.28 kg for 5 to 8 mm, about 3 % under the finding's middle-load figures); `cover_check.py` and `test_covers.py` should apply the lift's budget; ADR-0018 Amendment 1's 2 kg follows whatever is picked (T-0188 amended) → see `lanes/mech/findings/T-0198.md`
 - from T-0203: ADR-0016 C6 asks for the cart bridge (cart plate to y 208, web, foot with a 20 × 20 mast socket) and the reach motor mount (4 mm plate lapped on the root block), a check of the lift envelopes against the cart envelopes at the lowest pick, and `mast_cap.py BACKSTOP` 0.2 → 0.3; `retriever_envelope.py:133,136,162,165` and `mast_cap.py:36` now disagree with the ADR (T-0248, waits on mech's T-0246) → see `lanes/mech/findings/T-0203.md`
 - from T-0201: `cad/parts/retriever_envelope.py:105` still carries a 20-tooth pulley flange `[assumed]`; the pulley drawn and the firmware's steps are 16 teeth (T-0248) → see `lanes/fw/findings/T-0201.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0327: T-0309 also decides whether the rail can be lowered with the wires on: today the posts would pinch them. → see `lanes/docs/findings/T-0327.md`
 - from T-0337: a new printed piece in `cad/manifest.lock.json` now turns the `bom` workflow red until it is in `ADDON_PRINTED`, `STARTER_PRINTED` or `PRINTED_LEFT_OUT`; → see `lanes/bom/findings/T-0337.md`
 - from T-0130: `default_pockets(P.ENCLOSED_ROLES)` still returns all 36 positions; → see `lanes/sim/findings/T-0130.md`
+- from T-0338: T-0319 lowers `FOOT_TOP` to −35.7, empties `OPEN_GAPS`, and turns the row "lift plate over the foot" round. → see `lanes/cad/findings/T-0338.md`

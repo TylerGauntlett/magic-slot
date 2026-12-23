@@ -846,7 +846,8 @@ T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts agains
    height from 3 to 6 mm down the hub `[assumed]` the longer flat carries it.
 
 **8. The lift carriage on the bought plate (2026-12-22, T-0318).** Run: R-20261222-2219-worker-T-0318. Rows in block "T-0318",
-calls in `lanes/mech/findings/T-0318.md`. Not drawn yet (T-0319).
+calls in `lanes/mech/findings/T-0318.md`. **Drawn 2026-12-23 (T-0338)**, which added the last two rows of the table: neither thing fits
+without them. The bridge's foot (−35.7) is still T-0319's.
 
 **The root block's seat moves back 4.5 mm, to y 214.5. No spacer is added.** On the kit's own 6 mm spacers the 3 mm plate stands at
 **y 214.5 to 217.5**, 1.5 mm in front of the column. Bringing it forward to y 210 would need 10.5 mm spacers and longer axle screws
@@ -866,6 +867,8 @@ in one column are 7.2, for the eccentrics. As drawn, the block's plate bolt at (
 | Upper fixing | **2 × M3 × 16 (F-004) into holes drilled 2.5 and tapped in the plate, (±10, b − 15.5)**, counterbores 5.5 deep from y 196 |
 | Axle heads | two pockets, 11 across and 2.0 deep, in the seat at (±19.85, b − 22.75). The **eccentric spacers go on the tower side**; a key way for a 3 mm key runs to that upper axle down the block's side |
 | Cart bridge's foot | top at **z −35.7** (was −35.2): the plate is 0.5 taller than the 65 mm assumed. The mast is still held over 28.3 mm |
+| M4 heads' way in (T-0338) | their 8 mm bores run on to y 196 as grooves in the body's underside, up to b − 28.75: a head's top is at b − 28.95, over that underside |
+| Reach motor mount's notch (T-0338) | its inner edge, x 32.5, steps back to x 33.75 over y 213.5 to 218.5, round the plate's corner at x 32.75 |
 | Nut arm | keeps y 210 to 228.5 and laps the plate's front face over y 210 to 214.5 |
 
 *Loads.* Pushed up at the front row, the block's foot is pulled off the plate. The lift's set current, 0.31 A, gives at most 51 N at the

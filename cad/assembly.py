@@ -239,17 +239,17 @@ RETRIEVER = {
     "lift screw": ("lift_screw", "bought", "T8 leadscrew beside the mast, level with its top"),
     "mast": ("mast", "bought", "one-piece 2020 column standing on the cart; its top runs under the top guide rail"),
     "mast umbilical": ("mast_umbilical", "bought", "cable chain loop behind the screw: tube and cables up the mast"),
-    "lift plate": ("lift_carriage", "printed", "lift plate on V-wheels on the mast's front face"),
+    "lift plate": ("lift_carriage", "bought", "the kit's 65.5 x 65.5 x 3 gantry plate on its V-wheels, 1.5 mm in front of the mast (ADR-0016 C7 item 8)"),
     "lift wheels, left": ("lift_wheels_left", "bought", "V-wheels on the mast's left face"),
     "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),
     "reach motor": ("reach_motor", "bought", "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; "
                                              "drives the head along the beam (ADR-0016 Amendment 3, C3)"),
     "reach motor mount": (None, None, None), "reach motor mount, flange": (None, None, None),   # drawn: BRIDGE below (T-0248)
     "lift nut arm": ("lift_nut_arm", "printed", "arm from the lift plate to the T8 nut on the screw"),
-    # the reach guide and drive (ADR-0016 Amendment 3), drawn by parts/beam_root.py (T-0168): these five envelopes are filled
+    # the reach guide and drive (ADR-0016 Amendment 3), drawn by parts/beam_root.py (T-0168): these seven envelopes are filled
     # by the drawn pieces in REACH below and get no box of their own
     "beam band": (None, None, None), "beam root clamp": (None, None, None), "reach drive": (None, None, None),
-    "beam root block": (None, None, None), "reach pulley": (None, None, None),
+    "beam root block": (None, None, None), "beam root block, hook": (None, None, None), "beam root block, lip": (None, None, None), "reach pulley": (None, None, None),
     "z home switch": (None, None, None),     # the Z home switch's cradle, drawn on the root block (T-0182); the switch is demo's
     # the track drive riding the cart (ADR-0027 Amendment 1, T-0190): the motor is dressed as bought by cad/bought; the
     # pinion and the printed mount are drawn by parts/track_motor_mount.py (TRACK below) and get no box of their own
@@ -282,7 +282,7 @@ REACH = {
     "reach_rail": ("reach_rail", "bought", "mgn7", "LDO MGN7H-1R-150 rail, 150 mm, hung upside down at x -4.5 from the cup's axis"),
     "reach_carriage": ("reach_carriage", "bought", "mgn7", "its MGN7H carriage, preload Z1; the head's mount plate is bolted to its face"),
     "beam_root": ("beam_root", "printed", None, "P-028 root block: two columns carry the flat in the band; its body stands in "
-                                                "front of the lift plate and hooks over its top; bosses carry the corner idlers"),
+                                                "front of the lift plate, hooks over its top and goes down its face as a lip; bosses carry the corner idlers"),
     "reach_idler_tip": ("reach_idler", "bought", "f623zz", "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat"),
     "reach_idler_corner_outer": ("reach_idler", "bought", "f623zz", None),
     "reach_idler_corner_inner": ("reach_idler", "bought", "f623zz", None),
@@ -309,7 +309,7 @@ TRACK = {
 # The cart bridge and the reach motor mount (ADR-0016 Amendment 3 C7, T-0248): piece -> (manifest part, kind, group, note).
 BRIDGE = {
     "cart_bridge": ("cart_bridge", "printed", "cart", "P-030 cart bridge: grips the bought plate's rear edge (ledge over, tongue under, two "
-                    "M3 flush through the plate), rises as a web 2 mm in front of the lift plate, holds the mast's lowest 28.8 mm in a "
+                    "M3 flush through the plate), rises as a web 2 mm in front of the root block's lip, holds the mast's lowest 28.8 mm in a "
                     "socket in its foot (two M5 into the column's front slot), the lift motor under a shelf tied in by a rib, and "
                     "the track motor mount's arm on a lug"),
     "reach_motor_mount": ("reach_motor_mount", "printed", "lift", "P-029 reach motor mount: a 4.5 mm plate on the NEMA 11's face "

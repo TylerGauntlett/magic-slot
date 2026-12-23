@@ -65,3 +65,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0120: the numbers panel now reads one order, O-003, and `none` for owned rows; no change needed → see `lanes/bom/findings/T-0120.md`
 - from T-0061: the stand's three pieces are in `not_machine_parts`; the strips move to ±29.9 mm when T-0217 draws the station → see `lanes/cad/findings/T-0061.md`
 - from T-0134 (review): stale conflict text and the track motor's links are T-0218; (proposed) draw the cable chains as rolling loops
+- from T-0138: (proposed, with sim) `collide.json` carries `envelopes` and `bought_obstacles` counts so OP-6 reads the run (T-0215 needs it; T-0135 is in the same file) → see `lanes/qa/findings/T-0138.md`
