@@ -3,13 +3,13 @@ id: T-0365
 title: Draw the lift nut's arm on the root block and print the block cap side down
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0357, T-0374]
 needs: none
 outputs: [cad/parts/beam_root.py, cad/parts/retriever_envelope.py, cad/assembly.py, cad/, demo/, lanes/mech/section_check.py, lanes/cad/findings/T-0365.md]
-claimed_by:
+claimed_by: R-20261223-2021-worker-T-0365
 ---
 
 ## Goal
