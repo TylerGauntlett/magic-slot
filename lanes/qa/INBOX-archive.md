@@ -126,3 +126,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0193: TH-R2b's review-queue load is a first-intake figure only; cards leave the queue as they are re-read → see `lanes/app/findings/T-0193.md`
 - from T-0194: B-002 stage 1 wants a meter check at the jack, 1,000 presses of one D2F at about 0.1 mA, a pull test on a folded 26 AWG join, and FAN1 switching the regulator 100 times in B-001; `rig.cfg` has `^!WALL_END` (T-0234 amended; the rest proposed) → see `lanes/elec/findings/T-0194.md`
 - from T-0195: G2's first criterion now rests on refusals as well as accepted commands: 42 refusals of seven names agreed by Klipper → see `lanes/sim/findings/T-0195.md`
+- from T-0244: B-002's `rig.cfg` (line 389) should read `pin: ^WALL_END` and every rig switch `^PIN`; with the plug pulled `QUERY_BUTTON BUTTON=wall_end` reads `PRESSED`, a cheap stage-1 check that the switch is on its normally-closed lug (T-0234 amended) → see `lanes/fw/findings/T-0244.md`

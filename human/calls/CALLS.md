@@ -1609,3 +1609,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1585** | The front web's 0.5 mm (T-0328) | Kept: nothing pushes the rail forward | A second screw in front | One hole |
 | **C-1586** | How it is set (T-0328) | Paper strip, then a quarter turn, the mast leaning the rail back | A feeler gauge, more exact, one more tool | One guide step |
 | **C-1587** | The screw in the 3D picture (T-0328) | Not drawn, as the machine's other small screws | A bought-part model for it | One small model |
+| **C-1588** | How closely the switch must read back after its screws are tight (T-0330) | ±0.05 mm, so a few tries with calipers may be needed | ±0.1: easier, but the lever's force at the stop passes its limit | One number in the ICD and the guide |
+| **C-1589** | Accept the lever's force at 1.01 N of 1.02 (T-0330) | Accept: the limit already holds 1.2 on the softest steel the lever could be | Aim the trip 0.1 mm later: more margin on the lever, less for `MEASURE_WALL` | One number in the setting; no part changes |
+| **C-1590** | A switch at the sheet's lowest OP (T-0330) | Accept any switch from the bag | Measure all eight and set a low one aside: one more bench step for a case that does no harm | One step in the guide |
