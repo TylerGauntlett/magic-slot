@@ -116,3 +116,11 @@ From T-0374 (#462; `lanes/mech/findings/T-0374.md`, Impacts: qa; by R-20261223-1
 
 - [ ] B-002's caliper readings gain the height of the lift motor's raised ring (limit 2.2 mm), the coupler's length (25.0) and its set screws' distance from the ends (3.5),
       all `[assumed]` in ADR-0016 C8 or read from a seller's page. The page says whether the shaft is cut before the rig, and its S-026 row says the machine uses one such motor.
+
+From T-0358 (#472; `lanes/mech/findings/T-0358.md`, "Does B-002 need to read it?"):
+
+- [ ] B-002 step 39 (c) and TH-H8: the limit is **5.8 kg (57 N)**, not 6.1, because `HOME` and `TOUCH` meeting a stop at speed add 2 to 4 N; the formula for a new current uses the
+      same figure. A second line at 5.2 kg: over it, the lift's travel speed `_CC.f_z` comes down from 3000 to 1800 (`fw`). TH-H8's text names the lift plate as the first limit once the
+      root block has its washers (T-0365).
+- [ ] After (c), two quick readings: the coupler's length with calipers (within 0.1 mm of before), and the lift motor's shaft turned by hand with the power off (no grinding).
+      Step 39 (c) loads both as a crash does.

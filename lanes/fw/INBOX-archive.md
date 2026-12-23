@@ -84,3 +84,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0158 (own lane, review): merged; the index and guide pages on the Pi are T-0212 (after T-0209); the Pi OS image run and nine small defects are T-0213 → see `sync/runs/R-20261209-1415-synth.md`
 - from T-0131: ICD-03 section 6 (b), `max_offset`, the commands that may follow `CAL_TOUCH`, stale text (T-0210 amended) → see `lanes/sim/findings/T-0131.md`
 - from T-0209: the index release exists, `index-20261204`; T-0212 is workable (amended: pinned tag or newest readable) → see `lanes/vision/findings/T-0209.md`
+- from T-0138: the Moonraker race in `test-install.sh` (T-0213 amended); keep `workflow_dispatch:` in `fw-board.yml` and `fw-pi-install.yml` → see `lanes/qa/findings/T-0138.md`
+- from T-0135: the sweep's HOME ceiling now uses your figures (`machine.cfg` `variable_trip` 1.0 + `home_overtravel.py`'s 0.199 = 1.199 mm); a change to either changes the sweep → see `lanes/demo/findings/T-0135.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0145: the Home on the demo's glass is drawn from the replay, not the app's code; if Home's layout changes, `screenState`/`drawScreens` in `demo/template.html` follow → see `lanes/demo/findings/T-0145.md`
 - from T-0146: B-001 Part C uses `wireframes.html#boot` as the status page's stand-in; point step 13 at the real page when it exists (proposed) → see `lanes/qa/findings/T-0146.md`
 - from T-0161: TH-P15 (night-long pump hold) decides T-0149's call 1; a fail turns on the 30 min `hold_timeout` → see `lanes/qa/findings/T-0161.md`
 - from T-0169: `E_COVER_OPEN` and `E_WALL_COUNT` are in `motion.ERROR_NAMES`; `E_COVER_OPEN` means a person is at the machine, then `E_NOT_HOMED` until `HOME` → see `lanes/fw/findings/T-0169.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0366: T-0306 (resume a stopped re-verify) now edits `Machine.reverify_begin`, `reverify_one` and `reverify_give_up`; → see `lanes/app/findings/T-0366.md`
 - from T-0213: the service's install (T-0354) can copy the Pi OS machine in `fw-pi-install.yml`, and must itself pass `PIP_CONFIG_FILE=/dev/null` or accept piwheels; → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the cover prompt's other causes of an open loop gain one: a post's plug left apart → see `lanes/elec/findings/T-0362.md`
+- from T-0353: T-0354's service unit starts before Moonraker answers. → see `lanes/app/findings/T-0353.md`

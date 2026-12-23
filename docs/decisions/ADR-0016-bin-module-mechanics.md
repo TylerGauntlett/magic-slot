@@ -982,6 +982,11 @@ in the vice **by the end that is cut off**, never the motor by its body; tape ov
 *Not taken:* a motor with its lead screw in one piece needs no coupler and would give back 25 mm, but it is another motor, nut and price. **It is the way back if
 the cut shaft does not hold.** A shaft end bored into the lift screw needs a lathe.
 
+*What the shaft and the coupler carry, and a stall at speed (2026-12-23, T-0358; rows in block "T-0358", `lanes/mech/findings/T-0358.md`).* The coupler and its set
+screws hold a lift stall (246 N against 40 steady, about 92 at a slip) `[derived from assumed]`. The one-piece motor cures only a coupler that slips or stays stretched:
+its shaft is given the same 10 N along the axis as an ordinary NEMA 17's, and the lift rests about 11.7 N on it. **C7 item 8's two M3s get an M3 washer each**
+(F-022, 7 mm), in counterbores 7.5 mm across and 6.0 deep: without them a head caught while rising at 50 mm/s reaches their seats' limit. T-0365 draws it.
+
 **The arm (2026-12-23, T-0357): one print with the root block.** Run: R-20261223-0918-worker-T-0357. Rows in block "T-0357", calls in
 `lanes/mech/findings/T-0357.md`. Not drawn yet. It needs no new screw: C7 item 8's two M3 and two M4 hold it.
 

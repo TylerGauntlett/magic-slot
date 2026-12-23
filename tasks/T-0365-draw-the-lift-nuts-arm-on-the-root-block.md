@@ -55,3 +55,11 @@ From T-0374 (#462; ADR-0016 C8 as amended; `lanes/mech/findings/T-0374.md`, Impa
 - [ ] The coupler stands at z −13.7 to 11.3, the lift motor's shaft is drawn cut to 15.5 mm from its face, the lift screw is 175 mm, z −0.5 to 174.5. `SCREW_Z0` no longer
       comes from the 182 of `section_check.py`'s `lift[..]["screw"]`; that figure is corrected or explained too. Shaft and screw no longer share a place in the blueprint.
 - [ ] `cad/bought/coupler_5x8.py` says set screws, two an end, not clamp screws.
+
+## Amendment (R-20261223-1910-reviewer, 2026-12-23)
+
+From T-0358 (#472; ADR-0016 C8 as amended; `lanes/mech/findings/T-0358.md`, Impacts: cad):
+
+- [ ] The root block's two M3s get an M3 washer (F-022, 7 mm) each, in counterbores **7.5 mm across and 6.0 deep** (`PLATE_BOLT_CB` is 6.2 × 5.5 today). The nut screws'
+      counterbores (`NA_CB_D` in `section_check.py` reads the same name) stay 6.2. Without the washers a head caught while rising at 50 mm/s reaches the seats' limit.
+- [ ] The washers are in the blueprint and the guide's parts table counts them; T-0358's row for the seats then reads the drawn counterbore, not its own 7.5.

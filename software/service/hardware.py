@@ -3,19 +3,21 @@
 `build(kind, folder)` returns the `Hardware` that `serve.py` gives the machine:
 
 - **`twin`**: the machine twin and the simulated station camera, for a laptop, CI and an agent session. No hardware.
-- **`pi`**: the real machine. **Refused today**, naming what is missing (`MISSING_ON_A_PI`): nothing in this repository
-  talks to Moonraker, the Pi's inputs or its camera yet. The rest of the service is the same code on both.
+- **`pi`**: the real machine. **Refused today**, naming what is missing (`MISSING_ON_A_PI`). The motion client is written
+  and tried on the real Moonraker and Klipper (`moonraker.py`, T-0353); nothing reads the Pi's inputs or its camera yet. The
+  rest of the service is the same code on both.
 
 Everything a request thread may read here while a card moves is a *read*: `homed`, `state`, `cover_open`, `wall_columns`,
-`tray_seated` and `camera_settings()` (`api.py`). The real client must answer those from any thread while a command is
-running on the machine's own (Moonraker answers status queries beside a running script), and `camera_settings()` must
-return what the camera was set to, not ask the camera.
+`tray_seated`, `vacuum_ok` (a fault's `card_held`, `attention.py`) and `camera_settings()` (`api.py`). They are answered from any
+thread while a command runs on the machine's own: Moonraker's by `moonraker.py` (`moonraker_live/live.py` holds the time), the Pi's own
+wires without going near Moonraker, and `camera_settings()` must return what the camera was set to, not ask the camera.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -23,7 +25,6 @@ from typing import Callable
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("twin", "pi")
 MISSING_ON_A_PI = (
-    "the motion client (ADR-0008 `MoonrakerMotion`): ICD-03's commands and status reads over Moonraker's socket",
     "the pocket table (ICD-01) from a file: today it is read from the twin",
     "the Pi's own inputs (ADR-0008 `PiInputs`): the tray switches and the vacuum sensor",
     "the camera (ADR-0008 `Picamera2Camera`)",
@@ -40,10 +41,31 @@ class NotBuilt(RuntimeError):
 
 @dataclass
 class Hardware:
-    motion: object                               # what `pickplace.Machine` drives: the twin
+    motion: object                               # what `pickplace.Machine` drives: the twin; on a Pi `moonraker.MoonrakerMotion`
     camera: object                               # `capture()`
     camera_settings: Callable[[], dict]          # `station.CAMERA_KEYS`, as last set
     use_ocr: bool = True
+    # What the machine does between two reads of a firmware that is starting (`pickplace.Machine(pause=)`). The twin's restart charges
+    # its own time, so it waits for nothing; a real one needs real seconds, or start-up would give up at once (T-0349).
+    pause: Callable[[float], None] = time.sleep
+
+
+@dataclass(frozen=True)
+class DrawnWall:
+    """Where the pockets are and what they are for, as drawn (ICD-01 sections 2 and 3)."""
+    pockets: dict
+    wall: object
+    layout: object
+
+
+def drawn_wall() -> DrawnWall:
+    """The MVP's wall for a machine that is not the twin. Until one file holds the table (`MISSING_ON_A_PI`), it is built by the
+    twin's own functions, so the two cannot differ; nothing of a twin is made or simulated."""
+    if str(ROOT / "simulation/twin") not in sys.path:
+        sys.path.insert(0, str(ROOT / "simulation/twin"))
+    import params as P  # noqa: PLC0415
+    from twin import default_pockets  # noqa: PLC0415
+    return DrawnWall({p.pocket_id: p for p in default_pockets()}, P.MVP_WALL, P.MVP_WALL.layout(P.ENCLOSED_LAYOUT))
 
 
 def build(kind: str, folder: Path, stand_in_cards: bool = False) -> Hardware:
@@ -71,7 +93,8 @@ def _twin(folder: Path, stand_in_cards: bool) -> Hardware:
         twin.load(next(p.pocket_id for p in twin.pockets.values() if p.role == "input"), list(images))
     level = camera.LEVELS["expected"].replace(shift_mm=1.45, height_mm=0.5, tilt_deg=0.3)     # ICD-06's placement tolerance
     settings = {"px_per_mm": camera.F_PX * SCALE / camera.DISTANCE_MM, "exposure_us": 20000, "gain": 1.0, "lens_position": 9.0}
-    return Hardware(twin, camera.TwinCamera(twin, images.get, level, seed=5, scale=SCALE), lambda: dict(settings), use_ocr=False)
+    return Hardware(twin, camera.TwinCamera(twin, images.get, level, seed=5, scale=SCALE), lambda: dict(settings), use_ocr=False,
+                    pause=lambda seconds: None)
 
 
 def _stand_ins(folder: Path) -> dict:
