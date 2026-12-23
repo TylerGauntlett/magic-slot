@@ -3,13 +3,13 @@ id: T-0338
 title: Draw the lift plate as bought and the root block's lip that meets it
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0318]
 needs: none
 outputs: [cad/parts/beam_root.py, cad/parts/retriever_envelope.py, lanes/mech/section_check.py, cad/, demo/, lanes/cad/findings/T-0338.md]
-claimed_by:
+claimed_by: R-20261223-0506-worker-T-0338
 ---
 
 ## Goal
