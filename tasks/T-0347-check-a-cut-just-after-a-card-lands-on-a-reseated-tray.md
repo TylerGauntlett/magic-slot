@@ -34,6 +34,14 @@ Two paths that T-0339 read in the code and did not test end right, or are shown 
 
 ## Out of scope
 
-- How intake ends (T-0346).
+- How intake ends (T-0346, merged).
 
 Created by R-20261223-0506-reviewer (2026-12-23) from review of T-0339 (#424).
+
+## Amendment (R-20261223-0843-reviewer, 2026-12-23)
+
+From T-0346 (merged, #434; `lanes/app/findings/T-0346.md`, "Proposed next tasks", second item; read from the code, not tested):
+
+- [ ] A test cuts the service just after an unreadable card (no printing) from the feed tray was set down on the reject tray and before it is
+      logged, also during the second look at the feed tray (`_nothing_picked`): after the restart the card is logged on the reject tray once, or
+      the finding says why a person has to be asked. Recovery accepts "at its destination" only for a card with a printing today.

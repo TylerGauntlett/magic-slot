@@ -151,3 +151,11 @@ def test_a_trays_seat_error_is_the_one_icd05_section_3_8_states():
     stated = re.search(r"within \*\*(\d+\.\d+) mm\*\*", section)
     assert stated, "ICD-05 section 3.8 no longer states how far a tray's first touch may be off in the expected words"
     assert float(stated.group(1)) == pickplace.SEAT_MM < 2 * pickplace.T and "TH-Y3" in section
+
+
+def test_how_far_from_its_floor_the_feed_tray_is_tried_is_what_icd05_section_3_8_states():
+    """TH-Y3's 0.5 mm and the mismatch threshold (T-0346)."""
+    section = ICD_TEXT[ICD_TEXT.index("### 3.8 Pocket heights"):ICD_TEXT.index("### 3.9")]
+    stated = re.search(r"from \*\*(\d+\.\d+) mm\*\* under the floor kept to (\d+\.\d+) mm over it", section)
+    assert stated, "ICD-05 section 3.8 no longer states where a grip decides whether the feed tray is empty in the expected words"
+    assert float(stated.group(1)) == float(stated.group(2)) == pickplace.FEED_MM == pytest.approx(0.5 + pickplace.MISMATCH_MM)
