@@ -3,13 +3,13 @@ id: T-0366
 title: Check a doubted pocket over HTTP: the re-verify job, offered as an answer to a suspect pocket
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0359]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0366.md]
-claimed_by:
+claimed_by: R-20261223-1515-worker-T-0366
 ---
 
 ## Goal
