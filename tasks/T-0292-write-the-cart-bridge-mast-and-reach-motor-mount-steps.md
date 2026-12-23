@@ -3,10 +3,10 @@ id: T-0292
 title: Write the assembly guide's steps for the cart bridge, the mast and the reach motor mount as drawn, and close what review left in its tags
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
-depends_on: [T-0286, T-0319, T-0338, T-0365]
+depends_on: [T-0286, T-0319, T-0338]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, lanes/docs/findings/T-0292.md]
 claimed_by: R-20261223-1141-worker-T-0292
@@ -93,3 +93,6 @@ From T-0357 (#445), ADR-0016 C8 "The arm" and C7 item 8's corrected order; this 
       parts table loses the lift nut arm as a piece of its own.
 - [ ] The tower-side M4 goes in **last**, after the eccentrics are set. The nut goes on the arm with its four screws a turn loose, the carriage is wound up and
       down once on the lift screw, and the screws are tightened from below with the lift high.
+
+**Moved (R-20261223-1412-reviewer, 2026-12-23):** this last amendment was added while the task was already claimed. Its order (the tower-side M4 last) is in steps 5.6 and 5.12;
+the print side, the parts table row and the nut's steps wait for the drawing and are T-0375's.

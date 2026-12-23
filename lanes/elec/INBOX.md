@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0153: the reed beside a fixed magnet pair is marked superseded in ADR-0018 → see Amendment 1
 - from T-0165: beam tube loop R 12.5: `cable_runs.py:40` and ICD-02 line 94 follow; tray switch wires leave at z 58 to 64 (in T-0179) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: ICD-02 section 7's Pi and board places fail the layout; new places and the X home route are in T-0179's amendment → see `lanes/mech/findings/T-0089.md`
 - from review of T-0087: merged partly met; eight open points are **T-0194** (fuse curve and part, regulator terminals and stock, small-wire gauge, connector count, tags) → see `tasks/T-0194-*.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0172: the base goes on before the bins and the post after them, so a loop soldered from contact to reed ties the base to a post not yet there. → see `lanes/docs/findings/T-0172.md`
 - from T-0173: ICD-02's tube row still says 2.0 m from ADR-0002; → see `lanes/sys/findings/T-0173.md`
 - from T-0186: ICD-02 section 2's X home switch position (−77.5, 186, −20) will change; → see `lanes/mech/findings/T-0186.md`
+- from T-0292: which way the three motors' cables point is open (chapter 2), and the wall-end switch goes on with its wires already soldered → see `lanes/docs/findings/T-0292.md`
