@@ -3,13 +3,13 @@ id: T-0349
 title: Recover from the firmware state error without silencing Moonraker, and show the person why it stopped
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0340]
 needs: none
 outputs: [software/service/pickplace.py, software/service/motion.py, software/service/test_pickplace.py, docs/interfaces/ICD-03-motion.md, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0349.md]
-claimed_by:
+claimed_by: R-20261223-1421-worker-T-0349
 ---
 
 ## Goal
