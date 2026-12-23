@@ -3,12 +3,15 @@
 
 **A job is a generator** that runs on the machine's thread (`serve.MachineThread`): it does one card, or one of the machine's
 own jobs that cannot be cut, and yields. Between two steps the thread takes what requests gave it and reads the switches, so
-a person's answer to a prompt is taken while the job waits. The whole generator runs inside `Machine.job()`, so the cover loop
+a person's answer to a prompt (`attention.py`) is taken while the job waits. The whole generator runs inside `Machine.job()`, so the cover loop
 opening between two cards is *unasked* too (STATE_MACHINE.md section 12).
 
 **A job waits, it does not end,** when the machine needs a person: a tray out, a jam, a loose card, a cover, a fault, the
 column that "Add a column" is waiting for. It goes on when the machine is back in `IDLE`. It ends early by Stop now, by a
 cancel (after the present card or pocket, at once if it waits), or with the service (`close_left_open`).
+
+**The service starts one kind by itself**: `check_columns`, after a count that found a column to check with no job running
+(`_want_check`, T-0359). It is a job like any other: a row, an id, a cancel.
 
 **What it did is read from the logs** (`results`), which hold the job's id in every row: a card that recovery finished after a
 jam or a power cut is counted like any other. `service_job` keeps only what no log has.
@@ -31,6 +34,7 @@ log = logging.getLogger("card-catalog")
 
 KINDS = ("intake", "calibrate", "add_column", "check_columns", "empty_column")          # what `POST /jobs` starts today
 READS_CARDS = ("intake",)
+AT_REST = ("IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT")      # the states nothing moves in
 STALLS = 3                 # [assumed] tries in a row that moved nothing and asked nobody, before a job gives up
 KEEP_FOR_RETURNS = 2       # pockets filled last (lanes/app/RECORD.md decision 3: two are kept for decks that come back)
 TRAY_NAMES = ("feed", "retrieved", "reject")
@@ -326,6 +330,7 @@ class Jobs:
         self._cancel: str | None = None                          # the job a person asked to end
         self._kept: tuple | None = None                          # (state, fault_cause) as the row has them
         self._progress: tuple | None = None
+        self._check_wanted = False                               # a column check the service owes, not begun yet
         self._lock = threading.Lock()                            # `job_id` against `_cancel`
 
     def attach(self, machine: Machine) -> None:
@@ -333,7 +338,26 @@ class Jobs:
         its long jobs call between two cards or pockets."""
         self.machine = machine
         close_left_open(machine.db)
-        machine.checkpoint = self._checkpoint
+        machine.checkpoint, machine.own_check = self._checkpoint, self._want_check
+
+    def _want_check(self) -> bool:
+        """`Machine.own_check`: a count found a column to check. Under a job the job does it, as a part of itself; else
+        `start_own` makes it a job as soon as the machine's thread is back in its loop."""
+        if self._run is not None:
+            return False
+        self._check_wanted = True
+        return True
+
+    def start_own(self) -> None:
+        """The check the service owes, if it can start now; else it stays owed (a tray is out, say)."""
+        if not self._check_wanted or self._run is not None:
+            return
+        if _uncalibrated(self.machine):
+            try:
+                self.start({"kind": "check_columns"}, True)
+            except Refused:
+                return
+        self._check_wanted = False
 
     def start(self, request: dict, started_up: bool) -> str:
         """The row, committed, and the job, not yet begun. Raises `Refused`."""
@@ -402,7 +426,7 @@ class Jobs:
             log.warning("a machine command was cancelled")       # `FAULT` (`cancelled`), but the generator is spent
             self._end(End("failed", "fault"))
         except Exception as err:  # noqa: BLE001
-            if m.state not in ("IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT"):
+            if m.state not in AT_REST:
                 raise                                            # in mid-move: only a restart, from the journal, is safe
             log.exception("%s failed", self.job_id)
             self._end(End("failed", "fault", f"The machine's software met an error of its own ({type(err).__name__})."))
