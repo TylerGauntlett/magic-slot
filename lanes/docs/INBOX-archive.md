@@ -74,3 +74,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0209: SETUP chapter 6's offline route names the release page → see `lanes/vision/findings/T-0209.md`
 - from T-0161: the home-switch set-up step should say "from the open side" → see `lanes/qa/findings/T-0161.md`
 - from T-0146: the guide says "a 2 GB Pi is enough" or "buy the 4 GB one" by TH-R6; `[assumed]` 2 GB until B-001 Part C reports → see `lanes/qa/findings/T-0146.md`
+- from T-0170: "Add a column" and "Take a column off" follow ICD-04's `add_column` and `column_missing` items → see `lanes/app/findings/T-0170.md`

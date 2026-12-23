@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0069: three tray seated switches, one input each (T-0071 amended) → see `lanes/mech/findings/T-0069.md`
 - from T-0055: the reach motor becomes a NEMA 11, 0.67 A; ADR-0005 says one NEMA 17 per axis → see `lanes/mech/findings/T-0055.md`
 - from T-0043: ADR-0008's `Inputs` port reads the tray line as one bit and the vacuum on the Pi; ICD-02's tray semantics will follow → see `lanes/sim/findings/T-0043.md`
 - from T-0166: the track motor is 17HS15-1504S1 (1.5 A) at +85.85, y 203; loop's moving end on an arm at +44; trough keep-out behind y 128; ICD-02 and `cable_runs.py` predate it (T-0179) → see ADR-0027 Amendment 1
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0310: leave 30 mm of slack in the loop's wires where they go from the base into a joint frame's post, and do not glue them into the post: the frame moves 27 mm with its wires on → see `lanes/cad/findings/T-0310.md`
 - from T-0336: the lift's stall is computed from `lift_current.py` in mech's checks now; → see `lanes/mech/findings/T-0336.md`
 - from T-0327: ICD-02 section 6 says every reed's leads are cut to 60 mm; → see `lanes/docs/findings/T-0327.md`
+- from T-0332: the loop's wires stay in the strut's channel and pass under the joint. → see `lanes/cad/findings/T-0332.md`

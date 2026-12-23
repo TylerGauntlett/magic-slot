@@ -44,3 +44,8 @@ Created by R-20261222-0604-reviewer (2026-12-22) from T-0270's review.
 
 From T-0310 (ADR-0027 Amendment 3): when a column is added the last joint frame moves 27 mm with its wires on. The base's
 channel leaves room for **30 mm of slack** `[assumed]` where the wires pass into the post, unless T-0332 has made the post stay put.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+T-0332 (#425) merged: the post stays put when a column is added; only the strut moves, 27 mm. The 30 mm of slack `[assumed]` is still wanted, drawn up
+the post's channel from its foot (finding T-0332, Impacts: elec).
