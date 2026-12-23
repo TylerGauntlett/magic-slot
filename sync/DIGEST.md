@@ -7,9 +7,8 @@ T-0296, T-0327; elec T-0283; fw T-0293, T-0299, T-0313, T-0340; mech T-0286, T-0
 T-0317, T-0344; sim T-0130, T-0304, T-0314; sys T-0173; vision T-0294. The reviewer created T-0318 to T-0365; this run T-0367 to T-0372.
 Human input: none. **Figures live in the files named here; read the file, do not copy from this page.** Earlier digests are in git.
 
-**ADR-0029 (2026-12-13, Tyler):** review is its own Opus role (`magic-slot reviewer`, at most `park_after_merges`
-PRs a run, bookkeeping by `meta/bookkeep.py`, one note each in `sync/reviews/`); the synthesizer folds the notes in.
-Calls live in `human/calls/CALLS.md`; settled detail in `sync/REFERENCE.md`; inboxes keep their newest 60 entries.
+**ADR-0029:** review is its own Opus role (one note per merge in `sync/reviews/`, bookkeeping by `meta/bookkeep.py`); the synthesizer folds
+the notes in. Calls live in `human/calls/CALLS.md`; settled detail in `sync/REFERENCE.md`; inboxes keep their newest 60 entries.
 
 ## Where we are
 
