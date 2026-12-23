@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0131: `SET_POCKET_OFFSET`'s ±3.0 mm is tight against ±2.5 mm bin shift and ±0.3° turn; a ±2.0 mm placement tolerance is one way out (fw decides in T-0210) → see `lanes/sim/findings/T-0131.md`
 - from T-0160: card tilt on the cup costs confident readings (42 % at ±0° to 30 % at ±6°, 100 cards a point, `[computed from assumed]`, not monotone) and never a wrong one; (proposed) state ±2° as the head's target → see `lanes/vision/findings/T-0160.md`
 - from T-0135: the T8 nut (25 mm long `[assumed]`) does not fit cad's 12 mm nut arm and, body up, reaches the upper tower segment in the well on 2,960 of 5,663 moves `[derived from assumed]`; either the arm's envelope grows and the tower gives room, or the nut hangs below the arm (then check the coupler at the bottom of travel). T-0151 (demo) places it and says what mech must change → see `lanes/demo/findings/T-0135.md`
 - from T-0146: re-run `section_check.py` part 11 with B-002 step 40's rail readings when they come → see `lanes/qa/findings/T-0146.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0338: `PLATE_BOLT` is now the M3 at (10, b − 15.5). → see `lanes/cad/findings/T-0338.md`
 - from T-0344: B-002 step 45 sends it wheel, slot, side and height readings outside their limits. → see `lanes/qa/findings/T-0344.md`
 - from T-0319: with the rear axles in 5.1 mm holes, the plate may sit 0.25 mm further forward on its rail than `GR_EDGE` 197.75 (axles 19.6 from the rail's middle against holes at 19.85); → see `lanes/cad/findings/T-0319.md`
+- from T-0173: ADR-0002, ADR-0003 and ADR-0018 now say at the top which parts ADR-0027 replaced; → see `lanes/sys/findings/T-0173.md`

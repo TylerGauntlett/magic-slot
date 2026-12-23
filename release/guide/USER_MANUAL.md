@@ -1,6 +1,6 @@
 # User manual
 
-Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself) and the card-data part of chapter 10 are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
+Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172, 2026-12-23). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself), the card-data part of chapter 10 and chapters 12 to 15 (adding a column, taking one off) are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
 
 ## 1. The machine in one page
 <!-- source: docs/ARCHITECTURE.md "What it does"; lanes/sys/RECORD.md plain-words scope list -->
@@ -431,10 +431,526 @@ else carries the machine and stays on. While any cover is off the machine starts
 a prompt asks for it; a cover lifted during a job pauses the job and, once it is back, the machine asks whether any
 card was moved and touches the pockets before it trusts them again.
 
-## 12. Adding storage
-<!-- source: requirement R10; ADR-0027 (the wall grows one column at a time); lanes/app/findings/T-0170.md (add_column and column_missing prompts) -->
+## 12. Adding a column: the base and the bins
+<!-- source: requirement R10; docs/decisions/ADR-0027-wall-grows-by-columns.md section 6, Amendment 3 as Amendment 4 leaves it (the order), and demo/grow.json (the same order as poses, swept in CI); cad/assembly.py ADDON_KIT and lanes/bom/build_bom.py ADDON_BOUGHT (what is in a column); docs/interfaces/ICD-04-service-api.md section 2.1 (add_column) and 2b -->
 
-> OPEN: adding a column and taking one off, following the app's "Add a column" prompt → T-0172
+The wall grows one column at a time, always at the right-hand end. A column is two bins, one above the other, and
+brings 12 more pockets `[derived from CAD: ADR-0027 section 7]`. No card already filed moves, nothing on the wall is
+replaced or cut, and nothing is set by hand afterwards. The machine you
+started with is the starter: the lift tower and columns 1 and 2. It takes two more columns and no fifth, because its
+cables reach no further `[derived: ADR-0027 section 4]`.
+
+**Leave the power on.** Both plugs stay in the whole time. The machine parks its retriever in the lift tower first,
+and it can start no move from the moment the end cap comes off until the wall is closed again. If you take longer than
+ten minutes its motors may let go `[derived: the 600 s of ICD-03 section 4]`: that is normal, but do not slide the
+retriever out of the lift tower.
+
+**The machine moves again by itself** as soon as the end cap and every cover are on. So the end cap goes on last, with
+your hands out of the machine.
+
+### What is in the column
+<!-- source: cad/assembly.py ADDON_KIT; lanes/bom/build_bom.py ADDON_PRINTED, ADDON_BOUGHT, ADDON_NOT_PRICED; docs/interfaces/ICD-02-electrical.md section 6 (cover loop) -->
+
+Make the column up on a table before you start: every piece in the second table is one thing in your hand. Nothing in
+a column is powered; its only wires belong to the sensors that tell the machine whether its two covers are on.
+
+| Part | ID or file name | How many |
+| --- | --- | --- |
+| Base | `bin_base`, P- not allocated | 1 |
+| Bin, with its window pane | `bin_shell` and `bin_window`, P- not allocated | 2 of each |
+| Clip | `bin_clip`, P- not allocated | 3 |
+| Joint frame (the post, with a rib on top that holds the top guide rail) | `bin_frame`, P- not allocated | 1 |
+| Strut (the flat bar that joins the top of the post to the bin fronts) | `bin_strut`, P- not allocated | 1 |
+| Rail keeper | `bin_keeper`, P- not allocated | 4 |
+| Reed clip | `bin_reed_holder`, P- not allocated | 1 |
+| Lid | `bin_lid`, P- not allocated | 1 |
+| Back cover | `bin_back`, P- not allocated | 1 |
+| Track rail and top guide rail, one 216 mm piece of each | cut from S-023 | 2 |
+| Magnet, 6 × 3 mm | S-041 | 10 |
+| Cover sensor | S-042 | 2 |
+| Joint contact, a pair of magnetic halves | S-051 | 1 pair |
+| Sensor wire, 28 AWG | S-077 | `OPEN`: the lengths to cut, once the wires' way through the base is drawn → T-0309 |
+| Socket head screw M2 × 5 | F-007 | 2 |
+
+Glue (S-073) and heat-shrink (S-080) are used up in making it. From the machine's own first build you also need the
+assembly prop (`bin_prop`, P-011), a 1.5 mm hex key and a 2 mm hex key.
+
+> OPEN: every fit below (pins and latch, clips, the post's snap, the screws in plastic) is as drawn; nothing has been printed, so no step here has been tried → B-005, B-006
+
+**Every piece of a column is placed by hand.** Only the track rail and the toothed strip the retriever drives along
+meet the ones before them by themselves, because they ride in on the base.
+
+| In your hand | Made up beforehand | Goes on in |
+| --- | --- | --- |
+| The base | With its track rail piece lying in it and a joint contact half in each side wall | Step 12.3 |
+| The bottom bin | With its window pane | Step 12.6 |
+| The upper bin | With its window pane | Step 12.8 |
+| Three clips | — | Step 12.9 |
+| The post with the top guide rail piece | The rail pressed onto the post's rib, with its four keepers, and the reed clip with the back cover's sensor in it | Steps 13.1 and 13.2 |
+| The strut and its two screws | Tied to the post by the two thin wires of the lid's sensor | Steps 13.3 and 13.4 |
+| The lid's sensor | Hanging on its wires from the front of the strut | Step 13.5 |
+| The lid | With its magnets | Step 13.6 |
+| The back cover | With its magnets | Step 13.7 |
+
+Two things come off the machine and go back on: the end cap, in one piece, and the strut at the right-hand end of the
+wall, with its two screws. No lid or back cover of a standing column comes off.
+
+> OPEN: the steps that make a column up. The base with its track rail and the post with its rail and sensors are made up as in the assembly guide, chapters 2 and 11, and those steps are not all written; how a joint contact half is held in the base is not drawn → `docs` (after T-0345), `cad`
+
+> OPEN: how the sensors' wires at the foot of the new post are joined to the joint contacts in the new base. The base goes on first and the post last, nothing is soldered inside the machine, and no plug between them is named → `elec` (proposed in finding T-0172), T-0309
+
+### Room for it
+<!-- source: ADR-0027 section 7 (outside widths); demo/grow.json (how far the cap and base travel) -->
+
+| Columns | Width of the machine | Pockets for your cards |
+| --- | --- | --- |
+| 2 (the starter) | 634 mm | 17 |
+| 3 | 850 mm | 29 |
+| 4 (the most) | 1,066 mm | 41 |
+
+`[derived from CAD: ADR-0027 section 7]`. `OPEN`: how many cards a pocket holds → B-002
+
+Clear the table to the right of the machine for two columns' width, about 430 mm `[derived from CAD: 2 × 216 mm]`: the new
+base is pushed on from there.
+Pull the machine forward, or turn it, until you can also reach the back of its right-hand end.
+
+### Step 12.1 · Start "Add a column" in the app
+
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** On the Export and setup screen, tap **Add a column**.
+- **Check:** The retriever drives into the lift tower and stops, and the screen says the machine is waiting for you and lists what to put on.
+- **If not:** If the button is greyed or refused, the screen says why: a job still running, a tray open, a cover off, or a question waiting under **Needs attention**. Clear that first.
+
+### Step 12.2 · Slide the end cap off to the right in one piece
+
+- **Tools:** 2 mm hex key
+- **Screen:** Export and setup
+- **Picture:** required (the small round hole at the front of the end cap's base, halfway up beside the joint; the way the cap slides) — `img/U-12.2.png`, not rendered yet
+- **Way round:** Hold the end cap low, by its base: its upper parts only stand on it.
+- **Warning:** Slide it straight right for at least 50 mm `[derived from CAD: demo/grow.json, step cap_off]` before you lift or turn it: until then parts of the joint and the last post can still catch it.
+- **Do:** Press the hex key into the small round hole at the front of the end cap's base and slide the whole cap right.
+- **Check:** The cap is off with its lid still on, two tapered pins stand out of the last base, and the screen shows the wall open.
+- **If not:** If it does not part, press the key in further and pull at the same time: the key pushes a small hooked arm free. `OPEN`: whether that is enough on a printed joint → B-006
+
+### Step 12.3 · Push the new base onto the pins of the last base
+
+- **Parts:** 1 × base with its track rail piece in it (`bin_base`, P- not allocated)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (the wall with two holes toward the machine; the rail's end toward the rail before it) — `img/U-12.3.png`, not rendered yet
+- **Way round:** Open side up, the pedestals toward the back, the wall with two holes toward the machine.
+- **Do:** From the right, slide the new base along the table onto the two pins until the latch clicks.
+- **Check:** The front is one straight line with no gap at the joint, a pull by hand does not part it, and the two track rail ends touch.
+- **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the bases again, use the hex key as in step 12.2.
+
+### Step 12.4 · Turn out the two screws of the last strut
+
+- **Tools:** 1.5 mm hex key
+- **Screen:** Export and setup
+- **Picture:** required (the strut at the wall's right-hand end; its two screws on top, near the back) — `img/U-12.4.png`, not rendered yet
+- **Do:** On top of the machine, at the right-hand edge of the last lid, turn out the two small screws of the strut.
+- **Check:** Both screws are in your hand, and the strut lifts a little when you push it up from its front end.
+- **If not:** If the strut does not move, look for a screw that is still in its thread.
+
+### Step 12.5 · Lay that strut on the lid beside it
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (up, left, and down on the lid; its two wires still on; the post left standing) — `img/U-12.5.png`, not rendered yet
+- **Warning:** Two thin wires stay on the strut. Move it no further than the lid beside it, and do not pull on them.
+- **Do:** Lift the strut straight up about 12 mm, move it left about 24 mm, and set it down on the lid.
+- **Check:** The strut lies on the lid by itself. The post behind it still stands, and the top guide rail does not move when you touch it `[derived from CAD: ADR-0027 Amendment 4; demo/grow.json]`.
+- **If not:** If the post comes up with the strut, a screw is still in: put the strut back and do step 12.4 again.
+
+### Step 12.6 · Lower the bottom bin onto the new base
+
+- **Parts:** 1 × bin with its window pane (`bin_shell` and `bin_window`, P- not allocated)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Way round:** Pockets up, window to the front.
+- **Do:** On the new base, lower the bin so the two short grooves under its front wall drop over the base's two tongues.
+- **Check:** The bin's front is flush with its neighbour's. It does not slide left or right, and does not rock when you press on its middle.
+- **If not:** If it slides, lift it and set it down again a little further back or forward. If it rocks, the base below is not pushed fully home (step 12.3).
+
+### Step 12.7 · Stand the prop on the new bin
+
+- **Parts:** 1 × assembly prop (`bin_prop`, P-011)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (where the prop stands; which way up) — `img/U-12.7.png`, not rendered yet
+- **Way round:** Wide foot down, running left to right, the tall web upright.
+- **Do:** On the new bin, stand the prop on the walls of the rear row of pockets, in the middle.
+- **Check:** The prop stands by itself and does not rock. Its foot rests on pocket walls, not down inside a pocket.
+- **If not:** Move it along until the foot spans the walls between two pockets.
+
+### Step 12.8 · Set the upper bin on the prop and the bin below
+
+- **Parts:** 1 × bin with its window pane (`bin_shell` and `bin_window`, P- not allocated)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (grooves over the tongues on the bin below; the prop under its back) — `img/U-12.8.png`, not rendered yet
+- **Way round:** Pockets up, window to the front.
+- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 12.9 is done.
+- **Do:** On the bin with the prop, lower the second bin so the grooves under its front wall drop over the two tongues below.
+- **Check:** The two fronts are flush, the upper bin does not slide left or right, and it rests on the prop without rocking.
+- **If not:** Lift it and set it down again until the grooves find the tongues. If something stops it at its left edge, the strut is not off yet (step 12.5).
+
+### Step 12.9 · Push three clips into the joint between the two bins
+
+- **Parts:** 3 × clip (`bin_clip`, P- not allocated)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/U-12.9.png`, not rendered yet
+- **Way round:** Narrow end first.
+- **Do:** Where the two new bins meet at the front, push a clip by thumb into each of the three slots until it stops.
+- **Check:** Each clip stops a little inside the front face.
+- **If not:** A clip that stands proud is in narrow end last. Pull it out with a fingernail and turn it round.
+
+### Step 12.10 · Pull the prop out through the back
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** From behind the machine, slide the prop backward off the pocket walls and out.
+- **Check:** The upper bin stays level with nothing under its back. Keep the prop: the next column needs it.
+- **If not:** If the prop is held tight, a clip is not fully in: push all three again (step 12.9).
+
+### Step 12.11 · Put the strut back over both columns
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (one tab in each column's slot; the rear end on the post's plate) — `img/U-12.11.png`, not rendered yet
+- **Way round:** The way it came off: tabs down at the front, the two screw holes at the back.
+- **Do:** From the lid, lift the strut, move it right over the seam, and lower it until both tabs drop into their slots.
+- **Check:** The strut lies flat, level with the lid beside it, and one tab sits in the old column's bin and one in the new one's.
+- **If not:** If it stands high at the front, a tab is beside its slot: check that the two upper bins' fronts are in line. If it stands high at the back, look for a wire under it.
+
+### Step 12.12 · Tighten the strut's two screws
+
+- **Parts:** 2 × socket head screw M2 × 5 (F-007) from step 12.4
+- **Tools:** 1.5 mm hex key
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** Do not leave the screws out, even though the strut looks held. A loose strut lets the top guide rail shift, and the machine misreads its pockets.
+- **Do:** At the back of the strut, turn both screws in until their heads touch it.
+- **Check:** Both heads are down, and the strut does not lift or rattle when you push it from below.
+- **If not:** The thread is cut in plastic: if a screw turns without tightening, `OPEN`: what to do with a worn thread → B-006
+
+**Chapter check.** From the front, the new column stands in one flat line with the wall, two windows one above the
+other. Its top and back are open, and its right-hand side is open too. The old column still has its lid and back cover.
+
+## 13. Adding a column: the rail, the covers and the end cap
+<!-- source: ADR-0027 Amendment 3 steps 7 and 8 as Amendment 4 leaves them; demo/grow.json steps frame_on, covers_on, cap_on; software/service/STATE_MACHINE.md section 11 (what the machine does once the wall is closed) -->
+
+The new post brings its own piece of top guide rail. Its left end goes in first, under the post you left standing. The
+machine is still waiting: do not close the wall until step 13.8.
+
+### Step 13.1 · Press the rail's left end up under the standing post
+
+- **Parts:** 1 × joint frame with the top guide rail piece on it (`bin_frame`, P- not allocated; the rail is 216 mm of S-023)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (right end raised a little; the left end going in under the standing post's plate, against the rail before it) — `img/U-13.1.png`, not rendered yet
+- **Way round:** The post hangs down at the right, behind the bins. The rail's row of magnets faces up. Hold the right end a little higher than the left.
+- **Warning:** The new strut hangs from the post by two thin wires. Hold it in the same hand as the post, and do not let it drop.
+- **Do:** From above, behind the new bins, slide the rail's left end under the standing post's plate and press it up until it clicks.
+- **Check:** The left end touches the end of the rail before it, and does not fall when you hold only the right end.
+- **If not:** If it does not click, look for strings of plastic on the standing post's rib and in the rail's slot. If it will not go under, raise the right end a little more.
+
+### Step 13.2 · Lower the right end until the post stands on the base
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (the post's foot on the base's back wall, at the column's right-hand edge) — `img/U-13.2.png`, not rendered yet
+- **Do:** At the right-hand end, lower the rail and its post until the post stands on the back wall of the new base.
+- **Check:** The rail runs on level. A fingernail drawn along its underside, across the joint, does not catch.
+- **If not:** If the nail catches, press the rail up at the joint once more. If the post stands high, look for a wire under its foot.
+
+### Step 13.3 · Lower the new strut into place
+
+- **Parts:** 1 × strut (`bin_strut`, P- not allocated)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (front tab in the new upper bin's slot; rear end on the post's plate; the sensor and its wires in front) — `img/U-13.3.png`, not rendered yet
+- **Way round:** Tabs down at the front, the two screw holes at the back, the lid's sensor hanging free at the front.
+- **Do:** At the new column's right-hand edge, lower the strut straight down onto the post's plate and the bin's front.
+- **Check:** The strut lies flat front and back, its left-hand tab is in the slot of the new upper bin, and no wire is pinched under it.
+- **If not:** Lift it, lay the two wires in the groove underneath, and lower it again.
+
+### Step 13.4 · Tighten the new strut's two screws
+
+- **Parts:** 2 × socket head screw M2 × 5 (F-007)
+- **Tools:** 1.5 mm hex key
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** As in step 12.12: the strut must be screwed down, not only laid in.
+- **Do:** At the back of the new strut, turn both screws in until their heads touch it.
+- **Check:** The screws cut their own thread, so they turn stiffly. The strut does not lift or rattle when you push it from below.
+- **If not:** If a screw will not start, the strut is not down on the plate: do step 13.3 again.
+
+### Step 13.5 · Press the lid's sensor into its pocket
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (the small pocket on top of the upper bin's front wall, near its right-hand end; the wires in the groove beside it) — `img/U-13.5.png`, not rendered yet
+- **Way round:** Lying flat, its wires toward the strut.
+- **Do:** On top of the new upper bin's front wall, lay the sensor in the small pocket near the right-hand end.
+- **Check:** The sensor and its two wires lie below the top of the wall: a finger drawn across feels nothing standing out `[derived from CAD: lid_reed_cuts() in cad/parts/bin_shell.py]`.
+- **If not:** If a wire stands out, lay it in the groove that runs from the pocket to the strut. Do not press on the sensor with a tool: it has glass inside.
+
+### Step 13.6 · Lower the lid onto the new column
+
+- **Parts:** 1 × lid (`bin_lid`, P- not allocated)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Way round:** Rib underneath, at the back.
+- **Do:** Between the two struts, lower the lid straight down so its rib drops into the slot on top of the rail.
+- **Check:** The lid lies flat, level with its neighbour, and the magnets pull it down over the last few millimetres.
+- **If not:** A lid that rocks has its rib outside the slot, or the sensor from step 13.5 under it. Lift it straight up and look.
+
+### Step 13.7 · Stand the back cover behind the new column
+
+- **Parts:** 1 × back cover (`bin_back`, P- not allocated)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Way round:** Bosses at the top, facing the machine.
+- **Do:** Behind the new column, set the cover's foot on the base's two rear tongues and tip its top in against the rail.
+- **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
+- **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again.
+
+### Step 13.8 · Push the end cap onto the new end
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Way round:** Hold it low, by its base, its open side toward the machine.
+- **Warning:** The machine starts to move by itself once the end cap is on. Take tools, the prop and your hands out first.
+- **Do:** From the right, slide the end cap along the table onto the new base's two pins until the latch clicks.
+- **Check:** The front is one straight line to the end, and the screen shows the wall closed.
+- **If not:** If the screen says **Still open**, check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before.
+
+### Step 13.9 · Wait until the machine has checked the new column
+
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** Leave the machine alone until the screen says the new column is ready.
+- **Check:** The screen shows one column more than before, and room for 12 more pockets of cards.
+- **If not:** See "If the new column is not ready" below.
+
+**Chapter check.** The wall is one flat front from the lift tower to the end cap and is closed on every side, the
+screen counts one column more, and nothing waits under **Needs attention**.
+
+### What the machine does by itself
+<!-- source: software/service/STATE_MACHINE.md section 11; simulation/twin/TIMES.md (MEASURE_WALL); ADR-0027 section 6 and Amendment 1; findings T-0226, T-0229, T-0265 -->
+
+1. It finds home in the lift tower.
+2. It counts the columns: it drives right until it meets the end cap, and the distance tells it how many there are.
+   The wider the wall, the longer it takes. `OPEN`: how long on a real machine → `docs` (after the first build)
+3. It measures the new column's 12 pockets, and four pockets of the column before it, and checks that each new pocket
+   is empty.
+4. It adds the new pockets to its list and files cards there from now on. Every card you already had keeps its place.
+
+You may stop it, or lose power, during any of this: the machine takes up the check of a new column again by itself the
+next time it starts and counts the wall. While the check runs it starts no other job, and until the
+check is done it files nothing in the new column.
+
+### If the new column is not ready
+<!-- source: docs/interfaces/ICD-04-service-api.md section 2.1 (check_columns, CHECK_TRIES), 2b (suspect_pocket), 2c (wall_count); software/service/jobs.py _add_column -->
+
+| What the screen says | What to do |
+| --- | --- |
+| It could not count the columns | Follow that row in chapter 8: the end cap, and every joint pushed home |
+| No column was added | The count came out as before. Check the joint of step 12.3 and the end cap, and start **Add a column** again |
+| The check of the column stopped | The machine has tried twice. Look into the new column from above, with its lid off, for a card, a tool or a string of plastic; put the lid back and tap **Check the column again** |
+| A pocket of the new column is not trusted | The machine felt something in it. Take the lid off (top level) or the back cover off (bottom level), empty the pocket, close it, and have the machine check that pocket again from **Needs attention** |
+
+## 14. Taking a column off: the covers, the rail and the bins
+<!-- source: ADR-0027 section 6 ("Empty a column") and Amendment 3 ("Taking a column off is the same list backward"); docs/interfaces/ICD-04-service-api.md section 2.1 (empty_column) and 2b (column_missing); finding T-0172 (the parking step, run in the twin) -->
+
+Only a column you added comes off: columns 1 and 2, with the lift tower, are the machine. Take the right-hand one.
+Its cards go to other pockets first, by themselves. **Leave the power on**, as when you added it.
+
+If you take a column off with cards still in it, those cards stay in the machine's list as "not connected" until the
+column is back. Carried by hand they can slide out of their pockets, so empty it first whenever there is room.
+
+The sensors' wires that run from the column's post into its base are the `OPEN` of chapter 12.
+
+### Step 14.1 · Empty the right-hand column from the app
+
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** On the Export and setup screen, tap **Empty a column** and choose the column with the highest number.
+- **Check:** The machine moves the column's cards elsewhere, and the screen says that column is empty and can come off.
+- **If not:** If the screen says the machine is full, the cards do not fit in the other columns: bring some out first (chapter 5). If it says a pocket needs a check, do that from **Needs attention** and start again.
+
+### Step 14.2 · Start "Add a column" to park the retriever
+
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** Do not skip this step. After emptying a column the retriever stops where it put down the last card, and part of it can still reach into the column you are about to take off.
+- **Do:** On the Export and setup screen, tap **Add a column**, although you are taking one off.
+- **Check:** The retriever drives into the lift tower and stops, and the screen says the machine is waiting for you.
+- **If not:** As in step 12.1.
+
+### Step 14.3 · Slide the end cap off to the right in one piece
+
+- **Tools:** 2 mm hex key
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** As in step 12.2: straight right for at least 50 mm before you lift or turn it.
+- **Do:** Press the hex key into the small round hole at the front of the end cap's base and slide the whole cap right.
+- **Check:** The cap is off with its lid still on, and the screen shows the wall open.
+- **If not:** As in step 12.2.
+
+### Step 14.4 · Lift the lid and the back cover off the last column
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** At the right-hand column, lift the lid straight up and tip the back cover off by its top.
+- **Check:** You see the column's pockets from above and its rail from behind. Its neighbour still has both covers.
+- **If not:** If the back cover does not come, lift it a little first: its top edge sits under the lid's lip.
+
+### Step 14.5 · Lift the lid's sensor out of its pocket
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** On top of the last column's front wall, near its right-hand end, lift the sensor out by its two wires.
+- **Check:** The sensor hangs free from the front of the right-hand strut.
+- **If not:** If it is stuck, push it up from its bare end with a fingernail. Do not use a tool: it has glass inside.
+
+### Step 14.6 · Turn out the four screws of the last two struts
+
+- **Tools:** 1.5 mm hex key
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** On top of the machine, turn out the two screws of each strut beside the last column, left and right.
+- **Check:** Four screws are in your hand. Keep two for step 15.2.
+- **If not:** As in step 12.4.
+
+### Step 14.7 · Lift the right-hand strut out
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** Two thin wires tie it to the post behind it. Hold it beside the post until step 14.8 is done.
+- **Do:** At the machine's right-hand end, lift the strut straight up out of its slot.
+- **Check:** The strut is in your hand, and the post still stands.
+- **If not:** If it does not come up, a screw is still in.
+
+### Step 14.8 · Pull the rail piece out to the right with its post
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (right end raised a little, the piece drawn right, out from under the standing post) — `img/U-14.8.png`, not rendered yet
+- **Do:** Behind the last column, raise the post and the rail's right end a little and pull the rail right until it lets go.
+- **Check:** The rail piece, its post and the strut are out together. The rail before it did not move, and its post still stands.
+- **If not:** A small snap holds the left end: press the left end down with a thumb while you pull. `OPEN`: how hard the printed snap holds → B-006
+
+### Step 14.9 · Lay the next strut on the lid beside it
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** As in step 12.5: its two wires stay on.
+- **Do:** Lift the strut left of the last column about 12 mm, move it left about 24 mm, and set it on the lid.
+- **Check:** The strut lies on the lid by itself, and nothing hooks into the last column's upper bin any more.
+- **If not:** As in step 12.5.
+
+### Step 14.10 · Slide the prop in under the upper bin
+
+- **Parts:** 1 × assembly prop (`bin_prop`, P-011)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Way round:** Wide foot down, running left to right.
+- **Do:** From behind the machine, slide the prop onto the pocket walls of the bottom bin's rear row, in the middle.
+- **Check:** The prop stands under the back of the upper bin with almost no room above it.
+- **If not:** If it will not go in, press the upper bin's back edge up a little with the other hand.
+
+### Step 14.11 · Pull the three clips out of the front
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** Without its clips the upper bin only stands. Keep a hand near it until step 14.12 is done.
+- **Do:** At the joint between the two bins, pull each of the three clips out toward you.
+- **Check:** Three clips are out, and the upper bin rests on the prop.
+- **If not:** `OPEN`: how a clip that a fingernail does not move is pulled out without marking the front → B-005 (its step 22 uses pliers)
+
+### Step 14.12 · Lift off the upper bin, the prop and the bottom bin
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** From the last base, lift the upper bin, the prop and the bottom bin straight up, one after the other.
+- **Check:** The last base stands empty, open to the top.
+- **If not:** If the upper bin catches at its left edge, the strut of step 14.9 is still in its slot.
+
+**Chapter check.** Only an empty base is left of the column. The column beside it still has its lid and back cover, with
+one strut lying on the lid.
+
+## 15. Taking a column off: the base and the end cap
+<!-- source: as chapter 14; software/service/wall.py (column_taken, column_gone); lanes/docs/findings/T-0172.md (the two answers, run in the twin) -->
+
+### Step 15.1 · Put the strut back at the wall's new end
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Way round:** Tabs down at the front, the two screw holes at the back.
+- **Do:** From the lid, lift the strut, move it right about 24 mm, and lower it onto its post and the bin's front.
+- **Check:** The strut lies flat, level with the lid beside it. Its left-hand tab is in its slot, and the other hangs free until the end cap is on.
+- **If not:** As in step 12.11.
+
+### Step 15.2 · Tighten its two screws
+
+- **Parts:** 2 × socket head screw M2 × 5 (F-007) from step 14.6
+- **Tools:** 1.5 mm hex key
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** As in step 12.12: do not leave them out.
+- **Do:** At the back of the strut, turn both screws in until their heads touch it.
+- **Check:** The strut does not lift or rattle when you push it from below.
+- **If not:** As in step 12.12.
+
+### Step 15.3 · Slide the empty base off to the right
+
+- **Tools:** 2 mm hex key
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Do:** Press the hex key into the small round hole at the front of the empty base and slide the base right.
+- **Check:** The base is off with its track rail piece in it, and two tapered pins stand out of the base before it.
+- **If not:** As in step 12.2.
+
+### Step 15.4 · Push the end cap onto the wall's new end
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Warning:** As in step 13.8: the machine starts to move by itself once the end cap is on.
+- **Do:** From the right, slide the end cap along the table onto the last base's two pins until the latch clicks.
+- **Check:** The screen shows the wall closed, and the machine finds home and counts one column fewer.
+- **If not:** As in step 13.8.
+
+### Step 15.5 · Answer that the column is gone
+
+- **Screen:** Needs attention
+- **Picture:** none needed
+- **Do:** On the prompt about the missing column, answer that you took the right-hand column and that it will not come back.
+- **Check:** The prompt closes, and the screen counts one column fewer, with no card listed as missing from it.
+- **If not:** From four columns the machine asks two things: which column you took, because it cannot tell, and whether it is gone for good. From three it asks only the second. `OPEN`: the prompt's wording and buttons → `app`
+
+**Chapter check.** The wall is closed, the screen counts one column fewer, and nothing waits under **Needs attention**.
+
+If you mean to put the column back later with its cards still in it, answer nothing: the prompt waits, and closes when
+the count finds the column again. Put it back at the right-hand end, as in chapters 12 and 13, and the machine checks its
+cards by touch before it trusts them.
 
 ## Words used in this manual
 <!-- source: STYLE.md "Words"; docs/ARCHITECTURE.md section 1 -->

@@ -51,3 +51,7 @@ Created by R-20261209-1540-synth from findings T-0138 and T-0150.
 
 - [ ] From T-0341 (#429): ADR-0008 section 1 says `MAGIC_SLOT_HARDWARE` defaults to `twin`. The program has no default and refuses to start without one
       (C-1615: a simulated machine on a Pi would look like a working one). Amend that line.
+
+## Amendment (R-20261223-1042-reviewer, 2026-12-23)
+
+The fourth criterion is done: T-0173 (#448) names `release checks` in "Checks that must be green" (`meta/PROTOCOL.md`). Only say so in the finding.

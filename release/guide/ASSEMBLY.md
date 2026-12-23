@@ -617,4 +617,5 @@ same place. Tip any back cover open and closed: the rail and the lids do not mov
 ### Adding a column
 <!-- source: docs/decisions/ADR-0027-wall-grows-by-columns.md; lanes/sys/findings/T-0155.md -->
 
-> OPEN: needs the column pieces drawn first → T-0172 (after T-0192)
+This guide builds the first three columns at once. A column added later goes on a machine that is already running: that
+is in the user manual, chapters 12 and 13.

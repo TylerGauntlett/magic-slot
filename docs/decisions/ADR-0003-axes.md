@@ -12,16 +12,27 @@ Reconciled by ADR-0012 (2026-12-01): pump location, card size, camera position. 
 
 > **Partly replaced on 2026-12-04 by [ADR-0016](ADR-0016-bin-module-mechanics.md)** (enclosed bins, T-0064), marked
 > below as "*[2026-12-04, ADR-0016: …]*" beside each statement it replaces (added by T-0066).
-> **Still standing:** the drive type of each axis (belt, screw, belt), the motor class, the ±0.75 mm placing
+> **Still standing:** the drive type of each axis (belt, screw, belt) *[2026-12-05, ADR-0027: X is now rack and pinion]*, the motor class, the ±0.75 mm placing
 > requirement and its derivation, calibration on the built machine, and the 8 mm-lead screw with its 2 mm fallback.
 > **Replaced:** where the track rail sits, the sliding reach arm, every travel figure, the 90 mm level, and what to
 > buy for the lift. The "Geometry used" and "Travel and load" tables are **superseded**; current values are in
 > [ICD-01](../interfaces/ICD-01-mechanical.md) sections 2 and 4.
 
+> **Track X replaced on 2026-12-05 by [ADR-0027](ADR-0027-wall-grows-by-columns.md)** (Tyler's O-5: the wall grows a column at a
+> time). Note added 2026-12-23 by T-0173; the places it touches carry "*[2026-12-05, ADR-0027: …]*". Nothing below is rewritten.
+> **Superseded:** the GT2 track belt with its pulley, idler and motor at one end; the one-piece track rail and the longer
+> rail a new column needed; the printed rack as a mere fallback; "up to 6 columns".
+> **Now:** a rack printed into every base and a 20-tooth steel pinion on a motor that rides the cart, 0.020 mm a
+> microstep `[derived: ADR-0027 section 1]`; rail in column lengths, 543 mm in the starter and 216 mm in each add-on
+> `[derived: ADR-0027 section 2]`; at most four columns on one starter `[derived: ADR-0027 section 4]`.
+> **Still standing for X:** a cart on V-wheels on 2020 V-slot rail, ±0.75 mm at every pocket and its derivation, and calibration on the
+> built machine. ADR-0027 adds one demand: every pocket is approached from the same side, because a rack has backlash.
+> **Not touched by ADR-0027:** the lift (Z) and the reach (Y).
+
 ## Decision in one paragraph
 
 **Track (X): GT2 belt on one bought 2020 V-slot aluminium rail** running the width of the wall, picker base on
-V-wheels. **Lift (Z): T8 leadscrew, 8 mm lead, on a second V-slot rail** standing on the picker base.
+V-wheels. *[2026-12-05, ADR-0027: superseded, no belt; a rack in every base, the motor on the cart, rails in column lengths.]* **Lift (Z): T8 leadscrew, 8 mm lead, on a second V-slot rail** standing on the picker base.
 **Reach (Y): GT2 belt moving a cantilever arm.** *[2026-12-04, ADR-0016: the track rail sits in the base module,
 not on the bottom blocks; the reach is a fixed beam with the head belt-driven along it, not a sliding arm.]* All three use the same 1.8° NEMA 17 motor class. The printed
 rack-and-pinion of the original spec becomes the fallback for X and Y; a 2 mm-lead screw (a drop-in swap) is
@@ -29,7 +40,7 @@ the fallback for Z. Nothing here is proven on hardware: two bench checks are nam
 
 | Axis | Recommended | Fallback | Travel, 3 × 2 MVP | Resolution (1/16 microstep) |
 | --- | --- | --- | --- | --- |
-| Track X | GT2 6 mm belt, 20-tooth pulley, 2020 V-slot rail, V-wheel carriage | Printed rack on each bottom block, pinion on picker (spec baseline) | 576 mm *[2026-12-04, ADR-0016: 649 mm, home at the well in the lift tower]* | 0.0125 mm |
+| Track X | GT2 6 mm belt, 20-tooth pulley, 2020 V-slot rail, V-wheel carriage *[2026-12-05, ADR-0027: rack and pinion, 0.020 mm]* | Printed rack on each bottom block, pinion on picker (spec baseline) | 576 mm *[2026-12-04, ADR-0016: 649 mm, home at the well in the lift tower]* | 0.0125 mm |
 | Lift Z | T8 leadscrew, 8 mm lead (4-start), anti-backlash nut *[2026-12-22, ADR-0016 C8: a plain flange nut; a spring-loaded one does not fit]*, V-slot column | Same screw size with 2 mm lead (self-locking, 4× slower) | about 160 mm *[2026-12-04, ADR-0016: 141.3 mm for two levels at a 100 mm level pitch]* | 0.0025 mm |
 | Reach Y | GT2 6 mm belt clamped to a sliding arm, motor fixed on the lift carriage *[2026-12-04, ADR-0016: belt moves the head along a fixed beam; no sliding arm]* | Printed rack on the arm, pinion on the motor | about 200 mm *[2026-12-04, ADR-0016: 117 mm]* | 0.0125 mm |
 
@@ -141,6 +152,9 @@ Prices are single-unit list prices seen on 2026-12-01, before shipping; `bom` (T
 ## Decision per axis
 
 ### Track X — belt on a 2020 V-slot rail; fallback printed rack
+
+*[2026-12-05, ADR-0027: superseded. The fallback became the plan; the belt, the one-piece rail and "Extends" below are
+kept for the record. Current: ADR-0027 sections 1 and 2.]*
 
 One rail spans the wall and is clipped to every bottom block, so it also acts as the straightedge that lines the
 blocks up. The picker base rides it on V-wheels; a GT2 belt runs the length with the motor at one end.
