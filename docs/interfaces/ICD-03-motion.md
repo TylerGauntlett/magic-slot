@@ -17,7 +17,9 @@ error names. Raw G-code is **not** part of the interface: the service never send
 
 Transport: Klipper macros, called through Moonraker's `printer.gcode.script`, which returns when the command has
 finished or failed `[verified: https://moonraker.readthedocs.io/en/latest/external_api/printer/, 2026-12-01, by T-0015]`.
-The service uses Moonraker's Unix socket on the same Pi. Nothing has yet been run through Moonraker.
+The service uses Moonraker's Unix socket on the same Pi (`software/service/moonraker.py`), JSON-RPC with each message ended by `0x03`.
+One connection carries it all: Moonraker answers reads and an emergency stop while a command on the same connection runs
+`[measured: CI job JOBID, T-0353]`.
 
 The firmware does **not** decide anything from a measurement. A macro cannot act on what it has just measured
 (finding T-0015), so sequencing, retries, the vacuum check and every height comparison belong to the service.
@@ -196,13 +198,16 @@ Linux-process board, a cable that could be pulled]`:
 | Lost its power too | `firmware_restart` | `restart` |
 
 **Every request has a time limit**, and one that gets no answer in it ends in the service's fault `link_lost`, with nothing more
-sent (T-0349). The client also reads Moonraker's own refusal while Klipper restarts as `startup`, not as no answer `[assumed;
-T-0353 shows it]`.
+sent (T-0349). The client reads Moonraker's own refusal while Klipper restarts as `startup`, not as no answer. That refusal has two forms: code
+503 (`Klippy Host not connected`, `Klippy Disconnected`), and, **after Moonraker itself has started and until it first reaches
+Klipper, `-32601` (`Method not found`) for every `printer.` method** `[measured: CI job JOBID, T-0353]`. An emergency stop so
+refused is sent again until a Klipper takes it, for its 10 s: Moonraker may be the one that restarted, with Klipper still moving.
 
 | Request | Limit |
 | --- | --- |
 | A status read or an endpoint | 10 s `[assumed]`: it moves nothing and is answered at once or never |
 | A command | 30 s `[assumed: STATE_MACHINE.md section 4]` |
+| `HOME` | 60 s `[derived from measured]`: HOME_ICD |
 | The count (`MEASURE_WALL`) | 150 s `[derived from assumed: T-0281]` |
 
 **The state `error` is not always a shutdown: Klipper may not have been able to start.** `/printer/info`'s

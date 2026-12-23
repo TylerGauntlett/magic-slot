@@ -37,7 +37,7 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
    be `None`, as Moonraker serves it outside `ready`: "not known", never "nothing stored" (`NotServed`, T-0349).
 
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
-The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
+The real client is `moonraker.MoonrakerMotion` (T-0353). The twin (`simulation/twin`) stands in for it: its `MotionError` text carries the `E_` name as the firmware's
 would, its `KlipperError` carries Klipper's text, and `last_probe_z` is `_CC.touch_z`.
 """
 from __future__ import annotations
@@ -87,14 +87,16 @@ class HomeFailed(MotionError):
 
 
 # How long the service waits for a command's answer before calling it no answer (`LinkError`, T-0149). One figure for
-# every command [assumed 30 s, STATE_MACHINE.md section 4], except the count: `MEASURE_WALL` takes about 18, 49 and 80 s
+# every command [assumed 30 s, STATE_MACHINE.md section 4], except two. `HOME` runs at the homing speeds from wherever the
+# machine stands: HOME_LINE
+# (`moonraker_live/live.py`, T-0353), so 30 s would have called a machine that was homing `link_lost`. The count: `MEASURE_WALL` takes about 18, 49 and 80 s
 # at two, three and four columns and about 112 s with a switch that never trips (every window searched, then `HOME`)
 # [derived from assumed: simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]. 150 s allows the longest with
 # more than a quarter to spare (T-0281; `test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin`).
 # A status read or one of Moonraker's endpoints moves nothing and answers at once, or never (ICD-03 section 3 c): 10 s
 # [assumed; the reads in `release/firmware/test-install.sh` use the same]. Every request has a limit (T-0349).
 COMMAND_TIMEOUT_S = 30.0          # [assumed]
-TIMEOUT_S = {"measure_wall": 150.0}   # [derived from assumed]
+TIMEOUT_S = {"home": 60.0, "measure_wall": 150.0}   # [derived from assumed]
 READ_TIMEOUT_S = 10.0             # [assumed]
 
 
@@ -107,7 +109,7 @@ def timeout_s(name: str) -> float:
 
 
 class LinkError(MotionError):
-    """The service got no answer to a motion command: its own timeout per command (`timeout_s`: 30 s, the count 150 s;
+    """The service got no answer to a motion command: its own timeout per command (`timeout_s`: 30 s, `HOME` 60 s, the count 150 s;
     STATE_MACHINE.md section 4), a dropped Moonraker connection, or anything else raised that is not the firmware's reply (T-0149).
     Whether the command ran is unknown, so the state machine stops in `FAULT` (`link_lost`) and keeps the journal."""
 

@@ -4149,6 +4149,14 @@ def test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin():
     assert motion.timeout_s("goto_pocket") == motion.COMMAND_TIMEOUT_S < longest
 
 
+def test_home_s_timeout_allows_a_home_from_the_far_end_of_the_widest_wall():
+    """T-0353: from the far pocket of any wall, the cup down on the lower level, `HOME` takes longer than the 30 s of the other
+    commands, and a probe error leaves the machine just there."""
+    import movetime as M
+    far = [M.home_s(P.Wall(n).travel_x_mm, 107.0, M.LIMITS.plunge, 1) for n in (2, 3, 4)]
+    assert min(far) > motion.COMMAND_TIMEOUT_S and motion.timeout_s("home") >= 1.25 * max(far), far
+
+
 def test_no_answer_to_the_count_read_before_a_cycle_ends_in_link_lost():
     """`_CC.wall_columns` is read through the link like `homed` (T-0235): no answer is `link_lost`, nothing moves."""
     twin, m = filed(["a", "b"])

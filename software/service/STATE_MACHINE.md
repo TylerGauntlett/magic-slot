@@ -250,7 +250,7 @@ Specified here but not in the model, because the model runs one command at a tim
 | Stop button | `POST /printer/emergency_stop` (finding T-0015), then exactly the `motion_error` path |
 | A tray opens while a card is on the cup and that tray's pocket is the next one to be touched | Hold above it with the pump on and prompt "close the tray". Never lower into a tray pocket whose switch is open: there is no pile and no floor under the cup. No time limit for the MVP (judgment call in the finding) |
 | A tray opens during a cycle that does not use it | Finish the cycle, then `TRAY_OPEN` |
-| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281; a status read or an endpoint 10 s [assumed], T-0349) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
+| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `HOME` 60 s, because from a far pocket it takes longer than 30 (T-0353); `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281; a status read or an endpoint 10 s [assumed], T-0349) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
 | A status read does not return (`toolhead.homed_axes`, `_CC.touch_z`) | The same timeout and the same path: `LinkError`, `FAULT` (`link_lost`) (T-0156; `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`) |
 | A Pi sensor read raises (vacuum on I2C, a tray switch, the camera) | `SensorError`, `FAULT` (`sensor_failed`) (T-0156). How long the service waits on each before it raises is the real driver's; the model raises at once |
 
@@ -913,7 +913,7 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   query; only a 0 costs a count. `MEASURE_WALL` takes about 18, 49 and 80 s at two, three and four columns, and about
   112 s with a switch that never trips (every window searched, then `HOME`) `[derived from assumed: ICD-03 section 1,
   simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]`, so the service does not count before every job, and
-  its wait for the count's answer is 150 s, not the 30 s of every other command (`motion.timeout_s`, T-0281); a status read or an endpoint has 10 s (T-0349).
+  its wait for the count's answer is 150 s, not the 30 s of the other commands (60 s for `HOME`, T-0353; `motion.timeout_s`, T-0281); a status read or an endpoint has 10 s (T-0349).
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
   as a proposed command, and the twin returns no travel where the firmware will refuse with a name: both end in

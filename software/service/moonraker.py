@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 
 import motion
-from twin import KlipperError
+from twin import KlipperError, MotionError
 
 SOCKET = Path("~/printer_data/comms/moonraker.sock")   # where Moonraker's data folder (install.sh) has it
 END = b"\x03"
@@ -351,10 +351,8 @@ class MoonrakerMotion:
             try:
                 self._ask("emergency_stop", "printer.emergency_stop", limit=left)
                 return
-            except (KlipperGone, motion.LinkError) as err:
-                unsent = isinstance(err, KlipperGone) or isinstance(err.cause, (ConnectionError, FileNotFoundError))
+            except MotionError as err:
+                unsent = isinstance(err, KlipperGone) or isinstance(getattr(err, "cause", None), (ConnectionError, FileNotFoundError))
                 if not unsent or time.monotonic() + STOP_RETRY_S >= until:
-                    if isinstance(err, motion.LinkError):
-                        raise
-                    raise motion.LinkError("emergency_stop", err) from err
+                    raise err if isinstance(err, motion.LinkError) else motion.LinkError("emergency_stop", err)
             time.sleep(STOP_RETRY_S)
