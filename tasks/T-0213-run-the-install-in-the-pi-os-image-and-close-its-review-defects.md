@@ -62,3 +62,9 @@ From T-0294 (merged):
 
 - [ ] A program the install calls that fails (`git`, `apt-get`, `pip`) ends it with that program's status and no `FAIL:` line; `pip` can end with 2, the status that promises nothing was changed. End with status 1 and a `FAIL:` line (an ERR trap), test it, and correct ICD-06 section 5 "How the install ends" in the same pull request.
 - `software/recognition/test_icd06.py` holds ICD-06 section 5 to `install.sh` and `versions.env`: a renamed folder, pin, exit code or reserved name needs the ICD edited too.
+
+## Amended by the reviewer (R-20261223-0506-reviewer, 2026-12-23)
+
+- [ ] From T-0340 (merged): `echo … | grep -q` under `pipefail` in `test-install.sh` can fail when `grep` leaves early (about 25 older lines; section
+      4b avoids it). Change them, or say in the finding why not.
+- `test-install.sh` has a section 4b now (the saved calibration and damaged variables files, about 65 s). T-0348 waits for this task.

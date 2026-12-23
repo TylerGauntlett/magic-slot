@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0139: ICD-05 section 3.6's 0.15 mm mismatch threshold closes index row 10; `test_icd05.py` holds the service to it → see `lanes/sys/findings/T-0139.md`
 - from T-0128: the calibration job must expect `E_BAD_PARAMETER outside the reach` and feed DZ only from touches; the order of touches changes with T-0210 → see `lanes/fw/findings/T-0128.md`
 - from T-0108 (proposed): an empty-station calibration step and a card-data line on the setup screen; the index comes from a release (ICD-06 section 5) → see `lanes/vision/findings/T-0108.md`
 - from T-0116 (proposed): a help link on every screen to the Pi's copy of the manual → see `lanes/docs/findings/T-0116.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0299: after a normal install `~/card-catalog/guide/index.html` exists, so T-0324's help link has pages to serve. → see `lanes/fw/findings/T-0299.md`
 - from T-0313: a service bug that sends `GOTO_POCKET` 7 or 1 now gets `E_UNKNOWN_POCKET` with nothing moved, not "No trigger" at the `TOUCH` and a forced `HOME`. → see `lanes/fw/findings/T-0313.md`
 - from T-0314: with a cover off, `release()` in the twin lays a held card on the pile the cup rests on, and `home()` with the pump on and the cup down on a pile brings the top card up. → see `lanes/sim/findings/T-0314.md`
+- from T-0340: `save_variables` is served as T-0323 assumed. → see `lanes/fw/findings/T-0340.md`

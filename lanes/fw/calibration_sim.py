@@ -166,51 +166,55 @@ def compare(walls: int) -> int:
     return bad
 
 
-class KeepR(S.Job):
-    """The service's job with one change, to price it (T-0293): a part run places its pockets with the wall's stored *r*
-    instead of the median of its own pockets'."""
-
-    def centre(self, pid):
-        self.own_r = getattr(self, "own_r", self.rec.r_eff)
-        self.rec.r_eff = self.prior_r
-        return super().centre(pid)
-
-
 def one_bin(walls: int) -> dict:
     """A bin taken off and put back: the service's job on that bin's six pockets, with the first calibration's record;
-    for every bin of six storage pockets on `walls` walls, and again keeping the wall's *r* (`KeepR`)."""
+    for every bin of six storage pockets on `walls` walls. First with the bin's own *r* always, the rule before T-0323
+    (`KEEP_R_MM` = -1 while that row runs), then with the rule the machine runs: the wall's, unless the bin's own is
+    more than `KEEP_R_MM` from it."""
     out: dict = {}
-    for name, job in (("own r (today)", S.Job), ("the wall's r", KeepR)):
-        touches, minutes, worst, apart, stops = [], [], [], [], 0
-        for seed in range(walls):
-            t = build(sweeps.BASE, 0.030, seed)
-            first = run_job(t, "service")
-            prior = {"r_eff": first.r_eff, "tops": first.tops, "level_dz": first.level_dz}
-            bins: dict = {}
-            for p, q_ in t.pockets.items():
-                bins.setdefault((q_.column, q_.level), []).append(p)
-            for pockets in (b for b in bins.values() if len(b) == 6 and not set(b) & set(t.layout.trays)):
-                t0 = t.clock_s
-                j = job(t, prior)
-                try:
-                    rec = j.run(pockets)
-                except C.CalibrationStopped:
-                    stops += 1
-                    continue
-                e = C.errors(t)
-                worst.append(max(e[p] for p in pockets))
-                apart.append(abs(getattr(j, "own_r", rec.r_eff) - first.r_eff))
-                touches.append(rec.touches)
-                minutes.append((t.clock_s - t0) / 60)
-        n = len(worst)
-        out[name] = {"bins": n, "stops": stops, "touches": sum(touches) / n, "minutes": sum(minutes) / n,
-                     "median": q(worst, 0.5), "p95": q(worst, 0.95), "max": max(worst),
-                     "r_p95": q(apart, 0.95), "r_max": max(apart)}
+    keep = S.KEEP_R_MM
+    try:
+        S.KEEP_R_MM = -1.0
+        out["own r always"] = _one_bin(walls)
+        S.KEEP_R_MM = keep
+        out["wall's r (runs)"] = _one_bin(walls)
+    finally:
+        S.KEEP_R_MM = keep
     for name, r in out.items():
-        print(f"one bin again, {name:<14} {r['bins']} bins ({r['stops']} stopped): {r['touches']:.0f} touches, {r['minutes']:.1f} min; "
+        print(f"one bin again, {name:<15} {r['bins']} bins ({r['stops']} stopped): {r['touches']:.0f} touches, {r['minutes']:.1f} min; "
               f"worst pocket median {r['median']:.3f}, p95 {r['p95']:.3f}, max {r['max']:.3f} mm; "
-              f"the bin's r is off the wall's by p95 {r['r_p95']:.3f}, max {r['r_max']:.3f}")
+              f"the bin's own r is off the wall's by p95 {r['r_p95']:.3f}, max {r['r_max']:.3f}; own r used on {r['own']}")
     return out
+
+
+def _one_bin(walls: int) -> dict:
+    """`one_bin`'s figures under the `S.KEEP_R_MM` now set."""
+    touches, minutes, worst, apart, stops, own = [], [], [], [], 0, 0
+    for seed in range(walls):
+        t = build(sweeps.BASE, 0.030, seed)
+        first = run_job(t, "service")
+        prior = {"r_eff": first.r_eff, "tops": first.tops, "level_dz": first.level_dz}
+        bins: dict = {}
+        for p, q_ in t.pockets.items():
+            bins.setdefault((q_.column, q_.level), []).append(p)
+        for pockets in (b for b in bins.values() if len(b) == 6 and not set(b) & set(t.layout.trays)):
+            t0 = t.clock_s
+            j = S.Job(t, prior)
+            try:
+                rec = j.run(pockets)
+            except C.CalibrationStopped:
+                stops += 1
+                continue
+            e = C.errors(t)
+            worst.append(max(e[p] for p in pockets))
+            apart.append(abs(j.own_r - first.r_eff))
+            own += rec.r_eff != first.r_eff
+            touches.append(rec.touches)
+            minutes.append((t.clock_s - t0) / 60)
+    n = len(worst)
+    return {"bins": n, "stops": stops, "touches": sum(touches) / n, "minutes": sum(minutes) / n,
+            "median": q(worst, 0.5), "p95": q(worst, 0.95), "max": max(worst),
+            "r_p95": q(apart, 0.95), "r_max": max(apart), "own": own}
 
 
 def main(argv=None) -> int:
