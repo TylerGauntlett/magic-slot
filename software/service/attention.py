@@ -55,7 +55,7 @@ def _cover(where: dict) -> dict:
     return {"kind": "back" if where.get("level") == 0 else "lid", "column": where["column"]}
 
 
-def _item(kind: str, key: str, opened_at: str, job_id=None, where: dict | None = None, **detail) -> dict:
+def _item(kind: str, key: str, opened_at: str, detail: dict, job_id=None, where: dict | None = None) -> dict:
     """`key`: a time or a row's number that only this occurrence has."""
     return {"id": f"{kind}-{re.sub(r'[^0-9]', '', key.removesuffix('+00:00'))}", "kind": kind, "opened_at": opened_at,
             **({"job_id": job_id} if job_id else {}), **({"where": where, "cover": _cover(where)} if where else {}),
@@ -80,7 +80,7 @@ def _prompt(m: Machine, db, p: dict) -> dict:
     if p["kind"] == "fault":
         detail = {"cause": p["cause"], "card_held": _card_held(m, db),
                   "sensor": p["sensor"] and SENSORS.get(p["sensor"], "camera")}
-    return _item(p["kind"], p["key"], p["opened_at"], p["job_id"], where, **detail)
+    return _item(p["kind"], p["key"], p["opened_at"], detail, p["job_id"], where)
 
 
 def _missing_columns(db) -> dict | None:
@@ -105,8 +105,8 @@ def _suspects(db, but: int | None) -> list[dict]:
         "SELECT s.pocket_id, s.cause, c.seq, c.ts, c.job_id, (SELECT COUNT(*) FROM placement p WHERE p.pocket_id = s.pocket_id) "
         "FROM pocket_state s JOIN pocket_check_log c ON c.seq = (SELECT MAX(seq) FROM pocket_check_log WHERE pocket_id = s.pocket_id) "
         "WHERE s.state = 'suspect' ORDER BY s.pocket_id").fetchall()
-    return [_item("suspect_pocket", str(seq), since, job_id, address(pocket), cause=cause, cards=cards,
-                  reverify_seconds=cards * REVERIFY_S_PER_CARD)
+    return [_item("suspect_pocket", str(seq), since, {"cause": cause, "cards": cards, "reverify_seconds": cards * REVERIFY_S_PER_CARD},
+                  job_id, address(pocket))
             for pocket, cause, seq, since, job_id, cards in rows if pocket != but]
 
 
@@ -122,12 +122,12 @@ def items(m: Machine, db) -> list[dict]:
     if prompt:
         out.append(_prompt(m, db, prompt))
     if cover:
-        out.append(_item("cover_open", cover["asked_at"], cover["asked_at"], job_id, opened_at=cover["opened_at"]))
+        out.append(_item("cover_open", cover["asked_at"], cover["asked_at"], {"opened_at": cover["opened_at"]}, job_id))
     if tray:
-        out.append(_item("retrieved_tray_not_empty", tray["opened_at"], tray["opened_at"], None,
-                         cards_estimate=tray["cards_estimate"], job_id=tray["job_id"]))
+        out.append(_item("retrieved_tray_not_empty", tray["opened_at"], tray["opened_at"],
+                         {"cards_estimate": tray["cards_estimate"], "job_id": tray["job_id"]}))
     if parked:
-        out.append(_item("add_column", parked, parked, job_id, steps=STEPS))
+        out.append(_item("add_column", parked, parked, {"steps": STEPS}, job_id))
     missing = _missing_columns(db)
     if missing:
         out.append(missing)
