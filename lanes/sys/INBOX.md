@@ -61,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0310: `cad.yml` now also runs when `demo/grow.json` changes, because `test_units.py` reads the parked pose from it → see `lanes/cad/findings/T-0310.md`
 - from T-0322: gate G2's first criterion no longer has an accepted sweep exception; → see `lanes/cad/findings/T-0322.md`
 - from T-0324: ICD-04 gained two error codes, a `stopped_because` value, an object and a path before the freeze; → see `lanes/app/findings/T-0324.md`
+- from T-0336: `cad.yml` and `sim-klipper.yml` gain `lanes/elec/scripts/lift_current.py` in their paths, because `section_check.py` imports it now and the board check asks for it → see `lanes/mech/findings/T-0336.md`
