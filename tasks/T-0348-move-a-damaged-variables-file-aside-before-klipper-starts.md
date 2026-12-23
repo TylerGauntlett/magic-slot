@@ -3,7 +3,7 @@ id: T-0348
 title: Move a damaged variables file aside before Klipper starts, so off and on is the whole repair
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0213, T-0340]

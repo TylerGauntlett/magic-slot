@@ -65,8 +65,8 @@ Created by R-20261214-1504-synth (2026-12-14).
 ## Amendment (R-20261223-0506-reviewer, 2026-12-23)
 
 - [ ] **From T-0340 (#427):** `USER_MANUAL.md` says what to do when the app says the controller stopped and clearing it does not help, after the
-      power went off during a calibration: on the Pi, move `card-catalog-variables.cfg` aside, turn the machine off and on, clear the message
-      if it still shows; no new calibration is needed. Source: ICD-03 section 3 (c). If T-0348 has merged, off and on is enough.
+      power went off during a calibration: "Turn the machine off and on, and clear the message if it still shows. You do not need to calibrate
+      again." Nothing is typed on the Pi (T-0348 merged, #475). Source: ICD-03 section 3 (c).
 
 ## Amendment (R-20261223-0843-reviewer, 2026-12-23)
 
