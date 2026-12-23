@@ -229,7 +229,7 @@ Klipper would refuse is moved to `card-catalog-variables.cfg.damaged` beside it,
 that name is taken: no damaged file is overwritten or deleted. Any other file is left as it is. Klipper then starts with
 nothing stored, and the service, which compares every value with its record before it counts the wall (section 6 b,
 "Restore"), sends its record again. No calibration is needed unless the record is lost too. A check that fails, or hangs
-(it is ended after 30 s `[assumed]`), never keeps Klipper from starting `[measured: CI job @@JOB@@, a simulated board]`.
+(it is ended after 30 s `[assumed]`), never keeps Klipper from starting `[measured: CI job 158920725942, a simulated board]`.
 
 **What the person does:** nothing after a power cut. If the app shows the fault `shutdown` with this message all the same, turn
 the machine off and on, and clear the fault if it still shows. Clearing it alone does not help: `firmware_restart` and `POST
