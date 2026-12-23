@@ -7,6 +7,8 @@ underside of the beam band). It rides the lift.
   plate    4.5 mm, b - 12 to b - 7.5, x 32.5 to 64.2 and y 196.0 to 225.7: the motor hangs under it on four M2.5, the
            front pair socket heads standing on the plate (ISO 4762), the back pair countersunk (ISO 7046); a blind recess
            22.4 x 2.0 from the underside takes the motor's pilot and an 8 mm hole lets the shaft through to the pulley
+           A notch in its inner edge, 1.25 deep over y 213.5 to 218.5, passes the bought lift plate's corner, which stands to
+           x 32.75 and b - 10 (T-0338)
   flange   x 28.0 to 32.5, y 196.0 to 209.5, b - 30 up to the plate's top, against the root block's side face (x 28):
            2 x M2.5 x 10 ISO 7046 countersunk along -x at y 199.5 and 206.0, b - 25.5, into nuts in slots from the root
            block's underside (beam_root.py). The root block is not extended (C6's lap is gone)
@@ -70,6 +72,7 @@ def mount():
     """The printed mount in place, lift frame (mast at x = 0, z from b)."""
     m = B.box(X_FACE, X1, Y0, Y1, Z_FACE, Z_TOP)                                         # plate
     m += B.box(X0, X_FACE, Y0, Y_FL, Z_FL, Z_TOP)                                        # flange
+    m -= B.box(X_FACE - 1.0, S.MOUNT_NOTCH[0], *S.MOUNT_NOTCH[1:], Z_FACE - 0.01, Z_TOP + 0.01)   # round the lift plate's corner
     m -= Pos(*MOT, Z_FACE - 0.01) * Cylinder(REC_D / 2, REC_H + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
     m -= Pos(*MOT, Z_FACE - 0.01) * Cylinder(SHAFT_HOLE / 2, Z_TOP - Z_FACE + 0.02, align=(Align.CENTER, Align.CENTER, Align.MIN))
     for x, y in FACE_HOLES:
@@ -98,6 +101,9 @@ def check(eps=1e-3):
     body, shaft, pulley = at * nema11.body(), at * nema11.shaft(), BR.pulley()
     for name, other in (("root block", blk), ("motor", body), ("shaft", shaft), ("pulley", pulley)):
         assert B._common(m, other) < eps, f"the mount shares volume with the {name}"
+    lift_plate = R.solid(R.LIFT["lift plate"])                      # square corners: the sheet's R3 is not relied on
+    assert B._common(m, lift_plate) < eps and m.distance_to(lift_plate) >= 0.5, "the mount meets the lift plate's corner"
+    out["to_the_lift_plate_mm"] = round(m.distance_to(lift_plate), 2)
     assert B._common(Pos(-0.05, 0, 0) * m, blk) > eps, "the flange does not lie on the root block's side face"
     assert B._common(Pos(0, 0, -0.05) * m, body) > eps, "the motor's face does not meet the plate's underside"
     # the holes over the motor's and the block's

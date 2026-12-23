@@ -91,7 +91,8 @@ BASE_FLOOR = -B.BASE_H + SHELL                               # -67: inside floor
 
 # --- bare numbers inside section_check.py and ADR-0016, repeated here; and what this file adds. All [assumed] --
 TRIP = 1.5            # mm plunger travel when the switch has tripped and the lift has stopped (section_check.py part 3)
-SPACER, PLATE_T = 3.0, 6.0     # mm wheel spacers and gantry plate (section_check.py part 4: "RAIL + 3 + 6")
+SPACER, PLATE_T = 3.0, 6.0     # mm wheel spacers and gantry plate of the CART as still drawn; T-0319 moves it to the bought 3 mm plate, as the
+                               # lift's is (T-0338)
 ROOT_Y0 = D           # beam root clamp and reach belt: from the back of the pockets to the lift plate (ADR-0016 section table)
 NUT_BELOW = 30.0      # mm lift nut seat below the beam band (section_check.py part 6)
 COUPLER_L = 25.0      # mm coupler above the lift motor (section_check.py part 6)
@@ -114,7 +115,11 @@ TM_MOUNT_DEPTH = 8.0   # mm the track motor's mount below the motor's face, plat
 COL_X = [B.PX / 2 + i * B.PX for i in range(NX_BINS * B.NX)]          # nine pocket columns
 CORR_Y = ((D + Y_BACK) / 2 - MOTOR_SQ / 2, (D + Y_BACK) / 2 + MOTOR_SQ / 2)   # a motor centred in the clear corridor: 196.35 to 238.65
 SCREW_X = -(OVERHANG - MOTOR_SQ / 2)                                 # -55.65: lift motor and screw, left of the mast
-PLATE_Y = (MAST_Y - RAIL / 2 - SPACER - PLATE_T, MAST_Y - RAIL / 2 - SPACER)   # 210 to 216: lift plate in front of the mast
+PLATE_Y = (S.LIFT_PLATE_Y0, S.LC_BACK)                               # 214.5 to 217.5: the bought lift plate on the kit's own spacers (ADR-0016
+                                                                     # C7 item 8, T-0318), 1.5 in front of the mast
+LIFT_SIDE = S.KP_SIDE                                                # 65.5: its side
+WHEELS_X = (RAIL / 2, S.KP_COL + S.WHEEL_OD / 2)                     # 10 to 31.8: the lift wheels' outside, axles at x +-19.85
+WHEELS_Z = (S.LC_AXLE[1] - S.WHEEL_OD / 2, S.LC_AXLE[0] + S.WHEEL_OD / 2)     # b - 74.7 to b - 10.8, axles at b - 22.75 and b - 62.75
 B_MIN = FLOOR + CARD_T + HEAD_DROP - TRIP                            # 41.8: lowest lift position, cup on the last card of a bottom pocket
 CART_Z = (TRACK_TOP + SPACER, TRACK_TOP + SPACER + PLATE_T)          # -8 to -2: cart plate over the track rail
 
@@ -199,9 +204,9 @@ FOLLOWER = {
 R11 = (S.mot_xc, S.mot_yc, S.R11_SQ, S.R11_LEN, S.R11_FACE)          # NEMA 11 axis x, y; flange; body; face below b
 PLATE_TOP = -10.0     # mm the lift plate's top below b (Amendment 3, C2: at most b - 2; T-0168 puts it level with the wheels)
 LIFT = {
-    "lift plate":           (-PLATE / 2, PLATE / 2, *PLATE_Y, PLATE_TOP - PLATE, PLATE_TOP),   # the 65 x 65 gantry plate, its top at b - 10
-    "lift wheels, left":    (-RAIL / 2 - WHEEL_REACH, -RAIL / 2, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
-    "lift wheels, right":   (RAIL / 2, RAIL / 2 + WHEEL_REACH, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
+    "lift plate":           (-LIFT_SIDE / 2, LIFT_SIDE / 2, *PLATE_Y, PLATE_TOP - LIFT_SIDE, PLATE_TOP),   # the bought plate, its top at b - 10
+    "lift wheels, left":    (-WHEELS_X[1], -WHEELS_X[0], PLATE_Y[1], MAST_Y + RAIL / 2, *WHEELS_Z),
+    "lift wheels, right":   (*WHEELS_X, PLATE_Y[1], MAST_Y + RAIL / 2, *WHEELS_Z),
     "reach motor":          (R11[0] - R11[2] / 2, R11[0] + R11[2] / 2, R11[1] - R11[2] / 2, R11[1] + R11[2] / 2, R11[4] - R11[3], R11[4]),
     # the reach motor mount (P-029, C7 item 1, parts/reach_motor_mount.py): a plate on the motor's face and a flange down
     # the root block's side face; the root block is not extended
@@ -209,9 +214,17 @@ LIFT = {
     "reach motor mount, flange": (S.MOUNT_LAP[0], S.MOUNT_LAP[1], S.MOUNT_LAP[2], S.MOUNT_LAP[3], S.FLANGE_Z0, S.mount_top),
     "reach pulley":         (R11[0] - S.PULLEY_FLANGE_R, R11[0] + S.PULLEY_FLANGE_R, R11[1] - S.PULLEY_FLANGE_R, R11[1] + S.PULLEY_FLANGE_R,
                              R11[4], 1.0 + S.BELT_W + 1.0),          # shaft, hub and pulley, from the motor's face to b + 8
-    "beam root block":      (-20.0, S.MOUNT_LAP[0], 196.0, PLATE_Y[1], S.FLANGE_Z0, 0.0),   # the root's body below b: behind y 196 (Amendment 3, C2)
-    "lift nut arm":         (SCREW_X - NUT_FLANGE / 2, -PLATE / 2, PLATE_Y[0], sum(CORR_Y) / 2 + NUT_FLANGE / 2, -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
+    # the root block below b (parts/beam_root.py): the body behind y 196 (Amendment 3, C2) back to its seat on the plate, the hook
+    # over the plate's top edge, and the lip down the plate's face (C7 item 8, T-0338)
+    "beam root block":      (-20.0, S.MOUNT_LAP[0], 196.0, PLATE_Y[0], S.FLANGE_Z0, 0.0),
+    "beam root block, hook": (-20.0, 20.0, PLATE_Y[0], S.LC_SADDLE_Y1, PLATE_TOP, 0.0),
+    "beam root block, lip": (S.LC_LIP[0], S.LC_LIP[1], S.LC_LIP[2], PLATE_Y[0], S.LC_LIP[3], PLATE_TOP),
+    # the nut arm keeps its front at y 210 and laps the plate's face from there to y 214.5; how it is fixed is not settled (T-0318)
+    "lift nut arm":         (SCREW_X - NUT_FLANGE / 2, -LIFT_SIDE / 2, S.LIFT_LIP_Y0, sum(CORR_Y) / 2 + NUT_FLANGE / 2, -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
 }
+# Gaps under the passing gap that are known and have an owner: (lift envelope, cart envelope) -> mm as drawn. The checks that hold
+# the 2 mm (cart_bridge.check(), tests/test_reach.py) take exactly these and nothing else, and fail once one is gone.
+OPEN_GAPS = {("lift plate", "cart bridge, foot"): 1.5}   # the bought plate is 0.5 taller than the foot was drawn for: T-0319 lowers it to z -35.7
 # The beam over the pockets and its root (z from b). Both stay inside a level's headroom except in the well: the root
 # clamp starts at the plane of the bins' backs, so it passes 1 mm over the pocket block like the beam does.
 BELT_FRONT = S.TIP[1] - S.off - S.BELT_T / 2                         # 18.12: the reach belt's back round the tip idler (T-0168)
@@ -257,6 +270,30 @@ def card_box(cup_y0, cup_y1, z0, z1, err=0.0):
 
 def solid(bx):
     return B.box(*bx)
+
+
+def lift_plate():
+    """The bought lift plate with its holes, in the lift's frame (z from b): what the root block must meet (T-0338). Outline, 5 rows
+    of 3 holes, the slot across the rail in each outer row and the R3 corners off the sheet section_check.py cites (block "T-0318";
+    that S-024's plate is the same is [assumed], B-002). The three 7.2 mm holes for the eccentrics stand on the tower side. The two
+    M3 are drilled 2.5 and tapped by the builder and are drawn at 2.5; the sheet's 3 mm slots are left out."""
+    x1, zc = LIFT_SIDE / 2, PLATE_TOP - LIFT_SIDE / 2
+    y0, t, r3 = PLATE_Y[0], PLATE_Y[1] - PLATE_Y[0], 3.0
+    across = lambda x, z, d: Pos(x, y0 + t / 2, z) * (Rot(90, 0, 0) * Cylinder(d / 2, t + 0.02))
+    p = B.box(-x1 + r3, x1 - r3, *PLATE_Y, zc - x1, zc + x1) + B.box(-x1, x1, *PLATE_Y, zc - x1 + r3, zc + x1 - r3)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p += Pos(sx * (x1 - r3), y0 + t / 2, zc + sz * (x1 - r3)) * (Rot(90, 0, 0) * Cylinder(r3, t))
+    for row in (-S.KP_ROW, -S.KP_ROW / 2, 0.0, S.KP_ROW / 2, S.KP_ROW):
+        for x in (-S.KP_COL, 0.0, S.KP_COL):
+            ecc = x < 0 and row in (-S.KP_ROW, 0.0, S.KP_ROW)
+            p -= across(x, zc + row, S.KP_ECC if ecc else S.KP_HOLE)
+        if abs(row) == S.KP_ROW:
+            half, w = S.KP_SLOT
+            p -= B.box(-half, half, y0 - 0.01, y0 + t + 0.01, zc + row - w / 2, zc + row + w / 2)
+    for sx in (-1, 1):
+        p -= across(sx * S.LC_M3[0], S.LC_M3[1], 2.5)
+    return p
 
 
 # --- the retriever at one position (for build() and for anyone who wants to draw it) ------------------------------
@@ -385,7 +422,8 @@ def verify():
     assert abs((B_MAX - B_MIN) - P.TRAVEL_Z_MM) < 0.02, "lift travel differs from the twin"
     assert abs((X_LAST - X_WELL) - P.TRAVEL_X_MM) < 1e-6 and abs(X_WELL - (P.WELL_X_MM + COL_X[0])) < 1e-6, "track travel differs from the twin"
     assert abs((HEAD_Y[1] - HEAD_Y[0]) - P.TRAVEL_Y_MM) < 1e-6, "reach travel differs from the twin"
-    assert abs(PLATE_Y[0] - (D + 16.0)) < 1e-6 and abs(S.L - (PLATE_Y[0] + 2.0 - ROW_FRONT)) < 1e-6, "lift plate is not where ADR-0016's section puts it"
+    assert abs(PLATE_Y[0] - S.lift_front) < 0.05 and abs(PLATE_Y[1] - PLATE_Y[0] - S.PLATE_READ_T) < 1e-6, "the lift plate is not where the bought kit's spacers put it (C7 item 8)"
+    assert MAST_Y - RAIL / 2 - PLATE_Y[1] >= 1.0, "the lift plate comes within 1 mm of the column its wheels run on"
     assert abs(b_travel(0) + BAND + P.LID_CLEARANCE_MM - H) < 0.02, "headroom stack differs from the twin"
     out["lift_positions_mm"] = {"lowest": round(B_MIN, 2), "travel_level_0": round(b_travel(0), 2), "highest": round(B_MAX, 2)}
     # ADR-0016 Amendment 2 (T-0126, drawn by T-0147): the mast and the top guide's lever as section_check.py has them
