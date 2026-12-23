@@ -11,13 +11,15 @@ What it adds to the twin's job:
 - **A set of pockets, not only the whole wall** (`run(pockets)`). The service calibrates a new or returned column's
   twelve pockets and the third pocket column of the column before it (ADR-0027 Amendment 1), and the whole wall on
   request. Each bin is fitted from the pockets measured in it this time, by the same rule as the twin's (three or
-  more measured: every one takes the fit; fewer: its own reading). ICD-03 section 6 "One bin again keeps the stored
-  *r*": the cup's effective radius comes from this run's pockets that give both X walls, or from the record when none
-  does.
+  more measured: every one takes the fit; fewer: its own reading).
+- **A part run keeps the wall's *r*** (T-0323): the cup's effective radius is the head's, not the bin's, so a run on some
+  pockets places them with the record's, a median of the whole wall, and leaves the record's as it is. Only when its own
+  pockets' differs from the record's by more than KEEP_R_MM (the cup was changed) does it use its own, which then replaces
+  the record's. A full run always measures it again.
 - **ICD-03 section 6's order** (T-0210): every wall top first, then each level's travel height (`SET_LEVEL_OFFSET`),
   then floors and walls, so a low bin's floor stays inside `CAL_TOUCH`'s bound. The twin's job still sets levels last
   (proposed to sim in finding T-0210).
-- **Trays measured until two readings agree** within 0.5 mm, up to twice more, and take their mean (ICD-03 section 6
+- **Trays measured until two readings agree** within 0.5 mm, up to four readings, and take their mean (ICD-03 section 6
   step 5, T-0210). Trays are never fitted.
 - **No `HOME`, no `MEASURE_WALL`.** The twin's job sends both (T-0216); the service has counted the wall before any
   job may start (`Machine.check_columns` and `calibrate_wall` count first if it is not, or if the firmware lost
@@ -25,7 +27,8 @@ What it adds to the twin's job:
   count is the service's homing helper's, as for every other job (judgment call, C-1017).
 - **A level is never lowered by a partial run.** A partial run sees only some of a level's wall tops; it takes the
   highest of those and of every top in the record, and sends `SET_LEVEL_OFFSET` only to raise the level. A full run
-  sets each level from its own tops.
+  sets each level from its own tops and sends every one, changed or not (T-0323), so it repairs a firmware that lost
+  its saved values whatever the record says.
 - **The level record is written when a level is sent** (`on_level`, ICD-05 3.11; T-0265), not when the job ends, so
   a job that stops after `SET_LEVEL_OFFSET` leaves the service holding what the firmware holds, and a later partial
   run cannot lower it.
@@ -43,6 +46,8 @@ import params as P
 
 CHECK_MM = C.CHECK_MM          # [assumed] ICD-03 section 6 b step 5: 0.5 mm, a pocket off its bin's fit; two tray readings agree
 TRAY_READS = 2 + C.RETRIES     # [assumed] same: a tray is read twice, then up to twice more until two readings agree: 4 in all
+KEEP_R_MM = 0.25               # [derived from assumed] ICD-03 section 6 b: a part run's own r further than this from the record's is
+                               # another cup (T-0323). One bin's r scatters 0.109 mm at p95, 0.172 at most round the wall's (T-0293)
 
 CalibrationStopped = C.CalibrationStopped
 Record = C.Record
@@ -61,6 +66,7 @@ class Job(C.Job):
         self.prior_r = prior.get("r_eff")
         self.prior_tops: dict = dict(prior.get("tops") or {})
         self.prior_dz: dict = dict(prior.get("level_dz") or {})
+        self.own_r: float | None = None        # r from this run's own pockets, whether or not it was used
         self.subset: set[int] | None = None
         self._top_now: set[int] = set()        # pockets whose wall top was touched in step 2 and not yet used
 
@@ -95,8 +101,9 @@ class Job(C.Job):
 
     def levels(self) -> dict:
         """Step 2: each level's travel height from its highest wall top against the drawing. A full run sets each level
-        from this run's tops; a partial run from the highest of this run's and the record's, and never lower than the
-        record (or the drawing's 0 when there is none)."""
+        from this run's tops and sends them all, changed or not (T-0323: the firmware may have lost what the record says
+        it holds); a partial run takes the highest of this run's and the record's, never lower than the record (or the
+        drawing's 0 when there is none), and sends only a change."""
         out = {}
         for level in range(P.BLOCKS_HIGH):
             tops = [z for p, z in self.rec.tops.items() if self.t.pockets[p].level == level]
@@ -107,12 +114,12 @@ class Job(C.Job):
                 continue
             nominal = P.travel_z(level) - P.LIFT_REACH_ABOVE_LEVEL_MM + C.LAND_ABOVE_FLOOR
             dz = round(min(max(max(tops) - nominal, P.LEVEL_DZ_MIN_MM), P.LEVEL_DZ_MAX_MM), 3)
-            before = self.prior_dz.get(level)
-            if self.subset is not None:
-                dz = max(dz, before if before is not None else 0.0)
-            if before is None or abs(dz - before) > 1e-9:
-                if self.subset is None or dz != 0.0 or before is not None:
-                    out[level] = dz
+            if self.subset is None:
+                out[level] = dz
+                continue
+            before = self.prior_dz.get(level, 0.0)              # none recorded: the firmware is at the drawing's
+            if dz - before > 1e-9:
+                out[level] = dz
         return out
 
     # ---- a tray: two readings that agree ------------------------------------------------------------------------------
@@ -160,10 +167,11 @@ class Job(C.Job):
         split = [v for p, v in spans.items() if self.split(p)]
         if whole and split and abs(median(split) - median(whole)) > C.STEP_TAKEN_MM / 2:
             spans = dict(enumerate(whole))                      # T-0216: a joint inside a pocket takes half of it off r
-        if spans:
-            self.rec.r_eff = median(spans.values())
+        self.own_r = median(spans.values()) if spans else None
+        if self.own_r is not None and (self.subset is None or self.prior_r is None or abs(self.own_r - self.prior_r) > KEEP_R_MM):
+            self.rec.r_eff = self.own_r                         # a full run, the first, or a cup that was changed
         elif self.prior_r is not None:
-            self.rec.r_eff = self.prior_r                       # ICD-03 section 6: one bin again keeps the stored r
+            self.rec.r_eff = self.prior_r                       # ICD-03 section 6: a part run keeps the wall's r
         else:
             raise CalibrationStopped(0, "no pocket gave both X walls and no earlier calibration gave the cup's radius")
         trays = set(t.layout.trays)

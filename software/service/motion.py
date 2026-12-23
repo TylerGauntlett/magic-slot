@@ -29,6 +29,10 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
 7. **Whether a cover is off** (ICD-03 section 2 `gcode_button cover_loop`, T-0298): read before every cycle, at start-up
    and at each step of recovery; the changes also arrive as events (`Machine.cover_opened`, `cover_closed`).
 
+8. **What the firmware holds of the calibration** (ICD-03 section 2, Klipper's `save_variables`; T-0323): the twin's
+   `offsets` and `level_dz`, which stand for `p<id>_dx`, `p<id>_dy` and `l<level>_dz`. The service compares them with its
+   own record before every count of the wall, so before anything moves over a pocket after a start or a restart.
+
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
 The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
 would, its `KlipperError` carries Klipper's text, and `last_probe_z` is `_CC.touch_z`.
@@ -117,11 +121,12 @@ class Cancelled(LinkError):
 
 
 # What the service asks Moonraker for (ICD-03 sections 1 and 2): every firmware command (the twin's list, which
-# test_icd.py holds to section 1), the five status reads, `toolhead.homed_axes`, `_CC.touch_z`, `_CC.wall_columns`
-# (T-0235), the cover loop (`gcode_button cover_loop`, the twin's `cover_open`, T-0298) and the firmware state (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
+# test_icd.py holds to section 1), the status reads, `toolhead.homed_axes`, `_CC.touch_z`, `_CC.wall_columns`
+# (T-0235), the cover loop (`gcode_button cover_loop`, the twin's `cover_open`, T-0298), the saved calibration
+# (`save_variables.variables`, the twin's `offsets` and `level_dz`, T-0323) and the firmware state (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
 # `POST /printer/emergency_stop` (T-0184).
 COMMANDS_LINKED = frozenset(COMMANDS)
-READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns", "cover_open"})
+READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns", "cover_open", "offsets", "level_dz"})
 ENDPOINTS_LINKED = frozenset({"firmware_restart", "emergency_stop"})
 # What the service reads from the Pi itself, not through the firmware (ICD-03 section 2, ICD-02 section 3; ICD-06).
 SENSORS = frozenset({"vacuum_ok", "tray_seated", "visible_printing"})
