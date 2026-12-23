@@ -3,13 +3,13 @@ id: T-0361
 title: End "Empty a column" with the retriever parked and holding, and ask the person to take the column off
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0359]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0361.md]
-claimed_by:
+claimed_by: R-20261223-2302-worker-T-0361
 ---
 
 ## Goal
