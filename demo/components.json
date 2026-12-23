@@ -918,7 +918,7 @@
     22,
     15
    ],
-   "size_tag": "[verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22] 22 mm flange; [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22] 15 mm overall; drawn from the model cad/bought/t8_nut.py (ADR-0026). That Pololu 2688, the nut to buy, has this outline is [assumed]: its drawing could not be read (T-0290)",
+   "size_tag": "[assumed] that Pololu 2688, the nut to buy, has the common outline: its drawing could not be read (T-0290). The outline: 22 mm flange [verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22], 15 mm overall [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22]; drawn from the model cad/bought/t8_nut.py (ADR-0026)",
    "position_mm": null,
    "rotation_deg": [
     180,
@@ -946,7 +946,7 @@
      9.5
     ],
     "inside": false,
-    "tag": "[derived: ADR-0016 C8] the flange's underside on the arm's top, 12 mm over the box's bottom; x and y on the screw's axis"
+    "tag": "[assumed] the arm is an envelope until it is drawn; the seat in it is ADR-0016 C8's: the flange's underside on the arm's top, 12 mm over the box's bottom; x and y on the screw's axis"
    },
    "model": "t8_nut"
   },
