@@ -7,6 +7,11 @@ Tier: this ADR is the evidence behind headline decision 1 of `lanes/mech/RECORD.
 released"). The headline itself needs Tyler's approval through the record; part choices, fittings and tuning
 values below are incremental.
 
+Note 2026-12-23 (T-0173): [ADR-0027](ADR-0027-wall-grows-by-columns.md) (2026-12-05) supersedes the **1,806 mm** tube and cable total as the
+length to cut for: a starter is cut for four columns from the first day, so the figure is 216 mm more, **2,022 mm**
+`[derived: ADR-0027 section 4]`, and the one-piece 2.0 m below is 22 mm short of it. 1,806 mm stays the sum for three columns. The
+cup, pump, valve and double-pick decisions are unchanged.
+
 All lookups in this ADR were made on 2026-12-01. Prices are list prices before tax and shipping.
 
 ## Context
@@ -104,10 +109,11 @@ half-turn at 40 mm bend radius (126 mm) [assumed].
 | Lift (Z) | 2 levels × 90 mm = 180 mm travel + 126 mm | 306 mm |
 | Reach (Y) | 200 mm travel + 126 mm | 326 mm |
 | Head: plunger stroke and fitting | allowance [assumed] | 100 mm |
-| **Total, 3 × 2 wall** | | **1,806 mm** |
+| **Total, 3 × 2 wall** *[2026-12-05, ADR-0027: cut for four columns, 2,022 mm]* | | **1,806 mm** |
 | Total with a third level (3 × 3) | + 90 mm | 1,896 mm |
 
-- **Specify 2.0 m of tube, valve to cup, in one piece** (covers the 3 × 3 expansion; no joints in the moving run).
+- *[2026-12-05, ADR-0027: superseded as a length for every wall; four columns need 2,022 mm. One piece still stands.]*
+  **Specify 2.0 m of tube, valve to cup, in one piece** (covers the 3 × 3 expansion; no joints in the moving run).
   Tube: 4 mm OD × 2.5 mm ID polyurethane, the size the LumenPnP runs up its umbilical.
 - Line volume at 2.0 m: 9.8 mL. Even the small P2 pump (2.5 L/min free flow) moves that in about 0.24 s, against
   a 12 s planning figure per card move [assumed, architecture], so line length costs nothing that matters. Real

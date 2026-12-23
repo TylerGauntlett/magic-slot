@@ -1688,3 +1688,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1664** | How many columns at a time (T-0172) | One, checked before the next | Two in one go: the count allows it | One sentence |
 | **C-1665** | Taking a column off (T-0172) | Written out in full, 17 steps | "The same steps backward" in one line | Delete two chapters |
 | **C-1666** | Which column comes off (T-0172) | The right-hand one only | Also a middle one, which the software allows | A few more steps |
+| **C-1667** | Whether the arm64 check can hold up a merge (T-0173) | Yes, must be green: its filters are fixed and it has not failed on `main` in the runs listed | Advisory, as the task allowed | Move one name between two table rows |
+| **C-1668** | How the list is written (T-0173) | Every workflow must be green unless listed as advisory, so a new one counts from its first day | A list of required checks only, which goes stale each time one is added (as it had) | Rewrite one section |
+| **C-1669** | What is advisory (T-0173) | The picture comment, the run lock, SolidCraft and six jobs that read outside pages | Make them count too: a seller's site being down would then block a merge | Move names between rows |
+| **C-1670** | Marks inside the old ADRs (T-0173) | Short dated marks beside the misleading figures in ADR-0002 and ADR-0003, the form ADR-0016 already uses there | Only the note at the top | Delete six marks |

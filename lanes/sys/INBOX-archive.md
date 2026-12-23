@@ -82,3 +82,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0144: the machine is 268 mm deep at the tower (the screen 21 mm proud), 247 at the bins; the architecture says about 18 (fold into T-0200) → see `lanes/cad/findings/T-0144.md`
 - from T-0139 (own lane, review): merged; ADR-0014 decisions 4 and 8 still speak of orders awaiting approval, the PHASES sentence order, row 10's tag and second test (T-0200 amended); rows 17 and 18 stay with T-0200 → see `lanes/sys/findings/T-0139.md`
 - from T-0168: cad allocates the mast cap's and root block's part numbers (T-0202) and will propose the ADR-0012 rows → see `lanes/cad/findings/T-0168.md`
+- from T-0088: index conflict row 4 (the station) can close once T-0208 lands; ARCHITECTURE line 175 stale (T-0200's amendment)
