@@ -116,7 +116,8 @@ def test_a_loose_card_is_answered_and_the_intake_goes_on(running):
     r = ready(running)
     going = start_and_fail(r)
     fault = one(r, "fault")
-    assert fault["detail"] == {"cause": "shutdown", "card_held": False} and fault["choices"] == ["fault_cleared"]
+    assert fault["detail"] == {"cause": "shutdown", "card_held": False, "message": r.status()["fault_message"]}     # T-0349
+    assert fault["choices"] == ["fault_cleared"]
     assert fault["job_id"] == going and "where" not in fault
     closes(r, fault, "fault_cleared")
     item = one(r, "loose_card")

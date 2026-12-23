@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0150 (review): the contract's ten defects and an OpenAPI file are T-0219; (proposed) the app shell against a fake ICD-04 server at 360 × 740 and 360 × 640; (proposed) service work the ICD now names: the `stopped` path (T-0184 amended), the retrieved tray's states, the cover-loop read, full-tray checks, checkout and write-off rows
 - from T-0209: the setup screen's "Check for an update" uses the release URL; "printings" is `printings` in `index.json` (101,510) → see `lanes/vision/findings/T-0209.md`
 - from T-0138: `service.yml` is dispatched by `order point`: keep `workflow_dispatch:`
 - from T-0181: the vision adapter catches `recog.CaptureError` and raises `SensorError("camera")` (ends in `FAULT`, `sensor_failed`); a `reason` starting `recognition failed:` is an ordinary `none`; counting them to spot a broken install is (proposed) → see `lanes/vision/findings/T-0181.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0352: T-0353's motion client must take `emergency_stop` from another thread while a command of the machine's thread waits for its answer, and that command must then fail. → see `lanes/app/findings/T-0352.md`
 - from T-0172: "Empty a column" should end parked and holding, and wait for the wall to change, as "Add a column" does; → see `lanes/docs/findings/T-0172.md`
 - from T-0359: T-0360's `retrieve` needs nothing more for its prompts; → see `lanes/app/findings/T-0359.md`
+- from T-0349: T-0353's client must pass `Machine(pause=time.sleep)` (the default does not wait, so start-up would give up at once), hold every request to `motion.timeout_s`, read Moonraker's refusal while Klipper restarts as `startup`, and serve `state`… → see `lanes/app/findings/T-0349.md`
