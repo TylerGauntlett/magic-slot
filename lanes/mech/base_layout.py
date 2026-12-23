@@ -14,7 +14,7 @@ envelope round it (plugs, wire bends, air), and asserts:
      the decks, their walls, posts and ribs, the joint hardware, the floor wires (lane, jogs, notches), the tray wires,
      the screen's and the camera's flat cables;
   4. the wires' own routes pass what is drawn: the X home pair under the end stop, the jogs past the joint hardware;
-  5. the X home switch against the saddles and the cart;
+  5. the X home switch, its bending stem and the stop post against the base, the cart and what the cart's plate must reach (T-0373);
   6. the Pi reaches the camera and the screen, by `lanes/elec/scripts/pi_reach.py`'s own rule (ICD-02 section 5);
   7. heat (RK-11): the air between each warm part and the nearest PLA, against an [assumed] least gap.
 
@@ -384,28 +384,71 @@ off = abs(SF.PI_SOCKET[2] - R.SOCKET_Z)
 check("screen cable: the same socket in height (mm off)", off, 1.0, off <= 1.0, f"cad z {SF.PI_SOCKET[2]:.0f} is the USB stacks' top, the socket's is {R.SOCKET_Z:.0f}: the cable is drawn {off:.0f} short, inside its slack",
       accept="cad's screen_frame.py PI_SOCKET")
 
-# 5. the X home switch, where cad's groove ends and demo/components.json puts it
-sw = box_of(COMPONENTS["x-home-switch"]["size_mm"], COMPONENTS["x-home-switch"]["position_mm"])
-o, where = deepest({"X home switch": sw}, {**SADDLES, **GROOVE})
-check("X home switch: into a saddle or the groove (mm)", o, 0.0, o == 0.0, where if o else "it stands behind the end saddle")
-off = abs(COMPONENTS["x-home-switch"]["position_mm"][0] - B.XHOME_SWITCH_X)
-check("X home switch: over the end of cad's groove (mm off along the wall)", off, 0.0, off < 1e-9)
-lift_y0 = S.LIFT_MOTOR_Y[0]                         # 196.35
-check("X home switch: in front of the lift motor's sweep (mm)", lift_y0 - sw[3], S.GAP, lift_y0 - sw[3] >= S.GAP)
-wheel_l = S.WHEEL_X + S.WHEEL_OD / 2                # 31.95: a left-hand wheel's outside, from the mast centre
-x_well, x_over = -S.well_from_edge, -S.well_from_edge - S.HOME_OVER                          # -37, -40
-OWNER = "no seat is drawn for this switch; proposed task in finding T-0186"
-check("X home switch: its case clear of the rear wheel, cart in the well (mm)", x_well - wheel_l - sw[1], 0.5, x_well - wheel_l - sw[1] >= 0.5)
-check("X home switch: its case clear of the rear wheel at homing's farthest (mm)", x_over - wheel_l - sw[1], 0.0, x_over - wheel_l - sw[1] >= 0.0,
-      f"mast at x {x_over:.0f}, wheel's outside at {x_over - wheel_l:.2f}, case's end at {sw[1]:.1f}: they meet", accept=OWNER)
-fp = sw[5] - S.SW_TOP + 10.0                        # lever's tip at rest, at its highest: "FP max. 10" [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05, via cad/bought/d2f.py]
-check("X home switch: the cart plate's underside comes down to its lever (mm short)", S.CART_PLATE_Z[0] - fp, 0.0, S.CART_PLATE_Z[0] <= fp,
-      f"lever up, its tip at z {fp:.2f} at most, the plate at {S.CART_PLATE_Z[0]:.1f} passes over it and the wheel meets it end on: nothing presses it", accept=OWNER)
-SW_ROOM = (_end0 + B.SADDLE_L, x_over - S.KP_SIDE / 2, SAD_Y[1] + 2.0, lift_y0 - S.GAP, FLOOR_Z, S.CART_PLATE_Z[1])
-need = (S.SW[1] + S.SW_OP + 1.5 - S.SW_TOP, S.SW_A, 5.8)      # case height and the lever standing at its latest trip; hinge end to tip; thickness
-check("X home switch: room for one laid along y, lever toward the cart (mm to spare)", min(SW_ROOM[3] - SW_ROOM[2] - need[1], SW_ROOM[1] - SW_ROOM[0] - need[0]), 0.0,
-      SW_ROOM[3] - SW_ROOM[2] >= need[1] and SW_ROOM[1] - SW_ROOM[0] >= need[0],
-      f"x {SW_ROOM[0]:.1f} to {SW_ROOM[1]:.2f}, y {SW_ROOM[2]:.0f} to {SW_ROOM[3]:.2f}, from the floor to the plate's top z {SW_ROOM[5]:.1f}: behind the end saddle, over cad's groove; the plate's left edge can press it")
+# 5. the X home switch on its bending stem, and the stop post (section_check.py block "T-0373" sizes them; cad draws them next)
+EN = Cad(ROOT / "cad" / "parts" / "retriever_envelope.py", {"P": P, "B": B, "S": S})      # what rides, as boxes from the mast
+XHC = COMPONENTS["x-home-switch"]
+sx, sy, sz = XHC["size_mm"]
+turned = XHC["rotation_deg"] == [0, 90, 0]          # the model's lever side (+z) toward the cart (+x), its hinge end (-x) up
+sw = box_of((sz, sy, sx) if turned else (sx, sy, sz), XHC["position_mm"])
+M2_NUT, M2_HEAD = 1.6, 2.0                          # mm behind the web and in front of the case [verified: lanes/bom F-008, F-009 (DIN 912, "1.6 mm high")]
+web_x = (S.XH_DATUM_X - S.XH_SLOT - S.HS_HOLE / 2 - 2.0, S.XH_NIB_X)     # 2 mm of web past the slots' far ends
+SEAT = {"X home switch": sw,
+        "X home switch's screws": (sw[0], S.XH_DATUM_X + S.XH_SLOT + 2.0, sw[2] - M2_HEAD, S.XH_WEB_Y[1] + M2_NUT, sw[4], sw[5]),
+        "X home stem's web and nib": (*web_x, *S.XH_WEB_Y, S.XH_NIB_Z[0], sw[5] + 1.0),
+        "X home stem's head": (web_x[0], S.XH_STEM_X + S.XH_LEG_T / 2, S.XH_LEGS_Y[0][0], S.XH_LEGS_Y[1][1], -16.0, S.XH_NIB_Z[0]),
+        **{f"X home stem's leg {i + 1}": (S.XH_STEM_X - S.XH_LEG_T / 2, S.XH_STEM_X + S.XH_LEG_T / 2, *y, FLOOR_Z, -16.0) for i, y in enumerate(S.XH_LEGS_Y)}}
+POST_STEP = (-76.0, -48.0)                          # x, z: under this height the post's face stands back out of the cable loop's room
+POST = {"stop post": (POST_STEP[0] - S.XH_POST_D, S.XH_POST_X, *S.XH_POST_Y, POST_STEP[1], S.CART_PLATE_Z[1] + 0.5),
+        "stop post's foot": (POST_STEP[0] - S.XH_POST_D, POST_STEP[0], *S.XH_POST_Y, FLOOR_Z, POST_STEP[1])}
+want = (S.XH_DATUM_X - S.SW_DATUM, sum(S.XH_CASE_Y) / 2, sum(S.XH_CASE_Z) / 2)
+off = max(abs(a - b) for a, b in zip(want, XHC["position_mm"])) if turned else 99.0
+check("X home switch: demo/components.json against section_check.py's place (mm off)", off, 0.05, off <= 0.05,
+      f"case centre ({want[0]:.2f}, {want[1]:.1f}, {want[2]:.2f}), turned 90 degrees about y: hinge up, lever toward the cart")
+RAIL_BOX = {"track rail": (_end0, 0.0, B.TRACK_Y - S.RAIL / 2, B.TRACK_Y + S.RAIL / 2, SAD_TOP, SAD_TOP + S.RAIL)}
+o, where = deepest({**SEAT, **POST}, {**SADDLES, **RAIL_BOX, **SCREEN_CABLE, **TRAY_WIRES})
+check("X home switch, stem and stop post: into the rail, a saddle or a flat cable (mm)", o, 0.0, o == 0.0, where if o else f"{len(SEAT) + len(POST)} boxes")
+o, where = deepest(POST, {"loop": (LOOP_X0, 0.0, S.LANE_FIX_Y[0], S.LANE_MOVE_Y[1], FLOOR_Z, LOOP_TOP_Z), **GROOVE})
+check("stop post: into the cable loop's room or the groove (mm)", o, 0.0, o == 0.0, where if o else f"its foot stands back to x {POST_STEP[0]:.0f} under z {POST_STEP[1]:.0f}")
+gap_y = (S.XH_LEGS_Y[0][1], S.XH_LEGS_Y[1][0])
+room_g = min(gy - 1.5 - gap_y[0], gap_y[1] - gy - 1.5)
+check("X home groove: runs between the stem's legs, not under one (mm each side)", room_g, 0.3, room_g >= 0.3, f"groove y {gy - 1.5} to {gy + 1.5}, legs' gap y {gap_y[0]} to {gap_y[1]}")
+end_g = B.XHOME_SWITCH_X + 1.5
+check("X home groove: its end from the stem's back, where the wires rise to the lugs (mm)", abs(end_g - SEAT["X home stem's leg 1"][0]), 3.0,
+      abs(end_g - SEAT["X home stem's leg 1"][0]) <= 3.0, f"it ends at x {end_g}: cad's XHOME_SWITCH_X stands")
+# what the cart does to them: at the trip nothing but the plate is near; past it the plate pushes the stem ahead of everything else that rides
+x_well, x_stop = -S.well_from_edge, S.xh_stop_mast                   # -37, -39.75
+edge = EN.CART["cart plate"][0]                                      # -32.75 from the mast
+check("X home switch: the plate's edge drawn by cad where section_check.py has it (mm off)", abs(edge + S.KP_SIDE / 2), 0.0, abs(edge + S.KP_SIDE / 2) < 1e-9)
+
+
+def apart(a, b):
+    return max(max(a[2 * i] - b[2 * i + 1], b[2 * i] - a[2 * i + 1]) for i in range(3))
+
+
+def riding(mast):
+    """Every box on the cart and on the lift (swept from its lowest pick up over the top level) but the plate, the mast at x."""
+    top = S.b_low + 100.0 * EN.NZ
+    for n, c in EN.CART.items():
+        if n != "cart plate":
+            yield n, c[0], (c[0] + mast, c[1] + mast, *c[2:])
+    for n, c in EN.LIFT.items():
+        yield n, c[0], (c[0] + mast, c[1] + mast, c[2], c[3], c[4] + S.b_low, c[5] + top)
+
+
+plate_well = (edge + x_well, x_well - edge, *EN.CART["cart plate"][2:])
+case_gap = apart(sw, plate_well)
+check("X home switch: its case clear of the cart plate at the well (mm)", case_gap, 0.3, case_gap >= 0.3)
+under = sw[4] - S.CART_PLATE_Z[1]
+check("X home switch: its case over the plate's top, so the plate can never push it (mm)", under, S.XH_PLATE_Z_TOL, under >= S.XH_PLATE_Z_TOL)
+near = min((apart(b, r), f"{n} from {k}") for k, b in {**SEAT, **POST}.items() for n, left, r in riding(x_stop)
+           if not (left >= edge and b[1] <= S.XH_NIB_X + 1e-9))      # behind the plate's edge, which is on the nib or the post: it cannot reach them
+check("X home switch, stem and post: anything else that rides, the plate on the post (mm)", near[0], S.GAP, near[0] >= S.GAP,
+      f"nearest: {near[1]}; what lies behind the plate's edge cannot pass it")
+reach = min(S.xh_trip_edge) - (S.XH_POST_X + S.XH_PRINT)
+check("X home switch: the plate's edge reaches the lever before the post (mm)", reach, S.xh_run[S.XH_SPEED], reach >= S.xh_run[S.XH_SPEED],
+      f"it trips at x {min(S.xh_trip_edge):.2f} to {max(S.xh_trip_edge):.2f}, the post's face is at {S.XH_POST_X}; the cart runs on {S.xh_run[S.XH_SPEED]:.2f} at most")
+cover = min(S.XH_A_Z - S.CART_PLATE_Z[0], S.CART_PLATE_Z[1] - S.XH_A_Z)
+check("X home switch: the lever's tip within the plate's thickness (mm)", cover, S.XH_PLATE_Z_TOL, cover >= S.XH_PLATE_Z_TOL, f"tip z {S.XH_A_Z}, plate z {S.CART_PLATE_Z[0]} to {S.CART_PLATE_Z[1]}")
 
 # 6. the Pi reaches the camera and the screen (pi_reach.py's rule; ICD-02 section 5)
 cases = [(k, dz) for k in R.ROUTE_FACTORS for dz in R.DISPLAY_Z]

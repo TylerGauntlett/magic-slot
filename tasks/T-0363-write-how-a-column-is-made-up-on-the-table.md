@@ -34,3 +34,9 @@ A reader turns a bag of prints and bought parts into the pieces chapters 12 and 
 - Pictures (demo)
 
 Created by R-20261223-1042-reviewer (2026-12-23) from review of T-0172 (#446).
+
+## Amendment (R-20261223-1511-reviewer, 2026-12-23)
+
+- [ ] **From T-0345 (#459):** the sensors are soldered in the assembly guide's chapter 10 now, and each strut is screwed on there, before
+      the rail: the manual's lines naming chapters 2, 4 and 11 follow. Step 13.5 lays the lid's sensor in its pocket without glue, while the
+      assembly guide (step 12.7) glues it with one drop: make them agree, or say why an added column differs.
