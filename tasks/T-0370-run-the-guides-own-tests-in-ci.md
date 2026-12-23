@@ -3,13 +3,13 @@ id: T-0370
 title: Run the guides' own tests in CI, and write when a full calibration must be run again
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/guide-pages.yml, release/guide/MANUAL.md, lanes/docs/findings/T-0370.md]
-claimed_by:
+claimed_by: R-20261223-2302-worker-T-0370
 ---
 
 ## Goal
