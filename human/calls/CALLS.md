@@ -1592,3 +1592,5 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1568** | Which M3 × 12 for the tongue (T-0320) | 316 stainless, 50 for $4.49, two used | Black oxide steel, 100 for $6.65 | One line of the order |
 | **C-1569** | The changed screw's ID (T-0320) | Change F-013 in place, since it was never ordered | Drop F-013 and give the socket head a new ID | A text edit |
 | **C-1570** | S-024 while it reads "Unavailable" (T-0320) | Keep the kit in the order and name the plate plus its loose parts as the substitute | Order the plate and loose parts now: about $90 for two sets, before the plain spacers, against $63.98 | Two or three rows |
+| **C-1571** | How the nut's size is tagged on the page (T-0322) | `[assumed]`, with the sellers' pages beside it, because the nut we buy is Pololu's and its drawing is unread | `[verified]`, from two other sellers of the common nut | One word in `demo/components.json` |
+| **C-1572** | How the flange's holes are drawn (T-0322) | 3.0 mm, the M3 thread's nominal size (Pololu's flange is threaded) | 3.5 mm plain holes, as the other sellers' nut has | One constant |
