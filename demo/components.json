@@ -391,13 +391,13 @@
    ],
    "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": [
-    -77.5,
-    186,
-    -20
+    -74.445,
+    181.1,
+    0.25
    ],
    "rotation_deg": [
     0,
-    0,
+    90,
     0
    ],
    "rides": null,
