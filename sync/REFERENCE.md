@@ -31,7 +31,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   normally closed, `^PIN` with no `!` (T-0244). Pin file held to ICD-02 by `check_pins.py`. Driver currents
   `driver_currents.py` (T-0201). **The cover loop (ICD-02 section 6, T-0275): `lanes/elec/scripts/cover_sensor.py`
   reads `bin_shell.py`'s constants and runs in CI's `cad` workflow (`--test`); the lids' sensing magnets sit 3.0 mm
-  from the reed, 3.9 mm deep, and the lift that opens every reed is stated as 14 mm, not 10 `[model, not bench]`;
+  from the reed, 3.9 mm deep, and the lift that opens every reed is stated as 15 mm (T-0283; 14 left out the other magnets) `[model, not bench]`;
   it rests on the actuator's assumed 0.25 T (T-0283). ICD-02 section 7 names cad's constants; `cable_runs.py`
   parses `bin_shell.py` by `ast` and nothing runs it or `pi_reach.py` (T-0283). Report decision 3: solder at the
   bench only, about 64 joints (T-0243).**
@@ -96,14 +96,14 @@ Figures live in the files named here; read the file, do not copy from this page.
   starts `HOME` then `MEASURE_WALL`. A new firmware parameter must be read as `params.X` in its macro.
   **`simulation/e2e/COVERAGE.md` is generated: after merging `main` run `python3 simulation/e2e/coverage.py`.**
   `pytest simulation/klipper`: 59 tests, about 4.5 min locally with a Klipper build.
-- **Twin:** 798 pass. `Twin.wall_columns` is 0 until `measure_wall` and after a restart or a wall change; a bare
+- **Twin:** 447 pass (one layout since T-0130; the old 798 ran each test twice). `Twin.wall_columns` is 0 until `measure_wall` and after a restart or a wall change; a bare
   `Twin` driven past column 5 must `home()` then `measure_wall()`. `SET_POCKET_OFFSET` and `CAL_TOUCH` answer as
   the firmware does before a count (T-0264). `GOTO_POCKET` answers in `_GOTO`'s order and the `ruled` test uses the firmware's threshold (T-0279); the firmware still moves to the station's positions 7 and 1 by pocket (T-0313) and `goto_station` ignores the stored offset (T-0314). Calibration pins in `simulation/twin/test_calibration.py` (0.706,
   1.021; station touch pair 0.085 / 0.090 `[computed from assumed]`); a twin change that shifts the random stream
   can trip a pin (move the pair). `SWEEPS` moved to `simulation/twin/sweeps.py`. `test_icd.py` reads ICD-01 and
   ICD-03: change document and twin together. `ENCLOSURE_ENDCAP_MM` 50 is behind the drawn 82 (sim, proposed, after
   mech).
-- **BOM register: 91 rows** (T-0236: S-081). A new bought row needs `order: O-003`, a `SPARES` entry in
+- **BOM register: 102 rows** (T-0236: S-081; T-0285, T-0320, T-0337: F-017 to F-027, S-082, F-013 retired; S-021 is Pololu 2688). A new bought row needs `order: O-003`, a `SPARES` entry in
   `build_bom.py` and a drawn part or an exclusion in `demo/components.json`, **and a line in
   `lanes/bom/price_urls.txt`**; then `python3 lanes/bom/build_bom.py` regenerates the order page (`--check` in the
   `bom` workflow fails on drift). O-003: 88 lines, 31 sellers, $1,306.95 needed, $141.70 optional, $1,454.51 all
@@ -125,4 +125,10 @@ Figures live in the files named here; read the file, do not copy from this page.
 - **The lock (ADR-0028):** a STALE lock holds nothing; `lock-sweep.yml` relabels it `orphaned` every 30 min;
   `pick` offers `resume=#N`; runs checkpoint, keep a Resume block and park at 90 min (a reviewer also after
   `park_after_merges` merges); a task orphaned twice is split. `pick` refuses at the review cap (`meta/limits.json`).
-
+- **Settled by the 48 merges of 2026-12-22 and 23 (detail in each lane's newest RECORD status note):** ADR-0016 Amendment 3 **C7 items 7 to 9**
+  (assembly order; the bought plate 3 mm on its own spacers, wheels at x ±20; the bridge on a stem and one M5, nothing drilled) and **C8** (plain nut
+  Pololu 2688; its arm one print with the root block, T-0357); the lift's first stall limit is 60 N (T-0344). ADR-0027 **Amendment 3** (the order a
+  column goes on, `demo/grow.json`) and **Amendment 4** (`bin_frame` P-031 + `bin_strut` P-033). `lanes/mech/section_check.py` holds C7, C8, the
+  hinge sweep, the top rail and the wall-end switch to cad's files: a rename in cad fails it by name. `collide.py` `ACCEPTED` is empty; `collide` has
+  15 min and two workers. Service: `serve.py`, `jobs.py`, `station.py`, `card_data.py`; tables `service_job`, `service_tray_look`; state `COVER`.
+  Checks that must be green: `meta/PROTOCOL.md` (T-0173), `sim pi parity` and `sim e2e` included. Workflow `elec cables` holds ICD-02 to the scripts.
