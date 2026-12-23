@@ -19,10 +19,10 @@ HOLES_D = 16.0                      # mm  four holes on this circle             
 HOLE = 3.0                          # mm  M3 threads, drawn at their nominal size [verified: PAGE, 2026-12-22]
 BORE = 8.0                          # mm  T8, 8 mm lead                          [verified: PAGE, 2026-12-22]
 COLOUR = (0.80, 0.65, 0.30, 1.0)   # brass
-EVIDENCE = (f"T8 x 8 mm lead, not spring loaded, M3 threads in four flange holes, 12 g [verified: {PAGE}, 2026-12-22]; flange "
-            f"{FLANGE_D:g} x {FLANGE_T:g} mm, barrel {BARREL_D:g} mm, {BARREL_L:g} mm from the flange, holes on {HOLES_D:g} mm [verified: "
-            f"{OUTLINE}, 2026-12-22]; {LENGTH:g} mm overall [verified: {OVERALL}, 2026-12-22]; that Pololu's nut has this outline is "
-            "[assumed]: its drawing could not be read")
+EVIDENCE = (f"T8 x 8 mm lead, not spring loaded, M3 threads in four flange holes, 12 g [verified: {PAGE}, 2026-12-22]; "
+            f"flange {FLANGE_D:g} x {FLANGE_T:g} mm, barrel {BARREL_D:g} mm, {BARREL_L:g} mm from the flange, holes on {HOLES_D:g} mm "
+            f"[verified: {OUTLINE}, 2026-12-22]; {LENGTH:g} mm overall [verified: {OVERALL}, 2026-12-22]; that Pololu's nut "
+            "has this outline is [assumed]: its drawing could not be read")
 ENVELOPE = (FLANGE_D, FLANGE_D, LENGTH)
 
 

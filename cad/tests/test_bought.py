@@ -201,12 +201,12 @@ def _sections(solid, zs):
 
 def test_the_lift_nut_sits_flange_on_the_arms_top_and_barrel_down_in_it():
     """ADR-0016 Amendment 3 C8 (T-0322): the model as demo/components.json turns and places it, in the arm's own box.
-    Turned the wrong way up it would stand 11.5 mm over the arm, which is the way the old nut met the tower."""
+    Not turned over, the same place would sink the flange into the arm."""
     import json
     from build123d import Pos, Rot
     from bought import t8_nut
     import retriever_envelope as R
-    comp = next(c for c in json.loads((ROOT / "demo/components.json").read_text())["components"] if c["id"] == "lift-nut")
+    comp = next(c for c in json.loads((CAD.parent / "demo/components.json").read_text())["components"] if c["id"] == "lift-nut")
     assert tuple(comp["size_mm"]) == t8_nut.ENVELOPE and comp["cad"]["at"] == [0, 0, 0]
     n = Pos(0, 0, comp["cad"]["offset_mm"][2]) * Rot(*comp["rotation_deg"]) * t8_nut.build()     # z from the arm's underside
     bb = n.bounding_box()
