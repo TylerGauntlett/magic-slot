@@ -1589,3 +1589,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1565** | What stall the lift plate must take (T-0318) | The set current, 59 N at the cup | The full current, 139 N: a thicker plate, a stiffer beam and a new root | A bought plate and the whole reach redesigned |
 | **C-1566** | Whose drawing of the plate (T-0318) | Another seller's sheet, until ours is in hand | Keep ±22.5 `[assumed]` until B-002 | Constants in one block |
 | **C-1567** | Gap between the lift motor's shelf and the plate's edge (T-0318) | Accept 1.75 mm | Trim the shelf 0.25 mm for the full 2.0 | One constant in the bridge |
+| **C-1568** | Which M3 × 12 for the tongue (T-0320) | 316 stainless, 50 for $4.49, two used | Black oxide steel, 100 for $6.65 | One line of the order |
+| **C-1569** | The changed screw's ID (T-0320) | Change F-013 in place, since it was never ordered | Drop F-013 and give the socket head a new ID | A text edit |
+| **C-1570** | S-024 while it reads "Unavailable" (T-0320) | Keep the kit in the order and name the plate plus its loose parts as the substitute | Order the plate and loose parts now: about $90 for two sets, before the plain spacers, against $63.98 | Two or three rows |

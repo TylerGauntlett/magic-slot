@@ -59,3 +59,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0102 and T-0143: relink drawn parts to S-044 to S-054 (T-0134's amendment), S-043 and S-056 (T-0145's amendment)
 - from T-0088 (proposed): move the light strips to x 6.1 / 65.9 and clear the `replaced_by` notes, after T-0208 → see `lanes/elec/findings/T-0088.md`
 - from T-0116 (proposed, two tasks): render the guide pictures to spec (1200 × 900 PNG, at most 250 KB, no words); build the guide pages with print CSS in the `demo` workflow → see `lanes/docs/findings/T-0116.md`
+- from T-0115 (proposed): the first render list is 13 pictures → see `lanes/docs/findings/T-0115.md`
