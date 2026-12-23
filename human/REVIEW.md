@@ -347,6 +347,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes | Leave it unchecked | Four lines |
 | **C-1530** | The 800 mm rail's rows (T-0297) | Kept as the record | Remove them | One edit |
 | **C-1531** to **C-1678** | Calls of 20-odd tasks from T-0298 on, each named with its call | See `CALLS.md` | | |
+| **C-1679** | Gate G2 after 48 merges (synthesizer) (synthesizer) | Not ticked: ICD-03 and ICD-06 are marked ready, ICD-01, -02, -04 and -05 are not; the twin still lacks E_REACH_LIMIT and the one-commit run is not repeated | Tick it on the green end-to-end run alone | None: it is ticked the run the criteria hold |
+| **C-1680** | The motors let go after ten minutes where ADR-0027 says they hold (synthesizer) (synthesizer) | A task for fw (T-0369) that picks the cheapest remedy and amends the ADR's sentence | A draft ADR now | None |
+| **C-1681** | What Tyler is told about printing for B-006 and B-003 (synthesizer) (synthesizer) | Print both B-006 bases now from one build after T-0311; B-003 has nine files; do not print P-028 or P-030 | Leave the bench lines until the lift side is drawn | None: one paragraph of the review page |
+| **C-1682** | Two tasks numbered T-0365 (synthesizer) (synthesizer) | New tasks start at T-0367; #452's second T-0365 takes T-0366 at review | Renumber the merged cad task | One file name |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).

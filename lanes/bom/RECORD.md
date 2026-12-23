@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261223-1241-synthesizer, 2026-12-23).** Merged: T-0285, T-0320, T-0337. **The register holds every fastener of ADR-0016 C7 (the cart bridge, the lift plate, the mount, the stop) and the plain lift nut of C8:** eleven new fastener rows (F-017 to F-027), F-013 retired and not reused, S-021 is Pololu 2688 ($9.95, was $6.95), an M3 tap if Tyler has none (S-082). 102 rows; needed lines $1,340.71, everything $1,498.97; the seller count is unchanged (31). A test holds the PLA line to cad's manifest (about 3 kg at the assumed fill; the old "under 5.6 kg" was wrong). No Zoro page states stock. No headline changed. Ready: T-0214, T-0284 (the cover wire, the tape, the reed clip in the add-on's printed list), T-0350 (thread locker, the PETG volume). Next free: F-028, S-083.
+
 > **Status note (T-0337, 2026-12-23).** **The lift plate's and the cart bridge's last fasteners are in the register:** M4 × 10 and M4
 > nut (F-024, F-025), M5 × 20 and M5 nut (F-026, F-027), and an M3 tap if you have none (S-082). F-013 (M3 × 12) is gone. Register
 > 102 rows; O-003 99 lines, 31 sellers, $1,498.97 (was $1,479.44); machine $1,285.68 for 87 rows; bench subset and add-on kit
