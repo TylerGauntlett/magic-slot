@@ -3,7 +3,7 @@ id: T-0320
 title: Bring the cart bridge's screws and washers in the register to C7 as corrected
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0286]
