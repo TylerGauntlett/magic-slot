@@ -280,6 +280,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1683** | What the check does with the X home switch and the screen cable's end, which it finds wrong but may not fix (T-0186) | Prints KNOWN and passes; the row turns to ok when the drawing changes | Fail, which stops every cad pull request until another lane acts | Delete the `accept=` argument on three rows |
+| **C-1684** | The floor budget row (limit 517 cm², could not fail) (T-0186) | Printed as a figure (261 cm²; ADR-0027 budgeted 270); the overlap checks decide | A tighter limit, which would be a number with no source | One line |
+| **C-1685** | Tray wires' way down (T-0186) | Tower base's right wall, over the side port, down between pin and port | Down the outer wall and along the lane with the X home pair (longer) | None; wires only |
+| **C-1686** | Room at the control board's far end (T-0186) | 6 mm in front of y 68; 2.5 mm beside the deck's post, which cad drew there | Move the deck's third post | Reprint base 2 and its deck |
+| **C-1687** | Room behind the stop button's knockout (T-0186) | 30 mm deep, 18 mm across | None kept until a button is chosen | None |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

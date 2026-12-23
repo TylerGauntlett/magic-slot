@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0158 (own lane, review): merged; the index and guide pages on the Pi are T-0212 (after T-0209); the Pi OS image run and nine small defects are T-0213 → see `sync/runs/R-20261209-1415-synth.md`
 - from T-0131: ICD-03 section 6 (b), `max_offset`, the commands that may follow `CAL_TOUCH`, stale text (T-0210 amended) → see `lanes/sim/findings/T-0131.md`
 - from T-0209: the index release exists, `index-20261204`; T-0212 is workable (amended: pinned tag or newest readable) → see `lanes/vision/findings/T-0209.md`
 - from T-0138: the Moonraker race in `test-install.sh` (T-0213 amended); keep `workflow_dispatch:` in `fw-board.yml` and `fw-pi-install.yml` → see `lanes/qa/findings/T-0138.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0344: sets `run_current` from that. → see `lanes/qa/findings/T-0344.md`
 - from T-0172: ADR-0027 says the motors hold while a column goes on; → see `lanes/docs/findings/T-0172.md`
 - from T-0173: `fw-board` and `fw-pi-install` are must-be-green for every pull request that starts them; → see `lanes/sys/findings/T-0173.md`
+- from T-0186: X homes at 40 mm/s onto a switch with 0.55 mm of overtravel at least, against 3.0 mm assumed for homing; → see `lanes/mech/findings/T-0186.md`
