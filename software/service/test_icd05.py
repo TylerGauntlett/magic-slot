@@ -143,3 +143,11 @@ def test_the_mismatch_threshold_is_the_one_icd05_section_3_6_states():
     assert stated, "ICD-05 section 3.6 no longer states the mismatch threshold in the expected words"
     assert float(stated.group(1)) == pickplace.MISMATCH_MM
     assert "TH-H1" in section
+
+
+def test_a_trays_seat_error_is_the_one_icd05_section_3_8_states():
+    """TH-Y3 (lanes/qa/thresholds.md) and the touches' scatter; under two cards, or two left on a tray would pass (T-0339)."""
+    section = ICD_TEXT[ICD_TEXT.index("### 3.8 Pocket heights"):ICD_TEXT.index("### 3.9")]
+    stated = re.search(r"within \*\*(\d+\.\d+) mm\*\*", section)
+    assert stated, "ICD-05 section 3.8 no longer states how far a tray's first touch may be off in the expected words"
+    assert float(stated.group(1)) == pickplace.SEAT_MM < 2 * pickplace.T and "TH-Y3" in section

@@ -35,3 +35,8 @@ and the install run fails. The installed pair is not lost and a re-run repairs i
 - "Check for an update", which will take the same lock.
 
 Created by R-20261223-0219-reviewer (2026-12-23) from T-0324's review (#418).
+
+## Amendment (R-20261223-0609-reviewer, 2026-12-23)
+
+- [ ] From T-0341 (#429): the lock is **not** `~/card-catalog/service.lock`: the service holds that one for as long as it runs. The service's start is now
+      `software/service/serve.py`, which loads the index on the machine's thread; the wait for the lock belongs there.

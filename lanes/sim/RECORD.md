@@ -94,7 +94,7 @@ software written against the simulation is written against the contract, not aga
 
 | Piece | The question it answers | Tool | State today |
 | --- | --- | --- | --- |
-| Machine twin | Given these commands and this fault, where is every card, and what would the sensors read? | Our own Python model, standard library only (`simulation/twin/`) | **Built.** The enclosed machine: 29 storage pockets, photo station, three trays, lift well, power loss [measured: this session, `python3 -m pytest simulation/twin`: 83 tests, 80 pass, 2 fail, 1 expected failure] |
+| Machine twin | Given these commands and this fault, where is every card, and what would the sensors read? | Our own Python model, standard library only (`simulation/twin/`) | **Built.** One layout, the enclosed machine (the open wall of ADR-0003 is deleted, T-0130): 29 storage pockets, photo station, three trays, lift well, power loss [measured: this session, `python3 -m pytest simulation/twin`: 83 tests, 80 pass, 2 fail, 1 expected failure] |
 | Motion firmware | Does the real firmware accept the machine file and every command, and do the commands keep the head out of the walls? | The real Klipper v0.14.0 in its file-to-file "batch" mode, plus our small geometry model of the commands (`simulation/klipper/`) | **Built.** Thirteen commands; 4,188 controller commands for one of each [measured: CI job 145172076331, finding T-0072]; 12 model checks pass [measured: this session, `python3 simulation/klipper/test_macros.py`] |
 | Geometry | Do the printed parts fit the printer, fit each other, and clear the moving retriever? | build123d in the `cad` check. Owned by lane `cad`; this lane only supplies the pocket positions it reads | **Built by cad** (T-0067, T-0068): 584 pairs of retriever part and wall checked at every pocket. This lane's own sweep task (T-0044) is now mostly a duplicate; see judgment calls |
 | Camera | What picture does the software get, including bad ones? | Rendered card images with tilt, blur, glare and exposure errors, behind the same call the real camera uses | **Not built** (T-0042). Until then the twin's camera reads every card correctly. Lane `vision` separately scores recognition on 2,800 real card scans in CI |
@@ -165,7 +165,7 @@ The suite, and how much of it exists:
 | --- | --- | --- |
 | `sim twin` | The twin behaves as specified and its geometry, command names and error names equal ICD-01 and ICD-03, read from those documents' own text | Exists. **Would fail on `main` today** (below) |
 | `sim-klipper` | Real Klipper accepts the machine file and all commands; the commands obey the motion rules; travel limits equal the twin's | Exists, green [measured: run 47399313871, 2026-12-04] |
-| `service` | The Pi software's pick-and-place logic against the twin; its model and ICD-05 agree | Exists, green on the open-wall layout; moves to the enclosed machine in T-0092 |
+| `service` | The Pi software's pick-and-place logic against the twin; its model and ICD-05 agree | Exists, green on the enclosed machine (T-0092), the twin's only layout (T-0130) |
 | `cad` | Parts build, fit the printer, assemble without overlap, clear the retriever | Exists, green (lane `cad`) |
 | `demo` | The walk-through replays only what the twin did | Exists, green (lane `demo`) |
 | `vision real` | Recognition scores on real card scans | Exists, green (lane `vision`) |
@@ -226,7 +226,7 @@ removes `[assumed]` from the twin. Evidence: `meta/PHASES.md` (G2 and G3 exit cr
 | With height checked at source and destination and doubt spreading, no wrong pocket is left unmarked | 20 runs of 300 cards in and 15 out, at touch noise 0 to 0.08 mm [measured: this session, `soak.py`]; rates missed 2 %, double 1 %, jam 0.5 % are invented round numbers `[assumed]` |
 | Real Klipper loads the machine file and runs all thirteen commands; 14 wrong commands are each refused by name | [measured: CI job 145172076331, finding T-0072] |
 | No order of commands and no power cut breaks the motion rules, on our geometry model | 12 checks [measured: this session]; it is our model of the commands, not Klipper, and geometry, not physics |
-| The Pi software's state machine keeps the catalog right against the twin | 60 tests [measured: this session], open-wall layout only |
+| The Pi software's state machine keeps the catalog right against the twin | 60 tests [measured: this session], run then on a layout since deleted (T-0130); the service's tests have run on the enclosed machine since T-0092 |
 | The demo shows nothing the twin did not do | `python3 demo/build.py --check`: 195 frames, catalog matches machine [measured: this session] |
 | The firmware check takes 23 s from a clean runner | [measured: CI job 142998143760, finding T-0040] |
 

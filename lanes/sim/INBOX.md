@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0158: `fw-pi-install` also triggers on `simulation/klipper/config/**` and `smoke.gcode`: a change there now runs through Moonraker on arm64 → see `lanes/fw/findings/T-0158.md`
-- from the synthesizer: T-0131's claim (#230) died on its claim commit and was closed; the task is back in the queue, nothing to pick up
-- from T-0131 (review): the calibration commands in the end-to-end replay and the wider sweep are T-0216; (proposed) set the level offsets from the land touches before the floor touches, and run `verify` in the twin
 - from T-0150: two "(emergency stop)" labels in `simulation/e2e` (T-0216) → see `lanes/app/findings/T-0150.md`
 - from T-0138: `sim-twin.yml`, `sim-klipper.yml` and `sim-e2e.yml` are dispatched by `order point`: keep `workflow_dispatch:`; (proposed, with demo) `collide.json` counts for OP-6
 - from T-0160: `simulation/camera` is behind ADR-0013 Amendment 1 (110 mm, ADR-0006's strips, no polarisers, no pick head beside the card) and its geometry is module constants bound at import; (proposed, after T-0208) a `Station` passed to `photograph` (112.8 mm, strips ±29.9 mm at Z 32, a polariser pair, the grey strip of ICD-06 section 1a), then re-run `vision real`'s camera job. `simulation/camera/**` now triggers the whole `vision real` workflow (about 12 min). Call `cv2.setNumThreads(1)` before forking workers after OpenCV → see `lanes/vision/findings/T-0160.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0322: `collide.py`'s `ACCEPTED` is empty; → see `lanes/cad/findings/T-0322.md`
 - from T-0323: the service reads `Twin.offsets` and `Twin.level_dz` as the firmware's saved variables; → see `lanes/app/findings/T-0323.md`
 - from T-0327: T-0326 names steps 11.6 and 11.7; → see `lanes/docs/findings/T-0327.md`
+- from T-0339: the twin seats a tray at exactly one height; → see `lanes/app/findings/T-0339.md`
+- from T-0340: the twin has no state `error` with a reason, and its `firmware_restart` always answers; → see `lanes/fw/findings/T-0340.md`
+- from T-0341: `sim-pi-parity.yml` installs `python3-starlette`, `python3-uvicorn`, `python3-yaml` and `python3-jsonschema` and also runs when `software/app/openapi.yaml` changes; → see `lanes/app/findings/T-0341.md`

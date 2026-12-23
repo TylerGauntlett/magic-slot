@@ -50,6 +50,12 @@ A touch is sorted into one of five classes. `t` is one card, 0.305 mm [verified:
 | `mismatch` | anything else, **on two touches in a row** | The pocket holds more or fewer cards than expected; the difference is rounded to whole cards |
 | `unknown` | no expectation exists (the feed pile after its tray was opened) | Nothing to compare with |
 
+**The first touch of the retrieved or reject tray after it was put back** is its baseline (ICD-05 section 3.8, T-0339): up
+to 0.55 mm off the expected height is `match`, for a card set down only once an empty-cup touch of the source has shown
+that it lost just the one card. That touch belongs to the cycle, before its transaction, so it has no row in section 4
+(`test_a_tray_put_back_higher_or_lower_is_not_doubted`,
+`test_two_cards_at_once_on_a_tray_just_put_back_are_told_from_its_seat_at_the_source`).
+
 **Expected height** is the pocket's last touch, adjusted by one card for each move the service itself made there
 since. It is never count × 0.305 mm, except for a pocket that has never been touched (T-0041, rule a). When the
 cup carries a card, one card is added.
@@ -175,7 +181,7 @@ journal says it is in the air.
 | `STATION` | `motion_error` | `RECOVER` | `LIGHTS`, the vacuum read or the camera raised (T-0156; the camera's own failure is a `SensorError`) | Section 7; the lights are switched off first if they can be | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault` |
 | `STATION` | `vacuum_lost` | `LOOSE` | No vacuum at the station | Section 5, loose card | `test_a_card_dropped_on_the_way_to_the_photo_is_noticed_at_the_station` |
 | `TO_DST` | `placed` | `IDLE` | Vacuum still present above the destination; touch is `match` | `RELEASE`; `LIFT`; write the cycle's transaction (section 3) | `test_retrieve_digs_delivers_and_restores` |
-| `TO_DST` | `placed_mismatch` | `IDLE` | Touch is `mismatch` | `RELEASE`; `LIFT`; mark the destination suspect (`height_mismatch`); if it read high, mark the source too (not the feed tray) and lower the source's stored height by the extra cards; write the transaction. Then the job applies section 5 | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
+| `TO_DST` | `placed_mismatch` | `IDLE` | Touch is `mismatch` | `RELEASE`; `LIFT`; mark the destination suspect (`height_mismatch`); if it read high, mark the source too (not the feed tray, and not a source just touched and found right: a tray's first touch, section 1) and lower the source's stored height by the extra cards; write the transaction. Then the job applies section 5 | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `TO_DST` | `vacuum_lost` | `LOOSE` | No vacuum above the destination, before lowering | Section 5, loose card | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
 | `TO_DST` | `touch_mouth_card_lost` | `JAMMED` | `mouth`, and the vacuum is gone: the pocket mouth stripped the card off | `RELEASE`; `LIFT`; mark the destination suspect (`jam`); journal `jammed`. **Nothing is logged**; job gets `jam` | `test_jam_waits_for_a_person_then_logs_the_move` |
 | `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
@@ -587,7 +593,7 @@ holds cards. The extra re-verifies read about 0.15 more cards `none` a run, each
   rule here can fix that: it is the measurement. `lanes/qa/thresholds.md` TH-H2 fails a head above 0.050 mm and
   passes 0.030 to 0.050 only if every touch is a three-sample touch (`TOUCH SAMPLES=3`) and the firmware accepts such a
   touch at that noise, which it does only after T-0137 (TH-H2 as restated by T-0113). The service sends no `SAMPLES` yet.
-- The 0.05 mm row moved from the open-wall run (T-0059: 4.00 suspect, 0.35 wrong, 0.00 suspect after) for two
+- The 0.05 mm row moved from the run on the layout before T-0092 (T-0059: 4.00 suspect, 0.35 wrong, 0.00 suspect after) for two
   reasons: the threshold is now TH-H1's 0.15 mm instead of half a card, 0.1525 mm (with the old figure the same
   enclosed run gives 3.80, 0.50 and 0.00), and the twin's random stream differs on another layout. The 0.25
   suspect after is the soak's own limit: in 2 of 20 runs its re-verify loop found no two empty, trusted pockets left.
@@ -852,7 +858,9 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   0.15 mm of the land beside it less the drawn 37.8 mm, so a card left in a new bin is found by the bare-floor touch,
   not mistaken for the floor (`test_a_card_left_in_a_new_bin_is_not_taken_for_its_floor`). Otherwise an earlier floor
   stays as it was unless the land moved more than 0.15 mm, and with none the floor is taken from the land: ICD-05
-  3.11 states the one rule (`test_the_floor_a_calibration_keeps_is_the_rule_icd05_states`, T-0265).
+  3.11 states the one rule (`test_the_floor_a_calibration_keeps_is_the_rule_icd05_states`, T-0265). The trays' floors are
+  kept by the same rule at their own drawn depth, 36.0 mm (T-0339,
+  `test_a_trays_floor_is_kept_by_the_calibration_and_survives_a_restart`).
 - **The firmware's saved calibration is compared with the record before every count** (T-0323, ICD-03 section 6 b
   "Restore", `Machine._restore_calibration`): what the firmware has lost or holds differently is sent again, before a job
   moves over a pocket
@@ -964,6 +972,8 @@ read, set down on the retrieved tray. Then `recog.calibrate` and the store.
   ICD-06's `settings` have no key for it (proposed to `vision`, finding T-0295).
 
 ## 14. Card data (T-0324)
+
+`serve.py` starts all this in order (T-0341): the catalog, the card data, the station, the machine, the guide.
 
 A card is read against the recognition index the firmware install puts in `~/card-catalog/index/` (ICD-06 section 5).
 `card_data.py` reads it: `CardData.load()` at service start settles a swap that was cut off, checks the pair, and gives

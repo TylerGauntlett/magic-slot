@@ -1,6 +1,6 @@
 # ICD-06: Vision — picture in, identification out; capture geometry and lighting
 
-Status: Draft (T-0023, 2026-12-04; frozen at G2). **Draft, ready to freeze** (T-0208, 2026-12-10; kept by T-0237 and T-0258, 2026-12-13, and by T-0282 and T-0294, 2026-12-22): sections 1 and 1a carry the station ADR-0013 Amendment 1 decided, its lights and its tolerances; section 1a's way of finding the card is in `recog` and its calibration record is held to the code by a test; sections 2 to 4 agree with the code (T-0181, T-0237); section 5's paths, pins, exit codes and re-run rule are the firmware install's as built and a test holds them to it (T-0258, T-0256, T-0294). **The service's half of section 5 is a contract nobody has built yet**: no service code reads the index or the guide pages ("What the service must do") · Owner lane: `vision` · Consumer lanes: `app`, `fw`, `docs`, `elec`, `mech`, `cad`, `qa`
+Status: Draft (T-0023, 2026-12-04; frozen at G2). **Draft, ready to freeze** (T-0208, 2026-12-10; kept by T-0237 and T-0258, 2026-12-13, and by T-0282 and T-0294, 2026-12-22): sections 1 and 1a carry the station ADR-0013 Amendment 1 decided, its lights and its tolerances; section 1a's way of finding the card is in `recog` and its calibration record is held to the code by a test; sections 2 to 4 agree with the code (T-0181, T-0237); section 5's paths, pins, exit codes and re-run rule are the firmware install's as built and a test holds them to it (T-0258, T-0256, T-0294). **The service's half of section 5 is built but for "Check for an update"** (T-0324, T-0341; "What the service must do"); it runs on the simulated machine, and on a Pi once the motion client and the camera adapter exist · Owner lane: `vision` · Consumer lanes: `app`, `fw`, `docs`, `elec`, `mech`, `cad`, `qa`
 
 Drafted by `sys` from ADR-0006, ADR-0013 and findings T-0016, T-0017 and T-0058. No real photograph has been taken:
 B-001 does that. `vision` owns this file from here on.
@@ -264,17 +264,20 @@ status: `git` ends the run with 128 [measured: `git clone` of a missing reposito
 
 #### What the service must do
 
-The first four duties are built (T-0324, `software/service/card_data.py`; its tests, `test_card_data.py`, run the
+The first four duties are built and a program runs them (T-0324, `software/service/card_data.py`; its tests, `test_card_data.py`, run the
 install's own `finish_swap()` on the same leftovers and compare). The fifth is proposed (findings T-0258, T-0294 and
-T-0324), and the paths and rules here are what it builds to. Two things are still missing on a Pi: the program that
-starts the service and its HTTP server, which will call these functions, do not exist yet (`app`, proposed).
+T-0324), and the paths and rules here are what it builds to. `software/service/serve.py` (T-0341) starts the service,
+which loads the index before the machine moves and serves the guide pages and `/status` over HTTP; CI runs it on the
+machine twin and the simulated camera `[measured: software/service/test_serve.py]`. **On a Pi it is still refused**: the
+motion client, the pocket table's file, the Pi's inputs and the camera adapter are not written
+(`hardware.MISSING_ON_A_PI`; ADR-0008), nor are the service's install script and its systemd unit (`app`, proposed).
 
 | Duty | Rule | State |
 | --- | --- | --- |
 | Read the index | At start, first settle a swap that was cut off, by the rule in "How a pair is swapped in". Then `index/index.npz` and `index/index.json`, opened by path. The manifest's `sha256` must be that `index.npz`'s, and its `format` and `hash_version` ones `recog` reads. If not, or with no index, **the service starts without recognition** and says there is no card data; it does not fail to start | Built: `card_data.CardData.load` (the swap: `card_data.settle`); the machine refuses to read cards without it, `pickplace.Machine._cannot_read`, ICD-04 `no_card_data` |
 | Say which release is installed | ICD-04 `/status` `version.index` is the tag worked out from `bulk_file` ("Which release is installed" above), read from the file each time the index is loaded, not remembered: a re-run of the install may have changed it. Empty with no index. The setup screen shows it with the date and `printings` | Built: `card_data.CardData.load` works it out (`release_tag`), kept as `CardData.tag`; the date and `printings` are `CardData.status`, ICD-04 `card_data` |
-| Fetch nothing at its own install | The service's install assumes the firmware install ran first and downloads neither the index nor the guide pages | Built: `card_data.CardData.load` and `card_data.Guide` read the folders and nothing else, and a test refuses an import that could reach a network. The service's own install script is not written yet (`app`, proposed) and must keep to this |
-| Serve the guide pages | `guide/`, for the help link. With no `guide/index.html`, say the pages are not installed | Built: `card_data.Guide.page`, ICD-04 `GET /guide/{path}` and `guide_not_installed`; the route waits for the HTTP server |
+| Fetch nothing at its own install | The service's install assumes the firmware install ran first and downloads neither the index nor the guide pages | Built: `card_data.CardData.load` and `card_data.Guide` read the folders and nothing else, and a test refuses an import that could reach a network. The service's own install script is not written yet (`app`, proposed) and must keep to this; its HTTP library comes from Debian's packages (`software/service/requirements.txt`) |
+| Serve the guide pages | `guide/`, for the help link. With no `guide/index.html`, say the pages are not installed | Built: `card_data.Guide.page`, ICD-04 `GET /guide/{path}` and `guide_not_installed`, answered by `software/service/api.py` |
 | "Check for an update" | **Only when the user asks**, from the setup screen ("Card data: date, printings. Check for an update"); never in the background in the MVP. Look for an `index-*` release dated later than the installed one whose `format` and `hash_version` it reads. Download both files to a folder of the service's own under `~/card-catalog/`, **named none of the install's names above**, and check `sha256`, `format` and `hash_version`. Then, between two cards and never during an identification, swap the pair in **exactly as "How a pair is swapped in" says, with the same three `.index.*` names**, so that either program can finish what the other left, and `index/previous/` holds the pair replaced. What `.index.ready` holds is text: the install prints it at the end of its line when it finishes the swap. Keep the published `index.json` unchanged: its `bulk_updated_at` is what makes a re-run of the install keep the update. No catalog record is rewritten: a filed card keeps its Scryfall `id` | Not built: `app`, proposed. That Scryfall ids do not change across bulk files is [assumed] |
 
 ## Verification
@@ -352,3 +355,5 @@ starts the service and its HTTP server, which will call these functions, do not 
   path, pin name or field was renamed. Still ready to freeze.
 - 2026-12-22, T-0324 (`app`): section 5's first four duties of the service are built (`software/service/card_data.py`);
   their State cells name the functions. No rule changed.
+- 2026-12-23, T-0341 (`app`): the service has a program and an HTTP server (`software/service/serve.py`, `api.py`), so the
+  first four duties run, in CI on the simulated machine; what a Pi still lacks is named. No rule changed.

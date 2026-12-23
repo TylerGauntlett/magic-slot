@@ -1,0 +1,39 @@
+---
+id: T-0353
+title: Write the motion client that drives the real firmware through Moonraker, tested against Klipper's simulated board
+lane: app
+phase: F1
+status: todo
+priority: 1
+model: opus
+depends_on: [T-0341, T-0349]
+needs: none
+outputs: [software/service/, docs/interfaces/ICD-03-motion.md, .github/workflows/, lanes/app/findings/T-0353.md]
+claimed_by:
+---
+
+## Goal
+
+`serve.py --hardware pi` is refused first of all because nothing in the repo talks to Moonraker. When this is done the service's own code homes, counts and
+touches through a real Moonraker and a real Klipper with a simulated board, in CI.
+
+## Context
+
+- `software/service/hardware.py` (`MISSING_ON_A_PI`, and what a request thread may read while a command runs); `software/service/motion.py` (`Link`)
+- ADR-0008 sections 2 and 3, `MoonrakerMotion`; ICD-03 sections 1 to 3; `lanes/fw/findings/T-0340.md` (Moonraker beside a simulated board in CI)
+
+## Acceptance criteria
+
+- [ ] `MoonrakerMotion` has every command and status read of ICD-03 that `motion.Link` uses, and raises `MotionError` and `LinkError` as ADR-0008 says.
+- [ ] A CI job runs it against the installed Moonraker and Klipper's simulated board: home, count or its refusal, a move, a firmware error, an
+      emergency stop during a command, Moonraker restarted, no answer. What the simulated board cannot show is listed.
+- [ ] The reads a request makes answer from another thread while a command runs, within a stated time.
+- [ ] The pocket table comes from one file that the twin reads too, or the finding splits that off as its own task and says what is used until then.
+- [ ] The line leaves `MISSING_ON_A_PI`; the program still refuses `pi`, naming what remains.
+- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- The Pi's own inputs (tray line, vacuum: ICD-02) and the camera adapter. A real board or Pi.
+
+Created by R-20261223-0609-reviewer (2026-12-23) from review of T-0341 (#429).

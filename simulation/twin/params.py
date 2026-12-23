@@ -40,19 +40,14 @@ CUP_LIP_RADIUS_MM = 5.2        # [verified: cad/parts/pick_head.py CUP_LIP_D 10.
 WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (half a pitch) + 37 (well centre left of the first bin)
 REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the head homes 10 mm behind the rear-row centre
 
-# --- reserved pockets (ICD-05 section 3.2: one input, one output, one reject, two scratch) ---------
-# The open wall of ADR-0003, before ADR-0015. No longer the default (T-0092): see DEFAULT_LAYOUT further down.
-DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 13: "scratch", 14: "scratch"}  # [assumed] which ids (the bottom rear row's first five,
-                               # numbered by column since T-0177: the same five places as before); counts from ICD-05
-
-
 # --- enclosed bin modules (ADR-0015, Tyler 2026-12-04) ---------------------------------------------
 # Each block is a closed "tissue box" bin; track and retriever run inside a service corridor at the back of the
 # bins. Feed, retrieved and reject piles sit on front trays (addendum 2). This is ENCLOSED_LAYOUT below (T-0063).
 ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 inside, 247 outside as drawn with the 3 mm front face (cad, T-0067) <= 250 (A1)
 ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply; ADR-0016 puts the track (X rail, cart) in it
-ENCLOSED_ROLES = {10: "input", 11: "output", 12: "reject", 8: "scratch", 9: "scratch"}  # [assumed] top level, under the lid. Ids by column
+ENCLOSED_ROLES = {10: "input", 11: "output", 12: "reject", 8: "scratch", 9: "scratch"}  # [assumed] top level, under the lid. How many of
+                               # each: ICD-05 section 3.2 (one input, one output, one reject, two scratch). Ids by column
                                # (ICD-01 section 2, T-0177): all in column 0, so the same at 2, 3 and 4 columns. ICD-01 section 3 now puts the
                                # scratch pockets at 2 and 8, one per level: that move is T-0196, not made here
 STATION_POCKETS = (7, 1)       # [assumed] ADR-0013 in this layout: open floor behind the feed (7), camera bay below (1)
@@ -147,13 +142,9 @@ class Layout:
     trays: tuple = ()           # pockets whose pile sits on a pull-out front tray
 
 
-OPEN_WALL_LAYOUT = Layout("open-wall", DEFAULT_ROLES)                                    # ADR-0003: 31 storage pockets, no station, no trays
-ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets
-
-# What `Twin()` and `default_pockets()` build when told nothing: the enclosed machine, the one the project builds (T-0092).
-# Nothing in this folder, demo/ or cad/ depends on it: each names its layout, and conftest.py runs this folder's tests
-# under both values (T-0091). The open wall stays only until a sim clean-up deletes it (finding T-0091).
-DEFAULT_LAYOUT = ENCLOSED_LAYOUT
+ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets.
+# The one machine there is (T-0130): what `Twin()` and `default_pockets()` build when told nothing. A `Twin` refuses a
+# layout with no station; the only others in the repo move the scratch pockets about (times.py, software/planner_sim).
 
 
 # --- wall width and numbering (ADR-0027, T-0163) -------------------------------------------------------------------------
