@@ -88,8 +88,9 @@ class HomeFailed(MotionError):
 
 # How long the service waits for a command's answer before calling it no answer (`LinkError`, T-0149). One figure for
 # every command [assumed 30 s, STATE_MACHINE.md section 4], except two. `HOME` runs at the homing speeds from wherever the
-# machine stands: HOME_LINE
-# (`moonraker_live/live.py`, T-0353), so 30 s would have called a machine that was homing `link_lost`. The count: `MEASURE_WALL` takes about 18, 49 and 80 s
+# machine stands: 46.4 s from the far end of a four-column wall [measured: CI job JOBID, real Klipper, a simulated board;
+# T-0353], and over 30 s from the far pocket of any wall, which is where a probe error leaves it. 60 s allows that with a
+# quarter to spare. The count: `MEASURE_WALL` takes about 18, 49 and 80 s
 # at two, three and four columns and about 112 s with a switch that never trips (every window searched, then `HOME`)
 # [derived from assumed: simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]. 150 s allows the longest with
 # more than a quarter to spare (T-0281; `test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin`).

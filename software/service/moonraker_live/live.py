@@ -322,7 +322,7 @@ def test_the_service_s_machine_starts_counts_and_touches(rig, machine):
     assert machine._probe(LOW.pocket_id) == pytest.approx(0.0, abs=0.05)
 
 
-@pytest.mark.parametrize("after", [0.0, 0.05, 0.5, 1.0, 1.5, 2.0, 2.5])
+@pytest.mark.parametrize("after", [0.0, 0.5, 1.0, 1.5, 2.0, 4.0])
 def test_stop_now_while_the_firmware_restarts_ends_in_stopped_and_nothing_moves(rig, link, after):
     """T-0359: there may be no Klipper to stop."""
     m = Recorder(client(rig))
@@ -331,22 +331,28 @@ def test_stop_now_while_the_firmware_restarts_ends_in_stopped_and_nothing_moves(
         machine.stop()
         assert (machine.state, machine.fault) == ("FAULT", "stopped")
         steps = rig.board.steps
-        clearing = Running(machine.fault_cleared)
-        assert until(lambda: "firmware_restart" in m.sent, 5, 0.005)
-        time.sleep(after)
-        before = rig.klipper_says().get("state", "no Klipper")
-        t0 = time.monotonic()
-        err = machine.stop_now()                                 # the request's thread
-        took = time.monotonic() - t0
-        clearing.join(60)
-        machine.settle_stop(err)
-        note(f"{after:.2f} s after the restart was asked for: Klipper was {before!r}, the stop took {took:.2f} s, err {err}")
-        assert clearing.err is None and err is None
+        found = {}
+
+        def press() -> None:                                     # the request's thread; this one is the machine's
+            assert until(lambda: "firmware_restart" in m.sent, 5, 0.005)
+            time.sleep(after)
+            found["klipper"] = rig.klipper_says().get("state", "no Klipper")
+            t0 = time.monotonic()
+            found["err"] = machine.stop_now()
+            found["took"] = time.monotonic() - t0
+        pressed = Running(press)
+        machine.fault_cleared()
+        assert pressed.join(15).err is None
+        machine.settle_stop(found["err"])
+        note(f"{after:.2f} s after the restart was asked for: Klipper was {found['klipper']!r}, the stop took {found['took']:.2f} s")
+        assert found["err"] is None
         assert (machine.state, machine.fault) == ("FAULT", "stopped")
         assert not rig.moving(3.0)
         moved = rig.board.steps - steps
-        assert moved == 0 or before == "ready", f"{moved} steps"  # ready: recovery's HOME may have begun, and was cut
+        assert moved == 0 or found["klipper"] == "ready", f"{moved} steps"  # ready: recovery's HOME may have begun, and was cut
         assert m.state in ("shutdown", "error")
+        machine.fault_cleared()                                  # and the person's next answer brings it back
+        assert machine.state == "IDLE", (machine.fault, machine.fault_message)
     finally:
         m.close()
 

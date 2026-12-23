@@ -56,9 +56,11 @@ class Rig:
         self.port, self.mcu = self.folder / "board", self.folder / "mcu"
         self.log = self.folder / "logs" / "klippy.log"
         self.variables = self.folder / "config" / "card-catalog-variables.cfg"
+        # `command` is what Klipper chooses for this board and for the real one (USB, no baud rate) once it has read who they are.
+        # Before that it would pull the port's DTR line, which a real USB port has and this pseudo-terminal has not.
         (self.folder / "config" / "printer.cfg").write_text(
             f"[include {CONFIG}/mcu-linux.cfg]\n[include {CONFIG}/machine.cfg]\n"
-            f"[mcu]\nserial: {self.port}\n[save_variables]\nfilename: {self.variables}\n")
+            f"[mcu]\nserial: {self.port}\nrestart_method: command\n[save_variables]\nfilename: {self.variables}\n")
         installed = os.environ.get("MOONRAKER_CONF")
         text = Path(installed).read_text() if installed else "[server]\nhost: 127.0.0.1\nport: 7125\nklippy_uds_address: x\n"
         text = re.sub(r"(?m)^port:.*", "port: 7126", re.sub(r"(?m)^klippy_uds_address:.*", f"klippy_uds_address: {self.klippy}", text))
