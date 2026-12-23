@@ -3,7 +3,7 @@ id: T-0346
 title: End intake by trying to pick the last card, not by the feed tray's floor alone
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0339]
