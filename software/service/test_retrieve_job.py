@@ -3,18 +3,23 @@
 As in `test_jobs.py`: through a socket, on the twin. The cards are put into its pockets and into the catalog as filing would have
 (`shelve`), so most tests need no card data, as a retrieval does not (T-0324). At the end the catalog is held to what the twin
 really has (`agrees`)."""
+import random
 import threading
+import time
 from collections import Counter
 
 import pytest
 
 import api
 import catalog
+import catalog_file
 import jobs
+import params as P
 import retrieval
 from test_attention import agrees, answer, at, closes, one
 from test_jobs import Held, ask, ended, job, refused, start, waiting
 from test_serve import running, storage  # noqa: F401  (`running` is a fixture)
+from twin import Twin
 
 SET = {"Lightning Bolt": ("bolt", "M10", "146"), "Shock": ("shock", "M19", "156"), "Lim-Dûl's Vault": ("vault", "ALL", "107"),
        "Fire // Ice": ("fire", "APC", "128"), "Forest": ("forest", "UNF", "239")}
@@ -251,6 +256,43 @@ def test_with_card_data_a_misspelt_line_is_refused_and_a_card_nobody_owns_is_not
     assert estimate(r, decklist="1 Shock")["cards"] == 1
 
 
+def test_a_list_waits_for_what_was_taken_from_the_tray(running):
+    """What lies on the tray counts towards a list, so a retrieval is not planned while that is being asked, or not looked at yet."""
+    r = idle(running)
+    shelve(r, pockets(r)[0], "Shock", "Lightning Bolt", "Shock")
+    ended(r, start(r, kind="retrieve", wanted=want("Shock", count=2)))
+    pile = r.hw.motion.pockets[r.thread.machine.output].stack
+    top = pile[-1]
+    take(r, 1)
+    item = one(r, "retrieved_tray_not_empty")
+    refused(r, "needs_attention", kind="retrieve", wanted=want("Shock"))
+    ended(r, start(r, kind="check_columns"))                      # another job goes on beside the question
+    pile.append(top)
+    closes(r, item, "put_back")
+    r.do(lambda m: (m._owe_look(), refused_in_place(m)))
+
+    def owed():                                                   # not through the machine's thread: it looks when nobody calls
+        with catalog_file.reading(r.service.catalog_path) as db:
+            return db.execute("SELECT COUNT(*) FROM service_tray_look").fetchone()[0]
+    r.until(lambda s: s["state"] == "idle" and not owed())
+    assert ended(r, start(r, kind="retrieve", wanted=want("Lightning Bolt")))["done"] == 1
+
+
+def refused_in_place(m):
+    why = jobs.refusal(m, m.db, {"kind": "retrieve", "wanted": want("Shock")}, True)
+    assert why.code == "busy" and why.detail == {"job": None}
+
+
+def test_a_doubted_retrieved_tray_ends_the_job_with_nothing_dug(running):
+    r = idle(running)
+    shelve(r, pockets(r)[0], "Shock", "x1")
+    r.do(lambda m: m._mark(m.output, "height_mismatch"))
+    assert estimate(r, wanted=want("Shock")).items() >= {"cards": 1, "moves": 0}.items()
+    got = ended(r, start(r, kind="retrieve", wanted=want("Shock")))
+    assert (got["stopped_because"], outcomes(got)) == ("unavailable", {"unavailable": 1}) and moves(r, got["job_id"]) == []
+    assert "The retrieved tray may not hold what the catalog says" in got["message"]
+
+
 # ---- a full wall, doubles ----------------------------------------------------------------------------------------------------------
 
 def test_with_a_wanted_card_in_every_pocket_the_first_dig_waits_in_scratch(running):
@@ -433,12 +475,57 @@ def test_a_lost_card_is_replaced_by_another_copy(running):
     agrees(r)
 
 
+def test_a_catalog_from_before_this_task_gets_the_column(running, tmp_path):
+    r = idle(running)
+    r.close()
+    db = catalog_file.open_catalog(tmp_path / catalog_file.NAME, [])
+    db.execute("ALTER TABLE service_job DROP COLUMN detail")
+    db.execute("INSERT INTO service_job (seq, job_id, kind, request, state, started_at, ended_at) VALUES (1, 'job-1', 'intake', '{}', 'finished', 't', 't')")
+    db.commit()
+    db.close()
+    r = restarted(r, running, tmp_path)
+    shelve(r, pockets(r)[0], "Shock")
+    assert job(r, "job-1")["results"] == [] and ended(r, start(r, kind="retrieve", wanted=want("Shock")))["done"] == 1
+
+
 # ---- the planner, without a machine ----------------------------------------------------------------------------------------------------
 
 def test_a_pocket_is_where_the_twin_has_it():
-    from twin import Twin
-    import params as P
     for columns in (2, 3, 4):
         for p in Twin(wall=P.Wall(columns)).pockets.values():
             x, y, _ = p.xyz
             assert retrieval.position(p.pocket_id) == (x, y, p.level)
+
+
+def test_a_deck_from_a_full_wall(tmp_path, capsys):
+    """100 cards out of 2,465, as finding T-0062 plans them: every wanted card out, none lost, the pockets kept for returns not
+    used, and the plan is made while a person waits."""
+    db = catalog_file.open_catalog(tmp_path / "catalog.db", Twin().pockets.values())
+    rng = random.Random(3)
+    storage = [p for (p,) in db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' ORDER BY pocket_id")]
+    names = [f"n{rng.randrange(1200)}" for _ in range(2465)]
+    db.executemany("INSERT INTO printing VALUES (?, ?, ?, 'x', '', '1', '', '', '')", [(n, f"name:{n}", n) for n in sorted(set(names))])
+    db.executemany("INSERT INTO card VALUES (?, 't')", [(i,) for i in range(len(names))])
+    db.executemany("INSERT INTO placement VALUES (?, ?, ?)", [(i, storage[i % 27], i // 27) for i in range(len(names))])
+    db.executemany("INSERT INTO ident_log (ts, card_id, scryfall_id, source) VALUES ('t', ?, ?, 'vision')", list(enumerate(names)))
+    db.commit()
+    deck = want(*rng.sample(sorted(set(names)), 100))
+    began = time.perf_counter()
+    told = retrieval.estimate(db, deck, 31)
+    planned = time.perf_counter() - began
+    began = time.perf_counter()
+    kept, bring = retrieval.begin(db, deck)
+    at = retrieval.Standing(db, deck, kept)
+    stood = time.perf_counter() - began
+    pic, left, seen = at.pic, set(at.bring), Counter()
+    while (move := retrieval.next_move(pic, left)) is not None:
+        seen[move.reason] += 1
+        assert move.dst not in storage[-jobs.KEEP_FOR_RETURNS:]
+        pic.apply(move)
+        left -= set(pic.stacks[pic.output][-1:])
+    assert (told["cards"], told["moves"]) == (bring, sum(seen.values())) == (100, told["moves"]) and seen["deliver"] == 100 and not left
+    assert set(pic.stacks[pic.output]) == at.bring and len(pic.where) == 2465 and not any(pic.stacks[p] for p in pic.scratch)
+    assert told["moves"] < 1500 and 1 < told["seconds"] / 3600 < 6 and seen["restore"] < 120
+    with capsys.disabled():
+        print(f"\n[timing, this computer, not a Pi] a 100-card deck from 2465 cards: {told['moves']} moves, {told['seconds'] / 3600:.1f} h; "
+              f"estimate {planned * 1000:.0f} ms, one step's plan {stood * 500:.0f} ms")

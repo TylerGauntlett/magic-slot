@@ -227,7 +227,11 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
         _, cards, _, room = m.emptying(request["column"], db)
         if room < cards:
             return Refused("wall_full", "The column's cards do not fit in the other columns.")
-    elif kind == "retrieve":
+    elif kind == "retrieve":                                     # what lies on that tray counts towards the list, so it must be known
+        if m.tray_item is not None or m.tray_checking is not None:
+            return Refused("needs_attention", "Say first what was taken from the retrieved tray.")
+        if db.execute("SELECT 1 FROM service_tray_look").fetchone():
+            return Refused("busy", "The machine is about to look at the retrieved tray.", job=None)
         detail, bring = retrieval.begin(db, request["wanted"])
         if len(detail["before"]) + bring > db.execute("SELECT capacity FROM pocket WHERE pocket_id = ?", (m.output,)).fetchone()[0]:
             return Refused("retrieved_tray_full", "The retrieved tray cannot hold these cards with what lies on it. Empty it, or "
