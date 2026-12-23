@@ -87,3 +87,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0119: PROTOCOL step 5 now names `build_bom.py --changes` (done by the synthesizer this run)
 - from T-0115 (proposed): bring B-001 and B-002, or what a builder needs of them, inside `release/` for the cold read
 - from T-0116 (proposed): `release/MANIFEST.md` rows for the built pages and pictures
+- from T-0108 (proposed): close index conflict 8 after T-0208
