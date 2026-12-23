@@ -41,6 +41,8 @@ MISMATCH_MM = 0.15             # [assumed: lanes/qa/thresholds.md TH-H1] a heigh
 SEAT_MM = 0.55                 # how far a tray's first touch after it was put back may be off: TH-Y3's 0.5 mm [assumed:
                                # lanes/qa/thresholds.md] and 0.05 for the touches' own scatter; two cards are 0.61.
                                # ICD-05 section 3.8 states the same number; test_icd05.py holds the two equal
+FEED_EMPTY = ("The feed tray looks empty. If a card is still lying on it, the machine could not pick it up: "
+              "straighten it or feed it later, and start again.")
 
 
 def in_mouth_mm(tray: bool = False) -> float:
@@ -198,11 +200,12 @@ class Stop(Exception):
     `cover_open` (the cover loop: in `IDLE`, or a prompt's own state, the request is refused until it closes, ICD-04's `409
     cover_open`; in `COVER` the job is paused until a person answers, `cover_answered`; section 12, T-0298).
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
-    a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card."""
+    a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card.
+    `message`: words for the person when the kind alone claims too much (`FEED_EMPTY`, T-0346; ICD-04 2d)."""
 
-    def __init__(self, kind: str, pocket: int | None = None):
+    def __init__(self, kind: str, pocket: int | None = None, message: str | None = None):
         super().__init__(f"{kind}" + (f" at pocket {pocket}" if pocket is not None else ""))
-        self.kind, self.pocket = kind, pocket
+        self.kind, self.pocket, self.message = kind, pocket, message
 
 
 def now() -> str:
@@ -1232,14 +1235,16 @@ class Machine:
             return None
         self._go("IDLE", "empty_pictured")
         pictures: list = []
+        taken = 0                                                 # pictures of a card that was really there (T-0346)
         try:
             while len(pictures) < self.station.cards:             # a cycle that recovery finished gave no picture: another card
                 self._cycle("transfer", self.input, self.output, reason="calibrate_camera", job_id=job_id,
                             snap=lambda: pictures.append(self.station.capture()))
+                taken = len(pictures)
         except Stop as stop:
             if stop.kind != "input_empty":
                 raise
-            self.calibration_error = (f"The feed tray ran out after {len(pictures)} of {self.station.cards} cards: put "
+            self.calibration_error = (f"The feed tray ran out after {taken} of {self.station.cards} cards: put "
                                       f"{self.station.cards} or more on it and start again")
             return None
         try:
@@ -1419,7 +1424,9 @@ class Machine:
                 self._clear_journal()
                 self._go("IDLE", "touch_mouth")
                 raise Stop("jam_at_source", src)
-            if found == "floor" and src == self.input:
+            if found == "floor" and src == self.input and h0 >= -SEAT_MM:
+                found = "match"                                   # the tray may sit low with a card on it: only a grip tells (T-0346)
+            if found == "floor" and src == self.input:            # lower than any seat: the bay's floor, no tray (T-0104)
                 t.lift()
                 self._clear_journal()
                 self._go("IDLE", "touch_floor_input")
@@ -1462,10 +1469,14 @@ class Machine:
                 self._go("TO_SRC", "no_vacuum_retry")
         else:
             self._clear_journal()
+            if src == self.input and h0 <= SEAT_MM:               # as low as an empty tray may read: this is how intake ends
+                self._go("IDLE", "no_vacuum_input")
+                raise Stop("input_empty", src, FEED_EMPTY)
             if src != self.input:
                 self._mark(src, "pick_failed", ctx["job_id"])
             self._go("IDLE", "no_vacuum_final")
             raise Stop("missed", src)
+        ctx["src_h0"] = h0
         self._set_height(src, h0 - T)
         self._journal(phase="carrying")
         self._go("CARRY", "vacuum_ok")
@@ -1486,6 +1497,7 @@ class Machine:
         self._go("STATION", "at_station")
         self.hook("at_station")
         if not self.twin.vacuum_ok():
+            self._nothing_picked(ctx)
             return self._loose(ctx, "vacuum_lost")
         answer = self._lit(read)
         if self.cover_event or self._cover_reads_open():          # daylight on the card: not believed. `COVER`, then the
@@ -1544,6 +1556,7 @@ class Machine:
                 continue
             self.hook("over_dst")
             if not t.vacuum_ok():
+                self._nothing_picked(ctx)
                 return self._loose(ctx, "vacuum_lost")
             new_seat = self._new_seat(dst)
             found, measured, delta = self._touch(dst, carrying=1)
@@ -1577,6 +1590,7 @@ class Machine:
         t.release()
         self.hook("released")
         t.lift()
+        self._nothing_picked(ctx)
         was_suspect = src in self.suspect
         source_right = False
         if found == "mismatch" and new_seat:
@@ -1597,6 +1611,23 @@ class Machine:
         if ctx.get("then") is not None:
             return self._carry_on(ctx, placed)
         return placed
+
+    def _nothing_picked(self, ctx: dict) -> None:
+        """Vacuum with no card (T-0346): the cup sealed on the feed tray's bare floor, or its line is blocked. Only asked of a
+        pick made as low as an empty tray may read, and only when no camera reading vouches for a card. The pump is stopped
+        and the feed tray touched again: as high as before the pick means nothing left it, so nothing is logged and intake
+        ends. One card lower: there was a card, and this returns. A motion error here is recovered from the journal."""
+        src, h0 = ctx["src"], ctx["src_h0"]
+        if src != self.input or h0 > SEAT_MM or ctx["scryfall_id"] is not None:
+            return
+        self.twin.release()
+        at_src = self._probe(src)
+        if h0 - at_src > T / 2:
+            return
+        self._set_height(src, at_src)
+        self._clear_journal()
+        self._go("IDLE", "nothing_picked")
+        raise Stop("input_empty", src, FEED_EMPTY)
 
     def _settle_seat(self, src: int, dst: int, measured: float, delta: int) -> tuple[str, int, bool]:
         """The first card on a tray since it was put back read off by more than a touch's scatter: the tray sits
