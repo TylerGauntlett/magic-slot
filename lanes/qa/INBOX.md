@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0219: ICD-04's fields were renamed (`wanted`, `place`, `missing_cards`, `items`, `rows`); read names from `software/app/openapi.yaml` → see `lanes/app/findings/T-0219.md`
-- from the synthesizer (R-20261211-0624-synth): (proposed) dispatch `order point` once with `off_main=true`; reword OP-10's by-hand reason at `lanes/qa/release_checks.py:257` (it prints "green" as a to-do) → see `lanes/qa/findings/T-0225.md`
-- from T-0259: candidate threshold row: pocket print error sd ≤ 0.14 mm for the station's 1.0 mm bar (0.970 holds; 0.15 gives 1.02 on 2 of 46 walls), `[computed from assumed]`; the pockets' 0.5 mm still holds at 0.15 → see `lanes/sim/findings/T-0259.md`
 - from T-0227: `release_checks.py` gained check 6 (old pocket ids in live documents; no baseline, fails a pull request). Review planted 13 old-id lines and it caught 3: the rules fire only when the role word comes directly before the id; line 321 uses `eval()` where `ast.literal_eval` would do; lane records are not read (proposed: one qa task for all three) → see `lanes/docs/findings/T-0227.md`
 - from T-0231: B-001 and B-002 still say the film and the meter have no register row: S-078, S-079 (T-0234, amended) → see `lanes/bom/findings/T-0231.md`
 - from T-0226: the service's bare-floor rule needs the printed land-to-floor depth within 0.15 mm of 37.8 `[assumed]`: a reading for B-002 or B-003 (proposed) → see `lanes/app/findings/T-0226.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0347: TH-Y3's ±0.5 mm now also sets how often a cut leaves a tray `suspect`: none in 480 runs at 0.3 mm, 6 in 480 at 0.45, 65 in 480 at 0.5. → see `lanes/app/findings/T-0347.md`
 - from T-0357: `supports.md`'s `beam_root` row and note change when cad turns the print → see `lanes/mech/findings/T-0357.md`
 - from T-0289: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0289.md`
+- from T-0292: `pytest lanes/docs` runs in no workflow (see "Checks") → see `lanes/docs/findings/T-0292.md`
+- from T-0359: Stop now during a firmware restart needs a look on real Klipper, with T-0353's check of Stop now in mid-move. → see `lanes/app/findings/T-0359.md`
+- from T-0373: B-002 step 45 reads the cart plate; → see `lanes/mech/findings/T-0373.md`

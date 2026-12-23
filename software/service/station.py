@@ -60,6 +60,11 @@ class Station:
     def attach(self, db, level_offset) -> None:
         self.db, self.level_offset = db, level_offset
 
+    def printing(self, scryfall_id: str) -> tuple[str, str, str] | None:
+        """(name, set code, collector number) in the card data; None without it, or for an id it does not have."""
+        row = None if self.index is None else self.index.row_of.get(scryfall_id)
+        return None if row is None else tuple(str(self.index.records[row][k]) for k in ("name", "set", "collector_number"))
+
     # ---- may it be used ----------------------------------------------------------------------------------------------
 
     # `status` and what it calls take a `db`: a request's own connection, on its own thread (`api.py`); None: the machine's.

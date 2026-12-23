@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0102: the architecture's about $710 is superseded by the register's $884.27 and rising (T-0200's amendment)
-- from T-0119: PROTOCOL step 5 now names `build_bom.py --changes` (done by the synthesizer this run)
 - from T-0115 (proposed): bring B-001 and B-002, or what a builder needs of them, inside `release/` for the cold read
 - from T-0116 (proposed): `release/MANIFEST.md` rows for the built pages and pictures
 - from T-0108 (proposed): close index conflict 8 after T-0208
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0342: ICD-04 2a and 2b and ICD-05 sections 1, 2, 3.5 and 3.8 changed before the freeze; → see `lanes/app/findings/T-0342.md`
 - from T-0172: P-031 and P-033 are still not in ADR-0012 section 7, so `release_checks.py` fails a guide that cites them → see `lanes/docs/findings/T-0172.md`
 - from T-0173: T-0220's criterion on naming `release checks` in the protocol is done here; → see `lanes/sys/findings/T-0173.md`
+- from T-0292: ADR-0012 section 7 needs rows P-027 to P-033; → see `lanes/docs/findings/T-0292.md`
+- from T-0359: ICD-04, on the G2 list: `POST /attention/{id}` has four more error codes; → see `lanes/app/findings/T-0359.md`

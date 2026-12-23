@@ -49,3 +49,20 @@ def reading(path: Path):
         yield db
     finally:
         db.close()
+
+
+@contextlib.contextmanager
+def writing(path: Path):
+    """A second writer, for what a person says about the catalog while the machine's thread is in a move that may last
+    minutes (T-0359): one short transaction, committed at the end. Only for appending rows to a log that the machine reads
+    afresh before each cycle (`pocket_check_log`): never a move, never a card's place. The two writers take turns: each
+    waits for the other's transaction (sqlite3's own 5 s), and neither holds one across a move."""
+    db = sqlite3.connect(Path(path), isolation_level=None)
+    try:
+        db.execute("PRAGMA foreign_keys = ON")
+        db.execute("PRAGMA synchronous = FULL")
+        db.execute("BEGIN IMMEDIATE")
+        yield db
+        db.execute("COMMIT")
+    finally:
+        db.close()                               # and with it what was not committed

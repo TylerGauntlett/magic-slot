@@ -229,6 +229,19 @@ def test_stop_now_reaches_the_status_with_its_cause(running):
     assert s["covers"] == {"closed": None}
 
 
+def test_a_shutdown_reaches_the_status_with_klippers_words(running):
+    """T-0349: ICD-04 2a `fault_message`. `r.status()` holds the answer to openapi.yaml, unlisted fields failing."""
+    r = running()
+    r.until(lambda s: s["state"] == "idle")
+    words = "Unable to parse existing variable file\n\nOnce the underlying issue is corrected"
+    def shut_down(m):
+        r.hw.motion.shutdown(words)
+        m._fault("home_failed")                                  # what a `HOME` the firmware shut down under ends in
+    r.do(shut_down)
+    s = r.status()
+    assert s["fault_cause"] == "shutdown" and s["fault_message"] == words
+
+
 def test_every_state_of_the_state_machine_has_a_name_in_the_contract():
     table = (HERE / "STATE_MACHINE.md").read_text().split("## 4. States")[1].split("\n## 5. ")[0]
     states = {s for row in re.findall(r"^\| `([A-Z_]+)` \| `[^`]+` \| `([A-Z_]+)`", table, re.M) for s in row}
@@ -263,6 +276,9 @@ def test_a_request_during_a_cycle_waits_for_nothing_and_holds_up_nothing(running
             s = r.status()
             assert s["state"] == "running" and s["counts"]["stored"] == 0 and not cycle.done()
         assert r.get("/api/v1/guide/")[0] == 404 and not cycle.done()
+        for path, code in (("cards?q=a", 200), ("printings/x/copies", 404), ("decks", 200), ("decks/1", 404), ("review", 200), ("pockets", 200),
+                           ("calibration", 200)):                # what only reads the catalog (T-0351)
+            assert r.get(f"/api/v1/{path}", timeout=4)[0] == code and not cycle.done(), path
         with catalog_file.reading(r.service.catalog_path) as db:
             assert db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 0
             go.set()
@@ -315,7 +331,9 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     served = {(m, route.path.removeprefix(api.BASE).replace(":path}", "}")) for route in r.service.app.routes for m in route.methods if m != "HEAD"}
     listed = {(m.upper(), path) for path, item in SPEC["paths"].items() for m in item if m in ("get", "post", "put", "delete", "patch")}
     assert served == {("GET", "/status"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("GET", "/jobs/{job_id}"),
-                      ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop")} and served <= listed
+                      ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop"), ("GET", "/attention"), ("POST", "/attention/{id}"),
+                      ("POST", "/pockets/{pocket_id}/suspect"), ("GET", "/cards"), ("GET", "/printings/{scryfall_id}/copies"),
+                      ("GET", "/decks"), ("GET", "/decks/{deck_id}"), ("GET", "/review"), ("GET", "/pockets"), ("GET", "/calibration")} and served <= listed
     assert SPEC["servers"][0]["url"] == api.BASE
     for method, path in served:                                   # what they answer with is listed too
         codes = {c for c in SPEC["paths"][path][method.lower()]["responses"]}

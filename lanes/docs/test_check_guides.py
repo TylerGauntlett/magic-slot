@@ -243,6 +243,24 @@ def test_parts_table_is_checked_both_ways():
     assert cg.check_parts_table(bad_total.replace("**5**", "**4**"), {"bin_shell": 4}) == []
 
 
+def test_a_deleted_total_row_fails(monkeypatch, tmp_path, capsys):
+    """Deleting the table's 'In all' row fails the check in draft mode, not only at release (T-0292)."""
+    real = (cg.GUIDE / "ASSEMBLY.md").read_text()
+    assert cg.check_table_total(real) == []
+    planted = "\n".join(l for l in real.splitlines() if not l.startswith("| **In all**"))
+    for name in cg.GUIDES + ["STYLE.md"]:
+        (tmp_path / name).write_text(planted if name == "ASSEMBLY.md" else (cg.GUIDE / name).read_text())
+    monkeypatch.setattr(cg, "GUIDE", tmp_path)
+    assert cg.main([]) == 1
+    assert "no '**In all**' row" in capsys.readouterr().out
+
+
+def test_an_unknown_id_fails_in_any_field():
+    """A bought row the register lacks fails wherever a step names it, not only under Parts (T-0292)."""
+    bad("It does not move.", "It does not move the S-999.", "step 1.2: S-999 is not in")
+    bad("It does not move.", "It does not move the F-999.", "step 1.2: F-999 is not in")
+
+
 def test_parts_table_is_an_error_at_release(monkeypatch, capsys):
     """Draft mode warns; --release fails on a table that disagrees with the drawing (T-0257)."""
     drawn = dict(cg.drawn_counts(), not_in_the_table=1)

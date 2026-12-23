@@ -495,7 +495,7 @@ meet the ones before them by themselves, because they ride in on the base.
 Two things come off the machine and go back on: the end cap, in one piece, and the strut at the right-hand end of the
 wall, with its two screws. No lid or back cover of a standing column comes off.
 
-> OPEN: the steps that make a column up. The base with its track rail and the post with its rail and sensors are made up as in the assembly guide, chapters 2 and 11, and those steps are not all written; how a joint contact half is held in the base is not drawn → `docs` (after T-0345), `cad`
+> OPEN: the steps that make a column up. The base with its track rail and the post with its rail and sensors are made up as in the assembly guide, chapters 4 and 11, and those steps are not all written; how a joint contact half is held in the base is not drawn → `docs` (after T-0345), `cad`
 
 > OPEN: how the sensors' wires at the foot of the new post are joined to the joint contacts in the new base. The base goes on first and the post last, nothing is soldered inside the machine, and no plug between them is named → `elec` (proposed in finding T-0172), T-0309
 
