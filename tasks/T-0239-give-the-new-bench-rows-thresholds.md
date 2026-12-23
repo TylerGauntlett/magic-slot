@@ -111,3 +111,8 @@ From T-0373 (#457; `lanes/mech/findings/T-0373.md`, Impacts: qa; by R-20261223-1
 
 - [ ] B-002 step 45 also reads the height of the cart plate's edge over the surface its rail stands on, and its row gives the band: the X home switch wants the plate
       within ±0.3 mm of where it is drawn (`XH_PLATE_Z_TOL` in `lanes/mech/section_check.py`).
+
+From T-0374 (#462; `lanes/mech/findings/T-0374.md`, Impacts: qa; by R-20261223-1711-reviewer):
+
+- [ ] B-002's caliper readings gain the height of the lift motor's raised ring (limit 2.2 mm), the coupler's length (25.0) and its set screws' distance from the ends (3.5),
+      all `[assumed]` in ADR-0016 C8 or read from a seller's page. The page says whether the shaft is cut before the rig, and its S-026 row says the machine uses one such motor.
