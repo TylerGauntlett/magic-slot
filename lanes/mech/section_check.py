@@ -1389,7 +1389,7 @@ STRIKER_GAP = 5.0               # mm [assumed] ADR-0027 section 6: wall-end swit
 # STOP_CLEAR from the cap's inner wall. T-0166 had 1.0 mm of travel after the trip plus GAP 2.0 to the wall: the same 3.0.
 STOP_PAST = 2.5                 # mm [assumed design value] the trip to the hard stop
 STOP_CLEAR = 0.5                # mm [assumed design value] the motor's body to the cap's inner wall with the cart on the hard stop
-HOME_OVER = 3.0                 # mm [assumed] travel left of the well while homing
+HOME_OVER = 3.0                 # mm travel left of the well while homing, at most: the stop post holds the cart inside it (block "T-0373" below) [assumed design value]
 MESH_HALF = 2 * RACK_PITCH      # rack wanted each side of the pinion's axis: two teeth
 STUB_TEETH = 22                 # teeth of the rack stub on the cap's base [assumed design value]
 STUB_L = STUB_TEETH * RACK_PITCH                          # 68.9 mm
@@ -1673,6 +1673,107 @@ check("T-0180 hard stop met at the search's speed: energy (mJ)", ke[MW_SPEED], 5
 check("T-0180 hard stop met at travel speed: energy (mJ)", ke[MW_TRAVEL], 5.0, ke[MW_TRAVEL] > 5.0,
       "does NOT hold: the cart must never run at travel speed where the stop can be (fw, T-0223: an unmeasured wall, a dead switch)")
 
+# ---- T-0373: the X home switch, what presses it and what holds it ----------------------------------------------------
+# The same D2F as at the wall's end and set the same way up, but fixed in the tower base: on edge, hinge at the TOP, lever's tip A
+# DOWN, lever toward the cart. The striker is the bought cart plate's left edge, so nothing is added to the cart. The plate is only
+# 3 mm thick and A stands 1.15 past the case's end, so at the right height the plate meets the lever and never the case.
+# What holds it is a printed STEM: two legs standing on the tower base's floor, one each side of the groove its wires come in, a
+# solid head on them and on that a 3 mm WEB with the switch's two slots. The stem bends once the trip is past. The web's edge
+# beside the lever is a NIB that the plate meets HOME_NIB after the trip: from there the plate pushes the nib and not the lever.
+# A STOP POST in front of the track rail stops the plate itself, if the switch never trips, before the lift motor reaches the wall.
+# x is in the bin frame, the mast at -well_from_edge (-37) when the switch trips. All printed sizes are [assumed design value]s.
+_x_sec = re.search(r"^\[stepper_x\]\n(.*?)(?=^\[)", (Path(__file__).resolve().parents[2] / "simulation" / "klipper" / "config" / "machine.cfg").read_text(), re.M | re.S).group(1)
+XH_SPEED, XH_TURN = (float(re.search(rf"^{key}:\s*([\d.]+)", _x_sec, re.M).group(1)) for key in ("homing_speed", "rotation_distance"))   # 40 mm/s, 62.61 mm [read from machine.cfg]
+XH_LEG_T, XH_LEG_W, XH_LEG_GAP = 2.4, 6.0, 4.0    # mm a leg along x (it bends this way), along y, and the gap the groove's wires rise in
+XH_STEM_X = -75.0               # mm the legs' middle
+XH_Y = 185.5                    # mm the legs' and the web's middle: cad's groove (bin_shell.py XHOME)
+XH_WEB_T = WEB_T                # 3 mm, as the wall-end switch's web: the same M2 x 10 and nut
+XH_NIB_X = -69.7                # mm the nib's face, the stem unbent
+XH_NIB_Z = (-11.5, -5.0)        # mm the nib, over and under all of the plate's edge
+HOME_NIB = P.CARD_THICKNESS_MM   # 0.305 mm the plate meets the nib this far after the trip: set with a Magic card between them [verified: simulation/twin/params.py, a card's thickness]
+XH_SET_TOL = 0.10               # mm [assumed] that setting: the card's own +-0.01, the click overrun by 0.03, the screws as they tighten 0.05
+XH_A_Z = -7.3                   # mm the lever's tip A
+XH_SLOT = 1.8                   # mm the two holes are slotted this far either way along x
+XH_POST_X = -72.2               # mm the stop post's face
+XH_POST_Y = (136.0, 150.0)      # mm the post along the plate's edge, in front of the rail
+XH_POST_D = 18.0                # mm the post through x under z -48, where the cable loop's room begins and its face stands back
+XH_PRINT = 0.3                  # mm [assumed] nib face to post face, both printed in the tower base (LEAF_SEAT_TOL's figure)
+XH_PLATE_Z_TOL = 0.3            # mm [assumed] the cart plate higher or lower than drawn over the tower base's floor: saddles, rail, wheels, spacers. B-002 step 45 reads the plate
+
+xh_edge = -well_from_edge - KP_SIDE / 2                              # -69.75: the plate's left edge at the well
+_xh_i = 2 * XH_LEG_W * XH_LEG_T ** 3 / 12
+
+
+def xh_k(z, spread=0.0):
+    """N/mm the stem gives, pushed at height z; its solid head and web are taken as no stiffer than the legs."""
+    return 3 * E_PLA * (1 + spread) * _xh_i / (z - FLOOR_Z) ** 3
+
+
+xh_pre = (SW_RF_MIN / xh_k(XH_A_Z, E_SPREAD), SW_OF_MAX / xh_k(XH_A_Z, -E_SPREAD))   # the stem's bend when the lever trips, least and most
+xh_trip_edge = tuple(XH_NIB_X - pre + HOME_NIB for pre in xh_pre)     # the plate's edge at the trip
+XH_DATUM_X = XH_NIB_X + HOME_NIB - SW_OP                              # -76.195: the holes' line for a switch at the nominal OP
+XH_CASE_Z = (XH_A_Z + SW_A - SW[0], XH_A_Z + SW_A)                    # -6.15 to 6.65
+XH_WEB_Y = (XH_Y - XH_WEB_T / 2, XH_Y + XH_WEB_T / 2)                 # 184 to 187
+XH_CASE_Y = (XH_WEB_Y[0] - SW[2], XH_WEB_Y[0])                        # 178.2 to 184: in front of the web, its screws driven from the front
+XH_LEGS_Y = ((XH_Y - XH_LEG_GAP / 2 - XH_LEG_W, XH_Y - XH_LEG_GAP / 2), (XH_Y + XH_LEG_GAP / 2, XH_Y + XH_LEG_GAP / 2 + XH_LEG_W))   # 177.5 to 183.5, 187.5 to 193.5
+
+# how far the cart runs on after the trip: Klipper halts a homing move, it does not slow it (lanes/fw/home_overtravel.py's reading and ranges)
+_ht = LT.H
+xh_step = XH_TURN / 200                                               # 0.313 mm a full step
+xh_run = {v: v * (1 / (3200 / XH_TURN * v) + (_ht.SAMPLES - 1) * _ht.SAMPLE_S + _ht.BOUNCE_S) + _ht.RANGES["rotor_steps"][1] * xh_step
+          + v / (2 * math.pi * _ht.RANGES["mode_hz"][0]) for v in (XH_SPEED, 10.0)}
+check("T-0373 X home: the cart's run past the trip on the lever alone, at the homing speed (mm)", xh_run[XH_SPEED], SW_OT, xh_run[XH_SPEED] > SW_OT,
+      f"does NOT hold with a rigid seat: {XH_SPEED:g} mm/s from machine.cfg, 1 ms of bounce, 2 full steps of rotor run-on, a {_ht.RANGES['mode_hz'][0]:g} Hz mode. Reason the seat bends")
+check("T-0373 X home: the same at 10 mm/s (mm)", xh_run[10.0], SW_OT, xh_run[10.0] > SW_OT,
+      f"does NOT hold either: two full steps are {2 * xh_step:.2f} by themselves, so a slower approach is no answer")
+xh_lever = HOME_NIB + XH_SET_TOL
+check("T-0373 X home: the lever pushed past its trip, at most, however far the cart runs (mm)", xh_lever, SW_OT, xh_lever <= SW_OT - 0.1,
+      "the nib takes the plate from there; as the stem leans, A leans away from the plate faster than the nib's lower edge does")
+check("T-0373 X home: the lever trips before the plate meets the nib (mm)", HOME_NIB - XH_SET_TOL, 0.1, HOME_NIB - XH_SET_TOL >= 0.1)
+xh_room = xh_trip_edge[1] - XH_POST_X - XH_PRINT
+check("T-0373 X home: trip to the stop post, least, against the cart's run (mm)", xh_room, xh_run[XH_SPEED], xh_room >= xh_run[XH_SPEED] + 0.2,
+      "softest stem, highest operating force, nib and post printed 0.3 nearer")
+xh_bend = XH_NIB_X - XH_POST_X + XH_PRINT                             # 2.8: the stem's bend with the plate on the post
+xh_low = CART_PLATE_Z[0] - FLOOR_Z                                    # 57.5: pushed at the plate's lower edge, the shortest arm
+xh_f = xh_k(CART_PLATE_Z[0], E_SPREAD) * xh_bend
+xh_mpa = xh_f * xh_low * (XH_LEG_T / 2) / _xh_i
+check("T-0373 X home: the legs' stress with the plate on the post, across their layers (MPa)", xh_mpa, LAYER_MPA / 1.5, xh_mpa <= LAYER_MPA / 1.5,
+      f"{xh_f:.2f} N on the nib; at a homing trip {xh_mpa * (xh_pre[1] + xh_run[XH_SPEED]) / xh_bend:.1f} at most")
+# heights: the plate must meet A and pass under the case's end. The stem leans away from the cart, which lifts what stands to the right of it.
+xh_rise = 1.5 * xh_bend / xh_low * (XH_NIB_X - XH_STEM_X)
+check("T-0373 X home: the lever's tip A under the plate's top, plate low and stem bent to the post (mm)", CART_PLATE_Z[1] - XH_PLATE_Z_TOL - (XH_A_Z + xh_rise), 0.0,
+      XH_A_Z + xh_rise <= CART_PLATE_Z[1] - XH_PLATE_Z_TOL, f"A at z {XH_A_Z}, rising {xh_rise:.2f}; the plate's edge z {CART_PLATE_Z[0]:.1f} to {CART_PLATE_Z[1]:.1f}")
+check("T-0373 X home: A over the plate's underside, plate high (mm)", XH_A_Z - (CART_PLATE_Z[0] + XH_PLATE_Z_TOL), 1.0, XH_A_Z - (CART_PLATE_Z[0] + XH_PLATE_Z_TOL) >= 1.0)
+check("T-0373 X home: the case's lower end over the plate's top, plate high (mm)", XH_CASE_Z[0] - (CART_PLATE_Z[1] + XH_PLATE_Z_TOL), 0.0,
+      XH_CASE_Z[0] >= CART_PLATE_Z[1] + XH_PLATE_Z_TOL, "so the plate passes under the case at every operating point: nothing on the cart touches it")
+check("T-0373 X home: the nib covers the plate's edge (mm over and under it)", min(XH_NIB_Z[1] - CART_PLATE_Z[1], CART_PLATE_Z[0] - XH_NIB_Z[0]), XH_PLATE_Z_TOL,
+      min(XH_NIB_Z[1] - CART_PLATE_Z[1], CART_PLATE_Z[0] - XH_NIB_Z[0]) >= XH_PLATE_Z_TOL)
+check("T-0373 X home: slots take the operating point's spread (mm either way)", SW_OP_TOL + XH_SET_TOL, XH_SLOT, SW_OP_TOL + XH_SET_TOL <= XH_SLOT)
+# along the plate's edge (y) and against what passes
+check("T-0373 X home: the lever and the nib inside the plate's edge along y (mm)", min(XH_CASE_Y[0] - (TRACK_Y - KP_SIDE / 2), TRACK_Y + KP_SIDE / 2 - XH_WEB_Y[1]), 5.0,
+      min(XH_CASE_Y[0] - (TRACK_Y - KP_SIDE / 2), TRACK_Y + KP_SIDE / 2 - XH_WEB_Y[1]) >= 5.0, "5: clear of the plate's corners, whose radius is not read")
+check("T-0373 X home: the stem in front of the lift motor's and its shelf's sweep (mm)", LIFT_MOTOR_Y[0] - XH_LEGS_Y[1][1], GAP, LIFT_MOTOR_Y[0] - XH_LEGS_Y[1][1] >= GAP)
+check("T-0373 X home: the switch and the stem behind the track rail (mm)", XH_LEGS_Y[0][0] - (TRACK_Y + RAIL / 2), GAP, min(XH_LEGS_Y[0][0], XH_CASE_Y[0]) - (TRACK_Y + RAIL / 2) >= GAP)
+xh_wheel = WHEEL_X + WHEEL_OD / 2                                     # 31.95: a wheel's outside, from the mast
+xh_stop_mast = XH_POST_X - XH_PRINT + KP_SIDE / 2                     # -39.75: the mast with the plate on the post, the post printed 0.3 back
+check("T-0373 X home: a rear wheel clear of the legs, plate on the post, the legs taken as unbent (mm)", xh_stop_mast - xh_wheel - (XH_STEM_X + XH_LEG_T / 2), GAP,
+      xh_stop_mast - xh_wheel - (XH_STEM_X + XH_LEG_T / 2) >= GAP, "they bend the same way the wheel comes")
+# the post: a switch that never trips (welded shut) ends here, the motor stalling
+xh_stall = TM_NM / (PIN_R / 1000.0)
+xh_post_w = XH_POST_Y[1] - XH_POST_Y[0]
+xh_post_l = CART_PLATE_Z[1] - FLOOR_Z
+xh_post_mpa = 6 * xh_stall * xh_post_l / (xh_post_w * XH_POST_D ** 2)
+xh_post_give = xh_stall * xh_post_l ** 3 / (3 * E_PLA * (1 - E_SPREAD) * xh_post_w * XH_POST_D ** 3 / 12)
+check("T-0373 stop post: the track motor's stall on it (MPa)", xh_post_mpa, LAYER_MPA / 1.5, xh_post_mpa <= LAYER_MPA / 1.5, f"{xh_stall:.0f} N at full current; it gives {xh_post_give:.2f} mm")
+xh_wall = xh_stop_mast - xh_post_give - half - wall_x0
+check("T-0373 stop post: the lift motor short of the tower's wall, stalled on it (mm)", xh_wall, 0.1, xh_wall >= 0.1,
+      f"without it a dead switch ends with the lift motor on the wall, {-well_from_edge - half - wall_x0:.1f} mm past the well")
+check("T-0373 stop post: the cart inside the sweep every other check takes (HOME_OVER, mm)", -well_from_edge - (xh_stop_mast - xh_post_give), HOME_OVER,
+      -well_from_edge - (xh_stop_mast - xh_post_give) <= HOME_OVER, "HOME_OVER was an assumption; the post makes it a limit")
+xh_zero = max(abs(e - xh_edge) for e in xh_trip_edge) + XH_PRINT
+check("T-0373 X home: the machine's zero off the well's middle, as built and not adjusted (mm)", xh_zero, 1.0, xh_zero <= 1.0,
+      "the stem's stiffness, the operating force, where the nib is printed; a fixed offset, which calibration takes up [assumed limit]")
+
 # the follower's load with the track motor riding the cart (T-0164 left it out)
 tm_guide = TM_KG * g * (TM_Y - TRACK_Y) / GUIDE_H          # the motor stands 38 mm behind the track rail: it tips the mast top back
 guide_0027 = {k: v + tm_guide for k, v in guide_new.items()}
@@ -1718,6 +1819,10 @@ print(f"wall-end switch: D2F on edge behind the track motor, case y {case_y[0]:.
       f"slotted +-{WE_RD_SLOT}, trips at x +{WE_RD_TRIP_X:.1f}; hard stop {WE_RD_STOP_PAST} past the trip (set on the bench by calipers, T-0330): lever {we_rd['f_stop']:.2f} N there "
       f"against {we_rd['f_max'] / 1.2:.2f} ({we_rd['f_max']:.2f} yields it); leaf {we_rd['mpa']:.1f} MPa; MEASURE_WALL must stop within {we_rd['room'] - RUN_ON:.2f}; "
       + ", ".join(f"leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_RD_TRIP_X:.1f} at {n} columns" for n in N_COLS))
+print(f"X home switch: D2F on edge, hinge up, lever toward the cart, its holes' line x {XH_DATUM_X:.2f} +-{XH_SLOT}, case y {XH_CASE_Y[0]:.1f} to {XH_CASE_Y[1]:.1f}, z {XH_CASE_Z[0]:.2f} to {XH_CASE_Z[1]:.2f}, "
+      f"tip A z {XH_A_Z}; pressed by the cart plate's left edge (x {xh_edge:.2f} at the well). Stem: two legs {XH_LEG_T} x {XH_LEG_W:g} mm at x {XH_STEM_X:g}, y {XH_LEGS_Y[0][0]} and {XH_LEGS_Y[1][0]} on, from the floor; "
+      f"k {xh_k(XH_A_Z, -E_SPREAD):.3f} to {xh_k(XH_A_Z, E_SPREAD):.3f} N/mm at A, bends {xh_pre[0]:.2f} to {xh_pre[1]:.2f} before the trip; nib face x {XH_NIB_X}, met {HOME_NIB} after it; "
+      f"stop post face x {XH_POST_X}, y {XH_POST_Y[0]:g} to {XH_POST_Y[1]:g}")
 print("  tries: " + "; ".join(f"{lb}: lever {f_['f_stop']:.2f} N, bend {f_['pre']:.2f}, " + ("holds" if not bad else "fails " + ", ".join(bad))
                               for lb, f_, bad in we_try_out))
 print(f"follower load with the track motor riding at y {TM_Y:.2f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")

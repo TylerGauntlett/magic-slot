@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0228: the Z home lever rides the ceiling: lead-ins 1.0 mm × 45° along Y_bin 178.8 to 181 with gaps ≤ 2 mm, the tower tab at Y_bin 178.8 (T-0253); the Z home case 1.75 mm higher, hinge to the rear, and the tray nose an M2 × 8 (T-0254) → see `lanes/mech/findings/T-0228.md`
-- from T-0204: the cord hole in the tower base's left wall is an 8 × 6 mm slot; the grommets read fit a round 1/4 in (6.4 mm) hole. Make it round so the grommet can be priced (proposed) → see `lanes/bom/findings/T-0204.md`
 - from T-0206: the guide checker now warns when the wall's printed-piece counts differ from the guide's parts table (50 pieces) → see `lanes/docs/findings/T-0206.md`
 - from the synthesizer (R-20261210-2348-synth): T-0152 (demo, sent back) edits `cad/assembly.py` and `cad/parts/bin_shell.py` (`COVER_OFF` poses per cover, accepted); a new cover piece needs its entry once that merges → see `tasks/T-0152-show-the-covers-coming-off.md`
 - from T-0152: any new cover piece kind needs a `COVER_OFF` entry in `bin_shell.py` or verify() raises `KeyError` (matters to T-0251) → see `lanes/demo/findings/T-0152.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0186: the X home switch has no seat; → see `lanes/mech/findings/T-0186.md`
 - from T-0289: T-0309 draws two 3.0 × 1.5 mm runs in each base, floor groove at x0 + 210 and up the rear wall to the post's front channel. → see `lanes/elec/findings/T-0289.md`
 - from T-0292: P-027 to P-033 are not in ADR-0012's table, so the guide must write "P- not allocated" for the bridge, the mount and the root block → see `lanes/docs/findings/T-0292.md`
+- from T-0345: the first builder must steer two leads of each of three struts into the bins' grooves while the whole rail is lowered. → see `lanes/docs/findings/T-0345.md`
+- from T-0373: draw the stem, web, nib and stop post in `bin_tower_base` (proposed below). → see `lanes/mech/findings/T-0373.md`

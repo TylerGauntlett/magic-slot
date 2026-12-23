@@ -1,5 +1,5 @@
 """ICD-04 over HTTP: the routes the service answers today: `/status` and `/guide/{path}` (T-0341), `/jobs…` and `/stop`
-(T-0352).
+(T-0352), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), and what only reads the catalog (`catalog_read.py`, T-0351).
 
 **Threads.** The machine works on a thread of its own (`serve.MachineThread`), because one of its commands can take
 minutes. Each request here runs on a thread of the server's pool: the handlers are plain functions, which Starlette
@@ -11,7 +11,7 @@ runs there. A request never waits for the machine and never uses its database co
   client owes for that).
 
 A request that must *do* something gives it to the machine's thread (`MachineThread.call`), except Stop now, which is made
-to cut in (`MachineThread.stop_now`).
+to cut in (`MachineThread.stop_now`), and what a person says about one pocket, which the request writes itself (`attention.py`).
 
 **Whose requests** (`OwnPages`, ICD-04 section 1). There is no password, so the service answers only a browser that has *this
 machine's* page open. Another web page can send requests here too, in two ways: straight to this address, where the browser
@@ -37,11 +37,13 @@ from starlette.requests import ClientDisconnect, Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
+import attention
 import card_data
+import catalog_read
 import jobs
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
-from catalog_file import reading
+from catalog_file import reading, writing
 
 BASE = "/api/v1"                                 # ICD-04 section 1
 VERSION = "0.1.0-draft"                          # ICD-04 `version.service`: `openapi.yaml`'s until there is a release; a test holds them equal
@@ -101,17 +103,6 @@ def _trays(machine, db, in_job: bool) -> list[dict]:
     return out
 
 
-def _attention(machine, db, state: str, suspect: int) -> int:
-    """How many ICD-04 2b items are open, from what each kind is opened by. A tray opened under a held card is not in the
-    machine yet."""
-    asked = [state in ("JAMMED", "LOOSE", "FAULT"),              # `jam`, `loose_card`, `fault`
-             machine.cover_item is not None,                     # `cover_open`
-             machine.tray_item is not None,                      # `retrieved_tray_not_empty`
-             machine.parked,                                     # `add_column`
-             _one(db, "SELECT COUNT(*) FROM column_state WHERE state = 'absent'") > 0]                       # `column_missing`
-    return sum(asked) + suspect                                  # `suspect_pocket`, one each
-
-
 def status(machine, data: card_data.CardData, db) -> dict:
     """ICD-04 `Status`. `db` is the request's own connection. Changes nothing, and asks nothing of the machine's thread."""
     state, parked = machine.state, machine.parked                # once: the machine's thread moves on meanwhile
@@ -133,7 +124,7 @@ def status(machine, data: card_data.CardData, db) -> dict:
             "checked_out": _one(db, "SELECT COUNT(*) FROM checkout"),
             "missing": _one(db, "SELECT COUNT(*) FROM missing"),
             "review": _one(db, "SELECT COUNT(*) FROM review_queue"),
-            "attention": _attention(machine, db, state, suspect),
+            "attention": len(attention.items(machine, db)),
         },
         "trays": _trays(machine, db, in_job),
         "covers": {k: v for k, v in machine.covers().items() if k == "closed" or v is not None},
@@ -148,6 +139,8 @@ def status(machine, data: card_data.CardData, db) -> dict:
     }
     if fault:
         out["fault_cause"] = fault
+        if words := machine.fault_message:                       # written before the state too
+            out["fault_message"] = words
     return out
 
 
@@ -248,9 +241,9 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
 
     def answered(fn):
         """A handler whose `jobs.Refused` is its `Error` answer."""
-        def handler(request: Request) -> Response:
+        def handler(asked) -> Response:
             try:
-                return fn(request)
+                return fn(asked)
             except jobs.Refused as why:
                 return error(why.code, why.message, why.detail)
         return handler
@@ -273,7 +266,8 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
             look()
             raise jobs.Refused("busy", "The machine is busy.", job=None) from None
 
-    async def post_job(request: Request) -> Response:
+    async def posted(request: Request, handle) -> Response:
+        """The answer of `handle(body)`, which runs on the pool; its `jobs.Refused` is an `Error`."""
         body = bytearray()
         try:
             async for part in request.stream():
@@ -285,12 +279,10 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         if "content-type" not in request.headers:                # `OwnPages` refuses a wrong one; here there must be one
             return error("invalid", "The request must be application/json.")
 
-        def begin() -> Response:
-            try:
-                return JSONResponse({"job_id": start(jobs.parse(bytes(body)))}, 201)
-            except jobs.Refused as why:
-                return error(why.code, why.message, why.detail)
-        return await run_in_threadpool(begin)
+        return await run_in_threadpool(answered(handle), bytes(body))
+
+    async def post_job(request: Request) -> Response:
+        return await posted(request, lambda body: JSONResponse({"job_id": start(jobs.parse(body))}, 201))
 
     def list_jobs(request: Request) -> Response:
         limit = request.query_params.get("limit", str(JOBS_LISTED))
@@ -315,6 +307,58 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         machine_thread.stop_now()
         return Response(status_code=202)
 
+    def list_attention(request: Request) -> Response:
+        with reading(catalog_path) as db:
+            return JSONResponse({"items": attention.items(machine_thread.machine, db)}, headers=FRESH)
+
+    async def post_answer(request: Request) -> Response:
+        return await posted(request, lambda body: give_answer(request.path_params["id"], attention.parse(body)))
+
+    def give_answer(item_id: str, asked: dict) -> Response:
+        """`202` with the item: with `closed_at` if the answer has closed it by now, without while the machine is still at it."""
+        machine = machine_thread.machine
+        stops = machine.stops                                    # first: Stop now pressed from here on wins
+        with reading(catalog_path) as db:
+            item = attention.look(machine, db, item_id, asked, machine_thread.started_up.is_set())
+        if item["kind"] == "suspect_pocket":
+            with writing(catalog_path) as db:
+                attention.pocket_is_right(db, item)
+        else:
+            try:
+                machine_thread.call(lambda m: attention.carry_out(m, machine_thread.jobs, item_id, asked, stops)).result(attention.ANSWER_WAIT_S)
+            except NotYet:                                       # it goes on without us; the list says how it ends
+                pass
+        with reading(catalog_path) as db:
+            left = attention.find(machine, db, item_id)
+        return JSONResponse(left or {**item, "closed_at": jobs.now()}, 202, headers=FRESH)
+
+    def doubt_pocket(request: Request) -> Response:
+        pocket = request.path_params["pocket_id"]
+        if not (pocket.isascii() and pocket.isdigit() and len(pocket) <= 4):
+            raise jobs.Refused("not_found", "There is no such pocket.")
+        with writing(catalog_path) as db:
+            attention.doubt(db, int(pocket))
+        with reading(catalog_path) as db:
+            return JSONResponse(attention.pocket_row(db, int(pocket)), headers=FRESH)
+
+    def reads(answer):
+        """A route that only reads the catalog: `answer(db, request)`, from a connection of this request's own (T-0351)."""
+        def handler(request: Request) -> Response:
+            with reading(catalog_path) as db:
+                return JSONResponse(answer(db, request), headers=FRESH)
+        return answered(handler)
+
+    many = lambda request, name: request.query_params.getlist(name)
+    catalog_routes = {
+        "/cards": lambda db, r: catalog_read.search(db, many(r, "q")),
+        "/printings/{scryfall_id}/copies": lambda db, r: catalog_read.copies(db, r.path_params["scryfall_id"]),
+        "/decks": lambda db, r: catalog_read.decks(db),
+        "/decks/{deck_id}": lambda db, r: catalog_read.deck(db, r.path_params["deck_id"]),
+        "/review": lambda db, r: catalog_read.review(db, many(r, "outcome"), many(r, "candidates")),
+        "/pockets": lambda db, r: catalog_read.pockets(db),
+        "/calibration": lambda db, r: catalog_read.calibration(db, machine_thread.machine.station.status(db)),
+    }
+
     def get_status(request: Request) -> Response:
         with reading(catalog_path) as db:
             return JSONResponse(status(machine_thread.machine, data, db), headers=FRESH)
@@ -336,5 +380,9 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         Route(f"{BASE}/jobs", answered(list_jobs), methods=["GET"]),
         Route(f"{BASE}/jobs/{{job_id}}", answered(one_job), methods=["GET"]),
         Route(f"{BASE}/jobs/{{job_id}}/cancel", answered(cancel_job), methods=["POST"]),
+        Route(f"{BASE}/attention", answered(list_attention), methods=["GET"]),
+        Route(f"{BASE}/attention/{{id}}", post_answer, methods=["POST"]),
+        Route(f"{BASE}/pockets/{{pocket_id}}/suspect", answered(doubt_pocket), methods=["POST"]),
         Route(f"{BASE}/stop", stop, methods=["POST"]),
+        *(Route(BASE + path, reads(answer), methods=["GET"]) for path, answer in catalog_routes.items()),
     ], exception_handlers={404: _unknown}, middleware=[Middleware(OwnPages, names=own_names(names))])

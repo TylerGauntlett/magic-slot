@@ -85,3 +85,7 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0203: assembly guide: a drop of retaining compound on each idler pin before the bearings go on; the reach motor goes on its mount before the mount goes on the root block; the mast's lower end goes into the foot's socket with an M5 into its end bore (T-0206 amended; the parts are drawn by T-0248) → see `lanes/mech/findings/T-0203.md`
 - from T-0188: what may stand on the lids is 0.45 kg ("about 450 g"), not 2 kg (T-0257) → see `lanes/cad/findings/T-0188.md`
 - from T-0212: `release/firmware/README.md` steps 3 and 4 (clone, run the install, exit codes 2 and 3, the `incoming/` folder) can be reused in `SETUP.md` (T-0162, T-0207) → see `lanes/fw/findings/T-0212.md`
+- from T-0228: the tray switch is set with a 0.15 mm feeler, the nose is an M2 × 8, and the Z home switch is the highest-OP of the four (guide steps after T-0254) → see `lanes/mech/findings/T-0228.md`
+- from the synthesizer (R-20261210-2348-synth): review of T-0206 left `STYLE.md:18`, `RECORD.md:26`, stale pointers, the `bin_board_tray` row and a one-way parts check (T-0257); steps for chapters 4 and 5 after T-0248 (proposed) → see `sync/runs/R-20261210-2348-synth.md`
+- from T-0202: part numbers P-012 to P-026 stay docs'; cad took P-027 to P-030; next free P-031 → see `lanes/cad/findings/T-0202.md`
+- from T-0219: ICD-04's fields were renamed; read names from `software/app/openapi.yaml` → see `lanes/app/findings/T-0219.md`

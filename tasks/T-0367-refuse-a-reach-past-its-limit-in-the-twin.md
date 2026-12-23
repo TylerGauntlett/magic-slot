@@ -39,3 +39,8 @@ together. It is the last named difference between the twin and the real firmware
 Sources: the digest's G2 list; `lanes/sim/INBOX.md` (from T-0195).
 
 Created by R-20261223-1241-synthesizer (2026-12-23) from the review notes named above.
+
+## Amendment (R-20261223-1412-reviewer, 2026-12-23)
+
+- [ ] From T-0359 (#452): `simulation/e2e/coverage.py` still writes "there is no HTTP server yet" (wrong since T-0341). Correct its ICD-04 text to what
+      `software/service/test_serve.py`, `test_jobs.py` and `test_attention.py` hold, and regenerate `COVERAGE.md`.

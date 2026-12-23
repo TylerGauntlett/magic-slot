@@ -33,6 +33,7 @@ SIGNALS = {
     "last_probe_z": "ICD-03 section 2: `gcode_macro _CC` variable `touch_z` after `TOUCH`, negative Z (T-0109)",
     "pockets": "ICD-01 section 3: which pocket is which (the model reads roles, levels and trays: the floor table's seed)",
     "state": "ICD-03 section 2: Moonraker `/printer/info` state (`ready`, `startup`, `error`, `shutdown`); T-0184",
+    "shutdown_message": "ICD-03 section 2: Moonraker `/printer/info` `state_message`, Klipper's reason (T-0349)",
     "wall_columns": "ICD-03 section 2: `gcode_macro _CC` variable `wall_columns`, 0 after any restart and after the cover loop opens; T-0235",
     "cover_open": "ICD-03 section 2: `gcode_button cover_loop` `state`, `PRESSED` = open; T-0298",
     "offsets": "ICD-03 section 2: `save_variables` `variables`, `p<id>_dx` and `p<id>_dy`, as `SET_POCKET_OFFSET` stored them; T-0323",
@@ -42,6 +43,7 @@ SIGNALS = {
 # Moonraker's own endpoints the model calls: not firmware commands, each named in ICD-03 section 3 (c) (T-0184).
 ENDPOINTS = {
     "firmware_restart": "POST /printer/firmware_restart",
+    "restart": "POST /printer/restart",
     "emergency_stop": "POST /printer/emergency_stop",
 }
 
@@ -151,8 +153,9 @@ def test_what_the_link_wraps_and_the_cause_each_ends_in():
     A cancelled call is its own cause. All are `link` to the state machine, which never needs a `HOME` for them."""
     from twin import COMMANDS
     assert motion.READS_LINKED == {"homed", "last_probe_z", "state", "wall_columns", "cover_open",
-                                   "offsets", "level_dz"}   # T-0235: the count; T-0298: the cover loop; T-0323: the saved calibration
-    assert motion.ENDPOINTS_LINKED == {"firmware_restart", "emergency_stop"}          # T-0184
+                                   "offsets", "level_dz",   # T-0235: the count; T-0298: the cover loop; T-0323: the saved calibration
+                                   "shutdown_message"}      # T-0349: Klipper's reason
+    assert motion.ENDPOINTS_LINKED == set(ENDPOINTS)                                  # T-0184, T-0349
     assert motion.SENSORS == {"vacuum_ok", "tray_seated", "visible_printing"}
     assert motion.LINKED == set(COMMANDS) | motion.READS_LINKED | motion.ENDPOINTS_LINKED | motion.SENSORS
     assert not motion.SENSORS & (set(COMMANDS) | motion.READS_LINKED | motion.ENDPOINTS_LINKED)
@@ -222,3 +225,25 @@ def test_the_link_wraps_the_firmware_state_and_the_shutdown_endpoints():
         raise AssertionError("the firmware's answer is not a lost link")
     except MotionError:
         pass
+
+
+def test_every_request_has_the_time_limit_section_3c_states():
+    """T-0349: no request may wait for ever: one to a silenced Moonraker never answers. Each command, status read and
+    endpoint has the limit the ICD gives it, and the waits for a restart are the ICD's too."""
+    text = " ".join(section("3. Errors").replace("**", "").split())
+    rows = dict(re.findall(r"\| (A status read or an endpoint|A command|The count \(`MEASURE_WALL`\)) \| (\d+) s", text))
+    assert {k: float(v) for k, v in rows.items()} == {
+        "A status read or an endpoint": motion.READ_TIMEOUT_S, "A command": motion.COMMAND_TIMEOUT_S,
+        "The count (`MEASURE_WALL`)": motion.TIMEOUT_S["measure_wall"]}
+    for name in motion.READS_LINKED | motion.ENDPOINTS_LINKED:
+        assert motion.timeout_s(name) == motion.READ_TIMEOUT_S, name
+    for name in motion.COMMANDS_LINKED:
+        assert motion.timeout_s(name) == motion.TIMEOUT_S.get(name, motion.COMMAND_TIMEOUT_S), name
+    assert re.findall(r"waits up to (\d+) s for one start", text) == [f"{pickplace.RESTART_POLLS * pickplace.RESTART_POLL_S:.0f}"]
+
+
+def test_the_two_messages_that_choose_the_restart_are_quoted_in_section_3c():
+    """T-0349: `motion.next_restart` reads two of Klipper's messages; the ICD quotes both, as CI measured them."""
+    text = " ".join(section("3. Errors").split())
+    for phrase in (motion.NO_BOARD, motion.BOARD_SHUT_DOWN):
+        assert re.search(rf"`[^`]*{re.escape(phrase)}[^`]*`", text), phrase
