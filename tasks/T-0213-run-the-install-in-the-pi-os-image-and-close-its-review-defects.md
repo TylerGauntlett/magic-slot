@@ -3,13 +3,13 @@ id: T-0213
 title: Run the install script inside the pinned Pi OS image and close the defects review found
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/install.sh, release/firmware/test-install.sh, release/firmware/README.md, release/firmware/versions.env, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0213.md]
-claimed_by:
+claimed_by: R-20261223-1412-worker-T-0213
 ---
 
 ## Goal
