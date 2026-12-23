@@ -1,13 +1,27 @@
-# Exact Python package versions for the klipper environment, as installed by CI on arm64 Debian 13 (fw-pi-install,
-# T-0158). install.sh holds pip to these; regenerate with the workflow's printed freeze when a pin in versions.env moves.
-aenum==3.1.17
-cffi==2.1.1
-greenlet==3.3.2
-Jinja2==2.11.3
-MarkupSafe==1.1.1
-msgspec==0.19.0
-pycparser==3.12
-pyserial==3.4
-python-can==3.3.4
-setuptools==78.1.1
-wrapt==1.17.3
+# Every Python package of the klipper environment besides pip-build-tools.txt, exactly: versions as CI installed them on
+# arm64 Debian 13 [measured: fw-pi-install job 148103229269, 2026-12-09], each with the SHA256 of the one file a 64-bit
+# Pi takes [verified: https://pypi.org/pypi/<name>/<version>/json, 2026-12-23]. install.sh takes nothing else. When a
+# pin in versions.env moves: change the versions here, run pin-hashes.py, and let fw-pi-install compare the freeze.
+
+aenum==3.1.17 \
+    --hash=sha256:8b883a37a04e74cc838ac442bdd28c266eae5bbf13e1342c7ef123ed25230139
+cffi==2.1.1 \
+    --hash=sha256:f16c709686a78c727bbbf059f92b0bf41c6fc60deec706d2dc19f529175a6125
+greenlet==3.3.2 \
+    --hash=sha256:ab0c7e7901a00bc0a7284907273dc165b32e0d109a6713babd04471327ff7986
+Jinja2==2.11.3 \
+    --hash=sha256:03e47ad063331dd6a3f04a43eddca8a966a26ba0c5b7207a9a9e4e08f1b29419
+# source only: compiled on the Pi
+MarkupSafe==1.1.1 \
+    --hash=sha256:29872e92839765e546828bb7754a68c418d927cd064fd4708fab9fe9c8bb116b
+msgspec==0.19.0 \
+    --hash=sha256:19746b50be214a54239aab822964f2ac81e38b0055cca94808359d779338c10e
+pycparser==3.12 \
+    --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+pyserial==3.4 \
+    --hash=sha256:e0770fadba80c31013896c7e6ef703f72e7834965954a78e71a3049488d4d7d8
+# source only: compiled on the Pi
+python-can==3.3.4 \
+    --hash=sha256:2d3c223b7adc4dd46ce258d4a33b7e0dbb6c339e002faa40ee4a69d5fdce9449
+wrapt==1.17.3 \
+    --hash=sha256:0ed61b7c2d49cee3c027372df5809a59d60cf1b6c2f81ee980a091f3afed6a2d

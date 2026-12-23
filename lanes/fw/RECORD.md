@@ -186,10 +186,12 @@ Every version is in `release/firmware/versions.env`, so changing one is one revi
 firmware on every change and fails unless it is byte-identical to the pinned SHA256; two CI runs agreed. The same job loads the real
 board's pin file against the real board's processor description, which no check did before: every pin name exists,
 and a wrong one is rejected [measured: this session, `release/firmware/build.sh`]. The Pi install script is
-`release/firmware/install.sh` (T-0158): CI (`fw-pi-install`) runs it twice on arm64 Debian 13 with systemd, the
+`release/firmware/install.sh` (T-0158): CI (`fw-pi-install`) runs it twice with systemd, on arm64 Debian 13 and on the
+files of the pinned Pi OS image (T-0213), the
 second run changes nothing, and `HOME` plus `smoke.gcode` go through Moonraker to a simulated board built from the
 real board's command set. Moonraker listens on the Pi's own address only; the service installs after it, by its own
-script. OP-10's "runs on a clean Pi OS image" is met on Debian 13, the image's base, not on the image itself.
+script. OP-10's "runs on a clean Pi OS image" is met in a
+container of that image's files; the Pi's own kernel and first start are not run.
 
 Why: a prebuilt file is the only way to keep the "no compiling" promise to a first-time builder (C-113). Plain Pi OS
 plus our script keeps every version ours to pin. Alternatives: MainsailOS (Klipper and Moonraker come preinstalled,
