@@ -377,14 +377,14 @@ def shutdown_in_transit(world: World, after_moves: int = 0, command: str = "goto
     corridor (the held card falls away from any pocket) and answers with Klipper's shutdown text. With `to`, only
     carried moves to that pocket count: the scenario names the leg of the job (to the retrieved tray, back to the
     source) instead of counting moves, which a missed or double pick on the way would shift (T-0177: the count held at
-    three columns by the seed's luck and not at two). Returns a dict that says whether it fired."""
+    three columns by the seed's luck and not at two). Returns a dict that says whether it fired, and the `held` cards."""
     twin, real = world.twin, getattr(world.twin, command)
     state = {"fired": False, "seen": 0}
 
     def move(*args):
         if twin.held and not state["fired"] and (to is None or args[:1] == (to,)):
             if state["seen"] >= after_moves:
-                state["fired"] = True
+                state["fired"], state["held"] = True, list(twin.held)     # two after a double pick
                 twin.at = None                                  # travelling: no pocket under the head
                 twin.power_loss()
                 raise MotionError(None, "Shutdown: Lost communication with MCU 'mcu'")
