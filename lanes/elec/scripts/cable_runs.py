@@ -62,9 +62,9 @@ TRACK_MOTOR = (85.85, 181.85, -8.0)   # ADR-0027 Amendment 1, ICD-01 sec. 6: 17H
                                       # down, body y 181.85-224.15, z -42 to -3. Its pin connector sits on the body's
                                       # top end; taken on the front face (toward the loop arm), 5 mm down [assumed: cad
                                       # orients it]. Was (55.65, 217.6, -1) with the 17HS19-2004S1
-WALL_END = (94.0, 233.0, -8.4)        # ADR-0027 Amendment 2 / ICD-01 sec. 6 (T-0180): behind the track motor, datum
-                                      # X +94.0, case y 230.1-235.9, z -14.8 to -2.0 (centre taken); its wires follow the
-                                      # motor's leads to the loop arm. Was (70, 150, -55), inside the motor's span
+WALL_END = (91.3, 233.0, -8.4)        # the wall-end switch's lugs as drawn (T-0305): they face the tower at X +91.3, z -3.3 to
+                                      # -13.5 (middle taken), y 233; its wires follow the motor's leads to the loop arm.
+                                      # Was the case's datum, X +94.0 (T-0180)
 MAST_FIXED = (10.0, 235.0, -40.0)     # foot of the mast loop on the cart, behind the screw (ADR-0016: y 230-240)
 
 # --- the mast loop: vertical, fixed end on the cart, moving end on the lift carriage ----------------------------
@@ -140,6 +140,13 @@ END_CH_IN = _B["SHELL"] - CH_DEEP / 2    # 2.25: the groove in the end wall's in
 TOWER_X, CAP_W = CS.TOWER, CS.CAP    # -120, 82: the tower's outer face; the cap's width (ADR-0027 Amendment 1)
 SPLICE_LID = 60.0                    # a lid reed's own 300 mm leads are cut to this and soldered to the run [assumed]
 SPLICE_BACK = 40.0                   # a back reed's: at 60 the joint lies on the rail's keeper (T-0308) [derived from CAD]
+# The plug at each post's foot (T-0362): one Molex 2181130204 cable, cut in two.
+PLUG_CABLE = 425.0                   # mm, socket to plug, 28 AWG [verified: DigiKey and Molex, 2026-12-23]
+POST_TAIL = 100.0                    # the socket half, on the post's wires
+BASE_TAIL = PLUG_CABLE - POST_TAIL   # 325: the plug half, on the base's: long enough to put its joints at the contact, off the wall
+PLUG_FREE = 60.0                     # each half reaches this far past its place, to be joined in the fingers [assumed]
+PLUG_Z = 20.0                        # its middle, upright in the pocket in the post's foot [assumed]
+PLUG_ROOM = (8.0, 4.0, 55.0)         # that pocket: x0 + 206 to 214, y 241 to 245, z 0 to 55 (T-0309 draws it) [assumed]
 STRUT_SLACK = 30.0                   # both wires in the strut: it is laid 27 mm aside when a column is added (T-0332) [assumed]
 
 
@@ -157,7 +164,8 @@ def cover_loop_paths(ncols=3, board_col=1):
         cl = (x0 + CONTACT_IN, *CONTACT)
         cr = (x0 + COL_W - CONTACT_IN, *CONTACT)
         foot = [(x0 + FLOOR_X, *CONTACT), (x0 + FLOOR_X, CONTACT[0], FLOOR_Z), (x0 + FLOOR_X, REAR_Y, FLOOR_Z),
-                (x0 + FLOOR_X, REAR_Y, 0.0), (x0 + POST_X, REAR_Y, 0.0)]            # contact zone to the post's foot
+                (x0 + FLOOR_X, REAR_Y, PLUG_Z)]                                     # contact zone to the plug in the post's foot
+        post = [foot[-1], (x0 + FLOOR_X, REAR_Y, PLUG_ROOM[2]), (x0 + POST_X, REAR_Y, PLUG_ROOM[2])]   # out of the pocket's top
         top = (x0 + POST_X, REAR_Y, STRUT_Z)
         lid = (x0 + LID_REED[0], *LID_REED[1:])
         back = (x0 + BACK_REED[0], *BACK_REED[1:])
@@ -165,11 +173,13 @@ def cover_loop_paths(ncols=3, board_col=1):
                   (lid[0], LID_REED[1], LINTEL_Z), lid]                             # strut, down to the lintel, along it
         to_back = [(x0 + POST_X, REAR_Y, BACK_REED[2]), (x0 + POST_X, SLOT_Y, BACK_REED[2]),
                    (back[0], SLOT_Y, BACK_REED[2]), back]                           # out of the post at the rail's height
-        out.append((f"col{c} out: left contact to lid reed", [cl, cr] + foot + [top] + to_lid, STRUT_SLACK - SPLICE_LID))
+        out.append((f"col{c} base: left contact to plug", [cl, cr] + foot, PLUG_FREE - BASE_TAIL))
+        out.append((f"col{c} post: plug to lid reed", post + [top] + to_lid, PLUG_FREE - POST_TAIL + STRUT_SLACK - SPLICE_LID))
         out.append((f"col{c} link: lid reed to back reed", to_lid[::-1] + [top] + to_back,
                     STRUT_SLACK - SPLICE_LID - SPLICE_BACK))
         # From the rail's height straight down: until T-0289 this wire was taken up to the strut and back (two passes more)
-        out.append((f"col{c} out: back reed to right contact", to_back[::-1] + foot[::-1] + [cr], -SPLICE_BACK))
+        out.append((f"col{c} post: back reed to plug", to_back[::-1] + post[::-1], PLUG_FREE - POST_TAIL - SPLICE_BACK))
+        out.append((f"col{c} base: plug to right contact", foot[::-1] + [cr], PLUG_FREE - BASE_TAIL))
         if c == board_col:                       # the return leg is broken here into the board's lead W15
             out.append((f"col{c} W15 return in: right contact to board", [cr, BOARD], 0.0))
             out.append((f"col{c} W15 return out: board to left contact", [BOARD, cl], 0.0))
@@ -180,8 +190,52 @@ def cover_loop_paths(ncols=3, board_col=1):
         reed = (outer + sgn * END_REED_IN, END_REED_Y, LID_REED[2])
         x = outer + sgn * END_CH_IN
         corner = [(x, *CONTACT), (x, END_REED_Y, CONTACT[1]), (x, END_REED_Y, LID_REED[2])]
-        for leg in ("out", "return"):
+        for leg in ("out", "return"):            # no plug: an open groove all the way, and the reed goes in from above, last (T-0362)
             out.append((f"{name} lid reed {leg}", [con] + corner + [reed], -SPLICE_LID))
+    return out
+
+
+def loop_wires(ncols=3, board_col=1):
+    """[(end, end, which plug it passes or None)]: the loop as a circuit, joint by joint (T-0362). A joint's mated contacts are
+    one node a leg ("j0 out", "j0 ret"); a reed is its own edge. The board's input is "PA0", pulled up; its other wire is "GND"."""
+    out = [("j0 out", "tower reed a", None), ("j0 ret", "tower reed b", None), ("tower reed a", "tower reed b", None)]
+    for c in range(ncols):
+        lid, back, plug = f"col{c} lid reed", f"col{c} back reed", f"col{c} plug"
+        out += [(f"j{c} out", lid + " a", plug), (lid + " a", lid + " b", None), (lid + " b", back + " a", None),
+                (back + " a", back + " b", None), (back + " b", f"j{c + 1} out", plug)]
+        out += [(f"j{c + 1} ret", "PA0", None), ("GND", f"j{c} ret", None)] if c == board_col else [(f"j{c + 1} ret", f"j{c} ret", None)]
+    return out + [(f"j{ncols} out", "cap reed a", None), ("cap reed a", "cap reed b", None), ("cap reed b", f"j{ncols} ret", None)]
+
+
+def ncols_plugs(ncols):
+    """Plugs in a wall: one at each bin column's post."""
+    return len({p for _, _, p in loop_wires(ncols) if p})
+
+
+def input_low(wires):
+    """True when the input is pulled to ground (every cover on): PA0 reaches GND through these wires."""
+    seen, grew = {"PA0"}, True
+    while grew:
+        more = {q for a, b, _ in wires for p, q in ((a, b), (b, a)) if p in seen} - seen
+        seen, grew = seen | more, bool(more)
+    return "GND" in seen
+
+
+def plug_problems():
+    """One line per plug that can be left apart, or half in on either pin, with the input still low; at 2, 3 and 4 columns."""
+    out = []
+    for n in (2, 3, 4):
+        wires = loop_wires(n)
+        if not input_low(wires):
+            out.append(f"{n} columns: the loop reads open with everything joined")
+        if ncols_plugs(n) != n:
+            out.append(f"{n} columns: {ncols_plugs(n)} plugs, one a column expected")
+        for plug in sorted({p for _, _, p in wires if p}):
+            pins = [w for w in wires if w[2] == plug]
+            assert len(pins) == 2, plug
+            for gone in ([pins[0]], [pins[1]], pins):
+                if input_low([w for w in wires if w not in gone]):
+                    out.append(f"{n} columns: {plug} apart ({len(gone)} of 2 pins) still reads closed")
     return out
 
 
@@ -377,9 +431,10 @@ def main():
     for name, (n, wide, drawn) in channels().items():
         print(f"  {name:22s} {n} wires  needs {wide:.1f} mm  " + (f"drawn {drawn:.1f}" if drawn else "no width of its own in cad"))
     print("  solder joints: " + "; ".join(f"{who} {where}" for who, where in splice_places()))
-    problems = channel_problems(ICD.read_text())
+    print(f"  plugs: {ncols_plugs(3)} at three columns; leads {POST_TAIL:.0f} mm on the post, {BASE_TAIL:.0f} mm on the base, of a {PLUG_CABLE:.0f} mm cable")
+    problems = channel_problems(ICD.read_text()) + plug_problems()
     for p in problems:
-        print("  TOO SMALL OR OUT OF STEP: " + p)
+        print("  WRONG: " + p)
     return 1 if problems else 0
 
 

@@ -69,8 +69,13 @@ def rules():
     w15 = [mm for n, mm in rows if " W15 " in n]
     harness = [mm for n, mm in rows if n.startswith("col0")]
     add("W15, section 8", "8", rf"^\| `W15 TH0-COVER` .*\(28 AWG, {NUM} and {NUM} mm cut\) \| {NUM} mm in two wires", *w15, sum(w15))
-    add("cover loop's wire, section 6", "6", rf"\*\*{NUM} wires, {NUM} m for three columns; {NUM} m \(four wires\) per add-on; "
+    add("cover loop's wire, section 6", "6", rf"\*\*{NUM} wires, {NUM} m for three columns; {NUM} m \(six wires\) per add-on; "
         rf"{NUM} m at four columns\*\*", len(rows), total / 1000, sum(harness) / 1000, CR.cover_loop_summary(4)[1] / 1000, dp=2)
+    # The plug at the post's foot (T-0362): how many, how its cable is cut, the pocket it needs
+    add("plugs, section 6", "6", rf"\*\*One plug a bin column: {NUM} in the MVP, {NUM} at four columns\.\*\*", CR.ncols_plugs(3), CR.ncols_plugs(4))
+    add("plug's cable, section 6", "6", rf"Cut the {NUM} mm cable {NUM} mm from the socket: {NUM} mm stay on the plug",
+        CR.PLUG_CABLE, CR.POST_TAIL, CR.BASE_TAIL)
+    add("plug's pocket, section 6", "6", rf"\*\*{NUM} mm wide × {NUM} mm deep × {NUM} mm tall\*\*", *CR.PLUG_ROOM)
     # The Pi's flat cables: the lengths bought, the route allowed, and what the camera's route uses
     add("camera cable and limit, section 5", "5", rf"^\| Pi CSI to camera [^|]*\|[^|]*?{NUM} mm[^|]*\| at most {NUM} mm",
         PR.CSI_CABLE, PR.CSI_LIMIT)
@@ -167,6 +172,7 @@ def main(argv):
     for p in pending:
         print("pending: " + p)
     problems += CR.channel_problems(text)      # section 6's channel table against the routes and cad's widths (T-0289)
+    problems += CR.plug_problems()             # a plug left apart, or half in, must read as an open loop (T-0362)
     if problems:
         print("ICD-02 and elec's scripts differ:\n  " + "\n  ".join(problems))
         return 1
