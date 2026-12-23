@@ -85,3 +85,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0088: index conflict row 4 (the station) can close once T-0208 lands; ARCHITECTURE line 175 stale (T-0200's amendment)
 - from T-0102: the architecture's about $710 is superseded by the register's $884.27 and rising (T-0200's amendment)
 - from T-0119: PROTOCOL step 5 now names `build_bom.py --changes` (done by the synthesizer this run)
+- from T-0115 (proposed): bring B-001 and B-002, or what a builder needs of them, inside `release/` for the cold read
+- from T-0116 (proposed): `release/MANIFEST.md` rows for the built pages and pictures

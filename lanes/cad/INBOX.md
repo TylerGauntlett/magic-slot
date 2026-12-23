@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0206: the guide checker now warns when the wall's printed-piece counts differ from the guide's parts table (50 pieces) → see `lanes/docs/findings/T-0206.md`
-- from the synthesizer (R-20261210-2348-synth): T-0152 (demo, sent back) edits `cad/assembly.py` and `cad/parts/bin_shell.py` (`COVER_OFF` poses per cover, accepted); a new cover piece needs its entry once that merges → see `tasks/T-0152-show-the-covers-coming-off.md`
-- from T-0152: any new cover piece kind needs a `COVER_OFF` entry in `bin_shell.py` or verify() raises `KeyError` (matters to T-0251) → see `lanes/demo/findings/T-0152.md`
 - from the synthesizer (R-20261211-0624-synth): (proposed) bin 1's PETG floor patch over the parked track motor (RK-11), not drawn by T-0190; recount `RECORD.md` section 3 against P-012 to P-026, fix line 35 ("P-012 proposed") and `gt2_16t.py:4`; T-0191 and T-0248 amended → see `lanes/cad/findings/T-0190.md`, `lanes/cad/findings/T-0202.md`
 - from T-0225: the order-point run counted 4 of 141 instances not designed and 14 of 35 bought parts with no model → see `lanes/qa/findings/T-0225.md`
 - from T-0205: check that F-008's M2 × 10 socket heads fit the Z home cradle and the cage; M3 × 6 is bought as M3 × 8 and M3 × 8 as M3 × 10; set the manifest's `bom_id`s for the new rows; count `bin_plug` × 3 in the print set; the pulley's flange stays `[assumed]`; the feet are 8 × 4 mm in a collar drawn for 10 × 5 (C-1083) (proposed) → see `lanes/bom/findings/T-0205.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0292: P-027 to P-033 are not in ADR-0012's table, so the guide must write "P- not allocated" for the bridge, the mount and the root block → see `lanes/docs/findings/T-0292.md`
 - from T-0345: the first builder must steer two leads of each of three struts into the bins' grooves while the whole rail is lowered. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: draw the stem, web, nib and stop post in `bin_tower_base` (proposed below). → see `lanes/mech/findings/T-0373.md`
+- from T-0374: T-0365 draws the arm b − 28 to b − 18 from x −66.65 to −43.5 (`NA_STEP_X`, `ARM_Z`), the neck b − 30 to b − 18 (`NA_NECK_Z`), counterbores 3.5 deep; → see `lanes/mech/findings/T-0374.md`
+- from T-0362: T-0309 also draws the plug's pocket in `bin_frame`'s foot: 8 × 4 × 55 mm, x0 + 206 to 214, y 241 to 245, open to the foot and front, left side open only y 241 to 244 with a lip behind, a printed finger across the front. → see `lanes/elec/findings/T-0362.md`
+- from T-0358: T-0365 draws the root block's two M3 counterbores 7.5 mm across and 6.0 deep (`PLATE_BOLT_CB` is 6.2 × 5.5), with an M3 washer under each head. → see `lanes/mech/findings/T-0358.md`

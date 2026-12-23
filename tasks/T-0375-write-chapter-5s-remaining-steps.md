@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: [T-0292, T-0365, T-0374]
 needs: none
-outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0375.md]
+outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/findings/T-0375.md]
 claimed_by:
 ---
 
@@ -39,3 +39,20 @@ Chapter 5 of the assembly guide has no `OPEN` line left for the reach, the pick 
 - The cables (chapter 10); the lift's home switch steps (T-0301); pictures.
 
 Created by R-20261223-1412-reviewer (2026-12-23) from review of T-0292 (#453); takes over the last amendment of T-0292.
+
+## Amendment (R-20261223-1711-reviewer, 2026-12-23)
+
+From T-0374 (#462; ADR-0016 C7 items 1 and 7, C8 "The coupler, the shaft and the lift screw's end"; `lanes/mech/findings/T-0374.md`, Impacts: docs):
+
+- [ ] Steps before 4.4 cut the lift motor's shaft to 15.5 mm from the motor's face and file its flat on to 1 mm over the ring, with C8's way of holding it and the ring taped.
+      The step says the motor cannot be returned afterwards. A vice joins the tool table.
+- [ ] Step 4.4: one Magic card between ring and coupler while the lower set screws are tightened, then pulled out; Check: the top is 27.3 mm over the motor's face, 27.5 at most.
+- [ ] The lift screw's cut is 175 mm, not 182, in the cutting table and `release/guide/STYLE.md` line 22 (added to this task's outputs); it stands on the shaft's end.
+- [ ] Step 5.8: the screwdriver is held by its bare steel shank, not "with two fingers".
+
+## Amendment (R-20261223-1910-reviewer, 2026-12-23)
+
+From T-0358 (#472; ADR-0016 C8; `lanes/mech/findings/T-0358.md`, Impacts: docs):
+
+- [ ] The root block's two M3s each get an M3 washer (F-022) under the head, in the step that screws the block to the lift plate and in its parts line.
+- [ ] After a lift stall the guide (or the manual, if that is where jams are) says: check the lift screw still stands on the motor's shaft, then calibrate again.

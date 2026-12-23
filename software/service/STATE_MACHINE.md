@@ -250,7 +250,7 @@ Specified here but not in the model, because the model runs one command at a tim
 | Stop button | `POST /printer/emergency_stop` (finding T-0015), then exactly the `motion_error` path |
 | A tray opens while a card is on the cup and that tray's pocket is the next one to be touched | Hold above it with the pump on and prompt "close the tray". Never lower into a tray pocket whose switch is open: there is no pile and no floor under the cup. No time limit for the MVP (judgment call in the finding) |
 | A tray opens during a cycle that does not use it | Finish the cycle, then `TRAY_OPEN` |
-| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281; a status read or an endpoint 10 s [assumed], T-0349) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
+| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `HOME` 60 s, because from a far pocket it takes longer than 30 (T-0353); `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281; a status read or an endpoint 10 s [assumed], T-0349) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
 | A status read does not return (`toolhead.homed_axes`, `_CC.touch_z`) | The same timeout and the same path: `LinkError`, `FAULT` (`link_lost`) (T-0156; `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`) |
 | A Pi sensor read raises (vacuum on I2C, a tray switch, the camera) | `SensorError`, `FAULT` (`sensor_failed`) (T-0156). How long the service waits on each before it raises is the real driver's; the model raises at once |
 
@@ -270,7 +270,7 @@ section 3.6). These are all the ways a pocket becomes suspect and stops being su
 | 6 | One card high at **intake** is sorted out on the spot through the camera (below) | new | `test_rule6_double_at_intake_is_sorted_out_on_the_spot`, `test_rule6_double_again_while_sorting_out_is_followed`, `test_rule6_without_a_second_pocket_the_destination_stays_suspect` |
 | 7 | A pick that fails three times, a jam, an obstruction, and a fault that leaves heights unexplained each mark the pockets involved | T-0015 gap 5, ICD-05 3.6 | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket`, `test_jam_found_at_a_source_marks_it_and_moves_nothing`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
 | 8 | Only a re-verify (section 6), a confirmed double (rule 2, 6), a jam cleared as the person said, or a person's word clears a pocket | ICD-05 3.6 | `test_reverify_corrects_a_pocket_and_clears_it`, `test_jam_waits_for_a_person_then_logs_the_move` |
-| 9 | A re-verify that stops before its floor (a jam, a fault, a loose card, a power cut) makes its hold and spare suspect where they hold a card (`reverify_stopped`), once the card in flight is dealt with: its cards were placed one reading at a time and settled nothing (section 6) | T-0291 | `test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold`, `test_a_reverify_stopped_before_its_floor_settles_nothing` |
+| 9 | A re-verify that stops before its floor (a jam, a fault, a loose card, a cover, a cancel, a power cut) makes its hold and spare suspect where they hold a card (`reverify_stopped`), once the card in flight is dealt with: its cards were placed one reading at a time and settled nothing (section 6) | T-0291 | `test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold`, `test_a_reverify_stopped_before_its_floor_settles_nothing` |
 
 Rule 4 is where this machine differs most from the reference controller. The controller keeps picking from a
 pocket after marking it, so doubt spreads with every card and about 14 of 36 pockets end up suspect after 300
@@ -612,6 +612,18 @@ scratch back, also when it is run again after the open tray stopped it
 
 **The reject tray** has no such look: its cards wait for the review queue, and its first touch follows ICD-05 3.8.
 
+**A re-verify as a job** (`jobs._reverify`, T-0366), begun by the answer to a doubted pocket. `Machine.reverify` does a re-verify in one piece;
+the runner asks for the same a card at a time (`reverify_begin`, `reverify_one`, `reverify_give_up`), so that a cancel, a tray and a cover are
+met between two cards. It chooses the hold and the spare itself (`jobs.holds`): two empty pockets in state `ok`, scratch before storage. A tray
+pulled out between two cards is waited for with the readings kept, because nothing moved. Every other stop in the emptying is rule 9: the
+readings are dropped, the hold is doubted once the answer has come, and the job begins again on what is left in the pocket with two other pockets,
+three times at most `[assumed: CHECK_STARTS]`, because each stop may cost one more doubted pocket. **A cover that comes off between two cards
+stops the emptying too** (`_pause_for_cover`): hands may have been in the hold. In the putting back every card is catalogued and both pockets
+are trusted, so it goes on after any answer; it ends if one of the two comes into doubt. The cards of a doubted scratch pocket go to the storage
+pocket each last left (`_came_from`), else where a new card would go, so scratch is empty again. That also brings the cards of a stopped
+re-verify home, when its hold was a scratch pocket and is checked in turn. A cancel in the putting back leaves catalogued cards in the
+hold. Tests: `test_reverify_job.py`.
+
 **The job runner** (`jobs.py`, T-0352) does this for the jobs a person starts. A job is one stretch of `Machine.job()`, and
 between two of its steps the machine's thread takes answers and reads the switches. In any state but `IDLE`, and while parked for
 "Add a column", the job waits; back in `IDLE` it plans again from the catalog. Three tries in a row that moved nothing and asked nobody end
@@ -913,7 +925,7 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   query; only a 0 costs a count. `MEASURE_WALL` takes about 18, 49 and 80 s at two, three and four columns, and about
   112 s with a switch that never trips (every window searched, then `HOME`) `[derived from assumed: ICD-03 section 1,
   simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]`, so the service does not count before every job, and
-  its wait for the count's answer is 150 s, not the 30 s of every other command (`motion.timeout_s`, T-0281); a status read or an endpoint has 10 s (T-0349).
+  its wait for the count's answer is 150 s, not the 30 s of the other commands (60 s for `HOME`, T-0353; `motion.timeout_s`, T-0281); a status read or an endpoint has 10 s (T-0349).
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
   as a proposed command, and the twin returns no travel where the firmware will refuse with a name: both end in

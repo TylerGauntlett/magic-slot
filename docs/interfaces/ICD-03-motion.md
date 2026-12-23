@@ -17,7 +17,9 @@ error names. Raw G-code is **not** part of the interface: the service never send
 
 Transport: Klipper macros, called through Moonraker's `printer.gcode.script`, which returns when the command has
 finished or failed `[verified: https://moonraker.readthedocs.io/en/latest/external_api/printer/, 2026-12-01, by T-0015]`.
-The service uses Moonraker's Unix socket on the same Pi. Nothing has yet been run through Moonraker.
+The service uses Moonraker's Unix socket on the same Pi (`software/service/moonraker.py`), JSON-RPC with each message ended by `0x03`.
+One connection carries it all: Moonraker answers reads and an emergency stop while a command on the same connection runs
+`[measured: CI job 158810346275, T-0353]`.
 
 The firmware does **not** decide anything from a measurement. A macro cannot act on what it has just measured
 (finding T-0015), so sequencing, retries, the vacuum check and every height comparison belong to the service.
@@ -196,13 +198,16 @@ Linux-process board, a cable that could be pulled]`:
 | Lost its power too | `firmware_restart` | `restart` |
 
 **Every request has a time limit**, and one that gets no answer in it ends in the service's fault `link_lost`, with nothing more
-sent (T-0349). The client also reads Moonraker's own refusal while Klipper restarts as `startup`, not as no answer `[assumed;
-T-0353 shows it]`.
+sent (T-0349). The client reads Moonraker's own refusal while Klipper restarts as `startup`, not as no answer. That refusal has two forms: code
+503 (`Klippy Host not connected`, `Klippy Disconnected`), and, **after Moonraker itself has started and until it first reaches
+Klipper, `-32601` (`Method not found`) for every `printer.` method** `[measured: a local run of the pinned versions, 2026-12-23, T-0353]`. An emergency stop so
+refused is sent again until a Klipper takes it, for its 10 s: Moonraker may be the one that restarted, with Klipper still moving.
 
 | Request | Limit |
 | --- | --- |
 | A status read or an endpoint | 10 s `[assumed]`: it moves nothing and is answered at once or never |
 | A command | 30 s `[assumed: STATE_MACHINE.md section 4]` |
+| The homing (`HOME`) | 60 s `[derived from measured: 46.4 s from the far end of a four-column wall, the lift down, CI job 158810346275; T-0353]`. From the far pocket of any wall it takes longer than 30 s |
 | The count (`MEASURE_WALL`) | 150 s `[derived from assumed: T-0281]` |
 
 **The state `error` is not always a shutdown: Klipper may not have been able to start.** `/printer/info`'s
@@ -579,12 +584,21 @@ between this file and the **service** is caught for names only, by `software/ser
   `simulation/klipper/config/`): the installed Klipper and Moonraker with a simulated board take `HOME` and every line
   of `smoke.gcode`, answer `homed_axes`, return a refusal with its `E_` name (T-0158), serve the saved calibration, and
   show section 3 (c)'s damaged files and restarts (T-0340).
-- Not done through Moonraker: a touch height, the column count, the cover loop and the wall-end switch. Not done at all: the switches on hardware (polarity, the 20 ms settle); the service sending
-  `MEASURE_WALL` (T-0170). (The twin's clock for `MEASURE_WALL`'s steps and its cover loop came with T-0229.)
+- The service's own client through a real Moonraker (`service moonraker`, `software/service/moonraker_live/`, on a change to the client,
+  `machine.cfg` or the pinned versions; T-0353): the installed Klipper and Moonraker with a board that steps in real time and whose
+  switches answer from the steps. It runs every command and status read, the column count and its refusal, touch heights, the cover loop,
+  seven errors of section 3, reads and an emergency stop during a command, a stop during a firmware restart, section 3 (c)'s
+  table of a board that comes back, and Moonraker restarted or silent. A Klipper that words or orders any of these otherwise turns it red.
+- Not done at all: the switches on hardware (polarity, the 20 ms settle). (The twin's clock for `MEASURE_WALL`'s steps and its
+  cover loop came with T-0229.)
 - Bench: B-002 stage 2 runs `HOME`, `TOUCH`, `GRIP`, `RELEASE`, `LIFT` on the lift rig; `PROBE_ACCURACY` gives touch repeatability.
 
 ## Change log
 
+- 2026-12-23, T-0353 (`app`): **the service's client exists and has been run against real Moonraker and Klipper.** Section 3 (c):
+  `HOME` gets 60 s (30 s was too short from a far pocket: the service would have stopped with `link_lost` while the machine homed);
+  how Moonraker refuses when it has no Klipper, in two forms; an emergency stop so refused is sent again. Section 1: one connection
+  carries a command and what is asked meanwhile. No command, error name or status value changed.
 - 2026-12-23, T-0349 (`app`): **which restart the service sends in which state, and a time limit for every request.** Section 3
   (c): `restart` in the state `error`, `firmware_restart` after a `shutdown`, waiting in `startup` (up to 120 s, was 30); what a
   board that comes back after being unplugged needs; that its outputs stay on while only its USB cable is out. Section 2:

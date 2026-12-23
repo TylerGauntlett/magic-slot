@@ -106,7 +106,7 @@ def test_a_wrong_answer_to_a_jam_leaves_the_pocket_to_be_settled(running):
     ended(r, going)
     item = one(r, "suspect_pocket")
     assert item["where"] == jam["where"] and item["detail"] == {"cause": "jam", "cards": 1, "reverify_seconds": 31}
-    assert item["choices"] == ["pocket_is_right"] and answer(r, item, "reverify", want=400) == "invalid"
+    assert item["choices"] == ["pocket_is_right", "reverify"] and answer(r, item, "pushed_in", want=400) == "invalid"
     closes(r, item, "pocket_is_right")
     assert listed(r) == [] and r.status()["pockets"]["suspect"] == 0
 

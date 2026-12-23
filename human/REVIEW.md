@@ -324,6 +324,32 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1724** | A deck with every card back (T-0351) | Leaves the list, and opening it says it is no longer there | Listed with 0 cards | One query |
 | **C-1725** | Review's number when only a part is shown (T-0351) | Always the whole queue | The number shown | One line |
 | **C-1726** | An old calibration failure (T-0351) | Shown until the same sort of calibration (wall or camera) succeeds | Any success clears it | One line |
+| **C-1727** | A check stopped by a jam, a cover or a fault (T-0366) | Goes on by itself with the rest of the pocket; the cards already set down become a second doubted pocket | Ends, and the person asks again | A few lines |
+| **C-1728** | How often one check may start over (T-0366) | Three times, then it gives up | Until no empty pocket is left | One number |
+| **C-1729** | A doubted tray (T-0366) | Only "it is right" is offered: the person can see the cards | The machine checks the retrieved tray too | One condition, and a test with that tray |
+| **C-1730** | No two empty pockets (T-0366) | `wall_full`, "the machine is full", with its own message | A new error code | One code in ICD-04, `openapi.yaml` and the app |
+| **C-1731** | Cards of a doubted scratch pocket (T-0366) | Go to the storage pocket each came from | Back into the scratch pocket | One function |
+| **C-1732, C-1733** | Cancelling a check, and its progress bar (T-0366) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1734** | How the shaft and the lift screw fit in one 25 mm coupler (T-0374) | Cut the lift motor's shaft to 15.5 mm by hand | A motor with its lead screw in one piece (no coupler, no cut), not priced | Another motor and nut, new places for both; before the order nothing is lost |
+| **C-1735** | Where the 2 mm for the ring come from (T-0374) | The nut's arm, 10 mm thick over the coupler | A shorter coupler, or the motor lower in the base | One figure: the arm is not drawn yet |
+| **C-1736** | How far the coupler stands off the ring (T-0374) | One Magic card, 0.3 mm, as the gauge | 0.5 mm, which leaves exactly the 2.0 mm limit | One figure |
+| **C-1737** | What carries the lift's weight (T-0374) | The lift screw stands on the shaft's end | The coupler carries it, and gives like a spring | One step in the guide |
+| **C-1738** | The flange's Phillips screws (T-0374) | Kept, with the driver held by its bare shank | Socket countersunk M2.5 × 10 with a 1.5 mm key | One line of the register |
+| **C-1740** | Another Debian or a 32-bit system (T-0213) | The install refuses before changing anything | Warn and go on (it would fail at the Python packages) | Remove one check, and pin files for the other Python |
+| **C-1739, C-1741, C-1742** | How the install is tested and its packages pinned (T-0213) | See [`CALLS.md`](calls/CALLS.md) | – | Little: build set-up only |
+| **C-1743** | First release tag (T-0213) | At gate G3 | A tag now | One command, and `--branch` in the guide |
+| **C-1744** | How a column's sensor wires join its base (T-0362) | A small plug at the post's foot, pushed together by hand | A long loose harness with no plug: no part to buy, but base and post are tied together while the bins go in | One pocket in the post, one line in the parts list |
+| **C-1745** | More soldering at the bench (T-0362) | 12 more joints, about 76 in all | Fewer joints with crimped plugs, which need a crimping tool | Buy other leads; no printed part changes |
+| **C-1746** | Which plug (T-0362) | Molex PicoBlade, thin enough for the 6 mm post, a few dollars a column | JST PH at about $1.50 a pair, with the post made thicker and the machine deeper | A new pocket and the post reprinted, three in the MVP |
+| **C-1747** | Tower and cap (T-0362) | No plug; wires soldered at both ends at the bench | A plug there too, so every sensor is alike: two more parts and more soldering | Add the plugs; there is room in the corners |
+| **C-1749** | `HOME`'s time limit (T-0353) | 60 s | One longer limit for every command, so a dead link would take longer to show | One number and one ICD row |
+| **C-1750** | A command that finds Moonraker without Klipper (T-0353) | Counts as refused by the firmware: the service waits for Klipper, homes and goes on | `link_lost`: a person must answer after every restart of Klipper's process | One line in `moonraker.py` |
+| **C-1751** | A stop that finds no Klipper (T-0353) | Sent again for up to 10 s, then `link_lost` | Report success, since nothing answers: wrong if only Moonraker had restarted, because Klipper then keeps moving | One loop |
+| **C-1748, C-1752, C-1753** | How the client is tested, and the pocket table split off (T-0353) | See [`CALLS.md`](calls/CALLS.md) | – | Little: test set-up only |
+| **C-1754** | A head caught at 50 mm/s only just holds (T-0358) | A washer under each of two screws | Lower the lift's travel speed to about 40 mm/s: slower on every level change | One constant in `cad` before printing; one in `machine.cfg` at any time |
+| **C-1755** | The lift rests 11.7 N on a motor given 10 N by some makers (T-0358) | Accept it and watch the motor on the bench | A thrust bearing under the lift screw: there is 0.3 mm of room, so the base would change | A new motor, about $13, if it wears; a redrawn base for the bearing |
+| **C-1756** | Whether to buy a motor with its lead screw in one piece (T-0358) | No: it takes no more along its shaft | Buy it, and save the cut and the coupler | Another motor and nut, new places for both |
+| **C-1757** | What B-002 reads (T-0358) | The slow stall, with a lower limit | A stall at speed on a load cell | One step and a sensor to buy |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

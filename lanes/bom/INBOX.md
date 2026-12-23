@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
-- from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
-- (proposed) cad: a slicer run in CI for filament mass, then bom prices it
 - from T-0129: the D2F-01FL-D row's 0.74 N is the pin plunger's force; the lever's is 0.25 N max (T-0204 amended) → see `lanes/fw/findings/T-0129.md`
 - from T-0120 (own lane, review): merged; new rows need `order: O-003` and a `SPARES` entry (T-0204, T-0205 amended); the staleness sentence overpromises and S-058's read date is a stored copy (T-0204); seller consolidation is T-0214 → see `sync/runs/R-20261209-1415-synth.md`
 - from T-0061: the stand is three prints, about 476 cm³ (box black, rests mid-grey); film and a lens polariser when vision names them → see `lanes/cad/findings/T-0061.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0292: the order page's tool list is regenerated: a Phillips screwdriver and 7, 8 and 10 mm spanners are new, `TOOLS_OWNED` and `TOOLS_DROPPED` are empty. → see `lanes/docs/findings/T-0292.md`
 - from T-0345: polyimide tape is used in steps 10.5, 10.8, 10.12, 11.10, 11.11 and 12.8, still `S- not allocated` (T-0284). → see `lanes/docs/findings/T-0345.md`
 - from T-0373: two more M2 × 10 (F-008) and two more M2 nuts (F-009), from packs that have 43 over. → see `lanes/mech/findings/T-0373.md`
+- from T-0374: S-020 is trimmed to 175 mm, not 182 (its name and spares note); → see `lanes/mech/findings/T-0374.md`
+- from T-0362: new row: Molex 2181130204, 3 in the MVP and 1 an added column; → see `lanes/elec/findings/T-0362.md`
+- from T-0358: F-022 (M3 washers, 50 in the pack) is used 5 times, not 3; → see `lanes/mech/findings/T-0358.md`

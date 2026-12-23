@@ -95,6 +95,7 @@ class MachineThread(threading.Thread):
             log.critical("the machine's thread ended", exc_info=err)
         finally:
             if self.machine is not None:
+                self.jobs.leave()
                 self.machine.db.close()
             self.announced.set()
             self.started_up.set()
@@ -168,7 +169,7 @@ class Service:
             db = catalog_file.open_catalog(self.catalog_path, hw.motion.pockets.values())
             index = self.data.load()
             camera = station.Station(hw.camera, index, hw.camera_settings, self.folder, use_ocr=hw.use_ocr)
-            return Machine(hw.motion, db, station=camera, announce=announce)
+            return Machine(hw.motion, db, station=camera, announce=announce, pause=hw.pause)
 
         self.machine_thread = MachineThread(make, on_death)
         self.machine_thread.start()
