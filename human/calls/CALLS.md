@@ -1630,3 +1630,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1606** | A damaged file that stops Klipper (T-0340) | Describe the repair by hand now, propose the automatic one | Change `install.sh` in this task, outside its outputs and where T-0213 works | The proposed fw task |
 | **C-1607** | The silent Moonraker with no board connected (T-0340) | Held in CI as known behaviour, so an upgrade that changes it turns the job red | Only report it | Delete one case |
 | **C-1608** | Borrowing the CI runner's own serial port to show the case with a port (T-0340) | Used when there is one; the job says "not shown" when there is none | A stand-in driver, or leave it to the bench | Delete one case |
+| **C-1609** | The M3 tap (T-0337) | A line marked "if not owned", two for $10.70 because it is sold in pairs | Assume Tyler has one, as the guide does for the M2 tap | Strike one line |
+| **C-1610** | The 2.5 mm bit and the 3 mm key (T-0337) | Taken as owned, named on the order page | A $1.89 line for the bit | One row |
+| **C-1611** | The dropped M3 × 12 (T-0337) | Retire F-013; the M5 screw gets a new ID | Reuse F-013 for the M5 screw | A text edit |
+| **C-1612** | The guide's stale 3.2 mm drill row (T-0337) | Leave it out of the order page and say why | Keep listing a tool nobody needs until the guide is edited | One list entry |

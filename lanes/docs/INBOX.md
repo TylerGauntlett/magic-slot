@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0180: an assembly step for setting the wall-end switch in its slots with a 2.5 mm hex key (T-0206 or T-0207) → see `lanes/mech/findings/T-0180.md`
 - from T-0184: the guide needs a "controller stopped" prompt: a ninth fault cause `shutdown`, and the `loose_card` item now follows `fault_cleared` → see `lanes/app/findings/T-0184.md`
 - from T-0208: the station is "position 7"; "19" survives once as the ADR's old id (T-0227) → see `lanes/vision/findings/T-0208.md`
 - from T-0183: `ASSEMBLY.md` lines 36 and 89 still say 3 × `bin_base`; the starter is `bin_base_pi`, `bin_base_board`, a board tray and `bin_shell_cam` (T-0206 amended) → see `lanes/cad/findings/T-0183.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0336: no hole is drilled or countersunk in the cart plate, so ASSEMBLY.md's 3.2 mm drill and countersink row goes (the lift plate still needs its two tapped holes). → see `lanes/mech/findings/T-0336.md`
 - from T-0332: T-0172 follows the new order: two screws out, strut out, bins, strut and screws back, then the new post with its rail piece, then its strut. → see `lanes/cad/findings/T-0332.md`
 - from T-0340: the manual needs a line for a controller that will not start after power was lost during a calibration (below). → see `lanes/fw/findings/T-0340.md`
+- from T-0337: the guide's tools table needs a 2.5 mm bit, an M3 tap (S-082) and a 3 mm hex key, and loses the 3.2 mm bit and countersink row. → see `lanes/bom/findings/T-0337.md`

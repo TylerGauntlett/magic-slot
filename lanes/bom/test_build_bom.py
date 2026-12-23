@@ -241,5 +241,50 @@ class FirstBuildPla(unittest.TestCase):
         self.assertEqual(round(solid * b.PRINT_FILL), 3)
 
 
+class PrintedPieces(unittest.TestCase):
+    """T-0337: every printed piece of cad's manifest is counted in the build's filament or named as left out."""
+
+    def test_register_is_clean(self):
+        self.assertEqual(b.printed_gaps(), [])
+
+    def test_a_new_piece_fails_until_it_is_listed(self):
+        import json
+        drawn = set(json.loads(b.MANIFEST.read_text()))
+        gaps = b.printed_gaps(drawn | {"bin_new_piece"})
+        self.assertEqual(len(gaps), 1)
+        self.assertTrue(gaps[0].startswith("bin_new_piece: in cad's manifest, in no printed list"), gaps)
+
+    def test_dropping_the_reed_holder_from_the_lists_fails(self):
+        starter, addon = dict(b.STARTER_PRINTED), list(b.ADDON_PRINTED)
+        try:
+            del b.STARTER_PRINTED["bin_reed_holder"]
+            b.ADDON_PRINTED[:] = [x for x in addon if x[0] != "bin_reed_holder"]
+            self.assertTrue(any(g.startswith("bin_reed_holder:") for g in b.printed_gaps()))
+            with self.assertRaises(AssertionError):
+                b.validate()
+        finally:
+            b.STARTER_PRINTED.clear()
+            b.STARTER_PRINTED.update(starter)
+            b.ADDON_PRINTED[:] = addon
+
+    def test_a_listed_piece_cad_no_longer_draws_fails(self):
+        import json
+        drawn = set(json.loads(b.MANIFEST.read_text())) - {"bin_strut"}
+        self.assertEqual(b.printed_gaps(drawn), ["bin_strut: listed here, not in cad's manifest"])
+
+
+class CarriageFasteners(unittest.TestCase):
+    """T-0337: ADR-0016 C7 items 8 and 9."""
+
+    def test_rows_and_tools(self):
+        ids = {r["id"] for r in b.rows()}
+        self.assertTrue({"F-024", "F-025", "F-026", "F-027", "S-082"} <= ids)
+        self.assertNotIn("F-013", ids, "the M3 x 12 left with the bridge's old tongue; its ID is not used again")
+        tools = b.order_page().split("## You need to own")[1].split("**For the bench tests**")[0]
+        self.assertIn("- A 2.5 mm drill bit", tools)
+        self.assertIn("- A 3 mm hex key", tools)
+        self.assertNotIn("- A 3.2 mm drill bit", tools)
+
+
 if __name__ == "__main__":
     unittest.main()
