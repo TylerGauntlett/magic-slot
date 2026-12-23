@@ -205,13 +205,13 @@ def startswith(prefix):
 
 
 def klipper_tests() -> dict[str, str]:
-    """Where the firmware's own refusals are tested without the twin: `refuse.gcode` (run.sh) and `test_macros.py`."""
+    """Where the firmware's own refusals are tested outside the suite: `refuse.gcode` (run.sh) and `test_macros.py`."""
     files = [ROOT / "simulation" / "klipper" / f for f in ("refuse.gcode", "test_macros.py")]
     out = {}
     for name in motion.ERROR_NAMES:
         hits = [f"`{f.relative_to(ROOT)}`" for f in files if f.exists() and name in f.read_text()]
         if hits:
-            out[name] = "Klipper only: " + ", ".join(hits)
+            out[name] = "Also in " + ", ".join(hits)
     return out
 
 
@@ -257,12 +257,13 @@ def icd_rows() -> dict[str, tuple[str, list]]:
     for n in twin_mod.COMMANDS:
         note = {"tray_release": "going away (ADR-0016 Amendment 4, T-0165)",
                 "park": "the twin's own idle-timeout park is not counted",
-                "cal_touch": "sent by `simulation/twin/calibrate.Job` through the service's link (the service's own job is T-0226)",
-                "set_level_offset": "sent by `simulation/twin/calibrate.Job` through the service's link (the service's own job is T-0226)"}.get(n, "")
+                "cal_touch": "sent by `simulation/twin/calibrate.Job` through the service's link (the service's own job, T-0226, runs in `software/service/test_jobs.py`)",
+                "set_level_offset": "sent by `simulation/twin/calibrate.Job` through the service's link (the service's own job, T-0226, runs in `software/service/test_jobs.py`)"}.get(n, "")
         r3.append((f"`{n.upper()}` carried out", cmd(n), note))
     r3 += [("`TOUCH SAMPLES=n` carried out", any_of("param:TOUCH:SAMPLES"), "refused only (`SAMPLES=0`); the service never sends it (`pickplace._read_touch`); TH-H2's 0.030 to 0.050 mm band needs it"),
            ("`TOUCH EXPECT=z` carried out", any_of("param:TOUCH:EXPECT"), "refused only (above the head); the service never sends it (`pickplace._read_touch`, T-0137)")]
-    elsewhere = {"E_REACH_LIMIT": "not in the twin (`twin.FIRMWARE_ONLY_ERRORS`: no command the service sends can ask for the extra reach)"}
+    elsewhere = {"E_REACH_LIMIT": "in no stream: no command the service sends can ask for the extra reach. `test_macros.py` sends the twin "
+                                  "(`Twin._goto`) and the pinned Klipper the same lines and compares every answer (T-0367)"}
     for name in motion.ERROR_NAMES:                       # the twin's own check refused it, so the replay compares Klipper's (T-0195)
         note = elsewhere.get(name, "") + ("; " if name in elsewhere else "") + KLIPPER_TESTS.get(name, "")
         r3.append((f"Refusal `{name}` (section 3 a) by the twin's own check, Klipper's compared in the replay", any_of(f"answer:refused:{name}"),
@@ -287,10 +288,12 @@ def icd_rows() -> dict[str, tuple[str, list]]:
             "held till then; `test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again` "
             "replays the refusal through Klipper; also `simulation/twin/test_wall_count.py`")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
-    rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154). No test holds the service to ICD-04's endpoints: "
-                                  "`software/app/test_icd04_openapi.py` (T-0219) holds the document to `software/app/openapi.yaml`, not "
-                                  "to the service, and there is no HTTP server yet (T-0264). "
-                                  "Each row is the service function an endpoint would call.", [
+    rows["ICD-04 service API"] = ("Not driven through HTTP here, by design (finding T-0154): each row is the service function an endpoint calls. The HTTP "
+                                  "server is `software/service/serve.py` (T-0341); its own tests ask it through a socket, on the twin, and "
+                                  "hold every answer to `software/app/openapi.yaml`: `test_serve.py` (the status, Stop now, the guide, the "
+                                  "list of routes), `test_jobs.py` (jobs and their refusals), `test_attention.py` (questions and answers, a "
+                                  "pocket marked suspect), `test_reverify_job.py` and `test_catalog_read.py` (the catalog's reads), all in "
+                                  "`software/service/`. `software/app/test_icd04_openapi.py` (T-0219) holds ICD-04 to the same file.", [
         ("`POST /jobs` intake → `Machine.intake`", any_of("api:intake"), ""),
         ("`POST /jobs` retrieve → `Machine.retrieve`", any_of("api:retrieve"), ""),
         ("`reverify` job → `Machine.reverify`", any_of("api:reverify"), ""),
@@ -298,10 +301,12 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`POST /attention` loose card → `Machine.loose_resolved`", any_of("api:loose_resolved"), ""),
         ("`POST /attention` fault → `Machine.fault_cleared`", any_of("api:fault_cleared"), ""),
         ("`POST /jobs` calibrate → `CAL_TOUCH`, `SET_LEVEL_OFFSET`, `SET_POCKET_OFFSET`", lambda f: cmd("cal_touch")(f) & cmd("set_level_offset")(f) & cmd("set_pocket_offset")(f),
-         "the service has no calibration job (T-0226); `World.calibrate` runs `simulation/twin/calibrate.Job` through the service's link"),
+         "`World.calibrate` runs `simulation/twin/calibrate.Job` through the service's link; the service's own job (T-0226) over HTTP: `software/service/test_jobs.py`"),
         ("`POST /stop` (Stop now, ADR-0025) → `Machine.stop`", any_of("api:stop"), unit_tests("emergency_stop")),
-        ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(),
-         "no service serves them yet; `test_icd04_openapi.py` holds the document to `openapi.yaml` only (T-0219, T-0264)"),
+        ("`GET /status`, `/jobs`, `/attention`, `/cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/review`, `/pockets`, `/calibration`, `/guide`", lambda f: set(),
+         "served and tested over HTTP: `software/service/test_serve.py`, `test_jobs.py`, `test_attention.py`, `test_catalog_read.py`"),
+        ("`/events`, `/jobs/estimate`, `/cards/{card_id}/identity` and `write_off`, `/photos`, `/settings`, the two exports", lambda f: set(),
+         "no service serves them yet; only the document is held to `openapi.yaml` (`software/app/test_icd04_openapi.py`)"),
     ])
     app_writes = {"remove": "a write-off a person makes in the app; no service function"}
     r5 = [(f"Move kind `{k}`", any_of(f"move:{k}"), app_writes.get(k, "")) for k in ("intake", "transfer", "checkout", "remove", "correction")]

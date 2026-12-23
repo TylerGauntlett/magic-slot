@@ -70,6 +70,7 @@ NEAR = R.NEAR         # mm: clearance is measured to every part whose bounding b
 REST = R.REST         # mm: resting on a surface, clearance is measured from this far above it
 TOP = 4               # bodies listed per move class in the report
 # Contact by design, by the manifest's part names (a body is named by its instance id; an obstacle carries its part):
+X_HOME_STEM = "x_home_stem"        # an obstacle of its own, cut off cad's one print
 RUNS_ON = {           # not checked at all against these: they roll on them (as T-0068)
     "track_wheels_front": ("track_rail", "track_rail_addon"), "track_wheels_rear": ("track_rail", "track_rail_addon"),
     "cart-wheel-1": ("track_rail", "track_rail_addon"), "cart-wheel-2": ("track_rail", "track_rail_addon"),
@@ -82,6 +83,9 @@ RUNS_ON = {           # not checked at all against these: they roll on them (as 
     # the wall-end switch's lever meets the end cap's striker leaf, which is how the count ends (T-0305): checked, with the leaf
     # bending, by track_motor_mount.wall_end(), and against the rest of the cap by retriever_envelope.verify() 4f
     "wall_end_lever": ("bin_cap_base",),
+    # the cart plate's left edge pushes the X home switch's bending stem, which is how X homes (T-0379): checked, with the stem bending,
+    # by cad/parts/_xhome.py check(). `obstacles()` takes the stem off the tower base, so the plate is still swept against all the rest
+    "track_cart": (X_HOME_STEM,), "cart-plate": (X_HOME_STEM,),
     "follower-bearing-1": ("top_guide_rail", "top_guide_rail_addon"), "follower-bearing-2": ("top_guide_rail", "top_guide_rail_addon"),
 }
 GUIDED = {            # checked for overlap, but run in the rail's slot by design: no clearance reported
@@ -503,8 +507,13 @@ def obstacles() -> list:
         out = []
         for inst in assembly.static_instances(manifest):
             s = _placed_solid(inst, manifest, solids)
-            s = Shape.cast(s.wrapped)         # drop the boolean history, which does not pickle
-            out.append((inst["id"], inst["part"], s, B._bb(s)))
+            pieces = [(inst["id"], inst["part"], s)]
+            if inst["part"] == "bin_tower_base":                      # the stem that bends is no part of what stands still for the plate
+                stem = B._xhome.stem()
+                pieces = [(inst["id"], inst["part"], s - stem), (f"{inst['id']}: X home stem", X_HOME_STEM, s & stem)]
+            for tag, part, s in pieces:
+                s = Shape.cast(s.wrapped)     # drop the boolean history, which does not pickle
+                out.append((tag, part, s, B._bb(s)))
         for e in placed_components()["components"]:
             if not e.get("rides") and not e.get("cad") and e["position_mm"] is not None:
                 s = R.solid(_comp_box(e))
