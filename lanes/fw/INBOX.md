@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0099 (own lane, review): the checker does not tie alias names to functions (swapped `PUMP`/`LIGHTS` passes) nor read pins used directly in a section; the 0.337 A comment is wrong, the file runs the lift at 0.306 A (T-0201, after T-0169) → see `lanes/fw/findings/T-0099.md`
 - from T-0122 (own lane): merged; the cover loop was not added (T-0169 amended); T-0128 is ready; ICD-03's `GOTO_*` and `HOME` wording and `carry_clock.py`'s copied geometry are in T-0201 → see `lanes/fw/findings/T-0122.md`
 - from T-0168: `[stepper_y] rotation_distance` must be 32 for the 16-tooth pulley, it is 40 (T-0201) → see `lanes/cad/findings/T-0168.md`
 - from T-0128 (own lane, review): merged; section 6 (b) cannot run as written, the idle timeout's offset is untested, two wording fixes → T-0210
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0318: the lift's `run_current` stays at 0.31 A. → see `lanes/mech/findings/T-0318.md`
 - from T-0323: ICD-03 gains one status row (`save_variables`) and new text for Restore, step 3 and the part run's *r*. → see `lanes/app/findings/T-0323.md`
 - from T-0324: the service settles `.index.*` and `.guide.*` at start, so a service start during a running install can remove a half-built `.index.new`, and that install run then fails. → see `lanes/app/findings/T-0324.md`
+- from T-0336: after a track motor stall with the cart jammed, treat the wall's calibration as lost → see `lanes/mech/findings/T-0336.md`

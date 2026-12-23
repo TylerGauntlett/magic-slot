@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0161: the home-switch set-up step should say "from the open side" → see `lanes/qa/findings/T-0161.md`
-- from T-0146: the guide says "a 2 GB Pi is enough" or "buy the 4 GB one" by TH-R6; `[assumed]` 2 GB until B-001 Part C reports → see `lanes/qa/findings/T-0146.md`
 - from T-0170: "Add a column" and "Take a column off" follow ICD-04's `add_column` and `column_missing` items → see `lanes/app/findings/T-0170.md`
 - from T-0177: the old-id sweep of live documents is yours: T-0227 → see `lanes/sim/findings/T-0177.md`
 - from T-0180: an assembly step for setting the wall-end switch in its slots with a 2.5 mm hex key (T-0206 or T-0207) → see `lanes/mech/findings/T-0180.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0323: the guide's step for changing the suction cup should say to run a full calibration after it. → see `lanes/app/findings/T-0323.md`
 - from T-0324: the user manual has no entry for "No card data on this machine" (run the install again with the network connected, then restart) or for guide pages that are not installed. → see `lanes/app/findings/T-0324.md`
 - from T-0328: the assembly guide needs the setting step above between 11.8 and 11.9, the screw started before 11.7, and 1.5 mm named in the hex key row. → see `lanes/cad/findings/T-0328.md`
+- from T-0330: T-0292 takes the switch's setting from ICD-01 section 6's hard stop row: two differences, each of two rod readings from one rule, D − 2.5, read again with the screws tight, within ±0.05. → see `lanes/mech/findings/T-0330.md`
+- from T-0336: no hole is drilled or countersunk in the cart plate, so ASSEMBLY.md's 3.2 mm drill and countersink row goes (the lift plate still needs its two tapped holes). → see `lanes/mech/findings/T-0336.md`
