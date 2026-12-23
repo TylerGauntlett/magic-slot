@@ -1683,3 +1683,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1659** | A pile that reads lower than it was by half a card or more (T-0342) | Ask, though the tray may only sit lower | Say nothing up to a card and more, so a card taken stays in the catalog as delivered | One number |
 | **C-1660** | While the person is being asked (T-0342) | Nothing moves to or from this tray; filing and digging elsewhere go on | Stop everything, or let new cards land on the pile | One check |
 | **C-1661** | A service start with cards on the retrieved tray (T-0342) | Looks at the tray again (one touch, and a try to pick when there are few cards) | Trust that nobody opened it while the power was off | One line in `_startup` |
+| **C-1662** | How a column is taken off (T-0172) | Press "Add a column" first, because it is the only button that parks the retriever | Unplug the machine, or trust that it is out of the way | One step, once the app parks by itself |
+| **C-1663** | Power while a column goes on or off (T-0172) | Both plugs stay in | Pull the 24 V plug first: feels safer, but the retriever is then free and the app cannot follow | Two paragraphs |
+| **C-1664** | How many columns at a time (T-0172) | One, checked before the next | Two in one go: the count allows it | One sentence |
+| **C-1665** | Taking a column off (T-0172) | Written out in full, 17 steps | "The same steps backward" in one line | Delete two chapters |
+| **C-1666** | Which column comes off (T-0172) | The right-hand one only | Also a middle one, which the software allows | A few more steps |

@@ -79,3 +79,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0168: `[stepper_y] rotation_distance` must be 32 for the 16-tooth pulley, it is 40 (T-0201) → see `lanes/cad/findings/T-0168.md`
 - from T-0128 (own lane, review): merged; section 6 (b) cannot run as written, the idle timeout's offset is untested, two wording fixes → T-0210
 - from T-0116 and T-0108: the install puts the guide pages and the index on the Pi (T-0158's amendment)
+- from T-0088: no new move; the card is photographed at travel height → see `lanes/elec/findings/T-0088.md`

@@ -3,7 +3,7 @@ id: T-0172
 title: Write "Adding a column" in the user guide
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0192]
