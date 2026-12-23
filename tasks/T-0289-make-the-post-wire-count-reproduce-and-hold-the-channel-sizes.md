@@ -4,7 +4,7 @@ title: Make the cover loop's post wire count reproduce, hold the channel sizes w
 lane: elec
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none
@@ -80,3 +80,7 @@ T-0308 (#406) is merged: the back reeds sit in a clip, and their two wires pass 
 - [ ] **From T-0327 (#423):** ICD-02 section 6 states the order of the two sensors' wires at a joint frame: a 3 mm reed cannot pass the 1.5 mm
       high tunnel over the top rail, so both wires go through it before their second ends are soldered. Source: `lanes/docs/findings/T-0327.md`,
       Impacts: elec. T-0332 (#425) cuts the frame in two; if it has merged, read the tunnel off its piece that stays (`frame_channels()`).
+
+## Amendment (R-20261223-1042-reviewer, 2026-12-23)
+
+Priority raised to 2: T-0345 and T-0362 (both P2) wait on this task. How the post's wires join the base's contact is **T-0362's**; leave section 6 room for it.
