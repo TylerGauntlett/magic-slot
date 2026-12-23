@@ -85,3 +85,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0128: T-0131 is workable; add both commands to the twin and empty `AWAITING_TWIN` (its amendment) → see `lanes/fw/findings/T-0128.md`
 - from T-0088: the twin's layout is the decision; no change
 - from T-0158: `fw-pi-install` also triggers on `simulation/klipper/config/**` and `smoke.gcode`: a change there now runs through Moonraker on arm64 → see `lanes/fw/findings/T-0158.md`
+- from the synthesizer: T-0131's claim (#230) died on its claim commit and was closed; the task is back in the queue, nothing to pick up
