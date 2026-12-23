@@ -47,3 +47,8 @@ Created by R-20261210-2205-synth (2026-12-10).
 From T-0255 (merged, #329): `cover_check.py:92` asks 0.45 ≥ 0.85 × the lift's limit; the limit moved from 0.51 to 0.53 kg, so it holds with 0.001 kg to spare, and its line-82 comment says 0.51. The Z home ride's overtravel margin is 0.003 mm at 0.53 kg and 0.04 mm at 0.45 kg on a stack of `[assumed]` terms. ICD-01's lid row is now line 214, the other 2 kg sentences ICD-01:307, `lift_tolerance.py:157` and `lanes/mech/RECORD.md` lines 204 and 286. T-0287 also edits ICD-01's lid row (width and mass): merge `main` first.
 
 - [ ] The `cover_check.py` line and its comment are restated so a 0.001 kg margin is not what holds the lid's 0.45 kg.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+- [ ] **From T-0332 (#425):** ICD-01's "Joint frame" row says one printed L; it is two pieces (ADR-0027 Amendment 4): the post with the plate over the
+      rail stays, the strut in front is held by two M2 x 5. Its "Top guide rail" row gives 4.0 mm of rib to move along at the seam; 5.5 as drawn.

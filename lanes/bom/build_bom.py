@@ -484,6 +484,7 @@ ADDON_PRINTED = [
     ("bin_shell", 2, "two storage bins"), ("bin_base", 1, "the plain base"), ("bin_lid", 1, "the lid"),
     ("bin_back", 1, "the back cover"), ("bin_window", 2, "a window per bin"), ("bin_clip", 3, "three wedge clips"),
     ("bin_keeper", 4, "four magnet keepers"), ("bin_frame", 1, "the joint frame (P-031, T-0251)"),
+    ("bin_strut", 1, "its strut (P-033, T-0332)"),
 ]
 # Every other PLA piece of the first build, the starter and the cap [derived: demo/cad_positions.json wall.units, 2026-12-22,
 # T-0320], with the assembly prop. The add-on column's pieces are ADDON_PRINTED. Left out: the grey photo station (S-081)
@@ -491,7 +492,7 @@ ADDON_PRINTED = [
 STARTER_PRINTED = {
     "beam_root": 1, "bin_back": 1, "bin_back_first": 1, "bin_base_board": 1, "bin_base_pi": 1, "bin_clip": 6,
     "bin_deck_board": 1, "bin_deck_pi": 1, "bin_frame": 2, "bin_keeper": 8, "bin_lid": 1, "bin_lid_first": 1, "bin_plug": 3,
-    "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
+    "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_strut": 2, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
     "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "mast_cap": 1, "peel_post_2": 2, "pick_head": 1,
     "pick_head_mount": 1, "pick_head_plunger": 1, "screen_frame": 1, "track_motor_mount": 1,
     "bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "bin_prop": 1,

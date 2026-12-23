@@ -40,7 +40,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_clip` | 5.5 × 5.4 × 3.9 | yes | 0 | — | — | — | — | no supports |
 | `bin_deck_board` | 186.0 × 60.0 × 10.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_deck_pi` | 186.0 × 64.0 × 8.0 | yes | 0 | — | — | — | — | no supports |
-| `bin_frame` | 205.0 × 249.0 × 22.0 | yes | 680 | 2 | 5 | — | — | no supports |
+| `bin_frame` | 205.0 × 47.0 × 22.0 | yes | 400 | 7 | 2 | — | — | no supports |
 | `bin_keeper` | 12.0 × 10.6 × 3.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_lid` | 195.6 × 247.0 × 8.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_lid_first` | 205.8 × 247.0 × 8.5 | yes | 0 | — | — | — | — | no supports |
@@ -50,6 +50,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_shell` | 216.0 × 197.0 × 101.6 | yes | 3,900 | 40 | 6 | — | — | no supports |
 | `bin_shell_cam` | 216.0 × 197.0 × 101.6 | yes | 3,900 | 40 | 6 | — | — | no supports |
 | `bin_shell_io` | 216.0 × 197.0 × 101.6 | yes | 5,200 | 20 | 6 | 120 | 5 | **supports here** |
+| `bin_strut` | 11.0 × 218.4 × 20.0 | yes | 300 | 2 | 2 | — | — | no supports |
 | `bin_tower` | 120.0 × 247.0 × 101.6 | yes | 640 | 26 | — | — | — | no supports |
 | `bin_tower_base` | 126.0 × 247.0 × 71.6 | yes | 840 | 60 | 6 | — | — | no supports |
 | `bin_tower_lid` | 120.0 × 247.0 × 6.5 | yes | 0 | — | — | — | — | no supports |
@@ -74,7 +75,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 790 | 26 | 6 | — | — | no supports |
 | `track_motor_mount` | 74.5 × 51.6 × 48.0 | yes | 190 | 8 | 3 | — | — | no supports |
 
-47 pieces: 40 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
+48 pieces: 41 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
 
 ## Where the supports go
 
@@ -102,5 +103,5 @@ Left bare on purpose, although past the one-sided limit:
 
 With a 10 mm bridge and a 2 mm one-sided reach in place of 60 and 6:
 
-- would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_frame`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `screen_frame`.
-- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_deck_board`, `bin_deck_pi`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `peel_post_1`, `peel_post_2`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.
+- would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `screen_frame`.
+- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `peel_post_1`, `peel_post_2`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.

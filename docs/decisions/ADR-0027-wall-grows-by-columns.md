@@ -181,13 +181,13 @@ gains one printed **striker** on its base, which the cart's wall-end switch meet
 22 teeth (68.9 mm)**, because the pinion runs 56 mm past the last column's face. **It is 82 mm wide (Amendment 1; was 50).**
 
 **Adding a column** (replaces "A bin sideways" in ADR-0016). **Steps 2 and 4 cannot be done with the parts as drawn: the order
-that can is Amendment 3 (T-0310) and `demo/grow.json`.** The steps below are kept as first written.
+that can is Amendment 3 (T-0310), with Amendment 4's strut, and `demo/grow.json`.** The steps below are kept as first written.
 
 1. In the app: "Add a column". The retriever parks in the tower and the motors hold. Power stays on.
 2. *(Amendment 3: in one piece, to the right.)* Take off the cap: lid, two segments, base. The cover loop opens; nothing can move.
 3. Push the new base against the last one until the latch closes. Its track rail piece, already in its saddles,
    rides onto the wedge rib and springs against the rail before it. Its rack meets the rack before it.
-4. *(Amendment 3: the last frame comes off first and goes back before the new one.)* Bottom bin; upper bin on the prop, clips, prop out. Joint frame, with the top rail piece already snapped on its
+4. *(Amendments 3 and 4: the last frame's strut comes out first and goes back before the new frame.)* Bottom bin; upper bin on the prop, clips, prop out. Joint frame, with the top rail piece already snapped on its
    rib, onto the right edge: left end first, up under the rib of the frame before it, then the frame down onto the
    bin front and the base's rear wall. **The top rail is placed by hand with its frame; only the track rail joins
    by itself** (Amendment 1).
@@ -434,24 +434,27 @@ frame, so the cap cannot come apart upward.
 1. In the app: "Add a column". The retriever parks and holds; the power stays on.
 2. Slide the **whole end cap** off to the right, in one piece. The cover loop opens; nothing can move.
 3. Push the new base on from the right until the latch clicks.
-4. Take hold of the top rail's right-hand end and lift the last joint frame off it: 12 mm up, 4 mm back, 24 mm left. Set it
-   down **on the lid beside it**. Leave every lid and back cover of the standing columns on. The frame's wires stay on.
+4. *(Amendment 4; was: lift the whole last frame off.)* Undo the two screws of the last joint frame's **strut** with a 1.5 mm hex
+   key and lift the strut out: 12 mm up, 24 mm left. Set it down **on the lid beside it**. The post behind it, the rail and every
+   lid and back cover of the standing columns stay where they are. The strut's wires stay on.
 5. Bottom bin. **The prop on it**, the upper bin on the prop, three clips from the front, the prop out at the back.
-6. Put the last frame back the way it came. Squeeze it and the rail's end together with one hand, reaching in through the new
-   column's open back, until the snap clicks. It now hooks into both columns' bins.
-7. The new frame with its rail piece on it: left end first, up under the frame before it, then the right end down.
+6. *(Amendment 4.)* Put the strut back the way it came, with its two screws. It now hooks into both columns' bins.
+7. The new frame with its rail piece on it: left end first, up under the frame before it until the snap there clicks, then the right
+   end down. Its strut drops in in front; two screws.
 8. Lid and back cover. The cap onto the new end in one piece. The loop closes, and the machine counts (section 6).
 
 | Question | Decision | Tag |
 | --- | --- | --- |
-| What holds the starter's top rail while its last frame is off | The tower socket and the first joint frame (x 216). The rail's tower end stays pressed on the socket's ledge: 311 N mm holds it down about the first frame, 253 N mm lifts it, with the last frame lying on the second lid. The margin needs the first lid **on**; if it is off, the socket's snap has to hold about 0.4 N. The first frame's snap carries about 5.9 N meanwhile | [derived from assumed: PLA 1.24 g/cm³, lids bearing at y 5; rail section 162.1 mm² verified in `cad/bought/vslot2020.py`] `cad/tests/test_units.py` |
-| Where the last frame waits | On the lid beside it, not in the hand and not on a table: its hook tabs lie on the lid's top, its weight (58 g) falls between them and its rib, and it clears the new bins | [measured in CAD: `join_check.py`, `test_units.py`, 2026-12-22]; weight [derived from assumed density] |
+| What holds the starter's top rail while its last frame is off *(no longer arises: Amendment 4)* | The tower socket and the first joint frame (x 216). The rail's tower end stays pressed on the socket's ledge: 311 N mm holds it down about the first frame, 253 N mm lifts it, with the last frame lying on the second lid. The margin needs the first lid **on**; if it is off, the socket's snap has to hold about 0.4 N. The first frame's snap carries about 5.9 N meanwhile | [derived from assumed: PLA 1.24 g/cm³, lids bearing at y 5; rail section 162.1 mm² verified in `cad/bought/vslot2020.py`] `cad/tests/test_units.py` |
+| Where the last frame waits *(now the strut alone, 25 g, on its hook tabs, its tail on the same lid)* | On the lid beside it, not in the hand and not on a table: its hook tabs lie on the lid's top, its weight (58 g) falls between them and its rib, and it clears the new bins | [measured in CAD: `join_check.py`, `test_units.py`, 2026-12-22]; weight [derived from assumed density] |
 | The frame's wires (T-0270) | Both ends stay connected. The post's foot moves 27 mm, so the wires need **30 mm of slack where they leave the base for the post**. The two sensors they run to lie to the left, so those ends come closer | 27 mm [measured in CAD]; 30 mm [assumed] |
-| Undoing the frame's snap | **Accepted.** A wall grows at most twice (two columns to four), so a snap lets go at most twice in the machine's life: the starter's last frame at the first growth, and again, for its right-hand rail end, at the second as drawn (below). It happens in the hand with nothing moving | [derived: section 4's four-column limit] |
-| Whether that snap survives even one use | **Not shown, and doubtful as drawn.** Each leg is 1.9 mm thick and has to give 0.7 mm at 3.2 mm from its root: about 20 % strain by the beam formula, where printed PLA takes roughly 2 %. The formula is rough for a leg this short, but not by a factor of ten. The shape has to change whatever the order is | dimensions [measured in CAD: `_rail_seat()`]; strain [derived]; limit [assumed]; B-006 step 4.5 tries it |
+| Undoing the frame's snap *(no longer done: Amendment 4)* | **Accepted.** A wall grows at most twice (two columns to four), so a snap lets go at most twice in the machine's life: the starter's last frame at the first growth, and again, for its right-hand rail end, at the second as drawn (below). It happens in the hand with nothing moving | [derived: section 4's four-column limit] |
+| Whether that snap survives even one use *(redrawn: Amendment 4)* | **Not shown, and doubtful as drawn.** Each leg is 1.9 mm thick and has to give 0.7 mm at 3.2 mm from its root: about 20 % strain by the beam formula, where printed PLA takes roughly 2 %. The formula is rough for a leg this short, but not by a factor of ten. The shape has to change whatever the order is | dimensions [measured in CAD: `_rail_seat()`]; strain [derived]; limit [assumed]; B-006 step 4.5 tries it |
 | The prop | **Used**, as in the first build (ADR-0016 Amendment 1). The upper bin's weight lies about 80 mm back and only its front 16 mm is carried, so it tips backward until the clips are in. With the last frame off and no back cover yet, the prop goes in from above and comes out at the back clear of everything. The starter's own prop serves | [measured in CAD: `test_units.py`] |
 
-**From three columns to four the last frame cannot come off alone.** The add-on's rail piece is 216 mm and hangs from two
+**From three columns to four: the same steps (Amendment 4).** What follows is why the frame was cut; it is no longer the order.
+
+With the frame in one piece the last frame could not come off alone. The add-on's rail piece is 216 mm and hangs from two
 frames only. With the right-hand one off it is a lever on 12 mm of the other frame's rib, and that rib is no hinge: its own
 weight, its lid and the parked frame are about 350 N mm, some 30 N at the snap `[derived from assumed]`. So, as drawn:
 
@@ -464,9 +467,28 @@ It works, but it opens a finished column. **The way out is to cut the frame in t
 the wall and only the strut in front lifts out. Cut at y 195 or further back, the part that stays (35 g) clears the new bins on
 their way in, which end at y 194 `[measured in CAD: one-off sweep, T-0310]`. Then the rail is never unsupported, no snap is
 ever undone, and the third and fourth column go on the same way. The joint between the halves must carry the mast's push (2.74 to
-3.68 N, Amendment 2) with no play backward. That redraw is proposed as a `cad` task, with the snap's shape; until it merges, the order above is the one to follow.
+3.68 N, Amendment 2) with no play backward. That redraw is Amendment 4.
 
 **Taking a column off** is the same list backward.
 
-**Revisit if:** the frame is redrawn in two (this amendment's steps 4 and 6 become "lift the strut out" and "drop it back");
-B-006 step 4.5 shows the snap breaks, or that the rail's end cannot be held by hand while the frame goes on.
+**Revisit if:** B-006 step 4.5 shows the snap breaks, or that the rail's end cannot be held by hand while the frame goes on.
+
+## Amendment 4 (T-0332, R-20261223-0311-worker, 2026-12-23): the joint frame in two pieces, and a snap that can bend
+
+**Status:** Proposed (agent decision, ADR-0014). Incremental: no width, count or outline changes but two screw heads on each strut.
+It replaces "one printed L per column seam" in section 2 and steps 4 and 6 of Amendment 3.
+
+| Question | Decision | Tag |
+| --- | --- | --- |
+| The cut | At Y_bin 200, 6 mm behind the bins (194). **`bin_frame`** (P-031, 33 g) is the post, a plate over the top rail, the rib and the snap: it stays. **`bin_strut`** (P-033, 25 g) is everything in front, with the two hook tabs: it lifts out | [measured in CAD: `verify()`, `join_check.py`]; weights solid, [derived from assumed: PLA 1.24 g/cm³] |
+| The joint | A lap 16.4 mm long in the 5 mm thickness: the strut's 2 mm tongue on 3 mm of plate, a 0.7 mm ridge under the tongue in a groove across the plate. The groove's front face bears on the ridge as drawn, so the mast's push meets **no play backward**; 0.2 mm of room everywhere else lets it drop in. It adds 2.0 µm/N: 14.5 µm at the cup of the 30 allowed (13.0 before) | [derived from assumed: `section_check.py`, block "T-0332"] |
+| Two screws | M2 × 5 (F-007, already on the list), from above, 6 mm either side of the seam. **A joint that only drops in is a hinge.** The rail hangs 12 mm in front of the post, so the post would lean forward with about 0.4 N whenever the mast is elsewhere, take up the joint's 0.2 mm and the tabs' 1.0 mm, and move the cup by up to about 0.2 mm between places. Screwed, the lap carries the frame's bending (74 N mm at most, 3 N a screw). They also keep a person from lifting a strut out by hand: no sensor watches it | [derived from assumed: the same block, row "with the screws left out"] |
+| The snap | Each leg is rooted 4 mm up in the plate, in a pocket, so it is 6 mm long instead of 3.2; 0.9 mm thick instead of 1.9; it gives 0.4 mm instead of 0.7. **1.5 % strain** by the same beam formula that gave 19.5 % | [derived: `snap_leg_strain()`] |
+| The strain limit | **1.74 %**: 60 % of the 2.9 % at which Prusament PLA printed flat yields. 60 % is what the snap-fit guide allows for repeated use, 70 % for one use | yield [verified: https://cdn.shopify.com/s/files/1/1745/6181/files/PRUSA_PLA_TechSheet_ENG.pdf, 2026-12-23; the table extracts badly, a tentative reading]; rule [verified: https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf, 2026-12-23]; that the filament bought behaves alike [assumed] |
+| What the snap gives up | The barb reaches 0.4 mm under each lip of a 6.0 mm slot, 0.25 mm of a 6.3 mm one, where it reached 0.7 and 0.55 | slot 6.0 to 6.3 [verified: `cad/bought/vslot2020.py`]; whether 0.25 mm holds is B-006 step 4.5's to show |
+
+**Every column now goes on the same way**, the third and the fourth: no rail piece is ever on one frame only, no snap is ever
+undone, no lid or back cover of a standing column comes off.
+
+**Revisit if:** B-006 shows a rail end pulled off the 0.25 mm barb, or a leg broken; the M2 thread strips in the 3 mm plate
+(then an M2 nut under it, or a longer lap over the rail).

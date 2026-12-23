@@ -46,3 +46,10 @@ with its rail piece, left end first). If T-0310 has merged, its decision wins.
 T-0310 merged: follow **ADR-0027 Amendment 3** and `demo/grow.json`. Say the prop is used, "hold the rail's end while you lift the
 frame off", "leave the lids on", and "squeeze frame and rail together" on the way back. A fourth column needs its own lines
 (that column's lid and back cover off, frame and rail piece off together) unless T-0332 has cut the frame in two by then.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+T-0332 (#425) merged: follow **ADR-0027 Amendment 4** (steps 4, 6 and 7 of Amendment 3 as it now reads) and `demo/grow.json`. The last frame's
+post stays on the wall with the rail; two M2 x 5 screws out (1.5 mm hex key), its **strut** out and onto the lid beside it, two bins, strut and
+screws back; then the new post with its rail piece, then its strut and two screws. No rail end is held by hand, no snap is undone, no lid or
+back cover of a standing column comes off, and the fourth column needs no lines of its own. This replaces the two amendments above where they differ.

@@ -1442,7 +1442,8 @@ POST_T, POST_W, POST_H = 6.0, 20.0, 200.0   # mm [assumed design value] post: 3 
 STRUT_T, STRUT_W = 5.0, 20.0                # mm strut in the lids' thickness (ADR-0018 as drawn: 5 mm)
 FRAME_Y = (-2.0, depth + clear + P.ENCLOSURE_SHELL_MM + (POST_T - 3.0))   # -2 (1 mm back from the front face) to 247
 FRAME_Z = (0.0, P.BLOCKS_HIGH * P.PITCH_Z_MM + STRUT_T)                   # 0 (the base's rear wall) to 205
-check("0027 joint frame prints in one piece: front to back (mm)", FRAME_Y[1] - FRAME_Y[0], 250, FRAME_Y[1] - FRAME_Y[0] <= 250 - 1.0, "1 mm inside the A1 design limit")
+check("0027 joint frame prints in one piece: front to back (mm)", FRAME_Y[1] - FRAME_Y[0], 250, FRAME_Y[1] - FRAME_Y[0] <= 250 - 1.0,
+      "1 mm inside the A1 design limit; two pieces since T-0332, each shorter")
 check("0027 joint frame prints in one piece: height (mm)", FRAME_Z[1] - FRAME_Z[0], 250, FRAME_Z[1] - FRAME_Z[0] <= 250 - 1.0)
 TOP_LOAD_KG = 5.0               # kg on a lid's rear edge right over a post: ADR-0018's figure (T-0153 restates it as about 2)
 post_n = (TOP_LOAD_KG + 0.332 + 0.1) * g                  # + one lid's worth of rear edges (332 g, T-0124) and 216 mm of rail [assumed 0.1 kg]
@@ -2395,7 +2396,7 @@ def drawn(*names, **stubs):
 
 CR = drawn("_rail_x0", "top_rail_pieces", "zh_lead_ins_bin", lead_in=lambda x, side, z, size: (x, side, z, size))
 CUT_TOL = 1.5                   # mm [assumed] length error of a hand-cut or bought piece, each
-wedges = drawn("frame_rib", _rail_seat=lambda *a, **k: [None, None], _wedge=lambda a, b, *r, **k: (a, b))["frame_rib"]()   # -10 to -4, +6 to +12 about the seam
+wedges = drawn("frame_wedges", _wedge=lambda a, b, *r, **k: (a, b))["frame_wedges"]()   # -10 to -5.5, +6 to +12 about the seam
 for n in N_COLS:
     pcs = CR["top_rail_pieces"](n)
     cut_want = [(rail_x0, 2 * bin_w)] + [(c * bin_w, (c + 1) * bin_w) for c in range(2, n)]
@@ -2442,6 +2443,41 @@ check("T-0297 cup height moved by the tower socket's play, column 0's first pock
 pad_give = first_seam - screw_x
 check("T-0297 the span part 0027 takes from the tower socket to the first frame, off the pad screw's place (mm)", span_starter, pad_give, abs(span_starter - pad_give) < 0.01,
       "so the row '0027 top rail on joint frames' holds at column 0 with the screw on the rail")
+# ---- T-0332 (ADR-0027 Amendment 4): the frame cut in two. The post's piece stays on the wall, the strut in front lifts out. ----
+# The follower's push reaches the strut through a groove in the post's plate bearing on a ridge under the strut's tongue. As
+# drawn that has no play backward, so it adds its own give only. Two screws clamp the lap: the rail hangs 12 mm in front of the
+# post, and without them the lap is a hinge there, the post leans forward and takes up the joint's room and the tabs'.
+lap_z, tongue_t = CR["JOINT_Z"], CR["LID_T"] - CR["JOINT_Z"]
+bear_z = lap_z - CR["JOINT_RIDGE"][1] / 2                            # 2.65: the middle of the bearing face, over the strut's underside
+def neck_give(y_len, z0, z1, wide):                                 # mm/N at the bearing face: a strip bent by its own offset, and stretched
+    e_long = E_PLA / CREEP
+    return y_len * (bear_z - (z0 + z1) / 2) ** 2 / (e_long * wide * (z1 - z0) ** 3 / 12) + y_len / (e_long * wide * (z1 - z0))
+joint_give = neck_give(CR["JOINT_GROOVE"][0] - CR["JOINT_LAP"][0] + CR["JOINT_FIT"], lap_z, CR["LID_T"], STRUT_W) + \
+    neck_give(CR["JOINT_LAP"][1] - CR["JOINT_GROOVE"][0], 0.0, CR["JOINT_GROOVE"][1], STRUT_W - CR["CH_W"]["strut"])   # as if the screws did not help
+hung_n = (0.1 + 0.332 / 2 + 0.45 + 0.035) * g                       # 216 mm of rail, a lid's rear half, ADR-0018's 0.45 kg, the piece itself [assumed]
+front_y, foot_y, rail_y = CR["LINTEL_Y"] - CR["LINTEL_SKIN"], CR["Y_BACK"], CR["GUIDE_Y"]     # the frame as a beam: bins' fronts, post, rail
+lap_m = hung_n * (foot_y - rail_y) / (foot_y - front_y) * (CR["JOINT_SCREWS"][0][1] - front_y)       # N mm, sagging
+screw_n = lap_m / (CR["JOINT_LAP"][1] - CR["JOINT_FIT"] - CR["JOINT_SCREWS"][0][1]) / len(CR["JOINT_SCREWS"])   # over the tongue's end
+hold_n = math.pi * 2.0 * lap_z * 5.0                                # 5 MPa of shear on an M2 thread's cylinder in PLA [assumed]
+check("T-0332 the strut's screws: thread's hold over the pull of the frame's own bending, times", hold_n / screw_n, 5.0, hold_n / screw_n >= 5.0,
+      f"{lap_m:.0f} N mm at the lap with {hung_n:.1f} N hung on the frame: {screw_n:.1f} N a screw against {hold_n:.0f}")
+tongue_mpa = 6 * lap_m / (STRUT_W * tongue_t ** 2)
+check("T-0332 the strut's tongue, bent by the same moment (MPa)", tongue_mpa, 10.0, tongue_mpa <= 10.0, "held for months: a third of PLA's strength at most [assumed]")
+def joint_moves(back):                                              # mm at the cup: a play backward is taken up under the mast's own push
+    return back * arm
+joint_rep = vary_0027 * joint_give * arm + joint_moves(CR["JOINT_BACK"])
+check("T-0332 top rail on two-piece frames: repeatable cup height change (um)", (rep_0027 + joint_rep) * 1000, TOUCH_SD * 1000, rep_0027 + joint_rep < TOUCH_SD,
+      f"row 0027's {rep_0027 * 1000:.1f} + the joint's {joint_rep * 1000:.1f}: give {joint_give * 1000:.1f} um/N, play backward {CR['JOINT_BACK']:g} mm; one rule (T-0180)")
+check("T-0332 the same with 0.1 mm of play backward planted", (rep_0027 + joint_rep + joint_moves(0.1)) * 1000, TOUCH_SD * 1000,
+      rep_0027 + joint_rep + joint_moves(0.1) >= TOUCH_SD, "does NOT pass: reason the ridge is drawn on the groove's face, not clear of it")
+lean_n = hung_n * (foot_y - rail_y) / (POST_H + CR["LID_T"] / 2)      # N forward at a hinged joint
+push_n = foll_lo * (POST_H - CR["RAIL"] / 2) / (POST_H + bear_z)      # N: the least push, brought from the rail's axis to the joint
+tab_room = CR["SLOT_Y"][1] - CR["SLOT_Y"][0] - CR["TAB_T"]           # 1.0
+loose = (CR["JOINT_FIT"] + tab_room) * lean_n / push_n * arm          # still open where a frame's share of the push first closes it
+check("T-0332 the same with the screws left out", (rep_0027 + joint_rep + loose) * 1000, TOUCH_SD * 1000, rep_0027 + joint_rep + loose >= TOUCH_SD,
+      f"does NOT pass: {lean_n:.2f} N leans the post forward by up to {CR['JOINT_FIT'] + tab_room:.1f} mm between pushes; reason the lap is screwed")
+scat_0332 = scat_0027 * (1 + joint_give / give_0027)
+check("T-0332 top rail on two-piece frames: scatter at a touch (um)", scat_0332 * 1000, TOUCH_SD * 1000 / 2, scat_0332 < TOUCH_SD / 2)
 # The Z home line (T-0253): out of a gap wider than 2 mm the lever has risen free, so the edges it meets lead in ZH_FAR.
 check("T-0297 Z home line, lead-in beside an open gap as drawn (mm)", CR["ZH_FAR"], ZH_FAR_NEED, ZH_FAR_NEED <= CR["ZH_FAR"] <= ZH_FAR_NEED + 0.2,
       f"{SW_FP - OP_ZH_MIN - 1.0:.1f} the free lever's rise + {ZH_FAR_NEED - (SW_FP - OP_ZH_MIN - 1.0):.2f} the most the ceiling comes nearer; 3.1 alone leaves a face where a bin floor sits low")

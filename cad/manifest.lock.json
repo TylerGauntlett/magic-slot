@@ -128,11 +128,11 @@
   "bin_frame": {
     "size_mm": [
       205.0,
-      249.0,
+      47.0,
       22.0
     ],
-    "stl_sha256": "140fb2312399b0c7bec5f88253c71f358f98954cc7e71bbe5b1c72813d565653",
-    "volume_mm3": 46990.07
+    "stl_sha256": "8bf24c148b4eba2d21d6335ceed93e799ae69e649bad314f0966ccaf714e5984",
+    "volume_mm3": 26419.89
   },
   "bin_keeper": {
     "size_mm": [
@@ -214,6 +214,15 @@
     ],
     "stl_sha256": "58e103c5771c1cb509e004f9fa6984647fbe77eca07f64725e12892e4d110e83",
     "volume_mm3": 418529.56
+  },
+  "bin_strut": {
+    "size_mm": [
+      11.0,
+      218.4,
+      20.0
+    ],
+    "stl_sha256": "28d8b9609b79c3cfd50362f8f1324a814cf240ec0727830459a6a1a4f2e5ca6f",
+    "volume_mm3": 20170.45
   },
   "bin_tower": {
     "size_mm": [

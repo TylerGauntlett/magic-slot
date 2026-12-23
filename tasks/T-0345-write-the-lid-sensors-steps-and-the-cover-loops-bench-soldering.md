@@ -4,7 +4,7 @@ title: Write the lid sensors' steps and the cover loop's bench soldering in the 
 lane: docs
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0327, T-0332, T-0289]
 needs: none
@@ -35,3 +35,14 @@ that no step seats the three lid sensors, and that the sensors' soldering in cha
 - The switches' and power wiring in chapter 10; the bases' channels (T-0309)
 
 Created by R-20261223-0414-reviewer (2026-12-23) from T-0327's review.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+T-0332 (#425) merged: the joint frame is two prints, so this task also brings chapters 11 and 12 to them. Priority raised to 2: the parts
+table and steps 11.4 to 12.2 describe a piece that no longer exists.
+
+- [ ] The parts table has `bin_frame` (3: a post with a short plate and a rib, 205 x 47 mm) and `bin_strut` (3: a flat bar about 218 mm long with two tabs),
+      its total follows, and the chapters' parts lines list them and 6 x M2 x 5 (F-007).
+- [ ] The steps say when each strut goes on (before or after the rail is lowered: choose, with the lid sensors' wires in mind, and give the reason
+      in the finding), that it is screwed and not only laid in, and why (loose, the cup moves up to about 0.2 mm: finding T-0332).
+- [ ] Every sentence in chapters 10 to 12 on the frame's "strut", "tabs", "tunnel" and "groove" is true of the two pieces as drawn.

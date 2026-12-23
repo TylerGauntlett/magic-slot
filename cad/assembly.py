@@ -67,6 +67,7 @@ PRINTED = {
     "plug": ("bin_plug", "bin_plug"),   # closes a seated switch's window in the input/output bin's face (T-0182)
     "lid_first": ("bin_lid_first", "bin_lid_first"), "back_first": ("bin_back_first", "bin_back_first"),   # T-0251
     "frame": ("bin_frame", "bin_frame"),   # the joint frame at every column's right edge (ADR-0027, T-0251)
+    "strut": ("bin_strut", "bin_strut"),   # its front piece, lifted out to add a column (ADR-0027 Amendment 4, T-0332)
     "tower_stop": ("bin_tower_stop", "bin_tower_stop"),   # the lift's stop under the tower lid (ADR-0016 Amendment 4 D4, T-0253)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
@@ -82,7 +83,7 @@ def _module(tag, piece):
         return "cap"
     if piece in ("base", "base_pi", "base_board", "board_tray", "deck_pi", "deck_board"):
         return "base"
-    if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "reed_holder", "frame"):
+    if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "reed_holder", "frame", "strut"):
         return "lid"                              # the lid plates, the keepers and reed clips in the top guide rail, which is module "lid"
     if piece in ("back", "back_first"):
         return "back"                             # one back cover per bin column, base to lid (ADR-0018)
@@ -99,10 +100,10 @@ def _module(tag, piece):
 # against the drawing; nothing here moves a part.
 CAP_PIECES = ("cap", "cap_top", "cap_lid", "cap_base")
 # What one add-on column is, piece for piece (ADR-0027 section 3): its base with the rack, seam saddle and leaf; two
-# storage bins with their panes; three clips under the upper bin; the joint frame at its right edge; a lid and a back
+# storage bins with their panes; three clips under the upper bin; the joint frame at its right edge, in two pieces; a lid and a back
 # cover between frames with their four magnets, and the four keepers and magnets that hold them in the top rail's
 # slots; one 216 mm piece of each rail. No tray, no electronics, no wiring but the base's contact halves (R15).
-ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
+ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_strut": 1, "bin_lid": 1, "bin_back": 1,
              "bin_keeper_top": 2, "bin_keeper_back": 2, "bin_reed_holder": 1, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
              "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed; T-0308: the clip
 
