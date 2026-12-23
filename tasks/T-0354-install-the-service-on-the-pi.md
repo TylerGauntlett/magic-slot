@@ -3,13 +3,13 @@ id: T-0354
 title: Write the service's install script and its systemd unit, tested on the Pi's system in CI
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0341]
 needs: none
 outputs: [release/software/, .github/workflows/, docs/interfaces/ICD-06-vision.md, lanes/app/findings/T-0354.md]
-claimed_by:
+claimed_by: R-20261223-2021-worker-T-0354
 ---
 
 ## Goal
