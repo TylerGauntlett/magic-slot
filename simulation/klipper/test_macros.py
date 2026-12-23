@@ -2173,6 +2173,172 @@ def test_klippers_own_homing_with_the_switch_pressed():
             raise AssertionError("Klipper homed with a switch that never let go: %s" % bad)
 
 
+# ---- T-0367: E_REACH_LIMIT, every way to ask for it, on the twin, the model and Klipper ---------------------------------
+
+REACH = "E_REACH_LIMIT a held card would meet the front wall"
+FAR = 29                                                # a front-row pocket of the third column: beyond the starter
+
+
+def reach_cases():
+    """(line, the whole refusal or "ok"), in the order they are sent to one machine with a three-column wall. `_GOTO` is
+    the only macro of machine.cfg that raises E_REACH_LIMIT; it has four callers. The limit is `held_y_max` from the row's
+    drawn centre plus `DY`, with the pump on. `HELD` stands for setting `held_y_max` lower, the only way a public
+    command can meet the refusal."""
+    def goto(pid, dy):
+        return "_GOTO POCKET=%d DY=%g AT=2" % (pid, dy)
+    starter = "E_UNKNOWN_POCKET beyond the starter: the wall is not measured, MEASURE_WALL first"
+    return [
+        (goto(17, 2.0), "E_NOT_HOMED"),
+        ("HOME", "ok"),
+        (goto(17, 3.0), "ok"),                           # pump off: the whole travel is clear
+        ("GRIP", "ok"),
+        ("GOTO_POCKET POCKET=17", "ok"),                 # held, both rows and the station are inside the limit
+        ("GOTO_POCKET POCKET=14", "ok"), ("GOTO_STATION", "ok"),
+        (goto(17, 1.2), "ok"), (goto(17, 1.3), REACH),   # the limit itself, front row
+        (goto(14, 98.2), "ok"), (goto(14, 98.3), REACH),  # and from the rear row: the same place on the beam
+        (goto(17, 1.2005), "ok"), (goto(17, 1.2015), REACH),              # its 0.001 mm of slack
+        ("SET_POCKET_OFFSET POCKET=17 DX=0.5 DY=3", "ok"),
+        ("GOTO_POCKET POCKET=17", "ok"), (goto(17, 1.2), "ok"), (goto(17, 1.3), REACH),    # a stored offset moves it
+        (goto(99, 2.0), "E_UNKNOWN_POCKET"), (goto(7, 99.0), "E_UNKNOWN_POCKET"),        # the id comes before it
+        (goto(FAR, 1.3), REACH), (goto(FAR, 1.2), starter),                                 # and the wall's end after it
+        ("TRAY_RELEASE POCKET=10", "E_CARD_HELD"), ("CAL_TOUCH POCKET=17 DX=0 DY=2", "E_CARD_HELD"),
+        ("RELEASE", "ok"), (goto(17, 1.3), "ok"), (goto(14, 98.3), "ok"),
+        ("GOTO_POCKET POCKET=14", "ok"), ("TOUCH", "ok"), ("GRIP", "ok"),
+        (goto(17, 1.3), "E_HEAD_DOWN"), ("LIFT", "ok"), (goto(17, 1.3), REACH),               # the head down before it
+        ("HELD 50", "ok"),                                # a limit between the rows: GOTO_POCKET meets it itself
+        ("GOTO_POCKET POCKET=17", REACH), ("GOTO_POCKET POCKET=%d" % FAR, REACH),
+        ("GOTO_POCKET POCKET=15", "ok"), ("GOTO_STATION", "ok"),
+        ("HELD 9", "ok"),                                 # and one behind both: GOTO_STATION too, never the other two
+        ("GOTO_POCKET POCKET=14", REACH), ("GOTO_STATION", REACH),
+        ("TRAY_RELEASE POCKET=10", "E_CARD_HELD"), ("CAL_TOUCH POCKET=14 DX=0 DY=0", "E_CARD_HELD"),
+        ("RELEASE", "ok"),
+        ("GOTO_POCKET POCKET=17", "ok"), ("GOTO_STATION", "ok"), ("TRAY_RELEASE POCKET=10", "ok"),
+        ("GRIP", "ok"), ("COVER", "ok"), (goto(17, 1.3), "E_COVER_OPEN"), ("GOTO_POCKET POCKET=17", "E_COVER_OPEN"),
+    ]
+
+
+def twin_answers(lines):
+    """Each line sent to the twin: (its answer in machine.cfg's words, (x, y, z) after it, None while it is not homed
+    or a touch is down). A refusal must change nothing."""
+    import twin as T
+    t = T.Twin(layout=T.P.ENCLOSED_LAYOUT, params=T.P.Params(faults=T.P.FaultRates()))
+    calls = {"_GOTO": lambda a: t._goto(int(a["POCKET"]), float(a["DY"])), "HOME": lambda a: t.home(),
+             "GOTO_POCKET": lambda a: t.goto_pocket(int(a["POCKET"])), "GOTO_STATION": lambda a: t.goto_station(),
+             "GRIP": lambda a: t.grip(), "RELEASE": lambda a: t.release(), "TOUCH": lambda a: t.touch(), "LIFT": lambda a: t.lift(),
+             "TRAY_RELEASE": lambda a: t.tray_release(int(a["POCKET"])),
+             "SET_POCKET_OFFSET": lambda a: t.set_pocket_offset(int(a["POCKET"]), float(a["DX"]), float(a["DY"])),
+             "CAL_TOUCH": lambda a: t.cal_touch(int(a["POCKET"]), float(a["DX"]), float(a["DY"])), "COVER": lambda a: t.open_cover()}
+
+    def state():
+        return (t.x_mm, t.y_mm, t.z_mm, t.level, t.at, t.at_station, t.down, t.pump, t.clock_s, len(t.events))
+    out = []
+    for line in lines:
+        word, *args = line.split()
+        before = state()
+        try:
+            if word == "HELD":
+                t.held_y_max_mm = float(args[0])
+            else:
+                calls[word](dict(a.split("=") for a in args))
+            answer = "ok"
+        except T.MotionError as e:
+            answer = str(e).replace(": ", " ", 1)
+            assert state() == before, "the twin refused %s but something changed" % line
+        out.append((answer, None if t.down or not t.homed else (t.x_mm, t.y_mm, t.z_mm)))
+    return out
+
+
+def as_gcode(line):
+    """A line of `reach_cases` as Klipper (and the model) takes it."""
+    if line.startswith("HELD"):
+        return "SET_GCODE_VARIABLE MACRO=_CC VARIABLE=held_y_max VALUE=" + line.split()[1]
+    return "_SIM_BUTTON BUTTON=cover_loop STATE=1" if line == "COVER" else line
+
+
+def model_answers(lines):
+    """The same lines through machine.cfg rendered on the model."""
+    m, out = Machine(), []
+    m.service_measures = False
+    for line in lines:
+        before = (dict(m.pos), dict(m.err), dict(m.c))
+        try:
+            m.open_cover() if line == "COVER" else m.send(as_gcode(line))
+            answer = "ok"
+        except Refused as e:
+            answer = str(e)
+            assert (m.pos, m.err, m.c) == before, "%s was refused but something changed" % line
+        out.append((answer, (m.pos["x"], m.pos["y"], m.pos["z"])))
+    return out
+
+
+def klipper_answers(lines):
+    """The same lines through the pinned Klipper (replay.py's batch run), its toolhead position read back after each.
+    Batch mode has no cup switch: a TOUCH runs to its bound, so the height while down is not compared."""
+    import tempfile
+    sys.path.insert(0, str(HERE))
+    import replay
+    text = "".join("_SIM_STEP N=%d\n%s\nM400\nGET_POSITION\n" % (n, as_gcode(line)) for n, line in enumerate(lines, 1))
+    with tempfile.TemporaryDirectory() as tmp:
+        stream = Path(tmp) / "reach.gcode"
+        stream.write_text(text)
+        log, code, _ = replay.run_klippy(stream)
+    per, before, seen = replay.klipper_errors(log)
+    assert code == 0 and not before and seen == len(lines), "klippy exit %s, %d of %d steps, %r" % (code, seen, len(lines), before)
+    at = re.findall(r"^toolhead: X:(\S+) Y:(\S+) Z:(\S+)", log, re.M)
+    assert len(at) == len(lines), "Klipper reported %d positions for %d lines" % (len(at), len(lines))
+    out, last = [], (0.0, 0.0, 0.0)                     # where Klipper starts, unhomed
+    for n, (line, pos) in enumerate(zip(lines, at), 1):
+        errs, pos = per.get(n, []), tuple(map(float, pos))
+        assert len(errs) <= 1, (line, errs)
+        assert not errs or pos == last, "Klipper refused %s but moved from %s to %s" % (line, last, pos)
+        out.append((errs[0] if errs else "ok", pos))
+        last = pos
+    return out
+
+
+def compare(who, answers, cases, twin):
+    for (line, want), (said, pos), (twin_said, twin_pos) in zip(cases, answers, twin):
+        assert said == twin_said == want, "%s: %s says %r, the twin %r, expected %r" % (line, who, said, twin_said, want)
+        if twin_pos:
+            assert all(abs(a - b) < 1e-3 for a, b in zip(pos, twin_pos)), "%s: %s at %s, the twin at %s" % (line, who, pos, twin_pos)
+
+
+def test_only_goto_raises_the_reach_limit_and_these_call_it():
+    """The list `reach_cases` covers is the whole list: one macro raises the name, four others call that macro, and only
+    CAL_TOUCH and TRAY_RELEASE hand it a DY, both after refusing a held card."""
+    code = {n.split()[1]: s["gcode"] for n, s in Machine().cfg.items() if n.startswith("gcode_macro ")}
+    assert [n for n, g in code.items() if "E_REACH_LIMIT" in g] == ["_GOTO"]
+    callers = {n: re.findall(r"^\s*_GOTO .*$", g, re.M) for n, g in code.items()}
+    callers = {n: calls for n, calls in callers.items() if calls}
+    assert set(callers) == {"GOTO_POCKET", "GOTO_STATION", "TRAY_RELEASE", "CAL_TOUCH"}
+    for name, calls in callers.items():
+        assert len(calls) == 1 and (" DY=" in calls[0]) == (name in ("TRAY_RELEASE", "CAL_TOUCH")), (name, calls)
+        if " DY=" in calls[0]:
+            assert 0 <= code[name].find("E_CARD_HELD") < code[name].find(calls[0].strip()), name
+
+
+def test_the_reach_limit_is_refused_alike_by_the_twin_and_machine_cfg():
+    cases = reach_cases()
+    lines = [line for line, _ in cases]
+    compare("machine.cfg", model_answers(lines), cases, twin_answers(lines))
+    return len(cases), sum(want != "ok" for _, want in cases)
+
+
+def test_the_reach_limit_is_refused_alike_by_the_twin_and_klipper():
+    """The same cases on the real Klipper. run.sh sets CC_KLIPPER, so there it may not be skipped."""
+    sys.path.insert(0, str(HERE))
+    import replay
+    if not replay.built():
+        assert not os.environ.get("CC_KLIPPER"), "no built Klipper in %s" % replay.WORK
+        if "pytest" in sys.modules:
+            sys.modules["pytest"].skip("needs the Klipper run.sh builds")
+        return "skipped: needs the Klipper run.sh builds"
+    cases = reach_cases()
+    lines = [line for line, _ in cases]
+    compare("Klipper", klipper_answers(lines), cases, twin_answers(lines))
+    return len(cases), sum(want != "ok" for _, want in cases)
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     if sys.argv[1:]:                                    # run only the named checks

@@ -119,7 +119,8 @@ mouth, a double inside a re-verify). `COVERAGE.md` lists what each ICD gets from
 - The camera scenario uses 30 synthetic stand-in printings, not Scryfall images; recognition counts differ by
   library version (18 against 19 of 20 exact, trixie against pip, finding T-0043), so only the verdict is asserted.
 - Tray-unseated faults and most Klipper errors run only in unit tests (`COVERAGE.md`). `E_REACH_LIMIT` is
-  not in the twin, so only `simulation/klipper` tests it. Five refusals are sent by the harness
+  in no stream, because the service cannot ask for the move it refuses: `simulation/klipper/test_macros.py` sends the
+  twin and Klipper the same lines instead (T-0367). Five refusals are sent by the harness
   through the service's link, not by the service: it never sends those wrong commands itself. The idle timeout,
   a blocked mouth and a failed cup switch have one forced scenario each (`test_paths.py`), not a rate.
 - The planner is a stand-in. Lane `app`'s real planner (copy choice, relocate digs, T-0062) is not written as a job

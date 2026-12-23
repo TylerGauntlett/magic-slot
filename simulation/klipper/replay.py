@@ -343,13 +343,16 @@ runpy.run_path(klippy, run_name="__main__")
 """ % 0.000001   # simulation/twin/movetime.py SWITCH_EPS_MM: the twin meets the striker the same way
 
 
-def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> tuple[dict, list[tuple[int, str, str]]]:
-    """Run one stream through Klipper (with `config`, or machine.cfg's at every width). Returns a summary and the
-    problems (step, kind, detail)."""
-    text = path.read_text()
-    steps, static = parse_stream(text)
+def built() -> bool:
+    """Whether run.sh has fetched and built Klipper in WORK."""
+    return (WORK / "venv/bin/python").exists() and (WORK / "klipper/out/klipper.dict").exists()
+
+
+def run_klippy(path: Path, config: Path | None = None) -> tuple[str, int, int]:
+    """Run a G-code file through Klipper's batch mode, going on after a refusal (`GO_ON`): klippy's log, its exit code
+    and how many bytes it wrote for the controller. Also used by test_macros.py (T-0367)."""
     py, klippy, dic = WORK / "venv/bin/python", WORK / "klipper/klippy/klippy.py", WORK / "klipper/out/klipper.dict"
-    if not (py.exists() and dic.exists()):
+    if not built():
         sys.exit(f"no Klipper in {WORK}: run simulation/klipper/run.sh config/printer-batch.cfg smoke.gcode first")
     with tempfile.TemporaryDirectory() as tmp:
         variables = Path("/tmp/card-catalog-variables.cfg")          # printer-batch.cfg's [save_variables] file
@@ -359,7 +362,15 @@ def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> 
         run = subprocess.run([str(py), "-c", GO_ON, str(klippy), str(config), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
                              capture_output=True, text=True)
         log = run.stdout + run.stderr
-        out_bytes = serial.stat().st_size if serial.exists() else 0
+        return log, run.returncode, serial.stat().st_size if serial.exists() else 0
+
+
+def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> tuple[dict, list[tuple[int, str, str]]]:
+    """Run one stream through Klipper (with `config`, or machine.cfg's at every width). Returns a summary and the
+    problems (step, kind, detail)."""
+    text = path.read_text()
+    steps, static = parse_stream(text)
+    log, code, out_bytes = run_klippy(path, config)
     if keep is not None:
         keep.mkdir(parents=True, exist_ok=True)
         (keep / (path.stem + ".klippy.log")).write_text("\n".join(l for l in log.splitlines() if not l.startswith("DEBUG:")))
@@ -367,8 +378,8 @@ def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> 
     problems = judge(steps, static, per, before, seen)
     clocks, diffs = clock_problems(log)
     problems += clocks
-    if run.returncode != 0:                                # batch mode exits 0 when it reached the end of the file (T-0195)
-        problems.append((0, "klipper", f"klippy exited with {run.returncode}"))
+    if code != 0:                                # batch mode exits 0 when it reached the end of the file (T-0195)
+        problems.append((0, "klipper", f"klippy exited with {code}"))
     if out_bytes == 0 and steps:
         problems.append((0, "klipper", "Klipper wrote nothing for the controller"))
     summary = {"stream": path.name, "steps": len(steps), "seen": seen, "columns": stream_columns(text),
