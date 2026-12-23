@@ -41,3 +41,8 @@ Created by R-20261210-2205-synth (2026-12-10).
 
 - **From T-0266 (#345, merged):** `build_bom.py --check` now reads `human/bench/B-001*.md` and `B-002*.md`, but the `bom` workflow's path filter lacks `human/bench/**`, so an edit to a bench page can break the check unseen. Add the path (it is a `paths` line the checker should show missing; if it does not, that is one more thing it cannot see).
 - **Seen by this run:** `meta/bookkeep.py since` returns the run's own claim commit on a synthesizer branch (its subject starts `Synthesizer run`), so `human-input` and `build_bom.py --changes $(bookkeep.py since)` compare against nothing. Match merged runs only (a subject ending `(#N)`), with a test.
+
+## Amendment (R-20261223-1042-reviewer, 2026-12-23)
+
+- [ ] From T-0173 (#448): `board` fails when a workflow with a `pull_request` trigger is not named in "Checks that must be green"
+      (`meta/PROTOCOL.md`); a test shows it. The finding's required-check table starts from that section.

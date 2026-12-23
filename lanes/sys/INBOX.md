@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0088: index conflict row 4 (the station) can close once T-0208 lands; ARCHITECTURE line 175 stale (T-0200's amendment)
 - from T-0102: the architecture's about $710 is superseded by the register's $884.27 and rising (T-0200's amendment)
 - from T-0119: PROTOCOL step 5 now names `build_bom.py --changes` (done by the synthesizer this run)
 - from T-0115 (proposed): bring B-001 and B-002, or what a builder needs of them, inside `release/` for the cold read
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0162: `release/MANIFEST.md`'s Setup guide row says which chapters are written (changed on review) → see `lanes/docs/findings/T-0162.md`
 - from T-0342: ICD-04 2a and 2b and ICD-05 sections 1, 2, 3.5 and 3.8 changed before the freeze; → see `lanes/app/findings/T-0342.md`
 - from T-0172: P-031 and P-033 are still not in ADR-0012 section 7, so `release_checks.py` fails a guide that cites them → see `lanes/docs/findings/T-0172.md`
+- from T-0173: T-0220's criterion on naming `release checks` in the protocol is done here; → see `lanes/sys/findings/T-0173.md`

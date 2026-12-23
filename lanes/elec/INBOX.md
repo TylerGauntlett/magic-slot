@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0071 (review): the cover sensor is not chosen (T-0178); the wall-end switch at dx 70 is inside the motor's span (mech, T-0180)
 - from T-0164: a stalled lift puts 80 N on the follower, not 67 (`lift_current.py` line 5; T-0179) → see ADR-0016 Amendment 2
 - from T-0153: the reed beside a fixed magnet pair is marked superseded in ADR-0018 → see Amendment 1
 - from T-0165: beam tube loop R 12.5: `cable_runs.py:40` and ICD-02 line 94 follow; tray switch wires leave at z 58 to 64 (in T-0179) → see `lanes/mech/findings/T-0165.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0162: T-0300 should also say how the Pi's card slot is reached (step 2.4) and whether a light on the Pi or the board can be seen → see `lanes/docs/findings/T-0162.md`
 - from T-0344: a push over 6.1 kg in step 39 (c) comes to it: current × 5.0 ÷ (reading − 1.1), then the next Klipper step below; → see `lanes/qa/findings/T-0344.md`
 - from T-0172: the base goes on before the bins and the post after them, so a loop soldered from contact to reed ties the base to a post not yet there. → see `lanes/docs/findings/T-0172.md`
+- from T-0173: ICD-02's tube row still says 2.0 m from ADR-0002; → see `lanes/sys/findings/T-0173.md`
