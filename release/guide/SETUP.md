@@ -421,7 +421,7 @@ After that comes a second, shorter calibration, for the camera, which needs a fe
 cannot read cards, so none can be added.
 
 **When to calibrate again.** After the first build; after a bin was taken off or a column re-stacked; after the
-suction cup was changed; and when the machine asks for it. The machine checks one pocket a bin by itself when a bin gives trouble, and calibrates that bin
+suction cup was changed; after the catalog was put back from a backup; and when the machine asks for it. The machine checks one pocket a bin by itself when a bin gives trouble, and calibrates that bin
 again if the check fails. Adding a column calibrates the new column by itself.
 
 **When to calibrate the camera again.** When the app asks, which it may do after any full calibration. Also **without
