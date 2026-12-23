@@ -38,6 +38,9 @@ from twin import MotionError  # noqa: E402
 T = P.CARD_THICKNESS_MM
 MISMATCH_MM = 0.15             # [assumed: lanes/qa/thresholds.md TH-H1] a height difference beyond this is a mismatch.
                                # ICD-05 section 3.6 states the same number; test_icd05.py holds the two equal
+SEAT_MM = 0.55                 # how far a tray's first touch after it was put back may be off: TH-Y3's 0.5 mm [assumed:
+                               # lanes/qa/thresholds.md] and 0.05 for the touches' own scatter; two cards are 0.61.
+                               # ICD-05 section 3.8 states the same number; test_icd05.py holds the two equal
 
 
 def in_mouth_mm(tray: bool = False) -> float:
@@ -349,6 +352,12 @@ class Machine:
         if row:
             return row[0]
         return None if pocket == self.input else self._count(pocket) * T
+
+    def _new_seat(self, pocket: int) -> bool:
+        """A catalogued tray with no stored height: nothing has touched it since it was put back, so its floor may lie up
+        to SEAT_MM from the one kept (ICD-05 3.8). Its first touch becomes the baseline (`_pick`, `_settle_seat`)."""
+        return pocket in self.trays and pocket != self.input and self.db.execute(
+            "SELECT 1 FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone() is None
 
     def _set_height(self, pocket: int, height: float | None) -> None:
         if height is None:
@@ -1052,9 +1061,12 @@ class Machine:
 
     def floor_from(self, pocket: int, top: float | None, touched: float | None,
                    before: tuple | None = None) -> tuple[float | None, float | None]:
-        """The floor to keep for a storage or scratch pocket from one job's two touches beside and in it (ICD-03
-        section 6 rows c and e; ICD-05 3.11, which states this rule), and the land it is kept against: `(floor_z,
-        floor_top_z)`. The land and the floor are one print, so:
+        """The floor to keep for a pocket or a tray from one job's two touches beside and in it (ICD-03 section 6 rows
+        c, e and f; ICD-05 3.11, which states this rule), and the land it is kept against: `(floor_z, floor_top_z)`. The
+        land and a pocket's floor are one print. A tray's floor is a part of its own, TRAY_FLOOR_RISE_MM higher as drawn
+        (T-0339): the depth below is that much less for it, and a touch more than SEAT_MM under the drawn depth is the bay
+        of a tray left open, not its floor. The feed pile is not in the catalog, so rule 1's bound alone keeps a card on
+        it from being taken for the floor. So:
 
         1. The touched floor, if the catalog says the pocket is empty and it lies no more than TH-H1 (0.15 mm) above the
            land less the drawn depth `LAND_ABOVE_FLOOR` (37.8 mm). A card left in a new bin reads 0.305 mm high and
@@ -1071,8 +1083,11 @@ class Machine:
         4. `(None, None)` when the land was not touched either: the earlier figures, or the drawing's, stand."""
         if top is None:
             return None, None
-        from_land = round(top - calibration.C.LAND_ABOVE_FLOOR, 4)   # [derived from assumed: the drawing's 37.8 mm]
-        if touched is not None and not self._count(pocket) and touched <= from_land + MISMATCH_MM:
+        tray = pocket in self.trays
+        from_land = round(top - calibration.C.LAND_ABOVE_FLOOR + (P.TRAY_FLOOR_RISE_MM if tray else 0.0), 4)   # [derived
+                                                                  # from assumed: the drawing's 37.8 mm, and a tray's 1.8 less]
+        if (touched is not None and not self._count(pocket) and touched <= from_land + MISMATCH_MM
+                and not (tray and touched < from_land - SEAT_MM)):
             return touched, top
         if before is not None and before[1] is not None:
             ref = before[2] if len(before) > 2 and before[2] is not None else before[0]
@@ -1083,8 +1098,9 @@ class Machine:
         return from_land, top
 
     def _keep(self, rec, job_id=None) -> None:
-        """Write a job's record (ICD-05 3.11) and take each kept floor into the floor table (`floor_from`). Trays
-        re-take their baseline at every seating (ICD-05 3.8), so their floors are not kept."""
+        """Write a job's record (ICD-05 3.11) and take each kept floor into the floor table (`floor_from`), the trays'
+        too (T-0339): the floor kept is what a tray's first touch after a seating is compared with (ICD-05 3.8). A tray's
+        stored height was measured from the floor it replaces, so it is forgotten."""
         ts = now()
         roles = dict(self.db.execute("SELECT pocket_id, role FROM pocket"))
         before = {p: (t, f, ft) for p, t, f, ft in
@@ -1093,7 +1109,7 @@ class Machine:
             for p in sorted(set(rec.offsets) | set(rec.tops)):
                 dx, dy = rec.offsets.get(p, (None, None))
                 floor = land = None
-                if roles.get(p) in ("storage", "scratch"):
+                if roles.get(p) in ("storage", "scratch") or p in self.trays:
                     floor, land = self.floor_from(p, rec.tops.get(p), rec.floors.get(p), before.get(p))
                 self.db.execute(
                     "INSERT INTO service_pocket_cal (pocket_id, dx, dy, top_z, floor_z, floor_top_z, ts, job_id) "
@@ -1104,6 +1120,8 @@ class Machine:
                     "ts = excluded.ts, job_id = excluded.job_id",
                     (p, dx, dy, rec.tops.get(p), floor, land, ts, job_id))
                 if floor is not None:
+                    if p in self.trays and floor != self.floors.z.get(p):
+                        self.db.execute("DELETE FROM service_pocket_height WHERE pocket_id = ?", (p,))
                     self.floors.set(p, floor)
             for level, dz in rec.level_dz.items():
                 self.db.execute("INSERT OR REPLACE INTO service_level_cal (level, dz, ts) VALUES (?, ?, ?)", (level, dz, ts))
@@ -1389,7 +1407,12 @@ class Machine:
         self._ready()                                             # a job after an idle park starts with HOME
         self._to_pocket(src)                                      # counts first after a silent restart (T-0242)
         for attempt in range(PICK_ATTEMPTS):
+            known, slack = self.expected(src), SEAT_MM if self._new_seat(src) else MISMATCH_MM
             found, h0, _ = self._touch(src, carrying=0)
+            if (kind == "transfer" and src in self.trays and found in ("floor", "mismatch") and self._count(src)
+                    and abs(h0 - known) <= slack):
+                found = "match"                                   # the tray sits higher or lower than before (ICD-05 3.8): the
+                                                                  # first touch is the baseline, and a low pile is not the floor
             if found == "mouth":
                 t.lift()
                 self._mark(src, "jam", ctx["job_id"])
@@ -1522,6 +1545,7 @@ class Machine:
             self.hook("over_dst")
             if not t.vacuum_ok():
                 return self._loose(ctx, "vacuum_lost")
+            new_seat = self._new_seat(dst)
             found, measured, delta = self._touch(dst, carrying=1)
             self.hook("at_dst_down")
             if found != "mouth":
@@ -1554,10 +1578,13 @@ class Machine:
         self.hook("released")
         t.lift()
         was_suspect = src in self.suspect
+        source_right = False
+        if found == "mismatch" and new_seat:
+            found, delta, source_right = self._settle_seat(src, dst, measured, delta)
         if found == "mismatch":
             if not self._uncatalogued(ctx):                       # two calibration cards at once: nothing in the catalog is in doubt
                 self._mark(dst, "height_mismatch", ctx["job_id"])
-            if delta >= 1:                                        # extra cards arrived: they came off the source with this one
+            if delta >= 1 and not source_right:                   # extra cards arrived: they came off the source with this one
                 if src != self.input:
                     self._mark(src, "height_mismatch", ctx["job_id"])
                 if self.expected(src) is not None:
@@ -1570,6 +1597,23 @@ class Machine:
         if ctx.get("then") is not None:
             return self._carry_on(ctx, placed)
         return placed
+
+    def _settle_seat(self, src: int, dst: int, measured: float, delta: int) -> tuple[str, int, bool]:
+        """The first card on a tray since it was put back read off by more than a touch's scatter: the tray sits
+        differently, or two cards came. The source tells them apart (ICD-05 3.8): one empty-cup touch there says how many
+        cards left it beyond the one planned. None, and the reading within SEAT_MM of one card: the tray's new baseline, no
+        doubt. One or more, and the reading within SEAT_MM of that many: that many, whatever the reading alone would round
+        to. Anything else stands as it was read, and the third value says whether the source lost just its one card: then
+        only the tray is in doubt. A motion error here is recovered from the journal like any in the cycle:
+        the card is down and not yet logged."""
+        at_src = self._probe(src)
+        gone = self.expected(src) - at_src                        # `_pick` stored the height less the one card
+        extra = round(gone / T)
+        off = measured - (self._count(dst) + 1 + extra) * T
+        whole = abs(gone - extra * T) <= MISMATCH_MM
+        if extra >= 0 and whole and abs(off) <= SEAT_MM:
+            return ("mismatch", extra, False) if extra else ("match", 0, True)
+        return "mismatch", delta, whole and extra == 0
 
     def _set_down_for_count(self, ctx: dict) -> None:
         """A card still held, on its way to a pocket beyond the starter, and the firmware has no count: the cover loop
