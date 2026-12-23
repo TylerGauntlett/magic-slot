@@ -54,7 +54,8 @@ A touch is sorted into one of five classes. `t` is one card, 0.305 mm [verified:
 to 0.55 mm off the expected height is `match`, for a card set down only once an empty-cup touch of the source has shown
 that it lost just the one card. That touch belongs to the cycle, before its transaction, so it has no row in section 4
 (`test_a_tray_put_back_higher_or_lower_is_not_doubted`,
-`test_two_cards_at_once_on_a_tray_just_put_back_are_told_from_its_seat_at_the_source`).
+`test_two_cards_at_once_on_a_tray_just_put_back_are_told_from_its_seat_at_the_source`). If the power goes or a cover comes
+off during it, the card is already down and the journal holds the touch that set it down (`dst_h`): section 7.
 
 **The feed tray's height never says "empty" by itself** (T-0346). Every load is a new seating, and a tray may seat up to
 0.5 mm high or low [assumed: TH-Y3], more than a card. So within **0.65 mm** of its kept floor, either way (ICD-05
@@ -88,7 +89,7 @@ Beside the ICD-05 tables, in the same SQLite file and written with full synchron
 | Table | Content | Why |
 | --- | --- | --- |
 | `service_pocket_height` | Last height per pocket | The height check compares touch with touch (T-0041 rule a); after a restart there would be nothing to compare with |
-| `service_inflight` | At most one row: the card cycle in progress. Phase (`picking`, `carrying`, `jammed`, `loose`), kind, source, destination, catalog card if any, the printing once photographed, and the source height before the pick | Recovery reads it to know what was in the air (ICD-05 section 3.3 left this open) |
+| `service_inflight` | At most one row: the card cycle in progress. Phase (`picking`, `carrying`, `jammed`, `loose`), kind, source, destination, catalog card if any, the printing once photographed, the source height before the pick, and, for a tray, its touch just before the release (`dst_h`, T-0347) | Recovery reads it to know what was in the air (ICD-05 section 3.3 left this open) |
 
 The calibrations are kept too: the wall's (ICD-05 3.11) and the camera's (`service_station_cal` and its file, 3.12,
 section 13).
@@ -238,7 +239,7 @@ journal says it is in the air.
 | `RECOVER` | `card_in_source_mouth` | `JAMMED` | After `HOME`, the source reads `mouth` | Mark the source suspect (`jam`); journal `jammed` | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_at_source` | `IDLE` | The source reads its height from before the pick | Clear the journal; nothing happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_in_destination_mouth` | `JAMMED` | The destination reads `mouth` | Mark the destination suspect (`jam`); journal `jammed` with the move pending | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
-| `RECOVER` | `card_at_destination` | `IDLE` | The destination reads one card higher than before, and the card's identity is known | Write the cycle's transaction: the move happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts`, `test_power_loss_after_the_photo_with_the_card_set_down_keeps_the_identification` |
+| `RECOVER` | `card_at_destination` | `IDLE` | The destination reads one card higher than before, and the card's identity is known; a tray reads as it did when the card was put on it (section 7) | Write the cycle's transaction: the move happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts`, `test_power_loss_after_the_photo_with_the_card_set_down_keeps_the_identification` |
 | `RECOVER` | `card_not_found` | `LOOSE` | The card is at neither end | Section 5, loose card | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 
 Specified here but not in the model, because the model runs one command at a time and the twin has no such signal:
@@ -517,11 +518,16 @@ firmware forgets its position. What the service knows is the journal row.
 | Source | one card lower | It left | Go on to the destination |
 | Source | anything else | Unexplained | Mark the source suspect (`fault`); go on |
 | Destination | `mouth` | Lodged there | `JAMMED` with the move pending, as any jam |
-| Destination | one card higher, identity known | It was set down before the cut | The cycle's transaction, as if nothing had happened |
+| Destination, a pocket, or a tray whose height is still stored | one card higher, identity known | It was set down before the cut | The cycle's transaction, as if nothing had happened |
+| Destination, a tray touched with the card (`dst_h`) | within 0.15 mm of that touch | It was set down, read or not | The cycle's transaction; the tray also suspect (`fault`) if the source is not exactly one card lower or the tray is further off than a first touch may be |
+| Destination, a tray with neither | anything below `mouth` | The card never got there: a tray may sit a card's thickness off, so its height proves nothing | Loose card; the tray suspect (`fault`) unless it reads unchanged |
 | Destination | unchanged | Not there | Loose card |
 | Destination | anything else | Unexplained | Mark the destination suspect (`fault`); loose card |
 
-A destination that was not yet chosen (intake, before the photo) is not touched.
+A destination that was not yet chosen (intake, before the photo) is not touched. A restart forgets every tray's height, so
+after a power cut a tray is judged by `dst_h` alone (T-0347; `test_a_cut_after_a_card_is_down_on_a_tray_put_back_off_logs_it_once`,
+`test_a_cover_opened_in_the_source_touch_after_a_seating_logs_the_card_once`,
+`test_a_card_that_never_reached_a_tray_put_back_off_is_not_logged_there`).
 
 ICD-05 section 3.6 carries the same table (T-0075; its first draft marked both pockets suspect after any fault).
 Two touches settle most cases, and a suspect pocket costs a re-verify. The pockets are marked only when a height is unexplained.
