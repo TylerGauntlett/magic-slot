@@ -3,7 +3,7 @@ id: T-0352
 title: Run jobs over HTTP: start, watch, cancel and Stop now, for intake, calibration and the wall
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0341]
@@ -23,15 +23,15 @@ A person can start the machine's work from the app. Today the service answers qu
 
 ## Acceptance criteria
 
-- [ ] `POST /jobs` starts `intake`, `calibrate`, `add_column`, `check_columns` and `empty_column` on the machine's thread; one job at a time, a second gets
+- [x] `POST /jobs` starts `intake`, `calibrate`, `add_column`, `check_columns` and `empty_column` on the machine's thread; one job at a time, a second gets
       ICD-04's error. `GET /jobs`, `/jobs/{job_id}` and `POST /jobs/{job_id}/cancel` answer as ICD-04 says.
-- [ ] `POST /stop` cuts into a cycle in flight without waiting for the machine's thread; a test stops one with a card held.
-- [ ] `/status` shows the running and the last ended job; ended jobs survive a restart, and one cut by a power cut is shown as what it was.
-- [ ] **Another web page cannot start a job.** The API has no password and listens on the home network, so a body must be `application/json` or it is
+- [x] `POST /stop` cuts into a cycle in flight without waiting for the machine's thread; a test stops one with a card held.
+- [x] `/status` shows the running and the last ended job; ended jobs survive a restart, and one cut by a power cut is shown as what it was.
+- [x] **Another web page cannot start a job.** The API has no password and listens on the home network, so a body must be `application/json` or it is
       refused, and a request whose `Host` or `Origin` is not the machine's own is refused too (a JSON body alone does not stop DNS rebinding). The
       finding says which names count as its own and how an address typed as a number is handled; a test holds both.
-- [ ] Every answer validates against `openapi.yaml`; the `service`, `sim e2e` and `sim pi parity` workflows pass.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] Every answer validates against `openapi.yaml`; the `service`, `sim e2e` and `sim pi parity` workflows pass.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
