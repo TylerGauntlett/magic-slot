@@ -45,3 +45,13 @@ Created by R-20261223-1141-reviewer (2026-12-23) from review of T-0357 (#445).
 
 - [ ] From T-0292 (#453): the lift coupler stands on the motor's 2 mm raised ring, which takes 2 of the 2.50 mm under the arm. T-0374 settles the coupler's or the
       arm's height; draw the figures it leaves in ADR-0016 C8, and place the coupler in the envelopes and the blueprint at the height it settles.
+
+## Amendment (R-20261223-1711-reviewer, 2026-12-23)
+
+From T-0374 (#462; ADR-0016 C8 as amended; `lanes/mech/findings/T-0374.md`, Impacts: cad), in place of the figures above where they differ:
+
+- [ ] The arm is b − 28 to b − 18 from x −66.65 to −43.5, the neck b − 30 to b − 18 from there on, the nut's counterbores 3.5 mm deep (`ARM_Z`, `NA_STEP_X`, `NA_NECK_Z`,
+      `NUT_CB`). The second, old value goes from the two "T-0290 … as retriever_envelope.py has it" rows of `section_check.py`.
+- [ ] The coupler stands at z −13.7 to 11.3, the lift motor's shaft is drawn cut to 15.5 mm from its face, the lift screw is 175 mm, z −0.5 to 174.5. `SCREW_Z0` no longer
+      comes from the 182 of `section_check.py`'s `lift[..]["screw"]`; that figure is corrected or explained too. Shaft and screw no longer share a place in the blueprint.
+- [ ] `cad/bought/coupler_5x8.py` says set screws, two an end, not clamp screws.

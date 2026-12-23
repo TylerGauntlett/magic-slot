@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
 - from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
 - (proposed) cad: a slicer run in CI for filament mass, then bom prices it
 - from T-0129: the D2F-01FL-D row's 0.74 N is the pin plunger's force; the lever's is 0.25 N max (T-0204 amended) → see `lanes/fw/findings/T-0129.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0292: the order page's tool list is regenerated: a Phillips screwdriver and 7, 8 and 10 mm spanners are new, `TOOLS_OWNED` and `TOOLS_DROPPED` are empty. → see `lanes/docs/findings/T-0292.md`
 - from T-0345: polyimide tape is used in steps 10.5, 10.8, 10.12, 11.10, 11.11 and 12.8, still `S- not allocated` (T-0284). → see `lanes/docs/findings/T-0345.md`
 - from T-0373: two more M2 × 10 (F-008) and two more M2 nuts (F-009), from packs that have 43 over. → see `lanes/mech/findings/T-0373.md`
+- from T-0374: S-020 is trimmed to 175 mm, not 182 (its name and spares note); → see `lanes/mech/findings/T-0374.md`
