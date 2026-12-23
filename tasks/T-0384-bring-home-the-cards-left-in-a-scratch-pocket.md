@@ -38,3 +38,12 @@ catalog is right, but nothing brings them home, and each such pocket is one fewe
 - Resuming a stopped re-verify from its readings (T-0306).
 
 Created by R-20261223-1711-reviewer (2026-12-23) from review of T-0366 (#464).
+
+## Amendment (R-20261223-2303-reviewer, 2026-12-23)
+
+From T-0360 (#481; `lanes/app/findings/T-0360.md`, `STATE_MACHINE.md` section 8):
+
+- A cancelled retrieval empties scratch before it ends (`jobs.TIDY`), and every later retrieval empties it first. Cards stay there after a cancel while a person is
+  needed, after Stop now, and after a restart or power cut in a dig. Those are the retrieval cases for this task's tests.
+- [ ] One rule says where such a card goes: `retrieval._aside` sends it to the shortest storage pocket with no wanted card, this task's second criterion to the pocket it came from.
+      Reuse the first, or say why a re-verify's cards differ.

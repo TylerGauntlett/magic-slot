@@ -206,7 +206,7 @@ def test_what_refuses_a_start_and_nothing_moves(running):
     r.until(lambda s: s["state"] == "idle")
     twin, m = r.hw.motion, r.thread.machine
     refused(r, "no_card_data", kind="intake")
-    for bad in ({}, {"kind": "dance"}, {"kind": ["intake"]}, {"kind": "retrieve", "decklist": "1 Bolt"}, {"kind": "calibrate"},
+    for bad in ({}, {"kind": "dance"}, {"kind": ["intake"]}, {"kind": "retrieve"}, {"kind": "calibrate"},
                 {"kind": "calibrate", "what": "bin", "column": 1}, {"kind": "calibrate", "what": "bin", "column": True, "level": 0},
                 {"kind": "calibrate", "what": "bin", "column": 3, "level": 0}, {"kind": "empty_column", "column": 1},
                 {"kind": "empty_column", "column": 3}, {"kind": "empty_column", "column": "2"}, []):

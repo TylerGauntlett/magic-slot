@@ -1795,3 +1795,10 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1771** | A service that keeps failing (T-0354) | Started again after 10 s, at most 5 times in 30 minutes, then off until the Pi is restarted | Try for ever, which would home the machine again and again | Two numbers in the unit |
 | **C-1772** | Waiting for Moonraker (T-0354) | Up to 120 s, the app showing "Starting up" | Say at once that the machine does not answer | One number |
 | **C-1773** | The simulated machine on the Pi (T-0354) | Installed with the service, so it can be tried with no machine | Leave it out, once the pocket table has its own file | Two folder names in the script |
+| **C-1774** | A retrieval after a power cut or restart (T-0360) | It ends; asking for the same list again brings the rest, and no dig is repeated | Go on by itself: an overnight deck would survive a short power cut, but the machine starts moving with nobody asking | One function at start; all it needs is in `service_job` |
+| **C-1775** | A list with cards that cannot come (out in a deck, missing, in a doubted pocket) (T-0360) | Brings what it can and ends "some could not be brought", naming them | Refuse the list until every card can come | A few lines |
+| **C-1776** | Checking delivered cards with the camera (T-0360) | Not done | Photograph each, about 9 min a deck | Its own task |
+| **C-1777** | A cancel in the middle of a dig (T-0360) | Cards waiting in scratch are put into storage first, which can take a few minutes on a full wall | Stop after the present card and leave them for the next retrieval | One line (`TIDY`) |
+| **C-1778** | A misspelt line in a pasted list (T-0360) | The whole list is refused with the lines named (ICD-04 2e); in `wanted`, which the app fills from search, an unknown name is "not owned" | Bring the readable lines | A few lines |
+| **C-1779** | A card already on the retrieved tray, wanted by a later list with a deck name (T-0360) | It goes out to the later deck | It stays with the deck it was brought for | One query |
+| **C-1780** | A deck name that differs only in capitals (T-0360) | The same deck | Two decks | One word |

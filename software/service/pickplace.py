@@ -190,6 +190,7 @@ CREATE TABLE IF NOT EXISTS service_job (         -- one row per job, running or 
   stopped_because TEXT,                     -- ICD-04 section 2d
   fault_cause     TEXT,                     -- while it waits: the fault it waits in, so a restart can say so
   message         TEXT,
+  detail          TEXT,                     -- JSON, a retrieval's: what no log has of it (T-0360)
   CHECK ((ended_at IS NULL) = (state IN ('running','waiting_for_person')))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS service_job_open ON service_job (ended_at IS NULL) WHERE ended_at IS NULL;
@@ -357,7 +358,7 @@ class Machine:
         self.tray_item: dict | None = None                       # the open `retrieved_tray_not_empty` item (ICD-04 2b)
         self.tray_checking: dict | None = None                   # that item while `took_all` is being checked: still open (T-0359)
         self.looking = False                                     # `look_at_tray` is moving, for `/status`
-        self.deck_of = lambda job_id: None                       # the deck a retrieval was for; the job store sets it once there is one
+        self.deck_of = lambda job_id, card_id: None              # the deck a delivered card is for: `jobs.deck_of` under a job runner
         # Called between two cards or two pockets of a long job with how far it is (`done`, `total`); the job runner
         # (`jobs.py`) puts its own here, which raises `Stop("cancelled")` when a person asked for that (ICD-04 `/cancel`).
         self.checkpoint = lambda done, total: None
@@ -1628,7 +1629,7 @@ class Machine:
             for card_id in reversed(cards):                       # from the top, as a card leaves a pile (ICD-05 3.3)
                 job_id, = self.db.execute("SELECT job_id FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card_id,)).fetchone()
                 self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, reason, job_id, deck_id) "
-                                "VALUES (?, ?, 'checkout', ?, 'taken', ?, ?)", (now(), card_id, self.output, job_id, self.deck_of(job_id)))
+                                "VALUES (?, ?, 'checkout', ?, 'taken', ?, ?)", (now(), card_id, self.output, job_id, self.deck_of(job_id, card_id)))
                 self.hook("checking_out")
             self.db.execute("DELETE FROM service_tray_look")
         catalog.rebuild_placement(self.db)
@@ -2099,7 +2100,7 @@ class Machine:
     def _migrate(self) -> None:
         """`CREATE TABLE IF NOT EXISTS` adds no column to a table that is already there: a database made before T-0085
         has a `service_inflight` without `candidates` (T-0193), one made before T-0268 a `service_pocket_cal` without
-        `floor_top_z`, one made before T-0347 a `service_inflight` without `dst_h`. Add what ICD-05 has and the table lacks."""
+        `floor_top_z`, one made before T-0347 a `service_inflight` without `dst_h`, one made before T-0360 a `service_job` without `detail`. Add what ICD-05 has and the table lacks."""
         have = {r[1] for r in self.db.execute("PRAGMA table_info(service_inflight)")}
         if "candidates" not in have:
             with self.db:
@@ -2111,6 +2112,11 @@ class Machine:
         if "floor_top_z" not in have:                  # a record made before T-0268: rule 2 reads its top_z instead
             with self.db:
                 self.db.execute("ALTER TABLE service_pocket_cal ADD COLUMN floor_top_z REAL")
+
+        have = {r[1] for r in self.db.execute("PRAGMA table_info(service_job)")}
+        if "detail" not in have:                       # T-0360
+            with self.db:
+                self.db.execute("ALTER TABLE service_job ADD COLUMN detail TEXT")
 
         self._migrate_check_log()
 

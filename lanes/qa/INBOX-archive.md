@@ -146,3 +146,4 @@ Older entries, oldest first. Agents do not read this file.
 - from the synthesizer (R-20261211-0846-synth): T-0230 sent back: B-006 asked for the wrong pair of bases and its strap step bears on the latch (T-0230, rework, amended) → see pull request #303
 - from T-0191: B-006 should check the cap's 57 × 2 mm leaf prints straight and survives (**T-0273**) → see `lanes/cad/findings/T-0191.md`
 - from T-0230 (review): B-006 merged with the strap lengthened to 1.5 m; five small defects in **T-0273 (priority 1)**; its T-0164 and T-0165 asks into B-002 (with T-0234 or T-0239) → see `lanes/qa/findings/T-0230.md`
+- from T-0232: OP-8's mapping can use S-042, S-077, S-080; three lines unpriced → see `lanes/bom/findings/T-0232.md`

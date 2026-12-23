@@ -5732,7 +5732,8 @@ def test_an_emptied_retrieved_tray_lets_the_camera_be_calibrated(cards_on_camera
 def test_an_emptied_retrieved_tray_checks_every_delivered_card_out(n):
     names = [f"c{i}" for i in range(n)]
     twin, m = delivered(names)
-    m.deck_of = {"J1": m.db.execute("INSERT INTO deck (name) VALUES ('Burn')").lastrowid}.get
+    burn = m.db.execute("INSERT INTO deck (name) VALUES ('Burn')").lastrowid
+    m.deck_of = lambda job_id, card_id: burn if job_id == "J1" else None
     m.db.commit()
     log = record(twin, ["goto_pocket", "grip"])
     person_at_tray(twin, m, take=n)
