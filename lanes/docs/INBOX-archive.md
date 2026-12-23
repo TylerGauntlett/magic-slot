@@ -84,3 +84,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0198: assembly guide: set the Z home switch under column 0's top lid from the open side, then set the slotted stop tab in the well with the same feeler (ADR-0016 D4) (T-0206 amended) → see `lanes/mech/findings/T-0198.md`
 - from T-0203: assembly guide: a drop of retaining compound on each idler pin before the bearings go on; the reach motor goes on its mount before the mount goes on the root block; the mast's lower end goes into the foot's socket with an M5 into its end bore (T-0206 amended; the parts are drawn by T-0248) → see `lanes/mech/findings/T-0203.md`
 - from T-0188: what may stand on the lids is 0.45 kg ("about 450 g"), not 2 kg (T-0257) → see `lanes/cad/findings/T-0188.md`
+- from T-0212: `release/firmware/README.md` steps 3 and 4 (clone, run the install, exit codes 2 and 3, the `incoming/` folder) can be reused in `SETUP.md` (T-0162, T-0207) → see `lanes/fw/findings/T-0212.md`

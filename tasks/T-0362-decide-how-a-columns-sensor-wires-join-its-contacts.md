@@ -38,3 +38,12 @@ last, after the bins. ICD-02 has the wires soldered straight through, nothing is
 - Drawing the channel (T-0309); the guide's text (T-0345, T-0363)
 
 Created by R-20261223-1042-reviewer (2026-12-23) from review of T-0172 (#446).
+
+## Amendment (R-20261223-1316-reviewer, 2026-12-23)
+
+T-0289 (#450) is merged: ICD-02 section 6 has a row "At the post's foot" that points here, and each channel is counted in CI.
+
+- [ ] ADR-0019's join table (line 202: every reed's leads 60 mm, all 16 under heat-shrink) follows ICD-02 section 6: lid reeds 60 mm and taped,
+      back reeds 40 mm and sleeved. ADR-0005's 13 m line is worded to match. Add a dated amendment line in each; change no decision.
+- [ ] A new wire run or a changed route goes into `cable_runs.py` `CHANNELS` and section 6's channel table together, or `elec cables` goes red.
+- If cheap, start `W14` in `cable_runs.py` at the wall-end switch's drawn lugs (X +91.3, z −3.3 to −13.5, y 233; T-0305): a few mm.

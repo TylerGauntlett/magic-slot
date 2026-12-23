@@ -46,3 +46,11 @@ T-0308 (#406) is merged: the back cover's reed sits in a printed clip, one a col
 - [ ] `build_bom.py` `ADDON_PRINTED` has a row for `bin_reed_holder`, 1 a column, and the add-on kit's plastic and price on the order
       page follow from the script; the add-on's printed pieces then count 16, as `assembly.ADDON_KIT` does. This changes the add-on's
       figure, not the one order: criterion 2 still holds for the order.
+
+## Amendment (R-20261223-1316-reviewer, 2026-12-23)
+
+T-0289 (#450) is merged and moves the figures again: **13.00 m at three columns, 3.40 m an added column, 16.40 m at four** (ICD-02 section 6;
+use these, not the Goal's).
+
+- [ ] S-080's text: heat-shrink goes over the back reeds' joints only (six in the MVP); the ten lid-reed joints take polyimide tape.
+- The tape of the 2026-12-22 amendment is therefore needed twice (strut and lid-reed joints), which speaks for giving it a row.

@@ -1709,3 +1709,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1685** | Tray wires' way down (T-0186) | Tower base's right wall, over the side port, down between pin and port | Down the outer wall and along the lane with the X home pair (longer) | None; wires only |
 | **C-1686** | Room at the control board's far end (T-0186) | 6 mm in front of y 68; 2.5 mm beside the deck's post, which cad drew there | Move the deck's third post | Reprint base 2 and its deck |
 | **C-1687** | Room behind the stop button's knockout (T-0186) | 30 mm deep, 18 mm across | None kept until a button is chosen | None |
+| **C-1688** | How a lid sensor's solder joints are insulated (T-0289) | Two turns of polyimide tape, so they lie flush in the 1.5 mm channel | Heat-shrink as before, with a deeper pocket cut in the strut: tougher, but it changes a printed part | One cut in `build_strut()` and one line in ICD-02 |
+| **C-1689** | Where the wire runs in a base (T-0289) | x0 + 210, 6 mm inside the base | On the seam like the frame's channels: straight, but between two bases' side walls | One constant; nothing is drawn yet |
+| **C-1690** | Slack in the strut's two wires (T-0289) | 30 mm each, counted in the cut length | None, relying on the 100 mm end allowance | One constant |
+| **C-1691** | The post's channel, now for two wires (T-0289) | Left at the drawn 4.2 mm | Narrow it to 3.0 mm: one size everywhere, but every frame changes | One number in `CH_WIRES`, three reprints |

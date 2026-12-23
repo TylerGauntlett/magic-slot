@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261223-1141-worker-T-0289, 2026-12-23). No headline changed.** The cover loop's wires now follow the drawn joint frame, and CI fails if a channel is too small for the wires in it; the post carries two, not three. Loop wire 13.00 m at three columns (was 12.90) `[derived from assumed routing]`. The lid sensors' solder joints are taped, not sleeved, because a sleeve would hang into the beam's way. The camera's own 200 mm cable uses 165 to 181 mm on its drawn route, limit 190. Open: how a column's wires join its base's contact (T-0362), the channels in the bases (T-0309).
+
 > **Status note (R-20261223-1241-synthesizer, 2026-12-23).** Merged: T-0283. CI runs the cable scripts against ICD-02 (workflow `elec cables`) and `pi_reach.py --test`; the cover lift that opens a reed is 15 mm, not 14. No headline changed. In review: T-0289 (#450), which four tasks wait on. Ready: T-0240 (also the tube row, 22 mm short at four columns), T-0300; then T-0362 (how an added column's sensor wires join the contacts; it may add a plug to the parts list).
 
 > **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0272, passed review. The camera's own 200 mm cable reaches along the drawn route: 165 to 182 mm, limit 190 `[calculated on assumed routing]`; no cable is added. The cover loop's channels are sized (3.0 × 1.5 mm, the post 4.2 × 1.5). Review left the post's wire count and an unchecked sizing (T-0289); `pi_reach.py --test` goes into CI with T-0283. Calls C-1280 to C-1284.
@@ -49,7 +51,8 @@ Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already ma
 > maker's own plug (pins 2, 4, 6), about 0.28 A of the Pi supply's 3 A; the Pi's budget is about 1.9 A with generous
 > allowances (ICD-02 section 3a). Two consequences: the vacuum sensor's ground moves to pin 14, and the screen needs a
 > bought 457 mm flat cable because the one in its box is meant for a Pi on the screen's back. The Pi must sit in a
-> box set mostly by the camera's 150 mm cable (ICD-02 section 5), which is behind where it is drawn today.
+> box set mostly by the camera's cable (ICD-02 section 5; 200 mm long, route at most 190 mm since T-0272, 150 mm when
+> this note was written), which is behind where it is drawn today.
 
 > **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler asked on 2026-12-05 for a screen on the machine (O-2);
 > its power and connection to the Pi follow ADR-0025 (T-0125). Whether a removed magnetic cover must be sensed (O-1)

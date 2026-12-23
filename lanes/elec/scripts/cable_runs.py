@@ -14,23 +14,29 @@ cart is: inside a rolling loop the cable length is constant (that is what the lo
 Every input is [assumed] unless its comment says otherwise. The routing factor is swept (ladder rung 3) and the
 length to buy is taken at the worst factor plus the end allowance.
 
-    python3 lanes/elec/scripts/cable_runs.py
+    python3 lanes/elec/scripts/cable_runs.py        exit 1 if a wire channel is too narrow, as drawn or as ICD-02 states it
 
 CI (`elec cables`) runs it and `check_icd02.py`, which fails when a length here and in ICD-02 differ (T-0283).
 
 The cover loop's fixed wires (T-0178, ICD-02 section 6) are added by `cover_loop_runs()`: one harness per column,
-the same in every bin base, plus the tower's and the cap's lid sensor and the board's lead W15.
+the same in every bin base, plus the tower's and the cap's lid sensor and the board's lead W15. Their places in the joint
+frame, the lintel and the rail's slot are cad's (`bin_shell.py`); `channels()` counts the wires in each channel from the
+same polylines the lengths come from, and `channel_problems()` holds cad's width and ICD-02's to that count (T-0289).
 """
 import ast
 import math
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import params as P  # noqa: E402  the twin's numbers: base height, shell, tower width (ADR-0015, ADR-0016)
+import cover_sensor as CS  # noqa: E402  where the reeds are, and read_bin_shell(): cad's computed constants
 
 BIN_SHELL = ROOT / "cad" / "parts" / "bin_shell.py"
+ICD = ROOT / "docs" / "interfaces" / "ICD-02-electrical.md"
 
 
 def cad_value(name, path=BIN_SHELL):
@@ -111,56 +117,154 @@ def runs(f):
 # --- the cover loop (T-0178): fixed wires, nothing moves ----------------------------------------------------------
 # Wall frame, column origin x0 = c * 216. Contact halves sit at (y 68.5, z 24 above the base's underside) on each joint
 # face (cad/parts/bin_shell.py CONTACT_YZ); the wires leave them from behind, 7 mm in (CONTACT_DEPTH).
-COL_W = 216.0
+_B = CS.read_bin_shell(("W", "Y_BACK", "RAIL_BACK", "RAIL_ZC", "SHELL", "WIRE_D", "WIRE_CLEAR", "CH_DEEP", "CH_W", "RH_ENDS"))
+COL_W = _B["W"]
+WIRE_D, WIRE_CLEAR, CH_DEEP = _B["WIRE_D"], _B["WIRE_CLEAR"], _B["CH_DEEP"]   # 1.2, 0.6, 1.5
 _CY, _CZ = cad_value("CONTACT_YZ")    # y, z of a contact half's centre above the base's underside (bin_shell.py)
 CONTACT = (_CY, _CZ - P.ENCLOSURE_BASE_MM)   # bin frame; was a copy, (68.5, -46), until cad moved it to y 67 (T-0243)
 CONTACT_IN = 7.0                     # wires leave the half this far inside the face
-POST_X = COL_W - 6.0                 # x0 + 210: the wire channel in the joint frame's post and strut [assumed: the frame
-                                     # is not drawn yet; ADR-0027 puts its post, 20 x 6 mm, at the column's right edge]
+POST_X = COL_W                       # x0 + 216, the seam: the joint frame's channels as drawn (frame_channels(), T-0270);
+                                     # was x0 + 210, where the strut's would cut the root of the frame's hook tab
+REAR_Y = _B["Y_BACK"] + CH_DEEP / 2  # 241.75: the channel in the post's FRONT face (and the base's rear wall below it);
+                                     # was 245.5, behind the back cover, a line of sight into the machine
+STRUT_Z = CS.TOP + CH_DEEP / 2       # 200.75: along the strut's underside, front to back
+LINTEL_Z = CS.TOP - CH_DEEP / 2      # 199.25: along the top of the top bin's lintel, reed to seam
+SLOT_Y = _B["RAIL_BACK"] - CH_DEEP / 2   # 238.25: in the mouth of the rail's rear slot, in front of the keeper (T-0308)
+FLOOR_X = COL_W - 6.0                # x0 + 210: the groove under the base's floor and up its rear wall. Not drawn (T-0309): on
+                                     # the seam it would lie between two bases' side walls [assumed]
 FLOOR_Z = -68.5                      # groove under the base floor (floor 3 mm, groove 1.5 deep) [assumed]
-REAR_Y = 245.5                       # channel up the base's rear wall and the post, behind the back cover (244) [assumed]
-STRUT_Z = 201.0                      # along the joint frame's strut, at lid height, front to back [assumed]
-LID_REED = (176.0, 8.0, 198.3)       # T-0178, cover_sensor.py: x0 + W - 40, in the top bin's lintel
-BACK_REED = (108.0, 235.6, 190.0)    # T-0178, cover_sensor.py: in the top rail's rear slot
-END_REED_IN, END_REED_Y = 8.5, 4.5   # end lids: corner boss, from the outer wall's outer face (cover_sensor.py)
-TOWER_X, CAP_W = -120.0, 82.0        # the tower's outer face; the cap's width (ADR-0027 Amendment 1)
-SPLICE = 60.0                        # each reed's own 300 mm leads are cut to this and soldered to the run [assumed]
+LID_REED = (CS.LID_REED_X, CS.LID_REED_Y, CS.TOP - CS.REED_TOP_BELOW - CS.REED_D / 2)    # (176, 8, 198.3)
+BACK_REED = (CS.BACK_REED_X, _B["RAIL_BACK"] - CS.BACK_REED_DEPTH, _B["RAIL_ZC"])        # (108, 235.6, 190)
+END_REED_IN, END_REED_Y = CS.END_REED_IN, CS.END_REED_Y   # end lids: corner boss, from the outer wall's outer face
+END_CH_IN = _B["SHELL"] - CH_DEEP / 2    # 2.25: the groove in the end wall's inner face, from its outer face (T-0270)
+TOWER_X, CAP_W = CS.TOWER, CS.CAP    # -120, 82: the tower's outer face; the cap's width (ADR-0027 Amendment 1)
+SPLICE_LID = 60.0                    # a lid reed's own 300 mm leads are cut to this and soldered to the run [assumed]
+SPLICE_BACK = 40.0                   # a back reed's: at 60 the joint lies on the rail's keeper (T-0308) [derived from CAD]
+STRUT_SLACK = 30.0                   # both wires in the strut: it is laid 27 mm aside when a column is added (T-0332) [assumed]
 
 
 def _path(points, f):
     return sum(manhattan(a, b) for a, b in zip(points, points[1:])) * f
 
 
-def cover_loop_runs(f, ncols=3, board_col=1):
-    """Every cover-loop wire, as (name, mm), for routing factor f. Single wires; a pair is two rows."""
+def cover_loop_paths(ncols=3, board_col=1):
+    """Every cover-loop wire as (name, polyline, mm to add): one row per wire, each going its own way once. What is added
+    is negative for the reed leads at its ends, positive for the slack it carries. Lengths and channel counts both come
+    from these."""
     out = []
     for c in range(ncols):
         x0 = c * COL_W
         cl = (x0 + CONTACT_IN, *CONTACT)
         cr = (x0 + COL_W - CONTACT_IN, *CONTACT)
-        down = [(x0 + POST_X, CONTACT[0], CONTACT[1]), (x0 + POST_X, CONTACT[0], FLOOR_Z),
-                (x0 + POST_X, REAR_Y, FLOOR_Z), (x0 + POST_X, REAR_Y, STRUT_Z)]            # contact zone up to the strut
-        lid = (x0 + LID_REED[0], LID_REED[1], LID_REED[2])
-        back = (x0 + BACK_REED[0], BACK_REED[1], BACK_REED[2])
-        to_lid = [(x0 + POST_X, LID_REED[1], STRUT_Z), lid]
-        to_back = [(x0 + POST_X, REAR_Y, BACK_REED[2]), (x0 + POST_X, BACK_REED[1], BACK_REED[2]), back]
-        out.append((f"col{c} out: left contact to lid reed", _path([cl, cr] + down + to_lid, f) - SPLICE))
-        out.append((f"col{c} link: lid reed to back reed", _path([lid] + to_lid[::-1][1:] + [down[-1]] + to_back, f) - 2 * SPLICE))
-        out.append((f"col{c} out: back reed to right contact", _path(to_back[::-1] + down[::-1] + [cr], f) - SPLICE))
+        foot = [(x0 + FLOOR_X, *CONTACT), (x0 + FLOOR_X, CONTACT[0], FLOOR_Z), (x0 + FLOOR_X, REAR_Y, FLOOR_Z),
+                (x0 + FLOOR_X, REAR_Y, 0.0), (x0 + POST_X, REAR_Y, 0.0)]            # contact zone to the post's foot
+        top = (x0 + POST_X, REAR_Y, STRUT_Z)
+        lid = (x0 + LID_REED[0], *LID_REED[1:])
+        back = (x0 + BACK_REED[0], *BACK_REED[1:])
+        to_lid = [(x0 + POST_X, LID_REED[1], STRUT_Z), (x0 + POST_X, LID_REED[1], LINTEL_Z),
+                  (lid[0], LID_REED[1], LINTEL_Z), lid]                             # strut, down to the lintel, along it
+        to_back = [(x0 + POST_X, REAR_Y, BACK_REED[2]), (x0 + POST_X, SLOT_Y, BACK_REED[2]),
+                   (back[0], SLOT_Y, BACK_REED[2]), back]                           # out of the post at the rail's height
+        out.append((f"col{c} out: left contact to lid reed", [cl, cr] + foot + [top] + to_lid, STRUT_SLACK - SPLICE_LID))
+        out.append((f"col{c} link: lid reed to back reed", to_lid[::-1] + [top] + to_back,
+                    STRUT_SLACK - SPLICE_LID - SPLICE_BACK))
+        # From the rail's height straight down: until T-0289 this wire was taken up to the strut and back (two passes more)
+        out.append((f"col{c} out: back reed to right contact", to_back[::-1] + foot[::-1] + [cr], -SPLICE_BACK))
         if c == board_col:                       # the return leg is broken here into the board's lead W15
-            board = BOARD
-            out.append((f"col{c} W15 return in: right contact to board", _path([cr, board], f)))
-            out.append((f"col{c} W15 return out: board to left contact", _path([board, cl], f)))
+            out.append((f"col{c} W15 return in: right contact to board", [cr, BOARD], 0.0))
+            out.append((f"col{c} W15 return out: board to left contact", [BOARD, cl], 0.0))
         else:
-            out.append((f"col{c} return: right contact to left contact", _path([cr, cl], f)))
+            out.append((f"col{c} return: right contact to left contact", [cr, cl], 0.0))
     for name, outer, sgn, face in (("tower", TOWER_X, 1, 0.0), ("cap", ncols * COL_W + CAP_W, -1, ncols * COL_W)):
         con = (face - sgn * CONTACT_IN, *CONTACT)
         reed = (outer + sgn * END_REED_IN, END_REED_Y, LID_REED[2])
-        corner = [(outer + sgn * 5.0, CONTACT[0], CONTACT[1]), (outer + sgn * 5.0, END_REED_Y, CONTACT[1]),
-                  (outer + sgn * 5.0, END_REED_Y, LID_REED[2])]
+        x = outer + sgn * END_CH_IN
+        corner = [(x, *CONTACT), (x, END_REED_Y, CONTACT[1]), (x, END_REED_Y, LID_REED[2])]
         for leg in ("out", "return"):
-            out.append((f"{name} lid reed {leg}", _path([con] + corner + [reed], f) - SPLICE))
+            out.append((f"{name} lid reed {leg}", [con] + corner + [reed], -SPLICE_LID))
     return out
+
+
+def cover_loop_runs(f, ncols=3, board_col=1):
+    """Every cover-loop wire, as (name, mm), for routing factor f. Single wires; a pair is two rows."""
+    return [(n, _path(pts, f) + add) for n, pts, add in cover_loop_paths(ncols, board_col)]
+
+
+# --- the loop's channels (ICD-02 section 6, T-0272; counted from the polylines above since T-0289) -------------------
+# name in ICD-02: (axis the channel runs along, the two other coordinates in column 0's wall frame, its name in cad's CH_W)
+CHANNELS = {
+    "Lintel": ("x", (LID_REED[1], LINTEL_Z), "lintel"),
+    "Strut": ("y", (POST_X, STRUT_Z), "strut"),
+    "Post": ("z", (POST_X, REAR_Y), "post"),
+    "Rail's rear slot": ("x", (SLOT_Y, BACK_REED[2]), None),        # cad: back_reed_wire_room(), 2 wires wide
+    "Base's rear wall": ("z", (FLOOR_X, REAR_Y), None),             # not drawn (T-0309)
+    "Base's floor groove": ("y", (FLOOR_X, FLOOR_Z), None),         # not drawn (T-0309)
+    "End corner": ("z", (TOWER_X + END_CH_IN, END_REED_Y), "end"),
+}
+
+
+def width_for(wires):
+    """mm: the wires lying side by side, plus the clearance."""
+    return wires * WIRE_D + WIRE_CLEAR
+
+
+def passes(paths, axis, at):
+    """The most wire passes any one cross-section of a channel sees: a wire that goes up and comes back counts twice."""
+    i = "xyz".index(axis)
+    legs = [tuple(sorted((a[i], b[i]))) for _, pts, _ in paths for a, b in zip(pts, pts[1:])
+            if abs(a[i] - b[i]) > 1e-6
+            and all(abs(q - v) < 1e-6 for p in (a, b) for q, v in zip([c for j, c in enumerate(p) if j != i], at))]
+    cuts = sorted({v for leg in legs for v in leg})
+    return max((sum(lo < (u + v) / 2 < hi for lo, hi in legs) for u, v in zip(cuts, cuts[1:])), default=0)
+
+
+def channels():
+    """{name: (wires, mm wide they need, mm wide cad draws it or None)}, for one bin column and the tower's corner."""
+    paths = cover_loop_paths(1, board_col=None)
+    out = {}
+    for name, (axis, at, key) in CHANNELS.items():
+        n = passes(paths, axis, at)
+        out[name] = (n, width_for(n), _B["CH_W"][key] if key else None)
+    return out
+
+
+def stated_channels(text):
+    """{name: (wires, mm wide, mm deep)} as ICD-02 section 6's channel table states them."""
+    rows = re.findall(r"^\| \*\*([^|*]+)\*\* \| (\d+) \| ([\d.]+) × ([\d.]+) mm \|", text, re.M)
+    return {n: (int(w), float(wide), float(deep)) for n, w, wide, deep in rows}
+
+
+def channel_problems(text, need=None):
+    """One line per channel that is too small for its wires, as cad draws it or as ICD-02 (`text`) states it."""
+    need, said, out = need or channels(), stated_channels(text), []
+    for name, (n, wide, drawn) in need.items():
+        if n == 0:
+            out.append(f"{name}: no wire runs in it; cable_runs.py's CHANNELS and its polylines have come apart")
+        if drawn is not None and drawn < wide - 1e-6:
+            out.append(f"{name}: {n} wires need {wide:.1f} mm, cad draws {drawn:.1f}")
+        if name not in said:
+            out.append(f"{name}: ICD-02 section 6 has no row for it")
+            continue
+        wires, w, d = said[name]
+        if wires != n:
+            out.append(f"{name}: ICD-02 says {wires} wires, the route has {n}")
+        if w < wide - 1e-6:
+            out.append(f"{name}: {n} wires need {wide:.1f} mm, ICD-02 says {w} mm")
+        if drawn is not None and abs(w - drawn) > 0.05:
+            out.append(f"{name}: ICD-02 says {w} mm wide, cad draws {drawn:.1f}")
+        if d < WIRE_D or abs(d - CH_DEEP) > 1e-6:
+            out.append(f"{name}: ICD-02 says {d} mm deep, cad's CH_DEEP is {CH_DEEP}, a wire {WIRE_D}")
+    out += [f"{name}: a row in ICD-02 that cable_runs.py does not know" for name in said if name not in need]
+    return out
+
+
+def splice_places():
+    """[(reed, where the middle of its solder joint falls)]: x from the column's left edge, y from the front."""
+    end = LID_REED[0] + CS.REED_L / 2
+    over = SPLICE_LID - (POST_X - end)              # what is left of a lid reed's lead once it is at the seam
+    return [("lid reed", f"in the strut's channel, y {LID_REED[1] + over:.0f}"),
+            ("back reed", f"in the rail's rear slot, x0 + {BACK_REED[0] + CS.REED_L / 2 + SPLICE_BACK:.0f} "
+                          f"(clip ends at {BACK_REED[0] + _B['RH_ENDS'][1]:.0f}, the keeper starts at 174)")]
 
 
 # --- fixed runs on the base floor (T-0089, as T-0183 drew them; T-0243): the 24 V pair and the X home pair --------
@@ -268,7 +372,16 @@ def main():
         print(f"  {n} columns: {len(r)} wires, {t / 1000:.2f} m;", end="")
     per_col = [mm for n, mm in cover_loop_summary(3)[0] if n.startswith("col0")]
     print(f"\n  one add-on column's harness: {len(per_col)} wires, {sum(per_col)} mm")
+    print()
+    print(f"The loop's channels: {WIRE_D} mm a wire side by side + {WIRE_CLEAR}, {CH_DEEP} deep:")
+    for name, (n, wide, drawn) in channels().items():
+        print(f"  {name:22s} {n} wires  needs {wide:.1f} mm  " + (f"drawn {drawn:.1f}" if drawn else "no width of its own in cad"))
+    print("  solder joints: " + "; ".join(f"{who} {where}" for who, where in splice_places()))
+    problems = channel_problems(ICD.read_text())
+    for p in problems:
+        print("  TOO SMALL OR OUT OF STEP: " + p)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
