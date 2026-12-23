@@ -17,7 +17,8 @@ order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.
 (`service_tray_look`), by T-0342, 2026-12-23: sections 1, 2, 3.5, 3.8; when the feed tray counts as empty, by T-0346,
 2026-12-23: section 3.8; jobs, by T-0352, 2026-12-23: sections 1, 2, 3.13; a tray's touch with the card on the cup kept for
 recovery (`dst_h`), and a pile's height moved with its floor at a first calibration, by T-0347, 2026-12-23: sections 2, 3.6,
-3.8, 3.9, 3.11). Frozen at G2. Owner: `app`.
+3.8, 3.9, 3.11; what a retrieval keeps with its job (`service_job.detail`), and the deck of a delivered card, by T-0360, 2026-12-23: sections
+2, 3.5, 3.13). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -337,6 +338,7 @@ CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T
   stopped_because TEXT,                     -- ICD-04 section 2d
   fault_cause     TEXT,                     -- while it waits: the fault it waits in, so a restart can say so
   message         TEXT,
+  detail          TEXT,                     -- JSON, a retrieval's: what no log has of it (T-0360)
   CHECK ((ended_at IS NULL) = (state IN ('running','waiting_for_person')))
 );
 CREATE UNIQUE INDEX service_job_open ON service_job (ended_at IS NULL) WHERE ended_at IS NULL;   -- one job at a time
@@ -541,7 +543,8 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   out with delivered cards on it, or a service start, writes one `service_tray_look` row with the height the pile had.
   Once the tray is in again it is touched; within 0.55 mm of its floor (3.8: a seating may move it by more than a card)
   the cup also tries to pick, and only three tries without a card make it empty. Then every card in the output pocket gets
-  a `checkout` row (reason `taken`, the `job_id` of the move that delivered it and that job's deck), top card first, **in
+  a `checkout` row (reason `taken`, the `job_id` of the move that delivered it, and the deck of that job or, if a later retrieval with a deck
+  found the card there and counted it (`already`, 3.13), of that one), top card first, **in
   the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
   again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
   `retrieved_tray_not_empty`) and keeps the row until it is settled.
@@ -845,6 +848,11 @@ One row per job started with `POST /jobs`, by the service itself (`check_columns
 - **`job_id`** is what `move_log`, `column_log`, `pocket_check_log` and the working tables hold for everything done in that job.
 - **What a job did is not stored here but read from those logs**, so a card that recovery finished after a power cut is in its
   job's results, and nothing can disagree. `done` and `total` hold only what no log has: pockets measured, pictures taken, and the moves a re-verify still expects to make (`total`).
+- **`request` of a `retrieve`** is the list as it was read, not the pasted text: `{kind, wanted: [{scryfall_id?, name, count}], deck_name?}`, each
+  card once, each name as the card data has it (T-0360). `deck_name` makes a `deck` row when the job starts, unless one has that name, capitals aside.
+- **`detail`** is NULL but for a `retrieve` (T-0360): `since`, the last `move_log` row before it; `before`, the cards then on the retrieved tray;
+  `already`, those of them the list wanted; `deck_id`; `seconds_left`; and, once it has ended by itself, `unavailable`, the cards that exist and did not come. A
+  catalog made before T-0360 gets the column at the next start.
 - **At most one row is open** (`ended_at` NULL), held by a unique index. A row found open when the service starts is closed
   before anything moves: `fault` if the job was waiting in a fault (`fault_cause`), else `restarted`.
 - A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job.

@@ -7,22 +7,14 @@ machine's thread. Text from a person is only ever a bound value. What a request 
 from __future__ import annotations
 
 import re
-import unicodedata
 
 import attention
+from decklist import plain
 from jobs import Refused
 
-# Letters that do not come apart into a plain letter and an accent, and the quotes a phone types for ' and ".
-_PLAIN = str.maketrans({"æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "’": "'", "‘": "'", "“": '"', "”": '"'})
 CANDIDATES = ("2",)                              # ICD-04 `GET /review` `candidates`: the two-choice lane
 REVIEW_OUTCOMES = ("name_only", "none")          # and `outcome`
 _OF_THE_CAMERA = "({0}.kind = 'calibrate' AND json_extract({0}.request, '$.what') IS 'camera')"
-
-
-def plain(text: str) -> str:
-    """`text` as it is compared in a search: no case, no accents, a phone's quotes as the card data's. `Lim-Dûl` is `lim-dul`."""
-    apart = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(c for c in apart if not unicodedata.combining(c)).translate(_PLAIN)
 
 
 def number(text: str) -> int | None:

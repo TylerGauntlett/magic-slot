@@ -97,3 +97,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0273 (review): the release hole is mid-height, not low; S-023 is cut by hand; the guides have no home for print settings and two bases need supports → T-0257 (amended), T-0278 (qa)
 - from T-0236: the print guide can name S-081 for the grey parts → see `lanes/bom/findings/T-0236.md`
 - from T-0237: the setup guide needs a "calibrate the camera" step once app has it (proposed, after app's task) → see `lanes/vision/findings/T-0237.md`
+- from T-0243: the wiring step: the X home pair lies untwisted, side by side in its floor groove, taped or glued in before the cart goes on; `W01` is cut 1.05 m and `W10` 1,450 mm; the fuse is 0287004.U (proposed, with T-0257's wiring steps) → see `lanes/elec/findings/T-0243.md`
