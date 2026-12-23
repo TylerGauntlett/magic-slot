@@ -3,7 +3,7 @@ id: T-0130
 title: Delete the open wall from the twin once the service has left it
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0092]
