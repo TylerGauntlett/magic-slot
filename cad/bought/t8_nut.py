@@ -3,7 +3,8 @@ Pololu 2688.
 
 Frame: the screw's axis on z, centred on x, y and z (the component box's centre). The barrel's short end is at -z, then
 the flange, then the barrel's long end up to +z. Turned over (rotation 180 about x) the flange is near the top and the
-long end hangs down: that is how it sits in the lift nut arm, flange on the arm's top. Pololu's own drawing is an image no
+long end hangs down: that is how it sits in the root block's arm, flange on the arm's top. Its four holes are drawn at 45 degrees to
+x and y, as it is turned to meet the arm's four (C8, "The arm"). Pololu's own drawing is an image no
 session could read, so that its outline is the common one below is [assumed] until the nut is calipered (B-002, T-0290).
 """
 from build123d import Align, Cylinder, Pos
@@ -30,6 +31,7 @@ def build():
     c = (Align.CENTER, Align.CENTER, Align.MIN)
     z0 = -LENGTH / 2
     n = Pos(0, 0, z0) * Cylinder(BARREL_D / 2, LENGTH, align=c) + Pos(0, 0, z0 + STUB_L) * Cylinder(FLANGE_D / 2, FLANGE_T, align=c)
-    for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        n -= Pos(x * HOLES_D / 2, y * HOLES_D / 2, z0 + STUB_L - 0.01) * Cylinder(HOLE / 2, FLANGE_T + 0.02, align=c)
+    o = HOLES_D / 2 / 2 ** 0.5
+    for x, y in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        n -= Pos(x * o, y * o, z0 + STUB_L - 0.01) * Cylinder(HOLE / 2, FLANGE_T + 0.02, align=c)
     return n - Pos(0, 0, z0 - 0.01) * Cylinder(BORE / 2, LENGTH + 0.02, align=c)

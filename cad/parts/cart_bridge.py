@@ -210,7 +210,7 @@ def check(eps=1e-3):
     gaps = {"rear wheel": min(br.distance_to(w) for w in wheels()), "track rail": br.distance_to(rail)}
     lm = R.CART["lift motor"]
     gaps["lift motor body"] = br.distance_to(R.solid(lm))
-    coupler = Pos(*LM_AXIS, LM_FACE) * Cylinder(R.COUPLER_D / 2, R.COUPLER_L, align=_C)
+    coupler = Pos(*LM_AXIS, S.COUPLER_TOP - R.COUPLER_L) * Cylinder(R.COUPLER_D / 2, R.COUPLER_L, align=_C)
     screw = Pos(*LM_AXIS, R.SCREW_Z0) * Cylinder(R.SCREW_D / 2, R.SCREW_Z1 - R.SCREW_Z0, align=_C)
     gaps["coupler"], gaps["lift screw"] = br.distance_to(coupler), br.distance_to(screw)
     assert B._common(Pos(0, 0, -0.05) * br, R.solid(lm)) > eps, "the shelf does not sit on the lift motor's face"

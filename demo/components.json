@@ -558,7 +558,7 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] 42 x 42 mm frame, 48 mm body, 5 mm shaft 24 mm long (shaft not in the envelope); 42.3 flange [assumed]",
+   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] 42 x 42 mm frame, 48 mm body, 5 mm shaft 24 mm long, cut to 15.5 (ADR-0016 Amendment 3 C8; shaft not in the envelope); 42.3 flange [assumed]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -613,7 +613,7 @@
   {
    "id": "lift-screw",
    "bom_id": "S-020",
-   "name": "Lift leadscrew: T8, 8 mm lead, 182 mm (a 200 mm screw trimmed)",
+   "name": "Lift leadscrew: T8, 8 mm lead, 175 mm (a 200 mm screw trimmed)",
    "lane": "mech",
    "category": "motion",
    "shape": "cyl",
@@ -622,7 +622,7 @@
     8,
     null
    ],
-   "size_tag": "[assumed] 182 mm (ADR-0016, derived); 8 mm diameter, 200 mm as bought, register S-020 [verified: https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length, 2026-12-05]",
+   "size_tag": "[assumed] 175 mm (ADR-0016 Amendment 3 C8, derived); 8 mm diameter, 200 mm as bought, register S-020 [verified: https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -635,7 +635,7 @@
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0068, T-0077",
-   "note": "Y 214.5 to 222.5 is ADR-0016's. Stacked on the motor and coupler from a 64 mm trough it tops out at Z 179.5: see the conflicts list.",
+   "note": "It stands on the lift motor's cut shaft inside the coupler, z -0.5 to 174.5, 3.5 mm under the top rail's socket (ADR-0016 Amendment 3 C8, T-0374).",
    "outside": false,
    "cad": {
     "ref": "envelope:lift screw",
@@ -931,10 +931,10 @@
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "B-002 (the nut calipered)",
-   "note": "ADR-0016 Amendment 3 C8: the flange on the top of cad's 12 mm nut arm, 10 mm of barrel down inside it, 1.5 mm above. The arm is still drawn as its envelope, without the 10.6 mm hole the barrel goes in.",
+   "note": "ADR-0016 Amendment 3 C8: the flange on the top of the root block's 10 mm arm, 10 mm of barrel down in its 10.6 mm hole, 1.5 mm above. Four M3 x 10 from below hold it (not drawn).",
    "outside": false,
    "cad": {
-    "ref": "envelope:lift nut arm",
+    "ref": "envelope:beam root block, arm",
     "at": [
      0,
      0,
@@ -942,11 +942,11 @@
     ],
     "offset_mm": [
      11,
-     7.5,
-     9.5
+     14.5,
+     7.5
     ],
     "inside": false,
-    "tag": "[assumed] the arm is an envelope until it is drawn; the seat in it is ADR-0016 C8's: the flange's underside on the arm's top, 12 mm over the box's bottom; x and y on the screw's axis"
+    "tag": "[assumed] the seat is ADR-0016 C8's, drawn in cad/parts/beam_root.py: the flange's underside on the arm's top, 10 mm over the box's bottom; x and y on the screw's axis"
    },
    "model": "t8_nut"
   },
@@ -3527,7 +3527,7 @@
   },
   {
    "bom_id": "F-022",
-   "reason": "fastener: washers are not drawn one by one (T-0320 added the row)"
+   "reason": "fastener: washers are not drawn one by one, but for the root block's two, which cad's manifest draws (T-0365)"
   },
   {
    "bom_id": "F-023",
