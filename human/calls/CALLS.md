@@ -1642,3 +1642,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1618** | A feed tray nobody has touched (T-0341) | Shown as holding cards, number unknown | Shown as empty, which could grey out "Start" on a full tray | One line |
 | **C-1619** | Watching the trays and covers while idle (T-0341) | Read twice a second | Events from the switches | A few lines once the Pi's inputs are written |
 | **C-1620** | Stopping the service in mid-card (T-0341) | Waits 10 s, then leaves; the next start finishes the card from its journal | Wait as long as the card takes | One number |
+| **C-1621** | What a twin does with a layout that has no photo station (T-0130) | Refuses to build it | Build it and refuse `GOTO_STATION`, as before | A few lines in `twin.py` |
+| **C-1622** | `DEFAULT_LAYOUT` now that it has one value (T-0130) | Deleted; `Twin()` names the enclosed layout | Keep it as an alias | One line |
+| **C-1623** | The name `ENCLOSED_LAYOUT` (T-0130) | Kept, because cad, demo, mech, fw and the service use it | Rename it to `LAYOUT` | A rename across six lanes |
