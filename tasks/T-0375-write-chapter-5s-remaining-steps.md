@@ -1,0 +1,41 @@
+---
+id: T-0375
+title: Write chapter 5's remaining steps: the beam, reach rail, belt and pick head, then the lift nut, the screw and the mast cap
+lane: docs
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0292, T-0365, T-0374]
+needs: none
+outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0375.md]
+claimed_by:
+---
+
+## Goal
+
+Chapter 5 of the assembly guide has no `OPEN` line left for the reach, the pick head or what stands on the mast, and it handles the root block as T-0365 draws it.
+
+## Context
+
+- `release/guide/ASSEMBLY.md` chapter 5: the `OPEN` after step 5.9 (pulley, beam, rail on its shim, pins and bearings, belt, pick head) and the one after 5.12
+  (lift nut, lift screw, mast cap); `lanes/docs/findings/T-0292.md` (tag rule, one line a chapter)
+- ADR-0016 Amendment 3 C6, C7 (item 8's corrected order) and C8 "The arm"; findings T-0164, T-0168, T-0060, T-0357, T-0365, T-0374
+- At most 12 steps a chapter (`STYLE.md` rule 4) and chapter 5 has 12: split it, or move the reach and pick head to a chapter of their own
+
+## Acceptance criteria
+
+- [ ] Both `OPEN` lines are replaced by steps in `STYLE.md`'s form, each with its Check, on the bench where the order allows.
+- [ ] The root block (P-028) prints on its **cap side** with a brim; step 5.1 clears the supports T-0365 names, and the parts table has no lift nut arm of its own.
+- [ ] The nut goes on the arm with its four screws a turn loose, the carriage is wound up and down once on the lift screw, and the screws are tightened from
+      below with the lift high. The tower-side M4 stays last after the eccentric spacers (step 5.12).
+- [ ] Step 4.4 says how high the coupler stands, from T-0374, and its `OPEN` goes. Step 5.8 follows C7 item 1 as T-0374 leaves it.
+- [ ] Thread locker carries the ID T-0350 gave it, if that has merged; the tool table and the generated order page agree (`build_bom.py --check`).
+- [ ] `check_guides.py` passes and the release check's count of assumption tags stays within its limit. If the steps run past one session, split the task.
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- The cables (chapter 10); the lift's home switch steps (T-0301); pictures.
+
+Created by R-20261223-1412-reviewer (2026-12-23) from review of T-0292 (#453); takes over the last amendment of T-0292.
