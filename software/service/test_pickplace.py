@@ -2910,7 +2910,6 @@ def reseat(twin, m, tray, dz=0.0, take=0):
     for _ in range(take):
         twin.pockets[tray].stack.pop()
     twin.push_tray(tray)
-    m.tray_closed(tray)
     if not hasattr(twin, "seat_dz"):
         twin.seat_dz, real = {}, twin.touch
         def touch(*args, **kwargs):
@@ -2919,6 +2918,7 @@ def reseat(twin, m, tray, dz=0.0, take=0):
             return height
         twin.touch = touch
     twin.seat_dz[tray] = dz
+    m.tray_closed(tray)                                           # the retrieved tray is looked at here, on its new seat
 
 
 def doubts(m):
@@ -2966,6 +2966,8 @@ def test_a_tray_put_back_higher_or_lower_is_not_doubted(seed, dz):
     reseat(twin, m, m.reject, -dz)
     m.transfer(m.reject, B)                                       # taken off: one card, the tray now off the other way
     reseat(twin, m, m.output, -dz)
+    if dz > 0:                                                    # lower than it was: were cards taken? (T-0342)
+        assert m.tray_answered("put_back")
     m.transfer(m.output, B)                                       # two cards
     m.transfer(m.output, B)
     assert doubts(m) == [] and catalog.diff(twin, m.db) == {} and m.state == "IDLE"
@@ -3001,7 +3003,8 @@ def test_two_cards_on_a_tray_that_sits_one_card_low_are_found_at_the_sources_nex
 
 def test_cards_left_on_or_taken_off_a_tray_one_is_its_baseline_two_are_a_doubt():
     """A person closes the tray with cards the catalog does not have there, or without cards it has. One card is within
-    the tray's own seat error, so it is taken for that; two are not."""
+    the tray's own seat error, so it is taken for that; two are not. Cards missing from the retrieved tray are asked about
+    before it is used again (T-0342), so there the rule is the reject tray's alone."""
     for left, doubted in ((1, False), (2, True)):
         twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
         m.intake(A)
@@ -3015,10 +3018,10 @@ def test_cards_left_on_or_taken_off_a_tray_one_is_its_baseline_two_are_a_doubt()
         for _ in range(4):
             m.intake(A)
         for _ in range(3):
-            m.transfer(A, m.output, "deliver")
-        reseat(twin, m, m.output, take=gone)
-        m.transfer(A, m.output, "deliver")
-        assert m.suspect == ({m.output} if doubted else set())
+            m.transfer(A, m.reject, "reject")
+        reseat(twin, m, m.reject, take=gone)
+        m.transfer(A, m.reject, "reject")
+        assert m.suspect == ({m.reject} if doubted else set())
 
 
 def test_one_card_too_many_or_too_few_is_still_a_doubt_once_a_tray_has_been_touched():
@@ -4973,6 +4976,360 @@ def test_covers_lifted_at_random_drop_nothing_and_lose_nothing(seed):
         assert m.state == "IDLE" and catalog.diff(twin, m.db) == {} and m._inflight() is None and not twin.held, m.trace[-8:]
         assert not fell(twin) and not twin.lost and m.suspect == set() and not any(s[2] == "FAULT" for s in m.trace)
     assert len(opened) >= 5
+
+
+# ---- the retrieved tray after a person had it (ICD-04 2b, ICD-05 3.5; STATE_MACHINE.md section 8; T-0342) -------------
+
+def delivered(names, **kwargs):
+    """Cards filed in `A` and then all delivered to the retrieved tray, the last of `names` first."""
+    twin, m = filed(list(names), **kwargs)
+    for _ in names:
+        m.transfer(A, OUTPUT, "deliver", job_id="J1")
+    return twin, m
+
+
+def person_at_tray(twin, m, take=0, put=()):
+    """Pull the retrieved tray, take cards off the top, put some on, push it in."""
+    twin.pull_tray(OUTPUT)
+    m.tray_opened(OUTPUT)
+    taken = [twin.pockets[OUTPUT].stack.pop() for _ in range(take)]
+    twin.pockets[OUTPUT].stack.extend(put)
+    assert twin.push_tray(OUTPUT)
+    m.tray_closed(OUTPUT)
+    return taken
+
+
+def checked_out(m):
+    return {p for p, in m.db.execute("SELECT i.scryfall_id FROM checkout c JOIN card_identity i USING (card_id)")}
+
+
+def owed(m):
+    return m.db.execute("SELECT COUNT(*) FROM service_tray_look").fetchone()[0]
+
+
+def moves_logged(m):
+    return m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0]
+
+
+def test_an_emptied_retrieved_tray_lets_the_camera_be_calibrated(cards_on_camera, tmp_path):
+    """T-0324's observation: a retrieval, an emptied tray, and "Calibrate the camera" was still refused `tray_not_empty`."""
+    ids = cards_on_camera[0]
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    empty_the_retrieved_tray(twin, m)
+    m.intake(A)
+    m.retrieve(card(m, ids[5]))
+    person_at_tray(twin, m, take=1)
+    assert checked_out(m) == {ids[5]} and m._count(OUTPUT) == 0
+    assert m.calibrate_camera()["calibrated"]
+
+
+@pytest.mark.parametrize("n", (1, 2, 3, 12))
+def test_an_emptied_retrieved_tray_checks_every_delivered_card_out(n):
+    names = [f"c{i}" for i in range(n)]
+    twin, m = delivered(names)
+    m.deck_of = {"J1": m.db.execute("INSERT INTO deck (name) VALUES ('Burn')").lastrowid}.get
+    m.db.commit()
+    log = record(twin, ["goto_pocket", "grip"])
+    person_at_tray(twin, m, take=n)
+    assert log == [("goto_pocket", OUTPUT)] + [("grip",)] * 3     # three tries to pick from it, none of them a card
+    assert checked_out(m) == set(names) and m._count(OUTPUT) == 0 and owed(m) == 0 and m.tray_item is None
+    rows = m.db.execute("SELECT DISTINCT kind, from_pocket, to_pocket, reason, job_id, deck_id FROM move_log WHERE kind = 'checkout'").fetchall()
+    assert rows == [("checkout", OUTPUT, None, "taken", "J1", 1)]
+    assert m.state == "IDLE" and m._inflight() is None and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("n", (1, 2, 3, 12))
+def test_a_retrieved_tray_put_back_untouched_changes_nothing(n):
+    twin, m = delivered([f"c{i}" for i in range(n)])
+    before, stack = moves_logged(m), twin.printings()[OUTPUT]
+    person_at_tray(twin, m)
+    assert moves_logged(m) == before and twin.printings()[OUTPUT] == stack and catalog.diff(twin, m.db) == {}
+    assert m.state == "IDLE" and m._inflight() is None and owed(m) == 0 and m.tray_item is None and m.suspect == set()
+    m.transfer(OUTPUT, B)                                         # and the tray is in use again
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("n, take", ((2, 1), (3, 1), (5, 1), (5, 3), (5, 4)))
+def test_a_partly_emptied_retrieved_tray_asks_and_took_all_checks_out_only_once_it_is_empty(n, take):
+    twin, m = delivered([f"c{i}" for i in range(n)])
+    before = moves_logged(m)
+    person_at_tray(twin, m, take=take)
+    assert m.tray_item["cards_estimate"] == n - take and m.tray_item["job_id"] == "J1" and moves_logged(m) == before
+    for job in (lambda: m.transfer(OUTPUT, B), lambda: m.transfer(OUTPUT, A)):
+        with pytest.raises(Stop) as stop:
+            job()
+        assert (stop.value.kind, m.state) == ("tray_unsettled", "IDLE")
+    since = m.tray_item["opened_at"]
+    assert m.tray_answered("took_all") is False                   # not so: some are still there
+    assert m.tray_item["opened_at"] == since and moves_logged(m) == before
+    twin.pockets[OUTPUT].stack.clear()                            # taken with the tray's opening seen by nobody
+    assert m.tray_answered("took_all") is True
+    assert len(checked_out(m)) == n and m.tray_item is None and catalog.diff(twin, m.db) == {} and m.suspect == set()
+    with pytest.raises(Stop) as stop:
+        m.tray_answered("took_all")                               # nothing is asked any more
+    assert stop.value.kind == "busy"
+
+
+def test_put_back_leaves_every_card_delivered():
+    twin, m = delivered(["a", "b", "c"])
+    before = moves_logged(m)
+    twin.pull_tray(OUTPUT)
+    m.tray_opened(OUTPUT)
+    top = twin.pockets[OUTPUT].stack.pop()
+    twin.push_tray(OUTPUT)
+    m.tray_closed(OUTPUT)
+    assert m.tray_item
+    twin.pockets[OUTPUT].stack.append(top)
+    log = record(twin, ["goto_pocket", "touch"])
+    assert m.tray_answered("put_back") is True and log == []      # nothing moves
+    assert moves_logged(m) == before and owed(m) == 0 and m.tray_item is None and catalog.diff(twin, m.db) == {}
+    with pytest.raises(ValueError):
+        m.tray_answered("some")
+
+
+@pytest.mark.parametrize("rest", ("taken", "back"))
+def test_opening_the_tray_again_answers_the_question_by_itself(rest):
+    """The person goes back for the rest, or puts the card back, without touching the app: the pile is compared with what
+    was delivered, not with what the first look found."""
+    twin, m = delivered(["a", "b", "c", "d"])
+    card_taken = person_at_tray(twin, m, take=1)
+    assert m.tray_item
+    if rest == "taken":
+        person_at_tray(twin, m, take=3)
+        assert checked_out(m) == {"a", "b", "c", "d"}
+    else:
+        person_at_tray(twin, m, put=card_taken)
+        assert checked_out(m) == set()
+    assert m.tray_item is None and owed(m) == 0 and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0, 0.3, 0.45))
+@pytest.mark.parametrize("n", (1, 2, 4))
+def test_a_tray_that_sits_higher_or_lower_never_checks_out_a_card_that_is_there(n, dz):
+    """TH-Y3: a seating moves the floor by more than a card. The height alone would read a low tray with a card on it as
+    empty, and an empty high one as holding a card; the cup tells them apart."""
+    names = [f"c{i}" for i in range(n)]
+    for take in range(n + 1):
+        twin, m = delivered(names)
+        reseat(twin, m, OUTPUT, dz, take)
+        if take == n:
+            assert checked_out(m) == set(names) and m.tray_item is None and catalog.diff(twin, m.db) == {}
+            continue
+        assert checked_out(m) == set() and m._count(OUTPUT) == n and len(twin.pockets[OUTPUT].stack) == n - take
+        if take == 0:                                             # asked only when it reads lower than it was
+            assert (m.tray_item is None) == (dz >= 0 or n == 1)
+        elif dz <= 0:
+            assert m.tray_item is not None
+        elif m.tray_item is None:                                 # the limit: a card taken and a tray a card higher
+            assert take == 1
+
+
+def test_a_missed_grip_does_not_make_a_tray_empty():
+    twin, m = delivered(["a"])
+    twin.force_next("missed"), twin.force_next("missed")
+    person_at_tray(twin, m)
+    assert checked_out(m) == set() and m.tray_item is None and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("n", (1, 3))
+def test_a_power_cut_while_checking_out_leaves_all_the_cards_out_or_none(n, tmp_path):
+    """The database's files as they lie on the disk at each step are what a power cut leaves. The next start looks again."""
+    import shutil
+    import sqlite3
+    names = [f"c{i}" for i in range(n)]
+    twin, m0 = delivered(names)
+    twin.pull_tray(OUTPUT)
+    twin.pockets[OUTPUT].stack.clear()
+    twin.push_tray(OUTPUT)
+    disk = sqlite3.connect(tmp_path / "catalog.db")
+    m0.db.backup(disk)
+    disk.execute("PRAGMA journal_mode = WAL")
+    m = Machine(twin, disk)
+    copies = []
+    def copy(name=None):
+        if name not in ("checking_out", None):
+            return
+        to = tmp_path / f"cut{len(copies)}"
+        to.mkdir()
+        for f in tmp_path.glob("catalog.db*"):
+            shutil.copy(f, to)
+        copies.append(to)
+    m.hook = copy
+    m.look_at_tray()                                              # start-up owed it: the tray may have been out meanwhile
+    copy()
+    assert len(copies) == n + 1
+    for i, folder in enumerate(copies):
+        db = sqlite3.connect(folder / "catalog.db")
+        assert db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == (n if i == n else 0)
+        again = Machine(twin, db)
+        again.look_at_tray()
+        assert checked_out(again) == set(names) and catalog.diff(twin, again.db) == {} and again.state == "IDLE"
+        assert db.execute("SELECT COUNT(*) FROM move_log WHERE kind = 'checkout'").fetchone()[0] == n
+
+
+@pytest.mark.parametrize("point", ("felt", "over_dst", "at_dst_down", "released"))
+@pytest.mark.parametrize("cut", ("power", "service", "error"))
+def test_a_look_cut_short_with_the_card_on_the_cup_puts_it_back(point, cut):
+    twin, m = delivered(["a"])
+    twin.pull_tray(OUTPUT)
+    m.tray_opened(OUTPUT)
+    twin.push_tray(OUTPUT)
+    def hook(name):
+        if name == point:
+            m.hook = lambda name: None
+            if cut == "power":
+                cut_power(twin, "own")
+            if cut == "error":
+                raise MotionError("E_NOT_AT_POCKET")
+            raise PowerCut
+    m.hook = hook
+    if cut == "error":
+        m.tray_closed(OUTPUT)
+    else:
+        with pytest.raises(PowerCut):
+            m.tray_closed(OUTPUT)
+        m = Machine(twin, m.db)
+        if m.state == "JAMMED":                                   # it fell from above the pocket into its mouth
+            assert cut == "power" and m.suspect == {OUTPUT}
+            twin.clear_jam(OUTPUT, "top")
+            m.jam_cleared("top")
+        m.look_at_tray()
+    assert m.suspect == set()
+    assert m.state == "IDLE" and not twin.held and m._inflight() is None, m.trace[-6:]
+    assert checked_out(m) == set() and twin.printings() == {OUTPUT: ["a"]} and catalog.diff(twin, m.db) == {}
+    assert (m.tray_item is not None) == (cut == "error")          # a look an error stopped is not believed: a person is asked
+    if m.tray_item:
+        assert m.tray_answered("took_all") is True and checked_out(m) == set()    # looked again: as it was
+
+
+def test_a_card_felt_on_the_tray_that_falls_away_or_is_taken_from_the_mouth_is_a_persons():
+    """The look's card falls beside the wall (`LOOSE`), or stands in the tray's mouth and the person takes it: either way
+    it is in the person's hand, the tray is empty at the next look, and the card is out."""
+    for where, prompt in (("corridor", "LOOSE"), ("own", "JAMMED")):
+        twin, m = delivered(["a"])
+        twin.pull_tray(OUTPUT)
+        m.tray_opened(OUTPUT)
+        twin.push_tray(OUTPUT)
+        cut_at(m, twin, "felt", where)
+        with pytest.raises(PowerCut):
+            m.tray_closed(OUTPUT)
+        m = Machine(twin, m.db)
+        assert m.state == prompt and checked_out(m) == set() and owed(m) == 1
+        if prompt == "LOOSE":
+            m.loose_resolved()
+        else:
+            twin.clear_jam(OUTPUT, "out")
+            m.jam_cleared("out")
+        m.look_at_tray()
+        assert m.state == "IDLE" and checked_out(m) == {"a"} and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_a_checked_out_card_fed_in_again_is_matched_to_its_checkout():
+    twin, m = delivered(["a", "b"])
+    a, b = card(m, "a"), card(m, "b")
+    person_at_tray(twin, m, take=2)
+    assert checked_out(m) == {"a", "b"}
+    twin.load(INPUT, ["a"])
+    m.tray_opened(INPUT), m.tray_closed(INPUT)
+    assert m.intake(B)["card_id"] == a and checked_out(m) == {"b"} and catalog.diff(twin, m.db) == {}
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC LIMIT 1").fetchone() == ("return",)
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2 and b != a
+
+
+@pytest.mark.parametrize("seen_by", ("job", "watch"))
+def test_a_tray_emptied_in_the_middle_of_a_retrieval_still_gets_its_scratch_cards_home(seen_by):
+    """The wanted card is delivered and taken while the cards above it wait in scratch."""
+    twin, m = filed(["a", "b", "c", "d"])
+    real, n = m.transfer, []
+    def transfer(*args, **kwargs):
+        out = real(*args, **kwargs)
+        n.append(1)
+        if len(n) == 3:                                           # dig, dig, deliver
+            twin.pull_tray(OUTPUT)
+            twin.pockets[OUTPUT].stack.clear()
+            if seen_by == "job":                                  # out and in between two cycles: only the events say so
+                m.tray_opened(OUTPUT)
+                twin.push_tray(OUTPUT)
+                m.tray_closed(OUTPUT)
+        return out
+    m.transfer = transfer
+    want = card(m, "b")
+    if seen_by == "job":
+        assert m.retrieve(want) == 5
+    else:
+        with pytest.raises(Stop) as stop:
+            m.retrieve(want)
+        assert stop.value.kind == "tray_open"
+        twin.push_tray(OUTPUT)
+        m.tray_closed(OUTPUT)
+        assert checked_out(m) == {"b"} and m._count(S1) == 2
+        assert m.retrieve(want) == 2                              # run again: only the restores are left
+    assert checked_out(m) == {"b"} and twin.printings() == {A: ["a", "c", "d"]} and catalog.diff(twin, m.db) == {}
+    with pytest.raises(Stop) as stop:
+        m.retrieve(want)
+    assert stop.value.kind == "empty"
+
+
+def test_a_retrieval_is_refused_before_its_first_dig_while_the_tray_is_asked_about():
+    twin, m = filed(["a", "b", "c", "d", "e"])
+    m.transfer(A, OUTPUT), m.transfer(A, OUTPUT)
+    twin.pull_tray(OUTPUT)
+    m.tray_opened(OUTPUT)
+    twin.pockets[OUTPUT].stack.pop()
+    twin.push_tray(OUTPUT)                                        # no event: the job reads the switch itself
+    before = moves_logged(m)
+    with pytest.raises(Stop) as stop:
+        m.retrieve(card(m, "a"))
+    assert stop.value.kind == "tray_unsettled" and moves_logged(m) == before and m.state == "IDLE"
+    m.transfer(A, B)                                              # what does not touch the tray goes on
+    assert m.tray_answered("put_back")
+
+
+def test_a_look_waits_for_the_covers_and_comes_after_them():
+    twin, m = delivered(["a", "b"])
+    twin.pull_tray(OUTPUT)
+    m.tray_opened(OUTPUT)
+    twin.pockets[OUTPUT].stack.clear()
+    twin.push_tray(OUTPUT)
+    twin.open_cover(), m.cover_opened()
+    m.tray_closed(OUTPUT)
+    assert m.state == "IDLE" and owed(m) == 1 and checked_out(m) == set()
+    close(twin, m)
+    m.look_at_tray()                                              # `serve.py` asks between two calls
+    assert checked_out(m) == {"a", "b"} and owed(m) == 0
+
+
+@pytest.mark.parametrize("fails", ("home", "refused", "switch", "link", "wall"))
+def test_a_look_that_fails_checks_nothing_out(fails):
+    twin, m = delivered(["a", "b"])
+    twin.pull_tray(OUTPUT)
+    m.tray_opened(OUTPUT)
+    twin.pockets[OUTPUT].stack.clear()
+    twin.push_tray(OUTPUT)
+    if fails == "home":
+        m.must_home = True
+        twin.fail_next("home", HOME_NO_TRIGGER)
+    elif fails == "refused":
+        twin.fail_next("goto_pocket", "E_NOT_AT_POCKET")
+    elif fails == "switch":
+        twin.fail_next("touch", "No trigger on probe after full movement")
+    elif fails == "link":
+        twin.fail_next("goto_pocket", LOST_COMMS)
+    else:
+        m._to_pocket = lambda pocket: (_ for _ in ()).throw(pickplace.WallUncounted("lost"))
+    m.tray_closed(OUTPUT)
+    assert checked_out(m) == set() and owed(m) == 1 and not m.looking
+    if fails == "refused":                                        # nothing is broken: ask, rather than try for ever
+        assert m.state == "IDLE" and m.tray_item["cards_estimate"] is None
+        assert m.tray_answered("took_all")
+    else:
+        assert m.state == "FAULT"
+        if fails == "wall":
+            del m._to_pocket
+        m.fault_cleared()
+        m.look_at_tray()
+    assert m.state == "IDLE" and checked_out(m) == {"a", "b"} and catalog.diff(twin, m.db) == {}
 
 
 # ---- a catalog made before a check cause was added (ICD-05 3.6; T-0298) ----------------------------------------------

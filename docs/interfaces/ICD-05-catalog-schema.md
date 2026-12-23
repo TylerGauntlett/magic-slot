@@ -13,7 +13,8 @@ decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.
 floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
 order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
 2026-12-22: sections 2, 3.12; the calibration record compared with the firmware's and sent again, by T-0323,
-2026-12-23: section 3.11). Frozen at G2. Owner: `app`.
+2026-12-23: section 3.11; delivered cards checked out by the service when it finds the retrieved tray empty
+(`service_tray_look`), by T-0342, 2026-12-23: sections 1, 2, 3.5, 3.8). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -43,6 +44,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
+| Retrieved tray to be looked at | `service_tray_look` | Service working state: at most one row, the tray was out with delivered cards on it (3.5, T-0342) |
 | Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
 
 Requirements covered: R2 (always know where each card is), R3 (planner reads `placement`), R4 (search,
@@ -282,6 +284,11 @@ CREATE TABLE service_reverify (             -- at most one row: a re-verify that
   job_id     TEXT,
   ts         TEXT NOT NULL
 );
+CREATE TABLE service_tray_look (            -- at most one row: the retrieved tray was out with delivered cards on it (3.5, T-0342)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
+  ts         TEXT NOT NULL
+);
 CREATE TABLE service_pocket_cal (           -- the calibration job's record, one row per grid position (3.11)
   pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
@@ -504,6 +511,14 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
 
 - Delivering a card to the output pocket is a `transfer`. When the user confirms they took the cards,
   each becomes a `checkout` row (optionally with a deck). Until then the card is still "in the machine".
+- **The service writes those rows itself when it finds the tray empty (T-0342, `Machine.look_at_tray`).** The tray coming
+  out with delivered cards on it, or a service start, writes one `service_tray_look` row with the height the pile had.
+  Once the tray is in again it is touched; within 0.55 mm of its floor (3.8: a seating may move it by more than a card)
+  the cup also tries to pick, and only three tries without a card make it empty. Then every card in the output pocket gets
+  a `checkout` row (reason `taken`, the `job_id` of the move that delivered it and that job's deck), top card first, **in
+  the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
+  again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
+  `retrieved_tray_not_empty`) and keeps the row until it is settled.
 - R5 tracks printing and count only, so two copies of the same printing are interchangeable. When a
   card comes in through intake and is identified, the service reuses an existing `card_id` for the `intake`
   row instead of creating a card. First match wins: the **oldest missing card of that printing** (3.7, reason
@@ -617,8 +632,11 @@ The earlier touch has to survive a restart, so it is stored here.
   - *A card taken off*: only for a plain transfer of a catalogued card. A re-verify or a double being sorted out compares
     as before.
 
+  On the retrieved tray the look of 3.5 comes first and takes the baseline, so there these rules meet only a tray that was
+  put back with nothing delivered on it.
+
   What this cannot see: one card left on the tray, or taken from it, without the catalog being told (it is counted into the
-  baseline), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
+  baseline; on the retrieved tray a card taken is asked about, 3.5), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
   second touch on, a tray is compared touch against touch, to TH-H1.
 - The row is written after every touch; set to the measured value for the destination inside the cycle's transaction
   (3.3); and **deleted** when a tray is opened (the pile may have changed), when a calibration changes a tray's floor (the height

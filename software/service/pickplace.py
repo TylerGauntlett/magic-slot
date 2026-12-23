@@ -1361,10 +1361,10 @@ class Machine:
 
         A tray's floor may lie SEAT_MM off after a seating (ICD-05 3.8), more than a card is thick, so near the floor the
         height cannot tell an empty tray from a card or two: the cup tries to pick there. A card that comes up is set down
-        again where it was; it is in the journal meanwhile as a transfer from the tray to itself with no `card_id`, so that
+        again where it was (a card felt under one delivered card is that card); it is in the journal meanwhile as a transfer from the tray to itself with no `card_id`, so that
         recovery puts it back and writes nothing. A pile that reads lower than it was by more than a touch's scatter is
         asked about, though the tray may only sit lower: a needless question costs a tap, a card taken unseen a wrong
-        catalog."""
+        catalog. One that reads higher lost nothing, up to the two seatings compared (twice SEAT_MM)."""
         row = self.db.execute("SELECT height_mm FROM service_tray_look").fetchone()
         if row is None or self.tray_item is not None or self.state != "IDLE" or self.cover_event:
             return
@@ -1405,7 +1405,7 @@ class Machine:
             self._check_out(cards)
             return
         had = len(cards) * T if row[0] is None else row[0]
-        if measured is not None and (card and len(cards) == 1 or -MISMATCH_MM <= measured - had <= SEAT_MM):
+        if measured is not None and (card and len(cards) == 1 or -MISMATCH_MM <= measured - had <= 2 * SEAT_MM):
             self._tray_settled()
             return
         job = self.db.execute("SELECT job_id FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (cards[-1],)).fetchone()
@@ -1444,7 +1444,7 @@ class Machine:
         """A person took every delivered card (ICD-05 3.5): one `checkout` row each, under the retrieval that brought it and
         that retrieval's deck, all in one transaction with the end of the look, so a power cut leaves all or none."""
         with self.db:
-            for card_id in cards:
+            for card_id in reversed(cards):                       # from the top, as a card leaves a pile (ICD-05 3.3)
                 job_id, = self.db.execute("SELECT job_id FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card_id,)).fetchone()
                 self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, reason, job_id, deck_id) "
                                 "VALUES (?, ?, 'checkout', ?, 'taken', ?, ?)", (now(), card_id, self.output, job_id, self.deck_of(job_id)))
@@ -2402,7 +2402,7 @@ class Machine:
         if self.state != "JAMMED" or not j:
             raise Stop("busy")
         self._need_cover_closed()
-        pocket, at_dst = j["at_pocket"], j["at_pocket"] == j["dst"]
+        pocket, at_dst = j["at_pocket"], j["at_pocket"] == j["dst"] != j["src"]   # a card `look_at_tray` felt goes back to its source
         ctx = dict(j, choose_dst=None)
         base = self.expected(pocket)
         if how == "top":
