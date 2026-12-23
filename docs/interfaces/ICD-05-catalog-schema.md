@@ -13,9 +13,11 @@ decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.
 floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
 order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
 2026-12-22: sections 2, 3.12; the calibration record compared with the firmware's and sent again, by T-0323,
-2026-12-23: section 3.11; when the feed tray counts as empty, by T-0346, 2026-12-23: section 3.8; a tray's touch with the
-card on the cup kept for recovery (`dst_h`), and a pile's height moved with its floor at a first calibration, by T-0347,
-2026-12-23: sections 2, 3.6, 3.8, 3.9, 3.11). Frozen at G2. Owner: `app`.
+2026-12-23: section 3.11; delivered cards checked out by the service when it finds the retrieved tray empty
+(`service_tray_look`), by T-0342, 2026-12-23: sections 1, 2, 3.5, 3.8; when the feed tray counts as empty, by T-0346,
+2026-12-23: section 3.8; jobs, by T-0352, 2026-12-23: sections 1, 2, 3.13; a tray's touch with the card on the cup kept for
+recovery (`dst_h`), and a pile's height moved with its floor at a first calibration, by T-0347, 2026-12-23: sections 2, 3.6,
+3.8, 3.9, 3.11). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -45,6 +47,8 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
+| Retrieved tray to be looked at | `service_tray_look` | Service working state: at most one row, the tray was out with delivered cards on it (3.5, T-0342) |
+| Job | `service_job` | One row per job a person started, running or ended (3.13, T-0352) |
 | Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
 
 Requirements covered: R2 (always know where each card is), R3 (planner reads `placement`), R4 (search,
@@ -128,6 +132,7 @@ CREATE TABLE move_log (
   CHECK (deck_id IS NULL OR kind = 'checkout')
 );
 CREATE INDEX move_log_card ON move_log (card_id, seq);
+CREATE INDEX move_log_job ON move_log (job_id) WHERE job_id IS NOT NULL;   -- a job's results (3.13)
 CREATE TRIGGER move_log_no_update BEFORE UPDATE ON move_log
   BEGIN SELECT RAISE(ABORT, 'move_log is append-only'); END;
 CREATE TRIGGER move_log_no_delete BEFORE DELETE ON move_log
@@ -285,6 +290,11 @@ CREATE TABLE service_reverify (             -- at most one row: a re-verify that
   job_id     TEXT,
   ts         TEXT NOT NULL
 );
+CREATE TABLE service_tray_look (            -- at most one row: the retrieved tray was out with delivered cards on it (3.5, T-0342)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
+  ts         TEXT NOT NULL
+);
 CREATE TABLE service_pocket_cal (           -- the calibration job's record, one row per grid position (3.11)
   pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
@@ -314,6 +324,22 @@ CREATE TABLE service_station_cal (          -- at most one row: the camera's sta
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
+CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T-0352)
+  seq             INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve')),
+  request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
+  state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
+  started_at      TEXT NOT NULL,
+  ended_at        TEXT,                     -- NULL while it runs or waits
+  done            INTEGER NOT NULL DEFAULT 0,   -- steps done, for the kinds whose results are not counted from the logs
+  total           INTEGER,
+  stopped_because TEXT,                     -- ICD-04 section 2d
+  fault_cause     TEXT,                     -- while it waits: the fault it waits in, so a restart can say so
+  message         TEXT,
+  CHECK ((ended_at IS NULL) = (state IN ('running','waiting_for_person')))
+);
+CREATE UNIQUE INDEX service_job_open ON service_job (ended_at IS NULL) WHERE ended_at IS NULL;   -- one job at a time
 ```
 
 ## 3. Rules
@@ -507,6 +533,14 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
 
 - Delivering a card to the output pocket is a `transfer`. When the user confirms they took the cards,
   each becomes a `checkout` row (optionally with a deck). Until then the card is still "in the machine".
+- **The service writes those rows itself when it finds the tray empty (T-0342, `Machine.look_at_tray`).** The tray coming
+  out with delivered cards on it, or a service start, writes one `service_tray_look` row with the height the pile had.
+  Once the tray is in again it is touched; within 0.55 mm of its floor (3.8: a seating may move it by more than a card)
+  the cup also tries to pick, and only three tries without a card make it empty. Then every card in the output pocket gets
+  a `checkout` row (reason `taken`, the `job_id` of the move that delivered it and that job's deck), top card first, **in
+  the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
+  again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
+  `retrieved_tray_not_empty`) and keeps the row until it is settled.
 - R5 tracks printing and count only, so two copies of the same printing are interchangeable. When a
   card comes in through intake and is identified, the service reuses an existing `card_id` for the `intake`
   row instead of creating a card. First match wins: the **oldest missing card of that printing** (3.7, reason
@@ -631,8 +665,11 @@ The earlier touch has to survive a restart, so it is stored here.
   - *A card taken off*: only for a plain transfer of a catalogued card. A re-verify or a double being sorted out compares
     as before.
 
+  On the retrieved tray the look of 3.5 comes first and takes the baseline, so there these rules meet only a tray that was
+  put back with nothing delivered on it.
+
   What this cannot see: one card left on the tray, or taken from it, without the catalog being told (it is counted into the
-  baseline), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
+  baseline; on the retrieved tray a card taken is asked about, 3.5), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
   second touch on, a tray is compared touch against touch, to TH-H1.
 - **The feed tray: a grip says when it is empty, not its height** (T-0346). It moves at each load like the other two, and
   one card on a tray that sits low reads as its floor. So from **0.65 mm** under the floor kept to 0.65 mm over it (TH-Y3's
@@ -796,6 +833,17 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
 - **The cards it is taken with are not catalogued.** `service_inflight` holds each while it is carried, as `kind`
   `transfer` with `card_id` NULL and `reason` `calibrate_camera`; placing it writes no `move_log`, `ident_log` or `card`
   row, only the tray's height (3.8).
+
+### 3.13 Jobs (`service_job`; T-0352)
+
+One row per job started with `POST /jobs` (ICD-04 2d), written when it starts, kept when it ends and never deleted.
+
+- **`job_id`** is what `move_log`, `column_log`, `pocket_check_log` and the working tables hold for everything done in that job.
+- **What a job did is not stored here but read from those logs**, so a card that recovery finished after a power cut is in its
+  job's results, and nothing can disagree. `done` and `total` hold only what no log has: pockets measured, pictures taken.
+- **At most one row is open** (`ended_at` NULL), held by a unique index. A row found open when the service starts is closed
+  before anything moves: `fault` if the job was waiting in a fault (`fault_cause`), else `restarted`.
+- A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job.
 
 ## 4. Example queries
 

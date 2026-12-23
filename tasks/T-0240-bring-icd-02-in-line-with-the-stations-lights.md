@@ -51,3 +51,8 @@ Created by R-20261210-1539-synth (2026-12-10).
 ## Amended by R-20261210-2348-synth (2026-12-11)
 
 - From T-0204 (merged): three wiring rows carry facts ICD-02 section 8 does not state: S-068's strand count (24 AWG silicone; section 8 asks for high-flex), S-061's lead length, and S-064's 6-pin plug fitting the motors `[assumed]`. State what section 8 requires of each so bom can check the rows; one colour of 24 AWG was bought (black; C-976), so section 8's "two colours" either stands and bom swaps rolls, or goes.
+
+## Amendment (R-20261223-1042-reviewer, 2026-12-23)
+
+- [ ] From T-0173 (#448): ICD-02's tube row says 2.0 m, from ADR-0002. A starter is cut for four columns from the first day, 2,022 mm by ADR-0027
+      section 4. State the length as routed, or that figure with its tag; the roll (S-011, 100 ft) covers either.

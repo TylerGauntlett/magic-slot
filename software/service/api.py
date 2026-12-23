@@ -1,4 +1,5 @@
-"""ICD-04 over HTTP: the routes the service answers today, `GET /status` and `GET /guide/{path}` (T-0341).
+"""ICD-04 over HTTP: the routes the service answers today: `/status` and `/guide/{path}` (T-0341), `/jobs…` and `/stop`
+(T-0352).
 
 **Threads.** The machine works on a thread of its own (`serve.MachineThread`), because one of its commands can take
 minutes. Each request here runs on a thread of the server's pool: the handlers are plain functions, which Starlette
@@ -10,7 +11,13 @@ runs there. A request never waits for the machine and never uses its database co
   client owes for that).
 
 A request that must *do* something gives it to the machine's thread (`MachineThread.call`), except Stop now, which is made
-to cut in. Neither has a route yet.
+to cut in (`MachineThread.stop_now`).
+
+**Whose requests** (`OwnPages`, ICD-04 section 1). There is no password, so the service answers only a browser that has *this
+machine's* page open. Another web page can send requests here too, in two ways: straight to this address, where the browser
+names that page in `Origin`; or under a name of its own that it points at this address (DNS rebinding), where `Host` is that
+name. Both headers are checked on every request. A program that is not a browser can write what it likes in them: this is
+no lock against somebody on the home network.
 
 The library is Starlette on uvicorn, from Debian's packages on the Pi (`requirements.txt` has the versions and why).
 `FileResponse` is not used: 0.46.1 as published has a slow path for a crafted `Range` header (CVE-2025-62727), and the
@@ -18,13 +25,20 @@ guide's pages are small enough to be read whole.
 """
 from __future__ import annotations
 
+import ipaddress
+import socket
+from concurrent.futures import TimeoutError as NotYet
+
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
-from starlette.requests import Request
+from starlette.middleware import Middleware
+from starlette.requests import ClientDisconnect, Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 import card_data
+import jobs
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
 from catalog_file import reading
@@ -33,7 +47,15 @@ BASE = "/api/v1"                                 # ICD-04 section 1
 VERSION = "0.1.0-draft"                          # ICD-04 `version.service`: `openapi.yaml`'s until there is a release; a test holds them equal
 APP_VERSION = ""                                 # `version.app`: there is no web app yet
 SCREEN_DIM_AFTER_S = 300                         # [assumed, ADR-0025] ICD-04 `Settings`' default; nothing stores another yet
-HTTP_STATUS = {"not_found": 404, "guide_not_installed": 404}         # ICD-04 section 1's table, the codes these routes answer
+HTTP_STATUS = {"invalid": 400, "not_found": 404, "guide_not_installed": 404, "wrong_address": 403,      # ICD-04 section 1's
+               **dict.fromkeys(("busy", "tray_open", "cover_open", "needs_attention", "machine_fault", "wall_full",      # table
+                                "wall_changing", "reject_tray_full", "retrieved_tray_full", "camera_uncalibrated",
+                                "no_card_data"), 409)}
+BODY_MAX = 256 * 1024                            # [assumed] bytes; the longest body is a pasted decklist (ICD-04 2e)
+START_WAIT_S = 2.0                               # [assumed] what a start waits for a machine's thread that turns out to be busy
+JOBS_LISTED, JOBS_MAX = 20, 100                  # ICD-04 `GET /jobs`, `?limit=`
+# The endings a home network gives its machines' names. None can be bought, so no stranger's page can have such a name.
+HOME_ENDINGS = ("local", "lan", "home", "internal", "home.arpa")
 
 # STATE_MACHINE.md section 4's states as ICD-04 2a names them. `IDLE` is `running` under a job, between two of its cycles;
 # `WALL` (a count, a check or a calibration) with no job is start-up's, or follows the covers closing: `starting`.
@@ -80,10 +102,11 @@ def _trays(machine, db, in_job: bool) -> list[dict]:
 
 
 def _attention(machine, db, state: str, suspect: int) -> int:
-    """How many ICD-04 2b items are open, from what each kind is opened by. `retrieved_tray_not_empty` and a tray opened
-    under a held card are not in the machine yet."""
+    """How many ICD-04 2b items are open, from what each kind is opened by. A tray opened under a held card is not in the
+    machine yet."""
     asked = [state in ("JAMMED", "LOOSE", "FAULT"),              # `jam`, `loose_card`, `fault`
              machine.cover_item is not None,                     # `cover_open`
+             machine.tray_item is not None,                      # `retrieved_tray_not_empty`
              machine.parked,                                     # `add_column`
              _one(db, "SELECT COUNT(*) FROM column_state WHERE state = 'absent'") > 0]                       # `column_missing`
     return sum(asked) + suspect                                  # `suspect_pocket`, one each
@@ -91,13 +114,20 @@ def _attention(machine, db, state: str, suspect: int) -> int:
 
 def status(machine, data: card_data.CardData, db) -> dict:
     """ICD-04 `Status`. `db` is the request's own connection. Changes nothing, and asks nothing of the machine's thread."""
-    state, in_job = machine.state, machine._jobs > 0             # once: the machine's thread moves on meanwhile
+    state, parked = machine.state, machine.parked                # once: the machine's thread moves on meanwhile
+    job = jobs.open_job(db, machine)
+    in_job = job is not None or machine._jobs > 0                # the second: a check the service started by itself
+    shown = (UNDER_A_JOB if in_job else {}).get(state, STATES[state])
+    if state == "WALL" and machine.looking:                      # not start-up: the retrieved tray was just pushed in (T-0342)
+        shown = "running"
+    elif state == "IDLE" and (parked or machine.tray_item is not None and not in_job):    # a job goes on beside the tray's question
+        shown = "waiting_for_person"
     fault = machine.fault if state == "FAULT" else None          # `Machine._fault` writes the cause before the state
     suspect = _one(db, "SELECT COUNT(*) FROM pocket_state WHERE state = 'suspect'")
     out = {
-        "state": (UNDER_A_JOB if in_job else {}).get(state, STATES[state]),
-        "job": None,                                             # jobs come with `POST /jobs`: none has an id to show yet
-        "last_job": None,
+        "state": shown,
+        "job": job,
+        "last_job": jobs.last_job(db),
         "counts": {
             "stored": _one(db, "SELECT COUNT(*) FROM placement p JOIN pocket k USING (pocket_id) WHERE k.role IN ('storage', 'scratch')"),
             "checked_out": _one(db, "SELECT COUNT(*) FROM checkout"),
@@ -123,9 +153,12 @@ def status(machine, data: card_data.CardData, db) -> dict:
 
 # ---- the routes --------------------------------------------------------------------------------------------------------
 
-def error(code: str, message: str) -> JSONResponse:
+def error(code: str, message: str, detail: dict | None = None) -> JSONResponse:
     """ICD-04 `Error`, with the code's HTTP status."""
-    return JSONResponse({"error": code, "message": message}, HTTP_STATUS[code])
+    return JSONResponse({"error": code, "message": message, **({"detail": detail} if detail else {})}, HTTP_STATUS[code])
+
+
+FRESH = {"Cache-Control": "no-store"}
 
 
 def _unknown(request: Request, exc: HTTPException) -> Response:
@@ -133,12 +166,158 @@ def _unknown(request: Request, exc: HTTPException) -> Response:
     return error("not_found", "There is no such address.")
 
 
-def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, catalog_path) -> Starlette:
-    """The application. `machine_thread.machine` is set before the server listens (`serve.py`)."""
+# ---- whose requests are answered (T-0352) --------------------------------------------------------------------------------
+
+def own_names(more=()) -> set[str]:
+    """The names a browser may have reached this machine by, besides its numbers: `localhost` (its own screen), the Pi's host
+    name alone and with `HOME_ENDINGS`, and what `serve.py --name` adds. Never `<host name>.<anything>`: a stranger can own
+    that."""
+    host = socket.gethostname().split(".")[0].lower()
+    return {"localhost", host, *(f"{host}.{end}" for end in HOME_ENDINGS), *(n.lower().rstrip(".") for n in more)}
+
+
+def _address(host: str) -> tuple[str, int] | None:
+    """`Host` as (name or number, port), in one spelling; None if it is not one."""
+    if host.startswith("["):                                     # [IPv6]:port
+        name, bracket, port = host[1:].partition("]")
+        if not bracket or (port and not port.startswith(":")):
+            return None
+        port = port[1:] if port else "80"
+    else:
+        name, colon, port = host.partition(":")
+        port = port if colon else "80"
+    if not name or not port.isascii() or not port.isdigit() or int(port) > 65535:
+        return None
+    return name.lower().removesuffix("."), int(port)
+
+
+def _is_number(name: str) -> bool:
+    try:
+        ipaddress.ip_address(name)
+    except ValueError:
+        return False
+    return True
+
+
+def own_page(hosts: list[str], origins: list[str], names: set[str]) -> bool:
+    """Whether a request with these `Host` and `Origin` headers comes from this machine's own page, or from no page.
+
+    `Host`: exactly one, a known name, or **any number** (IPv4 or IPv6): a page can only be moved to this address under a
+    *name*, so a number in `Host` was typed, or stood in a link, and then `Origin` tells. The port is not compared: a stranger's
+    page gains nothing by it. `Origin`: none (typed, or a plain link or picture, which moves nothing), or exactly the address
+    in `Host`: `null`, `https` and another port are other pages."""
+    if len(hosts) != 1 or len(origins) > 1:
+        return False
+    host = _address(hosts[0])
+    if host is None or not (host[0] in names or _is_number(host[0])):
+        return False
+    if not origins:
+        return True
+    scheme, _, where = origins[0].partition("://")
+    return scheme == "http" and _address(where) == host
+
+
+class OwnPages:
+    """The check, around every route. A `POST` that carries a body of another type than JSON is refused here as well: that is
+    what a form on another page sends, also from a browser too old to send `Origin` with it."""
+
+    def __init__(self, app, names: set[str]):
+        self.app, self.names = app, names
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":                              # a WebSocket: there is none
+            return
+        request = Request(scope)
+        if not own_page(request.headers.getlist("host"), request.headers.getlist("origin"), self.names):
+            answer = error("wrong_address", "Open the app at the machine's own address.")
+        elif request.method not in ("GET", "HEAD") and not _json_or_nothing(request):
+            answer = error("invalid", "The request must be application/json.")
+        else:
+            await self.app(scope, receive, send)
+            return
+        await answer(scope, receive, send)
+
+
+def _json_or_nothing(request: Request) -> bool:
+    kinds = request.headers.getlist("content-type")
+    return not kinds or (len(kinds) == 1 and kinds[0].partition(";")[0].strip().lower() == "application/json")
+
+
+def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, catalog_path, names=()) -> Starlette:
+    """The application. `machine_thread.machine` is set before the server listens (`serve.py`). `names`: `own_names`."""
+
+    def answered(fn):
+        """A handler whose `jobs.Refused` is its `Error` answer."""
+        def handler(request: Request) -> Response:
+            try:
+                return fn(request)
+            except jobs.Refused as why:
+                return error(why.code, why.message, why.detail)
+        return handler
+
+    def start(asked: dict) -> str:
+        """The new job's id. The answer never waits for a cycle: what can be refused is refused from here; the machine's
+        thread then decides again, alone, so two requests at once start one job."""
+        def look():
+            with reading(catalog_path) as db:
+                why = jobs.refusal(machine_thread.machine, db, asked, machine_thread.started_up.is_set())
+            if why:
+                raise why
+        look()
+        wanted = machine_thread.call(lambda m: machine_thread.jobs.start(asked, True))
+        try:
+            return wanted.result(START_WAIT_S)
+        except NotYet:                                           # something began between the look and the call
+            if not wanted.cancel():
+                return wanted.result()                           # it is this job's turn after all
+            look()
+            raise jobs.Refused("busy", "The machine is busy.", job=None) from None
+
+    async def post_job(request: Request) -> Response:
+        body = bytearray()
+        try:
+            async for part in request.stream():
+                body += part
+                if len(body) > BODY_MAX:
+                    return error("invalid", "The request is too long.")
+        except ClientDisconnect:                                 # nobody is left to answer, and nothing was started
+            return Response(status_code=400)
+        if "content-type" not in request.headers:                # `OwnPages` refuses a wrong one; here there must be one
+            return error("invalid", "The request must be application/json.")
+
+        def begin() -> Response:
+            try:
+                return JSONResponse({"job_id": start(jobs.parse(bytes(body)))}, 201)
+            except jobs.Refused as why:
+                return error(why.code, why.message, why.detail)
+        return await run_in_threadpool(begin)
+
+    def list_jobs(request: Request) -> Response:
+        limit = request.query_params.get("limit", str(JOBS_LISTED))
+        if not (limit.isascii() and limit.isdigit() and len(limit) <= 3 and 1 <= int(limit) <= JOBS_MAX):
+            raise jobs.Refused("invalid", f"`limit` must be a whole number from 1 to {JOBS_MAX}.")
+        with reading(catalog_path) as db:
+            return JSONResponse({"jobs": jobs.newest(db, machine_thread.machine, int(limit))}, headers=FRESH)
+
+    def one_job(request: Request, code: int = 200) -> Response:
+        with reading(catalog_path) as db:
+            job = jobs.get(db, machine_thread.machine, request.path_params["job_id"])
+        if job is None:
+            raise jobs.Refused("not_found", "There is no such job.")
+        return JSONResponse(job, code, headers=FRESH)
+
+    def cancel_job(request: Request) -> Response:
+        if not machine_thread.cancel(request.path_params["job_id"]):
+            raise jobs.Refused("not_found", "That job is not running.")
+        return one_job(request, 202)
+
+    def stop(request: Request) -> Response:
+        machine_thread.stop_now()
+        return Response(status_code=202)
 
     def get_status(request: Request) -> Response:
         with reading(catalog_path) as db:
-            return JSONResponse(status(machine_thread.machine, data, db), headers={"Cache-Control": "no-store"})
+            return JSONResponse(status(machine_thread.machine, data, db), headers=FRESH)
 
     def get_guide(request: Request) -> Response:
         try:
@@ -153,4 +332,9 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
     return Starlette(routes=[
         Route(f"{BASE}/status", get_status, methods=["GET"]),
         Route(f"{BASE}/guide/{{path:path}}", get_guide, methods=["GET"]),
-    ], exception_handlers={404: _unknown})
+        Route(f"{BASE}/jobs", post_job, methods=["POST"]),
+        Route(f"{BASE}/jobs", answered(list_jobs), methods=["GET"]),
+        Route(f"{BASE}/jobs/{{job_id}}", answered(one_job), methods=["GET"]),
+        Route(f"{BASE}/jobs/{{job_id}}/cancel", answered(cancel_job), methods=["POST"]),
+        Route(f"{BASE}/stop", stop, methods=["POST"]),
+    ], exception_handlers={404: _unknown}, middleware=[Middleware(OwnPages, names=own_names(names))])

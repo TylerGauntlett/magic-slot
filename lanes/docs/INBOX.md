@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0194: the wiring chapter: every power wire 18 AWG; solder at the bench only, about 64 joints; a meter check before the board (T-0206 amended) → see `lanes/elec/findings/T-0194.md`
-- from T-0198: assembly guide: set the Z home switch under column 0's top lid from the open side, then set the slotted stop tab in the well with the same feeler (ADR-0016 D4) (T-0206 amended) → see `lanes/mech/findings/T-0198.md`
-- from T-0203: assembly guide: a drop of retaining compound on each idler pin before the bearings go on; the reach motor goes on its mount before the mount goes on the root block; the mast's lower end goes into the foot's socket with an M5 into its end bore (T-0206 amended; the parts are drawn by T-0248) → see `lanes/mech/findings/T-0203.md`
 - from T-0188: what may stand on the lids is 0.45 kg ("about 450 g"), not 2 kg (T-0257) → see `lanes/cad/findings/T-0188.md`
 - from T-0212: `release/firmware/README.md` steps 3 and 4 (clone, run the install, exit codes 2 and 3, the `incoming/` folder) can be reused in `SETUP.md` (T-0162, T-0207) → see `lanes/fw/findings/T-0212.md`
 - from T-0228: the tray switch is set with a 0.15 mm feeler, the nose is an M2 × 8, and the Z home switch is the highest-OP of the four (guide steps after T-0254) → see `lanes/mech/findings/T-0228.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0341: the address a person types is `http://<pi>:8080/…` until an install script puts it on port 80; → see `lanes/app/findings/T-0341.md`
 - from T-0338: the guide's reach steps follow C7 item 8's order; → see `lanes/cad/findings/T-0338.md`
 - from T-0344: the rear edge of the cart plate is the one beside the row of five equal 5.1 mm holes; → see `lanes/qa/findings/T-0344.md`
+- from T-0352: the address in the guide must be the machine's number or its host name (with `.local`); → see `lanes/app/findings/T-0352.md`
+- from T-0319: the chapter on the cart (T-0292) can be written from C7 item 7; → see `lanes/cad/findings/T-0319.md`
+- from T-0342: the user manual can say: take all the cards and push the tray in, and they are checked out; → see `lanes/app/findings/T-0342.md`

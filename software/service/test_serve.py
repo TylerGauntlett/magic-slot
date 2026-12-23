@@ -64,11 +64,11 @@ class Running:
         self.serving = threading.Thread(target=self.server.run, kwargs={"sockets": [self.sock]})
         self.serving.start()
 
-    def get(self, path, timeout=20):
+    def get(self, path, timeout=20, method="GET", body=None, headers={}):
         """(status, content type, body), the path sent as it is written."""
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         try:
-            c.request("GET", path)
+            c.request(method, path, body, headers)
             r = c.getresponse()
             return r.status, r.getheader("content-type"), r.read()
         finally:
@@ -137,6 +137,32 @@ def test_status_with_card_data_from_the_first_card_to_a_retrieval(running):
     r.do(lambda m: m.retrieve(m._top(pocket)))
     s = r.status()
     assert s["counts"]["stored"] == 2 and s["trays"][1]["state"] == "ready_to_empty" and s["state"] == "idle"
+    r.do(lambda m: m.retrieve(m._top(pocket)))
+    shown = []
+    r.do(lambda m: setattr(m, "hook", lambda name: name == "felt" and shown.append(r.status()["state"])))
+    r.do(lambda m: (m.tray_opened(m.output), out.stack.pop(), m.tray_closed(m.output)))       # one of the two (T-0342)
+    s = r.status()
+    assert s["state"] == "waiting_for_person" and s["counts"]["attention"] == 1 and s["counts"]["checked_out"] == 0
+    assert r.do(lambda m: m.tray_answered("took_all")) is False
+    out.stack.clear()
+    assert r.do(lambda m: m.tray_answered("took_all")) is True
+    s = r.status()
+    assert s["state"] == "idle" and s["counts"]["attention"] == 0 and s["counts"]["checked_out"] == 2
+    assert s["trays"][1]["state"] == "empty" and set(shown) == {"running"}
+
+
+def test_a_tray_emptied_while_the_service_was_off_is_looked_at_once_it_runs(running):
+    """Nobody calls anything: the watch between two calls finds that a look is owed."""
+    r = running(cards=True)
+    r.do(lambda m: m.calibrate_camera())
+    out = r.hw.motion.pockets[r.thread.machine.output]
+    r.do(lambda m: (m.tray_opened(m.output), out.stack.clear(), m.tray_closed(m.output)))
+    pocket = r.do(lambda m: storage(m.db))[0]
+    r.do(lambda m: m.intake(pocket))
+    r.do(lambda m: m.retrieve(m._top(pocket)))
+    out.stack.clear()
+    r.do(lambda m: m._owe_look())                                 # what a start does
+    assert r.until(lambda s: s["counts"]["checked_out"] == 1)["trays"][1]["state"] == "empty"
 
 
 @pytest.mark.parametrize("damage, why", [
@@ -288,11 +314,12 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     r = running()
     served = {(m, route.path.removeprefix(api.BASE).replace(":path}", "}")) for route in r.service.app.routes for m in route.methods if m != "HEAD"}
     listed = {(m.upper(), path) for path, item in SPEC["paths"].items() for m in item if m in ("get", "post", "put", "delete", "patch")}
-    assert served == {("GET", "/status"), ("GET", "/guide/{path}")} and served <= listed
+    assert served == {("GET", "/status"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("GET", "/jobs/{job_id}"),
+                      ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop")} and served <= listed
     assert SPEC["servers"][0]["url"] == api.BASE
     for method, path in served:                                   # what they answer with is listed too
         codes = {c for c in SPEC["paths"][path][method.lower()]["responses"]}
-        assert "200" in codes and (path == "/status" or "404" in codes)
+        assert codes & {"200", "201", "202"} and ("404" in codes or "{" not in path)
     code, _, body = r.get("/api/v1/nothing")
     assert code == 404 and json.loads(body)["error"] == "not_found"
 

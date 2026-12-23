@@ -34,6 +34,7 @@ import api
 import card_data
 import catalog_file
 import hardware
+import jobs
 import motion
 import station
 from pickplace import Machine
@@ -48,7 +49,7 @@ log = logging.getLogger("card-catalog")
 class MachineThread(threading.Thread):
     """The one thread that drives the machine and owns its catalog connection. `make(announce)` builds the `Machine` on
     this thread; `machine` is set by `announce`, before start-up moves. After that the thread runs what `call` gives it, one
-    at a time, and between two of them reads the switches (`_watch`)."""
+    at a time, and when nothing waits reads the switches (`_watch`) and takes the running job one step on (`jobs.Jobs`)."""
 
     def __init__(self, make, on_death=lambda: None):
         super().__init__(name="machine", daemon=True)            # daemon: a move that outlasts STOP_S does not hold the exit
@@ -58,8 +59,10 @@ class MachineThread(threading.Thread):
         self.announced, self.started_up = threading.Event(), threading.Event()
         self._calls: queue.Queue = queue.Queue()
         self._cover_open = False                                 # as last seen by `_watch`
+        self.jobs = jobs.Jobs()
 
     def _announce(self, machine: Machine) -> None:
+        self.jobs.attach(machine)                                # the last run's open job is closed before recovery begins
         self.machine = machine
         self.announced.set()
 
@@ -69,9 +72,11 @@ class MachineThread(threading.Thread):
             self.started_up.set()
             while True:
                 try:
-                    item = self._calls.get(timeout=WATCH_S)
+                    item = self._calls.get_nowait() if self.jobs.ready() else self._calls.get(timeout=WATCH_S)
                 except queue.Empty:
-                    self._watch()
+                    if not self.machine.stopping:                # Stop now was pressed: nothing here may move on its own
+                        self._watch()
+                    self.jobs.step()
                     continue
                 if item is None:
                     break
@@ -98,6 +103,19 @@ class MachineThread(threading.Thread):
         self._calls.put((fn, future))
         return future
 
+    def stop_now(self) -> None:
+        """ICD-04 `POST /stop`, from the request's thread: the firmware is stopped at once, whatever the machine's thread is
+        in; what follows from it (the state, the job's end) is done there as soon as its command has been refused."""
+        err = self.machine.stop_now()
+        self.call(lambda m: m.settle_stop(err))
+
+    def cancel(self, job_id: str) -> bool:
+        """ICD-04 `POST /jobs/{job_id}/cancel`: False if that job is not running. Waits for nothing."""
+        found = self.jobs.cancel(job_id)
+        if found:
+            self.call(lambda m: None)                            # wakes the thread if the job waits for a person
+        return found
+
     def close(self, timeout: float = STOP_S) -> bool:
         """Let what runs end, then the thread. False if it did not in time: the next start finishes the cycle from the
         journal (STATE_MACHINE.md section 7), as after a power cut."""
@@ -113,6 +131,7 @@ class MachineThread(threading.Thread):
         try:
             if m.state in ("IDLE", "TRAY_OPEN"):
                 m._read_tray_switches()
+                m.look_at_tray()                                 # owed since a start, or put off by a cover or a fault (T-0342)
             closed = m.covers()["closed"]                        # None: the firmware cannot be read, which is no edge
             if closed is not None and closed == self._cover_open:
                 self._cover_open = not closed
@@ -129,7 +148,7 @@ class MachineThread(threading.Thread):
 class Service:
     """Everything that runs, started in order. `close()` ends it."""
 
-    def __init__(self, hw: hardware.Hardware, folder: Path, on_death=lambda: None):
+    def __init__(self, hw: hardware.Hardware, folder: Path, on_death=lambda: None, names=()):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.catalog_path = self.folder / catalog_file.NAME
@@ -154,7 +173,7 @@ class Service:
             if self.machine_thread.machine is None:
                 raise RuntimeError("the service could not start") from self.machine_thread.error
             self.guide = card_data.Guide(self.folder)
-            self.app = api.build(self.machine_thread, self.data, self.guide, self.catalog_path)
+            self.app = api.build(self.machine_thread, self.data, self.guide, self.catalog_path, names)
         except BaseException:
             self.close()
             raise
@@ -185,6 +204,9 @@ def main(argv=None) -> int:
     ap.add_argument("--stand-in-cards", action="store_true", help="twin only: drawn cards on the feed tray, and the index that reads them")
     ap.add_argument("--host", default=HOST)
     ap.add_argument("--port", type=int, default=PORT, help="0: any free one, printed")
+    ap.add_argument("--name", action="append", default=[], metavar="NAME",
+                    help="another name people type for this machine (a router's own, say); may be given again. "
+                         "Its host name and its numbers are always known")
     args = ap.parse_args(argv)
     if args.hardware not in hardware.KINDS:                      # also a wrong word in the environment
         ap.error("say what to run: --hardware twin (simulated) or --hardware pi")
@@ -210,7 +232,7 @@ def main(argv=None) -> int:
         folder = folder.expanduser()
         hw = hardware.build(args.hardware, folder, args.stand_in_cards)
         sock = listen(args.host, args.port)
-        service = Service(hw, folder, on_death)
+        service = Service(hw, folder, on_death, args.name)
         server = uvicorn.Server(uvicorn.Config(service.app, log_config=None, access_log=False, lifespan="off"))
         if died.is_set():
             return 1

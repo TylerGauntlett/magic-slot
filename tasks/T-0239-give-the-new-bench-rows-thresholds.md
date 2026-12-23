@@ -91,3 +91,13 @@ From T-0346 (merged, #434; `lanes/app/findings/T-0346.md`, Impacts: qa):
 
 - [ ] B-002 gains a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times; note whether the
       grip lifts or shifts the tray. No vacuum after the lift is what the service assumes `[assumed]`; a seal that lasts costs one more trip a load.
+
+From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts: qa):
+
+- [ ] A bench step presses Stop now in the app while the head carries a card: the motors and the pump stop at once and the card falls. It is
+      shown on the twin only; it waits for the motion client (T-0353), so the page marks it for a later visit if that is not done.
+
+From T-0342 (merged, #442; `lanes/app/findings/T-0342.md`, Impacts: qa; by R-20261223-0937-reviewer):
+
+- [ ] The row above for the bare floor of the feed tray is done on the retrieved tray too. A vacuum that holds, or a floor that lifts, there means an emptied tray is
+      asked about each time and its cards are never checked out.

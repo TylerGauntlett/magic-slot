@@ -71,7 +71,7 @@ def test_the_check_bites_when_the_saddle_drops_into_the_plate(monkeypatch):
 # What rides the lift against what rides the cart at the lowest pick (b = B_MIN = 41.8). Until T-0248 the cart plate's
 # envelope ran to the mast's back (y 239) and a drop bracket filled the trough under it: the lift plate (top at b - 10,
 # down to z -33.2) and its wheels went through both, six interferences held here as strict xfails (T-0202). ADR-0016
-# Amendment 3 C6 and C7 (mech, T-0203 and T-0246) end the bought plate at y 197.5 and bridge it to the mast's socket in a
+# Amendment 3 C6 and C7 (mech, T-0203, T-0246, T-0336) end the bought plate at y 197.75 and bridge it to the mast's socket in a
 # foot under the lift's lowest reach (parts/cart_bridge.py), so every pair now clears.
 BY_DESIGN = {("lift nut arm", "lift screw")}                              # the nut runs on the screw
 
@@ -104,22 +104,24 @@ def test_the_lift_clears_the_cart_at_the_lowest_pick():
 
 
 def too_near(cart=None):
-    """(lift envelope, bridge envelope, mm) for every pair closer than the passing gap at the lowest pick."""
+    """(lift envelope, cart envelope, mm) for every pair closer than the passing gap at the lowest pick: the cart's plate, its
+    screws' heads and the bridge's pieces."""
     cart = R.CART if cart is None else cart
     near = []
     for ln, lb in R.LIFT.items():
         ls = R.solid(_lifted(lb, R.B_MIN))
         for cn, cb in cart.items():
-            if cn.startswith("cart bridge"):
+            if cn.startswith("cart "):
                 d = ls.distance_to(R.solid(cb))
                 if d < R.GAP - 0.01:
                     near.append((ln, cn, round(d, 2)))
     return near
 
 
-def test_the_bridge_keeps_the_passing_gap_to_the_lift_at_the_lowest_pick():
-    """Touching is not enough where they pass: the bridge's pieces keep 2 mm to every lift envelope (C6 item 3, C7 item 3),
-    but for the gaps R.OPEN_GAPS (T-0319 closes its one and empties it) and R.ACCEPTED_GAPS name, exactly as they say."""
+def test_the_cart_keeps_the_passing_gap_to_the_lift_at_the_lowest_pick():
+    """Touching is not enough where they pass: the plate and the bridge's pieces keep 2 mm to every lift envelope (C6 item 3,
+    C7 item 3), but for the gaps R.ACCEPTED_GAPS names, exactly as it says. None is open (T-0319)."""
+    assert R.OPEN_GAPS == {}
     assert {(ln, cn): mm for ln, cn, mm in too_near()} == pytest.approx({**R.OPEN_GAPS, **R.ACCEPTED_GAPS}, abs=0.02)
 
 
@@ -140,3 +142,34 @@ def test_the_gap_check_finds_a_web_one_mm_too_far_back():
     moved["cart bridge, web"] = (bx[0], bx[1], bx[2], bx[3] + 1.0, bx[4], bx[5])
     assert interferences(moved) == []
     assert ("beam root block, lip", "cart bridge, web", 1.0) in too_near(moved)
+
+
+def test_the_carts_sweep_runs_from_homing_to_the_hard_stop():
+    """Every cart envelope is swept over x -40 to 619.5, not from the well to the last column (T-0319)."""
+    assert (R.X_HOME, R.X_STOP) == pytest.approx((-40.0, 619.5))
+    spans = {n: bx for n, where, bx in R.sweeps(card=False) if where == R.CART_WHERE}
+    assert set(spans) == set(R.CART)
+    for n, bx in R.CART.items():
+        assert (spans[n][0] - bx[0], spans[n][1] - bx[1]) == pytest.approx((-40.0, 619.5)), n
+
+
+@pytest.mark.parametrize("name, value, says", [
+    ("GR_X", 8.5, "rear wheel"),                      # the old tongue's width, between wheels at x +-20
+    ("GR_NUT_TOP", -24.0, "through its nut"),         # the nut seated too low for an M5 x 20
+])
+def test_the_bridges_check_bites(monkeypatch, name, value, says):
+    import cart_bridge
+    monkeypatch.setattr(cart_bridge.S, name, value)
+    if name == "GR_X":
+        for k in ("stem", "haunch"):
+            monkeypatch.setitem(cart_bridge.ENV, k, (-value, value, *cart_bridge.ENV[k][2:]))
+    with pytest.raises(AssertionError, match=says):
+        cart_bridge.check()
+
+
+def test_a_notch_over_the_inner_motor_screw_is_found(monkeypatch):
+    """The bridge as T-0248 drew it: four screws and a notch over both front ones. The rib must be whole up to the web (C7 item 3)."""
+    import cart_bridge
+    monkeypatch.setattr(cart_bridge, "LM_SCREWS", [(-1, -1), (-1, 1), (1, -1), (1, 1)])
+    with pytest.raises(AssertionError, match="the rib is cut"):
+        cart_bridge.check()

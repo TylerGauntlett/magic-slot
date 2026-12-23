@@ -17,6 +17,18 @@ figure for a load on top is **0.45 kg** (Amendment 2, T-0188), not 5 and not Ame
 seats are drawn 792 mm apart. The script now reads the span from `cad/parts/bin_shell.py` and runs in CI. Changed
 below and marked: the sag figures, the 5 kg claim, the follower sentence, and a note on what the magnets pass near.
 
+**Note 2026-12-23 (T-0173): [ADR-0027](ADR-0027-wall-grows-by-columns.md) (2026-12-05) changes what the covers hang on and how the loop
+runs.** Which pieces are covers, and how they are held, stand. Superseded below, with the text left as written:
+
+- **The loop** was eight switches on one run of wire. It now also passes through **every joint of the wall on two spring
+  contacts** and closes in the end cap, so a wall that is apart reads as "open" too (ADR-0027 sections 3 and 5). One
+  sensor per cover makes 2N + 2 for N columns: 6, 8 or 10 `[derived]`; eight is the three-column MVP.
+- **The keepers** sat in one rail from tower to cap. The top rail is now a piece per column, 543 mm in the starter and 216 mm in an
+  add-on `[derived: ADR-0027 section 2]`; the keepers sit in those pieces, otherwise unchanged. The cap has no rail socket.
+- **"Nothing fixed" at a seam** ("Why a back cover is one piece per column") no longer holds: a fixed **joint frame** stands at each
+  column's right edge, across the top and down the back. It stays when covers come off. Covers are still one per column.
+- **The pinch figure**, "about 93 N at the belt", is 45 N at the rack `[derived: ADR-0027 section 1]`; there is no belt in the trough.
+
 ## What Tyler asked for (2026-12-05, `human/REVIEW.md` section 0)
 
 > "I'm considering things like magnetic covers around the body so the external walls can be quickly removed to get

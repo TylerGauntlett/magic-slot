@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0270, T-0289]
+depends_on: [T-0270, T-0289, T-0362]
 needs: bench:B-006
 outputs: [cad/parts/, cad/tests/test_cover_sensors.py, demo/cad_positions.json, lanes/cad/findings/T-0309.md]
 claimed_by:
@@ -49,3 +49,8 @@ channel leaves room for **30 mm of slack** `[assumed]` where the wires pass into
 
 T-0332 (#425) merged: the post stays put when a column is added; only the strut moves, 27 mm. The 30 mm of slack `[assumed]` is still wanted, drawn up
 the post's channel from its foot (finding T-0332, Impacts: elec).
+
+## Amendment (R-20261223-1042-reviewer, 2026-12-23)
+
+- [ ] From T-0172 (#446): the channel also takes what T-0362 chooses for joining the post's wires to the base's contact, plug included, and it can be
+      joined by hand with the base already on the wall and the post going on last.

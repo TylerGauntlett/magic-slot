@@ -67,3 +67,15 @@ Created by R-20261214-1504-synth (2026-12-14).
 - [ ] **From T-0340 (#427):** `USER_MANUAL.md` says what to do when the app says the controller stopped and clearing it does not help, after the
       power went off during a calibration: on the Pi, move `card-catalog-variables.cfg` aside, turn the machine off and on, clear the message
       if it still shows; no new calibration is needed. Source: ICD-03 section 3 (c). If T-0348 has merged, off and on is enough.
+
+## Amendment (R-20261223-0843-reviewer, 2026-12-23)
+
+From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts):
+
+- [ ] The guides give the app's address as the machine's number or its host name (alone or with `.local`), and say what "Open the app at the
+      machine's own address" means.
+
+From T-0342 (merged, #442; `lanes/app/findings/T-0342.md`, Impacts: docs; by R-20261223-0937-reviewer):
+
+- [ ] `USER_MANUAL.md` says: take all the cards out of the retrieved tray and push it in; the machine reaches over to look at it by itself, so keep hands out
+      once it is shut, and marks the cards as taken out. Take only some and the app asks: "I took them all" or "all back".

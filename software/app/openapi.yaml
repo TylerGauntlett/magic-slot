@@ -3,12 +3,13 @@
 # The same contract as docs/interfaces/ICD-04-service-api.md, which is the one people read. Edit both together:
 # software/app/test_icd04_openapi.py fails CI when an endpoint, a query parameter, a field, an error code, an
 # endpoint's errors or an enumerated value is in one and not the other, or when one field name has two JSON types.
-# No route exists yet (ICD-04 is Draft): every name here is [assumed] until the app shell is built against it.
+# ICD-04 is Draft and names the routes that exist: a name of any other is [assumed] until its route is built.
 #
 # Conventions of this file:
 # - Every object of the ICD is a schema under components/schemas with the same name.
 # - Each operation lists the ICD's error codes it may answer in `x-errors`; `x-error-codes` maps each code to its
 #   HTTP status, and every status an operation's codes use is in its `responses` with the `Error` body.
+#   `wrong_address` (403) is left out there: every operation may answer it (ICD-04 section 1, "Whose requests").
 openapi: 3.1.0
 info:
   title: Card Catalog service API (ICD-04)
@@ -424,6 +425,7 @@ components:
     camera_uncalibrated: 409
     no_card_data: 409
     guide_not_installed: 404
+    wrong_address: 403
   responses:
     Error:
       description: Refused; `error` is one of x-error-codes
@@ -443,7 +445,7 @@ components:
           type: string
           enum: [invalid, not_found, busy, tray_open, cover_open, needs_attention, machine_fault, wall_full,
                  wall_changing, reject_tray_full, retrieved_tray_full, camera_uncalibrated, no_card_data,
-                 guide_not_installed]
+                 guide_not_installed, wrong_address]
         message: {type: string, description: For a person}
         detail: {type: object, additionalProperties: true}
 
@@ -639,7 +641,7 @@ components:
           type: string
           enum: [input_empty, delivered, cancelled, stopped, wall_full, column, reject_tray_full,
                  retrieved_tray_full, fault, unavailable, calibration_stopped, camera_uncalibrated,
-                 no_card_data]
+                 no_card_data, restarted]
         fault_cause: {$ref: "#/components/schemas/FaultCause"}
         message: {type: string, description: "plain words for the screen; never parsed"}
     JobResult:

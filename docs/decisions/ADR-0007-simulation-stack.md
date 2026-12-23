@@ -3,6 +3,9 @@
 Status: Decided by the sim report (`lanes/sim/RECORD.md` decision 1, T-0046): it says which rows stand and which are left out. This file is the starting proposal it was decided from (noted by T-0096)
 Lanes affected: all
 Tier: incremental. The headline version goes in `lanes/sim/RECORD.md` for Tyler.
+Note 2026-12-23 (T-0173): SolidCraft's source is github.com/tangency-labs/solidcraft, not the address cited in the table
+[verified: https://pypi.org/pypi/solidcraft/json, 2026-12-23]. It was run in CI (T-0056): it works, and it is not adopted
+(`lanes/cad/findings/T-0056.md`). Assemblies stay in build123d.
 
 ## Context
 
@@ -18,7 +21,7 @@ QEMU, OpenSCAD, Blender, slicers and KiCad are not installed.
 
 | Layer | Question it answers | Candidate tool | Runs in agent session | Runs in CI |
 | --- | --- | --- | --- | --- |
-| Geometry and assembly | Do parts fit the A1, fit each other, and clear each other across full travel? | Code-CAD (build123d) for parts; **SolidCraft** CLI/MCP as a candidate for assemblies, joints, motion studies and interference checks [verified: https://github.com/bherbruck/solidcraft README, 2026-12-01 — "early but usable for simple parts", 0.x] | yes (pip) / to be tested (SolidCraft) | yes |
+| Geometry and assembly | Do parts fit the A1, fit each other, and clear each other across full travel? | Code-CAD (build123d) for parts; **SolidCraft** CLI/MCP as a candidate for assemblies, joints, motion studies and interference checks [verified: https://github.com/bherbruck/solidcraft README, 2026-12-01 — "early but usable for simple parts", 0.x] | yes (pip) / to be tested (SolidCraft) *[2026-12-06, T-0056: run in CI, works, not adopted]* | yes |
 | Printability | Print time, filament, supports per part | A slicer CLI (to be chosen) | to be tested | yes |
 | Motion controller | Does the real Klipper config and every macro load and run? | Klipper batch mode, and Klipper against a simulated MCU [verified: https://www.klipper3d.org/Debugging.html, 2026-12-01]; `virtual-klipper-printer` container with Moonraker for CI [verified: https://github.com/mainsail-crew/virtual-klipper-printer, 2026-12-01] | native build only (no Docker) | yes (container) |
 | Machine twin | Given motion commands, where is every card? | Custom Python model of pockets, picker, cup, switches, with fault injection (double pick, missed pick, jam) at configurable rates | yes | yes |

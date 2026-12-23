@@ -346,7 +346,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1528** | How the check reads the drawing (T-0297) | Runs `bin_shell.py`'s own functions | Typed copies | One helper |
 | **C-1529** | ICD-01's 4.7 is read by the check (T-0297) | Yes | Leave it unchecked | Four lines |
 | **C-1530** | The 800 mm rail's rows (T-0297) | Kept as the record | Remove them | One edit |
-| **C-1531** to **C-1644** | Calls of 20-odd tasks from T-0298 on, each named with its call | See `CALLS.md` | | |
+| **C-1531** to **C-1670** | Calls of 20-odd tasks from T-0298 on, each named with its call | See `CALLS.md` | | |
 
 <!-- calls:previous -->
 The run before: C-1430 to C-1467, in [`human/calls/CALLS.md`](calls/CALLS.md).

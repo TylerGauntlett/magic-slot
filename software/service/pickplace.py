@@ -141,6 +141,11 @@ CREATE TABLE IF NOT EXISTS service_reverify (  -- at most one row: a re-verify t
   job_id     TEXT,
   ts         TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS service_tray_look (  -- at most one row: the retrieved tray was out with delivered cards on it (T-0342)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
+  ts         TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS service_pocket_cal (  -- the calibration job's record, one row per grid position (3.11)
   pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
@@ -170,6 +175,23 @@ CREATE TABLE IF NOT EXISTS service_station_cal ( -- at most one row: the camera'
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
+CREATE TABLE IF NOT EXISTS service_job (         -- one row per job, running or ended (3.13, T-0352)
+  seq             INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve')),
+  request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
+  state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
+  started_at      TEXT NOT NULL,
+  ended_at        TEXT,                     -- NULL while it runs or waits
+  done            INTEGER NOT NULL DEFAULT 0,   -- steps done, for the kinds whose results are not counted from the logs
+  total           INTEGER,
+  stopped_because TEXT,                     -- ICD-04 section 2d
+  fault_cause     TEXT,                     -- while it waits: the fault it waits in, so a restart can say so
+  message         TEXT,
+  CHECK ((ended_at IS NULL) = (state IN ('running','waiting_for_person')))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS service_job_open ON service_job (ended_at IS NULL) WHERE ended_at IS NULL;
+CREATE INDEX IF NOT EXISTS move_log_job ON move_log (job_id) WHERE job_id IS NOT NULL;
 """
 
 SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has taken in this process
@@ -200,7 +222,9 @@ class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
     jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated);
     `no_card_data` (a card would be read and the service has no recognition index, T-0324);
-    `camera_uncalibrated` (the same without a usable calibration, T-0295); `tray_not_empty`;
+    `camera_uncalibrated` (the same without a usable calibration, T-0295); `tray_not_empty`; `tray_unsettled` (a move to or
+    from the retrieved tray while a person is asked what they took from it, T-0342: ICD-04's `needs_attention`);
+    `cancelled` (a person cancelled the job between two cards or pockets, `Machine.checkpoint`; nothing is in flight, T-0352);
     `cover_open` (the cover loop: in `IDLE`, or a prompt's own state, the request is refused until it closes, ICD-04's `409
     cover_open`; in `COVER` the job is paused until a person answers, `cover_answered`; section 12, T-0298).
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
@@ -313,6 +337,13 @@ class Machine:
         self.cover_event = False                                 # the loop opened under a command, unasked: COVER before anything more
         self.touched: set[int] | None = None                     # the touches owed after an unasked opening: pockets done; None: none owed
         self.parked = False                                      # "Add a column" sent the person to the end cap: an opening is asked
+        # The retrieved tray after it was out (T-0342). In memory only: a restart looks at the tray again (`service_tray_look`).
+        self.tray_item: dict | None = None                       # the open `retrieved_tray_not_empty` item (ICD-04 2b)
+        self.looking = False                                     # `look_at_tray` is moving, for `/status`
+        self.deck_of = lambda job_id: None                       # the deck a retrieval was for; the job store sets it once there is one
+        # Called between two cards or two pockets of a long job with how far it is (`done`, `total`); the job runner
+        # (`jobs.py`) puts its own here, which raises `Stop("cancelled")` when a person asked for that (ICD-04 `/cancel`).
+        self.checkpoint = lambda done, total: None
         self._jobs, self._job_cycles = 0, 0                      # jobs running, one inside another; cycles the outermost has begun
         if announce is not None:                                 # start-up moves for a minute or more and may stop in FAULT:
             announce(self)                                       # `/status` and Stop now need the machine before it ends (T-0341)
@@ -528,12 +559,29 @@ class Machine:
         off and a carried card drops. Always accepted. Waiting (`IDLE`, a tray open, a prompt, `FAULT`) it ends in
         `FAULT` (`stopped`) at once; in a cycle or in any recovery, the next command is refused by the stopped firmware
         and recovery ends in `FAULT` (`stopped`) without restarting it (T-0235). `fault_cleared` restarts the firmware, homes and runs recovery from the
-        journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7)."""
-        self.stopping = True
+        journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7).
+
+        In two halves, because a person must not wait for the machine's thread (T-0352): `stop_now` from any thread, then
+        `settle_stop` on the machine's own."""
+        self.settle_stop(self.stop_now())
+
+    def stop_now(self) -> motion.LinkError | None:
+        """The half of `stop` that cuts in: from any thread, at any moment. It touches neither the state nor the catalog.
+        Returns the error if the stop got no answer (whether it ran is unknown)."""
+        self.stopping = True                                     # first: whatever the refused command meets reads it
         try:
             self.twin.emergency_stop()
-        except motion.LinkError as err:                          # the stop got no answer: whether it ran is unknown
+        except motion.LinkError as err:
+            return err
+        return None
+
+    def settle_stop(self, err: motion.LinkError | None = None) -> None:
+        """The other half, on the machine's thread, once the command that was cut has ended: a machine that was waiting, or
+        whose last command had already run, goes to `FAULT` too."""
+        if err is not None:
             self._no_answer(err)
+            return
+        if self.state == "FAULT" and self.fault == "stopped":    # the cut command's own recovery came here already
             return
         if self.state in ("BOOT", "IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT"):   # BOOT: waiting for the loop
             self._fault("stopped")
@@ -543,6 +591,7 @@ class Machine:
         (T-0141). A cycle the restart cannot finish stops in `JAMMED`, `LOOSE` or `FAULT`, as it would have running."""
         catalog.rebuild_placement(self.db)                       # ICD-05 3.3: the log wins
         wall.fill_columns(self.db, self.twin.pockets.values())  # ICD-05 3.2: rows written before T-0170 (nullable then) get their column
+        self._owe_look()
         for pocket in self.trays:                                # a tray may have been opened while we were off
             self._set_height(pocket, None)
         self._begin()
@@ -569,6 +618,9 @@ class Machine:
         else:
             try:
                 if self._firmware_down():                        # shut down while the service was off (T-0184)
+                    if self.stopping:                            # or by Stop now, pressed before start-up moved anything:
+                        self._fault("stopped")                   # a person must answer first (T-0352)
+                        return
                     self._restart()
                 self._home()
             except motion.HomeFailed:
@@ -737,6 +789,7 @@ class Machine:
         closes it always must), then as at start-up. Returns the notice (`wall.reconcile`), or None in `FAULT`."""
         if self.state != "IDLE":
             raise Stop("busy")
+        job_id = self._job_id if job_id is None else job_id      # a count the cover loop or a cleared fault asks for in a job
         self._go("WALL", "count_wall")
         try:
             self._ready()
@@ -946,8 +999,8 @@ class Machine:
                 and "uncalibrated" in wall.states(self.db).values()):
             try:
                 self.check_columns(job_id)
-            except Stop as stop:                                 # a cover came off since the count: closing it counts again
-                if stop.kind != "cover_open":
+            except Stop as stop:                                 # a cover came off since the count: closing it counts again;
+                if stop.kind not in ("cover_open", "cancelled"):   # or a person cancelled the job the count was made for
                     raise
 
     @passes_cancel_on
@@ -1007,6 +1060,7 @@ class Machine:
                 self._ready()
                 self.calibrate(sorted(set(new) | set(again)))
             for pocket in new + [p for p in doubted if p not in new]:
+                self.checkpoint(None, None)
                 want = self._count(pocket) * T
                 measured = self._probe(pocket)
                 if abs(measured - want) > MISMATCH_MM:           # a first disagreement is not believed
@@ -1017,6 +1071,9 @@ class Machine:
                 self._set_height(pocket, measured)
                 if pocket in doubted:
                     self._verify(pocket, "height_ok")
+        except Stop:                                             # cancelled (`checkpoint`): the columns stay uncalibrated
+            self._go("IDLE", "calibration_cancelled")
+            raise
         except calibration.CalibrationStopped as err:            # step 5: a pocket still wrong; nothing is in flight
             self.calibration_error = str(err)
             self.check_stops += 1
@@ -1047,7 +1104,8 @@ class Machine:
         """The calibration job on `pockets` (`calibration.Job`), homed, the wall counted. Writes the record (ICD-05
         3.11) and takes each touched empty floor into the floor table. Raises `calibration.CalibrationStopped` or the
         motion error as it came."""
-        rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent)
+        rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent,
+                              on_pocket=self.checkpoint)
         self._keep(rec, self._job_id)
 
     def _level_sent(self, level: int, dz: float) -> None:
@@ -1181,6 +1239,9 @@ class Machine:
         try:
             self._ready()
             self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
+        except Stop:                                             # cancelled (`checkpoint`): no pocket's offset was sent
+            self._go("IDLE", "calibration_cancelled")
+            raise
         except calibration.CalibrationStopped as err:
             self.calibration_error = str(err)
             self._go("IDLE", "calibration_stopped")
@@ -1221,6 +1282,9 @@ class Machine:
         if self.station is None:
             raise ValueError("this machine has no camera to calibrate")
         self._need_cover_closed()
+        self.look_at_tray()                                       # emptied, and not looked at yet: those cards are out (T-0342)
+        if self.state != "IDLE":
+            raise Stop(self._stopped_kind(), self.output)
         if self._count(self.output):                              # someone's cards: do not bury them
             raise Stop("tray_not_empty", self.output)
         try:
@@ -1251,6 +1315,7 @@ class Machine:
         taken = 0                                                 # pictures of a card that was really there (T-0346)
         try:
             while len(pictures) < self.station.cards:             # a cycle that recovery finished gave no picture: another card
+                self.checkpoint(len(pictures), self.station.cards)
                 self._cycle("transfer", self.input, self.output, reason="calibrate_camera", job_id=job_id,
                             snap=lambda: pictures.append(self.station.capture()))
                 taken = len(pictures)
@@ -1274,22 +1339,36 @@ class Machine:
         other `ready` columns, top card first, nearest the tower first, so the column can come off with nothing in it.
         Refused with `Stop("wall_full")` before anything moves if the cards do not fit in pockets that are neither
         suspect nor unusable. The reference job: the planner owns the real choice of pockets. Returns the moves made."""
+        moves = 0
+        while self.empty_one(column, job_id):
+            moves += 1
+        return moves
+
+    @passes_cancel_on
+    @a_job
+    def empty_one(self, column: int, job_id=None) -> bool:
+        """One move of `empty_column`, planned from the catalog as it stands (T-0352: the job runner asks for one at a time, so
+        a person can cancel, and a jam in between costs no plan). False, and nothing moved, when the column is empty."""
         if column < wall.REMOVABLE_FROM or wall.states(self.db).get(column) != "ready":
             raise ValueError(f"column {column} cannot be emptied to come off")
-        rows = self.db.execute("SELECT pocket_id, capacity, column_no FROM pocket WHERE role = 'storage'").fetchall()
-        doubt = self.suspect | self.unusable
-        mine = [p for p, _, c in rows if c == column and self._count(p)]
-        room = {p: cap - self._count(p) for p, cap, c in rows if c != column and p not in doubt}
-        if sum(r for r in room.values() if r > 0) < sum(self._count(p) for p in mine):
+        src, cards, dst, room = self.emptying(column)
+        if src is None:
+            return False
+        if room < cards:
             raise Stop("wall_full")
-        moves = 0
-        for src in mine:
-            while self._count(src):
-                dst = min(p for p, r in room.items() if r > 0)
-                self.transfer(src, dst, "empty_column", job_id)
-                room[dst] -= 1
-                moves += 1
-        return moves
+        self.transfer(src, dst, "empty_column", job_id)
+        return True
+
+    def emptying(self, column: int, db=None) -> tuple[int | None, int, int | None, int]:
+        """Where `empty_column` stands: the next pocket to take from (None: empty), the cards left in the column, the pocket
+        they go to next, and the room in the other `ready` columns' pockets that are not suspect. Reads the catalog only."""
+        db = db or self.db
+        rows = db.execute("SELECT k.pocket_id, k.capacity, k.column_no, s.state, (SELECT COUNT(*) FROM placement p WHERE "
+                          "p.pocket_id = k.pocket_id) FROM pocket k JOIN pocket_state s USING (pocket_id) "
+                          "WHERE k.role = 'storage' ORDER BY k.pocket_id").fetchall()
+        mine = [(p, n) for p, _, c, _, n in rows if c == column and n]
+        room = [(p, cap - n) for p, cap, c, state, n in rows if c != column and state == "ok" and n < cap]
+        return (mine[0][0] if mine else None, sum(n for _, n in mine), room[0][0] if room else None, sum(r for _, r in room))
 
     def column_answer(self, choice: str, column: int | None = None, job_id=None) -> list[int]:
         """A person answers the `column_missing` prompt (ICD-04 2b): `put_back` (nothing to do until the count rises),
@@ -1323,14 +1402,181 @@ class Machine:
 
     def tray_opened(self, pocket: int) -> None:
         self.trays_open.add(pocket)
+        if pocket == self.output:
+            self._owe_look()
         self._set_height(pocket, None)
         if self.state == "IDLE":
             self._go("TRAY_OPEN", "tray_open")
 
+    @passes_cancel_on
     def tray_closed(self, pocket: int) -> None:
         self.trays_open.discard(pocket)
         if self.state == "TRAY_OPEN" and not self.trays_open:
             self._go("IDLE", "trays_seated")
+            self.look_at_tray()
+
+    # ---- the retrieved tray after it was out (ICD-04 2b, ICD-05 3.5; STATE_MACHINE.md section 8; T-0342) --------------
+
+    def _owe_look(self) -> None:
+        """The retrieved tray came out, or may have while the service was off: if the catalog has cards on it, one look is
+        owed before they are believed again. The height the pile had is kept from the first opening on, so a tray opened
+        twice before it is settled is still compared with what was delivered."""
+        self.tray_item = None                                    # what a person was asked about has changed: look again
+        if self._count(self.output):
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO service_tray_look VALUES (1, (SELECT height_mm FROM "
+                                "service_pocket_height WHERE pocket_id = ?), ?)", (self.output, now()))
+
+    def _tray_settled(self) -> None:
+        with self.db:
+            self.db.execute("DELETE FROM service_tray_look")
+
+    @passes_cancel_on
+    def look_at_tray(self) -> None:
+        """What is left on the retrieved tray since it was out. Does nothing unless a look is owed, nothing runs, the tray is
+        in, the covers are on and the retriever is not parked for "Add a column" (a person is at the end cap). Three ends:
+
+        - *empty*: every delivered card becomes a `checkout` row, all in one transaction;
+        - *as it was*: nothing changes;
+        - *anything else*, a look that could not finish included: `tray_item`, a person is asked (`tray_answered`).
+
+        A tray's floor may lie SEAT_MM off after a seating (ICD-05 3.8), more than a card is thick, so near the floor the
+        height cannot tell an empty tray from a card or two: the cup tries to pick there. A card that comes up is set down
+        again where it was (a card felt under one delivered card is that card); it is in the journal meanwhile as a transfer from the tray to itself with no `card_id`, so that
+        recovery puts it back and writes nothing. A pile that reads lower than it was by more than a touch's scatter is
+        asked about, though the tray may only sit lower: a needless question costs a tap, a card taken unseen a wrong
+        catalog. One that reads higher lost nothing, up to the two seatings compared (twice SEAT_MM)."""
+        row = self.db.execute("SELECT height_mm FROM service_tray_look").fetchone()
+        if row is None or self.tray_item is not None or self.state != "IDLE" or self.cover_event or self.parked:
+            return
+        cards = self._cards(self.output)
+        if not cards:                                            # taken off the catalog some other way
+            self._tray_settled()
+            return
+        try:
+            if self.trays_open or not self.twin.tray_seated(self.output) or self._cover_reads_open():
+                return                                           # still owed
+        except motion.LinkError as err:
+            self._no_answer(err)
+            return
+        self._go("WALL", "look_at_tray")
+        self.looking = True
+        try:
+            measured, card = self._feel_tray()
+        except Stop:                                             # the card felt fell or jammed on its way back down: the state
+            return                                               # says so, and the look is still owed
+        except motion.HomeFailed:
+            self._fault("home_failed")
+            return
+        except WallUncounted:
+            self._fault("wall_count")
+            return
+        except MotionError as err:
+            self._go("RECOVER", "motion_error")
+            try:
+                self._recover(err=err)                           # a card on the cup is set down on the tray again
+            except Stop:
+                return
+            if self.state != "IDLE":
+                return
+            measured = card = None
+        finally:
+            self.looking = False
+        if card is False:
+            self._check_out(cards)
+            return
+        had = len(cards) * T if row[0] is None else row[0]
+        if measured is not None and (card and len(cards) == 1 or -MISMATCH_MM <= measured - had <= 2 * SEAT_MM):
+            self._tray_settled()
+            return
+        job = self.db.execute("SELECT job_id FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (cards[-1],)).fetchone()
+        self.tray_item = {"opened_at": now(), "job_id": job[0],
+                          "cards_estimate": None if measured is None else max(1, round(measured / T))}
+
+    def _feel_tray(self) -> tuple[float | None, bool | None]:
+        """In `WALL`: touch the retrieved tray and, within SEAT_MM of its floor, try to pick. Ends in `IDLE`. Returns the
+        height (None: something stands in the mouth) and whether a card came up (None: too high to need trying)."""
+        t, tray = self.twin, self.output
+        self._ready()
+        self._to_pocket(tray)
+        for _ in range(PICK_ATTEMPTS):
+            found, measured, _ = self._touch(tray, carrying=0)
+            if found == "mouth" or measured > SEAT_MM:
+                t.lift()
+                self._go("IDLE", "tray_touched")
+                return (None if found == "mouth" else measured), None
+            self._journal(phase="picking", kind="transfer", card_id=None, src=tray, dst=tray, reason="look",
+                          job_id=self._job_id, src_h0=measured)
+            t.grip()
+            t.lift()
+            self.hook("felt")
+            if t.vacuum_ok():
+                self._set_height(tray, measured - T)
+                self._journal(phase="carrying")
+                self._go("CARRY", "card_on_tray")
+                self._deliver(dict(self._inflight(), choose_dst=None))
+                return measured, True
+            t.release()
+        self._clear_journal()
+        self._go("IDLE", "tray_empty")
+        return measured, False
+
+    def _check_out(self, cards: list[int]) -> None:
+        """A person took every delivered card (ICD-05 3.5): one `checkout` row each, under the retrieval that brought it and
+        that retrieval's deck, all in one transaction with the end of the look, so a power cut leaves all or none."""
+        with self.db:
+            for card_id in reversed(cards):                       # from the top, as a card leaves a pile (ICD-05 3.3)
+                job_id, = self.db.execute("SELECT job_id FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card_id,)).fetchone()
+                self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, reason, job_id, deck_id) "
+                                "VALUES (?, ?, 'checkout', ?, 'taken', ?, ?)", (now(), card_id, self.output, job_id, self.deck_of(job_id)))
+                self.hook("checking_out")
+            self.db.execute("DELETE FROM service_tray_look")
+        catalog.rebuild_placement(self.db)
+
+    @passes_cancel_on
+    def tray_answered(self, answer: str) -> bool:
+        """A person answers the `retrieved_tray_not_empty` item (ICD-04 2b). `put_back`: every delivered card is on the tray;
+        nothing moves, nothing changes. `took_all`: look again, since only an empty tray checks the cards out. Returns whether
+        the item is closed."""
+        if answer not in ("took_all", "put_back"):
+            raise ValueError(f"no answer {answer!r}")
+        if self.tray_item is None:
+            raise Stop("busy")
+        if answer == "put_back":
+            self.tray_item = None
+            self._tray_settled()
+            return True
+        if self.state != "IDLE":
+            raise Stop("busy")
+        self._need_cover_closed()
+        self._trays_now()
+        if self.state == "TRAY_OPEN":
+            raise Stop("tray_open", self.output)
+        since = (self.tray_item or {}).get("opened_at")
+        self.tray_item = None
+        self.look_at_tray()
+        if self.state != "IDLE":
+            raise Stop(self._stopped_kind(), self.output)
+        if self.tray_item is not None and since:
+            self.tray_item["opened_at"] = since
+        return self.tray_item is None
+
+    def _trays_now(self) -> None:
+        """Waiting: read the tray switches, which may look at the retrieved tray. `Stop` if that ended with a person needed."""
+        try:
+            self._read_tray_switches()
+        except motion.LinkError as err:                          # a switch read raised: no tray can be trusted (T-0156)
+            self._no_answer(err)
+        if self.state not in ("IDLE", "TRAY_OPEN"):
+            raise Stop(self._stopped_kind(), self.output)
+
+    def _need_tray_settled(self) -> None:
+        """Before a move to or from the retrieved tray: its look is done and no person is being asked about it."""
+        self.look_at_tray()
+        if self.state != "IDLE":
+            raise Stop(self._stopped_kind(), self.output)
+        if self.tray_item is not None:
+            raise Stop("tray_unsettled", self.output)
 
     def _read_tray_switches(self) -> None:
         """Before every cycle, read the three seated switches as levels. The real service also gets the edges as
@@ -1358,11 +1604,7 @@ class Machine:
     def _one_cycle(self, kind: str, src: int, dst: int | None, *, card_id, reason, origin, choose_dst, job_id,
                    force, snap=None) -> dict:
         if self.state in ("IDLE", "TRAY_OPEN"):
-            try:
-                self._read_tray_switches()
-            except motion.LinkError as err:                      # a switch read raised: no tray can be trusted (T-0156)
-                self._no_answer(err)
-                raise Stop("fault", src)
+            self._trays_now()
         if self.trays_open and self.state == "IDLE":
             self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
@@ -1387,6 +1629,8 @@ class Machine:
         self._cover_touches()                                    # still owed: a prompt or a fault came between (T-0298)
         if self.state != "IDLE":
             raise Stop(self._stopped_kind(), src)
+        if self.output in (src, dst):
+            self._need_tray_settled()
         blocked = [p for p in (src, dst) if p is not None and p in self.unusable]
         if blocked:                                              # ICD-05 3.10: no cycle of any kind, forced or not
             self._go("IDLE", "refused_column")
@@ -2129,12 +2373,20 @@ class Machine:
         3. what is left in scratch goes back to the storage pocket each card last came from, until scratch is empty.
 
         Returns the number of transfers made. Cards found in scratch at the start (an interrupted dig) are restored
-        the same way, so a job run again after a `Stop` finishes the one before."""
+        the same way, so a job run again after a `Stop` finishes the one before.
+
+        The person may empty the retrieved tray while the job runs (T-0342): a card checked out was delivered, so it is no
+        longer owed to the tray, and the job goes on to put scratch back; also when it is run again after that."""
+        if self.state in ("IDLE", "TRAY_OPEN"):                   # before the first dig, not after it
+            self._trays_now()
+            if self.state == "IDLE":
+                self._need_tray_settled()
         row = self.db.execute("SELECT pocket_id FROM placement WHERE card_id = ?", (card_id,)).fetchone()
-        if row is None:
-            raise Stop("empty")
         scratch, output = self.scratch[0], self.output
-        src = row[0] if row[0] not in (scratch, output) else self._came_from(card_id)
+        taken = lambda: {c for c, in self.db.execute("SELECT card_id FROM checkout")}
+        if row is None and not (self._count(scratch) and card_id in taken()):
+            raise Stop("empty")
+        src = row[0] if row and row[0] not in (scratch, output) else self._came_from(card_id)
         for pocket in (src, scratch, output):
             if pocket is not None and pocket in self.suspect:
                 raise Stop("suspect", pocket)
@@ -2144,7 +2396,7 @@ class Machine:
         while True:
             if moves > limit:                                     # doubles on every move: stop and let the planner re-plan
                 raise Stop("busy", src)
-            on_tray = self._cards(output)
+            on_tray, keep = self._cards(output), keep - taken()
             extra = [c for c in on_tray if c not in keep]
             short = [c for c in keep if c not in on_tray]
             if extra:                                             # 1
@@ -2262,7 +2514,7 @@ class Machine:
         if self.state != "JAMMED" or not j:
             raise Stop("busy")
         self._need_cover_closed()
-        pocket, at_dst = j["at_pocket"], j["at_pocket"] == j["dst"]
+        pocket, at_dst = j["at_pocket"], j["at_pocket"] == j["dst"] != j["src"]   # a card `look_at_tray` felt goes back to its source
         ctx = dict(j, choose_dst=None)
         base = self.expected(pocket)
         if how == "top":
