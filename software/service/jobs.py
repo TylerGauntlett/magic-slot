@@ -1,5 +1,6 @@
 """The jobs a person starts (ICD-04 sections 1, 2.1 and 2d; ICD-05 3.13; T-0352): `intake`, `calibrate`, `add_column`,
-`check_columns` and `empty_column`. `retrieve` is refused: it comes with its estimate.
+`check_columns` and `empty_column`; and `reverify`, started by the answer to a suspect pocket (`attention.py`, T-0366), never
+by `POST /jobs`. `retrieve` is refused: it comes with its estimate.
 
 **A job is a generator** that runs on the machine's thread (`serve.MachineThread`): it does one card, or one of the machine's
 own jobs that cannot be cut, and yields. Between two steps the thread takes what requests gave it and reads the switches, so
@@ -33,9 +34,10 @@ from pickplace import FEED_EMPTY, Machine, Stop, now
 log = logging.getLogger("card-catalog")
 
 KINDS = ("intake", "calibrate", "add_column", "check_columns", "empty_column")          # what `POST /jobs` starts today
-READS_CARDS = ("intake",)
+READS_CARDS = ("intake", "reverify")
 AT_REST = ("IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT")      # the states nothing moves in
 STALLS = 3                 # [assumed] tries in a row that moved nothing and asked nobody, before a job gives up
+CHECK_STARTS = 3           # [assumed] times a re-verify may begin its emptying: each stop may leave one more pocket in doubt
 KEEP_FOR_RETURNS = 2       # pockets filled last (lanes/app/RECORD.md decision 3: two are kept for decks that come back)
 TRAY_NAMES = ("feed", "retrieved", "reject")
 
@@ -91,16 +93,29 @@ def parse(body: bytes) -> dict:
 
 # ---- may it start? (ICD-04 section 1) --------------------------------------------------------------------------------------
 
-def filing(db) -> tuple[int | None, int | None]:
+def filing(db, but=()) -> tuple[int | None, int | None]:
     """The pocket the next card is filed into and a second one for sorting out a double (STATE_MACHINE.md section 8): the
     usable storage pocket with the fewest cards, nearest the tower among equals (RECORD.md decision 3, "spread new cards
-    evenly"); the last `KEEP_FOR_RETURNS` pockets of the wall only when the others are full."""
+    evenly"); the last `KEEP_FOR_RETURNS` pockets of the wall only when the others are full. Never one of `but`."""
     rows = db.execute("SELECT k.pocket_id, k.capacity, s.state, (SELECT COUNT(*) FROM placement p WHERE p.pocket_id = k.pocket_id) "
                       "FROM pocket k JOIN pocket_state s USING (pocket_id) WHERE k.role = 'storage' AND s.state != 'absent' "
                       "ORDER BY k.pocket_id").fetchall()
     kept = {r[0] for r in rows[-KEEP_FOR_RETURNS:]}
-    free = sorted((p in kept, n, p) for p, capacity, state, n in rows if state == "ok" and n < capacity)
+    free = sorted((p in kept, n, p) for p, capacity, state, n in rows if state == "ok" and n < capacity and p not in but)
     return (free[0][2] if free else None), (free[1][2] if len(free) > 1 else None)
+
+
+def holds(db, pocket: int) -> tuple[int, int] | None:
+    """Where a re-verify of `pocket` sets its cards down, and its spare: two empty pockets nobody doubts, the scratch pockets
+    before storage, nearest the tower first (T-0366). None: there are no two."""
+    free = [p for (p,) in db.execute(
+        "SELECT k.pocket_id FROM pocket k JOIN pocket_state s USING (pocket_id) WHERE k.role IN ('scratch', 'storage') "
+        "AND s.state = 'ok' AND k.pocket_id != ? AND NOT EXISTS (SELECT 1 FROM placement p WHERE p.pocket_id = k.pocket_id) "
+        "ORDER BY k.role != 'scratch', k.pocket_id LIMIT 2", (pocket,))]
+    return (free[0], free[1]) if len(free) == 2 else None
+
+
+NO_HOLDS = "Checking a pocket needs two empty pockets that are not in doubt themselves, and there are not two."
 
 
 def _in(db, pocket: int) -> int:
@@ -135,9 +150,11 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
         return Refused("wall_changing", "The wall is being counted or checked.")
     if state != "IDLE":                                          # a cycle with no job: finishing one after a prompt
         return Refused("busy", "The machine is finishing a card.", job=None)
-    if kind == "intake":
-        if filing(db)[0] is None:
+    if kind in READS_CARDS:
+        if kind == "intake" and filing(db)[0] is None:
             return Refused("wall_full", "No pocket can take a card.")
+        if kind == "reverify" and holds(db, request["pocket"]) is None:
+            return Refused("wall_full", NO_HOLDS)
         if _full(db, m.reject):
             return Refused("reject_tray_full", "Empty the reject tray.")
         if m.station is not None:
@@ -314,8 +331,100 @@ def _empty_column(m: Machine, job_id: str, request: dict):
         yield
 
 
+def _moves(db, job_id: str) -> int:
+    """Cards the job has moved, those that a recovery finished included. Corrections of the catalog alone are not moves."""
+    return db.execute("SELECT COUNT(*) FROM move_log WHERE job_id = ? AND (kind IN ('intake', 'transfer') OR reason IN "
+                      "('reverify', 'found'))", (job_id,)).fetchone()[0]
+
+
+def _home(m: Machine, pocket: int, src: int, but) -> int:
+    """Where the top card of `src` goes once `pocket` is checked: back. The cards of a scratch pocket, which should be empty
+    between jobs, go to the storage pocket each last left; if that one is doubted, full or gone, where a new card would go."""
+    if pocket not in m.scratch:
+        return pocket
+    came = m._came_from(m._top(src))
+    if came is not None and came not in but and came not in m.suspect | m.unusable and not _full(m.db, came):
+        return came
+    return filing(m.db, but)[0] or pocket
+
+
+def _reverify(m: Machine, job_id: str, request: dict):
+    """Empty the pocket through the photo station onto a hold, then put the cards back, a card a step (T-0366). What stops the
+    emptying (a jam, a loose card, a cover, a fault) doubts the cards set down so far (`Machine.reverify_give_up`), and the job
+    then goes on with what is left in the pocket, onto two other empty pockets. The putting back moves catalogued cards out of
+    a trusted pocket, so it goes on after any answer."""
+    pocket, stalled, starts, but = request["pocket"], _tries(), 0, ()
+    next(stalled)
+    try:
+        while True:                                              # the emptying
+            if m.reads is None:
+                but = holds(m.db, pocket)
+                if but is None:
+                    return End("failed", "wall_full", NO_HOLDS)
+                if starts == CHECK_STARTS:
+                    return End("failed", "unavailable", "The check was stopped too often. Look at the pocket, then ask again.")
+            if _full(m.db, m.reject):
+                return End("failed", "reject_tray_full")
+            try:
+                if m.reads is None:
+                    m.reverify_begin(pocket, *but, job_id)
+                    starts += 1
+                more = m.reverify_one(job_id)
+                stalled.send(True)
+                m.checkpoint(*_reverify_progress(m, job_id, pocket, but))
+                if not more:
+                    break
+            except Stop as stop:
+                if stop.kind == "cancelled":
+                    raise
+                if stop.kind in ("no_card_data", "camera_uncalibrated"):
+                    return End("failed", stop.kind)
+                if stop.kind == "column":
+                    return End("failed", "column", m.wall_error)
+                if m.state == "IDLE" and stalled.send(False):
+                    return End("failed", "unavailable", "The machine could not take the cards out of the pocket. Look at it: a "
+                                                        "card may stand in its mouth.")
+            yield
+    finally:
+        if m.reads is not None:                                  # ended between two cards: a cancel, Stop now, a full reject tray
+            m.reverify_give_up()
+    while True:                                                  # the putting back
+        yield
+        src = next((p for p in reversed(but) if m._count(p)), None)
+        if src is None:
+            return End("finished", None, _was_missing(m.db, job_id))
+        dst = _home(m, pocket, src, but)
+        if {src, dst} & m.suspect:
+            return End("failed", "unavailable", "The pocket was checked. While its cards were put back a pocket came into doubt, "
+                                                "so the rest were left where they are, and the catalog has them there.")
+        try:
+            m.transfer(src, dst, "restore", job_id)
+            stalled.send(True)
+            m.checkpoint(*_reverify_progress(m, job_id, pocket, but))
+        except Stop as stop:
+            if stop.kind == "cancelled":
+                raise
+            if stop.kind == "column":
+                return End("failed", "column", m.wall_error)
+            if m.state == "IDLE" and stalled.send(False):
+                return End("failed", "unavailable", "The pocket was checked, but the machine could not put all its cards back. "
+                                                    "The catalog has them where they are.")
+
+
+def _reverify_progress(m: Machine, job_id: str, pocket: int, but) -> tuple[int, int]:
+    """Moves made, and those with the ones still to make: a card in the pocket is taken out and put back."""
+    done = _moves(m.db, job_id)
+    emptying = m.reads is not None
+    return done, done + (2 * _in(m.db, pocket) if emptying else 0) + sum(_in(m.db, p) for p in but)
+
+
+def _was_missing(db, job_id: str) -> str | None:
+    n = sum("placed" not in r for r in _results(db, job_id, "reverify"))
+    return f"{n} card{'s' * (n > 1)} the catalog had in this pocket {'were' if n > 1 else 'was'} not found." if n else None
+
+
 RUN = {"intake": _intake, "calibrate": _calibrate, "add_column": _add_column, "check_columns": _check_columns,
-       "empty_column": _empty_column}
+       "empty_column": _empty_column, "reverify": _reverify}
 
 
 # ---- the runner ----------------------------------------------------------------------------------------------------------------
@@ -365,7 +474,8 @@ class Jobs:
         why = refusal(m, m.db, request, started_up)
         if why:
             raise why
-        total = m.emptying(request["column"])[1] if request["kind"] == "empty_column" else None
+        total = (m.emptying(request["column"])[1] if request["kind"] == "empty_column" else
+                 2 * _in(m.db, request["pocket"]) if request["kind"] == "reverify" else None)
         with m.db:
             n = m.db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM service_job").fetchone()[0]
             job_id = f"job-{n}"
@@ -389,6 +499,15 @@ class Jobs:
                 return False
             self._cancel = job_id
             return True
+
+    def leave(self) -> None:
+        """The machine's thread ends: a job in the middle of something says so in the catalog while it is still open. The row
+        stays open: the next start closes it (`close_left_open`)."""
+        if self._run is not None:
+            try:
+                self._run.close()
+            except Exception:  # noqa: BLE001  the next start does the same from the catalog
+                log.exception("leaving %s", self.job_id)
 
     def _asked_to_end(self) -> bool:
         return self.job_id is not None and self._cancel == self.job_id
@@ -501,6 +620,15 @@ def _results(db, job_id: str, kind: str) -> list[dict]:
             "LEFT JOIN card_identity c ON c.card_id = f.card_id ORDER BY f.first", (job_id, job_id)).fetchall()
         return [{"card_id": card, **({"scryfall_id": printing} if printing else {}), **_placed(pocket, role)}
                 for card, pocket, role, printing in rows]
+    if kind == "reverify":                                       # a card that was missing before and is again was never touched
+        rows = db.execute(
+            "SELECT f.card_id, l.to_pocket, k.role, c.scryfall_id FROM "
+            "(SELECT card_id, MIN(seq) AS first, MAX(seq) AS last FROM move_log WHERE job_id = ? GROUP BY card_id) f "
+            "JOIN move_log b ON b.seq = f.first JOIN move_log l ON l.seq = f.last "
+            "LEFT JOIN pocket k ON k.pocket_id = l.to_pocket LEFT JOIN card_identity c ON c.card_id = f.card_id "
+            "WHERE b.from_pocket IS NOT NULL OR l.to_pocket IS NOT NULL ORDER BY f.first", (job_id,)).fetchall()
+        return [{"card_id": card, **({"scryfall_id": printing} if printing else {}), **_placed(pocket, role)}
+                for card, pocket, role, printing in rows]
     if kind in ("add_column", "check_columns"):
         rows = dict(db.execute("SELECT column_no, event FROM column_log WHERE job_id = ? AND event IN ('added', 'calibrated') "
                                "ORDER BY seq", (job_id,)).fetchall())
@@ -518,7 +646,7 @@ def _view(db, row, m: Machine | None = None) -> dict:
     job_id, kind, state, started_at, ended_at, done, total, because, cause, message = row
     results = _results(db, job_id, kind)
     out = {"job_id": job_id, "kind": kind, "state": state, "started_at": started_at,
-           "done": len(results) if kind in ("intake", "empty_column") else done, "total": total, "results": results}
+           "done": len(results) if kind in ("intake", "empty_column") else _moves(db, job_id) if kind == "reverify" else done, "total": total, "results": results}
     for name, value in (("ended_at", ended_at), ("stopped_because", because), ("message", message),
                         ("fault_cause", cause if because == "fault" else None)):
         if value is not None:

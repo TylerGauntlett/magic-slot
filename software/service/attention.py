@@ -28,13 +28,14 @@ from pickplace import Machine, Stop, now
 
 log = logging.getLogger("card-catalog")
 
+ON_A_TRAY = ["pocket_is_right"]                                 # a doubted tray: a person sees its cards without the machine (T-0366)
 ANSWER_WAIT_S = 2.0                              # [assumed] what a request gives the machine to carry its answer out
 REVERIFY_S_PER_CARD = 31                         # [derived from assumed: STATE_MACHINE.md section 6, 60 cards in about 31 min and back]
 STEPS = ["cap", "base", "bins", "frame", "lid", "cap"]                          # ADR-0027 section 3, steps 2 to 5
 SENSORS = {"vacuum_ok": "vacuum", "tray_seated": "tray_switch"}                 # any other read of the Pi's own is the camera
 CHOICES = {"jam": ["pushed_in", "taken_out"], "loose_card": ["looked"], "fault": ["fault_cleared"],
            "cover_open": ["nothing_moved", "cards_touched"], "retrieved_tray_not_empty": ["took_all", "put_back"], "add_column": [],
-           "suspect_pocket": ["pocket_is_right"]}                               # `reverify` joins it with its job (T-0366)
+           "suspect_pocket": ["pocket_is_right", "reverify"]}
 
 
 class Broken(Exception):
@@ -102,12 +103,13 @@ def _missing_columns(db) -> dict | None:
 
 def _suspects(db, but: int | None) -> list[dict]:
     rows = db.execute(
-        "SELECT s.pocket_id, s.cause, c.seq, c.ts, c.job_id, (SELECT COUNT(*) FROM placement p WHERE p.pocket_id = s.pocket_id) "
+        "SELECT s.pocket_id, s.cause, c.seq, c.ts, c.job_id, k.role IN ('storage', 'scratch'), (SELECT COUNT(*) FROM placement p WHERE p.pocket_id = s.pocket_id) "
         "FROM pocket_state s JOIN pocket_check_log c ON c.seq = (SELECT MAX(seq) FROM pocket_check_log WHERE pocket_id = s.pocket_id) "
-        "WHERE s.state = 'suspect' ORDER BY s.pocket_id").fetchall()
-    return [_item("suspect_pocket", str(seq), since, {"cause": cause, "cards": cards, "reverify_seconds": cards * REVERIFY_S_PER_CARD},
-                  job_id, address(pocket))
-            for pocket, cause, seq, since, job_id, cards in rows if pocket != but]
+        "JOIN pocket k ON k.pocket_id = s.pocket_id WHERE s.state = 'suspect' ORDER BY s.pocket_id").fetchall()
+    return [{**_item("suspect_pocket", str(seq), since, {"cause": cause, "cards": cards,
+                                                          "reverify_seconds": cards * REVERIFY_S_PER_CARD if in_wall else None},
+                     job_id, address(pocket)), **({} if in_wall else {"choices": ON_A_TRAY})}
+            for pocket, cause, seq, since, job_id, in_wall, cards in rows if pocket != but]
 
 
 def items(m: Machine, db) -> list[dict]:
@@ -162,6 +164,11 @@ def look(m: Machine, db, item_id: str, asked: dict, started_up: bool) -> dict:
                       "This one is not answered here: it closes by itself when the work is done.")
     if choice == "taken" and (type(asked["column"]) is not int or asked["column"] not in item["detail"]["ask_which"]):
         raise Refused("invalid", f"`column` must be one of: {', '.join(map(str, item['detail']['ask_which']))}.")
+    if choice == "reverify":
+        why = jobs.refusal(m, db, _check(item), started_up)
+        if why:
+            raise why
+        return item
     if kind == "suspect_pocket" or (kind == "retrieved_tray_not_empty" and choice == "put_back"):
         return item
     cause = item["detail"].get("cause")
@@ -185,6 +192,10 @@ def look(m: Machine, db, item_id: str, asked: dict, started_up: bool) -> dict:
     return item
 
 
+def _check(item: dict) -> dict:
+    return {"kind": "reverify", "pocket": item["where"]["pocket_id"]}
+
+
 def _stopped() -> Refused:
     return Refused("machine_fault", "Stop now was pressed. Say first when it is safe to go on.", cause="stopped")
 
@@ -197,7 +208,9 @@ def carry_out(m: Machine, runner: jobs.Jobs, item_id: str, asked: dict, stops: i
     if m.stops != stops and choice not in ("put_back", "gone"):
         raise _stopped()
     try:
-        if kind == "jam":
+        if choice == "reverify":                                 # begun after this answer; the item closes at the pocket's floor
+            runner.start(_check(item), True)
+        elif kind == "jam":
             m.jam_cleared("top" if choice == "pushed_in" else "out")
         elif kind == "loose_card":
             m.loose_resolved()
