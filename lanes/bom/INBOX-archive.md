@@ -55,3 +55,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0155: add the pinion and joint contacts, change S-023's cut list, drop belt, pulley and idler (T-0102 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0055: reach rail, steel flat, NEMA 11 (S-026 to 2 motors), pulley and idlers (T-0102 amended; T-0164 may change the rail) → see `lanes/mech/findings/T-0055.md`
 - from T-0069 and T-0147: S-041 magnets now 38 of 50; two MR52ZZ and a 2 × 10 mm pin (T-0102 amended) → see `lanes/mech/findings/T-0069.md`, `lanes/cad/findings/T-0147.md`
+- from T-0164: reach rail swapped to LDO MGN7H-1R-150 ($20.99), flat to Starrett 53981 3/32 in O-1 ($38.11), idlers to six F623ZZ and three pins; a shim and ten M2 screws added → see `lanes/mech/findings/T-0164.md` (T-0102 amended)
