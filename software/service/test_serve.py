@@ -328,7 +328,8 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     served = {(m, route.path.removeprefix(api.BASE).replace(":path}", "}")) for route in r.service.app.routes for m in route.methods if m != "HEAD"}
     listed = {(m.upper(), path) for path, item in SPEC["paths"].items() for m in item if m in ("get", "post", "put", "delete", "patch")}
     assert served == {("GET", "/status"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("GET", "/jobs/{job_id}"),
-                      ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop")} and served <= listed
+                      ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop"), ("GET", "/attention"), ("POST", "/attention/{id}"),
+                      ("POST", "/pockets/{pocket_id}/suspect")} and served <= listed
     assert SPEC["servers"][0]["url"] == api.BASE
     for method, path in served:                                   # what they answer with is listed too
         codes = {c for c in SPEC["paths"][path][method.lower()]["responses"]}

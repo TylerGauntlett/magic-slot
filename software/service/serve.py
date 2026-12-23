@@ -31,6 +31,7 @@ from pathlib import Path
 import uvicorn
 
 import api
+import attention
 import card_data
 import catalog_file
 import hardware
@@ -71,6 +72,7 @@ class MachineThread(threading.Thread):
             self.make(self._announce)
             self.started_up.set()
             while True:
+                self.jobs.start_own()                            # before any call: nobody's job gets in between
                 try:
                     item = self._calls.get_nowait() if self.jobs.ready() else self._calls.get(timeout=WATCH_S)
                 except queue.Empty:
@@ -86,6 +88,8 @@ class MachineThread(threading.Thread):
                         future.set_result(fn(self.machine))
                     except BaseException as err:  # noqa: BLE001  the caller's; the machine is in a state it can go on from
                         future.set_exception(err)
+                        if isinstance(err, attention.Broken):    # an answer cut in mid-move: only a restart is safe
+                            raise
         except BaseException as err:  # noqa: BLE001  said here and by the exit status: without this thread there is no machine
             self.error = err
             log.critical("the machine's thread ended", exc_info=err)

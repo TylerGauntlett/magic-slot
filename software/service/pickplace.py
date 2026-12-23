@@ -22,6 +22,7 @@ import json
 import re
 import sqlite3
 import sys
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -195,6 +196,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS service_job_open ON service_job (ended_at IS N
 CREATE INDEX IF NOT EXISTS move_log_job ON move_log (job_id) WHERE job_id IS NOT NULL;
 """
 
+ASKS = {"JAMMED": "jam", "LOOSE": "loose_card", "FAULT": "fault"}       # the states that ask a person: ICD-04 2b's kinds
 SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has taken in this process
 
 
@@ -226,6 +228,7 @@ class Stop(Exception):
     `camera_uncalibrated` (the same without a usable calibration, T-0295); `tray_not_empty`; `tray_unsettled` (a move to or
     from the retrieved tray while a person is asked what they took from it, T-0342: ICD-04's `needs_attention`);
     `cancelled` (a person cancelled the job between two cards or pockets, `Machine.checkpoint`; nothing is in flight, T-0352);
+    `stopped` (Stop now was pressed after a person had answered a fault: the answer is void, T-0359);
     `cover_open` (the cover loop: in `IDLE`, or a prompt's own state, the request is refused until it closes, ICD-04's `409
     cover_open`; in `COVER` the job is paused until a person answers, `cover_answered`; section 12, T-0298).
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
@@ -311,6 +314,10 @@ class Machine:
         self.fault_message: str | None = None                    # in FAULT `shutdown`: Klipper's words for it; `wall_count`: `wall_error` (ICD-04 `fault_message`, T-0349)
         self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost, sensor_failed, cancelled, shutdown, stopped, wall_count)
         self.stopping = False                                    # a person pressed Stop now (`stop`) and has not yet answered the fault
+        self.stops, self._stop_lock = 0, threading.Lock()        # how often it was pressed: an answer given before a press is void (T-0359)
+        # What JAMMED, LOOSE or FAULT asks of a person, from entering it to leaving it, for `attention.py` (T-0359).
+        self.prompt: dict | None = None
+        self.sensor: str | None = None                           # the read that ended in FAULT `sensor_failed`
         # Between state reads after a restart, start-up's included. The twin's restart charges its own time, so nothing by
         # default; on a real machine it must be `time.sleep`, or the service gives up at once (T-0349; T-0353 passes it).
         self.pause = pause or (lambda seconds: None)
@@ -341,13 +348,17 @@ class Machine:
         self.cover_event = False                                 # the loop opened under a command, unasked: COVER before anything more
         self.touched: set[int] | None = None                     # the touches owed after an unasked opening: pockets done; None: none owed
         self.parked = False                                      # "Add a column" sent the person to the end cap: an opening is asked
+        self.parked_at: str | None = None                        # since when, while `parked` (T-0359)
         # The retrieved tray after it was out (T-0342). In memory only: a restart looks at the tray again (`service_tray_look`).
         self.tray_item: dict | None = None                       # the open `retrieved_tray_not_empty` item (ICD-04 2b)
+        self.tray_checking: dict | None = None                   # that item while `took_all` is being checked: still open (T-0359)
         self.looking = False                                     # `look_at_tray` is moving, for `/status`
         self.deck_of = lambda job_id: None                       # the deck a retrieval was for; the job store sets it once there is one
         # Called between two cards or two pockets of a long job with how far it is (`done`, `total`); the job runner
         # (`jobs.py`) puts its own here, which raises `Stop("cancelled")` when a person asked for that (ICD-04 `/cancel`).
         self.checkpoint = lambda done, total: None
+        # Asked before the service checks a column by itself: true if the job runner will do it as a job of its own (T-0359).
+        self.own_check = lambda: False
         self._jobs, self._job_cycles = 0, 0                      # jobs running, one inside another; cycles the outermost has begun
         if announce is not None:                                 # start-up moves for a minute or more and may stop in FAULT:
             announce(self)                                       # `/status` and Stop now need the machine before it ends (T-0341)
@@ -363,7 +374,21 @@ class Machine:
         step = (self.state, signal, state)
         self.trace.append(step)
         SEEN.add(step)
+        if state in ASKS and signal != "cover_opened_asked":     # before the state: whoever reads the state finds the prompt
+            self.prompt = self._ask(state)
         self.state = state
+        if state not in ASKS:
+            self.prompt = None
+
+    def _ask(self, state: str) -> dict:
+        """The facts of a prompt as the machine stops for it (ICD-04 2b; T-0359). `key` names it: a jam or a loose card by the
+        cycle it happened in, which the journal keeps, so it is the same after a restart; a fault by the moment."""
+        j, at = self._inflight() or {}, now()
+        return {"kind": ASKS[state], "key": at if state == "FAULT" else j.get("ts", at), "opened_at": at,
+                "job_id": self._job_id or j.get("job_id"), "card": j.get("card_id"), "at_pocket": j.get("at_pocket"),
+                "over": j.get("dst") or j.get("src"), "cause": self.fault if state == "FAULT" else None,
+                "sensor": self.sensor if state == "FAULT" and self.fault == "sensor_failed" else None,
+                "message": self.fault_message if state == "FAULT" else None}
 
     @property
     def suspect(self) -> set[int]:
@@ -505,6 +530,7 @@ class Machine:
         A cancellation is kept so the public entry point can raise it again once the state is consistent."""
         if isinstance(err, motion.Cancelled):
             self.cancel = err.cause
+        self.sensor = err.command
         self._fault(motion.fault_cause(err))
 
     def _pass_cancel(self) -> None:
@@ -581,8 +607,10 @@ class Machine:
     def _restart(self) -> None:
         """Bring back a firmware that is not `ready` (ICD-03 section 3 c; T-0184, T-0349): wait while it reads `startup`, then
         send what `motion.next_restart` names until it is `ready`. Each reason is acted on once, so at most three requests.
-        Raises `motion.NotReady` if it does not get there, or Stop now was pressed meanwhile. A restart is a start-up: nothing moves until `HOME` (ICD-03 section 4), and Klipper has forgotten the wall's count (section 1
-        `MEASURE_WALL`, T-0223), so the service forgets it too and counts before the next cycle."""
+        Raises `motion.NotReady` if it does not get there, or Stop now was pressed meanwhile (it may have found
+        no firmware to stop, so nothing moves: T-0359). A restart is a start-up: nothing moves until `HOME` (ICD-03 section 4),
+        and Klipper has forgotten the wall's count (section 1 `MEASURE_WALL`, T-0223), so the service forgets it too and
+        counts before the next cycle."""
         self.must_home, self.wall_known = True, False
         found = self._firmware()
         last, tried = None, set()
@@ -617,7 +645,9 @@ class Machine:
     def stop_now(self) -> motion.LinkError | None:
         """The half of `stop` that cuts in: from any thread, at any moment. It touches neither the state nor the catalog.
         Returns the error if the stop got no answer (whether it ran is unknown)."""
-        self.stopping = True                                     # first: whatever the refused command meets reads it
+        with self._stop_lock:
+            self.stops += 1
+            self.stopping = True                                 # first: whatever the refused command meets reads it
         try:
             self.twin.emergency_stop()
         except motion.LinkError as err:
@@ -937,7 +967,7 @@ class Machine:
         self.cover_event, self.wall_known, self.must_home = False, False, True
         self.cover_item = None
         if self._jobs:
-            self.cover_item = {"opened_at": self.opened_at or now(), "choose_dst": choose_dst}
+            self.cover_item = {"asked_at": now(), "opened_at": self.opened_at or now(), "choose_dst": choose_dst}
             self._owe_touches()
         self._go("COVER", signal)
 
@@ -947,7 +977,7 @@ class Machine:
         """The cover loop closed. From `IDLE`: `HOME`, count, and if columns were added or put back, calibrate and touch
         them (ADR-0027 section 3, step 6); returns the count's notice. In `BOOT`, start-up goes on. In `COVER` with no
         item, recovery goes on; with one, closing alone does not answer it (`cover_answered`)."""
-        self.must_home = True
+        self.must_home, self.opened_at = True, None               # the next opening has a time of its own
         if self.state == "BOOT":
             self._begin()
         elif self.state == "COVER" and self.cover_item is None:
@@ -1037,7 +1067,7 @@ class Machine:
             self._go("RECOVER", "motion_error")
             self._recover(err=err)
             return
-        self.wall_known, self.parked = False, True
+        self.wall_known, self.parked_at, self.parked = False, now(), True
         self._go("IDLE", "parked")
 
     def _check_new(self, job_id=None) -> None:
@@ -1049,6 +1079,8 @@ class Machine:
         T-0265). A service restart gives it its tries again."""
         if (self.state == "IDLE" and self.wall_known and self.check_stops < CHECK_TRIES
                 and "uncalibrated" in wall.states(self.db).values()):
+            if self.own_check():                                 # a job of its own, begun next, with an id people can see (T-0359)
+                return
             try:
                 self.check_columns(job_id)
             except Stop as stop:                                 # a cover came off since the count: closing it counts again;
@@ -1422,17 +1454,18 @@ class Machine:
         room = [(p, cap - n) for p, cap, c, state, n in rows if c != column and state == "ok" and n < cap]
         return (mine[0][0] if mine else None, sum(n for _, n in mine), room[0][0] if room else None, sum(r for _, r in room))
 
-    def column_answer(self, choice: str, column: int | None = None, job_id=None) -> list[int]:
+    def column_answer(self, choice: str, column: int | None = None, job_id=None, check=True) -> list[int]:
         """A person answers the `column_missing` prompt (ICD-04 2b): `put_back` (nothing to do until the count rises),
         `gone` (the absent columns' cards become missing), or `taken` with the column they took (the catalog follows the
-        columns that shifted). Moves nothing. Returns the cards written off (`gone`) or pockets shifted (`taken`)."""
+        columns that shifted). `check` False: the caller starts the check of those (`attention.py`: a job of its own).
+        Returns the cards written off (`gone`) or pockets shifted (`taken`)."""
         if choice == "put_back":
             return []
         if choice == "gone":
             return wall.column_gone(self.db, job_id)
         if choice == "taken":                                    # ICD-04 2b: then a check touches the shifted pockets
             moved = wall.column_taken(self.db, column, job_id)
-            if self.state == "IDLE" and self.wall_known and self.suspect:
+            if check and self.state == "IDLE" and self.wall_known and self.suspect:
                 self.check_columns(job_id)
             return moved
         raise ValueError(f"no answer {choice!r}")
@@ -1605,12 +1638,15 @@ class Machine:
         if self.state == "TRAY_OPEN":
             raise Stop("tray_open", self.output)
         since = (self.tray_item or {}).get("opened_at")
-        self.tray_item = None
-        self.look_at_tray()
+        self.tray_checking, self.tray_item = self.tray_item, None
+        try:
+            self.look_at_tray()
+        finally:
+            if self.tray_item is not None and since:             # the same question again
+                self.tray_item["opened_at"] = since
+            self.tray_checking = None
         if self.state != "IDLE":
             raise Stop(self._stopped_kind(), self.output)
-        if self.tray_item is not None and since:
-            self.tray_item["opened_at"] = since
         return self.tray_item is None
 
     def _trays_now(self) -> None:
@@ -2627,17 +2663,22 @@ class Machine:
 
     @passes_cancel_on
     @closes_stopped_reverify
-    def fault_cleared(self) -> dict | None:
+    def fault_cleared(self, stops: int | None = None) -> dict | None:
         """A person has looked at the machine after a `FAULT` (a cup switch that never tripped or was already
         pressed, a failed `HOME`, recovery that kept failing, or no answer from the firmware) and says it is fixed. Recovery runs again from the
         journal, `HOME` first; a card still on the cup is carried on to its destination. Returns the cycle's result if
         it was finished. Never raises a motion error: if the machine is not fixed after all, it is back in `FAULT`; a
-        jam or a loose card on the way raises `Stop` as in any cycle."""
+        jam or a loose card on the way raises `Stop` as in any cycle. `stops`: `self.stops` when the person answered; if Stop
+        now was pressed since, it wins: `Stop("stopped")`, and nothing is restarted (T-0359)."""
         if self.state != "FAULT":
             raise Stop("busy")
         if self.fault != "cancelled":                            # ICD-04: that one sends nobody to the machine; recovery waits
             self._need_cover_closed()                            # for the loop by itself (`COVER`)
-        self.fault, self.fault_message, self.must_home, self.stopping = None, None, True, False
+        with self._stop_lock:                                    # against `stop_now`, from another thread
+            if stops is not None and stops != self.stops:
+                raise Stop("stopped")
+            self.stopping = False
+        self.fault, self.fault_message, self.must_home = None, None, True
         self._go("RECOVER", "person_repaired")
         result = self._recover(restart=True)                     # a shut-down firmware is restarted: the person has looked
         if self.state == "IDLE" and not self.wall_known:         # after `wall_count`, or a restart that never counted

@@ -274,7 +274,8 @@ paths:
     post:
       operationId: answerAttention
       summary: Answer a prompt
-      x-errors: [not_found, invalid, cover_open, busy, camera_uncalibrated, no_card_data]
+      x-errors: [not_found, invalid, cover_open, machine_fault, needs_attention, wall_changing, tray_open, busy,
+                 camera_uncalibrated, no_card_data]
       requestBody:
         required: true
         content:
@@ -282,7 +283,7 @@ paths:
             schema: {$ref: "#/components/schemas/Answer"}
       responses:
         "202":
-          description: The item, closed or kept open while its check runs
+          description: The item, with closed_at if the answer has closed it, without while its check runs
           content:
             application/json:
               schema: {$ref: "#/components/schemas/AttentionItem"}
