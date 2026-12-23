@@ -16,10 +16,8 @@ jobs:
       - name: source
         run: |
           cd simulation/klipper/.work/klipper
-          cat klippy/extras/output_pin.py | head -120
-          sed -n '/def _send_config/,/def _post_attach/p;/def _send_get_config/,/def _log_info/p' klippy/mcu.py
-          sed -n '/^class MCURestartHelper/,/^class MCUConnectHelper/p' klippy/mcu.py
-          sed -n '/def get_state_message/,/def _connect/p;/def invoke_shutdown/,/def invoke_async/p' klippy/klippy.py
+          sed -n '/^class MCU_digital_out/,/^class MCU_pwm/p' klippy/mcu.py
+          sed -n '/def _send_config/,/def _log_info/p' klippy/mcu.py
       - name: probe
         run: |
           W=$PWD/simulation/klipper/.work
