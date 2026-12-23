@@ -320,7 +320,7 @@ class Machine:
             self.check_sideways("homing " + a)
             if a == "x" and self.x_jammed:
                 self.homed = set()                      # a failed home switches the motors off (ICD-03 section 3 b)
-                raise Refused("No trigger on x after full movement")
+                raise Refused("No trigger on stepper_x after full movement")
             if a == "x":
                 self.count_offset_mm -= self.err["x"]
                 if self.has_tmc:
@@ -1362,7 +1362,7 @@ def test_a_home_that_never_found_the_x_switch_is_a_stall():
     m = in_the_well_homed()
     m.x_jammed = True
     for _ in range(3):
-        expect_refusal(m, "HOME", "No trigger on x")
+        expect_refusal(m, "HOME", "No trigger on stepper_x")
     idle(m)
     assert slips(m) == 0 and m.homed == set()
     m.x_jammed = False

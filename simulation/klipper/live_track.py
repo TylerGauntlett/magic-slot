@@ -145,7 +145,7 @@ def check(rig, k):
 
     print("a cart still jammed when HOME looks for the X switch: counted by the next HOME that ends")
     rig.stand(x=5000.0)                                             # further than the whole search: the switch never trips
-    assert "No trigger on x" in k.refusal("HOME") and k.homed == ""
+    assert "No trigger on stepper_x" in k.refusal("HOME") and k.homed == ""
     rig.stand(x=60.0)
     k.run("HOME")
     assert k.slips == 3
