@@ -36,3 +36,10 @@ One documented command puts the service on a Pi beside the firmware install, so 
 - The web app's files; "Check for an update"; the real adapters.
 
 Created by R-20261223-0609-reviewer (2026-12-23) from review of T-0341 (#429).
+
+## Amendment (R-20261223-0843-reviewer, 2026-12-23)
+
+From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts):
+
+- [ ] The Pi's host name is set before the service starts, or the unit passes `--name`: the service answers only its own names and numbers
+      (ICD-04 section 1, "Whose requests"). The finding says what a second machine of the same name on the network gets.

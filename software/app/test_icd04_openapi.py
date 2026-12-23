@@ -448,8 +448,8 @@ def test_the_reading_finds_the_whole_contract(icd_text, spec):
     d = read_icd(icd_text)
     assert len(d["endpoints"]) >= 26
     assert len(d["objects"]) >= 30
-    assert len(d["errors"]) == 14 and d["errors"]["cover_open"] == 409
-    assert len(d["fault_causes"]) == 9 and len(d["attention_kinds"]) == 9 and len(d["stopped_because"]) == 13
+    assert len(d["errors"]) == 15 and d["errors"]["cover_open"] == 409
+    assert len(d["fault_causes"]) == 9 and len(d["attention_kinds"]) == 9 and len(d["stopped_because"]) == 14
     assert {"level", "row", "k", "column"} <= icd_fields(d["objects"]["Where"], d["objects"])
     assert d["endpoints"][("post", "/jobs")]["errors"] >= {"busy", "cover_open", "wall_full"}
     assert d["endpoints"][("get", "/review")]["query"] == {"outcome", "candidates"}

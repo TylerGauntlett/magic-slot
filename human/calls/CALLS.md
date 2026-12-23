@@ -1666,3 +1666,11 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1642** | How far from its floor the feed tray is still doubtful (T-0346) | 0.65 mm: TH-Y3's 0.5 and TH-H1's 0.15 | T-0339's 0.55, where touch scatter on a tray 0.45 mm high already logged a card that was not there | One number and one ICD sentence, held equal by a test |
 | **C-1643** | Vacuum but no readable card, on a low pick (T-0346) | Go back and touch the feed tray before logging, even if a card may lie loose in the corridor (recovery already travels then) | Ask the person to look for a card at once; with a cup that seals on the floor that would be every load | One function, `_nothing_picked` |
 | **C-1644** | Changing two of `sim`'s assertions here (T-0346) | Corrected them, since this task must leave `sim e2e` passing | Leave it red and propose the change to `sim` | Revert two lines |
+| **C-1645** | A job cut by a power cut or a restart (T-0352) | Ends as "restarted"; the person starts it again | Goes on by itself when the power returns | Small for intake; the row holds the request |
+| **C-1646** | Which pocket the next card goes to (T-0352) | The one with fewest cards, nearest the tower; the last two pockets fill last (your lane report's decision 3) | Fill the top level first | One function |
+| **C-1647** | A cancel during a calibration (T-0352) | Stops before the next pocket and keeps the old calibration | Finish the whole calibration first, which takes long | One line |
+| **C-1648** | A cancel while the job waits for a person (T-0352) | The job ends at once, the prompt stays | The job stays until the prompt is answered | A few lines |
+| **C-1649** | An open doubt about a pocket, or a missing column (T-0352) | Does not stop a new job | Every open prompt blocks new jobs | One condition |
+| **C-1650** | Names the machine answers to (T-0352) | Its host name with the usual home endings, any number, and names you add | Any name, which lets a web page you visit start the machine | An option, `--name` |
+| **C-1651** | Reading is protected like starting (T-0352) | Another page cannot read the catalog either | Only starting and stopping are protected | One condition |
+| **C-1652** | Tries before a job gives up (T-0352) | Three that moved nothing | More, or for ever | One number |
