@@ -297,6 +297,18 @@ def _obstacles_at(columns):
     return out
 
 
+def test_the_cart_plate_homes_on_the_switchs_stem_and_still_meets_the_stop_post():
+    """T-0379: only the cart plate may touch the X home stem, which bends; the rest of the tower base, the post with it, stands."""
+    stems = [o for o in C.obstacles() if o[1] == C.X_HOME_STEM]
+    assert len(stems) == 1 and C.B._vol(stems[0][2]) == pytest.approx(C.B._vol(C.B._xhome.stem()), rel=1e-4)
+    assert [k for k, v in C.RUNS_ON.items() if C.X_HOME_STEM in v] == ["track_cart", "cart-plate"]
+    b, x = C.R.b_travel(0), C.R.X_WELL
+    home = C.check([C.Seg("home", "to the well", C.Pose(0.0, C.Y_HOME, b), C.Pose(x, C.Y_HOME, b), False)], processes=1)
+    assert home.interferences == []
+    past = C.check([C.Seg("home", "3 mm past it", C.Pose(x, C.Y_HOME, b), C.Pose(x - 3.0, C.Y_HOME, b), False)], processes=1)
+    assert any(t == "tower_base" and C.body_ident(n) in ("track_cart", "cart-plate") for _, n, t, _ in past.interferences), past.interferences
+
+
 def _exhaustive_at(columns, monkeypatch):
     """`exhaustive()` over the grid of a wall this wide (the twin's `Wall`), and MEASURE_WALL out to its striker."""
     import functools

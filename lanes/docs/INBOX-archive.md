@@ -94,3 +94,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0226: the guides can say a new column is checked by itself after any start; a stopped check is tried again at the next count → see `lanes/app/findings/T-0226.md`
 - from T-0229 and T-0265: "Add a column" can say the count takes about a minute and a half at four columns and that the machine tries the check twice by itself (with T-0162 or T-0267) → see `lanes/sim/findings/T-0229.md`, `lanes/app/findings/T-0265.md`
 - from T-0191: `release/guide/ASSEMBLY.md:15` says 50 / 818 (T-0257, amended); from T-0232: the wiring chapter can name S-077 and S-080 → see `lanes/cad/findings/T-0191.md`
+- from T-0273 (review): the release hole is mid-height, not low; S-023 is cut by hand; the guides have no home for print settings and two bases need supports → T-0257 (amended), T-0278 (qa)

@@ -50,6 +50,7 @@ import params as P          # noqa: E402  simulation/twin/params.py: the twin's 
 import pocket_study as PS   # noqa: E402  cad/parts/pocket_study.py: the pocket and its mouth (T-0057)
 import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids and positions
 import _rack                # noqa: E402  cad/parts/_rack.py: the track rack in every bin base (ADR-0027, T-0167)
+import _xhome               # noqa: E402  cad/parts/_xhome.py: the X home switch's stem and the stop post in the tower's base (T-0379)
 
 _SECTION = _HERE.parents[1] / "lanes" / "mech" / "section_check.py"
 
@@ -1563,7 +1564,8 @@ FUSE = (55.0, 95.0, 14.0, 30.0, 10.0, 2.0)   # tower frame x0, x1, y0, y1 betwee
 XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
                               # (1 mm of floor left), from the front wall back to y 185.5, then across to the switch: a pair of
                               # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
-XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [demo/components.json "x-home-switch", T-0110]
+XHOME_SWITCH_X = -77.5        # bin x the groove runs across to, less 1.5: it ends at x -76, between the legs of the switch's stem and 0.2 mm
+                              # past their backs, where the pair turns up. Not the switch's place: that is `_xhome.py`'s (T-0373, T-0379)
 CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, in front of y 128
                               # (ADR-0013 Amendment 1) and straight under the lane it runs forward in, x 48.5 to 64.5
                               # (`photo_station.CABLE_LANE_X`, T-0274; T-0183 had x 38 to 62, on a straight line to the Pi's socket); 24 x 3
@@ -1694,6 +1696,7 @@ def base_fit(which):
         cut.append(_cyl_x(ky, kz, skin, SHELL + 0.5, kd / 2))
         fx0, fx1, fy0, fy1, fh, fw = FUSE
         add += [box(fx0, fx1, fy0 - fw, fy0, SHELL, SHELL + fh), box(fx0, fx1, fy1, fy1 + fw, SHELL, SHELL + fh)]
+        add += [Pos(TOWER, 0, BASE_H) * p for p in (_xhome.stem(), _xhome.post())]     # the X home switch's stem, the stop post
         c0, c1, deep, ys = XHOME
         cut.append(box(c0, c1, -0.01, ys + 1.5, SHELL - deep, SHELL + 0.01))     # along the outer wall, under the rail's stop
         cut.append(box(c0, TOWER + XHOME_SWITCH_X + 1.5, ys - 1.5, ys + 1.5, SHELL - deep, SHELL + 0.01))   # across to the switch
@@ -2675,6 +2678,8 @@ def verify():
     under = box(span[0], x_room, TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                    # the trough, less what holds the rail
     under -= box(span[0], x_room, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
     under -= box(span[0], x_room, _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
+    for fixed in (_xhome.stem(), _xhome.post()):                                              # and the X home switch's stem and the stop post,
+        under, well = under - fixed, well - fixed                                             # which the cart meets on purpose (_xhome.check())
     top_rail, track = top_rail_body(), track_rail_body()
     track_fit = track                                                           # less the leaves, which a rail lying over folds flat
     for c in range(nx):
@@ -2893,7 +2898,7 @@ def _checked_once():
     import tempfile
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py", _SECTION,
-                 _HERE / "photo_station.py", _HERE / "_camera_cable.py",
+                 _HERE / "photo_station.py", _HERE / "_camera_cable.py", _HERE / "_xhome.py",
                  _HERE.parent / "bought" / "d2f.py",
                  _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())
