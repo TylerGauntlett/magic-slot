@@ -3,7 +3,7 @@ id: T-0354
 title: Write the service's install script and its systemd unit, tested on the Pi's system in CI
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0341]
