@@ -805,9 +805,9 @@ assumed]`, 1.5 mm over the track rail, not at −8 to −2. This replaces the z 
 The 3 mm plate bends 115 MPa at the worst stall against 145 `[assumed: 6063-T5, the weakest alloy a seller names]`, and 9
 in service. The lift carriage is the same kit, so its plate's front face is at y 214.5, not 210: **item 8 settles it (T-0318)**.
 
-*The tongue above does not fit (T-0318, open).* The first drawing read of this plate puts the wheels at **x ±20.0**, not ±22.5: the
-±8.5 tongue would overlap both rear wheels by 0.45 mm, and only 12.1 mm fits between them. The bridge is not redrawn or printed
-until a mech task has a tongue that fits.
+*The tongue and screws above do not fit (T-0318).* The first drawing read of this plate puts the wheels at **x ±20.0**, not ±22.5: the
+±8.5 tongue would overlap both rear wheels by 0.45 mm. **Item 9 (T-0336) replaces the tongue's and the screws' rows of both tables**; the
+ledge stays. The bridge is not printed until cad has drawn item 9 (T-0319).
 
 **5. The mast below the follower, held only by the foot** (z −35.2): part 11's "without the follower" figure becomes
 **66 µm** (65 with the clamp at the track rail's top; the column's own bending 16 µm, was 14), the printed bridge taken
@@ -835,8 +835,9 @@ T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts agains
 
 *The cart, on the bench, before it goes on the track:*
 
-1. Wheels on the bought plate. Slide the bridge's tongue under its rear edge and drill the two holes through it.
-2. Nuts up into the tongue, two M3 down from the plate's top.
+1. Wheels on the bought plate, **eccentric spacers on the front side** (item 9).
+2. An M5 nut up into the bridge's stem. Slide the bridge onto the plate's rear edge between the wheels, push until **both pads touch
+   the edge**, and drive the one M5 × 20 down through the plate's own middle hole. Nothing is drilled (T-0336).
 3. Two T-nuts in the mast's front slot, the mast into the foot, two M5 with washers from the front. **On the track the rack's
    curb covers the lower one** (z −57); the upper stays reachable.
 4. The lift motor up under the shelf, three M3 with washers from above; then the coupler.
@@ -867,8 +868,8 @@ in one column are 7.2, for the eccentrics. As drawn, the block's plate bolt at (
 | Cart bridge's foot | top at **z −35.7** (was −35.2): the plate is 0.5 taller than the 65 mm assumed. The mast is still held over 28.3 mm |
 | Nut arm | keeps y 210 to 228.5 and laps the plate's front face over y 210 to 214.5 |
 
-*Loads.* Pushed up at the front row, the block's foot is pulled off the plate. The lift's set current, 0.31 A, gives at most 59 N at the
-cup `[derived from assumed: screw efficiency 0.4]`: the plate bends **135 MPa against 145**, the M4 heads press 7.4 MPa and the lip bends 8.9 (limit 10).
+*Loads.* Pushed up at the front row, the block's foot is pulled off the plate. The lift's set current, 0.31 A, gives at most 51 N at the
+cup `[derived from assumed: screw efficiency 0.4]` (item 9; this said 59): the plate bends **117 MPa against 145**, the M4 heads press 6.4 MPa and the lip bends 7.7 (limit 10).
 In service the plate sees 7 MPa. **At the motor's full current (139 N) it does not hold (319 MPa), and neither does the beam's flat (609)**,
 so the lift's `run_current` is not raised past the point where it pushes 63 N. The reach's overhang starts at the block's front, y 180,
 and does not change; the thin plate and the wheels take the root from 500 to 209 N m/rad `[assumed]`, so the front-row cup droops 0.14 mm
@@ -876,6 +877,39 @@ and does not change; the thin plate and the wheels take the root from 500 to 209
 
 *Order, on the bench:* wheels on the plate, eccentrics on the tower side; block on, two M3; two M4 from the front, each nut with a **flat
 toward the spacer over it** and a drop of thread locker; then onto the column, and set the eccentrics.
+
+**9. The bridge's grip on the cart plate, wheels at x ±20 (2026-12-23, T-0336).** Run: R-20261223-0057-worker-T-0336. Rows in block
+"T-0336", calls in `lanes/mech/findings/T-0336.md`. Not drawn yet (T-0319). The plate is item 8's sheet, turned: on the cart its
+wheel holes stand at x ±20, with free holes at x ±10 and 0, in two columns at y 145.15 and 184.85.
+
+**A narrow, deep stem between the wheels, held by one M5 through a hole the plate already has. Nothing is drilled.**
+
+| Item | Value |
+| --- | --- |
+| Ledge | y 196.0 to the plate's edge (y 197.75; 197.5 if the plate is 65.0), from **z −6.4** up: the slot is 3.1 mm for a 3 mm plate |
+| Stem (was the tongue) | **x ±6.0, y 177.0 to the web, z −29.0 to −9.5**: 2.05 mm from the wheels' rims, 2.0 behind the rail, 2.0 over the rail's saddles |
+| Haunch | the same width, **y 186.0 to the web, down to z −35.7**, the foot's top, 1.3 mm over the upper mast M5's washer |
+| Pads | the slot's back wall stands against the plate's rear edge **at y 197.75 over 20 ≤ \|x\| ≤ 29**, 0.3 further back elsewhere. They square the bridge and set its y; cad moves them if B-002 reads another plate |
+| Screw | **one M5 × 20 ISO 7380 button head, at (0, 184.85)**, in the plate's own 5.1 mm hole; 5.2 mm hole in the stem; an M5 nut (DIN 934, 8 × 4 mm) pushed up a hex pocket, **flats toward the wheels**, its top at **z −21.0**. Head 3.75 mm under the bins |
+| Preload | 200 N, about **0.2 N m** `[assumed design value]`, and thread locker |
+| Eccentric spacers | on the **front** column (y 145.15): they stay in reach with the bridge on, and the rear column then has only 5.1 mm holes |
+
+*The stall, one for the bridge and the lift plate.* **51 N up at the cup**: 40.1 N of motor at the 0.306 A Klipper programs for `run_current` 0.31,
+its torque read as peak, screw efficiency 0.4, plus 10.8 N of weight `[derived from assumed: lanes/elec/scripts/lift_current.py]`. The machine
+never runs at the full current, and the lift plate and the beam's flat could not take it, so sizing the grip alone for 139 N protects nothing.
+T-0318's 59 does not come out of that script and is corrected. The lift plate still yields first, at 63 N: a screw efficiency of 0.52, or
+0.74 on the maker's holding torque. The parts item 3 and 5 size for 139 N keep that as spare.
+
+*Loads* (MPa; full current in brackets; print limit 10). The couple is 158 N at the front row with the follower. Stem's front on the
+plate 4.5 (12.4), ledge 1.4, stem at its nut's pocket 3.0 (8.1), at the web 2.3 (6.3), web over the foot 3.2 (8.9). Nobody had checked the tongue's bending:
+a stem this narrow that stopped at z −20 would see 14, hence the depth and the haunch. The **cart plate, five holes out, bends 52 against 145** (143).
+Without the follower the front row still does not hold (11.0), so item 4's rule stays: no head over the front row until the mast cap is in its rail.
+
+*Turning on the plate.* One screw resists it by friction, 2.9 times the drive's own moment in service. If the cart jams on its rail and the
+track motor stalls, the screw's shank takes it (9.1 MPa) but the bridge may shift up to 0.8 mm at the front row: **after such a jam, loosen the M5, push both pads home, tighten,
+and calibrate again.**
+
+*The other rows that use the wheels' place* hold at ±20: rail left at the hard stop 8.5 mm (was 6.0), least backlash 0.196 (was 0.204, needs 0.172), wheel load 8.6 N (was 7.7).
 
 What it asked of `cad` (T-0248, drawn; T-0286's changes are a task its finding proposes): draw the mount as one print (plate, recess, flange; no root block extension) and the
 flange's nut slots and clearance holes in `beam_root.py`; the bridge as one print (ledge, tongue, web to z +8, foot,
