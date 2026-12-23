@@ -3,13 +3,13 @@ id: T-0289
 title: Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/elec/, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0289.md]
-claimed_by:
+claimed_by: R-20261223-1141-worker-T-0289
 ---
 
 ## Goal
