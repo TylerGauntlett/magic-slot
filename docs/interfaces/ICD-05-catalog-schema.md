@@ -836,11 +836,11 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
 
 ### 3.13 Jobs (`service_job`; T-0352)
 
-One row per job started with `POST /jobs`, or by the service itself (`check_columns` after a count, T-0359; ICD-04 2d), written when it starts, kept when it ends and never deleted.
+One row per job started with `POST /jobs`, by the service itself (`check_columns` after a count, T-0359; ICD-04 2d), or by the answer to a doubted pocket (`reverify`, whose `request` is `{kind, pocket}`; T-0366), written when it starts, kept when it ends and never deleted.
 
 - **`job_id`** is what `move_log`, `column_log`, `pocket_check_log` and the working tables hold for everything done in that job.
 - **What a job did is not stored here but read from those logs**, so a card that recovery finished after a power cut is in its
-  job's results, and nothing can disagree. `done` and `total` hold only what no log has: pockets measured, pictures taken.
+  job's results, and nothing can disagree. `done` and `total` hold only what no log has: pockets measured, pictures taken, and the moves a re-verify still expects to make (`total`).
 - **At most one row is open** (`ended_at` NULL), held by a unique index. A row found open when the service starts is closed
   before anything moves: `fault` if the job was waiting in a fault (`fault_cause`), else `restarted`.
 - A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job.

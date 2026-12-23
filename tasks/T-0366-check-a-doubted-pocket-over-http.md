@@ -3,7 +3,7 @@ id: T-0366
 title: Check a doubted pocket over HTTP: the re-verify job, offered as an answer to a suspect pocket
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0359]
@@ -25,12 +25,12 @@ person who does not know has no way on.
 
 ## Acceptance criteria
 
-- [ ] `reverify` is in a `suspect_pocket` item's `choices`; the answer starts a `reverify` job with an id, or is refused as ICD-04 says, the item staying open. The item closes when the pocket is verified.
-- [ ] The job picks an empty, trusted hold and spare, also when the doubted pocket is a scratch pocket or a scratch pocket is doubted or not empty; with none free it is refused with a code the document lists.
-- [ ] What a tray's `suspect_pocket` item offers is decided and written down.
-- [ ] A jam, a cover and a fault in mid-job are answered over HTTP, and what then happens to the job and to the hold is stated and tested; so is a cancel, in the emptying and in the putting back.
-- [ ] `done`, `total` and `results` of a `reverify` job are what ICD-04 2d says (write them there if they are not); every answer fits `openapi.yaml`.
-- [ ] `service`, `sim e2e` and `sim pi parity` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] `reverify` is in a `suspect_pocket` item's `choices`; the answer starts a `reverify` job with an id, or is refused as ICD-04 says, the item staying open. The item closes when the pocket is verified.
+- [x] The job picks an empty, trusted hold and spare, also when the doubted pocket is a scratch pocket or a scratch pocket is doubted or not empty; with none free it is refused with a code the document lists.
+- [x] What a tray's `suspect_pocket` item offers is decided and written down.
+- [x] A jam, a cover and a fault in mid-job are answered over HTTP, and what then happens to the job and to the hold is stated and tested; so is a cancel, in the emptying and in the putting back.
+- [x] `done`, `total` and `results` of a `reverify` job are what ICD-04 2d says (write them there if they are not); every answer fits `openapi.yaml`.
+- [x] `service`, `sim e2e` and `sim pi parity` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
