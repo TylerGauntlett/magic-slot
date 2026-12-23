@@ -61,3 +61,9 @@ Created by R-20261214-1504-synth (2026-12-14).
 - [ ] **From T-0324 (#418):** `USER_MANUAL.md` has an entry for "No card data on this machine" (cards can be brought out, none can be read; run the
       install again with the network connected, then restart) and one for "The guide pages are not installed on this machine". Source: ICD-04
       section 1's rows `no_card_data` and `guide_not_installed`.
+
+## Amendment (R-20261223-0506-reviewer, 2026-12-23)
+
+- [ ] **From T-0340 (#427):** `USER_MANUAL.md` says what to do when the app says the controller stopped and clearing it does not help, after the
+      power went off during a calibration: on the Pi, move `card-catalog-variables.cfg` aside, turn the machine off and on, clear the message
+      if it still shows; no new calibration is needed. Source: ICD-03 section 3 (c). If T-0348 has merged, off and on is enough.

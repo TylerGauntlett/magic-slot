@@ -81,3 +81,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0087: the vacuum sensor driver would read a SparkFun SEN-16476 at 0x18 `[assumed]` → see `lanes/elec/findings/T-0087.md`
 - from T-0094: `test_pickplace.py` names scratch 20 and 21 (moved by T-0196); the tray's 1.8 mm rise is settled; `pickplace.py:40` docstring is stale; the planner can choose the scratch pocket by level (proposed) → see `lanes/mech/findings/T-0094.md`
 - from T-0122: no command, parameter or error changed; a carried travel is 0.63 s slower on average (Klipper's clock, 812 travels, worst 1.35 s) → see `lanes/fw/findings/T-0122.md`
+- from T-0139: ICD-05 section 3.6's 0.15 mm mismatch threshold closes index row 10; `test_icd05.py` holds the service to it → see `lanes/sys/findings/T-0139.md`

@@ -7,6 +7,9 @@
 #   4. with Klipper's controller simulated (Klipper's own file-output mode, against the real board's data dictionary,
 #      built here from the installed Klipper tree), HOME and the smoke commands sent through Moonraker's HTTP API run;
 #      host and board report the same pinned version; a refusal comes back through Moonraker with its E_ name
+#   4b. the saved calibration (T-0340; ICD-03 section 2): SET_POCKET_OFFSET and SET_LEVEL_OFFSET sent, save_variables read
+#      back through Moonraker, and again after a firmware restart; then with Klipper's variables file deleted, emptied,
+#      cut short at five places and filled with zero bytes, what Klipper does at start-up, and which restart brings it back
 #   5. Moonraker listens on the Pi's own address only, and its update manager is absent; the README's clone works
 #   6. the recognition index (T-0212, T-0256): the pinned pair in ~/card-catalog/index; a wrong checksum (either file)
 #      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
@@ -162,6 +165,139 @@ send FIRMWARE_RESTART > /dev/null; wait_for 60 ready || fail "not ready after FI
 code="$(send "GOTO_POCKET POCKET=14")"; reply="$(cat /tmp/reply.json)"
 case "$code:$reply" in 400:*E_NOT_HOMED*) ok "GOTO_POCKET before HOME refused through Moonraker: HTTP 400, E_NOT_HOMED";;
   *) fail "GOTO_POCKET before HOME: HTTP $code $(echo "$reply" | head -c 300)";; esac
+
+echo "== 4b. the saved calibration through Moonraker, and a lost or damaged variables file (T-0340)"
+VARS="$DATA/config/card-catalog-variables.cfg"
+cp -p "$VARS" /root/variables.orig
+echo "--- the installed Klipper's save_variables.py: how the file is read and written"
+sed -n '/def __init__/,$p' "$H/klipper/klippy/extras/save_variables.py"
+starts() { grep -c '^Start printer at' "$DATA/logs/klippy.log" || true; }
+# Every question here has a time limit: Moonraker can hold one for ever (the last part of this section).
+state() { curl -sS -m 10 "$API/printer/info" 2> /dev/null | jq_py "d['result']['state'] if 'result' in d else 'none: ' + str(d.get('error', {}).get('message'))" 2> /dev/null; }
+settled() { [ "$(starts)" -gt "$starts0" ] && case "$(state)" in ready|error|shutdown) true;; *) false;; esac; }
+# Klipper's old state can still be read just after a restart is asked for, so wait for a new start in its log first.
+restarted() {  # restarted CMD...: do it, wait for Klipper to start and settle; sets st, the state it settled in
+  starts0="$(starts)"
+  "$@" > /dev/null || fail "'$*' failed"
+  wait_for 90 settled || fail "Klipper did not settle after '$*'"
+  st="$(state)"
+}
+sv_restart() { systemctl restart klipper; }  # a new Klipper process, as after power off and on
+fw_restart() { curl -fsS -m 30 -X POST "$API/printer/firmware_restart"; }  # as the service recovers (ICD-03 section 3 c)
+saved() {  # the calibration as the service will ask for it: ICD-03 section 2's object and field, on one line
+  curl -fsS -m 10 "$API/printer/objects/query?save_variables=variables" | jq_py "json.dumps(d['result']['status']['save_variables']['variables'], sort_keys=True)"
+}
+saved_is() {  # saved_is WHAT JSON
+  local got; got="$(saved || true)"
+  if [ "$got" = "$2" ]; then ok "$1: $got"; else fail "$1: got '$got', want '$2'"; fi
+}
+put_vars() { printf '%b' "$1" > "$VARS"; }  # in place: owner and mode stay
+
+rm -f "$VARS"; restarted fw_restart
+[ "$st" = ready ] && ok "variables file deleted: Klipper starts (ready)" || fail "variables file deleted: state $st"
+saved_is "file deleted: no names, so every offset counts as 0" '{}'
+[ -f "$VARS" ] && ok "Klipper made an empty file in its place ($(stat -c '%U, %s bytes' "$VARS"))" || fail "no file was made"
+curl -fsS "$API/printer/objects/list" | grep '"save_variables"' > /dev/null && ok "Moonraker lists the object save_variables" || fail "save_variables is not in printer/objects/list"
+for c in "SET_POCKET_OFFSET POCKET=14 DX=0.35 DY=-0.25" "SET_LEVEL_OFFSET LEVEL=0 DZ=-1.25" "SET_LEVEL_OFFSET LEVEL=1 DZ=0.3"; do
+  code="$(send "$c")"; [ "$code" = 200 ] && ok "$c: HTTP 200" || { fail "$c: HTTP $code"; cat /tmp/reply.json; }
+done
+WANT='{"l0_dz": -1.25, "l1_dz": 0.3, "p14_dx": 0.35, "p14_dy": -0.25}'
+saved_is "read back straight away" "$WANT"
+restarted fw_restart
+[ "$st" = ready ] && ok "ready after a firmware restart" || fail "state $st after a firmware restart"
+saved_is "read back after a firmware restart" "$WANT"
+echo "--- the file as Klipper wrote it"; cat "$VARS"
+cp -p "$VARS" /root/variables.good
+
+show_error() { curl -sS -m 10 "$API/printer/info" | jq_py "d['result']['state_message']" | sed 's/^/    | /'; }
+starts_with() {  # starts_with WHAT TEXT JSON: Klipper starts on this file, and serves these values
+  put_vars "$2"; restarted fw_restart
+  if [ "$st" = ready ]; then ok "$1: Klipper starts, no error"; saved_is "$1: what it then holds" "$3"; else fail "$1: state $st"; show_error; fi
+}
+refuses() {  # refuses WHAT TEXT: Klipper does not start on this file
+  cat /root/variables.good > "$VARS"; restarted sv_restart  # from a Klipper that runs
+  [ "$st" = ready ] || fail "$1: not ready before the case"
+  put_vars "$2"; restarted fw_restart
+  if [ "$st" = error ]; then ok "$1: Klipper does not start (state error)"; else fail "$1: state $st, want error"; fi
+  show_error
+  curl -sS -m 10 "$API/printer/info" | grep 'Unable to parse existing variable file' > /dev/null && ok "$1: the message names the variable file" || fail "$1: another message"
+}
+starts_with "file emptied" '' '{}'
+starts_with "cut between two lines" '[Variables]\nl0_dz = -1.25\n' '{"l0_dz": -1.25}'
+starts_with "cut inside a number" '[Variables]\nl0_dz = -1.25\nl1_dz = 0.3\np14_dx = 0.3' '{"l0_dz": -1.25, "l1_dz": 0.3, "p14_dx": 0.3}'
+refuses "cut after the equals sign" '[Variables]\nl0_dz = -1.25\nl1_dz = '
+refuses "cut inside a name" '[Variables]\nl0_dz = -1.25\nl1_'
+refuses "cut inside the first line" '[Varia'
+refuses "filled with zero bytes" '\0\0\0\0\0\0\0\0\0\0\0\0'
+
+echo "--- what brings it back from there"
+code="$(curl -sS -m 10 -o /tmp/reply.json -w '%{http_code}' "$API/printer/objects/query?save_variables=variables")"
+echo "save_variables asked for in that state: HTTP $code $(head -c 200 /tmp/reply.json)"
+code="$(curl -sS -m 10 -o /tmp/reply.json -w '%{http_code}' -X POST "$API/printer/gcode/script" --data-urlencode script=HOME)"
+echo "HOME in that state: HTTP $code $(head -c 200 /tmp/reply.json)"
+[ "$code" != 200 ] && ok "no command runs in that state" || fail "HOME was accepted with Klipper in error"
+restarted sv_restart
+[ "$st" = error ] && ok "a new Klipper process (as after power off and on) does not help: error again" || fail "state $st after restarting the service"
+pl_restart() { curl -fsS -m 30 -X POST "$API/printer/restart"; }  # Klipper's RESTART: the same process, the board not reset
+damage() { cat /root/variables.good > "$VARS"; restarted sv_restart; put_vars '[Variables]\nl0_'; restarted sv_restart; [ "$st" = error ] || fail "not in the state error before the case: $st"; }
+restarted pl_restart
+[ "$st" = error ] && ok "POST /printer/restart on the damaged file: error again, and Moonraker answers" || fail "state $st after /printer/restart"
+as_pi "mv $VARS $VARS.damaged"; restarted pl_restart
+[ "$st" = ready ] && ok "the file moved aside, then POST /printer/restart: ready" || fail "state $st with the file moved aside, after /printer/restart"
+saved_is "nothing is stored then" '{}'
+
+# With no serial port at the board's path (the board unplugged or without power, and this container always),
+# firmware_restart fails inside Klipper before it closes Moonraker's connection, so Moonraker waits for ever on the old
+# one. This is about the port, not the damaged file: the same request with a port there is the second case.
+PORT="$(sed -n 's/^serial: *//p' "$DATA/config/mcu-skr-mini-e3-v3.cfg" | head -1)"
+again() { [ "$(starts)" -gt "$starts0" ]; }
+fw_restart_in_error() {  # sets n (Klipper starts since) and st (Moonraker's answer, or "no answer")
+  damage; as_pi "mv $VARS $VARS.damaged"; starts0="$(starts)"
+  code="$(curl -sS -m 30 -o /tmp/reply.json -w '%{http_code}' -X POST "$API/printer/firmware_restart" || true)"
+  wait_for 30 again || true; sleep 5
+  n="$(($(starts) - starts0))"; st="$(state || echo 'no answer')"
+  echo "firmware_restart: HTTP $code; Klipper started $n time(s) since; printer/info in 10 s: $st"
+}
+echo "--- firmware_restart in the state error, no serial port at $PORT"
+[ -e "$PORT" ] && fail "$PORT exists: this case needs it missing"
+fw_restart_in_error
+if [ "$n" -ge 1 ] && [ "$st" = "no answer" ]; then ok "known (ICD-03 section 3 c): Klipper restarts, Moonraker answers nothing from then on"
+else fail "Moonraker now answers '$st': put ICD-03 section 3 c right"; fi
+grep 'could not open port' "$DATA/logs/klippy.log" | tail -1 || true
+restarted sv_restart
+[ "$st" = ready ] && ok "a new Klipper process (as after power off and on) brings it back: ready" || fail "state $st after a new Klipper process"
+echo "--- the same with a serial port there"
+# A pseudo-terminal has no DTR line, which Klipper's reset needs, so borrow one of the runner's own ports if it has one.
+tty="$(python3 - <<'EOF' || true
+import fcntl, glob, os, struct, sys, termios
+for p in sorted(glob.glob("/dev/ttyAMA*") + glob.glob("/dev/ttyS*")):
+    try:
+        fd = os.open(p, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        fcntl.ioctl(fd, termios.TIOCMBIS, struct.pack("I", termios.TIOCM_DTR))
+        termios.tcgetattr(fd)
+        print(p); break
+    except OSError as e:
+        print(p, e, file=sys.stderr)
+EOF
+)"
+if [ -n "$tty" ]; then
+  mkdir -p "$(dirname "$PORT")"; ln -s "$tty" "$PORT"; chmod a+rw "$tty"
+  fw_restart_in_error
+  [ "$st" = ready ] && ok "with a port there ($tty): Klipper restarts and Moonraker answers, ready" || fail "with a port there ($tty): '$st'"
+  rm -f "$PORT"; restarted sv_restart
+else echo "not shown: this runner has no serial port with a DTR line"; fi
+
+echo "--- control: firmware_restart in the state shutdown"
+curl -fsS -m 10 -X POST "$API/printer/emergency_stop" > /dev/null
+is_shutdown() { [ "$(state)" = shutdown ]; }
+wait_for 20 is_shutdown && ok "emergency stop: state shutdown" || fail "no shutdown after the emergency stop: $(state)"
+restarted fw_restart
+[ "$st" = ready ] && ok "firmware_restart after a shutdown: ready, and Moonraker answers" || fail "state '$st' after firmware_restart from shutdown"
+rm -f "$VARS.damaged"
+cat /root/variables.good > "$VARS"; restarted fw_restart
+saved_is "a copy of the good file put back: all of it is there again" "$WANT"
+cat /root/variables.orig > "$VARS"; restarted fw_restart
+[ "$st" = ready ] || fail "not ready with the first file put back: $st"
 
 echo "== 5. Moonraker's reach"
 listen="$(ss -ltnH 'sport = :7125' | awk '{print $4}' | sort -u | tr '\n' ' ')"

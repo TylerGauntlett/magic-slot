@@ -2900,6 +2900,169 @@ def aims(twin):
     return out
 
 
+# ---- where a tray's floor comes from (ICD-05 3.8 and 3.11; T-0339) --------------------------------------------------
+
+def reseat(twin, m, tray, dz=0.0, take=0):
+    """A person takes the tray out and puts it back: its pile now sits `dz` higher than before (TH-Y3), and `take` cards
+    were taken off the top. The twin seats a tray at one height, so the pocket's own touches are shifted here."""
+    twin.pull_tray(tray)
+    m.tray_opened(tray)
+    for _ in range(take):
+        twin.pockets[tray].stack.pop()
+    twin.push_tray(tray)
+    m.tray_closed(tray)
+    if not hasattr(twin, "seat_dz"):
+        twin.seat_dz, real = {}, twin.touch
+        def touch(*args, **kwargs):
+            height = real(*args, **kwargs)
+            twin.last_probe_z = round(twin.last_probe_z + twin.seat_dz.get(twin.at, 0.0), 4)
+            return height
+        twin.touch = touch
+    twin.seat_dz[tray] = dz
+
+
+def doubts(m):
+    """Every doubt ever written, cleared since or not."""
+    return m.db.execute("SELECT pocket_id, cause FROM pocket_check_log WHERE event = 'suspect'").fetchall()
+
+
+@pytest.mark.parametrize("columns", (2, 3, 4))
+@pytest.mark.parametrize("seed", range(6))
+def test_a_correct_job_on_a_built_wall_doubts_no_tray(columns, seed):
+    """Finding T-0323: one `retrieve` on a calibrated wall whose bins stand high or low marked the retrieved tray and the
+    source. All three trays here: the feed to its last card, the retrieved and the reject tray, each again after it was
+    taken out and put back."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d", "e", "f"], columns=columns, seed=seed)
+    for _ in range(4):
+        m.intake(A)
+    m.retrieve(card(m, "b"))
+    m.transfer(A, m.reject, "reject")
+    m.transfer(m.reject, B)
+    for tray in (m.input, m.output, m.reject):
+        reseat(twin, m, tray)
+    m.retrieve(card(m, "a"))
+    m.transfer(B, m.reject, "reject")
+    m.intake(A)
+    m.intake(A)
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "input_empty" and not twin.pockets[feed].stack
+    assert doubts(m) == [] and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.3, 0.45))
+@pytest.mark.parametrize("seed", range(4))
+def test_a_tray_put_back_higher_or_lower_is_not_doubted(seed, dz):
+    """TH-Y3: a tray's floor may move by up to 0.5 mm at each seating. The first card set down on it, or taken off it (one
+    card on a tray that sits low reads under half a card, which is no floor), becomes the baseline."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2, seed=seed)
+    for _ in range(4):
+        m.intake(A)
+    reseat(twin, m, m.output, dz)
+    reseat(twin, m, m.reject, dz)
+    m.retrieve(card(m, "b"))                                      # set down on an empty tray
+    m.retrieve(card(m, "a"))                                      # and on what is now touch against touch
+    m.transfer(A, m.reject, "reject")
+    reseat(twin, m, m.reject, -dz)
+    m.transfer(m.reject, B)                                       # taken off: one card, the tray now off the other way
+    reseat(twin, m, m.output, -dz)
+    m.transfer(m.output, B)                                       # two cards
+    m.transfer(m.output, B)
+    assert doubts(m) == [] and catalog.diff(twin, m.db) == {} and m.state == "IDLE"
+
+
+@pytest.mark.parametrize("dz", (0.0, 0.3, 0.45))
+def test_two_cards_at_once_on_a_tray_just_put_back_are_told_from_its_seat_at_the_source(dz):
+    """The reading alone cannot tell a tray 0.3 mm higher from a second card: the source can. The job puts the extra card
+    back, as it does on a tray whose height is known."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
+    for _ in range(3):
+        m.intake(A)
+    reseat(twin, m, m.output, dz)
+    double_on_move(twin, m, 1)
+    m.retrieve(card(m, "c"))
+    assert ("CONFIRM", "source_confirms_double", "IDLE") in m.trace
+    assert twin.printings()[m.output] == ["c"] and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_two_cards_on_a_tray_that_sits_one_card_low_are_found_at_the_sources_next_touch():
+    """The one case the tray hides: it sits lower by just the second card's thickness, so it reads right."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
+    for _ in range(3):
+        m.intake(A)
+    reseat(twin, m, m.output, -T)
+    twin.force_next("double")
+    m.transfer(A, m.output, "deliver")
+    assert doubts(m) == []
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "suspect" and m.suspect == {A, m.output}
+
+
+def test_cards_left_on_or_taken_off_a_tray_one_is_its_baseline_two_are_a_doubt():
+    """A person closes the tray with cards the catalog does not have there, or without cards it has. One card is within
+    the tray's own seat error, so it is taken for that; two are not."""
+    for left, doubted in ((1, False), (2, True)):
+        twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+        m.intake(A)
+        m.intake(A)
+        reseat(twin, m, m.output)
+        twin.load(m.output, ["x"] * left)
+        m.transfer(A, m.output, "deliver")
+        assert m.suspect == ({m.output} if doubted else set())    # the source was touched and is right
+    for gone, doubted in ((1, False), (2, True)):
+        twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
+        for _ in range(4):
+            m.intake(A)
+        for _ in range(3):
+            m.transfer(A, m.output, "deliver")
+        reseat(twin, m, m.output, take=gone)
+        m.transfer(A, m.output, "deliver")
+        assert m.suspect == ({m.output} if doubted else set())
+
+
+def test_one_card_too_many_or_too_few_is_still_a_doubt_once_a_tray_has_been_touched():
+    """After the first touch a tray is touch against touch, and so is the source, on a calibrated built wall too."""
+    for change in (lambda stack: stack.pop(), lambda stack: stack.append(stack[0])):
+        for where, as_source in (("tray", False), ("tray", True), ("source", True)):
+            twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
+            for _ in range(4):
+                m.intake(A)
+            m.transfer(A, m.output, "deliver")
+            m.transfer(A, m.output, "deliver")
+            pocket = m.output if where == "tray" else A
+            change(twin.pockets[pocket].stack)
+            if as_source:
+                with pytest.raises(Stop) as stop:
+                    m.transfer(pocket, B)
+                assert stop.value.kind == "suspect"
+            else:
+                m.transfer(A, pocket, "deliver")
+            assert pocket in m.suspect, (where, as_source)
+
+
+def test_a_trays_floor_is_kept_by_the_calibration_and_survives_a_restart():
+    """ICD-05 3.11: the trays' floors are kept like the pockets', a tray's drawn depth being 36.0 mm. Cards on the feed
+    tray are not taken for its floor, nor is the bay of a tray left open; a height measured from the old floor is
+    forgotten."""
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    drawn = Machine(Twin(layout=P.ENCLOSED_LAYOUT, wall=w)).floors.z
+    real = {t: drawn[t] + twin._bin_dz(twin.pockets[t]) for t in m.trays}
+    assert max(abs(real[t] - drawn[t]) for t in real) > 0.15      # this wall is off its drawing where the trays are
+    assert all(m.floors.z[t] == pytest.approx(real[t], abs=0.15) for t in real)      # the feed's with two cards on it
+    assert {t: Machine(twin, db=m.db).floors.z[t] for t in real} == {t: m.floors.z[t] for t in real}
+    top, floor = m.calibration_record()["tops"][m.reject], real[m.reject]
+    assert m.floor_from(m.reject, top, floor)[0] == floor
+    from_land = pytest.approx(top - 36.0)
+    assert m.floor_from(m.reject, top, floor - P.TRAY_BAY_DROP_MM)[0] == from_land   # left open
+    assert m.floor_from(m.input, top, top - 36.0 + T)[0] == from_land                # one card on the feed tray
+    m.intake(A)
+    m.intake(A)
+    m.transfer(A, m.output, "deliver")
+    m.calibrate_wall(pockets=[m.input])
+    assert m.expected(m.input) is None and m.expected(m.output) is not None          # only what was calibrated again
+
+
 @pytest.mark.parametrize("how", ("service_start", "silent_restart", "shutdown"))
 def test_a_lost_variables_file_is_sent_again_from_the_record_before_anything_moves_over_a_pocket(how):
     """Finding T-0293: nothing was sent again, so the head went to every pocket's drawn centre, unnoticed."""
