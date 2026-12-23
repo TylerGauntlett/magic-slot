@@ -3,13 +3,13 @@ id: T-0186
 title: Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/base_layout.py, lanes/mech/section_check.py, lanes/mech/findings/T-0186.md]
-claimed_by:
+claimed_by: R-20261223-1152-worker-T-0186
 ---
 
 ## Goal
