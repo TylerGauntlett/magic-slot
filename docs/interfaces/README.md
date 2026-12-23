@@ -21,7 +21,7 @@ owners' behalf: each owner lane now owns its file and should correct it rather t
 | --- | --- | --- | --- | --- | --- |
 | [ICD-01](ICD-01-mechanical.md) | Mechanical: frames, pocket grid and numbering, axis travel, envelopes | `mech` | `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs` | Draft. **Needed before "ready to freeze"** (T-0297, 2026-12-22): the scratch pockets' ids, stated once when the twin has moved to one per level (section 3, `sim` **T-0196**), and a joined bin's placement tolerance with the tower standing low at home (sections 4 and 6, `mech` **T-0247**). No row contradicts the drawing any more on the rails, the lids or the Z home line. One value is open and does not block: the top guide rail's 0.5 mm of play at the tower (section 5; `cad` **T-0328**) | ADR-0003, 0012, 0013, 0015, 0016, 0027; findings T-0057, T-0297 |
 | [ICD-02](ICD-02-electrical.md) | Electrical: supplies, board channels, Pi signals, moving cables | `elec` | `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim` | Draft | ADR-0005, 0012, 0013, 0016 |
-| [ICD-03](ICD-03-motion.md) | Motion: eleven named commands, what the service reads, error strings | `fw` | `app`, `sim`, `qa` | Draft; revised by its owner (T-0072) | findings T-0015, T-0041, T-0059; ADR-0020 |
+| [ICD-03](ICD-03-motion.md) | Motion: fourteen named commands, what the service reads, error strings | `fw` | `app`, `sim`, `qa` | Draft, ready to freeze (T-0313) | findings T-0015, T-0041, T-0059; ADR-0020 |
 | [ICD-04](ICD-04-service-api.md) | Service API: between the web app and the service | `app` | `app` (web UI), `sim`, `docs`, `qa` | Draft; **every path is a first guess** | `lanes/app/RECORD.md`; finding T-0059 |
 | [ICD-05](ICD-05-catalog-schema.md) | Catalog schema: logs, placement, suspect pockets | `app` | `sim`, `vision`, `qa`, `docs` | Draft; amended by its owner for the state machine (T-0075) | T-0018, ADR-0012; finding T-0059 |
 | [ICD-06](ICD-06-vision.md) | Vision: capture geometry and lighting; picture in, identification out | `vision` | `app`, `fw`, `docs`, `elec`, `mech`, `cad`, `qa` | Draft, **ready to freeze** (T-0208; kept by T-0237, T-0258, T-0282 and T-0294: every folder, reserved name, pin, exit code and manifest field in section 5 is `release/firmware/install.sh`'s and `vision-index.yml`'s as built, and `software/recognition/test_icd06.py` fails when they part; the re-run rule is closed, T-0256. The service's half of section 5 is not built (`app`, T-0324) and is marked so: a contract without code does not block a freeze, since no name in it is open) | ADR-0006, 0013; findings T-0017, T-0058, T-0212 |
@@ -104,9 +104,8 @@ missing and a restart mid-move; ICD-04, nothing through HTTP: it is held by its 
 
 **Stale in the table above, left for T-0139, which edits it:** row 2 (the rail was looked up by T-0077; ADR-0016
 Amendment 2 and then ADR-0027 set the lengths; what remains is ICD-01's track row), row 10 (closed: ICD-05 section
-3.6 carries the 0.15 mm threshold), row 11 (closed by ADR-0018; what remains is ICD-01 listing the covers). The
-index row for ICD-03 says "eleven named commands", which is right until `MEASURE_WALL` (T-0169) makes twelve;
-`docs/ARCHITECTURE.md` says nine.
+3.6 carries the 0.15 mm threshold), row 11 (closed by ADR-0018; what remains is ICD-01 listing the covers). `docs/ARCHITECTURE.md`
+says ICD-03 has nine commands; it has fourteen.
 
 ## Not covered by any ICD yet
 

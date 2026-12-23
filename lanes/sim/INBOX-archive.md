@@ -80,3 +80,4 @@ Older entries, oldest first. Agents do not read this file.
 - from review of T-0175 and T-0176: **T-0195** (unknown command inside a macro may pass the replay; refusals agree only on the bad stream; `home_failed` and PARK rows of COVERAGE.md); `spread` and `fault`-cause suspect scenarios have no test anywhere (proposed) → see `sync/runs/R-20261206-0922-synth.md`
 - from T-0167: `RACK_BACKLASH_MM` 0.25 and `ENCLOSURE_ENDCAP_MM` 50 are still behind (T-0177); T-0191 (cad) needs the end cap at 82 → see `lanes/cad/findings/T-0167.md`
 - from T-0094: scratch pockets are 2 and 8 by column (20 and 2 along the wall); `ENCLOSED_ROLES` still has 20, 21: **T-0196**, after T-0177 → see `lanes/mech/findings/T-0094.md`
+- from T-0099: `mcu-linux.cfg` gains `COVER=gpio18`, `WALL_END=gpio19`, unused by `machine.cfg`; nothing in the twin changes → see `lanes/fw/findings/T-0099.md`

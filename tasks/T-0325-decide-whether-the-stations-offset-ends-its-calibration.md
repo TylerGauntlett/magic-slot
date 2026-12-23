@@ -38,3 +38,8 @@ A full wall calibration rewrites the station's own offset (ICD-05 3.11, position
 - The bench measurement of where a card hangs (B-002).
 
 Created by R-20261222-1814-reviewer (2026-12-22).
+
+## Amendment (R-20261222-2311-reviewer, 2026-12-22)
+
+T-0314 merged: `machine.cfg` and the twin both apply the stored offset at `GOTO_STATION`, held to each other by `test_macros.py`. The
+twin records how far off the picture is (`xy_error_mm`) but still reads any card there; T-0335 makes that a limit.

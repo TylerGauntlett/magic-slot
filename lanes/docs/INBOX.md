@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0143: no second microSD card; flash the board with the Pi's card first (T-0207)
-- from T-0114: a new `[assumed]` under `release/` now fails CI; lower the baseline when you remove one → see `lanes/qa/findings/T-0114.md`
 - (proposed) rewrite chapters 1, 2, 6, 7, 11 after T-0188 and T-0192; chapter 11's magnet sub-steps; chapter 5 after mech
 - from T-0158: T-0162 is ready (amended): one command, run as the Imager user, board plugged in → see `lanes/fw/findings/T-0158.md`
 - from T-0120: the assembly guide says rails arrive cut, S-023 is two bars cut by hand (T-0205 settles it); editing the guide's "Tools you must own" table re-runs the `bom` check and needs `python3 lanes/bom/build_bom.py` → see `lanes/bom/findings/T-0120.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0298: the manual's cover page can say what happens: the machine stops, keeps its card, asks "nothing moved" or "I touched cards", then checks every pocket that holds cards before it goes on. → see `lanes/app/findings/T-0298.md`
 - from T-0299: a guide edit reaches the Pi only through a new release and a new pin. → see `lanes/fw/findings/T-0299.md`
 - from T-0305: the assembly guide sets the switch before the cart goes into the bases, two M2 × 10 from behind, nuts in the web's grooves before the motor goes on; → see `lanes/cad/findings/T-0305.md`
+- from T-0308: T-0327 can be written. → see `lanes/cad/findings/T-0308.md`
+- from T-0310: T-0172 follows ADR-0027 Amendment 3: say the prop, "hold the rail's end while you lift the frame off", "leave the lids on", and "squeeze frame and rail together" on the way back. → see `lanes/cad/findings/T-0310.md`

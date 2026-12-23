@@ -169,15 +169,16 @@ def test_travel_with_the_head_down_is_refused():
 
 
 def test_goto_pocket_checks_the_id_before_the_head_as_machine_cfg_does():
-    """`_GOTO`'s order (T-0279): an id no wall has is `E_UNKNOWN_POCKET` even with the head down; one a wider wall has,
-    or the last one, is `E_HEAD_DOWN` first. Unhomed comes before both."""
+    """`_GOTO`'s order (T-0279): an id no wall has is `E_UNKNOWN_POCKET` even with the head down, and so are the photo
+    station's two positions (T-0313); one a wider wall has, or the last one, is `E_HEAD_DOWN` first. Unhomed comes before all."""
     t = loaded(1)
     t.goto_pocket(A); t.touch()
     for pocket_id, want in ((0, "E_UNKNOWN_POCKET"), (-1, "E_UNKNOWN_POCKET"), (49, "E_UNKNOWN_POCKET"),
-                            (1, "E_HEAD_DOWN"), (7, "E_HEAD_DOWN"), (B, "E_HEAD_DOWN"), (48, "E_HEAD_DOWN")):
+                            (7, "E_UNKNOWN_POCKET"), (1, "E_UNKNOWN_POCKET the camera bay has no floor"),
+                            (B, "E_HEAD_DOWN"), (48, "E_HEAD_DOWN")):
         with pytest.raises(MotionError) as e:
             t.goto_pocket(pocket_id)
-        assert (e.value.code, e.value.detail) == (want, ""), pocket_id
+        assert f"{e.value.code} {e.value.detail}".strip() == want, pocket_id
     t.power_loss()
     with pytest.raises(MotionError) as e:
         t.goto_pocket(49)
