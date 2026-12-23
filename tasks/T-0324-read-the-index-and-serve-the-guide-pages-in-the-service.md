@@ -3,13 +3,13 @@ id: T-0324
 title: Read the installed recognition index and serve the guide pages in the service, as ICD-06 section 5 says
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0295]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-06-vision.md, lanes/app/findings/T-0324.md]
-claimed_by:
+claimed_by: R-20261223-0109-worker-T-0324
 ---
 
 ## Goal
