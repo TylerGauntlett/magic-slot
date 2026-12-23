@@ -1,7 +1,6 @@
 """The twin by itself: commands, signals, and each fault. Run: python3 -m pytest simulation/twin
 
-Every test names its layout (T-0091): the enclosed machine, except the two at the end of the layout section, which
-are pinned to the open wall on purpose and go when `P.OPEN_WALL_LAYOUT` goes."""
+Every test runs on `P.ENCLOSED_LAYOUT`, the one machine there is (T-0130)."""
 import re
 from pathlib import Path
 
@@ -13,8 +12,7 @@ from twin import MotionError, Twin, default_pockets
 
 T = P.CARD_THICKNESS_MM
 L = P.ENCLOSED_LAYOUT
-OPEN = P.OPEN_WALL_LAYOUT
-A, B = 15, 25                    # two storage pockets on the bottom level, in both layouts
+A, B = 15, 25                    # two storage pockets on the bottom level
 
 
 def quiet(**faults):
@@ -48,10 +46,9 @@ def look(t):
 
 # ---- layout ------------------------------------------------------------------------------------
 
-def test_no_layout_means_the_default_layout():
-    """Holds whichever layout `DEFAULT_LAYOUT` names; conftest.py runs every test under both."""
-    assert Twin().layout is P.DEFAULT_LAYOUT
-    assert [p.pocket_id for p in default_pockets()] == [p.pocket_id for p in default_pockets(layout=P.DEFAULT_LAYOUT)]
+def test_no_layout_means_the_enclosed_machine():
+    assert Twin().layout is P.ENCLOSED_LAYOUT
+    assert [p.pocket_id for p in default_pockets()] == [p.pocket_id for p in default_pockets(layout=L)]
     assert set(Twin().pockets) == {p.pocket_id for p in default_pockets()}
 
 
@@ -60,29 +57,6 @@ def test_pocket_outside_travel_is_rejected():
     pockets[0].col = 9                                       # a tenth column: 73 + 9 x 72 = 721 mm, beyond 649 mm of track
     with pytest.raises(ValueError, match="outside axis travel"):
         Twin(pockets, layout=L)
-
-
-# Pinned to the open wall (ADR-0003) on purpose. `software/service` (lane `app`) still runs on it until T-0092, so its
-# two behaviours the enclosed machine does not have stay under test here. Delete these two with `OPEN_WALL_LAYOUT`.
-
-def test_open_wall_layout_is_the_wall_of_adr_0003():
-    pockets = default_pockets(layout=OPEN)
-    assert len(pockets) == 36
-    roles = [p.role for p in pockets]
-    assert roles.count("storage") == 31                      # 36 less the five reserved pockets     
-    assert sorted(r for r in roles if r != "storage") == ["input", "output", "reject", "scratch", "scratch"]
-    assert not OPEN.station and not OPEN.trays and Twin(layout=OPEN).trays == {}
-    assert max(p.xyz[0] for p in pockets) == P.TRAVEL_X_MM   # same grid as the enclosed machine: 73 + 8 x 72 = 649 mm
-
-
-def test_open_wall_camera_sees_a_held_card_wherever_it_is():
-    t = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=OPEN)
-    t.load(A, ["p0", "p1"]); t.home()
-    pick(t, A)
-    assert t.visible_printing() == "p1"                      # no station, no lights: the stand-in from before T-0063
-    with pytest.raises(MotionError) as e:
-        t.goto_station()
-    assert e.value.code == "E_UNKNOWN_POCKET"
 
 
 # ---- pick and place ----------------------------------------------------------------------------

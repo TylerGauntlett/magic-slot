@@ -58,8 +58,9 @@ REDRAW = {}          # none today: T-0311 redrew four pieces, T-0312 put the las
 
 # What to know when the piece is printed with its supports as drawn.
 NOTES = {
-    "beam_root": "the two columns' fronts. Its own print note also supports the saddle hook (40 x 6 mm at z 20, just inside the "
-                 "one-sided limit here) because that face bears on the lift plate: follow the note, and clean it flat",
+    "beam_root": "the body beside its lip (7.5 mm up; the lip's foot, 4.5 mm deep, is all that stands on the plate, so give it a brim) and the "
+                 "two columns' fronts. Clear the two grooves in the body's underside, where the M4 heads go in. The hook's underside prints "
+                 "bare but bears on the lift plate: file it flat",
     "bin_shell_io": "the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit",
     "bin_tower_top": "the inner corner of the top rail's socket, outside its gusset, over the open well",
     "cart_bridge": "the shelf and the tongue, as its own print note says",

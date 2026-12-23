@@ -19,8 +19,30 @@
     196.0,
     53.115,
     -9.0,
-    216.0,
+    214.5,
     83.115
+   ],
+   "rides": "lift"
+  },
+  "beam root block, hook": {
+   "box": [
+    -57.0,
+    214.5,
+    73.115,
+    -17.0,
+    217.0,
+    83.115
+   ],
+   "rides": "lift"
+  },
+  "beam root block, lip": {
+   "box": [
+    -64.0,
+    210.0,
+    45.615,
+    -9.0,
+    214.5,
+    73.115
    ],
    "rides": "lift"
   },
@@ -30,7 +52,7 @@
     193.5,
     83.115,
     -4.5,
-    210.0,
+    214.5,
     98.115
    ],
    "rides": "lift"
@@ -161,7 +183,7 @@
     -103.65,
     210.0,
     53.115,
-    -69.5,
+    -69.75,
     228.5,
     65.115
    ],
@@ -169,11 +191,11 @@
   },
   "lift plate": {
    "box": [
-    -69.5,
-    210.0,
-    8.115,
-    -4.5,
-    216.0,
+    -69.75,
+    214.5,
+    7.615,
+    -4.25,
+    217.5,
     73.115
    ],
    "rides": "lift"
@@ -191,23 +213,23 @@
   },
   "lift wheels, left": {
    "box": [
-    -68.55,
-    216.0,
-    25.115,
+    -68.8,
+    217.5,
+    8.415,
     -47.0,
     239.0,
-    73.115
+    72.315
    ],
    "rides": "lift"
   },
   "lift wheels, right": {
    "box": [
     -27.0,
-    216.0,
-    25.115,
-    -5.45,
+    217.5,
+    8.415,
+    -5.2,
     239.0,
-    73.115
+    72.315
    ],
    "rides": "lift"
   },
@@ -548,11 +570,11 @@
   },
   "beam_root": {
    "box": [
-    -62.88,
+    -64.0,
     180.0,
-    53.115,
+    45.615,
     -9.0,
-    216.0,
+    217.0,
     96.415
    ],
    "fidelity": "designed",
@@ -561,7 +583,7 @@
     "X",
     "Z"
    ],
-   "note": "P-028 root block: two columns carry the flat in the band; its body stands in front of the lift plate and hooks over its top; bosses carry the corner idlers. Print standing on its underside (the face at b - 30), columns up, in PLA. Supports from the build plate are needed under three faces no orientation avoids: the saddle hook (40 x 6 mm, 20 mm up; its underside bears on the lift plate's top edge, so clean it flat), and the two columns' fronts with the Z home cradle (y 180 to 196, 30 mm up). The 2.4 mm slot tops in the cradle's ear bridge without them.",
+   "note": "P-028 root block: two columns carry the flat in the band; its body stands in front of the lift plate, hooks over its top and goes down its face as a lip; bosses carry the corner idlers. Print standing on the lip's foot (the face at b - 37.5), columns up, in PLA, with a brim: that foot is only 4.5 mm deep. Supports from the build plate are needed under the body (48 x 14 mm, 7.5 mm up, either side of the cap-side groove) and under the two columns' fronts with the Z home cradle (y 180 to 196, 37.5 mm up). Clear the two grooves in the body's underside: the M4 heads go in along them. The hook over the lift plate (2.5 mm deep, 27.5 mm up), the bores and the 2.4 mm slot tops in the cradle's ear print without them; file the hook's underside flat, it bears on the plate's top edge.",
    "part": "beam_root"
   },
   "bin00": {
@@ -902,7 +924,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "P-030 cart bridge: grips the bought plate's rear edge (ledge over, tongue under, two M3 flush through the plate), rises as a web 2 mm in front of the lift plate, holds the mast's lowest 28.8 mm in a socket in its foot (two M5 into the column's front slot), the lift motor under a shelf tied in by a rib, and the track motor mount's arm on a lug. Print standing on the foot's underside (z -64), web and rib up, in PETG. Supports from the build plate under two faces: the tongue (21.6 x 17 mm, 44 mm up) and the shelf (42.3 x 42.3 mm with its hole, 48 mm up). The ledge's 2.45 mm and the nut pockets' 5.7 mm roofs bridge without them.",
+   "note": "P-030 cart bridge: grips the bought plate's rear edge (ledge over, tongue under, two M3 flush through the plate), rises as a web 2 mm in front of the root block's lip, holds the mast's lowest 28.8 mm in a socket in its foot (two M5 into the column's front slot), the lift motor under a shelf tied in by a rib, and the track motor mount's arm on a lug. Print standing on the foot's underside (z -64), web and rib up, in PETG. Supports from the build plate under two faces: the tongue (21.6 x 17 mm, 44 mm up) and the shelf (42.3 x 42.3 mm with its hole, 48 mm up). The ledge's 2.45 mm and the nut pockets' 5.7 mm roofs bridge without them.",
    "part": "cart_bridge"
   },
   "clip010": {
@@ -1483,20 +1505,20 @@
   },
   "lift_carriage": {
    "box": [
-    -69.5,
-    210.0,
-    8.115,
-    -4.5,
-    216.0,
+    -69.75,
+    214.5,
+    7.615,
+    -4.25,
+    217.5,
     73.115
    ],
    "fidelity": "designed",
-   "kind": "printed",
+   "kind": "bought",
    "moves_with": [
     "X",
     "Z"
    ],
-   "note": "lift plate on V-wheels on the mast's front face; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "the kit's 65.5 x 65.5 x 3 gantry plate on its V-wheels, 1.5 mm in front of the mast (ADR-0016 C7 item 8); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "lift_carriage"
   },
   "lift_motor": {
@@ -1538,7 +1560,7 @@
     -103.65,
     210.0,
     53.115,
-    -69.5,
+    -69.75,
     228.5,
     65.115
    ],
@@ -1570,12 +1592,12 @@
   },
   "lift_wheels_left": {
    "box": [
-    -68.55,
-    216.0,
-    25.115,
+    -68.8,
+    217.5,
+    8.415,
     -47.0,
     239.0,
-    73.115
+    72.315
    ],
    "fidelity": "designed",
    "kind": "bought",
@@ -1589,11 +1611,11 @@
   "lift_wheels_right": {
    "box": [
     -27.0,
-    216.0,
-    25.115,
-    -5.45,
+    217.5,
+    8.415,
+    -5.2,
     239.0,
-    73.115
+    72.315
    ],
    "fidelity": "designed",
    "kind": "bought",
@@ -3668,7 +3690,7 @@
      "wall_end_lever": 1,
      "wall_end_switch": 1
     },
-    "printed_pieces": 61,
+    "printed_pieces": 60,
     "what": "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face",
     "x_mm": [
      -120.0,

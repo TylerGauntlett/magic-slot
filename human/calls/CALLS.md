@@ -1642,3 +1642,22 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1618** | A feed tray nobody has touched (T-0341) | Shown as holding cards, number unknown | Shown as empty, which could grey out "Start" on a full tray | One line |
 | **C-1619** | Watching the trays and covers while idle (T-0341) | Read twice a second | Events from the switches | A few lines once the Pi's inputs are written |
 | **C-1620** | Stopping the service in mid-card (T-0341) | Waits 10 s, then leaves; the next start finishes the card from its journal | Wait as long as the card takes | One number |
+| **C-1621** | What a twin does with a layout that has no photo station (T-0130) | Refuses to build it | Build it and refuse `GOTO_STATION`, as before | A few lines in `twin.py` |
+| **C-1622** | `DEFAULT_LAYOUT` now that it has one value (T-0130) | Deleted; `Twin()` names the enclosed layout | Keep it as an alias | One line |
+| **C-1623** | The name `ENCLOSED_LAYOUT` (T-0130) | Kept, because cad, demo, mech, fw and the service use it | Rename it to `LAYOUT` | A rename across six lanes |
+| **C-1624** | Which Raspberry Pi OS the reader writes (T-0162) | The newest Lite (64-bit) in Imager's own list, so user, Wi-Fi and SSH can be set; the install warns if its generation is not the tested one | The exact pinned image, downloaded by hand, which Imager may not customise, so the reader needs a keyboard and screen or hand-made files | Step 2.1 and two or three new steps |
+| **C-1625** | How the reader reaches the Pi (T-0162) | `ssh` from a computer, password login, hostname `card-catalog` | Keyboard and screen on the Pi (the sockets may not be reachable); SSH keys | Steps 3.2 and the table in chapter 2 |
+| **C-1626** | Who does the cold read (T-0162) | The author, with the gap stated, since `CLAUDE.md` forbids subagents and the task asks for one | Start a sub-session against the rule | One qa task |
+| **C-1627** | Chapter 4's subject (T-0162) | "Check the firmware"; the screen's start is one `OPEN` line there | Keep "First power-up", with the version check inside chapter 3 | Headings only |
+| **C-1628** | A board that did not take its file (T-0162) | Flash again with another card; with only one card, chapters 1 to 3 again | Copy `firmware.bin` onto the Pi card's own boot partition (nobody has shown the board reads it) | One paragraph |
+| **C-1629** | One minute's wait after `sudo poweroff` (T-0162) | A minute by the clock, a chosen margin, not a sourced figure | Watch the Pi's light, if it can be seen | One step |
+| **C-1630** | How the M4 heads get in under the block (T-0338) | Two 8 mm grooves in the body's underside | Move the M4s 1.3 mm lower, which means drilling the plate | Reprint the block; two holes in the plate |
+| **C-1631** | How the mount passes the wider plate (T-0338) | A 1.25 mm notch in the mount's edge | File the plate's corner | Reprint the mount |
+| **C-1632** | Reach motor 1.75 mm from the plate's edge (T-0338) | Accept it: neither moves against the other | Move the motor and its belt 0.25 mm out | Reprint the mount; the overhang to the cap grows |
+| **C-1633** | The root block's print direction (T-0338) | Standing on the lip's foot, as before, with a brim and two more supported faces | On its cap side, with a stronger lip | One reprint; no drawing changes |
+| **C-1634** | The plate on the page (T-0338) | Its envelope, a plain 3 mm plate | The plate with its 15 holes | One model file in `cad/bought` |
+| **C-1635** | The stall's limit (T-0344) | 60 N, where the first printed seat reaches its limit | 63 N, the lift plate's yield | One figure in two files |
+| **C-1636** | Where the push is read (T-0344) | Under the carriage, by the column | Under the cup itself: truer to the fault, but it crushes the cup and bends the bracket | Reword one step |
+| **C-1637** | How the push is read on a 5 kg scale (T-0344) | A board on two pencils halves it | A scale to 10 kg, bought | Drop the board; buy a scale |
+| **C-1638** | How the stall is reached (T-0344) | Steps of 0.1 then 0.02 mm by hand, stopping at the first slip | One slow move into the block: quicker, but the motor slips again and again | Reword one step |
+| **C-1639** | When P-030 is printed (T-0344) | After step 45's readings | Print at once and reprint if the plate differs | None: a print and a few hours at risk |

@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0128 (own lane, review): merged; section 6 (b) cannot run as written, the idle timeout's offset is untested, two wording fixes → T-0210
-- from T-0116 and T-0108: the install puts the guide pages and the index on the Pi (T-0158's amendment)
 - from T-0088: no new move; the card is photographed at travel height → see `lanes/elec/findings/T-0088.md`
 - from T-0129 (own lane, review): merged; ICD-03's speed ceiling reads 19, the exact figure is 18.66: write 18 (T-0210 amended) → see `sync/runs/R-20261209-1415-synth.md`
 - from T-0158 (own lane, review): merged; the index and guide pages on the Pi are T-0212 (after T-0209); the Pi OS image run and nine small defects are T-0213 → see `sync/runs/R-20261209-1415-synth.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0336: after a track motor stall with the cart jammed, treat the wall's calibration as lost → see `lanes/mech/findings/T-0336.md`
 - from T-0339: ICD-03 section 6 row f now says the tray's touched floor is kept in the record and repeated with row b. → see `lanes/app/findings/T-0339.md`
 - from T-0341: the service listens on port 8080 of every address and holds a lock file, `~/card-catalog/service.lock`; → see `lanes/app/findings/T-0341.md`
+- from T-0162: the guide has the reader pick the newest Raspberry Pi OS Lite in Imager's list, not `PIOS_IMAGE`; → see `lanes/docs/findings/T-0162.md`
+- from T-0344: sets `run_current` from that. → see `lanes/qa/findings/T-0344.md`

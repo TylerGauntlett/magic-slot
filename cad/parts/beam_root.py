@@ -7,8 +7,9 @@ What hangs from the lift carriage and moves the head along the beam:
   reach_rail      MGN7H rail, 150 mm, hung upside down at x -4.5 (bought: cad/bought/mgn7.py)
   reach_carriage  its carriage, face at b; the head is bolted to it and it rides along y with the head
   beam_root       printed root block (P-028): two columns up into the band carry the flat from y 180 back;
-                  its body below b stands in front of the lift plate, from y 196, and hooks over the plate's top;
-                  two bosses carry the corner idlers
+                  its body below b stands from y 196 back to its seat on the lift plate (y 214.5) and hooks over the
+                  plate's top; a lip goes on down the plate's face to b - 37.5, to two of the plate's own holes (M4),
+                  and two M3 go into the plate above; two bosses carry the corner idlers (T-0338, ADR-0016 C7 item 8)
   reach_idler_*   three idlers, each two F623ZZ back to back on a 3 mm pin (bought: cad/bought/f623zz.py)
   reach_pin_*     their pins: the tip's pressed through the flat, the corners' into the root block's bosses
   reach_pulley    GT2 16T on the NEMA 11's shaft (bought: cad/bought/gt2_16t.py)
@@ -59,15 +60,17 @@ BOSS_R = S.BOSS_R                                    # 3.0 [assumed design value
 
 # --- what this file adds, all [assumed design value] unless tagged ---------------------------------------------------
 PLATE_TOP = -10.0      # mm the lift plate's top edge below b: Amendment 3 C2 asks "at most b - 2"; at -10 the root block
-                       # hooks over it with 9 mm of plastic under the inner corner idler, whose boss straddles the plate's
-                       # front face (y 210, review of T-0164). Level with the lift wheels' envelope top
-ROOT_Z0 = -30.0        # the root block's underside: 20 mm of bolting face on the plate's front face below the band
+                       # hooks over it with 9 mm of plastic; the inner corner idler's boss (to y 212.5) stands wholly on the
+                       # body in front of the plate since the seat went back to y 214.5 (T-0338)
+ROOT_Z0 = S.FLANGE_Z0  # b - 30: the body's underside; only the lip goes lower
 ROOT_TOP = -1.0        # the block's top under the idlers (they stand on 0.5 mm bosses over it, then the 0.5 spacer)
 ROOT_X = (-20.0, S.MOUNT_LAP[0])   # -20 to 28: the body below b, across x, past the outer corner idler's boss (x 26.88); its
                                    # side face at x 28 carries the reach motor mount's flange (ADR-0016 Amendment 3 C7, T-0248)
 ROOT_Y_FRONT = 196.0   # nothing of the root lower than b in front of y 196 (Amendment 3, C2)
 SADDLE_X = (-20.0, 20.0)   # the hook over the plate's top edge
-PLATE_Y = R.PLATE_Y    # (210, 216) the lift plate (retriever_envelope.py)
+PLATE_Y = R.PLATE_Y    # (214.5, 217.5) the lift plate as bought (retriever_envelope.py, from section_check.py)
+SADDLE_Y1 = S.LC_SADDLE_Y1 # 217.0: the hook ends 0.5 short of the plate's back
+LIP = S.LC_LIP         # (-27, 28, 210, -37.5): x0, x1, front y, underside of the lip down the plate's face, up to PLATE_TOP
 FLAT_SCREWS = [(-6.0, 186.0), (-6.0, 203.0), (12.5, 190.0)]   # 3 x M3 through the flat into the columns (Amendment 3, C2)
 M3_CLEAR, M3_PILOT = 3.4, 2.5   # mm
 # The reach motor mount's flange (P-029, parts/reach_motor_mount.py): 2 x M2.5 x 10 ISO 7046 along -x through it into this
@@ -77,11 +80,17 @@ FL_TIP_X = S.MOUNT_LAP[1] - FL_L                                    # 22.5: the 
 NUT_X = S.NUT_POCKET_X                                              # (22.8, 25.0): 3.0 mm of block to the face at x 28
 NUT_SLOT_W = S.M25_NUT_AF + 0.2                                     # 5.2: across flats and 0.1 a side [assumed]
 NUT_SLOT_TOP = FL_Z + S.M25_NUT_AF / math.sqrt(3) + 0.1             # the nut's upper corner, 0.1 over [assumed]
-PLATE_BOLTS = [(-12.0, -20.0), (20.0, -20.0)]   # (x, z) 2 x M3 through the block into the plate's front face
+PLATE_BOLTS = [(-S.LC_M3[0], S.LC_M3[1]), S.LC_M3]   # (+-10, b - 15.5): (x, z) 2 x M3 x 16 through the block into the plate, tapped M3
+PLATE_BOLT_L = 16.0               # mm F-004: its tip is flush with the plate's back (section_check.py "M3 x 16's tip")
 M3_HEAD_D, M3_HEAD_H = 5.5, 3.0   # mm ISO 4762 M3 socket head [assumed] standard sizes, not looked up
-BOLT_CBORE = (6.2, 3.5)           # mm counterbore for a plate bolt's head, from the block's front face (y 196): the head's face
-                                  # sits 0.5 mm behind it, so nothing stands forward of y 196, where the bins' backs (y 194) pass
-                                  # as the lift moves (T-0202). The bolt is 3.5 mm shorter than with the head on the face
+BOLT_CBORE = S.PLATE_BOLT_CB      # (6.2, 5.5) mm counterbore for an M3's head, from the block's front face (y 196), so nothing stands
+                                  # forward of y 196, where the bins' backs (y 194) pass as the lift moves (T-0202)
+LIP_BOLTS = [(-S.LC_M4[0], S.LC_M4[1]), S.LC_M4]     # (+-19.85, b - 32.75): 2 x M4 x 10 button heads through the plate's own holes, nuts behind it
+LIP_BORE = S.LC_M4_BORE           # 8.0: the heads' bore, 2.2 deep in the lip, and on forward as a groove in the body's underside so that
+                                  # the head can be brought in (it stands 1.05 mm above that underside, T-0338)
+AXLES = [(-S.KP_COL, S.LC_AXLE[0]), (S.KP_COL, S.LC_AXLE[0])]        # (+-19.85, b - 22.75): the upper wheels' axle heads, pocketed in the seat
+HEAD_POCKET = S.LC_HEAD           # (11.0, 2.0) diameter, depth
+KEY_WAY_D = S.LC_KEY              # 4.0: a 3 mm key's way in from the front to the tower-side one, half open in the body's side (x -20)
 TIP_PIN_L = 10.0       # mm tip idler's pin: from the idler's underside to 0.88 under the flat's top [assumed: size not looked up]
 CORNER_PIN_L = 16.0    # mm corner pins: 8 mm in the idler, 8 into the boss [assumed: size not looked up]
 PIN_D = f623zz.BORE    # 3.0
@@ -131,10 +140,16 @@ def carriage(cup_y):
     return Pos(0, cup_y, 0) * _upside_down(mgn7.carriage())
 
 
+def along_y(x, z, d, y0, y1):
+    """A cylinder of diameter d along y, from y0 to y1."""
+    return Pos(x, y0, z) * (Rot(-90, 0, 0) * Cylinder(d / 2, y1 - y0, align=_C))
+
+
 def root_block():
     c0, c1 = COL_L, COL_R
     blk = box(*ROOT_X, ROOT_Y_FRONT, PLATE_Y[0], ROOT_Z0, ROOT_TOP)                     # in front of the plate
-    blk += box(*SADDLE_X, PLATE_Y[0], PLATE_Y[1], PLATE_TOP, ROOT_TOP)                   # hooked over its top edge
+    blk += box(LIP[0], LIP[1], LIP[2], PLATE_Y[0], LIP[3], PLATE_TOP)                    # the lip down its face
+    blk += box(*SADDLE_X, PLATE_Y[0], SADDLE_Y1, PLATE_TOP, ROOT_TOP)                   # hooked over its top edge
     blk += box(c0[0], c0[1], ROOT_Y0, PLATE_Y[0], 0.0, UNDER_FLAT)                       # left column, b and above in front of 196
     blk += box(c1[0], c1[1], ROOT_Y0, c1[2], 0.0, UNDER_FLAT)                            # right column, ends at y 201
     blk += box(c0[0], c0[1], ROOT_Y_FRONT, PLATE_Y[0], ROOT_TOP, 0.0)                    # columns joined to the body behind 196
@@ -148,14 +163,26 @@ def root_block():
     for x, z in PLATE_BOLTS:
         blk -= Pos(x, (ROOT_Y_FRONT + PLATE_Y[0]) / 2, z) * (Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, PLATE_Y[0] - ROOT_Y_FRONT + 0.02))
         blk -= Pos(x, ROOT_Y_FRONT - 0.01, z) * (Rot(-90, 0, 0) * Cylinder(BOLT_CBORE[0] / 2, BOLT_CBORE[1] + 0.01, align=_C))
+    for x, z in LIP_BOLTS:                                                               # the M4s, their heads' bores and grooves
+        blk -= along_y(x, z, S.M4_CLEAR, LIP[2] - 0.01, PLATE_Y[0] + 0.01)
+        blk -= along_y(x, z, LIP_BORE, ROOT_Y_FRONT - 0.01, LIP[2] + S.M4_K)
+    for x, z in AXLES:                                                                   # the upper wheels' axle heads
+        blk -= along_y(x, z, HEAD_POCKET[0], PLATE_Y[0] - HEAD_POCKET[1], PLATE_Y[0] + 0.01)
+    blk -= along_y(*AXLES[0], KEY_WAY_D, ROOT_Y_FRONT - 0.01, PLATE_Y[0] - HEAD_POCKET[1] + 0.01)     # and the key's way to the eccentric one
     for y in FL_Y:                                                                       # the mount's flange screws and nuts
         blk -= Pos(ROOT_X[1] + 0.01, y, FL_Z) * (Rot(0, -90, 0) * Cylinder(S.M25_CLEAR / 2, ROOT_X[1] - FL_TIP_X + 1.0, align=_C))
         blk -= box(NUT_X[0], NUT_X[1], y - NUT_SLOT_W / 2, y + NUT_SLOT_W / 2, ROOT_Z0 - 0.01, NUT_SLOT_TOP)
     return blk
 
 
+def lip_head_way(x, z):
+    """An M4's button head where it seats in the lip, and all along its way in from the front."""
+    return along_y(x, z, S.M4_DK, ROOT_Y_FRONT - 20.0, LIP[2] + S.M4_K)
+
+
 def plate_bolt_heads():
-    """The two M3 heads on their counterbores' floors (block frame, z from b): what check() keeps out of the bins' plane."""
+    """The two M3 heads on their counterbores' floors (block frame, z from b): what check() keeps out of the bins' plane.
+    The two M4 heads stand 14 mm further back, sunk in the lip."""
     heads = None
     for x, z in PLATE_BOLTS:
         h = Pos(x, ROOT_Y_FRONT + BOLT_CBORE[1] - M3_HEAD_H, z) * (Rot(-90, 0, 0) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H, align=_C))
@@ -282,11 +309,13 @@ RIDES_HEAD = {"reach_carriage"}
 MESH = {("reach_belt", "reach_pulley")}
 
 
-PRINT_NOTE = ("Print standing on its underside (the face at b - 30), columns up, in PLA. Supports from the build plate are "
-              "needed under three faces no orientation avoids: the saddle hook (40 x 6 mm, 20 mm up; its underside bears on the "
-              "lift plate's top edge, so clean it flat), and the two columns' fronts with the Z home cradle (y 180 to 196, "
-              "30 mm up). The 2.4 mm slot tops in the cradle's ear bridge without them.")
-SUPPORTED = 3   # the faces PRINT_NOTE names: check() fails if the drawing gains or loses one
+PRINT_NOTE = ("Print standing on the lip's foot (the face at b - 37.5), columns up, in PLA, with a brim: that foot is only 4.5 mm "
+              "deep. Supports from the build plate are needed under the body (48 x 14 mm, 7.5 mm up, either side of the cap-side "
+              "groove) and under the two columns' fronts with the Z home cradle (y 180 to 196, 37.5 mm up). Clear the two "
+              "grooves in the body's underside: the M4 heads go in along them. The hook over the lift plate (2.5 mm deep, 27.5 mm "
+              "up), the bores and the 2.4 mm slot tops in the cradle's ear print without them; file the hook's underside flat, it "
+              "bears on the plate's top edge.")
+SUPPORTED = 4   # the faces PRINT_NOTE names (the groove parts the body's in two): check() fails if the drawing gains or loses one
 
 
 def overhangs(min_width=3.0):
@@ -302,7 +331,7 @@ def overhangs(min_width=3.0):
 
 
 def build():
-    """The root block as it prints: standing on its underside, columns up (PRINT_NOTE: supports under three faces)."""
+    """The root block as it prints: standing on the lip's foot, columns up (PRINT_NOTE: supports under four faces)."""
     blk = root_block()
     bb = blk.bounding_box()
     return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * blk
@@ -317,7 +346,7 @@ def check(eps=0.01):
     for name in ("beam band", "beam root clamp", "reach drive", "z home switch"):
         bx = R.BAND_PARTS[name]
         room = R.solid(bx) if room is None else room + R.solid(bx)
-    for name in ("beam root block", "reach pulley", "reach motor"):
+    for name in ("beam root block", "beam root block, hook", "beam root block, lip", "reach pulley", "reach motor"):
         room += R.solid(R.LIFT[name])
     for cup_y in fronts:
         drawn = in_place(0.0, b0, cup_y)
@@ -360,11 +389,33 @@ def check(eps=0.01):
     out["m2_head_below_rail_face_mm"] = round(mgn7.CBORE_H - M2_HEAD_H, 2)
     # 6. pins: the tip's ends inside the idler and the flat; the corner's 8 mm in its boss
     assert TIP_PIN_L <= UNDER_FLAT + FLAT_T - IDL_Z0 and TIP_PIN_L >= UNDER_FLAT + 0.5 - IDL_Z0, "the tip pin does not sit in the flat"
-    # 7. the plate: under the band by at least Amendment 3's 2 mm, and the inner corner idler's boss over it
+    # 7. the plate: under the band by at least Amendment 3's 2 mm, and the inner corner idler's boss on the body in front of it
     assert PLATE_TOP <= -2.0
     boss_y = (C_IN[1] - BOSS_R, C_IN[1] + BOSS_R)
-    out["inner_boss_straddles_plate_face_y"] = [round(v, 2) for v in boss_y]
-    out["plastic_under_inner_idler_over_plate_mm"] = round(ROOT_TOP - PLATE_TOP, 2)
+    assert boss_y[1] <= PLATE_Y[0], "the inner corner idler's boss stands over the plate's edge again: hold the hook's 9 mm under it"
+    out["inner_boss_y"] = [round(v, 2) for v in boss_y]
+    # 7b. the bought plate (T-0338, ADR-0016 C7 item 8): the block sits flat on it, every fixing meets a hole that is there, and
+    #     what stands proud of the plate's face finds room
+    plate = R.lift_plate()
+    blk0 = root_block()
+    assert B._common(blk0, plate) < eps, "the root block enters the lift plate"
+    seat = B._common(Pos(0, 0.05, 0) * blk0, plate) / 0.05
+    out["seat_on_plate_mm2"] = round(seat)
+    for x, z in PLATE_BOLTS:
+        way = along_y(x, z, 3.0, ROOT_Y_FRONT + BOLT_CBORE[1] - M3_HEAD_H, PLATE_Y[0])
+        assert B._common(way, blk0) < eps, f"the M3 at x {x:g} does not pass the block"
+        assert ROOT_Y_FRONT + BOLT_CBORE[1] + PLATE_BOLT_L <= PLATE_Y[1] + 0.2, "the M3 x 16 stands out behind the plate"
+    for x, z in LIP_BOLTS:
+        way = along_y(x, z, 4.0, LIP[2], PLATE_Y[1] + 5.0)
+        assert B._common(way, blk0) < eps and B._common(way, plate) < eps, f"the M4 at x {x:g} does not pass the lip and the plate's own hole"
+        head = lip_head_way(x, z)
+        assert B._common(head, blk0) < eps, f"the M4's head at x {x:g} cannot be brought to its bore"
+        assert B._common(Pos(0, 0.05, 0) * head, blk0) > eps, f"the M4's head at x {x:g} has no seat"
+    for x, z in AXLES:
+        head = along_y(x, z, HEAD_POCKET[0] - 1.0, PLATE_Y[0] - S.LOW_HEAD_K, PLATE_Y[0])   # 10 mm [assumed]: no page read gives the low head's diameter
+        assert B._common(head, blk0) < eps, f"the wheel's axle head at x {x:g} meets the block"
+    key = along_y(*AXLES[0], 3.0 / math.cos(math.pi / 6), ROOT_Y_FRONT - 40.0, PLATE_Y[0] - S.LOW_HEAD_K)
+    assert B._common(key, blk0) < eps, "a 3 mm key does not reach the tower-side upper axle"
     # 8. the shaft's top is in the pulley's bore, under its upper flange's top
     pz1 = BELT_Z[1] + gt2_16t.FLANGE_T
     assert SHAFT_TOP <= pz1 + 1e-6 and SHAFT_TOP >= BELT_Z[1], "the shaft does not carry the pulley's teeth"

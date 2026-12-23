@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0134 (review): stale conflict text and the track motor's links are T-0218; (proposed) draw the cable chains as rolling loops
-- from T-0138: (proposed, with sim) `collide.json` carries `envelopes` and `bought_obstacles` counts so OP-6 reads the run (T-0215 needs it; T-0135 is in the same file) → see `lanes/qa/findings/T-0138.md`
 - from T-0138: `board.yml` and the demo's workflows are dispatched by `order point`: keep `workflow_dispatch:`
 - from T-0135 (review): a moving bought part can drop out of the sweep with no test failing, the lift motor's conflict is hidden under the bracket's, and `collide.json` lacks the counts OP-6 needs: T-0222; `not_machine_parts` still names `retriever_envelope`: T-0218 (amended); the T8 nut against the tower is T-0151's (amended); (proposed) sweep the wire and tube runs once elec places them (T-0179, T-0194) → see `lanes/demo/findings/T-0135.md`
 - from T-0215: OP-6 reads `drawn_retriever`, `bought_obstacles`, `interferences` and `accepted` from `collide.json` (T-0222) → see `lanes/qa/findings/T-0215.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0327: pictures to render are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.10`, `A-12.1`, `A-12.2`, `A-12.4`, `A-12.5`, `A-12.7`, `A-12.10` → see `lanes/docs/findings/T-0327.md`
 - from T-0332: `grow.json` moves `strut1` and `strut2`; → see `lanes/cad/findings/T-0332.md`
 - from T-0337: `demo/components.json` loses the F-013 exclusion and gains five (F-024 to F-027, S-082), because its check asks for one per register row → see `lanes/bom/findings/T-0337.md`
+- from T-0162: `S-2.4.png` is a new picture to render; → see `lanes/docs/findings/T-0162.md`
+- from T-0338: the lift plate is 65.5 × 3 mm at its real place, its wheels at x ±19.85 and centred on the mast's depth. → see `lanes/cad/findings/T-0338.md`
