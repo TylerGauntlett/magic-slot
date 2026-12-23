@@ -1,0 +1,42 @@
+---
+id: T-0365
+title: Draw the lift nut's arm on the root block and print the block cap side down
+lane: cad
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0357]
+needs: none
+outputs: [cad/parts/beam_root.py, cad/parts/retriever_envelope.py, cad/assembly.py, cad/, demo/, lanes/mech/section_check.py, lanes/cad/findings/T-0365.md]
+claimed_by:
+---
+
+## Goal
+
+The part that carries the lift nut is drawn as ADR-0016 C8 "The arm" settles it: arm, neck and root are one print with the root block, printed on the
+cap side. The envelope's box that nothing holds goes. **Nobody prints P-028 before this is done.**
+
+## Context
+
+- ADR-0016 Amendment 3 C8 "The arm" and C7 item 8; `lanes/mech/findings/T-0357.md` (Evidence, Impacts: cad, demo, qa, bom)
+- `lanes/mech/section_check.py` block "T-0357", names `NA_*` and `NA_BLOCK`; `cad/parts/beam_root.py`; `"lift nut arm"` in `cad/parts/retriever_envelope.py` and
+  `cad/assembly.py`; `cad/bought/t8_nut.py` (T-0322)
+- `test_the_root_block_only_touches_the_lift_plate` and `BY_DESIGN` in `cad/tests/test_reach.py` name the arm as a piece of its own
+
+## Acceptance criteria
+
+- [ ] `beam_root.py` has the arm, neck, root and gusset with the M4's groove, the axle head's pocket and the 4 mm key way cut through the root, the nut's hole and
+      its four counterbored holes at 45 degrees, every figure from C8. The part stays under 250 mm and is one solid.
+- [ ] It is printed cap side down: `PRINT_NOTE`, `SUPPORTED` and the `beam_root` row of `lanes/qa/supports.md` say so, with the supports measured again on the
+      drawn part (T-0357's 342 mm² and 5.2 cm³ come from a trial solid that is not in the repo).
+- [ ] The separate `lift_nut_arm` piece is gone from the envelopes, `assembly.py`, `demo/` and the guide's parts table; the nut sits in a real hole in the blueprint.
+- [ ] `section_check.py` reads the drawing's figures, or a test compares them; the reach tests still hold the block 2 mm from the cart's pieces and from the bins' backs.
+- [ ] `cad`, `cad-positions`, `collide`, `demo`, `bom` and `release checks` are green, with nothing newly accepted in the sweep.
+- [ ] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- The guide's steps (T-0292); the nut's caliper check (T-0239).
+
+Created by R-20261223-1141-reviewer (2026-12-23) from review of T-0357 (#445).
