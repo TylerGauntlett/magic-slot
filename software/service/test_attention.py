@@ -12,6 +12,7 @@ import pytest
 import api
 import attention
 import catalog_file
+import motion
 import params as P
 import wall
 from test_jobs import JSON, Held, ask, ended, job, ready, refused, start, waiting
@@ -337,6 +338,134 @@ def test_a_column_taken_off_is_asked_about_and_the_catalog_follows(running):
     s = r.status()
     assert listed(r) == [] and s["counts"]["missing"] == 1 and s["counts"]["stored"] == 2
     agrees(r)
+
+
+def widened(r, columns):
+    """A wall of so many columns, all checked, with two cards in the last and one in every other that can come off."""
+    while (n := r.status()["wall"]["columns"]) < columns:
+        on_between_jobs(r, r.hw.motion.add_column)
+        r.until(lambda s: s["wall"]["columns"] == n + 1 and s["wall"]["column_states"][n]["state"] == "ready" and s["job"] is None)
+    assert n == columns
+    r.do(lambda m: [m.intake(wall.column_pockets(c)[0]) for c in [*range(2, columns), columns - 1]])
+    agrees(r)
+
+
+def take_off(r, item, column):
+    """A person follows the item: cap off, this column off, cap on."""
+    r.hw.motion.open_cover()
+    r.until(lambda s: "opened_at" in s["covers"])
+    with Paused(r):
+        r.hw.motion.remove_column(column)
+    assert all(i["id"] != item["id"] for i in r.until(lambda s: s["wall"]["counted"]) and listed(r))
+
+
+def emptied(r, column):
+    """"Empty a column" up to where the machine waits: parked, the column bare, its item the only one."""
+    job_id = start(r, kind="empty_column", column=column)
+    waiting(r, job_id)
+    item = one(r, "take_column_off")
+    assert item["choices"] == [] and item["job_id"] == job_id
+    assert item["detail"] == {"column": column, "steps": ["cap", "lid", "frame", "bins", "base", "cap"]}
+    assert answer(r, item, "gone", want=400) == "invalid"
+    assert r.hw.motion.x_mm == 0.0 and r.do(lambda m: m._cards(wall.column_pockets(column)[0])) == []
+    assert r.status()["state"] == "waiting_for_person"
+    return job_id, item
+
+
+@pytest.mark.parametrize("columns, column", [(3, 2), (4, 3), (4, 2)])
+def test_an_emptied_column_comes_off_in_one_job_and_one_answer(running, columns, column):
+    """T-0361: no second job, and one answer, also from four columns and for a middle one: the emptied column says which it was."""
+    r = ready(running)
+    widened(r, columns)
+    stored = r.status()["counts"]["stored"]
+    job_id, item = emptied(r, column)
+    never = []                                                    # while the job finds out which one went, nobody is asked
+    r.do(lambda m: setattr(m, "checkpoint", spied(m, never)))
+    take_off(r, item, column)
+    got = ended(r, job_id)
+    assert (got["state"], got["message"]) == ("finished", f"The column is off. The wall has {columns - 1} columns now."), got
+    assert not any(kind == "column_missing" and ask for kind, ask in never) and bool(never) == (columns == 4)
+    left = one(r, "column_missing")
+    assert left["choices"] == ["put_back", "gone"] and left["detail"] == {"absent": [columns - 1], "cards": 0, "ask_which": []}
+    closes(r, left, "gone")
+    s = r.status()
+    assert listed(r) == [] and s["wall"]["columns"] == columns - 1 and s["pockets"]["suspect"] == 0
+    assert s["counts"]["missing"] == 0 and s["counts"]["stored"] == stored and s["last_job"]["job_id"] == job_id
+    agrees(r)
+
+
+def spied(m, seen):
+    """`Machine.checkpoint`, noting what a person would be asked between two touches."""
+    real = m.checkpoint
+
+    def checkpoint(done, total):
+        seen.extend((i["kind"], i["detail"].get("ask_which")) for i in attention.items(m, m.db))
+        real(done, total)
+    return checkpoint
+
+
+@pytest.mark.parametrize("emptied_one, taken, asks", [(3, 2, True), (2, 3, False)])
+def test_the_wrong_column_taken_off_is_noticed_and_no_card_is_lost(running, emptied_one, taken, asks):
+    """The cards of the column that went stay "not connected": the touches show that the wall is not as it was asked for."""
+    r = ready(running)
+    widened(r, 4)
+    job_id, item = emptied(r, emptied_one)
+    went = r.do(lambda m: len(m._cards(wall.column_pockets(taken)[0])))
+    assert went
+    take_off(r, item, taken)
+    got = ended(r, job_id)
+    assert got["state"] == "finished" and ("which one you took" if asks else f"{went} cards went with it") in got["message"], got
+    item = listed(r)[0]
+    assert item["kind"] == "column_missing" and item["detail"]["ask_which"] == ([2, 3] if asks else [])
+    if asks:
+        answer(r, item, "taken", column=taken)
+        r.until(lambda s: s["job"] is None and s["last_job"]["kind"] == "check_columns" and s["pockets"]["suspect"] == 0)
+    s = r.status()
+    assert s["wall"]["not_connected"] == went and s["counts"]["missing"] == 0 and listed(r)[0]["detail"]["cards"] == went
+
+
+def test_an_emptied_column_left_on_is_counted_and_said(running):
+    r = ready(running)
+    widened(r, 3)
+    job_id, _ = emptied(r, 2)
+    r.hw.motion.open_cover()
+    r.until(lambda s: "opened_at" in s["covers"])
+    r.hw.motion.close_cover()
+    got = ended(r, job_id)
+    assert got["state"] == "finished" and got["message"] == "The wall has 3 columns: none was taken off. Column 3 is empty."
+    assert listed(r) == [] and r.status()["wall"]["columns"] == 3
+    job_id, item = emptied(r, 2)                                  # empty already: it parks at once
+    r.hw.motion.open_cover()
+    r.until(lambda s: "opened_at" in s["covers"])
+    ask(r, "POST", f"/jobs/{job_id}/cancel", want=202, headers={})          # given up with the cap off: the loop closing counts
+    assert ended(r, job_id)["state"] == "cancelled" and listed(r) == []
+    r.hw.motion.close_cover()
+    s = r.until(lambda s: s["wall"]["counted"] and s["state"] == "idle")
+    assert s["wall"]["columns"] == 3 and listed(r) == []
+
+
+def test_a_move_refused_while_the_job_finds_out_which_column_went_is_made_again(running):
+    """A check cut short proves nothing: the emptied middle column is not taken for the one that went until every touch was made."""
+    r = ready(running)
+    widened(r, 4)
+    job_id, item = emptied(r, 2)
+    refused_once = []
+    r.do(lambda m: setattr(m, "_probe", refusing(m, refused_once)))
+    take_off(r, item, 2)
+    assert ended(r, job_id)["state"] == "finished" and refused_once
+    assert one(r, "column_missing")["choices"] == ["put_back", "gone"]
+    agrees(r)
+
+
+def refusing(m, once):
+    real = m._probe
+
+    def probe(pocket):
+        if not once:
+            once.append(pocket)
+            raise motion.MotionError("Probe triggered prior to movement")
+        return real(pocket)
+    return probe
 
 
 # ---- a person marks a pocket ----------------------------------------------------------------------------------------------------------

@@ -2515,7 +2515,12 @@ def test_a_column_emptied_by_the_service_comes_off_with_nothing_in_it():
     m.intake(far), m.intake(far), m.intake(near)
     assert m.empty_column(2) == 3 and catalog.diff(twin, m.db) == {}
     assert all(not m._count(p) for p in wall.column_pockets(2))
-    _, notice = change_wall(twin, m, twin.remove_column)
+    assert twin.x_mm > 0.0                                        # where the last card went: the cart may reach into the column beside it
+    m.take_column_off(2)
+    assert twin.x_mm == 0.0 and m.parked and m.taking_off == 2 and m.state == "IDLE"
+    m.cover_opened()
+    twin.remove_column()
+    notice = m.cover_closed()
     assert notice["absent"] == [2] and m.wall_status()["not_connected"] == 0
     twin2, m2, w2, _ = by_column(3, ["a"])
     m2.intake(w2.pocket_id(8, 0, 1))

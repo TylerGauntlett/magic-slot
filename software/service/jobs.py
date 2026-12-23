@@ -267,14 +267,14 @@ def _uncalibrated(m: Machine) -> list[int]:
 
 
 def _check_columns(m: Machine, job_id: str, request: dict):
-    stalled = _tries()
+    before, stalled = m.checks_ended, _tries()
     next(stalled)
     while True:
         try:
             got = _a_calibration(m, lambda: m.check_columns(job_id))
             if isinstance(got, End):
                 return got
-            if m.state == "IDLE" and not _uncalibrated(m):
+            if m.state == "IDLE" and m.checks_ended > before and not _uncalibrated(m):      # not one that a refusal cut short
                 return End("finished")
         except Stop as stop:
             if stop.kind == "cancelled":
@@ -284,14 +284,18 @@ def _check_columns(m: Machine, job_id: str, request: dict):
         yield
 
 
-def _add_column(m: Machine, job_id: str, request: dict):
-    before = len([s for s in wall.states(m.db).values() if s in ("ready", "uncalibrated")])
+def _on_the_wall(m: Machine) -> int:
+    return len([s for s in wall.states(m.db).values() if s in ("ready", "uncalibrated")])
+
+
+def _wall_changes(m: Machine, job_id: str, request: dict, park):
+    """`park()`, wait while a person changes the wall, then the count and the check of what is new. `End` if that failed."""
     m.calibration_error = None                                   # the new column's check is the one to report
     parked, stalled = False, _tries()
     next(stalled)
     while not parked:
         with contextlib.suppress(Stop):                          # a cover opened just now: the next try is after it closed
-            m.add_column(job_id)
+            park()
         parked = m.parked
         if not parked and m.state == "IDLE" and stalled.send(False):
             return End("failed", "unavailable", "The machine could not move into its tower to make room.")
@@ -306,8 +310,14 @@ def _add_column(m: Machine, job_id: str, request: dict):
         end = yield from _check_columns(m, job_id, request)
         if end.state != "finished":
             return end
-    after = len([s for s in wall.states(m.db).values() if s in ("ready", "uncalibrated")])
-    return End("finished", None, None if after > before else f"The wall has {after} columns: none was added.")
+    return None
+
+
+def _add_column(m: Machine, job_id: str, request: dict):
+    before = _on_the_wall(m)
+    failed = yield from _wall_changes(m, job_id, request, lambda: m.add_column(job_id))
+    after = _on_the_wall(m)
+    return failed or End("finished", None, None if after > before else f"The wall has {after} columns: none was added.")
 
 
 def _empty_column(m: Machine, job_id: str, request: dict):
@@ -316,7 +326,7 @@ def _empty_column(m: Machine, job_id: str, request: dict):
     while True:
         try:
             if not m.empty_one(column, job_id):
-                return End("finished", None, f"Column {column + 1} is empty and can come off.")
+                break
             stalled.send(True)
         except ValueError:                                       # not `ready` any more: the wall changed during the job
             return End("failed", "column", m.wall_error)
@@ -329,6 +339,28 @@ def _empty_column(m: Machine, job_id: str, request: dict):
                     return End("failed", "unavailable", "A pocket of the column is not what the catalog says, so its cards "
                                                         "were left where they are. Check that pocket, then start again.")
         yield
+    before, apart = _on_the_wall(m), wall.capacity(m.db)["not_connected"]
+    failed = yield from _wall_changes(m, job_id, request, lambda: m.take_column_off(column, job_id))
+    if failed:
+        return failed
+    # From four columns the count cannot tell which one went, and every pocket that may have moved is in doubt. The emptied column
+    # tells: the wall is touched as if the last one had gone, and if that is not what stands there, as if the emptied one had.
+    if wall.ask_which(m.db):
+        end = yield from _check_columns(m, job_id, request)
+        candidates = wall.ask_which(m.db)
+        if end.state == "finished" and candidates and column != candidates[-1]:
+            m.column_answer("taken", column, job_id, check=False)
+            end = yield from _check_columns(m, job_id, request)
+        if end.state != "finished":
+            return end
+    after, left = _on_the_wall(m), wall.capacity(m.db)["not_connected"] - apart
+    if after >= before:
+        return End("finished", None, f"The wall has {after} columns: none was taken off. Column {column + 1} is empty.")
+    if wall.ask_which(m.db):
+        return End("finished", None, f"The wall has {after} columns, but it was not column {column + 1} that came off. Say "
+                                     "which one you took, under Needs attention.")
+    return End("finished", None, f"A column is off, and {left} cards went with it: it was not the empty one. Put it back at the "
+                                 "right-hand end." if left > 0 else f"The column is off. The wall has {after} columns now.")
 
 
 def _moves(db, job_id: str) -> int:
@@ -570,8 +602,8 @@ class Jobs:
     def _end(self, end: End) -> None:
         m, run = self.machine, self._run
         run.close()                                              # leaves `Machine.job()`
-        self._run = None
-        if end.state == "cancelled" and m.parked:                # "Add a column" given up: the wall is as it was, or the
+        self._run, m.taking_off = None, None
+        if end.state == "cancelled" and m.parked:                # a change of the wall given up: the wall is as it was, or the
             m.parked = False                                     # loop closing counts it
             if m.state == "IDLE" and m.covers()["closed"]:
                 with contextlib.suppress(Stop):
