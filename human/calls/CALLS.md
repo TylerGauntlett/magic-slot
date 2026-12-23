@@ -1674,3 +1674,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1650** | Names the machine answers to (T-0352) | Its host name with the usual home endings, any number, and names you add | Any name, which lets a web page you visit start the machine | An option, `--name` |
 | **C-1651** | Reading is protected like starting (T-0352) | Another page cannot read the catalog either | Only starting and stopping are protected | One condition |
 | **C-1652** | Tries before a job gives up (T-0352) | Three that moved nothing | More, or for ever | One number |
+| **C-1653** | The mast's M5 now stands on a washer (T-0319) | Counterbores 1 mm deeper, the same M5 × 20 | Order M5 × 22 | One constant and a reprint |
+| **C-1654** | Reach motor 1.75 mm from the cart plate's corner (T-0319) | Accept it, as C7 item 8 accepted the shelf's | Move the reach motor 0.25 mm out, with its mount and belt | Reprint the mount; new belt line |
+| **C-1655** | The five heads on the cart plate (T-0319) | In the swept model, not drawn on the demo page, like the retriever's other screws | Draw them as parts | One manifest entry and its label |
+| **C-1656** | Fixing the demo's stale cart entries here (T-0319) | Changed `demo/components.json` in this pull request | Leave them to a demo task | None |
