@@ -3,7 +3,7 @@ id: T-0327
 title: Write when the three back-cover reeds and their wires go into the top rail
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0308]
