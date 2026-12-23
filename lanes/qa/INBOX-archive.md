@@ -123,3 +123,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0185: TH-R1a and TH-R1b's CI marks are met on the full index: `thresholds.md` section 6 can cite run 48576770395 (1,500 photos, 0 confident and wrong, 52.4 % to review) → see `lanes/vision/findings/T-0185.md`
 - from T-0208: B-001 gained steps 7c, 7d and rows A9 to A11 with no `TH-` number; A3's 5 mm becomes 1.45 mm (T-0239) → see `lanes/vision/findings/T-0208.md`
 - from T-0233: the three- and four-column restart streams replay through Klipper now: 93 of 93 → see `lanes/app/findings/T-0233.md`
+- from T-0193: TH-R2b's review-queue load is a first-intake figure only; cards leave the queue as they are re-read → see `lanes/app/findings/T-0193.md`

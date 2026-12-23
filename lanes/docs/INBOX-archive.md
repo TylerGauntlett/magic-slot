@@ -67,3 +67,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0108: text for SETUP chapter 6 on the card data (T-0207) → see `lanes/vision/findings/T-0108.md`
 - from T-0143: no second microSD card; flash the board with the Pi's card first (T-0207)
 - from T-0114: a new `[assumed]` under `release/` now fails CI; lower the baseline when you remove one → see `lanes/qa/findings/T-0114.md`
+- (proposed) rewrite chapters 1, 2, 6, 7, 11 after T-0188 and T-0192; chapter 11's magnet sub-steps; chapter 5 after mech
