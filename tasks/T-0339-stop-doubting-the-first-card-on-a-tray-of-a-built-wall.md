@@ -3,7 +3,7 @@ id: T-0339
 title: Stop doubting the first card set down on a tray, or taken off one, of a wall built off its drawing
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0323]
