@@ -3,13 +3,13 @@ id: T-0367
 title: Refuse a reach past its limit in the twin as the firmware does, so gate G2's first criterion has no Klipper-only case
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/twin.py, simulation/klipper/test_macros.py, lanes/sim/findings/T-0367.md]
-claimed_by:
+claimed_by: R-20261223-1804-worker-T-0367
 ---
 
 ## Goal
