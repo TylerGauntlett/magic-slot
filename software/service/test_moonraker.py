@@ -11,9 +11,12 @@ import time
 
 import pytest
 
+import api
+import catalog_file
 import hardware
 import motion
 import moonraker
+import serve
 from pickplace import Machine
 from twin import KlipperError, MotionError, Twin
 
@@ -285,6 +288,76 @@ def test_the_machine_starts_on_the_drawn_wall_and_waits_for_a_firmware_that_star
     assert (machine.state, machine.wall_travel, len(pauses)) == ("IDLE", 654.0, 3)
     assert [p["script"] for m, p in stand.asked if m == "printer.gcode.script"] == ["HOME", "MEASURE_WALL"]
     link.close()
+
+
+class Rig:
+    """`serve.Service` on the client, with Moonraker's socket to come: what a Pi has when it is switched on (T-0354)."""
+
+    def __init__(self, tmp_path):
+        self.path, self.homed = tmp_path / "late.sock", ""
+        wires = type("Wires", (), {"vacuum_ok": staticmethod(lambda: False), "tray_seated": staticmethod(lambda pocket: True)})
+        self.link = moonraker.MoonrakerMotion(self.path, hardware.drawn_wall(), wires)
+        self.service = serve.Service(hardware.Hardware(self.link, None, dict), tmp_path / "data")
+        self.thread, self.machine = self.service.machine_thread, self.service.machine_thread.machine
+
+    def reply(self, method, params):
+        if method == "printer.info":
+            return {"state": "ready", "state_message": ""}
+        if method == "printer.objects.query":
+            return status(**{"toolhead": {"homed_axes": self.homed}, "save_variables": {"variables": {}},
+                             "gcode_macro _CC": {"wall_columns": 3, "wall_travel": 654.0}, "gcode_button cover_loop": {"state": "RELEASED"}})
+        if params.get("script") == "HOME":
+            self.homed = "xyz"
+        return "ok"
+
+    def status(self):
+        with catalog_file.reading(self.service.catalog_path) as db:
+            return api.status(self.machine, self.service.data, db)
+
+
+@pytest.fixture
+def rig(tmp_path, monkeypatch):
+    monkeypatch.setattr(serve, "FIRMWARE_POLL_S", 0.05)
+    rigs = []
+
+    def make():
+        rigs.append(Rig(tmp_path))
+        return rigs[-1]
+    yield make
+    for r in rigs:
+        r.service.close()
+        r.link.close()
+
+
+def test_a_service_started_before_moonraker_waits_for_it_and_then_homes(rig):
+    r = rig()
+    time.sleep(0.5)                                              # ten tries at a socket that is not there
+    assert not r.thread.started_up.is_set() and r.machine.fault is None
+    assert r.status()["state"] == "starting" and "fault_cause" not in r.status()
+    s = Stand(r.path, r.reply)
+    try:
+        assert r.thread.started_up.wait(20)
+        assert (r.machine.state, r.machine.wall_travel) == ("IDLE", 654.0), r.machine.fault
+        assert [p["script"] for m, p in s.asked if m == "printer.gcode.script"][:2] == ["HOME", "MEASURE_WALL"]
+    finally:
+        s.close()
+
+
+def test_a_moonraker_that_never_answers_is_link_lost_after_the_stated_time(rig, monkeypatch):
+    monkeypatch.setattr(serve, "FIRMWARE_WAIT_S", 0.5)
+    begun = time.monotonic()
+    r = rig()
+    assert r.thread.started_up.wait(20) and time.monotonic() - begun >= 0.5
+    assert (r.machine.state, r.machine.fault) == ("FAULT", "link_lost")
+    assert r.status()["fault_cause"] == "link_lost"
+
+
+def test_a_stop_of_the_service_while_it_waits_ends_at_once_and_sends_nothing(rig):
+    r = rig()
+    begun = time.monotonic()
+    r.service.close()
+    assert time.monotonic() - begun < 2 and not r.thread.is_alive() and r.thread.error is None
+    assert r.machine.fault is None
 
 
 def test_the_drawn_wall_is_the_twin_s():

@@ -96,3 +96,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0191: `release/guide/ASSEMBLY.md:15` says 50 / 818 (T-0257, amended); from T-0232: the wiring chapter can name S-077 and S-080 → see `lanes/cad/findings/T-0191.md`
 - from T-0273 (review): the release hole is mid-height, not low; S-023 is cut by hand; the guides have no home for print settings and two bases need supports → T-0257 (amended), T-0278 (qa)
 - from T-0236: the print guide can name S-081 for the grey parts → see `lanes/bom/findings/T-0236.md`
+- from T-0237: the setup guide needs a "calibrate the camera" step once app has it (proposed, after app's task) → see `lanes/vision/findings/T-0237.md`
