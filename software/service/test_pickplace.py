@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+import calibration
 import catalog
 import motion
 import params as P
@@ -2873,6 +2874,187 @@ def test_a_shutdown_or_stop_now_in_a_columns_calibration_ends_in_fault_and_fault
     assert asked == [want, want] and wall.states(m.db)[2] == "ready" and m.state == "IDLE" and m.unusable == set()
 
 
+# ---- the firmware's saved calibration against the record (ICD-03 section 6 "Restore", ICD-05 3.11; T-0323) ----------
+
+def lose_the_file(twin):
+    """The firmware's variables file is gone and Klipper has started again: every offset and level reads as the drawing's."""
+    twin.firmware_restart()
+    twin.offsets.clear()
+    twin.level_dz.clear()
+
+
+def calibrated_wall(cards=(), columns=3, seed=1):
+    twin, m, w, feed = by_column(columns, cards, noise=0.030, build=BUILT, seed=seed)
+    m.calibrate_wall()
+    assert worst(twin) <= WORST_MM and any(twin.level_dz.values()), m.calibration_error
+    return twin, m, w, feed
+
+
+def aims(twin):
+    """Ground truth: how far off the pocket's real centre the head is sent, at each `GOTO_POCKET` from now."""
+    out, real = [], twin.goto_pocket
+    def go(pocket):
+        out.append(CAL.errors(twin)[pocket])
+        return real(pocket)
+    twin.goto_pocket = go
+    return out
+
+
+@pytest.mark.parametrize("how", ("service_start", "silent_restart", "shutdown"))
+def test_a_lost_variables_file_is_sent_again_from_the_record_before_anything_moves_over_a_pocket(how):
+    """Finding T-0293: nothing was sent again, so the head went to every pocket's drawn centre, unnoticed."""
+    twin, m, w, feed = calibrated_wall(["a", "b"])
+    offsets, levels = dict(twin.offsets), dict(twin.level_dz)
+    far = 27                                                      # the last column; the starter's pockets are in the walk too
+    m.intake(far)
+    if how == "shutdown":
+        twin.emergency_stop()
+    lose_the_file(twin)
+    assert worst(twin) > 1.0                                      # what the next pick would have met
+    off = aims(twin)
+    if how == "service_start":
+        m = Machine(twin, db=m.db)
+        assert m.state == "IDLE" and twin.offsets == offsets      # at start-up, before any job is asked for
+    m.transfer(far, B)
+    m.intake(A)
+    assert twin.offsets == offsets and twin.level_dz == levels
+    assert off and max(off) <= WORST_MM and catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert set(m.calibration_resent["pockets"]) == set(offsets) and m.calibration_resent["levels"] == [0, 1]
+
+
+def test_a_restart_in_the_middle_of_a_check_sends_the_calibration_again_before_a_starter_pocket():
+    """A pocket of the starter needs no count, so a check that goes on after a silent restart would not come through
+    `MEASURE_WALL`: `_to_pocket` compares there too."""
+    twin, m, w, feed = calibrated_wall()
+    lose_the_file(twin)
+    off = aims(twin)
+    m._probe(A)
+    assert len(off) == 1 and off[0] <= WORST_MM and worst(twin) <= WORST_MM and not m.wall_known
+
+
+def test_the_calibration_is_sent_again_only_where_the_firmware_differs():
+    """An older file put back: one pocket and one level differ, one pocket is missing; those three are sent and no more."""
+    twin, m, w, feed = calibrated_wall()
+    offsets, levels = dict(twin.offsets), dict(twin.level_dz)
+    log = sent_with(twin, ("set_pocket_offset", "set_level_offset", "home", "measure_wall"))
+    m = Machine(twin, db=m.db)
+    assert log == [("home", None), ("measure_wall", None)] and m.calibration_resent is None     # nothing lost, nothing sent
+    twin.firmware_restart()
+    twin.offsets[A] = (offsets[A][0], offsets[A][1] + 0.01)
+    del twin.offsets[B]
+    twin.level_dz[1] = levels[1] - 0.01
+    log.clear()
+    m = Machine(twin, db=m.db)
+    assert log == [("home", None), ("set_level_offset", 1), ("set_pocket_offset", A), ("set_pocket_offset", B),
+                   ("measure_wall", None)]
+    assert twin.offsets == offsets and twin.level_dz == levels
+
+
+def test_an_absent_columns_pockets_are_not_sent_again():
+    """The firmware refuses their ids once it has counted, and a column put back is calibrated before it is used."""
+    twin, m, w, feed = calibrated_wall()
+    change_wall(twin, m, twin.remove_column)
+    assert wall.states(m.db)[2] == "absent"
+    lose_the_file(twin)
+    m = Machine(twin, db=m.db)
+    assert m.state == "IDLE" and not set(wall.column_pockets(2)) & set(twin.offsets) and worst(twin) <= WORST_MM
+    m.count_wall()
+    assert m.state == "IDLE"                                      # counted already: still nothing refused
+
+
+def test_a_lost_record_is_filled_from_the_firmware_and_a_part_run_lowers_no_level():
+    """The catalog is lost and the variables file kept: nothing is overwritten with the drawing's. The firmware's values
+    go into the record, so a part run whose own tops ask for less cannot lower a level it had no row for."""
+    twin, m, w, feed = calibrated_wall(["a"])
+    offsets, levels = dict(twin.offsets), dict(twin.level_dz)
+    off = aims(twin)
+    m = Machine(twin)                                             # a new, empty catalog
+    rec = m.calibration_record()
+    assert twin.offsets == offsets == rec["offsets"] and twin.level_dz == levels == rec["level_dz"]
+    assert rec["tops"] == {} and rec["r_eff"] is None and m.calibration_resent is None
+    m.intake(A)
+    assert off and max(off) <= WORST_MM
+    twin.pockets[A].stack.clear()
+    twin.set_level_offset(1, P.LEVEL_DZ_MAX_MM)                   # higher than any bin of the level asks for
+    m = Machine(twin)
+    m.calibrate_wall(pockets=[q for q in wall.column_pockets(1) if wall.level_of(q) == 1])
+    assert m.trace[-1] == ("WALL", "calibrated", "IDLE"), m.calibration_error
+    assert twin.level_dz[1] == P.LEVEL_DZ_MAX_MM == m.calibration_record()["level_dz"][1]
+
+
+def test_a_full_run_sends_every_level_so_none_is_left_at_0_after_a_loss():
+    """T-0293 counted 37 of 200 levels left at 0 after a full run: only a changed `dz` was sent. The job alone is run here,
+    with the record as its prior and no re-send before it, so it is the job that must send them."""
+    for seed in range(4):
+        twin, m, w, feed = calibrated_wall(columns=2, seed=seed)
+        prior = m.calibration_record()
+        lose_the_file(twin)
+        twin.home(), twin.measure_wall()
+        rec = calibration.run(m.twin, None, prior)
+        assert set(twin.level_dz) == {0, 1} and twin.level_dz == rec.level_dz, seed
+        for level, dz in twin.level_dz.items():
+            assert abs(dz - prior["level_dz"][level]) <= 0.2, seed
+
+
+def no_answer():
+    def silent(*args):
+        raise TimeoutError("30 s")
+    return silent
+
+
+def test_a_value_the_firmware_will_not_take_back_stops_the_machine_with_a_plain_message():
+    """Going on would mean the drawn centre. No answer to the command is `link_lost`, as for any command."""
+    for error, cause in ("E_BAD_PARAMETER", "wall_count"), (None, "link_lost"):
+        twin, m, w, feed = calibrated_wall(columns=2)
+        lose_the_file(twin)
+        if error:
+            fail_at(twin, "set_pocket_offset", 3, error)
+        else:
+            real, twin.set_pocket_offset = twin.set_pocket_offset, no_answer()
+        off = aims(twin)
+        m = Machine(twin, db=m.db)
+        assert (m.state, m.fault, off) == ("FAULT", cause, [])
+        assert cause != "wall_count" or "would not take back the place of pocket" in m.wall_error
+        if not error:
+            twin.set_pocket_offset = real
+        m.fault_cleared()                                         # what is still missing is sent on the next try
+        assert m.state == "IDLE" and worst(twin) <= WORST_MM
+
+
+def test_a_silent_restart_before_the_cameras_calibration_puts_the_stations_offset_back(cards_on_camera, tmp_path):
+    """"Calibrate the camera" goes to the station before its first cycle, so it reads the count itself (T-0323)."""
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3, 4])
+    twin.set_pocket_offset(7, 0.4, -0.3)
+    m = with_camera(cards_on_camera, tmp_path, None, db=m.db, twin=twin)[1]           # taken into the record
+    lose_the_file(twin)
+    log = record(twin, ["set_pocket_offset", "measure_wall", "goto_station"])
+    assert m.calibrate_camera("J1")["calibrated"]
+    assert log[:3] == [("set_pocket_offset", 7, 0.4, -0.3), ("measure_wall",), ("goto_station",)]
+
+
+def test_a_part_run_keeps_the_walls_r_unless_the_cup_was_changed():
+    """The cup's radius is the head's: a bin alone reads it worse than the wall did (T-0293). A part run places its
+    pockets with the record's and leaves that as it is; past KEEP_R_MM it takes its own, which replaces the record's."""
+    bin_ = [q for q in wall.column_pockets(1) if wall.level_of(q) == 0]
+    twin, m, w, feed = calibrated_wall()
+    r = m.calibration_record()["r_eff"]
+    stamp = m.db.execute("SELECT ts FROM service_cup_cal").fetchone()
+    seen = []
+    real = calibration.Job.run
+    try:
+        calibration.Job.run = lambda self, *a, **k: (real(self, *a, **k), seen.append((self.own_r, self.rec.r_eff)))[0]
+        m.calibrate_wall(pockets=bin_)
+        assert seen[-1][0] != r and seen[-1][1] == r and 0 < abs(seen[-1][0] - r) <= calibration.KEEP_R_MM
+        assert m.calibration_record()["r_eff"] == r and m.db.execute("SELECT ts FROM service_cup_cal").fetchone() == stamp
+        assert worst(twin, bin_) <= WORST_MM
+        twin.built.lip_r -= 0.8                                   # another cup
+        m.calibrate_wall(pockets=bin_)
+        assert seen[-1][0] == seen[-1][1] == m.calibration_record()["r_eff"] != r
+        assert abs(seen[-1][0] - r) > calibration.KEEP_R_MM and worst(twin, bin_) <= WORST_MM
+    finally:
+        calibration.Job.run = real
+
+
 def test_no_trigger_on_a_calibrations_first_touch_homes_measures_again_and_finishes():
     """Klipper's "No trigger" (ICD-03 section 3 b) on the job's very first `CAL_TOUCH`, the first wall top: the job
     sends `HOME` straight after it, reads the touch as "the floor, or lower", and the bin's check (step 5) measures that
@@ -3937,6 +4119,73 @@ def test_a_service_restart_with_a_calibration_card_on_the_cup_sets_it_on_the_ret
         m.calibrate_camera()
     _, m2 = with_camera(cards_on_camera, tmp_path, None, db=m.db, twin=twin)
     assert m2.state == "IDLE" and len(twin.pockets[OUTPUT].stack) == 1 and not m2.db.execute("SELECT * FROM card").fetchall()
+
+
+# ---- no card data (ICD-06 section 5; T-0324): what is in the folder is `test_card_data.py`'s -------------------------
+
+def test_without_card_data_nothing_is_read_and_retrievals_still_work(cards_on_camera, tmp_path):
+    """The index comes from the folder the install fills. Without it the service starts, refuses what reads a card before
+    anything moves and brings cards out (a dig included); once it is back, cards are read again."""
+    import hashlib
+    import json
+    import card_data
+    ids, images, index = cards_on_camera
+    pair = tmp_path / "index"
+    pair.mkdir()
+    index.save(pair / "index.npz")
+    (pair / "index.json").write_text(json.dumps({
+        "format": 1, "hash_version": 1, "bulk_file": "default-cards-20261204100628.jsonl.gz", "printings": 8,
+        "sha256": hashlib.sha256((pair / "index.npz").read_bytes()).hexdigest()}))
+    data = card_data.CardData(tmp_path)
+    photos = tmp_path / "service"
+    twin, m = with_camera((ids, images, data.load()), photos, [5, 6, 7, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    empty_the_retrieved_tray(twin, m)
+    m.intake(A)
+    m.intake(A)
+    assert twin.printings()[A] == [ids[7], ids[6]]                # card 5 waits on the feed tray
+
+    pair.rename(tmp_path / "gone")
+    _, m = with_camera((ids, images, data.load()), photos, None, db=m.db, twin=twin)     # the service starts again
+    assert data.status() == {"loaded": False, "why": "none"} and m.state == "IDLE" and m.station.status()["calibrated"]
+    for job in (lambda: m.intake(A), lambda: m.reverify(A)):
+        before = m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0]
+        log = record(twin, ["goto_pocket", "goto_station", "lights"])
+        with pytest.raises(Stop) as stop:
+            job()
+        assert stop.value.kind == "no_card_data" and m.trace[-1] == ("IDLE", "refused_card_data", "IDLE")
+        assert log == [] and m._inflight() is None
+        assert m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0] == before
+    under = m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position LIMIT 1", (A,)).fetchone()[0]
+    m.retrieve(under)                                             # below the other card: a dig, the delivery, the restore
+    assert twin.printings() == {A: [ids[6]], OUTPUT: [ids[7]], INPUT: [ids[5]]} and catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+    (tmp_path / "gone").rename(pair)
+    m.station.index = data.load()
+    assert data.tag == "index-20261204" and m.intake(A)["printing"] == ids[5]
+
+
+def test_a_card_on_the_cup_when_the_service_starts_without_card_data_goes_to_reject_unread(cards_on_camera, tmp_path):
+    ids, images, index = cards_on_camera
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
+    m.calibrate_camera()
+    empty_the_retrieved_tray(twin, m)
+    def die(name):
+        if name == "carrying":
+            raise PowerCut                                        # the service only: the pump stays on
+    m.hook = die
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    _, m2 = with_camera((ids, images, None), tmp_path, None, db=m.db, twin=twin)
+    assert m2.state == "IDLE" and ("CARRY", "unread", "TO_DST") in m2.trace and not twin.held
+    assert len(twin.pockets[REJECT].stack) == 1 and not twin.pockets[A].stack and m2._inflight() is None
+
+
+def test_the_camera_can_be_calibrated_without_card_data_and_still_reads_nothing(cards_on_camera, tmp_path):
+    _, m = with_camera((*cards_on_camera[:2], None), tmp_path, [0, 1, 2, 3, 4])
+    assert m.calibrate_camera()["calibrated"]                     # pictures need no index
+    with pytest.raises(motion.SensorError):
+        m.station.identify()
 
 
 def test_two_calibration_cards_at_once_doubt_nothing(cards_on_camera, tmp_path):

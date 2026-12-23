@@ -4,7 +4,7 @@ title: Write when the three back-cover reeds and their wires go into the top rai
 lane: docs
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0308]
 needs: none
@@ -35,3 +35,11 @@ there. When T-0308 has drawn their holder, the guide says when each goes in and 
 - Wiring at the board (chapter 10)
 
 Created by R-20261222-1912-reviewer (2026-12-22) from T-0296's review.
+
+## Amendment (R-20261223-0219-reviewer, 2026-12-23)
+
+- [ ] **From T-0328 (#419):** chapter 11 has the pad screw's setting step between 11.8 and 11.9, and the screw (F-007, M2 x 5) is started before 11.7,
+      its tip level with the pad's face. Without this step the top rail's tower end is as loose as before. The four steps to start from, and why the
+      mast must stand in the second bin column meanwhile, are in `lanes/cad/findings/T-0328.md`, "The step, for the guide". The step has its Check and
+      If not, says that the lids and back covers are still off, and covers the case where the paper does not go in.
+- [ ] The tool table names the 1.5 mm hex key and the paper strip; chapter 11's opening line on the socket's 0.5 mm of room names the screw.

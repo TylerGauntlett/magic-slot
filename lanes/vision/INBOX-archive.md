@@ -22,3 +22,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0050: nothing changes in ADR-0006's choice. → see `lanes/sys/findings/T-0050.md`
 - from T-0051: B-004 records the worst curl of a card lying on a table, against ADR-0006's ±2.5 mm allowance. → see `lanes/mech/findings/T-0051.md`
 - from T-0053: ADR-0006 is unchanged except "on the lift carriage" becomes "fixed station". → see `lanes/elec/findings/T-0053.md`
+- from T-0018: ICD-06 output must be a Scryfall card `id` (or none) plus a confidence; failures are logged too; recognition targets the Default Cards set only → see `docs/interfaces/ICD-05-catalog-schema.md`

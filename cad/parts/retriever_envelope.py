@@ -397,7 +397,7 @@ def verify():
     lever = contact_z - (TRACK_TOP - RAIL / 2)                            # from the track rail's centre, about which the cart tips
     assert abs(lever - S.GUIDE_H) < 0.05, f"section_check.py's GUIDE_H is {S.GUIDE_H}, the drawn lever of the top guide {lever:.3f}"
     # ADR-0027 (T-0252): both rails start on the tower's stop at section_check.py's datum and are cut where its part 0027
-    # cuts them; the tower socket is its SOCKET_L long. (Its part 12 still checks ADR-0016's 800 mm rail: mech's record.)
+    # cuts them; the tower socket is its SOCKET_L long. (Its part 12 seats the cut rail, T-0297.)
     assert abs(B.top_rail_span()[0] - S.rail_x0) < 1e-6 and abs(B.END_SEAT_L - S.SOCKET_L) < 1e-6, "the rails' datum or the socket differ from section_check.py"
     assert abs(B.top_rail_pieces()[0][1] - B.top_rail_pieces()[0][0] - S.RAIL_STARTER) < 1e-6, "the starter's rail piece differs from section_check.py"
     out["top_guide_lever_mm"] = round(lever, 3)

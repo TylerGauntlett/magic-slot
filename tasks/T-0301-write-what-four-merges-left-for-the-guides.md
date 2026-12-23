@@ -55,3 +55,9 @@ Created by R-20261214-1504-synth (2026-12-14).
       lay the track loop in its lane, set each deck on its wall and posts, drive three M3 x 8 screws (F-006). Check that the deck does
       not press on the chain (1 mm of air). Say when the Pi goes on: its front left deck screw sits in front of the Pi, and whether a
       driver reaches it with the Pi in place is not known. Source: `lanes/cad/findings/T-0311.md`, "Impacts", docs.
+
+## Amendment (R-20261223-0219-reviewer, 2026-12-23)
+
+- [ ] **From T-0324 (#418):** `USER_MANUAL.md` has an entry for "No card data on this machine" (cards can be brought out, none can be read; run the
+      install again with the network connected, then restart) and one for "The guide pages are not installed on this machine". Source: ICD-04
+      section 1's rows `no_card_data` and `guide_not_installed`.

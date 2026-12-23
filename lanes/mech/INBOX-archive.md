@@ -91,3 +91,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0139: index row 11 is closed with ICD-01 listing the covers as its remainder (T-0198 amended) → see `lanes/sys/findings/T-0139.md`
 - from T-0122: the measured cost of the travel rule is 0.627 s mean on Klipper's clock against your 0.64 s → see `lanes/fw/findings/T-0122.md`
 - from T-0088: ICD-01 lines 96 and 163 are stale (T-0198's amendment) → see `lanes/elec/findings/T-0088.md`
+- from T-0187: `base_layout.py:51` still names the key ribs (T-0186) → see `lanes/cad/findings/T-0187.md`
