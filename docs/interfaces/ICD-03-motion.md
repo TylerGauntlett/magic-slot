@@ -203,7 +203,7 @@ T-0353 shows it]`.
 | --- | --- |
 | A status read or an endpoint | 10 s `[assumed]`: it moves nothing and is answered at once or never |
 | A command | 30 s `[assumed: STATE_MACHINE.md section 4]` |
-| `MEASURE_WALL` | 150 s `[derived from assumed: T-0281]` |
+| The count (`MEASURE_WALL`) | 150 s `[derived from assumed: T-0281]` |
 
 **The state `error` is not always a shutdown: Klipper may not have been able to start.** `/printer/info`'s
 `state_message` says why. Two cases, both `[measured: CI job 158274648535, a simulated board; T-0340]`:

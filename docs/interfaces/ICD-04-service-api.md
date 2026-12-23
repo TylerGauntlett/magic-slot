@@ -323,7 +323,7 @@ Where           = {pocket_id?, column, k?, level?, row?, near?}
 Cover           = {kind: "lid" | "back", column}
 AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "retrieved" | "reject", holding_card?,
                    cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?,
-                   ask_which?, card_held?, sensor?: "vacuum" | "camera" | "tray_switch"}
+                   ask_which?, card_held?, sensor?: "vacuum" | "camera" | "tray_switch", message?}
 ```
 
 A job that needs the item answered is paused (`state: "waiting_for_person"`) until it is. `closed_at` is set only on

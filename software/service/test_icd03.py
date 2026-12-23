@@ -231,10 +231,10 @@ def test_every_request_has_the_time_limit_section_3c_states():
     """T-0349: no request may wait for ever: one to a silenced Moonraker never answers. Each command, status read and
     endpoint has the limit the ICD gives it, and the waits for a restart are the ICD's too."""
     text = " ".join(section("3. Errors").replace("**", "").split())
-    rows = dict(re.findall(r"\| (A status read or an endpoint|A command|`MEASURE_WALL`) \| (\d+) s", text))
+    rows = dict(re.findall(r"\| (A status read or an endpoint|A command|The count \(`MEASURE_WALL`\)) \| (\d+) s", text))
     assert {k: float(v) for k, v in rows.items()} == {
         "A status read or an endpoint": motion.READ_TIMEOUT_S, "A command": motion.COMMAND_TIMEOUT_S,
-        "`MEASURE_WALL`": motion.TIMEOUT_S["measure_wall"]}
+        "The count (`MEASURE_WALL`)": motion.TIMEOUT_S["measure_wall"]}
     for name in motion.READS_LINKED | motion.ENDPOINTS_LINKED:
         assert motion.timeout_s(name) == motion.READ_TIMEOUT_S, name
     for name in motion.COMMANDS_LINKED:
