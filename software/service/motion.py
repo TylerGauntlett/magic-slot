@@ -88,7 +88,7 @@ class HomeFailed(MotionError):
 
 # How long the service waits for a command's answer before calling it no answer (`LinkError`, T-0149). One figure for
 # every command [assumed 30 s, STATE_MACHINE.md section 4], except two. `HOME` runs at the homing speeds from wherever the
-# machine stands: 46.4 s from the far end of a four-column wall [measured: CI job JOBID, real Klipper, a simulated board;
+# machine stands: 46.4 s from the far end of a four-column wall [measured: CI job 158810346275, real Klipper, a simulated board;
 # T-0353], and over 30 s from the far pocket of any wall, which is where a probe error leaves it. 60 s allows that with a
 # quarter to spare. The count: `MEASURE_WALL` takes about 18, 49 and 80 s
 # at two, three and four columns and about 112 s with a switch that never trips (every window searched, then `HOME`)

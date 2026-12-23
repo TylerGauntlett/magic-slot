@@ -2,7 +2,8 @@ name: service moonraker
 # The service's motion client (T-0353, software/service/moonraker.py) against the real Moonraker and the real Klipper, both as
 # release/firmware/install.sh installs them on arm64 Debian 13, with a simulated board that steps in real time
 # (software/service/moonraker_live/): homes, counts the wall, touches, is stopped in mid-move and during a restart, loses its
-# USB cable three ways, and has Moonraker restarted or silent. About 12 minutes, most of it Klipper waiting for a board.
+# USB cable three ways, and has Moonraker restarted or silent. About 25 minutes: the moves take their
+# real time, and three times Klipper looks for a board for 90 s.
 on:
   pull_request:
     paths: ["software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
