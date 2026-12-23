@@ -343,7 +343,7 @@ fields of the table's last column; an item carries only its own kind's.
 - **Stop now wins over an answer** that was sent before it and has not begun: `machine_fault`, the machine ends in `fault`
   (`stopped`) and nothing has moved. The item answered is asked again after that fault is cleared, if it still stands. An answer that
   only writes the catalog (`pocket_is_right`, `gone`, the tray's `put_back`) is kept.
-- **`reverify` is not in `choices` yet**: it comes with its job (T-0364). Until then a doubted pocket is settled by `pocket_is_right` only.
+- **`reverify` is not in `choices` yet**: it comes with its job (T-0365). Until then a doubted pocket is settled by `pocket_is_right` only.
 - `tray_open` is not opened by the service yet (`STATE_MACHINE.md` section 4): with a card held the machine waits in `tray_open`.
 
 **Where to look.** `where` gives the pocket by ICD-01 section 2's integers (section 1): `column`, `k`, `level` (0
