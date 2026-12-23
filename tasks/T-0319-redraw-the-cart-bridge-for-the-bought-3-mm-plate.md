@@ -3,13 +3,13 @@ id: T-0319
 title: Redraw the cart bridge for the bought 3 mm plate, with the whole rib, three motor screws and the washers
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0286, T-0318, T-0336, T-0338]
 needs: none
 outputs: [cad/parts/cart_bridge.py, cad/parts/retriever_envelope.py, lanes/mech/section_check.py, cad/, lanes/cad/findings/T-0319.md]
-claimed_by:
+claimed_by: R-20261223-0817-worker-T-0319
 ---
 
 ## Goal
