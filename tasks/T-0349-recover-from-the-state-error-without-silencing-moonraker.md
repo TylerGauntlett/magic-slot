@@ -3,7 +3,7 @@ id: T-0349
 title: Recover from the firmware state error without silencing Moonraker, and show the person why it stopped
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0340]

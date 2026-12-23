@@ -52,3 +52,13 @@ From T-0359 (#452; `lanes/app/findings/T-0359.md`, Impacts):
 - [ ] Stop now pressed while `firmware_restart` is under way, when there may be no Klipper to stop, is run against the real Klipper: nothing moves afterwards and the
       service ends in `fault` (`stopped`). Only the twin has shown it.
 - [ ] `vacuum_ok` is read from request threads too (`attention.py`, a fault's `card_held`): it is among the reads that answer while a command runs.
+
+## Amendment (R-20261223-1609-reviewer, 2026-12-23)
+
+From T-0349 (#461; `lanes/app/findings/T-0349.md`, Impacts and "Not shown"):
+
+- [ ] The client holds every request to `motion.timeout_s`, takes `state` and `shutdown_message` from `/printer/info`, and reads Moonraker's own refusal while Klipper
+      restarts as `startup`; the service is built with `Machine(pause=time.sleep)` (the default does not wait, so start-up would give up at once).
+- [ ] ICD-03 section 3 (c)'s table of a board that comes back (kept its power, had shut down, lost its power) is run in the CI job through the real Moonraker, and
+      a Klipper upgrade that changes a message or an order turns it red. The probe to start from: commit `42088ba5`, `software/service/.probe/`.
+      If that makes the task too big, split it off as a `fw` task on `release/firmware/test-install.sh`.
