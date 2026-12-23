@@ -33,7 +33,7 @@ The one order holds, or names as owned, the thread locker that two joints of the
 
 ## Out of scope
 
-- Any other row; the guide's steps (T-0292).
+- Any other row; the guide's steps (T-0375).
 
 Created by R-20261223-0609-reviewer (2026-12-23) from review of T-0337 (#430).
 
@@ -41,3 +41,11 @@ Created by R-20261223-0609-reviewer (2026-12-23) from review of T-0337 (#430).
 
 - [ ] From T-0319 (#441): the cart bridge is redrawn at 113.1 cm3. The PETG spool's line in `UNPRICED` (`lanes/bom/build_bom.py`) still says 111.1, with
       its sum 132 cm3 and its mass; correct the three while the script is re-run here.
+
+## Amendment (R-20261223-1412-reviewer, 2026-12-23)
+
+From T-0292 (#453; `lanes/docs/findings/T-0292.md`):
+
+- [ ] The guide's thread locker joints are steps 2.12, 5.5, 5.6 and 5.12 of `ASSEMBLY.md`; the marker "S- not allocated" there takes this row's ID.
+- [ ] S-024: the order of the parts in one wheel (bearings, thin washers) and the spanner size of its eccentric spacer (8 or 10 mm), from the seller or the
+      maker, dated; or a line in the finding that neither says, and the bench step that reads it from the kit.

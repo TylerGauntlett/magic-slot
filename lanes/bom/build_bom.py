@@ -883,17 +883,11 @@ BENCH_OWN = [
 ]
 
 # Tools ADR-0016 C7 items 8 and 9 need that the assembly guide's table does not name yet, taken as owned (T-0337).
-TOOLS_OWNED = [
-    ("A 2.5 mm drill bit for metal", "the tap drill for the lift plate's two M3 holes, turned in the drill the guide names; if you "
-     "have none, Chicago-Latrobe 47253 was $1.89 at Zoro (G1830516, a stored copy of 2026-10-23)"),
-    ("A 3 mm hex key", "the cart bridge's M5 button head (F-026) and the lift carriage's upper axle"),
-]
+TOOLS_OWNED = []   # T-0292 put the 2.5 mm drill bit (if you have none: Chicago-Latrobe 47253, $1.89 at Zoro, G1830516, a stored
+                   # copy of 2026-10-23) and the 3 mm hex key into the guide's table
 # Rows of the guide's tools table a later decision made unnecessary: (how the row starts, why). The page leaves them out and
 # says so; an entry whose row the guide has dropped does nothing (T-0337).
-TOOLS_DROPPED = [
-    ("A 3.2 mm drill bit and a 90° countersink", "no hole is drilled in the cart plate any more (ADR-0016 C7 item 9, T-0336); the guide's "
-     "row goes when its chapter 2 follows"),
-]
+TOOLS_DROPPED = []
 
 TYLER = [
     ("2026-12-04, R-20261204-2310-human-assist (`order-01-bench.md`)",
@@ -1182,11 +1176,12 @@ def order_page():
     else:
         w("- (the guide's table was not found: check `release/guide/ASSEMBLY.md`)")
     w("")
-    w("**Also needed, not in the guide's table yet** (ADR-0016 C7 items 8 and 9; that you own them is `[assumed]`):")
-    w("")
-    for t, why in TOOLS_OWNED:
-        w(f"- {t}: {why}")
-    w("")
+    if TOOLS_OWNED:
+        w("**Also needed, not in the guide's table yet** (that you own them is `[assumed]`):")
+        w("")
+        for t, why in TOOLS_OWNED:
+            w(f"- {t}: {why}")
+        w("")
     for t, why in TOOLS_DROPPED:
         if any(g.startswith(t) for g, _ in tools):
             w(f"Left out of the list above: {t[0].lower() + t[1:]}: {why}.")
