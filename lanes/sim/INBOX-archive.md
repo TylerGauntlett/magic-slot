@@ -98,3 +98,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0177 (own lane, review): merged, all criteria met; T-0216 amended (joints in the calibration sweep, the stop counts pinned); T-0196 amended; the old-id sweep is T-0227 (docs) → see `lanes/sim/findings/T-0177.md`
 - from T-0210: (proposed) bring `calibrate.py` in line with ICD-03 section 6 (b) (agreement re-reads, levels before floors, a misread-tray-wall test); `twin.py:645` lets `goto_pocket` follow `TRAY_RELEASE` + `SET_LEVEL_OFFSET` where ICD-03 and `machine.cfg` refuse `E_HEAD_DOWN` (fold into T-0216) → see `lanes/fw/findings/T-0210.md`
 - from T-0223: (proposed) the twin holds `goto_pocket` and `cal_touch` to the starter until `measure_wall`; `MEASURE_WALL` is now about 12 / 31 / 50 s against the twin's 13 / 20 / 26 (T-0229) → see `lanes/fw/findings/T-0223.md`
+- from T-0180: no twin change; `collide.py` sweeps the leaf, stop and switch once cad draws them → see `lanes/mech/findings/T-0180.md`
