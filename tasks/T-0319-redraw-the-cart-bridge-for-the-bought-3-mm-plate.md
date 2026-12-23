@@ -54,3 +54,12 @@ From T-0320 (#412; `lanes/bom/findings/T-0320.md`, Impacts: cad):
 - [ ] The mast's M5 washer (F-023) is 0.9 to 1.1 mm thick, so the M5 × 20 goes 3.95 to 4.15 mm past the column's face, against the 4 to 6
       `cart_bridge.py` asserts without a washer. The counterbores go about 1 mm deeper with the print left under them checked (or the finding asks bom for
       an M5 × 22), and the assert counts the washer.
+
+## Amendment (R-20261223-0312-reviewer, 2026-12-23)
+
+From T-0336 (#417). **ADR-0016 C7 item 9 replaces the tongue and the two M3 screws**: `lanes/mech/findings/T-0336.md` has the table of constants to move.
+
+- [ ] The grip is item 9's: stem x ±6 with its haunch, two pads against the plate's edge, one M5 × 20 through the plate's own middle hole, the nut's flats
+      toward the wheels. "Tongue's top at −9.5 with its nuts at −12, plain screw holes" in the first criterion is void; "ledge from z −6.5" is −6.4.
+- [ ] `WHEEL_X`, `BR_TONGUE`, `BR_SCREWS`, `CART_PLATE_Y1` and `CART_PLATE_Z` in `section_check.py` take the `GR_*` and `KP_*` figures, and the rows of the old grip
+      that the finding names retire. The full-size stem (29 mm up, 12 wide) and the haunch are checked in the cart's sweep.

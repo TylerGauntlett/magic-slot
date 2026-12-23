@@ -60,3 +60,12 @@ T-0305 (#403) drew the wall-end switch on the track motor's mount. No key reache
 
 - [ ] From T-0318 (#409): the lift plate's steps follow ADR-0016 C7 **item 8's order**: two holes drilled 2.5 and tapped M3, eccentrics on
       the tower side, block on before the plate goes onto the column. The cart plate's drilling follows T-0336, not the figures above.
+
+## Amendment (R-20261223-0312-reviewer, 2026-12-23)
+
+- [ ] From T-0330 (#421): the wall-end switch is set by ICD-01 section 6's hard stop row (two differences of two depth-rod readings each,
+      D − 2.5, read again within ±0.05 with the screws tight), not by T-0305's finding. The tool list needs calipers and a straight steel rule there.
+      Once the hex key line is gone, the order page's tool line for it (`human/orders/order-03-one-order.md`, generated) is regenerated.
+- [ ] From T-0336 (#417), ADR-0016 C7 **item 9**: the cart plate is **not drilled**, so the tool row "A 3.2 mm drill bit and a 90° countersink" goes and the parts
+      row stops saying "tongue". Eccentric spacers on the cart's front side; both pads pushed against the plate's edge before the one M5 is tightened to
+      about 0.2 N m `[assumed design value]`. After a jam that stalled the track motor: square the bridge again and recalibrate.

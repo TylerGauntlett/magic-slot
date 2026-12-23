@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0094: conflict 17's remainder and the README's count ('five' lists six) → T-0198, T-0200 → see `lanes/mech/findings/T-0094.md`
 - from review of T-0097: the cost floor is not a floor; two tag forms; conflicts 17, 18 open: **T-0200**; workflow trigger paths: **T-0199**; a repo-wide evidence-tag check (proposed) → see `sync/runs/R-20261206-1016-synth.md`
 - from T-0144: the machine is 268 mm deep at the tower (the screen 21 mm proud), 247 at the bins; the architecture says about 18 (fold into T-0200) → see `lanes/cad/findings/T-0144.md`
 - from T-0139 (own lane, review): merged; ADR-0014 decisions 4 and 8 still speak of orders awaiting approval, the PHASES sentence order, row 10's tag and second test (T-0200 amended); rows 17 and 18 stay with T-0200 → see `lanes/sys/findings/T-0139.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0310: `cad.yml` now also runs when `demo/grow.json` changes, because `test_units.py` reads the parked pose from it → see `lanes/cad/findings/T-0310.md`
 - from T-0322: gate G2's first criterion no longer has an accepted sweep exception; → see `lanes/cad/findings/T-0322.md`
 - from T-0324: ICD-04 gained two error codes, a `stopped_because` value, an object and a path before the freeze; → see `lanes/app/findings/T-0324.md`
+- from T-0336: `cad.yml` and `sim-klipper.yml` gain `lanes/elec/scripts/lift_current.py` in their paths, because `section_check.py` imports it now and the board check asks for it → see `lanes/mech/findings/T-0336.md`

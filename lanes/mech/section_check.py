@@ -1517,7 +1517,8 @@ check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns
 # slotted along x. The striker is a printed LEAF standing on the cap base's floor: the lever trips on it, and past the
 # lever's guaranteed overtravel (0.55 mm) the leaf bends instead of the lever. The cart can never go further than the
 # HARD STOP, the motor's mount meeting a stop face on the cap base, STOP_PAST after the trip; the switch is set in its
-# slots at assembly so it trips that far before the stop (a 2.5 mm hex key's shank between mount and stop face).
+# slots on the bench, by calipers, so it trips that far before the stop (T-0330; T-0180's 2.5 mm hex key in the cap cannot
+# be used: no key reaches the switch's screws there, T-0305).
 # x is from the mast centre (+ toward the cap) for the cart, and in the bin frame for the cap's parts at N columns.
 # SW_OF_MAX (0.25 N) is part 14's, read from the same sheet [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via finding T-0129]
 LEVER_YIELD = 205.0             # MPa [assumed] 304 stainless annealed, the softest temper it could be; the sheet names no temper
@@ -1525,7 +1526,16 @@ WE_Y = 233.0                    # mm [assumed design value] the case's centre ac
 WE_TOP_Z = -2.0                 # mm the case's top end, GAP under the bins' plane (it runs under the corridor, not the bins)
 WEB_T = 3.0                     # mm [assumed design value] the mount's web the case is screwed to, in front of it
 M2_HEAD = 1.3                   # mm [assumed] a low M2 head standing behind the case
-SET_TOL = 0.2                   # mm [assumed] setting the trip against the hex key (a click on a meter or QUERY_BUTTON)
+SET_TOL = 0.2                   # mm the trip set too LATE by at most this (nearer the stop): the bench setting's budget below, 0.19, rounded up; was [assumed] for a hex key
+# T-0330: the bench setting. On the cap base, from one rule across its joint face, the calipers' rod reads the leaf's face at the
+# lever's height and the stop face: D (9.0 drawn). On the mount, from one rule flat on the motor's far side, it reads the plate's far
+# edge (the bumper) and the lever at its click: that difference is made D - 2.5. A rule's thickness and the calipers' zero cancel.
+SET_READ = 4 * 0.02             # mm [assumed] four rod readings, each repeating to +-0.02 (B-006's calipers row)
+SET_SQUARE = 30.0 * 0.002       # mm [assumed] lever and bumper are 30 mm apart in height: 1 mrad for the motor's side under the rule, 1 for the mount as it hangs in the wall
+SET_ACCEPT = 0.05               # mm [assumed design value] read again with the screws tight; outside this either way, set it again
+SET_OVERRUN = 0.03              # mm [assumed] the rod run on past the click: the lever reads deeper than it trips, so it trips early, never late
+SET_TOUCH_N = 0.02              # N [assumed] the rod's push on the leaf (2 g), which bends it away: D reads short, so the trip is early, never late
+SET_LATE = SET_READ + SET_SQUARE + SET_ACCEPT
 LEAF_SEAT_TOL = 0.3             # mm [assumed] leaf face to stop face, both printed in the cap base: taken up by the slots
 LEAF_TOP = -10.0                # mm [assumed design value] the leaf's top; it stands from the cap base's floor (z -67)
 E_SPREAD = 0.3                  # [assumed] PLA's modulus taken 30 % either side of E_PLA (printing, temperature, material)
@@ -1556,16 +1566,18 @@ check("T-0180 a rigid striker with the stop at the lever's overtravel: room for 
 rd_we_tip_z = WE_TOP_Z - SW_A                              # -15.95: A, where the lever meets the leaf
 
 
-def we_leaf(t, b, datum_x, slot, stop_past, tip_z=rd_we_tip_z):
+def we_leaf(t, b, datum_x, slot, stop_past, bench=False, tip_z=rd_we_tip_z):
     """The rows for a leaf t (along x) by b (along y) standing from the floor to the lever's tip at tip_z, the switch's
-    datum at datum_x slotted +-slot, the hard stop stop_past after the trip. Returns {row: (value, limit, ok)} and figures."""
+    datum at datum_x slotted +-slot, the hard stop stop_past after the trip; `bench`: set by calipers (T-0330), so the trip can be
+    `early` by more than SET_TOL, else by SET_TOL as T-0180's hex key was taken. Returns {row: (value, limit, ok)} and figures."""
     length = tip_z - FLOOR_Z
     k = 3 * E_PLA * (b * t ** 3 / 12) / length ** 3
     k_lo, k_hi = k * (1 - E_SPREAD), k * (1 + E_SPREAD)
     pre = SW_OF_MAX / k_lo
     arm = SW_A - SW[0] / 2
     f_max = LEVER_YIELD * lever_w / arm
-    f_stop = SW_OF_MAX + k_hi * (stop_past + SET_TOL - SW_OT)
+    early = SET_LATE + SET_OVERRUN + SET_TOUCH_N / k_hi if bench else SET_TOL     # with the stiffest leaf, which is what loads the lever most
+    f_stop = SW_OF_MAX + k_hi * (stop_past + early - SW_OT)
     need = (-SW_OP_TOL - LEAF_SEAT_TOL, SW_OP_TOL + LEAF_SEAT_TOL + pre)
     room = stop_past - SET_TOL - pre
     trip_x = datum_x + SW_OP
@@ -1586,7 +1598,7 @@ def we_leaf(t, b, datum_x, slot, stop_past, tip_z=rd_we_tip_z):
     for n in N_COLS:
         face = n * bin_w
         trip_mast = face - P.PITCH_X_MM / 2 + STRIKER_GAP
-        leaf_back = trip_mast + trip_x + t + pre + stop_past + SET_TOL - SW_OT
+        leaf_back = trip_mast + trip_x + t + pre + stop_past + (SET_LATE + SET_OVERRUN + SET_TOUCH_N / k_lo if bench else SET_TOL) - SW_OT
         inner = face + CAP_W_0027 - P.ENCLOSURE_SHELL_MM
         tol = n * P.SEAM_TOLERANCE_MM + lash_hi + SET_TOL + pre
         rows_[f"leaf at {n} columns, bent as far as it goes, short of the cap's wall (mm)"] = (inner - leaf_back, GAP, inner - leaf_back >= GAP)
@@ -1594,7 +1606,7 @@ def we_leaf(t, b, datum_x, slot, stop_past, tip_z=rd_we_tip_z):
         rows_[f"hard stop at {n} columns: motor clear of the cap's wall (mm)"] = (inner - (trip_mast + stop_past + TM_X1), STOP_CLEAR,
                                                                                     inner - (trip_mast + stop_past + TM_X1) >= STOP_CLEAR - 1e-9)
     return rows_, {"k": k, "k_lo": k_lo, "k_hi": k_hi, "pre": pre, "f_stop": f_stop, "f_max": f_max, "room": room, "trip_x": trip_x,
-                   "length": length, "mpa": mpa}
+                   "length": length, "mpa": mpa, "early": early}
 
 
 WE_RD_LEAF_T, WE_RD_LEAF_B = 1.8, 8.0   # mm [assumed design value, T-0255] the leaf for the read lever: 1.8 thick (along x), 8 wide (y 229 to 237)
@@ -1607,21 +1619,22 @@ we_tries = [("T-0180 as sized", 2.0, 8.0, *T0180, STOP_PAST)] + \
            [(f"T-0228 tried {t} x {b:g}", t, b, *T0180, STOP_PAST) for t, b in ((2.0, 6.0), (1.8, 8.0), (1.8, 6.0), (2.0, 5.0))] + \
            [("a 2.0 mm hex key's stop, 2.0 x 8", 2.0, 8.0, *T0180, 2.0),
             ("a 2.0 mm hex key's stop, 2.0 x 7.5", 2.0, 7.5, *T0180, 2.0),
-            ("1.8 x 8, datum 93.7, slots +-3.2 (chosen)", WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST)]
+            ("1.8 x 8, datum 93.7, slots +-3.2 (chosen)", WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST, True)]
 we_try_out = []
-for label, t, b, dx, sl, sp in we_tries:
-    r_, f_ = we_leaf(t, b, dx, sl, sp)
+for label, t, b, dx, sl, sp, *bench in we_tries:
+    r_, f_ = we_leaf(t, b, dx, sl, sp, *bench)
     bad = [k for k, (v, lim, ok) in r_.items() if not ok]
     we_try_out.append((label, f_, bad))
 check("T-0255 no change of the leaf's section alone (T-0228's four tries) satisfies every row with the read lever", sum(1 for lb, f_, bad in we_try_out[1:5] if not bad), 0,
       all(bad for lb, f_, bad in we_try_out[1:5]), "; ".join(f"{lb}: fails {bad[0]}" for lb, f_, bad in we_try_out[1:5] if bad))
-we_rd_rows, we_rd = we_leaf(WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST)
+we_rd_rows, we_rd = we_leaf(WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST, bench=True)
 for name, (v, lim, ok) in we_rd_rows.items():
     check(f"T-0255 leaf for the read lever: {name}", v, lim, ok, "")
 # T-0287: the rows above take the leaf's bend at the lever's tip A. Over A the leaf is unloaded and straight, so its free end
 # goes further by its slope there: for a cantilever pushed at a, v(L) = v(a) x (1 + 3 (L - a) / (2 a)).
 WE_RD_FREE_L = LEAF_TOP - FLOOR_Z                                   # 57: the leaf's whole height
-we_rd_bend = we_rd["pre"] + WE_RD_STOP_PAST + SET_TOL - SW_OT       # 3.51: its bend at A with the cart on the hard stop
+we_rd_early_lo = SET_LATE + SET_OVERRUN + SET_TOUCH_N / we_rd["k_lo"]   # 0.33: the trip early at most with the softest leaf, which is the one that bends furthest
+we_rd_bend = we_rd["pre"] + WE_RD_STOP_PAST + we_rd_early_lo - SW_OT    # 3.64: its bend at A with the cart on the hard stop (3.51 before T-0330)
 we_rd_free_more = we_rd_bend * 1.5 * (WE_RD_FREE_L - we_rd["length"]) / we_rd["length"]     # 0.61 further at the free end
 we_rd_wall_a = we_rd_rows[f"leaf at {N_COLS[0]} columns, bent as far as it goes, short of the cap's wall (mm)"][0]
 check("T-0287 leaf for the read lever: its FREE END, bent as far as it goes, short of the cap's wall (mm)", we_rd_wall_a - we_rd_free_more, GAP,
@@ -1677,7 +1690,7 @@ print(f"joint frame: {FRAME_Y[1] - FRAME_Y[0]:.0f} x {FRAME_Z[1] - FRAME_Z[0]:.0
       f"{vary_0027 * frame_give * arm * 1000:.1f} um at the cup for a working change of {vary_0027:.2f} N")
 print(f"wall-end switch: D2F on edge behind the track motor, case y {case_y[0]:.1f} to {case_y[1]:.1f}, z {case_z[0]:.1f} to {case_z[1]:.1f}, tip A at z {rd_we_tip_z:.2f}, {we_rd['length']:.2f} mm over the cap's floor; "
       f"leaf {WE_RD_LEAF_T} x {WE_RD_LEAF_B:g} mm, k {we_rd['k_lo']:.3f} to {we_rd['k_hi']:.3f} N/mm, bends up to {we_rd['pre']:.2f} before the trip; datum x +{WE_RD_DATUM_X} "
-      f"slotted +-{WE_RD_SLOT}, trips at x +{WE_RD_TRIP_X:.1f}; hard stop {WE_RD_STOP_PAST} past the trip (2.5 mm hex key, unchanged): lever {we_rd['f_stop']:.2f} N there "
+      f"slotted +-{WE_RD_SLOT}, trips at x +{WE_RD_TRIP_X:.1f}; hard stop {WE_RD_STOP_PAST} past the trip (set on the bench by calipers, T-0330): lever {we_rd['f_stop']:.2f} N there "
       f"against {we_rd['f_max'] / 1.2:.2f} ({we_rd['f_max']:.2f} yields it); leaf {we_rd['mpa']:.1f} MPa; MEASURE_WALL must stop within {we_rd['room'] - RUN_ON:.2f}; "
       + ", ".join(f"leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_RD_TRIP_X:.1f} at {n} columns" for n in N_COLS))
 print("  tries: " + "; ".join(f"{lb}: lever {f_['f_stop']:.2f} N, bend {f_['pre']:.2f}, " + ("holds" if not bad else "fails " + ", ".join(bad))
@@ -2552,7 +2565,16 @@ check("T-0318 pockets' wall to the lip's nearer side (mm)", min(-LC_LIP[0], LC_L
 check("T-0318 lip's edge under the M4's head (mm, z)", LC_M4[1] - M4_DK / 2 - LC_LIP[3], 0.9, LC_M4[1] - M4_DK / 2 - LC_LIP[3] >= 0.9, "two print lines")
 
 # (c) Loads. In service the head and beam hang (the block's top wants to leave the plate); a stall pushes the cup up (its foot does).
-LC_STALL_N = 59.0               # N up at the cup [derived: lanes/elec/scripts/lift_current.py, the configured 0.306 A at a screw efficiency of 0.4, and 1.1 kg]
+# THE stall for every bought plate and what bolts to it, lift side and cart side alike (T-0336): the motor at the current Klipper
+# is given, its torque read as peak (x1.41 over what the maker's figure promises), the screw at the best efficiency elec
+# reckons with, and the lifted weight, all pushing down. T-0318 typed 59.0 here; the configured 0.306 A does not give that
+# (0.367 A does, or an efficiency of 0.48). Printed parts sized to the full current (stall_n: rib, shelf, M5 seats, nut arm) keep it as spare.
+LIFT_RUN_A = 0.31               # A the pin file's run_current for the lift [ICD-02 section 2, via lift_current.py configured()]
+STALL_EFF = 0.4                 # the lift screw's efficiency, the top of elec's 0.2 to 0.4 [assumed]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elec" / "scripts"))
+import lift_current as LCUR  # noqa: E402
+STALL_PUSH_N = LCUR.axial(LCUR.torque(LCUR.klipper_choice(LIFT_RUN_A)[0], "high"), STALL_EFF)   # 40.1, the motor's push
+LC_STALL_N = STALL_PUSH_N + LCUR.MASS * LCUR.G                      # 50.9 N up at the cup [derived from assumed]
 arm_f = lift_front + PLATE_READ_T / 2 - P.FRONT_ROW_Y_BIN_MM        # 167.5: front-row cup to the plate's middle
 m_hang = (w_head * arm_f + beam_kg_new * g * (lift_front + PLATE_READ_T / 2 - beam_y)) * (1 + z_acc / g)
 wheels_apart = LC_AXLE[0] - LC_AXLE[1]                              # 40
@@ -2585,7 +2607,7 @@ m3_n = m_hang / (LC_M3[1] - LC_LIP[3]) / 2
 m3_seat = m3_n / (math.pi / 4 * (M3_SHCS_DK ** 2 - M3_CLEAR ** 2))
 check("T-0318 M3s with the head and beam hanging: head's seat in print (MPa)", m3_seat, PRINT_MPA / 3, m3_seat <= PRINT_MPA / 3, f"{m3_n:.1f} N each, pivot on the lip's foot")
 m3_block = LC_STALL_N * arm_f / (LC_M3[1] - LC_LIP[3]) / 2 / (math.pi / 4 * (M3_SHCS_DK ** 2 - M3_CLEAR ** 2))
-m3_up_n = LC_STALL_N - 2 * 1.1 * g if LC_STALL_N > 2 * 1.1 * g else 0.0    # rising, the weight works against the motor, not with it
+m3_up_n = max(0.0, STALL_PUSH_N - LCUR.MASS * g)                    # rising, the weight works against the motor, not with it
 m3_up = m3_block * m3_up_n / LC_STALL_N
 check("T-0318 M3s if the head is caught from above and the lift stalls going up (MPa)", m3_up, PRINT_MPA, m3_up <= PRINT_MPA, f"{m3_up_n:.0f} N down at the cup")
 
@@ -2604,16 +2626,190 @@ check("T-0318 touch height scatter with it (um)", lc_scatter, TOUCH_SD * 1000 / 
 arm_new = stall_n * (abs(LM_AXIS[0]) - KP_SIDE / 2) / ((LM_AXIS[1] + NUT_FL_D / 2 - LC_LIP[2]) * (ARM_Z[1] - ARM_Z[0]) ** 2 / 6)
 check("T-0318 nut arm: bending at the plate's edge, full-current stall (MPa)", arm_new, PRINT_MPA, arm_new <= PRINT_MPA, "its y 210 to 228.5 is kept")
 
-# (e) The same sheet on the cart: found here, not settled here
-tongue_gap = KP_ROW - WHEEL_OD / 2 - BR_TONGUE[0]
-check("T-0318 cart bridge's tongue beside the rear track wheels, wheels where the sheet has them (mm, x)", tongue_gap, GAP, tongue_gap < GAP,
-      f"does NOT fit: they overlap. Wheels at x +-{KP_ROW:.0f}, not {WHEEL_X} [assumed]; between them the tongue may be {2 * (KP_ROW - WHEEL_OD / 2 - GAP):.1f} mm wide. The bridge is not redrawn before a mech task settles it (finding T-0318)")
-cart_net = (KP_SIDE - 2 * KP_ECC - KP_ECC - 2 * KP_HOLE) * PLATE_READ_T ** 2 / 6
-check("T-0318 cart plate at a lift stall, all five holes of its rear column taken out (MPa)", ledge_n * grip_arm / cart_net, ALU_YIELD, ledge_n * grip_arm / cart_net > ALU_YIELD,
-      f"does NOT hold at {stall_n:.0f} N if the eccentrics are at the rear ({plate_mpa:.0f} with two holes out, above); the same task")
-
 print()
 for name, value, limit, verdict, note in rows[_rows_0318:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+
+# ---- T-0336: the cart bridge's grip between wheels at x +-20 (ADR-0016 Amendment 3, C7 item 9) -----------------------------
+# cad still draws BR_TONGUE and BR_SCREWS (T-0319 moves it to these GR_ names). The plate is the KP_ sheet turned: its wheel rows lie
+# along the wall (x +-20, +-10, 0), its two columns across the track rail (y 165 +-19.85). The eccentrics go on the FRONT column.
+_rows_0336 = len(rows)
+GR_X = 6.0                      # mm [assumed design value] the stem's half-width, z -9.5 all the way down
+GR_Y0 = 177.0                   # mm its front end, as before: 2.0 behind the track rail
+GR_Z0 = -29.0                   # mm [assumed design value] its underside: 2.0 over the rail's saddles, whose back is at y 177 too
+GR_HAUNCH_Y0 = 186.0            # mm [assumed design value] behind this the stem goes on down to the foot's top, LC_FOOT_TOP
+GR_EDGE = TRACK_Y + KP_SIDE / 2 # 197.75: the plate's rear edge, and the pads that stand against it
+GR_PADS = (20.0, 29.0)          # mm |x| [assumed design value] two pads at the back of the plate's slot, either side; they square the bridge
+GR_SLOT = 3.1                   # mm [assumed design value] the plate's slot, z -9.5 to -6.4: the screw closes the tongue, the ledge has 0.1
+GR_SCREW = (0.0, TRACK_Y + KP_COL)                                  # (0, 184.85): the plate's own 5.1 mm hole
+GR_HOLE = 5.2                   # mm [assumed design value] the hole in the print
+M5B_DK, M5B_K, M5B_L = 9.5, 2.75, 20.0   # mm M5 x 20 ISO 7380 [verified: https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-button-plain-18-8-stainless-steel-20-mm-length-50-pk-m510300500020/i/G1777072, 2026-12-23] "9.5", "Maximum Head Height 2.75 mm", 50 for $3.59
+M5_AF, M5_M = 8.0, 4.0          # mm M5 nut DIN 934 [verified: https://www.zoro.com/zoro-select-hex-nut-m5-080-a2-stainless-steel-not-graded-plain-4-mm-ht-50-pk-m510800500001/i/G5337832/, 2026-12-23] "8 mm", "4 mm", 50 for $2.69
+GR_NUT_TOP = -21.0              # mm [assumed design value] the nut's seat: pushed up a hex pocket from the stem's underside
+GR_PRELOAD = 200.0              # N [assumed design value] about 0.2 N m on the screw: a 3 mm key's long arm held near the bend
+GR_MU = 0.2                     # [assumed] print on anodized aluminium
+
+# (a) Where it goes
+spacer_r = 10.0 / math.sqrt(3)                                      # a hex spacer's corner, 10 across flats [assumed]; a round one is smaller
+gr_tip = KIT_PLATE_Z[1] - M5B_L                                     # -26.5
+for label, value, least, note in (
+        ("stem beside the rear track wheels (x)", KP_ROW - WHEEL_OD / 2 - GR_X, GAP, f"wheels at x +-{KP_ROW:.0f}"),
+        ("stem behind the track rail (y)", GR_Y0 - (TRACK_Y + RAIL / 2), GAP, ""),
+        ("stem over the rail's saddles (z)", GR_Z0 - (-11.0 - RAIL), GAP, "the whole track"),
+        ("haunch over the rack's curb (z)", LC_FOOT_TOP - CURB_TOP, GAP, ""),
+        ("haunch behind the saddles (y)", GR_HAUNCH_Y0 - SADDLE_Y1, GAP, ""),
+        ("haunch over the upper mast M5's washer (z)", LC_FOOT_TOP - (max(M5_MAST_Z) + M5_WASHER / 2), 1.0, "the key comes in along y under it"),
+        ("pads behind the rear wheels' spacers (y)", GR_EDGE - (GR_SCREW[1] + spacer_r), GAP, "and the pads are over the wheels, which end 6.4 lower"),
+        ("pads on the straight of the plate's edge (x)", KP_SIDE / 2 - 3.0 - GR_PADS[1], 0.5, "its corners are R3 on the sheet"),
+        ("ledge over the plate's edge (y)", GR_EDGE - LEDGE_Y0, 1.5, "1.5 on a plate 65.0 wide"),
+        ("screw's head under the bins (z)", -KIT_PLATE_Z[1] - M5B_K, GAP, "an ISO 4762 head (5.0) would leave 1.5"),
+        ("screw's head to the ledge (y)", LEDGE_Y0 - (GR_SCREW[1] + M5B_DK / 2), GAP, ""),
+        ("screw's head to the plate's next holes, x +-10 (x)", 10.0 - KP_HOLE / 2 - M5B_DK / 2, GAP, "no other hole or slot is nearer; nothing is drilled"),
+        ("screw's head on the plate round its 5.1 hole (a side)", (M5B_DK - KP_HOLE) / 2, 1.5, ""),
+        ("screw through its nut", GR_NUT_TOP - M5_M - gr_tip, 1.0, ""),
+        ("screw's tip inside the stem (z)", gr_tip - GR_Z0, 1.0, ""),
+        ("print beside the nut's pocket (a side)", GR_X - M5_AF / 2 - 0.1, 1.5, "flats toward the wheels"),
+        ("print behind the plate's edge, pads and slot (y)", BRIDGE_WEB_Y[1] - GR_EDGE, 6.0, "")):
+    check(f"T-0336 {label} (mm)", value, least, value >= least - 1e-9, note)
+
+gr_plate_parts = {k: ((*BRIDGE_X, GR_EDGE - KP_SIDE, GR_EDGE, *KIT_PLATE_Z) if k == "cart plate" else
+                      (*((-KP_ROW if "left" in k else KP_ROW) + d * WHEEL_OD / 2 for d in (-1, 1)), *bx[2:])) for k, bx in C_PLATE.items()}
+gr_bridge = {**C_BRIDGE, "tongue": (-GR_X, GR_X, GR_Y0, BRIDGE_WEB_Y[0], GR_Z0, KIT_PLATE_Z[0]),
+             "haunch": (-GR_X, GR_X, GR_HAUNCH_Y0, BRIDGE_WEB_Y[0], LC_FOOT_TOP, GR_Z0)}
+bad = covered([{"parts": gr_plate_parts}, {"parts": gr_bridge, "screws": [("grip's M5", (*GR_SCREW, KIT_PLATE_Z[1]), "+z", M5B_DK)]},
+               {"parts": C_MAST, "screws": S_M5}, *ORDER_CART[3:]])
+check("T-0336 assembly, cart: screws an earlier part covers, the grip and both mast M5 among them", len(bad), 0, not bad, "; ".join(f"{a} by {b}" for a, b in bad))
+
+# (b) A lift stall: the couple between the ledge and the stem's front edge, the follower taking its share; the screw takes none
+gr_arm = (GR_EDGE + LEDGE_Y0) / 2 - GR_Y0                           # 19.9
+
+
+def gr_couple(force, row_y, share):
+    f = share * force * (TRACK_Y - row_y) / GUIDE_H
+    return (force * (GR_EDGE - row_y) - f * (sum(ROLLER_Z) / 2 - sum(KIT_PLATE_Z) / 2)) / gr_arm
+
+
+GR_CASES = {"rear row, no follower": (P.REAR_ROW_Y_BIN_MM, 0.0), "rear row": (P.REAR_ROW_Y_BIN_MM, foll_share),
+            "front row": (P.FRONT_ROW_Y_BIN_MM, foll_share), "front row, all on the follower": (P.FRONT_ROW_Y_BIN_MM, 1.0)}
+gr_name = max(GR_CASES, key=lambda k: gr_couple(LC_STALL_N, *GR_CASES[k]))
+gr_n = gr_couple(LC_STALL_N, *GR_CASES[gr_name])
+full = stall_n / LC_STALL_N                                         # what the motor's full current would make of each figure
+seat_y = 3.0                                                        # mm of the stem's front that bears [assumed], as T-0246
+seat_mm2 = 2 * GR_X * seat_y - 1.2                                  # less the edge of the plate's hole at (0, 175)
+lap_ledge = 2 * BRIDGE_X[1] * (GR_EDGE - LEDGE_Y0)
+z_sec = lambda b, h: b * h ** 2 / 6  # noqa: E731
+pocket_z = (z_sec(2 * GR_X, KIT_PLATE_Z[0] - GR_Z0)                  # the stem at its screw: hole and nut pocket taken out about its middle
+            - 2 / (KIT_PLATE_Z[0] - GR_Z0) * sum(w * (h ** 3 / 12 + h * (c - (KIT_PLATE_Z[0] + GR_Z0) / 2) ** 2) for w, h, c in (
+                (GR_HOLE, KIT_PLATE_Z[0] - GR_NUT_TOP, (KIT_PLATE_Z[0] + GR_NUT_TOP) / 2),
+                (M5_AF + 0.2, GR_NUT_TOP - GR_Z0, (GR_NUT_TOP + GR_Z0) / 2))))
+lever = lambda y: y - GR_Y0 - seat_y / 2  # noqa: E731
+gr_mpa = {
+    "stem's front on the plate's underside": (gr_n / seat_mm2, "over its first 3 mm [assumed]"),
+    "ledge on the plate's top": (gr_n / lap_ledge, ""),
+    "stem bending at its screw, hole and nut's pocket out": (gr_n * lever(GR_SCREW[1]) / pocket_z, ""),
+    "stem bending where the haunch starts": (gr_n * lever(GR_HAUNCH_Y0 + M5_AF / 2) / z_sec(2 * GR_X, KIT_PLATE_Z[0] - GR_Z0), "taken 4 mm behind it"),
+    "stem and haunch bending at the web": (gr_n * lever(BRIDGE_WEB_Y[0]) / z_sec(2 * GR_X, KIT_PLATE_Z[0] - LC_FOOT_TOP), "a stem 12 wide that stopped at z -20 would see "
+                                           f"{gr_n * lever(BRIDGE_WEB_Y[0]) / z_sec(2 * GR_X, KIT_PLATE_Z[0] + 20.0):.0f}: reason for the haunch"),
+    "web and haunch bending over the foot": (gr_n * gr_arm / z_sec(2 * GR_X, BRIDGE_WEB_Y[1] - GR_HAUNCH_Y0), "the haunch's own 12 mm of width only"),
+}
+for label, (mpa, note) in gr_mpa.items():
+    check(f"T-0336 at a lift stall: {label} (MPa)", mpa, PRINT_MPA, mpa <= PRINT_MPA,
+          f"{'case: ' + gr_name + f', {LC_STALL_N:.1f} N at the cup, a couple of {gr_n:.0f} N; ' if label.startswith('stem' + chr(39)) else ''}{mpa * full:.1f} at the full current{'; ' + note if note else ''}")
+gr_bare = gr_couple(LC_STALL_N, P.FRONT_ROW_Y_BIN_MM, 0.0)
+check("T-0336 the stem's front at a front-row stall WITHOUT the follower (MPa)", gr_bare / seat_mm2, PRINT_MPA, gr_bare / seat_mm2 > PRINT_MPA,
+      f"does NOT hold, though only just: {gr_bare:.0f} N. C7 item 4's rule stays: no head over the front row until the mast cap is in the top rail")
+
+# (c) The cart plate's net section across the rear column. Eccentrics in FRONT: five holes of 5.1 there, none of 7.2
+gr_net = z_sec(KP_SIDE - 5 * KP_HOLE, PLATE_READ_T)
+gr_plate = gr_n * gr_arm / gr_net
+check("T-0336 cart plate at a lift stall, eccentrics in front, the rear column's five 5.1 holes out (MPa)", gr_plate, ALU_YIELD, gr_plate <= ALU_YIELD,
+      f"the whole couple on {KP_SIDE - 5 * KP_HOLE:.0f} mm; {gr_plate * full:.0f} at the full current")
+gr_plate_bad = gr_n * gr_arm / z_sec(KP_SIDE - 3 * KP_ECC - 2 * KP_HOLE, PLATE_READ_T)
+check("T-0336 the same with the eccentrics put at the rear by mistake (MPa)", gr_plate_bad, ALU_YIELD, gr_plate_bad <= ALU_YIELD, "it still holds; the side is fixed so they can be reached and turned with the bridge on")
+
+# (d) The screw: the follower's pull, and what turns the bridge on the plate (about z)
+gr_cap = nut_bearing_n(M5_AF, GR_HOLE)
+gr_pull = foll_hi * (sum(ROLLER_Z) / 2 - KIT_PLATE_Z[1]) / (GR_EDGE - GR_SCREW[1])
+check("T-0336 screw: its nut's seat over the follower's working pull (x)", gr_cap / gr_pull, 3.0, gr_cap / gr_pull >= 3.0, f"{gr_pull:.0f} N on the one screw against {gr_cap:.0f}")
+check("T-0336 screw: preload over that pull, so the joint never opens in service (x)", GR_PRELOAD / gr_pull, 2.0, GR_PRELOAD / gr_pull >= 2.0)
+check("T-0336 screw: its nut's seat at that preload (MPa)", GR_PRELOAD / gr_cap * PRINT_MPA, PRINT_MPA, GR_PRELOAD <= gr_cap, "a creep loss of half still leaves the row above over 1")
+pad_x = sum(GR_PADS) / 2                                            # 24.5
+yaw_work = need_x * (PITCH_LINE_Y - TRACK_Y) + sep_n * TM_XC        # N mm the drive's turning moment on the cart in service
+yaw_grip = GR_MU * GR_PRELOAD * pad_x
+check("T-0336 turning on the plate: friction under the screw over the drive's working moment (x)", yaw_grip / yaw_work, 2.0, yaw_grip / yaw_work >= 2.0,
+      f"{yaw_work / 1000:.2f} N m, about the pad that bears, {pad_x} mm off; so it stays as squared")
+yaw_jam = tm_stall * ((PITCH_LINE_Y - TRACK_Y) + math.tan(math.radians(PRESSURE_DEG)) * TM_XC)
+jam_n = yaw_jam / pad_x
+gr_l = KIT_PLATE_Z[0] - GR_NUT_TOP                                  # 11.5 mm of screw in print
+jam_mpa = jam_n * (4 * gr_l + 6 * PLATE_READ_T / 2) / (5.0 * gr_l ** 2)
+check("T-0336 cart jammed on its rail, track motor stalled: the screw's shank in the print (MPa)", jam_mpa, PRINT_MPA, jam_mpa <= PRINT_MPA,
+      f"{yaw_jam / 1000:.1f} N m, {jam_n:.0f} N, friction not counted; edge pressure of a pin")
+jam_pad = jam_n / ((GR_PADS[1] - GR_PADS[0]) * PLATE_READ_T)
+check("T-0336 the same: the pad on the plate's edge (MPa)", jam_pad, PRINT_MPA, jam_pad <= PRINT_MPA)
+jam_slip = (GR_HOLE - 5.0 + KP_HOLE - 5.0) / 2 / pad_x * (GR_SCREW[1] - P.FRONT_ROW_Y_BIN_MM)
+check("T-0336 the same: sideways shift at the front row once the friction has let go, at most (mm)", jam_slip, 0.75, jam_slip > 0.75,
+      "does NOT stay inside the placing budget: after a jam that stalled the track motor, square the bridge (both pads on the edge) and calibrate again")
+gr_tm = tm_stall * (sum(KIT_PLATE_Z) / 2 - (TM_TIP_Z + 1 + PIN_FACE / 2)) / (BRIDGE_X[1] + GR_X)
+check("T-0336 at a track motor stall: stem's edge on the plate (MPa)", gr_tm / (3.0 * (GR_EDGE - GR_Y0)), PRINT_MPA, gr_tm / (3.0 * (GR_EDGE - GR_Y0)) <= PRINT_MPA,
+      f"a {gr_tm:.0f} N couple about y, ledge's far end to the stem's edge")
+
+# (e) WHEEL_X's other rows with the axles at +-20.0
+on_rail_kp = on_rail + WHEEL_X - KP_ROW
+check("T-0336 wheels at +-20: rail left past the axle at the hard stop (mm)", on_rail_kp, 5.0, on_rail_kp >= 5.0, f"was {on_rail:.1f}")
+centre_kp = CENTRE_TOL + WHEEL_PLAY * TM_XC / (2 * KP_ROW) + arm_give
+swing_kp = 2 * math.tan(math.radians(PRESSURE_DEG)) * centre_kp
+check("T-0336 wheels at +-20: least backlash across a seam (mm)", BACKLASH_NOM - swing_kp, SEAM_TOL + pitch_drift, BACKLASH_NOM - swing_kp >= SEAM_TOL + pitch_drift, f"was {lash_lo:.3f}; most {BACKLASH_NOM + swing_kp:.2f}, was {lash_hi:.2f}")
+tip_kp = tip_clear + centre_err - centre_kp
+check("T-0336 wheels at +-20: pinion tips over the rack's roots (mm)", tip_kp, 0.25 * MODULE, tip_kp >= 0.25 * MODULE, f"was {tip_clear:.2f}")
+check("T-0336 wheels at +-20: force at a wheel row from the drive (N)", yaw_work / (2 * KP_ROW), 50.0, yaw_work / (2 * KP_ROW) <= 50.0, f"was {wheel_n:.2f}")
+wall_kp = max(N_COLS) * P.SEAM_TOLERANCE_MM + BACKLASH_NOM + swing_kp + SET_TOL + we_rd["pre"]
+check("T-0336 wheels at +-20: the trip against MEASURE_WALL's window, 4 columns (mm)", wall_kp, WE_WIN - 5.0, wall_kp <= WE_WIN - 5.0, "the leaf's preload included")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0336:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"T-0336 the stall: {LC_STALL_N:.1f} N up at the cup = {STALL_PUSH_N:.1f} of motor + {LCUR.MASS * LCUR.G:.1f} of weight, at {LCUR.klipper_choice(LIFT_RUN_A)[0]:.3f} A and a screw efficiency of {STALL_EFF}. "
+      f"The lift plate yields first, at {ALU_YIELD / plate_full * stall_n:.0f} N: a screw efficiency of {(ALU_YIELD / plate_full * stall_n - LCUR.MASS * LCUR.G) / STALL_PUSH_N * STALL_EFF:.2f} on the peak torque, "
+      f"{(ALU_YIELD / plate_full * stall_n - LCUR.MASS * LCUR.G) / STALL_PUSH_N * STALL_EFF * math.sqrt(2):.2f} on the maker's holding torque")
+
+# ---- T-0330: the wall-end switch as set on the bench, the relieved leaf as drawn, a switch at the sheet's lowest OP -------
+_rows_0330 = len(rows)
+shell_30 = cad_part("bin_shell.py")[1]
+leaf_u0, _, leaf_y0, leaf_y1, _, leaf_z1 = shell_30["STRIKER"]
+rel_y, rel_z = shell_30["LEAF_RELIEF"]
+set_d = shell_30["STOP_U"] - leaf_u0                              # 9.0: the leaf's face to the stop face, as drawn
+set_s = set_d - WE_RD_STOP_PAST                             # 6.5: the lever at its click behind the mount's far edge
+check("T-0330 bench setting: the lever behind the mount's far edge at the click, as drawn (mm)", set_s, TM_X1 - WE_RD_TRIP_X, abs(set_s - (TM_X1 - WE_RD_TRIP_X)) < 1e-9,
+      f"leaf to stop face {set_d:.1f} on the cap base, less {WE_RD_STOP_PAST}")
+check("T-0330 bench setting: the trip late by at most (mm)", SET_LATE, SET_TOL, SET_LATE <= SET_TOL + 1e-9,
+      f"readings {SET_READ:.2f}, square {SET_SQUARE:.2f}, accepted when read again {SET_ACCEPT:.2f}; the search's room and the count's window use {SET_TOL}")
+set_early_max = (we_rd["f_max"] / 1.2 - SW_OF_MAX) / we_rd["k_hi"] + SW_OT - WE_RD_STOP_PAST
+check("T-0330 bench setting: the trip early by at most, stiffest leaf (mm)", we_rd["early"], set_early_max, we_rd["early"] <= set_early_max,
+      f"the same, plus {SET_OVERRUN} past the click and {SET_TOUCH_N / we_rd['k_hi']:.2f} the rod bends the leaf (softest leaf {SET_TOUCH_N / we_rd['k_lo']:.2f}). The limit is the lever's 1.2 "
+      f"on yield; it yields at {(we_rd['f_max'] - SW_OF_MAX) / we_rd['k_hi'] + SW_OT - WE_RD_STOP_PAST:.2f}. A rod pushed with over {(set_early_max - we_rd['early'] + SET_TOUCH_N / we_rd['k_hi']) * we_rd['k_hi'] * 102:.1f} g breaks it")
+check("T-0330 bench setting without reading the leaf: its 0.3 mm of print alone (mm)", LEAF_SEAT_TOL + SET_LATE, set_early_max, LEAF_SEAT_TOL + SET_LATE > set_early_max,
+      "does NOT hold: reason the cap base is measured and 6.5 is not simply used")
+check("T-0330 leaf's relief: its shoulder over the lever's tip A (mm)", rel_z - rd_we_tip_z, 0.5, rel_z - rd_we_tip_z >= 0.5, "all of it above the push: the leaf's stiffness and stress stand")
+_row = next((ln for ln in _icd.splitlines() if ln.startswith("| Striker: a leaf |")), "")
+rel_said = re.search(r"over Z_bin −([0-9.]+) it starts at Y_bin ([0-9.]+)", _row)
+icd_rel = (float(rel_said.group(2)), -float(rel_said.group(1))) if rel_said else (99.0, 99.0)
+rel_off = max(abs(icd_rel[0] - rel_y), abs(icd_rel[1] - rel_z))
+check("T-0330 leaf's relief: ICD-01 section 6's figures off the drawn ones (mm)", rel_off, 0.0, rel_off < 1e-6, f"drawn y {rel_y} over z {rel_z}; read from the row 'Striker: a leaf'; over 50 means the sentence is no longer found")
+# A switch at the lowest OP is set nearer the cap by 1.5, so its case comes nearer the leaf, which overlaps it from the case's low
+# end up to the leaf's top. An unbent leaf meets the case when A is level with the case's lever face.
+op_lo = SW_OP - SW_OP_TOL
+lo_case = op_lo - SW_TOP                                    # 0.30 past the trip
+check("T-0330 lowest-OP switch: the leaf meets its case, past the trip (mm)", lo_case, SW_OT, 0.0 < lo_case < SW_OT,
+      f"after the trip, {SW_OT - lo_case:.2f} before the lever's overtravel is used: the lever is pushed less than any other, the leaf bends that much more")
+lo_f = SW_OF_MAX + we_rd["k_hi"] * (WE_RD_STOP_PAST + we_rd["early"] - lo_case)
+lo_mpa = 6 * lo_f * we_rd["length"] / (WE_RD_LEAF_B * WE_RD_LEAF_T ** 2)
+check("T-0330 lowest-OP switch: the leaf's stress at the hard stop (MPa)", lo_mpa, LAYER_MPA / 1.5, lo_mpa <= LAYER_MPA / 1.5, f"{lo_f:.2f} N, all taken as if at A")
+lo_more = SW_OT - lo_case
+lo_free = we_rd_wall_a - we_rd_free_more - lo_more * (1 + 1.5 * (WE_RD_FREE_L - we_rd["length"]) / we_rd["length"])
+check("T-0330 lowest-OP switch: the leaf's free end short of the cap's wall (mm)", lo_free, GAP, lo_free >= GAP)
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0330:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 if fails:

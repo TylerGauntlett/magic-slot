@@ -255,7 +255,7 @@ keep-out, the rack curb, the riding track motor, the jack (Amendment 1: on the t
 
 | Item | Decision | Tag |
 | --- | --- | --- |
-| Switch | One more Omron D2F-01FL-D (register S-015, $2.96 at 10) on the cart; **Amendment 2: behind the track motor, on its mount, in slotted holes, set at assembly with a 2.5 mm hex key (ICD-01 section 6)**; its pair rides the track loop to a spare board input (PA1, ICD-02) | [verified: register S-015, 2026-12-05]; pin is `elec`'s |
+| Switch | One more Omron D2F-01FL-D (register S-015, $2.96 at 10) on the cart; **Amendment 2: behind the track motor, on its mount, in slotted holes, set on the bench with calipers (T-0330, ICD-01 section 6; was a 2.5 mm hex key)**; its pair rides the track loop to a spare board input (PA1, ICD-02) | [verified: register S-015, 2026-12-05]; pin is `elec`'s |
 | Striker | **Amendment 2: a printed leaf on the cap base's floor (2 × 8 mm), which bends so the lever never has to go past its 0.55 mm of overtravel; a stop face on the cap base 2.5 mm past the trip is the furthest the cart can go.** With the mast at the last column's centre the switch trips 5 mm further `[assumed]` | `cad`; ICD-01 section 6 |
 | When | After every `HOME` that follows power-up or the cover loop closing. The cart runs right at the homing speed until the switch trips; travel `T`. **It must stop within 0.98 mm of the trip and never be at travel speed within the striker's window (Amendment 2)** | `MEASURE_WALL` (fw, T-0169: a stepped search that stops within 0.5) |
 | The count | `N = round((T − T₂) / 216) + 2`, where `T₂` is the starter's travel (433 mm plus the 5). A remainder beyond ±10 mm is a fault, not a count | [derived]; a column is 216 mm, a tooth 3.13 |
@@ -401,7 +401,8 @@ T-0167); whether 45 N cm is enough is `[assumed]` until B-002 stage 2 and B-006.
    leaf trips the lever (it bends at most 1.12 mm under the lever's 0.25 N) and then bends instead of it: at most
    1.14 N on the lever at the hard stop, where an annealed lever yields at 1.71.
 3. **A hard stop 2.5 mm past the trip** is the furthest the cart can go: the track motor's mount on a stop face on the
-   cap base, the motor's body 0.5 mm off the wall. The switch is set to it at assembly with a 2.5 mm hex key. So the
+   cap base, the motor's body 0.5 mm off the wall. The switch is set to it on the bench with calipers (ICD-01 section 6, T-0330; this said
+   a 2.5 mm hex key at assembly, but no key reaches its screws there). So the
    cap's 82 mm is 107.0 − 36 + 5 + 2.5 + 0.5 + 3 exactly. An 84 mm cap would add room nobody needs.
 4. **Stopping distance:** `MEASURE_WALL` must stop within **0.98 mm** of the trip (it stops within 0.5). The trip sits
    within ±2.9 / ±3.4 / ±3.8 mm of its nominal at 2 / 3 / 4 columns, inside the ±10 mm window. A dead switch at the
