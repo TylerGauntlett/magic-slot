@@ -80,10 +80,11 @@ def _trays(machine, db, in_job: bool) -> list[dict]:
 
 
 def _attention(machine, db, state: str, suspect: int) -> int:
-    """How many ICD-04 2b items are open, from what each kind is opened by. `retrieved_tray_not_empty` and a tray opened
-    under a held card are not in the machine yet."""
+    """How many ICD-04 2b items are open, from what each kind is opened by. A tray opened under a held card is not in the
+    machine yet."""
     asked = [state in ("JAMMED", "LOOSE", "FAULT"),              # `jam`, `loose_card`, `fault`
              machine.cover_item is not None,                     # `cover_open`
+             machine.tray_item is not None,                      # `retrieved_tray_not_empty`
              machine.parked,                                     # `add_column`
              _one(db, "SELECT COUNT(*) FROM column_state WHERE state = 'absent'") > 0]                       # `column_missing`
     return sum(asked) + suspect                                  # `suspect_pocket`, one each
@@ -92,10 +93,15 @@ def _attention(machine, db, state: str, suspect: int) -> int:
 def status(machine, data: card_data.CardData, db) -> dict:
     """ICD-04 `Status`. `db` is the request's own connection. Changes nothing, and asks nothing of the machine's thread."""
     state, in_job = machine.state, machine._jobs > 0             # once: the machine's thread moves on meanwhile
+    shown = (UNDER_A_JOB if in_job else {}).get(state, STATES[state])
+    if state == "WALL" and machine.looking:                      # not start-up: the retrieved tray was just pushed in (T-0342)
+        shown = "running"
+    elif state == "IDLE" and machine.tray_item is not None:
+        shown = "waiting_for_person"
     fault = machine.fault if state == "FAULT" else None          # `Machine._fault` writes the cause before the state
     suspect = _one(db, "SELECT COUNT(*) FROM pocket_state WHERE state = 'suspect'")
     out = {
-        "state": (UNDER_A_JOB if in_job else {}).get(state, STATES[state]),
+        "state": shown,
         "job": None,                                             # jobs come with `POST /jobs`: none has an id to show yet
         "last_job": None,
         "counts": {
