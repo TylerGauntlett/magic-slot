@@ -344,7 +344,8 @@ class MoonrakerMotion:
     def emergency_stop(self) -> None:
         """From any thread. While there is no Klipper to take it (a restart under way, or Moonraker itself just back and not yet
         connected to a Klipper that may be moving), it is sent again until one does, for the time a stop may take; then it
-        is a `LinkError`: whether anything was stopped is not known. A request that was sent and not answered is not repeated."""
+        is a `LinkError`: whether anything was stopped is not known. A stop that got no answer in its time is not repeated;
+        one whose connection was lost is, which does no harm to a machine already stopped."""
         until = time.monotonic() + self.timeout_s("emergency_stop")
         while True:
             left = max(0.01, until - time.monotonic())

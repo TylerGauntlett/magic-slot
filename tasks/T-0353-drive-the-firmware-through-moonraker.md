@@ -3,7 +3,7 @@ id: T-0353
 title: Write the motion client that drives the real firmware through Moonraker, tested against Klipper's simulated board
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0341, T-0349]
