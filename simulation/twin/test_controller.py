@@ -1,6 +1,6 @@
 """The twin and an ICD-05 catalog together: intake, dig, and what each fault does to the catalog.
 
-On the enclosed machine, named explicitly (T-0091). One test at the end is pinned to the open wall on purpose.
+On the enclosed machine, named explicitly (T-0091).
 Test names here are cited by software/service/STATE_MACHINE.md; do not rename one without changing it there."""
 import pytest
 
@@ -201,18 +201,6 @@ def test_noisy_touch_raises_false_alarms_on_a_faultless_machine():
         return total
     assert false_alarms(0.02) == 0
     assert false_alarms(0.05) > 0
-
-
-def test_open_wall_intake_reads_the_card_without_a_station():
-    """Pinned to the open wall on purpose: the controller's branch for a layout with no station, which
-    software/service still relies on until T-0092. Delete with `P.OPEN_WALL_LAYOUT`."""
-    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.OPEN_WALL_LAYOUT)
-    twin.load(1, ["a", "b"])
-    c = Controller(twin)
-    assert (c.input, c.output, c.scratch) == (1, 2, [13, 14])
-    c.intake(15); c.intake(15)
-    assert twin.printings() == {15: ["b", "a"]} and catalog.diff(twin, c.db) == {}
-    assert [e[0] for e in twin.events].count("level_change") == 1     # only the first move down from HOME's top level
 
 
 def test_the_second_touch_rule_cuts_false_alarms_and_needs_no_lift():
