@@ -3,13 +3,13 @@ id: T-0292
 title: Write the assembly guide's steps for the cart bridge, the mast and the reach motor mount as drawn, and close what review left in its tags
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0286, T-0319, T-0338]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, lanes/docs/findings/T-0292.md]
-claimed_by:
+claimed_by: R-20261223-1141-worker-T-0292
 ---
 
 ## Goal
