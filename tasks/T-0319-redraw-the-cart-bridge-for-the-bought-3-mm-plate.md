@@ -63,3 +63,13 @@ From T-0336 (#417). **ADR-0016 C7 item 9 replaces the tongue and the two M3 scre
       toward the wheels. "Tongue's top at −9.5 with its nuts at −12, plain screw holes" in the first criterion is void; "ledge from z −6.5" is −6.4.
 - [ ] `WHEEL_X`, `BR_TONGUE`, `BR_SCREWS`, `CART_PLATE_Y1` and `CART_PLATE_Z` in `section_check.py` take the `GR_*` and `KP_*` figures, and the rows of the old grip
       that the finding names retire. The full-size stem (29 mm up, 12 wide) and the haunch are checked in the cart's sweep.
+
+## Amendment (R-20261223-0746-reviewer, 2026-12-23)
+
+From T-0338 (#432), which drew the lift side. "The lift plate at its real place" is done.
+
+- [ ] With `FOOT_TOP` at −35.7, `OPEN_GAPS` in `retriever_envelope.py` is empty and the row "lift plate over the foot at the lowest pick" of
+      `section_check.py` says it holds; both fail on purpose until then. `ACCEPTED_GAPS` (the shelf, 1.75 mm) stays.
+- [ ] `SPACER` and `PLATE_T` in `retriever_envelope.py` are the cart's alone now: they take the bought plate's figures or go.
+- [ ] From T-0344 (#433): the line the bridge's pads stand on (`GR_EDGE`) is one constant, so that a plate read 65.0 mm wide in B-002 step 45 (hole about
+      12.65 mm from its edge, not 12.9) moves it in one place.

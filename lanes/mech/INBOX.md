@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0129: home budget closes at 10 mm/s with 0.201 mm margin on mech's assumed set-up error (0.2) and relief (0.3); set the switch from the open side; D4's differential is 0.5 mm (T-0198 amended) → see `lanes/fw/findings/T-0129.md`
-- from T-0061: bay 1's bosses, seats and cable slot come from the stand (T-0217, cad) → see `lanes/cad/findings/T-0061.md`
 - from T-0134: `base_umbilical` lies 14 mm into the drop bracket's and lift motor's path (T-0183 amended) → see `lanes/demo/findings/T-0134.md`
 - from T-0131: `SET_POCKET_OFFSET`'s ±3.0 mm is tight against ±2.5 mm bin shift and ±0.3° turn; a ±2.0 mm placement tolerance is one way out (fw decides in T-0210) → see `lanes/sim/findings/T-0131.md`
 - from T-0160: card tilt on the cup costs confident readings (42 % at ±0° to 30 % at ±6°, 100 cards a point, `[computed from assumed]`, not monotone) and never a wrong one; (proposed) state ±2° as the head's target → see `lanes/vision/findings/T-0160.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0310: while the last frame is off, the starter's top rail is held by the tower socket and the first frame only; → see `lanes/cad/findings/T-0310.md`
 - from T-0328: `section_check.py`'s "T-0297 cup height" row now holds at 0.05 mm, and a new "T-0328" row holds the screw's reach; → see `lanes/cad/findings/T-0328.md`
 - from T-0332: `section_check.py` has a block "T-0332" (lane file edited because the task asks for the row). → see `lanes/cad/findings/T-0332.md`
+- from T-0338: `PLATE_BOLT` is now the M3 at (10, b − 15.5). → see `lanes/cad/findings/T-0338.md`
+- from T-0344: B-002 step 45 sends it wheel, slot, side and height readings outside their limits. → see `lanes/qa/findings/T-0344.md`

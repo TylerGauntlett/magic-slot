@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0208: the station is "position 7"; "19" survives once as the ADR's old id (T-0227) → see `lanes/vision/findings/T-0208.md`
-- from T-0183: `ASSEMBLY.md` lines 36 and 89 still say 3 × `bin_base`; the starter is `bin_base_pi`, `bin_base_board`, a board tray and `bin_shell_cam` (T-0206 amended) → see `lanes/cad/findings/T-0183.md`
 - from T-0194: the wiring chapter: every power wire 18 AWG; solder at the bench only, about 64 joints; a meter check before the board (T-0206 amended) → see `lanes/elec/findings/T-0194.md`
 - from T-0198: assembly guide: set the Z home switch under column 0's top lid from the open side, then set the slotted stop tab in the well with the same feeler (ADR-0016 D4) (T-0206 amended) → see `lanes/mech/findings/T-0198.md`
 - from T-0203: assembly guide: a drop of retaining compound on each idler pin before the bearings go on; the reach motor goes on its mount before the mount goes on the root block; the mast's lower end goes into the foot's socket with an M5 into its end bore (T-0206 amended; the parts are drawn by T-0248) → see `lanes/mech/findings/T-0203.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0340: the manual needs a line for a controller that will not start after power was lost during a calibration (below). → see `lanes/fw/findings/T-0340.md`
 - from T-0337: the guide's tools table needs a 2.5 mm bit, an M3 tap (S-082) and a 3 mm hex key, and loses the 3.2 mm bit and countersink row. → see `lanes/bom/findings/T-0337.md`
 - from T-0341: the address a person types is `http://<pi>:8080/…` until an install script puts it on port 80; → see `lanes/app/findings/T-0341.md`
+- from T-0338: the guide's reach steps follow C7 item 8's order; → see `lanes/cad/findings/T-0338.md`
+- from T-0344: the rear edge of the cart plate is the one beside the row of five equal 5.1 mm holes; → see `lanes/qa/findings/T-0344.md`

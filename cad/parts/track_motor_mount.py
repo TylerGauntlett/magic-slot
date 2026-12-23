@@ -316,7 +316,7 @@ def check():
     clear = {}
     for n in ("track wheels, rear", "lift motor", "mast", "cart plate"):
         clear[n] = round(m.distance_to(env[n]), 2)
-    for n in ("lift plate", "reach motor", "reach motor mount", "reach motor mount, flange", "lift wheels, right", "beam root block"):
+    for n in ("lift plate", "reach motor", "reach motor mount", "reach motor mount, flange", "lift wheels, right", "beam root block", "beam root block, lip"):
         low = B.box(*R._shift(R.LIFT[n], 0.0, R.B_MIN))
         clear[n + " (lowest pick)"] = round(min(m.distance_to(low), body.distance_to(low)), 2)
     clear["rack curb (mount)"] = round(PLATE_Z0 - RK.CURB_Z1_BIN, 2)

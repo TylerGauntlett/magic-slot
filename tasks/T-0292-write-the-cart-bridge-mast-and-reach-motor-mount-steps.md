@@ -74,3 +74,8 @@ T-0305 (#403) drew the wall-end switch on the track motor's mount. No key reache
 
 - [ ] From T-0337 (#430): the tools table gains a 2.5 mm drill bit, an M3 tap (S-082) and a 3 mm hex key. Then empty `TOOLS_OWNED` and `TOOLS_DROPPED` in
       `lanes/bom/build_bom.py` and re-run it, so the order page lists each tool once. Thread locker: name the row T-0350 gives it.
+
+## Amendment (R-20261223-0746-reviewer, 2026-12-23)
+
+- [ ] From T-0338 (#432): P-028 prints standing on its lip's foot with a brim. Before the lift plate goes on, the two grooves in the underside of its
+      body are cleared of support, since the M4 heads go in along them, and the hook's underside is filed flat (`PRINT_NOTE` in `beam_root.py`).
