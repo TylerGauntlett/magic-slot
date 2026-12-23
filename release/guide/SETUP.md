@@ -283,7 +283,7 @@ open.
 - **Picture:** none needed
 - **Do:** In the login to the Pi, type this command:
 
-        curl -s http://127.0.0.1:7125/printer/info | grep -o '"state":[^,]*'
+        curl -s http://127.0.0.1:7125/printer/info | grep -o '"state":[^,}]*'
 
 - **Check:** It prints `"state": "ready"`, with or without the space.
 - **If not:** If it prints `startup` or nothing, wait a minute and type it again. If it prints `error` or `shutdown`, or still nothing, type the command below: the text after `state_message` says what is wrong. If that text says the board cannot be reached, check the 24 V plug and the USB cable (S-059), and do step 3.5 again. If it speaks of an older version of the firmware on the MCU, which is the control board, do steps 4.5 and 4.6. It also says to recompile; you never do that, because `firmware.bin` is ready-made.
