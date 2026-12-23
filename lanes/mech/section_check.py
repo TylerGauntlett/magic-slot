@@ -1516,7 +1516,8 @@ check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns
 # slotted along x. The striker is a printed LEAF standing on the cap base's floor: the lever trips on it, and past the
 # lever's guaranteed overtravel (0.55 mm) the leaf bends instead of the lever. The cart can never go further than the
 # HARD STOP, the motor's mount meeting a stop face on the cap base, STOP_PAST after the trip; the switch is set in its
-# slots at assembly so it trips that far before the stop (a 2.5 mm hex key's shank between mount and stop face).
+# slots on the bench, by calipers, so it trips that far before the stop (T-0330; T-0180's 2.5 mm hex key in the cap cannot
+# be used: no key reaches the switch's screws there, T-0305).
 # x is from the mast centre (+ toward the cap) for the cart, and in the bin frame for the cap's parts at N columns.
 # SW_OF_MAX (0.25 N) is part 14's, read from the same sheet [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via finding T-0129]
 LEVER_YIELD = 205.0             # MPa [assumed] 304 stainless annealed, the softest temper it could be; the sheet names no temper
@@ -1524,7 +1525,16 @@ WE_Y = 233.0                    # mm [assumed design value] the case's centre ac
 WE_TOP_Z = -2.0                 # mm the case's top end, GAP under the bins' plane (it runs under the corridor, not the bins)
 WEB_T = 3.0                     # mm [assumed design value] the mount's web the case is screwed to, in front of it
 M2_HEAD = 1.3                   # mm [assumed] a low M2 head standing behind the case
-SET_TOL = 0.2                   # mm [assumed] setting the trip against the hex key (a click on a meter or QUERY_BUTTON)
+SET_TOL = 0.2                   # mm the trip set too LATE by at most this (nearer the stop): the bench setting's budget below, 0.19, rounded up; was [assumed] for a hex key
+# T-0330: the bench setting. On the cap base, from one rule across its joint face, the calipers' rod reads the leaf's face at the
+# lever's height and the stop face: D (9.0 drawn). On the mount, from one rule flat on the motor's far side, it reads the plate's far
+# edge (the bumper) and the lever at its click: that difference is made D - 2.5. A rule's thickness and the calipers' zero cancel.
+SET_READ = 4 * 0.02             # mm [assumed] four rod readings, each repeating to +-0.02 (B-006's calipers row)
+SET_SQUARE = 30.0 * 0.002       # mm [assumed] lever and bumper are 30 mm apart in height: 1 mrad for the motor's side under the rule, 1 for the mount as it hangs in the wall
+SET_ACCEPT = 0.05               # mm [assumed design value] read again with the screws tight; outside this either way, set it again
+SET_OVERRUN = 0.03              # mm [assumed] the rod run on past the click: the lever reads deeper than it trips, so it trips early, never late
+SET_TOUCH_N = 0.02              # N [assumed] the rod's push on the leaf (2 g), which bends it away: D reads short, so the trip is early, never late
+SET_LATE = SET_READ + SET_SQUARE + SET_ACCEPT
 LEAF_SEAT_TOL = 0.3             # mm [assumed] leaf face to stop face, both printed in the cap base: taken up by the slots
 LEAF_TOP = -10.0                # mm [assumed design value] the leaf's top; it stands from the cap base's floor (z -67)
 E_SPREAD = 0.3                  # [assumed] PLA's modulus taken 30 % either side of E_PLA (printing, temperature, material)
@@ -1555,16 +1565,18 @@ check("T-0180 a rigid striker with the stop at the lever's overtravel: room for 
 rd_we_tip_z = WE_TOP_Z - SW_A                              # -15.95: A, where the lever meets the leaf
 
 
-def we_leaf(t, b, datum_x, slot, stop_past, tip_z=rd_we_tip_z):
+def we_leaf(t, b, datum_x, slot, stop_past, bench=False, tip_z=rd_we_tip_z):
     """The rows for a leaf t (along x) by b (along y) standing from the floor to the lever's tip at tip_z, the switch's
-    datum at datum_x slotted +-slot, the hard stop stop_past after the trip. Returns {row: (value, limit, ok)} and figures."""
+    datum at datum_x slotted +-slot, the hard stop stop_past after the trip; `bench`: set by calipers (T-0330), so the trip can be
+    `early` by more than SET_TOL, else by SET_TOL as T-0180's hex key was taken. Returns {row: (value, limit, ok)} and figures."""
     length = tip_z - FLOOR_Z
     k = 3 * E_PLA * (b * t ** 3 / 12) / length ** 3
     k_lo, k_hi = k * (1 - E_SPREAD), k * (1 + E_SPREAD)
     pre = SW_OF_MAX / k_lo
     arm = SW_A - SW[0] / 2
     f_max = LEVER_YIELD * lever_w / arm
-    f_stop = SW_OF_MAX + k_hi * (stop_past + SET_TOL - SW_OT)
+    early = SET_LATE + SET_OVERRUN + SET_TOUCH_N / k_hi if bench else SET_TOL     # with the stiffest leaf, which is what loads the lever most
+    f_stop = SW_OF_MAX + k_hi * (stop_past + early - SW_OT)
     need = (-SW_OP_TOL - LEAF_SEAT_TOL, SW_OP_TOL + LEAF_SEAT_TOL + pre)
     room = stop_past - SET_TOL - pre
     trip_x = datum_x + SW_OP
@@ -1585,7 +1597,7 @@ def we_leaf(t, b, datum_x, slot, stop_past, tip_z=rd_we_tip_z):
     for n in N_COLS:
         face = n * bin_w
         trip_mast = face - P.PITCH_X_MM / 2 + STRIKER_GAP
-        leaf_back = trip_mast + trip_x + t + pre + stop_past + SET_TOL - SW_OT
+        leaf_back = trip_mast + trip_x + t + pre + stop_past + (SET_LATE + SET_OVERRUN + SET_TOUCH_N / k_lo if bench else SET_TOL) - SW_OT
         inner = face + CAP_W_0027 - P.ENCLOSURE_SHELL_MM
         tol = n * P.SEAM_TOLERANCE_MM + lash_hi + SET_TOL + pre
         rows_[f"leaf at {n} columns, bent as far as it goes, short of the cap's wall (mm)"] = (inner - leaf_back, GAP, inner - leaf_back >= GAP)
@@ -1593,7 +1605,7 @@ def we_leaf(t, b, datum_x, slot, stop_past, tip_z=rd_we_tip_z):
         rows_[f"hard stop at {n} columns: motor clear of the cap's wall (mm)"] = (inner - (trip_mast + stop_past + TM_X1), STOP_CLEAR,
                                                                                     inner - (trip_mast + stop_past + TM_X1) >= STOP_CLEAR - 1e-9)
     return rows_, {"k": k, "k_lo": k_lo, "k_hi": k_hi, "pre": pre, "f_stop": f_stop, "f_max": f_max, "room": room, "trip_x": trip_x,
-                   "length": length, "mpa": mpa}
+                   "length": length, "mpa": mpa, "early": early}
 
 
 WE_RD_LEAF_T, WE_RD_LEAF_B = 1.8, 8.0   # mm [assumed design value, T-0255] the leaf for the read lever: 1.8 thick (along x), 8 wide (y 229 to 237)
@@ -1606,21 +1618,22 @@ we_tries = [("T-0180 as sized", 2.0, 8.0, *T0180, STOP_PAST)] + \
            [(f"T-0228 tried {t} x {b:g}", t, b, *T0180, STOP_PAST) for t, b in ((2.0, 6.0), (1.8, 8.0), (1.8, 6.0), (2.0, 5.0))] + \
            [("a 2.0 mm hex key's stop, 2.0 x 8", 2.0, 8.0, *T0180, 2.0),
             ("a 2.0 mm hex key's stop, 2.0 x 7.5", 2.0, 7.5, *T0180, 2.0),
-            ("1.8 x 8, datum 93.7, slots +-3.2 (chosen)", WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST)]
+            ("1.8 x 8, datum 93.7, slots +-3.2 (chosen)", WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST, True)]
 we_try_out = []
-for label, t, b, dx, sl, sp in we_tries:
-    r_, f_ = we_leaf(t, b, dx, sl, sp)
+for label, t, b, dx, sl, sp, *bench in we_tries:
+    r_, f_ = we_leaf(t, b, dx, sl, sp, *bench)
     bad = [k for k, (v, lim, ok) in r_.items() if not ok]
     we_try_out.append((label, f_, bad))
 check("T-0255 no change of the leaf's section alone (T-0228's four tries) satisfies every row with the read lever", sum(1 for lb, f_, bad in we_try_out[1:5] if not bad), 0,
       all(bad for lb, f_, bad in we_try_out[1:5]), "; ".join(f"{lb}: fails {bad[0]}" for lb, f_, bad in we_try_out[1:5] if bad))
-we_rd_rows, we_rd = we_leaf(WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST)
+we_rd_rows, we_rd = we_leaf(WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST, bench=True)
 for name, (v, lim, ok) in we_rd_rows.items():
     check(f"T-0255 leaf for the read lever: {name}", v, lim, ok, "")
 # T-0287: the rows above take the leaf's bend at the lever's tip A. Over A the leaf is unloaded and straight, so its free end
 # goes further by its slope there: for a cantilever pushed at a, v(L) = v(a) x (1 + 3 (L - a) / (2 a)).
 WE_RD_FREE_L = LEAF_TOP - FLOOR_Z                                   # 57: the leaf's whole height
-we_rd_bend = we_rd["pre"] + WE_RD_STOP_PAST + SET_TOL - SW_OT       # 3.51: its bend at A with the cart on the hard stop
+we_rd_early_lo = SET_LATE + SET_OVERRUN + SET_TOUCH_N / we_rd["k_lo"]   # 0.33: the trip early at most with the softest leaf, which is the one that bends furthest
+we_rd_bend = we_rd["pre"] + WE_RD_STOP_PAST + we_rd_early_lo - SW_OT    # 3.64: its bend at A with the cart on the hard stop (3.51 before T-0330)
 we_rd_free_more = we_rd_bend * 1.5 * (WE_RD_FREE_L - we_rd["length"]) / we_rd["length"]     # 0.61 further at the free end
 we_rd_wall_a = we_rd_rows[f"leaf at {N_COLS[0]} columns, bent as far as it goes, short of the cap's wall (mm)"][0]
 check("T-0287 leaf for the read lever: its FREE END, bent as far as it goes, short of the cap's wall (mm)", we_rd_wall_a - we_rd_free_more, GAP,
@@ -1676,7 +1689,7 @@ print(f"joint frame: {FRAME_Y[1] - FRAME_Y[0]:.0f} x {FRAME_Z[1] - FRAME_Z[0]:.0
       f"{vary_0027 * frame_give * arm * 1000:.1f} um at the cup for a working change of {vary_0027:.2f} N")
 print(f"wall-end switch: D2F on edge behind the track motor, case y {case_y[0]:.1f} to {case_y[1]:.1f}, z {case_z[0]:.1f} to {case_z[1]:.1f}, tip A at z {rd_we_tip_z:.2f}, {we_rd['length']:.2f} mm over the cap's floor; "
       f"leaf {WE_RD_LEAF_T} x {WE_RD_LEAF_B:g} mm, k {we_rd['k_lo']:.3f} to {we_rd['k_hi']:.3f} N/mm, bends up to {we_rd['pre']:.2f} before the trip; datum x +{WE_RD_DATUM_X} "
-      f"slotted +-{WE_RD_SLOT}, trips at x +{WE_RD_TRIP_X:.1f}; hard stop {WE_RD_STOP_PAST} past the trip (2.5 mm hex key, unchanged): lever {we_rd['f_stop']:.2f} N there "
+      f"slotted +-{WE_RD_SLOT}, trips at x +{WE_RD_TRIP_X:.1f}; hard stop {WE_RD_STOP_PAST} past the trip (set on the bench by calipers, T-0330): lever {we_rd['f_stop']:.2f} N there "
       f"against {we_rd['f_max'] / 1.2:.2f} ({we_rd['f_max']:.2f} yields it); leaf {we_rd['mpa']:.1f} MPa; MEASURE_WALL must stop within {we_rd['room'] - RUN_ON:.2f}; "
       + ", ".join(f"leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_RD_TRIP_X:.1f} at {n} columns" for n in N_COLS))
 print("  tries: " + "; ".join(f"{lb}: lever {f_['f_stop']:.2f} N, bend {f_['pre']:.2f}, " + ("holds" if not bad else "fails " + ", ".join(bad))
@@ -2578,6 +2591,46 @@ check("T-0318 cart plate at a lift stall, all five holes of its rear column take
 
 print()
 for name, value, limit, verdict, note in rows[_rows_0318:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+
+# ---- T-0330: the wall-end switch as set on the bench, the relieved leaf as drawn, a switch at the sheet's lowest OP -------
+_rows_0330 = len(rows)
+shell_30 = cad_part("bin_shell.py")[1]
+leaf_u0, _, leaf_y0, leaf_y1, _, leaf_z1 = shell_30["STRIKER"]
+rel_y, rel_z = shell_30["LEAF_RELIEF"]
+set_d = shell_30["STOP_U"] - leaf_u0                              # 9.0: the leaf's face to the stop face, as drawn
+set_s = set_d - WE_RD_STOP_PAST                             # 6.5: the lever at its click behind the mount's far edge
+check("T-0330 bench setting: the lever behind the mount's far edge at the click, as drawn (mm)", set_s, TM_X1 - WE_RD_TRIP_X, abs(set_s - (TM_X1 - WE_RD_TRIP_X)) < 1e-9,
+      f"leaf to stop face {set_d:.1f} on the cap base, less {WE_RD_STOP_PAST}")
+check("T-0330 bench setting: the trip late by at most (mm)", SET_LATE, SET_TOL, SET_LATE <= SET_TOL + 1e-9,
+      f"readings {SET_READ:.2f}, square {SET_SQUARE:.2f}, accepted when read again {SET_ACCEPT:.2f}; the search's room and the count's window use {SET_TOL}")
+set_early_max = (we_rd["f_max"] / 1.2 - SW_OF_MAX) / we_rd["k_hi"] + SW_OT - WE_RD_STOP_PAST
+check("T-0330 bench setting: the trip early by at most, stiffest leaf (mm)", we_rd["early"], set_early_max, we_rd["early"] <= set_early_max,
+      f"the same, plus {SET_OVERRUN} past the click and {SET_TOUCH_N / we_rd['k_hi']:.2f} the rod bends the leaf (softest leaf {SET_TOUCH_N / we_rd['k_lo']:.2f}). The limit is the lever's 1.2 "
+      f"on yield; it yields at {(we_rd['f_max'] - SW_OF_MAX) / we_rd['k_hi'] + SW_OT - WE_RD_STOP_PAST:.2f}. A rod pushed with over {(set_early_max - we_rd['early'] + SET_TOUCH_N / we_rd['k_hi']) * we_rd['k_hi'] * 102:.1f} g breaks it")
+check("T-0330 bench setting without reading the leaf: its 0.3 mm of print alone (mm)", LEAF_SEAT_TOL + SET_LATE, set_early_max, LEAF_SEAT_TOL + SET_LATE > set_early_max,
+      "does NOT hold: reason the cap base is measured and 6.5 is not simply used")
+check("T-0330 leaf's relief: its shoulder over the lever's tip A (mm)", rel_z - rd_we_tip_z, 0.5, rel_z - rd_we_tip_z >= 0.5, "all of it above the push: the leaf's stiffness and stress stand")
+_row = next((ln for ln in _icd.splitlines() if ln.startswith("| Striker: a leaf |")), "")
+rel_said = re.search(r"over Z_bin −([0-9.]+) it starts at Y_bin ([0-9.]+)", _row)
+icd_rel = (float(rel_said.group(2)), -float(rel_said.group(1))) if rel_said else (99.0, 99.0)
+rel_off = max(abs(icd_rel[0] - rel_y), abs(icd_rel[1] - rel_z))
+check("T-0330 leaf's relief: ICD-01 section 6's figures off the drawn ones (mm)", rel_off, 0.0, rel_off < 1e-6, f"drawn y {rel_y} over z {rel_z}; read from the row 'Striker: a leaf'; over 50 means the sentence is no longer found")
+# A switch at the lowest OP is set nearer the cap by 1.5, so its case comes nearer the leaf, which overlaps it from the case's low
+# end up to the leaf's top. An unbent leaf meets the case when A is level with the case's lever face.
+op_lo = SW_OP - SW_OP_TOL
+lo_case = op_lo - SW_TOP                                    # 0.30 past the trip
+check("T-0330 lowest-OP switch: the leaf meets its case, past the trip (mm)", lo_case, SW_OT, 0.0 < lo_case < SW_OT,
+      f"after the trip, {SW_OT - lo_case:.2f} before the lever's overtravel is used: the lever is pushed less than any other, the leaf bends that much more")
+lo_f = SW_OF_MAX + we_rd["k_hi"] * (WE_RD_STOP_PAST + we_rd["early"] - lo_case)
+lo_mpa = 6 * lo_f * we_rd["length"] / (WE_RD_LEAF_B * WE_RD_LEAF_T ** 2)
+check("T-0330 lowest-OP switch: the leaf's stress at the hard stop (MPa)", lo_mpa, LAYER_MPA / 1.5, lo_mpa <= LAYER_MPA / 1.5, f"{lo_f:.2f} N, all taken as if at A")
+lo_more = SW_OT - lo_case
+lo_free = we_rd_wall_a - we_rd_free_more - lo_more * (1 + 1.5 * (WE_RD_FREE_L - we_rd["length"]) / we_rd["length"])
+check("T-0330 lowest-OP switch: the leaf's free end short of the cap's wall (mm)", lo_free, GAP, lo_free >= GAP)
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0330:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 if fails:
