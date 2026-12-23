@@ -5020,8 +5020,8 @@ def test_an_emptied_retrieved_tray_lets_the_camera_be_calibrated(cards_on_camera
     m.intake(A)
     m.retrieve(card(m, ids[5]))
     person_at_tray(twin, m, take=1)
+    assert m.calibrate_camera()["calibrated"]                     # `Stop("tray_not_empty")` before T-0342
     assert checked_out(m) == {ids[5]} and m._count(OUTPUT) == 0
-    assert m.calibrate_camera()["calibrated"]
 
 
 @pytest.mark.parametrize("n", (1, 2, 3, 12))
@@ -5088,7 +5088,7 @@ def test_put_back_leaves_every_card_delivered():
         m.tray_answered("some")
 
 
-@pytest.mark.parametrize("rest", ("taken", "back"))
+@pytest.mark.parametrize("rest", ("taken", "back", "nothing"))
 def test_opening_the_tray_again_answers_the_question_by_itself(rest):
     """The person goes back for the rest, or puts the card back, without touching the app: the pile is compared with what
     was delivered, not with what the first look found."""
@@ -5098,9 +5098,13 @@ def test_opening_the_tray_again_answers_the_question_by_itself(rest):
     if rest == "taken":
         person_at_tray(twin, m, take=3)
         assert checked_out(m) == {"a", "b", "c", "d"}
-    else:
+    elif rest == "back":
         person_at_tray(twin, m, put=card_taken)
         assert checked_out(m) == set()
+    else:
+        person_at_tray(twin, m)                                   # one is still missing: asked again
+        assert m.tray_item and owed(m) == 1 and checked_out(m) == set()
+        return
     assert m.tray_item is None and owed(m) == 0 and catalog.diff(twin, m.db) == {}
 
 
