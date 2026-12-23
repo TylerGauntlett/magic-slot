@@ -4512,9 +4512,8 @@ def test_covers_lifted_at_random_drop_nothing_and_lose_nothing(seed):
     """The loop opens at random commands of random jobs, told or not, closed at once or left open; nobody moves a card. After
     every answer the catalog is the machine, nothing has fallen, no pocket is doubted, and no `FAULT` was ever seen.
 
-    Not right after the touch that sets a card down: `RELEASE` still works with a cover off, and lays the card on the pile
-    the head rests on, but the twin forgets where the head is when the loop opens and drops it in no pocket (sim, proposed
-    in finding T-0298)."""
+    Right after the touch that sets a card down too: `RELEASE` still works with a cover off, and lays the card on the pile
+    the head rests on (the twin since T-0314)."""
     import random
     rng = random.Random(seed)
     twin, m, w, feed = by_column(4, [f"c{i}" for i in range(12)])
@@ -4526,7 +4525,7 @@ def test_covers_lifted_at_random_drop_nothing_and_lose_nothing(seed):
         real = getattr(twin, name)
         def call(*args, _real=real, _name=name, **kwargs):
             out = _real(*args, **kwargs)
-            if not twin.cover_open and rng.random() < 0.04 and not (_name == "touch" and twin.held):
+            if not twin.cover_open and rng.random() < 0.04:
                 told, stays = rng.random() < 0.7, rng.random() < 0.6
                 opened.append((told, stays))
                 twin.open_cover()

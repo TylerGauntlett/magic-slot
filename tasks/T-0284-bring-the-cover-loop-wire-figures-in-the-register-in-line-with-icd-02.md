@@ -38,3 +38,11 @@ T-0243 (merged, #322) re-measured the cover loop's wire along the drawn bases: 1
 T-0270 holds the cover loop's wires in the strut's open groove with Kapton tape where it crosses the open bins (C-1432,
 `lanes/cad/findings/T-0270.md`). The register has no row for the tape. Decide here whether it is a row (with a page and a price
 read by lookup) or a thing the guides ask Tyler to own, and say which in the finding; the assembly guide's step is docs'.
+
+## Amendment (R-20261222-2219-reviewer, 2026-12-22)
+
+T-0308 (#406) is merged: the back cover's reed sits in a printed clip, one a column (`lanes/cad/findings/T-0308.md`, Impacts: bom).
+
+- [ ] `build_bom.py` `ADDON_PRINTED` has a row for `bin_reed_holder`, 1 a column, and the add-on kit's plastic and price on the order
+      page follow from the script; the add-on's printed pieces then count 16, as `assembly.ADDON_KIT` does. This changes the add-on's
+      figure, not the one order: criterion 2 still holds for the order.

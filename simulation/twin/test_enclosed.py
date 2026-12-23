@@ -6,7 +6,7 @@ import catalog
 import movetime as M
 import params as P
 from controller import Controller, Fault
-from twin import NO_TRIGGER, KlipperError, MotionError, Twin, default_pockets
+from twin import MotionError, Twin, default_pockets
 
 L = P.ENCLOSED_LAYOUT
 FEED, OUT, REJECT = 10, 11, 12
@@ -39,27 +39,24 @@ def test_enclosed_layout_has_29_storage_pockets_and_no_station_pockets():
     assert {p.role for p in default_pockets(layout=L, with_station=True) if p.pocket_id in L.station} == {"station"}
 
 
-@pytest.mark.parametrize("position", [STATION, BAY])
-def test_a_station_position_can_be_reached_but_holds_no_card_and_is_not_catalogued(position):
-    """machine.cfg's `_GOTO` has no station test, so GOTO_POCKET 7 and 1 are carried out, and so are they here (T-0279;
-    until then the twin refused both). There is no floor: TOUCH runs to its bound, "No trigger", and a card let go is lost."""
+@pytest.mark.parametrize("position, text", [(STATION, ""), (BAY, "the camera bay has no floor")])
+def test_a_station_position_is_no_pocket_and_holds_no_card_and_is_not_catalogued(position, text):
+    """There is no floor there, so GOTO_POCKET and CAL_TOUCH refuse both positions with one text each, before anything
+    moves (T-0313; machine.cfg's `_GOTO` and `CAL_TOUCH`). Only GOTO_STATION goes to the station."""
     t = machine()
-    t.set_pocket_offset(position, 0.4, -0.3)
-    t.goto_pocket(position)
-    col, row, level = t.wall.position(position)
-    assert (t.x_mm, t.y_mm, t.level) == pytest.approx((P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + 0.4,
-                                                       P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM - 0.3, level))
-    assert t.over_pocket and not t.at_station and t.at == position       # machine.cfg `_CC.at` 2, not GOTO_STATION's 3
-    with pytest.raises(KlipperError) as e:
-        t.touch()
-    assert str(e.value) == NO_TRIGGER and t.probe_locked
-    assert t.z_mm == pytest.approx(max(P.travel_z(level) - M.LIMITS.plunge - M.LIMITS.touch_over, P.Z_MIN_MM))   # at its bound
-    t.home()
+    t.set_pocket_offset(position, 0.4, -0.3)                             # stored all the same: calibration sends the station's
     t.load(LOW, ["p"]); t.goto_pocket(LOW); t.touch(); t.grip(); t.lift()
-    t.goto_pocket(position); t.lights(True)
-    assert t.held and t.visible_printing() is None                       # a picture is GOTO_STATION's
-    t.release()
-    assert [c.printing for c in t.lost] == ["p"] and not t.held
+    before, clock = (t.x_mm, t.y_mm, t.z_mm, t.at, t.over_pocket), t.clock_s
+    for call in (lambda: t.goto_pocket(position), lambda: t.cal_touch(position, 0.0, 0.0)):
+        with pytest.raises(MotionError) as e:
+            call()
+        assert (e.value.code, e.value.detail) == ("E_UNKNOWN_POCKET", text)
+    assert (t.x_mm, t.y_mm, t.z_mm, t.at, t.over_pocket) == before and t.clock_s == clock
+    assert t.held and not t.probe_locked
+    t.goto_station()
+    with pytest.raises(MotionError) as e:                                # and not from the station either
+        t.goto_pocket(position)
+    assert (e.value.code, e.value.detail) == ("E_UNKNOWN_POCKET", text) and t.at_station
     with pytest.raises(KeyError):
         t.load(position, ["x"])
     db = catalog.new_db(t.pockets.values())
@@ -92,6 +89,27 @@ def test_the_camera_sees_a_card_only_at_the_station_with_the_lights_on():
     assert t.visible_printing() == "c"
     t.goto_pocket(HIGH)
     assert not t.at_station and t.visible_printing() is None
+
+
+def test_the_picture_is_off_centre_as_a_pocket_is_by_what_the_offset_leaves():
+    """T-0314: GOTO_STATION goes to the drawn centre plus the station's stored offset (machine.cfg `_GOTO`), so the
+    picture's error is the station's real misplacement less that offset, plus the placing error, as over a pocket. The
+    placing error is drawn from a stream of its own: a visit to the station moves no other draw of a seeded run."""
+    t = machine()
+    e = t.params.place_error_mm
+    assert e > 0
+    t.misplaced[STATION] = (0.8, -0.5)
+    for offset, left in (((0.0, 0.0), (-0.8, 0.5)), ((0.8, -0.5), (0.0, 0.0)), ((1.8, -0.5), (1.0, 0.0))):
+        t.set_pocket_offset(STATION, *offset)
+        stream, seen = t.rng.getstate(), set()
+        for _ in range(20):
+            t.goto_station()
+            assert abs(t.xy_error_mm[0] - left[0]) <= e and abs(t.xy_error_mm[1] - left[1]) <= e, (offset, t.xy_error_mm)
+            seen.add(t.xy_error_mm)
+        assert len(seen) == 20 and t.rng.getstate() == stream
+    before = t.x_mm, t.y_mm
+    t.set_pocket_offset(STATION, 0.0, 0.0)                       # storing moves nothing; the next visit uses it
+    assert (t.x_mm, t.y_mm) == before and before != (t.goto_station(), (t.x_mm, t.y_mm))[1]
 
 
 def test_station_refusals():

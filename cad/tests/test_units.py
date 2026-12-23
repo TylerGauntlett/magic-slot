@@ -4,6 +4,7 @@
 grouping is, and that each of its checks fails when the drawing is broken. One build is shared; about a minute.
 """
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -41,14 +42,14 @@ def test_the_mvp_is_a_starter_one_add_on_and_the_cap(built):
     assert [i["id"] for i in manifest["instances"] if i["unit"] is None] == ["prop"]       # a tool, in no unit
 
 
-def test_an_add_on_column_is_fifteen_printed_pieces_two_rail_pieces_ten_magnets_and_two_reeds(built):
+def test_an_add_on_column_is_sixteen_printed_pieces_two_rail_pieces_ten_magnets_and_two_reeds(built):
     manifest, _ = built
     addon = _unit(manifest, "addon-1")
     assert addon["parts"] == assembly.ADDON_KIT == {
         "bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_lid": 1, "bin_back": 1,
-        "bin_keeper_top": 2, "bin_keeper_back": 2, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
+        "bin_keeper_top": 2, "bin_keeper_back": 2, "bin_reed_holder": 1, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
         "track_rail_addon": 1, "top_guide_rail_addon": 1}                  # T-0270: the cover loop's reeds and sensing magnets
-    assert addon["printed_pieces"] == 15 and len(addon["instances"]) == 29
+    assert addon["printed_pieces"] == 16 and len(addon["instances"]) == 30
     # nothing of the starter's own kinds, and no tray: the input/output bin, the camera bin, the two fitted bases, the
     # first column's wider covers and the board's tray exist once, in the starter
     only_starter = {"bin_base_pi", "bin_base_board", "bin_shell_io", "bin_shell_cam", "bin_lid_first", "bin_back_first",
@@ -136,3 +137,69 @@ def test_the_cart_and_the_roller_cross_the_seam_on_their_way_to_the_add_on():
         assert well[name][1] < seam_track < last[name][0], (name, well[name], last[name])
     for name in roller:
         assert well[name][1] < seam_top < last[name][0], (name, well[name], last[name])
+
+
+# --- the order a column goes on (ADR-0027 Amendment 3, T-0310). The poses are demo/grow.json's; that nothing is met on the
+# way is simulation/blueprint/join_check.py's to say. Here: what the pieces stand on while the person's hands are elsewhere.
+def _parked_frame():
+    """Where grow.json leaves the last joint frame while the new bins go in: (dx, dy, dz)."""
+    step = next(s for s in json.loads((CAD.parent / "demo" / "grow.json").read_text())["steps"] if s["op"] == "bins_on")
+    ways = [m["poses"] for m in step["moves"] if m["ids"] == ["frame1"]]
+    assert len(ways) == 2 and ways[0][-1] == ways[1][0] and ways[1][-1] == [0, 0, 0], "the last frame does not come off, wait and go back"
+    return ways[0][-1]
+
+
+def test_the_last_joint_frame_waits_on_the_lid_beside_it(built):
+    from build123d import Pos
+    B, (_, solids) = assembly._shell(), built
+    dx, dy, dz = _parked_frame()
+    frame, lid = solids["@frame1"], solids["@lid1"]
+    assert B._common(Pos(dx, dy, dz) * frame, lid) < 1e-3 and B._common(Pos(dx, dy, dz - 0.05) * frame, lid) > 1e-3, "it hangs in the air"
+    assert (Pos(dx, dy, dz) * frame).bounding_box().max.X < 2 * B.W - 5, "it stands over the new column's bins"
+    # its weight falls between its hook tabs (y 11 to 14) and its rib over the rail, and over the lid
+    c = (Pos(dx, dy, dz) * frame).center()
+    assert B.SLOT_Y[1] < c.Y < B.GUIDE_Y and lid.bounding_box().min.X < c.X < lid.bounding_box().max.X
+    # its wires (T-0270) come from the base below it and stay on: how far the post's foot goes from where it stood
+    assert (dx ** 2 + dy ** 2 + (dz + 1) ** 2) ** 0.5 < 30.0, "more slack than ADR-0027 Amendment 3 asks of the loop's wires"
+
+
+def test_the_top_rail_stays_on_the_socket_and_the_first_frame_while_the_last_is_off(built):
+    """Moments about the first frame's snap (x 216), N mm: what is left of it must hold the rail's tower end down on the
+    socket's ledge against what is right of it. Aluminium 2.70 g/cm3 on the lighter maker's section; the lids' rear share
+    is taken with their front edge bearing at y 5 [assumed]."""
+    from bought import vslot2020
+    B, (_, solids) = assembly._shell(), built
+    x0, x1 = B.top_rail_pieces()[0]
+    rail = min(vslot2020.AREA_PUBLISHED) * (x1 - x0) * 2.70e-6 * 9.81
+    dx, dy, _dz = _parked_frame()
+
+    def on_rail(tag, mx=0.0, my=0.0):               # (N on the rail, x)
+        s, c = solids["@" + tag], solids["@" + tag].center()
+        return s.volume * 1e-6 * B.PLA_G_CM3 * 9.81 * (c.Y + my - 5.0) / (B.GUIDE_Y - 5.0), c.X + mx
+    loads = [(rail, (x0 + x1) / 2), on_rail("lid0"), on_rail("lid1"), on_rail("frame1", dx, dy)]
+    left, right = (sum(f * abs(x - B.W) for f, x in loads if (x < B.W) == side) for side in (True, False))
+    assert left > right, (left, right)
+    print(f"tower end down {left:.0f} against {right:.0f} N mm; the first frame's snap carries about {sum(f for f, _ in loads):.1f} N")
+
+
+def test_the_prop_holds_the_new_upper_bin_and_comes_out_at_the_back(built):
+    from build123d import Pos
+    B, (manifest, solids) = assembly._shell(), built
+    late, cap = set(_unit(manifest, "addon-1")["instances"]), set(_unit(manifest, "cap")["instances"])
+    drawn = {i["id"]: solids["@" + i["id"]] for i in assembly.static_instances(manifest) if "@" + i["id"] in solids}
+    clips = {"clip210", "clip211", "clip212"}
+    low = {i: s for i, s in drawn.items() if i not in late | cap | {"frame1"}} | {i: drawn[i] for i in ("base2", "track_rail_2", "bin20", "pane20")}
+    low["frame1"] = Pos(*_parked_frame()) * drawn["frame1"]
+    high = low | {i: drawn[i] for i in {"bin21", "pane21", "reed_lid2"} | clips}
+    prop = B.build_prop()
+    xs = 2 * B.W + B.W / 2
+
+    def meets(at, others):
+        s = Pos(*at) * prop
+        b = s.bounding_box()
+        near = [i for i, o in others.items() if all(getattr(b.min, k) < getattr(o.bounding_box().max, k) and getattr(o.bounding_box().min, k) < getattr(b.max, k) for k in "XYZ")]
+        return [i for i in near if B._common(s, others[i]) > 1e-3]
+    assert [m for z in (120, 60, 20, 5, 1, 0) for m in meets((xs, 0, z), low)] == []                   # in from above
+    assert [m for y in (0, 1, 2, 5, 10, 20, 40, 60, 80, 100, 150) for m in meets((xs, y, 0.1), high)] == []      # out at the back
+    assert "bin20" in meets((xs, 0, -0.05), low) and "bin21" in meets((xs, 0, B.PROP_GAP + 0.05), high)  # it stands, and is what the bin leans on
+    assert drawn["bin21"].center().Y > B.LINTEL_Y, "the upper bin would stand by itself: no prop needed"

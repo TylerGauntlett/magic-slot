@@ -437,6 +437,14 @@ def expect_refusal(m, line, text):
     raise AssertionError("%s was accepted, expected %s" % (line, text))
 
 
+NO_FLOOR = tuple(PARAMS["STATION_POCKETS"])             # the photo station and the camera bay: no pockets to GOTO_POCKET (T-0313)
+
+
+def goto(pid):
+    """The command that puts the cup over grid position `pid`: only GOTO_STATION goes to the station (T-0313)."""
+    return "GOTO_STATION" if pid == NO_FLOOR[0] else "GOTO_POCKET POCKET=%d" % pid
+
+
 # ----------------------------------------------------------------------------------------------------------
 
 def test_limits_match_the_twin_and_the_geometry():
@@ -482,7 +490,7 @@ def test_every_pocket_is_reached_at_its_icd01_centre():
     three and four columns (T-0177). The firmware is the same config at every width (T-0263 dropped `cols`): the
     wall's width is the striker's place, which MEASURE_WALL counts after HOME as the service does. The track's
     `position_max` is the four-column striker's (T-0169); the measured wall's limit is the twin's travel plus overtravel."""
-    n = 0
+    n = refused = 0
     for columns in (2, 3, 4):
         wall = PARAMS["Wall"](columns)
         m = Machine()
@@ -494,11 +502,16 @@ def test_every_pocket_is_reached_at_its_icd01_centre():
         for pid in range(1, wall.positions + 1):
             col, row, level = wall.position(pid)
             assert pid == 12 * (col // 3) + 6 * level + 3 * row + col % 3 + 1                # ICD-01 section 2
+            if pid in NO_FLOOR:
+                expect_refusal(m, "GOTO_POCKET POCKET=%d" % pid, "E_UNKNOWN_POCKET")         # T-0313
+                refused += 1
+                continue
             m.send("GOTO_POCKET POCKET=%d" % pid)
             assert (m.pos["x"], m.pos["y"]) == (73 + 72 * col, 10 + 97 * row), (columns, pid)
             assert abs(m.pos["z"] - (-1.0 - 100 * (m.c["levels"] - 1 - level))) < 1e-9
             assert (m.c["at"], m.c["pocket"], m.c["level"]) == (2, pid, level)
             n += 1
+        assert refused == len(NO_FLOOR) * (columns - 1)
         expect_refusal(m, "GOTO_POCKET POCKET=%d" % (wall.positions + 1), "E_UNKNOWN_POCKET")
         expect_refusal(m, "SET_POCKET_OFFSET POCKET=%d DX=0.1" % (wall.positions + 1), "E_UNKNOWN_POCKET")
         m.send("GOTO_STATION")                                                           # the same place at every width
@@ -507,7 +520,7 @@ def test_every_pocket_is_reached_at_its_icd01_centre():
         assert (m.pos["x"], m.c["level"]) == (73.0 + 2 * 72 + m.c["tray_dx"], 1)
         m.send("CAL_TOUCH POCKET=%d DX=0 DY=0" % (wall.positions - 6))                   # the last column's bottom front right pocket
         assert (m.pos["x"], m.pos["y"]) == (wall.travel_x_mm, 107.0)
-    return n, 0
+    return n + refused, refused
 
 
 def test_one_filing_cycle_as_icd03_writes_it():
@@ -531,12 +544,13 @@ def test_home_raises_the_lift_before_anything_moves_sideways():
 
 def test_home_is_safe_from_any_position_after_a_power_cut():
     rng = random.Random(72)
+    pockets = [p for p in range(1, 37) if p not in NO_FLOOR]
     for _ in range(2000):
         m = Machine()
         m.send("HOME")
-        pid = rng.randint(1, 36)
+        pid = rng.choice(pockets)
         m.surface[pid] = rng.uniform(0, 30.5)
-        steps = ["GOTO_POCKET POCKET=%d" % pid, "TOUCH", "GRIP", "LIFT", "GOTO_STATION", "GOTO_POCKET POCKET=%d" % rng.randint(1, 36), "TOUCH"]
+        steps = ["GOTO_POCKET POCKET=%d" % pid, "TOUCH", "GRIP", "LIFT", "GOTO_STATION", "GOTO_POCKET POCKET=%d" % rng.choice(pockets), "TOUCH"]
         for line in steps[:rng.randint(0, len(steps))]:
             m.send(line)
         down = m.phys("z") < m.travel(m.phys_level()) - EPS
@@ -585,6 +599,46 @@ def test_the_old_order_would_have_crashed():
     raise AssertionError("homing the reach with the cup down in a pocket went unnoticed")
 
 
+def refusal(m, line):
+    """The whole text of a refusal, which moved nothing and left the macro's state alone."""
+    before = (dict(m.pos), dict(m.err), dict(m.c))
+    try:
+        m.send(line)
+    except Refused as e:
+        assert (m.pos, m.err, m.c) == before, "%s was refused but something changed" % line
+        return str(e)
+    raise AssertionError("%s was accepted" % line)
+
+
+def test_goto_pocket_refuses_the_photo_station_and_the_camera_bay():
+    """T-0313: neither has a floor, so a TOUCH there ran to its bound and locked the machine until HOME. GOTO_POCKET
+    answers CAL_TOUCH's own texts, in this order: cover, homed, the id (these two included), head down, the wall. The
+    pump, the wall's count and a stored offset change nothing, and GOTO_STATION still goes."""
+    texts = dict(zip(NO_FLOOR, ("E_UNKNOWN_POCKET", "E_UNKNOWN_POCKET the camera bay has no floor")))
+    assert set(texts) == {Machine().c["station_pocket"], Machine().c["bay_pocket"]}
+    sent = refused = 0
+    for pid, text in texts.items():
+        line = "GOTO_POCKET POCKET=%d" % pid
+        m = wall_machine(3)
+        assert m.c["wall_columns"] == 0 and refusal(m, line) == text                     # before a count
+        m.send("MEASURE_WALL")
+        assert refusal(m, line) == refusal(m, "CAL_TOUCH POCKET=%d DX=0 DY=0" % pid) == text
+        m.send("SET_POCKET_OFFSET POCKET=%d DX=1.0 DY=0" % pid)
+        m.send("GOTO_POCKET POCKET=14"); m.send("TOUCH")
+        assert refusal(m, line) == text and refusal(m, "GOTO_POCKET POCKET=15") == "E_HEAD_DOWN"   # the id before the head
+        m.send("GRIP"); m.send("LIFT")
+        assert refusal(m, line) == text
+        m.send("GOTO_STATION")
+        assert (m.c["at"], m.c["pocket"]) == (3, NO_FLOOR[0]) and refusal(m, line) == text
+        m.power_cut()
+        assert refusal(m, line) == "E_NOT_HOMED"
+        m.open_cover()
+        assert refusal(m, line) == "E_COVER_OPEN"
+        sent += 16
+        refused += 9
+    return sent, refused
+
+
 def test_refusals_move_nothing():
     m = Machine()
     for line in ("GOTO_POCKET POCKET=14", "GOTO_STATION", "TOUCH", "LIFT", "PARK", "TRAY_RELEASE POCKET=10"):
@@ -631,10 +685,37 @@ def test_calibration_offsets_are_kept_and_applied():
     m.send("GOTO_POCKET POCKET=36")
     assert (m.pos["x"], m.pos["y"]) == (73 + 72 * 8 + 0.4, 107 - 0.25)
     m.send("GOTO_POCKET POCKET=27")                      # the far corner with the largest offset is inside the travel
-    m.send("SET_POCKET_OFFSET POCKET=1 DX=-3.0 DY=-3.0")
-    m.send("GOTO_POCKET POCKET=1")
+    m.send("SET_POCKET_OFFSET POCKET=7 DX=-3.0 DY=-3.0")
+    m.send("GOTO_STATION")                               # the near corner too: the station's offset is used
+    assert (m.pos["x"], m.pos["y"]) == (73 - 3.0, 10 - 3.0)
     m.power_cut(); m.send("HOME"); m.send("GOTO_POCKET POCKET=36")
     assert m.pos["x"] == 73 + 72 * 8 + 0.4, "offsets survive a restart"
+
+
+def test_the_station_is_reached_where_the_twin_reaches_it_with_an_offset_stored():
+    """T-0314: calibration stores an offset for the photo station (ICD-03 section 6), and `GOTO_STATION` applies it. The twin
+    must stop at the same X and Y by the same corners, from any pocket, pump on or off: the end-to-end replay compares
+    answers, not positions, so nothing else would see a twin that went to the drawn centre."""
+    import twin as T
+    station, n = PARAMS["STATION_POCKETS"][0], 0
+    most = PARAMS["MAX_POCKET_OFFSET_MM"]
+    for dx, dy in ((0.0, 0.0), (0.4, -0.25), (-0.7, 0.9), (most, most), (-most, -most)):
+        for pump in (False, True):
+            m, t = Machine(), T.Twin(layout=T.P.ENCLOSED_LAYOUT, params=T.P.Params(faults=T.P.FaultRates()))
+            m.send("HOME"); t.home(); t.measure_wall()                                  # the model counts at its HOME
+            m.send("SET_POCKET_OFFSET POCKET=%d DX=%g DY=%g" % (station, dx, dy))
+            t.set_pocket_offset(station, dx, dy)
+            if pump:
+                m.send("GRIP"); t.grip()
+            for start in (1 + station, 4 + station - 1, 14, 28, 36):                    # beside, before, below and far off
+                m.send("GOTO_POCKET POCKET=%d" % start); t.goto_pocket(start)
+                corners = path_of(m, "GOTO_STATION")
+                t.goto_station()
+                assert abs(m.pos["x"] - (73 + dx)) < 1e-9 and abs(m.pos["y"] - (10 + dy)) < 1e-9, (dx, dy, m.pos)
+                assert same([where(m)], [(t.x_mm, t.y_mm, t.level)]), (dx, dy, pump, start, where(m), t.x_mm, t.y_mm)
+                assert same(corners, t.path), (dx, dy, pump, start, corners, t.path)
+                n += 1
+    return n, 0
 
 
 def test_tray_release_presses_and_comes_back_up():
@@ -734,7 +815,8 @@ def test_held_card_reach_limit_is_enforced():
     lim = m.c["held_y_max"]
     m.send("GRIP")
     for pid in range(1, 37):                            # every pocket is reachable with a card held: the front row is at 107
-        m.send("GOTO_POCKET POCKET=%d" % pid)
+        if pid != NO_FLOOR[1]:
+            m.send(goto(pid))
     m.send("_GOTO POCKET=17 DY=%.1f AT=2" % (lim - 107.0))           # exactly at the limit: accepted
     expect_refusal(m, "_GOTO POCKET=17 DY=%.1f AT=2" % (lim - 107.0 + 0.1), "E_REACH_LIMIT")
     expect_refusal(m, "_GOTO POCKET=14 DY=%.1f AT=2" % (lim - 10.0 + 0.1), "E_REACH_LIMIT")   # rear row: the same reach
@@ -974,7 +1056,7 @@ def same(a, b):
 
 
 def test_carried_travels_keep_the_rule_and_take_the_twins_corners():
-    """Every pocket to every pocket (station and trays included, 36 x 36), GOTO_STATION and PARK from every pocket,
+    """Every pocket to every pocket (station and trays included, the camera bay not: 35 x 35), PARK from every pocket,
     with the pump on and off: the model crashes on any track or level move with a held card forward of the line, and
     the corners must be movetime.travel_path's (the twin's, T-0123)."""
     n = 0
@@ -983,24 +1065,22 @@ def test_carried_travels_keep_the_rule_and_take_the_twins_corners():
         m.send("HOME")
         if pump:
             m.send("GRIP")
-        ids = range(1, PARAMS["Wall"]().positions + 1)
+        ids = [p for p in range(1, PARAMS["Wall"]().positions + 1) if p != NO_FLOOR[1]]
         for a in ids:
             for b in ids:
-                m.send("GOTO_POCKET POCKET=%d" % a)
+                m.send(goto(a))
                 start = where(m)
-                got = path_of(m, "GOTO_POCKET POCKET=%d" % b)
+                got = path_of(m, goto(b))
                 want = MT.travel_path(start, where(m), carrying=pump)
                 assert same(got, want), (pump, a, b, got, want)
                 n += 1
-            for cmd in ("GOTO_STATION", "PARK"):
-                m.send("GOTO_POCKET POCKET=%d" % a)
-                start = where(m)
-                got = path_of(m, cmd)
-                end = where(m)
-                if cmd == "PARK":
-                    assert (end[0], end[1], end[2]) == (0.0, start[1], m.c["levels"] - 1), (pump, a, end)
-                assert same(got, MT.travel_path(start, end, carrying=pump)), (pump, a, cmd, got)
-                n += 1
+            m.send(goto(a))
+            start = where(m)
+            got = path_of(m, "PARK")
+            end = where(m)
+            assert (end[0], end[1], end[2]) == (0.0, start[1], m.c["levels"] - 1), (pump, a, end)
+            assert same(got, MT.travel_path(start, end, carrying=pump)), (pump, a, "PARK", got)
+            n += 1
     return n, 0
 
 
@@ -1626,7 +1706,7 @@ def test_every_pocket_is_arrived_at_moving_right():
     """ADR-0027 Amendment 1 (T-0224): the last track move into a pocket is to the right, whichever side the cart came
     from, with the pump on and off, so the rack's backlash is the same at every arrival. A pocket left of the cart is
     passed by `arrive_over` and come back to; one to its right is reached directly; the well is reached moving left.
-    Every pocket to every pocket on the measured four-column wall (48 x 48), the station and CAL_TOUCH included, and
+    Every pocket to every pocket on the measured four-column wall (47 x 47: the camera bay is none, T-0313), the station and CAL_TOUCH included, and
     the corners stay the twin's (`movetime.travel_path`)."""
     n = 0
     over = Machine().c["arrive_over"]
@@ -1635,24 +1715,22 @@ def test_every_pocket_is_arrived_at_moving_right():
         m.send("MEASURE_WALL")
         if pump:
             m.send("GRIP")
-        ids = range(1, 2 * 3 * 4 * m.c["levels"] + 1)
+        ids = [p for p in range(1, 2 * 3 * 4 * m.c["levels"] + 1) if p != NO_FLOOR[1]]
         for a in ids:
             for b in ids:
-                m.send("GOTO_POCKET POCKET=%d" % a)
+                m.send(goto(a))
                 start = where(m)
-                got = path_of(m, "GOTO_POCKET POCKET=%d" % b)
+                got = path_of(m, goto(b))
                 moves = track_moves(got)
                 assert not moves or moves[-1][1] > moves[-1][0], (pump, a, b, got)
                 left = got[-1][0] < start[0] - 1e-6 and start[2] == got[-1][2]
                 assert left == any(abs(x1 - (got[-1][0] - over)) < 1e-9 for _, x1 in moves), (pump, a, b, got)
                 assert same(got, MT.travel_path(start, where(m), carrying=pump)), (pump, a, b, got)
                 n += 1
-            m.send("GOTO_POCKET POCKET=%d" % a)
-            moves = track_moves(path_of(m, "GOTO_STATION"))
-            assert not moves or moves[-1][1] > moves[-1][0], (pump, a, "station")
+            m.send(goto(a))
             moves = track_moves(path_of(m, "PARK"))
             assert not moves or moves[-1][1] < moves[-1][0], (pump, a, "park")       # the well: no overshoot into the tower
-            n += 2
+            n += 1
         if not pump:
             for a, x in ((16, 269.0), (4, 53.0)):               # CAL_TOUCH at DX -20 from the far side: ends moving right
                 m.send("GOTO_POCKET POCKET=42")

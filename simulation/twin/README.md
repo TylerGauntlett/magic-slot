@@ -42,7 +42,7 @@ ICD-01 section 2 numbers pockets (1 to 36 for the MVP; row 0 is the rear row).
 
 | Layout | What | Pockets |
 | --- | --- | --- |
-| `P.ENCLOSED_LAYOUT` | The machine of ADR-0015 and ADR-0016, as ICD-01 section 3 reserves it: feed, retrieved and reject trays 10, 11, 12; scratch 8, 9; photo station at position 7 with the camera bay at 1 | 34, of which 29 storage. The two station positions are not pockets: they hold no card and the catalog has no row for them, though `goto_pocket(7)` and `goto_pocket(1)` go there, as machine.cfg does (T-0279) (by column, ICD-01 section 2: 19 is a pocket of column 1, T-0264) |
+| `P.ENCLOSED_LAYOUT` | The machine of ADR-0015 and ADR-0016, as ICD-01 section 3 reserves it: feed, retrieved and reject trays 10, 11, 12; scratch 8, 9; photo station at position 7 with the camera bay at 1 | 34, of which 29 storage. The two station positions are not pockets: they hold no card, the catalog has no row for them, and `goto_pocket(7)` and `goto_pocket(1)` are `E_UNKNOWN_POCKET`, as in machine.cfg (T-0313) (by column, ICD-01 section 2: 19 is a pocket of column 1, T-0264) |
 | `P.OPEN_WALL_LAYOUT` | The open wall of ADR-0003: reserved pockets 1 to 5, no station (the camera sees a held card anywhere), no trays | 36, of which 31 storage |
 
 `Twin(layout=P.ENCLOSED_LAYOUT)` is what the demo, the soak run and every test in this folder use. **`Twin()` with no
@@ -77,6 +77,8 @@ row-by-row numbering the MVP had before T-0177; only `test_wall_width.py` uses i
 - **The cover loop** (T-0229; ICD-03 section 1). `open_cover()` is a person lifting a lid, a back cover or the end
   cap, between commands: every motor command (`COVER_COMMANDS`) then refuses `E_COVER_OPEN` first, the head holds,
   and it counts as not homed with the wall uncounted; `close_cover()`, then `home()` and `measure_wall()`.
+  The twin keeps where the head is (`at`, `down`), so a `release()` meanwhile lays the card on the pile under the cup, and
+  a `grip()` on a pile takes the top card when `home()` raises the lift (T-0314).
   `open_cover(during="measure_wall")` stops the next search after its run out. `add_column` and `remove_column` open
   and close it.
 - **The count is the firmware's** (T-0245). `wall_columns` reads what machine.cfg's `_CC.wall_columns` would: 0 at
@@ -113,8 +115,8 @@ checks. Z is ICD-03's: `z_mm` is where the lift is, `P.travel_z(level)` a level'
 | --- | --- |
 | `home()` | Required before anything else, after a power loss and after idle. Safe with the cup down. Ends in the well at the top level's travel height (Z −1.0) |
 | `park()` | Track to the well, then the lift to the top level. Refused with the head down |
-| `goto_pocket(pocket_id)` | Travel height over the pocket's calibrated centre (nominal plus its stored offset). A pocket on another level is reached through the well. Refuses in `_GOTO`'s order: cover, not homed, an id outside 1 to 48, head down, an id past the wall. The photo station's two positions (7 and 1) are reached too, as machine.cfg does today: no picture there, and `touch` finds no floor ("No trigger") (T-0279) |
-| `goto_station()` | Hold the cup over the photo station (enclosed layout only) |
+| `goto_pocket(pocket_id)` | Travel height over the pocket's calibrated centre (nominal plus its stored offset). A pocket on another level is reached through the well. Refuses in `_GOTO`'s order: cover, not homed, an id outside 1 to 48, head down, an id past the wall. The photo station's two positions (7, and the camera bay 1) have no floor and are refused `E_UNKNOWN_POCKET` with the id, before the head is looked at, as `cal_touch` refuses them (T-0313) |
+| `goto_station()` | Hold the cup over the photo station's calibrated centre (drawn plus its stored offset, T-0314; enclosed layout only). `xy_error_mm` is then how far off the picture is; `visible_printing` does not judge it |
 | `lights(on)` | Station lights. The camera reads nothing without them |
 | `touch(samples=1, expect=None)` | Lower until the contact switch trips; returns the height in mm above the pocket floor, and `last_probe_z` (alias `touch_z`) holds the trip as ICD-03's Z, the firmware's `_CC.touch_z`. **Bounded** (T-0109): never more than 2.0 mm under the level's empty floor. **From travel height** (T-0137): finds the surface at 20 mm/s with the switch live, rises 2.0 mm (never above travel height), measures at 5 mm/s; a lodged card or a blocked mouth is met and read, never driven into. **`expect`** (Z, negative) only bounds the probes: at most 5.0 mm below it. **Already down:** rises 3 mm and measures the same surface again (the second touch, no `lift()` needed). `samples` 2 to 5: that many measuring touches 2 mm apart, the mean returned; spread over 0.15 mm twice running is Klipper's refusal. After any probe error every motion command refuses `E_NOT_HOMED` until `home()` (`probe_locked`) |
 | `grip()` | Pump on, cup connected to it |

@@ -424,6 +424,12 @@ def test_after_calibration_the_firmware_goes_to_the_true_centres_at_the_true_hei
     for p in t.pockets:
         t.goto_pocket(p)
         assert math.hypot(*t.xy_error_mm) <= WORST_MM                    # place_error 0: the error is the calibration's
+    station = t.layout.station[0]
+    t.goto_station()                                                     # T-0314: the picture's, by the offset the job stored
+    assert math.hypot(*t.xy_error_mm) == pytest.approx(C.errors(t)[station]) and math.hypot(*t.xy_error_mm) <= WORST_MM
+    t.set_pocket_offset(station, 0.0, 0.0)
+    t.goto_station()                                                     # the offset lost: off by all the wall is off there
+    assert math.hypot(*t.xy_error_mm) == pytest.approx(math.hypot(*t.misplaced[station])) and math.hypot(*t.xy_error_mm) > WORST_MM
     for level in range(P.BLOCKS_HIGH):                                   # the lip over the level's highest wall top as drawn
         tops = [t._bin_dz(q) for q in t.pockets.values() if q.level == level]
         lip_over_top = t._tz(level) - (P.travel_z(level) - P.LIFT_REACH_ABOVE_LEVEL_MM + P.POCKET_WALL_TOP_MM
@@ -452,6 +458,8 @@ def test_the_job_takes_each_joints_step_into_the_offsets(columns, sign):
     for p in t.pockets:
         t.goto_pocket(p)
         assert math.hypot(*t.xy_error_mm) <= 0.01                         # place_error 0: what is left is the calibration's
+    t.goto_station()
+    assert math.hypot(*t.xy_error_mm) <= 0.01                             # and at the station (T-0314)
     last = t.wall.pocket_id(3 * columns - 1, 0, 0)                       # the last column's third pocket: every joint behind it
     assert t.offsets[last][0] == pytest.approx(columns * seam, abs=0.01)
     assert P.COLUMNS_MAX * P.SEAM_TOLERANCE_MM == pytest.approx(1.8) and 1.8 < P.MAX_POCKET_OFFSET_MM

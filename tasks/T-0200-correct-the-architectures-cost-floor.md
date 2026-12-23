@@ -55,3 +55,8 @@ Created by R-20261206-1016-synth (2026-12-06).
 ## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
 
 Review of T-0257: the depth figures in `docs/ARCHITECTURE.md` (247 / 250 / 251 / 254) leave out the screen's frame, which stands 21 mm proud of the bins' front at the tower: 271 mm front to back as drawn (`demo/cad_positions.json`, `screen_frame` to y −24, `frame0` to y 247). The assembly guide now says 271.
+
+## Amendment (R-20261222-2219-reviewer, 2026-12-22)
+
+- [ ] `docs/ARCHITECTURE.md`'s service-to-firmware arrow says "ICD-03, nine commands"; ICD-03 section 1 has fourteen. Correct it (or drop
+      the number), then drop the sentence about it in `docs/interfaces/README.md` ("Stale in the table above").
