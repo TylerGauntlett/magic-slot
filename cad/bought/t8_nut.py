@@ -1,5 +1,5 @@
-"""T8 x 8 plain flange nut, brass, no spring, as bought (ADR-0026; ADR-0016 Amendment 3 C8). Register row S-021, which
-C8 changes to Pololu 2688 (the row still names the spring-loaded ZYLtech nut until bom changes it).
+"""T8 x 8 plain flange nut, brass, no spring, as bought (ADR-0026; ADR-0016 Amendment 3 C8). Register row S-021,
+Pololu 2688.
 
 Frame: the screw's axis on z, centred on x, y and z (the component box's centre). The barrel's short end is at -z, then
 the flange, then the barrel's long end up to +z. Turned over (rotation 180 about x) the flange is near the top and the

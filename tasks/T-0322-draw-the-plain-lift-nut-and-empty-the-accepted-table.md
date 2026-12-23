@@ -3,7 +3,7 @@ id: T-0322
 title: Draw the plain lift nut where ADR-0016 C8 seats it, and empty the collision sweep's accepted table
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0290]
