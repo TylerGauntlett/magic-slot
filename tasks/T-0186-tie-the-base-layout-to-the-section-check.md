@@ -3,7 +3,7 @@ id: T-0186
 title: Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
