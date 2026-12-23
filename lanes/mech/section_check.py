@@ -145,7 +145,7 @@ for n in (2, 3, 4):
 check("2 levels: lift travel against the twin", lift[2]["travel"], P.TRAVEL_Z_MM, lift[2]["travel"] <= P.TRAVEL_Z_MM)
 trough = P.ENCLOSURE_BASE_MM - 3
 # The coupler stands over the motor's raised ring, not on its face (T-0374; the ring is wider than the coupler). Both read from cad's models.
-_bought = lambda name, key: float(re.search(rf"^{key} = ([\d.]+)", (Path(__file__).resolve().parents[2] / "cad/bought" / name).read_text(), re.M).group(1))
+_bought = lambda name, key: float(re.search(rf"^{key} = ([\d.]+)", (Path(__file__).resolve().parents[2] / "cad/bought" / name).read_text(encoding="utf-8"), re.M).group(1))
 LM_RING_H, CPL_L = _bought("nema17.py", "PILOT_H"), _bought("coupler_5x8.py", "LENGTH")   # 2.0 [assumed there] and 25.0 [verified there]
 CPL_OFF_RING = 0.3              # mm [assumed design value] one Magic card between ring and coupler while its screws are tightened, then pulled out
 NUT_ARM_LOW = 28.0              # mm the nut arm's underside below the beam band (T-0374; was 30)
