@@ -547,3 +547,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-22, T-0324: the service without card data: error and job end `no_card_data`, `Status.card_data` (`CardData`),
   `version.index` always present and empty with none, decklists matched against the catalog then; the guide pages at
   `GET /guide/{path}` with `guide_not_installed`.
+- 2026-12-23, T-0346: `message` is also set when an intake ends `finished` with `input_empty`. No field, state, cause or
+  error added.

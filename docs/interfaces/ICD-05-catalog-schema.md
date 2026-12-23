@@ -13,7 +13,7 @@ decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.
 floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
 order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
 2026-12-22: sections 2, 3.12; the calibration record compared with the firmware's and sent again, by T-0323,
-2026-12-23: section 3.11). Frozen at G2. Owner: `app`.
+2026-12-23: section 3.11; when the feed tray counts as empty, by T-0346, 2026-12-23: section 3.8). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
