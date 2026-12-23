@@ -93,13 +93,7 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
 # too, so the list cannot outlive its conflict. The page lists these as cad's conflicts: after changing this table run
 # `python3 demo/cad_sync.py` (it copies the table into demo/cad_positions.json; the demo workflow fails until then, T-0271).
-ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
-    ("lift-nut", "tower1"): ("T-0322",
-                             "S-021 T8 nut as still drawn (cad/bought/t8_nut.py, spring loaded, 25 mm long [assumed]): it does not fit "
-                             "between the coupler and the tower's top-rail socket over the lift's travel. T-0290 chose a plain 15 mm "
-                             "flange nut seated down in the arm (ADR-0016 Amendment 3 C8), which clears both ends by 2.5 mm; the sweep "
-                             "was clear with it on a trial copy. T-0322 (cad) draws it and deletes this line"),
-}
+ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {}
 
 
 def _lift_trip() -> float:

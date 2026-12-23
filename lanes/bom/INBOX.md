@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0166: new part 17HS15-1504S1 for the track ($9.13); S-026 from 3 motors to 1; `order-02-lift-axis.md` still lists 3 → see `lanes/mech/findings/T-0166.md` (T-0102 amended)
 - from T-0071: joint contact Adafruit 5467 × 3 pairs ($7.95, no rating published), three motor extension leads, about 8.5 m of two-core wire; S-015 8 used → see `lanes/elec/findings/T-0071.md` (T-0102 amended)
 - from T-0165: three M2 x 6 cup-point grub screws, no row, no price (in T-0102) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: pump feet, M2.5 standoffs and screws, a cord grommet: implied by the layout, no row, no price (in T-0102) → see `lanes/mech/findings/T-0089.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0305: two more M2 × 10 (F-008) and two M2 nuts (F-009), from the packs already listed; → see `lanes/cad/findings/T-0305.md`
 - from T-0308: a new printed piece, `bin_reed_holder`, one per bin column (three in the MVP). → see `lanes/cad/findings/T-0308.md`
 - from T-0318: add 2 × M4 × 10 button head (ISO 7380, Zoro G2651367) and 2 × M4 nut (Zoro G5337595). → see `lanes/mech/findings/T-0318.md`
+- from T-0322: the page and the model now draw the Pololu 2688 that register row S-021 names since T-0320; → see `lanes/cad/findings/T-0322.md`

@@ -844,13 +844,22 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   `wall_count`.
 - **Calibration** (T-0226) is the service's job, `calibration.py`, ported from the twin's `calibrate.Job`: it measures
   a new or returned column's twelve pockets and the four of the column before it whose third pocket column runs on the
-  new base's rack (ADR-0027 Amendment 1), keeps the cup's radius when its own pockets give none, and never lowers a
-  level. The firmware keeps pocket offsets by id across a wall change (finding T-0163); this job is where they are
+  new base's rack (ADR-0027 Amendment 1), keeps the record's cup radius unless its own pockets' is more than 0.18 mm
+  from it (T-0323), and never lowers a level. The firmware keeps pocket offsets by id across a wall change (finding T-0163); this job is where they are
   measured again. A touched floor becomes the pocket's floor only if the catalog says it is empty and it lies within
   0.15 mm of the land beside it less the drawn 37.8 mm, so a card left in a new bin is found by the bare-floor touch,
   not mistaken for the floor (`test_a_card_left_in_a_new_bin_is_not_taken_for_its_floor`). Otherwise an earlier floor
   stays as it was unless the land moved more than 0.15 mm, and with none the floor is taken from the land: ICD-05
   3.11 states the one rule (`test_the_floor_a_calibration_keeps_is_the_rule_icd05_states`, T-0265).
+- **The firmware's saved calibration is compared with the record before every count** (T-0323, ICD-03 section 6 b
+  "Restore", `Machine._restore_calibration`): what the firmware has lost or holds differently is sent again, before a job
+  moves over a pocket
+  (`test_a_lost_variables_file_is_sent_again_from_the_record_before_anything_moves_over_a_pocket`); what only the
+  firmware holds goes into the record
+  (`test_a_lost_record_is_filled_from_the_firmware_and_a_part_run_lowers_no_level`). A value the firmware will not take
+  back is `WallUncounted`, so `FAULT` (`wall_count`) with a message that names the pocket or level
+  (`test_a_value_the_firmware_will_not_take_back_stops_the_machine_with_a_plain_message`). `calibrate_camera` reads the
+  count first, since it goes to the station before its first cycle.
 - **What survives a restart.** Which pockets the check calibrates, and whether the app asks which column was taken,
   are read from the catalog each time (ICD-05 3.10), never held in memory: `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated`,
   `test_the_question_which_column_was_taken_survives_a_restart`.

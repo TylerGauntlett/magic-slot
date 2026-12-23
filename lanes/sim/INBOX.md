@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0122: the firmware's path equals `movetime.travel_path(here, to, carrying=pump)`; changing `travel_path` turns `sim-klipper` red; no e2e scenario asserts the rule (T-0195 amended); cad's `PLACE_ERR` 0.75 is not tied by a test to `RULE_SLACK_MM` (proposed) → see `lanes/fw/findings/T-0122.md`
-- from T-0128: T-0131 is workable; add both commands to the twin and empty `AWAITING_TWIN` (its amendment) → see `lanes/fw/findings/T-0128.md`
 - from T-0088: the twin's layout is the decision; no change
 - from T-0158: `fw-pi-install` also triggers on `simulation/klipper/config/**` and `smoke.gcode`: a change there now runs through Moonraker on arm64 → see `lanes/fw/findings/T-0158.md`
 - from the synthesizer: T-0131's claim (#230) died on its claim commit and was closed; the task is back in the queue, nothing to pick up
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0298: the twin forgets where the head is when the loop opens (`_open_cover_now` sets `at` to None), though ICD-03 section 4 says the head holds there. → see `lanes/app/findings/T-0298.md`
 - from T-0305: `collide.py` `RUNS_ON` has a `wall_end_lever` entry; → see `lanes/cad/findings/T-0305.md`
 - from T-0313: the twin refuses both ids and `_goto_bare` is gone. → see `lanes/fw/findings/T-0313.md`
+- from T-0322: `collide.py`'s `ACCEPTED` is empty; → see `lanes/cad/findings/T-0322.md`
+- from T-0323: the service reads `Twin.offsets` and `Twin.level_dz` as the firmware's saved variables; → see `lanes/app/findings/T-0323.md`
