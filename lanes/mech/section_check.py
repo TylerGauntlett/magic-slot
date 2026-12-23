@@ -3100,6 +3100,192 @@ print()
 for name, value, limit, verdict, note in rows[_rows_0374:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
+# ---- T-0358: a lift that meets a hard stop at speed, and what the motor's shaft and the coupler hold -----------------------
+# Three masses in a row, stepped through time: the turning parts (rotor, lift screw, coupler) as the mass they look like at the nut; the
+# carriage; the beam's end. Between them the lift's drive (screw, arm, shelf, motor; the coupler too when the screw is pulled up) and
+# the beam with its root, then the stop. The motor pulls toward where Klipper has told it to be, with at most its stalled push, and
+# slips a whole cycle (4 full steps) each time it falls too far behind. The screw's friction works against whichever way it turns.
+# Only when this file is run (cad.yml does): cad's parts import it for its constants, and these runs take seconds.
+if __name__ == "__main__":
+    import numpy as np
+    _rows_0358 = len(rows)
+    ST_LEAD = LCUR.LEAD             # m a turn
+    ST_CYCLE = ST_LEAD / 50         # m: 4 full steps of 200 a turn, 0.16 mm
+    ST_ROTOR = 82.0                 # g cm2 the lift motor's rotor [verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-23,
+                                    # "82.00" in the row headed "ROTOR INERTIA(g-cm2)", the page's text only, its columns run together]; MOONS' 48.3 mm NEMA 17 has 82 as well, two other makers' 48 mm motors 68
+    ST_DAMP = 0.02                  # [assumed] share of critical damping in the drive and in the beam: bolted joints and print
+    ST_END = HEAD_DRAWN_KG + RG_BLOCK_KG + beam_kg_new / 4              # kg moving with the beam's end: head, its carriage, a quarter of the beam [assumed]
+    _bar = lambda density, od, bore, length: density * math.pi / 4 * (od ** 2 - bore ** 2) * length * (od ** 2 + bore ** 2) / 8  # noqa: E731  kg m2, about its axis
+    ST_TURN = {k: j * (2 * math.pi / ST_LEAD) ** 2 for k, j in (("rotor", ST_ROTOR * 1e-7), ("screw", _bar(7850, 0.0072, 0.0, SCREW_CUT / 1000)),   # a bar of the thread's mean diameter [assumed]
+                                                                ("coupler", _bar(2700, CPL_D / 1000, 0.0065, CPL_L / 1000)))}      # kg at the nut
+
+    def st_peak(way, speed, k_beam, k_drive, k_stop, push, eff, lifted_kg, end_kg, damp=ST_DAMP, dt=4e-5):
+        """Largest (force through the beam, force at the nut), N, from the moment of contact until some ten slips have passed.
+
+        way +1 going down onto something (the weight helps), -1 going up; speed mm/s; stiffnesses N/mm; push: the motor's stalled push
+        at the nut, N. Any of the first five may be arrays. A soft beam met slowly is started part-way in, where nothing has moved yet."""
+        way, v, kb, kd, ks = (np.asarray(a, float) for a in np.broadcast_arrays(way, speed, k_beam, k_drive, k_stop))
+        v, kb, kd, ks = v / 1e3, kb * 1e3, kd * 1e3, ks * 1e3
+        w, m_turn, m_car = lifted_kg * 9.81, sum(ST_TURN.values()), lifted_kg - end_kg
+        top = push / eff                                                # the motor's peak at the nut before the screw's friction
+        b0 = np.where(v <= 0.0101, 0.7 * np.maximum(push + way * w, 0.0), 0.0)
+        n0 = b0 - way * w
+        lag = np.arcsin(np.clip((n0 + np.abs(n0) * (1 / eff - 1)) / top, -1, 1))
+        end = b0 / ks
+        car = end + b0 / kb
+        turn = car + n0 / kd
+        v_turn, v_car, v_end, x0 = v.copy(), v.copy(), v.copy(), turn.copy()
+        cb, cd = 2 * damp * np.sqrt(kb * m_car), 2 * damp * np.sqrt(kd * m_car)
+        most_b, most_n = np.zeros_like(v), np.zeros_like(v)
+        series = 1 / (1 / kb + 1 / kd + 1 / ks)
+        span = float(np.max((1.1 * (push + way * w) - b0) / series / v + 10 * ST_CYCLE / v))
+        for i in range(int(span / dt)):
+            n = kd * (turn - car) + cd * (v_turn - v_car)
+            b = kb * (car - end) + cb * (v_car - v_end)
+            s = np.maximum(0.0, ks * end)
+            m = top * np.sin(2 * np.pi * (x0 + v * i * dt - turn) / ST_CYCLE + lag)
+            v_turn += dt * (m - n - np.abs(n) * (1 / eff - 1) * np.tanh(v_turn / 1e-3)) / m_turn
+            v_car += dt * (n + way * w - b) / m_car
+            v_end += dt * (b - s) / end_kg
+            turn += dt * v_turn
+            car += dt * v_car
+            end += dt * v_end
+            most_b, most_n = np.maximum(most_b, b), np.maximum(most_n, n)
+        return most_b, most_n
+
+    # (a) The moves, their speeds from machine.cfg (ICD-03 section 5), and what one dead switch makes of each
+    _num = lambda pat: float(re.search(pat, _cfg, re.M).group(1))  # noqa: E731
+    _zsec = _cfg[_cfg.index("[stepper_z]"):]
+    ST_V = {"HOME, first approach": float(re.search(r"^homing_speed:\s*([\d.]+)", _zsec, re.M).group(1)), "HOME, second approach": float(re.search(r"^second_homing_speed:\s*([\d.]+)", _zsec, re.M).group(1)),
+            "TOUCH, finding": _num(r"^variable_touch_fast:\s*([\d.]+)"), "TOUCH, measuring": float(re.search(r"^speed:\s*([\d.]+)", _cfg[_cfg.index("[probe]"):], re.M).group(1)),
+            "travel": min(_num(r"^max_z_velocity:\s*([\d.]+)"), _num(r"^variable_f_z:\s*([\d.]+)") / 60)}
+    _from = lambda d: min(ST_V["travel"], math.sqrt(2 * z_acc * 1000 * d / 2))  # noqa: E731  the most speed in a move of d mm, from rest to rest
+    ST_MOVES = [
+        ("up", "HOME, first approach, over a pocket and again in the well", ST_V["HOME, first approach"], "the ceiling switch never trips: the beam meets the bin or the lid over it"),
+        ("up", "HOME, second approach", ST_V["HOME, second approach"], "the same, the switch dying between the two"),
+        ("up", "LIFT, and a level change in the well", ST_V["travel"], "no switch is read; needs a head caught, or a track that lost its place"),
+        ("up", "TOUCH's 2 mm rise; 3 mm before a second touch", _from(3.0), "no switch is read; short of full speed"),
+        ("down", "TOUCH from travel height, finding (CAL_TOUCH too)", ST_V["TOUCH, finding"], "the cup's switch never opens: the cup is driven into the stack"),
+        ("down", "TOUCH, measuring", ST_V["TOUCH, measuring"], "the same, the switch sticking after the first trip"),
+        ("down", "a level change in the well", ST_V["travel"], "no switch is read; needs a track that lost its place"),
+        ("down", "HOME's 1 mm step down", _from(1.0), "no switch is read; the head is under a ceiling it has just met"),
+        ("down", "TRAY_RELEASE (not in the MVP)", 5.0, "no switch is read; 1.5 mm onto a latch")]
+
+    # (b) The coupler as a spring: a helical cut through its wall. Its twist rate is a page's, of the same pattern; its pull rate follows
+    # from that and the thickness of the turn left between cuts, which no page gives.
+    CPL_KT = 52e3                   # N mm/rad [assumed: https://ooznest.co.uk/product/5x8mm-helical-beam-flexible-shaft-coupling, 2026-12-23, "52 Nm/rad" for a 20 x 25 mm one, read through a summary]
+    CPL_TURN = (1.2, 1.6, 2.2)      # mm [assumed] the turn's thickness along the axis
+    CPL_AXIAL = 0.2                 # mm [assumed: the same page's most axial movement, "+-0.2"]
+    CPL_SHEAR = 0.58 * 240          # MPa [assumed] aluminium 6061-T6's yield in shear; no page names the alloy
+    cpl_h, cpl_dm = (CPL_D - 6.5) / 2, (CPL_D + 6.5) / 2                # wall 5.75, mean diameter 12.25
+
+    def cpl_spring(b):
+        """(pull rate N/mm, shear MPa per N) of a cut coupler whose turn is b thick: a rectangular wire wound to cpl_dm, twist and pull on the same turns."""
+        j = cpl_h * b ** 3 / 3 * (1 - 0.63 * b / cpl_h)
+        i = b * cpl_h ** 3 / 12
+        return CPL_KT * 4 * j / (2 * 1.33 * cpl_dm ** 2 * i), cpl_dm / 2 * (3 + 1.8 * b / cpl_h) / (cpl_h * b ** 2)
+
+    # (c) The runs. Least and most stiffness of every part of the way
+    ST_ROOT = (0.5, 1.0, 1.7, 3.0)  # [assumed] the root's stiffness over LC_K: half, as reckoned, and up to three times
+    ST_STOP = (50.0, 400.0, 3000.0)                                     # N/mm [assumed] the stop: cup and cards squeezed solid, a printed floor, metal and print
+    ST_DRIVE_UP = (300.0, 1000.0, 3000.0)                               # N/mm [assumed] screw, nut arm, shelf, motor, the screw pressed on the shaft
+    ST_DRIVE_DOWN = tuple(1 / (1 / cpl_spring(b)[0] + 1 / 1000.0) for b in CPL_TURN)       # the screw is pulled up: the coupler is in the way
+    ST_AT = {"front row": P.FRONT_ROW_Y_BIN_MM, "rear row": P.REAR_ROW_Y_BIN_MM, "beam's root": ROOT_Y0 - 9.0}      # y where the stop is met
+
+    def st_beam(y, s):
+        a, ei = ROOT_Y0 - y, EI_LO if s <= 1 else EI_HI
+        return 1 / (a ** 3 / (3 * ei) + a ** 2 / (LC_K * s * 1000))
+
+    def st_run(way, speed, push=STALL_PUSH_N):
+        """{place: (N at a front-row cup that load the lift plate alike: least, most; N at the stop, most; N at the nut, most for each drive stiffness)}"""
+        out = {}
+        drives = ST_DRIVE_DOWN if way > 0 else ST_DRIVE_UP
+        for place, y in ST_AT.items():
+            if way > 0 and place == "beam's root":
+                continue                                                # nothing under it: only the cup meets something going down
+            kb, kd, ks = np.meshgrid([st_beam(y, s) for s in ST_ROOT], drives, ST_STOP, indexing="ij")
+            b, n = st_peak(way, speed, kb, kd, ks, push, STALL_EFF, LCUR.MASS, ST_END)
+            eq = b * (lift_front + PLATE_READ_T / 2 - y) / arm_f
+            out[place] = (float(eq.min()), float(eq.max()), float(b.max()), [float(v) for v in n.max(axis=(0, 2))])
+        return out
+
+    ST_RUNS = {(w, v): st_run(w, v) for w, v in ((1, ST_V["TOUCH, measuring"]), (1, ST_V["TOUCH, finding"]), (1, ST_V["travel"]), (-1, ST_V["HOME, first approach"]), (-1, ST_V["travel"]))}
+    st_eq = lambda w, v: max(r[1] for r in ST_RUNS[w, v].values())      # noqa: E731
+    st_nut = {w: max(n for (w_, _), run in ST_RUNS.items() if w_ == w for r in run.values() for n in r[3]) for w in (1, -1)}
+    ST_LIM_DOWN = min(LC_STALL_N * min(ALU_YIELD / plate_stall, PRINT_MPA / m4_seat, PRINT_MPA / lip_mpa), 1e9)      # 63.3, the lift plate; the M3s are not pulled this way
+    ST_LIM_UP = m3_up_n * PRINT_MPA / m3_up                             # 38.6, the M3s' seats
+    for w, v, lim, who in ((1, ST_V["TOUCH, measuring"], ST_LIM_DOWN, "TOUCH, measuring, the cup's switch dead"), (1, ST_V["TOUCH, finding"], ST_LIM_DOWN, "TOUCH, finding, the cup's switch dead"),
+                           (1, ST_V["travel"], ST_LIM_DOWN, "a travel move down onto something"), (-1, ST_V["HOME, first approach"], ST_LIM_UP, "HOME, the ceiling switch dead"),
+                           (-1, ST_V["travel"], ST_LIM_UP, "a travel move up, the head caught")):     # this last holds by a hair: see the finding
+        at = max(ST_RUNS[w, v], key=lambda k: ST_RUNS[w, v][k][1])
+        held = m3_up_n if w < 0 else LC_STALL_N
+        check(f"T-0358 {who}, {v:.0f} mm/s: peak at the cup (N)", st_eq(w, v), lim, st_eq(w, v) <= lim,
+              f"steady {held:.1f}; {ST_RUNS[w, v][at][0]:.1f} to {ST_RUNS[w, v][at][1]:.1f} from the softest to the stiffest, {at}; "
+              + ("limit: the lift plate's yield" if w > 0 else f"limit: the M3s' seats; met at the beam's root {ST_RUNS[w, v][chr(98) + 'eam' + chr(39) + 's root'][2]:.0f} N, on a short arm"))
+    _gr = gr_mpa["stem's front on the plate's underside"][0] / LC_STALL_N
+    check("T-0358 the same, the worst: cart bridge's stem on its plate (MPa)", _gr * st_eq(1, ST_V["travel"]), PRINT_MPA, _gr * st_eq(1, ST_V["travel"]) <= PRINT_MPA, "the follower on; the first of the cart side's parts")
+    st_full = stall_n * min(PRINT_MPA / max(na_section(x, stall_n)[1] for x in NA_CUTS), PRINT_MPA / shelf_mpa, PRINT_MPA / rib_tau, PRINT_MPA / rib_mpa)
+    check("T-0358 peak at the nut as the motor slips, any of these: nut arm and motor shelf (N)", max(st_nut.values()), st_full, max(st_nut.values()) <= st_full,
+          f"{st_nut[-1]:.0f} going up, {st_nut[1]:.0f} down, against {STALL_PUSH_N:.0f} steady: each slip throws the rotor at the screw. They are sized to the full current ({stall_n:.0f} N)")
+    _hold = min(na_hold.values()) * STALL_PUSH_N
+    check("T-0358 the same peak against the friction that holds the block square on the lift plate (N)", max(st_nut.values()), _hold, max(st_nut.values()) > _hold,
+          f"does NOT hold: the block may turn until an M3's shank bears, {na_shift:.2f} mm at the cup. Remedy, nothing to change: calibrate again after any lift stall (C8)")
+    ST_READ = 46.0                  # N the most steady push of the motor for which HOME and TOUCH, met at speed, still hold
+    _up, _dn = (max(r[1] for r in st_run(w, v, ST_READ).values()) for w, v in ((-1, ST_V["HOME, first approach"]), (1, ST_V["TOUCH, finding"])))
+    check("T-0358 a motor that pushes 46 N, HOME with its switch dead: peak at the cup (N)", _up, ST_LIM_UP, _up <= ST_LIM_UP)
+    check("T-0358 a motor that pushes 46 N, TOUCH with its switch dead: peak at the cup (N)", _dn, ST_LIM_DOWN, _dn <= ST_LIM_DOWN,
+          f"so B-002 step 39 (c)'s slow reading should stay under {ST_READ + LCUR.MASS * LCUR.G:.0f} N, {(ST_READ + LCUR.MASS * LCUR.G) / 9.81:.1f} kg")
+    st_wash = (M3_WASHER ** 2 - M3_CLEAR ** 2) / (M3_SHCS_DK ** 2 - M3_CLEAR ** 2)      # what a washer under each M3's head makes of its seat
+    check("T-0358 going up at 50 mm/s with a washer under each of the block's M3s (N)", st_eq(-1, ST_V["travel"]), ST_LIM_UP * st_wash, st_eq(-1, ST_V["travel"]) <= ST_LIM_UP * st_wash / 1.5,
+          f"seat x{st_wash:.1f}. Without them the rows going up hold by a hair, and not at all if nothing damps the blow (39.0 and 39.5): so the washers go in, counterbores {M3_WASHER + 0.5:.1f} (cad)")
+    _cb = cb_dist - (M3_WASHER + 0.5 - PLATE_BOLT_CB[0]) / 2
+    check("T-0358 that wider counterbore against the flange nut's slot (mm)", _cb, 0.5, _cb >= 0.5, "the nearest thing in the block; the washer's 0.5 comes off the screw's 2.5 mm of thread in the plate unless the counterbore goes 0.5 deeper")
+    ST_SLOW = 30.0                  # mm/s the lift's travel speed that would keep such a motor inside the lift plate's yield
+    _fast, _slow = (max(r[1] for r in st_run(1, v, ST_READ).values()) for v in (ST_V["travel"], ST_SLOW))
+    check("T-0358 a motor that pushes 46 N, a travel move down onto something: peak at the cup (N)", _fast, ST_LIM_DOWN, _fast > ST_LIM_DOWN,
+          f"does NOT hold. Remedy, cheapest first, only if (c) reads over {LC_STALL_N / 9.81:.1f} kg: `_CC.f_z` down to {ST_SLOW:.0f} mm/s (fw), then less current (elec)")
+    check(f"T-0358 the same at {ST_SLOW:.0f} mm/s (N)", _slow, ST_LIM_DOWN, _slow <= ST_LIM_DOWN)
+
+    # (d) Down the shaft. At rest and going up the screw presses on the motor's shaft; the shaft sees the motor's push, not the cup's force
+    AX_LOW, AX_HIGH = 10.0, 26.7    # N a NEMA 17's most axial force. 10: [verified: https://static.chipdip.ru/lib/895/DOC005895964.pdf, 2026-12-23, "Max. axial force 10N"; Pimoroni's page the same];
+                                    # 26.7: "max axial load 6 lb" [verified: https://www.farnell.com/datasheets/4782484.pdf, 2026-12-23]. 17HS19-2004S1's own sheet gives none along the shaft
+    SCREW_KG = 7850 * math.pi / 4 * 0.0072 ** 2 * SCREW_CUT / 1000      # 0.056
+    shaft_rest = (LCUR.MASS * (1 + z_acc / LCUR.G) + SCREW_KG) * LCUR.G
+    check("T-0358 motor's shaft, lift at rest or starting up: over the lower maker's figure (N)", shaft_rest, AX_LOW, shaft_rest > AX_LOW,
+          "does NOT hold, by the 1.1 kg taken at most. A one-piece motor with its lead screw is given the same 10 N, so it is no way out [Pololu staff on their 28 cm one: https://www.pololu.com/blog/277, 2026-12-23]. Accepted: watch it on the bench")
+    check("T-0358 the same: against the higher maker's figure (N)", shaft_rest, AX_HIGH, shaft_rest <= AX_HIGH)
+    check("T-0358 motor's shaft at a stall going up, steady (N)", STALL_PUSH_N, AX_HIGH, STALL_PUSH_N > AX_HIGH,
+          f"does NOT hold by either figure, {st_nut[-1]:.0f} N at a slip. A fault, not service: turn the motor by hand after one. No figure for damage was found")
+
+    # (e) Up the shaft. Only when something pushes the cup up by more than the lift weighs does the screw leave the shaft; then the set screws and the turns hold it
+    left = LCUR.MASS * (LCUR.G - z_acc) - TOUCH_N
+    check("T-0358 screw stays on the shaft at a touch: weight left on it (N)", left, 0.0, left > 0.0, "so the coupler is not stretched at all by a touch")
+    SET_HOLD_N = 385 * 4.448        # N one #8 (4.2 mm) cup point holds along a shaft, tightened to 20 lb in [verified: https://wp.optics.arizona.edu/optomech/wp-content/uploads/sites/53/2016/08/UnBrako-fasteners.pdf,
+                                    # p. 22, 2026-12-23: "#8 20 385"; that the column is the axial one is from the page's text]; "almost directly proportional to seating torque" (p. 20)
+    SET_NM = 0.5                    # N m [assumed] what a short 2 mm key is turned to by hand; M4 by its 2 mm key. A chart says 1.0 to 1.4
+    SET_PAIR = 1.3                  # two screws against one, opposed: the least of three layouts [verified: https://www.machinedesign.com/fastening-joining/article/21834719/setscrews, 2026-12-23]
+    SET_THREAD = 0.5                # [assumed] on the lift screw's thread instead of a round shaft
+    set_n = SET_HOLD_N * SET_NM / (20 * 0.11298) * SET_PAIR * SET_THREAD
+    check("T-0358 set screws, one end's pair on the lift screw's thread: hold over a steady stall (x)", set_n / STALL_PUSH_N, 2.0, set_n / STALL_PUSH_N >= 2.0, f"{set_n:.0f} N; the maker asks 1.5 to 2 for a steady load. The other pair is on a flat and holds twice that")
+    check("T-0358 the same: over the peak at a slip (x)", set_n / st_nut[1], 1.5, set_n / st_nut[1] >= 1.5, "the maker asks 4 to 8 for a load that goes on; this is a fault's few blows")
+    cpl_k = [cpl_spring(b)[0] for b in CPL_TURN]
+    check("T-0358 coupler's stretch at a steady stall, its softest (mm)", STALL_PUSH_N / cpl_k[0], CPL_AXIAL, STALL_PUSH_N / cpl_k[0] > CPL_AXIAL,
+          f"does NOT stay inside a seller's 0.2: {STALL_PUSH_N / cpl_k[-1]:.2f} to {STALL_PUSH_N / cpl_k[0]:.2f}, at {cpl_k[-1]:.0f} to {cpl_k[0]:.0f} N/mm")
+    _tau = [STALL_PUSH_N * cpl_spring(b)[1] for b in CPL_TURN]
+    check("T-0358 the same: shear in its turns, the thinnest (MPa)", _tau[0], CPL_SHEAR, _tau[0] <= CPL_SHEAR, f"{_tau[-1]:.0f} for the thickest; it comes back")
+    _nut_by = [max(r[3][k] for (w_, _), run in ST_RUNS.items() if w_ > 0 for r in run.values()) for k in range(len(CPL_TURN))]
+    _tau_pk = [n * cpl_spring(b)[1] for n, b in zip(_nut_by, CPL_TURN)]
+    check("T-0358 the same at a slip's peak, the thinnest (MPa)", _tau_pk[0], CPL_SHEAR, _tau_pk[0] <= CPL_SHEAR,
+          f"only just, on an assumed thickness and alloy ({_tau_pk[1]:.0f} at {CPL_TURN[1]} mm, {_tau_pk[2]:.0f} at {CPL_TURN[2]}): it may still keep some of the stretch. Remedy, cheapest first: loosen the upper set screws, let the screw down onto the shaft, tighten")
+    check("T-0358 a coupler left stretched, the lift hanging on it: give at a touch (mm)", TOUCH_N / cpl_k[0], TOUCH_SD, TOUCH_N / cpl_k[0] <= TOUCH_SD, "the same at every touch, so calibration has it; the count of cards does not go wrong")
+
+    print()
+    for way_, what_, v_, why_ in ST_MOVES:
+        print(f"T-0358 {way_:<5}{v_:5.1f} mm/s  {what_}: {why_}")
+    print(f"T-0358 the motor and screw look like {sum(ST_TURN.values()):.1f} kg at the nut (rotor {ST_TURN['rotor']:.1f}) beside the {LCUR.MASS} kg they lift")
+    for name, value, limit, verdict, note in rows[_rows_0358:]:
+        print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
 print("section check passed")

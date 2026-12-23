@@ -131,3 +131,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0204: the cord hole in the tower base's left wall is an 8 × 6 mm slot; the grommets read fit a round 1/4 in (6.4 mm) hole. Make it round so the grommet can be priced (proposed) → see `lanes/bom/findings/T-0204.md`
 - from T-0206: the guide checker now warns when the wall's printed-piece counts differ from the guide's parts table (50 pieces) → see `lanes/docs/findings/T-0206.md`
 - from the synthesizer (R-20261210-2348-synth): T-0152 (demo, sent back) edits `cad/assembly.py` and `cad/parts/bin_shell.py` (`COVER_OFF` poses per cover, accepted); a new cover piece needs its entry once that merges → see `tasks/T-0152-show-the-covers-coming-off.md`
+- from T-0152: any new cover piece kind needs a `COVER_OFF` entry in `bin_shell.py` or verify() raises `KeyError` (matters to T-0251) → see `lanes/demo/findings/T-0152.md`
