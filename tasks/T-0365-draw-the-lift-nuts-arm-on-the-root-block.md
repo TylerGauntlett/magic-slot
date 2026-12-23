@@ -3,7 +3,7 @@ id: T-0365
 title: Draw the lift nut's arm on the root block and print the block cap side down
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0357, T-0374]
