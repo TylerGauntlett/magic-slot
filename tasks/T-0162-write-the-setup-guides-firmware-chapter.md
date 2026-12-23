@@ -3,7 +3,7 @@ id: T-0162
 title: Write the setup guide's firmware chapter
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0158]

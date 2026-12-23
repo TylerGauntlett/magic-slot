@@ -20,7 +20,7 @@ supply. Pulling the 24 V plug stops every motor, the pump, the valve and the lig
 During setup the Pi is switched on in chapter 2 and the control board in chapter 3, before the install, which looks
 for the board.
 
-**Commands.** Chapters 3, 4 and 6 have commands to type. Type or copy each one exactly, then press Enter. A command
+**Commands.** Steps in chapters 3, 4 and 6 have commands to type. Type or copy each one exactly, then press Enter. A command
 has finished when the line that ends in `$` comes back.
 
 ### What you need
@@ -218,7 +218,7 @@ listed in `release/firmware/versions.env`; the install reads them from there, an
         ssh cards@card-catalog.local
 
 - **Check:** After you answer `yes` to the question about connecting to a new computer, and type your password, the line ends in `cards@card-catalog:~ $`. The password does not show while you type it.
-- **If not:** If the name is not found or nothing answers, wait five more minutes and try again. Next, connect the Pi to your router with an Ethernet cable, if its socket can be reached. Otherwise the Wi-Fi's name or password on the card is wrong: unplug the Pi and do chapter 2 again. If it says the host's identification has changed, because the card was written a second time, type `ssh-keygen -R card-catalog.local` and try again.
+- **If not:** If it says `Permission denied`, the user name or the password is not the one from chapter 2: type the command again. If the name is not found or nothing answers, wait five more minutes and try again. Next, connect the Pi to your router with an Ethernet cable, if its socket can be reached. Otherwise the Wi-Fi's name or password on the card is wrong: unplug the Pi and do chapter 2 again. If it says the host's identification has changed, because the card was written a second time, type `ssh-keygen -R card-catalog.local` and try again.
 
 ### Step 3.3 · Type the command that installs `git`
 
@@ -283,7 +283,7 @@ open.
 - **Picture:** none needed
 - **Do:** In the login to the Pi, type this command:
 
-        curl -s http://127.0.0.1:7125/printer/info | grep -o '"state": *"[^"]*"'
+        curl -s http://127.0.0.1:7125/printer/info | grep -o '"state":[^,]*'
 
 - **Check:** It prints `"state": "ready"`, with or without the space.
 - **If not:** If it prints `startup` or nothing, wait a minute and type it again. If it prints `error` or `shutdown`, or still nothing, type the command below: the text after `state_message` says what is wrong. If that text says the board cannot be reached, check the 24 V plug and the USB cable (S-059), and do step 3.5 again. If it speaks of an older version of the firmware on the MCU, which is the control board, do steps 4.5 and 4.6. It also says to recompile; you never do that, because `firmware.bin` is ready-made.
@@ -296,7 +296,7 @@ open.
 - **Picture:** none needed
 - **Do:** In the login to the Pi, type this command:
 
-        curl -s http://127.0.0.1:7125/printer/info | grep -o '"software_version": *"[^"]*"'
+        curl -s http://127.0.0.1:7125/printer/info | grep -o '"software_version":[^,}]*'
 
 - **Check:** The version it prints is the one you wrote down in step 4.1, letter for letter.
 - **If not:** The Pi's half is not the one this release installs: do step 3.5 again, and then this step.
@@ -307,7 +307,7 @@ open.
 - **Picture:** none needed
 - **Do:** In the login to the Pi, type this command:
 
-        curl -s 'http://127.0.0.1:7125/printer/objects/query?mcu' | grep -o '"mcu_version": *"[^"]*"'
+        curl -s 'http://127.0.0.1:7125/printer/objects/query?mcu' | grep -o '"mcu_version":[^,}]*'
 
 - **Check:** The version it prints is the one you wrote down in step 4.1, letter for letter.
 - **If not:** If it prints another version, do steps 4.5 and 4.6. If it prints nothing, the board is not being heard: go back to step 4.2.
