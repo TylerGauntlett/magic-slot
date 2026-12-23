@@ -12,7 +12,7 @@ import api
 import catalog
 import jobs
 import retrieval
-from test_attention import agrees, answer, listed, one
+from test_attention import agrees, answer, at, closes, one
 from test_jobs import Held, ask, ended, job, refused, start, waiting
 from test_serve import running, storage  # noqa: F401  (`running` is a fixture)
 
@@ -42,6 +42,7 @@ def shelve(r, pocket, *names):
             r.hw.motion.load(pocket, [printing])
             ids.append(card)
         m.db.commit()
+        m._set_height(pocket, None)
         catalog.rebuild_placement(m.db)
         return ids
     return r.do(put)
@@ -213,7 +214,7 @@ def test_a_card_that_cannot_be_picked_up_costs_a_pocket_not_the_job(running):
     stuck, = shelve(r, a, "Shock")
     bolt, = shelve(r, b, "Lightning Bolt")
     for _ in range(3):
-        r.hw.motion.force_next("miss")
+        r.hw.motion.force_next("missed")
     got = ended(r, start(r, kind="retrieve", wanted=want("Shock", "Lightning Bolt")))
     assert (got["stopped_because"], got["message"]) == ("unavailable", "1 card could not be brought out.")
     assert [(x["card_id"], x["outcome"]) for x in got["results"]] == [(bolt, "delivered"), (stuck, "unavailable")]
@@ -272,10 +273,6 @@ def test_a_double_on_any_move_still_ends_with_what_was_asked_for(running, n):
     a = pockets(r)[0]
     shelve(r, a, "x0", "x1", "Shock", "x2", "Lightning Bolt", "x3")
     seen = []
-
-    def hook(at):
-        if at == "at_src_down" or at == "picking":
-            seen.append(at)
     real = r.thread.machine.transfer
 
     def transfer(*args, **kw):
@@ -292,23 +289,23 @@ def test_a_double_on_any_move_still_ends_with_what_was_asked_for(running, n):
 
 # ---- interruptions --------------------------------------------------------------------------------------------------------------------
 
-def in_scratch(running, *args, **kw):
+def in_scratch(running, where="carrying"):
     """A job held with a card of its dig on scratch: no pocket is free of wanted cards. Returns also its id and the hold."""
-    r = idle(running, *args, **kw)
+    r = idle(running)
     for p in pockets(r):
         shelve(r, p, "Shock", f"x{p}", f"y{p}")
     n = []
     there, go = threading.Event(), threading.Event()
 
     def hook(at):
-        if at == "carrying":
+        if at == where:
             n.append(1)
             if len(n) == 2:
                 there.set()
                 assert go.wait(60)
     r.do(lambda m: setattr(m, "hook", hook))
     going = start(r, kind="retrieve", wanted=want("Shock", count=len(pockets(r))))
-    assert there.wait(20) and r.thread.machine._count(r.thread.machine.scratch[0]) in (0, 1)
+    assert there.wait(20)
     return r, going, go
 
 
@@ -326,13 +323,12 @@ def test_a_cancel_undoes_a_dig(running):
 def test_a_cancel_while_a_person_is_needed_ends_at_once_and_the_next_retrieval_empties_scratch(running):
     r, going, go = in_scratch(running)
     twin = r.hw.motion
-    r.do_later = r.thread.call(lambda m: m.tray_opened(m.input))
-    twin.pull_tray(10) if hasattr(twin, "pull_tray") else setattr(twin, "tray_seated", lambda p, real=twin.tray_seated: p != 10 and real(p))
+    twin.pull_tray(r.thread.machine.input)
     go.set()
     waiting(r, going)
     ask(r, "POST", f"/jobs/{going}/cancel", schema="Job", want=202, headers={})
     assert ended(r, going)["state"] == "cancelled" and sum(scratch(r)) == 2
-    twin.push_tray(10) if hasattr(twin, "push_tray") else delattr(twin, "tray_seated")
+    twin.push_tray(r.thread.machine.input)
     r.until(lambda s: s["state"] == "idle")
     told = estimate(r, wanted=want("Shock"))
     got = ended(r, start(r, kind="retrieve", wanted=want("Shock")))
@@ -340,26 +336,31 @@ def test_a_cancel_while_a_person_is_needed_ends_at_once_and_the_next_retrieval_e
     agrees(r)
 
 
-def restarted(r, running, tmp_path, copy=None):
+def restarted(r, running, folder, state="idle"):
     twin = r.hw.motion
-    again = running(copy or tmp_path, before=lambda hw: (setattr(hw, "motion", twin), setattr(hw, "camera_settings", r.hw.camera_settings)))
-    again.until(lambda s: s["state"] == "idle")
+    again = running(folder, before=lambda hw: (setattr(hw, "motion", twin), setattr(hw, "camera_settings", r.hw.camera_settings)))
+    again.until(lambda s: s["state"] == state)
     return again
 
 
-def test_a_power_cut_in_a_dig_ends_the_job_and_the_same_request_brings_the_rest(running, tmp_path):
+@pytest.mark.parametrize("where", ["at_dst_down", "carrying"])
+def test_a_power_cut_in_a_dig_ends_the_job_and_the_same_request_brings_the_rest(running, tmp_path, where):
     """The decision of finding T-0360: nothing starts to move cards by itself when the power comes back."""
-    r, going, go = in_scratch(running)
+    r, going, go = in_scratch(running, where)
     copy = tmp_path / "after"                                     # the disk as the power cut left it: that thread never goes on
     copy.mkdir()
     for file in tmp_path.iterdir():
         if file.is_file() and file.name != "service.lock":
             (copy / file.name).write_bytes(file.read_bytes())
     r.hw.motion.power_loss()
-    again = restarted(r, running, tmp_path, copy)
+    again = restarted(r, running, copy, "waiting_for_person" if where == "carrying" else "idle")
     got = job(again, going)
     assert (got["state"], got["stopped_because"], got["done"]) == ("failed", "restarted", 0) and "seconds_left" not in got
-    assert sum(scratch(again)) == 2                               # the card in flight was finished, and is where the catalog has it
+    if where == "carrying":                                       # with the pump off the card fell back into the pocket's mouth
+        jam = one(again, "jam")
+        r.hw.motion.clear_jam(jam["where"]["pocket_id"], "out")
+        closes(again, jam, "taken_out")
+    assert sum(scratch(again)) == (1 if where == "carrying" else 2)        # what a cut dig leaves there is where the catalog has it
     agrees(again)
     n = len(pockets(again))
     got = ended(again, start(again, kind="retrieve", wanted=want("Shock", count=n)), 100)
@@ -392,31 +393,24 @@ def test_a_tray_partly_emptied_in_the_job_pauses_it_until_a_person_says(running)
     a = pockets(r)[0]
     ids = shelve(r, a, "Shock", "x1", *["Lightning Bolt"] * 4)
     wanted = [*want("Lightning Bolt", count=4), *want("Shock")]
-    n = []
+    out, twin, n = r.thread.machine.output, r.hw.motion, []
 
     def hook(at):                                                 # with four on the tray, in the dig for the last one
         if at == "carrying":
             n.append(1)
             if len(n) == 5:
-                take_two.append(r.hw.motion.pockets[r.thread.machine.output].stack)
-    take_two = []
+                twin.pull_tray(out)
     r.do(lambda m: setattr(m, "hook", hook))
-    real = r.thread.machine.look_at_tray
-
-    def look():
-        if take_two and len(take_two) == 1:                       # between two cycles: out, two cards gone, in again
-            take_two.append(None)
-            m = r.thread.machine
-            m.tray_opened(m.output)
-            del take_two[0][-2:]
-            m.trays_open.discard(m.output)
-        return real()
-    r.do(lambda m: setattr(m, "look_at_tray", look))
     going = start(r, kind="retrieve", wanted=wanted)
+    waiting(r, going)
+    assert r.status()["state"] == "tray_open"
+    pile = twin.pockets[out].stack
+    del pile[-2:]
+    twin.push_tray(out)
     item = one(r, "retrieved_tray_not_empty")
     now = waiting(r, going)
-    assert now["done"] == 4 and r.status()["state"] == "waiting_for_person"
-    del take_two[0][:]
+    assert now["done"] == 4 and r.status()["state"] == "waiting_for_person" and now["results"][0]["outcome"] == "delivered"
+    del pile[:]
     assert "closed_at" in answer(r, item, "took_all")
     got = ended(r, going)
     assert (got["stopped_because"], got["done"]) == ("delivered", 5) and tray(r) == [ids[0]]    # those taken were delivered
@@ -429,21 +423,22 @@ def test_a_lost_card_is_replaced_by_another_copy(running):
     a, b = pockets(r)[:2]
     first, = shelve(r, a, "Shock")
     second, _ = shelve(r, b, "Shock", "x1")
-    r.hw.motion.force_next("drop")
+    at(r, "carrying", lambda: r.hw.motion.fail_next("goto_pocket", "Lost communication with MCU 'mcu'"))
     going = start(r, kind="retrieve", wanted=want("Shock"))
-    waiting(r, going)
-    r.hw.motion.dropped.clear() if hasattr(r.hw.motion, "dropped") else None
-    answer(r, listed(r)[0], "looked")
+    closes(r, one(r, "fault"), "fault_cleared")
+    closes(r, one(r, "loose_card"), "looked")
     got = ended(r, going)
-    assert got["stopped_because"] == "delivered" and tray(r) == [second]
+    assert (got["stopped_because"], got["done"]) == ("delivered", 1) and tray(r) == [second]
+    assert r.status()["counts"]["missing"] == 1
+    agrees(r)
 
 
 # ---- the planner, without a machine ----------------------------------------------------------------------------------------------------
 
-def test_positions_and_prices_are_the_twins(running):
+def test_a_pocket_is_where_the_twin_has_it():
     from twin import Twin
     import params as P
     for columns in (2, 3, 4):
-        for p in Twin(params=P.Params(), wall=P.Wall(blocks_wide=columns)).pockets.values() if hasattr(P.Wall(), "blocks_wide") else Twin().pockets.values():
+        for p in Twin(wall=P.Wall(columns)).pockets.values():
             x, y, _ = p.xyz
             assert retrieval.position(p.pocket_id) == (x, y, p.level)
