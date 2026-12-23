@@ -213,7 +213,7 @@ def test_a_part_that_does_not_fit_its_cad_box_is_reported():
     _, misfits = build.place_from_cad(doc, CAD)
     assert any(m["id"] == "cup" for m in misfits)
     _, misfits = build.place_from_cad(copy.deepcopy(DOC), CAD)
-    assert [m["id"] for m in misfits] == ["cart-plate"]               # the one real misfit today, listed on the page
+    assert misfits == []                                            # the cart plate was the last one (T-0319)
 
 
 def test_a_run_cad_places_must_stay_in_cad_s_box():

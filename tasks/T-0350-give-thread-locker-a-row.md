@@ -36,3 +36,8 @@ The one order holds, or names as owned, the thread locker that two joints of the
 - Any other row; the guide's steps (T-0292).
 
 Created by R-20261223-0609-reviewer (2026-12-23) from review of T-0337 (#430).
+
+## Amendment (R-20261223-0937-reviewer, 2026-12-23)
+
+- [ ] From T-0319 (#441): the cart bridge is redrawn at 113.1 cm3. The PETG spool's line in `UNPRICED` (`lanes/bom/build_bom.py`) still says 111.1, with
+      its sum 132 cm3 and its mass; correct the three while the script is re-run here.
