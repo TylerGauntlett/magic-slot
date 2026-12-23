@@ -3,7 +3,7 @@ id: T-0322
 title: Draw the plain lift nut where ADR-0016 C8 seats it, and empty the collision sweep's accepted table
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0290]
@@ -24,12 +24,12 @@ The page and the sweep show the nut the lift really gets, and the sweep passes w
 
 ## Acceptance criteria
 
-- [ ] `cad/bought/t8_nut.py` draws the plain nut (22 × 3.5 flange, 10.2 barrel, 10 mm one side and 1.5 the other, 15 overall), with C8's sources
+- [x] `cad/bought/t8_nut.py` draws the plain nut (22 × 3.5 flange, 10.2 barrel, 10 mm one side and 1.5 the other, 15 overall), with C8's sources
       in place of the spring-loaded nut's `[assumed]` outline, and its name and row in `cad/bought/__init__.py` say so.
-- [ ] `demo/components.json` `lift-nut`: 22 × 22 × 15 mm, flange up on the arm's top, barrel down in the arm. With the model's flange at −z,
+- [x] `demo/components.json` `lift-nut`: 22 × 22 × 15 mm, flange up on the arm's top, barrel down in the arm. With the model's flange at −z,
       that is rotation 180° about x and `offset_mm` z 9.5.
-- [ ] `collide.py`'s `ACCEPTED` is empty, `python3 demo/cad_sync.py` has been run, and `collide` and `cad-positions` are green on the head.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `collide.py`'s `ACCEPTED` is empty, `python3 demo/cad_sync.py` has been run, and `collide` and `cad-positions` are green on the head.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
