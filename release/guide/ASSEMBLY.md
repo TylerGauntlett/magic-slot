@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, 2026-12-23). Chapters 1, 6, 7, 11 and 12 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, 2026-12-23). Chapters 1, 6, 7, 11 and 12 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 2, 4 and part of 5 are written from the retriever as drawn (T-0305, T-0319, T-0338). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -37,17 +37,20 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Piece | File name | How many | Chapter | Looks like |
 | --- | --- | --- | --- | --- |
 | Lift tower base | `bin_tower_base` | 1 | 1 | A narrower tub, 120 mm wide, one pedestal, a round hole in its outer wall, two pins on its right-hand wall |
-| Pi base | `bin_base_pi` | 1 | 1 | An open tub as wide as a bin, with a raised deck across its middle, four short posts for the Pi, and two holes in its left wall |
-| Board base | `bin_base_board` | 1 | 1 | Like the Pi base, with four round collars on its floor and no posts |
-| Base | `bin_base` | 1 | 1 | Like the Pi base, with a flat floor: no deck, no posts, no collars |
+| Pi base | `bin_base_pi` | 1 | 1 | An open tub as wide as a bin, with a low wall across its middle for a deck, and two holes in its left wall |
+| Board base | `bin_base_board` | 1 | 1 | Like the Pi base, with four round collars on its floor |
+| Base | `bin_base` | 1 | 1 | Like the Pi base, with a flat floor: no low wall, no collars |
 | End cap base | `bin_cap_base` | 1 | 1 | The narrowest tub, two holes in its left wall |
+| Pi deck | `bin_deck_pi` | 1 | 3 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
+| Board deck | `bin_deck_board` | 1 | 3 | A flat plate, 186 by 60 mm, with slots for straps; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 3 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
 | Camera bin | `bin_shell_cam` | 1 | 6 | Like a bin, with a narrow slot through the floor of one pocket |
 | Bin | `bin_shell` | 4 | 6, 7 | Six pockets, and a long window opening in its tall front wall |
 | Input/output bin | `bin_shell_io` | 1 | 7 | Like a bin, but its front has three openings for trays and no window |
-| Lift tower segment | `bin_tower` | 1 | 6 | Three walls in a U, 120 mm wide, no floor, with a frame for the screen on its front |
+| Lift tower segment | `bin_tower` | 1 | 6 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 6 | Three walls in a U, no floor |
 | Top lift tower segment | `bin_tower_top` | 1 | 7 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
+| Lift stop | `bin_tower_stop` | 1 | 4 | A thin plate, about 50 by 34 mm, with a short leg; screwed into the top lift tower segment, where it stops the lift |
 | Top end cap segment | `bin_cap_top` | 1 | 7 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
 | Assembly prop (P-011) | `bin_prop` | 1 | 7 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
 | Clip | `bin_clip` | 9 | 7 | A tiny tapered bow-tie the size of a fingertip |
@@ -57,70 +60,83 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Window pane | `bin_window` | 5 | 11 | A thin strip with round ends |
 | Rail keeper | `bin_keeper` | 12 | 11 | A small block with a round hole for a magnet |
 | Reed clip | `bin_reed_holder` | 3 | 11 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
-| Joint frame | `bin_frame` | 3 | 11 | A flat L, 249 by 205 mm: a strut at lid height and a post down the back, one at each bin column's right edge |
+| Joint frame, rear piece | `bin_frame` | 3 | 11 | A post 205 mm tall with a short plate on top and a rib under it, one at each bin column's right edge |
+| Joint frame, strut | `bin_strut` | 3 | 11 | A flat bar 218 mm long with two tabs, screwed onto the rear piece's plate |
 | First lid | `bin_lid_first` | 1 | 12 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
 | Lid | `bin_lid` | 2 | 12 | A flat plate as wide as a bin, with a rib underneath near the back |
 | Lift tower lid | `bin_tower_lid` | 1 | 12 | A narrower lid |
 | End cap lid | `bin_cap_lid` | 1 | 12 | The narrowest lid |
 | First back cover | `bin_back_first` | 1 | 12 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
 | Back cover | `bin_back` | 2 | 12 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
-| Track motor mount | `track_motor_mount` | 1 | 2 | An 8 mm plate under the track motor's face, with an arm |
-| Cart bridge | `cart_bridge` | 1 | 2, 4 | A block about 123 mm long that grips the bought cart plate between a ledge and a tongue, with a foot for the mast and a shelf for the lift motor |
-| Lift carriage | `lift_carriage` | 1 | 4 | Only the box it must fit in: not drawn yet |
-| Lift nut arm | `lift_nut_arm` | 1 | 4 | Only the box it must fit in: not drawn yet |
-| Mast cap | `mast_cap` | 1 | 4 | A small cap pressed onto the top of the mast, with a pin for a roller |
-| Beam root block | `beam_root` | 1 | 5 | A block with two columns that carries the steel beam |
+| Track motor mount | `track_motor_mount` | 1 | 2, 4 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch |
+| Cart bridge | `cart_bridge` | 1 | 2, 4 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
+| Lift nut arm | `lift_nut_arm` | 1 | 5 | Only the box it must fit in: not drawn yet |
+| Mast cap | `mast_cap` | 1 | 5 | A small cap pressed onto the top of the mast, with a pin for a roller |
+| Beam root block | `beam_root` | 1 | 5 | A block with two columns that carries the steel beam, and a lip that goes down the lift plate |
 | Reach motor mount | `reach_motor_mount` | 1 | 5 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block |
 | Pick head cage (P-003) | `pick_head` | 1 | 5 | A small open cage that hangs under the beam |
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 5 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 5 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 5 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **76** | | |
+| **In all** | | **81** | | |
+
+The joint frame is drawn as two pieces since T-0332. Chapters 11 and 12 still handle it as one.
+
+> OPEN: chapters 11 and 12 brought to the two-piece joint frame → T-0345
+
+**Do not print the cart bridge yet.** It is drawn for one seller's cart plate; B-002 step 45 reads yours first. The
+bridge needs supports at three places: under the shelf, the stem and the stem's root. Keep them out of the hexagonal
+nut pocket in the stem `[derived from CAD: PRINT_NOTE in cad/parts/cart_bridge.py]`. The beam root block prints
+standing on its lip's foot, with a brim `[derived from CAD: PRINT_NOTE in cad/parts/beam_root.py]`.
 
 > OPEN: which printed pieces need supports, and with what settings each is printed: the pieces that need supports, and where, are in `lanes/qa/supports.md`; the settings are not written here yet → T-0301
 
 ### Tools you must own
 <!-- source: release/guide/STYLE.md "Who we write for"; ADR-0019 section 6 and decision 8; ADR-0016 Amendment 3 (finding T-0164) and Amendment 4 (D3, D4); findings T-0147, T-0187 (the 2 mm release), T-0205 (hand cuts, the M5 tap), T-0228 (the 0.15 mm feeler) -->
 
-Gathered from the decisions the chapters will be written from, not yet from written steps
-`[derived from the decisions named in each row]`. Four pieces of rail and the mast are cut by hand from two bought
+Gathered from the written steps, and for the chapters not written yet from the decisions they will follow
+`[derived from the steps and decisions named in each row]`. Four pieces of rail and the mast are cut by hand from two bought
 bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9 mm, 1.5 mm, 2 mm and 2.5 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 1.5 mm for the M2 × 5 screw that steadies the top guide rail (chapter 12); 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots | ADR-0016 Amendment 4, findings T-0187, T-0180, T-0328 |
+| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2 and 12). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the reach motor's front screws (chapter 5). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 4 and 5). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 4 and 5). 4 mm: the mast's M5 screws (chapter 4) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
+| A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 5) | `release/bom/bom.csv`, both rows |
+| Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 2, 4 and 5) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The power jacks' screw terminals | ADR-0019 |
-| A soldering iron, solder and a heat gun for the heat-shrink (S-080) | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it | ADR-0019 section 6 |
+| A soldering iron and solder; a heat gun for the heat-shrink (S-080), which covers the reed sensors' joints | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it | ADR-0019 section 6; the heat-shrink: ICD-02 section 6 |
 | A multimeter | The check at the power jack, before the control board is connected: +24 V on the red wire | ADR-0019 decision 8 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
 | A wire stripper | Wire ends for the lever connectors | ADR-0019 section 3 |
 | Scissors | Cutting the light strip on its marks | ADR-0019 section 4 |
+| A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 5) | ADR-0016 Amendment 3 C7 item 8 |
 | An M2 tap with a tap wrench, and a drill with the bit the tap names | Ten M2 holes in the steel beam | ADR-0016 Amendment 3, finding T-0164 |
-| An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it | The M5 threads in the pick head plunger's ports (chapter 5) | finding T-0205 |
+| An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap | The M5 threads in the pick head plunger's ports (chapter 5) | finding T-0205 |
 | A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast and the lift screw square ("Cut the bought metal", below) | finding T-0205 (C-1078) |
-| A 3.2 mm drill bit and a 90° countersink | Two holes through the bought cart plate, drilled through the cart bridge's tongue as a jig (chapter 2) | finding T-0246 |
-| A flat file | Taking the burr off each cut end | finding T-0205 |
+| A flat file | Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 2); the root block's hook (chapter 5) | findings T-0205, T-0286, T-0338 |
+| Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 1.5, 2.7 and 2.8) | ICD-01 section 6, hard stop row |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts; setting the rail keepers (chapter 11) | findings T-0147, T-0205 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 1.5 and 2.7); setting the rail keepers (chapter 11) | findings T-0147, T-0205, T-0330 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 12) | finding T-0328 |
 
 > OPEN: how the three 3 mm dowel pins (one 3 × 10, F-014; two 3 × 16, F-015) are pressed into the reach's steel flat, and the 2 mm roller axle (F-016) into the mast cap, and with what → `mech` (proposed in finding T-0115; pins named by T-0205)
 
 ### Cut the bought metal
-<!-- source: lanes/bom/findings/T-0205.md (C-1078: cut by hand); release/bom/bom.csv rows S-020, S-023, S-071; lengths from cad: track_rail_pieces(), top_rail_pieces() and the 236 mm mast in cad/parts/bin_shell.py and cad/tests/test_assembly.py, LENGTH in cad/bought/t8_screw.py, shim() in cad/parts/beam_root.py -->
+<!-- source: lanes/bom/findings/T-0205.md (C-1078: cut by hand); release/bom/bom.csv rows S-020, S-023, S-071; lengths from cad: track_rail_pieces() and top_rail_pieces() (drawn by T-0187 and T-0252 from ADR-0027 section 2) in cad/parts/bin_shell.py, the 236 mm mast in cad/tests/test_assembly.py, shim() in cad/parts/beam_root.py; the lift screw's from ADR-0016, assumed in cad/bought/t8_screw.py -->
 
 Seven pieces are cut by hand before the chapters start. Mark each length from a square end, cut it in the mitre box,
-and file the burr off. The lengths are the drawing's `[derived from CAD: the files in the source comment]`:
+and file the burr off. The lengths are the drawing's
+`[derived from CAD: the files in the source comment]`, but for the lift screw's, which carries its own tag:
 
 | Piece | Cut from | Length | Tools | Used in |
 | --- | --- | --- | --- | --- |
-| Track rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 2 |
+| Track rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 4 |
 | Top guide rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 11 |
 | Mast | S-023, bar 1 | 236 mm | hacksaw, mitre box, file | chapter 4 |
-| Track rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 2 |
+| Track rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 4 |
 | Top guide rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 11 |
-| Lift screw | S-020, bought 200 mm long | 182 mm | hacksaw, file | chapter 4 |
+| Lift screw | S-020, bought 200 mm long | 182 mm `[assumed: ADR-0016]` | hacksaw, mitre box, file | chapter 5 |
 | Shim strip | S-071, a roll 0.51 mm thick | 150 × 7 mm, the reach rail's length and width | tin snips, file | chapter 5 |
 
 Bar 1 gives 543 + 543 + 236 = 1,322 mm of its 1,500, bar 2 gives 216 + 216 = 432 mm `[derived: the lengths above]`;
@@ -144,8 +160,8 @@ when it did not. Do not go on past a failed check. Each chapter ends with a **Ch
 ## 1. Bases and their joints
 <!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
-Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base. Tools: 2 mm hex key
-(only to part two bases).
+Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base. Tools: calipers, steel
+ruler, 2 mm hex key (only to part two bases).
 
 Every joint between two bases is the same. The piece on the left has two tapered pins and a small hooked arm, the
 latch, on its right-hand wall. The piece on the right has two holes and a slot for them in its left-hand wall, and a
@@ -193,9 +209,20 @@ small round hole in its front wall, about halfway up, beside the joint: that hol
 - **Check:** As in step 1.2: one straight front, no gap, and the joint holds when pulled.
 - **If not:** As in step 1.2.
 
-### Step 1.5 · Push the end cap base onto the last base's pins
+### Step 1.5 · Measure how far the stop stands behind the leaf in the end cap base
 
 - **Parts:** 1 × end cap base (`bin_cap_base`, P- not allocated)
+- **Tools:** calipers, steel ruler
+- **Picture:** required (the leaf near the back wall, the square stop behind it, the ruler across the open end, the depth rod on the leaf) — `img/A-1.5.png`, not rendered yet
+- **Way round:** The leaf is the thin upright strip near the back wall. The stop is the small square block on the inside of the outer wall. Hold the ruler on edge across the open left end, from the side wall to the back wall.
+- **Warning:** The rod must only touch the leaf: the lightest push bends it. Read the leaf three times and keep the smallest.
+- **Do:** From the ruler, read the depth to the leaf, 51 mm above the floor, and the depth to the stop's face.
+- **Check:** The stop's depth less the leaf's is about 9.0 mm `[derived from CAD: STRIKER and STOP_U in cad/parts/bin_shell.py]`. Write your own figure down as **D**: step 2.7 needs it.
+- **If not:** If D is more than 0.5 mm off 9.0, look for strings of plastic on the stop and for a leaf that leans, and read both again. Use the D you read, never 9.0.
+
+### Step 1.6 · Push the end cap base onto the last base's pins
+
+- **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
 - **Way round:** Open side up, its whole side wall on the outside.
@@ -207,29 +234,438 @@ small round hole in its front wall, about halfway up, beside the joint: that hol
 joints the front is one straight line with no gap, and a small round hole shows halfway up the front of the right-hand
 piece, beside the joint.
 
-## 2. Track rail and cart
-<!-- source: ADR-0016 Amendment 2, B3 assembly order step 1; ADR-0027 (the rail in pieces, one per column) -->
+## 2. Cart: track motor, cart plate and bridge
+<!-- source: ADR-0016 Amendment 3 C7 items 4, 7 and 9 (order, grip), ADR-0027 Amendment 2 and ICD-01 section 6 hard stop row (the switch and its setting); findings T-0305, T-0319, T-0330, T-0336; pieces track_motor_mount, cart_bridge -->
 
-> OPEN: the order is decided (on the bench, slide the cart onto the track rail from its end; lower rail and cart onto the saddles until the snaps click; push the rail against the stop in the tower base), and the rail pieces are drawn (543 and 216 mm, T-0187); the cart bridge that the track motor mount hangs from is not. Decided for it: the bridge's tongue is the jig for two 3.2 mm holes drilled through the bought cart plate and countersunk 90° to 6.7 mm `[decided: ADR-0016 Amendment 3 C7, finding T-0246]` → T-0248, then `docs` (proposed in finding T-0257)
+Parts for this chapter: 1 track motor mount, 1 track motor, 1 pinion, 1 switch, 2 screws M2 × 10, 2 nuts M2, 4 screws
+M3 × 8, 1 gantry kit, 1 cart bridge, 1 nut M5, 1 button head screw M5 × 20, thread locker. Tools: hex keys 1.5, 2, 2.5
+and 3 mm, spanners 8 and 10 mm, flat file, calipers, steel ruler.
+
+All of this is done on the bench. The cart runs along the wall on the track rail. Its motor turns a steel gear wheel, the
+pinion, on the toothed strip in the bases. The switch behind the motor tells the machine where the wall ends. **Set it
+now:** once the cart is in the wall, no key reaches its screws.
+
+Nothing is drilled in the cart plate.
+
+The figures of steps 2.3, 2.7, 2.8 and 2.12, and what is said below about a jam, are design values that nobody has tried
+yet `[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row]`.
+
+> OPEN: the switch goes on with its two wires already soldered to it; that step belongs to chapter 10 and is not written → `docs` (proposed in finding T-0257)
+
+> OPEN: which way each motor's cable points, so that it reaches its cable chain → `elec` (proposed in finding T-0292)
+
+### Step 2.1 · Press a nut into each groove of the track motor mount's web
+
+- **Parts:** 1 × track motor mount (`track_motor_mount`, P- not allocated), 2 × nut M2 (F-009)
+- **Tools:** none
+- **Picture:** required (the two grooves on the side of the web that faces the motor) — `img/A-2.1.png`, not rendered yet
+- **Way round:** Plate flat on the table, the upright web at the back. The arm points left. The grooves are in the web's front, where the motor will stand.
+- **Do:** In the web's front face, press one nut flat into each of the two grooves, over the slot.
+- **Check:** Each nut lies flat in its groove and cannot turn. Through each slot you see the nut's hole.
+- **If not:** If a nut turns, it lies on the groove's edge. If it will not go in, clean strings of plastic out of the groove.
+
+### Step 2.2 · Screw the switch loosely to the back of the web
+
+- **Parts:** 1 × switch (S-015), 2 × socket head screw M2 × 10 (F-008)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (switch on edge behind the web, hinge at the top, lever to the right) — `img/A-2.2.png`, not rendered yet
+- **Way round:** Switch behind the web, standing on edge, the lever's hinge at the top, the lever facing right, away from the arm.
+- **Do:** From behind, drive both screws through the switch and the slots into the nuts until the switch just stays put.
+- **Check:** The switch slides left and right in the slots when you push it, and stays where you leave it.
+- **If not:** If a screw does not catch, hold its nut in the groove with a fingertip.
+
+### Step 2.3 · File the flat on the track motor's shaft 6 mm longer
+
+- **Parts:** 1 × track motor (S-047, the shorter of the two large motors)
+- **Tools:** flat file, steel ruler
+- **Picture:** required (the flat before and after) — `img/A-2.3.png`, not rendered yet
+- **Way round:** Tape over the gap where the shaft enters the motor, so that no filings get in.
+- **Do:** From the flat's inner end, file on toward the motor until the flat is 21 mm long, measured from the shaft's end.
+- **Check:** The flat is one level face from the shaft's end to 21 mm. As sold it is 15 mm long.
+- **If not:** If there is a step where the new part begins, file it level with the old part. The pinion's screw stands there.
+
+### Step 2.4 · Slide the pinion onto the shaft
+
+- **Parts:** 1 × pinion (S-044)
+- **Tools:** none
+- **Picture:** required (teeth at the shaft's end, plain hub toward the motor) — `img/A-2.4.png`, not rendered yet
+- **Way round:** The plain hub toward the motor, the teeth at the shaft's end. The set screw in the hub faces the flat.
+- **Do:** On the motor's shaft, slide the pinion toward the motor until 1 mm of shaft stands out past the teeth.
+- **Check:** There is a gap of about 1 mm between the hub and the motor's raised ring `[derived from CAD: PIN_Z and FACE_Z in cad/parts/track_motor_mount.py]`.
+- **If not:** If the pinion stops early, turn its set screw back until it no longer shows inside the bore.
+
+### Step 2.5 · Tighten the pinion's set screw onto the flat
+
+- **Parts:** none
+- **Tools:** 2 mm hex key
+- **Picture:** none needed
+- **Do:** In the pinion's hub, tighten the set screw onto the flat.
+- **Check:** Hold the motor and twist the pinion: pinion and shaft turn as one. The pinion does not slide on the shaft.
+- **If not:** If the pinion slips, its screw stands beside the flat. Loosen it, turn the pinion a little and tighten it again.
+
+### Step 2.6 · Screw the track motor onto its mount
+
+- **Parts:** 4 × socket head screw M3 × 8 (F-021)
+- **Tools:** 2.5 mm hex key
+- **Picture:** required (pinion through the large hole, screw heads sunk in the plate's underside) — `img/A-2.6.png`, not rendered yet
+- **Way round:** Motor on top of the plate, the pinion hanging down through the large hole. Hold both over the table's edge, so that the pinion is free.
+- **Do:** From below, drive the four screws through the plate into the motor.
+- **Check:** The motor's face lies flat on the plate. The four heads are sunk in the plate, and the web stands clear of the motor.
+- **If not:** If the motor rocks, something lies under it: take it off and look at the plate and at the pilot hole.
+
+### Step 2.7 · Slide the switch until it clicks at the right depth
+
+- **Parts:** none
+- **Tools:** calipers, steel ruler
+- **Picture:** required (ruler flat on the motor's right side and sticking out behind it, the depth rod on the lever's tip) — `img/A-2.7.png`, not rendered yet
+- **Way round:** Lay the ruler flat on the motor's right side, sticking out behind the motor. First read the depth to the plate's right edge, which may be nearly 0. Next push the lever's tip in with the depth rod until the switch clicks, and read that depth from the same ruler.
+- **Do:** Behind the motor, slide the switch until its click comes D − 2.5 mm deeper than the plate's edge.
+- **Check:** The depth at the click less the depth to the plate's edge is your D from step 1.5, less 2.5 mm: about 6.5 mm.
+- **If not:** If the switch reaches the end of its slots first, read D again as in step 1.5.
+
+### Step 2.8 · Tighten the switch's two screws
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, calipers, steel ruler
+- **Picture:** none needed
+- **Do:** Behind the web, tighten both screws a little at a time, one after the other.
+- **Check:** Read both depths again as in step 2.7. Their difference is still D − 2.5 mm, within 0.05 mm.
+- **If not:** The switch moved as it was tightened. Loosen both screws and do step 2.7 again; a few tries are normal.
+
+### Step 2.9 · Bolt four wheels to the cart plate
+
+- **Parts:** 1 × gantry kit (S-024: the plate, 4 wheels with their screws M5 × 25, 2 plain and 2 eccentric spacers)
+- **Tools:** 3 mm hex key, 8 mm spanner
+- **Picture:** required (order of the parts on one screw; which row of holes gets the eccentric spacers) — `img/A-2.9.png`, not rendered yet
+- **Way round:** The row with three wider holes is the front: it gets the two eccentric spacers. The row of five equal holes is the rear: it gets the two plain ones. On each screw: head, plate, spacer, thin washer, wheel, lock nut.
+- **Do:** At the plate's four corners, bolt on a wheel, each on the outer hole of its row.
+- **Check:** All four heads are on top of the plate and all four wheels under it. Each wheel spins freely and does not wobble.
+- **If not:** If a wheel does not spin, its lock nut is too tight or its thin washer is missing.
+
+> OPEN: the order of the small parts inside one wheel (two bearings, two thin washers) is not on the seller's page; the order above puts one thin washer against the spacer → `bom` (proposed in finding T-0292)
+
+### Step 2.10 · Push the nut up into the cart bridge's stem
+
+- **Parts:** 1 × cart bridge (`cart_bridge`, P-030), 1 × nut M5 (F-027)
+- **Tools:** 3 mm hex key
+- **Picture:** required (the narrow stem at the front, its six-sided pocket from below) — `img/A-2.10.png`, not rendered yet
+- **Way round:** The stem is the narrow piece at the front. Its pocket opens downward and has six sides.
+- **Do:** From below, push the nut up into the stem's pocket with the key until it stops.
+- **Check:** Look down the hole in the stem's top: the nut's thread fills it. The nut cannot turn.
+- **If not:** If the nut stops early, there is support plastic left in the pocket. Pick it out.
+
+### Step 2.11 · Slide the bridge onto the cart plate's rear edge
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (stem between the two rear wheels, the plate's edge in the bridge's slot) — `img/A-2.11.png`, not rendered yet
+- **Way round:** Bridge behind the plate, its stem between the two rear wheels, the plate's rear edge in the bridge's slot.
+- **Do:** From behind, push the bridge onto the plate until the two pads in its slot touch the plate's edge.
+- **Check:** Both pads touch: no light shows between either pad and the edge. The stem's hole lies under the plate's middle rear hole.
+- **If not:** If one pad stands off, the bridge is on askew. Pull it back and push on both sides at once.
+
+### Step 2.12 · Screw the bridge to the cart plate
+
+- **Parts:** 1 × button head screw M5 × 20 (F-026), thread locker (S- not allocated)
+- **Tools:** 3 mm hex key
+- **Picture:** none needed
+- **Way round:** One drop of thread locker on the screw's tip. Hold the key by its long arm and turn with the short one in the screw: a light pull, about 0.2 N m.
+- **Do:** With both pads held against the plate's edge, drive the screw down through the plate's middle rear hole into the nut.
+- **Check:** Both pads still touch the edge. The bridge does not turn on the plate when you push its left end back and forth.
+- **If not:** If a pad has moved off, loosen the screw, push both pads home and tighten it again.
+
+**Chapter check.** Two pieces lie on the bench. The track motor on its mount: the pinion turns with the shaft and the
+switch clicks when you press its lever. The cart: four free wheels, and the bridge square on its plate.
+
+**If the cart ever jams** and the track motor stalls, the bridge can shift on its one screw. Loosen the screw, push both
+pads against the plate's edge as in step 2.11, tighten it and calibrate the machine again.
 
 ## 3. Inside the base: control board, Pi, pump and valve
 <!-- source: lanes/mech/base_layout.py (T-0089); ICD-02 sections 7 and 8; ADR-0019 -->
 
 > OPEN: where everything sits is decided (T-0089, T-0159) and drawn in the bases: the Pi's posts, the board tray on the board base's collars, the plug and cord holes (T-0183); the steps are not written → `docs` (proposed in finding T-0257)
 
-## 4. Retriever: mast and lift
-<!-- source: docs/ARCHITECTURE.md "The retriever"; ADR-0016 Amendment 2, B3 step 2 (the mast, with the lift carriage on it and the cap pressed into its top, onto the cart) -->
+## 4. Cart: mast, lift motor and track rail
+<!-- source: ADR-0016 Amendment 3 C7 items 3, 5 and 7 (the cart on the bench), Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0319, T-0187; pieces cart_bridge, track_motor_mount -->
 
-> OPEN: the mast cap and the cart bridge are drawn (`mast_cap`, T-0147; `cart_bridge`, T-0248); the lift carriage is not drawn as a part; the steps are not written → T-0292
+Parts for this chapter: the cart and the track motor on its mount from chapter 2, 1 mast (236 mm of S-023), 2 tee nuts M5,
+2 screws M5 × 20, 2 washers M5, 1 lift motor, 1 coupler, 3 screws M3 × 10, 3 washers M3, 2 screws M3 × 16, 2 nuts M3, 2
+track rail pieces (543 and 216 mm). Tools: hex keys 2.5, 3 and 4 mm, spanners 8 and 10 mm, steel ruler.
 
-> OPEN: to be written as steps now that T-0248 has drawn the cart bridge (ADR-0016 Amendment 3 C7): the mast's lower end goes into the bridge foot's socket; **as drawn it is held by two M5 screws into T-nuts in the mast's front slot, not by one M5 into the mast's end bore** (finding T-0248; mech confirms in T-0286) → T-0292
+The mast and both motors go onto the cart on the bench. In the wall, the toothed strip in the bases covers the lower of
+the mast's two screws.
 
-> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 12. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[decided: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab and the switch's seat are being drawn (T-0253, T-0254); where these steps go, and how the trip is seen, are not written → `docs` (proposed in finding T-0206)
+### Step 4.1 · Slide two tee nuts into the mast's front slot
 
-## 5. Retriever: beam, reach and pick head
-<!-- source: ADR-0016 Amendment 3 (reach: MGN7H rail on a steel flat, NEMA 11, three idler pairs; T-0168); T-0060 (pick head) -->
+- **Parts:** 1 × mast (236 mm of S-023), 2 × tee nut M5 (F-001)
+- **Tools:** steel ruler
+- **Picture:** required (two nuts in one slot near the mast's lower end) — `img/A-4.1.png`, not rendered yet
+- **Way round:** The slot you choose is now the mast's front, and this end its lower end.
+- **Do:** At the mast's lower end, slide both nuts into one slot, to 7 mm and 22 mm from that end.
+- **Check:** The distances are to the middle of each nut's thread `[derived from CAD: M5_Z in cad/parts/cart_bridge.py]`. Both threads face out of the slot.
+- **If not:** A nut that falls through is the wrong way round, its thread side inward.
 
-> OPEN: the reach and the pick head are drawn (T-0168, T-0060); the steps, including the ten tapped M2 holes `[decided: ADR-0016 Amendment 3, finding T-0164]`, the M5 ports in the plunger (S-075) and the pressed pins (F-014, F-015), are not written. Decided for them (ADR-0016 Amendment 3 C7): a drop of retaining compound on each idler pin before its bearings go on. Which goes first, the reach motor onto its mount or the mount's flange onto the beam root block, is being corrected (the motor hides the flange's screws) → T-0286, T-0248, then `docs` (proposed in finding T-0206)
+### Step 4.2 · Stand the mast in the bridge's foot
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (mast in the socket at the back of the foot, nuts toward the two holes in front) — `img/A-4.2.png`, not rendered yet
+- **Way round:** Cart standing on the bridge's foot on the table. Nuts to the front, toward the two sunk holes in the bridge's front.
+- **Do:** Behind the bridge, lower the mast into the foot's socket until it stands on the table.
+- **Check:** Through each of the two holes in front you see the thread of a tee nut.
+- **If not:** If a nut is out of line, move it in its slot with a hex key through the hole.
+
+### Step 4.3 · Screw the mast tight in the foot
+
+- **Parts:** 2 × socket head screw M5 × 20 (F-020), 2 × washer M5 (F-023)
+- **Tools:** 4 mm hex key
+- **Picture:** none needed
+- **Way round:** A washer under each head. Without it the head sinks into the plastic.
+- **Do:** From the front, drive one screw with its washer through each hole into its tee nut, and tighten both.
+- **Check:** The mast stands upright and does not move in the foot when you push its top. Its lower end is level with the foot's underside.
+- **If not:** If a screw turns without getting tight, its tee nut lies along the slot. Loosen the screw, turn the nut across the slot and tighten it again.
+
+### Step 4.4 · Clamp the coupler onto the lift motor's shaft
+
+- **Parts:** 1 × lift motor (S-026, the longer of the two large motors), 1 × coupler (S-025)
+- **Tools:** hex key that fits the coupler's screws
+- **Picture:** required (5 mm end down, on the motor) — `img/A-4.4.png`, not rendered yet
+- **Way round:** The end with the smaller hole, 5 mm, goes on the motor. Do it now: once the motor is under the bridge's shelf, the shelf hides the coupler's lower screw.
+- **Do:** On the lift motor's shaft, clamp the coupler with its lower screw, just clear of the motor's raised ring.
+- **Check:** A sheet of paper slides between the coupler and the ring. The coupler turns with the shaft and does not rub.
+- **If not:** `OPEN`: how high the coupler may stand; its top must stay 2 mm under the lift nut's arm, and the motor's raised ring was not counted → `mech` (proposed in finding T-0292)
+
+### Step 4.5 · Screw the lift motor under the bridge's shelf
+
+- **Parts:** 3 × socket head screw M3 × 10 (F-003), 3 × washer M3 (F-022)
+- **Tools:** 2.5 mm hex key
+- **Picture:** required (three screws and the covered fourth hole; the notch in the rib) — `img/A-4.5.png`, not rendered yet
+- **Way round:** Motor upright on the table, coupler up; the bridge's shelf comes down over it. A washer goes under each head. Only three of the motor's four holes are used: the rib covers the front one beside the mast.
+- **Do:** From above, drive the three screws with their washers through the shelf into the motor.
+- **Check:** The motor's face lies flat against the shelf's underside. The coupler stands in the middle of the shelf's hole and turns without touching.
+- **If not:** For the front screw, reach down through the notch in the rib with the key's long arm. If the coupler touches the hole, loosen the three screws and move the motor.
+
+### Step 4.6 · Slide two nuts into the lug on the bridge's right side
+
+- **Parts:** 2 × thin nut M3 (F-005)
+- **Tools:** none
+- **Picture:** required (the two slots in the lug's right face) — `img/A-4.6.png`, not rendered yet
+- **Way round:** The lug is the low block on the right of the foot. Its two slots open to the right.
+- **Do:** From the right, slide one nut into each slot of the lug until it stops.
+- **Check:** Look down the lug's two holes: a nut's thread shows in each.
+- **If not:** If a nut stops early, push it in with a hex key, or clean plastic out of its slot.
+
+### Step 4.7 · Screw the track motor's mount onto the lug
+
+- **Parts:** 2 × socket head screw M3 × 16 (F-004)
+- **Tools:** 2.5 mm hex key
+- **Picture:** required (arm on the lug, motor at the right, web and switch at the back) — `img/A-4.7.png`, not rendered yet
+- **Way round:** Cart at the table's right edge, so that the pinion hangs free beside the table. The mount's arm lies on the lug, its end against the bridge, the switch at the back.
+- **Do:** From above, drive the two screws through the arm into the nuts in the lug.
+- **Check:** The arm lies flat on the lug and its end touches the bridge. The motor does not move when you lift its far side.
+- **If not:** If a screw finds no thread, its nut is not fully in: push it further, as in step 4.6.
+
+### Step 4.8 · Slide the cart onto the long track rail piece
+
+- **Parts:** 1 × starter piece of the track rail (543 mm of S-023)
+- **Tools:** none
+- **Picture:** required (two wheels in the rail's front slot, two in its back slot) — `img/A-4.8.png`, not rendered yet
+- **Way round:** Rail under the cart plate, running left to right, two wheels in front of it and two behind it.
+- **Do:** From the rail's end, slide the cart on so the wheels' edges run in the slots in the rail's front and back.
+- **Check:** All four wheels are in a slot, and the cart rolls to the middle of the rail.
+- **If not:** If the cart will not go on, turn both eccentric spacers half a turn, as in step 4.9, and try again.
+
+### Step 4.9 · Turn the two eccentric spacers until the cart has no play
+
+- **Parts:** none
+- **Tools:** 3 mm hex key, 8 mm spanner, 10 mm spanner
+- **Picture:** required (the spanner on a front spacer, the key in the screw above it) — `img/A-4.9.png`, not rendered yet
+- **Way round:** The eccentric spacers are at the front. Loosen each front axle screw a quarter turn before, hold its spacer with the spanner after, and tighten it again.
+- **Do:** Under the plate's front, turn each eccentric spacer until its wheel presses lightly on the rail.
+- **Check:** The cart does not rock when you tip it by the mast. It rolls freely, and all four wheels turn as it rolls `[derived from verified: https://learn.ooznest.co.uk/Guide/2.+Y-Plate+Assembly/80, 2026-12-23]`.
+- **If not:** If the cart rocks, turn a spacer a little further. If it is hard to push, turn both back a little.
+
+### Step 4.10 · Lower the rail and the cart into the bases
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (rail over the saddles, its left end at the stop in the lift tower base, the pinion over the toothed strip) — `img/A-4.10.png`, not rendered yet
+- **Way round:** Mast at the back, lift motor to the left. The rail's left end goes in the lift tower base, its right end at the joint between the second and third bin bases.
+- **Warning:** The cart is top-heavy and tips backward. Keep one hand on the mast until step 4.11 is done.
+- **Do:** Above the open channel at the back, lower rail and cart straight down until the rail snaps onto its saddles.
+- **Check:** The rail lies on every saddle and does not lift. The pinion's teeth stand in the toothed strip.
+- **If not:** If the cart stands high, the pinion sits tooth on tooth: roll it a few millimetres. `OPEN`: what to do if a saddle's snap will not bend or breaks → T-0333
+
+### Step 4.11 · Push the rail toward the lift tower until it stops
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** At the rail's right end, push it along its length to the left until it stops.
+- **Check:** In the lift tower base the rail's end touches the stop. Its right end is level with the joint between the second and third bin bases.
+- **If not:** If the right end stands past the joint, look for plastic on the stop, and measure the rail: it should be 543 mm.
+
+### Step 4.12 · Press the short track rail piece in beside the long one
+
+- **Parts:** 1 × add-on piece of the track rail (216 mm of S-023)
+- **Tools:** none
+- **Picture:** required (the springy tongue under the short piece's left end, and the one standing at its right end) — `img/A-4.12.png`, not rendered yet
+- **Way round:** Left end against the long piece, right end in front of the small springy tongue that stands up at the far right.
+- **Do:** In the third bin base, press the short piece straight down onto the saddles until it snaps in.
+- **Check:** The two rails' ends touch. A fingernail drawn along the top, across the joint, does not catch.
+- **If not:** If a gap shows, push the short piece left. If your nail catches, look for a burr on either cut end and file it off.
+
+**Chapter check.** With one hand low on the mast, roll the cart slowly from the lift tower to the last bin base and back.
+It crosses both rail pieces without a bump, the pinion turns all the way, and nothing touches. Stop before the end cap.
+Leave the cart in the lift tower base: from here on the bins go in beside it.
+
+## 5. Retriever: lift carriage, reach and pick head
+<!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C8 (the lift nut); findings T-0318, T-0338, T-0248; T-0168 (reach), T-0060 (pick head); pieces beam_root, reach_motor_mount, mast_cap -->
+
+Parts for this chapter: 1 gantry kit, 1 beam root block, 1 reach motor mount, 1 reach motor, 2 screws M3 × 16, 2 button
+head screws M4 × 10, 2 nuts M4, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 2 socket head and 2 countersunk screws
+M2.5 × 6, thread locker; the beam's and the head's parts are not listed yet. Tools: hex keys 2, 2.5 and 3 mm, small
+Phillips screwdriver, spanners 7, 8 and 10 mm, drill with a 2.5 mm bit, M3 tap with the tap wrench, flat file, fine
+marker, steel ruler.
+
+The lift carriage is the second gantry plate. It rides up and down the mast and carries the root block, which carries
+everything that reaches into the pockets. In this chapter *front* is still the side the trays slide out of: the plate stands
+upright, the root block in front of it, the wheels behind it.
+
+The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are design values that nobody has tried yet
+`[derived from assumed: ADR-0016 Amendment 3 C7 items 1, 4, 8 and 9]`.
+
+### Step 5.1 · Clean the beam root block's underside
+
+- **Parts:** 1 × beam root block (`beam_root`, P-028)
+- **Tools:** flat file
+- **Picture:** required (the two grooves in the body's underside; the hook at the top of the back) — `img/A-5.1.png`, not rendered yet
+- **Way round:** Support plastic fills the two round-topped grooves under the body. The hook is the short ledge at the top of the block's back.
+- **Do:** Under the body, pull all support out of the two grooves, and file the hook's underside flat.
+- **Check:** The head of an M4 screw (F-024) slides along each groove from the front to the hole at its end.
+- **If not:** If a head sticks, there is still support in the groove. Scrape it out.
+
+### Step 5.2 · Drill two 2.5 mm holes through the lift plate
+
+- **Parts:** 1 × plate of the second gantry kit (S-024)
+- **Tools:** drill with a 2.5 mm bit, fine marker, steel ruler
+- **Picture:** required (the block hooked over the plate, the marker in one of its two upper holes) — `img/A-5.2.png`, not rendered yet
+- **Way round:** The row with three wider holes stands upright on the left. To mark, hook the block over the plate's top edge, line its two lower holes up with the plate's own, and put a dot through each upper hole.
+- **Warning:** Take the block off before you drill. Clamp the plate down on scrap wood: a loose plate spins with the bit.
+- **Do:** At each of the two dots, drill a hole straight through the plate.
+- **Check:** The holes are 5.5 mm below the top edge, 10 mm left and right of the plate's middle. No burr stands up on either side.
+- **If not:** If a hole is up to 0.4 mm off, go on: the block's holes have that much room `[derived from CAD: M3_CLEAR in cad/parts/beam_root.py]`. If it is further off, turn the plate top to bottom and drill two new ones.
+
+### Step 5.3 · Tap an M3 thread in both holes
+
+- **Parts:** none
+- **Tools:** M3 hand tap (S-082), tap wrench
+- **Picture:** none needed
+- **Way round:** Hold the tap square to the plate. One drop of oil helps. Turn half a turn in and a quarter turn back.
+- **Do:** In each of the two new holes, turn the tap in until its full thread has passed through the plate.
+- **Check:** An M3 × 16 screw (F-004) turns through both holes by hand and stands square to the plate.
+- **If not:** If the tap gets stiff, back it out and clear the chips. Do not force it: it breaks off in the hole.
+
+### Step 5.4 · Bolt four wheels to the lift plate
+
+- **Parts:** the rest of the second gantry kit (S-024: 4 wheels with their screws M5 × 25, 2 plain and 2 eccentric spacers)
+- **Tools:** 3 mm hex key, 8 mm spanner
+- **Picture:** required (seen from the front: heads in front, eccentric spacers at the left) — `img/A-5.4.png`, not rendered yet
+- **Way round:** Heads in front, wheels behind. The eccentric spacers go in the wider holes, at the left, which is the lift tower's side. The parts go on each screw as in step 2.9.
+- **Do:** At the plate's four corners, bolt on a wheel, each on the outer hole of its row.
+- **Check:** The two new holes are at the top. All four wheels are behind the plate and spin freely.
+- **If not:** As in step 2.9.
+
+### Step 5.5 · Screw the root block to the lift plate
+
+- **Parts:** 2 × socket head screw M3 × 16 (F-004), thread locker (S- not allocated)
+- **Tools:** 2.5 mm hex key
+- **Picture:** required (hook over the plate's top edge, lip down its front) — `img/A-5.5.png`, not rendered yet
+- **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. One drop of thread locker on each screw.
+- **Do:** From the front, drive the two screws through the block's upper holes into the plate's new threads.
+- **Check:** The block lies flat on the plate: no gap at the hook or the lip. The upper wheels' screw heads have gone into its two round pockets.
+- **If not:** If the block stands off, an upper wheel's screw is not fully in, or the hook's underside is not flat.
+
+### Step 5.6 · Screw the lip's right-hand side to the plate
+
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
+- **Tools:** 2.5 mm hex key, 7 mm spanner
+- **Picture:** required (the screw's way in along the groove; the nut's flat side against the spacer above it) — `img/A-5.6.png`, not rendered yet
+- **Way round:** The head goes in along the right-hand groove. Behind the plate, the nut has a flat side toward the spacer above it. One drop of thread locker. Leave the left-hand hole empty until step 5.12.
+- **Do:** From the front, drive the screw through the lip and the plate into the nut behind.
+- **Check:** The head is sunk in the lip and the nut lies flat on the plate. The wheel above it still spins.
+- **If not:** If the nut will not lie flat, turn it until a flat side, not a corner, faces the spacer.
+
+### Step 5.7 · Push two nuts up into the root block's slots
+
+- **Parts:** 2 × thin nut M2.5 (F-018)
+- **Tools:** 2 mm hex key
+- **Picture:** required (two narrow slots in the block's underside near its right side) — `img/A-5.7.png`, not rendered yet
+- **Way round:** The two narrow slots are in the block's underside, close to its right side, one behind the other.
+- **Do:** From below, push one nut up each slot with the key until it stops.
+- **Check:** Look into the two small holes in the block's right side: a nut's thread shows in each.
+- **If not:** If a nut sticks part way, pull it out and clean the slot. Press gently: the front slot's outer wall is only 0.9 mm thick.
+
+### Step 5.8 · Screw the reach motor mount to the root block
+
+- **Parts:** 1 × reach motor mount (`reach_motor_mount`, P-029), 2 × countersunk screw M2.5 × 10 (F-017)
+- **Tools:** small Phillips screwdriver
+- **Picture:** required (flange on the block's right side, plate at the top, pointing right) — `img/A-5.8.png`, not rendered yet
+- **Way round:** Flange against the block's right side, plate at the top and pointing right. The notch in the plate goes round the lift plate's corner.
+- **Warning:** Turn the screwdriver with two fingers and stop when the head is seated, about 0.03 N m. More breaks the nuts' slots open.
+- **Do:** From the right, drive the two screws through the flange into the nuts in the block.
+- **Check:** Both heads are level with the flange or below it. The flange lies flat on the block, and the mount does not move.
+- **If not:** If a screw finds no thread, push its nut up again, as in step 5.7. If the slot has cracked, print a new block.
+
+### Step 5.9 · Screw the reach motor under its mount
+
+- **Parts:** 1 × reach motor (S-048), 2 × socket head screw M2.5 × 6 (F-019), 2 × countersunk screw M2.5 × 6 (F-011)
+- **Tools:** 2 mm hex key, small Phillips screwdriver
+- **Picture:** required (socket heads in the front pair of holes, countersunk heads in the back pair) — `img/A-5.9.png`, not rendered yet
+- **Way round:** Motor under the plate, its shaft up through the large hole. The socket heads go in the front pair of holes, the countersunk ones in the back pair. The motor covers the flange's screws: step 5.8 comes first.
+- **Do:** From above, drive the four screws through the plate into the motor.
+- **Check:** The motor's face lies flat under the plate. The back pair's heads are level with the plate. The shaft turns without touching the hole.
+- **If not:** If the motor will not lie flat, clean the round recess under the plate.
+
+> OPEN: here, still on the bench, come the pulley on the reach motor's shaft (S-052), the steel beam with its ten tapped M2 holes `[derived: ADR-0016 Amendment 3, finding T-0164]`, the reach rail on its shim strip, the pressed pins (F-014, F-015) and their bearings with a drop of retaining compound (S-074) on each pin `[derived: ADR-0016 Amendment 3 C6]`, the belt, and the pick head with its M5 ports (S-075). All of it is drawn (T-0168, T-0060); the steps are not written → `docs` (proposed in finding T-0206)
+
+### Step 5.10 · Slide the lift carriage down onto the mast
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (seen from above: plate in front of the mast, two wheels on each side of it) — `img/A-5.10.png`, not rendered yet
+- **Way round:** Root block to the front, plate in front of the mast, two wheels at the mast's left side and two at its right. The cart stands in the lift tower base.
+- **Warning:** Nothing holds the carriage up yet. Let it down by hand onto a folded cloth on the bridge's foot.
+- **Do:** Over the mast's top, lower the carriage so its wheels run in the slots in the mast's left and right sides.
+- **Check:** All four wheels are in a slot. The carriage slides the length of the mast, and the plate passes behind the bridge's upright web.
+- **If not:** If it will not go on, turn both eccentric spacers half a turn, as in step 5.11, and try again.
+
+### Step 5.11 · Turn the lift carriage's eccentric spacers until it has no play
+
+- **Parts:** none
+- **Tools:** 3 mm hex key, 8 mm spanner, 10 mm spanner
+- **Picture:** required (the key in the way down the block's left side; the spanner on the spacer behind the plate) — `img/A-5.11.png`, not rendered yet
+- **Way round:** Both are on the left. The key reaches the upper screw through the round way along the block's left side, the lower one below the lip. Loosen, turn and tighten as in step 4.9.
+- **Do:** Behind the plate's left side, turn each eccentric spacer until its wheel presses lightly on the mast.
+- **Check:** The carriage does not rock on the mast in any direction. It slides without sticking, and all four wheels turn.
+- **If not:** If it rocks, turn a spacer a little further. If it sticks, turn both back a little.
+
+### Step 5.12 · Screw the lip's left-hand side to the plate
+
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
+- **Tools:** 2.5 mm hex key, 7 mm spanner
+- **Picture:** none needed
+- **Way round:** As in step 5.6, along the left-hand groove. It comes last because its nut leaves no room for a spanner on the eccentric spacer above it `[derived: LC_AXLE and LC_M4 in lanes/mech/section_check.py]`.
+- **Do:** From the front, drive the screw through the lip and the plate into the nut behind.
+- **Check:** The head is sunk in the lip, the nut lies flat, and the carriage still slides as it did in step 5.11.
+- **If not:** If the carriage now rocks, the spacer above has turned. Take this screw out and do step 5.11 again.
+
+> OPEN: what follows on the mast: the lift nut (S-021) on its arm, the lift screw (S-020) through the nut into the coupler, and last the mast cap with its roller, pressed into the mast's top. The arm is not drawn as a part and how it is fixed is being settled → T-0357, then `docs` (proposed in finding T-0292)
+
+> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 12. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[derived: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab is the lift stop (`bin_tower_stop`); it and the switch's seat are drawn (T-0253, T-0254). Where these steps go, and how the trip is seen, are not written → T-0301
+
+**Do not drive the lift with the pick head over the front row of pockets until chapter 12 has put the top guide rail over
+the mast's cap.** Without the rail the cart bridge cannot carry a stalled lift there.
 
 ## 6. Bottom level: bins, lift tower and end cap
 <!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0) -->
@@ -358,11 +794,11 @@ bin moves when you press down on its back edge. One socket stands open toward th
 ## 10. Cables and tube
 <!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23) -->
 
-> OPEN: the wiring is designed (ICD-02 section 8; ADR-0019, T-0194, T-0243) and the chapter is not written. Decided for it: every power wire is 18 AWG `[decided: ADR-0019 decision 2]`; every soldered joint, about 64 (eight switches, eight reeds, the joint contacts), is made at the bench before the part goes into the machine, never inside it `[derived: ADR-0019 section 6]`; the jack, fuse and power run are wired with the board end free, and a meter on the two free ends reads +24 V on red before they go into the board's `POWER IN` `[decided: ADR-0019 decision 8]` → `docs` (proposed in finding T-0206)
+> OPEN: the wiring is designed (ICD-02 section 8; ADR-0019, T-0194, T-0243) and the chapter is not written. Decided for it: every power wire is 18 AWG `[derived: ADR-0019 decision 2]`; every soldered joint, about 64 (eight switches, eight reeds, the joint contacts), is made at the bench before the part goes into the machine, never inside it `[derived: ADR-0019 section 6]`; the jack, fuse and power run are wired with the board end free, and a meter on the two free ends reads +24 V on red before they go into the board's `POWER IN` `[derived: ADR-0019 decision 8]` → `docs` (proposed in finding T-0206)
 
 > OPEN: the back covers' reed sensors (S-042), soldered at the bench before chapter 11. Decided for them: cut both leads to 40 mm, so that the soldered joint lies beside the rail keeper and not on it `[derived from CAD: finding T-0308]` (ICD-02 section 6 still says 60 mm for every reed). Both wires of a column's lid sensor are led through the short tunnel under the joint frame's strut, and one of them is soldered to the back sensor only after that: the tunnel is 1.5 mm high and a sensor is 3 mm thick `[derived from CAD: frame_channels() in cad/parts/bin_shell.py]`. So the two sensors of a column reach chapter 11 tied to their joint frame. The steps are not written → `elec` for the 40 mm, then `docs` (proposed in finding T-0327)
 
-> OPEN: the switches' wiring. Each of the five switches on the control board (X, Y and Z home, the cup, the wall end) is soldered on its common (C) and normally-closed (NC) lugs, so a broken wire reads as pressed and the machine stops; the three tray switches on the Pi use the contact that is closed while the tray is home `[decided: ADR-0019 decision 11, ICD-02 sections 2 and 3; the firmware reads them so since T-0244]`. Which lug is which on the D2F, and the step that checks it with the meter, are not written → `docs` (proposed in finding T-0257)
+> OPEN: the switches' wiring. Each of the five switches on the control board (X, Y and Z home, the cup, the wall end) is soldered on its common (C) and normally-closed (NC) lugs, so a broken wire reads as pressed and the machine stops; the three tray switches on the Pi use the contact that is closed while the tray is home `[derived: ADR-0019 decision 11, ICD-02 sections 2 and 3; the firmware reads them so since T-0244]`. Which lug is which on the D2F, and the step that checks it with the meter, are not written → `docs` (proposed in finding T-0257)
 
 > OPEN: the joins. Every join between a part's run and the short pre-crimped lead at the board (S-055) is a lever connector: WAGO 221-412 (S-058) for two wires, 23 of them always and up to 33, and 221-413 (S-060) for three, two of them, where the light regulator's output meets the two strip clips (`W09`) `[derived: ADR-0019 section 3's count]`. A lead thinner than 24 AWG is stripped twice the length and folded back before it goes in. A join sits only where the wire is clamped on both sides; none rides in a cable chain. The steps are not written → `docs` (proposed in finding T-0257)
 
