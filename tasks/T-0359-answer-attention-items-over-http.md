@@ -3,13 +3,13 @@ id: T-0359
 title: Show and answer attention items over HTTP, so a job that waits for a person can go on
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0352]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0359.md]
-claimed_by:
+claimed_by: R-20261223-1141-worker-T-0359
 ---
 
 ## Goal
