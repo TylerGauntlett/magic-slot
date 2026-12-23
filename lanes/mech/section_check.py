@@ -2587,10 +2587,10 @@ for name, value, limit, verdict, note in rows[_rows_0318:]:
 
 # ---- T-0330: the wall-end switch as set on the bench, the relieved leaf as drawn, a switch at the sheet's lowest OP -------
 _rows_0330 = len(rows)
-BS = cad_part("bin_shell.py")[1]
-leaf_u0, _, leaf_y0, leaf_y1, _, leaf_z1 = BS["STRIKER"]
-rel_y, rel_z = BS["LEAF_RELIEF"]
-set_d = BS["STOP_U"] - leaf_u0                              # 9.0: the leaf's face to the stop face, as drawn
+shell_30 = cad_part("bin_shell.py")[1]
+leaf_u0, _, leaf_y0, leaf_y1, _, leaf_z1 = shell_30["STRIKER"]
+rel_y, rel_z = shell_30["LEAF_RELIEF"]
+set_d = shell_30["STOP_U"] - leaf_u0                              # 9.0: the leaf's face to the stop face, as drawn
 set_s = set_d - WE_RD_STOP_PAST                             # 6.5: the lever at its click behind the mount's far edge
 check("T-0330 bench setting: the lever behind the mount's far edge at the click, as drawn (mm)", set_s, TM_X1 - WE_RD_TRIP_X, abs(set_s - (TM_X1 - WE_RD_TRIP_X)) < 1e-9,
       f"leaf to stop face {set_d:.1f} on the cap base, less {WE_RD_STOP_PAST}")
@@ -2604,10 +2604,10 @@ check("T-0330 bench setting without reading the leaf: its 0.3 mm of print alone 
       "does NOT hold: reason the cap base is measured and 6.5 is not simply used")
 check("T-0330 leaf's relief: its shoulder over the lever's tip A (mm)", rel_z - rd_we_tip_z, 0.5, rel_z - rd_we_tip_z >= 0.5, "all of it above the push: the leaf's stiffness and stress stand")
 _row = next((ln for ln in _icd.splitlines() if ln.startswith("| Striker: a leaf |")), "")
-_m = re.search(r"over Z_bin −([0-9.]+) it starts at Y_bin ([0-9.]+)", _row)
-icd_rel = (float(_m.group(2)), -float(_m.group(1))) if _m else (99.0, 99.0)
-off = max(abs(icd_rel[0] - rel_y), abs(icd_rel[1] - rel_z))
-check("T-0330 leaf's relief: ICD-01 section 6's figures off the drawn ones (mm)", off, 0.0, off < 1e-6, f"drawn y {rel_y} over z {rel_z}; read from the row 'Striker: a leaf'; over 50 means the sentence is no longer found")
+rel_said = re.search(r"over Z_bin −([0-9.]+) it starts at Y_bin ([0-9.]+)", _row)
+icd_rel = (float(rel_said.group(2)), -float(rel_said.group(1))) if rel_said else (99.0, 99.0)
+rel_off = max(abs(icd_rel[0] - rel_y), abs(icd_rel[1] - rel_z))
+check("T-0330 leaf's relief: ICD-01 section 6's figures off the drawn ones (mm)", rel_off, 0.0, rel_off < 1e-6, f"drawn y {rel_y} over z {rel_z}; read from the row 'Striker: a leaf'; over 50 means the sentence is no longer found")
 # A switch at the lowest OP is set nearer the cap by 1.5, so its case comes nearer the leaf, which overlaps it from the case's low
 # end up to the leaf's top. An unbent leaf meets the case when A is level with the case's lever face.
 op_lo = SW_OP - SW_OP_TOL
