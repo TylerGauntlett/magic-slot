@@ -36,3 +36,10 @@ T-0291 (merged, #357) made a re-verify that stops before its floor settle nothin
 - A `name_only` reading's own row before an `exact` card of its wrong guess, and how many pockets the real planner keeps empty: both stay proposals in `lanes/app/findings/T-0291.md`.
 
 Created by R-20261222-0510-synth (2026-12-22) from the review note of T-0291.
+
+## Amendment (R-20261223-1711-reviewer, 2026-12-23)
+
+From T-0366 (#464; `lanes/app/findings/T-0366.md`), which made a re-verify a job of one-card steps:
+
+- [ ] The resume goes in where `jobs._reverify` begins again after a stop, and in `Machine.reverify_begin`, `reverify_one` and `reverify_give_up`; `_pause_for_cover` drops the
+      readings on purpose (hands may have been in the hold). Say whether a cover still does, and correct ICD-04 2d's table of what each stop leaves.

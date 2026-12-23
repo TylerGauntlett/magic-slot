@@ -1,0 +1,40 @@
+---
+id: T-0384
+title: Bring home the cards a cancelled or restarted job left in a scratch pocket
+lane: app
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0360]
+needs: none
+outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, software/service/STATE_MACHINE.md, lanes/app/findings/T-0384.md]
+claimed_by:
+---
+
+## Goal
+
+No card stays in a scratch pocket for good. A re-verify that is cancelled, or cut by a restart, while it puts cards back leaves them in its hold (T-0366): the
+catalog is right, but nothing brings them home, and each such pocket is one fewer for the next check or dig. A cancelled retrieval (T-0360) may leave the same.
+
+## Context
+
+- `lanes/app/findings/T-0366.md` ("Known gaps", first proposed task); `software/service/jobs.py` `_home`, `holds`, `_reverify`; `Machine._came_from`
+- `STATE_MACHINE.md` sections 6 and 8; ICD-04 2d (what a cancel of a re-verify leaves); how T-0360 ends a dig that is cancelled
+- A move nobody asked for: `Jobs` already starts `check_columns` by itself (T-0359), which is the pattern for one
+
+## Acceptance criteria
+
+- [ ] It is decided, and recorded as a call, when the cards go home: at the start of the next job, at the next idle moment, or when a person asks.
+- [ ] Trusted cards in a scratch pocket go to the storage pocket each came from, else where a new card would go; a doubted scratch pocket is left to its own check.
+- [ ] Tests over HTTP: a re-verify cancelled in the putting back, the same with a restart, and a retrieval cancelled in a dig if T-0360 can leave cards there. After each, both
+      scratch pockets are empty and the catalog agrees with the twin.
+- [ ] The tidy-up can be cancelled, and it never starts with a tray out, a cover off or a prompt open.
+- [ ] ICD-04 2d and `STATE_MACHINE.md` say it; `service`, `sim e2e` and `sim pi parity` pass.
+- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Resuming a stopped re-verify from its readings (T-0306).
+
+Created by R-20261223-1711-reviewer (2026-12-23) from review of T-0366 (#464).
