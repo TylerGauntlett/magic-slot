@@ -760,11 +760,21 @@ components:
       required: [card_id, place, outcome]
       properties:
         card_id: {type: integer}
-        place: {type: string, enum: [pocket, checked_out, missing, retrieved_tray]}
+        scryfall_id: {type: string, description: "absent for a card that was never identified"}
+        place: {type: string, enum: [pocket, checked_out, missing, retrieved_tray, reject_tray]}
         pocket_id: {type: integer}
         deck_id: {type: integer}
-        outcome: {type: string}
+        outcome: {type: string, enum: [exact, name_only, user, none]}
         photo_url: {type: string, description: "opaque; GET /photos/{card_id} with a version (ICD-04 2f)"}
+    Printing:
+      type: object
+      required: [scryfall_id, name, set, collector_number]
+      description: "what the app writes beside a scryfall_id"
+      properties:
+        scryfall_id: {type: string}
+        name: {type: string}
+        set: {type: string}
+        collector_number: {type: string}
     IdentityRequest:
       type: object
       required: [scryfall_id]
@@ -787,7 +797,7 @@ components:
         written_off_at: {type: string, format: date-time}
     DeckList:
       type: object
-      required: [decks, missing_cards]
+      required: [decks, missing_cards, printing_list]
       properties:
         decks:
           type: array
@@ -795,6 +805,9 @@ components:
         missing_cards:
           type: array
           items: {$ref: "#/components/schemas/MissingCard"}
+        printing_list:
+          type: array
+          items: {$ref: "#/components/schemas/Printing"}
     DeckSummary:
       type: object
       required: [deck_id, name, cards, out_since]
@@ -805,7 +818,7 @@ components:
         out_since: {type: string, format: date-time}
     Deck:
       type: object
-      required: [deck_id, name, out_since, copies]
+      required: [deck_id, name, out_since, copies, printing_list]
       properties:
         deck_id: {type: integer}
         name: {type: string}
@@ -813,9 +826,12 @@ components:
         copies:
           type: array
           items: {$ref: "#/components/schemas/Copy"}
+        printing_list:
+          type: array
+          items: {$ref: "#/components/schemas/Printing"}
     MissingCard:
       type: object
-      required: [card_id, scryfall_id, name, last_pocket, lost_at]
+      required: [card_id, last_pocket, lost_at]
       properties:
         card_id: {type: integer}
         scryfall_id: {type: string}
@@ -824,20 +840,23 @@ components:
         lost_at: {type: string, format: date-time}
     ReviewQueue:
       type: object
-      required: [count, items]
+      required: [count, items, printing_list]
       properties:
-        count: {type: integer}
+        count: {type: integer, description: "the whole queue's, whatever was asked for"}
         items:
           type: array
           items: {$ref: "#/components/schemas/ReviewItem"}
+        printing_list:
+          type: array
+          items: {$ref: "#/components/schemas/Printing"}
     ReviewItem:
       type: object
-      required: [card_id, photo_url, outcome, reason, candidates]
+      required: [card_id, outcome, reason, candidates]
       properties:
         card_id: {type: integer}
         photo_url: {type: string, description: "opaque; GET /photos/{card_id} with a version (ICD-04 2f)"}
-        outcome: {type: string, enum: [name_only, none]}
-        reason: {type: string}
+        outcome: {type: string, enum: [name_only, none, exact], description: "exact: known, but on the reject tray"}
+        reason: {type: string, description: "plain words for the screen; never parsed"}
         guess: {type: string, description: scryfall_id of the best guess}
         candidates:
           type: array
