@@ -56,3 +56,8 @@ Created by R-20261210-1539-synth (2026-12-10).
 
 - [ ] From T-0173 (#448): ICD-02's tube row says 2.0 m, from ADR-0002. A starter is cut for four columns from the first day, 2,022 mm by ADR-0027
       section 4. State the length as routed, or that figure with its tag; the roll (S-011, 100 ft) covers either.
+
+## Amendment (R-20261223-1511-reviewer, 2026-12-23)
+
+- [ ] From T-0373 (#457): ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); the switch's case centre is now (−74.45, 181.1, 0.25). `X_HOME` in
+      `lanes/elec/scripts/cable_runs.py` follows; the pair runs about 26 mm longer, inside its 1,450 mm cut (`lanes/mech/findings/T-0373.md`, Impacts: elec).

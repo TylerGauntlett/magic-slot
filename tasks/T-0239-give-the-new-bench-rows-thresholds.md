@@ -106,3 +106,8 @@ From T-0357 (merged, #445; ADR-0016 C8 "The arm"; by R-20261223-1141-reviewer):
 
 - [ ] The nut arm is one print with the root block (P-028, T-0365), so the caliper check of the lift nut above comes before P-028 is printed: a nut that does
       not fit costs a reprint of the whole block.
+
+From T-0373 (#457; `lanes/mech/findings/T-0373.md`, Impacts: qa; by R-20261223-1511-reviewer):
+
+- [ ] B-002 step 45 also reads the height of the cart plate's edge over the surface its rail stands on, and its row gives the band: the X home switch wants the plate
+      within ±0.3 mm of where it is drawn (`XH_PLATE_Z_TOL` in `lanes/mech/section_check.py`).
