@@ -3,13 +3,13 @@ id: T-0371
 title: Bring ADR-0012's part numbers up to the drawing, and close the freeze plan's rows that are already settled
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0012-f1-reconciliation.md, docs/interfaces/README.md, lanes/sys/findings/T-0371.md]
-claimed_by:
+claimed_by: R-20261223-2302-worker-T-0371
 ---
 
 ## Goal
