@@ -3,7 +3,7 @@ id: T-0344
 title: Bring B-002 step 45 to the cart bridge's grip as settled, and add a reading of the lift's stall push
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0336]
@@ -25,14 +25,14 @@ since T-0336 the wheels are read at x ±20 and nothing is drilled.
 
 ## Acceptance criteria
 
-- [ ] Step 45 and its rows say: nothing is drilled; the rear wheels expected at 20.0 mm (clear gap 16.1), a free 5.1 mm hole midway between them 12.9 mm in
+- [x] Step 45 and its rows say: nothing is drilled; the rear wheels expected at 20.0 mm (clear gap 16.1), a free 5.1 mm hole midway between them 12.9 mm in
       from the rear edge, side 65.0 or 65.5, thickness 3.0. Each pass limit is traced to a row of block "T-0336"
-- [ ] Each reading outside its limit says what happens next: which figure moves in the bridge and who moves it; a missing middle hole is one 5.1 mm hole drilled there
-- [ ] A step reads the push up at the cup with the lift stalled at the configured current, on a kitchen scale the page already lists or adds, with
+- [x] Each reading outside its limit says what happens next: which figure moves in the bridge and who moves it; a missing middle hole is one 5.1 mm hole drilled there
+- [x] A step reads the push up at the cup with the lift stalled at the configured current, on a kitchen scale the page already lists or adds, with
       its limit (both bought plates yield first at 63 N on `[assumed]` terms) and what a higher reading means (the current comes down: `fw`, `elec`).
       It says how the stall is kept short and what must be homed again after it
-- [ ] `Status: requested` stays; nothing is shown as awaiting approval; the bench page checks pass
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `Status: requested` stays; nothing is shown as awaiting approval; the bench page checks pass
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
