@@ -371,12 +371,13 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   (section 2c).
 - **`message`**, the service's plain words for why a job ended `failed` when the code alone does not say enough for
   the screen: the pocket and the reason of `calibration_stopped` (`calibration_error`), the count's complaint of a
-  `column` end (`wall_error`). Shown as given; never parsed (T-0261).
+  `column` end (`wall_error`). Shown as given; never parsed (T-0261). An intake that ended `finished` with `input_empty`
+  has one too: a card the cup cannot lift reads like the tray's own floor, so the screen says what to look for (T-0346).
 - **`stopped_because`**, set when `state` is `finished`, `cancelled` or `failed`:
 
   | Value | Job state | Meaning |
   | --- | --- | --- |
-  | `input_empty` | `finished` | Intake: the feed tray is empty (how intake ends) |
+  | `input_empty` | `finished` | Intake: the feed tray is empty, as far as a grip can tell (how intake ends); `message` says to look for a card left on it |
   | `delivered` | `finished` | Retrieval: every wanted card is on the retrieved tray; the tray becomes `ready_to_empty` |
   | `cancelled` | `cancelled` | Stop after this card |
   | `stopped` | `failed` | Stop now |

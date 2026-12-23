@@ -3328,7 +3328,7 @@ def feed(twin, m, tray, cards, dz):
 
 
 @pytest.mark.parametrize("columns", (2, 3, 4))
-@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0, 0.3, 0.45))
+@pytest.mark.parametrize("dz", (-0.5, -0.45, -0.3, 0.0, 0.3, 0.45, 0.5))
 @pytest.mark.parametrize("seed", range(4))
 def test_intake_files_the_last_card_wherever_the_feed_tray_sits(seed, dz, columns):
     """TH-Y3: every load of the feed tray is a new seating. Two loads, the second off the other way, and one empty one."""
@@ -3358,11 +3358,11 @@ def test_a_last_card_that_cannot_be_gripped_is_not_called_an_empty_tray_without_
 
 def test_a_card_higher_than_any_empty_tray_that_cannot_be_gripped_is_missed():
     twin, m, w, tray = calibrated_wall([], columns=2)
-    feed(twin, m, tray, ["a", "b"], 0.0)
+    feed(twin, m, tray, ["a", "b", "c"], 0.0)
     for _ in range(pickplace.PICK_ATTEMPTS):
         twin.force_next("missed")
     stop = intake_all(m)
-    assert stop.kind == "missed" and len(twin.pockets[tray].stack) == 2 and m.suspect == set()
+    assert stop.kind == "missed" and len(twin.pockets[tray].stack) == 3 and m.suspect == set()
 
 
 def test_no_grip_is_tried_below_the_lowest_a_tray_can_sit():
@@ -4309,6 +4309,15 @@ def test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards(cards_
     m2.intake(A)
     assert twin.printings() == {A: [ids[7], ids[6]]} and catalog.diff(twin, m2.db) == {} and m2.suspect == set()
     m2.transfer(A, B)                                             # a transfer passes no camera
+
+
+def test_a_picture_taken_with_no_card_on_the_cup_is_not_counted_for_the_calibration(cards_on_camera, tmp_path):
+    """Four cards, then the cup seals on the feed tray's bare floor (T-0346): the fifth picture shows no card."""
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3])
+    seals_on_nothing(twin, m)
+    assert m.calibrate_camera() is None and m.state == "IDLE" and m._inflight() is None
+    assert "ran out after 4 of 5 cards" in m.calibration_error and not m.station.status()["calibrated"]
+    assert len(twin.pockets[OUTPUT].stack) == 4 and m.suspect == set()
 
 
 def test_a_changed_setting_or_a_damaged_file_asks_for_the_calibration_again(cards_on_camera, tmp_path):

@@ -41,6 +41,9 @@ MISMATCH_MM = 0.15             # [assumed: lanes/qa/thresholds.md TH-H1] a heigh
 SEAT_MM = 0.55                 # how far a tray's first touch after it was put back may be off: TH-Y3's 0.5 mm [assumed:
                                # lanes/qa/thresholds.md] and 0.05 for the touches' own scatter; two cards are 0.61.
                                # ICD-05 section 3.8 states the same number; test_icd05.py holds the two equal
+FEED_MM = 0.65                 # how far from its kept floor an empty feed tray may read (T-0346): TH-Y3's 0.5 mm [assumed] and
+                               # MISMATCH_MM for the touch and the calibrated floor. Within it only a grip tells a card
+                               # from the tray, so more than SEAT_MM costs nothing. ICD-05 3.8 states the same number
 FEED_EMPTY = ("The feed tray looks empty. If a card is still lying on it, the machine could not pick it up: "
               "straighten it or feed it later, and start again.")
 
@@ -1424,7 +1427,7 @@ class Machine:
                 self._clear_journal()
                 self._go("IDLE", "touch_mouth")
                 raise Stop("jam_at_source", src)
-            if found == "floor" and src == self.input and h0 >= -SEAT_MM:
+            if found == "floor" and src == self.input and h0 >= -FEED_MM:
                 found = "match"                                   # the tray may sit low with a card on it: only a grip tells (T-0346)
             if found == "floor" and src == self.input:            # lower than any seat: the bay's floor, no tray (T-0104)
                 t.lift()
@@ -1469,7 +1472,7 @@ class Machine:
                 self._go("TO_SRC", "no_vacuum_retry")
         else:
             self._clear_journal()
-            if src == self.input and h0 <= SEAT_MM:               # as low as an empty tray may read: this is how intake ends
+            if src == self.input and h0 <= FEED_MM:               # as low as an empty tray may read: this is how intake ends
                 self._go("IDLE", "no_vacuum_input")
                 raise Stop("input_empty", src, FEED_EMPTY)
             if src != self.input:
@@ -1618,7 +1621,7 @@ class Machine:
         and the feed tray touched again: as high as before the pick means nothing left it, so nothing is logged and intake
         ends. One card lower: there was a card, and this returns. A motion error here is recovered from the journal."""
         src, h0 = ctx["src"], ctx["src_h0"]
-        if src != self.input or h0 > SEAT_MM or ctx["scryfall_id"] is not None:
+        if src != self.input or h0 > FEED_MM or ctx["scryfall_id"] is not None:
             return
         self.twin.release()
         at_src = self._probe(src)
