@@ -86,7 +86,7 @@ def test_the_walk_fails_on_a_step_without_a_lead_in():
 
 
 def test_the_walk_fails_on_a_gap_over_2mm():
-    gs = Z.gaps(3, 1, omit=("frame0",))                                # the first joint frame left out: a 20.4 mm gap
+    gs = Z.gaps(3, 1, omit=("strut0",))                                # the first joint frame left out: a 20.4 mm gap
     wide = [g for g in gs if g[2] > B.ZH_GAP_MAX]
     assert wide and not wide[0][3], "a gap with 1 mm lead-ins on its sides passes"
-    assert Z.walk(3, 1, omit=("frame0",))                              # and the lever, risen into it, catches the far lid
+    assert Z.walk(3, 1, omit=("strut0",))                              # and the lever, risen into it, catches the far lid
