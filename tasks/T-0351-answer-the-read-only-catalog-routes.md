@@ -3,13 +3,13 @@ id: T-0351
 title: Answer ICD-04's read-only catalog routes, so the app shell has cards, decks, review and pockets to show
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0341]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0351.md]
-claimed_by:
+claimed_by: R-20261223-1540-worker-T-0351
 ---
 
 ## Goal
