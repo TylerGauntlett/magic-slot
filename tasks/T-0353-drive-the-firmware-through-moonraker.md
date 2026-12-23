@@ -37,3 +37,10 @@ touches through a real Moonraker and a real Klipper with a simulated board, in C
 - The Pi's own inputs (tray line, vacuum: ICD-02) and the camera adapter. A real board or Pi.
 
 Created by R-20261223-0609-reviewer (2026-12-23) from review of T-0341 (#429).
+
+## Amendment (R-20261223-0843-reviewer, 2026-12-23)
+
+From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts):
+
+- [ ] `emergency_stop` is called from another thread than the one whose command waits for its answer (`Machine.stop_now`), and that command
+      then fails; the test's emergency stop has a move in flight on Klipper's simulated board. The finding says what the twin showed otherwise.

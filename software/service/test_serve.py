@@ -64,11 +64,11 @@ class Running:
         self.serving = threading.Thread(target=self.server.run, kwargs={"sockets": [self.sock]})
         self.serving.start()
 
-    def get(self, path, timeout=20):
+    def get(self, path, timeout=20, method="GET", body=None, headers={}):
         """(status, content type, body), the path sent as it is written."""
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         try:
-            c.request("GET", path)
+            c.request(method, path, body, headers)
             r = c.getresponse()
             return r.status, r.getheader("content-type"), r.read()
         finally:
@@ -288,11 +288,12 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     r = running()
     served = {(m, route.path.removeprefix(api.BASE).replace(":path}", "}")) for route in r.service.app.routes for m in route.methods if m != "HEAD"}
     listed = {(m.upper(), path) for path, item in SPEC["paths"].items() for m in item if m in ("get", "post", "put", "delete", "patch")}
-    assert served == {("GET", "/status"), ("GET", "/guide/{path}")} and served <= listed
+    assert served == {("GET", "/status"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("GET", "/jobs/{job_id}"),
+                      ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop")} and served <= listed
     assert SPEC["servers"][0]["url"] == api.BASE
     for method, path in served:                                   # what they answer with is listed too
         codes = {c for c in SPEC["paths"][path][method.lower()]["responses"]}
-        assert "200" in codes and (path == "/status" or "404" in codes)
+        assert codes & {"200", "201", "202"} and ("404" in codes or "{" not in path)
     code, _, body = r.get("/api/v1/nothing")
     assert code == 404 and json.loads(body)["error"] == "not_found"
 

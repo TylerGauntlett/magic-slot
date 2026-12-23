@@ -5161,6 +5161,52 @@ def spec_rows():
     return {(a, s, b): how for a, s, b, how in rows}
 
 
+def test_a_calibration_and_a_columns_check_are_cancelled_between_two_pockets():
+    """`Machine.checkpoint` (T-0352) raises `Stop("cancelled")` between two pockets, as the job runner's does: back in `IDLE`,
+    head up, no offset sent, the column not made usable; asked for again, both finish."""
+    twin, m, w, feed = by_column(3)
+    asked = []
+
+    def cancel(done, total):
+        asked.append((done, total))
+        if done == 3:
+            raise Stop("cancelled")
+    m.checkpoint = cancel
+    offsets = dict(twin.offsets)
+    with pytest.raises(Stop, match="cancelled"):
+        m.calibrate_wall()
+    assert m.state == "IDLE" and m.trace[-1] == ("WALL", "calibration_cancelled", "IDLE")
+    assert dict(twin.offsets) == offsets and asked[-1] == (3, len(twin.pockets)) and m.calibration_error is None
+    m.add_column()
+    m.cover_opened()
+    twin.add_column()
+    assert m.cover_closed()["added"] == [3]                       # the count stands; only the check it began was cancelled
+    assert m.state == "IDLE" and wall.states(m.db)[3] == "uncalibrated" and m.check_stops == 0
+    m.checkpoint = lambda done, total: None
+    m.check_columns()
+    assert wall.states(m.db)[3] == "ready" and m.calibrate_wall() is not None
+
+
+def test_stop_now_before_start_up_has_moved_anything_is_not_undone_by_start_up():
+    """The service answers from before its start-up moves (T-0341). Stop now pressed then stops the firmware, and start-up
+    used to restart a firmware it found down, and home (T-0352)."""
+    twin, m = filed(["a"])
+    log = sent(twin)
+    m = Machine(twin, m.db, announce=lambda started: started.stop_now())
+    assert m.state == "FAULT" and m.fault == "stopped" and log == [] and twin.state == "shutdown"
+    m.fault_cleared()
+    settle(twin, m)
+    assert m.state == "IDLE" and m.wall_known
+    twin.shutdown()                                               # and in a fault with another cause, it is `stopped` from then on
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    assert m.fault == "shutdown"
+    m.stop()
+    assert m.fault == "stopped" and m.trace[-1] == ("FAULT", "stopped", "FAULT")
+    m.stop()
+    assert m.trace[-2] != m.trace[-1]
+
+
 def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
     rows = spec_rows()
     assert len(rows) > 30

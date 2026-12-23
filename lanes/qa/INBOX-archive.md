@@ -131,3 +131,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0203: B-003 should measure the land on the 2020 rail's slot lip (0.35 mm `[assumed]`), which decides the follower's bedding-in (proposed) → see `lanes/mech/findings/T-0203.md`
 - from T-0199: run `lanes/sys/check_trigger_paths.py` inside `order-point.yml` so the order point's evidence says the filters were whole at that commit (proposed, small) → see `lanes/sys/findings/T-0199.md`
 - from T-0228: B-002 gains the OP sort of the four switches and a ride test of the Z home lever; TH-Y4 uses a 0.15 mm feeler (T-0234, amended) → see `lanes/mech/findings/T-0228.md`
+- from T-0212: B-001 part B loads the index from `~/card-catalog/index/index.npz` (in T-0239's pass over B-001) → see `lanes/fw/findings/T-0212.md`

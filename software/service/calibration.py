@@ -60,9 +60,10 @@ class Job(C.Job):
     (pocket -> wall top), `level_dz` (level -> dz last sent); empty on a first calibration. `on_level(level, dz)` is
     called as soon as each `SET_LEVEL_OFFSET` has been accepted, so the service can keep it at once (ICD-05 3.11)."""
 
-    def __init__(self, link, prior: dict | None = None, on_level=None):
+    def __init__(self, link, prior: dict | None = None, on_level=None, on_pocket=None):
         super().__init__(link)
         self.on_level = on_level
+        self.on_pocket = on_pocket or (lambda done, total: None)
         prior = prior or {}
         self.prior_r = prior.get("r_eff")
         self.prior_tops: dict = dict(prior.get("tops") or {})
@@ -153,6 +154,7 @@ class Job(C.Job):
         if not ids:
             return self.rec
         for pid in ids:                                         # step 2: wall tops
+            self.on_pocket(0, len(ids))
             self.rec.tops[pid] = self.land(pid)
             self._top_now.add(pid)
         for level, dz in self.levels().items():                 # then each level's travel height, before any floor
@@ -160,7 +162,8 @@ class Job(C.Job):
             self.rec.level_dz[level] = dz
             if self.on_level is not None:
                 self.on_level(level, dz)                        # kept now: the firmware holds it from here on
-        for pid in ids:                                         # steps 3 and 4: floor, walls
+        for n, pid in enumerate(ids):                           # steps 3 and 4: floor, walls
+            self.on_pocket(n, len(ids))
             self.walls(pid)
         spans = {p: C.h_ref("x") - (w[("x", 1)] - w[("x", -1)]) / 2 for p, w in self.rec.walls.items()
                  if w[("x", -1)] is not None and w[("x", 1)] is not None}
@@ -203,7 +206,8 @@ class Job(C.Job):
         return self.rec
 
 
-def run(link, pockets=None, prior: dict | None = None, on_level=None) -> Record:
+def run(link, pockets=None, prior: dict | None = None, on_level=None, on_pocket=None) -> Record:
     """One calibration job: `pockets` (None for the whole wall) through `link`, with the service's `prior` record;
-    `on_level(level, dz)` after each `SET_LEVEL_OFFSET` is accepted."""
-    return Job(link, prior, on_level).run(pockets)
+    `on_level(level, dz)` after each `SET_LEVEL_OFFSET` is accepted; `on_pocket(done, total)` before each pocket is measured,
+    with the head up, and may raise to end the job there (T-0352: a cancel)."""
+    return Job(link, prior, on_level, on_pocket).run(pockets)
