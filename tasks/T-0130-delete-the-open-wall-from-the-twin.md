@@ -3,13 +3,13 @@ id: T-0130
 title: Delete the open wall from the twin once the service has left it
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0092]
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0130.md]
-claimed_by:
+claimed_by: R-20261223-0609-worker-T-0130
 ---
 
 ## Goal
