@@ -504,7 +504,7 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 > **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
 > cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
-> **Lift nut chosen 2026-12-22 (T-0290): see C8 after C7.** **Lift plate settled 2026-12-22 (T-0318): C7 item 8.**
+> **Lift nut chosen 2026-12-22 (T-0290), its arm settled 2026-12-23 (T-0357): see C8 after C7.** **Lift plate settled 2026-12-22 (T-0318): C7 item 8.**
 >
 > **Completed 2026-12-13 (T-0246): see C7 after C6** (the motor mount's joint and plate, the heads near edges, what
 > carries the lift motor, how the bridge holds the bought cart plate, the mast's stiffness on the foot).
@@ -768,7 +768,7 @@ the line between the outer front and inner rear screws, 70 N each, on **M3 washe
 *What the web and rib pass* (T-0286, a row each), from homing's farthest (x −40) to the hard stop: the bins' backs 4.55 mm
 (the ledge 2.0), the rack's curb 4.55, the trough floor 3.0, the tower's outer wall 3.2 in the well and 0.2 at homing's
 3 mm overtravel (the lift motor's own figure, which the rib does not worsen), a held card going down at the rear row 5.3, and from what rides the lift
-the root block and mount flange 3.8, the reach motor 2.0, the lift plate 2.0 as drawn (**6.5 by item 8, its block's lip 2.0**), the nut arm 4.5.
+the root block and mount flange 3.8, the reach motor 2.0, the lift plate 2.0 as drawn (**6.5 by item 8, its block's lip 2.0**), the nut arm 4.5 (**since T-0357 it passes over the rib, 3.5 clear, not behind it**).
 
 **4. How the bridge holds the bought cart plate**, which ends at **y 197.5** (65 mm on the track rail's centre). In
 front of y 196 nothing may stand on the plate (its top, z −2, is 2 mm under the bins), so the bridge grips the plate's
@@ -869,7 +869,7 @@ in one column are 7.2, for the eccentrics. As drawn, the block's plate bolt at (
 | Cart bridge's foot | top at **z −35.7** (was −35.2): the plate is 0.5 taller than the 65 mm assumed. The mast is still held over 28.3 mm |
 | M4 heads' way in (T-0338) | their 8 mm bores run on to y 196 as grooves in the body's underside, up to b − 28.75: a head's top is at b − 28.95, over that underside |
 | Reach motor mount's notch (T-0338) | its inner edge, x 32.5, steps back to x 33.75 over y 213.5 to 218.5, round the plate's corner at x 32.75 |
-| Nut arm | keeps y 210 to 228.5 and laps the plate's front face over y 210 to 214.5 |
+| Nut arm | one print with this block: **C8, "The arm"** (T-0357). Until cad draws it, the envelope still says y 210 to 228.5 |
 
 *Loads.* Pushed up at the front row, the block's foot is pulled off the plate. The lift's set current, 0.31 A, gives at most 51 N at the
 cup `[derived from assumed: screw efficiency 0.4]` (item 9; this said 59): the plate bends **117 MPa against 145**, the M4 heads press 6.4 MPa and the lip bends 7.7 (limit 10).
@@ -880,6 +880,8 @@ and does not change; the thin plate and the wheels take the root from 500 to 209
 
 *Order, on the bench:* wheels on the plate, eccentrics on the tower side; block on, two M3; two M4 from the front, each nut with a **flat
 toward the spacer over it** and a drop of thread locker; then onto the column, and set the eccentrics.
+**Corrected 2026-12-23 (T-0357):** the tower-side M4 goes in **last**, after the eccentrics are set. Its nut leaves 1.5 mm under that spacer, too
+little for a spanner's jaw. On the column its own nut is still reached from the tower side, below the nut arm.
 
 **9. The bridge's grip on the cart plate, wheels at x ±20 (2026-12-23, T-0336).** Run: R-20261223-0057-worker-T-0336. Rows in block
 "T-0336", calls in `lanes/mech/findings/T-0336.md`. Not drawn yet (T-0319). The plate is item 8's sheet, turned: on the cart its
@@ -950,7 +952,36 @@ is read on this nut. The spring's friction also goes, so B-002's check that the 
 *What would break it.* A nut outside the limits above, more drag than that, or a longer coupler. **Remedy if TH-H7 fails:** weight on the
 lift plate first; a spring-loaded nut would need the lift motor lowered or a shorter one.
 
-*Asked of `cad`:* the nut's model and place, then the arm's hole and counterbores. *Of `bom`:* Pololu 2688 in S-021's place.
+**The arm (2026-12-23, T-0357): one print with the root block.** Run: R-20261223-0918-worker-T-0357. Rows in block "T-0357", calls in
+`lanes/mech/findings/T-0357.md`. Not drawn yet. It needs no new screw: C7 item 8's two M3 and two M4 hold it.
+
+| Item | Value (x from the mast, z from b) |
+| --- | --- |
+| Arm | x −66.65 to the slopes below, **y 206.5 to 228.5**, b − 30 to b − 18. At y 210, where the envelope has its front, the front screw heads' counterbores break out of it |
+| Neck | the same height. Front: 45° from (−47, 206.5) to (−36.5, 196), then y 196. Back: 45° from (−49.15, 228.5) to (−38.15, 217.5), then y 217.5 |
+| Beside the plate | inner face at **x −33.0** over y 214.5 to 217.5, 0.25 off the plate's edge. The hook and screws place the block, not this face |
+| Root | x −32.75 to the body at −20, **y 196 to 214.5, b − 30 to b − 10**, joined to the lip behind it; a 45° gusset over the neck, x −40.75 to −32.75 |
+| Cut through the root | the tower-side M4's groove (8 mm, to b − 28.75), the axle head's pocket and the 4 mm key way, all as C7 item 8 has them |
+| Nut's hole and screws | 10.6 mm through at (−55.65, 217.5). Four 3.4 mm holes on 16 mm **at 45°**, (±5.66, ±5.66) from it, counterbores 6.2 × 5.2 deep from below |
+| Preload of the block's screws | M4 150 N (0.12 N m), M3 100 N (0.06 N m) `[assumed design values]`, thread locker |
+
+*Loads* (MPa; full current in brackets; print limit 10). Worst section, bending with twist, a stall either way: 2.1 (7.1), in the root at x −20.
+The nut pushes 55.65 mm beside the cup, so the block wants to turn on the plate in its plane. Friction holds that 2.3 times over in service and 1.15 times at
+a stall at the set current `[derived from assumed: friction 0.2]`. At the full current it lets go and an M3's shank stops it (5.7), after the cup has shifted 0.24 mm at most:
+calibrate again after such a jam.
+
+*Its own print does not work.* It would hang on the plate's free holes under the lip and could only rise through the 5.5 × 4.5 mm between the lip and the
+plate's edge: 45 MPa at the set current. Cutting the lip away for it leaves the block one M4 on that side, 12.7 MPa under its head.
+
+**Print the block with its arm on the cap side, the face at x 28, with a brim.** The lip then bends along its layers, not across them (7.8 MPa), and
+the arm is pulled across them at only 2.0. The arm asks for no support that way: 340 mm² in three places, 5 cm³, all under the columns and cradle, as without it. Standing on the
+lip's foot it would be 1,270 mm² and 20 cm³. It stands 94.7 mm tall on about 560 mm². Keep the first layer's squash off that face: the reach motor mount bolts to it.
+
+*Order.* The nut goes on the arm on the bench, four screws a turn loose (0.2 mm of play each way). Run it onto the lift screw, wind the
+carriage up and down once, then tighten them from below with the lift high. *To change the nut* with the block on its plate: lift off the lid and the
+rail piece over the screw, loosen the coupler, take out the four screws, draw the lift screw up through the arm with the nut on it.
+
+*Asked of `cad`:* the nut's model and place (drawn, T-0322), then the arm as above. *Of `bom`:* Pololu 2688 in S-021's place.
 
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 

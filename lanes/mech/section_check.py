@@ -705,7 +705,7 @@ check("T-0203 idlers: the belt fills the channel between the flanges (mm of play
 # holds the mast's lower end in a socket. Behind y 208 nothing of the cart is above the socket within x +-34.5.
 LIFT_PLATE_TOP = -10.0          # mm [assumed design value] the lift plate's top below b: T-0168 (Amendment 3 said at most b - 2)
 LIFT_PLATE_Y0 = 214.5           # mm the plate's front face and the root block's seat, on the kit's own spacers (T-0318; row "lift plate as bought" derives it; drawn by T-0338)
-LIFT_LIP_Y0 = 210.0             # mm [assumed design value] the front of what rides the lift lower than b - 30: the root block's lip and the nut arm (the plate itself until T-0338)
+LIFT_LIP_Y0 = 210.0             # mm [assumed design value] the front of what rides the lift lower than b - 30: the root block's lip (the plate itself until T-0338; the nut arm's front is NA_Y, block T-0357)
 LIFT_WHEEL_Z0 = LIFT_PLATE_TOP - KP_SIDE / 2 - KP_ROW - WHEEL_OD / 2   # -74.7: the lower lift wheels' lowest point, from b
 CART_PLATE_Z = (-8.0, -2.0)     # [derived: cad/parts/retriever_envelope.py CART_Z] 3 mm over the track rail's top (-11), 6 mm thick
 TRACK_WHEEL_Y1 = TRACK_Y + RAIL / 2 + WHEEL_OFF + WHEEL_OD / 2      # 196.55: the rear track wheels' back
@@ -1878,7 +1878,6 @@ lm_edge = MOTOR_SQ / 2 - LM_HOLE / 2 - M3_SHCS_DK / 2
 check("T-0246 lift motor shelf: an M3 head inside the shelf's edge (mm)", lm_edge, 1.0, lm_edge >= 1.0)
 web_low = b_low - 30.0 - WEB_TOP
 check("T-0246 web and rib top under the root block at the lowest pick (mm)", web_low, GAP, web_low >= GAP - 1e-9)
-check("T-0246 rib in front of the lift nut arm (mm, y)", LIFT_LIP_Y0 - RIB_Y[1], GAP, LIFT_LIP_Y0 - RIB_Y[1] >= GAP)
 check("T-0246 lift motor beside the foot (mm, x)", BRIDGE_X[0] - (LM_AXIS[0] + MOTOR_SQ / 2), GAP, BRIDGE_X[0] - (LM_AXIS[0] + MOTOR_SQ / 2) >= GAP - 0.05)
 
 # (e) How the printed bridge holds the bought cart plate, which ends at y 197.5 (a 65 mm plate on the track rail's
@@ -2092,7 +2091,6 @@ for label, value, least, note in (
         ("root block at the lowest pick, web and rib (z)", web_low, GAP, "and the mount's flange, level with it"),
         ("reach motor at the lowest pick, web (x)", mot_x0 - BRIDGE_X[1], GAP, ""),
         ("root block's lip, web (y)", LIFT_LIP_Y0 - BRIDGE_WEB_Y[1], GAP, ""),
-        ("lift nut arm, rib (y)", LIFT_LIP_Y0 - RIB_Y[1], GAP, ""),
         ("coupler, rib (y)", LM_AXIS[1] - 10.0 - RIB_Y[1], GAP, "")):
     check(f"T-0286 passes the web or rib: {label} (mm)", value, least, value >= least - 1e-6 and value > 0.0, note)
 
@@ -2300,9 +2298,7 @@ check("T-0290 nut screws: print between a screw's hole and the barrel's (mm)", (
 check("T-0290 nut screws: a head beside the barrel (mm)", (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2, 0.0, (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2 >= 0.0, "neither moves; they need only not overlap")
 nut_x = head_pull_n(M3_SHCS_DK, M3_CLEAR) / (stall_n / 4)
 check("T-0290 nut screws at a lift stall with the head held down: heads' seats over their share (x)", nut_x, 3.0, nut_x >= 3.0, f"{stall_n:.0f} N on four; held up, the flange presses on the arm instead")
-arm_l, arm_w = LM_AXIS[0] + KP_SIDE / 2, LM_AXIS[1] + NUT_FL_D / 2 - LIFT_LIP_Y0        # to the lift plate's edge; 18.5 wide in y
-arm_mpa = stall_n * abs(arm_l) / (arm_w * (ARM_Z[1] - ARM_Z[0]) ** 2 / 6)
-check("T-0290 nut arm, 12 mm: bending at its root at a lift stall (MPa)", arm_mpa, PRINT_MPA, arm_mpa <= PRINT_MPA, "why the arm is not thinned to make room")
+# (the arm's own bending, and what holds it: block "T-0357")
 
 print()
 for name, value, limit, verdict, note in rows[_rows_0290:]:
@@ -2551,7 +2547,6 @@ for label, value, least, note in (
         ("web to the block's lip (y)", LC_LIP[2] - BRIDGE_WEB_Y[1], GAP, ""),
         ("web to the plate (y)", lift_front - BRIDGE_WEB_Y[1], GAP, ""),
         ("web to the lower axle heads (y)", lift_front - LOW_HEAD_K - BRIDGE_WEB_Y[1], GAP, ""),
-        ("rib to the nut arm, whose front stays at y 210 (y)", LC_LIP[2] - RIB_Y[1], GAP, "the arm laps the plate's front face over y 210 to 214.5"),
         ("shelf to the plate's edge (x)", WINDOW_HALF - KP_SIDE / 2, 1.5, "0.25 less than for a 65 mm plate; accepted, both hang on the one bridge [assumed limit]"),
         ("reach motor to the block's lip (x)", mot_x0 - LC_LIP[1], GAP, "")):
     check(f"T-0318 {label} (mm)", value, least, value >= least - 1e-9, note)
@@ -2643,11 +2638,179 @@ lc_tip = 1.0 - beam_drop(front, BEAM_TIP_Y, EI_LO, LC_K)
 check("T-0318 beam tip over the pocket walls with it (mm)", lc_tip, 0.5, lc_tip >= 0.5)
 lc_scatter = (a_front ** 3 / (3 * EI_LO) + a_front ** 2 / (LC_K * 1000)) * TRIP_SCATTER_N * 1000
 check("T-0318 touch height scatter with it (um)", lc_scatter, TOUCH_SD * 1000 / 2, lc_scatter <= TOUCH_SD * 1000 / 2, f"was {scatter_um:.1f}")
-arm_new = stall_n * (abs(LM_AXIS[0]) - KP_SIDE / 2) / ((LM_AXIS[1] + NUT_FL_D / 2 - LC_LIP[2]) * (ARM_Z[1] - ARM_Z[0]) ** 2 / 6)
-check("T-0318 nut arm: bending at the plate's edge, full-current stall (MPa)", arm_new, PRINT_MPA, arm_new <= PRINT_MPA, "its y 210 to 228.5 is kept")
 
 print()
 for name, value, limit, verdict, note in rows[_rows_0318:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+
+# ---- T-0357: the lift nut's arm is one print with the root block (ADR-0016 Amendment 3, C8) ---------------------------
+# Not drawn yet: retriever_envelope.py still has the arm as a box, y 210 to 228.5, that nothing holds. cad draws these NA_ names.
+# Three pieces of one print, in plan (z from b): the ARM round the nut, a NECK whose front slopes 45 degrees forward to the
+# block's front face, and the ROOT, which is the block's body carried on toward the tower over the lip. Behind the plate's
+# front face the arm slopes away at 45 degrees too, so that a spanner still reaches the eccentric spacer.
+_rows_0357 = len(rows)
+NA_X0 = LM_AXIS[0] - NUT_FL_D / 2                                   # -66.65: the tower-side end, flush with the nut's flange
+NA_Y = (LM_AXIS[1] - NUT_FL_D / 2, LM_AXIS[1] + NUT_FL_D / 2)       # 206.5 to 228.5: as wide as the flange, about the screw
+NA_FRONT = ((-47.0, NA_Y[0]), (-36.5, 196.0))                       # mm [assumed design value] the front's 45 degree slope, (x, y) to (x, y)
+NA_BACK = ((-49.15, NA_Y[1]), (-38.15, LC_BACK))                    # mm [assumed design value] the back's, down to y 217.5
+NA_EDGE_X = -33.0               # mm [assumed design value] beside the plate's edge (y 214.5 to 217.5): 0.25 short of it, so the hook and the screws place the block
+NA_ROOT_Z = (FLANGE_Z0, LIFT_PLATE_TOP)                             # b - 30 to b - 10: the root's height, from the plate's edge to the body at x -20
+NA_GUSSET_X = -40.75            # mm [assumed design value] a 45 degree gusset over the neck from here (b - 18) to x -32.75 (b - 10), y 196 to 214.5
+NA_SCREW_DEG = 45.0             # the nut's four screws stand at 45, 135 ... degrees round the lift screw
+NA_CB_D = PLATE_BOLT_CB[0]      # 6.2: their counterbores' diameter (NUT_CB deep, C8)
+M4_PRELOAD, M3_PRELOAD = 150.0, 100.0   # N [assumed design values] each screw of C7 item 8: about 0.12 and 0.06 N m at a nut factor of 0.2
+MU_PRINT = 0.2                  # print on aluminium [assumed]
+
+
+def na_span(x):
+    """(front y, back y) of arm and neck at x, tower side of the plate's edge."""
+    (fx0, fy0), (fx1, fy1) = NA_FRONT
+    (bx0, by0), (bx1, by1) = NA_BACK
+    return (fy0 + (fy1 - fy0) * min(1.0, max(0.0, (x - fx0) / (fx1 - fx0))), by0 + (by1 - by0) * min(1.0, max(0.0, (x - bx0) / (bx1 - bx0))))
+
+
+# (a) The nut's screws in the arm. With the front at y 210 (T-0318) the front pair's counterbores break out of it.
+_off = NUT_PCD / 2 * math.sin(math.radians(NA_SCREW_DEG))           # 5.66
+na_screws = [(LM_AXIS[0] + sx * _off, LM_AXIS[1] + sy * _off) for sx in (-1, 1) for sy in (-1, 1)]
+check("T-0357 nut screws: print in front of the front heads with the arm's front at y 210, as the envelope has it (mm)", LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2], EDGE_HEAD,
+      LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2] < EDGE_HEAD, "does NOT fit: they break out of it, and at 0 and 90 degrees more so. Reason for the front at y 206.5")
+_back_cut = min(((NA_BACK[1][0] + NA_BACK[1][1]) - (x + y)) / math.sqrt(2) for x, y in na_screws)      # to the 45 degree back edge
+na_wall = min(LM_AXIS[1] - _off - NA_Y[0], LM_AXIS[0] - _off - NA_X0, _back_cut) - NA_CB_D / 2
+check("T-0357 nut screws: least print round a head's counterbore (mm)", na_wall, EDGE_HEAD, na_wall >= EDGE_HEAD)
+na_float = min(M3_CLEAR - 3.0, NUT_HOLE - NUT_BODY_D) / 2
+check("T-0357 nut: free to find its centre on the screw before its four screws are tight (mm each way)", na_float, 0.2, na_float >= 0.2 - 1e-9,
+      "the arm's own print error; the screw's free top end gives way to more. Screws go home with the nut run onto the screw")
+
+# (b) What the arm passes. Everything of it is above b - 30, so the web and rib pass under it, not in front of it.
+for label, value, least, note in (
+        ("arm, neck and root over the bridge's web and rib, cup on a bare pocket floor (z)", b_empty + ARM_Z[0] - WEB_TOP, GAP, "so their y does not matter, and the front may come forward to the block's"),
+        ("neck and root to the bins' backs (y)", NA_FRONT[1][1] - 194.0, GAP, "as the block's body"),
+        ("root's top under the top rail's tower socket, lift homed (z)", SOCKET_Z0 - (b_high + NA_ROOT_Z[1]), GAP, "were it to reach so far back; the socket's gusset is 40 mm further out"),
+        ("arm's back edge to the lift wheel's rim (x)", (-KP_COL - WHEEL_OD / 2) - NA_BACK[1][0], GAP, "the envelope's 0.95 is less than an eccentric moves"),
+        ("arm's inner face to the plate's edge (x)", -KP_SIDE / 2 - NA_EDGE_X, 0.2, "fixed to each other: a gap for the plate's own size, 65.0 to 65.5"),
+        ("neck to the lift motor's shelf, highest screw head on it (z)", b_empty + ARM_Z[0] - (LM_FACE_Z + SHELF_T + 3.5), GAP, "")):
+    check(f"T-0357 {label} (mm)", value, least, value >= least - 1e-9, note)
+
+# (c) The arm's sections. The nut pushes it up or down, the same either way, with what the motor gives: STALL_PUSH_N at the
+# set current, stall_n at the full one. Bending about y, and twist, because the nut stands behind the section's middle.
+def na_section(x, n):
+    """(bending, bending with twist) in MPa at x for a push n at the nut."""
+    if x > -KP_SIDE / 2 - 1e-9:                                     # in front of the plate: the root, y 196 to 214.5
+        y0, y1, z0, z1 = 196.0, LIFT_PLATE_Y0, *NA_ROOT_Z
+        d = 0.05
+        ys, zs = [y0 + d * (i + 0.5) for i in range(round((y1 - y0) / d))], [z0 + d * (i + 0.5) for i in range(round((z1 - z0) / d))]
+        def there(y, z):
+            if x < -KP_COL - LC_HEAD[0] / 2:
+                return True
+            if abs(x + KP_COL) < LC_M4_BORE / 2 and z < LC_M4[1] + LC_M4_BORE / 2:
+                return False                                        # the M4's groove along its underside
+            r2 = (x + KP_COL) ** 2 + (z - LC_AXLE[0]) ** 2
+            return r2 > (LC_KEY / 2) ** 2 and not (y > y1 - LC_HEAD[1] and r2 < (LC_HEAD[0] / 2) ** 2)      # key way, axle head's pocket
+        wid = [(z, d * sum(there(y, z) for y in ys)) for z in zs]
+        a = sum(w for _, w in wid) * d
+        zc = sum(z * w for z, w in wid) * d / a
+        i_y = sum((z - zc) ** 2 * w for z, w in wid) * d
+        z_b, w, h = i_y / max(z1 - zc, zc - z0), y1 - y0, z1 - z0
+    else:                                                           # arm and neck: 12 tall, the gusset not counted
+        y0, y1 = na_span(x)
+        w, h = y1 - y0, ARM_Z[1] - ARM_Z[0]
+        z_b = w * h ** 2 / 6
+        if abs(x - na_screws[-1][0]) < NA_CB_D / 2:                 # the line through the two inner screws: their holes and counterbores out
+            z_b = (w - 2 * NA_CB_D) * h ** 2 / 6
+    long_, short = max(w, h), min(w, h)
+    bend = n * (x - LM_AXIS[0]) / z_b
+    twist = n * abs(LM_AXIS[1] - (y0 + y1) / 2) * (3 + 1.8 * short / long_) / (long_ * short ** 2)
+    return bend, math.sqrt(bend ** 2 + 3 * twist ** 2)
+
+
+NA_CUTS = [na_screws[-1][0], -47.0, -44.0, -41.0, NA_BACK[1][0], -36.5, -KP_SIDE / 2 - 0.01, -KP_SIDE / 2, -25.0, -20.0]
+for who, n in (("at the set current", STALL_PUSH_N), ("at the motor's full current", stall_n)):
+    x_w = max(NA_CUTS, key=lambda x: na_section(x, n)[1])
+    na_b, na_v = na_section(x_w, n)
+    check(f"T-0357 arm, neck and root at a lift stall {who}, either way: worst section (MPa)", na_v, PRINT_MPA, na_v <= PRINT_MPA,
+          f"{n:.0f} N at the nut; at x {x_w:.1f}, bending {na_b:.1f} with the twist added; in the root at x -20 {na_section(-20.0, n)[1]:.1f}")
+NA_LAYER = 0.5                  # share of PRINT_MPA allowed across the layers [assumed]: printed on its cap side the arm is pulled across them
+na_b = max(na_section(x, STALL_PUSH_N)[0] for x in NA_CUTS)
+check("T-0357 the same at the set current, across the layers (printed on the cap side) (MPa)", na_b, NA_LAYER * PRINT_MPA, na_b <= NA_LAYER * PRINT_MPA)
+check("T-0357 the lip's pull at the set current, across the layers (printed standing, as today) (MPa)", lip_mpa, NA_LAYER * PRINT_MPA, lip_mpa > NA_LAYER * PRINT_MPA,
+      "does NOT hold by the same measure. Reason to print the block on its cap side, where the lip bends along its layers")
+
+# (d) The fixing: C7 item 8's four screws and the hook, no new one. The nut pushes 55.65 mm to the side of the cup, so the block
+# wants to turn on the plate, in its plane. Friction under the screws holds it; the hook on the plate's top edge is its pivot.
+NA_BOLTS = [(sx * LC_M4[0], LC_M4[1], M4_PRELOAD) for sx in (-1, 1)] + [(sx * LC_M3[0], LC_M3[1], M3_PRELOAD) for sx in (-1, 1)]
+for who, pre, dk, hole in (("M4", M4_PRELOAD, M4_DK, M4_CLEAR), ("M3", M3_PRELOAD, M3_SHCS_DK, M3_CLEAR)):
+    seat = pre / (math.pi / 4 * (dk ** 2 - hole ** 2))
+    check(f"T-0357 {who}s' preload, {pre:.0f} N: head's seat in print (MPa)", seat, PRINT_MPA, seat <= PRINT_MPA, "it creeps; the working row below keeps over 1 with half of it gone")
+
+
+def na_grip(pivot, pull_m4=0.0, pull_m3=0.0):
+    """Friction's moment (N mm) about `pivot` (x, z). A couple that pulls on one pair presses as hard where it pivots: the plate's
+    top edge for the M4s, the lip's foot for the M3s. Under a pulled screw the plate keeps what the preload has over the pull."""
+    r = lambda x, z: math.hypot(x - pivot[0], z - pivot[1])
+    out = sum(max(0.0, p - (pull_m4 if z == LC_M4[1] else pull_m3)) * r(x, z) for x, z, p in NA_BOLTS)
+    edge = lambda z: sum(r(-20.0 + 48.0 * (i + 0.5) / 48, z) for i in range(48)) / 48          # spread over the block's width, x -20 to 28
+    return MU_PRINT * (out + 2 * pull_m4 * edge(LC_TOP) + 2 * pull_m3 * edge(LC_LIP[3]))
+
+
+_w = sum(p for _, _, p in NA_BOLTS)
+na_mid = tuple(sum(b[k] * b[2] for b in NA_BOLTS) / _w for k in (0, 1))
+na_work = (LCUR.MASS * g * (1 + z_acc / g) + TOUCH_N) * abs(LM_AXIS[0]) + R11_KG * g * (1 + z_acc / g) * mot_xc
+check("T-0357 turning on the plate, in service: friction over the moment, the hook not counted (x)", na_grip(na_mid) / na_work, 2.0, na_grip(na_mid) / na_work >= 2.0,
+      f"{na_work / 1000:.2f} N m, all {LCUR.MASS} kg taken as hung from the nut and the reach motor {mot_xc:.0f} mm to the cap side")
+na_stall_m = STALL_PUSH_N * abs(LM_AXIS[0])                         # a pure couple: the nut's push, and the same at the cup and in the weight at x 0
+na_hold = {}
+for way, piv in (("cup pushed up", (-20.0, LC_TOP)), ("head caught from above", (20.0, LC_TOP))):
+    for row, y_cup in (("front", P.FRONT_ROW_Y_BIN_MM), ("rear", P.REAR_ROW_Y_BIN_MM)):
+        lev = lift_front + PLATE_READ_T / 2 - y_cup
+        na_hold[f"{way}, {row} row"] = (na_grip(piv, pull_m4=LC_STALL_N * lev / (LC_TOP - LC_M4[1]) / 2) if way == "cup pushed up"
+                                        else na_grip(piv, pull_m3=m3_up_n * lev / (LC_M3[1] - LC_LIP[3]) / 2)) / na_stall_m
+_k = min(na_hold, key=na_hold.get)
+check("T-0357 the same at a stall at the set current, turning about the hook's end (x)", na_hold[_k], 1.0, na_hold[_k] >= 1.0, f"{na_stall_m / 1000:.1f} N m; worst: {_k}")
+# at the full current it lets go, and the M3s' shanks, threaded into the plate, take it in the block's holes
+na_r = sorted(math.hypot(sx * LC_M3[0] + 20.0, LC_M3[1] - LC_TOP) for sx in (-1, 1))
+na_shank = stall_n * abs(LM_AXIS[0]) * na_r[1] / sum(r * r for r in na_r)
+na_shank_mpa = na_shank / (3.0 * (LIFT_PLATE_Y0 - 196.0 - LC_M3_CB))
+check("T-0357 at the motor's full current: friction over the moment (x)", na_hold[_k] * na_stall_m / (stall_n * abs(LM_AXIS[0])), 1.0,
+      na_hold[_k] * na_stall_m / (stall_n * abs(LM_AXIS[0])) < 1.0, "it lets go; the lift plate bends there too (C7 item 8). The next row is what stops it")
+check("T-0357 the same: the farther M3's shank in the block's hole, friction not counted (MPa)", na_shank_mpa, PRINT_MPA, na_shank_mpa <= PRINT_MPA, f"{na_shank:.0f} N")
+na_shift = (M3_CLEAR - 3.0) / 2 / na_r[1] * math.hypot(20.0, 40.0 + LC_TOP)
+check("T-0357 the same: how far the cup shifts before that shank bears (mm)", na_shift, 0.75, na_shift <= 0.75, "within the placing budget (ADR-0003); calibrate again after such a jam")
+
+# (e) Order and reach. The block with its arm goes on the plate as in item 8; the nut and its four screws from below, on the bench.
+NA_BLOCK = {**R_BLOCK,
+            "nut arm": (NA_X0, NA_BACK[1][0], *NA_Y, *ARM_Z),
+            "nut arm, neck": (NA_FRONT[0][0], NA_EDGE_X, 196.0, LC_BACK, *ARM_Z),
+            "nut arm, root, tower side of the groove": (NA_GUSSET_X, -LC_M4[0] - LC_M4_BORE / 2, 196.0, LIFT_PLATE_Y0, *NA_ROOT_Z),
+            "nut arm, root over the groove": (-LC_M4[0] - LC_M4_BORE / 2, -20.0, 196.0, LIFT_PLATE_Y0, _groove_top, NA_ROOT_Z[1])}
+S_NUT = [(f"nut screw {i}", (x, y, ARM_Z[0]), "-z", M3_SHCS_DK) for i, (x, y) in enumerate(na_screws)]
+bad = covered([{"parts": NA_BLOCK, "screws": S_PLATE + S_NUT}, {"parts": R_MOUNT, "screws": S_FLANGE}, {"parts": R_MOTOR, "screws": S_FACE}, {"parts": R_PULLEY}])
+check("T-0357 assembly, reach: screws the block with its arm covers, in item 8's order", len(bad), 0, not bad, "; ".join(f"{a} by {b}" for a, b in bad))
+check("T-0357 nut's screws on the machine: room under their heads for a key, lift at the top (mm)", b_high + ARM_Z[0] - COUPLER_TOP, KEY_WAY, b_high + ARM_Z[0] - COUPLER_TOP >= KEY_WAY,
+      "so they are run home after the lift screw is in the nut, and come out again with the block on its plate")
+check("T-0357 changing the nut: the lift screw drawn up through the arm's hole with the nut on it (mm a side)", (NUT_HOLE - 8.0) / 2, 1.0, (NUT_HOLE - 8.0) / 2 >= 1.0,
+      "coupler loosened, four screws out, the rail piece over it lifted off")
+# the eccentric spacer on the tower side, between plate and wheel: a 10 mm open spanner in that gap, its handle toward the tower
+SPAN_HALF = 6.0                 # mm [assumed] half the width of its handle
+JAW = 4.0                       # mm [assumed] a thin 10 mm spanner's jaw beside the hex
+_d, _up = -KP_COL - NA_BACK[1][0], ARM_Z[1] - LC_AXLE[0]            # 18.3 mm out, and the arm's top 4.75 over the axle
+swing0 = next(a for a in range(0, 90) if _d * math.tan(math.radians(a)) - SPAN_HALF / math.cos(math.radians(a)) >= _up)
+check("T-0357 eccentric spacer: a spanner's swing between the arm's top and upright (degrees)", 90 - swing0, 30, 90 - swing0 >= 30, f"from {swing0} degrees over level; an open spanner turned over needs 30 a bite")
+check("T-0357 eccentric spacer: room for that jaw over the M4's nut under it (mm)", (LC_AXLE[0] - 5.0) - (LC_M4[1] + M4_AF / 2), JAW,
+      (LC_AXLE[0] - 5.0) - (LC_M4[1] + M4_AF / 2) < JAW, "does NOT fit (C7 item 8's own places, not the arm's): so the eccentrics are set before the tower-side M4 goes in")
+_dn = LC_M4[1] - ARM_Z[0]                                           # -2.75: the M4's nut under the arm's underside
+swing1 = next(a for a in range(0, 90) if _d * math.tan(math.radians(a)) - 5.0 / math.cos(math.radians(a)) >= _dn)
+check("T-0357 tower-side M4's nut with the carriage on the column: a 7 mm spanner's swing under the arm (degrees)", 90 - swing1, 30, 90 - swing1 >= 30,
+      f"handle 10 wide [assumed], from {swing1} degrees under level; its head goes in from the front, along the groove")
+
+# (f) The other way: the arm as its own print, on the plate's free holes under the lip, (-19.85, b - 42.75) and (-19.85, b - 52.75)
+own_w = KP_SIDE / 2 + LC_LIP[0] - 0.25                              # 5.5: it can only rise beside the lip, x -32.75 to -27.25, 4.5 deep
+own_mpa = STALL_PUSH_N * (abs(LM_AXIS[0]) - KP_SIDE / 2 + own_w / 2) / ((LIFT_PLATE_Y0 - LC_LIP[2]) * own_w ** 2 / 6)
+check("T-0357 an arm of its own on the plate's free holes: bending where it rises beside the lip, set current (MPa)", own_mpa, PRINT_MPA, own_mpa > PRINT_MPA,
+      f"does NOT hold: {own_w:.1f} x {LIFT_PLATE_Y0 - LC_LIP[2]:.1f} mm between lip and plate's edge, web in front, shelf beside. Reason for one print")
+check("T-0357 the same with the lip cut away on the tower side for it: the one M4 left to the block, head's seat (MPa)", 2 * m4_seat, PRINT_MPA, 2 * m4_seat > PRINT_MPA, "does NOT hold")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0357:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 # ---- T-0336: the cart bridge's grip between wheels at x +-20 (ADR-0016 Amendment 3, C7 item 9) -----------------------------
