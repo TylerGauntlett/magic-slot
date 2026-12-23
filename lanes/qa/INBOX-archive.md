@@ -132,3 +132,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0199: run `lanes/sys/check_trigger_paths.py` inside `order-point.yml` so the order point's evidence says the filters were whole at that commit (proposed, small) → see `lanes/sys/findings/T-0199.md`
 - from T-0228: B-002 gains the OP sort of the four switches and a ride test of the Z home lever; TH-Y4 uses a 0.15 mm feeler (T-0234, amended) → see `lanes/mech/findings/T-0228.md`
 - from T-0212: B-001 part B loads the index from `~/card-catalog/index/index.npz` (in T-0239's pass over B-001) → see `lanes/fw/findings/T-0212.md`
+- from T-0206: `pytest lanes/docs` (25 tests) is not run in CI; add it to `release checks` (proposed) → see `lanes/docs/findings/T-0206.md`
+- from T-0204: the release-check baseline moved with the new rows; `[assumed]` under `release/` stays 16 → see `lanes/bom/findings/T-0204.md`
+- from T-0216: two candidate threshold rows: touch repeatability sd ≤ 0.070 mm and unequal give ≤ ±0.9 mm for calibration to hold 0.5 mm `[computed from assumed]`; the station exceeds its 1.0 mm on 1 of 50 walls at print sd 0.15 (proposed: rows in `thresholds.md`, measured by B-002) → see `lanes/sim/findings/T-0216.md`

@@ -166,16 +166,16 @@
   {
    "id": "cart-plate",
    "bom_id": "S-024",
-   "name": "Track cart plate: V-slot gantry plate 65 x 65 (second kit)",
+   "name": "Track cart plate: V-slot gantry plate 65.5 x 65.5 (second kit)",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
    "size_mm": [
-    65,
-    65,
+    65.5,
+    65.5,
     3
    ],
-   "size_tag": "[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-04] plate 65 x 65 mm, 3 mm thick",
+   "size_tag": "[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-04] 3 mm thick; 65.5 mm square on another seller's drawing of the pattern [verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22], where the kit's text says 65; that ours is the same is [assumed] until B-002",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -188,18 +188,18 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
-   "note": "The bought 65 x 65 mm gantry plate, centred on the track rail. cad's envelope 'cart plate' is the plate alone, y 132.5 to 197.5; the printed cart bridge (P-030, cad/parts/cart_bridge.py, T-0248) grips its rear edge and carries the mast.",
+   "note": "The bought gantry plate, centred on the track rail, on the kit's own 6 mm spacers: z -9.5 to -6.5, its rear edge at y 197.75. The printed cart bridge (P-030, cad/parts/cart_bridge.py) grips that edge with one M5 through the plate's own middle hole and carries the mast (ADR-0016 C7 item 9).",
    "outside": false,
    "cad": {
     "ref": "envelope:cart plate",
     "at": [
      0.5,
-     0,
+     0.5,
      0.5
     ],
     "offset_mm": [
      0,
-     31.55,
+     0,
      0
     ],
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
@@ -237,12 +237,12 @@
     "at": [
      0.5,
      1,
-     0.5
+     0
     ],
     "offset_mm": [
      -20,
      -9.6,
-     0
+     5.1
     ],
     "inside": false,
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
@@ -280,12 +280,12 @@
     "at": [
      0.5,
      1,
-     0.5
+     0
     ],
     "offset_mm": [
      20,
      -9.6,
-     0
+     5.1
     ],
     "inside": false,
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
@@ -323,12 +323,12 @@
     "at": [
      0.5,
      0,
-     0.5
+     0
     ],
     "offset_mm": [
      -20,
      9.6,
-     0
+     5.1
     ],
     "inside": false,
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
@@ -366,12 +366,12 @@
     "at": [
      0.5,
      0,
-     0.5
+     0
     ],
     "offset_mm": [
      20,
      9.6,
-     0
+     5.1
     ],
     "inside": false,
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
@@ -3344,15 +3344,6 @@
    "owner": "vision, elec",
    "task": "T-0088",
    "what": "ADR-0006 asks for the two light strips 60 mm either side of the card's centre (about 130 mm of width). The station is one pocket, 72 mm wide between walls. The strips are drawn 31 mm either side; glare at that spacing is unmeasured (B-001)."
-  },
-  {
-   "parts": [
-    "cart-plate",
-    "mast-column"
-   ],
-   "owner": "mech, cad",
-   "task": "T-0068",
-   "what": "The bought 65 mm cart plate, centred on the track rail (Y 165), ends at Y 197.5; the mast stands at Y 219 to 239. cad's envelope 'cart plate' (Y 133.45 to 239) reserves the room for a printed bridge that carries the mast and the lift motor off the plate; the bridge is not designed. The plate also reaches 0.95 mm in front of that envelope (see misfits)."
   },
   {
    "parts": [

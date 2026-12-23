@@ -3,13 +3,13 @@ id: T-0342
 title: Check delivered cards out of the catalog when the retrieved tray is emptied
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0324, T-0339]
 needs: none
 outputs: [software/service/, lanes/app/findings/T-0342.md]
-claimed_by:
+claimed_by: R-20261223-0843-worker-T-0342
 ---
 
 ## Goal
@@ -25,12 +25,12 @@ the delivered cards on the tray. ICD-04 says an emptied tray (a touch that reads
 
 ## Acceptance criteria
 
-- [ ] The refusal is reproduced by a test that fails on `main` before the change: retrieve, empty the tray, close it, `calibrate_camera`.
-- [ ] A closed retrieved tray that touches `floor` turns every delivered card into a `checkout` row in one transaction, and a power cut in the middle
+- [x] The refusal is reproduced by a test that fails on `main` before the change: retrieve, empty the tray, close it, `calibrate_camera`.
+- [x] A closed retrieved tray that touches `floor` turns every delivered card into a `checkout` row in one transaction, and a power cut in the middle
       leaves either all or none of them.
-- [ ] A tray put back untouched changes nothing; a partly emptied one asks `retrieved_tray_not_empty`, and both of its answers do what ICD-04 2b says.
-- [ ] A checked-out card fed in again is matched to its checkout (ICD-05 3.5); `catalog.diff` is `{}` after each case.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] A tray put back untouched changes nothing; a partly emptied one asks `retrieved_tray_not_empty`, and both of its answers do what ICD-04 2b says.
+- [x] A checked-out card fed in again is matched to its checkout (ICD-05 3.5); `catalog.diff` is `{}` after each case.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

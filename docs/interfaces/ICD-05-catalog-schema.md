@@ -13,8 +13,11 @@ decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.
 floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
 order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
 2026-12-22: sections 2, 3.12; the calibration record compared with the firmware's and sent again, by T-0323,
-2026-12-23: section 3.11; when the feed tray counts as empty, by T-0346, 2026-12-23: section 3.8; jobs, by T-0352, 2026-12-23:
-sections 1, 2, 3.13). Frozen at G2. Owner: `app`.
+2026-12-23: section 3.11; delivered cards checked out by the service when it finds the retrieved tray empty
+(`service_tray_look`), by T-0342, 2026-12-23: sections 1, 2, 3.5, 3.8; when the feed tray counts as empty, by T-0346,
+2026-12-23: section 3.8; jobs, by T-0352, 2026-12-23: sections 1, 2, 3.13; a tray's touch with the card on the cup kept for
+recovery (`dst_h`), and a pile's height moved with its floor at a first calibration, by T-0347, 2026-12-23: sections 2, 3.6,
+3.8, 3.9, 3.11). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -44,6 +47,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
+| Retrieved tray to be looked at | `service_tray_look` | Service working state: at most one row, the tray was out with delivered cards on it (3.5, T-0342) |
 | Job | `service_job` | One row per job a person started, running or ended (3.13, T-0352) |
 | Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
 
@@ -274,6 +278,7 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   confidence  REAL,
   candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   src_h0      REAL,                         -- source height at the touch before the pick
+  dst_h       REAL,                         -- a tray destination: its touch with the card on the cup, just before the release (T-0347)
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
 );
@@ -283,6 +288,11 @@ CREATE TABLE service_reverify (             -- at most one row: a re-verify that
   hold       INTEGER NOT NULL,              -- where its cards are set down
   spare      INTEGER NOT NULL,              -- where a resolve puts a second card
   job_id     TEXT,
+  ts         TEXT NOT NULL
+);
+CREATE TABLE service_tray_look (            -- at most one row: the retrieved tray was out with delivered cards on it (3.5, T-0342)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
   ts         TEXT NOT NULL
 );
 CREATE TABLE service_pocket_cal (           -- the calibration job's record, one row per grid position (3.11)
@@ -523,6 +533,14 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
 
 - Delivering a card to the output pocket is a `transfer`. When the user confirms they took the cards,
   each becomes a `checkout` row (optionally with a deck). Until then the card is still "in the machine".
+- **The service writes those rows itself when it finds the tray empty (T-0342, `Machine.look_at_tray`).** The tray coming
+  out with delivered cards on it, or a service start, writes one `service_tray_look` row with the height the pile had.
+  Once the tray is in again it is touched; within 0.55 mm of its floor (3.8: a seating may move it by more than a card)
+  the cup also tries to pick, and only three tries without a card make it empty. Then every card in the output pocket gets
+  a `checkout` row (reason `taken`, the `job_id` of the move that delivered it and that job's deck), top card first, **in
+  the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
+  again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
+  `retrieved_tray_not_empty`) and keeps the row until it is settled.
 - R5 tracks printing and count only, so two copies of the same printing are interchangeable. When a
   card comes in through intake and is identified, the service reuses an existing `card_id` for the `intake`
   row instead of creating a card. First match wins: the **oldest missing card of that printing** (3.7, reason
@@ -577,9 +595,20 @@ touches the two pockets named in `service_inflight` with an empty cup:
 | Source | one card lower | It left | Nothing; go on to the destination |
 | Source | anything else | Unexplained | `suspect` (`fault`) for the source; go on |
 | Destination | in the mouth | Lodged there | `suspect` (`jam`) for the destination; in-flight phase `jammed`, the move pending |
-| Destination | one card higher, identity known | It was set down before the cut | The cycle's normal transaction (3.3) |
+| Destination | one card higher, identity known (a tray: the rule below) | It was set down before the cut | The cycle's normal transaction (3.3) |
 | Destination | unchanged | Not there | The card is missing (3.7); in-flight phase `loose` |
 | Destination | anything else | Unexplained | `suspect` (`fault`) for the destination; the card is missing; phase `loose` |
+
+**A tray as the destination** (T-0347). A tray may sit more than a card's thickness off its last seat, and a restart forgets
+every tray's height (3.8), so the reading alone cannot tell the card from the seat. The in-flight row holds `dst_h`, the
+touch made with the card on the cup just before the release (3.9), and that decides:
+
+- `dst_h` present and the tray within TH-H1 of it: the card was set down, whether its identity is known or not (an unread card
+  on its way to the reject tray gets the row it would have had). The tray is marked `fault` as well if the source is not
+  exactly one card lower, or if the reading is further from the catalog's count than a first touch may be (3.8).
+- `dst_h` present and the tray not within TH-H1 of it: the last two rows of the table. One card lower: someone took it off.
+- `dst_h` absent and the tray has no stored height: the card never got there; the last two rows of the table, even if the tray
+  happens to read one card higher. With a stored height (no restart since its last touch), the table as it stands.
 
 A destination not yet chosen (intake before the photo) is not touched. If only the service stopped (the firmware
 is still homed and the vacuum is present) the card is still on the cup and the cycle simply continues.
@@ -636,8 +665,11 @@ The earlier touch has to survive a restart, so it is stored here.
   - *A card taken off*: only for a plain transfer of a catalogued card. A re-verify or a double being sorted out compares
     as before.
 
+  On the retrieved tray the look of 3.5 comes first and takes the baseline, so there these rules meet only a tray that was
+  put back with nothing delivered on it.
+
   What this cannot see: one card left on the tray, or taken from it, without the catalog being told (it is counted into the
-  baseline), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
+  baseline; on the retrieved tray a card taken is asked about, 3.5), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
   second touch on, a tray is compared touch against touch, to TH-H1.
 - **The feed tray: a grip says when it is empty, not its height** (T-0346). It moves at each load like the other two, and
   one card on a tray that sits low reads as its floor. So from **0.65 mm** under the floor kept to 0.65 mm over it (TH-Y3's
@@ -646,8 +678,8 @@ The earlier touch has to survive a restart, so it is stored here.
   printing read: before anything is logged the feed tray is touched again, and if it is as high as before the pick there was
   no card, nothing is written to `move_log` or `card`, and intake ends. Lower than 0.65 mm under: there is no tray.
 - The row is written after every touch; set to the measured value for the destination inside the cycle's transaction
-  (3.3); and **deleted** when a tray is opened (the pile may have changed), when a calibration changes a tray's floor (the height
-  was measured from the old one), or when a touch reads in the pocket mouth.
+  (3.3); and **deleted** for a tray when it is opened and at every service start (its pile may have changed), when a calibration changes the floor
+  of a tray or of an empty pocket (the height was measured from the old one; for a pocket with cards see 3.11), or when a touch reads in the pocket mouth.
 - It is working state, not a log: it cannot be rebuilt by replay, and losing it costs only the fallback above.
 - A pile on a tray sits 1.8 mm higher than in a storage pocket [assumed: CAD figure, `lanes/cad/findings/T-0065.md`,
   not measured]. That offset is a per-pocket calibration value for ICD-01/ICD-03; this table is already
@@ -663,6 +695,7 @@ the service keeps one row describing the cycle in progress. It is what recovery 
 | After the touch at the source, **before** the cup grips | Row inserted: `phase = 'picking'`, kind, `src`, `dst` if known, `card_id` if catalogued, `src_h0` = the height just measured |
 | Vacuum present after the lift | `phase = 'carrying'` |
 | After the photo (intake, re-verify) | `scryfall_id`, `confidence`, `candidates` (for `name_only` only), and the `dst` the planner chose |
+| After the touch at a **tray** with the card on the cup, before the release | `dst_h` = the height just measured (T-0347). Set back to NULL if the card turns out to be still on the cup and travels again |
 | A card lodges in a pocket mouth | `phase = 'jammed'`, `at_pocket`; nothing in `move_log` until a person answers |
 | The card is lost away from a pocket | `phase = 'loose'`; a catalogued card becomes missing in the same transaction |
 | The card is placed | Row deleted, in the same transaction as the `move_log` row |
@@ -766,7 +799,10 @@ partial calibration can build on it and the firmware's values are sent again if 
 
   Rules 1 and 3 set `floor_top_z` to this job's land.
 
-  Once a pocket holds cards its check is touch against touch (3.8) anyway.
+  Once a pocket holds cards its check is touch against touch (3.8) anyway. **Its stored height follows the floor it is
+  measured from** (T-0347): where the pocket holds cards and this table had no `floor_z` for it (a first calibration), the
+  pile has not moved, only what is known of its floor, so `height_mm` changes by the old floor less the new one. Where rule 2
+  moves the floor, the bin was seated again and its pile moved with it: `height_mm` stands. An empty pocket's is deleted.
 
   **Trays** (T-0339): the same rule, with a drawn depth of 36.0 mm (37.8 less the tray's 1.8 mm rise `[assumed: CAD
   figure, lanes/cad/findings/T-0065.md]`), and in rule 1 a touch more than 0.55 mm below the land less that depth is not

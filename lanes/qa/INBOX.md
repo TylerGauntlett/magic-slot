@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0206: `pytest lanes/docs` (25 tests) is not run in CI; add it to `release checks` (proposed) → see `lanes/docs/findings/T-0206.md`
-- from T-0204: the release-check baseline moved with the new rows; `[assumed]` under `release/` stays 16 → see `lanes/bom/findings/T-0204.md`
-- from T-0216: two candidate threshold rows: touch repeatability sd ≤ 0.070 mm and unequal give ≤ ±0.9 mm for calibration to hold 0.5 mm `[computed from assumed]`; the station exceeds its 1.0 mm on 1 of 50 walls at print sd 0.15 (proposed: rows in `thresholds.md`, measured by B-002) → see `lanes/sim/findings/T-0216.md`
 - from T-0152: the 15 N take-off limit and the 5.5 to 12.1 N cover forces are `[assumed]` until a bench pull → see `lanes/demo/findings/T-0152.md`
 - from T-0202: (proposed, B-006) does an Adafruit 5467 contact half stay seated dry on its step; calliper its flange and nose → see `lanes/cad/findings/T-0202.md`
 - from T-0219: ICD-04's fields were renamed (`wanted`, `place`, `missing_cards`, `items`, `rows`); read names from `software/app/openapi.yaml` → see `lanes/app/findings/T-0219.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0339: TH-Y3 (±0.5 mm) now sets a number in the service, 0.55 mm. → see `lanes/app/findings/T-0339.md`
 - from T-0346: B-002 needs a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times. → see `lanes/app/findings/T-0346.md`
 - from T-0352: Stop now with a command in flight is shown on the twin only; → see `lanes/app/findings/T-0352.md`
+- from T-0319: `cart_bridge` needs supports at three places; → see `lanes/cad/findings/T-0319.md`
+- from T-0342: B-002 should show whether the cup reads vacuum on, or lifts, the bare floor of the retrieved tray as well as the feed tray (T-0346 needs the same row). → see `lanes/app/findings/T-0342.md`
+- from T-0347: TH-Y3's ±0.5 mm now also sets how often a cut leaves a tray `suspect`: none in 480 runs at 0.3 mm, 6 in 480 at 0.45, 65 in 480 at 0.5. → see `lanes/app/findings/T-0347.md`

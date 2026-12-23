@@ -34,3 +34,8 @@ Two small corrections found on review, so OP-5 (every position stated once) lose
 - The display's real hole pattern and socket (demo, T-0145's amendment)
 
 Created by R-20261206-1016-synth (2026-12-06).
+
+## Amendment (R-20261223-0937-reviewer, 2026-12-23)
+
+- [ ] From T-0319 (#441): `sweeps()` in `cad/parts/retriever_envelope.py` takes what rides the **lift** from homing's farthest too (x -40, `X_HOME`), as the cart
+      now is, not from the well (x -37). It is a guard: the finding expects no new contact.

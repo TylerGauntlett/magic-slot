@@ -57,6 +57,39 @@
    ],
    "rides": "lift"
   },
+  "cart axle heads, front": {
+   "box": [
+    -62.0,
+    140.15,
+    -6.5,
+    -12.0,
+    150.15,
+    -5.0
+   ],
+   "rides": "track"
+  },
+  "cart axle heads, rear": {
+   "box": [
+    -62.0,
+    179.85,
+    -6.5,
+    -12.0,
+    189.85,
+    -5.0
+   ],
+   "rides": "track"
+  },
+  "cart bridge's screw head": {
+   "box": [
+    -41.75,
+    180.1,
+    -6.5,
+    -32.25,
+    189.6,
+    -3.75
+   ],
+   "rides": "track"
+  },
   "cart bridge, foot": {
    "box": [
     -69.5,
@@ -64,7 +97,18 @@
     -64.0,
     -4.5,
     239.0,
-    -35.195
+    -35.7
+   ],
+   "rides": "track"
+  },
+  "cart bridge, haunch": {
+   "box": [
+    -43.0,
+    186.0,
+    -35.7,
+    -31.0,
+    198.55,
+    -29.0
    ],
    "rides": "track"
   },
@@ -72,7 +116,7 @@
    "box": [
     -69.5,
     196.0,
-    -2.0,
+    -6.4,
     -4.5,
     198.55,
     8.0
@@ -87,6 +131,17 @@
     9.5,
     224.768,
     -50.0
+   ],
+   "rides": "track"
+  },
+  "cart bridge, pads": {
+   "box": [
+    -69.5,
+    197.75,
+    -9.5,
+    -4.5,
+    198.55,
+    -6.4
    ],
    "rides": "track"
   },
@@ -112,14 +167,14 @@
    ],
    "rides": "track"
   },
-  "cart bridge, tongue": {
+  "cart bridge, stem": {
    "box": [
-    -45.5,
+    -43.0,
     177.0,
-    -20.0,
-    -28.5,
+    -29.0,
+    -31.0,
     198.55,
-    -8.0
+    -9.5
    ],
    "rides": "track"
   },
@@ -136,12 +191,12 @@
   },
   "cart plate": {
    "box": [
-    -69.5,
-    132.5,
-    -8.0,
-    -4.5,
-    197.5,
-    -2.0
+    -69.75,
+    132.25,
+    -9.5,
+    -4.25,
+    197.75,
+    -6.5
    ],
    "rides": "track"
   },
@@ -372,7 +427,7 @@
     -26.1,
     -4.5,
     155.0,
-    -8.0
+    -9.5
    ],
    "rides": "track"
   },
@@ -383,7 +438,7 @@
     -26.1,
     -4.5,
     196.55,
-    -8.0
+    -9.5
    ],
    "rides": "track"
   },
@@ -924,7 +979,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "P-030 cart bridge: grips the bought plate's rear edge (ledge over, tongue under, two M3 flush through the plate), rises as a web 2 mm in front of the root block's lip, holds the mast's lowest 28.8 mm in a socket in its foot (two M5 into the column's front slot), the lift motor under a shelf tied in by a rib, and the track motor mount's arm on a lug. Print standing on the foot's underside (z -64), web and rib up, in PETG. Supports from the build plate under two faces: the tongue (21.6 x 17 mm, 44 mm up) and the shelf (42.3 x 42.3 mm with its hole, 48 mm up). The ledge's 2.45 mm and the nut pockets' 5.7 mm roofs bridge without them.",
+   "note": "P-030 cart bridge: grips the bought plate's rear edge (ledge over, stem under between the wheels, one M5 through the plate's own middle hole), rises as a web 2 mm in front of the root block's lip, holds the mast's lowest 28.3 mm in a socket in its foot (two M5 on washers into the column's front slot), the lift motor under a shelf tied in by a rib (three M3), and the track motor mount's arm on a lug. Print standing on the foot's underside (z -64), web and rib up, in PETG. Supports from the build plate under three faces: the stem (12 x 9 mm, 35 mm up, round its nut pocket), its haunch (12 x 12.6 mm, 28.3 mm up) and the shelf (42.3 x 42.3 mm with its hole, 48 mm up). Keep them out of the nut pocket. The ledge's 2 mm and the pockets' roofs print without them.",
    "part": "cart_bridge"
   },
   "clip010": {
@@ -3138,19 +3193,19 @@
   },
   "track_cart": {
    "box": [
-    -69.5,
-    132.5,
-    -8.0,
-    -4.5,
-    197.5,
-    -2.0
+    -69.75,
+    132.25,
+    -9.5,
+    -4.25,
+    197.75,
+    -6.5
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": [
     "X"
    ],
-   "note": "65 x 65 gantry plate over the track rail, ending at y 197.5; the cart bridge grips its rear edge; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "the kit's 65.5 x 65.5 x 3 gantry plate over the track rail, ending at y 197.75, on its own 6 mm spacers, eccentrics in front; the cart bridge grips its rear edge (ADR-0016 C7 item 9); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "track_cart"
   },
   "track_motor": {
@@ -3258,7 +3313,7 @@
     -26.1,
     -4.5,
     155.0,
-    -8.0
+    -9.5
    ],
    "fidelity": "designed",
    "kind": "bought",
@@ -3275,7 +3330,7 @@
     -26.1,
     -4.5,
     196.55,
-    -8.0
+    -9.5
    ],
    "fidelity": "designed",
    "kind": "bought",

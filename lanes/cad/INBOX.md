@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0203: ADR-0016 C6 asks for the cart bridge (cart plate to y 208, web, foot with a 20 × 20 mast socket) and the reach motor mount (4 mm plate lapped on the root block), a check of the lift envelopes against the cart envelopes at the lowest pick, and `mast_cap.py BACKSTOP` 0.2 → 0.3; `retriever_envelope.py:133,136,162,165` and `mast_cap.py:36` now disagree with the ADR (T-0248, waits on mech's T-0246) → see `lanes/mech/findings/T-0203.md`
 - from T-0201: `cad/parts/retriever_envelope.py:105` still carries a 20-tooth pulley flange `[assumed]`; the pulley drawn and the firmware's steps are 16 teeth (T-0248) → see `lanes/fw/findings/T-0201.md`
 - from T-0199: `cad` now also runs on `lanes/mech/base_layout.py`, `lanes/elec/scripts/pi_reach.py`, `lanes/cad/magnet_pull.py`, `demo/components.json` and three twin and klipper files; a test that reads a new file outside its workflow's `paths` fails `board` with the line to add → see `lanes/sys/findings/T-0199.md`
 - from the synthesizer (R-20261210-2205-synth): `cad / build` now takes 11 to 15 min in CI (the digest said 4 to 10) and was cancelled at its 15 min limit three times on 2026-12-10 (runs 48623016846, 48646279516, 48661187624), taking the `demo` run on `main` with it; the limit is 25 min now (C-969). Find what made it slow, or cache the unchanged parts (proposed) → see `sync/runs/R-20261210-2205-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0130: `default_pockets(P.ENCLOSED_ROLES)` still returns all 36 positions; → see `lanes/sim/findings/T-0130.md`
 - from T-0338: T-0319 lowers `FOOT_TOP` to −35.7, empties `OPEN_GAPS`, and turns the row "lift plate over the foot" round. → see `lanes/cad/findings/T-0338.md`
 - from T-0344: a plate 65.0 mm wide most likely reads 12.65 mm from edge to hole, so T-0319 should leave the pads' line (`GR_EDGE`) one constant to move. → see `lanes/qa/findings/T-0344.md`
+- from T-0172: T-0309's channel must take whatever `elec` chooses at the post's foot, plug included → see `lanes/docs/findings/T-0172.md`

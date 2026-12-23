@@ -807,7 +807,7 @@ in service. The lift carriage is the same kit, so its plate's front face is at y
 
 *The tongue and screws above do not fit (T-0318).* The first drawing read of this plate puts the wheels at **x ±20.0**, not ±22.5: the
 ±8.5 tongue would overlap both rear wheels by 0.45 mm. **Item 9 (T-0336) replaces the tongue's and the screws' rows of both tables**; the
-ledge stays. The bridge is not printed until cad has drawn item 9 (T-0319).
+ledge stays. **Drawn 2026-12-23 (T-0319).**
 
 **5. The mast below the follower, held only by the foot** (z −35.2): part 11's "without the follower" figure becomes
 **66 µm** (65 with the clamp at the track rail's top; the column's own bending 16 µm, was 14), the printed bridge taken
@@ -817,7 +817,9 @@ follower nothing changes.
 *How the foot holds the mast (T-0286).* **Two M5 × 20 along y, from the web's front into T-nuts in the column's front slot, at
 z −42 and −57**, as cad drew it. C6's M5 into the end bore is dropped: only 1 mm is left for a floor under the column. At a
 lift stall the upper one pulls 413 N (rear row, no follower; 395 at the front row with it): 12.5 MPa under a bare head, which
-does not hold, and **7.5 on a 10 mm washer**, so both get washers and the counterbores open from 9 to 10.5 mm.
+does not hold, and **7.5 on a 10 mm washer**, so both get washers and the counterbores open from 9 to 10.5 mm. *T-0319:* they are also
+6.5 mm deep, not 5.5: on its 0.9 to 1.1 mm washer the M5 × 20 then goes 4.95 to 5.15 mm past the column's face (a T-nut wants 4 to 6
+`[assumed]`), and 13.75 mm of print is left under it.
 
 **6. The head's mass has one source**, `HEAD_DRAWN_KG` (27 g, `[derived: cad/parts/pick_head.py check()]`, finding
 T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts against it (T-0248) instead of the 150 g.
@@ -847,7 +849,7 @@ T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts agains
 
 **8. The lift carriage on the bought plate (2026-12-22, T-0318).** Run: R-20261222-2219-worker-T-0318. Rows in block "T-0318",
 calls in `lanes/mech/findings/T-0318.md`. **Drawn 2026-12-23 (T-0338)**, which added the last two rows of the table: neither thing fits
-without them. The bridge's foot (−35.7) is still T-0319's.
+without them. The bridge's foot (−35.7) is drawn too (T-0319).
 
 **The root block's seat moves back 4.5 mm, to y 214.5. No spacer is added.** On the kit's own 6 mm spacers the 3 mm plate stands at
 **y 214.5 to 217.5**, 1.5 mm in front of the column. Bringing it forward to y 210 would need 10.5 mm spacers and longer axle screws
@@ -884,7 +886,7 @@ toward the spacer over it** and a drop of thread locker; then onto the column, a
 little for a spanner's jaw. On the column its own nut is still reached from the tower side, below the nut arm.
 
 **9. The bridge's grip on the cart plate, wheels at x ±20 (2026-12-23, T-0336).** Run: R-20261223-0057-worker-T-0336. Rows in block
-"T-0336", calls in `lanes/mech/findings/T-0336.md`. Not drawn yet (T-0319). The plate is item 8's sheet, turned: on the cart its
+"T-0336", calls in `lanes/mech/findings/T-0336.md`. **Drawn 2026-12-23 (T-0319).** The plate is item 8's sheet, turned: on the cart its
 wheel holes stand at x ±20, with free holes at x ±10 and 0, in two columns at y 145.15 and 184.85.
 
 **A narrow, deep stem between the wheels, held by one M5 through a hole the plate already has. Nothing is drilled.**

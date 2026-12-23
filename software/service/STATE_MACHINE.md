@@ -54,7 +54,8 @@ A touch is sorted into one of five classes. `t` is one card, 0.305 mm [verified:
 to 0.55 mm off the expected height is `match`, for a card set down only once an empty-cup touch of the source has shown
 that it lost just the one card. That touch belongs to the cycle, before its transaction, so it has no row in section 4
 (`test_a_tray_put_back_higher_or_lower_is_not_doubted`,
-`test_two_cards_at_once_on_a_tray_just_put_back_are_told_from_its_seat_at_the_source`).
+`test_two_cards_at_once_on_a_tray_just_put_back_are_told_from_its_seat_at_the_source`). If the power goes or a cover comes
+off during it, the card is already down and the journal holds the touch that set it down (`dst_h`): section 7.
 
 **The feed tray's height never says "empty" by itself** (T-0346). Every load is a new seating, and a tray may seat up to
 0.5 mm high or low [assumed: TH-Y3], more than a card. So within **0.65 mm** of its kept floor, either way (ICD-05
@@ -88,7 +89,7 @@ Beside the ICD-05 tables, in the same SQLite file and written with full synchron
 | Table | Content | Why |
 | --- | --- | --- |
 | `service_pocket_height` | Last height per pocket | The height check compares touch with touch (T-0041 rule a); after a restart there would be nothing to compare with |
-| `service_inflight` | At most one row: the card cycle in progress. Phase (`picking`, `carrying`, `jammed`, `loose`), kind, source, destination, catalog card if any, the printing once photographed, and the source height before the pick | Recovery reads it to know what was in the air (ICD-05 section 3.3 left this open) |
+| `service_inflight` | At most one row: the card cycle in progress. Phase (`picking`, `carrying`, `jammed`, `loose`), kind, source, destination, catalog card if any, the printing once photographed, the source height before the pick, and, for a tray, its touch just before the release (`dst_h`, T-0347) | Recovery reads it to know what was in the air (ICD-05 section 3.3 left this open) |
 
 The calibrations are kept too: the wall's (ICD-05 3.11) and the camera's (`service_station_cal` and its file, 3.12,
 section 13).
@@ -144,6 +145,9 @@ journal says it is in the air.
 | `WALL` | `calibrated` | `IDLE` | A calibration job asked for by the app (ICD-04 `calibrate`, `what` `full` or `bin`) finished | The record written (ICD-05 3.11): offsets sent with `SET_POCKET_OFFSET`, level heights with `SET_LEVEL_OFFSET`, wall tops, the cup's radius, and the floor kept for each pocket (ICD-05 3.11's rule) taken into the floor table. Each level's row is written as soon as its `SET_LEVEL_OFFSET` is accepted, so a job cut short leaves the record holding what the firmware holds (T-0265) | `test_the_service_calibrates_a_built_wall_through_its_motion_port`, `test_no_trigger_on_a_calibrations_first_touch_homes_measures_again_and_finishes`, `test_the_level_record_is_written_as_each_level_is_sent_so_a_later_partial_run_cannot_lower_it` |
 | `WALL` | `calibration_cancelled` | `IDLE` | A person cancelled the job during a calibration or a column check (ICD-04 `/cancel`, `Machine.checkpoint`; T-0352): between two pockets, the head up, nothing in flight | No pocket offset was sent and no record written but a level height already accepted; the columns stay `uncalibrated`, and the next count starts their check again | `test_a_calibration_and_a_columns_check_are_cancelled_between_two_pockets` |
 | `WALL` | `motion_error` | `RECOVER` | A command of the check or of parking failed; nothing is in flight | Section 7 (re-home); the column stays `uncalibrated`, doubted pockets stay doubted. A shutdown or Stop now in the job ends in `FAULT` (`shutdown`, `stopped`) with nothing restarted; `fault_cleared` restarts, homes, counts and checks the column again, whole | `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated`, `test_a_refusal_in_a_columns_calibration_rehomes_to_idle_and_leaves_it_uncalibrated`, `test_a_shutdown_or_stop_now_in_a_columns_calibration_ends_in_fault_and_fault_cleared_checks_it_again` |
+| `WALL` | `tray_touched` | `IDLE` | The retrieved tray, looked at after it was out, reads more than 0.55 mm above its floor, or something stands in its mouth (T-0342) | Section 8, "The retrieved tray": as it was, or a person is asked. No cup test: there are cards | `test_a_retrieved_tray_put_back_untouched_changes_nothing`, `test_a_partly_emptied_retrieved_tray_asks_and_took_all_checks_out_only_once_it_is_empty` |
+| `WALL` | `tray_empty` | `IDLE` | Within 0.55 mm of the floor, and three tries to pick (`PICK_ATTEMPTS`) brought no card up | Every delivered card gets its `checkout` row, all in one transaction (ICD-05 3.5) | `test_an_emptied_retrieved_tray_checks_every_delivered_card_out`, `test_a_power_cut_while_checking_out_leaves_all_the_cards_out_or_none` |
+| `WALL` | `card_on_tray` | `CARRY` | Within 0.55 mm of the floor, and a card came up: the tray is not empty | Set it down on the tray again. The journal has it as a `transfer` from the tray to itself with no `card_id`, so recovery does the same and writes no catalog row | `test_a_tray_that_sits_higher_or_lower_never_checks_out_a_card_that_is_there`, `test_a_look_cut_short_with_the_card_on_the_cup_puts_it_back` |
 | `WALL` | `empty_pictured` | `IDLE` | "Calibrate the camera": the empty station has been photographed with the lights on (T-0295) | Five cycles follow, one card each from the feed tray (section 13) | `test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards` |
 | `BOOT` | `home_failed` | `FAULT` | Service start, no cycle recorded, and `HOME` fails | Nothing more is sent; the app asks a person to look | `test_a_home_that_fails_at_start_up_ends_in_fault` |
 | `BOOT` | `link_lost` | `FAULT` | Service start, no cycle recorded, and `HOME` gets no answer (a timeout, a dropped connection) | Nothing more is sent; the app says the machine is not answering | `test_no_answer_to_the_home_at_start_up_ends_in_fault` |
@@ -152,6 +156,7 @@ journal says it is in the air.
 | `BOOT` | `journal_found` | `RECOVER` | Service start, a cycle is recorded | Go to section 7 | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `HOME` first if the firmware is not homed (idle release) or a probe error is pending; `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty`, `test_a_job_after_an_idle_park_sends_home_first` |
 | `IDLE` | `count_wall` | `WALL` | The cover loop closed (`cover_closed`), a job starts with the wall not counted since the loop opened, a restart, or a fault, or the app asks | `HOME` if not homed or after the loop closed; `MEASURE_WALL` | `test_start_up_counts_the_columns_and_carries_on_when_they_match`, `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back` |
+| `IDLE` | `look_at_tray` | `WALL` | A look at the retrieved tray is owed (`service_tray_look`: it was out, or the service was off, with delivered cards on it), it is in again, the covers are on and the retriever is not parked for "Add a column": as it closes, between two calls of the service, and before any move to or from it (T-0342) | `HOME` if needed; `GOTO_POCKET`, `TOUCH`; within 0.55 mm of the floor `GRIP`, `LIFT` | `test_an_emptied_retrieved_tray_checks_every_delivered_card_out`, `test_a_look_waits_for_the_covers_and_comes_after_them` |
 | `IDLE` | `add_column` | `WALL` | A person asks to add a column | `HOME` if needed; `PARK` | `test_adding_a_column_keeps_every_filed_card_at_its_id` |
 | `IDLE` | `check_columns` | `WALL` | After any count that finds a column `uncalibrated` (added, put back, or a check cut short): the start-up count, a job's first cycle, the cover loop closing, `fault_cleared`; after a person answers which column was taken; or the app asks (T-0226) | The calibration job (`calibration.py`) on the uncalibrated columns' pockets and the third pocket column before each (ADR-0027 Amendment 1), both read from the catalog each time (`wall.to_recalibrate`); `GOTO_POCKET`, `TOUCH`, `LIFT` on each pocket to check | `test_adding_a_column_keeps_every_filed_card_at_its_id`, `test_until_a_new_column_is_checked_nothing_is_filed_there`, `test_a_column_found_at_start_up_is_checked_by_itself`, `test_a_column_found_at_a_jobs_first_cycle_is_checked_before_the_cycle`, `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated` |
 | `IDLE` | `calibrate` | `WALL` | The app asks for a calibration (ICD-04 `calibrate`): the whole wall, or one bin. The wall is counted first if it is not | `HOME` if needed; the calibration job (ICD-03 section 6): wall tops, `SET_LEVEL_OFFSET`, floors, walls, the fit, `PARK`, `SET_POCKET_OFFSET` | `test_the_service_calibrates_a_built_wall_through_its_motion_port` |
@@ -234,7 +239,7 @@ journal says it is in the air.
 | `RECOVER` | `card_in_source_mouth` | `JAMMED` | After `HOME`, the source reads `mouth` | Mark the source suspect (`jam`); journal `jammed` | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_at_source` | `IDLE` | The source reads its height from before the pick | Clear the journal; nothing happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_in_destination_mouth` | `JAMMED` | The destination reads `mouth` | Mark the destination suspect (`jam`); journal `jammed` with the move pending | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
-| `RECOVER` | `card_at_destination` | `IDLE` | The destination reads one card higher than before, and the card's identity is known | Write the cycle's transaction: the move happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts`, `test_power_loss_after_the_photo_with_the_card_set_down_keeps_the_identification` |
+| `RECOVER` | `card_at_destination` | `IDLE` | The destination reads one card higher than before, and the card's identity is known; a tray reads as it did when the card was put on it (section 7) | Write the cycle's transaction: the move happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts`, `test_power_loss_after_the_photo_with_the_card_set_down_keeps_the_identification` |
 | `RECOVER` | `card_not_found` | `LOOSE` | The card is at neither end | Section 5, loose card | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 
 Specified here but not in the model, because the model runs one command at a time and the twin has no such signal:
@@ -513,11 +518,16 @@ firmware forgets its position. What the service knows is the journal row.
 | Source | one card lower | It left | Go on to the destination |
 | Source | anything else | Unexplained | Mark the source suspect (`fault`); go on |
 | Destination | `mouth` | Lodged there | `JAMMED` with the move pending, as any jam |
-| Destination | one card higher, identity known | It was set down before the cut | The cycle's transaction, as if nothing had happened |
+| Destination, a pocket, or a tray whose height is still stored | one card higher, identity known | It was set down before the cut | The cycle's transaction, as if nothing had happened |
+| Destination, a tray touched with the card (`dst_h`) | within 0.15 mm of that touch | It was set down, read or not | The cycle's transaction; the tray also suspect (`fault`) if the source is not exactly one card lower or the tray is further off than a first touch may be |
+| Destination, a tray with neither | anything below `mouth` | The card never got there: a tray may sit a card's thickness off, so its height proves nothing | Loose card; the tray suspect (`fault`) unless it reads unchanged |
 | Destination | unchanged | Not there | Loose card |
 | Destination | anything else | Unexplained | Mark the destination suspect (`fault`); loose card |
 
-A destination that was not yet chosen (intake, before the photo) is not touched.
+A destination that was not yet chosen (intake, before the photo) is not touched. A restart forgets every tray's height, so
+after a power cut a tray is judged by `dst_h` alone (T-0347; `test_a_cut_after_a_card_is_down_on_a_tray_put_back_off_logs_it_once`,
+`test_a_cover_opened_in_the_source_touch_after_a_seating_logs_the_card_once`,
+`test_a_card_that_never_reached_a_tray_put_back_off_is_not_logged_there`).
 
 ICD-05 section 3.6 carries the same table (T-0075; its first draft marked both pockets suspect after any fault).
 Two touches settle most cases, and a suspect pocket costs a re-verify. The pockets are marked only when a height is unexplained.
@@ -545,6 +555,7 @@ homing sequence, not this state machine.
 | `no_card_data` | Refused: the service has no recognition index; nothing moved | End the job; say there is no card data, with why (section 14). A re-verify the service would start by itself waits until there is |
 | `camera_uncalibrated` | Refused: the camera has no usable station calibration; nothing moved | End the job; ask for "Calibrate the camera" (section 13) |
 | `tray_not_empty` | "Calibrate the camera" refused: delivered cards lie on the retrieved tray | Ask the person to empty it |
+| `tray_unsettled` | Refused: a person took part of what lay on the retrieved tray and is being asked about it; nothing moved. Only moves to or from that tray, and a `retrieve` before its first dig | Pause the job until the `retrieved_tray_not_empty` item closes (`tray_answered`) |
 | `fault` | Recovery ran and could not finish the cycle | Read the state: `IDLE` → re-plan; `FAULT` → pause and ask a person to look at the machine, naming the cause (`switch_failed`, `home_failed`, `recovery_failed`, `link_lost`, `sensor_failed`, `cancelled`; `fault_cleared` when done; after `cancelled` nothing physical went wrong and the app may call it itself); otherwise as `jam`/`loose` |
 
 The planner must also: offer a second pocket with every intake (rule 6); keep the two scratch pockets and one
@@ -568,10 +579,34 @@ cleared by a re-verify (review of T-0156). When recovery finds the feed pile at 
 (two cards came off it and fell away, say), it marks nothing there; the card that fell is `loose` and is handled as
 such (T-0174). A jam in the feed tray's mouth still marks it, and `jam_cleared` clears that.
 
-**Retrieved and reject trays.** Delivering to the retrieved tray is a `transfer` (ICD-05 section 3.5). When the
-tray is opened and closed again, the service forgets its height and touches it before the next use: `floor` means
-the user took the pile, and the app turns those cards into `checkout` rows. A partly emptied pile cannot be
-resolved by height alone and the app must ask. That screen flow belongs to the app's UI task, not here.
+**The retrieved tray (T-0342, `Machine.look_at_tray`).** Delivering to it is a `transfer` (ICD-05 section 3.5). When it
+comes out with delivered cards on it, the service writes down the height the pile had (`service_tray_look`) and, once it
+is in again, looks at it before anything else uses it. A service start owes the same look, because the tray may have been
+out meanwhile. The look has three ends:
+
+1. **Empty**: every delivered card becomes a `checkout` row.
+2. **As it was**: nothing changes.
+3. **Anything else**: the `retrieved_tray_not_empty` item (ICD-04 2b), and `tray_answered` when the person answers.
+   `took_all` looks again; `put_back` leaves the cards delivered. A look that a motion error cut short ends here too.
+
+A height alone cannot tell these apart near the floor: a seating may move the tray's floor by 0.5 mm
+`[assumed: TH-Y3]` and a card is 0.305 mm. So within 0.55 mm of the floor the cup tries to pick, three times as in any
+pick. No card three times: empty. A card: set down again, and compared. Above that, or with a card there, "as it was" is a
+reading from 0.15 mm (TH-H1) under the height it had to 1.1 mm over it (both seatings), or a card felt where one was
+delivered. Two things follow:
+
+- A tray put back untouched but **lower** is asked about without need. The answer is one tap.
+- One card taken from a tray that now sits a card **higher** looks untouched, and stays in the catalog as delivered.
+
+Whether the cup lets go of a bare tray floor when it lifts is contact physics the twin cannot show `[assumed]`; if the
+floor came up as "a card", an emptied tray would be asked about, never checked out wrongly.
+
+A person may open the tray again instead of answering: the question closes, and the next look compares with what was
+delivered. They may also empty it while a retrieval runs: those cards were delivered, and `retrieve` goes on to put
+scratch back, also when it is run again after the open tray stopped it
+(`test_a_tray_emptied_in_the_middle_of_a_retrieval_still_gets_its_scratch_cards_home`).
+
+**The reject tray** has no such look: its cards wait for the review queue, and its first touch follows ICD-05 3.8.
 
 **The job runner** (`jobs.py`, T-0352) does this for the jobs a person starts. A job is one stretch of `Machine.job()`, and
 between two of its steps the machine's thread takes answers and reads the switches. In any state but `IDLE`, and while parked for
