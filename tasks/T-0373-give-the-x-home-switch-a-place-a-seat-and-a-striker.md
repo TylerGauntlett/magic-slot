@@ -3,7 +3,7 @@ id: T-0373
 title: Give the X home switch a place, a seat and something on the cart that presses it
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0186]
