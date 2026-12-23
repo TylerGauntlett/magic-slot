@@ -3,7 +3,7 @@ id: T-0379
 title: Draw the X home switch's bending stem, web and nib, and the stop post, in the tower base
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0373]

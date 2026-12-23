@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0191: B-006 should check the cap's 57 × 2 mm leaf prints straight and survives (**T-0273**) → see `lanes/cad/findings/T-0191.md`
 - from T-0230 (review): B-006 merged with the strap lengthened to 1.5 m; five small defects in **T-0273 (priority 1)**; its T-0164 and T-0165 asks into B-002 (with T-0234 or T-0239) → see `lanes/qa/findings/T-0230.md`
 - from T-0232: OP-8's mapping can use S-042, S-077, S-080; three lines unpriced → see `lanes/bom/findings/T-0232.md`
 - from T-0265: a bin re-seated less than 0.15 mm off keeps its old floor `[assumed]` (TH-H1) → see `lanes/app/findings/T-0265.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: B-002 step 39 (c) and TH-H8: 5.8 kg instead of 6.1, a second line at 5.2 (over it `f_z` comes down), and the two readings above → see `lanes/mech/findings/T-0358.md`
+- from T-0379: `lanes/qa/supports.md` is rewritten for `bin_tower_base`. → see `lanes/cad/findings/T-0379.md`
