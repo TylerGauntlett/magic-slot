@@ -117,13 +117,14 @@ def test_the_channels_are_drawn_at_their_widths():
         outer[0][axis], outer[1][axis] = centre + width / 2 + 0.05, centre + width / 2 + 0.35
         return (solid & B.box(inner[0][0], inner[1][0], inner[0][1], inner[1][1], inner[0][2], inner[1][2])).volume < 1e-9 \
             and (solid & B.box(outer[0][0], outer[1][0], outer[0][1], outer[1][1], outer[0][2], outer[1][2])).volume > 1e-6
-    shell, frame = B.build_shell(), B.build_frame()
+    shell, frame, strut = B.build_shell(), B.build_frame(), B.build_strut()
     assert open_across(shell, B.LID_REED_Y, 1, B.CH_W["lintel"], (B.W - 20, 0, B.H - B.CH_DEEP / 2))
-    assert open_across(frame, 0.0, 0, B.CH_W["strut"], (0, 100.0, B.CH_DEEP / 2))
+    assert open_across(strut, 0.0, 0, B.CH_W["strut"], (0, 100.0, B.CH_DEEP / 2))
+    assert open_across(frame, 0.0, 0, B.CH_W["strut"], (0, B.JOINT_GROOVE[0] + 1.0, B.CH_DEEP / 2))   # on under the joint (T-0332)
     assert open_across(frame, 0.0, 0, B.CH_W["post"], (0, B.Y_BACK + B.CH_DEEP / 2, -100.0))
     end = B.build_end(B.TOWER)
     assert open_across(end, B.END_REED_Y, 1, B.CH_W["end"], (B.SHELL - B.CH_DEEP / 2, 0, 50.0))
-    for solid in (shell, frame, end):
+    for solid in (shell, frame, strut, end):
         assert solid.is_valid and len(solid.solids()) == 1
 
 

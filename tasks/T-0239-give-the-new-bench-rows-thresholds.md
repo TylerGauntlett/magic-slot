@@ -78,7 +78,7 @@ From T-0296 (merged, #395; `lanes/docs/findings/T-0296.md`, Impacts: qa). This o
 
 - [ ] `human/bench/B-006-*.md` step 4.5 (or a record-only row beside it) also reads the joint the way the first build carries it: two
   rail pieces joined by one frame's snap on a table edge, lifted by both pieces and set down again. Record whether the joint
-  opened. The guide's steps 11.6 and 11.7 rest on it, `[assumed]` meanwhile.
+  opened. The guide's steps 11.6 and 12.2 rest on it, `[assumed]` meanwhile.
 
 From T-0297 (merged, #397; `lanes/mech/findings/T-0297.md`, Impacts: qa):
 

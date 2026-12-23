@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, 2026-12-22). Chapters 1, 6, 7 and 11 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, 2026-12-23). Chapters 1, 6, 7, 11 and 12 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -56,13 +56,14 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Window plug | `bin_plug` | 3 | 9 | A small plug with a hole through it that closes the window behind each tray switch in the input/output bin's front |
 | Window pane | `bin_window` | 5 | 11 | A thin strip with round ends |
 | Rail keeper | `bin_keeper` | 12 | 11 | A small block with a round hole for a magnet |
+| Reed clip | `bin_reed_holder` | 3 | 11 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
 | Joint frame | `bin_frame` | 3 | 11 | A flat L, 249 by 205 mm: a strut at lid height and a post down the back, one at each bin column's right edge |
-| First lid | `bin_lid_first` | 1 | 11 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
-| Lid | `bin_lid` | 2 | 11 | A flat plate as wide as a bin, with a rib underneath near the back |
-| Lift tower lid | `bin_tower_lid` | 1 | 11 | A narrower lid |
-| End cap lid | `bin_cap_lid` | 1 | 11 | The narrowest lid |
-| First back cover | `bin_back_first` | 1 | 11 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
-| Back cover | `bin_back` | 2 | 11 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
+| First lid | `bin_lid_first` | 1 | 12 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
+| Lid | `bin_lid` | 2 | 12 | A flat plate as wide as a bin, with a rib underneath near the back |
+| Lift tower lid | `bin_tower_lid` | 1 | 12 | A narrower lid |
+| End cap lid | `bin_cap_lid` | 1 | 12 | The narrowest lid |
+| First back cover | `bin_back_first` | 1 | 12 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
+| Back cover | `bin_back` | 2 | 12 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 | Track motor mount | `track_motor_mount` | 1 | 2 | An 8 mm plate under the track motor's face, with an arm |
 | Cart bridge | `cart_bridge` | 1 | 2, 4 | A block about 123 mm long that grips the bought cart plate between a ledge and a tongue, with a foot for the mast and a shelf for the lift motor |
 | Lift carriage | `lift_carriage` | 1 | 4 | Only the box it must fit in: not drawn yet |
@@ -74,7 +75,7 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 5 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 5 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 5 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **73** | | |
+| **In all** | | **76** | | |
 
 > OPEN: which printed pieces need supports, and with what settings each is printed: the pieces that need supports, and where, are in `lanes/qa/supports.md`; the settings are not written here yet → T-0301
 
@@ -88,7 +89,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9 mm, 2 mm and 2.5 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots | ADR-0016 Amendment 4, findings T-0187, T-0180 |
+| A metric hex key set that includes 0.9 mm, 1.5 mm, 2 mm and 2.5 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 1.5 mm for the M2 × 5 screw that steadies the top guide rail (chapter 12); 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots | ADR-0016 Amendment 4, findings T-0187, T-0180, T-0328 |
 | A small flat screwdriver | The power jacks' screw terminals | ADR-0019 |
 | A soldering iron, solder and a heat gun for the heat-shrink (S-080) | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it | ADR-0019 section 6 |
 | A multimeter | The check at the power jack, before the control board is connected: +24 V on the red wire | ADR-0019 decision 8 |
@@ -102,6 +103,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A flat file | Taking the burr off each cut end | finding T-0205 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts; setting the rail keepers (chapter 11) | findings T-0147, T-0205 |
+| A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 12) | finding T-0328 |
 
 > OPEN: how the three 3 mm dowel pins (one 3 × 10, F-014; two 3 × 16, F-015) are pressed into the reach's steel flat, and the 2 mm roller axle (F-016) into the mast cap, and with what → `mech` (proposed in finding T-0115; pins named by T-0205)
 
@@ -222,7 +224,7 @@ piece, beside the joint.
 
 > OPEN: to be written as steps now that T-0248 has drawn the cart bridge (ADR-0016 Amendment 3 C7): the mast's lower end goes into the bridge foot's socket; **as drawn it is held by two M5 screws into T-nuts in the mast's front slot, not by one M5 into the mast's end bore** (finding T-0248; mech confirms in T-0286) → T-0292
 
-> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 11. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[decided: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab and the switch's seat are being drawn (T-0253, T-0254); where these steps go, and how the trip is seen, are not written → `docs` (proposed in finding T-0206)
+> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 12. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[decided: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab and the switch's seat are being drawn (T-0253, T-0254); where these steps go, and how the trip is seen, are not written → `docs` (proposed in finding T-0206)
 
 ## 5. Retriever: beam, reach and pick head
 <!-- source: ADR-0016 Amendment 3 (reach: MGN7H rail on a steel flat, NEMA 11, three idler pairs; T-0168); T-0060 (pick head) -->
@@ -358,27 +360,30 @@ bin moves when you press down on its back edge. One socket stands open toward th
 
 > OPEN: the wiring is designed (ICD-02 section 8; ADR-0019, T-0194, T-0243) and the chapter is not written. Decided for it: every power wire is 18 AWG `[decided: ADR-0019 decision 2]`; every soldered joint, about 64 (eight switches, eight reeds, the joint contacts), is made at the bench before the part goes into the machine, never inside it `[derived: ADR-0019 section 6]`; the jack, fuse and power run are wired with the board end free, and a meter on the two free ends reads +24 V on red before they go into the board's `POWER IN` `[decided: ADR-0019 decision 8]` → `docs` (proposed in finding T-0206)
 
+> OPEN: the back covers' reed sensors (S-042), soldered at the bench before chapter 11. Decided for them: cut both leads to 40 mm, so that the soldered joint lies beside the rail keeper and not on it `[derived from CAD: finding T-0308]` (ICD-02 section 6 still says 60 mm for every reed). Both wires of a column's lid sensor are led through the short tunnel under the joint frame's strut, and one of them is soldered to the back sensor only after that: the tunnel is 1.5 mm high and a sensor is 3 mm thick `[derived from CAD: frame_channels() in cad/parts/bin_shell.py]`. So the two sensors of a column reach chapter 11 tied to their joint frame. The steps are not written → `elec` for the 40 mm, then `docs` (proposed in finding T-0327)
+
 > OPEN: the switches' wiring. Each of the five switches on the control board (X, Y and Z home, the cup, the wall end) is soldered on its common (C) and normally-closed (NC) lugs, so a broken wire reads as pressed and the machine stops; the three tray switches on the Pi use the contact that is closed while the tray is home `[decided: ADR-0019 decision 11, ICD-02 sections 2 and 3; the firmware reads them so since T-0244]`. Which lug is which on the D2F, and the step that checks it with the meter, are not written → `docs` (proposed in finding T-0257)
 
 > OPEN: the joins. Every join between a part's run and the short pre-crimped lead at the board (S-055) is a lever connector: WAGO 221-412 (S-058) for two wires, 23 of them always and up to 33, and 221-413 (S-060) for three, two of them, where the light regulator's output meets the two strip clips (`W09`) `[derived: ADR-0019 section 3's count]`. A lead thinner than 24 AWG is stripped twice the length and folded back before it goes in. A join sits only where the wire is clamped on both sides; none rides in a cable chain. The steps are not written → `docs` (proposed in finding T-0257)
 
-## 11. Window panes, top guide rail, lids and back covers
-<!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket) and T-0296 (the order: whole rail lowered at once); ADR-0016 Amendment 2, B3 steps 4 and 5; finding T-0147 "How it goes together"; ADR-0018 and finding T-0124 (covers on magnets); piece bin_window -->
+## 11. Window panes and top guide rail
+<!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket), T-0296 (the order: whole rail lowered at once) and T-0308 (the reed clips); ADR-0016 Amendment 2, B3 step 4; finding T-0147 "How it goes together"; piece bin_window -->
 
 Parts for this chapter: 5 window panes, 12 rail keepers, glue, 2 top guide rail pieces (543 and 216 mm), 3 joint
-frames, 1 first lid, 2 lids, 1 lift tower lid, 1 end cap lid, 1 first back cover, 2 back covers. Tools: steel ruler.
-
-The covers lift off: lids straight up, back covers by tipping back about their foot (ADR-0018). Magnets hold them;
-grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a lid
-`[derived from assumed: ADR-0018 Amendment 2, finding T-0188]`.
+frames, 3 reed clips, 3 reed sensors with their wires soldered on, tape. Tools: steel ruler.
 
 The top guide rail is two pieces, one for the first two columns and one for the third. They hang from the three joint
 frames: a rib under the back of each frame snaps into the rail's top slot, and the second frame's rib stands in both
 pieces and keeps their ends in line. You put rail and frames together on a table edge and lower them onto the wall as
 one. Where the pieces meet, the step is 0.2 mm or less, and the lift tower's socket leaves the rail 0.5 mm of room in
-front and behind `[assumed: ADR-0027 section 2 and finding T-0252; B-006 measures the step]`.
+front and behind `[assumed: ADR-0027 section 2 and finding T-0252; B-006 measures the step]`. One small screw behind the
+socket takes up the room behind; you set it in steps 12.4 to 12.6.
 
-> OPEN: the three sensors in the rail's back slot, one for each back cover (two in the long piece, one in the short one): the piece that holds them is not drawn, and when they and their wires go in is not decided → T-0308, then `docs` (proposed in finding T-0296)
+Three reed sensors sit in the rail's back slot, one for each back cover. The machine stops when a cover comes off. Each
+sensor lies in a printed clip that you can pinch out again later, with only its back cover off. Its two wires leave to
+the right: one comes from the joint frame's strut, the other goes on down the frame's post.
+
+> OPEN: where the two wires that leave the foot of each joint frame's post go on: the bases have no channel for them yet, so as drawn the post would stand on them in step 12.2 → T-0309
 
 > OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
 
@@ -439,22 +444,90 @@ front and behind `[assumed: ADR-0027 section 2 and finding T-0252; B-006 measure
 - **Tools:** none
 - **Picture:** required (the two rail ends meeting under the second frame's rib) — `img/A-11.6.png`, not rendered yet
 - **Way round:** The short piece at the right of the long one, its keepers up and to the back like the long one's.
-- **Warning:** One snap holds both rail ends. Until step 11.7 is done, never lift the rail by one end: hold both pieces.
+- **Warning:** One snap holds both rail ends. Until step 12.2 is done, never lift the rail by one end: hold both pieces.
 - **Do:** Under the free half of the second frame, press the short piece's left end up onto the rib until it clicks.
 - **Check:** The two ends touch. A fingernail drawn along the underside, across the joint, does not catch.
 - **If not:** If there is a gap, push the two pieces together along the slot. If your nail catches, look for a burr on either cut end and file it off.
 
-### Step 11.7 · Lower the rail and its three frames onto the wall
+### Step 11.7 · Slide a reed sensor into each of the three clips
+
+- **Parts:** 3 × reed clip (`bin_reed_holder`, P- not allocated), 3 × reed sensor with its two wires soldered on (S-042)
+- **Tools:** none
+- **Picture:** required (the tunnel's open end between the two arms; the wires trailing out) — `img/A-11.7.png`, not rendered yet
+- **Way round:** The tunnel is open at one end only. The sensor goes in with its bare end first, its wires last.
+- **Do:** At the clip's open end, slide the sensor between the two arms into the tunnel until it stops.
+- **Check:** The whole sensor is inside the tunnel. Only its two leads come out, between the arms.
+- **If not:** If it stops short, look for strings of plastic in the tunnel. Do not force it: the sensor has glass inside.
+
+### Step 11.8 · Glue the three sensors into their clips
+
+- **Parts:** instant adhesive gel (S-073)
+- **Tools:** none
+- **Picture:** none needed
+- **Warning:** Glue on an arm stops it from bending, and the clip will not go into the rail. Wipe off any that runs.
+- **Do:** At each tunnel's open end, put one small drop of glue where the sensor meets the plastic.
+- **Check:** Once the glue has set, a light pull on the wires does not move the sensor, and both arms still bend.
+- **If not:** If the sensor moves, push it back in and glue it again. If an arm is stuck, cut the glue away.
+
+### Step 11.9 · Press the three clips into the rail's back slot
+
+- **Parts:** none
+- **Tools:** steel ruler
+- **Picture:** required (the clip half way between two keepers; ears out, wires toward the joint frame) — `img/A-11.9.png`, not rendered yet
+- **Way round:** Ears facing out of the slot, wires leaving to the right. Each clip goes to the left of the joint frame its wire comes from.
+- **Do:** Half way between each two keepers of a column, press the clip straight into the back slot until both ends click.
+- **Check:** From the rail piece's left end to the clip's left end: 201 and 417 mm on the long piece, 90 mm on the short one, each within 1.5 mm `[derived from CAD: demo/cad_positions.json, "reed_holder0" to "reed_holder2"; finding T-0308]`. A light pull does not bring it out.
+- **If not:** At the wrong place, slide it along the slot. To take it out, pinch the ears at one end and lift that end, then do the same at the other.
+
+### Step 11.10 · Lay each clip's two wires along the slot to the joint frame
+
+- **Parts:** thin tape (S- not allocated)
+- **Tools:** none
+- **Picture:** required (two wires side by side in the slot's mouth, past the keeper, into the groove in the post) — `img/A-11.10.png`, not rendered yet
+- **Way round:** The groove is in the post's front face, the one toward the rail. Put no tape over a keeper: the back cover rests on the rail there.
+- **Do:** From each clip, tape its two wires side by side in the mouth of the back slot and into the post's groove.
+- **Check:** No wire stands out past the rail's back face. In the groove one of the two goes up to the strut and one goes down.
+- **If not:** If the wires stand out at the keeper, they are crossed or the soldered joint lies on it: lay them flat and pull the slack back toward the clip.
+
+**Chapter check.** Rail and frames lie on the table edge as one set. The top slot holds six keepers, the back slot six
+keepers and three clips, and the other two slots are empty. The frames' posts hang free, each with two wires leaving its foot.
+
+## 12. Rail onto the wall, lids and back covers
+<!-- source: findings T-0296 (the rail lowered as one set) and T-0328 (the pad screw and how it is set); ADR-0016 Amendment 2, B3 step 5; ADR-0018 and finding T-0124 (covers on magnets) -->
+
+Parts for this chapter: the top guide rail with its three joint frames from chapter 11, 1 screw M2 × 5, 1 first lid, 2
+lids, 1 lift tower lid, 1 end cap lid, 1 first back cover, 2 back covers. Tools: 1.5 mm hex key, strip of printer paper.
+
+The covers lift off: lids straight up, back covers by tipping back about their foot (ADR-0018). Magnets hold them;
+grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a lid
+`[derived from assumed: ADR-0018 Amendment 2, finding T-0188]`.
+
+Set the screw behind the rail (steps 12.4 to 12.6) while every lid and back cover is still off. Without it the rail's
+left end stays loose, and the pick head stands at a slightly different height each time it stops near the lift tower.
+
+> OPEN: the three lid sensors, which hang on their wires from the front of the joint frames' struts: each goes into the pocket on top of its column's upper bin after step 12.2 and before the lids; the step is not written → `docs` (proposed in finding T-0327)
+
+### Step 12.1 · Start the screw behind the lift tower's socket
+
+- **Parts:** 1 × socket head screw M2 × 5 (F-007)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (the small hole in the lift tower's back wall; the pad inside the socket) — `img/A-12.1.png`, not rendered yet
+- **Way round:** From behind the machine, into the small hole in the lift tower's back wall, about 17 mm below its top edge and 29 mm in from the outer wall `[derived from CAD: PAD_SCREW_UP and PAD_SCREW_X in cad/parts/bin_shell.py]`.
+- **Do:** Behind the lift tower, turn the screw into the hole until its tip is level with the pad inside the socket.
+- **Check:** The screw cuts its own thread, so it turns stiffly. A fingertip on the pad, inside the socket, feels no point standing out.
+- **If not:** If the tip stands out, turn it back until it does not: the rail would land on it.
+
+### Step 12.2 · Lower the rail and its three frames onto the wall
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (left end over the socket, three posts behind the bins, tabs over their slots) — `img/A-11.7.png`, not rendered yet
+- **Picture:** required (left end over the socket, three posts behind the bins, tabs over their slots) — `img/A-12.2.png`, not rendered yet
 - **Way round:** One hand on each rail piece, the empty slot underneath, the posts at the back, the left end over the lift tower's socket.
 - **Do:** Above the wall, lower the rail and frames straight down until the frames' tabs drop into their slots and the socket clicks.
 - **Check:** Each frame lies flat on the bins' fronts, its post stands on the bases' back walls, and the rail does not lift out of the socket.
 - **If not:** A frame that stands high has a tab beside its slot: slide it a little along the rail. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
 
-### Step 11.8 · Push the rail toward the lift tower until it stops
+### Step 12.3 · Push the rail toward the lift tower until it stops
 
 - **Parts:** none
 - **Tools:** none
@@ -463,17 +536,46 @@ front and behind `[assumed: ADR-0027 section 2 and finding T-0252; B-006 measure
 - **Check:** At the lift tower the rail's end touches the socket's stop. Under the second frame the two pieces still touch.
 - **If not:** If a gap stays under the second frame, push the short piece alone. If the long piece will not reach the stop, look for plastic strings in the socket.
 
-### Step 11.9 · Lower a lid onto each of the three bin columns
+### Step 12.4 · Slide the mast to the second bin column
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (seen from behind: the mast between the posts of the first and second joint frames) — `img/A-12.4.png`, not rendered yet
+- **Way round:** From behind, hold the mast low down, just above the bases. There it leans the rail back on both frames, where it stands when the machine works.
+- **Do:** From behind, slide the mast slowly along the wall until it stands half way between the first and second joint frames.
+- **Check:** The mast's roller runs in the slot under the rail, and the mast stays where you leave it.
+- **If not:** If it jams or the rail lifts, the roller is not in the slot: rock the mast's top as in step 12.2.
+
+### Step 12.5 · Turn the screw in until it holds a strip of paper
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, strip of printer paper
+- **Picture:** required (the paper hanging from above between the rail's back and the pad; the key from behind) — `img/A-12.5.png`, not rendered yet
+- **Way round:** The paper hangs from above behind the rail's left end, pushed down until it stops, so that the screw's tip meets it.
+- **Do:** With the paper hanging between rail and pad, turn the screw in from behind until the paper drags but still pulls out.
+- **Check:** The paper moves up and down with a steady drag and does not tear.
+- **If not:** If the paper does not go in, the frames already hold the rail against the pad: leave the screw as step 12.1 set it and go on to step 12.7. If the screw's head reaches the wall and the paper is still loose, do step 12.4 again.
+
+### Step 12.6 · Turn the screw a quarter turn further
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key
+- **Picture:** none needed
+- **Do:** With the paper pulled out, turn the screw in by one more quarter turn.
+- **Check:** At the lift tower, press the rail toward the back with a finger: it does not move.
+- **If not:** If it moves, turn the screw back one full turn and do step 12.5 again. If you turned too far, do the same.
+
+### Step 12.7 · Lower a lid onto each of the three bin columns
 
 - **Parts:** 1 × first lid (`bin_lid_first`, P- not allocated), 2 × lid (`bin_lid`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-11.9.png`, not rendered yet
+- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-12.7.png`, not rendered yet
 - **Way round:** Rib underneath, at the back. The first lid, the longer one, goes over the column next to the lift tower.
 - **Do:** Over each bin column, lower a lid straight down between the joint frames so its rib drops into the rail's top slot.
 - **Check:** Each lid lies flat on the bin's front and on the rail, and the magnets pull it down over the last few millimetres.
 - **If not:** A lid that rocks has its rib outside the slot. Lift it straight up and lower it again.
 
-### Step 11.10 · Lower the lift tower lid onto the lift tower
+### Step 12.8 · Lower the lift tower lid onto the lift tower
 
 - **Parts:** 1 × lift tower lid (`bin_tower_lid`, P- not allocated)
 - **Tools:** none
@@ -482,29 +584,29 @@ front and behind `[assumed: ADR-0027 section 2 and finding T-0252; B-006 measure
 - **Check:** The lid lies flat and the magnets pull it down.
 - **If not:** Turn it end for end: the magnets only meet one way.
 
-### Step 11.11 · Lower the end cap lid onto the end cap
+### Step 12.9 · Lower the end cap lid onto the end cap
 
 - **Parts:** 1 × end cap lid (`bin_cap_lid`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Over the top end cap segment, lower the end cap lid straight down onto its three walls.
 - **Check:** The lid lies flat and the magnets pull it down.
-- **If not:** Turn it end for end, as in step 11.10.
+- **If not:** Turn it end for end, as in step 12.8.
 
-### Step 11.12 · Stand a back cover behind each bin column
+### Step 12.10 · Stand a back cover behind each bin column
 
 - **Parts:** 1 × first back cover (`bin_back_first`, P- not allocated), 2 × back cover (`bin_back`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-11.12.png`, not rendered yet
+- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-12.10.png`, not rendered yet
 - **Way round:** Bosses at the top, facing the machine. The first back cover, the wider one, goes behind the column next to the lift tower.
 - **Do:** Behind each bin column, set the cover's foot on the base's two rear tongues and tip its top in against the rail.
 - **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
-- **If not:** A cover that will not close has its foot off the tongues. Tip it back, reseat the foot and close it again.
+- **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again. If its middle stays out, the reed clip is too far along the slot: check it as in step 11.9.
 
 **Chapter check.** The machine is closed on all six sides. Lift any lid straight up and set it back: it lands in the
 same place. Tip any back cover open and closed: the rail and the lids do not move.
 
-## 12. Check before first power
+## 13. Check before first power
 <!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md -->
 
 > OPEN: written last, from the chapter checks → `docs` (once chapters 2 to 5 and 8 to 10 are written)

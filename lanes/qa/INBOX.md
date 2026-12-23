@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0244: B-002's `rig.cfg` (line 389) should read `pin: ^WALL_END` and every rig switch `^PIN`; with the plug pulled `QUERY_BUTTON BUTTON=wall_end` reads `PRESSED`, a cheap stage-1 check that the switch is on its normally-closed lug (T-0234 amended) → see `lanes/fw/findings/T-0244.md`
-- from T-0198: B-002's set-up step: set the Z home switch under column 0's top lid, from the open side, then the stop tab in the well with the same 1.0 + 0.9 mm feeler stack (T-0234 amended); B-003 could measure printed pieces' heights to settle worst case against root-sum-square (proposed) → see `lanes/mech/findings/T-0198.md`
-- from T-0203: B-003 should measure the land on the 2020 rail's slot lip (0.35 mm `[assumed]`), which decides the follower's bedding-in (proposed) → see `lanes/mech/findings/T-0203.md`
 - from T-0199: run `lanes/sys/check_trigger_paths.py` inside `order-point.yml` so the order point's evidence says the filters were whole at that commit (proposed, small) → see `lanes/sys/findings/T-0199.md`
 - from T-0228: B-002 gains the OP sort of the four switches and a ride test of the Z home lever; TH-Y4 uses a 0.15 mm feeler (T-0234, amended) → see `lanes/mech/findings/T-0228.md`
 - from T-0212: B-001 part B loads the index from `~/card-catalog/index/index.npz` (in T-0239's pass over B-001) → see `lanes/fw/findings/T-0212.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0318: B-002 step 45 (a) passes only at 22.45 to 23.5 mm, and 20.0 is now expected: it will say "do not drill", which is right until the tongue is settled. → see `lanes/mech/findings/T-0318.md`
 - from T-0320: B-002's parts table still says "Anti-backlash nut" at S-021 (line 309) and it is now the plain Pololu 2688; → see `lanes/bom/findings/T-0320.md`
 - from T-0328: nothing measures the setting; → see `lanes/cad/findings/T-0328.md`
+- from T-0330: B-006 steps 3.6 and 3.9 and the cap row are reworded; → see `lanes/mech/findings/T-0330.md`
+- from T-0336: B-002 step 45 no longer guards a drilling. → see `lanes/mech/findings/T-0336.md`
+- from T-0332: B-006 step 4.5 speaks of one frame: its strut goes on after the rail piece, and the "tab to rib" length now spans two prints and their joint. → see `lanes/cad/findings/T-0332.md`

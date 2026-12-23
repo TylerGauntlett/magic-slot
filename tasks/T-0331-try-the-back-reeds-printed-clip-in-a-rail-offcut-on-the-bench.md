@@ -37,3 +37,16 @@ no page states the slot's lips, and nothing drawn can show a snap. One 0.6 cm³ 
 - Redrawing the clip (cad); the reed's magnetic margin
 
 Created by R-20261222-2219-reviewer (2026-12-22) from T-0308's review.
+
+## Amendment (R-20261223-0312-reviewer, 2026-12-23)
+
+- [ ] From T-0330 (#421): B-006 **Part C** gains a reading of the distance the cart travels from the wall-end switch's trip to the hard stop, as built.
+      By design 0.94 to 2.8 mm (`lanes/mech/findings/T-0330.md`, Proposed next tasks, `[derived from assumed]`): it is the one check of the whole
+      bench setting as the cart really hangs. Say what a reading outside it means for the switch's setting.
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+- [ ] **From T-0332 (#425):** B-006 step 4.5 is brought to the two-piece joint frame: `bin_frame` and `bin_strut` are both printed (page's print list),
+      the strut goes on after the rail piece with two M2 x 5 (F-007), and the tab-to-rib length is read across both prints and their joint. It gains a
+      pull on the rail's end by a known weight: the snap's barb is 0.25 to 0.4 mm deep now, where it was 0.55 to 0.7. Say what a rail end pulled off,
+      a cracked leg, or a stripped M2 thread each change (`SNAP_REACH`, `SNAP_T`, `JOINT_*` in `cad/parts/bin_shell.py`).

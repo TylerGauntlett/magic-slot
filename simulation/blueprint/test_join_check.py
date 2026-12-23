@@ -18,13 +18,13 @@ def test_the_poses_the_page_plays_are_clear(built):
 
 
 def test_an_upper_bin_cannot_go_in_under_the_last_joint_frame(built):
-    """ADR-0027 section 3 step 4 as written puts the new bins in with the frame before them in place. As drawn that frame
+    """ADR-0027 section 3 step 4 as written puts the new bins in with the frame before them in place. As drawn that frame's strut
     covers 10 mm of the new bin's top and hooks into it, so the page lifts it first; left standing, the check says why."""
     doc = copy.deepcopy(J.plan())
     bins = next(s for s in doc["steps"] if s["op"] == "bins_on")
-    bins["moves"] = [m for m in bins["moves"] if m["ids"] != ["frame1"]]
+    bins["moves"] = [m for m in bins["moves"] if m["ids"] != ["strut1"]]
     bad = [b for b in J.problems(J.sweep(doc, built, only=("bins_on",)), doc) if b.startswith("bin21")]
-    assert bad and "frame1" in bad[0], bad
+    assert bad and "strut1" in bad[0], bad
 
 
 def test_a_path_is_sampled_closely_where_it_meets_the_wall():

@@ -363,7 +363,7 @@ Not bought in this order.
 **Tools the assembly guide asks for** (`release/guide/ASSEMBLY.md`, "Tools you must own"; read by this script, so the list follows the guide):
 
 - A Bambu Lab A1: Every printed piece
-- A metric hex key set that includes 0.9 mm, 2 mm and 2.5 mm: The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots
+- A metric hex key set that includes 0.9 mm, 1.5 mm, 2 mm and 2.5 mm: The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 1.5 mm for the M2 × 5 screw that steadies the top guide rail (chapter 12); 2 mm to part two bases (chapter 1); 2.5 mm to set the wall-end switch in its slots
 - A small flat screwdriver: The power jacks' screw terminals
 - A soldering iron, solder and a heat gun for the heat-shrink (S-080): Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it
 - A multimeter: The check at the power jack, before the control board is connected: +24 V on the red wire
@@ -377,6 +377,7 @@ Not bought in this order.
 - A flat file: Taking the burr off each cut end
 - Tin snips: Cutting the shim strip from the roll (S-071)
 - A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts; setting the rail keepers (chapter 11)
+- A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 12)
 
 A tool the guide names that is to be bought (calipers S-034, the M5 tap S-075, glue S-073) is a line of this order instead. Filament is under "Not priced yet" until a slicer gives its mass.
 

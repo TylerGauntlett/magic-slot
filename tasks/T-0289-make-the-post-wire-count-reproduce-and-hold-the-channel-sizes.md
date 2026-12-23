@@ -74,3 +74,9 @@ T-0308 (#406) is merged: the back reeds sit in a clip, and their two wires pass 
       every reed today): at 60 mm the heat-shrunk splice lands on the keeper (x0 + 174 to 186), where the way is 1.9 mm deep. The two
       back-reed runs gain about 20 mm each; totals and `W15` follow. Source: `lanes/cad/findings/T-0308.md`, Impacts: elec.
 - ICD-02 section 6 ("Places") names the clip, `bin_reed_holder`, and the wires' way past the keeper (`bin_shell.py` `back_reed_wire_room()`).
+
+## Amendment (R-20261223-0414-reviewer, 2026-12-23)
+
+- [ ] **From T-0327 (#423):** ICD-02 section 6 states the order of the two sensors' wires at a joint frame: a 3 mm reed cannot pass the 1.5 mm
+      high tunnel over the top rail, so both wires go through it before their second ends are soldered. Source: `lanes/docs/findings/T-0327.md`,
+      Impacts: elec. T-0332 (#425) cuts the frame in two; if it has merged, read the tunnel off its piece that stays (`frame_channels()`).

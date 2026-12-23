@@ -83,3 +83,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0099: `mcu-linux.cfg` gains `COVER=gpio18`, `WALL_END=gpio19`, unused by `machine.cfg`; nothing in the twin changes → see `lanes/fw/findings/T-0099.md`
 - from T-0122: the firmware's path equals `movetime.travel_path(here, to, carrying=pump)`; changing `travel_path` turns `sim-klipper` red; no e2e scenario asserts the rule (T-0195 amended); cad's `PLACE_ERR` 0.75 is not tied by a test to `RULE_SLACK_MM` (proposed) → see `lanes/fw/findings/T-0122.md`
 - from T-0128: T-0131 is workable; add both commands to the twin and empty `AWAITING_TWIN` (its amendment) → see `lanes/fw/findings/T-0128.md`
+- from T-0088: the twin's layout is the decision; no change
