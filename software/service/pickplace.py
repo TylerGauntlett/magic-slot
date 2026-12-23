@@ -189,7 +189,8 @@ def reading(answer) -> tuple[str | None, float | None, str | None]:
 class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
     jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated);
-    `camera_uncalibrated` (a card would be read at the station without a usable calibration, T-0295); `tray_not_empty`;
+    `no_card_data` (a card would be read and the service has no recognition index, T-0324);
+    `camera_uncalibrated` (the same without a usable calibration, T-0295); `tray_not_empty`;
     `cover_open` (the cover loop: in `IDLE`, or a prompt's own state, the request is refused until it closes, ICD-04's `409
     cover_open`; in `COVER` the job is paused until a person answers, `cover_answered`; section 12, T-0298).
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
@@ -1296,9 +1297,10 @@ class Machine:
             self._go("IDLE", "refused_column")
             raise Stop("column", blocked[0])
         trusted = force or kind in ("reverify", "resolve")       # reverify and resolve pass the camera, so doubt does not block them
-        if kind != "transfer" and self.station is not None and self.station.why_not():
-            self._go("IDLE", "refused_camera")                    # nothing is filed at the station without one (T-0295)
-            raise Stop("camera_uncalibrated")
+        unread = kind != "transfer" and self._cannot_read()
+        if unread:                                               # nothing is filed at the station without both (T-0295, T-0324)
+            self._go("IDLE", "refused_card_data" if unread == "no_card_data" else "refused_camera")
+            raise Stop(unread)
         doubtful = [p for p in (src, dst) if p in self.suspect and p != self.input]
         if doubtful and not trusted:
             self._go("IDLE", "refused_suspect")
@@ -1388,6 +1390,15 @@ class Machine:
         self._go("CARRY", "vacuum_ok")
         self.hook("carrying")
 
+    def _cannot_read(self) -> str | None:
+        """Why a card cannot be read at the photo station now, as the `Stop` kind and ICD-04 code; None when it can.
+        Card data first: with neither, calibrating the camera would not let a card be read."""
+        if self.station is None:                                 # the twin's oracle needs neither
+            return None
+        if self.station.index is None:
+            return "no_card_data"
+        return "camera_uncalibrated" if self.station.why_not() else None
+
     def _over_station(self, ctx: dict, read):
         """Carry the card to the station, make sure it is still there, and return what `read` says with the lights on."""
         self.twin.goto_station()                                  # a refusal here is CARRY -> RECOVER
@@ -1419,9 +1430,9 @@ class Machine:
     def _deliver(self, ctx: dict) -> dict:
         """From CARRY to the logged place. Also the re-entry point when a restart finds the card still on the cup."""
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
-        if kind != "transfer" and ctx["scryfall_id"] is None and self.station is not None and self.station.why_not():
-            ctx["dst"] = self.reject                              # held already, and the calibration went (a fault was cleared, a
-            self._journal(dst=self.reject)                        # restart): never read it, never file it (T-0295)
+        if kind != "transfer" and ctx["scryfall_id"] is None and self._cannot_read():
+            ctx["dst"] = self.reject                              # held already, and the calibration or the card data went (a fault
+            self._journal(dst=self.reject)                        # cleared, a restart): never read it, never file it (T-0295)
             self._go("TO_DST", "unread")
         elif kind != "transfer" and ctx["scryfall_id"] is None:
             read = t.visible_printing if self.station is None else self.station.identify    # ICD-06 stands here
