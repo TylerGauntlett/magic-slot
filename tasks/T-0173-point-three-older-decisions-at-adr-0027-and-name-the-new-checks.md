@@ -3,13 +3,13 @@ id: T-0173
 title: Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0002-*.md, docs/decisions/ADR-0003-*.md, docs/decisions/ADR-0018-access-for-jams.md, meta/PROTOCOL.md, lanes/sys/findings/T-0173.md]
-claimed_by:
+claimed_by: R-20261223-0939-worker-T-0173
 ---
 
 ## Goal
