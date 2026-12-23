@@ -3,13 +3,13 @@ id: T-0346
 title: End intake by trying to pick the last card, not by the feed tray's floor alone
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0339]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0346.md]
-claimed_by:
+claimed_by: R-20261223-0609-worker-T-0346
 ---
 
 ## Goal
