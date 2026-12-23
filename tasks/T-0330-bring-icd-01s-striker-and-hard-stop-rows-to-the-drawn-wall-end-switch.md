@@ -3,7 +3,7 @@ id: T-0330
 title: Bring ICD-01's striker and hard stop rows, and B-006's striker steps, to the wall-end switch as drawn
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0305]
