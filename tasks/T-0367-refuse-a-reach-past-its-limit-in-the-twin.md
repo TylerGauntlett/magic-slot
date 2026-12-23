@@ -3,7 +3,7 @@ id: T-0367
 title: Refuse a reach past its limit in the twin as the firmware does, so gate G2's first criterion has no Klipper-only case
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
