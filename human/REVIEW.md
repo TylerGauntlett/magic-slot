@@ -351,6 +351,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1756** | Whether to buy a motor with its lead screw in one piece (T-0358) | No: it takes no more along its shaft | Buy it, and save the cut and the coupler | Another motor and nut, new places for both |
 | **C-1757** | What B-002 reads (T-0358) | The slow stall, with a lower limit | A stall at speed on a load cell | One step and a sensor to buy |
 | **C-1758 to C-1760** | How the simulator is asked for a move no command asks for, and who corrects ICD-03's text (T-0367) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1761 to C-1764** | How the X home switch's nuts, wires and fillets are drawn, and how the sweep takes a contact on purpose (T-0379) | See [`CALLS.md`](calls/CALLS.md) | – | Reprint the tower base (before it is printed: nothing) |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
