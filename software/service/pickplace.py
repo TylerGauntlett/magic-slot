@@ -334,6 +334,7 @@ class Machine:
         self.station = station
         if station is not None:
             station.attach(self.db, self._station_level_dz)
+            self._name_printings()
         self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
         self.calibration_resent: dict | None = None              # the last time the firmware's saved calibration was not the record's: what was sent again (T-0323)
         self.check_stops = 0                                     # column checks in a row whose calibration stopped (CHECK_TRIES)
@@ -1201,7 +1202,7 @@ class Machine:
     def calibration_record(self) -> dict:
         """What the service holds from earlier calibrations (ICD-05 3.11): `r_eff`, `tops`, `level_dz`, `offsets`,
         `floors` (every floor kept by `floor_from`: touched empty, held, moved with a reseated bin, or the land less the
-        drawn depth). ICD-04 `GET /calibration` (proposed) answers with it."""
+        drawn depth). ICD-04 `GET /calibration` reads the same rows (`catalog_read.calibration`)."""
         r = self.db.execute("SELECT r_eff FROM service_cup_cal").fetchone()
         rows = self.db.execute("SELECT pocket_id, dx, dy, top_z, floor_z FROM service_pocket_cal").fetchall()
         return {"r_eff": r[0] if r else None,
@@ -2047,16 +2048,35 @@ class Machine:
         self._ident(card_id, printing, confidence, candidates)
         return card_id
 
+    def _printing_row(self, printing: str) -> None:
+        """The `printing` row an identity points at, from the card data in use (T-0351). It has the name, the set and the number;
+        what it lacks is empty, and `oracle_id` is `name:<name>`, which groups a card's printings as Scryfall's would (ICD-05
+        3.1). With no card data (the twin's oracle, a re-verify's old id) a row that is there stays, and a new one is named by its id."""
+        about = self.station and self.station.printing(printing)
+        if not about:
+            self.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')", (printing,) * 3)
+            return
+        name, code, number = about
+        self.db.execute("INSERT INTO printing VALUES (?, ?, ?, ?, '', ?, '', '', '') ON CONFLICT (scryfall_id) DO UPDATE SET name = excluded.name, "
+                        "set_code = excluded.set_code, collector_number = excluded.collector_number, set_name = excluded.set_name, "
+                        "oracle_id = excluded.oracle_id, lang = excluded.lang, layout = excluded.layout, released_at = excluded.released_at "
+                        "WHERE (name, set_code, collector_number) IS NOT (excluded.name, excluded.set_code, excluded.collector_number)",
+                        (printing, f"name:{name}", name, code, number))
+
+    def _name_printings(self) -> None:
+        """At start: every printing the catalog names, as the card data in use has it. Catalogs made before T-0351 hold ids for
+        names, and an update of the card data may correct one."""
+        with self.db:
+            for (printing,) in self.db.execute("SELECT scryfall_id FROM printing").fetchall():
+                if self.station.printing(printing):
+                    self._printing_row(printing)
+
     def _ident(self, card_id, printing, confidence, candidates=None) -> None:
         """One `ident_log` row; for a `name_only` reading (`candidates`, ICD-05 3.4) `printing_sure` 0 and one
         `ident_candidate` row per printing it may be, best first."""
         ids = json.loads(candidates) if candidates else []
-        for other in ids[1:]:                                     # the twin has no Scryfall data: rows on demand
-            self.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')",
-                            (other, other, other))
-        if printing is not None:                                  # the twin has no Scryfall data: make the printing row on demand
-            self.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')",
-                            (printing, printing, printing))
+        for one in {*ids, printing} - {None}:
+            self._printing_row(one)
         seq = self.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, confidence, printing_sure) "
                               "VALUES (?, ?, ?, 'vision', ?, ?)", (now(), card_id, printing, confidence, 0 if ids else 1)).lastrowid
         self.db.executemany("INSERT INTO ident_candidate (ident_seq, rank, scryfall_id) VALUES (?, ?, ?)",

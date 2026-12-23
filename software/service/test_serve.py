@@ -276,6 +276,9 @@ def test_a_request_during_a_cycle_waits_for_nothing_and_holds_up_nothing(running
             s = r.status()
             assert s["state"] == "running" and s["counts"]["stored"] == 0 and not cycle.done()
         assert r.get("/api/v1/guide/")[0] == 404 and not cycle.done()
+        for path, code in (("cards?q=a", 200), ("printings/x/copies", 404), ("decks", 200), ("decks/1", 404), ("review", 200), ("pockets", 200),
+                           ("calibration", 200)):                # what only reads the catalog (T-0351)
+            assert r.get(f"/api/v1/{path}", timeout=4)[0] == code and not cycle.done(), path
         with catalog_file.reading(r.service.catalog_path) as db:
             assert db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 0
             go.set()
@@ -329,7 +332,8 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     listed = {(m.upper(), path) for path, item in SPEC["paths"].items() for m in item if m in ("get", "post", "put", "delete", "patch")}
     assert served == {("GET", "/status"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("GET", "/jobs/{job_id}"),
                       ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop"), ("GET", "/attention"), ("POST", "/attention/{id}"),
-                      ("POST", "/pockets/{pocket_id}/suspect")} and served <= listed
+                      ("POST", "/pockets/{pocket_id}/suspect"), ("GET", "/cards"), ("GET", "/printings/{scryfall_id}/copies"),
+                      ("GET", "/decks"), ("GET", "/decks/{deck_id}"), ("GET", "/review"), ("GET", "/pockets"), ("GET", "/calibration")} and served <= listed
     assert SPEC["servers"][0]["url"] == api.BASE
     for method, path in served:                                   # what they answer with is listed too
         codes = {c for c in SPEC["paths"][path][method.lower()]["responses"]}

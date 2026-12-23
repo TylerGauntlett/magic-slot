@@ -1741,3 +1741,10 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1717** | Where the reason goes (T-0349) | A new field `Status.fault_message`, Klipper's words unchanged, also used for `wall_count` | The service's own sentence for each known message | One function; the app's text for the cause stays above it |
 | **C-1718** | Limit for a read or an endpoint (T-0349) | 10 s | 30 s, as for a command | One constant and one ICD row |
 | **C-1719** | The CI probe (T-0349) | Temporary, removed; its results are in ICD-03 with job ids | A permanent workflow in this lane | Restore it from this pull request's commits |
+| **C-1720** | Where names come from (T-0351) | The recognition index already on the Pi (name, set, number) | Load Scryfall's whole card file (420 MB), which also has release dates and Oracle ids | A loader; the rows are overwritten |
+| **C-1721** | What a search matches (T-0351) | Any part of the name, ignoring capitals, accents and curly quotes; alphabetical | Best match first, or whole words | A few lines |
+| **C-1722** | Several copies of one printing, one of them a guess (T-0351) | The whole row says "one of N printings", so it never claims too much | Two rows for one printing | The query and the app's row |
+| **C-1723** | Cards in a column still being checked (T-0351) | Counted as "not connected", as the retrieval estimate does | Counted as available | One word in the query |
+| **C-1724** | A deck with every card back (T-0351) | Leaves the list, and opening it says it is no longer there | Listed with 0 cards | One query |
+| **C-1725** | Review's number when only a part is shown (T-0351) | Always the whole queue | The number shown | One line |
+| **C-1726** | An old calibration failure (T-0351) | Shown until the same sort of calibration (wall or camera) succeeds | Any success clears it | One line |

@@ -24,3 +24,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0053: ADR-0006 is unchanged except "on the lift carriage" becomes "fixed station". → see `lanes/elec/findings/T-0053.md`
 - from T-0018: ICD-06 output must be a Scryfall card `id` (or none) plus a confidence; failures are logged too; recognition targets the Default Cards set only → see `docs/interfaces/ICD-05-catalog-schema.md`
 - from T-0014: lights are budgeted as a switched 24 V output with 5 W allowed; ADR-0006 chose a 5 V strip: settled in T-0050. B-001 needs only the Pi and its official supply → see `docs/decisions/ADR-0005-controller-and-power.md`
+- from T-0010: the camera cannot see a double pick (the second card hides behind the first); the camera cable shares the X and Z umbilical with the 4 mm vacuum tube → see `docs/decisions/ADR-0002-pick-head.md`

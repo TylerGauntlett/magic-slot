@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0010: the camera cannot see a double pick (the second card hides behind the first); the camera cable shares the X and Z umbilical with the 4 mm vacuum tube → see `docs/decisions/ADR-0002-pick-head.md`
 - from T-0001: no outside example of recognition running on a Pi alone was found, so T-0017 should report time and memory per card on Pi-class hardware; stream the 420 MB Default Cards file; Moss Machine code is CC BY-NC-SA, reference only → see `docs/evidence-audit.md`
 - from T-0066: RK-14 asks for 0 confident-and-wrong printings in CI before B-001 can pass (T-0073 shows 0 of 2,800); RK-17 is retired → see `lanes/sys/findings/T-0066.md`
 - from T-0073: (own lane) the review rate (51.5 %) is probably understated for heavily reprinted names because the sample index caps printings at 12 per name; a full index built without `LINE_FIELDS` would silently bring the wrong printings back (added to T-0074). Unlisted renumbered sets are the known remaining risk (T-0101) → see `lanes/vision/findings/T-0073.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0299: ICD-06 section 5, "The guide pages", can drop "but the install takes it only once `versions.env` pins it (`fw`, T-0299)"; → see `lanes/fw/findings/T-0299.md`
 - from T-0324: `card_data.READS` lists the (format, hash version) pairs the service reads, because `recog` has no constant for either; → see `lanes/app/findings/T-0324.md`
 - from T-0341: `serve.py` loads the index and passes it to `station.Station`; → see `lanes/app/findings/T-0341.md`
+- from T-0351: the service now also reads `name`, `set` and `collector_number` of the index's records for the catalog; → see `lanes/app/findings/T-0351.md`
