@@ -111,7 +111,7 @@ check("beam band left at the old 90 mm pitch", band_at_90, 6.0, band_at_90 < 6.0
 
 # 4. corridor section (Y)
 check("lift or reach motor across the corridor", MOTOR_SQ, clear, MOTOR_SQ + 2 * GAP <= clear, "motor stands upright, beside the mast")
-mast_stack = RAIL + 3 + 6                                      # mast, wheel spacers, lift plate in front of it
+mast_stack = RAIL + 1.5 + 3                                    # mast, the gap the kit's wheels and spacers leave, the 3 mm lift plate (T-0318, drawn by T-0338)
 check("mast + lift plate", mast_stack, clear, mast_stack <= clear, f"leaves {clear - mast_stack:.0f} in front for the beam root and belt")
 cart_wheels = RAIL + 2 * (WHEEL_OFF + WHEEL_OD / 2)
 check("track cart on wheels across the corridor", cart_wheels, clear, cart_wheels > clear,
@@ -151,7 +151,7 @@ check("reach motor into the base at the lowest position", -(low - 60), trough, -
 # 7. reach (Y)
 travel_y = P.PITCH_Y_MM + 20
 check("head travel on the beam", travel_y, P.TRAVEL_Y_BEAM_MM, abs(travel_y - P.TRAVEL_Y_BEAM_MM) < 0.01)
-L = (depth + 18) - P.FRONT_POCKET_Y_MM                         # beam root at the lift plate (Y 212) to the front-row cup
+L = (depth + 18) - P.FRONT_POCKET_Y_MM                         # beam root at y 212 to the front-row cup, before the root was drawn; part 13 has the drawn overhang (from y 180)
 F = HEAD_KG * 9.81
 droop = {}
 for label, inertia in (("steel flat 40 x 5", 40 * 5 ** 3 / 12), ("two 8 mm steel rods", 2 * math.pi * 8 ** 4 / 64)):
@@ -581,12 +581,17 @@ k_min = next(k for k in range(10, 5000, 10) if 1.0 - beam_drop(front, BEAM_TIP_Y
 check("reach: root block stiffness that keeps 0.5 mm over the walls (N m/rad)", k_min, K_ROOT, k_min <= K_ROOT / 2, "half the assumed figure still passes")
 
 # the drive: a NEMA 11 beside the lift plate (cap side), shaft up, a 16T pulley in the band, an L-shaped belt loop
+# The bought gantry plate, 65.5 square on a seller's sheet (source and caveat: block "T-0318"). `PLATE` stays the bridge's 65.
+KP_SIDE = 65.5                  # mm the sheet's drawing; both sellers' text says 65
+KP_COL = (52.6 - 12.9) / 2      # 19.85: the two columns of wheel holes, either side of the rail
+KP_ROW = 20.0                   # mm the outer rows from the plate's middle; more rows at 10 and 0
 mot_x0 = PLATE / 2 + GAP                                         # 34.5
 mot_xc = mot_x0 + R11_SQ / 2                                     # 48.6
 mot_yc = depth + GAP + R11_SQ / 2                                # 210.1: body 2 mm behind the bins' backs
 pul_y1 = mot_yc + PULLEY_FLANGE_R                                # 216.6
 check("reach drive: motor body behind the bins (mm)", mot_yc - R11_SQ / 2 - depth, GAP, mot_yc - R11_SQ / 2 - depth >= GAP - 1e-9)
-check("reach drive: motor body clear of the lift plate (mm)", mot_x0 - PLATE / 2, GAP, mot_x0 - PLATE / 2 >= GAP - 1e-9)
+check("reach drive: motor body clear of the lift plate (mm)", mot_x0 - KP_SIDE / 2, 1.5, mot_x0 - KP_SIDE / 2 >= 1.5,
+      "0.25 less than beside a 65 mm plate; accepted, both ride the lift and never pass each other [assumed limit]")
 check("reach drive: pulley in front of the top guide rail, top level (conflict 2) (mm)", MAST_Y - RAIL / 2 - pul_y1, GAP,
       MAST_Y - RAIL / 2 - pul_y1 >= GAP, "was 6.5 mm INTO the rail with a NEMA 17 pulley at y 217.5")
 b_top = TOP - P.LID_CLEARANCE_MM - band                          # 183.1
@@ -692,49 +697,53 @@ check("T-0203 tip idler: room below b for a clip or a pin's head (mm)", idl_z0, 
 check("T-0203 idlers: the belt fills the channel between the flanges (mm of play)", (ch[1] - ch[0]) - BELT_W, 0.5, (ch[1] - ch[0]) - BELT_W <= 0.5,
       "the belt holds each idler in height in service; retaining compound holds it at assembly")
 
-# (c) The lift plate against the cart plate. The 65 mm plate, its top at b - 10 (T-0168), comes down to z -33.2 at the
+# (c) The lift plate against the cart plate. The 65.5 mm plate, its top at b - 10 (T-0168), comes down to z -33.7 at the
 # lowest pick; the cart plate envelope is z -8 to -2 from y 133 to the mast's back. The cart cannot reach the mast
 # above the carriage's lowest point: the lift plate is in front of the mast, the wheels on both its sides and the back
-# cover 2 mm behind it. So the bridge leaves the carriage's path: the cart plate ends 2 mm in front of the lift plate;
+# cover 2 mm behind it. So the bridge leaves the carriage's path: it ends 2 mm in front of the lift's foremost part there, the root block's lip;
 # a web hangs from its rear edge to the foot in the trough; the foot runs back under the carriage's lowest point and
 # holds the mast's lower end in a socket. Behind y 208 nothing of the cart is above the socket within x +-34.5.
 LIFT_PLATE_TOP = -10.0          # mm [assumed design value] the lift plate's top below b: T-0168 (Amendment 3 said at most b - 2)
-LIFT_PLATE_Y0 = MAST_Y - RAIL / 2 - 3.0 - 6.0                       # 210: the plate's front face (3 mm spacers, 6 mm plate, part 4)
-LIFT_WHEEL_Z0 = -(MOTOR_LEN + 10.0)                                 # -58: the lift wheels' envelope bottom from b (cad retriever_envelope.py)
+LIFT_PLATE_Y0 = 214.5           # mm the plate's front face and the root block's seat, on the kit's own spacers (T-0318; row "lift plate as bought" derives it; drawn by T-0338)
+LIFT_LIP_Y0 = 210.0             # mm [assumed design value] the front of what rides the lift lower than b - 30: the root block's lip and the nut arm (the plate itself until T-0338)
+LIFT_WHEEL_Z0 = LIFT_PLATE_TOP - KP_SIDE / 2 - KP_ROW - WHEEL_OD / 2   # -74.7: the lower lift wheels' lowest point, from b
 CART_PLATE_Z = (-8.0, -2.0)     # [derived: cad/parts/retriever_envelope.py CART_Z] 3 mm over the track rail's top (-11), 6 mm thick
 TRACK_WHEEL_Y1 = TRACK_Y + RAIL / 2 + WHEEL_OFF + WHEEL_OD / 2      # 196.55: the rear track wheels' back
 MAST_FOOT_Z = -trough + 3.0                                         # -64
-lift_low = b_low + LIFT_PLATE_TOP - PLATE                           # -33.2
-wheels_low = b_low + LIFT_WHEEL_Z0                                  # -16.2
-BRIDGE_WEB_Y = (TRACK_WHEEL_Y1 + GAP, LIFT_PLATE_Y0 - GAP)         # 198.55 to 208: the web, and where the cart plate ends
+lift_low = b_low + LIFT_PLATE_TOP - KP_SIDE                         # -33.7
+wheels_low = b_low + LIFT_WHEEL_Z0                                  # -32.9
+BRIDGE_WEB_Y = (TRACK_WHEEL_Y1 + GAP, LIFT_LIP_Y0 - GAP)           # 198.55 to 208: the web, and where the cart plate ends
 BRIDGE_X = (-PLATE / 2, PLATE / 2)                                  # the web as wide as the cart plate
-FOOT_TOP = lift_low - GAP                                           # -35.2: the foot's top behind the web
+FOOT_TOP = b_low + LIFT_PLATE_TOP - PLATE - GAP                     # -35.2: the foot's top behind the web, drawn for a 65 mm plate. OPEN: T-0319 lowers it to LC_FOOT_TOP, -35.7
 WINDOW_HALF = PLATE / 2 + GAP                                       # 34.5: no cart part above FOOT_TOP behind y 208 within this
 check("T-0203 cart plate as one envelope, against the lift plate at the lowest pick (mm)", lift_low - CART_PLATE_Z[1], GAP, lift_low - CART_PLATE_Z[1] < GAP,
-      f"does NOT hold: the plate reaches z {lift_low:.1f} through the cart plate's z {CART_PLATE_Z[0]:.0f} to {CART_PLATE_Z[1]:.0f} at y {LIFT_PLATE_Y0:.0f} to 216 (T-0168). Reason for the bridge below")
-check("T-0203 cart bridge: cart plate's rear edge and web in front of the lift plate (mm)", LIFT_PLATE_Y0 - BRIDGE_WEB_Y[1], GAP, LIFT_PLATE_Y0 - BRIDGE_WEB_Y[1] >= GAP - 1e-9)
+      f"does NOT hold: the plate reaches z {lift_low:.1f} through the cart plate's z {CART_PLATE_Z[0]:.0f} to {CART_PLATE_Z[1]:.0f} at y {LIFT_PLATE_Y0:.1f} on. Reason for the bridge below")
+check("T-0203 cart bridge: cart plate's rear edge and web in front of the root block's lip (mm)", LIFT_LIP_Y0 - BRIDGE_WEB_Y[1], GAP, LIFT_LIP_Y0 - BRIDGE_WEB_Y[1] >= GAP - 1e-9)
 check("T-0203 cart bridge: web behind the rear track wheels (mm)", BRIDGE_WEB_Y[0] - TRACK_WHEEL_Y1, GAP, BRIDGE_WEB_Y[0] - TRACK_WHEEL_Y1 >= GAP - 1e-9)
 check("T-0203 cart bridge: web thickness (mm)", BRIDGE_WEB_Y[1] - BRIDGE_WEB_Y[0], 6.0, BRIDGE_WEB_Y[1] - BRIDGE_WEB_Y[0] >= 6.0, "at least the cart plate's 6 mm")
-check("T-0203 cart bridge: lift plate over the foot at the lowest pick (mm)", lift_low - FOOT_TOP, GAP, lift_low - FOOT_TOP >= GAP - 1e-9)
+check("T-0203 cart bridge: lift plate over the foot at the lowest pick (mm)", lift_low - FOOT_TOP, GAP, lift_low - FOOT_TOP < GAP,
+      "does NOT hold, OPEN: the bought plate is 0.5 taller than the 65 mm the foot was drawn for. T-0319 lowers the foot to z -35.7 (row \"plate over the foot at z -35.7\") and turns this row round")
 check("T-0203 cart bridge: lift wheels over the foot at the lowest pick (mm)", wheels_low - FOOT_TOP, GAP, wheels_low - FOOT_TOP >= GAP)
 check("T-0203 cart bridge: the mast's lower end held in the foot (mm)", FOOT_TOP - MAST_FOOT_Z, RAIL, FOOT_TOP - MAST_FOOT_Z >= RAIL,
       f"z {MAST_FOOT_Z:.0f} to {FOOT_TOP:.1f}; at least one section's width [assumed rule], plus the M5 into the column's end bore")
-check("T-0203 cart bridge: root block over the cart plate at the lowest pick (mm)", b_low - 30.0 - CART_PLATE_Z[1], GAP, b_low - 30.0 - CART_PLATE_Z[1] >= GAP,
-      "the root block (underside b - 30, cad beam_root.py ROOT_Z0) is the lowest thing in front of y 210")
+check("T-0203 cart bridge: root block's body over the cart plate at the lowest pick (mm)", b_low - 30.0 - CART_PLATE_Z[1], GAP, b_low - 30.0 - CART_PLATE_Z[1] >= GAP,
+      "its underside is b - 30 (cad beam_root.py ROOT_Z0), the lowest thing in front of y 210; the lip behind y 210 goes down past the web")
 check("T-0203 cart bridge: reach motor beside the cart plate and web (mm, x)", mot_x0 - BRIDGE_X[1], GAP, mot_x0 - BRIDGE_X[1] >= GAP - 1e-9,
       f"it comes down to z {mot_bottom:.1f}, beside them; the track motor's mount passes under it (ADR-0027: z -46 to -42)")
 check("T-0203 cart bridge: the window's edge on the tower side is the lift motor's side (mm, x)", -WINDOW_HALF - (-half + MOTOR_SQ), 0.0,
       abs(-WINDOW_HALF - (-half + MOTOR_SQ)) < 0.05, "cart parts both; nothing of the cart is added between them")
 
 # (d) Where the reach motor's mount sits. The NEMA 11's face holes are on top, round the pilot, under the pulley's hub. A
-# 4 mm plate lies on the face; it reaches toward the mast in front of the lift plate (which stands to b - 10 at x <= 32.5)
+# 4 mm plate lies on the face; it reaches toward the mast in front of the lift plate (which stands to b - 10 at x <= 32.75)
 # and laps onto an extension of the root block (x 28 to 32.5), so the belt's pull closes through one printed assembly:
 # pulley, motor, mount, root block, corner idlers. Screws countersunk: the top level leaves no room for heads.
 MOUNT_T = 4.5                   # mm [assumed design value] printed PETG plate (4.0 in T-0203; 4.5 by T-0246 for the pilot recess)
 MOUNT_X1, MOUNT_Y1 = 64.2, 225.7   # mm [assumed design value] the plate's far side and back edge (T-0246: 1.5 mm past the motor's
                                 # flange, so the back pair's countersunk heads keep an edge)
-MOUNT_LAP = (28.0, 32.5, 196.0, LIFT_PLATE_Y0 - 0.5)   # mm [assumed design value] x0, x1, y0, y1 of the lap on the root block's extension
+MOUNT_LAP = (28.0, 32.5, 196.0, LIFT_LIP_Y0 - 0.5)   # mm [assumed design value] x0, x1, y0, y1 of the lap on the root block's extension
                                 # (x 28 is the drawn block's side, beam_root.py ROOT_X; y 196 its front)
+MOUNT_NOTCH = (33.75, LIFT_PLATE_Y0 - 1.0, LIFT_PLATE_Y0 + 3.0 + 1.0)   # mm [assumed design value] x, y0, y1 of a notch in the plate's inner edge (x 32.5): the
+                                # bought lift plate's corner stands to x 32.75 and b - 10, between the mount's b - 12 and b - 7.5 (T-0338); 1.0 mm all round
 R11_HOLE = 23.0                 # mm [assumed: cad/bought/nema11.py] M2.5 face holes on a 23 mm square
 R11_PILOT_D = 22.0              # mm [assumed: cad/bought/nema11.py] pilot boss on the face
 HEAD_M25_SHCS = 2.5             # mm ISO 4762 M2.5 socket head height [verified: https://accu-components.com/us/metric-cap-head-screws/3804-SSCF-M2-5-6-A2, 2026-12-13] "2.5 mm"
@@ -747,12 +756,16 @@ check("T-0203 reach motor mount: a socket-head M2.5 on it, under the ledge (mm)"
 check("T-0203 reach motor mount: under the pulley's hub (mm)", HUB_BOTTOM - mount_top, GAP, HUB_BOTTOM - mount_top >= GAP - 1e-9)
 check("T-0203 reach motor mount: the lap in front of the lift plate's face (mm, y)", LIFT_PLATE_Y0 - MOUNT_LAP[3], 0.0, LIFT_PLATE_Y0 - MOUNT_LAP[3] > 0.0,
       f"the plate stands to b{LIFT_PLATE_TOP:+.0f} and the mount is b{R11_FACE:+.0f} to b{mount_top:+.1f}: they share height, so the flange stays in front of it")
+check("T-0338 reach motor mount: its inner edge at the lift plate's corner, without a notch (mm, x)", MOUNT_LAP[1] - KP_SIDE / 2, 0.0, MOUNT_LAP[1] - KP_SIDE / 2 < 0.0,
+      "does NOT fit: the bought plate is 0.25 a side wider than the 65 mm the mount was drawn beside. Reason for the notch")
+check("T-0338 reach motor mount: notch clear of the lift plate's corner (mm)", min(MOUNT_NOTCH[0] - KP_SIDE / 2, LIFT_PLATE_Y0 - MOUNT_NOTCH[1]), 0.5,
+      min(MOUNT_NOTCH[0] - KP_SIDE / 2, LIFT_PLATE_Y0 - MOUNT_NOTCH[1]) >= 0.5, "both ride the lift; the root block sets them together [assumed limit]")
 check("T-0203 reach motor mount: the mount's flange (T-0246; was the root block's extension) beside the motor (mm, x)", mot_x0 - MOUNT_LAP[1], GAP, mot_x0 - MOUNT_LAP[1] >= GAP - 1e-9)
 check("T-0203 reach motor mount: lap clear of the outer corner idler's pin (mm, x)", MOUNT_LAP[0] - (C_OUT[0] + IDL_BORE / 2), 0.5,
       MOUNT_LAP[0] - (C_OUT[0] + IDL_BORE / 2) >= 0.5, "the corner pins end at b - 8, inside the root block")
-mount_mpa = 2 * BELT_TENSION_N * ((1.0 + BELT_W / 2) - (R11_FACE + MOUNT_T / 2)) / ((MOUNT_Y1 - 196.0) * MOUNT_T ** 2 / 6)   # T-0246: the plate's width there
+mount_mpa = 2 * BELT_TENSION_N * ((1.0 + BELT_W / 2) - (R11_FACE + MOUNT_T / 2)) / ((MOUNT_Y1 - 196.0 - (MOUNT_NOTCH[2] - MOUNT_NOTCH[1])) * MOUNT_T ** 2 / 6)   # T-0246: the plate's width there, less T-0338's notch
 check("T-0203 reach motor mount: bending where it leaves the lap, both strands' pull (MPa)", mount_mpa, 10.0, mount_mpa <= 10.0,
-      f"{2 * BELT_TENSION_N:.0f} N at b + 4, {1.0 + BELT_W / 2 - (R11_FACE + MOUNT_T / 2):.2f} mm over the plate's middle, across its {MOUNT_Y1 - 196.0:.1f} mm; "
+      f"{2 * BELT_TENSION_N:.0f} N at b + 4, {1.0 + BELT_W / 2 - (R11_FACE + MOUNT_T / 2):.2f} mm over the plate's middle, across its {MOUNT_Y1 - 196.0:.1f} mm less the {MOUNT_NOTCH[2] - MOUNT_NOTCH[1]:.0f} mm notch; "
       f"PLA or PETG, sustained [assumed limit]. Across the pilot recess and through the joint: block T-0246")
 mount_holes = [(round(mot_xc + sx * R11_HOLE / 2, 2), round(mot_yc + sy * R11_HOLE / 2, 2)) for sx in (-1, 1) for sy in (-1, 1)]
 check("T-0203 reach motor mount: a face hole's edge distance to the plate's edge (mm)", R11_SQ / 2 - R11_HOLE / 2 - 2.7 / 2, 1.0,
@@ -1737,8 +1750,8 @@ FL_SCREW_Y = (199.5, 206.0)     # mm [assumed design value] the flange screws, y
 FL_SCREW_Z = -25.5              # mm from b [assumed design value]
 FL_SCREW_L = 10.0               # mm M2.5 x 10 ISO 7046, overall (head included): tip at x 22.5
 NUT_POCKET_X = (22.8, 25.0)     # mm [assumed design value] the nut's slot: 3.0 mm of block between it and the face at x 28
-PLATE_BOLT = (20.0, -20.0)      # mm (x, z from b) [assumed design value: cad/parts/beam_root.py PLATE_BOLTS] the nearer plate bolt, along y
-PLATE_BOLT_CB = (6.2, 3.5)      # mm [assumed design value: cad/parts/beam_root.py BOLT_CBORE] its counterbore, from y 196
+PLATE_BOLT = (10.0, -15.5)      # mm (x, z from b) [assumed design value] the nearer of the two M3 into the lift plate, along y (T-0318; drawn by T-0338)
+PLATE_BOLT_CB = (6.2, 5.5)      # mm [assumed design value] its counterbore, from y 196: T-0318 sank it 2 mm deeper for an M3 x 16
 PILOT_REC = (22.4, 2.0)         # mm [assumed design value] blind recess in the plate's underside for the pilot (22 x 1.5 [assumed: cad/bought/nema11.py])
 SHAFT_HOLE = 8.0                # mm [assumed design value] through hole for the shaft, under the pulley's hub
 belt_n = 2 * BELT_TENSION_N
@@ -1774,7 +1787,7 @@ def recess_mpa(t=MOUNT_T, rec=PILOT_REC, shaft_d=SHAFT_HOLE):
         x = MOUNT_LAP[1] + i * (pivot_x - MOUNT_LAP[1]) / 600
         m = belt_n * (belt_z - zmid) if x < near_x else t_screw * (pivot_x - x)
         chord = lambda r, d: 2 * math.sqrt(r * r - d * d) if d < r else 0.0  # noqa: E731
-        w = MOUNT_Y1 - 196.0
+        w = MOUNT_Y1 - 196.0 - (MOUNT_NOTCH[2] - MOUNT_NOTCH[1] if x < MOUNT_NOTCH[0] else 0.0)
         for hx in (mount_holes[0][0], mount_holes[2][0]):
             w -= 2 * chord(M25_CLEAR / 2, abs(x - hx))
         d = abs(x - mot_xc)
@@ -1865,7 +1878,7 @@ lm_edge = MOTOR_SQ / 2 - LM_HOLE / 2 - M3_SHCS_DK / 2
 check("T-0246 lift motor shelf: an M3 head inside the shelf's edge (mm)", lm_edge, 1.0, lm_edge >= 1.0)
 web_low = b_low - 30.0 - WEB_TOP
 check("T-0246 web and rib top under the root block at the lowest pick (mm)", web_low, GAP, web_low >= GAP - 1e-9)
-check("T-0246 rib in front of the lift nut arm (mm, y)", LIFT_PLATE_Y0 - RIB_Y[1], GAP, LIFT_PLATE_Y0 - RIB_Y[1] >= GAP)
+check("T-0246 rib in front of the lift nut arm (mm, y)", LIFT_LIP_Y0 - RIB_Y[1], GAP, LIFT_LIP_Y0 - RIB_Y[1] >= GAP)
 check("T-0246 lift motor beside the foot (mm, x)", BRIDGE_X[0] - (LM_AXIS[0] + MOTOR_SQ / 2), GAP, BRIDGE_X[0] - (LM_AXIS[0] + MOTOR_SQ / 2) >= GAP - 0.05)
 
 # (e) How the printed bridge holds the bought cart plate, which ends at y 197.5 (a 65 mm plate on the track rail's
@@ -1978,20 +1991,33 @@ def covered(steps):
 
 
 # the reach, z from b
-R_BLOCK = {"root block": (-20.0, MOUNT_LAP[0], 196.0, 210.0, FLANGE_Z0, -1.0)}
+LC_LIP = (-27.0, 28.0, LIFT_LIP_Y0, -37.5)   # mm [assumed design value] x0, x1, front y, underside from b: the block's lip down the plate's face (T-0318)
+LC_M4 = (KP_COL, LIFT_PLATE_TOP - KP_SIDE / 2 + 10.0)   # (19.85, b - 32.75): 2 x M4 in the plate's own 5.1 mm holes, one each side
+M4_DK, M4_K, M4_L, M4_CLEAR = 7.6, 2.2, 10.0, 4.5   # mm M4 x 10 ISO 7380 [verified: https://www.zoro.com/zoro-select-m4-070-button-socket-head-cap-screw-10-mm-l-100-pk-m071510400010/i/G2651367, 2026-12-22] "7.6", "2.2"; clearance hole [assumed]
+LC_M4_BORE = 8.0                # mm [assumed design value] the M4 heads' bore in the lip. It runs on forward to y 196 as a groove in the underside of the
+                                # block's body: the head stands 1.05 mm higher than that underside, so without the groove it cannot be brought in (T-0338)
+_groove_top = LC_M4[1] + LC_M4_BORE / 2                             # b - 28.75
+R_BLOCK = {"root block": (-20.0, MOUNT_LAP[0], 196.0, LIFT_PLATE_Y0, _groove_top, -1.0),
+           "root block, under the grooves": (-LC_M4[0] + LC_M4_BORE / 2, LC_M4[0] - LC_M4_BORE / 2, 196.0, LIFT_LIP_Y0, FLANGE_Z0, _groove_top),
+           "root block, cap side of the groove": (LC_M4[0] + LC_M4_BORE / 2, MOUNT_LAP[0], 196.0, LIFT_LIP_Y0, FLANGE_Z0, _groove_top),
+           "root block, lip": (LC_LIP[0], LC_LIP[1], LC_LIP[2] + M4_K, LIFT_PLATE_Y0, LC_LIP[3], LIFT_PLATE_TOP)}
 R_MOUNT = {"mount flange": (MOUNT_LAP[0], MOUNT_LAP[1], MOUNT_LAP[2], MOUNT_LAP[3], FLANGE_Z0, mount_top),
            "mount plate": (MOUNT_LAP[1], MOUNT_X1, 196.0, MOUNT_Y1, R11_FACE, mount_top)}
 R_MOTOR = {"reach motor": (mot_x0, mot_x0 + R11_SQ, mot_yc - R11_SQ / 2, mot_yc + R11_SQ / 2, R11_FACE - R11_LEN, R11_FACE)}
 R_PULLEY = {"pulley": (mot_xc - PULLEY_FLANGE_R, mot_xc + PULLEY_FLANGE_R, mot_yc - PULLEY_FLANGE_R, mot_yc + PULLEY_FLANGE_R, HUB_BOTTOM, 8.0)}
 S_FLANGE = [(f"flange screw y {y}", (MOUNT_LAP[1], y, FL_SCREW_Z), "+x", M25_CSK_DK) for y in FL_SCREW_Y]
 S_FACE = [(f"face screw {h}", (h[0], h[1], mount_top), "+z", M25_SHCS_DK if h in m_front else M25_CSK_DK) for h in mount_holes]
-S_PLATE = [(f"plate bolt x {x}", (x, 196.0, -20.0), "-y", M3_SHCS_DK) for x in (-12.0, PLATE_BOLT[0])]
+S_PLATE = [(f"plate M3 x {x}", (x, 196.0, PLATE_BOLT[1]), "-y", M3_SHCS_DK) for x in (-PLATE_BOLT[0], PLATE_BOLT[0])]
+S_PLATE += [(f"plate M4 x {x}", (x, LC_LIP[2] + M4_K, LC_M4[1]), "-y", M4_DK) for x in (-LC_M4[0], LC_M4[0])]
 ORDER_REACH = [{"parts": R_BLOCK, "screws": S_PLATE}, {"parts": R_MOUNT, "screws": S_FLANGE}, {"parts": R_MOTOR, "screws": S_FACE}, {"parts": R_PULLEY}]
 bad = covered(ORDER_REACH)
 check("T-0286 assembly, reach: screws an earlier part covers (nuts, flange, then the motor, then the pulley)", len(bad), 0, not bad, "; ".join(f"{a} by {b}" for a, b in bad))
 bad = covered([{"parts": R_BLOCK, "screws": S_PLATE}, {"parts": {**R_MOUNT, **R_MOTOR}, "screws": S_FACE + S_FLANGE}])
 check("T-0286 assembly, reach as T-0246 told it (motor on the mount, then the flange): screws covered", len(bad), 0, len(bad) > 0,
       "cannot be done: " + "; ".join(f"{a} by {b}" for a, b in bad) + f", {mot_x0 - MOUNT_LAP[1]:.1f} mm in front of their heads")
+bad = covered([{"parts": {"root block": (-20.0, MOUNT_LAP[0], 196.0, LIFT_LIP_Y0, FLANGE_Z0, -1.0)}, "screws": S_PLATE[2:]}])
+check("T-0338 assembly, reach: the lip's M4s under a body with a flat underside: screws covered", len(bad), 0, len(bad) == 2,
+      f"cannot be done: a {M4_DK} mm head's top is b{LC_M4[1] + M4_DK / 2:+.2f}, the underside b{FLANGE_Z0:+.0f}. T-0318 checked the key's way, not the head's. Reason for the grooves")
 
 # (b) The nut slots' front wall, and the slots where beam_root.py really cuts them
 FL_SLOT_W = M25_NUT_AF + 0.2
@@ -2065,8 +2091,8 @@ for label, value, least, note in (
         ("a held card going down at the rear row, ledge (y)", LEDGE_Y0 - card_back, GAP, "the card passes z +8 only there; at travel height it is over 40"),
         ("root block at the lowest pick, web and rib (z)", web_low, GAP, "and the mount's flange, level with it"),
         ("reach motor at the lowest pick, web (x)", mot_x0 - BRIDGE_X[1], GAP, ""),
-        ("lift plate, web (y)", LIFT_PLATE_Y0 - BRIDGE_WEB_Y[1], GAP, ""),
-        ("lift nut arm, rib (y)", LIFT_PLATE_Y0 - RIB_Y[1], GAP, ""),
+        ("root block's lip, web (y)", LIFT_LIP_Y0 - BRIDGE_WEB_Y[1], GAP, ""),
+        ("lift nut arm, rib (y)", LIFT_LIP_Y0 - RIB_Y[1], GAP, ""),
         ("coupler, rib (y)", LM_AXIS[1] - 10.0 - RIB_Y[1], GAP, "")):
     check(f"T-0286 passes the web or rib: {label} (mm)", value, least, value >= least - 1e-6 and value > 0.0, note)
 
@@ -2089,9 +2115,8 @@ BR_NUT_TOP = -12.0              # mm [assumed design value] the tongue's nuts, 2
 nut_past = BR_NUT_TOP - 2.4 - (KIT_PLATE_Z[1] - 12.0)
 check("T-0286 bridge screws, M3 x 12 through the 3 mm plate: past the nut (mm)", nut_past, 0.5, nut_past >= 0.5 and KIT_PLATE_Z[1] - 12.0 > BR_TONGUE[2], f"nut's top at z {BR_NUT_TOP}")
 lift_front = MAST_Y - RAIL / 2 - (WHEEL_HALF_STACK + KIT_SPACER - RAIL / 2) - PLATE_READ_T   # 214.5: the lift carriage is the same kit
-LC_SEAT_Y = 214.5               # mm [assumed design value] T-0318: the root block's seat, moved back 4.5 to meet the plate on the kit's own spacers
-check("T-0318 lift plate as bought: its front face against the root block's seat (mm, y)", abs(lift_front - LC_SEAT_Y), 0.05, abs(lift_front - LC_SEAT_Y) <= 0.05,
-      f"plate y {lift_front:.1f} to {lift_front + PLATE_READ_T:.1f} on the kit's 6 mm spacers, none added; the seat moves back from y {LIFT_PLATE_Y0:.0f} (block T-0318; cad draws it in T-0319)")
+check("T-0318 lift plate as bought: its front face against the root block's seat (mm, y)", abs(lift_front - LIFT_PLATE_Y0), 0.05, abs(lift_front - LIFT_PLATE_Y0) <= 0.05,
+      f"plate y {lift_front:.1f} to {lift_front + PLATE_READ_T:.1f} on the kit's 6 mm spacers, none added; the seat moved back from y 210 (block T-0318; drawn by T-0338)")
 AXLE_HOLE = 7.2                 # mm [assumed] the plate's larger wheel hole, for an eccentric spacer's boss
 net_z = (PLATE - 2 * AXLE_HOLE) * PLATE_READ_T ** 2 / 6             # across the rear wheels' line, y 184.6
 plate_mpa = ledge_n * grip_arm / net_z
@@ -2275,7 +2300,7 @@ check("T-0290 nut screws: print between a screw's hole and the barrel's (mm)", (
 check("T-0290 nut screws: a head beside the barrel (mm)", (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2, 0.0, (NUT_PCD - M3_SHCS_DK - NUT_BODY_D) / 2 >= 0.0, "neither moves; they need only not overlap")
 nut_x = head_pull_n(M3_SHCS_DK, M3_CLEAR) / (stall_n / 4)
 check("T-0290 nut screws at a lift stall with the head held down: heads' seats over their share (x)", nut_x, 3.0, nut_x >= 3.0, f"{stall_n:.0f} N on four; held up, the flange presses on the arm instead")
-arm_l, arm_w = LM_AXIS[0] - BRIDGE_X[0], LM_AXIS[1] + NUT_FL_D / 2 - LIFT_PLATE_Y0        # to the lift plate's edge; 18.5 wide in y
+arm_l, arm_w = LM_AXIS[0] + KP_SIDE / 2, LM_AXIS[1] + NUT_FL_D / 2 - LIFT_LIP_Y0        # to the lift plate's edge; 18.5 wide in y
 arm_mpa = stall_n * abs(arm_l) / (arm_w * (ARM_Z[1] - ARM_Z[0]) ** 2 / 6)
 check("T-0290 nut arm, 12 mm: bending at its root at a lift stall (MPa)", arm_mpa, PRINT_MPA, arm_mpa <= PRINT_MPA, "why the arm is not thinned to make room")
 
@@ -2497,14 +2522,12 @@ for name, value, limit, verdict, note in rows[_rows_0297:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 # ---- T-0318: the lift carriage on the bought plate (ADR-0016 Amendment 3, C7 item 8) ---------------------------------
-# Until cad draws it (T-0319) LIFT_PLATE_Y0, PLATE and WHEEL_X above are the drawing's; the LC_ and KP_ names here are what it moves to.
-# The plate's outline and holes: page 2 of a seller's sheet for this pattern (65.5 square, 3 mm, 6061-T5), an image, read by eye.
+# The lift side is drawn from these names (T-0338: cad/parts/beam_root.py, retriever_envelope.py). PLATE, WHEEL_X and FOOT_TOP above are still the cart
+# bridge's drawing; T-0319 moves that to the KP_, GR_ and LC_FOOT_TOP figures.
+# The plate's outline and holes (KP_; its side and wheel holes stand with part 13's drive): page 2 of a seller's sheet for this pattern (65.5 square, 3 mm, 6061-T5), an image, read by eye.
 # [verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22]. That S-024's plate has
 # the same holes is [assumed]: OpenBuilds' own page gives none. B-002 step 45 measures it.
 _rows_0318 = len(rows)
-KP_SIDE = 65.5                  # mm the sheet's drawing; both sellers' text says 65
-KP_COL = (52.6 - 12.9) / 2      # 19.85: the two columns of wheel holes, either side of the rail
-KP_ROW = 20.0                   # mm the outer rows from the plate's middle; more rows at 10 and 0
 KP_HOLE, KP_ECC = 5.1, 7.2      # mm; 7.2 in the outer and middle rows of one column (eccentrics), 5.1 everywhere else
 KP_SLOT = (12.95, 5.0)          # mm half-length [derived: scaled off the sheet's drawing] and width of the slot across the rail in each outer row
 KP_SMALL = ((-24.9, -15.4), (-4.75, 4.75), (15.4, 24.9))            # mm across: the 3 mm slots 27.7 from the middle [derived from the sheet]
@@ -2513,12 +2536,10 @@ LC_MID = LC_TOP - KP_SIDE / 2                                       # b - 42.75
 LC_AXLE = (LC_MID + KP_ROW, LC_MID - KP_ROW)                        # b - 22.75 and b - 62.75
 LC_BACK = lift_front + PLATE_READ_T                                 # 217.5
 LC_SADDLE_Y1 = 217.0            # mm [assumed design value] the hook over the plate's top edge ends here, 0.5 short of the plate's back
-LC_LIP = (-27.0, 28.0, 210.0, -37.5)   # mm [assumed design value] x0, x1, front y, underside from b: the block's lip down the plate's face
-LC_M4 = (KP_COL, LC_MID + 10.0) # (19.85, b - 32.75): 2 x M4 in the plate's own 5.1 mm holes, one each side
-LC_M3 = (10.0, -15.5)           # mm [assumed design value] 2 x M3 x 16 (F-004) into holes tapped in the plate, one each side
-LC_M3_CB = 5.5                  # mm [assumed design value] their counterbores' depth from y 196 (3.5 as drawn)
+LC_M3 = PLATE_BOLT              # (10.0, b - 15.5): 2 x M3 x 16 (F-004) into holes tapped in the plate, one each side
+LC_M3_CB = PLATE_BOLT_CB[1]     # 5.5: their counterbores' depth from y 196
+LC_KEY = 4.0                    # mm [assumed design value] the way in for a 3 mm key (3.5 over its corners) to the tower-side upper axle, along y down the block's side
 LC_HEAD = (11.0, 2.0)           # mm [assumed design value] pocket in the seat for a wheel axle's low head: diameter, depth
-M4_DK, M4_K, M4_L, M4_CLEAR = 7.6, 2.2, 10.0, 4.5   # mm M4 x 10 ISO 7380 [verified: https://www.zoro.com/zoro-select-m4-070-button-socket-head-cap-screw-10-mm-l-100-pk-m071510400010/i/G2651367, 2026-12-22] "7.6", "2.2"; clearance hole [assumed]
 M4_AF, M4_M = 7.0, 3.2          # mm M4 nut: across flats, height [verified: https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595, 2026-12-22] "7 mm", "3.2 mm"
 SPACER_R = 10.0 / math.sqrt(3)  # 5.77 mm a kit eccentric's hex, 10 across flats [assumed], at its corners
 wheel_y0 = MAST_Y - 10.23 / 2                                       # 223.9: the wheels' front faces, 10.23 thick [verified: us.openbuilds.com/solid-v-wheel, T-0077]
@@ -2528,7 +2549,7 @@ for label, value, least, note in (
         ("plate to the column (y)", MAST_Y - RAIL / 2 - LC_BACK, 1.0, "wheels on that column guide it; 1.0 [assumed], as the cart plate over its rail"),
         ("block's hook to the column, the mast cap and the top rail (y)", MAST_Y - RAIL / 2 - LC_SADDLE_Y1, GAP, ""),
         ("web to the block's lip (y)", LC_LIP[2] - BRIDGE_WEB_Y[1], GAP, ""),
-        ("web to the plate (y)", lift_front - BRIDGE_WEB_Y[1], GAP, "was 2.0"),
+        ("web to the plate (y)", lift_front - BRIDGE_WEB_Y[1], GAP, ""),
         ("web to the lower axle heads (y)", lift_front - LOW_HEAD_K - BRIDGE_WEB_Y[1], GAP, ""),
         ("rib to the nut arm, whose front stays at y 210 (y)", LC_LIP[2] - RIB_Y[1], GAP, "the arm laps the plate's front face over y 210 to 214.5"),
         ("shelf to the plate's edge (x)", WINDOW_HALF - KP_SIDE / 2, 1.5, "0.25 less than for a 65 mm plate; accepted, both hang on the one bridge [assumed limit]"),
@@ -2536,17 +2557,13 @@ for label, value, least, note in (
     check(f"T-0318 {label} (mm)", value, least, value >= least - 1e-9, note)
 lc_low = b_low + LC_TOP - KP_SIDE                                   # -33.7
 LC_FOOT_TOP = -35.7             # mm [assumed design value] the bridge's foot, 0.5 lower than drawn, for the 65.5 mm plate
-check("T-0318 plate over the foot as drawn, at the lowest pick (mm)", lc_low - FOOT_TOP, GAP, lc_low - FOOT_TOP < GAP, "does NOT hold: reason the foot's top goes to z -35.7")
 check("T-0318 plate over the foot at z -35.7 (mm)", lc_low - LC_FOOT_TOP, GAP, lc_low - LC_FOOT_TOP >= GAP - 1e-9)
 check("T-0318 mast still held in that foot (mm)", LC_FOOT_TOP - MAST_FOOT_Z, RAIL, LC_FOOT_TOP - MAST_FOOT_Z >= RAIL)
 check("T-0318 mast's upper M5, its 10 mm washer under the foot's top (mm)", LC_FOOT_TOP - (max(M5_MAST_Z) + M5_WASHER / 2), 1.0, LC_FOOT_TOP - (max(M5_MAST_Z) + M5_WASHER / 2) >= 1.0)
 check("T-0318 lower lift wheels over that foot at the lowest pick (mm)", b_low + LC_AXLE[1] - WHEEL_OD / 2 - LC_FOOT_TOP, GAP, b_low + LC_AXLE[1] - WHEEL_OD / 2 - LC_FOOT_TOP >= GAP)
 check("T-0318 upper lift wheels' axles under the column's top, lift homed (mm)", mast_top - (b_high + LC_AXLE[0]), 5.0, mast_top - (b_high + LC_AXLE[0]) >= 5.0)
 
-# (b) The wheel holes against the block as drawn, and the new fixings
-old_bolt = math.hypot(PLATE_BOLT[0] - KP_COL, PLATE_BOLT[1] - LC_AXLE[0])
-check("T-0318 plate bolt as drawn (x 20, b - 20) to the wheel's hole behind it (mm of plate)", old_bolt - KP_HOLE / 2 - 1.5, 1.5, old_bolt - KP_HOLE / 2 - 1.5 < 1.5,
-      "does NOT fit: it lands on the axle's hole. Reason for new fixings")
+# (b) The fixings
 check("T-0318 M3's thread in the plate to the nearest slot (mm)", min(LC_M3[0] - KP_SMALL[1][1], KP_SMALL[2][0] - LC_M3[0], LC_M3[1] - (LC_AXLE[0] + KP_SLOT[1] / 2)) - 1.5, 1.5,
       min(LC_M3[0] - KP_SMALL[1][1], KP_SMALL[2][0] - LC_M3[0], LC_M3[1] - (LC_AXLE[0] + KP_SLOT[1] / 2)) - 1.5 >= 1.5, "drilled 2.5 and tapped; every other hole used is the plate's own")
 m3_tip = 196.0 + LC_M3_CB + 16.0
@@ -2562,7 +2579,10 @@ check("T-0318 M4 nut beside the column (mm, x)", LC_M4[0] - M4_AF / math.sqrt(3)
 check("T-0318 key to the M4, straight in under the block's body (mm, z)", FLANGE_Z0 - (LC_M4[1] + 1.5), 0.5, FLANGE_Z0 - (LC_M4[1] + 1.5) >= 0.5, "3 mm key")
 check("T-0318 axle heads in the seat's pockets (mm of depth over the head)", LC_HEAD[1] - LOW_HEAD_K, 0.3, LC_HEAD[1] - LOW_HEAD_K >= 0.3)
 check("T-0318 pockets' wall to the lip's nearer side (mm)", min(-LC_LIP[0], LC_LIP[1]) - KP_COL - LC_HEAD[0] / 2, EDGE_HEAD, min(-LC_LIP[0], LC_LIP[1]) - KP_COL - LC_HEAD[0] / 2 >= EDGE_HEAD)
-check("T-0318 lip's edge under the M4's head (mm, z)", LC_M4[1] - M4_DK / 2 - LC_LIP[3], 0.9, LC_M4[1] - M4_DK / 2 - LC_LIP[3] >= 0.9, "two print lines")
+check("T-0318 lip's edge under the M4 head's bore (mm, z)", LC_M4[1] - LC_M4_BORE / 2 - LC_LIP[3], 0.6, LC_M4[1] - LC_M4_BORE / 2 - LC_LIP[3] >= 0.6, "three 0.2 mm layers, as the block stands to print; it carries nothing")
+check("T-0338 M4 head in its bore and groove (mm a side)", (LC_M4_BORE - M4_DK) / 2, 0.2, (LC_M4_BORE - M4_DK) / 2 >= 0.2 - 1e-9)
+web_pb = math.hypot(LC_AXLE[0] - LC_HEAD[0] / 2 - (LC_M4[1] + LC_M4_BORE / 2), lift_front - LC_HEAD[1] - (LC_LIP[2] + M4_K))
+check("T-0338 print between an M4's bore and the axle head's pocket over it, corner to corner (mm)", web_pb, LINE_W, web_pb >= LINE_W, "0.5 up and 0.3 back; nothing pulls there")
 
 # (c) Loads. In service the head and beam hang (the block's top wants to leave the plate); a stall pushes the cup up (its foot does).
 # THE stall for every bought plate and what bolts to it, lift side and cart side alike (T-0336): the motor at the current Klipper
@@ -2601,8 +2621,8 @@ check("T-0318 lift plate: bending in service, a touch and the hanging weight add
 m4_n = stall_m / (LC_TOP - LC_M4[1]) / 2
 m4_seat = m4_n / (math.pi / 4 * (M4_DK ** 2 - M4_CLEAR ** 2))
 check("T-0318 M4s at that stall: head's seat in print (MPa)", m4_seat, PRINT_MPA, m4_seat <= PRINT_MPA, f"{m4_n:.0f} N each, pivot on the plate's top edge")
-lip_mpa = 2 * m4_n * (FLANGE_Z0 - LC_M4[1]) / ((LC_LIP[1] - LC_LIP[0] - 2 * M4_DK) * (lift_front - LC_LIP[2]) ** 2 / 6)
-check("T-0318 lip's bending under the block's body at that stall (MPa)", lip_mpa, PRINT_MPA, lip_mpa <= PRINT_MPA, "the heads' pockets taken out")
+lip_mpa = 2 * m4_n * (FLANGE_Z0 - LC_M4[1]) / ((LC_LIP[1] - LC_LIP[0] - 2 * LC_M4_BORE) * (lift_front - LC_LIP[2]) ** 2 / 6)
+check("T-0318 lip's bending under the block's body at that stall (MPa)", lip_mpa, PRINT_MPA, lip_mpa <= PRINT_MPA, "the heads' bores taken out")
 m3_n = m_hang / (LC_M3[1] - LC_LIP[3]) / 2
 m3_seat = m3_n / (math.pi / 4 * (M3_SHCS_DK ** 2 - M3_CLEAR ** 2))
 check("T-0318 M3s with the head and beam hanging: head's seat in print (MPa)", m3_seat, PRINT_MPA / 3, m3_seat <= PRINT_MPA / 3, f"{m3_n:.1f} N each, pivot on the lip's foot")
