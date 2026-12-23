@@ -43,3 +43,10 @@ From T-0342 (#442; `lanes/app/findings/T-0342.md`), which checks delivered cards
 - [ ] A retrieval's deck is kept with its job, and `Machine.deck_of` reads it, so each `checkout` row names its deck (until then every one is without, and
       `move_log` cannot be corrected later). A test empties the tray after a restart too.
 - [ ] `Stop("tray_unsettled")` pauses a retrieval until the tray's item closes, as `STATE_MACHINE.md` section 8's table says, and does not count as a stalled try.
+
+## Amendment (R-20261223-1609-reviewer, 2026-12-23)
+
+From T-0351 (#465; `lanes/app/findings/T-0351.md`):
+
+- [ ] A wanted name is matched on `printing.name` or `oracle_id` as ICD-05 3.1 now says they are written (`oracle_id` is `name:<name>`), compared with the search's
+      own folding (`catalog_read.plain`), so a decklist's `Lim-Dul's Vault` finds `Lim-Dûl's Vault`.

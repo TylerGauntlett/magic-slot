@@ -3,7 +3,7 @@ id: T-0351
 title: Answer ICD-04's read-only catalog routes, so the app shell has cards, decks, review and pockets to show
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0341]
