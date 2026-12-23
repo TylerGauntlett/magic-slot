@@ -909,19 +909,19 @@
   {
    "id": "lift-nut",
    "bom_id": "S-021",
-   "name": "Anti-backlash nut, brass, T8",
+   "name": "Plain flange nut, brass, T8 x 8",
    "lane": "mech",
    "category": "motion",
    "shape": "cyl",
    "size_mm": [
     22,
     22,
-    25
+    15
    ],
-   "size_tag": "[assumed] 22 mm flange, 25 mm long: drawn from the model cad/bought/t8_nut.py (ADR-0026); the seller's drawing could not be read (T-0151), its weight and material are read from that page",
+   "size_tag": "[assumed] that Pololu 2688, the nut to buy, has the common outline: its drawing could not be read (T-0290). The outline: 22 mm flange [verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22], 15 mm overall [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22]; drawn from the model cad/bought/t8_nut.py (ADR-0026)",
    "position_mm": null,
    "rotation_deg": [
-    0,
+    180,
     0,
     0
    ],
@@ -929,9 +929,9 @@
     "lift-screw",
     "lift-plate"
    ],
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0068",
-   "note": "On the screw's axis, flange on cad's 12 mm nut arm and the body above it, clear of the coupler at the bottom of travel.",
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "B-002 (the nut calipered)",
+   "note": "ADR-0016 Amendment 3 C8: the flange on the top of cad's 12 mm nut arm, 10 mm of barrel down inside it, 1.5 mm above. The arm is still drawn as its envelope, without the 10.6 mm hole the barrel goes in.",
    "outside": false,
    "cad": {
     "ref": "envelope:lift nut arm",
@@ -943,10 +943,10 @@
     "offset_mm": [
      11,
      7.5,
-     12.5
+     9.5
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "tag": "[assumed] the arm is an envelope until it is drawn; the seat in it is ADR-0016 C8's: the flange's underside on the arm's top, 12 mm over the box's bottom; x and y on the screw's axis"
    },
    "model": "t8_nut"
   },
@@ -3532,6 +3532,14 @@
   {
    "bom_id": "F-021",
    "reason": "fastener: M3 screws are not drawn one by one (T-0285 added the row)"
+  },
+  {
+   "bom_id": "F-022",
+   "reason": "fastener: washers are not drawn one by one (T-0320 added the row)"
+  },
+  {
+   "bom_id": "F-023",
+   "reason": "fastener: washers are not drawn one by one (T-0320 added the row)"
   },
   {
    "bom_id": "F-014",
