@@ -577,7 +577,7 @@ half a card, owned by `qa` and re-set from B-004's measured thickness, not part 
 | `spread` | A person forced a move out of a suspect pocket without the camera | The destination |
 | `fault` | After a firmware fault or power loss, a recovery touch reads a height the in-flight record cannot explain | Only the pocket whose height is unexplained (table below) |
 | `reverify_stopped` | A re-verify stopped before its floor (3.4, T-0291): its cards were placed one reading at a time and nothing has checked them as a whole | Its hold and its spare, each that holds a card, once the card in flight is dealt with (after `jam_cleared`, a loose card answered, a fault cleared, start-up, or the job's own stop). Cleared by their own re-verify |
-| `user` | A person says a pocket was disturbed by hand | That pocket |
+| `user` | A person says a pocket was disturbed by hand (`POST /pockets/{pocket_id}/suspect`; written by the request itself, T-0359) | That pocket |
 | `wall_changed` | The wall lost a column and a middle one could have been the one taken (every pocket that may have shifted), or a new column's pocket was not bare, or a returned or shifted pocket's first touch disagrees with its cards (3.10) | Those pockets. Cleared by a touch that agrees (`height_ok`) or a person's answer (`user`) |
 
 **After a fault.** A firmware fault or power loss with a card on the cup does **not** by itself make any pocket
@@ -818,7 +818,7 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
 
 ### 3.13 Jobs (`service_job`; T-0352)
 
-One row per job started with `POST /jobs` (ICD-04 2d), written when it starts, kept when it ends and never deleted.
+One row per job started with `POST /jobs`, or by the service itself (`check_columns` after a count, T-0359; ICD-04 2d), written when it starts, kept when it ends and never deleted.
 
 - **`job_id`** is what `move_log`, `column_log`, `pocket_check_log` and the working tables hold for everything done in that job.
 - **What a job did is not stored here but read from those logs**, so a card that recovery finished after a power cut is in its

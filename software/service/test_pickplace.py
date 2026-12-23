@@ -5582,6 +5582,28 @@ def test_stop_now_before_start_up_has_moved_anything_is_not_undone_by_start_up()
     assert m.trace[-2] != m.trace[-1]
 
 
+def test_stop_now_voids_an_answer_given_before_it():
+    """T-0359: the person answered the jam, or then the fault, and Stop now was pressed before the answer ran."""
+    twin, m = filed(["a", "b"])
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    jam = m.prompt
+    assert (jam["kind"], jam["at_pocket"]) == ("jam", B)
+    m.stop()
+    assert m.state == "FAULT" and m.fault == "stopped" and m.trace[-1] == ("JAMMED", "stopped", "FAULT")
+    seen = m.stops
+    m.stop()                                                      # again, in the same fault: no transition, but it counts
+    with pytest.raises(Stop) as stop:
+        m.fault_cleared(seen)
+    assert stop.value.kind == "stopped" and m.state == "FAULT" and m.stopping and twin.state == "shutdown"
+    m.fault_cleared(m.stops)
+    assert m.state == "JAMMED" and m.prompt["key"] == jam["key"] and not m.stopping
+    twin.clear_jam(B, "top")
+    m.jam_cleared("top")
+    assert m.state == "IDLE" and m.prompt is None and catalog.diff(twin, m.db) == {}
+
+
 def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
     rows = spec_rows()
     assert len(rows) > 30
