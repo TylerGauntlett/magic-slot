@@ -659,7 +659,7 @@
    "rotation_deg": [
     0,
     0,
-    0
+    -90
    ],
    "connects_to": [
     "w-loop-track",
@@ -667,21 +667,21 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0072 (ADR-0020, lift homing), T-0068",
-   "note": "ADR-0020: on top of the lift carriage, lever up; it trips on the bin above, the lid or the top of the tower. Body inside the 15 mm beam band; the lever stands in the 1.9 mm above it.",
+   "note": "ADR-0020: on its side in the cradle on the root block, beside the beam's flat, lever up, hinge at the rear; it trips on the bin above, the lid or the top of the tower. Body inside the 15 mm beam band; the lever stands in the 1.9 mm above it.",
    "outside": false,
    "cad": {
-    "ref": "envelope:lift plate",
+    "ref": "envelope:z home switch",
     "at": [
-     0.8,
      0.5,
-     1
+     0.5,
+     0.5
     ],
     "offset_mm": [
-     -0.15,
-     -3,
-     -3.25
+     0.89,
+     0.4,
+     3.35
     ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "tag": "[assumed] in the middle of its slots in the root block's cradle, where cad/parts/beam_root.py z_home_switch() puts it (case x -23.7 to -17.9 from the mast, y 181 to 193.8, b + 7.6 to 14.1; T-0338)."
    },
    "model": "d2f_01fl",
    "moved_by": {
