@@ -3310,6 +3310,133 @@ def test_a_check_whose_calibration_keeps_stopping_is_tried_twice_then_waits_for_
     assert wall.states(m2.db)[2] == "ready" and m2.check_stops == 0 and m2.calibration_error is None
 
 
+# ---- how intake ends (STATE_MACHINE.md section 4, ICD-05 3.8; T-0346) -------------------------------------------------
+
+def intake_all(m, dst=A):
+    """Intake until it stops. Returns the stop."""
+    with pytest.raises(Stop) as stop:
+        for _ in range(50):
+            m.intake(dst)
+    assert m.state == "IDLE" and m._inflight() is None
+    return stop.value
+
+
+def feed(twin, m, tray, cards, dz):
+    """A person loads the feed tray, `cards` bottom first, and it goes in `dz` higher than it was calibrated."""
+    reseat(twin, m, tray, dz)
+    twin.load(tray, cards)
+
+
+@pytest.mark.parametrize("columns", (2, 3, 4))
+@pytest.mark.parametrize("dz", (-0.5, -0.45, -0.3, 0.0, 0.3, 0.45, 0.5))
+@pytest.mark.parametrize("seed", range(4))
+def test_intake_files_the_last_card_wherever_the_feed_tray_sits(seed, dz, columns):
+    """TH-Y3: every load of the feed tray is a new seating. Two loads, the second off the other way, and one empty one."""
+    twin, m, w, tray = calibrated_wall([], columns=columns, seed=seed)
+    for cards, off in ((["a", "b", "c"], dz), (["d"], -dz), ([], dz)):
+        feed(twin, m, tray, cards, off)
+        stop = intake_all(m)
+        assert (stop.kind, twin.pockets[tray].stack) == ("input_empty", [])
+    assert twin.printings() == {A: ["c", "b", "a", "d"]}
+    assert doubts(m) == [] and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0))
+def test_a_last_card_that_cannot_be_gripped_is_not_called_an_empty_tray_without_a_word(dz):
+    """The height cannot tell it from the tray's own floor, so the stop says what the person should look for."""
+    twin, m, w, tray = calibrated_wall([], columns=2)
+    feed(twin, m, tray, ["a", "b"], dz)
+    m.intake(A)
+    for _ in range(pickplace.PICK_ATTEMPTS):
+        twin.force_next("missed")
+    stop = intake_all(m)
+    assert stop.kind == "input_empty" and len(twin.pockets[tray].stack) == 1
+    assert stop.message == pickplace.FEED_EMPTY and "If a card is still lying on it" in stop.message
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert intake_all(m).kind == "input_empty" and twin.printings() == {A: ["b", "a"]}      # started again: it is filed
+
+
+def test_a_card_higher_than_any_empty_tray_that_cannot_be_gripped_is_missed():
+    twin, m, w, tray = calibrated_wall([], columns=2)
+    feed(twin, m, tray, ["a", "b", "c"], 0.0)
+    for _ in range(pickplace.PICK_ATTEMPTS):
+        twin.force_next("missed")
+    stop = intake_all(m)
+    assert stop.kind == "missed" and len(twin.pockets[tray].stack) == 3 and m.suspect == set()
+
+
+def test_no_grip_is_tried_below_the_lowest_a_tray_can_sit():
+    """The bay's floor, 1.8 mm down: there is no tray, so nothing to pull at, and nothing to look for (T-0104)."""
+    twin, m = setup(["a"])
+    twin.pull_tray(INPUT)
+    twin.tray_seated = lambda pocket: True
+    log = sent(twin)
+    stop = intake_all(m)
+    assert stop.kind == "input_empty" and stop.message is None and "grip" not in log
+
+
+def seals_on_nothing(twin, m, until=None):
+    """The vacuum reads a card whenever the pump runs, card or not, until the hook `until` (None: until `RELEASE`)."""
+    real, lost = twin.vacuum_ok, []
+    m.hook = lambda name: lost.append(name) if name == until else lost.clear() if name == "gripped" else None
+    twin.vacuum_ok = lambda: real() or (twin.pump and not twin.held and not lost)
+
+
+@pytest.mark.parametrize("until", (None, "at_station", "over_dst"))
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+def test_vacuum_with_no_card_on_the_bare_tray_floor_ends_intake_and_logs_nothing(dz, until):
+    """The cup seals on the tray's floor [assumed: B-002 will show]. The feed tray, as high as before, says nothing left it,
+    also when the reject tray was just put back and its own height says nothing."""
+    twin, m, w, tray = calibrated_wall([], columns=2)
+    feed(twin, m, tray, ["a", "b"], dz)
+    reseat(twin, m, m.reject, -dz)
+    seals_on_nothing(twin, m, until)
+    for _ in range(2):                                            # and again, with nothing loaded
+        stop = intake_all(m)
+        assert stop.kind == "input_empty" and stop.message == pickplace.FEED_EMPTY
+    assert twin.printings() == {A: ["b", "a"]} and not twin.pump
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2
+    assert doubts(m) == [] and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+def test_a_last_card_the_camera_cannot_read_still_goes_to_the_reject_tray(dz):
+    twin, m, w, tray = calibrated_wall([], columns=2)
+    feed(twin, m, tray, ["a", None], dz)
+    m.intake(A)
+    feed(twin, m, tray, [None], -dz)
+    twin.pockets[tray].stack.pop(0)
+    assert intake_all(m).kind == "input_empty"
+    assert len(twin.pockets[m.reject].stack) == 2 and not twin.pockets[tray].stack
+    assert doubts(m) == [] and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("point", ("at_station", "over_dst"))
+def test_a_last_card_dropped_on_the_way_is_still_a_loose_card(point):
+    twin, m, w, tray = calibrated_wall([], columns=2)
+    feed(twin, m, tray, [None], -0.45)
+    def drop(name):
+        if name == point:
+            twin.at = None
+            twin.release()
+    m.hook = drop
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "loose" and m.state == "LOOSE" and len(twin.lost) == 1
+
+
+@pytest.mark.parametrize("point", ("gripped", "lifted"))
+def test_the_power_going_while_the_bare_tray_floor_is_tried_leaves_nothing_in_flight(point):
+    twin, m, w, tray = calibrated_wall([], columns=2)
+    feed(twin, m, tray, [], -0.3)
+    cut_at(m, twin, point)
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    twin.firmware_restart()
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and m2._inflight() is None and intake_all(m2).kind == "input_empty"
+
+
 # ---- the count after a firmware restart (T-0233; ICD-03 section 1 "The measured wall", T-0223) -----------------------
 
 SHUTDOWN = "Shutdown: Lost communication with MCU 'mcu'"           # Klipper's text (ICD-03 section 3 c); classified `other`
@@ -4184,6 +4311,15 @@ def test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards(cards_
     m2.transfer(A, B)                                             # a transfer passes no camera
 
 
+def test_a_picture_taken_with_no_card_on_the_cup_is_not_counted_for_the_calibration(cards_on_camera, tmp_path):
+    """Four cards, then the cup seals on the feed tray's bare floor (T-0346): the fifth picture shows no card."""
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3])
+    seals_on_nothing(twin, m)
+    assert m.calibrate_camera() is None and m.state == "IDLE" and m._inflight() is None
+    assert "ran out after 4 of 5 cards" in m.calibration_error and not m.station.status()["calibrated"]
+    assert len(twin.pockets[OUTPUT].stack) == 4 and m.suspect == set()
+
+
 def test_a_changed_setting_or_a_damaged_file_asks_for_the_calibration_again(cards_on_camera, tmp_path):
     twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
     m.calibrate_camera()
@@ -5023,6 +5159,52 @@ def spec_rows():
     text = (Path(__file__).parent / "STATE_MACHINE.md").read_text()
     rows = re.findall(r"^\| *`([A-Z_]+)` *\| *`([a-z_0-9]+)` *\| *`([A-Z_]+)` *\|.*\| *([^|]*?) *\|$", text, re.M)
     return {(a, s, b): how for a, s, b, how in rows}
+
+
+def test_a_calibration_and_a_columns_check_are_cancelled_between_two_pockets():
+    """`Machine.checkpoint` (T-0352) raises `Stop("cancelled")` between two pockets, as the job runner's does: back in `IDLE`,
+    head up, no offset sent, the column not made usable; asked for again, both finish."""
+    twin, m, w, feed = by_column(3)
+    asked = []
+
+    def cancel(done, total):
+        asked.append((done, total))
+        if done == 3:
+            raise Stop("cancelled")
+    m.checkpoint = cancel
+    offsets = dict(twin.offsets)
+    with pytest.raises(Stop, match="cancelled"):
+        m.calibrate_wall()
+    assert m.state == "IDLE" and m.trace[-1] == ("WALL", "calibration_cancelled", "IDLE")
+    assert dict(twin.offsets) == offsets and asked[-1] == (3, len(twin.pockets)) and m.calibration_error is None
+    m.add_column()
+    m.cover_opened()
+    twin.add_column()
+    assert m.cover_closed()["added"] == [3]                       # the count stands; only the check it began was cancelled
+    assert m.state == "IDLE" and wall.states(m.db)[3] == "uncalibrated" and m.check_stops == 0
+    m.checkpoint = lambda done, total: None
+    m.check_columns()
+    assert wall.states(m.db)[3] == "ready" and m.calibrate_wall() is not None
+
+
+def test_stop_now_before_start_up_has_moved_anything_is_not_undone_by_start_up():
+    """The service answers from before its start-up moves (T-0341). Stop now pressed then stops the firmware, and start-up
+    used to restart a firmware it found down, and home (T-0352)."""
+    twin, m = filed(["a"])
+    log = sent(twin)
+    m = Machine(twin, m.db, announce=lambda started: started.stop_now())
+    assert m.state == "FAULT" and m.fault == "stopped" and log == [] and twin.state == "shutdown"
+    m.fault_cleared()
+    settle(twin, m)
+    assert m.state == "IDLE" and m.wall_known
+    twin.shutdown()                                               # and in a fault with another cause, it is `stopped` from then on
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    assert m.fault == "shutdown"
+    m.stop()
+    assert m.fault == "stopped" and m.trace[-1] == ("FAULT", "stopped", "FAULT")
+    m.stop()
+    assert m.trace[-2] != m.trace[-1]
 
 
 def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():

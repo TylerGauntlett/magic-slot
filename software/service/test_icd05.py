@@ -48,8 +48,9 @@ def test_the_models_service_tables_are_the_icds():
     icd = icd_db()
     own = sqlite3.connect(":memory:")
     own.execute("CREATE TABLE pocket (pocket_id INTEGER PRIMARY KEY)")
+    own.execute("CREATE TABLE move_log (job_id TEXT)")             # `service_job`'s results read it by an index of this DDL
     own.executescript(pickplace.SERVICE_DDL)
-    for table in ("service_pocket_height", "service_inflight", "service_pocket_cal", "service_level_cal", "service_cup_cal", "service_station_cal"):
+    for table in ("service_pocket_height", "service_inflight", "service_pocket_cal", "service_level_cal", "service_cup_cal", "service_station_cal", "service_job"):
         assert columns(icd, table) == columns(own, table), table
     checks = lambda text: sorted(re.findall(r"(\w+)\s+TEXT NOT NULL CHECK \(\w+ IN \(([^)]*)\)\)", text))
     block = catalog._block("sql")
@@ -151,3 +152,11 @@ def test_a_trays_seat_error_is_the_one_icd05_section_3_8_states():
     stated = re.search(r"within \*\*(\d+\.\d+) mm\*\*", section)
     assert stated, "ICD-05 section 3.8 no longer states how far a tray's first touch may be off in the expected words"
     assert float(stated.group(1)) == pickplace.SEAT_MM < 2 * pickplace.T and "TH-Y3" in section
+
+
+def test_how_far_from_its_floor_the_feed_tray_is_tried_is_what_icd05_section_3_8_states():
+    """TH-Y3's 0.5 mm and the mismatch threshold (T-0346)."""
+    section = ICD_TEXT[ICD_TEXT.index("### 3.8 Pocket heights"):ICD_TEXT.index("### 3.9")]
+    stated = re.search(r"from \*\*(\d+\.\d+) mm\*\* under the floor kept to (\d+\.\d+) mm over it", section)
+    assert stated, "ICD-05 section 3.8 no longer states where a grip decides whether the feed tray is empty in the expected words"
+    assert float(stated.group(1)) == float(stated.group(2)) == pickplace.FEED_MM == pytest.approx(0.5 + pickplace.MISMATCH_MM)

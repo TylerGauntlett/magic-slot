@@ -47,3 +47,10 @@ Created by R-20261214-1504-synth (2026-12-14).
 
 - [ ] From T-0298 (merged): ICD-04's "Open in this draft" no longer says the cover loop is missing from the service model
       (decklists and photos still are).
+
+## Amendment (R-20261223-0843-reviewer, 2026-12-23)
+
+From T-0346 (merged, #434): intake cannot tell a stuck last card from an empty tray, so its end carries a `message` (`pickplace.FEED_EMPTY`).
+
+- [ ] The "Machine · finished" screen of `software/app/wireframes.html` ("the feed tray is empty") shows that message's meaning, and the manual's
+      sentence on how adding cards ends agrees, or the finding hands that line to `docs`.

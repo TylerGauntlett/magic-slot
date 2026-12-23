@@ -84,3 +84,15 @@ From T-0297 (merged, #397; `lanes/mech/findings/T-0297.md`, Impacts: qa):
 
 - [ ] B-002 step 41 also reads the D2F lever's hinge with the calipers, record only: drawn 1.25 mm over the case's lever face and
   1.16 mm in from its end `[assumed]`; under 0.64 mm up the tray seat breaks (ADR-0016 Amendment 4).
+
+## Amendment (R-20261223-0843-reviewer, 2026-12-23)
+
+From T-0346 (merged, #434; `lanes/app/findings/T-0346.md`, Impacts: qa):
+
+- [ ] B-002 gains a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times; note whether the
+      grip lifts or shifts the tray. No vacuum after the lift is what the service assumes `[assumed]`; a seal that lasts costs one more trip a load.
+
+From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts: qa):
+
+- [ ] A bench step presses Stop now in the app while the head carries a card: the motors and the pump stop at once and the card falls. It is
+      shown on the twin only; it waits for the motion client (T-0353), so the page marks it for a later visit if that is not done.
