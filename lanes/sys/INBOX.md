@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0139 (own lane, review): merged; ADR-0014 decisions 4 and 8 still speak of orders awaiting approval, the PHASES sentence order, row 10's tag and second test (T-0200 amended); rows 17 and 18 stay with T-0200 → see `lanes/sys/findings/T-0139.md`
 - from T-0168: cad allocates the mast cap's and root block's part numbers (T-0202) and will propose the ADR-0012 rows → see `lanes/cad/findings/T-0168.md`
 - from T-0088: index conflict row 4 (the station) can close once T-0208 lands; ARCHITECTURE line 175 stale (T-0200's amendment)
 - from T-0102: the architecture's about $710 is superseded by the register's $884.27 and rising (T-0200's amendment)
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0336: `cad.yml` and `sim-klipper.yml` gain `lanes/elec/scripts/lift_current.py` in their paths, because `section_check.py` imports it now and the board check asks for it → see `lanes/mech/findings/T-0336.md`
 - from T-0341: ADR-0008 section 1 says `MAGIC_SLOT_HARDWARE` defaults to `twin`; → see `lanes/app/findings/T-0341.md`
 - from T-0162: `release/MANIFEST.md`'s Setup guide row says which chapters are written (changed on review) → see `lanes/docs/findings/T-0162.md`
+- from T-0342: ICD-04 2a and 2b and ICD-05 sections 1, 2, 3.5 and 3.8 changed before the freeze; → see `lanes/app/findings/T-0342.md`

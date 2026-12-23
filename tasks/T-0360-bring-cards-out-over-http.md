@@ -35,3 +35,11 @@ A person asks for cards, or pastes a decklist, sees how long it will take, and g
 - Checking delivered cards out when the tray is emptied (T-0342). If this is too big for one session, split off the decklist reader.
 
 Created by R-20261223-0843-reviewer (2026-12-23) from review of T-0352 (#439).
+
+## Amendment (R-20261223-0937-reviewer, 2026-12-23)
+
+From T-0342 (#442; `lanes/app/findings/T-0342.md`), which checks delivered cards out when the tray is found empty:
+
+- [ ] A retrieval's deck is kept with its job, and `Machine.deck_of` reads it, so each `checkout` row names its deck (until then every one is without, and
+      `move_log` cannot be corrected later). A test empties the tray after a restart too.
+- [ ] `Stop("tray_unsettled")` pauses a retrieval until the tray's item closes, as `STATE_MACHINE.md` section 8's table says, and does not count as a stalled try.

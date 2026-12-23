@@ -303,8 +303,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(),
          "no service serves them yet; `test_icd04_openapi.py` holds the document to `openapi.yaml` only (T-0219, T-0264)"),
     ])
-    app_writes = {"checkout": "the app writes it when a person takes the retrieved tray (3.5); no service function yet",
-                  "remove": "a write-off a person makes in the app; no service function"}
+    app_writes = {"remove": "a write-off a person makes in the app; no service function"}
     r5 = [(f"Move kind `{k}`", any_of(f"move:{k}"), app_writes.get(k, "")) for k in ("intake", "transfer", "checkout", "remove", "correction")]
     r5 += [(f"Correction reason `{r}`", any_of(f"correction:{r}"), unit_tests(r)) for r in ("double", "dropped", "removed_by_hand", "found", "reverify", "missing")]
     for cause in ("height_mismatch", "jam", "obstructed", "pick_failed", "spread", "fault", "user"):
@@ -313,7 +312,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
     r5 += [("A suspect pocket verified again", startswith("check:verified:"), ""),
            ("View `missing` holds a card (3.7)", any_of("view:missing"), ""),
            ("View `review_queue` holds a card", any_of("view:review_queue"), ""),
-           ("View `checkout` holds a card (3.5)", any_of("view:checkout"), app_writes["checkout"]),
+           ("View `checkout` holds a card (3.5)", any_of("view:checkout"), ""),
            ("`service_inflight` read back at recovery (3.9)", startswith("recover:"), "")]
     rows["ICD-05 catalog schema"] = ("What the service wrote, read from each scenario's own catalog after it ran.", r5)
     rows["ICD-06 vision"] = ("The identification call's outcomes as the service receives them.", [

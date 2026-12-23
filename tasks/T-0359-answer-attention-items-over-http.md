@@ -35,6 +35,11 @@ A jam, a loose card, a cover or a fault can be answered from the app. Today such
 
 ## Out of scope
 
-- `/events`, `retrieved_tray_not_empty` (T-0342), `retrieve` (T-0360).
+- `/events`, `retrieve` (T-0360).
 
 Created by R-20261223-0843-reviewer (2026-12-23) from review of T-0352 (#439).
+
+## Amendment (R-20261223-0937-reviewer, 2026-12-23)
+
+- [ ] From T-0342 (#442), which built the retrieved tray's question in `pickplace.py`: `retrieved_tray_not_empty` is listed and answered here too (`Machine.tray_item`,
+      `tray_answered`; ICD-04 2b). A test answers `took_all` with cards still there, then with none, and `put_back`.

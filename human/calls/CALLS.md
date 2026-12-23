@@ -1674,3 +1674,12 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1650** | Names the machine answers to (T-0352) | Its host name with the usual home endings, any number, and names you add | Any name, which lets a web page you visit start the machine | An option, `--name` |
 | **C-1651** | Reading is protected like starting (T-0352) | Another page cannot read the catalog either | Only starting and stopping are protected | One condition |
 | **C-1652** | Tries before a job gives up (T-0352) | Three that moved nothing | More, or for ever | One number |
+| **C-1653** | The mast's M5 now stands on a washer (T-0319) | Counterbores 1 mm deeper, the same M5 × 20 | Order M5 × 22 | One constant and a reprint |
+| **C-1654** | Reach motor 1.75 mm from the cart plate's corner (T-0319) | Accept it, as C7 item 8 accepted the shelf's | Move the reach motor 0.25 mm out, with its mount and belt | Reprint the mount; new belt line |
+| **C-1655** | The five heads on the cart plate (T-0319) | In the swept model, not drawn on the demo page, like the retriever's other screws | Draw them as parts | One manifest entry and its label |
+| **C-1656** | Fixing the demo's stale cart entries here (T-0319) | Changed `demo/components.json` in this pull request | Leave them to a demo task | None |
+| **C-1657** | What makes the retrieved tray empty (T-0342) | A touch near the floor and three tries to pick that find no card | The touch alone, as ICD-04 said: faster by the three tries, but a card on a tray that sits low would be checked out while it lies there | One function, `_feel_tray` |
+| **C-1658** | When the cards are checked out (T-0342) | By itself, as soon as the tray is closed: the machine moves a moment after the person pushes it in | Wait for a tap on "I took them", or for the next job | One line in `tray_closed` and one in `serve.py` |
+| **C-1659** | A pile that reads lower than it was by half a card or more (T-0342) | Ask, though the tray may only sit lower | Say nothing up to a card and more, so a card taken stays in the catalog as delivered | One number |
+| **C-1660** | While the person is being asked (T-0342) | Nothing moves to or from this tray; filing and digging elsewhere go on | Stop everything, or let new cards land on the pile | One check |
+| **C-1661** | A service start with cards on the retrieved tray (T-0342) | Looks at the tray again (one touch, and a try to pick when there are few cards) | Trust that nobody opened it while the power was off | One line in `_startup` |

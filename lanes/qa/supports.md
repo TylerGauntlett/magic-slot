@@ -58,7 +58,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_tower_top` | 120.0 × 247.0 × 101.6 | yes | 1,500 | 3 | — | 250 | 20 | **supports here** |
 | `bin_tray` | 69.7 × 162.6 × 63.8 | yes | 32 | 4 | 3 | — | — | no supports |
 | `bin_window` | 171.6 × 29.6 × 1.5 | yes | 0 | — | — | — | — | no supports |
-| `cart_bridge` | 123.3 × 62.0 × 72.0 | yes | 2,200 | 8 | 2 | 1,500 | 72 | **supports here** |
+| `cart_bridge` | 123.3 × 62.0 × 72.0 | yes | 2,100 | 40 | 2 | 1,400 | 66 | **supports here** |
 | `mast_cap` | 16.0 × 25.8 × 20.0 | yes | 160 | 4 | 5 | 48 | < 1 | **supports here** |
 | `peel_post_1` | 6.0 × 6.0 × 14.0 | yes | 12 | — | 1 | — | — | no supports |
 | `peel_post_2` | 6.0 × 6.0 × 13.0 | yes | 12 | — | 1 | — | — | no supports |
@@ -90,7 +90,7 @@ needs them too.
 | `beam_root` | supports here | x -17 to 16, y -3 to 5, z 7.5 (270 mm²); x -26 to 3, y -18 to -4, z 37.5 (310 mm²); x 9 to 15, y -18 to -9, z 37.5 (60 mm²); x 22 to 27, y -3 to 5, z 7.5 (28 mm²) | the body beside its lip (7.5 mm up; the lip's foot, 4.5 mm deep, is all that stands on the plate, so give it a brim) and the two columns' fronts. Clear the two grooves in the body's underside, where the M4 heads go in. The hook's underside prints bare but bears on the lift plate: file it flat |
 | `bin_shell_io` | supports here | x 10 to 62, y 0 to 1, z 40.8 (40 mm²); x 154 to 206, y 0 to 1, z 40.8 (40 mm²); x 82 to 134, y 0 to 1, z 40.8 (40 mm²) | the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit |
 | `bin_tower_top` | supports here | x 24 to 43, y 217 to 235, z 78.0 (250 mm²) | the inner corner of the top rail's socket, outside its gusset, over the open well |
-| `cart_bridge` | supports here | x 0 to 42, y 19 to 62, z 48.0 (1,300 mm²); x 68 to 85, y 0 to 15, z 44.0 (210 mm²) | the shelf and the tongue, as its own print note says |
+| `cart_bridge` | supports here | x 0 to 42, y 19 to 62, z 48.0 (1,300 mm²); x 71 to 83, y 9 to 15, z 28.3 (77 mm²); x 71 to 83, y 0 to 4, z 35.0 (37 mm²) | the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem |
 | `mast_cap` | supports here | x -3 to 3, y 4 to 13, z 14.7 (48 mm²) | the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare |
 | `pick_head` | supports here | x -20 to 19, y -19 to 19, z 9.0 (120 mm²) | the thin flange between the walls, 9 mm up |
 | `pick_head_plunger` | supports here | x -10 to -5, y -10 to -1, z 21.8 (10 mm²); x -5 to 6, y 0 to 8, z 16.3 (35 mm²); x -18 to -11, y 1 to 8, z 3.3 (31 mm²); x 12 to 19, y 1 to 8, z 3.3 (31 mm²) | the feet of the two post legs start 3.3 mm above the plate; two edges under the hub |
