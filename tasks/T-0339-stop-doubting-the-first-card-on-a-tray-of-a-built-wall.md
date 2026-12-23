@@ -3,13 +3,13 @@ id: T-0339
 title: Stop doubting the first card set down on a tray, or taken off one, of a wall built off its drawing
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0323]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0339.md]
-claimed_by:
+claimed_by: R-20261223-0312-worker-T-0339
 ---
 
 ## Goal
