@@ -242,8 +242,9 @@ this is the choice and why.
 ### Consequences
 
 - `bom`: S-042 = 10 × 59010-1-T-02-F at $9.629; S-041 38 → 46 used of 50; S-051 (Adafruit 5467) 3 → 4 pairs for the
-  MVP, 5 at four columns; 28 AWG stranded hook-up wire, 13 m for three columns plus 3.4 m per add-on; heat-shrink for
-  16 splices (each reed's two leads, once each). How wires meet the contact halves is unchanged (T-0194's).
+  MVP, 5 at four columns; 28 AWG stranded hook-up wire, 12.10 m for three columns plus 3.10 m per add-on
+  (ICD-02 section 6; dated 2026-12-23, T-0362: was 13 m and 3.4 m, before a plug at each post's foot); 16 reed splices, the
+  six of the back reeds under heat-shrink, the ten of the lid reeds under polyimide tape (T-0289). How wires meet the contact halves is unchanged (T-0194's).
 - `cad`: the seats in ICD-02 section 6 (lintel pocket, rail-slot holder, corner bosses, a magnet seat in each cover)
   and the wire channels (floor groove at x0 + 210, the base rear wall, the joint frame's post and strut).
 - `qa`: B-001 or the first build: each cover lifted 10 mm opens the loop; each cover seated 1 mm off still closes it.

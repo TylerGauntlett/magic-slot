@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0345, T-0361, T-0362]
+depends_on: [T-0345, T-0361, T-0362, T-0385]
 needs: none
 outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0363.md]
 claimed_by:

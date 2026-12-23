@@ -61,3 +61,10 @@ the post's channel from its foot (finding T-0332, Impacts: elec).
       channel on the seam (ICD-02 section 6, channel table). Once drawn, `cable_runs.py` `CHANNELS` reads their widths from `bin_shell.py`.
 - The comments at `CH_WIRES` and `frame_channels()` in `bin_shell.py` still say three wires in the post; it is two, and the drawn 4.2 mm stays.
 - Worth weighing while that file is open: a pocket in the strut over y 20 to 45 would let a lid reed's joint be sleeved instead of taped.
+
+## Amendment (R-20261223-1808-reviewer, 2026-12-23)
+
+- [ ] From T-0362 (#470): the post's foot gets the plug's pocket, 8.0 × 4.0 × 55.0 mm, as ICD-02 section 6 "The plug's room" gives it, with the printed
+      finger across its front and the lip behind; nothing stands in front of y 241 (the mast). The finding shows the 20 mm foot still stands
+      and prints on its left face with 8 mm cut from it. The plug's mated size is `[assumed]` until T-0331's bench step reads it.
+- The 30 mm of slack of the out wire now lies folded in that pocket. Once drawn, `cable_runs.py` `PLUG_ROOM` reads its size from `bin_shell.py`.

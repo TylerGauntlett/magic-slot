@@ -199,9 +199,10 @@ stays and its wires are soldered** until a `mech` task checks the D2HW against t
 | Part | Joints (MVP) | Why | Tag |
 | --- | --- | --- | --- |
 | Eight D2F switches (cup, three home, three trays, wall end) | 16 | solder lugs, above | [verified: D2F data sheet] |
-| Eight reed sensors (T-0178: each reed's own 30 AWG leads cut to 60 mm and joined to the 28 AWG run) | 16 | T-0178's choice, under heat-shrink | ICD-02 section 6 |
+| Eight reed sensors (T-0178: each reed's own 30 AWG leads joined to the 28 AWG run; the five lid reeds' cut to 60 mm, the three back reeds' to 40) | 16 | T-0178's choice; lid reeds' joints taped, back reeds' under heat-shrink | ICD-02 section 6 (T-0289) |
+| Three plugs at the posts' feet (Molex 2181130204, one ready-made lead cut in two), both wires of each half | 12 | the post goes on after its base (T-0362) | ICD-02 section 6 |
 | Four pairs of joint contacts (Adafruit 5467), four pins used on each of eight halves | about 32 | the part is "a straight solderable connection to your PCB"; no wire version | [verified: https://www.adafruit.com/product/5467, stored copy dated 2026-10-26, read 2026-12-10]; count [derived] |
-| **In all** | **about 64 joints** | | |
+| **In all** | **about 76 joints** (64 before T-0362) | | |
 
 T-0087's "every other connection stays solder-free" was wrong: it did not count the cover loop, which T-0178 (reeds)
 and T-0187 (a contact pair at every joint) added after it. **Every power connection, every connection at the board and
@@ -209,7 +210,7 @@ at the Pi, and every join between a part's run and its plug stays solder-free.**
 and leads, done at the bench before the part goes into its seat, never inside the machine. The elec report says so
 (`lanes/elec/RECORD.md`, Summary). This is listed for Tyler in `human/REVIEW.md` (the report's "would
 need re-approval" names soldering inside the machine, soldering anything but parts' own lugs and leads, and bench joints
-well past about 64).
+well past about 64; T-0362's plugs make it about 76).
 
 ### 7. Stop button: no, with a hole reserved
 
@@ -333,6 +334,8 @@ input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is 
   stored copy whose date was not kept now says so. The run to the board is 1.05 m (ICD-02 section 7). No decision
   changes.
 - 2026-12-22, T-0283: decision 6 quotes the elec report's re-approval line as T-0243 rewrote it. No decision changes.
+- 2026-12-23, T-0362: decision 6's table follows ICD-02 section 6 (lid reeds' leads 60 mm and taped, back reeds' 40 mm and sleeved)
+  and counts the plug at each post's foot: about 76 joints, was 64. The rule stands: nothing is soldered inside the machine.
 
 ## Alternatives not taken
 

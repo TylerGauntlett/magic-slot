@@ -1765,3 +1765,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1741** | Python packages (T-0213) | One SHA256 each, for the file a 64-bit Pi takes; pypi.org only | All files of each version, or no hashes | Run `pin-hashes.py` with a wider rule |
 | **C-1742** | System packages (T-0213) | Newest from Debian, no versions | A dated snapshot mirror, without security updates | One apt source line |
 | **C-1743** | First release tag (T-0213) | At gate G3 | A tag now | One command, and `--branch` in the guide |
+| **C-1744** | How a column's sensor wires join its base (T-0362) | A small plug at the post's foot, pushed together by hand | A long loose harness with no plug: no part to buy, but base and post are tied together while the bins go in | One pocket in the post, one line in the parts list |
+| **C-1745** | More soldering at the bench (T-0362) | 12 more joints, about 76 in all | Fewer joints with crimped plugs, which need a crimping tool | Buy other leads; no printed part changes |
+| **C-1746** | Which plug (T-0362) | Molex PicoBlade, thin enough for the 6 mm post, a few dollars a column | JST PH at about $1.50 a pair, with the post made thicker and the machine deeper | A new pocket and the post reprinted, three in the MVP |
+| **C-1747** | Tower and cap (T-0362) | No plug; wires soldered at both ends at the bench | A plug there too, so every sensor is alike: two more parts and more soldering | Add the plugs; there is room in the corners |

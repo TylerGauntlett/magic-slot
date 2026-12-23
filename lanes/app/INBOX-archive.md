@@ -90,3 +90,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0150 (review): the contract's ten defects and an OpenAPI file are T-0219; (proposed) the app shell against a fake ICD-04 server at 360 × 740 and 360 × 640; (proposed) service work the ICD now names: the `stopped` path (T-0184 amended), the retrieved tray's states, the cover-loop read, full-tray checks, checkout and write-off rows
 - from T-0209: the setup screen's "Check for an update" uses the release URL; "printings" is `printings` in `index.json` (101,510) → see `lanes/vision/findings/T-0209.md`
 - from T-0138: `service.yml` is dispatched by `order point`: keep `workflow_dispatch:`
+- from T-0181: the vision adapter catches `recog.CaptureError` and raises `SensorError("camera")` (ends in `FAULT`, `sensor_failed`); a `reason` starting `recognition failed:` is an ordinary `none`; counting them to spot a broken install is (proposed) → see `lanes/vision/findings/T-0181.md`
