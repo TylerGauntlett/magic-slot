@@ -175,6 +175,11 @@ def root_block():
     return blk
 
 
+def lip_head_way(x, z):
+    """An M4's button head where it seats in the lip, and all along its way in from the front."""
+    return along_y(x, z, S.M4_DK, ROOT_Y_FRONT - 20.0, LIP[2] + S.M4_K)
+
+
 def plate_bolt_heads():
     """The two M3 heads on their counterbores' floors (block frame, z from b): what check() keeps out of the bins' plane.
     The two M4 heads stand 14 mm further back, sunk in the lip."""
@@ -304,11 +309,13 @@ RIDES_HEAD = {"reach_carriage"}
 MESH = {("reach_belt", "reach_pulley")}
 
 
-PRINT_NOTE = ("Print standing on its underside (the face at b - 30), columns up, in PLA. Supports from the build plate are "
-              "needed under three faces no orientation avoids: the saddle hook (40 x 6 mm, 20 mm up; its underside bears on the "
-              "lift plate's top edge, so clean it flat), and the two columns' fronts with the Z home cradle (y 180 to 196, "
-              "30 mm up). The 2.4 mm slot tops in the cradle's ear bridge without them.")
-SUPPORTED = 3   # the faces PRINT_NOTE names: check() fails if the drawing gains or loses one
+PRINT_NOTE = ("Print standing on the lip's foot (the face at b - 37.5), columns up, in PLA, with a brim: that foot is only 4.5 mm "
+              "deep. Supports from the build plate are needed under the body (48 x 14 mm, 7.5 mm up, either side of the cap-side "
+              "groove) and under the two columns' fronts with the Z home cradle (y 180 to 196, 37.5 mm up). Clear the two "
+              "grooves in the body's underside: the M4 heads go in along them. The hook over the lift plate (2.5 mm deep, 27.5 mm "
+              "up), the bores and the 2.4 mm slot tops in the cradle's ear print without them; file the hook's underside flat, it "
+              "bears on the plate's top edge.")
+SUPPORTED = 4   # the faces PRINT_NOTE names (the groove parts the body's in two): check() fails if the drawing gains or loses one
 
 
 def overhangs(min_width=3.0):
@@ -324,7 +331,7 @@ def overhangs(min_width=3.0):
 
 
 def build():
-    """The root block as it prints: standing on its underside, columns up (PRINT_NOTE: supports under three faces)."""
+    """The root block as it prints: standing on the lip's foot, columns up (PRINT_NOTE: supports under four faces)."""
     blk = root_block()
     bb = blk.bounding_box()
     return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * blk
@@ -401,7 +408,7 @@ def check(eps=0.01):
     for x, z in LIP_BOLTS:
         way = along_y(x, z, 4.0, LIP[2], PLATE_Y[1] + 5.0)
         assert B._common(way, blk0) < eps and B._common(way, plate) < eps, f"the M4 at x {x:g} does not pass the lip and the plate's own hole"
-        head = along_y(x, z, S.M4_DK, ROOT_Y_FRONT - 20.0, LIP[2] + S.M4_K)           # the head all along its way in, and where it seats
+        head = lip_head_way(x, z)
         assert B._common(head, blk0) < eps, f"the M4's head at x {x:g} cannot be brought to its bore"
         assert B._common(Pos(0, 0.05, 0) * head, blk0) > eps, f"the M4's head at x {x:g} has no seat"
     for x, z in AXLES:

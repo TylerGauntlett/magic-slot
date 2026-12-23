@@ -7,6 +7,8 @@ hooks over, or what rides the lift with what rides the cart when the lift is at 
 import sys
 from pathlib import Path
 
+import pytest
+
 CAD = Path(__file__).resolve().parents[1]
 for p in (CAD, CAD / "parts"):
     sys.path.insert(0, str(p))
@@ -29,9 +31,36 @@ def test_the_root_block_only_touches_the_lift_plate():
     face, so it may touch the plate but not enter it. Lift-relative, so one lift height stands for all."""
     blk = beam_root.root_block()
     for name, bx in R.LIFT.items():
-        if name == "beam root block":
+        if name.startswith("beam root block"):
             continue
         assert _common(blk, R.solid(bx)) < EPS, f"the root block enters the {name}"
+
+
+def test_the_reach_motor_mount_passes_the_lift_plates_corner(monkeypatch):
+    """T-0338: the bought plate is 65.5 mm wide, 0.25 a side more than the mount was drawn beside, and shares its height."""
+    import reach_motor_mount as RM
+    plate = R.solid(R.LIFT["lift plate"])
+    assert _common(RM.mount(), plate) < EPS
+    monkeypatch.setattr(R.S, "MOUNT_NOTCH", (R.S.MOUNT_LAP[1], *R.S.MOUNT_NOTCH[1:]))          # no notch
+    assert _common(RM.mount(), plate) > EPS
+
+
+def test_the_lips_m4_heads_can_be_brought_in():
+    """T-0338: the heads stand 1.05 mm higher than the underside of the block's body, so each needs its groove."""
+    blk = beam_root.root_block()
+    for x, z in beam_root.LIP_BOLTS:
+        way = beam_root.lip_head_way(x, z)
+        assert _common(blk, way) < EPS
+        flat = blk + R.B.box(max(x - 4.0, beam_root.ROOT_X[0]), x + 4.0, beam_root.ROOT_Y_FRONT, beam_root.LIP[2], beam_root.ROOT_Z0, beam_root.ROOT_Z0 + 2.0)
+        assert _common(flat, way) > EPS
+
+
+def test_the_block_meets_holes_the_plate_has():
+    """beam_root.check() puts the M4s through the plate's own holes; 1 mm off them it must fail."""
+    off = [(x + 1.0, z) for x, z in beam_root.LIP_BOLTS]
+    plate = R.lift_plate()
+    for good, moved in zip(beam_root.LIP_BOLTS, off):
+        assert _common(beam_root.along_y(*good, 4.0, 210.0, 222.0), plate) < EPS < _common(beam_root.along_y(*moved, 4.0, 210.0, 222.0), plate)
 
 
 def test_the_check_bites_when_the_saddle_drops_into_the_plate(monkeypatch):
@@ -89,8 +118,9 @@ def too_near(cart=None):
 
 
 def test_the_bridge_keeps_the_passing_gap_to_the_lift_at_the_lowest_pick():
-    """Touching is not enough where they pass: the bridge's pieces keep 2 mm to every lift envelope (C6 item 3, C7 item 3)."""
-    assert too_near() == []
+    """Touching is not enough where they pass: the bridge's pieces keep 2 mm to every lift envelope (C6 item 3, C7 item 3),
+    but for the gaps R.OPEN_GAPS names, which must be exactly as it says: T-0319 closes the last one and empties it."""
+    assert {(ln, cn): mm for ln, cn, mm in too_near()} == pytest.approx(R.OPEN_GAPS, abs=0.02)
 
 
 def test_the_check_finds_the_old_cart_plate():
@@ -104,9 +134,9 @@ def test_the_check_finds_the_old_cart_plate():
 
 
 def test_the_gap_check_finds_a_web_one_mm_too_far_back():
-    """A web reaching to y 209 (1 mm behind C6's 208) does not touch the lift plate (210), but the gap check must find it."""
+    """A web reaching to y 209 (1 mm behind C6's 208) does not touch the root block's lip (210), but the gap check must find it."""
     moved = dict(R.CART)
     bx = moved["cart bridge, web"]
     moved["cart bridge, web"] = (bx[0], bx[1], bx[2], bx[3] + 1.0, bx[4], bx[5])
     assert interferences(moved) == []
-    assert ("lift plate", "cart bridge, web", 1.0) in too_near(moved)
+    assert ("beam root block, lip", "cart bridge, web", 1.0) in too_near(moved)

@@ -36,7 +36,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Cylinder, Pos
+from build123d import Cylinder, Pos, Rot
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:

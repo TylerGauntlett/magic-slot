@@ -184,7 +184,8 @@ def test_the_reach_is_drawn_as_its_pieces(built):
     assert manifest["parts"]["beam_root"]["print_file"] == "beam_root.stl"
     assert manifest["parts"]["reach_motor"]["model"]["file"] == "cad/bought/nema11.py"
     assert not [p for p in manifest["parts"].values() if p.get("envelope") in ("beam band", "beam root clamp", "reach drive",
-                                                                              "beam root block", "reach pulley")]
+                                                                              "beam root block", "beam root block, hook",
+                                                                              "beam root block, lip", "reach pulley")]
 
 
 def test_every_part_file_is_in_the_manifest(built, tmp_path):

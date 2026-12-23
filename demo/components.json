@@ -677,8 +677,8 @@
      1
     ],
     "offset_mm": [
-     0,
-     0,
+     -0.15,
+     -3,
      -3.25
     ],
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
@@ -693,16 +693,16 @@
   {
    "id": "lift-plate",
    "bom_id": "S-024",
-   "name": "Lift carriage plate: V-slot gantry plate 65 x 65",
+   "name": "Lift carriage plate: V-slot gantry plate 65.5 x 65.5",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
    "size_mm": [
-    65,
+    65.5,
     3,
-    65
+    65.5
    ],
-   "size_tag": "[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-04] plate 65 x 65 mm, 3 mm thick",
+   "size_tag": "3 mm thick [verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-04]; 65.5 mm square on another seller's drawing of the pattern [verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22], where the kit's text says 65; that ours is the same is [assumed] until B-002",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -717,7 +717,7 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
-   "note": "Hung below the beam so that its upper wheels stay on the mast, under the top guide rail, at the top level. ADR-0016 has a 6 mm plate; the kit's is 3 mm.",
+   "note": "Hung below the beam so that its upper wheels stay on the mast, under the top guide rail, at the top level. It stands on the kit's own 6 mm spacers, 1.5 mm in front of the mast; the root block's lip goes down its face (ADR-0016 C7 item 8).",
    "outside": false,
    "cad": {
     "ref": "envelope:lift plate",
@@ -729,9 +729,9 @@
     "offset_mm": [
      0,
      0,
-     -32.5
+     -32.75
     ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "tag": "[assumed] where the part sits in cad's box: it fills it (T-0338)."
    }
   },
   {
@@ -759,22 +759,22 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
-   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "note": "Centre 9.85 mm from the mast's face, where the plate's holes put it; dips into the mast's V groove, outside cad's envelope by design.",
    "outside": false,
    "cad": {
     "ref": "envelope:lift wheels, left",
     "at": [
      1,
-     0.5,
+     1,
      0
     ],
     "offset_mm": [
-     -9.6,
-     0,
+     -9.85,
+     -10,
      11.95
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+    "tag": "[derived] on the plate's wheel holes, 19.85 mm either side of the mast's middle and 20 either side of the plate's, centred on the mast's depth (section_check.py KP_COL, KP_ROW; T-0338)."
    }
   },
   {
@@ -802,22 +802,22 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
-   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "note": "Centre 9.85 mm from the mast's face, where the plate's holes put it; dips into the mast's V groove, outside cad's envelope by design.",
    "outside": false,
    "cad": {
     "ref": "envelope:lift wheels, right",
     "at": [
      0,
-     0.5,
+     1,
      0
     ],
     "offset_mm": [
-     9.6,
-     0,
+     9.85,
+     -10,
      11.95
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+    "tag": "[derived] on the plate's wheel holes, 19.85 mm either side of the mast's middle and 20 either side of the plate's, centred on the mast's depth (section_check.py KP_COL, KP_ROW; T-0338)."
    }
   },
   {
@@ -845,22 +845,22 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
-   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "note": "Centre 9.85 mm from the mast's face, where the plate's holes put it; dips into the mast's V groove, outside cad's envelope by design.",
    "outside": false,
    "cad": {
     "ref": "envelope:lift wheels, left",
     "at": [
      1,
-     0.5,
+     1,
      1
     ],
     "offset_mm": [
-     -9.6,
-     0,
+     -9.85,
+     -10,
      -11.95
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+    "tag": "[derived] on the plate's wheel holes, 19.85 mm either side of the mast's middle and 20 either side of the plate's, centred on the mast's depth (section_check.py KP_COL, KP_ROW; T-0338)."
    }
   },
   {
@@ -888,22 +888,22 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
-   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "note": "Centre 9.85 mm from the mast's face, where the plate's holes put it; dips into the mast's V groove, outside cad's envelope by design.",
    "outside": false,
    "cad": {
     "ref": "envelope:lift wheels, right",
     "at": [
      0,
-     0.5,
+     1,
      1
     ],
     "offset_mm": [
-     9.6,
-     0,
+     9.85,
+     -10,
      -11.95
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+    "tag": "[derived] on the plate's wheel holes, 19.85 mm either side of the mast's middle and 20 either side of the plate's, centred on the mast's depth (section_check.py KP_COL, KP_ROW; T-0338)."
    }
   },
   {
