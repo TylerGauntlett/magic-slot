@@ -1,0 +1,33 @@
+# The Card Catalog service (T-0354). release/software/install.sh fills in @USER@ and @HOME@ and puts this in
+# /etc/systemd/system; running the script again rewrites it. Changes of your own go in a drop-in, which it leaves alone:
+# sudo systemctl edit card-catalog
+[Unit]
+Description=Card Catalog service: the machine, its catalog and the app's address
+# After, not Requires: the service outlives a restart of either, and waits by itself until Moonraker answers
+# (serve.py FIRMWARE_WAIT_S). It does not wait for the network: the machine must start with the Wi-Fi down.
+After=klipper.service moonraker.service
+Wants=klipper.service moonraker.service
+# A machine that fails, starts and homes again for ever helps nobody: after 5 starts within 30 minutes it stays off
+# until the Pi is switched off and on, or `sudo systemctl reset-failed card-catalog` [assumed: both numbers].
+StartLimitIntervalSec=1800
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@HOME@/card-catalog-service
+Environment=MAGIC_SLOT_HARDWARE=pi
+ExecStart=/usr/bin/python3 @HOME@/card-catalog-service/software/service/serve.py --folder @HOME@/card-catalog --port 80
+# Port 80 is a right given to this one program; nothing runs as root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+# Exit 1: the start failed or the machine's thread died, so try again. Exit 2: it cannot run here as asked.
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=10
+# serve.py gives the card in flight 10 s (STOP_S) and then leaves; test-install.sh holds this above it.
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,109 @@
+name: service install
+# The service's install script (T-0354): release/software/install.sh run as a normal user with systemd as PID 1, on arm64
+# Debian 13 and on the files of the pinned Raspberry Pi OS Lite image, then release/software/test-install.sh: a second run
+# changes nothing, and the installed program answers GET /status on port 80 on the simulated machine, also after the
+# machine is started again without a network. A native arm64 runner, not QEMU, in a container on the runner's kernel. The two
+# machines are made as fw-pi-install makes them (T-0213). The firmware install is not run: the service must come up without it.
+on:
+  pull_request:
+    paths: ["release/software/**", "software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/camera.py", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-05-catalog-schema.md", "release/firmware/versions.env", ".github/workflows/service-install.yml"]
+  push:
+    branches: [main]
+    paths: ["release/software/**", "software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/camera.py", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-05-catalog-schema.md", "release/firmware/versions.env", ".github/workflows/service-install.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    name: service install on ${{ matrix.machine }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ["arm64 Debian 13", "the Pi OS image"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        if: matrix.machine == 'arm64 Debian 13'
+        run: |
+          sudo apt-get install -y -qq shellcheck > /dev/null
+          shellcheck release/software/install.sh
+          shellcheck -S warning release/software/test-install.sh
+      - name: A clean Debian 13 arm64 machine
+        if: matrix.machine == 'arm64 Debian 13'
+        run: |
+          # curl and procps are for the test only. Nothing the install script installs is there beforehand.
+          docker build -t pi-trixie - <<'EOF'
+          FROM debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+          RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+                systemd systemd-sysv dbus sudo ca-certificates curl procps \
+              && rm -rf /var/lib/apt/lists/* \
+              && useradd -m -s /bin/bash -G sudo pi && echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/pi
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/lib/systemd/systemd"]
+          EOF
+      - name: The pinned Pi OS image, kept between runs
+        if: matrix.machine == 'the Pi OS image'
+        id: pins
+        run: grep '^PIOS_' release/firmware/versions.env >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: matrix.machine == 'the Pi OS image'
+        with:
+          path: ${{ runner.temp }}/pios.img.xz
+          key: pios-${{ steps.pins.outputs.PIOS_SHA256 }}
+      - name: A clean machine from the Pi OS image
+        if: matrix.machine == 'the Pi OS image'
+        env:
+          PIOS_URL: ${{ steps.pins.outputs.PIOS_URL }}
+          PIOS_SHA256: ${{ steps.pins.outputs.PIOS_SHA256 }}
+        run: |
+          x="$RUNNER_TEMP/pios.img.xz"; img="$RUNNER_TEMP/pios.img"
+          [ -f "$x" ] || curl -fsSL --retry 5 --retry-all-errors -o "$x" "$PIOS_URL"
+          echo "$PIOS_SHA256  $x" | sha256sum -c -
+          xz -dc "$x" > "$img"
+          loop="$(sudo losetup -rPf --show "$img")"; lsblk -o NAME,SIZE,FSTYPE,LABEL "$loop"
+          sudo mkdir -p /mnt/pios; sudo mount -o ro,noload "${loop}p2" /mnt/pios; sudo mount -o ro "${loop}p1" /mnt/pios/boot/firmware
+          sudo tar -C /mnt/pios --numeric-owner --xattrs -c . | docker import - pios-files
+          sudo umount -R /mnt/pios; sudo losetup -d "$loop"; rm -f "$img"
+          # What is changed of the image, and nothing else: no disks to mount, grow or swap to (fstab, zram: a
+          # container has none, and systemd waits 90 s for each), the network left to Docker, the first-start wizard and
+          # cloud-init off, and what Raspberry Pi Imager's settings do on the first start: a user
+          # with sudo. Nothing is installed.
+          docker build -t pi-trixie - <<'EOF'
+          FROM pios-files
+          RUN cat /etc/rpi-issue; cat /etc/pip.conf || true; cat /etc/apt/sources.list.d/* ; getent passwd 1000 || true; ls /etc/sudoers.d; ls /home; \
+              for p in git python3-venv python3-dev libffi-dev build-essential libsodium-dev zlib1g-dev libjpeg-dev libopenjp2-7 curl iproute2 procps; do dpkg-query -W -f='${Package} ${Version} ${Status}\n' $p 2>&1 || true; done; \
+              systemctl list-unit-files --state=enabled --no-pager || true
+          RUN : > /etc/fstab; \
+              for u in NetworkManager NetworkManager-wait-online systemd-networkd userconfig cloud-init-local cloud-init-main cloud-init-network cloud-config cloud-final systemd-growfs-root rpi-resize systemd-zram-setup@zram0; do ln -sf /dev/null /etc/systemd/system/$u.service; done; ln -sf /dev/null /etc/systemd/system/dev-zram0.swap; \
+              usermod -s /bin/bash -aG sudo pi; echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/010_pi-nopasswd; id pi
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/lib/systemd/systemd"]
+          EOF
+      - name: Start it, with systemd running
+        run: |
+          docker run -d --name pi --hostname card-catalog --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            --tmpfs /run --tmpfs /run/lock pi-trixie
+          cat > "$RUNNER_TEMP/up.sh" <<'EOF'
+          for i in $(seq 120); do
+            s="$(docker exec pi systemctl is-system-running 2>/dev/null || true)"
+            case "$s" in running|degraded) echo "systemd: $s"; exit 0;; esac; sleep 1
+          done
+          echo "::error::the machine did not finish starting: $s"; exit 1
+          EOF
+          bash "$RUNNER_TEMP/up.sh"
+          docker cp "$GITHUB_WORKSPACE" pi:/home/pi/magic-slot
+          docker exec pi chown -R pi:pi /home/pi/magic-slot
+      - name: install.sh, first run, as pi
+        run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi bash -c 'time magic-slot/release/software/install.sh'
+      - name: A second run, the unit, and GET /status on the simulated machine
+        run: docker exec pi bash /home/pi/magic-slot/release/software/test-install.sh
+      - name: Switched on again, with no network
+        run: |
+          docker network disconnect bridge pi
+          docker restart pi > /dev/null
+          docker exec pi bash /home/pi/magic-slot/release/software/test-install.sh restarted
+      - name: Log
+        if: always()
+        run: docker exec pi journalctl -u card-catalog --no-pager -n 80 || true
