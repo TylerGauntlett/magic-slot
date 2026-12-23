@@ -144,8 +144,13 @@ for n in (2, 3, 4):
     check(f"{n} levels: beam band under the lid", high + P.BEAM_BAND_MM, top, high + P.BEAM_BAND_MM <= top - 1.5)
 check("2 levels: lift travel against the twin", lift[2]["travel"], P.TRAVEL_Z_MM, lift[2]["travel"] <= P.TRAVEL_Z_MM)
 trough = P.ENCLOSURE_BASE_MM - 3
-check("lift motor + coupler under the nut", -trough + 3 + MOTOR_LEN + 25, low - 30, -trough + 3 + MOTOR_LEN + 25 <= low - 30 - GAP,
-      "nut sits 30 below the beam band")
+# The coupler stands over the motor's raised ring, not on its face (T-0374; the ring is wider than the coupler). Both read from cad's models.
+_bought = lambda name, key: float(re.search(rf"^{key} = ([\d.]+)", (Path(__file__).resolve().parents[2] / "cad/bought" / name).read_text(), re.M).group(1))
+LM_RING_H, CPL_L = _bought("nema17.py", "PILOT_H"), _bought("coupler_5x8.py", "LENGTH")   # 2.0 [assumed there] and 25.0 [verified there]
+CPL_OFF_RING = 0.3              # mm [assumed design value] one Magic card between ring and coupler while its screws are tightened, then pulled out
+NUT_ARM_LOW = 28.0              # mm the nut arm's underside below the beam band (T-0374; was 30)
+cpl_top6 = -trough + 3 + MOTOR_LEN + LM_RING_H + CPL_OFF_RING + CPL_L
+check("lift motor + coupler under the nut's arm", cpl_top6, low - NUT_ARM_LOW, cpl_top6 <= low - NUT_ARM_LOW - GAP, "ring and the card's gap in; block T-0290 has the exact lowest place")
 check("reach motor into the base at the lowest position", -(low - 60), trough, -(low - 60) <= trough, "base must be open under the corridor")
 
 # 7. reach (Y)
@@ -2151,7 +2156,7 @@ C_BRIDGE = {"stem": (-GR_X, GR_X, GR_Y0, BRIDGE_WEB_Y[0], GR_Z0, KIT_PLATE_Z[0])
             "rib": (out_edge, BRIDGE_X[0], *RIB_Y, LM_FACE_Z, WEB_TOP)}
 C_MAST = {"mast": (-RAIL / 2, RAIL / 2, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_FOOT_Z, mast_top)}
 C_MOTOR = {"lift motor": (RIB_X[0], RIB_X[0] + MOTOR_SQ, *LIFT_MOTOR_Y, MAST_FOOT_Z, LM_FACE_Z)}
-C_COUPLER = {"coupler": (LM_AXIS[0] - 10.0, LM_AXIS[0] + 10.0, LM_AXIS[1] - 10.0, LM_AXIS[1] + 10.0, LM_FACE_Z, LM_FACE_Z + 25.0)}
+C_COUPLER = {"coupler": (LM_AXIS[0] - 10.0, LM_AXIS[0] + 10.0, LM_AXIS[1] - 10.0, LM_AXIS[1] + 10.0, LM_FACE_Z + LM_RING_H + CPL_OFF_RING, LM_FACE_Z + LM_RING_H + CPL_OFF_RING + CPL_L)}
 TRACK = {"track rail": (-1e3, 1e3, TRACK_Y - RAIL / 2, TRACK_Y + RAIL / 2, -11.0 - RAIL, -11.0), "rack curb": (-1e3, 1e3, CURB_Y0, RACK_TIP_Y, FLOOR_Z, CURB_TOP)}
 lm_screws = {(sx, sy): (f"lift motor screw {'outer' if sx < 0 else 'inner'} {'front' if sy < 0 else 'rear'}",
                         (LM_AXIS[0] + sx * LM_HOLE / 2, LM_AXIS[1] + sy * LM_HOLE / 2, LM_FACE_Z + SHELF_T), "+z", M3_SHCS_DK) for sx in (-1, 1) for sy in (-1, 1)}
@@ -2192,16 +2197,17 @@ NUT_STUB = NUT_L - NUT_FL_T - NUT_BODY_L                            # 1.5: the b
 NUT_PCD = 16.0                  # mm its four holes' circle [verified: hta3d page above]
 AB_NUT_L = 27.0                 # mm a spring-loaded T8 x 8 nut with the same flange, overall [verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico-Anti-Backlash,
                                 # 2026-12-22]; S-021's own length is in a drawing nobody could read, and cad draws it 25 [assumed]
-ARM_Z = (-30.0, -18.0)          # mm the nut arm, from b [cad: retriever_envelope.py NUT_BELOW, NUT_ARM_T]
-COUPLER_TOP = LM_FACE_Z + 25.0                                      # 9.0: S-025 is 25 mm long [verified: cad/bought/coupler_5x8.py], standing on the motor's face
+ARM_Z = (-NUT_ARM_LOW, -18.0)   # mm the nut arm, from b: 10 thick since T-0374 (was -30, 12 thick), so that the coupler clears the motor's ring
+COUPLER_TOP = LM_FACE_Z + LM_RING_H + CPL_OFF_RING + CPL_L          # 11.3: S-025, a card's thickness over the ring (T-0374; was 9.0, standing on the face)
 SOCK_GUSSET = 16.0              # mm [cad: bin_shell.py GUSSET] the tower socket's printing gusset: 45 degrees under the ledge from the outer wall (x -117)
 X_FAR = -40.0                   # mm the cart's furthest toward the tower, while homing [ADR-0016 C7: "x -40 to 619.5"]; the well is -37
-for _name, _want in (("retriever_envelope.py", {"NUT_BELOW": -ARM_Z[0], "NUT_ARM_T": ARM_Z[1] - ARM_Z[0], "COUPLER_L": 25.0}), ("bin_shell.py", {"GUSSET": SOCK_GUSSET})):
+for _name, _want in (("retriever_envelope.py", {"NUT_BELOW": (-ARM_Z[0], 30.0), "NUT_ARM_T": (ARM_Z[1] - ARM_Z[0], 12.0), "COUPLER_L": (CPL_L,)}), ("bin_shell.py", {"GUSSET": (SOCK_GUSSET,)})):
     _src = (Path(__file__).resolve().parents[2] / "cad" / "parts" / _name).read_text()
     for _k, _v in _want.items():
         _m = re.search(rf"^{_k} = ([\d.]+)", _src, re.M)
         _got = float(_m.group(1)) if _m else -1.0
-        check(f"T-0290 {_k} as {_name} has it (mm)", _got, _v, abs(_got - _v) < 1e-9, "the rows below stand on it")
+        check(f"T-0290 {_k} as {_name} has it (mm)", _got, _v[0], min(abs(_got - v) for v in _v) < 1e-9,     # T-0365 drops the second value when it draws the arm
+              "the rows below stand on it" if abs(_got - _v[0]) < 1e-9 else "still as before T-0374: T-0365 draws the new one")
 _cfg = (Path(__file__).resolve().parents[2] / "simulation/klipper/config/machine.cfg").read_text()
 _c = LT.H.worst_corner()
 home_over = (float(re.search(r"^variable_trip:\s*([\d.]+)", _cfg, re.M).group(1))       # the lift homes this far over travel height: trip and
@@ -2226,9 +2232,9 @@ def nut_gaps(above, below):
 g_top, g_bot = nut_gaps([(NUT_FL_D / 2, NUT_FL_T), (NUT_BODY_D / 2, NUT_FL_T + NUT_STUB)], NUT_BODY_L)
 check("T-0290 lift nut, flange on the arm's top, barrel down in it: to the socket over it, homing's overshoot in (mm)", g_top, GAP, g_top >= GAP,
       f"lift {home_over:.2f} over travel height, cart at x {X_FAR:.0f}; the flange's edge is under the printing gusset (z {over_nut(NUT_FL_D / 2):.2f}), the stub under the ledge ({SOCKET_Z0:.0f})")
-check("T-0290 lift nut and its arm: to the coupler under them, cup on a bare pocket floor (mm)", g_bot, GAP, g_bot >= GAP, f"coupler's top z {COUPLER_TOP:.1f}; the barrel ends inside the arm")
+check("T-0290 lift nut and its arm: to the coupler under them, cup on a bare pocket floor (mm)", g_bot, GAP, g_bot >= GAP, f"coupler's top z {COUPLER_TOP:.1f}; the barrel ends level with the arm's underside")
 nut_room = [over_nut(NUT_FL_D / 2) - GAP - (b_high + ARM_Z[1]), over_nut(NUT_BODY_D / 2) - GAP - (b_high + ARM_Z[1]), b_empty + ARM_Z[1] - GAP - COUPLER_TOP]
-check("T-0290 barrel inside the arm (mm of arm under its end)", ARM_Z[1] - ARM_Z[0] - NUT_BODY_L, 1.0, ARM_Z[1] - ARM_Z[0] - NUT_BODY_L >= 1.0)
+check("T-0290 barrel inside the arm (mm of arm under its end)", ARM_Z[1] - ARM_Z[0] - NUT_BODY_L, 0.0, ARM_Z[1] - ARM_Z[0] - NUT_BODY_L >= 0.0, "level is enough: its hole goes through (T-0374)")
 # the spring-loaded nut, every way up: flange on the arm's top or let into its underside, body up or down
 ab_ways = {"flange on the arm, body down": nut_gaps([(NUT_FL_D / 2, NUT_FL_T)], AB_NUT_L - NUT_FL_T),
            "flange on the arm, body up": nut_gaps([(NUT_FL_D / 2, NUT_FL_T), (NUT_BODY_D / 2, AB_NUT_L)], 0.0),
@@ -2251,10 +2257,10 @@ check("T-0290 plain nut: weight left on its flank, going down at full accelerati
 check("T-0290 plain nut: the same while the cup touches (N)", seat_travel - TOUCH_N, 0.0, seat_travel - TOUCH_N > 0.0, f"touch {TOUCH_N} N [assumed]; the count of a stack rests on this one")
 
 # The nut on the arm: 4 x M3 x 10 (F-003) up through the arm into the flange's M3 threads, heads sunk in the arm's underside
-NUT_SCREW_L, NUT_CB = 10.0, 5.2 # mm; counterbore from the underside [assumed design values]
-nut_grip = ARM_Z[1] - ARM_Z[0] - NUT_CB                             # 6.8 mm of print under the head
-nut_thread = NUT_SCREW_L - nut_grip                                 # 3.2 of the flange's 3.5
-check("T-0290 nut screws: thread in the 3.5 mm flange (mm)", nut_thread, 2.5, 2.5 <= nut_thread <= NUT_FL_T, "five turns or more, and the tip stays under the flange's top")
+NUT_SCREW_L, NUT_CB = 10.0, 3.5 # mm (T-0374; was 5.2 in the 12 mm arm); counterbore from the underside [assumed design values]
+nut_grip = ARM_Z[1] - ARM_Z[0] - NUT_CB                             # 6.5 mm of print under the head
+nut_thread = NUT_SCREW_L - nut_grip                                 # 3.5: all of the flange
+check("T-0290 nut screws: thread in the 3.5 mm flange (mm)", nut_thread, 2.5, 2.5 <= nut_thread <= NUT_FL_T + 1e-9, "five turns or more, and the tip does not pass the flange's top")
 check("T-0290 nut screws: heads under flush in the arm's underside (mm)", NUT_CB - 3.0, 0.5, NUT_CB - 3.0 >= 0.5, "3.0 mm heads (DIN 912)")
 NUT_HOLE = NUT_BODY_D + 0.4     # mm the barrel's hole in the arm [assumed design value]
 check("T-0290 nut screws: print between a screw's hole and the barrel's (mm)", (NUT_PCD - M3_CLEAR - NUT_HOLE) / 2, 2 * LINE_W, (NUT_PCD - M3_CLEAR - NUT_HOLE) / 2 >= 2 * LINE_W)
@@ -2618,6 +2624,8 @@ NA_FRONT = ((-47.0, NA_Y[0]), (-36.5, 196.0))                       # mm [assume
 NA_BACK = ((-49.15, NA_Y[1]), (-38.15, LC_BACK))                    # mm [assumed design value] the back's, down to y 217.5
 NA_EDGE_X = -33.0               # mm [assumed design value] beside the plate's edge (y 214.5 to 217.5): 0.25 short of it, so the hook and the screws place the block
 NA_ROOT_Z = (FLANGE_Z0, LIFT_PLATE_TOP)                             # b - 30 to b - 10: the root's height, from the plate's edge to the body at x -20
+NA_STEP_X = -43.5               # mm [assumed design value] T-0374: tower side of this the arm is ARM_Z, 10 thick, over the coupler; from here to the plate the neck keeps its 12
+NA_NECK_Z = (NA_ROOT_Z[0], ARM_Z[1])                                # b - 30 to b - 18
 NA_GUSSET_X = -40.75            # mm [assumed design value] a 45 degree gusset over the neck from here (b - 18) to x -32.75 (b - 10), y 196 to 214.5
 NA_SCREW_DEG = 45.0             # the nut's four screws stand at 45, 135 ... degrees round the lift screw
 NA_CB_D = PLATE_BOLT_CB[0]      # 6.2: their counterbores' diameter (NUT_CB deep, C8)
@@ -2646,12 +2654,12 @@ check("T-0357 nut: free to find its centre on the screw before its four screws a
 
 # (b) What the arm passes. Everything of it is above b - 30, so the web and rib pass under it, not in front of it.
 for label, value, least, note in (
-        ("arm, neck and root over the bridge's web and rib, cup on a bare pocket floor (z)", b_empty + ARM_Z[0] - WEB_TOP, GAP, "so their y does not matter, and the front may come forward to the block's"),
+        ("arm, neck and root over the bridge's web and rib, cup on a bare pocket floor (z)", b_empty + NA_NECK_Z[0] - WEB_TOP, GAP, "so their y does not matter, and the front may come forward to the block's"),
         ("neck and root to the bins' backs (y)", NA_FRONT[1][1] - 194.0, GAP, "as the block's body"),
         ("root's top under the top rail's tower socket, lift homed (z)", SOCKET_Z0 - (b_high + NA_ROOT_Z[1]), GAP, "were it to reach so far back; the socket's gusset is 40 mm further out"),
         ("arm's back edge to the lift wheel's rim (x)", (-KP_COL - WHEEL_OD / 2) - NA_BACK[1][0], GAP, "the envelope's 0.95 is less than an eccentric moves"),
         ("arm's inner face to the plate's edge (x)", -KP_SIDE / 2 - NA_EDGE_X, 0.2, "fixed to each other: a gap for the plate's own size, 65.0 to 65.5"),
-        ("neck to the lift motor's shelf, highest screw head on it (z)", b_empty + ARM_Z[0] - (LM_FACE_Z + SHELF_T + 3.5), GAP, "")):
+        ("neck to the lift motor's shelf, highest screw head on it (z)", b_empty + NA_NECK_Z[0] - (LM_FACE_Z + SHELF_T + 3.5), GAP, "")):
     check(f"T-0357 {label} (mm)", value, least, value >= least - 1e-9, note)
 
 # (c) The arm's sections. The nut pushes it up or down, the same either way, with what the motor gives: STALL_PUSH_N at the
@@ -2674,9 +2682,9 @@ def na_section(x, n):
         zc = sum(z * w for z, w in wid) * d / a
         i_y = sum((z - zc) ** 2 * w for z, w in wid) * d
         z_b, w, h = i_y / max(z1 - zc, zc - z0), y1 - y0, z1 - z0
-    else:                                                           # arm and neck: 12 tall, the gusset not counted
+    else:                                                           # arm 10 tall, neck 12, the gusset not counted
         y0, y1 = na_span(x)
-        w, h = y1 - y0, ARM_Z[1] - ARM_Z[0]
+        w, h = y1 - y0, ARM_Z[1] - (ARM_Z if x <= NA_STEP_X else NA_NECK_Z)[0]
         z_b = w * h ** 2 / 6
         if abs(x - na_screws[-1][0]) < NA_CB_D / 2:                 # the line through the two inner screws: their holes and counterbores out
             z_b = (w - 2 * NA_CB_D) * h ** 2 / 6
@@ -2686,7 +2694,7 @@ def na_section(x, n):
     return bend, math.sqrt(bend ** 2 + 3 * twist ** 2)
 
 
-NA_CUTS = [na_screws[-1][0], -47.0, -44.0, -41.0, NA_BACK[1][0], -36.5, -KP_SIDE / 2 - 0.01, -KP_SIDE / 2, -25.0, -20.0]
+NA_CUTS = [na_screws[-1][0], -47.0, NA_STEP_X, -41.0, NA_BACK[1][0], -36.5, -KP_SIDE / 2 - 0.01, -KP_SIDE / 2, -25.0, -20.0]
 for who, n in (("at the set current", STALL_PUSH_N), ("at the motor's full current", stall_n)):
     x_w = max(NA_CUTS, key=lambda x: na_section(x, n)[1])
     na_b, na_v = na_section(x_w, n)
@@ -2742,7 +2750,7 @@ check("T-0357 the same: how far the cup shifts before that shank bears (mm)", na
 # (e) Order and reach. The block with its arm goes on the plate as in item 8; the nut and its four screws from below, on the bench.
 NA_BLOCK = {**R_BLOCK,
             "nut arm": (NA_X0, NA_BACK[1][0], *NA_Y, *ARM_Z),
-            "nut arm, neck": (NA_FRONT[0][0], NA_EDGE_X, 196.0, LC_BACK, *ARM_Z),
+            "nut arm, neck": (NA_STEP_X, NA_EDGE_X, 196.0, LC_BACK, *NA_NECK_Z),
             "nut arm, root, tower side of the groove": (NA_GUSSET_X, -LC_M4[0] - LC_M4_BORE / 2, 196.0, LIFT_PLATE_Y0, *NA_ROOT_Z),
             "nut arm, root over the groove": (-LC_M4[0] - LC_M4_BORE / 2, -20.0, 196.0, LIFT_PLATE_Y0, _groove_top, NA_ROOT_Z[1])}
 S_NUT = [(f"nut screw {i}", (x, y, ARM_Z[0]), "-z", M3_SHCS_DK) for i, (x, y) in enumerate(na_screws)]
@@ -2760,7 +2768,7 @@ swing0 = next(a for a in range(0, 90) if _d * math.tan(math.radians(a)) - SPAN_H
 check("T-0357 eccentric spacer: a spanner's swing between the arm's top and upright (degrees)", 90 - swing0, 30, 90 - swing0 >= 30, f"from {swing0} degrees over level; an open spanner turned over needs 30 a bite")
 check("T-0357 eccentric spacer: room for that jaw over the M4's nut under it (mm)", (LC_AXLE[0] - 5.0) - (LC_M4[1] + M4_AF / 2), JAW,
       (LC_AXLE[0] - 5.0) - (LC_M4[1] + M4_AF / 2) < JAW, "does NOT fit (C7 item 8's own places, not the arm's): so the eccentrics are set before the tower-side M4 goes in")
-_dn = LC_M4[1] - ARM_Z[0]                                           # -2.75: the M4's nut under the arm's underside
+_dn = LC_M4[1] - NA_NECK_Z[0]                                       # -2.75: the M4's nut under the arm's underside
 swing1 = next(a for a in range(0, 90) if _d * math.tan(math.radians(a)) - 5.0 / math.cos(math.radians(a)) >= _dn)
 check("T-0357 tower-side M4's nut with the carriage on the column: a 7 mm spanner's swing under the arm (degrees)", 90 - swing1, 30, 90 - swing1 >= 30,
       f"handle 10 wide [assumed], from {swing1} degrees under level; its head goes in from the front, along the groove")
@@ -2924,6 +2932,67 @@ check("T-0330 lowest-OP switch: the leaf's free end short of the cap's wall (mm)
 
 print()
 for name, value, limit, verdict, note in rows[_rows_0330:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+
+# ---- T-0374: the lift coupler over the motor's ring, and the shaft and screw that meet in it (ADR-0016 Amendment 3, C8) ----
+# The coupler hangs a card's thickness over the ring (COUPLER_TOP, block T-0290). It is a cut spring with two set screws an
+# end: the seller calls it "a little springy in the X Y & Z linear axis", so the lift's push must not go through it. The lift
+# screw stands on the motor's shaft inside it. z absolute.
+_rows_0374 = len(rows)
+CPL_BOT = COUPLER_TOP - CPL_L                                       # -13.7
+CPL_MID = CPL_BOT + CPL_L / 2                                       # -1.2: where the 5 mm bore meets the 8 mm one [assumed: the middle, as cad draws it; no page says]
+CPL_D = _bought("coupler_5x8.py", "D")                              # 18 [verified there]
+LM_SHAFT_L, LM_SHAFT_TOL = _bought("nema17.py", "SHAFT_L"), 1.0     # 24 +-1 from the face [verified there]
+LM_FLAT_L = _bought("nema17.py", "FLAT_L")                          # 15 from the shaft's end [verified there]
+SHAFT_CUT = 15.5                # mm [assumed design value] the lift motor's shaft, cut to this from the motor's face
+SCREW_CUT = 175.0               # mm [assumed design value] the lift screw, cut to this from 200 (was 182)
+CUT_TOL = 0.5                   # mm [assumed] a hacksaw cut filed square and measured with calipers
+FLAT_TO_RING = 1.0              # mm [assumed design value] the lift motor's flat filed on toward the motor, to this over the ring: 3 mm from the face
+SET_OFF = 3.5                   # mm [assumed] a set screw's middle from the coupler's end; its size is not on the page, only its 2 mm key
+SET_PT = 2.5                    # mm [assumed: an M4's point] what of it bears on the shaft
+SET_RANGE = 1.0                 # mm [assumed] how far SET_OFF may be wrong
+check("T-0374 coupler against the motor's ring: how much wider the ring is (mm)", _bought("nema17.py", "PILOT_D") - CPL_D, 0.0, _bought("nema17.py", "PILOT_D") > CPL_D, "so it cannot stand on the face round the ring")
+cpl_max = b_empty + ARM_Z[0] - GAP - LM_FACE_Z
+check("T-0374 coupler's top over the motor's face, against the most the arm allows (mm)", COUPLER_TOP - LM_FACE_Z, cpl_max, COUPLER_TOP - LM_FACE_Z <= cpl_max,
+      f"read with calipers on the bench. A ring over {LM_RING_H + cpl_max - (COUPLER_TOP - LM_FACE_Z):.1f} high, or a second card, breaks the 2 mm")
+check("T-0374 arm's step to the coupler's side, in the 20 mm room cad gives it (mm)", NA_STEP_X - (LM_AXIS[0] + 10.0), GAP, NA_STEP_X - (LM_AXIS[0] + 10.0) >= GAP, "the neck beyond it is 0.2 over the coupler's top, beside it")
+old_grip = COUPLER_TOP - (LM_FACE_Z + LM_SHAFT_L)
+check("T-0374 shaft as sold: what it leaves of the coupler for the lift screw (mm)", old_grip, 8.0, old_grip < 8.0,
+      f"does NOT hold: the {LM_SHAFT_L:.0f} mm shaft ends at z {LM_FACE_Z + LM_SHAFT_L:.0f}, {LM_FACE_Z + LM_SHAFT_L - CPL_MID:.1f} up the 8 mm bore; the drawn screw's end at {176.0 - lift[2]['screw']:.0f} is {LM_FACE_Z + LM_SHAFT_L - 176.0 + lift[2]['screw']:.0f} mm inside it. Reason for the cut")
+sh_end = [LM_FACE_Z + SHAFT_CUT + d for d in (-CUT_TOL, CUT_TOL)]
+check("T-0374 shaft cut: its end over the bore's middle, cut short (mm)", sh_end[0] - CPL_MID, 0.0, sh_end[0] - CPL_MID >= 0.0, "so the screw stands on the shaft, not on the coupler's step")
+check("T-0374 shaft's grip: length in the 5 mm bore (mm, one diameter)", min(sh_end[0], CPL_MID) - CPL_BOT, 5.0, min(sh_end[0], CPL_MID) - CPL_BOT >= 5.0)
+check("T-0374 lift screw's grip: length in the 8 mm bore, shaft cut long (mm, one diameter)", COUPLER_TOP - sh_end[1], 8.0, COUPLER_TOP - sh_end[1] >= 8.0)
+check("T-0374 lift screw's end under its set screws' point, shaft cut long (mm)", COUPLER_TOP - SET_OFF - SET_RANGE - SET_PT / 2 - sh_end[1], 1.0, COUPLER_TOP - SET_OFF - SET_RANGE - SET_PT / 2 - sh_end[1] >= 1.0)
+flat_low = LM_FACE_Z + LM_SHAFT_L - LM_FLAT_L                       # -7: the flat's inner end; a longer shaft has it higher
+set_low = CPL_BOT + SET_OFF - SET_RANGE - SET_PT / 2
+check("T-0374 lower set screws: the flat as sold under the point's upper edge (mm)", CPL_BOT + SET_OFF + SET_RANGE + SET_PT / 2 - flat_low, SET_PT, CPL_BOT + SET_OFF + SET_RANGE + SET_PT / 2 - flat_low < SET_PT, "does NOT hold: they stand on the round. Reason to file it longer, as the track motor's")
+check("T-0374 the same with the flat filed on to 1 mm over the ring: flat below the point, at its lowest (mm)", set_low - (LM_FACE_Z + LM_RING_H + FLAT_TO_RING), 0.3, set_low - (LM_FACE_Z + LM_RING_H + FLAT_TO_RING) >= 0.3,
+      f"{flat_low - (LM_FACE_Z + LM_RING_H + FLAT_TO_RING):.0f} mm of filing; measured from the ring, so the shaft's +-{LM_SHAFT_TOL:.0f} does not count")
+top_lo, top_hi = sh_end[0] + SCREW_CUT - CUT_TOL, sh_end[1] + SCREW_CUT + CUT_TOL
+check("T-0374 lift screw's top under the top rail's tower socket, both cuts long (mm)", SOCKET_Z0 - top_hi, GAP, SOCKET_Z0 - top_hi >= GAP, f"nominal top z {LM_FACE_Z + SHAFT_CUT + SCREW_CUT:.1f}")
+nut_top = b_high + ARM_Z[1] + NUT_FL_T + NUT_STUB
+check("T-0374 lift screw past the nut's top at homing's end, both cuts short (mm)", top_lo - nut_top, 1.0, top_lo - nut_top >= 1.0)
+long_top = sh_end[1] + lift[2]["screw"] + CUT_TOL
+check("T-0374 the 182 mm screw on that shaft: its top under the socket (mm)", SOCKET_Z0 - long_top, GAP, SOCKET_Z0 - long_top < GAP, "does NOT fit. Reason for 175")
+# order: a key goes in level, straight at the shaft; the shaft turns, so one open side is enough
+low_set, top_set = CPL_BOT + SET_OFF, COUPLER_TOP - SET_OFF
+check("T-0374 lower set screws: their middle over the shelf's top with the motor under it (mm)", low_set - (LM_FACE_Z + SHELF_T), 1.2, low_set - (LM_FACE_Z + SHELF_T) < 1.2,
+      f"does NOT open to a 2 mm key: z {low_set:.1f}, in the shelf's hole. The coupler goes on before the motor goes under the shelf")
+check("T-0374 coupler through the shelf's hole with the motor (mm, a side)", (SHELF_HOLE - CPL_D) / 2, 1.0, (SHELF_HOLE - CPL_D) / 2 >= 1.0, "no set screw may stand proud by more than half of this")
+check("T-0374 upper set screws: a key's 2.3 mm across corners over the shelf's highest head (mm)", top_set - 1.15 - (LM_FACE_Z + SHELF_T + 3.5), GAP, top_set - 1.15 - (LM_FACE_Z + SHELF_T + 3.5) >= GAP, "level, from the tower side, where nothing of the bridge stands")
+check("T-0374 upper set screws: the arm over that key, lift at the top (mm)", b_high + ARM_Z[0] - top_set, KEY_WAY, b_high + ARM_Z[0] - top_set >= KEY_WAY)
+# C7 item 1's Phillips screws at 0.03 N m: a pinch on the screwdriver, F newtons a side with friction mu, gives mu * F * diameter
+PINCH_N, MU_SKIN = (10.0, 20.0), 0.3                                # N [assumed] a light and a firm pinch of thumb and one finger; skin on steel [assumed]
+SHANK_D, HANDLE_D = 5.0, 20.0                                       # mm [assumed] a small screwdriver's bare shank and its handle
+pinch = lambda f, d: MU_SKIN * f * d
+check("T-0374 flange screws, driver turned by its bare shank: a firm pinch's torque (N mm)", pinch(PINCH_N[1], SHANK_D), M25_TIGHTEN_NMM, pinch(PINCH_N[1], SHANK_D) <= M25_TIGHTEN_NMM + 1e-9)
+check("T-0374 the same, a light pinch: preload over the worse screw's pull (x)", pinch(PINCH_N[0], SHANK_D) / (0.2 * 2.5) / fl_worst, 2.0, pinch(PINCH_N[0], SHANK_D) / (0.2 * 2.5) / fl_worst >= 2.0)
+hand_mpa = wall_mpa * pinch(PINCH_N[1], HANDLE_D) / M25_TIGHTEN_NMM
+check("T-0374 the same driver by its handle: the nut slot's wall (MPa)", hand_mpa, PRINT_MPA, hand_mpa > PRINT_MPA, "does NOT hold. Reason to say the shank")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0374:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 if fails:
