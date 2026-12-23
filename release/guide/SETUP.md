@@ -240,7 +240,7 @@ listed in `release/firmware/versions.env`; the install reads them from there, an
         git clone --depth 1 https://github.com/TylerGauntlett/magic-slot ~/magic-slot
 
 - **Check:** The `$` line comes back, and no line above it starts with `fatal:`.
-- **If not:** If it says the folder already exists and is not empty, the copy is already there: go on to step 3.5. If it says the address could not be resolved or reached, the Pi has no internet: check your router, and type the command again. `OPEN`: the copy is the project's newest state, not a numbered release, because none exists yet → `fw`
+- **If not:** If it says the folder already exists and is not empty, the copy is already there: go on to step 3.5. If it says the address could not be resolved or reached, the Pi has no internet: check your router, and type the command again. `OPEN`: the copy is the project's newest state, not a numbered release, because none exists yet → T-0213
 
 ### Step 3.5 · Run the install
 
@@ -254,7 +254,7 @@ listed in `release/firmware/versions.env`; the install reads them from there, an
 - **Check:** Near the end a line starts with `install: done.`, and further up one starts with `install: board: /dev/serial/by-id/usb-Klipper_`. No line has `WARNING`, `FAIL` or `NOT DONE` in it. `OPEN`: how long it takes on a real Pi → B-002
 - **If not:** Find the line in the table "If setup stops" at the end of this guide, and do what it says there. Running the install again never does harm.
 
-> OPEN: the install puts in the firmware's half, the card data and the guide pages, but not the Card Catalog service that answers the app: its own install script is not written, so chapters 5 to 8 cannot be followed yet → `app` (after T-0341)
+> OPEN: the install puts in the firmware's half, the card data and the guide pages, but not the Card Catalog service that answers the app: its own install script is not written, so chapters 5 to 8 cannot be followed yet → T-0354
 
 **Chapter check.** The last run of the install printed a line starting with `install: done.` and no line with
 `WARNING`, `FAIL` or `NOT DONE` in it.
@@ -345,7 +345,7 @@ Now give the board its file again, and check once more:
 
 If the board's version is still wrong after that, `OPEN`: what to look at next → `fw` (after the first build)
 
-> OPEN: the machine's own screen starting full screen on the app is part of the service's install, which is not written → `app` (after T-0341)
+> OPEN: the machine's own screen starting full screen on the app is not written; it comes after the service's own install (T-0354) → `app`
 
 **Chapter check.** Step 4.2 printed `ready`, and steps 4.3 and 4.4 both printed the version from step 4.1. The board
 has taken its firmware, and the check left open in chapter 1 is done.
@@ -498,7 +498,7 @@ cannot notice that by itself.
 
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** Take the five cards out of the retrieved tray, the middle one of the three, leaving it pushed fully in.
+- **Do:** Empty the retrieved tray, the middle one of the three, pulling it out by its lip, and leave it pushed fully in.
 - **Check:** The retrieved tray is empty and shut. The cards are not in the catalog; add them in chapter 8 if you want them filed.
 - **If not:** If fewer than five cards are there, look at the feed tray and **Needs attention** before you go on.
 
@@ -519,7 +519,7 @@ for the camera to be calibrated.
 | The install ends with `NOT DONE: …` lines (exit status 3) | Everything is installed except the card data or the guide pages | Run it again once the Pi is online, or do steps 6.2 to 6.4 |
 | The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.4 again, from the release the `NOT DONE` line names |
 | The install prints `WARNING: no board found` | The control board is off or not connected, or it has not taken its firmware | Check that the 24 V plug is in and the USB cable (S-059) is pushed home at both ends, and do step 3.5 again. If the line comes again, do steps 4.5 and 4.6 and what follows them |
-| The install prints `WARNING: versions.env pins Raspberry Pi OS on …; this is …` | The card holds another generation of Raspberry Pi OS than the one this release was tested on | If the version it names as yours is older, write the card again from step 2.1. `OPEN`: what to do when Raspberry Pi Imager offers only a newer one → `fw` |
+| The install prints `WARNING: versions.env pins Raspberry Pi OS on …; this is …` | The card holds another generation of Raspberry Pi OS than the one this release was tested on | If the version it names as yours is older, write the card again from step 2.1. `OPEN`: what to do when Raspberry Pi Imager offers only a newer one → T-0213 |
 | The install ends with a line that has `FAIL:` in it | It stopped there; the line says why | Do what the line says, and step 3.5 again |
 | The install ends with neither a `done.` line nor a `FAIL:` line, or the connection to the Pi is lost | It was cut short; what it had finished is kept | Steps 3.2 and 3.5 again: running it again does no harm |
 | Step 4.2 does not say `ready` | The Pi's half of the firmware is not talking to the board | The **If not** line of step 4.2 |

@@ -83,3 +83,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0122: no command, parameter or error changed; a carried travel is 0.63 s slower on average (Klipper's clock, 812 travels, worst 1.35 s) → see `lanes/fw/findings/T-0122.md`
 - from T-0139: ICD-05 section 3.6's 0.15 mm mismatch threshold closes index row 10; `test_icd05.py` holds the service to it → see `lanes/sys/findings/T-0139.md`
 - from T-0128: the calibration job must expect `E_BAD_PARAMETER outside the reach` and feed DZ only from touches; the order of touches changes with T-0210 → see `lanes/fw/findings/T-0128.md`
+- from T-0108 (proposed): an empty-station calibration step and a card-data line on the setup screen; the index comes from a release (ICD-06 section 5) → see `lanes/vision/findings/T-0108.md`

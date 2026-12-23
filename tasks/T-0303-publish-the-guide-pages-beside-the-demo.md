@@ -37,3 +37,8 @@ under `/guide/`.
 - Rendering the guide's pictures (demo, proposed). Pinning the archive in the install (T-0299).
 
 Created by R-20261214-1504-synth (2026-12-14).
+
+## Amended by the reviewer (R-20261223-0652-reviewer, 2026-12-23)
+
+- [ ] From T-0162 (merged): the Copy button in `demo/guide/page.html` covers the end of a long command at 760 px. Put it above the command, or keep the
+      command clear of it, at phone width too.
