@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0144: four M3 × 8 thread-forming screws; the frame about 115 g of PLA: amended into T-0143 → see `lanes/cad/findings/T-0144.md`
 - from T-0168: the reach's bought parts are drawn and none has a row; pins are one 3 × 10 and two 3 × 16, belt about 500 mm open, rail screws M2 × 5, plus three M3 flat screws and two M3 plate bolts (T-0102 amended) → see `lanes/cad/findings/T-0168.md`
 - from T-0102 (own lane, review): merged partly met; 22 lines unpriced, three prices dated 2026-12-05, S-020 and S-024 not re-read → T-0204, T-0205
 - from T-0143 (review): IDs renumbered at merge, S-056 to S-059; no microSD row (T-0204)
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0327: the wires' tape is `S- not allocated` in step 11.10; → see `lanes/docs/findings/T-0327.md`
 - from T-0332: `bin_strut` is added to `build_bom.py`'s two printed lists. → see `lanes/cad/findings/T-0332.md`
 - from T-0338: no change beyond T-0318's: 2 × M4 × 10 button heads and 2 × M4 nuts are now drawn, and T-0337 (#430) has since given them register rows → see `lanes/cad/findings/T-0338.md`
+- from T-0344: the owned list may name a stiff board about 300 mm long and a scale that reads to 5 kg (it says "kitchen scale reading 1 g"); → see `lanes/qa/findings/T-0344.md`
