@@ -1,0 +1,29 @@
+name: tmp T-0349 klipper restart probe
+on:
+  push:
+    branches: [task/T-0349]
+    paths: [".github/workflows/tmp-t0349.yml", "software/service/.probe/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q socat
+      - run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
+      - name: source
+        run: |
+          cd simulation/klipper/.work/klipper
+          grep -n "_check_restart\|is_shutdown\|restart_method\|def _firmware_restart\|def _restart\|arduino_reset\|Unable to" klippy/mcu.py
+          sed -n '/def _check_restart_on/,/^    def _build_config/p;/def _connect/,/def _post_attach/p;/def _firmware_restart/,/def check_active/p' klippy/mcu.py | head -230
+          sed -n '/def _start_session/,/def disconnect/p' klippy/serialhdl.py
+          sed -n '/def _connect/,/def request_exit/p' klippy/klippy.py
+      - name: probe
+        run: |
+          W=$PWD/simulation/klipper/.work
+          python3 -u software/service/.probe/probe.py $W/klipper $W/venv/bin/python
+      - name: logs
+        if: always()
+        run: tail -40 /tmp/probe/*.log; grep -v "^Stats" /tmp/probe/klippy.txt | tail -150
