@@ -93,3 +93,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0181: a `TwinCamera` failure switch and an end-to-end `sensor_failed` scenario through the camera (proposed) → see `lanes/vision/findings/T-0181.md`
 - from T-0145: the demo session retrieves three cards, the third from the front row → see `lanes/demo/findings/T-0145.md`
 - from T-0182: the twin's `tray_release`, `TRAY_POP_MM` and the `TRAY_RELEASE` macro are still there; the demo no longer calls `Controller.present()` (removal with fw: proposed) → see `lanes/cad/findings/T-0182.md`
+- from T-0169: the twin charges `MEASURE_WALL` as one run and has no cover loop (T-0229, after T-0224); one-sided arrival changes `travel_path` and the clock (T-0224, fw's, edits your files) → see `lanes/fw/findings/T-0169.md`

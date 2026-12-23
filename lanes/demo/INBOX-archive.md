@@ -71,3 +71,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0215: OP-6 reads `drawn_retriever`, `bought_obstacles`, `interferences` and `accepted` from `collide.json` (T-0222) → see `lanes/qa/findings/T-0215.md`
 - from T-0145 (own lane, review): merged; reading the Touch Display 2 drawing through CI and showing attention prompts on the glass are (proposed) → see `lanes/demo/findings/T-0145.md`
 - from T-0182: Z home switch into its cradle, drop the `tray_release` label (T-0218 amended); tray switches are placed from `instance:plugN` → see `lanes/cad/findings/T-0182.md`
+- from T-0177: `FILE_TO` and the page are in the new ids; tray switches are `tray-switch-10` to `-12` → see `lanes/sim/findings/T-0177.md`
