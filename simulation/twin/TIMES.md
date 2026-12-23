@@ -86,6 +86,7 @@ The three-column row is the machine of the tables above. Until T-0177 that machi
 | `touch_back` | 2 | [assumed] finding T-0137 via ICD-03 section 5: equal to [probe] sample_retract_dist; machine.cfg _CC |
 | `touch_below` | 5 | [assumed] finding T-0109 via ICD-03 section 5 (16 cards); machine.cfg _CC |
 | `arrive_over` | 1 | [derived from assumed] finding T-0224: longer than the rack's most backlash, 0.70 (params.RACK_BACKLASH_RANGE_MM); ADR-0027 Amendment 1's 1 mm; machine.cfg _CC |
+| `held_y_max` | 108.2 | [derived] finding T-0109 via ICD-03 section 1: cad/parts/retriever_envelope.py what-if 4, a held card at the bin's front wall; machine.cfg _CC |
 | `params.GRIP_DWELL_S` | 0.3 | [assumed] until B-001 measures the pump |
 | `params.PHOTO_SETTLE_S` | 0.5 | [assumed] until B-002 |
 | `params.PHOTO_CAPTURE_S` | 1.5 | [assumed] until B-001 |

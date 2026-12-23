@@ -52,7 +52,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_shell_io` | 216.0 × 197.0 × 101.6 | yes | 5,200 | 20 | 6 | 120 | 5 | **supports here** |
 | `bin_strut` | 11.0 × 218.4 × 20.0 | yes | 300 | 2 | 2 | — | — | no supports |
 | `bin_tower` | 120.0 × 247.0 × 101.6 | yes | 640 | 26 | — | — | — | no supports |
-| `bin_tower_base` | 126.0 × 247.0 × 71.6 | yes | 840 | 60 | 6 | — | — | no supports |
+| `bin_tower_base` | 126.0 × 247.0 × 77.7 | yes | 910 | 60 | 6 | — | — | no supports |
 | `bin_tower_lid` | 120.0 × 247.0 × 6.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_tower_stop` | 50.1 × 34.2 × 15.6 | yes | 16 | 2 | — | — | — | no supports |
 | `bin_tower_top` | 120.0 × 247.0 × 101.6 | yes | 1,500 | 3 | — | 250 | 20 | **supports here** |

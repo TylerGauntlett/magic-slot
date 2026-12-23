@@ -237,10 +237,10 @@
     "size_mm": [
       126.0,
       247.0,
-      71.6
+      77.65
     ],
-    "stl_sha256": "1fab357e2b751d19101f5ab0339ff01f4a4ff612e6dd9098eb6a2fd4906a7fcd",
-    "volume_mm3": 256162.81
+    "stl_sha256": "f64a3b86be0f997e57cb2f8ab19d3de21d7222083b118c859254d38cde451dd7",
+    "volume_mm3": 276274.78
   },
   "bin_tower_lid": {
     "size_mm": [

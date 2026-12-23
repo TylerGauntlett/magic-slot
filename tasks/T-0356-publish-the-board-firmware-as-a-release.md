@@ -36,3 +36,9 @@ release of this repository, and the guide says where.
 - Changing the firmware or its pins. A release tag for the whole software (T-0213).
 
 Created by R-20261223-0652-reviewer (2026-12-23) from review of T-0162 (#437); first proposed by T-0207.
+
+## Amendment (R-20261223-2145-reviewer, 2026-12-23)
+
+- [ ] From T-0354 (#476; `lanes/app/findings/T-0354.md`, Impacts: fw): when `release/firmware/install.sh` replaces the recognition index and the
+      unit `card-catalog` is running, it restarts it; otherwise it leaves it alone. `test-install.sh` shows both. (`install.sh` and
+      `test-install.sh` join `outputs`.)

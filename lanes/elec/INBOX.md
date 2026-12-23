@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from review of T-0159: three stale ICD-02 lines, one tag, two finding corrections: amended into **T-0179**; RECORD line 46 into T-0194 → see `sync/runs/R-20261206-1016-synth.md`
 - from T-0144: the display's socket is drawn at (−60, −18, 70), the cable leaves the tower at x −91; 457 mm has 80 mm spare, 300 mm does not reach → see `lanes/cad/findings/T-0144.md`
 - from T-0097: eight untagged ICD-02 Tag cells (T-0179); RK-31 (no pre-wired switch sought) is yours (T-0194) → see `lanes/sys/findings/T-0097.md`
 - from review of T-0088 (#195, closed): **rework**, model fable: the 3 mm floor counted twice → see `tasks/T-0088-decide-the-photo-station-position.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0345: T-0362 now has a guide `OPEN` waiting on it, for the free ends of all ten outer wires and the four straight ones. → see `lanes/docs/findings/T-0345.md`
 - from T-0373: ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); → see `lanes/mech/findings/T-0373.md`
 - from T-0358: current comes down only if (c) reads over 5.8 kg → see `lanes/mech/findings/T-0358.md`
+- from T-0379: the X home pair leaves the groove between the legs, goes out under the head at z −26 to −19 and up behind it at x −83.5 to the lugs at (−79, 181.1, 0.25) (`_xhome.py` `WIRE_PATH`): about 10 mm more than straight up. → see `lanes/cad/findings/T-0379.md`

@@ -101,12 +101,8 @@ ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKE
 # After any of these the firmware's lift frame is still shifted (machine.cfg TOUCH, finding T-0109): every motion command
 # refuses with E_NOT_HOMED until HOME, though Klipper still reports the axes homed.
 # ICD-03 section 3 (a) names that no twin command can produce, each with the reason. test_icd.py excuses only these from
-# "every ICD-03 name is raised", and fails if the twin starts raising one.
-FIRMWARE_ONLY_ERRORS = {
-    "E_REACH_LIMIT": "guards a reach beyond a pocket's calibrated centre with a card held (T-0109). It is checked on the "
-                     "extra reach `_GOTO ... DY=` asks for; GOTO_POCKET never asks for any, and CAL_TOUCH, the only "
-                     "command that takes one, refuses first with E_CARD_HELD whenever the pump runs (ICD-03 section 1)",
-}
+# "every ICD-03 name is raised", and fails if the twin starts raising one. Empty since T-0367 (`E_REACH_LIMIT`, `_goto`).
+FIRMWARE_ONLY_ERRORS: dict[str, str] = {}
 
 
 @dataclass(frozen=True)
@@ -272,6 +268,8 @@ class Twin:
         self.x_dir = -1                   # ground truth: the direction of the track's last move (+1 right, -1 left; homing ends left)
         self.arrive_over_mm = M.LIMITS.arrive_over   # the firmware's one-sided arrival (machine.cfg `arrive_over`, T-0224);
                                                      # 0 makes the paths of before T-0224, for the tests that show what it buys
+        self.held_y_max_mm = M.LIMITS.held_y_max     # the firmware's held-card reach limit (machine.cfg `held_y_max`); a test lowers
+                                                     # both to see a public command refused (T-0367)
         self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
         self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
         self._wall_columns = 0            # machine.cfg `_CC.wall_columns` (ICD-03 section 2): see `wall_columns` (T-0245)
@@ -615,18 +613,28 @@ class Twin:
 
         Refuses in machine.cfg `_GOTO`'s order (T-0279): `E_COVER_OPEN`; `E_NOT_HOMED`; an id outside 1 to 48 (bare
         `E_UNKNOWN_POCKET`, even with the head down); the photo station's two grid positions, which have no floor
-        (`E_UNKNOWN_POCKET` with CAL_TOUCH's texts, T-0313: `goto_station` goes there); `E_HEAD_DOWN`; an id past the wall."""
+        (`E_UNKNOWN_POCKET` with CAL_TOUCH's texts, T-0313: `goto_station` goes there); `E_HEAD_DOWN`; with the pump on a
+        row past the held-card reach limit (`E_REACH_LIMIT`: neither row is, T-0367); an id past the wall."""
         self._command("goto_pocket")
+        self._goto(pocket_id)
+
+    def _goto(self, pocket_id: int, extra: float = 0.0) -> None:
+        """machine.cfg's internal `_GOTO POCKET=<id> DY=<mm> AT=2`, which GOTO_POCKET sends with no `DY` (T-0367). `extra` is
+        the extra reach past the pocket's calibrated centre: the one way to ask for a move the held-card limit refuses. No
+        ICD-03 command asks for any, so nothing but a test calls this with one. The reach is not held to the beam's travel
+        here; Klipper answers that with its own `Move out of range`."""
         self._need_cover_closed()
         self._need_homed()
         self._need_an_id(pocket_id)
         self._need_a_floor(pocket_id)
         self._need_head_up()
+        self._need_reach((pocket_id - 1) // P.POCKET_COLS_PER_BLOCK % P.POCKET_ROWS_PER_BLOCK, extra)
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
             self._not_on_this_wall(pocket_id, self.offsets.get(pocket_id, (0.0, 0.0))[0])
         dx, dy = self.offsets.get(pocket_id, (0.0, 0.0))
         self._need_on_the_wall(pocket.xyz[0] + dx)
+        dy += extra
         self._travel(pocket.xyz[0] + dx, pocket.xyz[1] + dy, pocket.level, pocket_id)
         self.at, self.at_station, self.over_pocket = pocket_id, False, True
         self.xy_error_mm = self._placing_error(pocket_id, dx, dy, self.rng)
@@ -650,6 +658,7 @@ class Twin:
         self._need_cover_closed()
         self._need_ready_to_travel()
         col, row, level = self.station_position
+        self._need_reach(row)
         station = self.layout.station[0]
         dx, dy = self.offsets.get(station, (0.0, 0.0))
         self._travel(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + dx, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM + dy, level, None)
@@ -1217,6 +1226,13 @@ class Twin:
     def _need_head_up(self) -> None:
         if self.down and not self.cal_down:              # after a CAL_TOUCH the travel rises by itself (machine.cfg `at` 4)
             raise MotionError("E_HEAD_DOWN")          # LIFT before travelling; bare, as machine.cfg (T-0264)
+
+    def _need_reach(self, row: int, dy: float = 0.0) -> None:
+        """machine.cfg `_GOTO`'s held-card reach limit (T-0109, ICD-03 section 1): with the pump on, a move that would put the
+        cup more than `held_y_max` along the beam, measured from the row's drawn centre plus the extra reach `dy`. A pocket's
+        stored offset is left out, as there: it says where that bin's front wall really is, so the limit moves with it."""
+        if self.pump and P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM + dy > self.held_y_max_mm + 0.001:
+            raise MotionError("E_REACH_LIMIT", "a held card would meet the front wall")
 
     def _check_reach(self) -> None:
         for p in self.pockets.values():

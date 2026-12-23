@@ -150,7 +150,7 @@ journal says it is in the air.
 | `WALL` | `card_on_tray` | `CARRY` | Within 0.55 mm of the floor, and a card came up: the tray is not empty | Set it down on the tray again. The journal has it as a `transfer` from the tray to itself with no `card_id`, so recovery does the same and writes no catalog row | `test_a_tray_that_sits_higher_or_lower_never_checks_out_a_card_that_is_there`, `test_a_look_cut_short_with_the_card_on_the_cup_puts_it_back` |
 | `WALL` | `empty_pictured` | `IDLE` | "Calibrate the camera": the empty station has been photographed with the lights on (T-0295) | Five cycles follow, one card each from the feed tray (section 13) | `test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards` |
 | `BOOT` | `home_failed` | `FAULT` | Service start, no cycle recorded, and `HOME` fails | Nothing more is sent; the app asks a person to look | `test_a_home_that_fails_at_start_up_ends_in_fault` |
-| `BOOT` | `link_lost` | `FAULT` | Service start, no cycle recorded, and `HOME` gets no answer (a timeout, a dropped connection) | Nothing more is sent; the app says the machine is not answering | `test_no_answer_to_the_home_at_start_up_ends_in_fault` |
+| `BOOT` | `link_lost` | `FAULT` | Service start, no cycle recorded, and `HOME` gets no answer (a timeout, a dropped connection). At power-on the program first waits in `BOOT` for Moonraker's first answer, at most `serve.FIRMWARE_WAIT_S` (T-0354) | Nothing more is sent; the app says the machine is not answering | `test_no_answer_to_the_home_at_start_up_ends_in_fault` |
 | `BOOT` | `shutdown` | `FAULT` | Service start, no cycle recorded, the firmware found not `ready` (it shut down while the service was off), and the restarts its state asks for (section 7) do not bring it to `ready` (T-0184, T-0349) | Nothing more is sent; the app says the controller stopped and asks a person to look (USB cable, power). A firmware that does read `ready` is simply homed: start-up restarts it first, or waits for it if it is still starting | `test_a_shutdown_found_at_start_up_is_restarted_before_home` |
 | `BOOT` | `cancelled` | `FAULT` | Service start, no cycle recorded, and the task running start-up is cancelled during `HOME` | Nothing more is sent; the cancellation goes on to the caller, so no `Machine` is returned; the next start begins again from the journal | `test_a_cancelled_home_at_start_up_ends_in_fault_and_a_restart_comes_up` |
 | `BOOT` | `journal_found` | `RECOVER` | Service start, a cycle is recorded | Go to section 7 | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
@@ -577,6 +577,23 @@ job ends when the tray holds what it held before plus the wanted card and scratc
 last restore no longer ends in `Stop("empty")`, and a job run again after a `Stop` finishes the one before. The real
 planner must keep the same rule: plan the next move from the catalog after the last one, never from a list made
 before the job.
+
+**The real one is `retrieval.py`** (T-0360), used by the job `retrieve` (`jobs._retrieve`) and by its estimate; `Machine.retrieve` stays the
+reference for one card. `next_move` looks at a picture of the catalog and gives one `transfer`, the first of these that applies:
+
+1. A card this job put on the retrieved tray that the list does not want (a double) goes to storage; if a wanted card lies on it, that one
+   steps aside to scratch first.
+2. A wanted card on top of its pocket is delivered.
+3. A card in scratch goes to a storage pocket that holds no wanted card, if there is one. So a dig is finished before the next begins,
+   and what a cut job left in scratch is put away first.
+4. The pocket with the fewest cards to move is dug: its top card goes to the shortest storage pocket without a wanted card, on its own level
+   if one has room, and **stays there** (`lanes/app/RECORD.md` decision 3). With no such pocket it goes to scratch, then to the two pockets
+   kept for returned decks, then onto a wanted card.
+
+The copies are chosen once (finding T-0062's rule) and kept while each can still be had; a copy in a pocket that comes into doubt, or
+that is lost, is replaced by the next easiest. A pocket is never dug twice for one card, and a card never goes back to the pocket it just left, except
+from scratch. Three moves in a row refused with nobody asked end the job (`STALLS`): a pump that has failed would otherwise put every pocket in doubt.
+After a cancel only steps 1 to 3 are made, and of step 2 only for a card that stepped aside (`jobs.TIDY`). Tests: `test_retrieve_job.py`.
 
 **Recovery does not mark the feed tray.** The feed pile has no catalog, so a height mark on it could never be
 cleared by a re-verify (review of T-0156). When recovery finds the feed pile at a height the cycle does not explain

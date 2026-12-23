@@ -86,3 +86,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0209: the index release exists, `index-20261204`; T-0212 is workable (amended: pinned tag or newest readable) → see `lanes/vision/findings/T-0209.md`
 - from T-0138: the Moonraker race in `test-install.sh` (T-0213 amended); keep `workflow_dispatch:` in `fw-board.yml` and `fw-pi-install.yml` → see `lanes/qa/findings/T-0138.md`
 - from T-0135: the sweep's HOME ceiling now uses your figures (`machine.cfg` `variable_trip` 1.0 + `home_overtravel.py`'s 0.199 = 1.199 mm); a change to either changes the sweep → see `lanes/demo/findings/T-0135.md`
+- from T-0215: `fw-pi-install` was green at 9aef9e5 but red in T-0138's proving run; the race is not shown closed (T-0213) → see `lanes/qa/findings/T-0215.md`
+- from T-0161: the lift rig has no Klipper configuration (`rig.cfg` and the 500-cycle script: (proposed), needed before B-002 stage 2); ICD-03 line 178 should say step 29b (T-0210 amended); `firmware.bin` as a durable release asset (proposed) → see `lanes/qa/findings/T-0161.md`
