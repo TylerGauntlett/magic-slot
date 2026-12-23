@@ -3,12 +3,12 @@ id: T-0332
 title: Cut the joint frame in two so the top rail never hangs free, and give its rail snap legs that can bend
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0310]
 needs: none
-outputs: [cad/parts/bin_shell.py, demo/grow.json, docs/decisions/ADR-0027-wall-grows-by-columns.md, lanes/cad/findings/T-0332.md]
+outputs: [cad/parts/bin_shell.py, cad/parts/bin_strut.py, demo/grow.json, docs/decisions/ADR-0027-wall-grows-by-columns.md, lanes/cad/findings/T-0332.md]
 claimed_by: R-20261223-0311-worker-T-0332
 ---
 
@@ -28,16 +28,16 @@ rail piece), and the snap that holds the rail to a frame would need about 20 % s
 
 ## Acceptance criteria
 
-- [ ] The post with the rib and the snap stays on the wall; the strut in front lifts out and drops back. The rear part clears
+- [x] The post with the rib and the snap stays on the wall; the strut in front lifts out and drops back. The rear part clears
       both new bins on their way in (T-0310: cut at y 195 or further back), or the finding shows a cheaper way that never
       leaves a rail piece on one frame.
-- [ ] The joint between the halves carries the mast's push with no play backward, and `section_check.py` has a row for it that
+- [x] The joint between the halves carries the mast's push with no play backward, and `section_check.py` has a row for it that
       fails on a planted value.
-- [ ] The frame's snap legs stay at or under the strain limit the finding states with its source; a check fails on today's legs.
-- [ ] `demo/grow.json` and ADR-0027 Amendment 3 (its steps 4 and 6, and "From three columns to four") say the new order; the
+- [x] The frame's snap legs stay at or under the strain limit the finding states with its source; a check fails on today's legs.
+- [x] `demo/grow.json` and ADR-0027 Amendment 3 (its steps 4 and 6, and "From three columns to four") say the new order; the
       parts register, print set and kit list carry the new piece.
-- [ ] `cad`, `demo` / `collide` and the join check pass. No B-006 print changes, or the finding names which and why.
-- [ ] Evidence tags on every number that matters; finding written with Impacts (docs: T-0172; mech; elec: the loop's wires; bom),
+- [x] `cad`, `demo` / `collide` and the join check pass. No B-006 print changes, or the finding names which and why.
+- [x] Evidence tags on every number that matters; finding written with Impacts (docs: T-0172; mech; elec: the loop's wires; bom),
       Proposed next tasks and Judgment calls (do not number calls yourself).
 
 If this is more than one session, do the cut first and leave the snap as a child task.
