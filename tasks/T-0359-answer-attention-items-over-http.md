@@ -3,7 +3,7 @@ id: T-0359
 title: Show and answer attention items over HTTP, so a job that waits for a person can go on
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0352]
