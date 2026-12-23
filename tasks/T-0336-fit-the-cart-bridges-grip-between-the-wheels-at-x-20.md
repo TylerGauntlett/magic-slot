@@ -3,13 +3,13 @@ id: T-0336
 title: Fit the cart bridge's grip between the cart plate's rear wheels, which a seller's drawing puts at x ±20
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0318]
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/section_check.py, lanes/mech/findings/T-0336.md]
-claimed_by:
+claimed_by: R-20261223-0057-worker-T-0336
 ---
 
 ## Goal
