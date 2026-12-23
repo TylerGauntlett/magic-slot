@@ -2828,6 +2828,19 @@ def test_a_calibration_record_from_before_t0268_gains_its_floor_top_z_column():
     assert "floor_top_z" in [r[1] for r in db.execute("PRAGMA table_info(service_pocket_cal)")]
 
 
+def test_a_journal_from_before_t0347_gains_its_dst_h_column():
+    """The service adds `dst_h` to a `service_inflight` that is already there, and a cycle in it is recovered as before."""
+    twin, m = filed(["a", "b"])
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    m.db.execute("ALTER TABLE service_inflight DROP COLUMN dst_h")
+    m.db.commit()
+    m2 = Machine(twin, m.db)
+    assert "dst_h" in [r[1] for r in m2.db.execute("PRAGMA table_info(service_inflight)")]
+    assert m2.state == "IDLE" and catalog.diff(twin, m2.db) == {} and m2._count(B) == 1
+
+
 def test_the_level_record_is_written_as_each_level_is_sent_so_a_later_partial_run_cannot_lower_it():
     """ICD-05 3.11: `service_level_cal` is written when a job sends `SET_LEVEL_OFFSET`, not when the job ends (T-0265).
     Stop now pressed as the second level is sent: the first is held by the firmware and by the record, the second by
@@ -2987,6 +3000,209 @@ def test_two_cards_at_once_on_a_tray_just_put_back_are_told_from_its_seat_at_the
     assert twin.printings()[m.output] == ["c"] and m.suspect == set() and catalog.diff(twin, m.db) == {}
 
 
+def cut_in_the_source_touch(twin, m, act):
+    """`act()` as the empty cup reaches the source for `_settle_seat`'s touch: the card is down and not yet logged."""
+    real, seen = m._probe, []
+    def probe(pocket):
+        if m.state == "TO_DST" and not seen:
+            seen.append(pocket)
+            act()
+        return real(pocket)
+    m._probe = probe
+    return seen
+
+
+def cut(twin):
+    cut_power(twin)
+    raise PowerCut
+
+
+def set_down_on(twin, m, tray, dz, earlier):
+    """Two cards filed, the tray put back `dz` off, and, with `earlier`, one card already taken to it since."""
+    reseat(twin, m, tray, dz)
+    if earlier:
+        m.transfer(A, tray, "deliver")
+
+
+@pytest.mark.parametrize("earlier", (False, True))
+@pytest.mark.parametrize("tray", (OUTPUT, REJECT))
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.3, 0.45))
+@pytest.mark.parametrize("point", ("at_dst_down", "released", "source touch"))
+def test_a_cut_after_a_card_is_down_on_a_tray_put_back_off_logs_it_once(point, dz, tray, earlier):
+    """The power goes with the card on the tray and its move not logged. The tray sits up to TH-Y3 off, more than a card's
+    thickness, and a restart forgets every tray's height: recovery compares the tray with the touch that set the card
+    down (`dst_h`), not with the catalog's count (T-0347). `earlier`: the tray had its baseline, which the restart lost."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
+    for _ in range(4):
+        m.intake(A)
+    set_down_on(twin, m, tray, dz, earlier)
+    if point == "source touch":
+        seen = cut_in_the_source_touch(twin, m, lambda: cut(twin))
+        if earlier:                                               # touch against touch: no source touch to cut
+            m.transfer(A, tray, "deliver")
+            assert not seen
+            return
+    else:
+        cut_at(m, twin, point)
+    with pytest.raises(PowerCut):
+        m.transfer(A, tray, "deliver")
+    before = m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0]
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and m2._inflight() is None and not twin.lost
+    assert ("RECOVER", "card_at_destination", "IDLE") in m2.trace
+    assert m2.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0] == before + 1
+    assert m2.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert doubts(m2) == [] and catalog.diff(twin, m2.db) == {}
+    m2.transfer(A, tray, "deliver")                               # the tray's baseline is the touch recovery made
+    m2.transfer(tray, B)
+    assert doubts(m2) == [] and catalog.diff(twin, m2.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0, 0.3, 0.45))
+@pytest.mark.parametrize("point", ("released", "second look"))
+def test_a_cut_after_an_unread_card_is_down_on_the_reject_tray_logs_it_there(point, dz):
+    """What the reject tray is mostly for: intake could not read the card. The touch says the card got there, so its row is
+    written as the cycle would have written it: a new card, no printing. `second look`: the feed tray's last card, the power
+    gone as the feed tray is touched again to see that a card had left it (`_nothing_picked`, T-0346)."""
+    twin, m, w, tray = calibrated_wall([None], columns=2)
+    reseat(twin, m, m.reject, dz)
+    if point == "released":
+        cut_at(m, twin, point)
+    else:
+        seen = cut_in_the_source_touch(twin, m, lambda: cut(twin))
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    assert point == "released" or seen == [tray]
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and doubts(m2) == [] and not twin.lost
+    assert m2._count(m2.reject) == 1 == len(twin.pockets[m2.reject].stack)
+    assert m2.db.execute("SELECT kind, to_pocket, reason FROM move_log").fetchall() == [("intake", m2.reject, "reject")]
+
+
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+def test_a_cut_in_the_second_look_after_vacuum_with_no_card_logs_nothing(dz):
+    """The same moment with no card at all: the feed tray is as high as before, so recovery logs none either."""
+    twin, m, w, tray = calibrated_wall([], columns=2)
+    reseat(twin, m, m.reject, dz)
+    seals_on_nothing(twin, m, "released")
+    seen = cut_in_the_source_touch(twin, m, lambda: cut(twin))
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m2 = Machine(twin, m.db)
+    assert seen == [tray] and m2.state == "IDLE" and doubts(m2) == []
+    assert m2.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 0 and catalog.diff(twin, m2.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0, 0.3, 0.45))
+@pytest.mark.parametrize("point", ("carrying", "over_dst"))
+def test_a_card_that_never_reached_a_tray_put_back_off_is_not_logged_there(point, dz):
+    """A tray 0.3 mm high reads like the card: with no touch of it in the journal, that is not proof (T-0347)."""
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(A), m.intake(A)
+    reseat(twin, m, m.output, dz)
+    cut_at(m, twin, point, "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(A, m.output, "deliver")
+    m2 = Machine(twin, m.db)
+    assert m2.state == "LOOSE" and len(twin.lost) == 1
+    m2.loose_resolved()
+    assert m2._count(m2.output) == 0 and catalog.diff(twin, m2.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.3, 0.0, 0.3))
+def test_a_cut_after_two_cards_are_down_on_a_tray_still_doubts_both_ends(dz):
+    """The source is two cards low: one move is logged, and both pockets wait for their re-verify."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
+    for _ in range(3):
+        m.intake(A)
+    reseat(twin, m, m.output, dz)
+    twin.force_next("double")
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.transfer(A, m.output, "deliver")
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and m2.suspect == {A, m2.output} and m2._count(m2.output) == 1
+
+
+@pytest.mark.parametrize("dz", (-0.3, 0.0, 0.3))
+def test_a_card_a_person_took_off_the_tray_during_the_cut_is_not_logged_there(dz):
+    """The tray reads one card under the touch that set the card down: the card is not on it, whatever the catalog's count
+    would make of the reading. A person is asked, and the card is missing (T-0347)."""
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(A), m.intake(A)
+    reseat(twin, m, m.output, dz)
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.transfer(A, m.output, "deliver")
+    twin.pockets[m.output].stack.pop()
+    m2 = Machine(twin, m.db)
+    assert m2.state == "LOOSE" and m2._count(m2.output) == 0
+    assert m2.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 1
+
+
+def test_two_cards_left_on_a_tray_are_still_a_doubt_when_the_power_goes_as_a_third_is_down():
+    """As without the cut: past the seat error, the source right, so only the tray is doubted."""
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(A), m.intake(A)
+    reseat(twin, m, m.output)
+    twin.load(m.output, ["x", "x"])
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.transfer(A, m.output, "deliver")
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and m2.suspect == {m2.output} and m2._count(m2.output) == 1
+
+
+def test_a_card_still_held_after_its_touch_forgets_that_touch_before_it_travels():
+    """Only the service stopped, between the touch and the release: the card is carried on, and until it is down again the
+    journal must not say it was. A divert would otherwise compare the reject tray with another tray's touch."""
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(A), m.intake(A)
+    def die(name):
+        if name == "at_dst_down":
+            raise PowerCut                                        # the service only: the pump stays on
+    m.hook = die
+    with pytest.raises(PowerCut):
+        m.transfer(A, m.output, "deliver")
+    assert m._inflight()["dst_h"] is not None
+    seen, real = [], twin.goto_pocket
+    def go(pocket):
+        row = m.db.execute("SELECT dst_h FROM service_inflight").fetchone()
+        seen.append((pocket, row and row[0]))
+        return real(pocket)
+    twin.goto_pocket = go
+    m2 = Machine(twin, m.db)
+    assert (m2.output, None) in seen and m2.state == "IDLE" and catalog.diff(twin, m2.db) == {}
+
+
+@pytest.mark.parametrize("told", (True, False))
+@pytest.mark.parametrize("tray", (OUTPUT, REJECT))
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.3, 0.45))
+def test_a_cover_opened_in_the_source_touch_after_a_seating_logs_the_card_once(dz, tray, told):
+    """The same window, the cover loop instead of the power: `COVER`, the answer, and the card is where it was set down."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
+    for _ in range(4):
+        m.intake(A)
+    reseat(twin, m, tray, dz)
+    def opened():
+        twin.open_cover()
+        if told:
+            m.cover_opened()
+    seen = cut_in_the_source_touch(twin, m, opened)
+    before = m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0]
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, tray, "deliver")
+    assert stop.value.kind == "cover_open" and seen == [A] and m.state == "COVER"
+    close(twin, m)
+    m.cover_answered("nothing_moved")
+    assert m.state == "IDLE" and m._inflight() is None and not twin.lost
+    assert m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0] == before + 1
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert doubts(m) == [] and catalog.diff(twin, m.db) == {}
+    m.transfer(A, tray, "deliver")
+    assert doubts(m) == [] and catalog.diff(twin, m.db) == {}
+
+
 def test_two_cards_on_a_tray_that_sits_one_card_low_are_found_at_the_sources_next_touch():
     """The one case the tray hides: it sits lower by just the second card's thickness, so it reads right."""
     twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
@@ -3022,6 +3238,59 @@ def test_cards_left_on_or_taken_off_a_tray_one_is_its_baseline_two_are_a_doubt()
         reseat(twin, m, m.reject, take=gone)
         m.transfer(A, m.reject, "reject")
         assert m.suspect == ({m.reject} if doubted else set())
+
+
+@pytest.mark.parametrize("columns", (2, 3, 4))
+@pytest.mark.parametrize("seed", range(6))
+def test_a_first_calibration_with_cards_stored_doubts_no_pocket(columns, seed):
+    """Cards stored and touched before the wall was ever calibrated: every pocket's height was measured from its drawn floor.
+    The calibration moves the floor, not the pile, so the height moves with it and the next touch agrees (T-0347). An
+    uncalibrated wall seldom takes a card cleanly, so the cards are put in and logged by hand and the pockets touched."""
+    twin, m, w, feed = by_column(columns, ["a"], noise=0.030, build=BUILT, seed=seed)
+    for pocket, cards in ((A, "bcd"), (B, "ef")):
+        twin.load(pocket, list(cards))
+        for c in cards:
+            m._move(m._new_card(c, 1.0), "intake", None, pocket, "file")
+    m.db.commit()
+    catalog.rebuild_placement(m.db)
+    for pocket in (A, B, C):                                      # C is empty: its height is its own floor's error
+        m._set_height(pocket, m._probe(pocket))
+    assert catalog.diff(twin, m.db) == {} and m.calibration_record()["floors"] == {}
+    m.calibrate_wall()
+    assert m.calibration_error is None
+    m.transfer(A, B)
+    m.transfer(B, C)
+    m.transfer(C, A)
+    m.intake(B)
+    assert doubts(m) == [] and m.state == "IDLE" and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("moved", (-0.4, 0.4))
+def test_a_bin_seated_again_keeps_its_piles_height_through_a_calibration(moved):
+    """The other case: the floor is in the record and the bin itself was seated `moved` higher. Its pile went with it, so the
+    height above the floor is the same and must not be moved as well (ICD-05 3.11 rule 2, T-0347)."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
+    for pocket in (A, A, B):
+        m.intake(pocket)
+    held, rec = {p: m.expected(p) for p in (A, B)}, m.calibration_record()
+    m._keep(types.SimpleNamespace(offsets={}, tops={p: rec["tops"][p] + moved for p in held}, floors=dict.fromkeys(held),
+                                  level_dz={}, r_eff=math.nan))
+    after = m.calibration_record()["floors"]
+    assert all(after[p] == pytest.approx(rec["floors"][p] + moved, abs=1e-3) and m.expected(p) == held[p] for p in held)
+
+
+def test_an_empty_pocket_whose_floor_is_touched_at_last_forgets_the_height_it_had_from_the_old_floor():
+    """Its first calibration found cards in it, so the floor kept was the land less the drawn depth, 0.3 mm high here. It was
+    emptied and touched since; the next calibration touches the real floor, and an empty pocket reads 0 above it."""
+    twin, m, w, feed = calibrated_wall(["a"], columns=2)
+    rec = m.calibration_record()
+    m.db.execute("UPDATE service_pocket_cal SET floor_z = floor_z + 0.3 WHERE pocket_id = ?", (C,))
+    m.floors.set(C, rec["floors"][C] + 0.3)
+    m._set_height(C, m._probe(C))
+    m._keep(types.SimpleNamespace(offsets={}, tops={C: rec["tops"][C]}, floors={C: rec["floors"][C]}, level_dz={}, r_eff=math.nan))
+    assert m.floors.z[C] == rec["floors"][C]
+    m.intake(C)
+    assert doubts(m) == [] and catalog.diff(twin, m.db) == {}
 
 
 def test_one_card_too_many_or_too_few_is_still_a_doubt_once_a_tray_has_been_touched():
@@ -4409,6 +4678,16 @@ def test_power_loss_in_a_camera_calibration_leaves_no_catalog_rows(cards_on_came
         m2.loose_resolved()
     assert m2.state == "IDLE" and m2._inflight() is None and m2.station.why_not() == "not_taken"
     assert not m2.db.execute("SELECT * FROM card").fetchall() and not m2.db.execute("SELECT * FROM move_log").fetchall()
+
+
+def test_power_loss_as_two_calibration_cards_are_down_doubts_nothing(cards_on_camera, tmp_path):
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3, 4])
+    twin.force_next("double")
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.calibrate_camera()
+    _, m2 = with_camera(cards_on_camera, tmp_path, None, db=m.db, twin=twin)
+    assert m2.state == "IDLE" and m2.suspect == set() and not m2.db.execute("SELECT * FROM card").fetchall()
 
 
 def test_a_service_restart_with_a_calibration_card_on_the_cup_sets_it_on_the_retrieved_tray(cards_on_camera, tmp_path):

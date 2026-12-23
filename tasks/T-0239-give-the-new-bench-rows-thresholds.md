@@ -101,3 +101,8 @@ From T-0342 (merged, #442; `lanes/app/findings/T-0342.md`, Impacts: qa; by R-202
 
 - [ ] The row above for the bare floor of the feed tray is done on the retrieved tray too. A vacuum that holds, or a floor that lifts, there means an emptied tray is
       asked about each time and its cards are never checked out.
+
+From T-0357 (merged, #445; ADR-0016 C8 "The arm"; by R-20261223-1141-reviewer):
+
+- [ ] The nut arm is one print with the root block (P-028, T-0365), so the caliper check of the lift nut above comes before P-028 is printed: a nut that does
+      not fit costs a reprint of the whole block.
