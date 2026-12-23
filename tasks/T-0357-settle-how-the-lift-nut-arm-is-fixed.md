@@ -3,13 +3,13 @@ id: T-0357
 title: Settle how the lift nut's arm is fixed to the lift plate, so that it can be drawn
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0338]
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/section_check.py, lanes/mech/findings/T-0357.md]
-claimed_by:
+claimed_by: R-20261223-0918-worker-T-0357
 ---
 
 ## Goal
