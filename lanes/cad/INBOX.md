@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261210-2205-synth): `cad / build` now takes 11 to 15 min in CI (the digest said 4 to 10) and was cancelled at its 15 min limit three times on 2026-12-10 (runs 48623016846, 48646279516, 48661187624), taking the `demo` run on `main` with it; the limit is 25 min now (C-969). Find what made it slow, or cache the unchanged parts (proposed) → see `sync/runs/R-20261210-2205-synth.md`
 - from T-0188: merged with the lid decision only (5 mm, 0.45 kg anywhere on top, ADR-0018 Amendment 2); the drawing is T-0251 (joint frame, lids, back covers), T-0252 (top rail in pieces) and T-0253 (stop tab) → see `lanes/cad/findings/T-0188.md`
 - from T-0228: the Z home lever rides the ceiling: lead-ins 1.0 mm × 45° along Y_bin 178.8 to 181 with gaps ≤ 2 mm, the tower tab at Y_bin 178.8 (T-0253); the Z home case 1.75 mm higher, hinge to the rear, and the tray nose an M2 × 8 (T-0254) → see `lanes/mech/findings/T-0228.md`
 - from T-0204: the cord hole in the tower base's left wall is an 8 × 6 mm slot; the grommets read fit a round 1/4 in (6.4 mm) hole. Make it round so the grommet can be priced (proposed) → see `lanes/bom/findings/T-0204.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0172: T-0309's channel must take whatever `elec` chooses at the post's foot, plug included → see `lanes/docs/findings/T-0172.md`
 - from T-0357: draw the arm, neck and root on the root block from C8 (names `NA_*` in `section_check.py`), replace the "lift nut arm" box with three, and turn `beam_root`'s print to its cap side. → see `lanes/mech/findings/T-0357.md`
 - from T-0186: the X home switch has no seat; → see `lanes/mech/findings/T-0186.md`
+- from T-0289: T-0309 draws two 3.0 × 1.5 mm runs in each base, floor groove at x0 + 210 and up the rear wall to the post's front channel. → see `lanes/elec/findings/T-0289.md`

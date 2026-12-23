@@ -136,3 +136,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0204: the release-check baseline moved with the new rows; `[assumed]` under `release/` stays 16 → see `lanes/bom/findings/T-0204.md`
 - from T-0216: two candidate threshold rows: touch repeatability sd ≤ 0.070 mm and unequal give ≤ ±0.9 mm for calibration to hold 0.5 mm `[computed from assumed]`; the station exceeds its 1.0 mm on 1 of 50 walls at print sd 0.15 (proposed: rows in `thresholds.md`, measured by B-002) → see `lanes/sim/findings/T-0216.md`
 - from T-0152: the 15 N take-off limit and the 5.5 to 12.1 N cover forces are `[assumed]` until a bench pull → see `lanes/demo/findings/T-0152.md`
+- from T-0202: (proposed, B-006) does an Adafruit 5467 contact half stay seated dry on its step; calliper its flange and nose → see `lanes/cad/findings/T-0202.md`
