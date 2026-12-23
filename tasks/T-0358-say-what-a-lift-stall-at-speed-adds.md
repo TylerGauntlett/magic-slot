@@ -3,13 +3,13 @@ id: T-0358
 title: Say what a lift that stalls at speed adds to the static push, against the same limits
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0344]
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0358.md]
-claimed_by:
+claimed_by: R-20261223-1808-worker-T-0358
 ---
 
 ## Goal
