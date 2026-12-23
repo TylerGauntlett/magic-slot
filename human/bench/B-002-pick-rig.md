@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate before drilling) and the head's supports by T-0288 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
@@ -342,14 +342,15 @@ the machine's whole stroke and every step fits:
 | 29, 29b, 34 | The home switch at the top; full-stroke moves | Yes: 150 mm against the machine's 144.3 |
 | 37 | Mid travel, ±5 mm | Yes |
 | 38 | 30 mm above the shuttle's plate, as step 21 | Yes, if P-010 stands the shuttle inside the stroke |
-| 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34 | Yes |
+| 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34; (c) a few mm, low, then 20 mm up | Yes. (c): the scale, board and block stand on the base; pack them until the carriage meets the block 5 to 50 mm above its lowest position |
 
 **If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 240 mm column. Let it
 stand about 160 mm proud above the top bush (an open rig has room; P-010's top bush and the home-switch stop must
 leave it a clear path), or cut it to about 200 mm and deburr the end so its nut threads on `[assumed]`; cutting is
 cheaper to live with, standing proud cheaper to undo. Klipper's `rotation_distance` for the lift becomes 2 (1600
 steps/mm at 16 microsteps). The same motor speed then moves the lift a quarter as fast: 50 mm/s on the 8 mm lead is
-375 rpm, which on the 2 mm lead is 12.5 mm/s `[derived]`. Repeat steps 19, 20, 29 and 34 with it, and re-time
+375 rpm, which on the 2 mm lead is 12.5 mm/s `[derived]`. Repeat steps 19, 20, 29, 34 and 39 (c) with it (a finer screw pushes
+harder at the same current: 39 (c)'s limit may well be passed `[derived: push goes as 1 ÷ lead]`), and re-time
 filing on the twin (`simulation/twin/times.py` with the new `max_z_velocity`) before TH-T1 is judged.
 
 The short alternative spring this page used to list has no seller and is not used (its retired ID is no longer named, T-0204).
@@ -374,7 +375,8 @@ machine's lengths is computed, not measured here); solder and insulating tape fo
 used here: those joints are cut off); the 120 bulk cards as spacers.
 
 Also: the Pi running Klipper with the sensor on its I2C pins as in stage 1; calipers reading 0.01 mm (S-034 or your
-own); about 1.5 kg of anything that can be strapped to the carriage; ten sheets of ordinary printer paper (a 1.0 mm
+own); about 1.5 kg of anything that can be strapped to the carriage; for step 39 (c) the stage 1 kitchen scale, if it reads to 5 kg or more,
+a stiff straight board about 300 mm long (18 mm wood will do), two pencils and some wood blocks (**no register row**, `[assumed owned]`); ten sheets of ordinary printer paper (a 1.0 mm
 feeler, about 0.1 mm each `[assumed: 80 g/m² paper]`; measure the stack with the calipers); a lump of modelling clay
 or Blu-Tack (step 29b; **no register row**, `[assumed owned]`).
 
@@ -626,6 +628,30 @@ Added by T-0161:
     20 times, with this 1.1 kg, at 0.31 A (as `mcu-skr-mini-e3-v3.cfg` stands) and again at 0.337 A (proposed in `fw`
     T-0201). Touch before and after each as in step 34. Clean or not, for each current. Then `SET_TMC_CURRENT
     STEPPER=stepper_z CURRENT=0.31` to put it back.
+    (c) **How hard a stalled lift pushes** (TH-H8, added by T-0344; ADR-0016 Amendment 3 C7 items 8 and 9). If the cup's switch ever
+    fails, the lift drives down until its motor gives up, and that push comes back up through the cup into two bought plates and the
+    printed parts on them. About **51 N (5.2 kg)** is expected `[derived from assumed: lanes/elec/scripts/lift_current.py, screw efficiency 0.4]`.
+    Keep the 1.1 kg on and the current at 0.31. The push is read under the carriage, not under the cup: that is the most that
+    can reach the cup, and it spares the cup, the plunger and the bracket.
+    - *Set up.* `G28 Z`, then touch the fixed surface (`PROBE_ACCURACY SAMPLES=10`) and write down the average. Stand the scale on the
+      base in front of the column. Lay one pencil across the scale's pan and the other on a block of the same height, 240 mm away, and the board across both:
+      the scale now carries half of what presses on the board's middle, so a 5 kg scale is enough. Mark the middle between the pencils and stand a wood block on
+      it, under the carriage plate's lower edge and as near the column as it goes. Nothing else, the strapped weight included, may touch the
+      block or the board. Set the scale to zero with the board and block on it. Fingers stay clear of the block from here on.
+    - *Stall it, gently.* `G91`. Come down until the block is all but touched. Then `G1 Z-0.1 F60`, wait 2 s, read the scale; repeat to
+      1.5 kg on the display. From there use `G1 Z-0.02 F60`, one at a time. The reading climbs, then stops climbing or drops back, perhaps with a click: the motor
+      has slipped, and that is the stall. **Stop after the first slip.** Never hold it there, never send one long move into the block, and stop anyway
+      at **4.0 kg on the display** or at the scale's own limit, if that is lower.
+    - *Let go.* At once `G1 Z20 F300`, take the block, board and scale out, `G90`, then **`G28 Z` before any other move**: a slipped motor
+      leaves Klipper's height wrong. Touch the fixed surface again: the average must be within 0.06 mm of the first (TH-H4). If it is not,
+      find what moved (nut, bracket, plate) before you go on.
+    - *Three times.* The push is **twice the highest reading**, the 1.1 kg included. Write down all three, in kg.
+
+    **6.1 kg (60 N) or less**: the lift's current may stay. **More**: the current comes down before the machine is built. `elec`
+    works out the new one and `fw` sets it: new current = 0.306 A × (6.1 − 1.1) ÷ (reading − 1.1), then the next of the driver's steps below (they are 0.031 A apart).
+    Example: 6.5 kg gives 0.283, so 0.275 A. If that is under twice what (a) found, the lift is asked for more than the plates can take:
+    write it down, and `elec` and `mech` settle it (a thicker plate, or less weight). If (a) asks for **more** than 0.31 A, `fw` checks it the same
+    way first: the motor's part grows in step with the current.
 
 Added by T-0146:
 
@@ -696,25 +722,30 @@ release distance is not published, so these two steps measure what the design re
     reading for each joint. (b) Wire the two ends to TH0: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`; part each
     joint in turn and lift each magnet in turn, 20 mm or more: `PRESSED` every time, and `RELEASED` again when it is put back.
 
-Added by T-0288 (ADR-0016 Amendment 3 C7; findings T-0246 and T-0248):
+Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-0336):
 
-45. **Before you drill the cart plate.** The machine's cart is the second S-024 kit. Its plate gets two plain 3.4 mm holes, not countersunk (ADR-0016 C7, finding T-0286), for the
-    printed cart bridge (`cad/parts/cart_bridge.py`), whose tongue passes between two of the wheels. The rig does not use this plate, and
-    nothing here drills it: **no hole until the readings below are in and (a) to (c) agree with the drawing**. Fit the kit's four
-    wheels as its maker says and put the plate on a piece of the S-023 bar, so the wheels sit as they will run. Pick one of
-    the two edges that run along the bar and call it the rear edge; the two wheels nearest it are the rear wheels.
-    (a) **Rear wheels.** For each, measure how far it stands out past the plate's side edge, the wheel's diameter, and
-    the plate's width along the bar. Its distance from the plate's centre line is half the width, plus how far it stands
-    out, less half the diameter. The design has 22.5 mm (65 wide, 1.95 out, 23.9 diameter)
-    `[assumed: lanes/mech/section_check.py WHEEL_X]`. Read the clear gap between the two wheels as a check: about 21.1 mm.
-    (b) **Thickness**, at three places. The seller says 3 mm `[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm,
-    2026-12-04, in demo/components.json]`; the bridge is drawn for 6 mm `[assumed]`, so its ledge and tongue would hold a
-    3 mm plate loosely. Until `cad` has a bridge drawn for the thickness you read, do not drill.
-    (c) **Holes already there.** Mark the two screw places: 16.5 mm in from the rear edge, 4 mm either side of the
-    centre line `[derived from assumed: section_check.py BR_SCREWS (±4, 181), plate edge at y 197.5]`. Measure from each mark to the
-    nearest edge of any hole or slot the plate came with, and photograph the plate with the ruler beside it.
-    (d) **Height**: with the plate on the bar, the gap between the bar's top face and the plate's underside. The kit's 6 mm
-    spacers should give 1.5 mm `[derived from verified and assumed: finding T-0286]`.
+45. **The cart plate, before the cart bridge is printed. Nothing is drilled.** The machine's cart is the second S-024 kit; the rig does not use it.
+    The printed cart bridge (`cad/parts/cart_bridge.py`) grips its plate by a stem that passes between two wheels and one M5 screw
+    through a hole the plate already has. No seller of S-024 publishes the holes; the figures here are from another seller's drawing of the same pattern
+    `[verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22]`, and that S-024 matches it is `[assumed]`.
+    **Do not print the cart bridge until these readings are in.** A reading outside its limit costs a changed drawing, not a new plate: the Record table says who changes what.
+
+    Start with the **bare plate**. Its wheel holes stand in two rows of five. In one row three of the holes are wider (about 7.2 mm, for the eccentric spacers);
+    in the other all five are 5.1 mm. The plate's edge beside the row of five equal holes is the **rear edge**, and that row takes the two plain
+    spacers. Photograph the plate square on, with the ruler beside it.
+    (a) **Where the rear wheels stand.** In the rear row, from the middle hole to each of the two outer holes, centre to centre: measure between the holes' near sides and between their
+    far sides, and take the average. **20.0 mm** each expected. Measure a wheel's diameter too (23.9 expected).
+    (b) **Thickness**, at three places: **3.0 mm** expected `[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-04, in
+    demo/components.json]`. And **the side**, both ways: 65.0 (the seller's text) or 65.5 (the drawing).
+    (c) **The middle hole** of the rear row. Does an M5 screw drop through it? Its diameter (5.1 expected), and from the rear edge to its
+    centre (to its near side, plus half its diameter): **12.9 mm** expected.
+    (d) **On the bar.** Fit the four wheels as the kit's maker says, plain spacers in the rear row, and put the plate on a piece of the S-023
+    bar. Read the clear gap between the two rear wheels: **16.1 mm** expected. Then the gap between the bar's top face and the plate's
+    underside: the kit's 6 mm spacers should give 1.5 mm `[derived from verified and assumed: finding T-0286]`.
+
+    *If there is no hole in the middle of the rear row:* measure and photograph the rest first. Then, if the place midway between the two rear wheel holes and 12.9 mm
+    in from the rear edge is at least 6.8 mm from the edge of every other hole or slot, drill **one 5.1 mm hole** there, not
+    countersunk, and deburr it. If something is nearer, do not drill; the photo goes to `mech`.
 
 ## Stage 2: record
 
@@ -755,6 +786,7 @@ Added by T-0288 (ADR-0016 Amendment 3 C7; findings T-0246 and T-0248):
 | TH-P16 | Step 38: lip-plane reading; each card's largest hang below it, ten flat and ten curled (mm) | ≤ 1.5 mm every card; 1.0 mm is the design figure, noted | |
 | — | Step 39 (a): lowest clean lifting current at 1.1 kg, as Klipper printed it (A) | record only: `fw` sets `run_current` to twice it | |
 | — | Step 39 (b): 50 mm/s and 300 mm/s² clean at 0.306 A? at 0.337 A? | record only: decides the lift's current with (a) (`fw` T-0201) | |
+| TH-H8 | Step 39 (c): twice the scale's highest reading at a stall, 0.31 A, three times (kg); the fixed surface's average before and after (mm) | **≤ 6.1 kg (60 N)** every time; about 5.2 expected. At 60 N the root block's M3 seats reach the print's limit, at 63 the lift plate yields, at 141 the cart plate `[derived from assumed: section_check.py blocks "T-0318" and "T-0336"]`. Over 6.1: the lift's current comes down (`elec`, `fw`), as step 39 (c) says. Averages within 0.06 mm | |
 | — | Setup J: the meter at the free ends before the board (V, sign); what the card holds after flashing | **+24 V on red** before the ends go into the board (ADR-0019 decision 8); the card record only | |
 | — | Setup L: the `board:` line `install.sh` printed; `software_version`; `mcu_version` | both versions `v0.14.0-0-gc9559fa`; the board line names `usb-Klipper_stm32g0b1xx_` | |
 | — | Setup M: for HE0, FAN0, FAN1: + to supply − (off / on); across the contacts (off / on) (V) | + about 24 V in both states; across about 0 V off and 24 V on | |
@@ -767,10 +799,10 @@ Added by T-0288 (ADR-0016 Amendment 3 C7; findings T-0246 and T-0248):
 | TH-V2 | Step 43 (c): each reed at its seated stack (1.6 mm for 1 to 5, 2.5 mm for 6 to 8) with its magnet 1 mm off along and across, four ways | closed every time | |
 | TH-V2 | Step 43 (d): "cover open" after a lift, ten times | within about 0.5 s every time | |
 | TH-V2 | Step 44: loop resistance through eight reeds and four mated joints (Ω), highest after 20 mates of each joint; `cover` with each joint parted and each magnet lifted | **under 100 Ω** every reading; `PRESSED` for every part and lift, `RELEASED` when whole | |
-| — | Step 45 (a): each rear wheel's distance from the cart plate's centre line; the clear gap between them (mm) | each **≥ 22.45 mm**: the bridge's tongue then keeps 2.0 mm to the wheel; **and ≤ 23.5 mm**: the wheels stay 5 mm on the rail at its end `[derived from assumed: section_check.py]`. Outside that: do not drill, the figure goes to `mech` | |
-| — | Step 45 (b): cart plate's thickness, three places (mm) | equals the thickness the cart bridge is drawn for on the day (6 mm now, 3 mm expected). If not: do not drill, the figure goes to `cad` and `mech` | |
-| — | Step 45 (c): from each screw mark to the nearest edge of a hole the plate came with (mm); photo | **≥ 4.8 mm**: 2 mm of metal outside the 5.5 mm screw head that stands on the plate `[assumed]`. Under it: do not drill, the photo goes to `mech` | |
-| — | Step 45 (d): gap from the bar's top face to the cart plate's underside (mm) | record only: 1.5 mm expected; the figure goes to `cad` and `mech`, who set the bridge's height by it | |
+| — | Step 45 (a): middle hole to each outer hole of the rear row, centre to centre; a wheel's diameter; (d) the clear gap between the rear wheels (mm) | each **19.95 to 23.5 mm**, and the gap **≥ 16.0 mm** `[derived from assumed: section_check.py block "T-0336", rows "stem beside the rear track wheels" and "rail left past the axle at the hard stop"]`. Gap 15.2 to 16.0: `mech` narrows the stem (`GR_X`) by half the shortfall, its nut's pocket allowing 0.4 a side (row "print beside the nut's pocket"). Under 15.2, or over 23.5 mm: `mech` settles the grip again. `cad` redraws; the bridge's print waits | |
+| — | Step 45 (b): cart plate's thickness, three places; its side, both ways (mm) | thickness **2.9 to 3.05 mm**: the bridge's slot is 3.1 (`GR_SLOT`; 2.9 `[assumed]`). Outside: `mech` sets `GR_SLOT` to the reading + 0.1 and re-runs block "T-0336" (the plate bends as 1 ÷ thickness²); `cad` redraws. Side **65.0 to 66.0 mm** (rows "pads on the straight of the plate's edge" and, for the same plate on the lift, "T-0318 shelf to the plate's edge"). Under 65.0: `cad` moves the pads (`GR_PADS`) in; over 66.0: `mech` | |
+| — | Step 45 (c): does an M5 pass the middle hole; its diameter; rear edge to its centre (mm); photo | **an M5 drops through, diameter ≤ 6.5 mm** (row "screw's head on the plate round its 5.1 hole"), **12.75 to 13.05 mm** from the edge: the screw's play in its two holes is 0.15 (`GR_SCREW`, `GR_EDGE`, `GR_HOLE`). Another distance, 12.65 on a plate 65.0 wide for one: `cad` moves the bridge's pads (`GR_EDGE`) by the difference; under 12.65 the ledge moves too (`LEDGE_Y0`, row "ledge over the plate's edge"). A wider hole: check it is the rear row; if it is, `mech`. No hole: one is drilled as step 45 says; write down where it ended up | |
+| — | Step 45 (d): gap from the bar's top face to the cart plate's underside (mm) | record only: 1.5 mm expected. Any other figure goes to `mech`, who moves `KIT_PLATE_Z` and re-runs rows "stem over the rail's saddles" (nothing to spare) and "screw's head under the bins"; `cad` redraws | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |

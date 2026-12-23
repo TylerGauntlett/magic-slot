@@ -309,7 +309,14 @@ def cart_plate():
     """The bought cart plate with its holes, in the cart's frame: the same plate (`lift_plate`, whose evidence it shares) lying down,
     nothing drilled in it. Its rows of wheel holes run along the wall and the column with the 7.2 mm holes is the front one (C7 item 9)."""
     flat = Plane(origin=(0, TRACK_Y, CART_Z[0]), x_dir=(0, 1, 0), z_dir=(1, 0, 0))     # the lift's x to y, its z to x, its y to z
-    return flat.location * (Pos(0, -PLATE_Y[0], -(PLATE_TOP - LIFT_SIDE / 2)) * lift_plate(tapped=False))
+    p = flat.location * (Pos(0, -PLATE_Y[0], -(PLATE_TOP - LIFT_SIDE / 2)) * lift_plate(tapped=False))
+    # B-002 step 45 may read another distance from the middle hole to the rear edge: the holes stay, the edge goes to GR_EDGE
+    edge, half = TRACK_Y + LIFT_SIDE / 2, LIFT_SIDE / 2
+    if S.GR_EDGE > edge + 1e-6:
+        p += B.box(-half + 3.0, half - 3.0, edge - 1.0, S.GR_EDGE, *CART_Z)
+    elif S.GR_EDGE < edge - 1e-6:
+        p &= B.box(-half, half, 0.0, S.GR_EDGE, *CART_Z)
+    return p
 
 
 # --- the retriever at one position (for build() and for anyone who wants to draw it) ------------------------------

@@ -71,3 +71,5 @@ From T-0338 (#432), which drew the lift side. "The lift plate at its real place"
 - [x] With `FOOT_TOP` at −35.7, `OPEN_GAPS` in `retriever_envelope.py` is empty and the row "lift plate over the foot at the lowest pick" of
       `section_check.py` says it holds; both fail on purpose until then. `ACCEPTED_GAPS` (the shelf, 1.75 mm) stays.
 - [x] `SPACER` and `PLATE_T` in `retriever_envelope.py` are the cart's alone now: they take the bought plate's figures or go.
+- [x] From T-0344 (#433): the line the bridge's pads stand on (`GR_EDGE`) is one constant, so that a plate read 65.0 mm wide in B-002 step 45 (hole about
+      12.65 mm from its edge, not 12.9) moves it in one place.

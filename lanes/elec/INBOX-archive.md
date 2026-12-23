@@ -50,3 +50,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0155: track motor rides the cart (lead in the track loop), a wall-end switch input, the cover loop through two contacts per joint, the jack in base 2 (T-0071 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0069: three tray seated switches, one input each (T-0071 amended) → see `lanes/mech/findings/T-0069.md`
 - from T-0055: the reach motor becomes a NEMA 11, 0.67 A; ADR-0005 says one NEMA 17 per axis → see `lanes/mech/findings/T-0055.md`
+- from T-0043: ADR-0008's `Inputs` port reads the tray line as one bit and the vacuum on the Pi; ICD-02's tray semantics will follow → see `lanes/sim/findings/T-0043.md`
