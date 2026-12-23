@@ -191,3 +191,25 @@ def test_the_display_has_the_makers_outline():
     panel = TD.build()
     assert panel.is_valid and len(panel.solids()) == 1 and _size(panel) == [TD.WIDTH, TD.DEPTH, TD.HEIGHT]
     assert len(TD.holes()) == 4 and all(abs(x) < TD.WIDTH / 2 and 0 < z < TD.HEIGHT for x, z in TD.holes())
+
+
+def _sections(solid, zs):
+    """The solid's overall width across x at each height."""
+    from build123d import Box, Pos
+    return [round((solid & Pos(0, 0, z) * Box(60, 60, 0.01)).bounding_box().size.X, 2) for z in zs]
+
+
+def test_the_lift_nut_sits_flange_on_the_arms_top_and_barrel_down_in_it():
+    """ADR-0016 Amendment 3 C8 (T-0322): the model as demo/components.json turns and places it, in the arm's own box.
+    Turned the wrong way up it would stand 11.5 mm over the arm, which is the way the old nut met the tower."""
+    import json
+    from build123d import Pos, Rot
+    from bought import t8_nut
+    import retriever_envelope as R
+    comp = next(c for c in json.loads((ROOT / "demo/components.json").read_text())["components"] if c["id"] == "lift-nut")
+    assert tuple(comp["size_mm"]) == t8_nut.ENVELOPE and comp["cad"]["at"] == [0, 0, 0]
+    n = Pos(0, 0, comp["cad"]["offset_mm"][2]) * Rot(*comp["rotation_deg"]) * t8_nut.build()     # z from the arm's underside
+    bb = n.bounding_box()
+    top = R.NUT_ARM_T
+    assert (round(bb.min.Z, 3), round(bb.max.Z, 3)) == (top - 10.0, top + 3.5 + 1.5)
+    assert _sections(n, [top - 5, top - 0.1, top + 0.1, top + 3.4, top + 3.6]) == [10.2, 10.2, 22.0, 22.0, 10.2]
