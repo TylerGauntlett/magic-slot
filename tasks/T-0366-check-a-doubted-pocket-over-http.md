@@ -3,7 +3,7 @@ id: T-0366
 title: Check a doubted pocket over HTTP: the re-verify job, offered as an answer to a suspect pocket
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0359]

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0115 (proposed): bring B-001 and B-002, or what a builder needs of them, inside `release/` for the cold read
 - from T-0116 (proposed): `release/MANIFEST.md` rows for the built pages and pictures
 - from T-0108 (proposed): close index conflict 8 after T-0208
 - from T-0158: MANIFEST's firmware row updated by fw; OP-10's install part met on Debian 13 arm64 in CI, not on the Pi OS image (T-0213) → see `lanes/fw/findings/T-0158.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0173: T-0220's criterion on naming `release checks` in the protocol is done here; → see `lanes/sys/findings/T-0173.md`
 - from T-0292: ADR-0012 section 7 needs rows P-027 to P-033; → see `lanes/docs/findings/T-0292.md`
 - from T-0359: ICD-04, on the G2 list: `POST /attention/{id}` has four more error codes; → see `lanes/app/findings/T-0359.md`
+- from T-0366: ICD-04, on the G2 list: `POST /attention/{id}` has two more of the existing error codes, `reverify_seconds` is optional. → see `lanes/app/findings/T-0366.md`

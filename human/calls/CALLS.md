@@ -1748,3 +1748,10 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1724** | A deck with every card back (T-0351) | Leaves the list, and opening it says it is no longer there | Listed with 0 cards | One query |
 | **C-1725** | Review's number when only a part is shown (T-0351) | Always the whole queue | The number shown | One line |
 | **C-1726** | An old calibration failure (T-0351) | Shown until the same sort of calibration (wall or camera) succeeds | Any success clears it | One line |
+| **C-1727** | A check stopped by a jam, a cover or a fault (T-0366) | Goes on by itself with the rest of the pocket; the cards already set down become a second doubted pocket | Ends, and the person asks again | A few lines |
+| **C-1728** | How often one check may start over (T-0366) | Three times, then it gives up | Until no empty pocket is left | One number |
+| **C-1729** | A doubted tray (T-0366) | Only "it is right" is offered: the person can see the cards | The machine checks the retrieved tray too | One condition, and a test with that tray |
+| **C-1730** | No two empty pockets (T-0366) | `wall_full`, "the machine is full", with its own message | A new error code | One code in ICD-04, `openapi.yaml` and the app |
+| **C-1731** | Cards of a doubted scratch pocket (T-0366) | Go to the storage pocket each came from | Back into the scratch pocket | One function |
+| **C-1732** | A cancel while cards are put back (T-0366) | Stops after the card in hand; the rest stay in the hold | Finishes putting back first | A few lines |
+| **C-1733** | Progress of a check (T-0366) | Counts moves, out and back, so the bar does not stand still in the second half | Counts cards | Two queries |
