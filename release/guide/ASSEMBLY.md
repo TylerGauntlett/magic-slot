@@ -50,7 +50,7 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Lift tower segment | `bin_tower` | 1 | 6 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 6 | Three walls in a U, no floor |
 | Top lift tower segment | `bin_tower_top` | 1 | 7 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
-| Lift stop | `bin_tower_stop` | 1 | 4 | A thin plate, about 50 by 34 mm, with a short leg; screwed into the top lift tower segment, where it stops the lift |
+| Lift stop | `bin_tower_stop` | 1 | 5 | A thin plate, about 50 by 34 mm, with a short leg; screwed into the top lift tower segment, where it stops the lift |
 | Top end cap segment | `bin_cap_top` | 1 | 7 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
 | Assembly prop (P-011) | `bin_prop` | 1 | 7 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
 | Clip | `bin_clip` | 9 | 7 | A tiny tapered bow-tie the size of a fingertip |
@@ -346,7 +346,7 @@ yet `[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 sectio
 
 ### Step 2.10 · Push the nut up into the cart bridge's stem
 
-- **Parts:** 1 × cart bridge (`cart_bridge`, P-030), 1 × nut M5 (F-027)
+- **Parts:** 1 × cart bridge (`cart_bridge`, P- not allocated), 1 × nut M5 (F-027)
 - **Tools:** 3 mm hex key
 - **Picture:** required (the narrow stem at the front, its six-sided pocket from below) — `img/A-2.10.png`, not rendered yet
 - **Way round:** The stem is the narrow piece at the front. Its pocket opens downward and has six sides.
@@ -480,7 +480,7 @@ the mast's two screws.
 - **Parts:** none
 - **Tools:** 3 mm hex key, 8 mm spanner, 10 mm spanner
 - **Picture:** required (the spanner on a front spacer, the key in the screw above it) — `img/A-4.9.png`, not rendered yet
-- **Way round:** The eccentric spacers are at the front. Loosen each front axle screw a quarter turn before, hold its spacer with the spanner after, and tighten it again.
+- **Way round:** The eccentric spacers are at the front. Loosen a front axle screw a quarter turn, turn its spacer with a spanner, and hold the spacer still while you tighten the screw again.
 - **Do:** Under the plate's front, turn each eccentric spacer until its wheel presses lightly on the rail.
 - **Check:** The cart does not rock when you tip it by the mast. It rolls freely, and all four wheels turn as it rolls `[derived from verified: https://learn.ooznest.co.uk/Guide/2.+Y-Plate+Assembly/80, 2026-12-23]`.
 - **If not:** If the cart rocks, turn a spacer a little further. If it is hard to push, turn both back a little.
@@ -537,7 +537,7 @@ The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are d
 
 ### Step 5.1 · Clean the beam root block's underside
 
-- **Parts:** 1 × beam root block (`beam_root`, P-028)
+- **Parts:** 1 × beam root block (`beam_root`, P- not allocated)
 - **Tools:** flat file
 - **Picture:** required (the two grooves in the body's underside; the hook at the top of the back) — `img/A-5.1.png`, not rendered yet
 - **Way round:** Support plastic fills the two round-topped grooves under the body. The hook is the short ledge at the top of the block's back.
@@ -554,7 +554,7 @@ The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are d
 - **Warning:** Take the block off before you drill. Clamp the plate down on scrap wood: a loose plate spins with the bit.
 - **Do:** At each of the two dots, drill a hole straight through the plate.
 - **Check:** The holes are 5.5 mm below the top edge, 10 mm left and right of the plate's middle. No burr stands up on either side.
-- **If not:** If a hole is up to 0.4 mm off, go on: the block's holes have that much room `[derived from CAD: M3_CLEAR in cad/parts/beam_root.py]`. If it is further off, turn the plate top to bottom and drill two new ones.
+- **If not:** If a hole is up to 0.2 mm off, go on: the block's holes have that much room `[derived from CAD: M3_CLEAR in cad/parts/beam_root.py]`. If it is further off, flip the plate over so that its bottom edge is on top and the wider holes stay on the left, and drill two new ones.
 
 ### Step 5.3 · Tap an M3 thread in both holes
 
@@ -608,7 +608,7 @@ The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are d
 
 ### Step 5.8 · Screw the reach motor mount to the root block
 
-- **Parts:** 1 × reach motor mount (`reach_motor_mount`, P-029), 2 × countersunk screw M2.5 × 10 (F-017)
+- **Parts:** 1 × reach motor mount (`reach_motor_mount`, P- not allocated), 2 × countersunk screw M2.5 × 10 (F-017)
 - **Tools:** small Phillips screwdriver
 - **Picture:** required (flange on the block's right side, plate at the top, pointing right) — `img/A-5.8.png`, not rendered yet
 - **Way round:** Flange against the block's right side, plate at the top and pointing right. The notch in the plate goes round the lift plate's corner.
@@ -645,7 +645,7 @@ The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are d
 - **Parts:** none
 - **Tools:** 3 mm hex key, 8 mm spanner, 10 mm spanner
 - **Picture:** required (the key in the way down the block's left side; the spanner on the spacer behind the plate) — `img/A-5.11.png`, not rendered yet
-- **Way round:** Both are on the left. The key reaches the upper screw through the round way along the block's left side, the lower one below the lip. Loosen, turn and tighten as in step 4.9.
+- **Way round:** Both are on the left. The key reaches the upper screw through the round way along the block's left side, the lower one below the lip. Loosen, turn, hold and tighten as in step 4.9.
 - **Do:** Behind the plate's left side, turn each eccentric spacer until its wheel presses lightly on the mast.
 - **Check:** The carriage does not rock on the mast in any direction. It slides without sticking, and all four wheels turn.
 - **If not:** If it rocks, turn a spacer a little further. If it sticks, turn both back a little.
