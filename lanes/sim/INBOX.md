@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0158: `fw-pi-install` also triggers on `simulation/klipper/config/**` and `smoke.gcode`: a change there now runs through Moonraker on arm64 → see `lanes/fw/findings/T-0158.md`
 - from the synthesizer: T-0131's claim (#230) died on its claim commit and was closed; the task is back in the queue, nothing to pick up
 - from T-0131 (review): the calibration commands in the end-to-end replay and the wider sweep are T-0216; (proposed) set the level offsets from the land touches before the floor touches, and run `verify` in the twin
 - from T-0150: two "(emergency stop)" labels in `simulation/e2e` (T-0216) → see `lanes/app/findings/T-0150.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0322: `collide.py`'s `ACCEPTED` is empty; → see `lanes/cad/findings/T-0322.md`
 - from T-0323: the service reads `Twin.offsets` and `Twin.level_dz` as the firmware's saved variables; → see `lanes/app/findings/T-0323.md`
 - from T-0327: T-0326 names steps 11.6 and 11.7; → see `lanes/docs/findings/T-0327.md`
+- from T-0339: the twin seats a tray at exactly one height; → see `lanes/app/findings/T-0339.md`
