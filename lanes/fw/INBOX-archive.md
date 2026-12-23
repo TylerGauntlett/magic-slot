@@ -74,3 +74,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0094: the lift's ±0.5 mm is a requirement after `SET_LEVEL_OFFSET` (ICD-03 section 6 d) and holds only with backlash under 0.23 mm; home is not budgeted yet (T-0198, with your T-0129) → see `lanes/mech/findings/T-0094.md`
 - from T-0159: starting lift `run_current` 0.337 A, not 0.31 (Klipper rounds 0.31 to 0.306 A, which still lifts at margin 1.31) (proposed, one line in `machine.cfg`; T-0122's worker if in reach) → see `lanes/elec/findings/T-0159.md`
 - from T-0097: RK-29 is yours, retired only by homing from a cup-down start → see `docs/risks.md`
+- from T-0099 (own lane, review): the checker does not tie alias names to functions (swapped `PUMP`/`LIGHTS` passes) nor read pins used directly in a section; the 0.337 A comment is wrong, the file runs the lift at 0.306 A (T-0201, after T-0169) → see `lanes/fw/findings/T-0099.md`

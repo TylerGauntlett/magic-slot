@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0179: the track motor's connector faces front, toward the loop's arm `[assumed]`; the X home channel must jog round the rail end stop → see `lanes/elec/findings/T-0179.md`
 - from T-0208: T-0217 is ready: two 75 mm strips at ±29.9 mm with their face at Z 32.0, diffuser and film seats, a lens polariser holder, grey pocket walls and a black bay; no plate on the head; the station is position 7, not 19 → see `lanes/vision/findings/T-0208.md`
 - from T-0183: (own lane, merged) the PETG floor patch of bin 1 over the parked track motor is not drawn (T-0190 amended); the finding's "143 instances of 75 parts" is 141 of 73 after main was merged in, and "seven parts match exactly" is six plus the sensor's centre → see `lanes/cad/findings/T-0183.md`
 - from T-0189: draw the track motor at Y_bin 203.62 from ICD-01 section 6; `_rack.py` should read `S.TM_Y` (T-0190 amended, now ready) → see `lanes/mech/findings/T-0189.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0304: `assembly.build(columns=n)` is no longer needed for the retriever's sweep. → see `lanes/sim/findings/T-0304.md`
 - from T-0318: T-0319 draws the lift side from the table above. → see `lanes/mech/findings/T-0318.md`
 - from T-0320: the M5 washer is 0.9 to 1.1 mm thick, so the mast's M5 × 20 goes only 3.95 to 4.15 mm past the column's face, against the 4 to 6 `cart_bridge.py` wants. → see `lanes/bom/findings/T-0320.md`
+- from T-0336: T-0319 can draw the bridge from the table above; → see `lanes/mech/findings/T-0336.md`
