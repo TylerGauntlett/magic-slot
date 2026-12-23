@@ -2400,27 +2400,35 @@ check("T-0297 a seam moved by the cuts and 10 K, still between the rib's two wed
       f"+{wedges[1][0]:.0f} to +{wedges[1][1]:.0f} of it, so each rail end keeps a whole wedge")
 # Across the wall (y): the frame's tab locates the frame (no play backward), its rib the rail (no play), and the tower socket
 # only carries the rail: its web and pad stand SOCKET_Y_PLAY off, so that a frame printed long or short does not bend the rail.
+# Behind the rail a screw through the pad is then set to touch it where the frames hold it (T-0328).
 FRAME_PRINT = 0.0023            # [assumed] a frame's print error along y (finding T-0252); B-006 reads it off the first frame
 tab_to_rib = CR["GUIDE_Y"] - CR["SLOT_Y"][1]                        # 214.6
 play_y = CR["SOCKET_Y_PLAY"]
 check("T-0297 tower socket's play across the rail against the frame's print error (mm)", play_y, FRAME_PRINT * tab_to_rib, play_y >= FRAME_PRINT * tab_to_rib,
       f"{FRAME_PRINT * 100:.2f} % of {tab_to_rib:.1f} mm from tab to rib: two locators do not fight")
-# What that play costs. The follower's push is always backward. Left of the first frame nothing holds the rail's tower end
-# until it meets the pad: the rail turns about the rib at x 216 (the frame at x 432 has 1 mm of room forward, and a 22 mm rib on
-# two tabs resists no such moment). Right of x 216 both frames hold it and it is straight.
+# What play behind the rail costs. The follower's push is always backward. Left of the first frame nothing but the socket holds
+# the rail's tower end: with play there the rail turns about the rib at x 216 (the frame at x 432 has 1 mm of room forward, and a
+# 22 mm rib on two tabs resists no such moment). Right of x 216 both frames hold it and it is straight.
+# Left bare, the socket's 0.5 mm was up to 0.25 mm at the cup (finding T-0297). The pad screw leaves PAD_SET, how well it is set,
+# or what its length falls short by with the rail as far forward as the socket lets it lie, if that is more.
 first_seam = bin_w                                                  # 216
-turn = play_y / (first_seam - rail_x0)                              # rad: the rail's end on the pad
+screw_x = CR["PAD_SCREW_X"] - P.ENCLOSURE_TOWER_MM                  # -91
+tip_front = CR["Y_BACK"] + CR["SHELL"] - CR["PAD_BORE"][1] - CR["PAD_SCREW_L"]   # 238: the tip with the head home in its counterbore
+rail_front = CR["RAIL_BACK"] - play_y                               # 238.5: the rail's back face, the rail against the front web
+check("T-0328 pad screw: the tip's reach past the most forward rail (mm)", rail_front - tip_front, CR["PAD_SET"], rail_front - tip_front >= CR["PAD_SET"],
+      f"tip from y {tip_front:.1f} (head home) back to the pad's face; the rail's back face can be at {rail_front:.1f} to {CR['RAIL_BACK'] + play_y:.1f}")
+play_left = max(CR["PAD_SET"], tip_front - rail_front)              # behind the rail, the screw set
+turn = play_left / (first_seam - screw_x)                           # rad: the rail's end gone back onto the screw
 back_at = {c: turn * (first_seam - (c + 0.5) * P.PITCH_X_MM) * arm for c in range(P.POCKET_COLS_PER_BLOCK)}   # at the cup, front row
 back_txt = ", ".join(f"{v:.2f}" for v in back_at.values())
-back_least = back_at[0] / arm * cup_lever / GUIDE_H                 # the mast turning exactly about the track rail, the least it can be; `arm` is this file's careful lever
 tip_lo, tip_hi = foll_lo * (first_seam - P.PITCH_X_MM / 2), foll_hi * (first_seam - P.PITCH_X_MM / 2)
-check("T-0297 cup height moved by the tower socket's play, column 0's first pockets, front row (mm)", back_at[0], HEIGHT_CHECK, back_least > HEIGHT_CHECK,
-      f"does NOT hold: up to {back_txt} mm at the three pocket columns of bin column 0, 0 from there on ({back_least:.2f} at the first if the mast turns exactly about the track rail), if the rail's tower end is off the pad at one touch and on it at "
-      f"another. The push turns it with {tip_lo:.0f} to {tip_hi:.0f} N mm there. Every pocket is reached from the same side, so it should repeat [assumed]. "
-      "Asked of cad: a rear pad that is set to touch the rail (finding T-0297)")
-pad_give = first_seam - (rail_x0 + SOCKET_L / 2)
-check("T-0297 the span part 0027 takes from the tower socket to the first frame, once the pad touches (mm)", span_starter, pad_give, abs(span_starter - pad_give) < 0.01,
-      "so the row '0027 top rail on joint frames' holds at column 0 only with the rail on the pad")
+check("T-0297 cup height moved by the tower socket's play, column 0's first pockets, front row (mm)", back_at[0], HEIGHT_CHECK, back_at[0] < HEIGHT_CHECK,
+      f"up to {back_txt} mm at the three pocket columns of bin column 0, 0 from there on, with the pad screw set to within {CR['PAD_SET']} mm of the rail [assumed]; "
+      f"the check allows {CR['PAD_SET'] * HEIGHT_CHECK / back_at[0]:.2f} mm. The push turns the rail with {tip_lo:.0f} to {tip_hi:.0f} N mm there, "
+      f"{tip_hi / (first_seam - screw_x):.1f} N on the screw at most")
+pad_give = first_seam - screw_x
+check("T-0297 the span part 0027 takes from the tower socket to the first frame, off the pad screw's place (mm)", span_starter, pad_give, abs(span_starter - pad_give) < 0.01,
+      "so the row '0027 top rail on joint frames' holds at column 0 with the screw on the rail")
 # The Z home line (T-0253): out of a gap wider than 2 mm the lever has risen free, so the edges it meets lead in ZH_FAR.
 check("T-0297 Z home line, lead-in beside an open gap as drawn (mm)", CR["ZH_FAR"], ZH_FAR_NEED, ZH_FAR_NEED <= CR["ZH_FAR"] <= ZH_FAR_NEED + 0.2,
       f"{SW_FP - OP_ZH_MIN - 1.0:.1f} the free lever's rise + {ZH_FAR_NEED - (SW_FP - OP_ZH_MIN - 1.0):.2f} the most the ceiling comes nearer; 3.1 alone leaves a face where a bin floor sits low")
