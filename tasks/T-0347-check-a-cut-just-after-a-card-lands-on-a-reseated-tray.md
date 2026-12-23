@@ -3,7 +3,7 @@ id: T-0347
 title: Check a power cut just after a card lands on a tray that was put back, and a first calibration with cards already stored
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0339]
