@@ -117,8 +117,9 @@ def test_a_search_counts_every_copy_where_it_is(running):
 
 @pytest.mark.parametrize("q, found", [
     ("LIM-DUL", 1), ("lim-dûl’s", 1), (" vault ", 1), ("%", 1), ("_", 1), ("100%_r", 1), ("l%t", 0), ("limdul", 0), ("'", 1), ("' OR 1=1 --", 0),
-    ("'; DROP TABLE card; --", 0), ("\x00", 0), ("x" * 20000, 0), ("é" * 9000, 0), ("100", 1)])
+    ("'; DROP TABLE card; --", 0), ("\x00", 0), ("x" * 12000, 0), ("é" * 2000, 0), ("100", 1)])
 def test_what_a_person_types_is_only_text(running, q, found):
+    """The two long ones stay under the 16 kB of address that the web server reads before any route is asked."""
     r = running()
     write(r, mixed)
     assert len(ask(r, "GET", f"/cards?q={quote(q)}", schema="SearchResult")["rows"]) == found
