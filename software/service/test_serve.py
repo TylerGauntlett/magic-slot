@@ -199,7 +199,7 @@ def test_stop_now_reaches_the_status_with_its_cause(running):
     r.until(lambda s: s["state"] == "idle")
     r.do(lambda m: m.stop())
     s = r.status()
-    assert s["state"] == "fault" and s["fault_cause"] == "stopped" and s["counts"]["attention"] == 1
+    assert s["state"] == api.STATES["FAULT"] and s["fault_cause"] == "stopped" and s["counts"]["attention"] == 1
     assert s["covers"] == {"closed": None}
 
 
