@@ -504,7 +504,7 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 > **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
 > cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
-> **Lift nut chosen 2026-12-22 (T-0290): see C8 after C7.**
+> **Lift nut chosen 2026-12-22 (T-0290): see C8 after C7.** **Lift plate settled 2026-12-22 (T-0318): C7 item 8.**
 >
 > **Completed 2026-12-13 (T-0246): see C7 after C6** (the motor mount's joint and plate, the heads near edges, what
 > carries the lift motor, how the bridge holds the bought cart plate, the mast's stiffness on the foot).
@@ -768,7 +768,7 @@ the line between the outer front and inner rear screws, 70 N each, on **M3 washe
 *What the web and rib pass* (T-0286, a row each), from homing's farthest (x −40) to the hard stop: the bins' backs 4.55 mm
 (the ledge 2.0), the rack's curb 4.55, the trough floor 3.0, the tower's outer wall 3.2 in the well and 0.2 at homing's
 3 mm overtravel (the lift motor's own figure, which the rib does not worsen), a held card going down at the rear row 5.3, and from what rides the lift
-the root block and mount flange 3.8, the reach motor and lift plate 2.0, the nut arm 4.5.
+the root block and mount flange 3.8, the reach motor 2.0, the lift plate 2.0 as drawn (**6.5 by item 8, its block's lip 2.0**), the nut arm 4.5.
 
 **4. How the bridge holds the bought cart plate**, which ends at **y 197.5** (65 mm on the track rail's centre). In
 front of y 196 nothing may stand on the plate (its top, z −2, is 2 mm under the bins), so the bridge grips the plate's
@@ -803,7 +803,11 @@ assumed]`, 1.5 mm over the track rail, not at −8 to −2. This replaces the z 
 | Wheel axles | the kit's own low profile M5 (head 1.5 mm `[verified: https://makertechstore.com/products/low-profile-m5-screws, 2026-12-22]`) pass 5.0 mm under the bins. With the plate's top at z −2 they had 0.5 |
 
 The 3 mm plate bends 115 MPa at the worst stall against 145 `[assumed: 6063-T5, the weakest alloy a seller names]`, and 9
-in service. The lift carriage is the same kit, so its plate's front face is at y 214.5, not 210: open, see the finding.
+in service. The lift carriage is the same kit, so its plate's front face is at y 214.5, not 210: **item 8 settles it (T-0318)**.
+
+*The tongue above does not fit (T-0318, open).* The first drawing read of this plate puts the wheels at **x ±20.0**, not ±22.5: the
+±8.5 tongue would overlap both rear wheels by 0.45 mm, and only 12.1 mm fits between them. The bridge is not redrawn or printed
+until a mech task has a tongue that fits.
 
 **5. The mast below the follower, held only by the foot** (z −35.2): part 11's "without the follower" figure becomes
 **66 µm** (65 with the clamp at the track rail's top; the column's own bending 16 µm, was 14), the printed bridge taken
@@ -822,7 +826,7 @@ T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts agains
 
 *The reach, on the bench:*
 
-1. Bolt the root block to the lift plate: two M3 from its front face.
+1. Bolt the root block to the lift plate, off the column: **item 8's order** (T-0318; was two M3 from its front face).
 2. Push the two M2.5 nuts up their slots from the block's underside. Stand the mount's flange on the block's side and drive
    the **two flange screws from the cap side**. They go in before the motor, whose body will stand 2 mm in front of them.
 3. Bring the motor up under the plate, its shaft through the 8 mm hole. Drive the four face screws from above: socket heads
@@ -839,6 +843,39 @@ T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts agains
 5. File the track motor shaft's flat **6 mm longer** (to 21 mm from its end) before the pinion goes on. As sold the flat ends
    at z −51 and the pinion's set screw stands above it; no page read gives the steel SS1-20A's screw height, and at any
    height from 3 to 6 mm down the hub `[assumed]` the longer flat carries it.
+
+**8. The lift carriage on the bought plate (2026-12-22, T-0318).** Run: R-20261222-2219-worker-T-0318. Rows in block "T-0318",
+calls in `lanes/mech/findings/T-0318.md`. Not drawn yet (T-0319).
+
+**The root block's seat moves back 4.5 mm, to y 214.5. No spacer is added.** On the kit's own 6 mm spacers the 3 mm plate stands at
+**y 214.5 to 217.5**, 1.5 mm in front of the column. Bringing it forward to y 210 would need 10.5 mm spacers and longer axle screws
+than the kit has, for no gain. The 4.5 mm that opens under the block is used: a **lip** of the same print goes down the plate's face.
+
+*The plate as a seller draws it* `[verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22, page 2]`;
+that S-024's plate has the same holes is `[assumed]` until B-002 has it in hand. It is **65.5 mm** square. The wheel holes stand 19.85 mm
+either side of the rail's middle and **20.0 mm** either side of the plate's, with more holes at 10 and 0. They are 5.1 mm; three
+in one column are 7.2, for the eccentrics. As drawn, the block's plate bolt at (20, b − 20) lands on a wheel's hole.
+
+| Item | Value |
+| --- | --- |
+| Lift plate | y 214.5 to 217.5, x ±32.75, b − 75.5 to b − 10 (its top does not move). Axles at x ±19.85, b − 22.75 and b − 62.75 |
+| Block's body | y 196 to **214.5**; its hook over the plate's top edge ends at y **217.0** |
+| Lip | **x −27 to 28, y 210.0 to 214.5, b − 37.5 to b − 10**; 2.0 mm behind the cart's web |
+| Lower fixing | **2 × M4 × 10 button heads (ISO 7380) in the plate's own 5.1 mm holes, (±19.85, b − 32.75)**, heads sunk 2.2 in the lip, M4 nuts behind the plate |
+| Upper fixing | **2 × M3 × 16 (F-004) into holes drilled 2.5 and tapped in the plate, (±10, b − 15.5)**, counterbores 5.5 deep from y 196 |
+| Axle heads | two pockets, 11 across and 2.0 deep, in the seat at (±19.85, b − 22.75). The **eccentric spacers go on the tower side**; a key way for a 3 mm key runs to that upper axle down the block's side |
+| Cart bridge's foot | top at **z −35.7** (was −35.2): the plate is 0.5 taller than the 65 mm assumed. The mast is still held over 28.3 mm |
+| Nut arm | keeps y 210 to 228.5 and laps the plate's front face over y 210 to 214.5 |
+
+*Loads.* Pushed up at the front row, the block's foot is pulled off the plate. The lift's set current, 0.31 A, gives at most 59 N at the
+cup `[derived from assumed: screw efficiency 0.4]`: the plate bends **135 MPa against 145**, the M4 heads press 7.4 MPa and the lip bends 8.9 (limit 10).
+In service the plate sees 7 MPa. **At the motor's full current (139 N) it does not hold (319 MPa), and neither does the beam's flat (609)**,
+so the lift's `run_current` is not raised past the point where it pushes 63 N. The reach's overhang starts at the block's front, y 180,
+and does not change; the thin plate and the wheels take the root from 500 to 209 N m/rad `[assumed]`, so the front-row cup droops 0.14 mm
+(was 0.09) and the touch height scatters 12.6 µm (was 7.8, limit 15).
+
+*Order, on the bench:* wheels on the plate, eccentrics on the tower side; block on, two M3; two M4 from the front, each nut with a **flat
+toward the spacer over it** and a drop of thread locker; then onto the column, and set the eccentrics.
 
 What it asked of `cad` (T-0248, drawn; T-0286's changes are a task its finding proposes): draw the mount as one print (plate, recess, flange; no root block extension) and the
 flange's nut slots and clearance holes in `beam_root.py`; the bridge as one print (ledge, tongue, web to z +8, foot,

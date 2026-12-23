@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0286, T-0318]
+depends_on: [T-0286, T-0318, T-0336, T-0338]
 needs: none
 outputs: [cad/parts/cart_bridge.py, cad/parts/retriever_envelope.py, lanes/mech/section_check.py, cad/, lanes/cad/findings/T-0319.md]
 claimed_by:
@@ -40,3 +40,17 @@ drawing follows ADR-0016 C7 as T-0286 corrected it. **Nobody prints P-030 before
 - The screws' register rows (T-0320); the guide's steps (T-0292)
 
 Created by R-20261222-1411-reviewer (2026-12-22) from T-0286's review.
+
+## Amendment (R-20261223-0013-reviewer, 2026-12-23)
+
+From T-0318 (#409): the grip in C7 item 4 does not fit between the wheels, so this task waits for **T-0336**, and the lift side is **T-0338**.
+
+- [ ] The second criterion above is T-0338's now. This task lowers the foot's top to z −35.7 (`FOOT_TOP`, item 8).
+- [ ] The grip follows T-0336, which replaces the tongue's and screws' figures in the first criterion wherever they differ; the cart plate is drawn with
+      its wheels at x ±20.0 and its side 65.5, the web and face staying ±32.5.
+
+From T-0320 (#412; `lanes/bom/findings/T-0320.md`, Impacts: cad):
+
+- [ ] The mast's M5 washer (F-023) is 0.9 to 1.1 mm thick, so the M5 × 20 goes 3.95 to 4.15 mm past the column's face, against the 4 to 6
+      `cart_bridge.py` asserts without a washer. The counterbores go about 1 mm deeper with the print left under them checked (or the finding asks bom for
+      an M5 × 22), and the assert counts the washer.

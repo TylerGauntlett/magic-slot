@@ -3534,6 +3534,14 @@
    "reason": "fastener: M3 screws are not drawn one by one (T-0285 added the row)"
   },
   {
+   "bom_id": "F-022",
+   "reason": "fastener: washers are not drawn one by one (T-0320 added the row)"
+  },
+  {
+   "bom_id": "F-023",
+   "reason": "fastener: washers are not drawn one by one (T-0320 added the row)"
+  },
+  {
    "bom_id": "F-014",
    "reason": "small part: the reach's 3 x 10 pin is cad's instance, not drawn in this list (T-0205 added the row)"
   },

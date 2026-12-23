@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0193: TH-R2b's review-queue load is a first-intake figure only; cards leave the queue as they are re-read → see `lanes/app/findings/T-0193.md`
-- from T-0194: B-002 stage 1 wants a meter check at the jack, 1,000 presses of one D2F at about 0.1 mA, a pull test on a folded 26 AWG join, and FAN1 switching the regulator 100 times in B-001; `rig.cfg` has `^!WALL_END` (T-0234 amended; the rest proposed) → see `lanes/elec/findings/T-0194.md`
 - from T-0195: G2's first criterion now rests on refusals as well as accepted commands: 42 refusals of seven names agreed by Klipper → see `lanes/sim/findings/T-0195.md`
 - from T-0244: B-002's `rig.cfg` (line 389) should read `pin: ^WALL_END` and every rig switch `^PIN`; with the plug pulled `QUERY_BUTTON BUTTON=wall_end` reads `PRESSED`, a cheap stage-1 check that the switch is on its normally-closed lug (T-0234 amended) → see `lanes/fw/findings/T-0244.md`
 - from T-0198: B-002's set-up step: set the Z home switch under column 0's top lid, from the open side, then the stop tab in the well with the same 1.0 + 0.9 mm feeler stack (T-0234 amended); B-003 could measure printed pieces' heights to settle worst case against root-sum-square (proposed) → see `lanes/mech/findings/T-0198.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0305: B-006 steps 3.6 to 3.9: the leaf is 8 mm wide up to 52 mm and 6.1 mm wide over that; → see `lanes/cad/findings/T-0305.md`
 - from T-0308: `supports.md` regenerated (47 pieces, 40 without supports). → see `lanes/cad/findings/T-0308.md`
 - from T-0310: B-006 step 4.5 could also undo the frame's snap once and press it back, and look for white or cracked legs; → see `lanes/cad/findings/T-0310.md`
+- from T-0318: B-002 step 45 (a) passes only at 22.45 to 23.5 mm, and 20.0 is now expected: it will say "do not drill", which is right until the tongue is settled. → see `lanes/mech/findings/T-0318.md`
+- from T-0320: B-002's parts table still says "Anti-backlash nut" at S-021 (line 309) and it is now the plain Pololu 2688; → see `lanes/bom/findings/T-0320.md`
