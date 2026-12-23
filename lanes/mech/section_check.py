@@ -2510,8 +2510,8 @@ check("T-0318 lip's edge under the M4's head (mm, z)", LC_M4[1] - M4_DK / 2 - LC
 # (c) Loads. In service the head and beam hang (the block's top wants to leave the plate); a stall pushes the cup up (its foot does).
 # THE stall for every bought plate and what bolts to it, lift side and cart side alike (T-0336): the motor at the current Klipper
 # is given, its torque read as peak (x1.41 over what the maker's figure promises), the screw at the best efficiency elec
-# reckons with, and the lifted weight, all pushing down. T-0318 typed 59.0 here; no line of elec's script gives that (it is what
-# 0.306 A gives at an efficiency of 0.48). Printed parts sized to the full current (stall_n: rib, shelf, M5 seats, nut arm) keep it as spare.
+# reckons with, and the lifted weight, all pushing down. T-0318 typed 59.0 here; the configured 0.306 A does not give that
+# (0.367 A does, or an efficiency of 0.48). Printed parts sized to the full current (stall_n: rib, shelf, M5 seats, nut arm) keep it as spare.
 LIFT_RUN_A = 0.31               # A the pin file's run_current for the lift [ICD-02 section 2, via lift_current.py configured()]
 STALL_EFF = 0.4                 # the lift screw's efficiency, the top of elec's 0.2 to 0.4 [assumed]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elec" / "scripts"))
