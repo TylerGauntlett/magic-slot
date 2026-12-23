@@ -7,8 +7,9 @@ lane: `app` · Consumer lanes: `app` (the web UI, on a phone and on the machine'
 
 Drafted by `sys` from the eight screens of `lanes/app/RECORD.md`, ICD-05 and the service state machine (finding
 T-0059); T-0150 added what the wireframes (`software/app/wireframes.html`, T-0076) draw and the service state machine
-(`software/service/STATE_MACHINE.md`) now reports. **Two routes exist** (T-0341, `software/service/api.py`): `GET /status`
-and `GET /guide/{path}`. Every other path and field name below is `[assumed]` until its route and the app shell are built
+(`software/service/STATE_MACHINE.md`) now reports. **These routes exist** (`software/service/api.py`): `GET /status`
+and `GET /guide/{path}` (T-0341); `POST /jobs` (every kind but `retrieve`), `GET /jobs`, `GET /jobs/{job_id}`,
+`POST /jobs/{job_id}/cancel` and `POST /stop` (T-0352). Every other path and field name below is `[assumed]` until its route and the app shell are built
 against it, but each one now has a screen that reads it and a service state or ICD-05 row that feeds it. T-0219 removed the places where the document disagreed with itself and wrote it out as
 `software/app/openapi.yaml`, held to this text by a test.
 
@@ -70,6 +71,7 @@ Error = {error, message, detail?: {...}}
   | `camera_uncalibrated` | 409 | A job that reads cards at the photo station (intake, a re-verify) asked for without a usable camera calibration: `camera.calibrated` is false (2a). Retrievals do not need one | "Calibrate the camera first", with why (`camera.why`) and the button that starts it |
   | `no_card_data` | 409 | The service has no card data (`card_data.loaded` false, 2a) and the request needs it: a job that reads cards (intake, a re-verify), or naming a card's printing. Asked before `camera_uncalibrated`. Retrievals do not need it (T-0324) | "No card data on this machine", with why (`card_data.why`): run the install again with the network connected, then restart |
   | `guide_not_installed` | 404 | `GET /guide/{path}` with no guide pages on the Pi (no `guide/index.html`) | "The guide pages are not installed on this machine", where the page would be |
+  | `wrong_address` | 403 | Any request, so no endpoint lists it: it does not come from this machine's own page ("Whose requests" below; T-0352) | The app never gets it at an address it was opened from; a person who typed an unknown name sees "Open the app at the machine's own address" |
 
 - **One job moves cards at a time, and a second request is refused with `409 busy`, not queued** (decided by T-0150,
   judgment call in its finding). The screens grey the start buttons while a job runs. Jobs the service starts itself
@@ -83,6 +85,19 @@ Error = {error, message, detail?: {...}}
   column"); a request that arrives in `BOOT` or `RECOVER` gets `busy` with `detail.job` null, and the app shows
   "Starting up". Inside a job, a cycle the model refuses with `Stop("busy")` is the job's own business (it waits and
   asks again, `STATE_MACHINE.md` section 8), not an error.
+- **Which open items refuse a job** (T-0352): `needs_attention` is for the prompts the machine itself waits in (`jam`,
+  `loose_card`, `cover_open`). An open `suspect_pocket` or `column_missing` refuses nothing: jobs work round both.
+  `busy` carries the running `Job` in `detail.job`. `wall_changing` is also the answer while the service checks a column by itself.
+  A request the service cannot use at all is `invalid` before any of these. `retrieve` answers `invalid` until it is built.
+- **Whose requests** (T-0352). There is no password, so the service answers only this machine's own page, and no page at
+  all (an address typed, a program). It checks two headers of every request; anything else is `wrong_address`:
+  - `Host` must be one of the machine's own names, any port: `localhost`, its host name, its host name with `.local`,
+    `.lan`, `.home`, `.internal` or `.home.arpa`, a name given to the service with `--name`; **or any number** (IPv4 or IPv6).
+    A page of a stranger can be pointed at this address only under a name (DNS rebinding), so a number is safe here.
+  - `Origin`, if sent, must be `http://` and exactly the address in `Host`. Browsers send it with every request but a plain `GET`
+    or `HEAD` `[verified: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin, 2026-12-23]`.
+  - A request that changes something must have a body of `application/json`, or none and no `Content-Type`: `invalid` otherwise.
+    `POST /jobs` always has one. So the app calls the API by relative addresses and is served by the service itself.
 - Nothing in this API deletes history: corrections and write-offs are new rows (ICD-05).
 
 ### 2. Endpoints
@@ -98,7 +113,7 @@ Every endpoint, with its request, the body of its success answer and its own err
 | `POST /jobs/estimate` | Retrieve | `JobRequest` (kind `retrieve`) | `200` `Estimate` | `invalid` | Moves nothing. What a retrieval would bring out, how many moves and how long (2.1) |
 | `GET /jobs/{job_id}` | any | — | `200` `Job` (2d) | `not_found` | One job, running or ended |
 | `GET /jobs` | Home, Add | `?limit=` (1 to 100, default 20 `[assumed]`) | `200` `JobList`, newest first | `invalid` | For the "last job" lines on Home and Add |
-| `POST /jobs/{job_id}/cancel` | any | — | `202` `Job` | `not_found` | **Stop after this card**: the current card move finishes first; a dig in progress is finished or undone (`STATE_MACHINE.md` section 8). The job ends `cancelled`. `not_found` for a job that has already ended |
+| `POST /jobs/{job_id}/cancel` | any | — | `202` `Job` | `not_found` | **Stop after this card**: the current card move finishes first; a dig in progress is finished or undone (`STATE_MACHINE.md` section 8). The job ends `cancelled`. A calibration or a column's check ends before its next pocket, and what it was making usable stays as it was; "Add a column" counts the wall again. A job that waits for a person ends at once, and the prompt stays open. The answer may still read `running`. `not_found` for a job that has already ended (T-0352) |
 | `GET /cards` | Search | `?q=<text>` | `200` `SearchResult` | `invalid` (no `q`) | One row per printing owned (ICD-05 section 4, "Search by name"). `not_connected` counts copies in a column that is not on the wall (ICD-05 3.10); they are in `in_machine` too. `printing_sure` false means the copies are filed under a best guess (ICD-05 3.4, `name_only`); `printings_possible` is then the number of candidate printings, which the screen words as "one of N printings (not reviewed)" |
 | `GET /printings/{scryfall_id}/copies` | Search | — | `200` `CopyList` | `not_found` (no copy owned) | Every copy of one printing, with where it is (`place`). The way to a single card, for a correction or a write-off |
 | `POST /cards/{card_id}/identity` | Search, Decks, Review | `IdentityRequest` | `200` `Identity` | `not_found` (no such card), `invalid` (a `scryfall_id` not in the card data), `no_card_data` | **Correct a card (R4)**: appends a `source = 'user'` row to `ident_log` with `printing_sure = 1` (ICD-05 3.4), whatever the card's outcome was, `exact` included. Any printing is allowed (the person holds the card); a different name is allowed too. Moves nothing |
@@ -234,7 +249,7 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
 
 - **`state`** maps the service's states (`STATE_MACHINE.md` section 4): `BOOT`/`RECOVER` → `starting`; `IDLE` with
   no job → `idle`; a cycle under a job → `running`; `JAMMED`, `LOOSE`, a tray held over, an open `retrieved_tray`
-  or `cover_open` prompt, `COVER` → `waiting_for_person`; `TRAY_OPEN` → `tray_open`; `FAULT` → `fault`. `fault_cause` is set
+  or `cover_open` prompt, `COVER`, the retriever parked for "Add a column" → `waiting_for_person`; `TRAY_OPEN` → `tray_open`; `FAULT` → `fault`. `fault_cause` is set
   only in `fault`, one of section 2c. `WALL` (a count, a check, a calibration) → `running` under a job, else `starting`:
   start-up's, or after the covers closed. `job` is the running or paused job, null when none; `last_job` the last one
   that ended, null before the first.
@@ -363,22 +378,33 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
 ```
 
 - There is no queue (section 1). `kind` is one of 2.1's, or `reverify` or `resolve`.
+- **`waiting_for_person`** is also a job whose tray is out (`/status` `state` then says `tray_open`) or that met a fault: it goes
+  on by itself once the tray is shut or the prompt answered (T-0352). A calibration or a check that was cut begins again.
+- **A job does not go on after a restart of the service.** The start finishes the card in flight and the job is `failed`
+  with `restarted`; its `results` have that card too. What is left is asked for again (T-0352; for `retrieve`, its own task decides).
+- **A check of a new column that the service starts by itself has no job id yet**: `state` is `running` and `job` null (T-0352).
+- `done` is the number of `results` for `intake` and `empty_column`, pockets measured for a calibration or a check, and
+  pictures for `camera`; `total` is null until known.
 - `started_at` for "started 10:42". `total` is null for intake (the feed pile is not counted); `feed_estimate` is
-  the feed pile's last touched height as cards, "about 50 left", an estimate as in 2a.
+  the feed pile's last touched height as cards, "about 50 left", an estimate as in 2a, only while the intake runs.
 - **`results`**, one per card the job handled. For intake, **`outcome` is ICD-06's own value, `exact`, `name_only` or
   `none`**, and `placed` is where the card went: `pocket` (with `pocket_id`) or `reject_tray`. They are two fields
   because they differ: a `none` card always goes to the reject tray, but so does a card that was read when its
   pocket's mouth was blocked twice and it was diverted (`STATE_MACHINE.md` section 4, `divert_to_reject`). So the
   summary counts `placed` for "2 in the reject tray" and `outcome` for "39 exact, 40 to review". (T-0150 wrote
   `rejected` as an outcome, which ICD-06 does not have; T-0219 replaced it.) For a retrieval `outcome` is
-  `delivered`, `already_on_tray` or `unavailable` and `placed` is left out. For `add_column`, `results` is
-  `[{column, state}]` (2b), with no `outcome`.
+  `delivered`, `already_on_tray` or `unavailable` and `placed` is left out. For `add_column` and `check_columns`, `results` is
+  `[{column, state}]` (2b), with no `outcome`: the columns it added or made ready. For `empty_column`, each card moved, with
+  `placed` and no `outcome`. `outcome` stays what the camera said, also after a person corrected the card. A card taken out by hand
+  or lost during the job has no `placed` (T-0352).
 - **`fault_cause`**, set when the job ended `failed` with `stopped_because` `fault`: the cause the machine was in
   (section 2c).
 - **`message`**, the service's plain words for why a job ended `failed` when the code alone does not say enough for
   the screen: the pocket and the reason of `calibration_stopped` (`calibration_error`), the count's complaint of a
-  `column` end (`wall_error`). Shown as given; never parsed (T-0261).
-- **`stopped_because`**, set when `state` is `finished`, `cancelled` or `failed`:
+  `column` end (`wall_error`). Also with a `finished` one that has something to say ("Column 3 is empty and can come
+  off"). Shown as given; never parsed (T-0261).
+- **`stopped_because`**, set when `state` is `finished`, `cancelled` or `failed`; left out for a `finished` job of the
+  wall or a calibration, which has nothing to add:
 
   | Value | Job state | Meaning |
   | --- | --- | --- |
@@ -390,11 +416,12 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   | `column` | `failed` | A cycle was refused: its pocket's column is `absent` or `uncalibrated` (the wall changed during the job) |
   | `reject_tray_full` | `failed` | The next unreadable card had nowhere to go |
   | `retrieved_tray_full` | `failed` | The retrieved tray filled before the job ended |
-  | `fault` | `failed` | The machine went to `fault` and a person restarted the service instead of answering; `fault_cause` names the cause |
+  | `fault` | `failed` | The machine went to `fault` and a person restarted the service instead of answering; `fault_cause` names the cause. Without a `fault_cause`: the service met an error of its own, `message` says so |
+  | `restarted` | `failed` | The service stopped while the job ran: a power cut or a restart. The card in flight was finished or looked for at the start (T-0352) |
   | `calibration_stopped` | `failed` | `calibrate`, `check_columns` or `add_column`: the calibration stopped at a pocket still wrong after its re-measure (ICD-03 section 6 (b) step 5); `message` names it. Nothing is in flight; the columns it was making usable stay `uncalibrated` |
   | `camera_uncalibrated` | `failed` | An intake or a re-verify: the camera's calibration stopped being usable during the job (`camera.why`, 2a). Nothing is in flight; cards already filed stay filed |
   | `no_card_data` | `failed` | An intake or a re-verify: the service has no card data. A job a person asks for is refused before it starts; this is for one the service starts itself. Nothing is in flight |
-  | `unavailable` | `finished` | Retrieval: some cards could not be reached (a pocket became suspect, or a pick found no vacuum on its third attempt `[assumed: pickplace.py PICK_ATTEMPTS, STATE_MACHINE.md section 4 no_vacuum_final]`); listed in `results` |
+  | `unavailable` | `finished`, or `failed` for `intake`, `add_column` and `empty_column` | Those three: the next card could not be taken, or the machine could not move, three times in a row `[assumed: jobs.py STALLS]`, or a pocket of the column is suspect; `message` says which. Retrieval: some cards could not be reached (a pocket became suspect, or a pick found no vacuum on its third attempt `[assumed: pickplace.py PICK_ATTEMPTS, STATE_MACHINE.md section 4 no_vacuum_final]`); listed in `results` |
 
 ### 2e. Decklists (`JobRequest.decklist`)
 
@@ -449,7 +476,7 @@ Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on 
 - A "confident" identification can still be the wrong printing (ICD-06 section 3), so **any card can be corrected**,
   not only the queued ones (R4): Search → a printing → its copies → "Wrong printing?" (`POST /cards/{card_id}/identity`).
 - A first deck pull runs for hours (finding T-0019): the Retrieve screen shows the estimate before the user confirms,
-  and a job survives the browser closing and the service restarting.
+  and a job survives the browser closing. It does not survive the service restarting, it is recorded (2d).
 - No suspect pockets is not "verified" (2a).
 - `covers.closed` may be `null` (the firmware cannot be read); the answer buttons do not wait for a loop that is
   not read. `false` may be a column
@@ -472,6 +499,7 @@ Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on 
 - **The service's routes** (T-0341): `software/service/test_serve.py` starts the program on the twin and the simulated camera
   and asks over a socket. Every `Status` and `Error` it gets must fit `openapi.yaml`, a field the file does not list
   failing too, and a route the file lacks fails.
+- **Jobs and Stop now** (T-0352): `software/service/test_jobs.py`, the same way; and that another page's requests are refused.
 - To add with the app shell: that every path of the file has a route; a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
   (`sim`) drives intake, search, retrieve, review, a correction and a jam through this API against the twin.
 - Cold-read: `docs` writes the user manual from this table and the eight screens only.
@@ -483,7 +511,7 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - **T-0281** (in review) and **T-0291** may reword section 2.1's `calibrate` row and section 2b; neither adds a name.
 - The service reads the cover loop as `STATE_MACHINE.md` section 12 says, and parses decklists and keeps photos as
   2e and 2f say: none of the three is in the service model yet (app, proposed in finding T-0261).
-- The routes other than `/status` and `/guide/{path}`: their tasks are proposed in finding T-0341, each adding its answers to
+- The routes the top of this page does not list, and `retrieve`: their tasks are proposed in finding T-0341, each adding its answers to
   the contract test there.
 - Authentication: none, because the API is not reachable from outside the home (ADR-0011). Remote access, if it
   returns, comes with an ADR that amends this document.
@@ -557,3 +585,6 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-23, T-0341: the first two routes exist. Said what the service found unsaid: `state` for `WALL`, the feed and
   reject trays' `state`, what `counts` and `pockets.storage` count, `version.app` empty without an app, and `wall.columns`
   0 before the first count (the file said 2 or more). No field, state, code or path added.
+- 2026-12-23, T-0352: jobs and Stop now exist. Error `wrong_address` and "Whose requests" (section 1); job end `restarted`; which
+  open items refuse a job; when a job waits, what a cancel does to each kind, that no job goes on after a restart, and what `done`,
+  `results`, `message` and `stopped_because` hold for each kind. No path or field added.

@@ -979,8 +979,8 @@ class Machine:
                 and "uncalibrated" in wall.states(self.db).values()):
             try:
                 self.check_columns(job_id)
-            except Stop as stop:                                 # a cover came off since the count: closing it counts again
-                if stop.kind != "cover_open":
+            except Stop as stop:                                 # a cover came off since the count: closing it counts again;
+                if stop.kind not in ("cover_open", "cancelled"):   # or a person cancelled the job the count was made for
                     raise
 
     @passes_cancel_on

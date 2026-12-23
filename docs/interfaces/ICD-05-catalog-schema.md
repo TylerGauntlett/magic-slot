@@ -13,7 +13,7 @@ decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.
 floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
 order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9; the camera's station calibration by T-0295,
 2026-12-22: sections 2, 3.12; the calibration record compared with the firmware's and sent again, by T-0323,
-2026-12-23: section 3.11). Frozen at G2. Owner: `app`.
+2026-12-23: section 3.11; jobs, by T-0352, 2026-12-23: sections 1, 2, 3.13). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -43,6 +43,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
+| Job | `service_job` | One row per job a person started, running or ended (3.13, T-0352) |
 | Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
 
 Requirements covered: R2 (always know where each card is), R3 (planner reads `placement`), R4 (search,
@@ -126,6 +127,7 @@ CREATE TABLE move_log (
   CHECK (deck_id IS NULL OR kind = 'checkout')
 );
 CREATE INDEX move_log_card ON move_log (card_id, seq);
+CREATE INDEX move_log_job ON move_log (job_id) WHERE job_id IS NOT NULL;   -- a job's results (3.13)
 CREATE TRIGGER move_log_no_update BEFORE UPDATE ON move_log
   BEGIN SELECT RAISE(ABORT, 'move_log is append-only'); END;
 CREATE TRIGGER move_log_no_delete BEFORE DELETE ON move_log
@@ -311,6 +313,22 @@ CREATE TABLE service_station_cal (          -- at most one row: the camera's sta
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
+CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T-0352)
+  seq             INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve')),
+  request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
+  state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
+  started_at      TEXT NOT NULL,
+  ended_at        TEXT,                     -- NULL while it runs or waits
+  done            INTEGER NOT NULL DEFAULT 0,   -- steps done, for the kinds whose results are not counted from the logs
+  total           INTEGER,
+  stopped_because TEXT,                     -- ICD-04 section 2d
+  fault_cause     TEXT,                     -- while it waits: the fault it waits in, so a restart can say so
+  message         TEXT,
+  CHECK ((ended_at IS NULL) = (state IN ('running','waiting_for_person')))
+);
+CREATE UNIQUE INDEX service_job_open ON service_job (ended_at IS NULL) WHERE ended_at IS NULL;   -- one job at a time
 ```
 
 ## 3. Rules
@@ -772,6 +790,17 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
 - **The cards it is taken with are not catalogued.** `service_inflight` holds each while it is carried, as `kind`
   `transfer` with `card_id` NULL and `reason` `calibrate_camera`; placing it writes no `move_log`, `ident_log` or `card`
   row, only the tray's height (3.8).
+
+### 3.13 Jobs (`service_job`; T-0352)
+
+One row per job started with `POST /jobs` (ICD-04 2d), written when it starts, kept when it ends and never deleted.
+
+- **`job_id`** is what `move_log`, `column_log`, `pocket_check_log` and the working tables hold for everything done in that job.
+- **What a job did is not stored here but read from those logs**, so a card that recovery finished after a power cut is in its
+  job's results, and nothing can disagree. `done` and `total` hold only what no log has: pockets measured, pictures taken.
+- **At most one row is open** (`ended_at` NULL), held by a unique index. A row found open when the service starts is closed
+  before anything moves: `fault` if the job was waiting in a fault (`fault_cause`), else `restarted`.
+- A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job.
 
 ## 4. Example queries
 
