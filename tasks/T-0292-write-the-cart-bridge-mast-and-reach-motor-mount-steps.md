@@ -69,3 +69,8 @@ T-0305 (#403) drew the wall-end switch on the track motor's mount. No key reache
 - [ ] From T-0336 (#417), ADR-0016 C7 **item 9**: the cart plate is **not drilled**, so the tool row "A 3.2 mm drill bit and a 90° countersink" goes and the parts
       row stops saying "tongue". Eccentric spacers on the cart's front side; both pads pushed against the plate's edge before the one M5 is tightened to
       about 0.2 N m `[assumed design value]`. After a jam that stalled the track motor: square the bridge again and recalibrate.
+
+## Amendment (R-20261223-0609-reviewer, 2026-12-23)
+
+- [ ] From T-0337 (#430): the tools table gains a 2.5 mm drill bit, an M3 tap (S-082) and a 3 mm hex key. Then empty `TOOLS_OWNED` and `TOOLS_DROPPED` in
+      `lanes/bom/build_bom.py` and re-run it, so the order page lists each tool once. Thread locker: name the row T-0350 gives it.
