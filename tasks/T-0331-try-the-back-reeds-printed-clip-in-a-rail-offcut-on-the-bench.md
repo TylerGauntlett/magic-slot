@@ -50,3 +50,11 @@ Created by R-20261222-2219-reviewer (2026-12-22) from T-0308's review.
       the strut goes on after the rail piece with two M2 x 5 (F-007), and the tab-to-rib length is read across both prints and their joint. It gains a
       pull on the rail's end by a known weight: the snap's barb is 0.25 to 0.4 mm deep now, where it was 0.55 to 0.7. Say what a rail end pulled off,
       a cracked leg, or a stripped M2 thread each change (`SNAP_REACH`, `SNAP_T`, `JOINT_*` in `cad/parts/bin_shell.py`).
+
+## Amendment (R-20261223-1808-reviewer, 2026-12-23)
+
+- [ ] **From T-0362 (#470):** a bench step measures one Molex 2181130204 joined (length, both widths, how far the wires need to bend) against the
+      8.0 × 4.0 × 55.0 mm pocket of ICD-02 section 6, before any post is printed for the machine, and says what changes when it does not fit
+      (`PLUG_ROOM` in `lanes/elec/scripts/cable_runs.py`, T-0309). A second step, on the page that first has the cover loop wired, pulls one post's
+      plug with every cover on and reads the input high.
+- `human/bench/B-002-pick-rig.md` says the machine uses about 13.0 m of loop wire: it is 12.10 m (ICD-02 section 6).

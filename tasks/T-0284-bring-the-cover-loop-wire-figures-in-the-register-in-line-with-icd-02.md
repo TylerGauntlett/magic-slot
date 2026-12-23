@@ -54,3 +54,19 @@ use these, not the Goal's).
 
 - [ ] S-080's text: heat-shrink goes over the back reeds' joints only (six in the MVP); the ten lid-reed joints take polyimide tape.
 - The tape of the 2026-12-22 amendment is therefore needed twice (strut and lid-reed joints), which speaks for giving it a row.
+
+## Amendment (R-20261223-1808-reviewer, 2026-12-23)
+
+T-0362 (#470) is merged and moves the figures once more: **12.10 m at three columns, 3.10 m an added column, 15.20 m at four** (ICD-02
+section 6; use these, not the ones above).
+
+- [ ] A new row: Molex 2181130204, the plug at each post's foot, 3 in the MVP, 1 an added column, one spare in the order. Its price and stock are
+      read on the US page (T-0362 read DigiKey's South African one, `lanes/elec/findings/T-0362.md`); the add-on kit's price follows.
+- This row does add a line and change the total, so criterion 2 holds for everything else: the finding quotes `--changes` and names the row.
+- S-080's text also covers the plugs' six sleeved joints; the tape covers their six taped ones.
+
+## Amendment (R-20261223-1910-reviewer, 2026-12-23)
+
+From T-0358 (#472; `lanes/mech/findings/T-0358.md`, Impacts: bom):
+
+- [ ] F-022 (M3 washers, a pack of 50) is used 5 times, not 3: two go under the root block's M3s. Its text in `build_bom.py` says so; nothing more is bought.

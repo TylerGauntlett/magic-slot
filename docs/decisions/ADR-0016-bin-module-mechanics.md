@@ -83,7 +83,7 @@ The bin cannot give more: 250 − 194 = 56 mm is all the printer leaves behind t
 | Is 50 mm enough for mast, carriage, retracted head, tube and cables? | Enough for mast, lift carriage, both riding motors, tube and cables. **Not** for a retracted head, which no longer exists: the head parks in the tower well | Well inside a bin column | Twin roles, one bin variant; the tower shrinks to a cap |
 | Rail per bin: printed segments or a bought rail? | **One bought 2020 rail per wall, in the base module**, under the rear pockets (rail centre near Y 165). The bins carry no rail. A cart on V-wheels across a rail is 63 mm wide and does not fit a 47 mm corridor, and its lower wheels need room below the bins' underside | Printed rail segment in each bin | Unproven joints every 216 mm inside a ±0.75 mm budget; needs its own bench test first |
 | How segments join | They do not. Each base module has two saddles the rail drops into; the rail is the straightedge that lines the bases up (ADR-0003's argument, kept) | Butt-joined 216 mm pieces | As above |
-| Mast in segments or one piece? | **One piece per wall height** (2020 column plus T8 screw): 240 mm and 182 mm for two levels, 340 and 282 for three [derived]. A leadscrew cannot be joined mid-travel | Segmented column with a belt lift | Belt does not hold unpowered (ADR-0003 requirement) |
+| Mast in segments or one piece? | **One piece per wall height** (2020 column plus T8 screw): 240 mm and 182 mm (175 since T-0374, C8) for two levels, 340 and 282 for three [derived]. A leadscrew cannot be joined mid-travel | Segmented column with a belt lift | Belt does not hold unpowered (ADR-0003 requirement) |
 | How the top guide closes | A **second 2020 rail clipped under the lid**, over the corridor; a follower on the mast cap runs in its downward slot and holds the mast top front-to-back only. It is also the straightedge for the top row | A channel printed into each lid piece | A step at every lid joint; reprint lids |
 | Where the arm retracts | It does not. Fixed beam; levels change in the **lift tower** | — | — |
 | Where tube and cables run | Three rolling loops: along the track **in the base** (flat, beside the rail); up the mast **in the corridor**, behind the screw; along the beam inside the 15 mm band. One 2.0 m tube still covers a 4 × 3 wall (1.40 m used) [derived, loop radii assumed] | Coiled tube on the mast | A part swap |
@@ -221,7 +221,7 @@ measured. A whole-pile powered eject would need a constant-force spring and a so
 - **`elec`:** one more input (trays seated); the track motor sits in the tower's base; cable runs per the loops above.
 - **`vision` / `elec`:** the well is a clear shaft 241 mm deep inside (247 outside) and a level tall or more. A camera at its foot would
   give back the two station pockets (19 and 1). Not decided here.
-- **`bom`:** two 2020 rails of 800 mm and a 236 mm column (Amendment 2; were "about 750 mm" and 240), a T8 screw of 182 mm (a 200 mm one trimmed), three
+- **`bom`:** two 2020 rails of 800 mm and a 236 mm column (Amendment 2; were "about 750 mm" and 240), a T8 screw of 182 mm (a 200 mm one trimmed; **175 since T-0374, C8**), three
   switches, a small cable chain. None priced: see below.
 - **ADR-0003:** the X rail moves into the base and the Y axis becomes a head on a fixed beam; drives are unchanged.
 
@@ -619,7 +619,7 @@ Flat and rail are taken as not acting together (lower bound, EI 17 N m²); screw
 - Above the base the retriever overhangs the mast by 62.7 mm on the cap side now (was 76.8; **64.2 since C7**). In the base the track motor and the
   wall-end switch reach 107.0 mm (ADR-0027 Amendments 1 and 2), so the cap is 82 mm. The overhang is stated once, in ICD-01
   section 5 (T-0180).
-- The lift screw stays where it is, trimmed to 182 mm: moving it to y ≤ 211 is T-0089's, which places the lift motor.
+- The lift screw stays where it is, trimmed to 182 mm (**175 since T-0374, C8**): moving it to y ≤ 211 is T-0089's, which places the lift motor.
 - ADR-0005's "one NEMA 17 per axis" no longer holds for the reach; the driver is the same.
 - `cad`: replace the `reach motor` and `reach motor mount` envelopes, add the drive's band-height box (x 5 to 56,
   y 193.5 to 217, the corner idlers now included), the plate's top at b − 2, the web at x 670, keep x 646 to 668, y 196 to 217, above z 183 clear at the
@@ -738,7 +738,10 @@ under the corner pins; the screw's tip 0.8 mm from the plate bolt's hole.
 *T-0286:* the front slot (y 196.9 to 202.1) leaves **0.9 mm** to the block's front face, and that stays. The 1.0 mm rule is
 for a countersink's rim. No screw pulls on this wall: it only stops the nut turning, and two print lines (0.84 mm
 `[assumed]`) make it solid. It sees 7.3 MPa while the flange screws are tightened to **0.03 N m** `[assumed design value]`,
-so they are tightened by hand with the key's short arm and no more; that gives 60 N, 5 times the belt's pull. A row now reads
+so they are tightened by hand and no more; that gives 60 N, 5 times the belt's pull. **Corrected by T-0374:** the screws bought (F-017) are
+Phillips, so there is no key's short arm. **Hold the screwdriver by its bare steel shank, between thumb and one finger, and stop when the head is seated.**
+A firm pinch there gives the 0.03 N m, a light one half of it (2.6 times the belt's pull); the same pinch on the handle gives 0.12 and breaks
+the slot's wall (29 MPa) `[derived from assumed: 10 to 20 N of pinch, 5 mm shank, 20 mm handle, friction 0.3]`. A row now reads
 where `beam_root.py` really cuts the slots and holes, and fails if they leave this item's figures by 0.05 mm.
 
 **2. Heads near edges, sizes read from the standards.** ISO 10642 M3: dk 6.72, k 1.86 `[verified:
@@ -842,7 +845,8 @@ T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts agains
    the edge**, and drive the one M5 × 20 down through the plate's own middle hole. Nothing is drilled (T-0336).
 3. Two T-nuts in the mast's front slot, the mast into the foot, two M5 with washers from the front. **On the track the rack's
    curb covers the lower one** (z −57); the upper stays reachable.
-4. The lift motor up under the shelf, three M3 with washers from above; then the coupler.
+4. The coupler onto the lift motor's prepared shaft (**C8, "The coupler"**), then the motor up under the shelf, the coupler through its hole, three M3 with
+   washers from above. **The coupler goes on first (corrected by T-0374):** its lower set screws end up 0.2 mm below the shelf's top, inside the hole.
 5. File the track motor shaft's flat **6 mm longer** (to 21 mm from its end) before the pinion goes on. As sold the flat ends
    at z −51 and the pinion's set screw stands above it; no page read gives the steel SS1-20A's screw height, and at any
    height from 3 to 6 mm down the hub `[assumed]` the longer flat carries it.
@@ -932,7 +936,7 @@ M2.5 socket heads ×2 and countersunk ×2 for the motor; M3 × 12 ISO 10642 ×2 
 Rows in `section_check.py` block "T-0290", calls in `lanes/mech/findings/T-0290.md`. Frames as C6: x from the mast, z from b.
 
 *Why.* The arm rides 141.6 mm between a pocket's bare floor and travel height, and 1.20 mm more at homing. Between the coupler's top
-(z 9.0) and the tower socket's ledge (z 178) that leaves **26.2 mm** for the nut, gaps included. A spring-loaded nut with
+(z 11.3 since T-0374; this said 9.0) and the tower socket's ledge (z 178) that leaves **23.9 mm** (was 26.2) for the nut, gaps included. A spring-loaded nut with
 this flange is **27 mm** long `[verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico-Anti-Backlash, 2026-12-22]`.
 It fits no way up, even with the socket's gusset cut away. A plain nut is 15 mm
 `[verified: https://start3dprint.si/Trapezna-Matica-T8-TR8x8-Medeninasta-prirobnico, 2026-12-22]`, and 10 of them go inside the arm.
@@ -940,34 +944,63 @@ It fits no way up, even with the socket's gusset cut away. A plain nut is 15 mm
 | Item | Value |
 | --- | --- |
 | Nut | Flange 22 × 3.5, barrel 10.2 × 10 from the flange, four holes on 16 mm `[verified: https://www.hta3d.com/en/t8-8-brass-flange-nut-for-8-mm-trapezoidal-lead-screw, 2026-12-22]`; short end 1.5 `[derived]`. Buy **Pololu 2688**, M3 threads in the flange `[verified: https://www.pololu.com/product/2688, 2026-12-22]`; that its outline is this one is `[assumed]` until B-002 has it in hand (its drawing is an image) |
-| Seat | Flange on the arm's top (b − 18), barrel **down** in a 10.6 mm hole. The arm stays where it is drawn, b − 30 to b − 18 |
+| Seat | Flange on the arm's top (b − 18), barrel **down** in a 10.6 mm hole. The arm's top stays where it is drawn, b − 18; **its underside over the coupler is b − 28 (T-0374; was b − 30)**, level with the barrel's end |
 | Gap at the top | **2.55 mm** at the end of homing with the cart at x −40: the flange's edge under the socket's printing gusset (z 172.35 there) |
-| Gap at the bottom | **2.50 mm**, arm to coupler, cup on a bare pocket floor |
-| Screws | 4 × M3 × 10 (F-003) **up** from the arm's underside into the flange, heads in 5.2 mm deep counterbores: 6.8 mm of print, 3.2 mm of thread |
-| Any other nut | Fits if it stands no more than **4.0 mm** over the arm's top at the flange's edge and **9.7 mm** at the barrel, and reaches no more than **12.5 mm** down |
+| Gap at the bottom | **2.20 mm**, arm to coupler, cup on a bare pocket floor, the coupler 0.3 over the motor's 2 mm ring (T-0374; the 2.50 here before had it standing on the motor's face, where the ring does not let it) |
+| Screws | 4 × M3 × 10 (F-003) **up** from the arm's underside into the flange, heads in **3.5 mm** deep counterbores (was 5.2): 6.5 mm of print, 3.5 mm of thread |
+| Any other nut | Fits if it stands no more than **4.0 mm** over the arm's top at the flange's edge and **9.7 mm** at the barrel, and reaches no more than **10.2 mm** down (was 12.5) |
 
 *What replaces the spring.* The carriage's own weight holds the nut on one flank. The parts whose mass is read come to 3.7 N; at
 full downward acceleration, with 1.0 N of drag `[assumed]` and the cup pushing up 1.5 N `[assumed]`, 1.1 N is left. Over 2.1 N of
 drag the nut would float while the cup touches, and its play would show. B-002 step 37 measures that play, limit 0.23 mm (TH-H7), and
 is read on this nut. The spring's friction also goes, so B-002's check that the unpowered carriage does not sink matters more.
 
-*What would break it.* A nut outside the limits above, more drag than that, or a longer coupler. **Remedy if TH-H7 fails:** weight on the
+*What would break it.* A nut outside the limits above, more drag than that, or a coupler whose top stands more than **27.5 mm** over the motor's face
+(27.3 as settled: ring 2.0, card 0.3, coupler 25.0). A longer coupler, a ring over 2.2 mm or a second card does that. **Remedy if TH-H7 fails:** weight on the
 lift plate first; a spring-loaded nut would need the lift motor lowered or a shorter one.
+
+**The coupler, the shaft and the lift screw's end (2026-12-23, T-0374).** Run: R-20261223-1455-worker-T-0374. Rows in block "T-0374", calls in
+`lanes/mech/findings/T-0374.md`. z absolute; the lift motor's face is at −16.
+
+*Why.* The motor's shaft is 24 mm long and the coupler 25. This low, the shaft as sold ends at z 8, 3.3 mm under the coupler's top, and the 182 mm screw was
+drawn from z −6: 14 mm of both in one place. The coupler cannot go higher, because the arm is over it. **So the shaft is cut.** And the coupler has two
+set screws an end and is "a little springy in the X Y & Z linear axis" `[verified: https://www.adafruit.com/product/1176, 2026-12-23, stored copy of
+2026-10-22]`, so the lift's push does not go through it: **the lift screw stands on the shaft's end.**
+
+| Item | Value |
+| --- | --- |
+| Coupler (S-025) | 5 mm end down, z **−13.7 to 11.3**: one Magic card (0.3 mm) between it and the ring while its screws are tightened, then pulled out. Check: its top is 27.3 mm over the motor's face, **27.5 at most** |
+| Motor shaft | **cut to 15.5 ± 0.5 mm from the motor's face** (24 as sold), filed square: its end is at z −0.5, just past the middle of the coupler (12.5 mm of grip) |
+| Shaft's flat | filed on toward the motor **to 1 mm over the ring** (6 mm more), under the coupler's lower set screws; as sold they would stand on the round |
+| Lift screw | **cut to 175 ± 0.5 mm** (was 182), filed square: z −0.5 to **174.5**, 11.8 mm in the coupler, 3.5 under the tower socket's ledge, 3.2 past the nut's top at homing's end (2.5 and 2.2 with both cuts at their worst) |
+| Upper set screws | 2 mm key `[verified: same page]`, level, from the tower side, lift up; turn the shaft to bring each round. The screw is pushed down onto the shaft while they are tightened |
+
+*Cutting the shaft.* By hand, with a hacksaw and before anything is mounted: no page of the motor says anything about it; another seller's staff advise a careful
+hacksaw and no power tool, for the heat `[verified: https://forum.pololu.com/t/is-it-possible-to-have-a-smaller-shaft-on-nema-17/16494, 2026-12-23]`. Hold the shaft
+in the vice **by the end that is cut off**, never the motor by its body; tape over the ring first, so that no chip gets into the bearing `[assumed]`.
+
+*Not taken:* a motor with its lead screw in one piece needs no coupler and would give back 25 mm, but it is another motor, nut and price. **It is the way back if
+the cut shaft does not hold.** A shaft end bored into the lift screw needs a lathe.
+
+*What the shaft and the coupler carry, and a stall at speed (2026-12-23, T-0358; rows in block "T-0358", `lanes/mech/findings/T-0358.md`).* The coupler and its set
+screws hold a lift stall (246 N against 40 steady, about 92 at a slip) `[derived from assumed]`. The one-piece motor cures only a coupler that slips or stays stretched:
+its shaft is given the same 10 N along the axis as an ordinary NEMA 17's, and the lift rests about 11.7 N on it. **C7 item 8's two M3s get an M3 washer each**
+(F-022, 7 mm), in counterbores 7.5 mm across and 6.0 deep: without them a head caught while rising at 50 mm/s reaches their seats' limit. T-0365 draws it.
 
 **The arm (2026-12-23, T-0357): one print with the root block.** Run: R-20261223-0918-worker-T-0357. Rows in block "T-0357", calls in
 `lanes/mech/findings/T-0357.md`. Not drawn yet. It needs no new screw: C7 item 8's two M3 and two M4 hold it.
 
 | Item | Value (x from the mast, z from b) |
 | --- | --- |
-| Arm | x −66.65 to the slopes below, **y 206.5 to 228.5**, b − 30 to b − 18. At y 210, where the envelope has its front, the front screw heads' counterbores break out of it |
-| Neck | the same height. Front: 45° from (−47, 206.5) to (−36.5, 196), then y 196. Back: 45° from (−49.15, 228.5) to (−38.15, 217.5), then y 217.5 |
+| Arm | x −66.65 to **x −43.5**, **y 206.5 to 228.5**, **b − 28 to b − 18 (T-0374; was b − 30)**, over the coupler. From x −43.5 to the plate the neck keeps b − 30. At y 210, where the envelope has its front, the front screw heads' counterbores break out of it |
+| Neck | **b − 30 to b − 18**, from x −43.5 on (the coupler's room ends 2.15 mm short of it). Its slopes start in the arm. Front: 45° from (−47, 206.5) to (−36.5, 196), then y 196. Back: 45° from (−49.15, 228.5) to (−38.15, 217.5), then y 217.5 |
 | Beside the plate | inner face at **x −33.0** over y 214.5 to 217.5, 0.25 off the plate's edge. The hook and screws place the block, not this face |
 | Root | x −32.75 to the body at −20, **y 196 to 214.5, b − 30 to b − 10**, joined to the lip behind it; a 45° gusset over the neck, x −40.75 to −32.75 |
 | Cut through the root | the tower-side M4's groove (8 mm, to b − 28.75), the axle head's pocket and the 4 mm key way, all as C7 item 8 has them |
-| Nut's hole and screws | 10.6 mm through at (−55.65, 217.5). Four 3.4 mm holes on 16 mm **at 45°**, (±5.66, ±5.66) from it, counterbores 6.2 × 5.2 deep from below |
+| Nut's hole and screws | 10.6 mm through at (−55.65, 217.5). Four 3.4 mm holes on 16 mm **at 45°**, (±5.66, ±5.66) from it, counterbores 6.2 × **3.5** deep from below |
 | Preload of the block's screws | M4 150 N (0.12 N m), M3 100 N (0.06 N m) `[assumed design values]`, thread locker |
 
-*Loads* (MPa; full current in brackets; print limit 10). Worst section, bending with twist, a stall either way: 2.1 (7.1), in the root at x −20.
+*Loads* (MPa; full current in brackets; print limit 10). Worst section, bending with twist, a stall either way: **2.8 (9.7), in the arm at x −47 since T-0374** (12 mm tall it was 2.1 (7.1), in the root at x −20).
 The nut pushes 55.65 mm beside the cup, so the block wants to turn on the plate in its plane. Friction holds that 2.3 times over in service and 1.15 times at
 a stall at the set current `[derived from assumed: friction 0.2]`. At the full current it lets go and an M3's shank stops it (5.7), after the cup has shifted 0.24 mm at most:
 calibrate again after such a jam.
@@ -976,12 +1009,12 @@ calibrate again after such a jam.
 plate's edge: 45 MPa at the set current. Cutting the lip away for it leaves the block one M4 on that side, 12.7 MPa under its head.
 
 **Print the block with its arm on the cap side, the face at x 28, with a brim.** The lip then bends along its layers, not across them (7.8 MPa), and
-the arm is pulled across them at only 2.0. The arm asks for no support that way: 340 mm² in three places, 5 cm³, all under the columns and cradle, as without it. Standing on the
+the arm is pulled across them at only 2.8 (limit 5). The arm asks for no support that way: 340 mm² in three places, 5 cm³, all under the columns and cradle, as without it. Standing on the
 lip's foot it would be 1,270 mm² and 20 cm³. It stands 94.7 mm tall on about 560 mm². Keep the first layer's squash off that face: the reach motor mount bolts to it.
 
 *Order.* The nut goes on the arm on the bench, four screws a turn loose (0.2 mm of play each way). Run it onto the lift screw, wind the
 carriage up and down once, then tighten them from below with the lift high. *To change the nut* with the block on its plate: lift off the lid and the
-rail piece over the screw, loosen the coupler, take out the four screws, draw the lift screw up through the arm with the nut on it.
+rail piece over the screw, loosen the coupler's upper set screws, take out the four screws, draw the lift screw up through the arm with the nut on it.
 
 *Asked of `cad`:* the nut's model and place (drawn, T-0322), then the arm as above. *Of `bom`:* Pololu 2688 in S-021's place.
 

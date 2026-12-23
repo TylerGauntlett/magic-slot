@@ -1,0 +1,9 @@
+# What install.sh puts into both Python environments first (T-0213): pip itself, and setuptools, which compiles the
+# three packages PyPI has no file of for a 64-bit Pi (it makes wheels itself; the "wheel" package is not needed). pip is
+# the version these pins were tried with; setuptools is the one Klipper's own requirements name. Hashes by pin-hashes.py
+# [verified: https://pypi.org/pypi/<name>/<version>/json, 2026-12-23].
+
+pip==26.2.1 \
+    --hash=sha256:71138adf1f4ca900cdb7d289c21b7494329f2332b6d85f0e1c42108c0384ed3e
+setuptools==78.1.1 \
+    --hash=sha256:c3a9c4211ff4c309edb8b8c4f1cbfa7ae324c4ba9f91ff254e3d305b9fd54561

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0116 (proposed): `release/MANIFEST.md` rows for the built pages and pictures
 - from T-0108 (proposed): close index conflict 8 after T-0208
 - from T-0158: MANIFEST's firmware row updated by fw; OP-10's install part met on Debian 13 arm64 in CI, not on the Pi OS image (T-0213) → see `lanes/fw/findings/T-0158.md`
 - from T-0120: OP-8's "the one order is generated from the register" is true now (O-003); the machine sum is $893.76 (T-0200's cost section) → see `lanes/bom/findings/T-0120.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0292: ADR-0012 section 7 needs rows P-027 to P-033; → see `lanes/docs/findings/T-0292.md`
 - from T-0359: ICD-04, on the G2 list: `POST /attention/{id}` has four more error codes; → see `lanes/app/findings/T-0359.md`
 - from T-0366: ICD-04, on the G2 list: `POST /attention/{id}` has two more of the existing error codes, `reverify_seconds` is optional. → see `lanes/app/findings/T-0366.md`
+- from T-0353: `service moonraker` is a new workflow on its own paths; → see `lanes/app/findings/T-0353.md`

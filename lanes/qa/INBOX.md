@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0227: `release_checks.py` gained check 6 (old pocket ids in live documents; no baseline, fails a pull request). Review planted 13 old-id lines and it caught 3: the rules fire only when the role word comes directly before the id; line 321 uses `eval()` where `ast.literal_eval` would do; lane records are not read (proposed: one qa task for all three) → see `lanes/docs/findings/T-0227.md`
-- from T-0231: B-001 and B-002 still say the film and the meter have no register row: S-078, S-079 (T-0234, amended) → see `lanes/bom/findings/T-0231.md`
-- from T-0226: the service's bare-floor rule needs the printed land-to-floor depth within 0.15 mm of 37.8 `[assumed]`: a reading for B-002 or B-003 (proposed) → see `lanes/app/findings/T-0226.md`
-- from the synthesizer (R-20261211-0846-synth): T-0230 sent back: B-006 asked for the wrong pair of bases and its strap step bears on the latch (T-0230, rework, amended) → see pull request #303
 - from T-0191: B-006 should check the cap's 57 × 2 mm leaf prints straight and survives (**T-0273**) → see `lanes/cad/findings/T-0191.md`
 - from T-0230 (review): B-006 merged with the strap lengthened to 1.5 m; five small defects in **T-0273 (priority 1)**; its T-0164 and T-0165 asks into B-002 (with T-0234 or T-0239) → see `lanes/qa/findings/T-0230.md`
 - from T-0232: OP-8's mapping can use S-042, S-077, S-080; three lines unpriced → see `lanes/bom/findings/T-0232.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0292: `pytest lanes/docs` runs in no workflow (see "Checks") → see `lanes/docs/findings/T-0292.md`
 - from T-0359: Stop now during a firmware restart needs a look on real Klipper, with T-0353's check of Stop now in mid-move. → see `lanes/app/findings/T-0359.md`
 - from T-0373: B-002 step 45 reads the cart plate; → see `lanes/mech/findings/T-0373.md`
+- from T-0374: B-002 uses the same motor and coupler. → see `lanes/mech/findings/T-0374.md`
+- from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`
+- from T-0362: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0362.md`
+- from T-0358: B-002 step 39 (c) and TH-H8: 5.8 kg instead of 6.1, a second line at 5.2 (over it `f_z` comes down), and the two readings above → see `lanes/mech/findings/T-0358.md`

@@ -1,0 +1,47 @@
+name: service moonraker
+# The service's motion client (T-0353, software/service/moonraker.py) against the real Moonraker and the real Klipper, both as
+# release/firmware/install.sh installs them on arm64 Debian 13, with a simulated board that steps in real time
+# (software/service/moonraker_live/): homes, counts the wall, touches, is stopped in mid-move and during a restart, loses its
+# USB cable three ways, and has Moonraker restarted or silent. About 25 minutes: the moves take their
+# real time, and three times Klipper looks for a board for 90 s.
+on:
+  pull_request:
+    paths: ["software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
+  push:
+    branches: [main]
+    paths: ["software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    name: the client on Moonraker, Klipper and a simulated board
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: A clean Debian 13 arm64 machine with systemd running   # as fw-pi-install makes it
+        run: |
+          docker build -q -t pi-trixie - <<'EOF'
+          FROM debian:trixie
+          RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+                systemd systemd-sysv dbus sudo ca-certificates procps python3-pytest \
+              && useradd -m -s /bin/bash -G sudo pi && echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/pi
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/lib/systemd/systemd"]
+          EOF
+          docker run -d --name pi --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /run/lock pi-trixie
+          for _ in $(seq 60); do
+            case "$(docker exec pi systemctl is-system-running 2>/dev/null || true)" in running|degraded) break;; esac; sleep 1
+          done
+          docker cp "$GITHUB_WORKSPACE" pi:/home/pi/magic-slot
+          docker exec pi chown -R pi:pi /home/pi/magic-slot
+      - name: install.sh, as pi
+        run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi magic-slot/release/firmware/install.sh
+      - name: The client against them
+        run: |
+          docker exec pi sh -c 'systemctl stop klipper moonraker; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc libc6-dev make > /dev/null'
+          docker exec -u pi -w /home/pi/magic-slot -e HOME=/home/pi pi software/service/moonraker_live/run.sh
+      - name: Logs
+        if: failure()
+        run: docker exec pi sh -c 'for f in /tmp/moonraker-live.*/t/rig*/logs/*; do echo "== $f"; grep -av "^Stats" "$f" | tail -60; done' || true

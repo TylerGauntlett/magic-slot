@@ -43,3 +43,10 @@ From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts):
 
 - [ ] The Pi's host name is set before the service starts, or the unit passes `--name`: the service answers only its own names and numbers
       (ICD-04 section 1, "Whose requests"). The finding says what a second machine of the same name on the network gets.
+
+## Amendment (R-20261223-1910-reviewer, 2026-12-23)
+
+From T-0353 (#467; `lanes/app/findings/T-0353.md`, Impacts: app):
+
+- [ ] At power-on the service waits for Moonraker to answer `/printer/info`, for a stated time, before the machine starts, in `serve.py` or in the unit: with no
+      socket yet the first `HOME` is `link_lost`, a fault at every power-on. A test starts the service first and Moonraker (or its stand-in) after it.
