@@ -1,5 +1,5 @@
 ---
-id: T-0365
+id: T-0366
 title: Check a doubted pocket over HTTP: the re-verify job, offered as an answer to a suspect pocket
 lane: app
 phase: F1
@@ -8,7 +8,7 @@ priority: 1
 model: opus
 depends_on: [T-0359]
 needs: none
-outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0365.md]
+outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0366.md]
 claimed_by:
 ---
 

@@ -34,7 +34,7 @@ STEPS = ["cap", "base", "bins", "frame", "lid", "cap"]                          
 SENSORS = {"vacuum_ok": "vacuum", "tray_seated": "tray_switch"}                 # any other read of the Pi's own is the camera
 CHOICES = {"jam": ["pushed_in", "taken_out"], "loose_card": ["looked"], "fault": ["fault_cleared"],
            "cover_open": ["nothing_moved", "cards_touched"], "retrieved_tray_not_empty": ["took_all", "put_back"], "add_column": [],
-           "suspect_pocket": ["pocket_is_right"]}                               # `reverify` joins it with its job (T-0365)
+           "suspect_pocket": ["pocket_is_right"]}                               # `reverify` joins it with its job (T-0366)
 
 
 class Broken(Exception):
