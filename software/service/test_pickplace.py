@@ -5440,6 +5440,20 @@ def test_a_look_waits_for_the_covers_and_comes_after_them():
     assert checked_out(m) == {"a", "b"} and owed(m) == 0
 
 
+def test_a_look_waits_while_a_person_adds_a_column():
+    """Parked in the tower, a person at the end cap: pushing the retrieved tray in moves nothing (T-0352 with T-0342)."""
+    twin, m = delivered(["a", "b"])
+    m.add_column()
+    log = record(twin, ["home", "goto_pocket", "touch"])
+    person_at_tray(twin, m, take=2)
+    m.look_at_tray()
+    assert log == [] and m.parked and owed(m) == 1 and checked_out(m) == set()
+    twin.open_cover(), m.cover_opened()
+    close(twin, m)
+    m.look_at_tray()
+    assert not m.parked and checked_out(m) == {"a", "b"} and owed(m) == 0
+
+
 @pytest.mark.parametrize("fails", ("home", "refused", "switch", "link", "wall"))
 def test_a_look_that_fails_checks_nothing_out(fails):
     twin, m = delivered(["a", "b"])
@@ -5520,6 +5534,52 @@ def spec_rows():
     text = (Path(__file__).parent / "STATE_MACHINE.md").read_text()
     rows = re.findall(r"^\| *`([A-Z_]+)` *\| *`([a-z_0-9]+)` *\| *`([A-Z_]+)` *\|.*\| *([^|]*?) *\|$", text, re.M)
     return {(a, s, b): how for a, s, b, how in rows}
+
+
+def test_a_calibration_and_a_columns_check_are_cancelled_between_two_pockets():
+    """`Machine.checkpoint` (T-0352) raises `Stop("cancelled")` between two pockets, as the job runner's does: back in `IDLE`,
+    head up, no offset sent, the column not made usable; asked for again, both finish."""
+    twin, m, w, feed = by_column(3)
+    asked = []
+
+    def cancel(done, total):
+        asked.append((done, total))
+        if done == 3:
+            raise Stop("cancelled")
+    m.checkpoint = cancel
+    offsets = dict(twin.offsets)
+    with pytest.raises(Stop, match="cancelled"):
+        m.calibrate_wall()
+    assert m.state == "IDLE" and m.trace[-1] == ("WALL", "calibration_cancelled", "IDLE")
+    assert dict(twin.offsets) == offsets and asked[-1] == (3, len(twin.pockets)) and m.calibration_error is None
+    m.add_column()
+    m.cover_opened()
+    twin.add_column()
+    assert m.cover_closed()["added"] == [3]                       # the count stands; only the check it began was cancelled
+    assert m.state == "IDLE" and wall.states(m.db)[3] == "uncalibrated" and m.check_stops == 0
+    m.checkpoint = lambda done, total: None
+    m.check_columns()
+    assert wall.states(m.db)[3] == "ready" and m.calibrate_wall() is not None
+
+
+def test_stop_now_before_start_up_has_moved_anything_is_not_undone_by_start_up():
+    """The service answers from before its start-up moves (T-0341). Stop now pressed then stops the firmware, and start-up
+    used to restart a firmware it found down, and home (T-0352)."""
+    twin, m = filed(["a"])
+    log = sent(twin)
+    m = Machine(twin, m.db, announce=lambda started: started.stop_now())
+    assert m.state == "FAULT" and m.fault == "stopped" and log == [] and twin.state == "shutdown"
+    m.fault_cleared()
+    settle(twin, m)
+    assert m.state == "IDLE" and m.wall_known
+    twin.shutdown()                                               # and in a fault with another cause, it is `stopped` from then on
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    assert m.fault == "shutdown"
+    m.stop()
+    assert m.fault == "stopped" and m.trace[-1] == ("FAULT", "stopped", "FAULT")
+    m.stop()
+    assert m.trace[-2] != m.trace[-1]
 
 
 def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():

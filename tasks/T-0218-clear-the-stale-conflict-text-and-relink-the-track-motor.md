@@ -50,7 +50,7 @@ Created by R-20261209-1540-synth from the review of T-0134 (#236).
 
 ## Amended by R-20261210-1827-synth (2026-12-10)
 
-- T-0183 (merged) added four parts with no label in `demo/blueprint.json`: `bin_base_pi`, `bin_base_board`, `bin_board_tray`, `bin_shell_cam`. Label them. `demo/build.py --check` reports one misfit, `cart-plate` (Y by 0.95 mm): say in the finding whose it is.
+- T-0183 (merged) added four parts with no label in `demo/blueprint.json`: `bin_base_pi`, `bin_base_board`, `bin_board_tray`, `bin_shell_cam`. Label them. (Its one misfit, `cart-plate`, is gone since T-0319.)
 
 ## Amended by R-20261210-2348-synth (2026-12-11)
 

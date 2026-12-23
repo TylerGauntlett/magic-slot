@@ -174,6 +174,23 @@ CREATE TABLE IF NOT EXISTS service_station_cal ( -- at most one row: the camera'
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
+CREATE TABLE IF NOT EXISTS service_job (         -- one row per job, running or ended (3.13, T-0352)
+  seq             INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve')),
+  request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
+  state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
+  started_at      TEXT NOT NULL,
+  ended_at        TEXT,                     -- NULL while it runs or waits
+  done            INTEGER NOT NULL DEFAULT 0,   -- steps done, for the kinds whose results are not counted from the logs
+  total           INTEGER,
+  stopped_because TEXT,                     -- ICD-04 section 2d
+  fault_cause     TEXT,                     -- while it waits: the fault it waits in, so a restart can say so
+  message         TEXT,
+  CHECK ((ended_at IS NULL) = (state IN ('running','waiting_for_person')))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS service_job_open ON service_job (ended_at IS NULL) WHERE ended_at IS NULL;
+CREATE INDEX IF NOT EXISTS move_log_job ON move_log (job_id) WHERE job_id IS NOT NULL;
 """
 
 SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has taken in this process
@@ -206,6 +223,7 @@ class Stop(Exception):
     `no_card_data` (a card would be read and the service has no recognition index, T-0324);
     `camera_uncalibrated` (the same without a usable calibration, T-0295); `tray_not_empty`; `tray_unsettled` (a move to or
     from the retrieved tray while a person is asked what they took from it, T-0342: ICD-04's `needs_attention`);
+    `cancelled` (a person cancelled the job between two cards or pockets, `Machine.checkpoint`; nothing is in flight, T-0352);
     `cover_open` (the cover loop: in `IDLE`, or a prompt's own state, the request is refused until it closes, ICD-04's `409
     cover_open`; in `COVER` the job is paused until a person answers, `cover_answered`; section 12, T-0298).
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
@@ -322,6 +340,9 @@ class Machine:
         self.tray_item: dict | None = None                       # the open `retrieved_tray_not_empty` item (ICD-04 2b)
         self.looking = False                                     # `look_at_tray` is moving, for `/status`
         self.deck_of = lambda job_id: None                       # the deck a retrieval was for; the job store sets it once there is one
+        # Called between two cards or two pockets of a long job with how far it is (`done`, `total`); the job runner
+        # (`jobs.py`) puts its own here, which raises `Stop("cancelled")` when a person asked for that (ICD-04 `/cancel`).
+        self.checkpoint = lambda done, total: None
         self._jobs, self._job_cycles = 0, 0                      # jobs running, one inside another; cycles the outermost has begun
         if announce is not None:                                 # start-up moves for a minute or more and may stop in FAULT:
             announce(self)                                       # `/status` and Stop now need the machine before it ends (T-0341)
@@ -537,12 +558,29 @@ class Machine:
         off and a carried card drops. Always accepted. Waiting (`IDLE`, a tray open, a prompt, `FAULT`) it ends in
         `FAULT` (`stopped`) at once; in a cycle or in any recovery, the next command is refused by the stopped firmware
         and recovery ends in `FAULT` (`stopped`) without restarting it (T-0235). `fault_cleared` restarts the firmware, homes and runs recovery from the
-        journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7)."""
-        self.stopping = True
+        journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7).
+
+        In two halves, because a person must not wait for the machine's thread (T-0352): `stop_now` from any thread, then
+        `settle_stop` on the machine's own."""
+        self.settle_stop(self.stop_now())
+
+    def stop_now(self) -> motion.LinkError | None:
+        """The half of `stop` that cuts in: from any thread, at any moment. It touches neither the state nor the catalog.
+        Returns the error if the stop got no answer (whether it ran is unknown)."""
+        self.stopping = True                                     # first: whatever the refused command meets reads it
         try:
             self.twin.emergency_stop()
-        except motion.LinkError as err:                          # the stop got no answer: whether it ran is unknown
+        except motion.LinkError as err:
+            return err
+        return None
+
+    def settle_stop(self, err: motion.LinkError | None = None) -> None:
+        """The other half, on the machine's thread, once the command that was cut has ended: a machine that was waiting, or
+        whose last command had already run, goes to `FAULT` too."""
+        if err is not None:
             self._no_answer(err)
+            return
+        if self.state == "FAULT" and self.fault == "stopped":    # the cut command's own recovery came here already
             return
         if self.state in ("BOOT", "IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT"):   # BOOT: waiting for the loop
             self._fault("stopped")
@@ -579,6 +617,9 @@ class Machine:
         else:
             try:
                 if self._firmware_down():                        # shut down while the service was off (T-0184)
+                    if self.stopping:                            # or by Stop now, pressed before start-up moved anything:
+                        self._fault("stopped")                   # a person must answer first (T-0352)
+                        return
                     self._restart()
                 self._home()
             except motion.HomeFailed:
@@ -747,6 +788,7 @@ class Machine:
         closes it always must), then as at start-up. Returns the notice (`wall.reconcile`), or None in `FAULT`."""
         if self.state != "IDLE":
             raise Stop("busy")
+        job_id = self._job_id if job_id is None else job_id      # a count the cover loop or a cleared fault asks for in a job
         self._go("WALL", "count_wall")
         try:
             self._ready()
@@ -956,8 +998,8 @@ class Machine:
                 and "uncalibrated" in wall.states(self.db).values()):
             try:
                 self.check_columns(job_id)
-            except Stop as stop:                                 # a cover came off since the count: closing it counts again
-                if stop.kind != "cover_open":
+            except Stop as stop:                                 # a cover came off since the count: closing it counts again;
+                if stop.kind not in ("cover_open", "cancelled"):   # or a person cancelled the job the count was made for
                     raise
 
     @passes_cancel_on
@@ -1017,6 +1059,7 @@ class Machine:
                 self._ready()
                 self.calibrate(sorted(set(new) | set(again)))
             for pocket in new + [p for p in doubted if p not in new]:
+                self.checkpoint(None, None)
                 want = self._count(pocket) * T
                 measured = self._probe(pocket)
                 if abs(measured - want) > MISMATCH_MM:           # a first disagreement is not believed
@@ -1027,6 +1070,9 @@ class Machine:
                 self._set_height(pocket, measured)
                 if pocket in doubted:
                     self._verify(pocket, "height_ok")
+        except Stop:                                             # cancelled (`checkpoint`): the columns stay uncalibrated
+            self._go("IDLE", "calibration_cancelled")
+            raise
         except calibration.CalibrationStopped as err:            # step 5: a pocket still wrong; nothing is in flight
             self.calibration_error = str(err)
             self.check_stops += 1
@@ -1057,7 +1103,8 @@ class Machine:
         """The calibration job on `pockets` (`calibration.Job`), homed, the wall counted. Writes the record (ICD-05
         3.11) and takes each touched empty floor into the floor table. Raises `calibration.CalibrationStopped` or the
         motion error as it came."""
-        rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent)
+        rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent,
+                              on_pocket=self.checkpoint)
         self._keep(rec, self._job_id)
 
     def _level_sent(self, level: int, dz: float) -> None:
@@ -1184,6 +1231,9 @@ class Machine:
         try:
             self._ready()
             self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
+        except Stop:                                             # cancelled (`checkpoint`): no pocket's offset was sent
+            self._go("IDLE", "calibration_cancelled")
+            raise
         except calibration.CalibrationStopped as err:
             self.calibration_error = str(err)
             self._go("IDLE", "calibration_stopped")
@@ -1257,6 +1307,7 @@ class Machine:
         taken = 0                                                 # pictures of a card that was really there (T-0346)
         try:
             while len(pictures) < self.station.cards:             # a cycle that recovery finished gave no picture: another card
+                self.checkpoint(len(pictures), self.station.cards)
                 self._cycle("transfer", self.input, self.output, reason="calibrate_camera", job_id=job_id,
                             snap=lambda: pictures.append(self.station.capture()))
                 taken = len(pictures)
@@ -1280,22 +1331,36 @@ class Machine:
         other `ready` columns, top card first, nearest the tower first, so the column can come off with nothing in it.
         Refused with `Stop("wall_full")` before anything moves if the cards do not fit in pockets that are neither
         suspect nor unusable. The reference job: the planner owns the real choice of pockets. Returns the moves made."""
+        moves = 0
+        while self.empty_one(column, job_id):
+            moves += 1
+        return moves
+
+    @passes_cancel_on
+    @a_job
+    def empty_one(self, column: int, job_id=None) -> bool:
+        """One move of `empty_column`, planned from the catalog as it stands (T-0352: the job runner asks for one at a time, so
+        a person can cancel, and a jam in between costs no plan). False, and nothing moved, when the column is empty."""
         if column < wall.REMOVABLE_FROM or wall.states(self.db).get(column) != "ready":
             raise ValueError(f"column {column} cannot be emptied to come off")
-        rows = self.db.execute("SELECT pocket_id, capacity, column_no FROM pocket WHERE role = 'storage'").fetchall()
-        doubt = self.suspect | self.unusable
-        mine = [p for p, _, c in rows if c == column and self._count(p)]
-        room = {p: cap - self._count(p) for p, cap, c in rows if c != column and p not in doubt}
-        if sum(r for r in room.values() if r > 0) < sum(self._count(p) for p in mine):
+        src, cards, dst, room = self.emptying(column)
+        if src is None:
+            return False
+        if room < cards:
             raise Stop("wall_full")
-        moves = 0
-        for src in mine:
-            while self._count(src):
-                dst = min(p for p, r in room.items() if r > 0)
-                self.transfer(src, dst, "empty_column", job_id)
-                room[dst] -= 1
-                moves += 1
-        return moves
+        self.transfer(src, dst, "empty_column", job_id)
+        return True
+
+    def emptying(self, column: int, db=None) -> tuple[int | None, int, int | None, int]:
+        """Where `empty_column` stands: the next pocket to take from (None: empty), the cards left in the column, the pocket
+        they go to next, and the room in the other `ready` columns' pockets that are not suspect. Reads the catalog only."""
+        db = db or self.db
+        rows = db.execute("SELECT k.pocket_id, k.capacity, k.column_no, s.state, (SELECT COUNT(*) FROM placement p WHERE "
+                          "p.pocket_id = k.pocket_id) FROM pocket k JOIN pocket_state s USING (pocket_id) "
+                          "WHERE k.role = 'storage' ORDER BY k.pocket_id").fetchall()
+        mine = [(p, n) for p, _, c, _, n in rows if c == column and n]
+        room = [(p, cap - n) for p, cap, c, state, n in rows if c != column and state == "ok" and n < cap]
+        return (mine[0][0] if mine else None, sum(n for _, n in mine), room[0][0] if room else None, sum(r for _, r in room))
 
     def column_answer(self, choice: str, column: int | None = None, job_id=None) -> list[int]:
         """A person answers the `column_missing` prompt (ICD-04 2b): `put_back` (nothing to do until the count rises),
@@ -1361,7 +1426,7 @@ class Machine:
     @passes_cancel_on
     def look_at_tray(self) -> None:
         """What is left on the retrieved tray since it was out. Does nothing unless a look is owed, nothing runs, the tray is
-        in and the covers are on. Three ends:
+        in, the covers are on and the retriever is not parked for "Add a column" (a person is at the end cap). Three ends:
 
         - *empty*: every delivered card becomes a `checkout` row, all in one transaction;
         - *as it was*: nothing changes;
@@ -1374,7 +1439,7 @@ class Machine:
         asked about, though the tray may only sit lower: a needless question costs a tap, a card taken unseen a wrong
         catalog. One that reads higher lost nothing, up to the two seatings compared (twice SEAT_MM)."""
         row = self.db.execute("SELECT height_mm FROM service_tray_look").fetchone()
-        if row is None or self.tray_item is not None or self.state != "IDLE" or self.cover_event:
+        if row is None or self.tray_item is not None or self.state != "IDLE" or self.cover_event or self.parked:
             return
         cards = self._cards(self.output)
         if not cards:                                            # taken off the catalog some other way
