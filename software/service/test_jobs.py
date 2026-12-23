@@ -13,6 +13,7 @@ import catalog
 import catalog_file
 import jobs
 import params as P
+import pickplace
 import wall
 from test_serve import Running, running, storage, validate  # noqa: F401  (`running` is a fixture)
 
@@ -110,6 +111,7 @@ def test_calibrate_the_camera_then_file_the_feed_tray(running):
     second = start(r, kind="intake")
     got = ended(r, second)
     assert (got["state"], got["stopped_because"], got["done"], got["total"]) == ("finished", "input_empty", 3, None)
+    assert got["message"] == pickplace.FEED_EMPTY                  # the person is told what to look for (T-0346)
     assert {(x["outcome"], x["placed"]) for x in got["results"]} == {("name_only", "pocket")}         # no OCR here
     pockets = [x["pocket_id"] for x in got["results"]]
     assert pockets == r.do(lambda m: storage(m.db))[:3]            # spread evenly, nearest the tower first

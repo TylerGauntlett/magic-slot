@@ -402,13 +402,14 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
 - **`message`**, the service's plain words for why a job ended `failed` when the code alone does not say enough for
   the screen: the pocket and the reason of `calibration_stopped` (`calibration_error`), the count's complaint of a
   `column` end (`wall_error`). Also with a `finished` one that has something to say ("Column 3 is empty and can come
-  off"). Shown as given; never parsed (T-0261).
+  off"). An intake that ended `finished` with `input_empty` has one too: a card the cup cannot lift reads like the tray's own
+  floor, so the screen says what to look for (T-0346). Shown as given; never parsed (T-0261).
 - **`stopped_because`**, set when `state` is `finished`, `cancelled` or `failed`; left out for a `finished` job of the
   wall or a calibration, which has nothing to add:
 
   | Value | Job state | Meaning |
   | --- | --- | --- |
-  | `input_empty` | `finished` | Intake: the feed tray is empty (how intake ends) |
+  | `input_empty` | `finished` | Intake: the feed tray is empty, as far as a grip can tell (how intake ends); `message` says to look for a card left on it |
   | `delivered` | `finished` | Retrieval: every wanted card is on the retrieved tray; the tray becomes `ready_to_empty` |
   | `cancelled` | `cancelled` | Stop after this card |
   | `stopped` | `failed` | Stop now |
@@ -585,6 +586,8 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-23, T-0341: the first two routes exist. Said what the service found unsaid: `state` for `WALL`, the feed and
   reject trays' `state`, what `counts` and `pockets.storage` count, `version.app` empty without an app, and `wall.columns`
   0 before the first count (the file said 2 or more). No field, state, code or path added.
+- 2026-12-23, T-0346: `message` is also set when an intake ends `finished` with `input_empty`. No field, state, cause or
+  error added.
 - 2026-12-23, T-0352: jobs and Stop now exist. Error `wrong_address` and "Whose requests" (section 1); job end `restarted`; which
   open items refuse a job; when a job waits, what a cancel does to each kind, that no job goes on after a restart, and what `done`,
   `results`, `message` and `stopped_because` hold for each kind. No path or field added.

@@ -25,7 +25,7 @@ from typing import NamedTuple
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
 import wall
-from pickplace import Machine, Stop, now
+from pickplace import FEED_EMPTY, Machine, Stop, now
 
 log = logging.getLogger("card-catalog")
 
@@ -181,14 +181,14 @@ def _intake(m: Machine, job_id: str, request: dict):
         if full:
             left = m.expected(m.input)
             if left is not None and left < P.CARD_THICKNESS_MM / 2:    # it filled with the last card
-                return End("finished", "input_empty")
+                return End("finished", "input_empty", FEED_EMPTY)
             return End("failed", full)
         try:
             m.intake(dst, alt, job_id=job_id)
             stalled.send(True)
         except Stop as stop:
             if stop.kind == "input_empty":
-                return End("finished", "input_empty")
+                return End("finished", "input_empty", stop.message)        # a card may still lie there (T-0346)
             if stop.kind in ("no_card_data", "camera_uncalibrated"):
                 return End("failed", stop.kind)
             if stop.kind == "column":
