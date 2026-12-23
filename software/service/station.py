@@ -45,7 +45,8 @@ def _recog():
 
 
 class Station:
-    """`camera` has `capture()` (ADR-0008); `index` is `recog.Index`; `camera_settings()` returns what the camera is set to
+    """`camera` has `capture()` (ADR-0008); `index` is `card_data.CardData.load()`'s answer, a `recog.Index` or None (no card
+    data: pictures and calibration work, nothing is read, `Machine` refuses with `no_card_data`); `camera_settings()` returns what the camera is set to
     now, keys CAMERA_KEYS; `folder` is the service's data folder. `Machine` attaches its database and level offset."""
 
     def __init__(self, camera, index, camera_settings, folder, use_ocr: bool = True):
@@ -122,7 +123,10 @@ class Station:
         return self._asked(self._vision().capture)
 
     def identify(self) -> dict:
-        """ICD-06 section 2's record of the card in front of the camera. Only with a usable calibration (`why_not`)."""
+        """ICD-06 section 2's record of the card in front of the camera. Only with card data and a usable calibration
+        (`why_not`)."""
+        if self.index is None:
+            raise motion.SensorError("camera", ValueError("no card data to read a card with"))
         why = self.why_not()
         if why:
             raise motion.SensorError("camera", ValueError(f"no usable station calibration ({why})"))
