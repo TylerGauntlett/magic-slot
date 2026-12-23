@@ -3,7 +3,7 @@ id: T-0186
 title: Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
@@ -25,11 +25,11 @@ claimed_by: R-20261223-1152-worker-T-0186
 
 ## Acceptance criteria
 
-- [ ] Loop and track-motor constants are imported from one place or asserted equal, so a change in `section_check.py` fails `base_layout.py`
-- [ ] Rail saddles, the X home switch and the wire lane's jog are boxes or rows; the X home channel's clash with the end stop shows as a FAIL until a route past it is chosen, and the chosen route is stated for cad
-- [ ] The Pi's socket positions carry a `[verified]` tag from the drawing; both scripts pass
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Loop and track-motor constants are imported from one place or asserted equal, so a change in `section_check.py` fails `base_layout.py`
+- [x] Rail saddles, the X home switch and the wire lane's jog are boxes or rows; the X home channel's clash with the end stop shows as a FAIL until a route past it is chosen, and the chosen route is stated for cad
+- [x] The Pi's socket positions carry a `[verified]` tag from the drawing; both scripts pass
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
@@ -51,4 +51,4 @@ Created by R-20261206-0448-synth (2026-12-06).
 
 From T-0272 (merged, #330): `base_layout.py:198-200` labels its check "camera (150 mm)" and checks T-0142's old box (X 30 to 80, Y 95 to 190); `R.PI_Z` at line 196 no longer affects `fits`.
 
-- [ ] The Pi checks follow ICD-02 section 5 (190 mm of a 200 mm cable, the diamond `pi_reach.py` draws), or the script defers to `pi_reach.py` and says so.
+- [x] The Pi checks follow ICD-02 section 5 (190 mm of a 200 mm cable, the diamond `pi_reach.py` draws), or the script defers to `pi_reach.py` and says so.
