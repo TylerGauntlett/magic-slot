@@ -83,8 +83,7 @@ jobs:
               systemctl list-unit-files --state=enabled --no-pager || true
           RUN : > /etc/fstab; \
               for u in NetworkManager NetworkManager-wait-online systemd-networkd userconfig cloud-init-local cloud-init-main cloud-init-network cloud-config cloud-final systemd-growfs-root rpi-resize systemd-zram-setup@zram0; do ln -sf /dev/null /etc/systemd/system/$u.service; done; ln -sf /dev/null /etc/systemd/system/dev-zram0.swap; \
-              id pi 2>/dev/null || useradd -m -s /bin/bash -G sudo,dialout pi; \
-              usermod -aG sudo pi; echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/010_pi-nopasswd; id pi
+              usermod -s /bin/bash -aG sudo pi; echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/010_pi-nopasswd; id pi
           STOPSIGNAL SIGRTMIN+3
           CMD ["/lib/systemd/systemd"]
           EOF

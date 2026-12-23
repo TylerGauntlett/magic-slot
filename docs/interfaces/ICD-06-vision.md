@@ -260,7 +260,7 @@ install. Any other name there is the service's to use (ICD-04 puts `photos/` the
 (3 there is the no-network case). 3 with the network up and a release that does not exist, the index in place left
 as it was [measured: steps 6 and 7 of `install.sh` run on their own, 2026-12-22, finding T-0294]. `pip` ending
 with 3, `git` with 2 and `apt-get` with 100 each end the install with 1 and a `FAIL:` line, and `pypi.org` out of
-reach with a Python environment missing ends it with 2 [measured: `test-install.sh` section 8, fw-pi-install run @@RUN@@, 2026-12-23]
+reach with a Python environment missing ends it with 2 [measured: `test-install.sh` section 8, fw-pi-install run 51393837232, 2026-12-23]
 
 #### What the service must do
 
