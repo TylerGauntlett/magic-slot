@@ -3,13 +3,13 @@ id: T-0352
 title: Run jobs over HTTP: start, watch, cancel and Stop now, for intake, calibration and the wall
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0341]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0352.md]
-claimed_by:
+claimed_by: R-20261223-0746-worker-T-0352
 ---
 
 ## Goal
