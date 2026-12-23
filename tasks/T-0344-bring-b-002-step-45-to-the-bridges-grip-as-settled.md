@@ -3,13 +3,13 @@ id: T-0344
 title: Bring B-002 step 45 to the cart bridge's grip as settled, and add a reading of the lift's stall push
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0336]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0344.md]
-claimed_by:
+claimed_by: R-20261223-0520-worker-T-0344
 ---
 
 ## Goal
