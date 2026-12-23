@@ -3,7 +3,7 @@ id: T-0362
 title: Decide how an added column's sensor wires join the joint contacts in its base, with the base going on first and the post last
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0289]
