@@ -124,6 +124,7 @@ CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycl
   confidence  REAL,
   candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   src_h0      REAL,                         -- source height at the touch before the pick
+  dst_h       REAL,                         -- a tray destination: its touch with the card on the cup, just before the release (T-0347)
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
 );
@@ -1101,8 +1102,11 @@ class Machine:
 
     def _keep(self, rec, job_id=None) -> None:
         """Write a job's record (ICD-05 3.11) and take each kept floor into the floor table (`floor_from`), the trays'
-        too (T-0339): the floor kept is what a tray's first touch after a seating is compared with (ICD-05 3.8). A tray's
-        stored height was measured from the floor it replaces, so it is forgotten."""
+        too (T-0339): the floor kept is what a tray's first touch after a seating is compared with (ICD-05 3.8). A stored
+        height was measured from the floor this one replaces. A tray's is forgotten, and so is an empty pocket's. Where a
+        pocket holds cards and had no floor in the record, only what is known of the floor changed: the pile is where it was,
+        so its height moves by the difference (T-0347). With a floor in the record (rule 2) the floor moves only when the bin
+        was seated again, and its pile moved with it: the height stands."""
         ts = now()
         roles = dict(self.db.execute("SELECT pocket_id, role FROM pocket"))
         before = {p: (t, f, ft) for p, t, f, ft in
@@ -1122,8 +1126,12 @@ class Machine:
                     "ts = excluded.ts, job_id = excluded.job_id",
                     (p, dx, dy, rec.tops.get(p), floor, land, ts, job_id))
                 if floor is not None:
-                    if p in self.trays and floor != self.floors.z.get(p):
+                    was = self.floors.z.get(p)
+                    if floor != was and (p in self.trays or not self._count(p)):
                         self.db.execute("DELETE FROM service_pocket_height WHERE pocket_id = ?", (p,))
+                    elif was is not None and before.get(p, (None, None))[1] is None:
+                        self.db.execute("UPDATE service_pocket_height SET height_mm = height_mm + ? WHERE pocket_id = ?",
+                                        (round(was - floor, 4), p))
                     self.floors.set(p, floor)
             for level, dz in rec.level_dz.items():
                 self.db.execute("INSERT OR REPLACE INTO service_level_cal (level, dz, ts) VALUES (?, ?, ?)", (level, dz, ts))
@@ -1550,6 +1558,8 @@ class Machine:
                 return self._loose(ctx, "vacuum_lost")
             new_seat = self._new_seat(dst)
             found, measured, delta = self._touch(dst, carrying=1)
+            if found != "mouth" and dst in self.trays:            # from here the card is on the tray, whatever stops: recovery
+                self._journal(dst_h=measured)                     # compares its touch with this one (ICD-05 3.6, T-0347)
             self.hook("at_dst_down")
             if found != "mouth":
                 break
@@ -1689,11 +1699,14 @@ class Machine:
     def _migrate(self) -> None:
         """`CREATE TABLE IF NOT EXISTS` adds no column to a table that is already there: a database made before T-0085
         has a `service_inflight` without `candidates` (T-0193), one made before T-0268 a `service_pocket_cal` without
-        `floor_top_z`. Add what ICD-05 has and the table lacks."""
+        `floor_top_z`, one made before T-0347 a `service_inflight` without `dst_h`. Add what ICD-05 has and the table lacks."""
         have = {r[1] for r in self.db.execute("PRAGMA table_info(service_inflight)")}
         if "candidates" not in have:
             with self.db:
                 self.db.execute("ALTER TABLE service_inflight ADD COLUMN candidates TEXT")
+        if "dst_h" not in have:
+            with self.db:
+                self.db.execute("ALTER TABLE service_inflight ADD COLUMN dst_h REAL")
         have = {r[1] for r in self.db.execute("PRAGMA table_info(service_pocket_cal)")}
         if "floor_top_z" not in have:                  # a record made before T-0268: rule 2 reads its top_z instead
             with self.db:
@@ -2391,6 +2404,8 @@ class Machine:
             if j["phase"] == "picking":
                 self._set_height(src, h0 - T)
                 self._journal(phase="carrying")
+            if j["dst_h"] is not None:                            # touched, not released: it is touched again
+                self._journal(dst_h=None)
             self._go("CARRY", "card_still_held")
             return self._deliver(ctx)
         t.release()                                               # pump and valve are off anyway; make the outputs agree
@@ -2415,14 +2430,24 @@ class Machine:
             if src != self.input:                                 # the feed pile has no catalog to doubt, and nothing
                 self._mark(src, "fault", j["job_id"])             # would ever clear the mark (T-0174; rule 3 does the same)
         if dst is not None:
-            before = self.expected(dst)
+            before, new_seat = self.expected(dst), self._new_seat(dst)
             at_dst = self._probe(dst)
             if at_dst > self._mouth(dst):
                 self._mark(dst, "jam", j["job_id"])
                 self._journal(phase="jammed", at_pocket=dst)
                 self._go("JAMMED", "card_in_destination_mouth")
                 return None
-            if near(at_dst, before + T) and (j["kind"] == "transfer" or j["scryfall_id"] is not None):
+            # A tray may sit a card's thickness off where the catalog's count puts it, and a restart forgets every tray's
+            # height, so a tray that is a new seat proves nothing by itself: the touch that set the card down does (T-0347).
+            set_down = dst in self.trays and j["dst_h"] is not None
+            if set_down:
+                there = near(at_dst, j["dst_h"])
+            else:
+                there = not new_seat and near(at_dst, before + T) and (j["kind"] == "transfer" or j["scryfall_id"] is not None)
+            if there:
+                off = abs(at_dst - before - T) > (SEAT_MM if new_seat else MISMATCH_MM)
+                if set_down and not self._uncatalogued(ctx) and (off or not near(at_src, h0 - T)):
+                    self._mark(dst, "fault", j["job_id"])         # more than the one card came, or was there: its re-verify tells
                 card_id = self._log(ctx, 0, at_dst)               # it was set down before the lights went out
                 self._go("IDLE", "card_at_destination")
                 return dict(card_id=card_id, dst=dst, printing=j["scryfall_id"], delta=0)

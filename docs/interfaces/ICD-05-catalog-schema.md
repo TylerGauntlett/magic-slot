@@ -271,6 +271,7 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   confidence  REAL,
   candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   src_h0      REAL,                         -- source height at the touch before the pick
+  dst_h       REAL,                         -- a tray destination: its touch with the card on the cup, just before the release (T-0347)
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
 );
