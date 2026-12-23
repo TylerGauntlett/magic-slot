@@ -2900,6 +2900,56 @@ def aims(twin):
     return out
 
 
+# ---- where a tray's floor comes from (ICD-05 3.8 and 3.11; T-0339) --------------------------------------------------
+
+def reseat(twin, m, tray, dz=0.0, take=0):
+    """A person takes the tray out and puts it back: its pile now sits `dz` higher than before (TH-Y3), and `take` cards
+    were taken off the top. The twin seats a tray at one height, so the pocket's own touches are shifted here."""
+    twin.pull_tray(tray)
+    m.tray_opened(tray)
+    for _ in range(take):
+        twin.pockets[tray].stack.pop()
+    twin.push_tray(tray)
+    m.tray_closed(tray)
+    if not hasattr(twin, "seat_dz"):
+        twin.seat_dz, real = {}, twin.touch
+        def touch(*args, **kwargs):
+            height = real(*args, **kwargs)
+            twin.last_probe_z = round(twin.last_probe_z + twin.seat_dz.get(twin.at, 0.0), 4)
+            return height
+        twin.touch = touch
+    twin.seat_dz[tray] = dz
+
+
+def doubts(m):
+    """Every doubt ever written, cleared since or not."""
+    return m.db.execute("SELECT pocket_id, cause FROM pocket_check_log WHERE event = 'suspect'").fetchall()
+
+
+@pytest.mark.parametrize("columns", (2, 3, 4))
+@pytest.mark.parametrize("seed", range(6))
+def test_a_correct_job_on_a_built_wall_doubts_no_tray(columns, seed):
+    """Finding T-0323: one `retrieve` on a calibrated wall whose bins stand high or low marked the retrieved tray and the
+    source. All three trays here: the feed to its last card, the retrieved and the reject tray, each again after it was
+    taken out and put back."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d", "e", "f"], columns=columns, seed=seed)
+    for _ in range(4):
+        m.intake(A)
+    m.retrieve(card(m, "b"))
+    m.transfer(A, m.reject, "reject")
+    m.transfer(m.reject, B)
+    for tray in (m.input, m.output, m.reject):
+        reseat(twin, m, tray)
+    m.retrieve(card(m, "a"))
+    m.transfer(B, m.reject, "reject")
+    m.intake(A)
+    m.intake(A)
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "input_empty" and not twin.pockets[feed].stack
+    assert doubts(m) == [] and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
 @pytest.mark.parametrize("how", ("service_start", "silent_restart", "shutdown"))
 def test_a_lost_variables_file_is_sent_again_from_the_record_before_anything_moves_over_a_pocket(how):
     """Finding T-0293: nothing was sent again, so the head went to every pocket's drawn centre, unnoticed."""
