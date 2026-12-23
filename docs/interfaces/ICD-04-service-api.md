@@ -220,7 +220,8 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
 - **`printing_list`** (T-0351) names each printing the rest of the answer gives only as a `scryfall_id` (a copy's, a missing card's, a
   review item's `guess` and `candidates`), once each, in no order: the app writes "STA 10" beside an id without asking anyone else.
 - **`ReviewItem.reason`** is a sentence for the screen, never parsed. `outcome` `exact` is a card whose printing is known (a person
-  named it, or its pocket was obstructed) and that still lies on the reject tray: no question, it goes back on the feed tray.
+  named it, or its pocket was obstructed) and that the catalog still has on the reject tray: no question to answer. The service has no way yet to learn that the reject tray was
+  emptied, so such a card stays listed, and fed in again it is counted twice (finding T-0351; app, proposed).
 - **`CalibrationRecord`** (`GET /calibration`): `r_eff` the cup's effective radius, `level_cal` each level's travel
   height offset `dz`, `pocket_cal` each pocket's centre offsets `dx`/`dy` (what the firmware holds as `p<id>_dx`,
   `p<id>_dy`), land `top_z` and kept `floor_z` (ICD-05 3.11; mm, ICD-03's Z), `calibrated_at` the last job that

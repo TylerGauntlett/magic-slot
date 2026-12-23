@@ -179,7 +179,7 @@ def test_the_review_queue_and_its_two_lanes(running):
                                 "reason": "The name is certain. The printing is one of 2."}
     assert item[c["three"]]["candidates"] == ["bolt-sta", "bolt-m10", "bolt-2x2"]
     assert item[c["unread"]]["candidates"] == [] and "guess" not in item[c["unread"]]
-    assert item[c["obstructed"]]["outcome"] == "exact" and "feed tray" in item[c["obstructed"]]["reason"]
+    assert item[c["obstructed"]]["outcome"] == "exact" and "reject tray" in item[c["obstructed"]]["reason"]
     assert {p["scryfall_id"] for p in got["printing_list"]} == {"bolt-2x2", "bolt-sta", "bolt-m10", "odd"}
     for query, cards in (("outcome=name_only", ["guess", "three"]), ("outcome=none", ["unread"]), ("candidates=2", ["guess"]),
                          ("outcome=name_only&candidates=2", ["guess"]), ("outcome=none&candidates=2", [])):

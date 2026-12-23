@@ -3,7 +3,7 @@ id: T-0351
 title: Answer ICD-04's read-only catalog routes, so the app shell has cards, decks, review and pockets to show
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0341]
@@ -23,13 +23,13 @@ A phone can ask the service what the machine holds: the routes that only read th
 
 ## Acceptance criteria
 
-- [ ] `GET /cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/decks/{deck_id}`, `/review`, `/pockets` and `/calibration` answer from a connection of the
+- [x] `GET /cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/decks/{deck_id}`, `/review`, `/pockets` and `/calibration` answer from a connection of the
       request's own; none waits for the machine's thread, held by the test T-0341 wrote.
-- [ ] Every answer, its errors included, validates against `openapi.yaml` with unlisted fields failing, on an empty catalog and on one with cards
+- [x] Every answer, its errors included, validates against `openapi.yaml` with unlisted fields failing, on an empty catalog and on one with cards
       stored, checked out, missing and in review.
-- [ ] A wrong or missing parameter gets the error ICD-04 names, never a 500; text from a person reaches SQL as a bound value only.
-- [ ] The time `GET /cards` takes on a full catalog is measured in CI and tagged as that, not as a Pi's.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] A wrong or missing parameter gets the error ICD-04 names, never a 500; text from a person reaches SQL as a bound value only.
+- [x] The time `GET /cards` takes on a full catalog is measured in CI and tagged as that, not as a Pi's.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

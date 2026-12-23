@@ -158,7 +158,7 @@ def _why(outcome: str, possible: int) -> str:
         return f"The name is certain. The printing is one of {possible}." if possible > 1 else "The name is certain, the printing is a guess."
     if outcome == "none":
         return "The machine could not read this card."
-    return "The printing is known, but the card was left on the reject tray. Put it on the feed tray to file it."
+    return "The printing is known. The card is still on the reject tray."      # not "feed it again": nothing takes it off that tray's list yet
 
 
 def review(db, outcome: list[str], candidates: list[str]) -> dict:
