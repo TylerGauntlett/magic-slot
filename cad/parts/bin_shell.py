@@ -181,7 +181,7 @@ PAD_SET = 0.1                 # mm the tip may stand off the rail once set, or p
 STOP_T = {"tower": RAIL_END_GAP}   # mm the stop block at the tower end: the rail is pushed against it (the datum)
 SNAP_FROM_STOP = (10.0, 30.0) # mm where along a socket the rib and snap stand, measured from the stop's face (B5)
 GUSSET = 16.0                 # mm the tower socket's printing gusset: 45 degrees under the front web, from the outer wall. It ends
-                              # 16 mm in, well short of where the lift screw passes (x 23 mm in, z up to 176) with the mast in the well
+                              # 16 mm in, well short of where the lift screw passes (x 23 mm in, z up to 174.5) with the mast in the well
 END_STOP_H = 10.0             # mm a track-rail stop stands above the rail's underside: up to z = -21, half the rail (B5)
 PROP_L, PROP_FOOT, PROP_WEB = 100.0, 30.0, 6.0   # mm assembly prop: length along the wall, foot depth, web thickness [assumed]
 PROP_GAP = 0.2                # mm the prop stands short of the bin above, so it can be pulled out once the clips are in

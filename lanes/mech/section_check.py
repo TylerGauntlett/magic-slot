@@ -2748,7 +2748,7 @@ def na_span(x):
 # (a) The nut's screws in the arm. With the front at y 210 (T-0318) the front pair's counterbores break out of it.
 _off = NUT_PCD / 2 * math.sin(math.radians(NA_SCREW_DEG))           # 5.66
 na_screws = [(LM_AXIS[0] + sx * _off, LM_AXIS[1] + sy * _off) for sx in (-1, 1) for sy in (-1, 1)]
-check("T-0357 nut screws: print in front of the front heads with the arm's front at y 210, as the envelope has it (mm)", LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2], EDGE_HEAD,
+check("T-0357 nut screws: print in front of the front heads with the arm's front at y 210, as the envelope had it (mm)", LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2], EDGE_HEAD,
       LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2] < EDGE_HEAD, "does NOT fit: they break out of it, and at 0 and 90 degrees more so. Reason for the front at y 206.5")
 _back_cut = min(((NA_BACK[1][0] + NA_BACK[1][1]) - (x + y)) / math.sqrt(2) for x, y in na_screws)      # to the 45 degree back edge
 na_wall = min(LM_AXIS[1] - _off - NA_Y[0], LM_AXIS[0] - _off - NA_X0, _back_cut) - NA_CB_D / 2
@@ -2808,7 +2808,7 @@ for who, n in (("at the set current", STALL_PUSH_N), ("at the motor's full curre
 NA_LAYER = 0.5                  # share of PRINT_MPA allowed across the layers [assumed]: printed on its cap side the arm is pulled across them
 na_b = max(na_section(x, STALL_PUSH_N)[0] for x in NA_CUTS)
 check("T-0357 the same at the set current, across the layers (printed on the cap side) (MPa)", na_b, NA_LAYER * PRINT_MPA, na_b <= NA_LAYER * PRINT_MPA)
-check("T-0357 the lip's pull at the set current, across the layers (printed standing, as today) (MPa)", lip_mpa, NA_LAYER * PRINT_MPA, lip_mpa > NA_LAYER * PRINT_MPA,
+check("T-0357 the lip's pull at the set current, across the layers (printed standing, as before T-0365) (MPa)", lip_mpa, NA_LAYER * PRINT_MPA, lip_mpa > NA_LAYER * PRINT_MPA,
       "does NOT hold by the same measure. Reason to print the block on its cap side, where the lip bends along its layers")
 
 # (d) The fixing: C7 item 8's four screws and the hook, no new one. The nut pushes 55.65 mm to the side of the cup, so the block

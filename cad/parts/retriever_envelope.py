@@ -616,16 +616,16 @@ def verify():
     out["backstop_to_lip_mm"] = round(tongue_gap, 3)
 
     # 1e. The tower socket's printing gusset (B5) and the lift screw: the screw passes under the front web with the mast in
-    #     the well. The drawn gusset must clear it by the default floor; a gusset along the whole web deeper than 2 mm
-    #     would hit it (review of #129), and this file must keep finding that.
+    #     the well. The drawn gusset must clear it by the default floor; a gusset along the whole web deeper than 3.5 mm
+    #     would hit it (review of #129; 2 mm until the screw was cut to 175, T-0374), and this file must keep finding that.
     gusset = Pos(-B.TOWER, 0, (NZ - 1) * H) * B.socket_gusset()
     screw = solid(_shift(CART["lift screw"], X_WELL))
     out["gusset_to_lift_screw_mm"] = round(gusset.distance_to(screw), 2)
     assert out["gusset_to_lift_screw_mm"] >= FLOOR_DEFAULT, "the tower socket's gusset comes too near the lift screw"
     web_y = MAST_Y - RAIL / 2
     ledge_z0 = NZ * H - RAIL - B.SOCKET_WALL
-    deep = B.box(-B.TOWER + SHELL, -B.TOWER + SHELL + B.END_SEAT_L, web_y - B.SOCKET_WALL, web_y, ledge_z0 - 2.5, ledge_z0)
-    assert B._common(deep, screw) > eps, "what-if: a gusset the whole length of the web, 2.5 mm deep, now clears the lift screw; re-read the review of #129"
+    deep = B.box(-B.TOWER + SHELL, -B.TOWER + SHELL + B.END_SEAT_L, web_y - B.SOCKET_WALL, web_y, ledge_z0 - 4.0, ledge_z0)
+    assert B._common(deep, screw) > eps, "what-if: a gusset the whole length of the web, 4 mm deep, now clears the lift screw; re-read the review of #129"
     out["pairs_checked"] = checked
     tight = [f"{name} comes within {gap:.2f} mm of {tag} ({where}); at least {FLOORS.get(name, FLOOR_DEFAULT)} mm is wanted"
              for name, (gap, where, tag) in closest.items() if gap < FLOORS.get(name, FLOOR_DEFAULT) - ROUND]

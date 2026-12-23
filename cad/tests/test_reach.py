@@ -87,7 +87,7 @@ def test_the_nut_arm_is_drawn_as_c8_says():
 def test_the_nut_arm_and_the_section_check_use_the_same_outline():
     """section_check.py's stresses stand on na_span() and its Z figures: the drawn arm's section at each cut has that area."""
     blk = beam_root.root_block()
-    for x in (-48.0, -45.0, -42.0, -37.0):
+    for x in (-46.5, -45.0, -42.0, -37.0):                                   # clear of the nut's screws, which na_section() counts apart
         y0, y1 = R.S.na_span(x)
         z0, z1 = R.S.ARM_Z if x <= R.S.NA_STEP_X else R.S.NA_NECK_Z
         got = _common(blk, R.B.box(x - 0.005, x + 0.005, 190.0, 235.0, z0 - 5.0, z1)) / 0.01
@@ -163,7 +163,10 @@ def test_the_lift_clears_the_cart_at_the_lowest_pick():
              "reach motor mount": reach_motor_mount.in_place(0.0, R.B_MIN)["reach_motor_mount"]}
     for dn, ds in drawn.items():
         for cn, cb in R.CART.items():
-            assert _common(ds, R.solid(cb)) < EPS, f"the drawn {dn} enters the {cn} at the lowest pick"
+            there = R.solid(cb)
+            if cn == "lift screw":                                         # round, as bought: its box's corners reach past the nut's hole
+                there = there & (beam_root.Pos(R.SCREW_X, R.S.LM_AXIS[1], cb[4]) * beam_root.Cylinder(R.SCREW_D / 2, cb[5] - cb[4], align=beam_root._C))
+            assert _common(ds, there) < EPS, f"the drawn {dn} enters the {cn} at the lowest pick"
 
 
 def too_near(cart=None):
