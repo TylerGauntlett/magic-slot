@@ -312,28 +312,40 @@ def plate_washers():
 
 # The Z home switch's cradle (ADR-0020; placed by section_check.py part 14, T-0165; drawn by T-0182). The switch lies on its
 # side beside the flat, lever up, holes across x; the cradle is a floor under it from the left column out, and an outboard ear
-# with two upright slots. M2 screws go in from the flat's side (button heads in the 2 mm between the switch and the flat,
-# under the tube loop's leg), through the switch and the slots, into nuts outside the ear: loosen, slide the switch +-1.5 mm
-# in z until it trips 1.0 mm above travel height, tighten (section_check.py "Z home" rows).
+# with two upright slots. Two M2 x 10 socket heads (F-008) go in from the tower's side, heads on the ear, through the slots and
+# the switch into nuts (F-009) in the 2 mm between the switch and the flat. There each nut stands in an upright channel that keeps it
+# from turning and lets it slide with the switch: loosen, slide +-1.5 mm in z until it trips 1.0 mm above travel height, tighten
+# (section_check.py "Z home" rows). T-0418 turned the screws round: with the heads on the flat's side no key went in.
+# The ear's top is the beam band's top, b + 15: the highest hard thing on the lift and the face the feelers touch (ADR-0016 D4).
 # The switch as T-0228 read the sheet (drawn by T-0254): the slots are on the holes' line (OP's datum, HS_MID), and the case's
 # mid stands 1.75 mm above it (the holes are 1.5 over the case's base), so the case is 1.75 higher than T-0182 drew it and the
 # floor rises with it. The hinge is at the rear end (y 193.8), so the lever's tip A is at y 179.85, over the bins.
 HS_X, HS_Y, HS_MID, HS_SLOT = S.HS_X, S.HS_Y, S.case_mid, S.HS_SLOT    # -23.7..-17.9, 181..193.8, b + 9.1, +-1.5 [section_check.py]
 HS_CASE_MID = HS_MID - S.SW_DATUM                                    # b + 10.85: the case's mid over the holes' line [verified: section_check.py SW_DATUM]
 HS_CASE_LOW = HS_CASE_MID - S.SW[1] / 2 - HS_SLOT                    # 6.1: the case's underside at its lowest setting (T-0182: 4.35)
-HS_EAR_X = (R.ZHOME[0] + R.ZH_NUT, HS_X[0] - R.ZH_CLR)               # -25.9 to -23.8: the ear, outside the switch
+HS_EAR_X = (HS_X[0] - R.ZH_CLR - R.ZH_EAR, HS_X[0] - R.ZH_CLR)       # -26.3 to -23.8: the ear, outside the switch
 HS_SLOT_W = 2.4                                                      # mm M2 clearance [assumed: pick_head.py M2_CLEAR]
-HS_EAR_TOP = HS_MID + HS_SLOT + HS_SLOT_W / 2 + 1.5                  # 1.5 mm of ear over the slots' tops
+HS_EAR_TOP = R.BAND                                                  # 15.0: the feelers' face, 1.9 under a lid at travel height; 3.2 mm of ear over the slots
 HS_FLOOR_TOP = 4.05                                                  # mm [assumed design value, T-0182] the floor under the switch, where
                                                                      # T-0182 drew it; with the read case it leaves room under the lugs
 HS_LUG_ROOM = HS_CASE_LOW - d2f.LUG[2] - HS_FLOOR_TOP                # 1.15: under the lugs at the lowest setting, for their solder
 
+HS_HOLES_Y = tuple(sum(HS_Y) / 2 + d * d2f.HOLE_PITCH / 2 for d in (-1, 1))      # (184.15, 190.65): the two screws
+HS_SCREW_L, HS_HEAD_D, HS_HEAD_H = 10.0, 3.8, R.ZH_HEAD              # mm M2 x 10 DIN 912 [verified: https://accu-components.com/us/metric-cap-head-screws/3794-SSCF-M2-10-A2, 2026-12-24]
+HS_SCREW_TOL = 0.29                                                  # mm either way on a 10 mm screw's length [assumed: ISO 4759-1 js15, not looked up]
+HS_NUT_AF, HS_NUT_T = 4.0, 1.6                                       # mm M2 nut, F-009 [verified height: release/bom/bom.csv; across flats assumed: pick_head.py]
+HS_NUT_W = HS_NUT_AF + 0.2                                           # 4.2: the channels, 0.1 a side: a nut slides up and down and cannot turn [assumed design value]
+HS_NUT_REST = HS_MID - HS_SLOT - HS_NUT_AF / math.sqrt(3) - 0.05     # 5.24: a channel's floor. A nut dropped in stands with its hole at the lowest setting's screw
+HS_RIB_X = (HS_X[1] + 0.2, -FLAT_W / 2 - 0.4)                        # -17.7 to -16.28 over the column's top, beside the flat; under it back to the column
+HS_RIB_TOP = HS_MID + HS_SLOT + 0.4                                  # 11.0: over the middle of a nut at the highest setting, where its corner meets the wall
+HS_KEY = (1.5, 46.5, 15.5)                                           # mm the 1.5 mm hex key: size, long and short arm [verified: https://fasten.it/en/norms/norm/din_iso_2936, 2026-12-24]
+HS_KEY_IN = 1.0                                                      # mm it goes into the head [verified: the accu page above, "drive depth"]
+HS_KEY_ROOM = 0.25                                                   # mm kept free all round it [assumed design value]
 
 def z_home_slots():
     """The two upright slots through the ear, at the D2F's hole pitch along y about the case's centre."""
-    yc = sum(HS_Y) / 2
     return [box(HS_EAR_X[0] - 0.01, HS_EAR_X[1] + 0.01, y - HS_SLOT_W / 2, y + HS_SLOT_W / 2,
-                HS_MID - HS_SLOT - HS_SLOT_W / 2, HS_MID + HS_SLOT + HS_SLOT_W / 2) for y in (yc - 3.25, yc + 3.25)]
+                HS_MID - HS_SLOT - HS_SLOT_W / 2, HS_MID + HS_SLOT + HS_SLOT_W / 2) for y in HS_HOLES_Y]
 
 
 def z_home_cradle():
@@ -342,7 +354,62 @@ def z_home_cradle():
     c += box(HS_EAR_X[0], HS_EAR_X[1], y0, y1, 0.0, HS_EAR_TOP)                        # ear
     for slot in z_home_slots():
         c -= slot
+    c += box(HS_RIB_X[0], COL_L[0], y0, y1, HS_FLOOR_TOP, UNDER_FLAT)                  # the nuts' channels: a wall before the column,
+    c += box(*HS_RIB_X, y0, y1, UNDER_FLAT, HS_RIB_TOP)                                # on up beside the flat,
+    for y in HS_HOLES_Y:                                                               # open to the switch and at the top
+        c -= box(HS_RIB_X[0] - 0.01, COL_L[0], y - HS_NUT_W / 2, y + HS_NUT_W / 2, HS_NUT_REST, HS_RIB_TOP + 0.01)
     return c
+
+
+def z_home_nut(y, z, turn=0.0):
+    """A nut with its hole at (y, z), against the switch's side, two flats upright; `turn` degrees round its screw."""
+    return Pos(HS_X[1], y, z) * (Rot(0, 90, 0) * extrude(Rot(0, 0, turn) * RegularPolygon(HS_NUT_AF / math.sqrt(3), 6), HS_NUT_T))
+
+
+def z_home_screws(dz=0.0, length=HS_SCREW_L):
+    """The two screws and their nuts with the switch set dz in its slots: [(screw, nut)], heads on the ear's outer face."""
+    out = []
+    for y in HS_HOLES_Y:
+        sc = Pos(HS_EAR_X[0] - HS_HEAD_H, y, HS_MID + dz) * (Rot(0, 90, 0) * Cylinder(HS_HEAD_D / 2, HS_HEAD_H, align=_C))
+        sc += Pos(HS_EAR_X[0], y, HS_MID + dz) * (Rot(0, 90, 0) * Cylinder(1.0, length, align=_C))
+        out.append((sc, z_home_nut(y, HS_MID + dz)))
+    return out
+
+
+def z_home_key(y, dz=0.0):
+    """What the 1.5 mm hex key sweeps on the screw at y, long arm in its head and turned right round by the short one, HS_KEY_ROOM
+    fatter all round: (long arm outside the head, short arm's disc)."""
+    size, long_arm, short_arm = HS_KEY
+    r, face, z = size / math.sqrt(3) + HS_KEY_ROOM, HS_EAR_X[0] - HS_HEAD_H, HS_MID + dz
+    end = face + HS_KEY_IN - long_arm
+    return (Pos(end, y, z) * (Rot(0, 90, 0) * Cylinder(r, face - end, align=_C)),
+            Pos(end - HS_KEY_ROOM, y, z) * (Rot(0, 90, 0) * Cylinder(short_arm + HS_KEY_ROOM, size + 2 * HS_KEY_ROOM, align=_C)))
+
+
+def z_home_screw_check(length=HS_SCREW_L, others=None):
+    """The switch can be screwed on and set (T-0418): at both ends of its slots the screws pass the ear, the nuts stand free in their
+    channels and cannot turn, the key reaches both heads and turns right round, and a nut dropped in waits at the lowest setting's
+    screw. `others`: what else rides the lift. Returns (mm of thread in the nut with the shortest screw, mm from the longest one's tip
+    to the flat, mm from nut or tip to the air tube)."""
+    tip = HS_EAR_X[0] + length
+    thread = min(HS_NUT_T, tip - HS_SCREW_TOL - HS_X[1])
+    assert thread >= 1.2, f"a Z home screw {length:g} mm long has {thread:.2f} mm of thread in its nut"
+    to_flat = -FLAT_W / 2 - (tip + HS_SCREW_TOL)
+    assert to_flat >= 0.1, f"a Z home screw {length:g} mm long ends {to_flat:.2f} mm from the flat"
+    blk, fl, tube = root_block(), flat(), 99.0
+    for dz in (-HS_SLOT, 0.0, HS_SLOT):
+        for y, (sc, nut) in zip(HS_HOLES_Y, z_home_screws(dz, length)):
+            for k, v in (("screw", sc), ("nut", nut)):
+                assert B._common(v, blk) < 0.01 and B._common(v, fl) < 0.01, f"the Z home {k} at y {y:g}, set {dz:+}, hits the root block or the flat"
+                tube = min(tube, *(v.distance_to(leg) for leg in tube_legs()))
+            assert B._common(z_home_nut(y, HS_MID + dz, 15.0), blk) > 0.01, f"the Z home nut at y {y:g}, set {dz:+}, turns in its channel"
+            for arm, v in zip(("long", "short"), z_home_key(y, dz)):
+                for k, o in {"root block": blk, "flat": fl, **(others or {})}.items():
+                    assert B._common(v, o) < 0.01, f"the {k} blocks the key's {arm} arm on the Z home screw at y {y:g}, set {dz:+}"
+    assert tube >= 1.5, f"a Z home nut or screw comes within {tube:.2f} mm of the air tube"   # both ride the lift; the leg only rolls along y
+    drop = HS_MID - HS_SLOT - (HS_NUT_REST + HS_NUT_AF / math.sqrt(3))
+    assert 0.0 <= drop <= 0.1, f"a nut dropped in its channel waits {drop:.2f} mm under the screw at the lowest setting"
+    return tuple(round(v, 2) for v in (thread, to_flat, tube))
 
 
 def z_home_switch(dz=0.0, tip_above_datum=None):
@@ -448,7 +515,7 @@ PRINT_NOTE = ("Print on the cap side (the flat face at x 28 that the reach motor
               "brim: 95 mm tall on 5.6 cm2. The lip then bends along its layers, and the arm needs no support. Supports are needed at three places: under "
               "the outer column (12.5 mm up), under the inner column (24 mm up) and under the Z home cradle's ear (52 mm up); the last two stand "
               "partly or wholly on the print, so allow that. Keep them out of the bores, the two grooves in the body's underside and the four "
-              "nut slots: those print without. Keep the first layer's squash off the face on the plate, "
+              "nut slots: those print without. Clear them out of the Z home nuts' two channels, under the ear. Keep the first layer's squash off the face on the plate, "
               "the mount must lie flat on it.")
 SUPPORTED = 3   # the faces PRINT_NOTE names: check() fails if the drawing gains or loses one
 PRINT_TURN = (0, 90, 0)   # the block's x 28 face down, its tower side up
@@ -590,20 +657,22 @@ def check(eps=0.01):
     assert SHAFT_TOP <= pz1 + 1e-6 and SHAFT_TOP >= BELT_Z[1], "the shaft does not carry the pulley's teeth"
     out["belt_loop_mm"] = round(belt_length(), 1)
     # 9. the Z home switch's cradle: the switch fits between floor, ear and the flat's edge at both ends of its slots, its holes
-    #    always inside the slots, and the button heads in the gap to the flat stay under the tube loop's leg (T-0182)
-    yc = sum(HS_Y) / 2
+    #    always inside the slots; its screws, their nuts and the key that turns them (T-0418)
     for dz in (-HS_SLOT, HS_SLOT):
         case = box(HS_X[0], HS_X[1], HS_Y[0], HS_Y[1], HS_CASE_MID + dz - d2f.HEIGHT / 2, HS_CASE_MID + dz + d2f.HEIGHT / 2)
         assert B._common(case, root_block()) < eps and B._common(case, flat()) < eps, f"the Z home switch at {dz:+} mm hits its cradle or the flat"
         body, lever = z_home_switch(dz)
         assert B._common(body, root_block()) < eps and B._common(lever, root_block()) < eps, f"the drawn Z home switch at {dz:+} mm hits its cradle"
-        for y in (yc - 3.25, yc + 3.25):
+        for y in HS_HOLES_Y:
             hole = Pos(HS_EAR_X[0] - 1.0, y, HS_MID + dz) * (Rot(0, 90, 0) * Cylinder(d2f.HOLE_D / 2, HS_X[1] - HS_EAR_X[0] + 1.0, align=_C))
             assert B._common(hole, root_block()) < eps, f"a Z home screw at {dz:+} mm is not in its slot"
-    head_x = HS_X[1] + 1.3                                                         # M2 button head 1.3 mm [assumed]
-    assert -FLAT_W / 2 - head_x >= 0.5, "the Z home screws' heads reach the flat's edge"
-    assert -(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x >= S.GAP - 1e-9, "the Z home screws' heads come within 2 mm of the tube loop's leg"
-    out["z_home_heads_to_flat_and_tube_mm"] = [round(-FLAT_W / 2 - head_x, 2), round(-(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x, 2)]
+    rides = {k: v for k, v in in_place(0.0, 0.0, fronts[1]).items() if k not in ("beam_root", "beam")}
+    out["z_home_thread_tip_to_flat_and_nut_to_tube_mm"] = z_home_screw_check(others=rides)
+    # the feelers' face (ADR-0016 D4): the ear's top is the band's top, and no other hard thing of the reach stands as high
+    assert abs(HS_EAR_TOP - R.BAND) < 1e-9, "the ear's top is not the beam band's top: the feelers would set another height"
+    hard = max(v.bounding_box().max.Z for v in [*rides.values(), fl, *flat_screws()])
+    assert HS_EAR_TOP - hard >= 0.5, f"something hard stands at b + {hard:.2f}, less than 0.5 under the feelers' face"
+    out["z_home_feeler_face_and_next_hard_thing_above_b_mm"] = [HS_EAR_TOP, round(hard, 2)]
     out["z_home_cradle_x_mm"] = [round(HS_EAR_X[0], 2), COL_L[0]]
     # 9b. the read switch (T-0228, T-0254): the case's base 1.5 under the holes' line; A at y 179.85 with the hinge at the rear;
     #     at travel height the lever is pressed to the ceiling over its line and stays short of its trip (it rides, never trips)

@@ -168,3 +168,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0254: B-002's hinge question (`SW_HINGE_IN`, `SW_HINGE_UP`) now has a drawn value to confirm: 1.25 over the case's lever face, 1.16 in from its hinge end. → see `lanes/cad/findings/T-0254.md`
 - from T-0270: B-006 is not touched (no change to `bin_base` or `bin_base_board`); → see `lanes/cad/findings/T-0270.md`
 - from T-0171: B-006 could try the joint in this order, including the frame's snap coming off and going back on → see `lanes/demo/findings/T-0171.md`
+- from T-0274: B-001 has no row for this cable. → see `lanes/cad/findings/T-0274.md`

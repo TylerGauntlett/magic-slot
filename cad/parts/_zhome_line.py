@@ -271,12 +271,56 @@ def stop_clearance():
     return out
 
 
+SET_X = (32.0, 60.0)            # mm the mast over column 0 while the switch is set (T-0418) [assumed design value]: nearer the tower the ear leaves the
+                                # lid, further in the key's short arm stands under it. 36 is the first column of pockets
+FEELER_W = 12.7                 # mm a feeler gauge's blade [assumed: the usual 1/2 in]
+
+
+def setting_room(xs=SET_X, extra=()):
+    """The lift's home switch set where ADR-0016 Amendment 4 D4 sets it (T-0418): the lift at the top level's travel height, the ear and
+    the lever under column 0's lid, the tower's lid off, hands and tools coming in through the tower's open top. At both ends of `xs`: the
+    1.5 mm key on both screws at both ends of the slots, turned right round; the 1.0 + 0.9 mm feelers on the ear's top; the 1.0 mm feeler
+    on the lever's tip. Nothing of the wall or of the lift stands in them, and the key's short arm turns under the open top. `extra`: more
+    solids to hold them to. Returns (least mm between the key and the wall, mm of lid in front of the ear, mm from the short arm to the lid)."""
+    import beam_root as BR
+    import retriever_envelope as R
+    b, plane = R.B_MAX, NZ * H
+    wall = [(t, s) for t, p, s in B.wall_assembly() if p != "tower_lid" and B._bb(s)[5] > b - 60 and B._bb(s)[0] < 120] + list(extra)
+    lid_x = B._bb(next(s for t, s in wall if t == "lid0"))[0] + B.ZH_LEAD          # past its lead-in the lid is flat
+    least = 1e9
+    for x in xs:
+        rides = [(n, R.solid(bx)) for n, _, bx in R.retriever(x, b, R.HEAD_Y[1], card=False) if n != "z home switch"]
+        ear, tip = x + BR.HS_EAR_X[0], x + LEVER_DX
+        lid = ear - lid_x
+        assert lid >= 0.5, f"with the mast at x {x:g} the ear's outer face is {lid:.2f} mm inside the lid's flat"
+        ways = {}
+        for y in BR.HS_HOLES_Y:
+            for dz in (-BR.HS_SLOT, BR.HS_SLOT):
+                for arm, v in zip(("long", "short"), BR.z_home_key(y, dz)):
+                    ways[f"key's {arm} arm (screw at y {y:g}, set {dz:+})"] = B.Pos(x, 0, b) * v
+        out_x = min(B._bb(v)[0] for v in ways.values()) - 20.0                          # the feelers' other ends, in the tower
+        y0, y1 = BR.HS_Y
+        ways["1.9 mm feelers on the ear"] = B.box(out_x, x + BR.HS_EAR_X[1], (y0 + y1 - FEELER_W) / 2, (y0 + y1 + FEELER_W) / 2,
+                                                  b + BR.HS_EAR_TOP, plane)
+        ways["1.0 mm feeler on the lever"] = B.box(out_x, tip + LEVER_HALF, S.ZH_A_Y - FEELER_W / 2, S.ZH_A_Y + FEELER_W / 2, plane - 1.0, plane)
+        for k, v in ways.items():
+            for tag, o in wall + rides:
+                assert B._common(v, o) < 1e-2, f"with the mast at x {x:g} the {tag} stands in the way of the {k}"
+            if k.startswith("key"):
+                least = min(least, *(v.distance_to(o) for _, o in wall))
+        short = max(B._bb(v)[3] for k, v in ways.items() if "short" in k)
+        assert short <= -5.0, f"with the mast at x {x:g} the key's short arm turns at x {short:.1f}, not under the open tower"
+    assert abs(plane - b - BR.HS_EAR_TOP - B.P.LID_CLEARANCE_MM) < 0.02, "the ear's top is not 1.9 mm under the lid at travel height"
+    return round(least, 2), round(min(xs) + BR.HS_EAR_X[0] - lid_x, 2), round(-short, 1)
+
+
 def verify():
     out = {"walk": {n: lever_line(n) for n in (2, 3, 4)}}
     up, down = B.stop_travel()
     assert up == 0.0 and abs(down - B.HS_DOWN) < 1e-6, f"the stop moves {up} up and {down} down from the plane, not 0 and {B.HS_DOWN}"
     out["stop_travel_mm"] = (up, down)
     out["stop_to_band_mm"] = stop_clearance()
+    out["setting_key_to_wall_lid_over_ear_short_arm_to_lid_mm"] = setting_room()
     return out
 
 
