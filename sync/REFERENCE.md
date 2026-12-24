@@ -111,9 +111,9 @@ Figures live in the files named here; read the file, do not copy from this page.
   prints what changed: the synthesizer uses it for `human/REVIEW.md` section 3 (this run: `--changes 1dea2804`, no change;
   the next run uses this run's merge commit). The add-on kit is $53.71 (narrower lid). S-077's wire lengths in the register's text are behind ICD-02 (T-0284). Zoro, StepperOnline, DigiKey, Home Depot, Parts Express and Newegg
   refuse the CI reader. **T-0266: `--check` fails when B-001 or B-002 cites a bought ID outside the bench subset, owned lines and `BENCH_MENTIONED`; bench subset 50 lines, $958.91; add-on kit $62.98 / $95.94.**
-- **Order point:** `python3 meta/order_point.py`; the `order point` workflow (dispatch only) runs nine gate
+- **Order point:** `python3 meta/order_point.py`; the `order point` workflow (dispatch only) runs ten
   workflows at one commit. **Keep `workflow_dispatch:` in `board`, `demo`, `sim-twin`, `sim-klipper`, `sim-e2e`,
-  `service`, `vision-real`, `fw-board`, `fw-pi-install`.** OP-6 stays unmet while `ACCEPTED` is not empty.
+  `service`, `vision-real`, `fw-board`, `fw-pi-install`, `service-install`** (`board` checks it, T-0387). OP-6 stays unmet while `ACCEPTED` is not empty.
 - **Trigger paths:** `lanes/sys/check_trigger_paths.py` runs in `board`: a test that reads a file outside its
   workflow's `paths` fails the pull request (gaps: T-0250).
 - **`release checks`** (every pull request, not yet required: T-0220): fails on more than 16 `[assumed]` tags under

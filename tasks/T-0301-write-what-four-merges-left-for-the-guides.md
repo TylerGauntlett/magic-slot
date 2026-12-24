@@ -84,3 +84,14 @@ From T-0342 (merged, #442; `lanes/app/findings/T-0342.md`, Impacts: docs; by R-2
 
 T-0375 (#487) renumbered the assembly guide: old chapters 6 to 13 are 11 to 18 (a step keeps its own number, 10.5 is 15.5), old 4 and 5 are 4 to 10; table in
 `lanes/docs/findings/T-0375.md`. Read every assembly chapter number in this task that way.
+
+## Amendment (R-20261224-0412-reviewer, 2026-12-24)
+
+T-0378 (#493) renumbered the assembly guide again: chapters 0, 4 and 5 are new, and T-0375's chapters 4 to 18 are 6 to 20 (a step keeps its own number, 15.5 is 17.5);
+table with all three numberings in `lanes/docs/findings/T-0378.md`. Read every assembly chapter number in this task that way. Chapter 3's deck step (from T-0311) moves to T-0399; the first-power
+check stays here.
+
+## Amendment (R-20261224-0525-reviewer, 2026-12-24)
+
+T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
+are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`.

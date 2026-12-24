@@ -670,7 +670,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 </div>
 <div class="notes"><ul>
 <li><code>TRAY_OPEN</code> refuses cycles until all three trays are seated; a tray that did not latch reads open from its switch (<code>STATE_MACHINE.md</code> section 4). Seated means within 0.7 mm <span class="tag">[assumed, ADR-0015]</span>.</li>
-<li>A tray opened while a card is held over it: the head holds with the pump on and asks; no time limit in the MVP (<code>STATE_MACHINE.md</code> section 4, "Specified here but not in the model").</li>
+<li>A tray opened while a card is held over it: the head holds with the pump on and asks; no time limit in the MVP (<code>STATE_MACHINE.md</code> section 4, <code>TRAY_HELD</code>).</li>
 <li><b>Partly emptied retrieved tray</b>: height cannot say which cards were taken, so the app asks for all or none (judgment call in the finding). "All back" re-files nothing: the cards stay delivered and the tray is simply full again. "I took them all" looks at the tray again, and the prompt stays while a card is left on it. Opening the tray again closes the prompt, and closing it looks again. The prompt is the attention kind <code>retrieved_tray_not_empty</code>, choices <code>took_all</code> / <code>put_back</code>; a card held over an open tray is the kind <code>tray_open</code>, which closing the tray answers (ICD-04 section 2b).</li>
 </ul></div>
 

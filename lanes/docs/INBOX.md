@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0257 (own lane, merged after review corrected the depth to 271 mm and the parts table to the drawn bridge and mount): tags, the C7 citation, the gauge and the heat gun (**T-0292**); chapter 10's steps (proposed); P-012 to P-026 not allocated (proposed) → see `lanes/docs/findings/T-0257.md`
-- from T-0258: SETUP 6.2 says "newest release" (**T-0267**, amended) → see `lanes/vision/findings/T-0258.md`
 - from T-0256: the firmware README no longer says "either way"; T-0207's note on a re-run is closed → see `lanes/fw/findings/T-0256.md`
 - from T-0252: `release/guide/ASSEMBLY.md` line 47 and step at line 279 describe the top cap segment "with a socket at the back of its top edge": there is none. → see `lanes/cad/findings/T-0252.md`
 - from T-0261: the user manual's Retrieve page has to say that a pasted decklist brings any printing. → see `lanes/app/findings/T-0261.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0369: the manual's "ten minutes" line stays right as it is. → see `lanes/fw/findings/T-0369.md`
 - from T-0371: the guides may cite P-027 to P-033 instead of "P- not allocated"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: open tasks that name the guide's old chapters 6 to 13 mean 11 to 18: T-0301, T-0363, T-0378, T-0380, T-0385; → see `lanes/docs/findings/T-0375.md`
+- from T-0377: nothing to change: the user manual's "A tray was opened while the machine held a card over it" is now what the service does. → see `lanes/app/findings/T-0377.md`
+- from T-0378: assembly chapters 4 to 18 are now 6 to 20; → see `lanes/docs/findings/T-0378.md`

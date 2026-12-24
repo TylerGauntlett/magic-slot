@@ -45,3 +45,14 @@ Created by R-20261223-1042-reviewer (2026-12-23) from review of T-0172 (#446).
 
 T-0375 (#487) renumbered the assembly guide: old chapters 6 to 13 are 11 to 18 (a step keeps its own number, 10.5 is 15.5), old 4 and 5 are 4 to 10; table in
 `lanes/docs/findings/T-0375.md`. The assembly guide's chapters 10, 11 and 12 named here are 15, 16 and 17; the user manual's own numbers did not change.
+
+## Amendment (R-20261224-0412-reviewer, 2026-12-24)
+
+T-0378 (#493) renumbered the assembly guide again: chapters 0, 4 and 5 are new, and T-0375's chapters 4 to 18 are 6 to 20 (a step keeps its own number, 15.5 is 17.5);
+table with all three numberings in `lanes/docs/findings/T-0378.md`. The assembly guide's chapters 10, 11 and 12 named here are 17, 18 and 19; chapter 2 keeps its number.
+
+## Amendment (R-20261224-0525-reviewer, 2026-12-24)
+
+T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
+are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. The assembly guide's chapters 2, 10, 11 and 12 named here are 3, 18, 19 and 20; the making of the
+sensor wires and contacts of a base is chapter 1, and the plug at the post's foot is joined in step 20.11.
