@@ -114,9 +114,9 @@ Everything else is for you to look at when you like and override if you disagree
     **Calls you can override** (all in ADR-0030): its own page, not a mode of the replay; the app polls once a second in
     the playground and reads `/events` on the Pi; cards are stand-ins with the real names of the three decklists in the
     repository, set `PLAY`; a new machine starts empty and uncalibrated, so the first job is "Calibrate the camera", as
-    it will be on yours. **Not checked from this session:** the page's download of Pyodide from its CDN (this session
-    could not reach it; the page was run against a local copy of the same release). The `demo` workflow's browser test
-    is the first run against the CDN; if it is red on this pull request, that is where to look.
+    it will be on yours. **Checked in CI, not from the session:** the page's download of Pyodide from its CDN. The session could not reach
+    it and ran the page against a local copy of the same release; the `demo` workflow's browser test then ran a whole
+    session against the CDN on pull request #539 and passed (run 51658755705).
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
