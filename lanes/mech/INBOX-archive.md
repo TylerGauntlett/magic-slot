@@ -112,3 +112,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0208: ICD-01 lines 93 and 160 are behind the station as decided (card photographed at travel height, not lowered) → see `lanes/vision/findings/T-0208.md`
 - from T-0183: `base_layout.py` lines 70, 99, 102 are stale against the drawn bases (shelf from y 64, sensor on bosses, regulator at real size); T-0186 amended → see `lanes/cad/findings/T-0183.md`
 - from T-0189: (own lane, merged) review left a stale note at `section_check.py:972` and the old follower load (1.93 to 3.14 N) and "y 203" in ADR-0027, ADR-0016 and `RECORD.md`; T-0198 amended → see `lanes/mech/findings/T-0189.md`
+- from T-0194: check the pre-wired Omron D2HW-C211M against the D2F seats and the 0.75 N force at the cup, trays and home switches; if it fits, 16 soldered joints go (RK-31) (proposed) → see `lanes/elec/findings/T-0194.md`

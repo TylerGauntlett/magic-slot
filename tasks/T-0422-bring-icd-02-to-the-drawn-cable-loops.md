@@ -3,7 +3,7 @@ id: T-0422
 title: Bring the electrical interface and the cable lengths to the two cable loops as drawn
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0406]
