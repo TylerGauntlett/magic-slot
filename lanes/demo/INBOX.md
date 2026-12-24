@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0201: `demo/cad_positions.json` regenerated: the reach shaft's turn follows `machine.cfg`'s 32 mm → see `lanes/fw/findings/T-0201.md`
 - from T-0199: the before/after comment is now also built when `lanes/fw/home_overtravel.py` or `lanes/cad/magnet_pull.py` changes → see `lanes/sys/findings/T-0199.md`
 - from T-0204: five drawn wires still name S-035; point them at S-066, S-067, S-068 (T-0218, amended) → see `lanes/bom/findings/T-0204.md`
 - from T-0212: the install can serve guide pages from an archive `guide-pages.tar.gz` with a top-level `index.html` on a `guide-YYYYMMDD` release; nothing publishes one yet. Build and publish it, then fw sets the `GUIDE_*` pins (proposed) → see `lanes/fw/findings/T-0212.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0380: four pictures are asked for by new names: `A-1.7`, `A-1.8`, `A-6.2` (the setting) and `A-6.4` (was `A-6.2`, the lift tower segment). → see `lanes/docs/findings/T-0380.md`
 - from T-0378: pictures `A-4.1` to `A-17.12` are now `A-6.1` to `A-19.12`; → see `lanes/docs/findings/T-0378.md`
 - from T-0385: new pictures, as numbered now: `A-1.2`, `A-1.5`, `A-1.8`, `A-1.10`, `A-1.11`, `A-1.12`, `A-2.9`, `A-18.11`, `A-20.11`; every other `A-n.m` with n from 1 on is `A-(n+1).m`; → see `lanes/docs/findings/T-0385.md`
+- from T-0399: new pictures `A-4.1` to `A-4.12` → see `lanes/docs/findings/T-0399.md`
