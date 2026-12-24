@@ -322,8 +322,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1722** | Several copies of one printing, one of them a guess (T-0351) | The whole row says "one of N printings", so it never claims too much | Two rows for one printing | The query and the app's row |
 | **C-1723** | Cards in a column still being checked (T-0351) | Counted as "not connected", as the retrieval estimate does | Counted as available | One word in the query |
 | **C-1724** | A deck with every card back (T-0351) | Leaves the list, and opening it says it is no longer there | Listed with 0 cards | One query |
-| **C-1725** | Review's number when only a part is shown (T-0351) | Always the whole queue | The number shown | One line |
-| **C-1726** | An old calibration failure (T-0351) | Shown until the same sort of calibration (wall or camera) succeeds | Any success clears it | One line |
+| **C-1725, C-1726** | Review's number, and how long an old calibration failure shows (T-0351) | See [`CALLS.md`](calls/CALLS.md) | – | One line |
 | **C-1727** | A check stopped by a jam, a cover or a fault (T-0366) | Goes on by itself with the rest of the pocket; the cards already set down become a second doubted pocket | Ends, and the person asks again | A few lines |
 | **C-1728** | How often one check may start over (T-0366) | Three times, then it gives up | Until no empty pocket is left | One number |
 | **C-1729** | A doubted tray (T-0366) | Only "it is right" is offered: the person can see the cards | The machine checks the retrieved tray too | One condition, and a test with that tray |
@@ -331,8 +330,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1731** | Cards of a doubted scratch pocket (T-0366) | Go to the storage pocket each came from | Back into the scratch pocket | One function |
 | **C-1732, C-1733** | Cancelling a check, and its progress bar (T-0366) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1734** | How the shaft and the lift screw fit in one 25 mm coupler (T-0374) | Cut the lift motor's shaft to 15.5 mm by hand | A motor with its lead screw in one piece (no coupler, no cut), not priced | Another motor and nut, new places for both; before the order nothing is lost |
-| **C-1735** | Where the 2 mm for the ring come from (T-0374) | The nut's arm, 10 mm thick over the coupler | A shorter coupler, or the motor lower in the base | One figure: the arm is not drawn yet |
-| **C-1736** | How far the coupler stands off the ring (T-0374) | One Magic card, 0.3 mm, as the gauge | 0.5 mm, which leaves exactly the 2.0 mm limit | One figure |
+| **C-1735, C-1736** | Where the lift coupler stands, and its gauge: one Magic card (T-0374) | See [`CALLS.md`](calls/CALLS.md) | – | One figure |
 | **C-1737** | What carries the lift's weight (T-0374) | The lift screw stands on the shaft's end | The coupler carries it, and gives like a spring | One step in the guide |
 | **C-1738** | The flange's Phillips screws (T-0374) | Kept, with the driver held by its bare shank | Socket countersunk M2.5 × 10 with a 1.5 mm key | One line of the register |
 | **C-1740** | Another Debian or a 32-bit system (T-0213) | The install refuses before changing anything | Warn and go on (it would fail at the Python packages) | Remove one check, and pin files for the other Python |
@@ -354,6 +352,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1761 to C-1764** | How the X home switch's nuts, wires and fillets are drawn, and how the sweep takes a contact on purpose (T-0379) | See [`CALLS.md`](calls/CALLS.md) | – | Reprint the tower base (before it is printed: nothing) |
 | **C-1765 to C-1767** | A calibration file damaged by a power cut: every one kept, and only the Pi's log says so (T-0348) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1768 to C-1773** | The service's install: port 80, off until it can run the machine, five restarts at most (T-0354) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1774 to C-1780** | Bringing a list out: after a power cut ask again, a cancel tidies up first, delivered cards are not photographed (T-0360) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1781 to C-1783** | How the lift nut's arm and its washers are shown in the drawing (T-0365) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

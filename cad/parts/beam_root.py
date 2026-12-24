@@ -9,7 +9,9 @@ What hangs from the lift carriage and moves the head along the beam:
   beam_root       printed root block (P-028): two columns up into the band carry the flat from y 180 back;
                   its body below b stands from y 196 back to its seat on the lift plate (y 214.5) and hooks over the
                   plate's top; a lip goes on down the plate's face to b - 37.5, to two of the plate's own holes (M4),
-                  and two M3 go into the plate above; two bosses carry the corner idlers (T-0338, ADR-0016 C7 item 8)
+                  and two M3 go into the plate above; two bosses carry the corner idlers (T-0338, ADR-0016 C7 item 8).
+                  Toward the tower the same print goes on past the plate's edge as the lift nut's arm (T-0365, C8 "The arm")
+  root_washer_*   an M3 washer under the head of each of those two M3 (bought: cad/bought/washer_m3.py, T-0358)
   reach_idler_*   three idlers, each two F623ZZ back to back on a 3 mm pin (bought: cad/bought/f623zz.py)
   reach_pin_*     their pins: the tip's pressed through the flat, the corners' into the root block's bosses
   reach_pulley    GT2 16T on the NEMA 11's shaft (bought: cad/bought/gt2_16t.py)
@@ -28,7 +30,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Box, Cylinder, Pos, Rot
+from build123d import Align, Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, extrude
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):
@@ -37,7 +39,7 @@ for _p in (_HERE, _HERE.parent):
 import retriever_envelope as R   # noqa: E402
 
 S, B = R.S, R.B
-from bought import d2f, dowel, f623zz, gt2_16t, mgn7  # noqa: E402
+from bought import d2f, dowel, f623zz, gt2_16t, mgn7, washer_m3  # noqa: E402
 
 # --- from section_check.py part 13 (T-0055, T-0164) ---------------------------------------------------------------
 RAIL_X = S.RAIL_X                                    # -4.5 rail centre [assumed design value]
@@ -82,8 +84,9 @@ NUT_SLOT_W = S.M25_NUT_AF + 0.2                                     # 5.2: acros
 NUT_SLOT_TOP = FL_Z + S.M25_NUT_AF / math.sqrt(3) + 0.1             # the nut's upper corner, 0.1 over [assumed]
 PLATE_BOLTS = [(-S.LC_M3[0], S.LC_M3[1]), S.LC_M3]   # (+-10, b - 15.5): (x, z) 2 x M3 x 16 through the block into the plate, tapped M3
 PLATE_BOLT_L = 16.0               # mm F-004: its tip is flush with the plate's back (section_check.py "M3 x 16's tip")
+BOLT_SEAT = S.LC_M3_CB            # 5.5: the head's seat behind y 196, on the washer
 M3_HEAD_D, M3_HEAD_H = 5.5, 3.0   # mm ISO 4762 M3 socket head [assumed] standard sizes, not looked up
-BOLT_CBORE = S.PLATE_BOLT_CB      # (6.2, 5.5) mm counterbore for an M3's head, from the block's front face (y 196), so nothing stands
+BOLT_CBORE = S.PLATE_BOLT_CB      # (7.5, 6.0) mm counterbore for an M3's head on its 7 mm washer (T-0358), from the block's front face (y 196), so nothing stands
                                   # forward of y 196, where the bins' backs (y 194) pass as the lift moves (T-0202)
 LIP_BOLTS = [(-S.LC_M4[0], S.LC_M4[1]), S.LC_M4]     # (+-19.85, b - 32.75): 2 x M4 x 10 button heads through the plate's own holes, nuts behind it
 LIP_BORE = S.LC_M4_BORE           # 8.0: the heads' bore, 2.2 deep in the lip, and on forward as a groove in the body's underside so that
@@ -97,6 +100,11 @@ PIN_D = f623zz.BORE    # 3.0
 RAIL_SCREW_L = 5.0     # mm M2 into the flat from the rail's counterbores: the catalogue's M2 x 6 (mgn7.RAIL_BOLT) stands 0.62 mm
                        # above the flat, where the tube lies. Head on the counterbore's floor, 2.3 deep [verified: mgn7.CBORE_H]
 M2_HEAD_D, M2_HEAD_H = 3.8, 2.0   # mm ISO 4762 M2 socket head [assumed] standard sizes, as pick_head.py
+# The lift nut's arm, neck and root (ADR-0016 Amendment 3 C8 "The arm"; section_check.py blocks T-0357, T-0374 hold the arithmetic)
+NUT_XY = S.LM_AXIS                # (-55.65, 217.5): the lift screw's axis
+ARM_Z, NECK_Z, ROOT_Z = S.ARM_Z, S.NA_NECK_Z, S.NA_ROOT_Z           # b - 28 to - 18, b - 30 to - 18, b - 30 to - 10
+NUT_SCREWS = S.na_screws          # 4 x M3 x 10 up into the nut's flange, at 45 degrees
+NUT_HOLE_D, NUT_CB = S.NUT_HOLE, (S.NA_CB_D, S.NUT_CB)              # 10.6 through; their counterbores 6.2 x 3.5 from below
 SHAFT_TOP = MOT_FACE + 20.0   # b + 8: the NEMA 11's 20 mm shaft [verified via nema11.py]
 
 _C = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -145,6 +153,44 @@ def along_y(x, z, d, y0, y1):
     return Pos(x, y0, z) * (Rot(-90, 0, 0) * Cylinder(d / 2, y1 - y0, align=_C))
 
 
+def _plan(points, z0, z1):
+    """A prism from z0 to z1 over (x, y) points given in order."""
+    return extrude(Plane.XY.offset(z0) * Polygon(*points, align=None), z1 - z0, dir=(0, 0, 1))
+
+
+def nut_arm():
+    """What the block's print carries toward the tower: the arm round the lift nut, the neck beside the plate's edge, the root
+    in front of it and the gusset over the neck (C8 "The arm"). Before the cuts it shares with the block."""
+    (fx0, fy0), (fx1, fy1) = S.NA_FRONT
+    (bx0, by0), (bx1, by1) = S.NA_BACK
+    edge, step, seat = -S.KP_SIDE / 2, S.NA_STEP_X, PLATE_Y[0]
+    f, k = S.na_span(step)
+    arm = _plan([(S.NA_X0, fy0), (fx0, fy0), (step, f), (step, k), (bx0, by0), (S.NA_X0, by0)], *ARM_Z)
+    neck_plan = [(step, f), (fx1, fy1), (edge, fy1), (edge, seat), (S.NA_EDGE_X, seat), (S.NA_EDGE_X, by1), (bx1, by1), (step, k)]
+    neck = _plan(neck_plan, *NECK_Z)
+    root = box(edge, ROOT_X[0], fy1, seat, *ROOT_Z)
+    # 45 degrees from the neck's top at NA_GUSSET_X up to the root's top at the plate's edge, cut to the neck's own front slope
+    gusset = _plan(neck_plan, NECK_Z[1], ROOT_Z[1]) & box(S.NA_GUSSET_X, edge, fy1, seat, NECK_Z[1], ROOT_Z[1])
+    rise = extrude(Plane.XZ.offset(-fy1) * Polygon((S.NA_GUSSET_X, NECK_Z[1]), (edge, NECK_Z[1]), (edge, ROOT_Z[1]), align=None), seat - fy1, dir=(0, 1, 0))
+    return arm + neck + root + (gusset & rise)
+
+
+def nut_screw_ways():
+    """The four nut screws' heads and shanks in the arm (M3 x 10, 5.5 x 3 heads on their counterbores' floors)."""
+    out = None
+    for x, y in NUT_SCREWS:
+        seat = ARM_Z[0] + NUT_CB[1]
+        s = Pos(x, y, seat - M3_HEAD_H) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H, align=_C) + Pos(x, y, seat) * Cylinder(1.5, S.NUT_SCREW_L, align=_C)
+        out = s if out is None else out + s
+    return out
+
+
+def lift_nut():
+    """The bought nut where it sits: flange on the arm's top, barrel down in its hole."""
+    from bought import t8_nut
+    return Pos(*NUT_XY, ARM_Z[1] - t8_nut.BARREL_L + t8_nut.LENGTH / 2) * Rot(180, 0, 0) * t8_nut.build()
+
+
 def root_block():
     c0, c1 = COL_L, COL_R
     blk = box(*ROOT_X, ROOT_Y_FRONT, PLATE_Y[0], ROOT_Z0, ROOT_TOP)                     # in front of the plate
@@ -155,6 +201,7 @@ def root_block():
     blk += box(c0[0], c0[1], ROOT_Y_FRONT, PLATE_Y[0], ROOT_TOP, 0.0)                    # columns joined to the body behind 196
     blk += box(c1[0], c1[1], ROOT_Y_FRONT, c1[2], ROOT_TOP, 0.0)
     blk += z_home_cradle()
+    blk += nut_arm()
     for cx, cy in (C_OUT, C_IN):                                                         # bosses under the corner idlers
         blk += Pos(cx, cy, ROOT_TOP) * Cylinder(BOSS_R, IDL_Z0 - WASHER - ROOT_TOP, align=_C)
         blk -= Pos(cx, cy, IDL_Z0 - CORNER_PIN_L / 2) * Cylinder(PIN_D / 2, CORNER_PIN_L / 2 + 0.01, align=_C)
@@ -169,6 +216,10 @@ def root_block():
     for x, z in AXLES:                                                                   # the upper wheels' axle heads
         blk -= along_y(x, z, HEAD_POCKET[0], PLATE_Y[0] - HEAD_POCKET[1], PLATE_Y[0] + 0.01)
     blk -= along_y(*AXLES[0], KEY_WAY_D, ROOT_Y_FRONT - 0.01, PLATE_Y[0] - HEAD_POCKET[1] + 0.01)     # and the key's way to the eccentric one
+    blk -= Pos(*NUT_XY, ARM_Z[0] - 0.01) * Cylinder(NUT_HOLE_D / 2, ARM_Z[1] - ARM_Z[0] + 0.02, align=_C)     # the nut's barrel
+    for x, y in NUT_SCREWS:                                                              # and its four screws, from below
+        blk -= Pos(x, y, ARM_Z[0] - 0.01) * Cylinder(M3_CLEAR / 2, ARM_Z[1] - ARM_Z[0] + 0.02, align=_C)
+        blk -= Pos(x, y, ARM_Z[0] - 0.01) * Cylinder(NUT_CB[0] / 2, NUT_CB[1] + 0.01, align=_C)
     for y in FL_Y:                                                                       # the mount's flange screws and nuts
         blk -= Pos(ROOT_X[1] + 0.01, y, FL_Z) * (Rot(0, -90, 0) * Cylinder(S.M25_CLEAR / 2, ROOT_X[1] - FL_TIP_X + 1.0, align=_C))
         blk -= box(NUT_X[0], NUT_X[1], y - NUT_SLOT_W / 2, y + NUT_SLOT_W / 2, ROOT_Z0 - 0.01, NUT_SLOT_TOP)
@@ -181,13 +232,18 @@ def lip_head_way(x, z):
 
 
 def plate_bolt_heads():
-    """The two M3 heads on their counterbores' floors (block frame, z from b): what check() keeps out of the bins' plane.
+    """The two M3 heads on their washers (block frame, z from b): what check() keeps out of the bins' plane.
     The two M4 heads stand 14 mm further back, sunk in the lip."""
     heads = None
     for x, z in PLATE_BOLTS:
-        h = Pos(x, ROOT_Y_FRONT + BOLT_CBORE[1] - M3_HEAD_H, z) * (Rot(-90, 0, 0) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H, align=_C))
+        h = Pos(x, ROOT_Y_FRONT + BOLT_SEAT - M3_HEAD_H, z) * (Rot(-90, 0, 0) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H, align=_C))
         heads = h if heads is None else heads + h
     return heads
+
+
+def plate_washers():
+    """The two M3 washers on their counterbores' floors (T-0358), tower side first."""
+    return [Pos(x, ROOT_Y_FRONT + BOLT_CBORE[1], z) * Rot(90, 0, 0) * washer_m3.build() for x, z in PLATE_BOLTS]
 
 
 # The Z home switch's cradle (ADR-0020; placed by section_check.py part 14, T-0165; drawn by T-0182). The switch lies on its
@@ -298,6 +354,7 @@ def in_place(x, b, cup_y):
         "reach_idler_tip": idler(TIP), "reach_idler_corner_outer": idler(C_OUT), "reach_idler_corner_inner": idler(C_IN),
         "reach_pin_tip": pin(TIP, False), "reach_pin_corner_outer": pin(C_OUT, True), "reach_pin_corner_inner": pin(C_IN, True),
         "reach_pulley": pulley(), "reach_belt": belt(), "reach_carriage": carriage(cup_y),
+        **dict(zip(("root_washer_left", "root_washer_right"), plate_washers())),
     }
     return {k: Pos(x, 0, b) * v for k, v in pieces.items()}
 
@@ -309,30 +366,32 @@ RIDES_HEAD = {"reach_carriage"}
 MESH = {("reach_belt", "reach_pulley")}
 
 
-PRINT_NOTE = ("Print standing on the lip's foot (the face at b - 37.5), columns up, in PLA, with a brim: that foot is only 4.5 mm "
-              "deep. Supports from the build plate are needed under the body (48 x 14 mm, 7.5 mm up, either side of the cap-side "
-              "groove) and under the two columns' fronts with the Z home cradle (y 180 to 196, 37.5 mm up). Clear the two "
-              "grooves in the body's underside: the M4 heads go in along them. The hook over the lift plate (2.5 mm deep, 27.5 mm "
-              "up), the bores and the 2.4 mm slot tops in the cradle's ear print without them; file the hook's underside flat, it "
-              "bears on the plate's top edge.")
-SUPPORTED = 4   # the faces PRINT_NOTE names (the groove parts the body's in two): check() fails if the drawing gains or loses one
+PRINT_NOTE = ("Print on the cap side (the flat face at x 28 that the reach motor mount bolts to), the lift nut's arm pointing up, in PLA, with a "
+              "brim: 95 mm tall on 5.6 cm2. The lip then bends along its layers, and the arm needs no support. Supports are needed at three places: under "
+              "the outer column (12.5 mm up), under the inner column (24 mm up) and under the Z home cradle's ear (52 mm up); the last two stand "
+              "partly or wholly on the print, so allow that. Keep them out of the bores, the two grooves in the body's underside and the nut "
+              "slots: those print without. Keep the first layer's squash off the face on the plate, "
+              "the mount must lie flat on it.")
+SUPPORTED = 3   # the faces PRINT_NOTE names: check() fails if the drawing gains or loses one
+PRINT_TURN = (0, 90, 0)   # the block's x 28 face down, its tower side up
 
 
-def overhangs(min_width=3.0):
-    """Downward faces above the bed in print orientation, wider than a bridge (min_width) both ways: [(area, bbox)]."""
+def overhangs(reach=6.25):
+    """Flat downward faces above the bed in print orientation, longer both ways than the 6.25 mm lanes/qa/overhang_scan.py takes to
+    print bare from one side: [(area, bbox)]. That scan measures them; this only holds their number to PRINT_NOTE."""
     blk = build()
     out = []
-    for f in blk.faces():
-        if f.normal_at(f.center()).Z < -0.7 and f.center().Z > 0.01:
+    for f in blk.faces().filter_by(GeomType.PLANE):
+        if f.normal_at(f.center()).Z < -0.75 and f.center().Z > 0.01:
             bb = f.bounding_box()
-            if min(bb.size.X, bb.size.Y) > min_width:
+            if min(bb.size.X, bb.size.Y) > reach:
                 out.append((round(f.area, 1), [round(v, 1) for v in (bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, bb.min.Z)]))
     return out
 
 
 def build():
-    """The root block as it prints: standing on the lip's foot, columns up (PRINT_NOTE: supports under four faces)."""
-    blk = root_block()
+    """The root block as it prints: on its cap side, the nut arm up (PRINT_NOTE: supports under three faces)."""
+    blk = Rot(*PRINT_TURN) * root_block()
     bb = blk.bounding_box()
     return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * blk
 
@@ -346,7 +405,8 @@ def check(eps=0.01):
     for name in ("beam band", "beam root clamp", "reach drive", "z home switch"):
         bx = R.BAND_PARTS[name]
         room = R.solid(bx) if room is None else room + R.solid(bx)
-    for name in ("beam root block", "beam root block, hook", "beam root block, lip", "reach pulley", "reach motor"):
+    for name in ("beam root block", "beam root block, hook", "beam root block, lip", "beam root block, arm", "beam root block, neck",
+                 "beam root block, neck's back", "beam root block, root", "reach pulley", "reach motor"):
         room += R.solid(R.LIFT[name])
     for cup_y in fronts:
         drawn = in_place(0.0, b0, cup_y)
@@ -402,9 +462,9 @@ def check(eps=0.01):
     seat = B._common(Pos(0, 0.05, 0) * blk0, plate) / 0.05
     out["seat_on_plate_mm2"] = round(seat)
     for x, z in PLATE_BOLTS:
-        way = along_y(x, z, 3.0, ROOT_Y_FRONT + BOLT_CBORE[1] - M3_HEAD_H, PLATE_Y[0])
+        way = along_y(x, z, 3.0, ROOT_Y_FRONT + BOLT_SEAT - M3_HEAD_H, PLATE_Y[0])
         assert B._common(way, blk0) < eps, f"the M3 at x {x:g} does not pass the block"
-        assert ROOT_Y_FRONT + BOLT_CBORE[1] + PLATE_BOLT_L <= PLATE_Y[1] + 0.2, "the M3 x 16 stands out behind the plate"
+        assert ROOT_Y_FRONT + BOLT_SEAT + PLATE_BOLT_L <= PLATE_Y[1] + 0.2, "the M3 x 16 stands out behind the plate"
     for x, z in LIP_BOLTS:
         way = along_y(x, z, 4.0, LIP[2], PLATE_Y[1] + 5.0)
         assert B._common(way, blk0) < eps and B._common(way, plate) < eps, f"the M4 at x {x:g} does not pass the lip and the plate's own hole"
@@ -416,6 +476,13 @@ def check(eps=0.01):
         assert B._common(head, blk0) < eps, f"the wheel's axle head at x {x:g} meets the block"
     key = along_y(*AXLES[0], 3.0 / math.cos(math.pi / 6), ROOT_Y_FRONT - 40.0, PLATE_Y[0] - S.LOW_HEAD_K)
     assert B._common(key, blk0) < eps, "a 3 mm key does not reach the tower-side upper axle"
+    # 7c. the lift nut's arm (T-0365, C8): one solid with the block; the nut, its screws, the lift screw and a head's way up from below fit
+    assert len(blk0.solids()) == 1 and blk0.is_valid, "the root block with its arm is not one solid"
+    nut, ways = lift_nut(), nut_screw_ways()
+    assert B._common(nut, blk0) < eps, "the lift nut enters its arm"
+    assert B._common(Pos(0, 0, -0.05) * nut, blk0) > eps, "the lift nut's flange has no seat on the arm"
+    assert B._common(ways, blk0) < eps and B._common(Pos(0, 0, 0.05) * ways, blk0) > eps, "a nut screw does not fit, or has no seat"
+    assert ways.bounding_box().min.Z >= ARM_Z[0] and ways.bounding_box().max.Z <= ARM_Z[1] + S.NUT_FL_T + 1e-6, "a nut screw stands out of arm or flange"
     # 8. the shaft's top is in the pulley's bore, under its upper flange's top
     pz1 = BELT_Z[1] + gt2_16t.FLANGE_T
     assert SHAFT_TOP <= pz1 + 1e-6 and SHAFT_TOP >= BELT_Z[1], "the shaft does not carry the pulley's teeth"

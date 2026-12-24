@@ -1,6 +1,6 @@
-"""The jobs a person starts (ICD-04 sections 1, 2.1 and 2d; ICD-05 3.13; T-0352): `intake`, `calibrate`, `add_column`,
-`check_columns` and `empty_column`; and `reverify`, started by the answer to a suspect pocket (`attention.py`, T-0366), never
-by `POST /jobs`. `retrieve` is refused: it comes with its estimate.
+"""The jobs a person starts (ICD-04 sections 1, 2.1 and 2d; ICD-05 3.13; T-0352): `intake`, `retrieve` (planned by
+`retrieval.py`, T-0360), `calibrate`, `add_column`, `check_columns` and `empty_column`; and `reverify`, started by the answer to a
+suspect pocket (`attention.py`, T-0366), never by `POST /jobs`.
 
 **A job is a generator** that runs on the machine's thread (`serve.MachineThread`): it does one card, or one of the machine's
 own jobs that cannot be cut, and yields. Between two steps the thread takes what requests gave it and reads the switches, so
@@ -9,18 +9,20 @@ opening between two cards is *unasked* too (STATE_MACHINE.md section 12).
 
 **A job waits, it does not end,** when the machine needs a person: a tray out, a jam, a loose card, a cover, a fault, the
 column that "Add a column" is waiting for. It goes on when the machine is back in `IDLE`. It ends early by Stop now, by a
-cancel (after the present card or pocket, at once if it waits), or with the service (`close_left_open`).
+cancel (after the present card or pocket, at once if it waits; a retrieval first empties scratch, `TIDY`), or with the service
+(`close_left_open`).
 
 **The service starts one kind by itself**: `check_columns`, after a count that found a column to check with no job running
 (`_want_check`, T-0359). It is a job like any other: a row, an id, a cancel.
 
 **What it did is read from the logs** (`results`), which hold the job's id in every row: a card that recovery finished after a
-jam or a power cut is counted like any other. `service_job` keeps only what no log has.
+jam or a power cut is counted like any other. `service_job` keeps only what no log has (for a retrieval in `detail`).
 """
 from __future__ import annotations
 
 import asyncio
 import contextlib
+import copy
 import json
 import logging
 import threading
@@ -28,17 +30,20 @@ from typing import NamedTuple
 
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
+import retrieval
 import wall
+from decklist import COUNT_MAX, Names, Unreadable, key, read
 from pickplace import FEED_EMPTY, Machine, Stop, now
 
 log = logging.getLogger("card-catalog")
 
-KINDS = ("intake", "calibrate", "add_column", "check_columns", "empty_column")          # what `POST /jobs` starts today
+KINDS = ("intake", "retrieve", "calibrate", "add_column", "check_columns", "empty_column")          # what `POST /jobs` starts today
 READS_CARDS = ("intake", "reverify")
 AT_REST = ("IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT")      # the states nothing moves in
 STALLS = 3                 # [assumed] tries in a row that moved nothing and asked nobody, before a job gives up
 CHECK_STARTS = 3           # [assumed] times a re-verify may begin its emptying: each stop may leave one more pocket in doubt
-KEEP_FOR_RETURNS = 2       # pockets filled last (lanes/app/RECORD.md decision 3: two are kept for decks that come back)
+KEEP_FOR_RETURNS = retrieval.KEEP_FOR_RETURNS
+DECK_NAME_MAX = 100        # [assumed] characters of a deck's name
 TRAY_NAMES = ("feed", "retrieved", "reject")
 
 
@@ -67,8 +72,6 @@ def parse(body: bytes) -> dict:
     if not isinstance(asked, dict):
         raise Refused("invalid", "The request is not a JSON object.")
     kind = asked.get("kind")
-    if kind == "retrieve":
-        raise Refused("invalid", "This version of the machine's software cannot bring cards out yet.")
     if not isinstance(kind, str) or kind not in KINDS:
         raise Refused("invalid", f"There is no such kind of job. Known: {', '.join(KINDS)}.")
     out = {"kind": kind}
@@ -88,7 +91,63 @@ def parse(body: bytes) -> dict:
             number("level", 0, wall.LEVELS - 1)
     elif kind == "empty_column":
         number("column", wall.REMOVABLE_FROM, P.COLUMNS_MAX - 1)       # the starter does not come off
+    elif kind == "retrieve":
+        _parse_wanted(asked, out)
     return out
+
+
+def _parse_wanted(asked: dict, out: dict) -> None:
+    wanted, text, deck = asked.get("wanted"), asked.get("decklist"), asked.get("deck_name")
+    if (wanted is None) == (text is None):
+        raise Refused("invalid", "Give either `wanted` or `decklist`.")
+    if not isinstance(deck, str | None):
+        raise Refused("invalid", "`deck_name` must be text.")
+    out["deck_name"] = deck
+    if text is not None:
+        if not isinstance(text, str):
+            raise Refused("invalid", "`decklist` must be text.")
+        out["decklist"] = text
+        return
+    if not isinstance(wanted, list) or not wanted:
+        raise Refused("invalid", "`wanted` must be a list of cards.")
+    out["wanted"] = []
+    for one in wanted:
+        one = one if isinstance(one, dict) else {}
+        what = next((w for w in ("scryfall_id", "name") if isinstance(one.get(w), str) and one[w].strip()), None)
+        if what is None or type(one.get("count")) is not int or not 1 <= one["count"] <= COUNT_MAX:
+            raise Refused("invalid", f"Each of `wanted` needs a `scryfall_id` or a `name`, and a `count` from 1 to {COUNT_MAX}.")
+        out["wanted"].append({what: one[what].strip(), "count": one["count"]})
+
+
+def resolve(request: dict, db, station) -> dict:
+    """A `retrieve` request with its list read (ICD-04 2e) and every name as the card data writes it, each card once: what the
+    estimate and the job go by, and what `service_job.request` keeps. Another kind as it is. Raises `Refused`. Any thread."""
+    if request["kind"] != "retrieve":
+        return request
+    mine = Names(name for name, in db.execute("SELECT DISTINCT name FROM printing"))
+    names = station.names() if station is not None else None
+    known, deck = (mine if names is None else Names((), names, mine)), request["deck_name"]
+    if "decklist" in request:
+        try:
+            cards, said = read(request["decklist"], known, strict=names is not None)
+        except Unreadable as why:
+            raise Refused("invalid", str(why), lines=why.lines) from None
+        if not cards:
+            raise Refused("invalid", "There is no card in the list.")
+        wanted, deck = [{"name": name, "count": count} for name, count in cards], deck or said
+    else:
+        merged: dict[tuple, dict] = {}
+        for one in request["wanted"]:
+            if printing := one.get("scryfall_id"):
+                about = station.printing(printing) if station is not None else None
+                row = merged.setdefault(("id", printing), {"scryfall_id": printing, **({"name": about[0]} if about else {}), "count": 0})
+            else:
+                name = known.find(one["name"]) or one["name"]
+                row = merged.setdefault(("name", key(name)), {"name": name, "count": 0})
+            row["count"] += one["count"]
+        wanted = list(merged.values())
+    deck = " ".join((deck or "").split())[:DECK_NAME_MAX]
+    return {"kind": "retrieve", "wanted": wanted, **({"deck_name": deck} if deck else {})}
 
 
 # ---- may it start? (ICD-04 section 1) --------------------------------------------------------------------------------------
@@ -168,6 +227,15 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
         _, cards, _, room = m.emptying(request["column"], db)
         if room < cards:
             return Refused("wall_full", "The column's cards do not fit in the other columns.")
+    elif kind == "retrieve":                                     # what lies on that tray counts towards the list, so it must be known
+        if m.tray_item is not None or m.tray_checking is not None:
+            return Refused("needs_attention", "Say first what was taken from the retrieved tray.")
+        if db.execute("SELECT 1 FROM service_tray_look").fetchone():
+            return Refused("busy", "The machine is about to look at the retrieved tray.", job=None)
+        detail, bring = retrieval.begin(db, request["wanted"])
+        if len(detail["before"]) + bring > db.execute("SELECT capacity FROM pocket WHERE pocket_id = ?", (m.output,)).fetchone()[0]:
+            return Refused("retrieved_tray_full", "The retrieved tray cannot hold these cards with what lies on it. Empty it, or "
+                                                  "ask for fewer.")
     elif request.get("what") == "bin":
         if wall.states(db).get(request["column"]) not in ("ready", "uncalibrated"):
             return Refused("invalid", "That column is not on the wall.")
@@ -423,8 +491,88 @@ def _was_missing(db, job_id: str) -> str | None:
     return f"{n} card{'s' * (n > 1)} the catalog had in this pocket {'were' if n > 1 else 'was'} not found." if n else None
 
 
-RUN = {"intake": _intake, "calibrate": _calibrate, "add_column": _add_column, "check_columns": _check_columns,
+def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
+    """Bring the cards out, a move a step, each planned from the catalog as the last one left it (`retrieval.next_move`; T-0360).
+    A pocket that comes into doubt, a card that is lost or a column that is gone changes the plan, not the job: another copy is
+    taken, and what has none is `unavailable` at the end. `tidy`: after a cancel, only what scratch and the tray still owe."""
+    detail = json.loads(m.db.execute("SELECT detail FROM service_job WHERE job_id = ?", (job_id,)).fetchone()[0])
+    chosen, left, head, stalled, stuck = set(), None, None, _tries(), False
+    next(stalled)
+    while True:
+        at = retrieval.Standing(m.db, request["wanted"], detail, chosen)
+        pic, bring = at.pic, at.bring
+        pic.head = head
+        if tidy:                                                 # no new dig: a wanted card that stepped aside goes back to the tray
+            bring = {c for c in bring if pic.role[pic.where[c]] == "scratch"}
+        elif left is None or not bring <= chosen:                # at the start, and when the plan changed
+            left = retrieval.play(copy.deepcopy(pic), set(bring), at.extra)[1]
+        chosen |= bring
+        move = None if stuck else retrieval.next_move(pic, bring, at.extra)
+        if not tidy:
+            detail["seconds_left"] = 0 if move is None else max(0, round(left))
+            _keep_detail(m.db, job_id, detail)
+            m.checkpoint(at.done, at.done + len(bring))          # raises `Stop("cancelled")` if a person asked for it
+        if move is None:
+            return None if tidy else _brought(m, job_id, detail, at, stuck)
+        took = retrieval.seconds(pic, move)
+        try:
+            m.transfer(move.src, move.dst, move.reason, job_id)
+            stalled.send(True)
+            head, left = move.dst, (left or 0) - took
+        except Stop as stop:
+            if stop.kind == "cancelled":
+                raise
+            head = None                                          # it homed, or a hand moved it
+            if stop.kind != "tray_unsettled" and m.state == "IDLE":        # that one waits for a person (`Jobs._waits`)
+                stuck = stalled.send(False)
+        yield
+
+
+def _brought(m: Machine, job_id: str, detail: dict, at: retrieval.Standing, stuck: bool) -> End:
+    pic, short = at.pic, sorted(at.bring)
+    if short and not stuck and not pic.room(pic.output):
+        return End("failed", "retrieved_tray_full")
+    detail["unavailable"] = [c for line in at.lines for c, _ in line.cannot] + short
+    _keep_detail(m.db, job_id, detail)
+    n, unknown = len(detail["unavailable"]), sum(line.not_owned for line in at.lines)
+    said = []
+    if n:
+        said.append(f"{n} card{'s' * (n > 1)} could not be brought out.")
+    if stuck:
+        said.append("The machine could not move a card three times in a row. Look at it, then ask again for what is left.")
+    elif short:
+        said.append("The retrieved tray may not hold what the catalog says: answer the question about it, then ask again."
+                    if pic.state[pic.output] != "ok" else "There is no room to move the cards that lie on top.")
+    if unknown:
+        said.append(f"{unknown} of the list {'are' if unknown > 1 else 'is'} not in the catalog.")
+    return End("finished", "unavailable" if n else "delivered", " ".join(said) or None)
+
+
+def _keep_detail(db, job_id: str, detail: dict) -> None:
+    with db:
+        db.execute("UPDATE service_job SET detail = ? WHERE job_id = ?", (json.dumps(detail), job_id))
+
+
+def deck_of(db, job_id: str | None, card_id: int) -> int | None:
+    """The deck a card on the retrieved tray goes out to: that of the retrieval which brought it, or of a later one that wanted
+    it and found it there (T-0360). `Machine.deck_of`."""
+    row = db.execute(
+        "SELECT json_extract(detail, '$.deck_id') AS deck FROM service_job WHERE kind = 'retrieve' AND deck IS NOT NULL "
+        "AND seq >= (SELECT seq FROM service_job WHERE job_id = ?1) AND (job_id = ?1 OR EXISTS "
+        "(SELECT 1 FROM json_each(detail, '$.already') WHERE value = ?2)) ORDER BY seq DESC LIMIT 1", (job_id, card_id)).fetchone()
+    return row[0] if row else None
+
+
+def _deck(db, name: str) -> int:
+    """The deck of that name, capitals aside; made if there is none."""
+    row = db.execute("SELECT deck_id FROM deck WHERE name = ? COLLATE NOCASE ORDER BY name != ?", (name, name)).fetchone()
+    return row[0] if row else db.execute("INSERT INTO deck (name) VALUES (?)", (name,)).lastrowid
+
+
+RUN = {"intake": _intake, "retrieve": _retrieve, "calibrate": _calibrate, "add_column": _add_column, "check_columns": _check_columns,
        "empty_column": _empty_column, "reverify": _reverify}
+# What a cancelled job still does before it ends, if it does not wait for a person: a dig is not left half done (ICD-04 `cancel`).
+TIDY = {"retrieve": lambda m, job_id, request: _retrieve(m, job_id, request, tidy=True)}
 
 
 # ---- the runner ----------------------------------------------------------------------------------------------------------------
@@ -436,6 +584,8 @@ class Jobs:
         self.machine: Machine | None = None
         self.job_id: str | None = None
         self._run = None                                         # the generator
+        self._request: dict = {}
+        self._tidying = False                                    # cancelled, and `TIDY` is at it
         self._cancel: str | None = None                          # the job a person asked to end
         self._kept: tuple | None = None                          # (state, fault_cause) as the row has them
         self._progress: tuple | None = None
@@ -448,6 +598,7 @@ class Jobs:
         self.machine = machine
         close_left_open(machine.db)
         machine.checkpoint, machine.own_check = self._checkpoint, self._want_check
+        machine.deck_of = lambda job_id, card_id: deck_of(machine.db, job_id, card_id)
 
     def _want_check(self) -> bool:
         """`Machine.own_check`: a count found a column to check. Under a job the job does it, as a part of itself; else
@@ -476,12 +627,17 @@ class Jobs:
             raise why
         total = (m.emptying(request["column"])[1] if request["kind"] == "empty_column" else
                  2 * _in(m.db, request["pocket"]) if request["kind"] == "reverify" else None)
+        detail = None
+        if request["kind"] == "retrieve":
+            detail, total = retrieval.begin(m.db, request["wanted"])
         with m.db:
+            if request.get("deck_name"):
+                detail["deck_id"] = _deck(m.db, request["deck_name"])
             n = m.db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM service_job").fetchone()[0]
             job_id = f"job-{n}"
-            m.db.execute("INSERT INTO service_job (seq, job_id, kind, request, state, started_at, total) VALUES (?, ?, ?, ?, "
-                         "'running', ?, ?)", (n, job_id, request["kind"], json.dumps(request), now(), total))
-        self._kept, self._progress = ("running", None), None
+            m.db.execute("INSERT INTO service_job (seq, job_id, kind, request, state, started_at, total, detail) VALUES (?, ?, ?, ?, "
+                         "'running', ?, ?, ?)", (n, job_id, request["kind"], json.dumps(request), now(), total, detail and json.dumps(detail)))
+        self._kept, self._progress, self._request, self._tidying = ("running", None), None, request, False
         m._job_id = job_id                                       # what a count or a check between two steps is logged under
         self._run = self._whole(RUN[request["kind"]](m, job_id, request))
         with self._lock:
@@ -513,7 +669,9 @@ class Jobs:
         return self.job_id is not None and self._cancel == self.job_id
 
     def _waits(self) -> bool:
-        return self.machine.state != "IDLE" or self.machine.parked
+        """For a person. A retrieval also waits while one is asked what they took from the retrieved tray (`tray_unsettled`)."""
+        m = self.machine
+        return m.state != "IDLE" or m.parked or (self._request.get("kind") == "retrieve" and m.tray_item is not None)
 
     def ready(self) -> bool:
         """Whether `step` has something to do now."""
@@ -527,8 +685,13 @@ class Jobs:
             self._end(End("failed", "stopped"))
             return
         if self._asked_to_end():
-            self._end(End("cancelled", "cancelled"))
-            return
+            tidy = TIDY.get(self._request["kind"])
+            if self._waits() or tidy is None:
+                self._end(End("cancelled", "cancelled"))
+                return
+            if not self._tidying:
+                self._run.close()
+                self._run, self._tidying = self._whole(tidy(m, self.job_id, self._request)), True
         if self._waits():
             self._keep("waiting_for_person")
             return
@@ -536,11 +699,12 @@ class Jobs:
         try:
             next(self._run)
         except StopIteration as last:
-            self._end(last.value)
+            self._end(End("cancelled", "cancelled") if self._tidying else last.value)
         except Stop as stop:
             if stop.kind != "cancelled":
                 raise
-            self._end(End("cancelled", "cancelled"))
+            if self._request["kind"] not in TIDY or self._tidying:         # else the next step begins that
+                self._end(End("cancelled", "cancelled"))
         except asyncio.CancelledError:                           # nobody cancels a call of this thread; if one was, the state says
             log.warning("a machine command was cancelled")       # `FAULT` (`cancelled`), but the generator is spent
             self._end(End("failed", "fault"))
@@ -596,7 +760,7 @@ def close_left_open(db) -> None:
 
 # ---- reading jobs (ICD-04 2d): any thread, with its own connection ----------------------------------------------------------------
 
-FIELDS = "job_id, kind, state, started_at, ended_at, done, total, stopped_because, fault_cause, message"
+FIELDS = "job_id, kind, state, started_at, ended_at, done, total, stopped_because, fault_cause, message, detail"
 
 
 def _results(db, job_id: str, kind: str) -> list[dict]:
@@ -629,6 +793,13 @@ def _results(db, job_id: str, kind: str) -> list[dict]:
             "WHERE b.from_pocket IS NOT NULL OR l.to_pocket IS NOT NULL ORDER BY f.first", (job_id,)).fetchall()
         return [{"card_id": card, **({"scryfall_id": printing} if printing else {}), **_placed(pocket, role)}
                 for card, pocket, role, printing in rows]
+    if kind == "retrieve":                                       # delivered: put on the tray in this job, and still there or taken from it
+        rows = db.execute(
+            "SELECT f.card_id, c.scryfall_id FROM (SELECT card_id, MAX(seq) AS last, MAX(CASE WHEN to_pocket = o.pocket_id THEN seq END) AS put "
+            "  FROM move_log, (SELECT pocket_id FROM pocket WHERE role = 'output') o WHERE job_id = ? GROUP BY card_id) f "
+            "JOIN move_log l ON l.seq = f.last LEFT JOIN card_identity c ON c.card_id = f.card_id "
+            "WHERE f.put IS NOT NULL AND (f.put = f.last OR l.kind = 'checkout') ORDER BY f.put", (job_id,)).fetchall()
+        return [{"card_id": card, **({"scryfall_id": printing} if printing else {}), "outcome": "delivered"} for card, printing in rows]
     if kind in ("add_column", "check_columns"):
         rows = dict(db.execute("SELECT column_no, event FROM column_log WHERE job_id = ? AND event IN ('added', 'calibrated') "
                                "ORDER BY seq", (job_id,)).fetchall())
@@ -643,14 +814,22 @@ def _placed(pocket: int | None, role: str | None) -> dict:
 
 
 def _view(db, row, m: Machine | None = None) -> dict:
-    job_id, kind, state, started_at, ended_at, done, total, because, cause, message = row
+    job_id, kind, state, started_at, ended_at, done, total, because, cause, message, detail = row
     results = _results(db, job_id, kind)
+    detail = json.loads(detail or "{}")
     out = {"job_id": job_id, "kind": kind, "state": state, "started_at": started_at,
-           "done": len(results) if kind in ("intake", "empty_column") else _moves(db, job_id) if kind == "reverify" else done, "total": total, "results": results}
+           "done": len(results) if kind in ("intake", "empty_column", "retrieve") else _moves(db, job_id) if kind == "reverify" else done, "total": total, "results": results}
     for name, value in (("ended_at", ended_at), ("stopped_because", because), ("message", message),
                         ("fault_cause", cause if because == "fault" else None)):
         if value is not None:
             out[name] = value
+    if kind == "retrieve":
+        printing = dict(db.execute("SELECT i.card_id, i.scryfall_id FROM card_identity i JOIN json_each(?) c ON c.value = i.card_id",
+                                   (json.dumps(detail.get("already", []) + detail.get("unavailable", [])),)))
+        for name, outcome in (("already", "already_on_tray"), ("unavailable", "unavailable")):
+            results += [{"card_id": c, **({"scryfall_id": printing[c]} if printing.get(c) else {}), "outcome": outcome} for c in detail.get(name, ())]
+        if ended_at is None and "seconds_left" in detail:
+            out["seconds_left"] = detail["seconds_left"]
     if m is not None and kind == "intake" and ended_at is None:
         height = db.execute("SELECT height_mm FROM service_pocket_height WHERE pocket_id = ?", (m.input,)).fetchone()
         out["feed_estimate"] = None if height is None else max(0, round(height[0] / P.CARD_THICKNESS_MM))

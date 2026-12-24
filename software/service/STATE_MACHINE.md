@@ -578,6 +578,23 @@ last restore no longer ends in `Stop("empty")`, and a job run again after a `Sto
 planner must keep the same rule: plan the next move from the catalog after the last one, never from a list made
 before the job.
 
+**The real one is `retrieval.py`** (T-0360), used by the job `retrieve` (`jobs._retrieve`) and by its estimate; `Machine.retrieve` stays the
+reference for one card. `next_move` looks at a picture of the catalog and gives one `transfer`, the first of these that applies:
+
+1. A card this job put on the retrieved tray that the list does not want (a double) goes to storage; if a wanted card lies on it, that one
+   steps aside to scratch first.
+2. A wanted card on top of its pocket is delivered.
+3. A card in scratch goes to a storage pocket that holds no wanted card, if there is one. So a dig is finished before the next begins,
+   and what a cut job left in scratch is put away first.
+4. The pocket with the fewest cards to move is dug: its top card goes to the shortest storage pocket without a wanted card, on its own level
+   if one has room, and **stays there** (`lanes/app/RECORD.md` decision 3). With no such pocket it goes to scratch, then to the two pockets
+   kept for returned decks, then onto a wanted card.
+
+The copies are chosen once (finding T-0062's rule) and kept while each can still be had; a copy in a pocket that comes into doubt, or
+that is lost, is replaced by the next easiest. A pocket is never dug twice for one card, and a card never goes back to the pocket it just left, except
+from scratch. Three moves in a row refused with nobody asked end the job (`STALLS`): a pump that has failed would otherwise put every pocket in doubt.
+After a cancel only steps 1 to 3 are made, and of step 2 only for a card that stepped aside (`jobs.TIDY`). Tests: `test_retrieve_job.py`.
+
 **Recovery does not mark the feed tray.** The feed pile has no catalog, so a height mark on it could never be
 cleared by a re-verify (review of T-0156). When recovery finds the feed pile at a height the cycle does not explain
 (two cards came off it and fell away, say), it marks nothing there; the card that fell is `loose` and is handled as

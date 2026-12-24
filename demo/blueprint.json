@@ -42,7 +42,7 @@
     "reach_motor": "Reach (Y) motor: NEMA 11", "reach_motor_shaft": "Reach (Y) motor shaft",
     "beam": "Beam: steel flat under the band (bought)", "reach_shim": "Shim strip between rail and beam (bought)",
     "reach_rail": "Reach rail: MGN7H, hung upside down (bought)", "reach_carriage": "Reach carriage: MGN7H, carries the head (bought)",
-    "beam_root": "Beam root block: joins the beam to the lift plate", "reach_idler": "Reach belt idler: two F623ZZ (bought)",
+    "beam_root": "Beam root block: joins the beam and the lift nut to the lift plate", "root_washer": "M3 washer under a root block screw (bought)", "reach_idler": "Reach belt idler: two F623ZZ (bought)",
     "reach_pin_tip": "Tip idler pin: 3 x 10 mm dowel (bought)", "reach_pin_corner": "Corner idler pin: 3 x 16 mm dowel (bought)",
     "reach_pulley": "Reach pulley: GT2 16 teeth (bought)", "reach_belt": "Reach belt: GT2 6 mm, L-shaped loop (bought)",
     "mast_cap": "Mast cap: carries the roller in the top guide rail",
