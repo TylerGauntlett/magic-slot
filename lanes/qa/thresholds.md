@@ -164,6 +164,8 @@ speed and acceleration, which the lift rig cannot measure and the first build do
 | TH-P14 | Cards landing flat at 1.0, 1.5 and 2.0 mm offset, each direction (step 22) | 20 of 20 | same | Kept as a geometry check. 20 of 20 shows a jam rate below 14 % only; the real jam rate is counted in TH-S4 |
 | TH-P15 | Pump (and the valve, if it grips while powered) holding a card on the cup without a break: case temperatures, vacuum and current over 4 h read by hand, then once more after at least 10 h (B-002 step 35, stage 1) | case **≤ 50 °C** and rising **≤ 2 °C in the last hour** at 4 h; after 10 h the card is still held, the pump still runs, and the reading is within **5 kPa** of the 4 h reading | — (T-0161) | A `FAULT` holds a card with the pump on and no time limit until a person answers (finding T-0149, C-248); overnight is 10 h (section 2). 50 °C leaves 5 to 10 °C under PLA's softening (about 55 to 60 °C `[assumed]`), and the pump sits on printed parts in a closed base. Fail → app's 30 min `hold_timeout` alternative (finding T-0149, judgment call 1) |
 | TH-P16 | Held card's lowest point below the cup lip plane, at travel height, ten flat and ten curled cards (B-002 step 38) | **≤ 1.5 mm** every card; 1.0 mm is the budget's design figure, noted | — (T-0161) | `lanes/mech/lift_tolerance.py`: the 2.0 mm card clearance holds ±0.5 mm of lift only while a held card hangs at most 1.5 mm below the lip plane (`CARD_CURL_NEEDED_MM` 1.0 `[assumed]`). Over 1.5 → the clearance and the level pitch grow, or the lift tolerance shrinks (finding T-0094) |
+| TH-P17 | The printed belt clamp, 3 kg hung from each end for 10 min (B-002 step 48) | the belt moves **less than 0.3 mm** at either end; it still touches the post and the floor; no rib, post or wall torn, bent, white or cracked | — (T-0411) | 3 kg is 29.4 N: 1.8 times the most the belt pulls standing (16 N) and a stall's 30 N for a moment (ADR-0016 Amendment 3 C9 item 3) `[derived: §15]`. 0.3 mm is about the least the eye sees against a fine line `[assumed]`; a belt that jumped is out by 2 mm. It is not nothing: at 33 to 66 N a strand for each 2 mm tooth (C9 item 2) it is worth 5 to 10 N, so the builder still listens again the next day. 10 min is `[assumed]`: it shows teeth letting go, not months of creep. Fail → the clamp is redrawn; not a roller-feeder trigger |
+| TH-P18 | The note of 174 mm of the bought belt under 1.26 kg, against the note computed from its weight (B-002 steps 46, 47) | within **5 %** | — (T-0411) | 5 % of note is 10 % of pull. The readings are good to about 1 % each (weight, length) and the formula leaves out the belt's stiffness. The heard note is made by the wanted pull itself, so it is used whether or not this is met; a miss says a reading or the formula is wrong. Allowed notes: 0.95 to 1.09 times it, 11.2 to 14.7 N `[derived: §15]` |
 
 **Roller-feeder triggers (ADR-0002), restated.** After two rounds of post, lip and vacuum changes, over a 500-cycle
 run: (1) any miss of TH-P1; (2) more than 10 doubles; (3) more than 5 picks failing after three attempts; (4) any
@@ -345,6 +347,11 @@ A request with stages (B-002) carries a second line, `Stages:`, saying where eac
 stage 1 result cannot turn the lift, mast and cart green. A "record only" row never fails a request.
 
 ## 10. Edits this page asked of other files
+
+Made by T-0411: B-002 steps 46 (the belt weighed, the note for its weight), 47 (the note under a known pull, TH-P18) and 48 (the clamp's 3 kg,
+TH-P17); the head's own screws in its parts table; `pick_head` and `pick_head_mount` from one build, with a look at the clamp's ribs in the slicer.
+Outside this lane, because `build_bom.py --check` fails a bench page that names a row the bench subset lacks: B-002 in `used_in` of S-070,
+S-076, F-008 and F-009. Proposed, not made: the guide's belt step takes the bench's note once it is read → `docs`.
 
 Made by T-0344: B-002 step 45 and its rows follow the bridge's settled grip (ADR-0016 Amendment 3 C7 item 9: wheels at x ±20, one M5 in the
 plate's own hole, nothing drilled); step 39 (c) and TH-H8 read the lift's push at a stall.

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0188: no drawn shape changed; the frames, narrower lids and rail pieces arrive with T-0251 and T-0252 → see `lanes/cad/findings/T-0188.md`
 - from the synthesizer (R-20261211-0624-synth): review of T-0152 (proposed): the magnet check only asserts each magnet moved, not that it stays inside its cover; show the cover sensors reading "off" once cad seats them; `lanes/demo/RECORD.md:29` frame count and session length are behind T-0245 (one more `measure_wall` frame) → see `sync/runs/R-20261211-0624-synth.md`
 - from T-0224: replayed paths gain a 1 mm corner on leftward arrivals; the collision sweep labels it → see `lanes/fw/findings/T-0224.md`
 - from T-0225: `collide.json` lacks `drawn_retriever` and `bought_obstacles` (T-0222); OP-6 stays not met while `ACCEPTED` is not empty → see `lanes/qa/findings/T-0225.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
 - from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`
 - from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
+- from T-0415: `w-trays` is three pairs now, on the route of T-0400 and T-0415; → see `lanes/cad/findings/T-0415.md`

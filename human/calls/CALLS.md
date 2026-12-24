@@ -1947,3 +1947,11 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1923** | Where the column's nuts go in (T-0409) | Inside the beam's step, because the chapter is at its limit of 12 steps | A step of its own, with the lift nut's step moved to chapter 13 | Renumber chapter 13 |
 | **C-1924** | How the scale pulls the beam (T-0409) | A strip of wood clamped across the beam's front end, hooked above the bearings | The scale hooked to a clamp at the beam's corner, which would turn the beam | One sentence |
 | **C-1925** | Where the assumed tag stands (T-0409) | At the head of chapter 9, naming the belt's figures | In chapter 12, red until T-0394 | One line, once T-0394 merges |
+| **C-1926** | What pulls the belt (T-0411) | Bottles of water in a bag, weighed on the kitchen scale | A luggage scale, as the task says: one more thing to own, and hard to hold still while listening | One step's text |
+| **C-1927** | Which note wins if the two disagree (T-0411) | The heard one, because it is made by the wanted pull itself | The computed one | One sentence |
+| **C-1928** | The plate that is pulled (T-0411) | A second print of `pick_head_mount`, never built in | Test the machine's own plate, saving one small print | One line |
+| **C-1929** | How long 3 kg hangs (T-0411) | 10 minutes an end | Overnight, which would show creep but blocks the bench for two nights | One number |
+| **C-1930** | How far the belt may move (T-0411) | 0.3 mm, what the eye sees against a fine line | 0, as C9 says ("neither may move"), which nobody can read | One number |
+| **C-1931** | When (T-0411) | Stage 1, on the table, before the lift rig | Stage 2, on the rig, which does not use the belt | Moving three steps |
+| **C-1932** | How the wires are threaded (T-0415) | A 300 mm piece of the builder's own printer filament as a pull rod, along ramps drawn for it | A lid or slot over the hollow to lay the wires in by hand: easier, but one more part or a weaker shelf under the lid | Reprint one bin |
+| **C-1933** | How big the openings are (T-0415) | The webs open over the whole depth of the hollow, 8 mm high, and 10 × 8 mm at the end | 8 × 6 mm holes as asked: enough for the wires, but hard to find blind with a rod | Reprint one bin |

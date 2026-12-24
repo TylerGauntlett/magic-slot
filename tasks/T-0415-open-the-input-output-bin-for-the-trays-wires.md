@@ -3,13 +3,13 @@ id: T-0415
 title: Open the input/output bin's lintel for the tray switches' wires
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0400]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/tests/, lanes/cad/findings/T-0415.md]
-claimed_by:
+claimed_by: R-20261224-1729-worker-T-0415
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ The three tray switches' six wires can leave the input/output bin. Today the lin
 
 ## Acceptance criteria
 
-- [ ] First show on the built part whether the hollow is closed where the finding read it in the source (the left end, x 72 and x 144).
-- [ ] Holes of 8 × 6 mm or as much as the wires need, in one line, and a way to thread the wires that a builder can follow with the hollow closed on top; the finding describes it.
-- [ ] The wires enter the lift tower clear of everything that moves (nothing in front of y 18.5), and the bin still prints without support where it did before. No line of sight into the machine opens.
-- [ ] A check fails if one of the holes closes again; the blueprint shows the three pairs on that route (`w-trays` is drawn as one wire on GPIO 17 today).
-- [ ] `cad`, `demo` and `board` are green; finding written with evidence tags, Impacts (elec, docs, demo), Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] First show on the built part whether the hollow is closed where the finding read it in the source (the left end, x 72 and x 144).
+- [x] Holes of 8 × 6 mm or as much as the wires need, in one line, and a way to thread the wires that a builder can follow with the hollow closed on top; the finding describes it.
+- [x] The wires enter the lift tower clear of everything that moves (nothing in front of y 18.5), and the bin still prints without support where it did before. No line of sight into the machine opens.
+- [x] A check fails if one of the holes closes again; the blueprint shows the three pairs on that route (`w-trays` is drawn as one wire on GPIO 17 today).
+- [x] `cad`, `demo` and `board` are green; finding written with evidence tags, Impacts (elec, docs, demo), Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

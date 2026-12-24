@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0102 and T-0143: second source for the joint contacts; the converter's datasheet (T-0194's amendment)
 - from T-0134: the cable loops' feed and lead are demo's placement, concept; the track loop's points 2 to 3 must stay in `base_umbilical` or the box moves (T-0183 amended) → see `lanes/demo/findings/T-0134.md`
 - from T-0150: ICD-04's `covers.closed` reads the cover loop, which also opens for a column joint, the end cap or a broken wire (ICD-02 section 6); T-0219 words the prompt
 - from T-0160: the modelled glare costs 9 points of confident readings at harsh (31 % with, 40 % without, same poses, `[computed from assumed]`): supports ADR-0013 Amendment 1's polarisers; nothing to change → see `lanes/vision/findings/T-0160.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0408: the air tube's bend must stay in front of y 180, where the beam's two screw heads stand between its legs `[assumed]`; → see `lanes/cad/findings/T-0408.md`
 - from T-0412: ICD-02 now has the plug's way in, the wider notch and the camera cable's new lengths → see `lanes/cad/findings/T-0412.md`
 - from T-0416: ICD-02 section 8 (`W16`) and ADR-0019 say `USB_PWR`; → see `lanes/docs/findings/T-0416.md`
+- from T-0415: ICD-02 section 7, row "Tray switch wires": "Not drawn: the hollow is closed …" is no longer true. → see `lanes/cad/findings/T-0415.md`
