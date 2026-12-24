@@ -3,7 +3,7 @@ id: T-0415
 title: Open the input/output bin's lintel for the tray switches' wires
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0400]

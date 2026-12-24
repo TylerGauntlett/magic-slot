@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0171: B-006 could try the joint in this order, including the frame's snap coming off and going back on → see `lanes/demo/findings/T-0171.md`
 - from T-0274: B-001 has no row for this cable. → see `lanes/cad/findings/T-0274.md`
 - from T-0282: T-0239's B-001 Part B row says "three or more with a card": five or more. → see `lanes/vision/findings/T-0282.md`
 - from T-0283: ICD-02 section 6's lift is 15 mm (T-0288 takes it, as its Context says). → see `lanes/elec/findings/T-0283.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0395: `MISSING_ON_A_PI` is empty, so OP-10 now rests on the three install workflows. → see `lanes/app/findings/T-0395.md`
 - from T-0409: T-0411's pull test can use step 12.3's way of hanging the weight (an eye folded in the belt, held by a small clamp); → see `lanes/docs/findings/T-0409.md`
 - from T-0411: T-0239's line about B-002's supports note (turning `pick_head_mount` over) is done here, because the new print instructions sit in that paragraph → see `lanes/qa/findings/T-0411.md`
+- from T-0415: whoever prints `bin_shell_io` first should thread one pair before the switches are fitted, and say whether the filament found its way → see `lanes/cad/findings/T-0415.md`
