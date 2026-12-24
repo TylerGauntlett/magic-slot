@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0120 (own lane, review): merged; new rows need `order: O-003` and a `SPARES` entry (T-0204, T-0205 amended); the staleness sentence overpromises and S-058's read date is a stored copy (T-0204); seller consolidation is T-0214 → see `sync/runs/R-20261209-1415-synth.md`
-- from T-0061: the stand is three prints, about 476 cm³ (box black, rests mid-grey); film and a lens polariser when vision names them → see `lanes/cad/findings/T-0061.md`
 - from T-0134: drawn against bought counts; the dowel pins have no row (T-0205 amended) → see `lanes/demo/findings/T-0134.md`
 - from T-0138: OP-8 reads met only when `build_bom.py --check` passes, "Not priced yet" is empty, every row has a substitute and no read is over 30 days old → see `lanes/qa/findings/T-0138.md`
 - from T-0215: OP-8 lists 28 bought parts that map to no register row → see `lanes/qa/findings/T-0215.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0362: new row: Molex 2181130204, 3 in the MVP and 1 an added column; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: F-022 (M3 washers, 50 in the pack) is used 5 times, not 3; → see `lanes/mech/findings/T-0358.md`
 - from T-0365: F-022 is used 5 times; → see `lanes/cad/findings/T-0365.md`
+- from T-0371: the register may name P-032 in F-006's row and P-027 to P-033 elsewhere without failing the release checks. → see `lanes/sys/findings/T-0371.md`
+- from T-0375: no row for the three idler spacers; → see `lanes/docs/findings/T-0375.md`

@@ -137,6 +137,11 @@ and real recognition so the composed path is exercised too.
   is pulled, about 3 × 3 s `[assumed]`, and loses nothing. The alternative, three GPIOs (two more wires to free pins),
   is `elec`'s to choose; if it does, the port grows to `tray_seated(pocket_id)` and the service needs no other change.
   The twin follows the wire: its adapter answers the AND of its three trays (proposed task).
+
+  *[2026-12-23, T-0371: superseded. `elec` chose the alternative (ICD-02 section 3, T-0071; ADR-0016 Amendment 4 D3): one
+  switch per tray, each on its own input, GPIO 17, 27 and 22 for trays 10, 11 and 12, low = seated. So the port is
+  `tray_seated(pocket_id)`, as the twin and the service have it, and not section 2's `trays_seated()`; a tray that opens
+  loses its own stack height only.]*
 - **`Clock`.** `time.monotonic`, `time.sleep`, `datetime.now(timezone.utc)`.
 
 ### 4. Pi parity check in CI

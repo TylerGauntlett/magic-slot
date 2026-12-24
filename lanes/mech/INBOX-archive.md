@@ -101,3 +101,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0135: the T8 nut (25 mm long `[assumed]`) does not fit cad's 12 mm nut arm and, body up, reaches the upper tower segment in the well on 2,960 of 5,663 moves `[derived from assumed]`; either the arm's envelope grows and the tower gives room, or the nut hangs below the arm (then check the coupler at the bottom of travel). T-0151 (demo) places it and says what mech must change → see `lanes/demo/findings/T-0135.md`
 - from T-0146: re-run `section_check.py` part 11 with B-002 step 40's rail readings when they come → see `lanes/qa/findings/T-0146.md`
 - from T-0182: part 14's seated-switch block is rewritten; the Z home lever against the ceiling is T-0228 (after T-0151) → see `lanes/cad/findings/T-0182.md`
+- from T-0169: the wall search assumes the striker within 10 mm of a whole count (T-0180) → see `lanes/fw/findings/T-0169.md`
+- from T-0177: split a joint's error into the gap between bases and the tooth spacing across it, in ICD-01 section 6 (proposed, with sim); B-006 measures both (T-0230) → see `lanes/sim/findings/T-0177.md`

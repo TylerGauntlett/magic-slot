@@ -56,3 +56,7 @@ From T-0374 (#462; `lanes/mech/findings/T-0374.md`, Impacts: bom), while the reg
 
 - [ ] S-020 is trimmed to 175 mm, not 182 (its name and any spares note). S-026's row says its shaft is cut to 15.5 mm, so it cannot be returned afterwards.
 - [ ] A vice is a tool the build needs: name it in `TOOLS_OWNED`, or give it a row marked "if not owned".
+
+## Amendment (R-20261224-0227-reviewer, 2026-12-24)
+
+From T-0375 (#487): the steps that take a drop are now 2.12, 6.6, 6.7 and 10.3 of `release/guide/ASSEMBLY.md`. The finding's Impacts (bom) also list tools the guide now asks for.

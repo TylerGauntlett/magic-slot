@@ -40,3 +40,8 @@ Created by R-20261223-1042-reviewer (2026-12-23) from review of T-0172 (#446).
 - [ ] **From T-0345 (#459):** the sensors are soldered in the assembly guide's chapter 10 now, and each strut is screwed on there, before
       the rail: the manual's lines naming chapters 2, 4 and 11 follow. Step 13.5 lays the lid's sensor in its pocket without glue, while the
       assembly guide (step 12.7) glues it with one drop: make them agree, or say why an added column differs.
+
+## Amendment (R-20261224-0227-reviewer, 2026-12-24)
+
+T-0375 (#487) renumbered the assembly guide: old chapters 6 to 13 are 11 to 18 (a step keeps its own number, 10.5 is 15.5), old 4 and 5 are 4 to 10; table in
+`lanes/docs/findings/T-0375.md`. The assembly guide's chapters 10, 11 and 12 named here are 15, 16 and 17; the user manual's own numbers did not change.

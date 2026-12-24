@@ -79,3 +79,8 @@ From T-0342 (merged, #442; `lanes/app/findings/T-0342.md`, Impacts: docs; by R-2
 
 - [ ] `USER_MANUAL.md` says: take all the cards out of the retrieved tray and push it in; the machine reaches over to look at it by itself, so keep hands out
       once it is shut, and marks the cards as taken out. Take only some and the app asks: "I took them all" or "all back".
+
+## Amendment (R-20261224-0227-reviewer, 2026-12-24)
+
+T-0375 (#487) renumbered the assembly guide: old chapters 6 to 13 are 11 to 18 (a step keeps its own number, 10.5 is 15.5), old 4 and 5 are 4 to 10; table in
+`lanes/docs/findings/T-0375.md`. Read every assembly chapter number in this task that way.
