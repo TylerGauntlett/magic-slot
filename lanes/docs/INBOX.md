@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0299: a guide edit reaches the Pi only through a new release and a new pin. → see `lanes/fw/findings/T-0299.md`
 - from T-0305: the assembly guide sets the switch before the cart goes into the bases, two M2 × 10 from behind, nuts in the web's grooves before the motor goes on; → see `lanes/cad/findings/T-0305.md`
 - from T-0308: T-0327 can be written. → see `lanes/cad/findings/T-0308.md`
 - from T-0310: T-0172 follows ADR-0027 Amendment 3: say the prop, "hold the rail's end while you lift the frame off", "leave the lids on", and "squeeze frame and rail together" on the way back. → see `lanes/cad/findings/T-0310.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0411: once B-002 step 47 is read, the guide's belt step takes the heard note, with 0.95 to 1.09 times it as the range; → see `lanes/qa/findings/T-0411.md`
 - from T-0415: chapter 15's `OPEN` before step 15.2 and chapter 17's can become steps: "How to thread it" above. → see `lanes/cad/findings/T-0415.md`
 - from T-0418: T-0419 has its steps above; → see `lanes/cad/findings/T-0418.md`
+- from T-0417: a step in chapter 12, after the beam's edge is level with the column: fit the switch with 2 × F-008 from the front and 2 × F-009 in the grooves behind; → see `lanes/mech/findings/T-0417.md`

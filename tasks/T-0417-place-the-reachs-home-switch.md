@@ -3,7 +3,7 @@ id: T-0417
 title: Place the reach's home switch and draw its seat
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0400, T-0408]

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0191: positions resynced; `demo/components.json:52,81` and `demo/build.py:243,757` still say 6 mm and `endcap: 50` (**T-0271**) → see `lanes/cad/findings/T-0191.md`
 - from T-0230: `bin_base` could map to B-006 once it reports → see `lanes/qa/findings/T-0230.md`
 - from T-0269: bin 00's mesh changes (guide rib added, floor slot and groove gone); the camera cable is not a drawn instance until T-0274 → see `lanes/cad/findings/T-0269.md`
 - from T-0236: S-081 is excluded as a consumable; nothing drawn changes
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from R-20261224-1913-human-assist: (proposed) a power cut in the playground (`Twin.power_loss`, then `VM.boot()` again on the same twin and catalog: the service's recovery from its journal); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) a session kept across a reload (the catalog file and the twin's piles in the browser's storage); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) the machine's fault rates from `lanes/qa/thresholds.md` as a switch in the playground, once B-002 has measured them; → see `docs/decisions/ADR-0030-playground.md`
+- from T-0417: `y-home-switch` is drawn in its place, its note no longer says "No BOM row" (T-0218's list is one shorter); → see `lanes/mech/findings/T-0417.md`
