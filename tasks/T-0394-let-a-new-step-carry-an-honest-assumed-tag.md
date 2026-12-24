@@ -35,3 +35,8 @@ The release check on assumed values rewards tagging a figure where it is used, i
 - Editing the guides.
 
 Created by R-20261224-0319-reviewer (2026-12-24) from review of T-0380 (#491).
+
+## Amendment (R-20261224-0412-reviewer, 2026-12-24)
+
+T-0378 (#493) renumbered the assembly guide again: chapters 0, 4 and 5 are new, and T-0375's chapters 4 to 18 are 6 to 20 (a step keeps its own number, 15.5 is 17.5);
+table with all three numberings in `lanes/docs/findings/T-0378.md`. Chapter 11 named here is chapter 13.
