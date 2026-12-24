@@ -27,7 +27,9 @@ Every line fails closed (T-0215): an input that is missing, empty, renamed or no
 Exit code: 0 while G2 is not ticked (report only, T-0138). Once G2 is ticked, 1 if any line is `not met`: from then
 on a red line is something to fix, not a forecast. `by hand` never fails.
 """
+import contextlib
 import csv
+import io
 import json
 import re
 import subprocess
@@ -56,12 +58,32 @@ GATE = [
     ("demo collide", "demo.yml", ["collide"]),
     ("end-to-end suite (sim e2e)", "sim-e2e.yml", None),
 ]
-# Not OP-2, read by OP-10: the firmware's checks in release/MANIFEST.md.
+# Not OP-2, read by OP-10 (lanes/qa/release_checks.py): the firmware's checks in release/MANIFEST.md, and the service's
+# own install (T-0387).
 EXTRA = [
     ("fw-board", "fw-board.yml", None),
     ("fw-pi-install", "fw-pi-install.yml", None),
+    ("service install", "service-install.yml", None),
 ]
 WORKFLOWS = sorted({w for _, w, _ in GATE + EXTRA})
+
+
+def dispatch_problems(text=None, workflow_dir=None):
+    """Where order-point.yml's dispatch list and WORKFLOWS differ, and which of them cannot be dispatched (T-0387): [] when
+    neither. A workflow waited for but never dispatched costs the whole wait and then reads `did not run`."""
+    folder = Path(workflow_dir or ROOT / ".github" / "workflows")
+    text = text if text is not None else (folder / "order-point.yml").read_text()
+    m = re.search(r"^\s*for wf in (.*?); do$", text, re.M | re.S)
+    if not m:
+        return ["order-point.yml has no `for wf in …; do` list"]
+    sent = set(m.group(1).replace("\\\n", " ").split())
+    out = [f"{w} is read but not dispatched" for w in WORKFLOWS if w not in sent]
+    out += [f"{w} is dispatched but not read" for w in sorted(sent - set(WORKFLOWS))]
+    for w in WORKFLOWS:
+        p = folder / w
+        if not p.exists() or not re.search(r"^  workflow_dispatch:", p.read_text(), re.M):
+            out.append(f"{w} is missing or has no workflow_dispatch trigger")
+    return out
 
 
 def rel(p):
@@ -521,6 +543,42 @@ def self_test():
           {"id": 5, "head_sha": "s", "head_branch": "main", "created_at": "2026-12-11T01:06:00Z"}]
     assert pick_run(wr, "s", "op/s", "2026-12-11T00:56:26Z")["id"] == 3
     assert pick_run(wr, "s", "op/s", "2026-12-11T01:01:00Z") is None
+    # T-0387: what order-point.yml dispatches is what is waited for and read, the service's install among it
+    assert "service-install.yml" in WORKFLOWS and dispatch_problems() == [], dispatch_problems()
+    yml = (ROOT / ".github" / "workflows" / "order-point.yml").read_text()
+    assert dispatch_problems(yml.replace(" service-install.yml", "")) == ["service-install.yml is read but not dispatched"]
+    assert dispatch_problems(yml.replace(" service-install.yml", " service-install.yml bom.yml")) == ["bom.yml is dispatched but not read"]
+    assert dispatch_problems("jobs:\n") != []
+    with tempfile.TemporaryDirectory() as d:
+        for wf in WORKFLOWS:
+            (Path(d) / wf).write_text("on:\n  push:\n" if wf == "service-install.yml" else "on:\n  workflow_dispatch:\n")
+        assert dispatch_problems(yml, d) == ["service-install.yml is missing or has no workflow_dispatch trigger"]
+        # collect writes that run and its jobs, and OP-10 reads them; without it OP-10 says so (GitHub is faked)
+        global gh
+        real_gh = gh
+
+        def fake_gh(url, absent=()):
+            if "/jobs" in url:
+                return {"jobs": [{"name": "install on the Pi OS image", "conclusion": "success"}]}
+            if "/compare/" in url:
+                return {"status": "identical"}
+            wf = url.split("/workflows/")[1].split("/")[0]
+            return {"workflow_runs": [] if wf in absent else [
+                {"id": wf, "html_url": "u", "status": "completed", "conclusion": "success", "head_sha": "s",
+                 "head_branch": "op/s", "created_at": "2026-12-24T01:00:00Z"}]}
+        import release_checks as rc
+        try:
+            for absent in ((), ("service-install.yml",)):
+                gh = lambda url, absent=absent: fake_gh(url, absent)   # noqa: E731
+                f = Path(d) / "runs.json"
+                with contextlib.redirect_stdout(io.StringIO()):
+                    collect("s", "op/s", f, since="2026-12-24T00:00:00Z", timeout_min=0, poll_s=0)
+                got = json.loads(f.read_text())["runs"]
+                why = next(w for k, _, w in rc.order_point([], runs=got, bom_check=0) if k == "OP-10")
+                assert ("service-install.yml did not run" in why) == bool(absent), why
+                assert absent or got["service-install.yml"]["jobs"] == {"install on the Pi OS image": "success"}, got
+        finally:
+            gh = real_gh
     # OP-2: all green but not shown on main is not met; --off-main says so and is still not met
     assert op2(green, on_main=True)[0] == MET
     for om in (None, False):
