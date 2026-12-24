@@ -3,7 +3,7 @@ id: T-0370
 title: Run the guides' own tests in CI, and write when a full calibration must be run again
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
