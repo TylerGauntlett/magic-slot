@@ -142,3 +142,8 @@ From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
 From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
 
 - [ ] B-002 stage 1 also looks at what the control board prints at `POWER` and at the fan sockets, and tries the meter check of ICD-02 section 8 on the real board, adapter unplugged.
+
+From T-0406 (merged, #511; `lanes/cad/findings/T-0406.md`, Impacts: qa; by R-20261224-1219-reviewer):
+
+- [ ] B-002's lift rig also runs the mast loop: the 7 × 7 mm chain T-0423 registers, tied to P-035 and to the reach motor mount's tongue, with its cables and tube in it. Record whether it stands, what
+      it rubs on and whether the ties hold, and read the chain's outside, pitch and free length (188 to 195 mm between the end links) with calipers. The page names both prints.
