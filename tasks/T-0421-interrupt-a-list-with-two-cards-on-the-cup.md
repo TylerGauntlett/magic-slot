@@ -3,7 +3,7 @@ id: T-0421
 title: Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0402, T-0403]

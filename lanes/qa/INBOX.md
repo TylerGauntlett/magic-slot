@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0282: T-0239's B-001 Part B row says "three or more with a card": five or more. → see `lanes/vision/findings/T-0282.md`
 - from T-0283: ICD-02 section 6's lift is 15 mm (T-0288 takes it, as its Context says). → see `lanes/elec/findings/T-0283.md`
 - from T-0286: B-002 stage 2 runs the lift on a rig. → see `lanes/mech/findings/T-0286.md`
 - from T-0311: `overhang_scan.py` lost four `REDRAW` notes and its page now carries the support recipe B-006 used to hold. → see `lanes/cad/findings/T-0311.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0411: T-0239's line about B-002's supports note (turning `pick_head_mount` over) is done here, because the new print instructions sit in that paragraph → see `lanes/qa/findings/T-0411.md`
 - from T-0415: whoever prints `bin_shell_io` first should thread one pair before the switches are fitted, and say whether the filament found its way → see `lanes/cad/findings/T-0415.md`
 - from T-0418: `supports.md` is regenerated; → see `lanes/cad/findings/T-0418.md`
+- from T-0421: at 0.030 mm of touch noise a silent error by this fault is about 1 in 7,700 decisions, at 0.050 mm 1 in 70; → see `lanes/sim/findings/T-0421.md`
