@@ -302,6 +302,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1860** | The cage's two M3 (T-0392) | M3 × 10 in counterbores, because M3 × 16 hit the front bearing | Cut the M3 × 16 short by hand | One constant and a print of the cage |
 | **C-1861** | The beam's screws (T-0392) | M2.5 × 10 countersunk, already bought for the motor mount | An M3 countersunk screw, as ADR-0016 says M3: a new pack | One pack, three constants, a print of the root block and a larger hole in the beam |
 | **C-1862** | How many of the three are countersunk (T-0392) | All three, so the tube may cross any of them and there is one screw to pick | Only the one under the tube | Free until the beam is drilled |
+| **C-1863** | What a failed camera does to the card in hand (T-0396) | The machine stops and holds the card, as ICD-06 says | Outcome "none", as the task's words say: the card goes to the reject tray and the machine carries on | One `except` in `station.py`, and ICD-06's rule 2 |
+| **C-1864** | White balance (T-0396) | Fixed at the strips' 4000 K | Automatic, as `rpicam-still` has it on the bench | Two lines, and a new camera calibration |
+| **C-1865** | The camera between two pictures (T-0396) | Kept running | Started for each picture: cooler, about half a second slower a card `[assumed]` | A few lines |
+| **C-1866** | A Pi whose camera or library is missing (T-0396) | The service starts, and the first picture says why | Refuse to start | A check in `hardware.build` |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
