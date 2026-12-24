@@ -1802,3 +1802,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1778** | A misspelt line in a pasted list (T-0360) | The whole list is refused with the lines named (ICD-04 2e); in `wanted`, which the app fills from search, an unknown name is "not owned" | Bring the readable lines | A few lines |
 | **C-1779** | A card already on the retrieved tray, wanted by a later list with a deck name (T-0360) | It goes out to the later deck | It stays with the deck it was brought for | One query |
 | **C-1780** | A deck name that differs only in capitals (T-0360) | The same deck | Two decks | One word |
+| **C-1781** | How the arm stands in the collision envelopes (T-0365) | Four boxes that follow its slopes | One box round all of it, which would close the spanner's way to the eccentric spacer | A few lines in `retriever_envelope.py` |
+| **C-1782** | What of the root block's M3 screws is shown (T-0365) | The two washers, since the task asks for them; the screws stay undrawn like every small screw | Draw the screws as well | One small model and two rows |
+| **C-1783** | How the nut's four holes face (T-0365) | The bought nut is drawn with its holes at 45 degrees, as it is turned to meet the arm | A turn in the blueprint's placement | None: a round nut can be turned |
