@@ -21,8 +21,8 @@ Figures live in the files named here; read the file, do not copy from this page.
 - **Mechanics:** ADR-0016 + Amendments 1 to 4. **Amendment 3 C7 replaces C6 (T-0246): the reach motor mount is one
   print with a flange on the root block's side; the bridge is one print gripping the bought cart plate through two
   drilled holes, web to z +8, shelf for the lift motor; `section_check.py` has 329 rows. The finding's assembly
-  order is wrong (T-0286).** **C7 is drawn (T-0248): `cad/parts/cart_bridge.py` (P-029, 123.3 × 62 × 72 mm) and
-  `reach_motor_mount.py` (P-030); the mast is held by 2 × M5 into T-nuts in its front slot, not the end-bore M5; the
+  order is wrong (T-0286).** **C7 is drawn (T-0248): `cad/parts/cart_bridge.py` (P-030, 123.3 × 62 × 72 mm) and
+  `reach_motor_mount.py` (P-029); the mast is held by 2 × M5 into T-nuts in its front slot, not the end-bore M5; the
   rib is notched; `BACKSTOP` is 0.3 in `mast_cap.py` and 0.2 in `section_check.py`; the cart plate is 3 mm
   `[verified]` in `demo/components.json` and drawn 6 mm `[assumed]` (all T-0286, amended); screws T-0285.** The growing wall: ADR-0027 + Amendment 1, ICD-01 sections 2, 3, 6; track
   drive `cad/parts/track_motor_mount.py` (T-0190); base joint T-0187; bases' contents T-0183
