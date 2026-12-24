@@ -134,7 +134,7 @@ every `NEXT:` line says (a reviewer or synthesizer line, and a worker line, may 
   A finishing **synthesizer** fires once per lane listed. Pass the lane as the firing's text: `Take a task from lane: a`.
 - `NEXT: fire reviewer` → fire `magic-slot reviewer` (pull requests wait in review and the shared lock is free).
 - `NEXT: fire synthesizer` → fire `magic-slot synthesizer` (enough review notes wait in `sync/reviews/`, or
-  nothing else can start).
+  nothing else can start). From `synth_first_at_reviews` notes on it is named instead of the reviewer, whatever waits.
 - `NEXT: nothing` → stop.
 
 Run `capacity` on a fresh `main` (`git pull`): it counts the review notes in the checkout.
@@ -195,7 +195,8 @@ Never stop to ask. Work down this list and use the first rung that gets the task
 The reviewer did not produce the work, so it reviews with fresh eyes. It reads; it does not rebuild. Each pull
 request it merges carries its own bookkeeping, so a run that dies loses at most the pull request in hand.
 
-0. **Lock**: `python3 meta/lock.py check reviewer` (the reviewer and synthesizer share one lock); held → stop. If it
+0. **Lock**: `python3 meta/lock.py check reviewer` (the reviewer and synthesizer share one lock); held → stop.
+   `left to the synthesizer` (`synth_first_at_reviews` notes wait) → take no lock, chain as `capacity` says, stop. If it
    says `adopt #N` for a reviewer run, follow "Resuming"; for a synthesizer run, close it with one line and take the
    lock fresh. Create branch `review/<run-id>`, push the run log (Resume block listing the pull requests you will
    take: the oldest `review` ones by task id, at most `park_after_merges`), open a draft PR titled
@@ -210,7 +211,8 @@ request it merges carries its own bookkeeping, so a run that dies loses at most 
       can only be judged by a check CI does not run, merge on what CI shows and propose that check as a task.
    c. **Pass**, or **partly met** because something could not be reached or measured and the ladder was honestly
       worked: on the pull request's branch run `python3 meta/bookkeep.py merged T-nnnn` (status `done`, routes the
-      finding's impacts, numbers its calls into `human/calls/CALLS.md` and `human/REVIEW.md` section 5), write the
+      finding's impacts, numbers its calls into `human/calls/CALLS.md` and `human/REVIEW.md` section 5; near that page's
+      size limit, shorten a finding's rows with `bookkeep.py fold T-nnnn "<about>"`, never by hand), write the
       review note `sync/reviews/T-nnnn.md` from `meta/templates/review-note.md` (under 4 KB), add any follow-up
       task files (next free id; `model` by ADR-0024), push, wait for green, squash-merge. A small fix you can make in
       a few lines (a wrong sentence, a stale table row) you make on the branch; anything larger fails it.

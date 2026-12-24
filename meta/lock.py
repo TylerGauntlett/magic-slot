@@ -18,6 +18,8 @@ A pull request's task is the first T-nnnn in its title; its lane comes from that
                                  it counts the review notes in sync/reviews/ from the checkout
   lock.py check synthesizer      exit 0 if free, 1 if held; a STALE lock counts as free, and names the
                                  pull request the new run must close before it opens its own
+  lock.py check reviewer         the same lock; also exit 1 when `synth_first_at_reviews` review notes wait
+                                 (meta/limits.json): the reviewer leaves the lock to the synthesizer (T-0401)
   lock.py mine <pr> synthesizer  exit 0 if that PR holds the synthesizer lock
   lock.py check worker           summary of worker locks (exit 1 if at the cap)
   lock.py busy                   task ids named in any open pull request, comma-separated
@@ -131,6 +133,12 @@ def role_label_of(pr):
 def pending_reviews():
     """Review notes the reviewer wrote and the synthesizer has not folded in yet (ADR-0029)."""
     return len(list((board.ROOT / "sync" / "reviews").glob("T-*.md")))
+
+
+def synth_goes_first(notes):
+    """So many review notes wait that the synthesizer runs next, whatever waits for review (T-0401). With three
+    workers a pull request nearly always waits, so 'reviews first' alone let 30 notes pile up on 2026-12-24."""
+    return notes >= LIMITS["synth_first_at_reviews"]
 
 
 def open_prs():
@@ -295,7 +303,11 @@ def main():
             return 0
         nexts = []
         # Review first: each reviewer run merges at most `park_after_merges` pull requests and chains the next.
-        if review and not live:
+        # But past `synth_first_at_reviews` notes the synthesizer goes first, or it would never get a turn.
+        if synth_goes_first(notes):
+            if not live:
+                nexts.append("NEXT: fire synthesizer")
+        elif review and not live:
             nexts.append("NEXT: fire reviewer")
         elif not review and notes and not live and (
                 notes >= LIMITS.get("synth_after_reviews", 4) or (not cands and not workers)):
@@ -319,6 +331,11 @@ def main():
         live = [p for p in held if not is_stale(p, "synthesizer")]
         if live:
             print("held by " + describe(live[0], "synthesizer"))
+            return 1
+        notes = pending_reviews()
+        if args[1] == "reviewer" and synth_goes_first(notes):
+            print(f"left to the synthesizer: {notes} review notes wait (limit {LIMITS['synth_first_at_reviews']}); take no "
+                  "lock, run `lock.py capacity`, fire what it names and stop")
             return 1
         dead = sorted([p for p in held] + [p for p in prs if ORPHAN in labels(p) and role_label_of(p) == "synthesizer"],
                       key=lambda p: p["number"])

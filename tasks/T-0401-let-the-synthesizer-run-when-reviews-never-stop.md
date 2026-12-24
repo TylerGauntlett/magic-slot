@@ -3,13 +3,13 @@ id: T-0401
 title: Let the synthesizer run when pull requests never stop waiting for review, and count every pointer row when the calls are rolled
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [meta/lock.py, meta/test_lock.py, meta/bookkeep.py, meta/PROTOCOL.md, meta/limits.json, lanes/sys/findings/T-0401.md]
-claimed_by:
+claimed_by: R-20261224-0524-worker-T-0401
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] Past a number of waiting notes (in `limits.json`), `capacity` names the synthesizer and not the reviewer, whatever waits for review. Below it, reviews still come first.
-- [ ] A reviewer that finds the notes past that number leaves the lock to the synthesizer, so two firings do not race for it; PROTOCOL says so in one or two lines.
-- [ ] `roll` counts both forms of pointer row, and folding calls into one is a `bookkeep.py` command instead of a hand edit.
-- [ ] Tests in `meta/test_lock.py` (and one for `roll`) fail on today's code; `board` passes.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Past a number of waiting notes (in `limits.json`), `capacity` names the synthesizer and not the reviewer, whatever waits for review. Below it, reviews still come first.
+- [x] A reviewer that finds the notes past that number leaves the lock to the synthesizer, so two firings do not race for it; PROTOCOL says so in one or two lines.
+- [x] `roll` counts both forms of pointer row, and folding calls into one is a `bookkeep.py` command instead of a hand edit.
+- [x] Tests in `meta/test_lock.py` (and one for `roll`) fail on today's code; `board` passes.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
