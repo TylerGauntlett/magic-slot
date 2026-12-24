@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0212: the install can serve guide pages from an archive `guide-pages.tar.gz` with a top-level `index.html` on a `guide-YYYYMMDD` release; nothing publishes one yet. Build and publish it, then fw sets the `GUIDE_*` pins (proposed) → see `lanes/fw/findings/T-0212.md`
 - from T-0206: the guide's render list changed (A-1.1, A-1.2 new; A-1.4 gone; A-6.1's reason) (T-0218, amended) → see `lanes/docs/findings/T-0206.md`
 - from T-0228: draw the Z home lever pressed at travel height (in T-0254) → see `lanes/mech/findings/T-0228.md`
 - from T-0188: no drawn shape changed; the frames, narrower lids and rail pieces arrive with T-0251 and T-0252 → see `lanes/cad/findings/T-0188.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0399: new pictures `A-4.1` to `A-4.12` → see `lanes/docs/findings/T-0399.md`
 - from T-0400: `w-trays` is drawn as one wire on GPIO 17 at y 100; → see `lanes/elec/findings/T-0400.md`
 - from T-0406: the page rolls any part that carries `loop`; → see `lanes/cad/findings/T-0406.md`
+- from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`

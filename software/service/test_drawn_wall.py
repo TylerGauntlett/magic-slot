@@ -106,14 +106,18 @@ def test_the_drawn_wall_is_the_twin_s(columns):
     assert (drawn.layout.roles, drawn.layout.station, drawn.layout.trays) == (twins.roles, twins.station, twins.trays)
 
 
-def test_left_out_the_width_is_the_mvp_s_and_no_other_wall_can_be_built():
-    assert hardware.drawn_wall() == hardware.drawn_wall(P.MVP_WALL.columns)
-    for columns in (0, 1, 5):
-        with pytest.raises(ValueError):
+def test_no_width_is_assumed_and_no_other_wall_can_be_built():
+    with pytest.raises(TypeError):
+        hardware.drawn_wall()
+    for columns in (None, 0):
+        with pytest.raises(ValueError, match="has not been counted"):
+            hardware.drawn_wall(columns)
+    for columns in (1, 5):
+        with pytest.raises(ValueError, match="2 to 4 columns"):
             hardware.drawn_wall(columns)
     for pocket in (0, 37):
         with pytest.raises(ValueError):
-            hardware.drawn_wall().wall.position(pocket)
+            hardware.drawn_wall(3).wall.position(pocket)
 
 
 def test_the_service_s_own_column_arithmetic_is_the_table_s():
