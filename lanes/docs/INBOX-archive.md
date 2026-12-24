@@ -114,3 +114,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0192: T-0172 can start. → see `lanes/cad/findings/T-0192.md`
 - from T-0254: the assembly guide sets each tray switch with a 0.15 mm feeler (not 0.25) and fits the M2 × 8 nose. → see `lanes/cad/findings/T-0254.md`
 - from T-0171: T-0172 (the guide's "add a column") should follow `demo/grow.json`, not ADR-0027's steps 2 and 4: cap off in one piece, last frame off, two bins and clips, frame back on, new frame with its rail piece left end first → see `lanes/demo/findings/T-0171.md`
+- from T-0274: the guide needs the two folds: the first begins 3 mm out of the camera's socket, turning the cable toward the front; → see `lanes/cad/findings/T-0274.md`

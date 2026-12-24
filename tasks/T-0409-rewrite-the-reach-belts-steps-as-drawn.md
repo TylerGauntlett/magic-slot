@@ -43,3 +43,12 @@ From T-0392 (merged, #502; `lanes/cad/findings/T-0392.md`):
 - [ ] The cage's screws are as drawn: 2 × M3 × 10 (F-003) and 1 × M2 × 10 (F-008), from below into the sunk holes; the M2 nut (F-009) goes in the small pocket at the left with the two
       M3 nuts. The `OPEN` about the third screw goes, and the chapters' parts and tool lists follow (steps 12.1 and 12.9 when T-0392 was written).
 - The beam's holes and screws (steps 10.6 and 12.5) are as T-0408 leaves them, not as T-0392's finding lists them.
+
+## Amendment (R-20261224-1342-reviewer, 2026-12-24)
+
+From T-0408 (merged, #520; `lanes/cad/findings/T-0408.md`, Impacts: docs):
+
+- [ ] The beam has two round 4.5 mm holes and no countersink; it is held by 2 × M3 × 10 (F-003) on F-022 washers from above into F-005 nuts in the left column. There is no third screw. The step
+      says when the nuts go into their slots (one opens at the column's front, one at its back, toward the lift plate).
+- [ ] Before the two screws are tight, the beam's long edge is set level with the left column's outer face: the holes do not set it square (ADR-0016 Amendment 3 C9 item 2, "Square").
+- [ ] The belt is pressed into the clamp from above, teeth to the right. Tool lists: a 2.5 mm hex key and a 4.5 mm bit for the beam; no Torx driver and no countersink there.

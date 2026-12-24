@@ -337,6 +337,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1895** | When it is taken back (T-0402) | Only when a person asks for the next retrieval: nothing moves by itself after a power cut (as decided in T-0360) | At the next start, or before any job | A job of the service's own, as the column check has |
 | **C-1896** | An extra card under cards that belong there (T-0402) | Those step aside to scratch and come back, however many, if scratch has room for them; else the card stays and the job says so | Leave it as soon as more than a few lie on it, to save time | One number in `retrieval.next_move` |
 | **C-1897** | An extra card the new list wants (T-0402) | It stays and counts as already on the tray | Take it back and bring another copy | None worth making |
+| **C-1898** | How the beam is held (T-0408) | Two M3 × 10 on washers into nuts, both on the left column | Three screws, the third from below into a thread in the beam: one more tapped hole, and hard to reach | A print of the root block and a hole in the beam |
+| **C-1899** | The beam's holes (T-0408) | Round, 4.5 mm, one drill | Slots 3.4 × 4.5 filed by hand: they guide the beam a little better but do not set it square either | A new beam from the bar's rest and two holes |
+| **C-1900** | Room under the tip idler (T-0408) | 0.4 mm, two print layers | 0.6 mm, which leaves 0.6 mm of plate under the nut | One constant and a print of the plate |
+| **C-1901** | The belt in the 3D page (T-0408) | A closed ribbon, as before | Cut at the clamp, which would be wrong as soon as the head moves | One function |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
