@@ -1745,6 +1745,8 @@ class Machine:
                 self.tray_opened(pocket)
             elif seated and pocket in self.trays_open:
                 self.tray_closed(pocket)
+        if self.state == "IDLE" and self.trays_open:             # it came out in a prompt or a fault, and is still out (T-0377)
+            self._go("TRAY_OPEN", "tray_open")
 
     # ---- one card cycle ----------------------------------------------------------------------------
 
@@ -1763,8 +1765,6 @@ class Machine:
                    force, snap=None) -> dict:
         if self.state in ("IDLE", "TRAY_OPEN"):
             self._trays_now()
-        if self.trays_open and self.state == "IDLE":
-            self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
             raise Stop({"TRAY_OPEN": "tray_open", "TRAY_HELD": "tray_held", "COVER": "cover_open"}.get(self.state, "busy"))
         try:
