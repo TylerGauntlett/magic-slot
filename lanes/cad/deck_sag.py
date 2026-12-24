@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How far the starter bases' deck plates bend toward the cable loop, 1 mm below them (T-0311).
 
-A thin-plate finite element model (rectangular 12-degree-of-freedom Kirchhoff elements, 2 mm deck) with its ribs as beams on it (each rib acting with 20 mm of plate; lever cells and standoffs left out): the plate
+A thin-plate finite element model (rectangular 12-degree-of-freedom Kirchhoff elements, 2 mm deck) with its ribs as beams on it (each rib acting with 20 mm of plate; lever cells and standoffs left out; the straps' grooves are thinner elements): the plate
 is held at its three screws and lies on the deck wall's rear edge (y 85), which can push up but not pull down. The same plate
 without ribs, clamped along that edge, is the deck as it was printed with its base before T-0311. Sizes come from cad/parts/bin_shell.py.
 
@@ -81,14 +81,19 @@ class Plate:
                 cx, cy = x0 + (i + 0.5) * STEP, self.y0 + (j + 0.5) * STEP
                 if any(a < cx < b and c < cy < d for a, b, c, d in rects):
                     cells.append((i, j))
-        k = element(STEP, STEP, B.DECK_T)
+        k, thin = element(STEP, STEP, B.DECK_T), element(STEP, STEP, B.DECK_T - B.STRAP_GROOVE[1])
+        grooves = []                                                 # the straps' grooves in the board deck's underside (T-0412)
+        for (sx0, sx1), sy in B.STRAPS if which == "board" and ribs else ():
+            y1 = sum(sy) / 2 + B.STRAP_SLOT[1] / 2
+            grooves.append((sx0 - B.STRAP_SLOT[2], sx1 + B.STRAP_SLOT[2], y1 - B.STRAP_GROOVE[0], y1))
         rows, cols, vals = [], [], []
         for i, j in cells:
             n = [self.node(i, j), self.node(i + 1, j), self.node(i + 1, j + 1), self.node(i, j + 1)]
             dof = [3 * v + o for v in n for o in range(3)]
             rows += np.repeat(dof, 12).tolist()
             cols += dof * 12
-            vals += k.ravel().tolist()
+            cx, cy = x0 + (i + 0.5) * STEP, self.y0 + (j + 0.5) * STEP
+            vals += (thin if any(a < cx < b and c < cy < d for a, b, c, d in grooves) else k).ravel().tolist()
         ei, gj = rib_section()
         ell = STEP
         beam = ei / ell ** 3 * np.array([[12, 6 * ell, -12, 6 * ell], [6 * ell, 4 * ell ** 2, -6 * ell, 2 * ell ** 2],

@@ -1528,10 +1528,11 @@ PI_SHELF = (15.0, 110.0, 64.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0
 PI_HOLES = [(21.0, 73.5), (79.0, 73.5), (21.0, 122.5), (79.0, 122.5)]   # bin x, y: the Pi 4's 58 x 49 holes 3.5 mm in from
                               # its SD-card end and its long edges, body x 17.5 to 102.5, y 70 to 126, rotation 0 (T-0089)
                               # [verified: the Pi's own pattern, finding T-0159]
-PI_STANDOFF = (6.0, 2.0, 2.2)  # mm boss diameter, height, pilot for an M2.5 thread-forming screw [assumed]
+PI_STANDOFF = (6.0, 3.0, 2.2)  # mm boss diameter, height, pilot for an M2.5 x 6 screw [assumed]; 3 high since T-0412: with 2 the
+                              # tips came out 0.5 mm under the deck, half of its air over the chain
 SENSOR_C = (162.5, 107.5)     # bin x, y: the vacuum sensor's centre on base 1's deck [derived: T-0089]
 SENSOR_HOLES = 20.32          # mm a 1 x 1 in Qwiic board's corner holes, 0.1 in from each edge: two on a diagonal [assumed]
-SENSOR_BOSS = (5.0, 2.0, 2.2) # mm diameter, height, M2.5 pilot [assumed]
+SENSOR_BOSS = (5.0, 3.0, 2.2) # mm diameter, height, M2.5 pilot [assumed]; 3 high for the same reason (T-0412)
 REG_BODY = (50.0, 140.0, 7.0, 61.5)   # bin x0, x1, y0, y1: the 5 V regulator (Mean Well DDR-15G-5, 90 x 54.5 x 17.5 mm
                               # [verified via ADR-0019: DigiKey, 2026-12-06]) laid flat, terminals at its x ends (ADR-0019, S-057)
 REG_FEET = 2.0                # mm two rails it lies on: air under it (RK-11, T-0089's 2 mm)
@@ -1547,17 +1548,29 @@ BOARD_UNDER = 7.0             # mm the board's underside above the PLA floor (RK
 TRAY_RECT = (302.0, 410.0, 8.0, 82.0)          # bin x0, x1, y0, y1 of the PETG board tray's plate [assumed design value]
 TRAY_T = 2.0                  # mm plate
 TRAY_STANDOFF = (7.0, 2.6)    # mm standoff diameter; pilot for an M3 thread-forming screw (as T-0144's frame) [assumed]
-TRAY_SCREWS = [(306.5, 70.0), (406.5, 70.0)]   # bin x, y: two M3 x 6 thread-forming screws hold the tray to the floor [assumed]
+TRAY_SCREWS = [(294.5, 60.0), (413.2, 12.6)]   # bin x, y: two M3 x 8 (F-006) through an ear beside each end of the board, on a diagonal
+                              # (T-0412; T-0183 had them under the board, where no driver reaches). The right one stands at the board's
+                              # corner hole, where no connector can be; the left one in front of the deck's post, clear of the pump
+TRAY_BOSS = (7.6, 5.7)        # mm the ear's round boss: diameter, height over the floor. 5.7 of boss and 2.5 of pilot take the 8 mm
+                              # screw with 0.2 to spare; its thread holds in the floor's 2.3 mm [assumed design value]
 TRAY_SCREW = (3.4, 2.6, 2.5)  # mm clearance in the tray, pilot in the floor, pilot depth (0.5 mm of floor left) [assumed]
 PUMP_FEET = [(250.0, 13.5), (275.0, 13.5), (250.0, 69.5), (275.0, 69.5)]   # bin x, y: rubber feet under the pump's corners;
                               # the pump body x 245 to 280, y 6.5 to 76.5 [assumed, B-002 measures]
 FOOT_SEAT = (10.4, 14.0, 1.5) # mm collar inside and outside diameter, height: a 10 mm rubber foot stands in it [assumed]
 STRAPS = [((295.0, 335.0), (94.0, 116.0)), ((354.0, 391.0), (92.5, 117.5))]   # valve, tee bodies on base 2's deck [derived: T-0089]
 STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
+STRAP_GROOVE = (4.0, 1.2)     # mm width (y), depth: from slot to slot in the deck's underside, at the slots' rear end, so the tie (2.4 mm
+                              # wide, S-076; about 1.1 thick [assumed]) lies inside the plate and the chain keeps its 1 mm (T-0412)
 JACK = (30.0, 25.0, 10.0)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
                               # S-033 adapter's socket end, gripped by the wall; the body behind is 38 x 14 x 12, T-0089]
 JACK_BODY = (3.0, 41.0, 23.0, 37.0, 19.0, 31.0)   # tower frame x0, x1, y0, y1, z0, z1: bin (-117, -79, 23, 37, -51, -39) [derived: T-0089]
-GROMMET = (52.0, 25.0, 8.0, 6.0)   # tower base: y, z, width, height of the Pi cord's slot [assumed] T-0089
+GROMMET = (52.0, 25.0, 15.0, 9.0)   # tower base: y, z, width, height of the slot the Pi cord's USB-C plug goes in by: 1.3 mm a side
+                              # round a plug taken as 12.4 x 6.5 [assumed: no page read gives it, T-0412]. The bung closes it round the cord
+CORD_D = 4.0                  # mm the Pi cord's jacket [assumed]: half its hole is in the slot's lower edge, half in the bung's
+BUNG_FLANGE = (2.0, 1.5)      # mm the bung's flange past the slot, its thickness: it lies in a recess of the outer wall, 0.1 under flush
+BUNG_FIT = 0.2                # mm a side, in the slot and in the recess [assumed]
+BUNG_BARB = 0.35              # mm its two arms' barbs stand out behind the wall: 0.15 past the slot's edge [assumed design value]
+BUNG_ARM = (1.0, 0.8)         # mm an arm's thickness and the slit beside it: 1.7 % strain going in [derived]
 KNOCKOUT = (72.0, 25.0, 16.0, 0.6)  # tower base: y, z, diameter, skin left at the outer face (ADR-0019 decision 5); place [assumed]
 FUSE = (55.0, 95.0, 14.0, 30.0, 10.0, 2.0)   # tower frame x0, x1, y0, y1 between the cheeks, cheek height, cheek wall:
                               # Del City 78325 inline holder lying in a cradle [assumed size 40 x 16 x 12; ADR-0019 decision 1]
@@ -1574,6 +1587,8 @@ CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat 
                               # bin00 from y 133.45 (`_camera_cable.check`)
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
+PLUG_NOTCH = (29.0, 45.0, 10.0)  # mm the same notch where the Pi cord's plug passes too, between the tower base and base 1 (T-0412): 16 x 10,
+                              # so a 12.4 x 6.5 plug goes over the 24 V pair lying in it [assumed]
 
 
 def _loop_notch(xa, xb):
@@ -1595,8 +1610,8 @@ def _deck_seat(which):
     deep = SHELL + PIN_BOSS_T + 0.01                                       # through the rear pin's boss too: its corner is cut at 45
     for xa, xb in ((-0.5, deep), (W - deep, W + 0.5)):
         cut.append(_loop_notch(xa, xb))
-    for xa, xb in ((-0.5, SHELL + 0.01), (W - SHELL - 0.01, W + 0.5)):
-        cut.append(box(xa, xb, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2]))
+    for xa, xb, n in ((-0.5, SHELL + 0.01, PLUG_NOTCH if which == "pi" else WIRE_NOTCH), (W - SHELL - 0.01, W + 0.5, WIRE_NOTCH)):
+        cut.append(box(xa, xb, n[0], n[1], SHELL, SHELL + n[2]))
     return add, cut
 
 
@@ -1632,6 +1647,7 @@ def build_deck(which):
             yc = (by0 + by1) / 2
             for x in (bx0 - gap - sw, bx1 + gap):
                 cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, under - 0.01, DECK_TOP + 0.01))
+            cut.append(box(bx0 - gap - sw - W, bx1 + gap + sw - W, yc + sl / 2 - STRAP_GROOVE[0], yc + sl / 2, under - 0.01, under + STRAP_GROOVE[1]))
     d = box(x0, x1, DECK_WALL_Y[0], TROUGH_Y0, under, DECK_TOP)
     for a in add:
         d += a
@@ -1691,7 +1707,10 @@ def base_fit(which):
         for ya, yb in ((y0 - 2.0, y0), (y1, y1 + 2.0)):
             add.append(box(x0 + 5.0, x1, ya, yb, SHELL, (z0 + z1) / 2))
         gy, gz, gw, gh = GROMMET
-        cut.append(box(-0.5, SHELL + 0.5, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2))
+        lip, thick = BUNG_FLANGE[0] + BUNG_FIT, BUNG_FLANGE[1] + 0.1
+        cut += [box(-0.5, SHELL + 0.5, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2),       # for the plug
+                _cyl_x(gy, gz - gh / 2, -0.5, SHELL + 0.5, CORD_D / 2),                             # the cord's half of its hole
+                box(-0.5, thick, gy - gw / 2 - lip, gy + gw / 2 + lip, gz - gh / 2 - lip, gz + gh / 2 + lip)]   # the bung's flange
         ky, kz, kd, skin = KNOCKOUT
         cut.append(_cyl_x(ky, kz, skin, SHELL + 0.5, kd / 2))
         fx0, fx1, fy0, fy1, fh, fw = FUSE
@@ -1701,7 +1720,7 @@ def base_fit(which):
         cut.append(box(c0, c1, -0.01, ys + 1.5, SHELL - deep, SHELL + 0.01))     # along the outer wall, under the rail's stop
         cut.append(box(c0, TOWER + XHOME_SWITCH_X + 1.5, ys - 1.5, ys + 1.5, SHELL - deep, SHELL + 0.01))   # across to the switch
         cut += [_loop_notch(TOWER - SHELL - PIN_BOSS_T - 0.01, TOWER + 0.5),                 # the loop's notch, right face
-                box(TOWER - SHELL - 0.01, TOWER + 0.5, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2])]
+                box(TOWER - SHELL - 0.01, TOWER + 0.5, PLUG_NOTCH[0], PLUG_NOTCH[1], SHELL, SHELL + PLUG_NOTCH[2])]
     return add, cut
 
 
@@ -1715,11 +1734,34 @@ SAME_KIND = {"base_pi": "base", "base_board": "base", "bin_cam": "bin", "lid_fir
 
 def left_closures():
     """What closes the holes T-0183 cuts in the tower base's outer wall, in the bin frame: the jack's socket fills its hole
-    and the Pi cord's grommet its slot (the knockout keeps a 0.6 mm skin until a button goes in)."""
+    and the Pi's cord its hole between the slot's edge and the bung (the knockout keeps a 0.6 mm skin until a button goes in)."""
     y, z, d = JACK
     gy, gz, gw, gh = GROMMET
     shift = Pos(-TOWER, 0, -BASE_H)
-    return [shift * _cyl_x(y, z, -0.5, SHELL + 0.5, d / 2), shift * box(-0.5, SHELL + 0.5, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2)]
+    return [shift * _cyl_x(y, z, -0.5, SHELL + 0.5, d / 2), shift * _cyl_x(gy, gz - gh / 2, -0.5, SHELL + 0.5, CORD_D / 2)]
+
+
+def build_cord_bung():
+    """The bung that closes the Pi cord's slot once the plug is through (T-0412), in the tower base's frame: a flange in the wall's
+    recess, and a body whose two outer arms snap behind the wall. The cord lies in a half round in its lower edge, the other half is
+    the slot's own, so it is put over the cord from above and pushed in. Prints on its flange, bare."""
+    gy, gz, gw, gh = GROMMET
+    (lip, thick), f, (arm, slit) = BUNG_FLANGE, BUNG_FIT, BUNG_ARM
+    z0, z1, half, x1 = gz - gh / 2, gz + gh / 2, gw / 2 - f, SHELL + 1.6
+    b = box(0.1, 0.1 + thick, gy - gw / 2 - lip, gy + gw / 2 + lip, z0 - lip, z1 + lip)
+    b += box(0.1, x1, gy - half, gy + half, z0 + f, z1 - f)
+    for s in (-1, 1):
+        a = gy + s * half
+        b += _prism_z([(SHELL + 0.05, a), (SHELL + 0.05 + BUNG_BARB, a + s * BUNG_BARB), (x1 - 0.6, a + s * BUNG_BARB), (x1, a), (x1, a - s * 0.1), (SHELL + 0.05, a - s * 0.1)], z0 + f, z1 - f)
+        ya, yb = sorted((a - s * arm, a - s * (arm + slit)))
+        b -= box(1.0, x1 + 0.1, ya, yb, z0, z1)
+    b -= _cyl_x(gy, z0, 0.0, x1 + 0.1, CORD_D / 2)
+    return b - box(0.0, 0.1 + thick + 0.01, gy - CORD_D / 2, gy + CORD_D / 2, z0 - lip - 0.1, z0)          # the flange goes over the cord
+
+
+def _prism_z(points_xy, z0, z1):
+    """A polygon in x, y drawn up from z0 to z1."""
+    return Pos(0, 0, z0) * extrude(Polygon(*_ccw(points_xy), align=None), amount=z1 - z0)
 
 
 def build_base_fit(which):
@@ -1734,7 +1776,8 @@ def build_base_fit(which):
 
 
 def build_board_tray():
-    """The control board's PETG tray (RK-11): a plate with four standoffs at the board's outer holes and two screw holes.
+    """The control board's PETG tray (RK-11): a plate with four standoffs at the board's outer holes and, beside each end
+    of the board, an ear with a boss for the M3 x 8 that holds it to the floor (T-0412): two screws from above, the board on or off.
     Modelled in its own frame: the plate's corner at TRAY_RECT's (x0, y0) is the origin, its underside z = 0."""
     x0, x1, y0, y1 = TRAY_RECT
     t = box(0, x1 - x0, 0, y1 - y0, 0, TRAY_T)
@@ -1744,8 +1787,45 @@ def build_board_tray():
         t += _cyl_z(x, y, 0, BOARD_UNDER, d / 2)
         t -= _cyl_z(x, y, -0.01, BOARD_UNDER + 0.01, pilot / 2)
     for x, y in TRAY_SCREWS:
-        t -= _cyl_z(x - x0, y - y0, -0.01, TRAY_T + 0.01, TRAY_SCREW[0] / 2)
+        r, xe = TRAY_BOSS[0] / 2, (x1 - x0 - 1.0 if x > x1 else 1.0)                 # the ear runs 1 mm into the plate, short of the standoffs
+        t += box(*sorted((x - x0, xe)), y - y0 - r, y - y0 + r, 0, TRAY_T) + _cyl_z(x - x0, y - y0, 0, TRAY_BOSS[1], r)
+        t -= _cyl_z(x - x0, y - y0, -0.01, TRAY_BOSS[1] + 0.01, TRAY_SCREW[0] / 2)
     return t
+
+
+PCB = {"pi": 1.5, "sensor": 1.6, "board": 1.6}   # mm the three circuit boards' thickness under a screw's head [assumed]
+
+
+def base_screws():
+    """Every screw that is driven into plastic in the bases (T-0412): (name, base, bin x, y, z of the head's seat in the base frame, thread
+    diameter, length, thickness of bought board under the head). The X home switch's two go into nuts and are `_xhome.check()`'s."""
+    top = SHELL + BOARD_UNDER
+    out = [(f"board deck or Pi deck, {w} {i + 1}", w, x, y, DECK_TOP, 3.0, 8.0, 0.0) for w in ("pi", "board") for i, (_, _, x, y) in enumerate(DECK_POSTS[w])]
+    out += [(f"board tray {i + 1}", "board", x, y, SHELL + TRAY_BOSS[1], 3.0, 8.0, 0.0) for i, (x, y) in enumerate(TRAY_SCREWS)]
+    out += [(f"control board {i + 1}", "board", BOARD_AT[0] + x, BOARD_AT[1] + y, top + PCB["board"], 3.0, 8.0, PCB["board"]) for i, (x, y) in enumerate(BOARD_HOLES)]
+    out += [(f"Pi {i + 1}", "pi", x, y, DECK_TOP + PI_STANDOFF[1] + PCB["pi"], 2.5, 6.0, PCB["pi"]) for i, (x, y) in enumerate(PI_HOLES)]
+    h = SENSOR_HOLES / 2
+    return out + [(f"vacuum sensor {i + 1}", "pi", SENSOR_C[0] + s * h, SENSOR_C[1] + s * h, DECK_TOP + SENSOR_BOSS[1] + PCB["sensor"], 2.5, 6.0, PCB["sensor"])
+                  for i, s in enumerate((-1, 1))]
+
+
+def screw_faults(base, deck, tray=None, screws=None):
+    """What is wrong with the screws of one base, read off the drawn solids in its frame: [] if each tip ends inside plastic, in an open
+    pilot, with at least 2 mm of plastic round its thread. `base`, `deck`, `tray`: the pieces, all in the base's frame."""
+    solids, bad = [p for p in (base, deck, tray) if p is not None], []
+    for name, x, y, seat, d, length, pcb in screws:
+        tip, r = seat - length, d / 2
+        def plastic(z0, z1):                                                        # share of a ring round the thread that is plastic
+            ring = _cyl_z(x, y, z0, z1, r + 0.5) - _cyl_z(x, y, z0 - 1, z1 + 1, r + 0.25)
+            return sum(_common(ring, p) for p in solids) / _vol(ring)
+        if plastic(tip - 0.1, tip) < 0.95:
+            bad.append(f"{name}: the tip comes out of what it goes into")
+        if sum(_common(_cyl_z(x, y, tip, seat - pcb, d / 2 - 0.25), p) for p in solids) > 1e-3:
+            bad.append(f"{name}: no open hole down to its tip")
+        bite = _cyl_z(x, y, tip, seat - pcb, r) - _cyl_z(x, y, tip - 1, seat, r - 0.13)     # where the thread cuts
+        if sum(_common(bite, p) for p in solids) / (math.pi * (r ** 2 - (r - 0.13) ** 2)) < 2.0:
+            bad.append(f"{name}: less than 2 mm of thread in plastic")
+    return bad
 
 
 def build_shell_cam():
@@ -1886,6 +1966,7 @@ def wall_assembly():
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear"),
             "reed_holder": reed_holder_in_place(),
             "base_pi": build_base_fit("pi"), "base_board": build_base_fit("board"), "board_tray": build_board_tray(),
+            "cord_bung": build_cord_bung(),
             "deck_pi": build_deck("pi"), "deck_board": build_deck("board"),
             "bin_cam": build_shell_cam(), "tower_stop": build_tower_stop()}
     for name, width in (("tower", TOWER), ("cap", CAP)):
@@ -1931,6 +2012,7 @@ def wall_assembly():
         put(f"{name}_lid", name + "_lid", x0, 0, nz * H)
         for lv in range(nz):
             put(f"{name}{lv}", name + ("_top" if lv == nz - 1 else ""), x0, 0, lv * H)
+    put("cord_bung", "cord_bung", -TOWER, 0, -BASE_H)                          # in the tower base's outer wall, round the Pi's cord (T-0412)
     put("tower_stop", "tower_stop", 0, 0, 0)        # drawn at its highest, the tab's underside in the ceiling plane (T-0253)
     return out
 
@@ -2877,6 +2959,7 @@ PIECES = {
     "bin_deck_pi": lambda: _on_plate(build_deck("pi")),            # base 1's deck, flat (T-0311): Pi and sensor standoffs up
     "bin_deck_board": lambda: _on_plate(build_deck("board")),      # base 2's deck, flat: lever cells, strap slots
     "bin_board_tray": lambda: _on_plate(build_board_tray()),        # PETG (RK-11): the control board's standoffs
+    "bin_cord_bung": lambda: _on_plate(build_cord_bung().rotate(Axis.Y, -90)),   # on its flange (T-0412)
     "bin_shell_cam": lambda: _on_plate(build_shell_cam()),          # bin00: the camera cable's slot through bay 1's floor
     "bin_cap": lambda: _on_plate(_mirror(build_end(CAP, framed=True), CAP)),
     "bin_cap_top": lambda: _on_plate(_mirror(build_end(CAP, top=True, end="cap", framed=True), CAP)),

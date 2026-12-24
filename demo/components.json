@@ -1701,7 +1701,7 @@
    "position_mm": [
     60,
     98,
-    -36.5
+    -35.5
    ],
    "rotation_deg": [
     0,
@@ -2044,7 +2044,7 @@
    "position_mm": [
     162.5,
     107.5,
-    -41
+    -40
    ],
    "rotation_deg": [
     0,
@@ -2059,7 +2059,7 @@
    "fidelity": "concept",
    "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
    "replaced_by": null,
-   "note": "On base 1's deck on two M2.5 bosses 2 mm tall (T-0183), 60 mm from the Pi's I2C pins. ADR-0019: replaces the Adafruit MPRLS breakout (S-010, now bench only).",
+   "note": "On base 1's deck on two M2.5 bosses 3 mm tall (T-0183, T-0412), 60 mm from the Pi's I2C pins. ADR-0019: replaces the Adafruit MPRLS breakout (S-010, now bench only).",
    "outside": false
   },
   {
@@ -2442,12 +2442,12 @@
     [
      -140,
      52,
-     -45
+     -49.5
     ],
     [
      -112,
      52,
-     -45
+     -49.5
     ],
     [
      -60,

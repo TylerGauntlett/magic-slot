@@ -69,6 +69,7 @@ PRINTED = {
     "frame": ("bin_frame", "bin_frame"),   # the joint frame at every column's right edge (ADR-0027, T-0251)
     "strut": ("bin_strut", "bin_strut"),   # its front piece, lifted out to add a column (ADR-0027 Amendment 4, T-0332)
     "tower_stop": ("bin_tower_stop", "bin_tower_stop"),   # the lift's stop under the tower lid (ADR-0016 Amendment 4 D4, T-0253)
+    "cord_bung": ("bin_cord_bung", "bin_cord_bung"),   # closes the Pi cord's slot in the tower base (T-0412)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
 REED_BOM = "S-042"
@@ -77,7 +78,7 @@ NOSE_BOM = "none yet: three M2 x 8 cup-point grub screws (T-0228; was M2 x 6), p
 
 def _module(tag, piece):
     """Which module of the machine an instance belongs to: what comes off together when the wall is taken apart."""
-    if piece in ("tower", "tower_top", "tower_lid", "tower_base", "tower_stop"):
+    if piece in ("tower", "tower_top", "tower_lid", "tower_base", "tower_stop", "cord_bung"):
         return "tower"
     if piece in ("cap", "cap_top", "cap_lid", "cap_base"):
         return "cap"
