@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0169 (own lane, review): merged partly met; **T-0223 (priority 1)** holds an unmeasured wall to the starter and stops a dead wall-end switch from driving into the cap; T-0224 is one-sided arrival with the fourth column's id bound and `TRAY_RELEASE`'s refusal order; `[verified]` tags on Klipper source should carry a URL → see `sync/runs/R-20261209-2207-synth.md`
 - from T-0170: the service sends `MEASURE_WALL` after the start-up `HOME` and after a cover closes, counts from the travel itself, and needs the cover loop's edges as events (`gcode_button cover_loop`) → see `lanes/app/findings/T-0170.md`
 - from T-0177: `max_offset` ±3.0 against accumulated joints (T-0210 amended); `lanes/fw/calibration_sim.py` line 46 is still by row (T-0227) → see `lanes/sim/findings/T-0177.md`
 - from T-0180: the cart must stop within 0.98 mm of the trip (the search steps 0.5); a dead switch ends on the hard stop with lost steps, so X is not "still homed" after `E_WALL_COUNT` (ICD-03 line 139 as it stood; T-0223 returns by `HOME`: check the wording); no check holds `x_over` (3.0 mm past the last column) short of the earliest trip → see `lanes/mech/findings/T-0180.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0358: nothing now. → see `lanes/mech/findings/T-0358.md`
 - from T-0367: `E_REACH_LIMIT`'s text, limit and place in `_GOTO`'s order are now held to the twin; → see `lanes/sim/findings/T-0367.md`
 - from T-0354: `~/card-catalog-service/` and the unit `card-catalog` are the service's. → see `lanes/app/findings/T-0354.md`
+- from T-0370: ICD-03 section 6 (b) says "pockets empty" above the job's steps, while ICD-05 section 3.11 and the service's tests calibrate with cards stored; → see `lanes/docs/findings/T-0370.md`

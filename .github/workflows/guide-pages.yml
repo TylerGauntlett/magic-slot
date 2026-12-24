@@ -8,16 +8,31 @@ name: guide pages
 #     guide-pages.tar.gz and guide-pages.tar.gz.sha256. A release is never replaced or deleted: if today's tag exists,
 #     the run passes only when its archive is byte-for-byte the one built now (the pack is reproducible), and otherwise
 #     fails and says so. fw then pins GUIDE_TAG and GUIDE_SHA256 in release/firmware/versions.env; nothing here edits it.
+# The job `guides' own tests` runs `pytest lanes/docs` (T-0370): the step format's rules, the real guides against them, and
+# the assembly guide's table of printed pieces against the drawn machine, both ways. A pull request that adds, removes or
+# recounts a printed piece turns it red until the table's row is right; that pull request corrects the row itself.
 # Pictures: none is rendered yet (every Picture field says "not rendered yet"); when demo renders them, the build
 # takes the folder with --img.
 # Write token: only the `publish` job holds one, in one step; it runs no repository code and installs nothing.
 # Actions are pinned by commit, the SHAs demo.yml uses (T-0148).
 on:
   pull_request:
-    paths: ["release/**", "demo/guide/**", ".github/workflows/guide-pages.yml"]   # release/**: a guide may link any file there
+    paths:
+      - "release/**"                    # the guides, bom.csv (the parts register) and any file a guide links
+      - "demo/guide/**"
+      - "lanes/docs/**"                 # the guides' checker and its tests
+      - "demo/cad_positions.json"       # the drawn pieces the assembly guide's parts table is held to
+      - "cad/manifest.lock.json"        # where that list comes from
+      - ".github/workflows/guide-pages.yml"
   push:
     branches: [main]
-    paths: ["release/**", "demo/guide/**", ".github/workflows/guide-pages.yml"]   # release/**: a guide may link any file there
+    paths:
+      - "release/**"                    # the guides, bom.csv (the parts register) and any file a guide links
+      - "demo/guide/**"
+      - "lanes/docs/**"                 # the guides' checker and its tests
+      - "demo/cad_positions.json"       # the drawn pieces the assembly guide's parts table is held to
+      - "cad/manifest.lock.json"        # where that list comes from
+      - ".github/workflows/guide-pages.yml"
   workflow_dispatch:
     inputs:
       publish:
@@ -34,6 +49,18 @@ env:
   # [verified: https://pypi.org/project/Markdown/3.11.4/, 2026-12-13 (pip index versions markdown lists 3.11.4 as newest)]
   MARKDOWN_PIN: markdown==3.11.4
 jobs:
+  tests:
+    name: guides' own tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q pytest
+      - name: Test the guides and their checker (a printed piece with no row in the parts table fails here)
+        run: python3 -m pytest lanes/docs -q
   build:
     name: build and check the guide pages
     runs-on: ubuntu-24.04
@@ -76,7 +103,7 @@ jobs:
             site/
   publish:
     name: publish the archive as a release
-    needs: build
+    needs: [build, tests]               # a guide that fails its own tests is not published
     if: github.event_name == 'workflow_dispatch' && inputs.publish
     runs-on: ubuntu-24.04
     timeout-minutes: 10
