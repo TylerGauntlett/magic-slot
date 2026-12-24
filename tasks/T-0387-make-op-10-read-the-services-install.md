@@ -3,7 +3,7 @@ id: T-0387
 title: Make OP-10 read the service's own install, so the order point cannot pass with the service switched off
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0354]
@@ -26,10 +26,10 @@ OP-10 reads "met" only when the service's install passes on the Pi OS image and 
 
 ## Acceptance criteria
 
-- [ ] OP-10 is `not met` while `MISSING_ON_A_PI` names anything, and its reason names the parts; it is read without importing the service's libraries.
-- [ ] OP-10 is `not met` unless `service-install.yml` is green at the commit, with its job on the Pi OS image.
-- [ ] `order-point.yml` dispatches `service-install.yml` and `order_point.py` reads its run; the self-tests of both scripts plant each failure and see it.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] OP-10 is `not met` while `MISSING_ON_A_PI` names anything, and its reason names the parts; it is read without importing the service's libraries.
+- [x] OP-10 is `not met` unless `service-install.yml` is green at the commit, with its job on the Pi OS image.
+- [x] `order-point.yml` dispatches `service-install.yml` and `order_point.py` reads its run; the self-tests of both scripts plant each failure and see it.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
