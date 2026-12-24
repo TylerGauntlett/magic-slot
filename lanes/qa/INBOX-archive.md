@@ -169,3 +169,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0270: B-006 is not touched (no change to `bin_base` or `bin_base_board`); → see `lanes/cad/findings/T-0270.md`
 - from T-0171: B-006 could try the joint in this order, including the frame's snap coming off and going back on → see `lanes/demo/findings/T-0171.md`
 - from T-0274: B-001 has no row for this cable. → see `lanes/cad/findings/T-0274.md`
+- from T-0282: T-0239's B-001 Part B row says "three or more with a card": five or more. → see `lanes/vision/findings/T-0282.md`
