@@ -3,7 +3,7 @@ id: T-0400
 title: Answer the wiring questions the assembly guide leaves open: the switches' bare lugs, the fan leads' plus, the board's power marks and the tray joins
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0378]
@@ -23,13 +23,13 @@ The guide's chapters 0, 4 and 5 wire the machine but stop at a few questions onl
 
 ## Acceptance criteria
 
-- [ ] The switches' lugs: bare, sleeved or taped, decided for each of the eight places from the room drawn there. Two board-switch lugs that touch read "never pressed", the
+- [x] The switches' lugs: bare, sleeved or taped, decided for each of the eight places from the room drawn there. Two board-switch lugs that touch read "never pressed", the
       unsafe way, so "bare" needs a stated reason. Any part it needs is proposed to `bom` with a verified price.
-- [ ] Which contact of the FAN0 and FAN1 headers is plus, and how `POWER IN` is marked, from the board maker's drawing or pinout by lookup. If neither shows it, the finding
+- [x] Which contact of the FAN0 and FAN1 headers is plus, and how `POWER IN` is marked, from the board maker's drawing or pinout by lookup. If neither shows it, the finding
       gives the reader a meter check that does.
-- [ ] How the three tray pairs are joined at the Pi once bins stand on the bases: an order of work, longer leads or a place for the join, with the length each needs.
-- [ ] ICD-02 section 8 says that the five-pin lead's fourth wire carries 5 V, is unused, and is cut and taped off (guide step 5.6).
-- [ ] Finding written with evidence tags, Impacts (docs: the text for each `OPEN`), Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] How the three tray pairs are joined at the Pi once bins stand on the bases: an order of work, longer leads or a place for the join, with the length each needs.
+- [x] ICD-02 section 8 says that the five-pin lead's fourth wire carries 5 V, is unused, and is cut and taped off (guide step 5.6).
+- [x] Finding written with evidence tags, Impacts (docs: the text for each `OPEN`), Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
@@ -44,5 +44,5 @@ are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/fi
 
 From T-0385's finding ("Impacts", elec), one criterion more:
 
-- [ ] BL and BR (550 and 300 mm) are cut to the way that the plug's 325 mm lead leaves them, or kept with a stated reason, in `cable_runs.py` and ICD-02 section 6, before T-0309 sizes the
+- [x] BL and BR (550 and 300 mm) are cut to the way that the plug's 325 mm lead leaves them, or kept with a stated reason, in `cable_runs.py` and ICD-02 section 6, before T-0309 sizes the
       channels: as drawn about 330 and 280 mm lie spare in each base, near the cart's way. The eight 25 mm bridge wires on the contact halves are counted.
