@@ -542,7 +542,8 @@ cup_y1 = P.REAR_ROW_Y_BIN_MM + (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2               
 rail_need = cup_y1 - cup_y0 + RG_BLOCK_L
 check("reach: 150 mm rail covers the carriage over the whole travel (mm)", RG_RAIL_L, rail_need, RG_RAIL_L >= rail_need,
       f"{RG_RAIL_L - rail_need:.1f} spare; a longer carriage needs a longer rail")
-rail_y0 = cup_y0 - RG_BLOCK_L / 2 - (RG_RAIL_L - rail_need) / 2
+RAIL_ON_FLAT = 3.0              # mm [assumed design value] the rail's front end from the flat's (T-0391; 3.5, the middle of its spare, until T-0408)
+rail_y0 = BEAM_TIP_Y + RAIL_ON_FLAT                             # 21.5: the block "T-0391" holds it past the carriage's ends as the beam slides
 check("reach: rail's front end behind the beam-tip line", rail_y0, BEAM_TIP_Y, rail_y0 >= BEAM_TIP_Y - 1e-9)
 check("reach: rail's rear end in front of the root block's front", rail_y0 + RG_RAIL_L, ROOT_Y0, rail_y0 + RG_RAIL_L <= ROOT_Y0)
 
@@ -682,7 +683,7 @@ check("top guide force with the NEMA 11 and the new beam, smallest with accelera
 # (a) The tip idler. T-0168 drew it where TIP puts it, by its flange; the belt round it reaches 0.38 mm in front of the
 # beam-tip line. Accepted (T-0203): it is 2.1 mm behind the lintel, which is what the line protects. Moving TIP to the
 # alternative below costs one constant here, a rebuild of beam_root.py and its lock entries.
-LUG_Y0 = 7.0                    # mm [assumed design value, cad/parts/pick_head.py LUG_Y] belt clamp's front, head frame, from the cup
+LUG_Y0 = 5.5                    # mm [assumed design value, CL_Y below; 7.0 until T-0408] belt clamp's front, head frame, from the cup
 belt_front = TIP[1] - off - BELT_T / 2                              # 18.12
 TIP_ALT = (TIP[0], BEAM_TIP_Y + off + BELT_T / 2 + 0.25)            # 25.13: belt and flange both behind the line
 clamp_margin = lambda tip_y: cup_y0 + LUG_Y0 - (tip_y + fl_r)       # noqa: E731  pick_head.py "clamp_behind_tip_idler_mm"
@@ -3103,8 +3104,9 @@ for name, value, limit, verdict, note in rows[_rows_0374:]:
 
 # ---- T-0391: the reach belt's tension, its clamp and the spacer under an idler (ADR-0016 Amendment 3, C9) -----------------
 # Frames as part 13. The loop's length is taken on the belt's pitch line (0.254 mm over the land between teeth), not on the
-# middle of a 1.38 mm ribbon as part 13 and beam_root.belt_length() do: that difference is half a tooth.
+# middle of a 1.38 mm ribbon, as part 13 does and beam_root.belt_length() did until T-0408: that difference is half a tooth.
 _rows_0391 = len(rows)
+GT2_PITCH = 2.0                 # mm
 GT2_PLD, GT2_TOOTH = 0.254, 0.75   # mm [assumed: the GT2 profile's usual figures; no page read] pitch line over the land; tooth height
 BELT_M = 1.4 * BELT_W / 1000    # kg/m [verified: https://www.gates.com/content/dam/documents-library/operating-manuals/550c-sonic-tension-meter-manual.pdf, 2026-12-24:
                                 # 1.4 g/m per mm of width for a 2 mm GT3 belt]; that the belt bought weighs the same is [assumed]
@@ -3182,11 +3184,9 @@ check("T-0391 one tooth more or less at the clamp (N a strand)", tooth_n[0], BT_
 as_guide = [(loop0 - 472.0) / 472.0 * ea for ea in BELT_EA]
 check("T-0391 236 teeth on the beam as drawn (N a strand)", as_guide[0], BT_RANGE[1], as_guide[0] > BT_RANGE[1],
       f"too tight: {as_guide[0]:.0f} to {as_guide[1]:.0f} N; 237 teeth hang slack")
-# the beam slides on its three screws: 0 (as drawn) to BEAM_BACK further back
-BEAM_BACK = 1.1                 # mm [assumed design value]: the flat's three holes become slots 3.4 wide, 4.5 long
-BEAM_SLOT = (3.4, 3.4 + BEAM_BACK)
+# the beam slides under its two screws' washers: 0 (as drawn) to BEAM_BACK further back
+BEAM_BACK = 1.1                 # mm [assumed design value]
 LOOP_REST = 472.0               # mm: 236 pitches, the clamp's two ends in step with each other
-RAIL_ON_FLAT = 3.0              # mm [assumed design value] the rail's front end from the flat's (3.5 as drawn)
 bt_at = [(loop0 - LOOP_REST * (1 + t / ea)) / 2 for t in BT_RANGE for ea in BELT_EA]   # how far back the beam ends up
 check("T-0391 beam's slide: every belt lands at some whole tooth (mm)", BEAM_BACK, 1.0, BEAM_BACK >= 1.0, "a tooth is 2 mm of loop, 1 mm of beam")
 check("T-0391 beam's slide: left toward tighter with 236 teeth (mm)", min(bt_at), 0.2, min(bt_at) >= 0.2, "the belt round the tip may not stand further forward than drawn (2.12 behind the lintel)")
@@ -3194,26 +3194,55 @@ check("T-0391 beam's slide: left toward looser with 236 teeth (mm)", BEAM_BACK -
       f"the beam stands {min(bt_at):.2f} to {max(bt_at):.2f} back; right back, the belt is {LOOP_REST - loop_mm(BEAM_BACK):.1f} mm loose, which lets the last bearings on")
 _rf = BEAM_TIP_Y + RAIL_ON_FLAT
 rail_over = min(car_y_front - (_rf + BEAM_BACK), _rf + RG_RAIL_L - (cup_y1 + RG_BLOCK_L / 2))
-check("T-0391 rail over the carriage's ends, beam anywhere in its slots (mm)", rail_over, 0.4, rail_over >= 0.4, "with the rail 3.0 from the flat's front end; 3.5 would leave none at the front")
+check("T-0391 rail over the carriage's ends, beam anywhere in its slide (mm)", rail_over, 0.4, rail_over >= 0.4, "with the rail 3.0 from the flat's front end; 3.5 would leave none at the front")
 check("T-0391 beam's rear end in front of the lift plate (mm)", LIFT_PLATE_Y0 - (FLAT_Y1 + BEAM_BACK), GAP, LIFT_PLATE_Y0 - (FLAT_Y1 + BEAM_BACK) >= GAP)
-F6_IN = 5.6                     # mm F-006 in the print [derived: finding T-0375]
-F6_HOLD = math.pi * 2.75 * F6_IN * 0.5 * PRINT_MPA / 2              # N a screw goes on pulling: half the thread's cylinder in shear, at half PRINT_MPA [assumed]
+# What holds it (T-0408, cad/parts/beam_root.py; C9 asked for three F-006 in slots, and the third stood under the air tube): two M3 x 10 (F-003) on
+# F-022 washers through round holes in the flat into F-005 nuts in the left column. The strands pull at the tip idler, x 12.5, off the screws'
+# line, so each screw also takes its share of a turn. C9 left that turn out.
+FS_XY = [(-1.0, 186.0), (-1.0, 206.0)]   # mm [assumed design value] the screws' axes, x from the mast, y bin frame
+FS_L = 10.0                     # mm F-003
+FS_HOLE = 4.5                   # mm [assumed design value] round, one drill: 0.75 of play round a 3 mm screw, for the slide and 0.2 of a hand's error
+FS_NUT_Z = (1.7, 3.7)           # mm above b [assumed design value] the nuts' slots; the print over them is what the screws squeeze
 MU_CLAMP = 0.2                  # steel on PLA [assumed], as T-0357
+
+
+def fs_load(pull, xy):
+    """N across the worst of two screws while the strands pull the flat back with `pull` at the tip idler: its half, and its share of the turn."""
+    (x0, y0), (x1, y1) = xy
+    d = math.hypot(x1 - x0, y1 - y0)
+    turn = pull * (TIP[0] - (x0 + x1) / 2) / d                         # square to the line between the screws
+    ux, uy = -(y1 - y0) / d, (x1 - x0) / d
+    return max(math.hypot(sg * turn * ux, pull / 2 + sg * turn * uy) for sg in (-1, 1))
+
+
+fs_n = nut_bearing_n(M3_NUT_AF, M3_CLEAR)                              # N a screw goes on pulling with: its nut's seat at PRINT_MPA
+fs_hold = 2 * MU_CLAMP * fs_n                                          # beam on column, washer on beam
 tip_stall = 2 * (BT_RANGE[1] + pull_n * (bt_short + cup_y1 - cup_y0) / loop0)       # the long way round tight, head in front
-bt_hold = 3 * F6_HOLD * 2 * MU_CLAMP                                   # beam on columns, heads on beam
-check("T-0391 three screws hold the beam against both strands (x)", bt_hold / (2 * BT_RANGE[1]), 2.0, bt_hold / (2 * BT_RANGE[1]) >= 2.0,
-      f"{bt_hold:.0f} N on friction, two faces; {tip_stall:.0f} N for a moment at a stall with the head in front (x{bt_hold / tip_stall:.1f})")
+check("T-0408 two screws hold the beam against both strands, its turn counted (x)", fs_hold / fs_load(2 * BT_RANGE[1], FS_XY), 2.0,
+      fs_hold / fs_load(2 * BT_RANGE[1], FS_XY) >= 2.0,
+      f"{fs_n:.0f} N a screw, {fs_hold:.0f} on friction, two faces; {fs_load(2 * BT_RANGE[1], FS_XY):.0f} to hold; straight back alone x{2 * fs_hold / (2 * BT_RANGE[1]):.1f}")
+check("T-0408 the same for a moment at a stall, head in front (x)", fs_hold / fs_load(tip_stall, FS_XY), 1.2, fs_hold / fs_load(tip_stall, FS_XY) >= 1.2,
+      f"{tip_stall:.0f} N")
+_f6 = 2 * MU_CLAMP * math.pi * 2.75 * 5.6 * 0.5 * PRINT_MPA / 2          # F-006, 5.6 mm in the print [derived: finding T-0375], half its thread's cylinder in shear at half PRINT_MPA [assumed]
+check("T-0408 two F-006 cut into the print at the same places instead (x)", _f6 / fs_load(2 * BT_RANGE[1], FS_XY), 2.0, _f6 / fs_load(2 * BT_RANGE[1], FS_XY) < 2.0,
+      f"does NOT hold twice: {_f6 / 2 / MU_CLAMP:.0f} N a screw, and a thread cut in print wears each time the belt is set. Reason for the nuts")
+check("T-0408 screw's play in the flat's hole at the ends of the slide (mm)", (FS_HOLE - 3.0) / 2 - BEAM_BACK / 2, 0.15, (FS_HOLE - 3.0) / 2 - BEAM_BACK / 2 >= 0.15,
+      f"holes' middles {BEAM_BACK / 2:.2f} in front of the screws")
+fs_len = FS_XY[1][1] - FS_XY[0][1]
+fs_yaw = 2 * ((FS_HOLE - 3.0) / 2) / fs_len * (FS_XY[0][1] - BEAM_TIP_Y)
+check("T-0408 beam's tip, if it is not set square before the screws are tight (mm aside)", fs_yaw, 1.0, fs_yaw > 1.0,
+      f"the holes do NOT set the beam square; slots 3.4 wide would leave {0.4 / fs_len * (FS_XY[0][1] - BEAM_TIP_Y):.1f}. Its long edge goes level with the left column's outer face")
 # why not the motor
 check("T-0391 the motor instead, slid 0.5 mm each way: gap to the web and to the track motor (mm)", GAP - 0.5, GAP, GAP - 0.5 < GAP,
       "does NOT keep the 2.0 mm it has on either side as the cart and lift pass. Reason the beam slides")
 # the clamp
-CL_SLOT_OLD, CL_LUG_X = 1.0, (4.6, 9.6)   # mm as drawn (cad/parts/pick_head.py CLAMP_SLOT, LUG_X)
+CL_SLOT_OLD, CL_LUG_X = 1.0, (4.6, 9.6)   # mm the smooth slot drawn until T-0408, and the lug (cad/parts/pick_head.py)
 MU_RUBBER = 0.5                 # [assumed] neoprene on PLA
 J_ARM = 3.5                     # mm the belt's middle over the slot's floor
 _t = x_in - CL_SLOT_OLD / 2 - CL_LUG_X[0]  # 1.71 the thinner jaw
 squeeze = PRINT_MPA * 6.0 * _t ** 2 / 6 / J_ARM                     # what 6 mm of that jaw can go on pressing with
 grip = 2 * MU_RUBBER * squeeze
-check("T-0391 clamp as drawn: 6 mm of smooth slot holds (N an end)", grip, BT_RANGE[0], grip < BT_RANGE[0],
+check("T-0391 clamp as drawn until T-0408: 6 mm of smooth slot holds (N an end)", grip, BT_RANGE[0], grip < BT_RANGE[0],
       f"does NOT hold even the standing tension: the {_t:.2f} mm jaw gives way at {squeeze:.1f} N of squeeze. Reason for the ribs")
 bt_stall_n = BT_RANGE[1] + pull_n * long_share                         # 30 N, for a moment, on the end nearer the pulley
 CL_TEETH = 3                    # belt teeth an end lies in, ribs between them
@@ -3224,6 +3253,7 @@ CL_POST = 1.6                   # mm [assumed design value] a post left solid be
 CL_X = (6.05, 6.85, 7.6)        # mm [assumed design value] the smooth jaw's face, the ribs' tips, the grooves' floor; the lug stays x 4.6 to 9.6
 RUBBER_MPA = 3.0                # [assumed] shear a neoprene tooth takes for a moment; no page read gives a tooth's strength
 TOOTH_W = 1.3                   # mm [assumed] a GT2 tooth at its root
+CL_RIB = (0.7, 1.3)             # mm [assumed design value] a rib between two teeth, at its tip and at its root (C9 item 3)
 FLANK = 0.47                    # [assumed] a tooth's flank pushes the jaws apart by this share of its pull (25 degrees)
 PRINT_MOMENT_MPA = 25.0         # [assumed] PLA for a moment, half its usual strength
 check("T-0391 clamp: the last tooth inside the lug (mm)", (CL_Y[1] - CL_Y[0]) / 2 - (CL_FIRST + 2 * (CL_TEETH - 1) + TOOTH_W / 2), 0.3,
@@ -3269,7 +3299,7 @@ print()
 for name, value, limit, verdict, note in rows[_rows_0391:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 print(f"T-0391 the reach belt: {BT_RANGE[0]:.0f} to {BT_RANGE[1]:.0f} N a strand, aim {note_n(HZ_AIM):.1f}: {HZ_AIM:.0f} Hz on the {strand:.0f} mm outer strand ({note_hz(BT_RANGE[0]):.0f} to {note_hz(BT_RANGE[1]):.0f} Hz the limits); "
-      f"pull the beam forward with {2 * note_n(HZ_AIM):.0f} N, {2 * note_n(HZ_AIM) / 9.81:.1f} kg, and tighten its three screws")
+      f"pull the beam forward with {2 * note_n(HZ_AIM):.0f} N, {2 * note_n(HZ_AIM) / 9.81:.1f} kg, and tighten its two screws")
 
 # ---- T-0358: a lift that meets a hard stop at speed, and what the motor's shaft and the coupler hold -----------------------
 # Three masses in a row, stepped through time: the turning parts (rotor, lift screw, coupler) as the mass they look like at the nut; the
