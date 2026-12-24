@@ -85,3 +85,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0179: three 2,000 mm motor cables (XH2.54 4-pin to 6-pin; needs 1,150, 1,200 and 1,600 mm) have no register row, and the motors' 1 m leads leave the plan: in T-0204's wiring lines; switch pairs are 50 to 200 mm longer, the X home pair 1,300 mm → see `lanes/elec/findings/T-0179.md`
 - from T-0208: three lines to come for the photo station: polarising film for the strips, a lens polariser, a matte mid-grey spool (T-0236) → see `lanes/vision/findings/T-0208.md`
 - from T-0183: rows wanted for the board tray's PETG, M3 and M2.5 thread-forming screws, cable ties, four rubber feet (T-0204 amended) → see `lanes/cad/findings/T-0183.md`
+- from T-0194: fuse 0287004 × 3 and holder 78325, 18 AWG about 3 m each colour, 24 AWG high-flex about 20 m, S-058 to 3 packs, 221-413 × 2, S-035 now unused, S-051 a second seller and its count (T-0204 amended) → see `lanes/elec/findings/T-0194.md`

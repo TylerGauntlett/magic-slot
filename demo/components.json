@@ -2173,7 +2173,7 @@
    "category": "motion",
    "kind": "belt",
    "diameter_mm": 6,
-   "size_tag": "[assumed] GT2 6 mm; loop 472 mm on its centre line [derived: cad/parts/beam_root.py belt_length()]",
+   "size_tag": "[assumed] GT2 6 mm; loop 473 mm on its pitch line [derived: cad/parts/beam_root.py belt_length()]",
    "points_mm": [
     [
      -30.19,
@@ -3593,6 +3593,10 @@
   {
    "bom_id": "F-027",
    "reason": "fastener: M5 nuts are not drawn one by one (T-0337 added the row)"
+  },
+  {
+   "bom_id": "F-028",
+   "reason": "fastener: the shims under the reach's idlers are not drawn one by one (T-0410 added the row)"
   },
   {
    "bom_id": "S-082",

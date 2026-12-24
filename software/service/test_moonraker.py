@@ -17,6 +17,8 @@ import hardware
 import motion
 import moonraker
 import serve
+import wall
+import params as P
 from pickplace import Machine
 from twin import KlipperError, MotionError, Twin
 
@@ -152,12 +154,18 @@ def test_with_no_klipper_or_null_the_reads_say_a_firmware_that_is_not_there(stan
         link.restart(), link.firmware_restart()                  # one is under way
 
 
-def test_klipper_s_own_error_keeps_its_text(stand, link):
+def test_a_refusal_by_name_and_klipper_s_own_error_are_told_apart_and_keep_their_text(stand, link):
+    """As the twin raises them: a caller that asks for `.code`, or catches `KlipperError`, must find the same (T-0407)."""
     said = "Error evaluating 'gcode_macro TOUCH:gcode': gcode.CommandError: E_NOT_AT_POCKET\n"
     stand.reply = lambda *a: Refuse(400, said)
+    with pytest.raises(MotionError) as e:
+        link.touch()
+    assert not isinstance(e.value, KlipperError) and e.value.code == "E_NOT_AT_POCKET"
+    assert motion.text(e.value) == said and motion.classify(e.value) == "refused:E_NOT_AT_POCKET"
+    stand.reply = lambda *a: Refuse(400, "No trigger on probe after full movement")
     with pytest.raises(KlipperError) as e:
         link.touch()
-    assert motion.text(e.value) == said and motion.classify(e.value) == "refused:E_NOT_AT_POCKET"
+    assert e.value.code is None and motion.classify(e.value) == "no_trigger"
 
 
 @pytest.mark.parametrize("answer", [Refuse(401, "Unauthorized"), Refuse(500, "Internal"), b"not json\x03", b"[1]\x03", b'{"id": 1}\x03', None],
@@ -266,7 +274,7 @@ def test_the_machine_starts_on_the_drawn_wall_and_waits_for_a_firmware_that_star
     class Wires:
         vacuum_ok = staticmethod(lambda: False)
         tray_seated = staticmethod(lambda pocket: True)
-    link = moonraker.MoonrakerMotion(stand.path, hardware.drawn_wall(), Wires)
+    link = moonraker.MoonrakerMotion(stand.path, Wires)
     state, pauses, homed = ["startup"], [], [""]
 
     def pause(seconds):
@@ -296,7 +304,7 @@ class Rig:
     def __init__(self, tmp_path):
         self.path, self.homed = tmp_path / "late.sock", ""
         wires = type("Wires", (), {"vacuum_ok": staticmethod(lambda: False), "tray_seated": staticmethod(lambda pocket: True)})
-        self.link = moonraker.MoonrakerMotion(self.path, hardware.drawn_wall(), wires)
+        self.link = moonraker.MoonrakerMotion(self.path, wires)
         self.service = serve.Service(hardware.Hardware(self.link, None, dict), tmp_path / "data")
         self.thread, self.machine = self.service.machine_thread, self.service.machine_thread.machine
 
@@ -358,3 +366,193 @@ def test_a_stop_of_the_service_while_it_waits_ends_at_once_and_sends_nothing(rig
     r.service.close()
     assert time.monotonic() - begun < 2 and not r.thread.is_alive() and r.thread.error is None
     assert r.machine.fault is None
+
+
+# ---- a wall that is not three columns (T-0407) ------------------------------------------------------------------------
+
+
+class Behind:
+    """The twin's machine as Moonraker would show it: what `Stand` answers with, so that the service meets it through the client."""
+    WHOLE = ("POCKET", "LEVEL", "SAMPLES", "ON")                 # the parameters that are whole numbers
+
+    def __init__(self, columns):
+        self.twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT, wall=P.Wall(columns))
+        self.scripts = []
+
+    def reply(self, method, params):
+        t = self.twin
+        if method == "printer.info":
+            return {"state": t.state, "state_message": t.shutdown_message or ""}
+        if method == "printer.objects.query":
+            saved = {f"p{n}_d{axis}": d[i] for n, d in t.offsets.items() for i, axis in enumerate("xy")}
+            saved |= {f"l{n}_dz": dz for n, dz in t.level_dz.items()} | {"track_slips": t.track_slips}
+            return status(**{"toolhead": {"homed_axes": "xyz" if t.homed else ""}, "save_variables": {"variables": saved},
+                             "gcode_macro _CC": {"touch_z": t.last_probe_z, "wall_columns": t.wall_columns,
+                                                 "wall_travel": t.wall_travel_mm or 0.0},
+                             "gcode_button cover_loop": {"state": "PRESSED" if t.cover_open else "RELEASED"}})
+        assert method == "printer.gcode.script", method
+        name, *given = params["script"].split()
+        self.scripts.append(params["script"])
+        arguments = {"pocket_id" if k == "POCKET" else k.lower(): (int if k in self.WHOLE else float)(v)
+                     for k, v in (g.split("=") for g in given)}
+        try:
+            getattr(t, name.lower())(**arguments)
+        except MotionError as err:
+            return Refuse(400, f"Error evaluating 'gcode_macro {name}:gcode': gcode.CommandError: {err}\n" if err.code else str(err))
+        return "ok"
+
+
+class Real:
+    """The service's machine on the client, with its catalog in a file, as `serve.Service` makes them."""
+
+    def __init__(self, tmp_path, columns):
+        self.path, self.firmware = tmp_path / "catalog.db", Behind(columns)
+        self.twin = self.firmware.twin
+        self.stand = Stand(tmp_path / "m.sock", self.firmware.reply)
+        self.link = self.machine = None
+
+    def start(self):
+        """The service starts, or starts again: a new client, which has counted nothing."""
+        self.stop()
+        self.link = moonraker.MoonrakerMotion(self.stand.path, self.twin)       # the twin's vacuum and tray switches: the Pi's inputs
+        self.link.visible_printing = self.twin.visible_printing                 # and its eye: no camera here
+        self.machine = Machine(self.link, catalog_file.open_catalog(self.path, self.link.pockets.values()))
+        return self.machine
+
+    def stop(self):
+        if self.link is not None:
+            self.machine.db.close()
+            self.link.close()
+
+    def change(self, act):
+        """A person changes the wall (ADR-0027 section 3)."""
+        self.machine.add_column()
+        self.machine.cover_opened()
+        act()
+        return self.machine.cover_closed()
+
+    def lies_as(self, columns):
+        drawn = hardware.drawn_wall(columns)
+        return (self.link.pockets, self.link.wall, self.link.layout) == (drawn.pockets, drawn.wall, drawn.layout)
+
+
+@pytest.fixture
+def real(tmp_path):
+    made = []
+
+    def make(columns):
+        made.append(Real(tmp_path, columns))
+        return made[-1]
+    yield make
+    for r in made:
+        r.stop()
+        r.stand.close()
+
+
+def rows(m):
+    return m.db.execute("SELECT pocket_id, label, role, capacity, column_no FROM pocket ORDER BY pocket_id").fetchall()
+
+
+@pytest.mark.parametrize("columns", (2, 3, 4))
+def test_a_new_catalog_is_made_with_the_columns_the_machine_counted(real, columns):
+    r = real(columns)
+    m = r.start()
+    assert m.state == "IDLE" and r.lies_as(columns)
+    assert rows(m) == [(p.pocket_id, p.label, p.role, p.capacity, p.column) for p in hardware.drawn_wall(columns).pockets.values()]
+    notice = m.wall_notice
+    assert (notice["event"], notice["columns"]) == ("first", columns)
+    assert not any(notice[k] for k in ("added", "returned", "absent", "ask_which", "recalibrate"))
+    assert wall.states(m.db) == {c: "ready" for c in range(columns)} and m.unusable == set() == m.suspect
+    assert set(m.floors.z) == set(r.link.pockets)
+    assert [s for s in r.firmware.scripts if s != "HOME"] == ["MEASURE_WALL"]
+    m = r.start()                                                # the next start finds nothing changed
+    assert m.wall_notice["event"] == "same" and r.lies_as(columns) and set(wall.states(m.db).values()) == {"ready"}
+
+
+@pytest.mark.parametrize("columns", (2, 3))
+def test_an_added_column_is_calibrated_through_the_client_and_ends_ready(real, columns):
+    """The defect of T-0386's finding: the new column's pockets were dropped as unknown, and nothing said so."""
+    r = real(columns)
+    m = r.start()
+    del r.firmware.scripts[:]
+    r.change(r.twin.add_column)
+    assert (m.state, m.calibration_error, m.suspect) == ("IDLE", None, set()) and r.lies_as(columns + 1)
+    assert wall.states(m.db)[columns] == "ready"
+    sent = {int(s.split()[1].split("=")[1]) for s in r.firmware.scripts if s.startswith("SET_POCKET_OFFSET")}
+    assert sent == set(wall.column_pockets(columns)) | set(wall.third_pockets(columns - 1)) == set(r.twin.offsets)
+    control = Behind(columns).twin                               # the same wall and the same person, with no client between
+    alone = Machine(control)
+    alone.add_column(), alone.cover_opened(), control.add_column(), alone.cover_closed()
+    assert set(control.offsets) == sent and wall.states(alone.db) == wall.states(m.db)
+    for pocket, found in r.twin.offsets.items():
+        assert found == pytest.approx(control.offsets[pocket], abs=0.01)
+    far = wall.pocket_id(columns, 2, 1, 1)
+    r.twin.load(m.input, ["a"])
+    assert m.intake(far)["dst"] == far and [c.printing for c in r.twin.pockets[far].stack] == ["a"]
+
+
+def test_a_column_taken_off_leaves_the_client_s_wall_too_and_comes_back(real):
+    r = real(4)
+    m = r.start()
+    taken = []
+    r.change(lambda: taken.append(r.twin.remove_column()))
+    assert r.lies_as(3) and wall.states(m.db)[3] == "absent"
+    r.change(lambda: r.twin.add_column(taken[0]))
+    assert r.lies_as(4) and wall.states(m.db)[3] == "ready" and m.unusable == set()
+
+
+def test_a_restarted_service_finds_the_cards_of_the_last_column(real):
+    """Its client starts with the starter's wall, its catalog with four columns: the heights there are read all the same."""
+    r = real(4)
+    m = r.start()
+    low, high = wall.pocket_id(3, 0, 1, 0), wall.pocket_id(3, 1, 0, 1)
+    r.twin.load(m.input, ["a", "b"])
+    m.intake(low), m.intake(high)
+    m = r.start()
+    assert r.lies_as(4) and m.transfer(low, high)["dst"] == high and len(r.twin.pockets[high].stack) == 2
+    assert (m.state, m.suspect) == ("IDLE", set())
+
+
+def test_before_a_count_the_wall_is_the_starter_s_and_a_failed_one_makes_it_so_again(real):
+    r = real(4)
+    m = r.start()
+    assert r.lies_as(4)
+    r.twin.wall_closed = False                                   # the cap is off: the firmware finds no striker
+    m.must_home = True
+    assert m.count_wall() is None
+    assert (m.state, m.fault) == ("FAULT", "wall_count") and "E_WALL_COUNT" in m.wall_error
+    assert r.lies_as(2), "never the last width, nor three"
+    m = r.start()                                                # and one that starts so says the same
+    assert (m.state, m.fault, m.wall_known) == ("FAULT", "wall_count", False) and m.wall_error and r.lies_as(2)
+
+
+@pytest.mark.parametrize("travel, said", [(222.0, "which is 1 columns"), (1086.0, "which is 5 columns"), (700.0, "whole number of columns")])
+def test_a_travel_that_is_no_count_is_an_error_that_is_told(stand, travel, said):
+    wires = type("Wires", (), {"vacuum_ok": staticmethod(lambda: False), "tray_seated": staticmethod(lambda pocket: True)})
+    link = moonraker.MoonrakerMotion(stand.path, wires)
+    stand.reply = lambda method, params: {"state": "ready", "state_message": ""} if method == "printer.info" else "ok" \
+        if method == "printer.gcode.script" else status(**{
+            "toolhead": {"homed_axes": "xyz"}, "save_variables": {"variables": {}}, "gcode_button cover_loop": {"state": "RELEASED"},
+            "gcode_macro _CC": {"wall_columns": 0, "wall_travel": travel}})
+    with pytest.raises(MotionError, match=said):
+        link.measure_wall()
+    machine = Machine(link)
+    assert (machine.state, machine.fault) == ("FAULT", "wall_count") and said in machine.wall_error
+    assert link.wall.columns == 2 and wall.states(machine.db) == {}
+    link.close()
+
+
+@pytest.mark.parametrize("columns", (2, 3, 4))
+def test_the_whole_wall_is_calibrated_through_the_client(real, columns):
+    """The outer walls are out of the reach: the job is refused there by name and goes on."""
+    r = real(columns)
+    m = r.start()
+    assert m.calibrate_wall() is not None and m.calibration_error is None
+    assert set(r.twin.offsets) == set(hardware.drawn_wall(columns).pockets) | {7}         # with the photo station
+
+
+def test_a_calibration_of_a_pocket_the_wall_does_not_have_says_so(real):
+    r = real(2)
+    m = r.start()
+    assert m.calibrate_wall([13, 25]) is None
+    assert "pocket 25" in m.calibration_error and "2 columns" in m.calibration_error

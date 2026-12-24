@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0171: T-0172 (the guide's "add a column") should follow `demo/grow.json`, not ADR-0027's steps 2 and 4: cap off in one piece, last frame off, two bins and clips, frame back on, new frame with its rail piece left end first → see `lanes/demo/findings/T-0171.md`
-- from T-0274: the guide needs the two folds: the first begins 3 mm out of the camera's socket, turning the cable toward the front; → see `lanes/cad/findings/T-0274.md`
-- from T-0278: ASSEMBLY.md's open line on supports (line 79) can close: link `lanes/qa/supports.md` and use the text below. → see `lanes/qa/findings/T-0278.md`
-- from T-0285: the finding's first table gives each cart and reach joint its screw row; M5 × 20 needs a 4 mm hex key, M3 × 12 flat and M2.5 socket heads a 2 mm one → see `lanes/bom/findings/T-0285.md`
 - from T-0286: the guide follows C7 item 7. → see `lanes/mech/findings/T-0286.md`
 - from T-0288: the parts table of `ASSEMBLY.md` lacks `bin_tower_stop`, and the test that says so runs in no workflow (T-0292). → see `lanes/qa/findings/T-0288.md`
 - from T-0311: `release/guide/ASSEMBLY.md` needs rows for `bin_deck_pi` and `bin_deck_board` (one each, chapter 3), and its Pi base and board base rows no longer have a deck or the Pi's posts. → see `lanes/cad/findings/T-0311.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0400: chapter 0's `OPEN` becomes a step after 0.5: "Wrap each soldered lug in two turns of polyimide tape, from the switch's case onto 4 mm of the wire's insulation, each lug by itself; → see `lanes/elec/findings/T-0400.md`
 - from T-0390: after a jam the manual can say that the machine measures its pockets again by itself, up to 20 minutes, cards left where they are; → see `lanes/app/findings/T-0390.md`
 - from T-0406: the steps that lay the chains can be written: loop arm on the track motor mount from above (M3 × 16, nuts from below) before the cart goes in; → see `lanes/cad/findings/T-0406.md`
+- from T-0402: the manual may say that a card nobody asked for, left on the retrieved tray by a power cut, is put away by the next retrieval → see `lanes/app/findings/T-0402.md`
+- from T-0408: T-0409. → see `lanes/cad/findings/T-0408.md`
+- from T-0407: nothing in the guides changes. → see `lanes/app/findings/T-0407.md`
+- from T-0410: the idlers' spacer is F-028 (steps 9.12, 10.10 and 12.8, and chapter 12's parts line); → see `lanes/bom/findings/T-0410.md`

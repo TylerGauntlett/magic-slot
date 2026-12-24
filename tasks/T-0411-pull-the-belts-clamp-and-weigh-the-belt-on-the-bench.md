@@ -42,3 +42,10 @@ From T-0392 (merged, #502; `lanes/cad/findings/T-0392.md`):
 
 - [ ] B-002 says to print `pick_head` and `pick_head_mount` from one build, after T-0408: the third screw's hole moved in both. Its parts tables name the head's own screws:
       2 × F-003, 2 × F-005, 3 × F-008, 3 × F-009.
+
+## Amendment (R-20261224-1342-reviewer, 2026-12-24)
+
+From T-0408 (merged, #520; `lanes/cad/findings/T-0408.md`, Impacts: qa):
+
+- [ ] The ribs are 0.7 mm at the tip, under two lines of a 0.4 mm nozzle: the page has the reader look at them in the slicer's preview before printing, and says what to do if they are missing.
+- T-0408 has merged: `pick_head` and `pick_head_mount` may be printed from a build after it, and the page's sentence says so.

@@ -5,8 +5,8 @@
       48.5,
       94.65
     ],
-    "stl_sha256": "c3a32020b4ef46bfdafc56415a791558dfe9d143694e1465b600b26f8fe6ba4b",
-    "volume_mm3": 45802.75
+    "stl_sha256": "9b27914ec1ec995a10ba397f3e6854cec1e1f78c7e335b9a2da89fd6a7c01c6b",
+    "volume_mm3": 45555.46
   },
   "bin_back": {
     "size_mm": [
@@ -383,8 +383,8 @@
       39.0,
       11.0
     ],
-    "stl_sha256": "ecbef30e967b1cd689aa326b5d655606ad9ea8be2bd3bcd896eaae4c62e1d429",
-    "volume_mm3": 3617.95
+    "stl_sha256": "55b6f8500f22e900322c518e102f0415c6385c93ae4e8d66d086c2ed7203a97b",
+    "volume_mm3": 3603.83
   },
   "pick_head_mount": {
     "size_mm": [
@@ -392,8 +392,8 @@
       39.0,
       11.0
     ],
-    "stl_sha256": "b90b32172d8733871da268ca9ece0194784a35e9568fb7367bd204f52b7f3742",
-    "volume_mm3": 3800.12
+    "stl_sha256": "b1ee895c6dd8464375057b2bc74247b052d915f5fa3cd7775f87e78c3994ccee",
+    "volume_mm3": 3784.51
   },
   "pick_head_plunger": {
     "size_mm": [

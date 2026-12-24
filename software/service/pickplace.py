@@ -344,6 +344,7 @@ class Machine:
         self.retries = 0
         self.reads: list[dict] | None = None                    # an open re-verify's readings, matched as a whole at its floor (T-0280)
         self.reads_start: list[int] = []                         # the pocket's cards when it began, bottom first
+        self._drawn_floors()
         self._own_floors()                                       # the floors the calibration record keeps (ICD-05 3.11) replace the drawing's
         # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
         # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
@@ -843,9 +844,7 @@ class Machine:
                 raise                                            # for a moment since the `HOME`: not a wall it cannot count (T-0298)
             self.wall_error, self.wall_known = motion.text(err), False
             raise WallUncounted(self.wall_error) from err
-        for c in self.wall_notice["added"]:                      # a new column's floors: the drawing's until calibrated
-            for pocket in set(wall.column_pockets(c)) - set(self.floors.z):
-                self.floors.set(pocket, motion.nominal_floor_z(wall.level_of(pocket), False))
+        self._drawn_floors()                                     # a new column's, until calibrated
         self.wall_travel, self.wall_known, self.wall_error, self.parked = travel, True, None, False
 
     def _restore_calibration(self) -> None:
@@ -1398,6 +1397,12 @@ class Machine:
             held = self.db.execute("SELECT r_eff FROM service_cup_cal").fetchone()
             if rec.r_eff == rec.r_eff and (held is None or held[0] != rec.r_eff):   # not NaN; a part run kept the wall's
                 self.db.execute("INSERT OR REPLACE INTO service_cup_cal (one, r_eff, ts) VALUES (1, ?, ?)", (rec.r_eff, ts))
+
+    def _drawn_floors(self) -> None:
+        """The drawing's floor for every pocket of the catalog that the floor table lacks: a machine that has not been counted yet
+        lays out the starter alone, however wide its catalog is (T-0407), and a count may add a column."""
+        for pocket in {p for (p,) in self.db.execute("SELECT pocket_id FROM pocket")} - set(self.floors.z):
+            self.floors.set(pocket, motion.nominal_floor_z(wall.level_of(pocket), pocket in self.trays))
 
     def _own_floors(self) -> None:
         """At start: every floor kept in the calibration record (ICD-05 3.11, by `floor_from`'s rule, not only floors
