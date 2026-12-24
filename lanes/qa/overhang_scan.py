@@ -58,9 +58,9 @@ REDRAW = {}          # none today: T-0311 redrew four pieces, T-0312 put the las
 
 # What to know when the piece is printed with its supports as drawn.
 NOTES = {
-    "beam_root": "the body beside its lip (7.5 mm up; the lip's foot, 4.5 mm deep, is all that stands on the plate, so give it a brim) and the "
-                 "two columns' fronts. Clear the two grooves in the body's underside, where the M4 heads go in. The hook's underside prints "
-                 "bare but bears on the lift plate: file it flat",
+    "beam_root": "printed on its cap side, the lift nut's arm up, with a brim: the two columns' cap-side faces and the ear of the Z home cradle. The supports "
+                 "under the inner column and the ear stand on the print itself. Nothing to support under the arm, in the bores or in the two "
+                 "grooves where the M4 heads go in",
     "bin_shell_io": "the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit",
     "bin_tower_top": "the inner corner of the top rail's socket, outside its gusset, over the open well",
     "cart_bridge": "the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem",

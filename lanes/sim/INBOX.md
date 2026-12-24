@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0208: `simulation/camera/camera.py` is still the 110 mm ADR-0006 station; the decided one is 112.8 mm, strips ±29.9, crossed polarisers, card found by software from an empty-station picture (proposed; no longer waits on T-0208) → see `lanes/vision/findings/T-0208.md`
-- from T-0233: `simulation/klipper/replay.py` `KNOWN` was emptied by app (the task required it); `holds_the_starter` in `software/service/test_pickplace.py` stands in for the twin holding `goto_pocket` and `cal_touch` to the starter until `measure_wall` and forgetting on `power_loss` and `firmware_restart` (proposed) → see `lanes/app/findings/T-0233.md`
-- from T-0184: no twin change; the service's tests now use the twin's own `shutdown()`, `fail_next` and `state` → see `lanes/app/findings/T-0184.md`
 - from T-0193: `simulation/twin/catalog.diff` compares best guesses only and should compare by `card_option` (proposed) → see `lanes/app/findings/T-0193.md`
 - from T-0195: (own lane, merged) left: the cover loop in the twin (`E_COVER_OPEN`), end-to-end scenarios for `triggered_prior` and `endstop_stuck` (both proposed); `E_REACH_LIMIT` and `E_COVER_OPEN` are Klipper-only tests → see `lanes/sim/findings/T-0195.md`
 - from T-0235: the twin lacks `wall_columns`; the service patches a stand-in onto `Twin` (T-0245) → see `lanes/app/findings/T-0235.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0366: `simulation/e2e/COVERAGE.md` regenerated; → see `lanes/app/findings/T-0366.md`
 - from T-0353: the twin's `HOME_NO_TRIGGER` and `HOME_STILL_TRIGGERED` name the switch `z` [assumed]; → see `lanes/app/findings/T-0353.md`
 - from T-0379: `simulation/blueprint/collide.py` (yours) changed: the stem is an obstacle of its own, cut off the tower base, and only the cart plate may touch it. → see `lanes/cad/findings/T-0379.md`
+- from T-0360: `POST /jobs` `retrieve` is no longer `Machine.retrieve` (`simulation/e2e/coverage.py` line 298 names it so); → see `lanes/app/findings/T-0360.md`
+- from T-0361: `demo/` and `simulation/e2e` need no change: no command was added, `PARK` is sent where "Add a column" sent it → see `lanes/app/findings/T-0361.md`
+- from T-0369: Klipper words a failed home `No trigger on stepper_z after full movement` [measured: same job, for X]; → see `lanes/fw/findings/T-0369.md`

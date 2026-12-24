@@ -73,10 +73,18 @@ check() {  # check PINFILE NAME -> rc and problems
 [include $CFG/machine.cfg]
 [save_variables]
 filename: $WORK/variables.cfg
+[gcode_macro _HAS_TRACK_COUNT]
+gcode:
+  {% if not printer.endstop_phase.last_home.stepper_x %}
+    { action_raise_error("no step count for stepper_x") }
+  {% endif %}
 EOF
+  # After the smoke run (it homes): with the real pins' TMC drivers Klipper gives the X motor's step count, which HOME
+  # needs to notice a stalled track motor (machine.cfg _TRACK, T-0369). mcu-linux.cfg has no driver and no count.
+  { cat "$ROOT/simulation/klipper/smoke.gcode"; echo; echo _HAS_TRACK_COUNT; } > "$WORK/$2.gcode"
   rm -f "$WORK/variables.cfg"
   set +e
-  "$PY" "$SIMWORK/klipper/klippy/klippy.py" "$WORK/$2.cfg" -i "$ROOT/simulation/klipper/smoke.gcode" \
+  "$PY" "$SIMWORK/klipper/klippy/klippy.py" "$WORK/$2.cfg" -i "$WORK/$2.gcode" \
     -o "$WORK/$2.serial" -v -d "$WORK/klipper-skr-mini-e3-v3.dict" > "$WORK/$2.log" 2>&1
   rc=$?
   set -e
@@ -87,7 +95,7 @@ steps="$("$PY" "$SIMWORK/klipper/klippy/parsedump.py" "$WORK/klipper-skr-mini-e3
 if [ "$rc" -ne 0 ] || [ -n "$problems" ] || [ "$steps" -eq 0 ]; then
   echo "FAIL: the real board config does not load or run against the board's data dictionary"; echo "$problems" | head; bad=1
 else
-  echo "ok: real board pins + machine.cfg loaded against the SKR Mini E3 V3.0 dictionary; smoke.gcode ran ($steps step commands)"
+  echo "ok: real board pins + machine.cfg loaded against the SKR Mini E3 V3.0 dictionary; smoke.gcode ran ($steps step commands), HOME has the track motor's step count"
 fi
 sed 's/PUMP=PC8/PUMP=PZ9/' "$CFG/mcu-skr-mini-e3-v3.cfg" > "$WORK/bad-pin-skr.cfg"
 check "$WORK/bad-pin-skr.cfg" bad-board

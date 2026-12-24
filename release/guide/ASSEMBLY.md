@@ -32,7 +32,6 @@ the wall's printed pieces (the table below counts them).
 
 Every printed piece of the drawn machine, by the name of its file in `cad/parts/`, with the chapter that uses it
 `[derived: counts from cad/assembly.py, as listed in demo/cad_positions.json; check_guides.py compares them both ways]`.
-A piece drawn only as the box it must fit in is marked so; its shape is not known yet.
 
 | Piece | File name | How many | Chapter | Looks like |
 | --- | --- | --- | --- | --- |
@@ -70,22 +69,22 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | Back cover | `bin_back` | 2 | 12 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 | Track motor mount | `track_motor_mount` | 1 | 2, 4 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch |
 | Cart bridge | `cart_bridge` | 1 | 2, 4 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
-| Lift nut arm | `lift_nut_arm` | 1 | 5 | Only the box it must fit in: not drawn yet |
 | Mast cap | `mast_cap` | 1 | 5 | A small cap pressed onto the top of the mast, with a pin for a roller |
-| Beam root block | `beam_root` | 1 | 5 | A block with two columns that carries the steel beam, and a lip that goes down the lift plate |
+| Beam root block | `beam_root` | 1 | 5 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, and an arm with a round hole for the lift nut |
 | Reach motor mount | `reach_motor_mount` | 1 | 5 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block |
 | Pick head cage (P-003) | `pick_head` | 1 | 5 | A small open cage that hangs under the beam |
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 5 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 5 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 5 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **81** | | |
+| **In all** | | **80** | | |
 
 The joint frame is two pieces, screwed together in chapter 10; chapters 11 and 12 handle it as one.
 
 **Do not print the cart bridge yet.** It is drawn for one seller's cart plate; B-002 step 45 reads yours first. The
 bridge needs supports at three places: under the shelf, the stem and the stem's root. Keep them out of the hexagonal
 nut pocket in the stem `[derived from CAD: PRINT_NOTE in cad/parts/cart_bridge.py]`. The beam root block prints
-standing on its lip's foot, with a brim `[derived from CAD: PRINT_NOTE in cad/parts/beam_root.py]`.
+on its cap side, the flat face opposite the arm, with a brim. It needs supports at three places: under both columns and
+under the thin ear beside them. Its arm and its grooves need none `[derived from CAD: PRINT_NOTE in cad/parts/beam_root.py]`.
 
 > OPEN: which printed pieces need supports, and with what settings each is printed: the pieces that need supports, and where, are in `lanes/qa/supports.md`; the settings are not written here yet → T-0301
 
@@ -520,7 +519,7 @@ Leave the cart in the lift tower base: from here on the bins go in beside it.
 ## 5. Retriever: lift carriage, reach and pick head
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C8 (the lift nut); findings T-0318, T-0338, T-0248; T-0168 (reach), T-0060 (pick head); pieces beam_root, reach_motor_mount, mast_cap -->
 
-Parts for this chapter: 1 gantry kit, 1 beam root block, 1 reach motor mount, 1 reach motor, 2 screws M3 × 16, 2 button
+Parts for this chapter: 1 gantry kit, 1 beam root block, 1 reach motor mount, 1 reach motor, 2 screws M3 × 16, 2 washers M3, 2 button
 head screws M4 × 10, 2 nuts M4, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 2 socket head and 2 countersunk screws
 M2.5 × 6, thread locker; the beam's and the head's parts are not listed yet. Tools: hex keys 2, 2.5 and 3 mm, small
 Phillips screwdriver, spanners 7, 8 and 10 mm, drill with a 2.5 mm bit, M3 tap with the tap wrench, flat file, fine
@@ -576,10 +575,10 @@ The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are d
 
 ### Step 5.5 · Screw the root block to the lift plate
 
-- **Parts:** 2 × socket head screw M3 × 16 (F-004), thread locker (S- not allocated)
+- **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), thread locker (S- not allocated)
 - **Tools:** 2.5 mm hex key
 - **Picture:** required (hook over the plate's top edge, lip down its front) — `img/A-5.5.png`, not rendered yet
-- **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. One drop of thread locker on each screw.
+- **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. A washer under each head: without it a jammed lift can sink the head into the plastic. One drop of thread locker on each screw.
 - **Do:** From the front, drive the two screws through the block's upper holes into the plate's new threads.
 - **Check:** The block lies flat on the plate: no gap at the hook or the lip. The upper wheels' screw heads have gone into its two round pockets.
 - **If not:** If the block stands off, an upper wheel's screw is not fully in, or the hook's underside is not flat.

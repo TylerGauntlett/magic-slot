@@ -81,11 +81,11 @@ X_WELL = -S.well_from_edge                                   # -37: mast centre 
 X_LAST = S.last_col                                          # 612: mast centre at the last column [derived]
 X_HOME, X_STOP = S.x_lo, S.x_hi                              # -40 and 619.5: homing's farthest and the hard stop, the ends of the cart's sweep [derived]
 MAST_Z0 = -S.trough + 3.0                                    # -64: foot of the mast and of the lift motor (section_check.py part 6)
-PASS_Z1 = MAST_Z0 + S.lift[NZ]["mast"]                       # 176: top of the screw and the umbilical, as section_check.py's
+PASS_Z1 = MAST_Z0 + S.lift[NZ]["mast"]                       # 176: top of the umbilical, over the screw's, as section_check.py's
                                                              # socket ledge check has them (`passing_top`) [derived]
 MAST_Z1 = MAST_Z0 + S.MAST_CUT[NZ]                           # 172: top of the column, cut to 236 mm for the cap (ADR-0016 Amendment 2)
-SCREW_Z1 = PASS_Z1                                           # the screw stays trimmed to 182 mm, its top where it was
-SCREW_Z0 = SCREW_Z1 - S.lift[NZ]["screw"]                    # -6: 182 mm screw [derived]
+SCREW_Z0 = S.LM_FACE_Z + S.SHAFT_CUT                         # -0.5: the lift screw stands on the lift motor's cut shaft, inside the coupler (C8, T-0374) [derived]
+SCREW_Z1 = SCREW_Z0 + S.SCREW_CUT                            # 174.5: a 175 mm screw [derived]
 MAST_Y = B.GUIDE_Y                                           # 229: mast centre, under the top guide rail (ADR-0016: 219 to 239)
 TRACK_Y, TRACK_TOP = B.TRACK_Y, -B.BASE_H + B.TRACK_Z0 + RAIL    # 165 rail centre; -11 rail top (bin_shell.py, T-0067)
 BASE_FLOOR = -B.BASE_H + SHELL                               # -67: inside floor of the base
@@ -93,12 +93,11 @@ BASE_FLOOR = -B.BASE_H + SHELL                               # -67: inside floor
 # --- bare numbers inside section_check.py and ADR-0016, repeated here; and what this file adds. All [assumed] --
 TRIP = 1.5            # mm plunger travel when the switch has tripped and the lift has stopped (section_check.py part 3)
 ROOT_Y0 = D           # beam root clamp and reach belt: from the back of the pockets to the lift plate (ADR-0016 section table)
-NUT_BELOW = 30.0      # mm lift nut seat below the beam band (section_check.py part 6)
+NUT_BELOW = 28.0      # mm the lift nut arm's underside below the beam band (ADR-0016 Amendment 3 C8; section_check.py block T-0290 compares)
 COUPLER_L = 25.0      # mm coupler above the lift motor (section_check.py part 6)
 CHAIN_Y = (230.0, 240.0)       # mm mast umbilical loop behind the screw (ADR-0016 section table)
 SCREW_D = 8.0         # mm T8 [verified by name, ADR-0003]
-NUT_FLANGE = 22.0     # mm flange of a T8 nut [assumed, not looked up]; T-0077 verifies ADR-0016's parts
-NUT_ARM_T = 12.0      # mm height of the arm that carries the nut [assumed]
+NUT_ARM_T = 10.0      # mm height of that arm round the nut (C8, T-0374); the neck behind it keeps 12
 COUPLER_D = 20.0      # mm [assumed] 5 to 8 mm flexible coupler
 WHEEL_T = 10.2        # mm V-wheel thickness [assumed, not looked up]
 CAP_HALF = 8.0        # mm half of the mast cap and its follower along the wall (ADR-0016 Amendment 2, B5: x X +/- 8)
@@ -165,7 +164,7 @@ CART = {
     "cart bridge, lug":     (PLATE / 2, LUG[0], BRIDGE_Y0, TM_ARM_Y1, LUG[1], S.TM_FACE_Z - TM_MOUNT_DEPTH),   # under the track motor mount's arm
     "lift motor":           (-OVERHANG, -OVERHANG + MOTOR_SQ, *CORR_Y, MAST_Z0, MAST_Z0 + MOTOR_LEN),
     "coupler":              (SCREW_X - COUPLER_D / 2, SCREW_X + COUPLER_D / 2, sum(CORR_Y) / 2 - COUPLER_D / 2, sum(CORR_Y) / 2 + COUPLER_D / 2,
-                             MAST_Z0 + MOTOR_LEN, MAST_Z0 + MOTOR_LEN + COUPLER_L),
+                             S.COUPLER_TOP - COUPLER_L, S.COUPLER_TOP),       # -13.7 to 11.3: a card over the motor's ring (C8, T-0374)
     "lift screw":           (SCREW_X - SCREW_D / 2, SCREW_X + SCREW_D / 2, sum(CORR_Y) / 2 - SCREW_D / 2, sum(CORR_Y) / 2 + SCREW_D / 2, SCREW_Z0, SCREW_Z1),
     "mast":                 (-RAIL / 2, RAIL / 2, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_Z0, MAST_Z1),
     "mast umbilical":       (SCREW_X - CHAIN_W / 2, SCREW_X + CHAIN_W / 2, *CHAIN_Y, MAST_Z0 + MOTOR_LEN + COUPLER_L, PASS_Z1),
@@ -226,8 +225,12 @@ LIFT = {
     "beam root block":      (-20.0, S.MOUNT_LAP[0], 196.0, PLATE_Y[0], S.FLANGE_Z0, 0.0),
     "beam root block, hook": (-20.0, 20.0, PLATE_Y[0], S.LC_SADDLE_Y1, PLATE_TOP, 0.0),
     "beam root block, lip": (S.LC_LIP[0], S.LC_LIP[1], S.LC_LIP[2], PLATE_Y[0], S.LC_LIP[3], PLATE_TOP),
-    # the nut arm keeps its front at y 210 and laps the plate's face from there to y 214.5; how it is fixed is not settled (T-0318)
-    "lift nut arm":         (SCREW_X - NUT_FLANGE / 2, -LIFT_SIDE / 2, S.LIFT_LIP_Y0, sum(CORR_Y) / 2 + NUT_FLANGE / 2, -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
+    # the lift nut's arm is the same print (C8 "The arm", T-0357, drawn by T-0365): the arm round the nut over the coupler, the
+    # neck beside the plate's edge (its front box, and the box behind y 217.5 its back slope stays in) and the root with its gusset
+    "beam root block, arm": (S.NA_X0, S.NA_STEP_X, S.na_span(S.NA_STEP_X)[0], S.NA_Y[1], -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
+    "beam root block, neck": (S.NA_STEP_X, S.NA_EDGE_X, S.NA_FRONT[1][1], S.LC_BACK, *S.NA_NECK_Z),
+    "beam root block, neck's back": (S.NA_STEP_X, S.NA_BACK[1][0], S.LC_BACK, S.na_span(S.NA_STEP_X)[1], *S.NA_NECK_Z),
+    "beam root block, root": (S.NA_GUSSET_X, -20.0, S.NA_FRONT[1][1], PLATE_Y[0], *S.NA_ROOT_Z),
 }
 # Gaps under the passing gap that are known: (lift envelope, cart envelope) -> mm as drawn. The checks that hold
 # the 2 mm (cart_bridge.check(), tests/test_reach.py) take exactly these and nothing else, and fail once one is gone.
@@ -622,16 +625,16 @@ def verify():
     out["backstop_to_lip_mm"] = round(tongue_gap, 3)
 
     # 1e. The tower socket's printing gusset (B5) and the lift screw: the screw passes under the front web with the mast in
-    #     the well. The drawn gusset must clear it by the default floor; a gusset along the whole web deeper than 2 mm
-    #     would hit it (review of #129), and this file must keep finding that.
+    #     the well. The drawn gusset must clear it by the default floor; a gusset along the whole web deeper than 3.5 mm
+    #     would hit it (review of #129; 2 mm until the screw was cut to 175, T-0374), and this file must keep finding that.
     gusset = Pos(-B.TOWER, 0, (NZ - 1) * H) * B.socket_gusset()
     screw = solid(_shift(CART["lift screw"], X_WELL))
     out["gusset_to_lift_screw_mm"] = round(gusset.distance_to(screw), 2)
     assert out["gusset_to_lift_screw_mm"] >= FLOOR_DEFAULT, "the tower socket's gusset comes too near the lift screw"
     web_y = MAST_Y - RAIL / 2
     ledge_z0 = NZ * H - RAIL - B.SOCKET_WALL
-    deep = B.box(-B.TOWER + SHELL, -B.TOWER + SHELL + B.END_SEAT_L, web_y - B.SOCKET_WALL, web_y, ledge_z0 - 2.5, ledge_z0)
-    assert B._common(deep, screw) > eps, "what-if: a gusset the whole length of the web, 2.5 mm deep, now clears the lift screw; re-read the review of #129"
+    deep = B.box(-B.TOWER + SHELL, -B.TOWER + SHELL + B.END_SEAT_L, web_y - B.SOCKET_WALL, web_y, ledge_z0 - 4.0, ledge_z0)
+    assert B._common(deep, screw) > eps, "what-if: a gusset the whole length of the web, 4 mm deep, now clears the lift screw; re-read the review of #129"
     out["pairs_checked"] = checked
     tight = [f"{name} comes within {gap:.2f} mm of {tag} ({where}); at least {FLOORS.get(name, FLOOR_DEFAULT)} mm is wanted"
              for name, (gap, where, tag) in closest.items() if gap < FLOORS.get(name, FLOOR_DEFAULT) - ROUND]
