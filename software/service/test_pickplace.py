@@ -7021,7 +7021,7 @@ def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
     unexercised = {step for step, how in rows.items() if "not exercised" in how}
     if len(seen) > 30:                                            # only meaningful when the whole file ran
         assert set(rows) - seen == unexercised, "a documented transition was never taken, or is wrongly marked"
-    known = Path(__file__).read_text() + (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text()
+    known = Path(__file__).read_text() + (Path(__file__).parent / "test_moonraker.py").read_text() + (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text()
     cited = set(re.findall(r"`(test_\w+)`", (Path(__file__).parent / "STATE_MACHINE.md").read_text()))
     assert len(cited) > 25
     for name in cited:                                            # every test the document cites exists
