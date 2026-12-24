@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261210-2348-synth): review of T-0204 left S-047 unread, three stale "Re-read before ordering" lines (S-051, S-024, S-020) and three-decimal unit prices shown to the cent (T-0205, amended) → see `sync/runs/R-20261210-2348-synth.md`
-- from T-0190, T-0202: one new printed part and four M3 × 8; rail and carriage screws are M2 × 5; S-052 against the pulley cad draws (T-0205, amended) → see `lanes/cad/findings/T-0202.md`
 - from T-0225: 23 bought parts map to no register row; 50 machine rows map to no instance → see `lanes/qa/findings/T-0225.md`
 - from the synthesizer (R-20261211-0846-synth): reviews of T-0205 and T-0231 left S-055, S-058, S-059 and S-075 out of the bench subset, a magnet share that needs a second pack, stale S-041, S-020 and shipping lines, the next free `S-` ID, and the cut-to-order price unread (T-0266); T-0236 keeps only the grey spool (amended) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0217: four M2 screws for the camera have no register row; the polariser holder is a print still to come (with T-0236 or T-0266) → see `lanes/cad/findings/T-0217.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0409: still to count from T-0408: F-003, F-005 and F-022 gain two each for the beam, F-006 is not used on it, and the tools need a 4.5 mm metal bit. → see `lanes/docs/findings/T-0409.md`
 - from T-0411: `used_in` of S-070, S-076, F-008 and F-009 names B-002 (edited here, because `--check` fails otherwise). → see `lanes/qa/findings/T-0411.md`
 - from T-0418: no count changes; → see `lanes/cad/findings/T-0418.md`
+- from T-0417: F-008 and F-009 each gain 2 (9 used become 11 of 50): text and spare count only, nothing more to buy → see `lanes/mech/findings/T-0417.md`
+- from T-0422: S-068 (24 AWG) goes to **nine** 3 m pieces, not the eight T-0400 asked for: the eleven pairs take 23.9 m. → see `lanes/elec/findings/T-0422.md`

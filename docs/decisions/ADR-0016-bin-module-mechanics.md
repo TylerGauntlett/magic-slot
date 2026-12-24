@@ -29,6 +29,13 @@ conflicts 2 and 3 of finding T-0103 and the beam root, and drops the lift plate'
 on a cap on the mast), seats both rails in drop-in sockets at the tower and the cap, sets both rails to 800 mm and
 the mast column to 236 mm, and replaces the "Not verified" section with looked-up figures.
 
+**Note 2026-12-24 (T-0422): where the mast's cables loop.** Not behind the lift screw. That room is 10 mm front to back (y 230 to 240),
+and the narrowest chain found is 13.3 mm across, the 10 × 10 mm one 17.2; a loose bundle there would hang next to a turning screw.
+T-0406 drew the loop as a second, smaller chain (7 × 7 mm inside, 225 mm, R 15) that stands over the track motor beside the reach motor: its
+fixed end on the mast loop's foot (P-035, on the cart), its moving end on the reach motor mount's tongue. A 10 × 10 mm chain does not fit there either: its
+loop needs 49.5 mm along the wall and there are 42.8. The tube is rated for 10 mm (Amendment 2, "The tube rule"), so R 15 gives it ×1.5
+where the 20 mm loop gave ×2; the track loop is drawn at R 24.9, not 40, ×2.5. Ends, lengths and what goes in: ICD-02 section 4.
+
 **Amended 2026-12-05 (T-0155): see [ADR-0027](ADR-0027-wall-grows-by-columns.md)**, on Tyler's override O-5. Where
 the two disagree, ADR-0027 holds. It replaces: the **track belt** (a printed rack in every base and a pinion on a
 motor riding the cart); the **one-piece rails** (543 mm in the starter, 216 mm in each add-on column, both rails;
@@ -86,7 +93,7 @@ The bin cannot give more: 250 − 194 = 56 mm is all the printer leaves behind t
 | Mast in segments or one piece? | **One piece per wall height** (2020 column plus T8 screw): 240 mm and 182 mm (175 since T-0374, C8) for two levels, 340 and 282 for three [derived]. A leadscrew cannot be joined mid-travel | Segmented column with a belt lift | Belt does not hold unpowered (ADR-0003 requirement) |
 | How the top guide closes | A **second 2020 rail clipped under the lid**, over the corridor; a follower on the mast cap runs in its downward slot and holds the mast top front-to-back only. It is also the straightedge for the top row | A channel printed into each lid piece | A step at every lid joint; reprint lids |
 | Where the arm retracts | It does not. Fixed beam; levels change in the **lift tower** | — | — |
-| Where tube and cables run | Three rolling loops: along the track **in the base** (flat, beside the rail); up the mast **in the corridor**, behind the screw; along the beam inside the 15 mm band. One 2.0 m tube still covers a 4 × 3 wall (1.40 m used) [derived, loop radii assumed] | Coiled tube on the mast | A part swap |
+| Where tube and cables run | Three rolling loops: along the track **in the base** (flat, beside the rail); up the mast **in the corridor**, behind the screw *[2026-12-24, T-0422: beside the reach motor, over the track motor]*; along the beam inside the 15 mm band. One 2.0 m tube still covers a 4 × 3 wall (1.40 m used) [derived, loop radii assumed] | Coiled tube on the mast | A part swap |
 | Feed pile in a plain top pocket or raised? | Superseded by addendum 2: front trays, below | — | — |
 | Tray rails, detent, latch, switch, droop, arm reach and push | "Trays" below | — | — |
 
@@ -102,7 +109,7 @@ The bin cannot give more: 250 − 194 = 56 mm is all the printer leaves behind t
 | Lift motor (in the base trough) and reach motor (riding the lift carriage), upright, **beside** the mast along X | 196.5 | 238.8 | 42.3 mm flange [assumed, NEMA 17]; 48 mm long [verified, ADR-0005] |
 | T8 screw, above the lift motor | 214.5 | 222.5 | 8 mm [verified by name, ADR-0003] |
 | Top guide rail under the lid | 219 | 239 | as the mast |
-| Mast umbilical loop, behind the screw | 230 | 240 | 10 mm chain, 20 mm radius [assumed] |
+| Mast umbilical loop, over the track motor beside the reach motor *[2026-12-24, T-0422: was "behind the screw", 230 to 240, a 10 mm chain of 20 mm radius]* | 202.4 | 215.7 | 7 × 7 mm chain, 13.3 mm across, 15 mm radius, X +66 to +106 from the mast [derived from CAD: T-0406] |
 
 A motor fills the corridor from front to back, so the riding parts sit **in a row along the wall**: lift motor and
 screw, mast, reach motor. From the mast centre that row reaches 32.5 (half a 65 mm plate) + 2 + 42.3 = **76.8 mm
@@ -1185,3 +1192,25 @@ steel flat with the tube loop on it, so the switch stands **beside** the flat:
 - `bom`: S-041 covers 38 magnets; S-016 stays at 2; S-015 stays at 10; **three M2 × 8 cup-point grub screws** (T-0228; T-0165 had M2 × 6), register row F-010.
 - `demo`: draw the lip, drop the six tray springs, and draw the three tray switches hidden in the lintel behind the lip
   (T-0165) *[2026-12-06, T-0094: was "move the three tray switches above the openings"]*.
+
+### D6. The reach's home switch, what presses it and the hard stop (2026-12-24, T-0417)
+
+Run: R-20261224-1906-worker-T-0417. Tier: incremental. Rows in `section_check.py` block "T-0417", drawn by `cad/parts/beam_root.py` `y_home_seat()` and `pick_head.py` `striker()`, checked on
+the solids by `y_home_check()`. ICD-02 had the switch "on the beam root clamp"; nothing drew it and nothing on the head reached it. Frame: x from the mast, y in the bin frame, z from b; nothing is measured.
+
+| Item | Decision | Tag |
+| --- | --- | --- |
+| Where it is fixed | On the **root block (P-028)**, not on the beam. The beam slides up to 1.1 mm when the belt is tightened (C9 item 2); the block, the switch and the stop do not, so the zero stays where it was set | [derived] |
+| Switch | S-015's D2F, on edge beside the flat on the tower side, in front of the lift's home switch: hinge up, lever toward the head, case **y 168.7 to 174.5, z b + 2.0 to b + 14.8**, its holes' line at **x −25.65, slots ±1.8 along x** (operating point ±1.5, setting 0.1, print 0.2). Two M2 × 10 (F-008) from the front into nuts (F-009) in grooves behind a 3 mm web | [assumed design value]; the switch [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-10] |
+| What presses it | A **striker on the pick head's plate** (P-003), 1.6 mm high on its rear corner, which passes under the case. Its 45° ramp pushes the lever's tip A (b + 0.85) toward the tower; the switch trips with the tip at x −18.85, the cup at **y 155.5**; **0.28 mm later the ramp ends in a flat** | [assumed design value] |
+| Overtravel | The lever goes **0.03 to 0.53 mm** past its trip, **however far the head runs on**, against 0.55 allowed. Pressed straight on it would not hold: at 40 mm/s the head runs 0.80 mm past the trip | [derived from assumed: setting 0.10, print 0.05, the head 0.10 to a side; run-on as for the X home, T-0373] |
+| Hard stop | The belt clamp's rear face (y 175.0 at zero) meets a **nose on the root's left column, y 176.5: 1.5 mm past the trip**, beside the belt, 7.5 mm² and 3 MPa at the reach motor's stall. Before it, a dead switch let the clamp run 5 mm on, the carriage 4.4 mm past its rail's end; now 1.3 mm at most | [derived from assumed] |
+| How it is set | On the bench, with block, beam, rail and head together; the belt need not be on. The beam's edge is first set level with the column (C9). Hold **the switch's own 1.5 mm hex key** upright between the clamp and the nose and push the head back onto it. Slide the switch toward the head **until it first clicks**, tighten both screws, take the key out. Push the head onto the stop: it stays pressed. Pull it 5 mm forward: it lets go. If the switch went too far, slide it well back and come again | [assumed], not tried |
+| Zero as built | Within 0.5 mm of the drawn place, a fixed offset which calibration takes up. Setting the beam square again after re-tightening may move the head 0.1 mm to a side, and the zero by as much, because the ramp is at 45° | [derived from assumed] |
+| Wires | `W11` leaves the lugs on the side away from the head (x −29.9 at the farthest) and goes back along the root block's tower side. **The cup switch's two wires go over the striker's front end and round the beam's edge 9.4 to 13.0 mm behind the cup's middle**; further back they would come under this lever at home | [assumed design value] |
+| Envelope | The band's box on that side grows to **x −31.6 over y 166.6 to 180** | `cad/parts/retriever_envelope.py` `YHOME` |
+
+*Not taken:* a lever pressed straight along the reach, in front of the left column. It needs 11 mm of depth where there are 5, takes the front screw's nut out of the column, and needs a seat that bends, as the X
+home's does. *Nor* a switch on the beam: each tightening of the belt would move the zero by up to 1.1 mm.
+
+*What would break it:* a D2F whose lever at rest stands higher than the sheet's 10 mm, or a head that shifts more than 0.12 mm to a side after the switch was set. Then set it again.

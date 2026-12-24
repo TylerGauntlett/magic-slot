@@ -363,6 +363,13 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1939** | Whether a card short in `missing` counts as silent (T-0421) | No, if it is still listed in a pocket that is in doubt | Yes, as for one card: then every pair that falls would be a fault, though the service has said which pocket to check | `nothing_silent`, one condition |
 | **C-1940** | How the rare misreading is tested (T-0421) | Two touches planted 0.08 mm off, everything else exact, so the test does not hang on a seed | Seed 3 and seed 9 as found: real noise, but the next added touch in the service moves them | One test each |
 | **C-1941** | The sweep (T-0421) | A script in the repo, run by hand | In CI: about 6 min for 540 cases, for a fault that shows once in thousands | A step in `sim-e2e.yml` |
+| **C-1942** | How the lever is pressed (T-0417) | From the side, by a ramp that ends in a flat: nothing bends and the head may run on | Straight on, with a seat that bends, as the X home switch has | Two prints: root block and head plate |
+| **C-1943** | Where the switch is fixed (T-0417) | On the root block, which stays put when the belt is tightened | On the beam: easier to reach, but the zero moves up to 1.1 mm each time | The same two prints |
+| **C-1944** | A hard stop, which nobody asked for (T-0417) | A nose 1.5 mm behind the zero | None: a dead switch then runs the carriage 4.4 mm off its rail | Leave the nose out of the drawing |
+| **C-1945** | How it is set (T-0417) | With the switch screws' own 1.5 mm hex key as the gauge, on the bench | A feeler gauge: more exact, one more tool in the hand | One step's text and one constant |
+| **C-1946** | What to do about the full 7 × 7 mm chain (T-0422) | Keep all ten wires in it, with 5 % play instead of the maker's 10 %; one ground wire leaves only if the motor's wires measure over 1.45 mm | A chain 10 mm or more wide inside, for easier threading | One chain and three prints redrawn before the order; after it, reprint them |
+| **C-1947** | How the lengths are swept over the cart (T-0422) | The way is drawn corner by corner, so it takes a third of the routing spread | The full spread, 50 to 100 mm more on each lift wire, coiled at the board | Change one line and cut longer |
+| **C-1948** | Which side of the loop arm the cables take (T-0422) | The cap side, through the 4.7 mm slot beside the track motor | The tower side, 10 mm wide, but the chain's mouth faces the other way and the leg is in between | Lay them again; ICD-02's table and `WAY` |
 
 <!-- calls:previous -->
 The run before: C-1850 to C-1903, in [`human/calls/CALLS.md`](calls/CALLS.md).

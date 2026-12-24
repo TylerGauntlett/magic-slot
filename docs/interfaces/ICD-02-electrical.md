@@ -44,7 +44,7 @@ in the pin file**; Klipper programs the nearest setting its TMC2209 arithmetic a
 | Camera lights (S-004) | FAN1 | PC7 | 5 V strip, about 1.6 W (T-0208 makes it 1.2 W: T-0240), through the 24 V → 5 V regulator Mean Well DDR-15G-5 (S-057); **on/off only, never PWM** (ADR-0019 decision 10) | [derived] ADR-0006, ADR-0012; regulator ADR-0019 decision 4 |
 | Spare outputs | HB bed, FAN2 | PC9, PB15 | — | spare |
 | X home switch (S-015), fixed in the tower base at the well (X −77.5, Y 186, Z −20); wire fixed in the tower base's floor channel (section 7), no loop; normally closed | X-STOP | `^PC0` | about 0.1 mA | [assumed] position from T-0110; polarity above |
-| Y home switch (S-015), on the beam root clamp; rides the lift; normally closed | Y-STOP | `^PC1` | about 0.1 mA | [assumed], same |
+| Y home switch (S-015), on the root block at the tower side of the beam, in front of the Z home switch (holes' line X −25.65 from the mast, Y 168.7 to 174.5, b + 2.0 to b + 14.8; lugs toward the tower); rides the lift; normally closed | Y-STOP | `^PC1` | about 0.1 mA | [derived from assumed] ADR-0016 Amendment 4 D6 (T-0417); polarity above |
 | Z home switch (S-015), beside the beam's steel flat; rides the lift (ADR-0020, ADR-0016 Amendment 4); normally closed | Z-STOP | `^PC2` | about 0.1 mA | [assumed] position from T-0069 |
 | Cup contact switch (S-015), wired normally closed | Z-probe header, pins 1 (PC14) and 2 (GND) | `^PC14` | about 0.1 mA `[assumed]` (was "about 1 mA", unsourced) | header order "PC14, GND, PA1, PWR (5V+), GND", top to bottom [verified: https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout, 2026-12-06]; normally closed from B-002 |
 | **Wall-end switch** (S-015, the eighth of ten: cup, three home, three trays, this one), **behind the track motor** (ADR-0027 Amendment 2, ICD-01 section 6: datum X +94.0, Y_bin 230.1 to 235.9, Z_bin −14.8 to −2.0); meets the cap's striker leaf; its wires follow the motor's leads to the loop arm; wired normally closed like the home switches | Z-probe header, pins 3 (PA1, the "servo signal") and 5 (GND); same 5-pin plug as the cup switch | **`^PA1`** (pull-up, no invert, as the home switches; was `^!PA1`, which read a broken wire as "not pressed": T-0169, T-0194) | about 0.1 mA | PA1 on that header [verified: same page, 2026-12-06]; that PA1 reaches the header with no buffer or series part `[assumed]`; B-002 stage 1 checks it reads a switch. Fallback if not: EXP1_1 (PB5) |
@@ -100,7 +100,7 @@ recommends the 3 A supply for a Pi 4 [verified: power-supplies.adoc above, 2026-
 T-0146): the Pi's 5 V current with screen, browser, camera and recognition running, peak ≤ 1.9 A and `get_throttled`
 `0x0`. Until it is recorded, every `[assumed]` row above stands.
 
-### 4. Moving cables (rewritten for ADR-0027 by T-0071; regenerated for ADR-0027 Amendments 1 and 2 and T-0089 by T-0179)
+### 4. Moving cables (rewritten for ADR-0027 by T-0071; regenerated for ADR-0027 Amendments 1 and 2 and T-0089 by T-0179; the two chains as cad draws them, T-0422)
 
 Since ADR-0027 the track motor rides the cart, so **every moving wire leaves the starter's base through one track
 loop**, then the mast loop, then (cup switch only) the beam loop. Inside a rolling loop the cable length does not
@@ -109,42 +109,63 @@ three, ADR-0027 section 4).
 
 | Run | Carries | Size | Tag |
 | --- | --- | --- | --- |
-| Track loop, flat on the starter's base floor: fixed end at x 425 (lane y 85 to 100), moving run in the trough's front lane (y 138 to 153), **moving end on the cart's arm at X +44 from the mast** (ADR-0027 Amendment 1) | **Track, lift and reach motor leads (12 wires); Y, Z, cup and wall-end switch pairs (8 wires)**; vacuum tube | 600 mm chain, R 26.5 | ADR-0027 section 4 [derived there] |
-| Mast loop, in the corridor behind the screw, foot on the cart | Reach motor lead; Y, Z and cup switch pairs; tube | 10 mm chain, 20 mm radius; 333 mm of cable for a 230 mm rise (below) | ADR-0016 [assumed]; length [derived: `lanes/elec/scripts/cable_runs.py`] |
+| Track loop, flat on the starter's base floor: fixed end at x 415, y 94.2, tied up under the board's deck; moving run along y 144 in the trough's front lane; **moving end at X +60 from the mast, y 144**, tied under the loop arm (P-034) on the cart; both mouths face the cap | **Track, lift and reach motor leads (12 wires); Y, Z, cup and wall-end switch pairs (8 wires)**; vacuum tube | 600 mm of 10 × 10 mm chain, R 24.9 as drawn (rated R18); it lies on the floor, its middle at z −58.4 | drawn by T-0406 (`cad/parts/_loops.py`) [derived from CAD]; the chain's outside and pitch [assumed] until T-0423 |
+| Mast loop, standing over the track motor beside the reach motor, bend up: fixed end at X +101, y 209, z 14 on its foot (P-035) on the cart; moving end at X +71, b − 30 on the reach motor mount's tongue; both mouths face down (`b`: the underside of the beam band, 41.8 to 183.1) | Reach motor lead (4 wires); Y, Z and cup switch pairs (6 wires); tube. **Nothing more goes in** (below) | 225 mm of 7 × 7 mm chain, R 15; 265 mm of cable with 20 mm at each end | drawn by T-0406 [derived from CAD]; pitch [assumed]. Was a 10 mm chain of 20 mm radius behind the lift screw, where no chain fits (ADR-0016, note of 2026-12-24) |
 | Beam loop, R 12.5 (T-0165; was 15) | Cup switch pair, tube | 241 mm of cable for the 117 mm reach | [derived: `cable_runs.py`], radius [derived: T-0165] |
 | Vacuum tube, pump to cup (S-011) | — | 2.0 m, 4 mm OD | [assumed] ADR-0002 |
 
 **Wire lengths, board to part** [derived: `python3 lanes/elec/scripts/cable_runs.py`, routing factor swept 1.15 to
-1.45 on the free runs, plus 100 mm for ends; the board where section 7 proposes it]:
+1.45 on the free runs and a third of that spread on the way over the cart, whose corners are given below; plus 100 mm for ends]:
 
 | Wire | Through | At ×1.3 | Buy or cut |
 | --- | --- | --- | --- |
-| Track motor X (17HS15-1504S1, its connector on the body's top end, toward the arm `[assumed]`) | track loop | 979 mm | **1,150 mm** (was 1,200) |
-| Lift motor Z | track loop | 1,018 mm | **1,200 mm** (was 1,100) |
-| Wall-end switch, behind the track motor; wires along the motor's leads (T-0180) | track loop | 1,053 mm | 1,250 mm (was 1,050) |
-| Reach motor Y | track, mast | 1,409 mm | **1,600 mm** (was 1,550) |
-| Y home switch | track, mast | 1,389 mm | 1,550 mm (was 1,500) |
-| Z home switch | track, mast | 1,429 mm | 1,600 mm (was 1,550) |
-| Cup switch | track, mast, beam | 1,620 mm | 1,800 mm (was 1,750) |
+| Track motor X (17HS15-1504S1, its connector on the front face, toward the arm `[assumed]`) | track loop | 953 mm | **1,100 mm** (was 1,150) |
+| Lift motor Z (its connector on the front face, over the rack's curb `[assumed]`) | track loop | 1,134 mm | **1,300 mm** (was 1,200) |
+| Wall-end switch, behind the track motor | track loop | 1,079 mm | 1,250 mm |
+| Reach motor Y | track, mast | 1,491 mm | **1,650 mm** (was 1,600) |
+| Y home switch (in the seat T-0417 gives it) | track, mast | 1,728 mm | **1,950 mm** (was 1,550) |
+| Z home switch | track, mast | 1,702 mm | **1,900 mm** (was 1,600) |
+| Cup switch | track, mast, beam | 1,875 mm | **2,050 mm** (was 1,800) |
 
-Every length grew but the track motor's: the board moved 4 mm left and 4 mm up (T-0089), and the loop's moving end
-moved 44 mm toward the cap, away from the lift motor and the mast loop's foot and nearer the track motor. The
-wall-end switch grew most (200 mm): it moved from beside the trough (Y_bin 150) to behind the motor (Y_bin 233).
+What rides the lift grew most: the mast loop itself takes 68 mm less, but its foot stands on the far side of the track motor, and
+from its moving end the wires go round behind the reach motor to the beam's root, which the old figures took as 50 to 100 mm.
 
-**No motor's own lead reaches.** The 17HS19-2004S1 (lift) comes with 1 m [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, register S-026, 2026-12-05], 200 mm short; the
+**The way over the cart, from the loop arm to the mast loop's foot (T-0422)** [derived from CAD: `WAY` in `cable_runs.py`; CI fails
+when a part cad draws comes into it]. X from the mast; the tube's middle, with 2 mm round it:
+
+| Stretch | Where | What holds it |
+| --- | --- | --- |
+| Up beside the loop arm | from the chain's mouth, round a 10 mm bend, up at X +70 to z −5.5 | one cable tie (S-076) round the arm's leg |
+| Over the track rail | z −5.5, between the rail (−11) and the bins' floor (0), beside the arm's beam. **Laid flat, two wires high at most** | one tie round the arm's beam, its head at the side: 0.9 mm is left above and below |
+| Down and through the slot | down at y 178.75 between rail and track motor to z −28.5, then back between the arm's post (X +60) and the track motor (X +64.7): 4.7 mm wide. **The tube on top, the wires under it three abreast** | nothing yet: a tie round the post does not go into the slot |
+| Under the reach motor | over the arm's foot, z −28.5; the reach motor comes down to 5.3 mm over the tube at the lift's lowest | **nothing yet: the only place where a loose cable meets the lift** |
+| Behind the track motor | y 235, up at X +83.35 to z 4, over the wall-end switch to X +101, forward and up into the foot's mouth | nothing yet |
+
+The track motor's lead leaves this way in front of its motor; the lift motor's goes down with the rest, then toward the tower along
+y 180.3, z −40, under the cart's rear wheels; the wall-end pair leaves it behind the track motor. **Cad must add what holds the last
+three stretches** (finding T-0422): until it is drawn they are a way that is free, not a way that is held.
+
+**What goes into the 7 × 7 mm chain** [derived: `lanes/elec/scripts/chain_fill.py`]: the tube (4 mm, S-011) and ten wires at S-068's
+1.51 mm fill 62 % of it and go in with 5 % round each; a maker of such chains asks for 10 % round a cable [verified:
+https://blog.igus.eu/knowledge-base/how-much-clearance-space-should-i-leave-in-the-e-chain/, 2026-12-24]. At 10 % they go in once the
+reach motor's four wires are 1.45 mm or less, which the cable's page does not say. **So the chain is full and all ten stay. If those
+wires measure more than 1.45 mm, one wire leaves: the Z home switch's ground, bridged from the Y home switch's C lug beside it** (a
+break still reads "pressed" on both). The track loop is 48 % full and has its 10 %.
+
+**No motor's own lead reaches.** The 17HS19-2004S1 (lift) comes with 1 m [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, register S-026, 2026-12-05], 300 mm short; the
 17HS15-1504S1 (track) with 1,000 mm [verified: "Lead Length: 1000mm" on https://www.omc-stepperonline.com/17hs15-1504s-x1.html,
 the same series' pin-connector sibling, stored copy 2026-12-09, read 2026-12-10; the S1's own page refuses automated
-reads, so its 1 m is `[assumed]` from its title "w/ 1m Cable & Connector"], 150 mm short; the NEMA 11's lead length was
+reads, so its 1 m is `[assumed]` from its title "w/ 1m Cable & Connector"], 100 mm short; the NEMA 11's lead length was
 not read `[assumed]` shorter. So, as ADR-0019 decision 3 already has it, each motor gets **one bought 2,000 mm cable,
 XH2.54 4-pin at the board to the motor's 6-pin socket**, its slack coiled at the board end:
 
 | Lead | Motor | Needs (worst routing + 100 mm) | Bought | Slack coiled at the board |
 | --- | --- | --- | --- | --- |
-| `W03 XM` | Track, 17HS15-1504S1 | 1,150 mm | 2,000 mm | 850 mm |
-| `W04 ZAM` | Lift, 17HS19-2004S1 | 1,200 mm | 2,000 mm | 800 mm |
-| `W05 YM` | Reach, 11HS20-0674S | 1,600 mm | 2,000 mm | 400 mm |
+| `W03 XM` | Track, 17HS15-1504S1 | 1,100 mm | 2,000 mm | 900 mm |
+| `W04 ZAM` | Lift, 17HS19-2004S1 | 1,300 mm | 2,000 mm | 700 mm |
+| `W05 YM` | Reach, 11HS20-0674S | 1,650 mm | 2,000 mm | 350 mm |
 
-Three cables, 2,000 mm each, for `bom` (no register row yet). 1,600 mm is the longest need, so a 1.5 m cable is
+Three cables, 2,000 mm each, for `bom` (no register row yet). 1,650 mm is the longest need, so a 1.5 m cable is
 too short for the reach and 2 m is the shortest stock length that serves all three `[assumed: 1, 1.5 and 2 m are the
 usual lengths]`. If the track motor's socket is not the 6-pin kind, its 1 m lead is joined to the cut end of the 2 m
 cable by four 221-412s on the cart, as the NEMA 11's already may be (section 8). Switch pairs are cut from hook-up wire.
@@ -289,7 +310,7 @@ base (−41 in this frame): **a lead that comes onto a deck crosses over a rib, 
 | X home pair (`W10`) | `XHOME`, `XHOME_SWITCH_X`: a 3 × 2 mm groove **in** the tower base's floor (1 mm of floor under it) along the outer wall, under the rail's end stop, then across to the switch | **The two 24 AWG wires lie side by side, untwisted**: a twisted pair is about 3 mm tall in a 2 mm groove. The bought wire is 1.51 mm over its insulation (S-068), so two are 3.02 mm in the 3 mm: pressed in, silicone gives `[assumed]`. Tape or glue them in before the cart goes on; the lowest thing on the cart passes at z −62, 2 mm over the z −64 that cad keeps clear and 5 mm over the floor's top at −67 `[derived: bin_shell.py XHOME]` | [derived: T-0183's first build: a rib on the floor met the drop bracket] |
 | Camera cable (`W17`) | `CAM_SLOT` in `bin_shell_cam` (bay 1's floor); route `cad/parts/photo_station.py` `cable_route()` | The 16 mm flat cable and, beside it, the light strips' two leads (`W09`). From the slot's foot the cable goes down, forward over the Pi and across to its CSI socket: 164 to 180 mm of the 200 mm cable in all (section 5) | slot [assumed]; length [derived from assumed: `pi_reach.py`, T-0274's route] |
 | Pump, valve, tee (S-007, S-014) | `PUMP_FEET` (rubber feet in collars), `STRAPS` (cable-tie slots for the valve and the tee, in base 2's deck plate `bin_deck_board`) · `pump`, `valve`, `tee` | `W06` and `W07` from the board's E0 and FAN0 run along base 2's front compartment; nothing crosses a notch | [assumed] B-002 measures the parts |
-| Tray switch wires (`W21` to `W23`), **two halves joined in the lift tower** (T-0400) | the input/output bin's lintel hollow (T-0165); the lift tower's front inner corner, x −12, y 8 | **Half 1**, laid while the bases are open: Pi's header → past the Pi's left end → tower base / base 1 notch → up the corner, its free ends 60 mm over the lower tower segment's top edge. **Half 2**, soldered to the switch: up the lug shaft into the hollow (z 170 up), along it to the bin's left end, out into the tower. **Joined there by six 221-412s after the input/output bin is on and before the top tower segment (guide steps 15.4 and 15.5)**, in the open, then tied to each other and hung in the corner; later reached from above with the tower's lid off. Nothing that moves comes in front of y 18.5 (`BEAM_TIP_Y`). **Not drawn: the hollow is closed at the bin's left end (`SIDE_T`) and by the webs over the pocket lands at x 72 and 144; each needs a hole, 8 × 6 mm, all three in one line** (`cad`): one pair passes x 144, two pass x 72, three leave the bin. No loop: trays and bins do not move with the retriever | [derived from drawn and assumed places: `cable_runs.py` `tray_runs()`]; the corner and the lever connectors' room there [assumed] |
+| Tray switch wires (`W21` to `W23`), **two halves joined in the lift tower** (T-0400) | the input/output bin's lintel hollow (T-0165); the lift tower's front inner corner, x −12, y 8 | **Half 1**, laid while the bases are open: Pi's header → past the Pi's left end → tower base / base 1 notch → up the corner, its free ends 60 mm over the lower tower segment's top edge. **Half 2**, soldered to the switch: up the lug shaft into the hollow (z 170 up), along it to the bin's left end, out into the tower. **Joined there by six 221-412s after the input/output bin is on and before the top tower segment (guide steps 15.4 and 15.5)**, in the open, then tied to each other and hung in the corner; later reached from above with the tower's lid off. Nothing that moves comes in front of y 18.5 (`BEAM_TIP_Y`). **The way is drawn (T-0415)**: a gap 14.4 × 8 mm under each web (x 72 and 144), a hole 10 × 8 mm in the bin's left end, all from z 170 up, and a ramp at each switch window; the wires lie on the hollow's floor. One pair passes x 144, two pass x 72, three leave the bin. No loop: trays and bins do not move with the retriever | [derived from drawn and assumed places: `cable_runs.py` `tray_runs()`]; the corner and the lever connectors' room there [assumed] |
 
 **The two fixed runs on the floor**, by `python3 lanes/elec/scripts/cable_runs.py` (`fixed_runs()`), which reads
 every place above from `bin_shell.py` itself (it parses the constants; it needs no CAD kernel), so a moved seat moves
@@ -342,9 +363,9 @@ through the track loop)
 
 | Label | Board socket | Motor | Run current (fw sets it) | Needs | Tag |
 | --- | --- | --- | --- | --- | --- |
-| `W03 XM` | XM | Track X, **17HS15-1504S1**, riding the cart (ADR-0027 Amendment 1) | **run 0.8 A RMS, hold 0.4 A** (T-0179; was 1.0 A and the 17HS19-2004S1) | 1,150 mm of the 2,000 mm cable | currents [assumed] section 2, heat [derived from assumed] `track_current.py`; motor-side socket [assumed], ADR-0019 decision 3 |
-| `W04 ZAM` | ZAM | Lift Z, 17HS19-2004S1 | run 0.31 A RMS (Klipper 0.306 A), no hold | 1,200 mm of 2,000 | T-0052 [assumed]; section 2 |
-| `W05 YM` | YM | Reach Y, NEMA 11; also through the mast loop | run 0.5 A RMS, no hold | 1,600 mm of 2,000 | section 2 [assumed]; if its lead is fixed, four 221-412s on the lift carriage |
+| `W03 XM` | XM | Track X, **17HS15-1504S1**, riding the cart (ADR-0027 Amendment 1) | **run 0.8 A RMS, hold 0.4 A** (T-0179; was 1.0 A and the 17HS19-2004S1) | 1,100 mm of the 2,000 mm cable | currents [assumed] section 2, heat [derived from assumed] `track_current.py`; motor-side socket [assumed], ADR-0019 decision 3 |
+| `W04 ZAM` | ZAM | Lift Z, 17HS19-2004S1 | run 0.31 A RMS (Klipper 0.306 A), no hold | 1,300 mm of 2,000 | T-0052 [assumed]; section 2 |
+| `W05 YM` | YM | Reach Y, NEMA 11; also through the mast loop | run 0.5 A RMS, no hold | 1,650 mm of 2,000 | section 2 [assumed]; if its lead is fixed, four 221-412s on the lift carriage |
 
 **Switched 24 V outputs** (fixed, in base 2 and base 1)
 
@@ -360,9 +381,9 @@ through the track loop)
 | Label | Board socket, pin | Switch, contact | Through | Length | Current | Tag |
 | --- | --- | --- | --- | --- | --- | --- |
 | `W10 XSTOP` | X-STOP, `^PC0` | X home, normally closed | fixed: the groove in the tower base's floor, then the floor wire lane and both wire notches (section 7) | 1,450 mm (T-0243; was 1,300) | about 0.1 mA `[assumed]` | section 4 [derived from assumed] |
-| `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,550 mm | same | [derived from assumed] section 4 |
-| `W12 ZSTOP` | Z-STOP, PC2 | Z home, normally closed | track, mast | 1,600 mm | same | [derived from assumed] section 4 |
-| `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 1,800 mm | same | [derived from assumed] section 4; pins section 2 |
+| `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,950 mm | same | [derived from assumed] section 4 |
+| `W12 ZSTOP` | Z-STOP, PC2 | Z home, normally closed | track, mast | 1,900 mm | same | [derived from assumed] section 4 |
+| `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 2,050 mm | same | [derived from assumed] section 4; pins section 2 |
 | `W14 PROBE-END` | Z-probe header pins 3 (`^PA1`) and 5 (GND), same 5-pin pigtail | Wall-end switch, normally closed, behind the track motor | track; on the cart along the motor's leads | 1,250 mm | same | [derived from assumed] section 4; pins section 2 |
 | `W15 TH0-COVER` | TH0, PA0 | Cover loop: sensors and joint contacts in series (section 6) | fixed, base 1 only: the board to the right and left contact zones of base 1 (28 AWG, 250 and 350 mm cut) | 600 mm in two wires (T-0179; was 650) | about 0.7 mA | [derived from assumed] section 6, `cable_runs.py` |
 
@@ -377,7 +398,7 @@ through the track loop)
 | `W20 SENSOR` | Header pins **1 (red, 3.3 V), 3 (blue, SDA), 5 (yellow, SCL), 14 (black, GND)** | Vacuum sensor, **SparkFun Qwiic MicroPressure SEN-16476** (S-049, replaces S-010 in the machine) | Qwiic to female-socket cable CAB-17261 (S-050), 150 mm, four separate sockets; no join | small `[assumed]` | parts [verified: register S-049 and S-050, read through CI by T-0102, 2026-12-09]; the sensor sits within 150 mm of the header `[assumed]` |
 | `W21 TRAY-A` | Header pins **11 (GPIO 17)** and **9 (GND)** | Tray seated switch, first tray (section 3), closed when home | female-socket jumper wires, folded into two 221-412s; a 24 AWG pair, **600 mm**, to the lift tower; two 221-412s there; a pair to the switch, **400 mm** (section 7, T-0400; was one pair of 600) | under 0.1 mA (Pi pull-up, about 50 kΩ `[assumed]`), below the D2F-01's 1 mA reference minimum: accepted, bench-tested (ADR-0019 decision 9) | pins [verified: gpiozero 2.0.1 `gpiozero/pins/data.py` `PI4_J8`, 2026-12-06], section 3 |
 | `W22 TRAY-B` | Pins **13 (GPIO 27)** and **20 (GND)** | Second tray | same; 600 mm, then **500 mm** | same | same as `W21` |
-| `W23 TRAY-C` | Pins **15 (GPIO 22)** and **25 (GND)** | Third tray | same; 600 mm, then **650 mm** | same | same as `W21` |
+| `W23 TRAY-C` | Pins **15 (GPIO 22)** and **25 (GND)** | Third tray | same; 600 mm, then **600 mm** | same | same as `W21` |
 
 **Plus and minus at the board (T-0400).** The board lies with its power end to the left and its sockets to the front (section 7).
 Read that way, from above: [verified: the maker's `BTT E3 SKR MINI V3.0_PIN.pdf`, `…_TOP_Slik_Screen_Printing.pdf` and `…_SCH.pdf` in
@@ -423,7 +444,7 @@ C tray 12 (reject)**, by pocket column, as section 3.
 - `python3 simulation/klipper/check_pins.py` (T-0099; CI `sim-klipper` and `fw-board`, re-run on any edit of this
   file): every pin section 2 assigns is aliased in the pin file once and only once, no spare is used, each motor's
   dir and enable pins are Klipper's for its socket.
-- `python3 lanes/elec/scripts/cable_runs.py` (section 4, `W01`, `W10`, `W15`; exits non-zero if one of section 6's channels is too small for its wires, T-0289, or a post's plug left apart would read as closed, T-0362) and `python3 lanes/elec/scripts/track_current.py`
+- `python3 lanes/elec/scripts/cable_runs.py` (section 4, `W01`, `W10`, `W15`; exits non-zero if one of section 6's channels is too small for its wires, T-0289, or a post's plug left apart would read as closed, T-0362, or a drawn part stands in section 4's way over the cart, T-0422), `chain_fill.py` (section 4's fill) and `python3 lanes/elec/scripts/track_current.py`
   (the track motor's currents): re-run when a motor, the loop's arm, the board or a switch moves. Since T-0243
   `cable_runs.py` reads the bases' seats, the notches, the groove and the contact seat from `cad/parts/bin_shell.py`,
   so it must also be re-run after any cad change to that file's "what stands in the bases" section.
@@ -494,3 +515,9 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
 - 2026-12-23, T-0362: section 6: a small 2-pin plug at each post's foot joins the post's wires to the base's (three in the MVP), with
   the pocket it needs for T-0309; 23 wires and 12.10 m at three columns (was 17 and 13.00). The tower's and cap's wires stay
   unbroken. Section 4: the wall-end switch's run starts at its drawn lugs (1,053 mm, was 1,056; the cut is the same). Section 8: about 76 soldered joints, was 64.
+- 2026-12-24, T-0417 (mech): section 2: the Y home switch's place, now drawn on the root block. `W11`'s length in sections 4 and 8 still takes
+  60 mm from the lift to the switch; as placed the way is about 170 mm (T-0422 sets the lengths).
+- 2026-12-24, T-0422: section 4: the two chains where cad draws them (track loop fixed at x 415; the mast loop a 7 × 7 mm chain beside the
+  reach motor), the cables' way over the cart, the fill of the smaller chain, and every length again: `W11` 1,950 mm (was 1,550), `W12` 1,900
+  (1,600), `W13` 2,050 (1,800); of the 2 m motor cables the track takes 1,100, the lift 1,300, the reach 1,650. Section 8 follows.
+- 2026-12-24, T-0422's amendment (review R-20261224-2209): section 7: the tray wires' way through the input/output bin is drawn (T-0415), on the hollow's floor: `W23`'s half is cut to 600 mm (was 650); 400 and 500 stand.
