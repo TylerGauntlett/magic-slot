@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """How long must every wire that moves be, from the control board to the part at its end? (T-0071)
 
-ADR-0027 puts the track motor on the cart, so every moving wire now leaves the starter's base through ONE rolling
-loop (the track loop, a 600 mm chain whose fixed end is at the starter's right edge), then a vertical loop up the
-mast (the mast loop) and, for the cup switch only, a loop along the beam (the beam loop). This script adds up each
-wire's run, segment by segment, and prints the length to buy or cut, with the working.
+ADR-0027 puts the track motor on the cart, so every moving wire leaves the starter's base through ONE rolling loop (the
+track loop), then for what rides the lift a second one beside the reach motor (the mast loop, drawn by T-0406) and, for
+the cup switch only, a loop along the beam (the beam loop). This script adds up each wire's run, segment by segment, and
+prints the length to buy or cut, with the working. The two chains' ends, lengths and radii are read from cad's source
+(T-0422); between them the cables go as `WAY` says, and `way_problems()` fails if cad puts something in that way.
 
 Frame: cad's wall frame (demo/components.json "frame": X along the wall from the first bin's left edge, tower X -120
 to 0; Y from the front of the pocket block; Z up from the underside of the bottom bins, base Z -70 to 0).
@@ -24,6 +25,7 @@ frame, the lintel and the rail's slot are cad's (`bin_shell.py`); `channels()` c
 same polylines the lengths come from, and `channel_problems()` holds cad's width and ICD-02's to that count (T-0289).
 """
 import ast
+import json
 import math
 import re
 import sys
@@ -36,6 +38,10 @@ import params as P  # noqa: E402  the twin's numbers: base height, shell, tower 
 import cover_sensor as CS  # noqa: E402  where the reeds are, and read_bin_shell(): cad's computed constants
 
 BIN_SHELL = ROOT / "cad" / "parts" / "bin_shell.py"
+RETRIEVER = ROOT / "cad" / "parts" / "retriever_envelope.py"
+LOOPS = ROOT / "cad" / "parts" / "_loops.py"
+DRAG_CHAIN = ROOT / "cad" / "bought" / "drag_chain.py"
+POSITIONS = ROOT / "demo" / "cad_positions.json"      # cad's boxes, written by demo/cad_sync.py; `demo` in CI fails while it is stale
 ICD = ROOT / "docs" / "interfaces" / "ICD-02-electrical.md"
 
 
@@ -43,41 +49,77 @@ def cad_value(name, path=BIN_SHELL):
     """A literal constant from a cad part's source, read without build123d (T-0243). ADR-0021: a part's position is
     stated once, in cad; this script reads it there instead of copying it."""
     for node in ast.parse(path.read_text()).body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
-            return ast.literal_eval(node.value)
+        for t in node.targets if isinstance(node, ast.Assign) else []:
+            if isinstance(t, ast.Name) and t.id == name:
+                return ast.literal_eval(node.value)
+            if isinstance(t, ast.Tuple) and isinstance(node.value, ast.Tuple):        # A, B = 1.0, 2.0
+                for one, value in zip(t.elts, node.value.elts):
+                    if isinstance(one, ast.Name) and one.id == name:
+                        return ast.literal_eval(value)
     raise KeyError(f"{name} is not a literal constant in {path}")
+
+
+def cad_chain(size):
+    """The numbers of one chain in drag_chain.py's CHAINS (its texts are not literals, so they are left out)."""
+    for node in ast.parse(DRAG_CHAIN.read_text()).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "CHAINS" for t in node.targets):
+            for k, v in zip(node.value.keys, node.value.values):
+                if ast.literal_eval(k) == size:
+                    return {ast.literal_eval(a): b.value for a, b in zip(v.keys, v.values)
+                            if isinstance(b, ast.Constant) and isinstance(b.value, (int, float))}
+    raise KeyError(f"no chain {size} in {DRAG_CHAIN}")
 
 
 # --- fixed points -----------------------------------------------------------------------------------------------
 BOARD = (356.0, 45.1, -50.0)         # T-0089 (lanes/mech/findings/T-0089.md): base 2 front, on 7 mm standoffs; was
                                      # (360, 41, -54), which entered the wire lane and stood 3 mm over the floor
-TRACK_FIXED = (425.0, 92.0, -62.0)   # ADR-0027 sec. 4: fixed end at the starter's right edge x 425, lane y 85-100
-TRACK_CHAIN = 600.0                  # ADR-0027 sec. 4: "Use 600 mm" [derived there]; serves N = 2, 3, 4 unchanged
+# --- the two chains, as cad draws them (T-0406; cad/parts/_loops.py). dx is from the mast's X, `b` the lift's height ----
+C10, C7 = cad_chain("10x10"), cad_chain("7x7")
+TRACK_Z = -P.ENCLOSURE_BASE_MM + P.ENCLOSURE_SHELL_MM + C10["w"] / 2        # -58.4: the chain lies on the floor, pins upright
+TRACK_FIXED = (cad_value("LOOP_FIX_X"), cad_value("LOOP_FIX_Y"), TRACK_Z)   # (415, 94.2): its mouth, facing the cap, under the board's deck
+TRACK_MOVING = (cad_value("LOOP_ARM_X", RETRIEVER)[1], cad_value("LOOP_LANE_Y", RETRIEVER), TRACK_Z)     # (60, 144): its mouth, facing the cap
+TRACK_CHAIN = (cad_value("TRACK_FLEX", LOOPS) + 2) * C10["pitch"]           # 600; serves 2, 3 and 4 columns
+TRACK_R = (TRACK_MOVING[1] - TRACK_FIXED[1]) / 2                            # 24.9
+ML_X, ML_Y, ML_PITCH = (cad_value(n, RETRIEVER) for n in ("ML_X", "ML_Y", "ML_PITCH"))
+MAST_FIXED = (ML_X[1], ML_Y, cad_value("ML_FOOT_Z", RETRIEVER) - ML_PITCH)      # (101, 209, 14): on its foot, mouth down, over the track motor
+MAST_MOVING = (ML_X[0], ML_Y, cad_value("ML_LIFT_Z", RETRIEVER) - ML_PITCH)     # (71, 209, b - 30): on the reach motor mount's tongue, mouth down
+MAST_CHAIN = (cad_value("ML_FLEX", RETRIEVER) + 2) * ML_PITCH                   # 225
+MAST_R = (ML_X[1] - ML_X[0]) / 2                                                # 15
 
-# --- points on the cart, relative to the mast (dx from the mast's X) -------------------------------------------
-TRACK_MOVING = (44.0, 145.0, -62.0)   # ADR-0027 Amendment 1, ICD-01 sec. 6: the loop's moving end on an arm at X +44,
-                                      # moving run in the trough's front lane y 138-153 (was at the mast, dx 0)
-LIFT_MOTOR = (-33.0, 217.6, -49.0)    # beside the mast on the screw side; connector at the body's lower end [assumed]
-TRACK_MOTOR = (85.85, 181.85, -8.0)   # ADR-0027 Amendment 1, ICD-01 sec. 6: 17HS15-1504S1, axis X +85.85, y 203, shaft
-                                      # down, body y 181.85-224.15, z -42 to -3. Its pin connector sits on the body's
-                                      # top end; taken on the front face (toward the loop arm), 5 mm down [assumed: cad
-                                      # orients it]. Was (55.65, 217.6, -1) with the 17HS19-2004S1
+# --- the cables' way on the cart, from the track loop's mouth to the mast loop's (T-0422) [derived from CAD; no part holds it past the
+# loop arm's leg and beam yet]. `way_problems()` keeps a tube's half width all along it clear of what cad draws.
+OVER_RAIL_Z = -5.5            # over the track rail (top -11) and under the bins' floor (0): beside the loop arm's beam
+SLOT_X = 62.35                # the 4.7 mm between the loop arm's post (x 60) and the track motor (x 64.7)
+BEHIND_RAIL_Y = 178.75        # between the rail's back (y 175) and the track motor's front (y 182.47)
+UNDER_LIFT_Z = -28.5          # over the loop arm's foot and its screws (-32.5), under the reach motor at the lift's lowest (-21.2)
+BEHIND_MOTOR_Y = 235.0        # behind the track motor (224.8) and the web's nuts (231.7), in front of the back covers (241)
+WAY = [TRACK_MOVING, (70.0, TRACK_MOVING[1], TRACK_Z), (70.0, TRACK_MOVING[1], OVER_RAIL_Z), (70.0, BEHIND_RAIL_Y, OVER_RAIL_Z),
+       (SLOT_X, BEHIND_RAIL_Y, OVER_RAIL_Z), (SLOT_X, BEHIND_RAIL_Y, UNDER_LIFT_Z), (SLOT_X, BEHIND_MOTOR_Y, UNDER_LIFT_Z),
+       (83.35, BEHIND_MOTOR_Y, UNDER_LIFT_Z), (83.35, BEHIND_MOTOR_Y, 4.0), (MAST_FIXED[0], BEHIND_MOTOR_Y, 4.0),
+       (MAST_FIXED[0], ML_Y, 4.0), MAST_FIXED]
+TUBE_R = 2.0                  # S-011, 4 mm outside
+TRACK_MOTOR = (85.85, 181.85, -8.0)   # ICD-01 sec. 6: axis X +85.85, body y 182.47 to 224.77, z -42 to -3; its connector on the
+                                      # front face, 5 mm under the top [assumed: cad does not draw it]
+LIFT_MOTOR = (-55.65, 194.0, -50.0)   # the lift motor's front face, over the rack's curb (-54) [assumed: cad does not draw the
+                                      # connector]. Was (-33, 217.6, -49), in the 2 mm between the cart bridge and the motor (T-0422)
 WALL_END = (91.3, 233.0, -8.4)        # the wall-end switch's lugs as drawn (T-0305): they face the tower at X +91.3, z -3.3 to
-                                      # -13.5 (middle taken), y 233; its wires follow the motor's leads to the loop arm.
-                                      # Was the case's datum, X +94.0 (T-0180)
-MAST_FIXED = (10.0, 235.0, -40.0)     # foot of the mast loop on the cart, behind the screw (ADR-0016: y 230-240)
+                                      # -13.5 (middle taken), y 233
+TO_TRACK_MOTOR = WAY[:4] + [TRACK_MOTOR]
+LIFT_LANE_Y = 180.3                   # along the rail's back, in front of the mounts, under the cart's rear wheels and stem
+TO_LIFT_MOTOR = WAY[:6] + [(SLOT_X, LIFT_LANE_Y, -40.0), (LIFT_MOTOR[0], LIFT_LANE_Y, -40.0), LIFT_MOTOR]
+TO_WALL_END = WAY[:8] + [(83.35, BEHIND_MOTOR_Y, WALL_END[2]), WALL_END]
 
-# --- the mast loop: vertical, fixed end on the cart, moving end on the lift carriage ----------------------------
-CARRIAGE_TOP_Z = 190.0   # beam underside at the top level's travel height is 83.1 + 100 = 183.1 (components.json
-                         # reference pose + pitch_z); the loop clamps on the carriage about 7 mm above it
-MAST_R = 20.0            # ICD-02 sec. 4 / ADR-0016: 10 mm chain, 20 mm radius
+# --- on the lift, z from b (the underside of the beam band): down out of the mast loop's mouth, round behind the reach motor
+# mount, up, and over the reach drive to the beam's root [derived from CAD; the drive's room taken as demo/components.json has it]
+LIFT_WAY = [MAST_MOVING, (ML_X[0], ML_Y, -42.0), (ML_X[0], 229.5, -42.0), (ML_X[0], 229.5, 13.0), (45.0, 229.5, 13.0),
+            (45.0, 200.0, 13.0), (10.0, 200.0, 13.0)]
+REACH_MOTOR = (48.6, 226.0, -58.0)    # the NEMA 11's lower end, rear face [assumed: cad does not draw the connector]
+Y_HOME = (-28.95, 171.6, 8.4)         # the reach's home switch, middle of its lugs' travel [derived from CAD: finding T-0417]
+Z_HOME = (-20.8, 187.4, 5.0)          # the lift's home switch, under its case (x -23.7 to -17.9, y 181 to 193.8, from b + 7.1)
 # --- the beam loop: horizontal along the beam, fixed end at the root, moving end on the head --------------------
 BEAM_ROOT_Y = 200.0      # beam root clamp y 194-210 (ADR-0016 table)
 CUP_Y_MIN = 155.5 - 117.0  # reference pose cup Y 155.5 at the home end; reach travel 117 mm (twin TRAVEL_Y_MM)
 BEAM_R = 12.5            # T-0165 (lanes/mech/findings/T-0165.md): the beam tube loop is R 12.5 (ADR-0016 had 15)
-
-# --- on the lift carriage, from the mast loop's clamp ----------------------------------------------------------
-CARRIAGE_TO = {"reach motor": 80.0, "Y home switch": 60.0, "Z home switch": 100.0, "beam loop root": 50.0}
 
 ROUTE_FACTORS = (1.15, 1.3, 1.45)    # routed / straight-line (manhattan) for the free runs; loops are exact
 END_ALLOWANCE = 100.0                # per wire: 50 mm at each end for the connector, a strain relief and a drip bend
@@ -88,29 +130,65 @@ def manhattan(a, b):
     return sum(abs(p - q) for p, q in zip(a, b))
 
 
-def free(a, b, f):
-    return manhattan(a, b) * f
+def drawn(points, f):
+    """mm of a way on the cart that `way_problems()` holds to cad's drawing: its corners are given and counted square, which already
+    takes about a tenth more than a cable that rounds them, so it takes a third of the free runs' spread (T-0422) [assumed]."""
+    return _path(points, 1.0 + (f - 1.0) / 3.0)
+
+
+def then(points, f):
+    """A way on the cart whose last leg, to a connector or a switch's lugs, is not drawn."""
+    return drawn(points[:-1], f) + _path(points[-2:], f)
 
 
 def runs(f):
     """Length of each wire for routing factor f, as a list of (name, [(segment, mm), ...])."""
-    to_loop = free(BOARD, TRACK_FIXED, f)
-    track = TRACK_CHAIN + 2 * CLAMP
-    mast = (CARRIAGE_TOP_Z - MAST_FIXED[2]) + math.pi * MAST_R + 2 * CLAMP
+    feed = _path([BOARD, (TRACK_FIXED[0] + 10.0, *TRACK_FIXED[1:]), TRACK_FIXED], f)     # 10 mm past the mouth, where the tube turns
+    track, mast = TRACK_CHAIN + 2 * CLAMP, MAST_CHAIN + 2 * CLAMP
     beam = (BEAM_ROOT_Y - CUP_Y_MIN) + math.pi * BEAM_R + 2 * CLAMP
-    base = [("board to track loop", to_loop), ("track loop", track)]
-    up = base + [("cart to mast loop", free(TRACK_MOVING, MAST_FIXED, f)), ("mast loop", mast)]
-    out = [
-        ("track motor X", base + [("cart to motor", free(TRACK_MOVING, TRACK_MOTOR, f))]),
-        ("lift motor Z", base + [("cart to motor", free(TRACK_MOVING, LIFT_MOTOR, f))]),
-        # T-0180: the switch's wires follow the track motor's leads from the loop arm, then on to the switch
-        ("wall-end switch", base + [("cart to motor", free(TRACK_MOVING, TRACK_MOTOR, f)),
-                                    ("motor to switch", free(TRACK_MOTOR, WALL_END, f))]),
-        ("reach motor Y", up + [("carriage to motor", CARRIAGE_TO["reach motor"] * f / 1.3)]),
-        ("Y home switch", up + [("carriage to switch", CARRIAGE_TO["Y home switch"] * f / 1.3)]),
-        ("Z home switch", up + [("carriage to switch", CARRIAGE_TO["Z home switch"] * f / 1.3)]),
-        ("cup switch", up + [("carriage to beam root", CARRIAGE_TO["beam loop root"] * f / 1.3), ("beam loop", beam)]),
+    base = [("board to track loop", feed), ("track loop", track)]
+    up = base + [("arm to mast loop", drawn(WAY, f)), ("mast loop", mast)]
+    root = ("mast loop to beam root", _path(LIFT_WAY, f))
+    return [
+        ("track motor X", base + [("arm to motor", then(TO_TRACK_MOTOR, f))]),
+        ("lift motor Z", base + [("arm to motor", then(TO_LIFT_MOTOR, f))]),
+        ("wall-end switch", base + [("arm to switch", then(TO_WALL_END, f))]),
+        ("reach motor Y", up + [("mast loop to motor", _path([*LIFT_WAY[:1], (ML_X[0], ML_Y, REACH_MOTOR[2]), REACH_MOTOR], f))]),
+        ("Y home switch", up + [root, ("root to switch", _path([LIFT_WAY[-1], Y_HOME], f))]),
+        ("Z home switch", up + [root, ("root to switch", _path([LIFT_WAY[-1], Z_HOME], f))]),
+        ("cup switch", up + [root, ("beam loop", beam)]),
     ]
+
+
+def cart_boxes():
+    """{name: box}, x from the mast: what cad draws on the cart, the track rail, and the lift's parts at its lowest."""
+    cad = json.loads(POSITIONS.read_text())
+    mast_x, b_ref = cad["reference_pose"]["envelope"]["x"], cad["reference_pose"]["envelope"]["b"]
+    env = cad["envelopes"]
+    b_low = env["mast umbilical"]["box"][2] + ML_PITCH - cad_value("ML_LIFT_Z", RETRIEVER)      # 41.8: that room starts at the moving end's lowest
+    out = {"track rail": [-1e3, *cad["instances"]["track_rail"]["box"][1:3], 1e3, *cad["instances"]["track_rail"]["box"][4:]]}
+    for name, e in env.items():
+        if name.startswith("mast umbilical") or e["rides"] not in ("track", "lift"):            # the chain is where the way ends
+            continue
+        x0, y0, z0, x1, y1, z1 = e["box"]
+        dz = b_low - b_ref if e["rides"] == "lift" else 0.0
+        out[name] = [x0 - mast_x, y0, z0 + dz, x1 - mast_x, y1, z1 + dz]
+    return out
+
+
+def way_problems(ways=None, boxes=None, half=TUBE_R):
+    """One line per leg of the cables' ways on the cart that comes within `half` of something cad draws, or of the bins' floor."""
+    ways = ways or {"arm to mast loop": WAY, "arm to track motor": TO_TRACK_MOTOR[:-1], "arm to lift motor": TO_LIFT_MOTOR[:-1],
+                    "arm to wall-end switch": TO_WALL_END[:-1]}      # a connector's or lug's own last leg meets its part
+    out = []
+    for way, pts in ways.items():
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            leg = [min(p, q) - half for p, q in zip(a, b)] + [max(p, q) + half for p, q in zip(a, b)]
+            if leg[5] > 0.0 and min(a[1], b[1]) < 194.0:             # the bins stand over y 0 to 194
+                out.append(f"{way}, leg {i + 1}: {leg[5]:.1f} mm into the bins' floor")
+            for name, bx in (boxes or cart_boxes()).items():
+                if all(leg[k] < bx[k + 3] - 1e-6 and leg[k + 3] > bx[k] + 1e-6 for k in range(3)):
+                    out.append(f"{way}, leg {i + 1}: runs through cad's {name}")
     return out
 
 
@@ -450,9 +528,7 @@ def tray_cuts():
 def main():
     print("Loops (exact, no routing factor):")
     print(f"  track loop  {TRACK_CHAIN:.0f} chain + 2 x {CLAMP:.0f} clamp = {TRACK_CHAIN + 2 * CLAMP:.0f} mm")
-    m = (CARRIAGE_TOP_Z - MAST_FIXED[2]) + math.pi * MAST_R + 2 * CLAMP
-    print(f"  mast loop   rise {CARRIAGE_TOP_Z:.0f} - ({MAST_FIXED[2]:.0f}) = {CARRIAGE_TOP_Z - MAST_FIXED[2]:.0f}"
-          f" + pi x {MAST_R:.0f} + 2 x {CLAMP:.0f} = {m:.0f} mm")
+    print(f"  mast loop   {MAST_CHAIN:.0f} chain + 2 x {CLAMP:.0f} clamp = {MAST_CHAIN + 2 * CLAMP:.0f} mm")
     b = (BEAM_ROOT_Y - CUP_Y_MIN) + math.pi * BEAM_R + 2 * CLAMP
     print(f"  beam loop   span {BEAM_ROOT_Y:.0f} - {CUP_Y_MIN:.1f} = {BEAM_ROOT_Y - CUP_Y_MIN:.1f}"
           f" + pi x {BEAM_R:.1f} + 2 x {CLAMP:.0f} = {b:.0f} mm")
@@ -502,7 +578,7 @@ def main():
         print(f"  {name:22s} {n} wires  needs {wide:.1f} mm  " + (f"drawn {drawn:.1f}" if drawn else "no width of its own in cad"))
     print("  solder joints: " + "; ".join(f"{who} {where}" for who, where in splice_places()))
     print(f"  plugs: {ncols_plugs(3)} at three columns; leads {POST_TAIL:.0f} mm on the post, {BASE_TAIL:.0f} mm on the base, of a {PLUG_CABLE:.0f} mm cable")
-    problems = channel_problems(ICD.read_text()) + plug_problems()
+    problems = channel_problems(ICD.read_text()) + plug_problems() + way_problems()
     for p in problems:
         print("  WRONG: " + p)
     return 1 if problems else 0
