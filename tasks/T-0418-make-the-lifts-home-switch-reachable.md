@@ -3,7 +3,7 @@ id: T-0418
 title: Make the lift's home switch one a person can screw on and set
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0301, T-0408]
