@@ -6,10 +6,10 @@ name: service moonraker
 # real time, and three times Klipper looks for a board for 90 s.
 on:
   pull_request:
-    paths: ["software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
+    paths: ["docs/interfaces/ICD-01-wall.json", "software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
   push:
     branches: [main]
-    paths: ["software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
+    paths: ["docs/interfaces/ICD-01-wall.json", "software/service/moonraker.py", "software/service/moonraker_live/**", "software/service/motion.py", "software/service/hardware.py", "software/service/pickplace.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-linux.cfg", "simulation/twin/twin.py", "simulation/twin/params.py", "release/firmware/install.sh", "release/firmware/versions.env", "release/firmware/pip-constraints-*.txt", ".github/workflows/service-moonraker.yml"]
   workflow_dispatch:
 permissions:
   contents: read

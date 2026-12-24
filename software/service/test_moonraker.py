@@ -358,8 +358,3 @@ def test_a_stop_of_the_service_while_it_waits_ends_at_once_and_sends_nothing(rig
     r.service.close()
     assert time.monotonic() - begun < 2 and not r.thread.is_alive() and r.thread.error is None
     assert r.machine.fault is None
-
-
-def test_the_drawn_wall_is_the_twin_s():
-    wall, twin = hardware.drawn_wall(), Twin()
-    assert wall.wall == twin.wall and wall.layout == twin.layout and wall.pockets == twin.pockets
