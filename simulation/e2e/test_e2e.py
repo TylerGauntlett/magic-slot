@@ -197,6 +197,36 @@ def test_a_power_cut_in_a_list_ends_the_job_and_the_same_request_brings_the_rest
     the_same_request_brings_the_rest(world, deck, fell)
 
 
+@pytest.mark.parametrize("cut", [False, True], ids=["whole", "power cut"])
+def test_a_card_from_every_pocket_goes_by_way_of_scratch(columns, cut):
+    """The list wants the bottom card of every storage pocket, so there is no pocket without a wanted card to dig to and the planner
+    needs scratch, which a twelve-card list never does. With `cut`, mains goes as a card is on its way back from scratch."""
+    world = World(faults=THRESHOLD_RATES, seed=12, columns=columns)
+    world.file([f"only-{i:03d}" for i in range(3 * len(world.storage))])
+    world.repair()
+    deck = Counter(s[0] for pid, s in world.twin.printings().items() if pid in world.storage)
+    assert len(deck) == len(world.storage)
+    fell = []
+    if cut:
+        cut_power_at(world, "carrying", lambda src, dst: src in world.m.scratch, fell=True)
+        with pytest.raises(PowerCut) as stopped:
+            world.ask(deck)
+        fell = list(world.twin.lost)
+        world.power_returns(stopped.value.db)
+        world.person.attend()
+    else:
+        world.bring(deck)
+    used, = world.m.db.execute("SELECT COUNT(*) FROM move_log m JOIN pocket k ON k.pocket_id = m.to_pocket WHERE k.role = 'scratch' "
+                               "AND m.kind = 'transfer' AND m.job_id IS NOT NULL").fetchone()
+    assert used
+    if fell and fell[0].printing not in deck:                           # a card in the way: the list does not need it back
+        world.repair()
+        world.twin.lost.clear()
+        world.file([c.printing for c in fell])
+        fell = []
+    the_same_request_brings_the_rest(world, deck, fell)
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="finding T-0389: a job after a restart takes a card nobody asked for as one that lay on the tray before")
 def test_power_cut_between_a_double_and_its_return_leaves_no_extra_card(columns):

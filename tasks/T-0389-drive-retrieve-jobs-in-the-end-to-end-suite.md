@@ -3,7 +3,7 @@ id: T-0389
 title: Bring lists of cards out through the service's planner in the end-to-end suite
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0360]

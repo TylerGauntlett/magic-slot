@@ -193,7 +193,7 @@ class Person:
         if item is None:
             return
         if m.output in self.w.verdict().wrong:
-            raise RuntimeError("the retrieved tray is not what the catalog says, and no answer of ICD-04 2b fits")
+            raise RuntimeError("the retrieved tray is not what the catalog says: a person would empty it first, which no scenario does yet")
         self._count("doubted tray")
         with m.db:
             attention.pocket_is_right(m.db, item)
