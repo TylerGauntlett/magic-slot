@@ -3,13 +3,13 @@ id: T-0427
 title: Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0412, T-0416]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0427.md]
-claimed_by:
+claimed_by: R-20261224-2343-worker-T-0427
 ---
 
 ## Goal
