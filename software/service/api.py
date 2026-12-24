@@ -67,7 +67,8 @@ HOME_ENDINGS = ("local", "lan", "home", "internal", "home.arpa")
 # `WALL` (a count, a check or a calibration) with no job is start-up's, or follows the covers closing: `starting`.
 CYCLE = ("TO_SRC", "GRIP", "CARRY", "STATION", "TO_DST", "CONFIRM")
 STATES = {"BOOT": "starting", "RECOVER": "starting", "WALL": "starting", "IDLE": "idle", "TRAY_OPEN": "tray_open",
-          "JAMMED": "waiting_for_person", "LOOSE": "waiting_for_person", "COVER": "waiting_for_person", "FAULT": "fault",
+          "JAMMED": "waiting_for_person", "LOOSE": "waiting_for_person", "COVER": "waiting_for_person",
+          "TRAY_HELD": "waiting_for_person", "FAULT": "fault",
           **dict.fromkeys(CYCLE, "running")}
 UNDER_A_JOB = {"IDLE": "running", "WALL": "running"}
 
