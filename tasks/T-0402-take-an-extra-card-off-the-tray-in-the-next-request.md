@@ -3,13 +3,13 @@ id: T-0402
 title: Take an extra card off the retrieved tray in the next request, when a job before it put the card there
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0389]
 needs: none
 outputs: [software/service/retrieval.py, software/service/jobs.py, software/service/test_retrieve_job.py, software/service/STATE_MACHINE.md, simulation/e2e/, lanes/app/findings/T-0402.md]
-claimed_by:
+claimed_by: R-20261224-1218-worker-T-0402
 ---
 
 ## Goal
