@@ -3,13 +3,13 @@ id: T-0417
 title: Place the reach's home switch and draw its seat
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0400, T-0408]
 needs: none
 outputs: [docs/interfaces/ICD-01-mechanical.md, docs/decisions/ADR-0016-bin-module-mechanics.md, cad/parts/beam_root.py, lanes/mech/findings/T-0417.md]
-claimed_by:
+claimed_by: R-20261224-1906-worker-T-0417
 ---
 
 ## Goal
