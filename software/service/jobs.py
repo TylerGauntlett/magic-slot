@@ -575,6 +575,7 @@ def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
         move = None if stuck else retrieval.next_move(pic, bring, at.extra)
         if not tidy:
             detail["seconds_left"] = 0 if move is None else max(0, round(left))
+            detail["chosen"] = sorted(chosen | at.counted)       # before the move: if the job ends in it, the next knows what this one wanted
             _keep_detail(m.db, job_id, detail)
             m.checkpoint(at.done, at.done + len(bring))          # raises `Stop("cancelled")` if a person asked for it
         if move is None:
@@ -608,6 +609,8 @@ def _brought(m: Machine, job_id: str, detail: dict, at: retrieval.Standing, stuc
     elif short:
         said.append("The retrieved tray may not hold what the catalog says: answer the question about it, then ask again."
                     if pic.state[pic.output] != "ok" else "There is no room to move the cards that lie on top.")
+    if at.extra and pic.state[pic.output] == "ok":
+        said.append(f"{len(at.extra)} card{'s' * (len(at.extra) > 1)} nobody asked for could not be taken off the retrieved tray.")
     if unknown:
         said.append(f"{unknown} of the list {'are' if unknown > 1 else 'is'} not in the catalog.")
     return End("finished", "unavailable" if n else "delivered", " ".join(said) or None)
@@ -620,7 +623,9 @@ def _keep_detail(db, job_id: str, detail: dict) -> None:
 
 def deck_of(db, job_id: str | None, card_id: int) -> int | None:
     """The deck a card on the retrieved tray goes out to: that of the retrieval which brought it, or of a later one that wanted
-    it and found it there (T-0360). `Machine.deck_of`."""
+    it and found it there (T-0360). `job_id`: the last that moved it, which may only have put it aside and back (T-0402).
+    `Machine.deck_of`."""
+    job_id, = retrieval.brought_by(db, card_id) or (job_id,)
     row = db.execute(
         "SELECT json_extract(detail, '$.deck_id') AS deck FROM service_job WHERE kind = 'retrieve' AND deck IS NOT NULL "
         "AND seq >= (SELECT seq FROM service_job WHERE job_id = ?1) AND (job_id = ?1 OR EXISTS "
@@ -878,7 +883,8 @@ def _results(db, job_id: str, kind: str) -> list[dict]:
             "SELECT f.card_id, c.scryfall_id FROM (SELECT card_id, MAX(seq) AS last, MAX(CASE WHEN to_pocket = o.pocket_id THEN seq END) AS put "
             "  FROM move_log, (SELECT pocket_id FROM pocket WHERE role = 'output') o WHERE job_id = ? GROUP BY card_id) f "
             "JOIN move_log l ON l.seq = f.last LEFT JOIN card_identity c ON c.card_id = f.card_id "
-            "WHERE f.put IS NOT NULL AND (f.put = f.last OR l.kind = 'checkout') ORDER BY f.put", (job_id,)).fetchall()
+            "WHERE f.put IS NOT NULL AND (f.put = f.last OR l.kind = 'checkout') AND f.card_id NOT IN "      # found there, aside and back
+            "  (SELECT value FROM json_each((SELECT detail FROM service_job WHERE job_id = ?), '$.before')) ORDER BY f.put", (job_id, job_id)).fetchall()
         return [{"card_id": card, **({"scryfall_id": printing} if printing else {}), "outcome": "delivered"} for card, printing in rows]
     if kind in ("add_column", "check_columns"):
         rows = dict(db.execute("SELECT column_no, event FROM column_log WHERE job_id = ? AND event IN ('added', 'calibrated') "
