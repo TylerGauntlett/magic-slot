@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0208: the station's strips are at ±29.9 mm (`demo/components.json:1630` draws ±31) with polarisers over strips and lens → see `lanes/vision/findings/T-0208.md`
 - from T-0179: the wall-end switch wires and the track motor's lead run from the loop's arm at +44; no shape changed → see `lanes/elec/findings/T-0179.md`
 - from T-0183: four new parts have no label in `demo/blueprint.json` (T-0218 amended); the track loop's rolling bend inside `base_umbilical` is (proposed) → see `lanes/cad/findings/T-0183.md`
 - from T-0198: the stop tab gains slots (a 1.5 mm feature under the tower lid); nothing that shows changes → see `lanes/mech/findings/T-0198.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0373: the switch and its wire's end are moved in `demo/components.json`; → see `lanes/mech/findings/T-0373.md`
 - from T-0374: the blueprint shows shaft and screw in one place until T-0365 → see `lanes/mech/findings/T-0374.md`
 - from T-0379: the switch stands on its drawn stem; → see `lanes/cad/findings/T-0379.md`
+- from T-0365: the blueprint has one printed piece fewer and two washers more; → see `lanes/cad/findings/T-0365.md`

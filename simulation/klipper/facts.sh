@@ -50,6 +50,14 @@ grep -n -B4 -A30 'def get_status' "$K/klippy/extras/output_pin.py" | head -60
 grep -n -A12 'is_fileinput' "$K/klippy/gcode.py" | head -60
 echo "=== FACTS: what a failed home does to the motors"
 grep -n -B6 -A6 'motor_off' "$K/klippy/extras/homing.py"
+echo "=== FACTS: where a homing move ended, in motor steps (T-0369)"
+sec Config_Reference.md '### [endstop_phase]' 40
+sec Status_Reference.md '## endstop_phase' 30
+sec Status_Reference.md '## stepper_enable' 15
+cat "$K/klippy/extras/endstop_phase.py"
+sed -n 1,140p "$K/klippy/extras/idle_timeout.py"
+grep -n -A45 'def home_wait' "$K/klippy/mcu.py" | head -80
+sed -n 1,140p "$K/klippy/extras/homing.py"
 echo "=== FACTS: messages ICD-03 section 3 tells the service to recognise"
 missing=0
 while IFS= read -r msg; do

@@ -9,7 +9,7 @@ lane: `app` · Consumer lanes: `app` (the web UI, on a phone and on the machine'
 Drafted by `sys` from the eight screens of `lanes/app/RECORD.md`, ICD-05 and the service state machine (finding
 T-0059); T-0150 added what the wireframes (`software/app/wireframes.html`, T-0076) draw and the service state machine
 (`software/service/STATE_MACHINE.md`) now reports. **These routes exist** (`software/service/api.py`): `GET /status`
-and `GET /guide/{path}` (T-0341); `POST /jobs` (every kind but `retrieve`), `GET /jobs`, `GET /jobs/{job_id}`,
+and `GET /guide/{path}` (T-0341); `POST /jobs`, `POST /jobs/estimate` (with the kind `retrieve`, T-0360), `GET /jobs`, `GET /jobs/{job_id}`,
 `POST /jobs/{job_id}/cancel` and `POST /stop` (T-0352); `GET /attention`, `POST /attention/{id}`
 and `POST /pockets/{pocket_id}/suspect` (T-0359; the choice `reverify` and its job, T-0366); `GET /cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/decks/{deck_id}`,
 `/review`, `/pockets` and `/calibration` (T-0351). Every other path and field name below is `[assumed]` until its route and the app shell are built
@@ -68,7 +68,7 @@ Error = {error, message, detail?: {...}}
   | `needs_attention` | 409 | A job was asked for while a prompt is open | The banner and the prompt |
   | `machine_fault` | 409 | A job was asked for in `fault`; `detail.cause` is the cause (section 2c) | The fault prompt |
   | `wall_full` | 409 | Intake asked for with no storage pocket able to take a card: `wall.capacity.free` is 0 in the `ready` columns (2a); or "Empty a column" whose cards do not fit in the other columns; or a re-verify with fewer than two empty pockets that nobody doubts (T-0366: `message` says so) | "The machine is full", with Retrieve, Export and "Add a column" |
-  | `wall_changing` | 409 | A job was asked for while the wall is being changed: parked for "Add a column", or being counted. A column's check is a job: `busy` (T-0359) | "Finish adding the column first", with its progress |
+  | `wall_changing` | 409 | A job was asked for while the wall is being changed: parked for "Add a column" or "Empty a column", or being counted. A column's check is a job: `busy` (T-0359) | "Finish adding the column first", with its progress |
   | `reject_tray_full` | 409 | Intake or a re-verify asked for with the reject tray at its capacity | "Empty the reject tray" |
   | `retrieved_tray_full` | 409 | A retrieval asked for whose cards would not fit on the retrieved tray with what is already there; or `calibrate` `camera` while delivered cards lie on it | "Empty the retrieved tray first", or the estimate splits it |
   | `camera_uncalibrated` | 409 | A job that reads cards at the photo station (intake, a re-verify) asked for without a usable camera calibration: `camera.calibrated` is false (2a). Retrievals do not need one | "Calibrate the camera first", with why (`camera.why`) and the button that starts it |
@@ -91,7 +91,9 @@ Error = {error, message, detail?: {...}}
 - **Which open items refuse a job** (T-0352): `needs_attention` is for the prompts the machine itself waits in (`jam`,
   `loose_card`, `cover_open`). An open `suspect_pocket` or `column_missing` refuses nothing: jobs work round both.
   `busy` carries the running `Job` in `detail.job`, a check the service started by itself included (T-0359).
-  A request the service cannot use at all is `invalid` before any of these. `retrieve` answers `invalid` until it is built.
+  A request the service cannot use at all is `invalid` before any of these.
+- **A retrieval waits until the retrieved tray is known** (T-0360), because what lies on it counts towards the list: `needs_attention` while a
+  `retrieved_tray_not_empty` item is open, `busy` with `detail.job` null in the second before the machine looks at that tray. Other jobs go on beside both.
 - **Whose requests** (T-0352). There is no password, so the service answers only this machine's own page, and no page at
   all (an address typed, a program). It checks two headers of every request; anything else is `wrong_address`:
   - `Host` must be one of the machine's own names, any port: `localhost`, its host name, its host name with `.local`,
@@ -116,7 +118,7 @@ Every endpoint, with its request, the body of its success answer and its own err
 | `POST /jobs/estimate` | Retrieve | `JobRequest` (kind `retrieve`) | `200` `Estimate` | `invalid` | Moves nothing. What a retrieval would bring out, how many moves and how long (2.1) |
 | `GET /jobs/{job_id}` | any | — | `200` `Job` (2d) | `not_found` | One job, running or ended |
 | `GET /jobs` | Home, Add | `?limit=` (1 to 100, default 20 `[assumed]`) | `200` `JobList`, newest first | `invalid` | For the "last job" lines on Home and Add |
-| `POST /jobs/{job_id}/cancel` | any | — | `202` `Job` | `not_found` | **Stop after this card**: the current card move finishes first; a dig in progress is finished or undone (`STATE_MACHINE.md` section 8). The job ends `cancelled`. A calibration or a column's check ends before its next pocket, and what it was making usable stays as it was; a re-verify leaves the cards where they are (2d); "Add a column" counts the wall again. A job that waits for a person ends at once, and the prompt stays open. The answer may still read `running`. `not_found` for a job that has already ended (T-0352) |
+| `POST /jobs/{job_id}/cancel` | any | — | `202` `Job` | `not_found` | **Stop after this card**: the current card move finishes first; a dig in progress is finished or undone (`STATE_MACHINE.md` section 8). The job ends `cancelled`. A calibration or a column's check ends before its next pocket, and what it was making usable stays as it was; a re-verify leaves the cards where they are (2d); "Add a column", and "Empty a column" once it has parked, count the wall again and leave it as it was. A job that waits for a person ends at once, and the prompt stays open. The answer may still read `running`. `not_found` for a job that has already ended (T-0352) |
 | `GET /cards` | Search | `?q=<text>` | `200` `SearchResult` | `invalid` (no `q`, an empty one, or two) | One row per printing owned whose name contains `q`, by name, then set and number (ICD-05 section 4, "Search by name"). Capitals, accents and a phone's curly quotes make no difference (T-0351); `%` and `_` are ordinary characters. `in_machine` counts every copy in a pocket or on a tray. Of those, `not_connected` are in a column that is not on the wall or not calibrated yet (as in `Estimate`; ICD-05 3.10) and `not_retrievable` in a suspect pocket; no copy is in both. `printing_sure` false means at least one of the row's copies is filed under a best guess (ICD-05 3.4, `name_only`; `/copies` says which); `printings_possible`, 1 otherwise, is then the number of candidate printings, which the screen words as "one of N printings (not reviewed)" |
 | `GET /printings/{scryfall_id}/copies` | Search | — | `200` `CopyList` | `not_found` (no copy owned) | Every copy of one printing, with where it is (`place`). The way to a single card, for a correction or a write-off |
 | `POST /cards/{card_id}/identity` | Search, Decks, Review | `IdentityRequest` | `200` `Identity` | `not_found` (no such card), `invalid` (a `scryfall_id` not in the card data), `no_card_data` | **Correct a card (R4)**: appends a `source = 'user'` row to `ident_log` with `printing_sure = 1` (ICD-05 3.4), whatever the card's outcome was, `exact` included. Any printing is allowed (the person holds the card); a different name is allowed too. Moves nothing |
@@ -193,7 +195,7 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   | `calibrate` | `what`: **`full`** (T-0098's full calibration: every pocket with a floor, the station from its bin's fit, both levels), **`bin`** with `column` and `level` (that one bin's pockets; the cup's radius and the levels' heights are kept from the record, a level only ever raised), or **`camera`** ("Calibrate the camera": the station calibration of ICD-06 section 1a, below). `verify` and `restore` (ICD-03 section 6) join this list by amendment when the service has them (T-0261) | as intake, without `wall_full`, `reject_tray_full`, `camera_uncalibrated` and `no_card_data`; `camera` also `retrieved_tray_full` | ICD-03 section 6 through the service's motion port (`software/service/calibration.py`; `Machine.calibrate_wall`). `full` and `bin` need the wall counted, and count first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0281). The job ends `finished` with the record in `GET /calibration`, or `failed` with `stopped_because` `calibration_stopped` and `message` naming the pocket and why (ICD-03 section 6 (b) step 5) |
   | `add_column` | — | as calibrate | "Add a column" (ADR-0027 section 3): the retriever parks in the tower and holds; an `add_column` item (2b) says what to do; the job waits for the cover loop to close, then counts, calibrates and touches the new column (`STATE_MACHINE.md` section 11) and ends with the new `wall` |
   | `check_columns` | — | as calibrate | Calibrates and touches every `uncalibrated` column and every pocket doubted for `wall_changed`. Like `calibrate` it needs the wall counted, and counts first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0242), so what it touches is read after the count. What it calibrates (the uncalibrated columns and the third pocket column before each, ADR-0027 Amendment 1) is read from the catalog each time it runs. The service starts it by itself after any count that finds a column `uncalibrated` (the start-up count, a job's first cycle, the cover loop closing, after a fault; T-0226), and after a `column_missing` answer `taken`. A check whose calibration stopped twice in a row (`CHECK_TRIES` 2 `[assumed]`, T-0265) is not started by itself again until a person changes the wall or the service restarts: the column stays `uncalibrated` and Setup offers "Check the column again", which is this request |
-  | `empty_column` | `column`: 2 or more (the starter does not come off) and `ready` | as calibrate, and `wall_full` before anything moves when its cards do not fit | "Empty a column" (ADR-0027 section 6): moves the column's cards to free pockets in the other ready columns (`Machine.empty_column`, the reference choice of pockets); the job ends saying the column can come off |
+  | `empty_column` | `column`: 2 or more (the starter does not come off) and `ready` | as calibrate, and `wall_full` before anything moves when its cards do not fit | "Empty a column" (ADR-0027 section 6): moves the column's cards to free pockets in the other ready columns (`Machine.empty_one`, the reference choice of pockets), then **parks in the tower and holds**, as `add_column` does, and only then says that the column can come off, with a `take_column_off` item (2b). The job waits for the cover loop to open and close, counts, and works out by touch which column went (2b, "One answer when a column has come off"). A column that is empty already is not an error: the job parks at once. A cancel at that point leaves the column on the wall, empty and in use again (T-0361) |
 
 - **"Calibrate the camera"** (`calibrate`, `what: "camera"`; `Machine.calibrate_camera`, T-0295). The person puts **five
   or more different cards** on the feed tray (`recog.CALIBRATION_CARDS`, ICD-06 section 1a), with the retrieved tray
@@ -209,10 +211,20 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   `sensor_failed`); or `settings`, with `changed` naming what differs from when it was taken: `px_per_mm`,
   `exposure_us`, `gain`, `lens_position`, `level_offset_mm` (ICD-06 section 1a). The service never retakes one by
   itself, since it needs cards on the feed tray: the app asks, with the same button for every `why`.
-- **`Estimate`**: `unavailable` lists each card that cannot be brought out, with why: `checked_out`, `missing`,
-  `not_retrievable` (in a suspect pocket; `check_seconds` is what a check would add) or `not_connected` (in an
+- **`Estimate`** (T-0360) is the retrieval as it would go from here with nothing going wrong: the job plans with the same code
+  (`software/service/retrieval.py`), so `cards`, `moves` and the copies are those the job starts with. It can be asked for at any time, also
+  during a job. `seconds` prices each move from where the head then is and how high both stacks are, with the twin's clock
+  (`simulation/twin/movetime.py`): the speeds in `machine.cfg` and the waits in `params.py`, all `[assumed]` until B-002 measures them, no
+  retries, no counting or homing before the first move. So it is `[derived from assumed]`, and the screen should say "about". `unavailable` lists each card that cannot be brought out, with why: `checked_out`, `missing`,
+  `not_retrievable` (in a suspect pocket; `check_seconds` is what a check would add, 31 s for each card in the pocket
+  `[derived from assumed]`; without it, the card lies on the reject tray and is taken from there by hand) or `not_connected` (in an
   `absent` or `uncalibrated` column, ICD-05 3.10: put the column back, or let its check finish). `already_on_tray`:
-  wanted cards already on the retrieved tray, which the job will not move (review of T-0174).
+  wanted cards already on the retrieved tray, which the job will not move (review of T-0174); they count towards the list. Of the copies that
+  cannot come out, only as many are listed as the list is short of, the soonest mended first (the order above from `not_retrievable`,
+  then `not_connected`, `checked_out`, `missing`); what no copy exists for is `not_owned`.
+- **Which copies a retrieval takes** (T-0360): the easiest to reach, two wanted cards in one pocket sharing a dig. A `scryfall_id` is served
+  before a name, and a copy whose printing is sure before one that is a best guess. A `wanted` name is compared as a search compares it
+  (capitals, accents and curly quotes make no difference); a front face alone will do; a name nobody knows is `not_owned`, not an error.
 - **`Copy.place`** says where a copy is, with `pocket_id` for each that is in the machine, trays included; `Copy.outcome` is
   its identification (ICD-06's `exact`, `name_only` or `none`, or `user` once a person has set it). `photo_url` is the machine's own
   photo of it, when one was kept (2f). A card that was never identified has no `scryfall_id`; a `MissingCard` then has no
@@ -260,7 +272,7 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
 
 - **`state`** maps the service's states (`STATE_MACHINE.md` section 4): `BOOT`/`RECOVER` → `starting`; `IDLE` with
   no job → `idle`; a cycle under a job → `running`; `JAMMED`, `LOOSE`, a tray held over, an open `retrieved_tray`
-  or `cover_open` prompt, `COVER`, the retriever parked for "Add a column" → `waiting_for_person`; `TRAY_OPEN` → `tray_open`; `FAULT` → `fault`. `fault_cause` is set
+  or `cover_open` prompt, `COVER`, the retriever parked for "Add a column" or "Empty a column" → `waiting_for_person`; `TRAY_OPEN` → `tray_open`; `FAULT` → `fault`. `fault_cause` is set
   only in `fault`, one of section 2c. **`fault_message`** goes with two of them (T-0349): for `shutdown` it is Klipper's own words
   (`state_message`, ICD-03 section 3 c), for `wall_count` the service's `wall_error`. Several lines, for a person, never parsed; the app
   shows the first line that is not empty under its own text for the cause. Absent when nothing is known beyond the cause. `WALL` (a count, a check, a calibration) → `running` under a job, else `starting`:
@@ -286,7 +298,7 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
   back" step; the service sends nothing that moves until it reads `true`. `opened_at` is when it last opened, while
   it is open.
 - **"Put the cover back" says what else opens the loop.** Every prompt step that asks for a cover back (the jam, the
-  loose card, `cover_open`, `add_column`) is followed, while `covers.closed` stays `false` after the person says it
+  loose card, `cover_open`, `add_column`, `take_column_off`) is followed, while `covers.closed` stays `false` after the person says it
   is on, by: "Still open. Check that every lid and back cover is down, the end cap is on, and every column is pushed
   up against the one before. If all are, a wire or a contact may be broken: see the guide." The answer buttons stay
   grey until the loop closes (`409 cover_open` otherwise).
@@ -332,7 +344,7 @@ AttentionItem   = {id, kind, opened_at, closed_at?, job_id?, where?: Where, cove
 Where           = {pocket_id?, column, k?, level?, row?, near?}
 Cover           = {kind: "lid" | "back", column}
 AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "retrieved" | "reject", holding_card?,
-                   cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?,
+                   cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?, column?,
                    ask_which?, card_held?, sensor?: "vacuum" | "camera" | "tray_switch", message?}
 ```
 
@@ -375,10 +387,31 @@ for a person ("the lid over column 2, the middle one").
 | `suspect_pocket` | A pocket became suspect (ICD-05 3.6) | `pocket_is_right`, and for a storage or scratch pocket `reverify` | `pocket_is_right` appends `verified` (cause `user`); `reverify` starts a `reverify` job (refused `busy` while a job runs: the item stays open) | `{cause, cards, reverify_seconds?}`; `cause` is `pocket_check_log.cause`: `height_mismatch`, `jam`, `obstructed`, `pick_failed`, `spread`, `fault`, `user`, `wall_changed`, `reverify_stopped`, each with a sentence for the screen |
 | `tray_open` | A tray opened **while a card is held over it** (`STATE_MACHINE.md` section 4, "Specified here but not in the model"). A tray out between cycles is `state: "tray_open"`, not an item | none: closing the tray answers it | Sets the card down once the tray is seated | `{tray, holding_card}`; `holding_card` is always true |
 | `retrieved_tray_not_empty` | The retrieved tray was opened and closed (or the service started) with delivered cards on it, and it is neither empty nor as it was: cards were partly taken (`Machine.look_at_tray`, T-0342). *Empty* is a touch within 0.55 mm of the floor **and** three tries to pick that bring no card up, because a tray's floor moves by more than a card at each seating (ICD-05 3.8); *as it was* is `STATE_MACHINE.md` section 8. An empty tray opens no item: its cards become `checkout` rows. A look that failed opens one too, without `cards_estimate` | `took_all`, `put_back` | `took_all`: touches again (the person was asked to take the rest); an empty tray makes every delivered card a `checkout` row (deck from the job), anything else keeps the item open. `put_back`: nothing moves or changes; the cards stay delivered. Opening the tray again closes the item, and closing it looks again. Until it closes, no card is moved to or from this tray; other moves go on | `{cards_estimate?, job_id?}` |
-| `cover_open` | The cover loop opened while a job runs, with no prompt asking for it (`STATE_MACHINE.md` section 12: not a jam, loose card or fault prompt, not "Add a column"). Between jobs an opening opens no item (2a shows it): a person who empties a column takes it off then | `nothing_moved`, `cards_touched` | The job is paused where the firmware stopped it: a card on the cup stays held, pump on. The answer is taken only once the loop is closed (`409 cover_open` before). Then the service homes, counts, finishes the cycle in flight (section 7 of `STATE_MACHINE.md`) and **touches every storage pocket that holds cards** before the job's next cycle, because the loop cannot say which cover was lifted (2a) `[assumed: T-0219, T-0261]`; a pocket that disagrees twice becomes suspect (`height_mismatch`) and is offered for a re-verify. `cards_touched` also sends the app to the wall map (`GET /pockets`, Setup) so the person marks the pockets whose cards they moved (`POST /pockets/{pocket_id}/suspect`): a touch finds a card added or taken, not two cards swapped in place | `{opened_at}` |
+| `cover_open` | The cover loop opened while a job runs, with no prompt asking for it (`STATE_MACHINE.md` section 12: not a jam, loose card or fault prompt, not "Add a column" or "Empty a column" once parked). Between jobs an opening opens no item (2a shows it) | `nothing_moved`, `cards_touched` | The job is paused where the firmware stopped it: a card on the cup stays held, pump on. The answer is taken only once the loop is closed (`409 cover_open` before). Then the service homes, counts, finishes the cycle in flight (section 7 of `STATE_MACHINE.md`) and **touches every storage pocket that holds cards** before the job's next cycle, because the loop cannot say which cover was lifted (2a) `[assumed: T-0219, T-0261]`; a pocket that disagrees twice becomes suspect (`height_mismatch`) and is offered for a re-verify. `cards_touched` also sends the app to the wall map (`GET /pockets`, Setup) so the person marks the pockets whose cards they moved (`POST /pockets/{pocket_id}/suspect`): a touch finds a card added or taken, not two cards swapped in place | `{opened_at}` |
 | `add_column` | An `add_column` job has parked the retriever (ADR-0027 section 3, steps 2 to 5) | none: the cover loop closing answers it | Counts, calibrates and touches the new column; closes the item; the job ends with `results: [{column, state}]` | `{steps}`: `["cap", "base", "bins", "frame", "lid", "cap"]`, words for each step in the guide |
+| `take_column_off` | An `empty_column` job has emptied its column and parked the retriever (T-0361) | none: the cover loop closing answers it; `POST /jobs/{job_id}/cancel` is "Leave it on" | Counts, touches what may have moved, closes the item; the job ends with `message`. Then `column_missing` asks its one question | `{column, steps}`: the emptied column; `["cap", "lid", "frame", "bins", "base", "cap"]`, `add_column`'s steps backward (ADR-0027 Amendment 3) |
 | `column_missing` | A count found fewer columns than the catalog (ADR-0027 section 6) | `put_back`, `gone`, and when `wall.ask_which` is not empty `taken` with `{column}` from it | `put_back`: nothing until the count rises (the column comes back `uncalibrated` and is checked). `gone`: its cards become missing (`column_gone`, ICD-05 3.10); the item closes. `taken`: the catalog follows the columns that shifted (`column_shift`), then a `check_columns` job touches them | `{absent, cards, ask_which}`; `absent` is a list of columns |
 | `fault` | `FAULT` (section 2c) | `fault_cleared` | Runs recovery from the journal (`STATE_MACHINE.md` section 7): it finishes the cycle, or ends in `fault` again with the same or a new cause | `{cause, card_held, sensor?, message?}`; `message` as `Status.fault_message` (2a); `card_held` true when a card is on the cup with the pump on |
+
+**One answer when a column has come off** (T-0361). A count finds how many columns there are, not which one went, so from four
+columns a `column_missing` item normally asks twice: which one (`taken`), then whether it is gone for good. After "Empty a
+column" the job answers the first by itself, because the emptied column is bare and the others are not: it touches the pockets
+that may have moved, first as if the last column had gone, and, if that is not what stands there, as if the emptied one had
+(`column_shift`). `column_missing` is not listed while the job does this. What is left is `put_back` or `gone`, with no card in
+question. It asks twice still when a column comes off without "Empty a column", when the job is cancelled or the service
+restarts before the touches end, and when the emptied column was the last one but another was taken off.
+
+**The words of the two items.** Column numbers are from 1 for a person. `{n}`, `{cards}` and the columns come from `detail`.
+
+| Item | Title | Text | Buttons |
+| --- | --- | --- | --- |
+| `take_column_off`, while open | Column {n} can come off | "Column {n} is empty, and the retriever is parked out of the way. Leave the power on. Take off the end cap, then column {n}, and push the end cap back on. The machine starts to move by itself once the end cap is on." | **Leave it on** (cancels the job); none for "done" |
+| `column_missing`, `ask_which` empty, no cards | A column is off | "The wall has one column fewer. No cards were in it. Is it coming back?" | `gone`: **It is not coming back** · `put_back`: **I will put it back** |
+| `column_missing`, `ask_which` empty, with cards | A column is off | "The wall has one column fewer, and {cards} cards are in the column that is off. Put it back at the right-hand end to use them." | `put_back`: **I will put it back** · `gone`: **It is not coming back**, then once more: "{cards} cards will be listed as missing." |
+| `column_missing`, `ask_which` not empty | Which column did you take off? | "The machine counts one column fewer but cannot tell which one went. Columns count from the lift tower." | `taken`: one button for each of `ask_which`, **Column 3**, **Column 4**; `put_back`: **I will put it back**. `gone` is not shown until this is answered |
+
+With more than one in `absent`, "one column fewer" is "{number} columns fewer" and "it" is "them". `put_back` changes nothing
+(the table above), so the app may fold the item away after it; the count that finds the column again closes it.
 
 ### 2c. Fault causes
 
@@ -416,8 +449,16 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
 - There is no queue (section 1). `kind` is one of 2.1's, or `reverify` or `resolve`.
 - **`waiting_for_person`** is also a job whose tray is out (`/status` `state` then says `tray_open`) or that met a fault: it goes
   on by itself once the tray is shut or the prompt answered (T-0352). A calibration or a check that was cut begins again.
-- **A job does not go on after a restart of the service.** The start finishes the card in flight and the job is `failed`
-  with `restarted`; its `results` have that card too. What is left is asked for again (T-0352; for `retrieve`, its own task decides).
+- **A job does not go on after a restart of the service**, a retrieval included (T-0352, T-0360). The start finishes the card in flight and the
+  job is `failed` with `restarted`; its `results` have that card too. What is left is asked for again. For a retrieval that is **the same
+  request**: cards still on the retrieved tray count towards it, and no card dug out of the way has to be moved again. Cards that a dig
+  left in a scratch pocket stay there, catalogued and retrievable, until the next retrieval puts them into storage first.
+- **A retrieval** (`retrieve`, T-0360) plans one move at a time from the catalog. A card in the way goes to another storage pocket and stays there
+  (`lanes/app/RECORD.md` decision 3); only while every pocket holds a wanted card does it wait in scratch. A pocket that comes into doubt, a lost
+  card or a column that is gone does not end it: another copy is taken, and what has none is `unavailable` at the end. When the person takes only a
+  part of the retrieved tray during the job, it waits (`waiting_for_person`, `/status` `state` the same) until that item closes. Cards
+  taken during the job were delivered. **A cancel** first empties scratch, so no dig is left half done; if the job waits for a person it ends at
+  once, and the next retrieval does that.
 - **A check of a new column that the service starts by itself is a job like any other** (T-0359): in `/status` `job` with its id,
   listed, and cancelled the same way. It starts when the count that found the column has ended, if a job could (not with a tray
   out: then once it is in). Under a job, a count's check is part of that job. A cancelled one is made again after the next count.
@@ -434,10 +475,12 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   | A restart of the service | As a cancel | As a cancel |
 
   A `loose_card` in the emptying has no `card`: which card fell is known only at the pocket's floor, where it becomes missing.
-- `done` is the number of `results` for `intake` and `empty_column`, pockets measured for a calibration or a check, and
+- `done` is the number of `results` for `intake` and `empty_column`, the cards `delivered` for `retrieve` (`total`: those and the ones it
+  is still to bring, so it falls when a copy is lost and there is no other), pockets measured for a calibration or a check, and
   pictures for `camera`; `total` is null until known. For `reverify`, `done` is card moves made and `total` those with the ones still to
   make, twice the pocket's cards at the start (out and back); it changes when the pocket holds more or fewer than the catalog said (T-0366).
-- `started_at` for "started 10:42". `total` is null for intake (the feed pile is not counted); `feed_estimate` is
+- `started_at` for "started 10:42". `total` is null for intake (the feed pile is not counted); `seconds_left` only for a retrieval that runs
+  (T-0360): the rest of its plan, priced as `Estimate.seconds`, as it stood when the present card was picked up. `feed_estimate` is
   the feed pile's last touched height as cards, "about 50 left", an estimate as in 2a, only while the intake runs.
 - **`results`**, one per card the job handled. For intake, **`outcome` is ICD-06's own value, `exact`, `name_only` or
   `none`**, and `placed` is where the card went: `pocket` (with `pocket_id`) or `reject_tray`. They are two fields
@@ -445,7 +488,8 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   pocket's mouth was blocked twice and it was diverted (`STATE_MACHINE.md` section 4, `divert_to_reject`). So the
   summary counts `placed` for "2 in the reject tray" and `outcome` for "39 exact, 40 to review". (T-0150 wrote
   `rejected` as an outcome, which ICD-06 does not have; T-0219 replaced it.) For a retrieval `outcome` is
-  `delivered`, `already_on_tray` or `unavailable` and `placed` is left out. For `add_column` and `check_columns`, `results` is
+  `delivered`, `already_on_tray` or `unavailable` and `placed` is left out; the last is listed when the job has ended by itself, one for each
+  copy that exists and did not come, those the estimate named included. For `add_column` and `check_columns`, `results` is
   `[{column, state}]` (2b), with no `outcome`: the columns it added or made ready. For `empty_column`, each card moved, with
   `placed` and no `outcome`. For `reverify`, each card found in the pocket, with `placed` and no `outcome`, and each the catalog had
   there and was not found, without `placed` (T-0366). `outcome` stays what the camera said, also after a person corrected the card. A card taken out by hand
@@ -454,28 +498,28 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
   (section 2c).
 - **`message`**, the service's plain words for why a job ended `failed` when the code alone does not say enough for
   the screen: the pocket and the reason of `calibration_stopped` (`calibration_error`), the count's complaint of a
-  `column` end (`wall_error`). Also with a `finished` one that has something to say ("Column 3 is empty and can come
-  off"). An intake that ended `finished` with `input_empty` has one too: a card the cup cannot lift reads like the tray's own
-  floor, so the screen says what to look for (T-0346). A re-verify that did not find every card says how many. Shown as given; never parsed (T-0261).
+  `column` end (`wall_error`). Also with a `finished` one that has something to say ("The column is off.
+  The wall has 3 columns now."). An intake that ended `finished` with `input_empty` has one too: a card the cup cannot lift reads like the tray's own
+  floor, so the screen says what to look for (T-0346). A re-verify that did not find every card says how many; a retrieval that did not bring every card says how many, and why if it is not in the estimate. Shown as given; never parsed (T-0261).
 - **`stopped_because`**, set when `state` is `finished`, `cancelled` or `failed`; left out for a `finished` job of the
   wall, a calibration or a re-verify, which has nothing to add:
 
   | Value | Job state | Meaning |
   | --- | --- | --- |
   | `input_empty` | `finished` | Intake: the feed tray is empty, as far as a grip can tell (how intake ends); `message` says to look for a card left on it |
-  | `delivered` | `finished` | Retrieval: every wanted card is on the retrieved tray; the tray becomes `ready_to_empty` |
+  | `delivered` | `finished` | Retrieval: every wanted card that exists is on the retrieved tray, or was taken from it during the job; the tray becomes `ready_to_empty`. Cards `not_owned` are only in `message` |
   | `cancelled` | `cancelled` | Stop after this card |
   | `stopped` | `failed` | Stop now |
   | `wall_full` | `failed` | No storage pocket could take the next card; the card went back or to the reject tray. A re-verify: it was stopped, and there are no two empty pockets left to go on with |
   | `column` | `failed` | A cycle was refused: its pocket's column is `absent` or `uncalibrated` (the wall changed during the job) |
   | `reject_tray_full` | `failed` | The next unreadable card had nowhere to go |
-  | `retrieved_tray_full` | `failed` | The retrieved tray filled before the job ended |
+  | `retrieved_tray_full` | `failed` | The retrieved tray filled before the job ended (a retrieval that does not fit is refused at the start) |
   | `fault` | `failed` | The machine went to `fault` and a person restarted the service instead of answering; `fault_cause` names the cause. Without a `fault_cause`: the service met an error of its own, `message` says so |
   | `restarted` | `failed` | The service stopped while the job ran: a power cut or a restart. The card in flight was finished or looked for at the start (T-0352) |
-  | `calibration_stopped` | `failed` | `calibrate`, `check_columns` or `add_column`: the calibration stopped at a pocket still wrong after its re-measure (ICD-03 section 6 (b) step 5); `message` names it. Nothing is in flight; the columns it was making usable stay `uncalibrated` |
+  | `calibration_stopped` | `failed` | `calibrate`, `check_columns`, `add_column`, or `empty_column` after its column came off: the calibration stopped at a pocket still wrong after its re-measure (ICD-03 section 6 (b) step 5); `message` names it. Nothing is in flight; the columns it was making usable stay `uncalibrated` |
   | `camera_uncalibrated` | `failed` | An intake or a re-verify: the camera's calibration stopped being usable during the job (`camera.why`, 2a). Nothing is in flight; cards already filed stay filed |
   | `no_card_data` | `failed` | An intake or a re-verify: the service has no card data. A job a person asks for is refused before it starts; this is for one the service starts itself. Nothing is in flight |
-  | `unavailable` | `finished`, or `failed` for `intake`, `add_column`, `empty_column` and `reverify` | A re-verify: the cards could not be taken out of the pocket, it was stopped three times, or a pocket came into doubt while the cards were put back; `message` says which. The other three: the next card could not be taken, or the machine could not move, three times in a row `[assumed: jobs.py STALLS]`, or a pocket of the column is suspect; `message` says which. Retrieval: some cards could not be reached (a pocket became suspect, or a pick found no vacuum on its third attempt `[assumed: pickplace.py PICK_ATTEMPTS, STATE_MACHINE.md section 4 no_vacuum_final]`); listed in `results` |
+  | `unavailable` | `finished`, or `failed` for `intake`, `add_column`, `empty_column` and `reverify` | A re-verify: the cards could not be taken out of the pocket, it was stopped three times, or a pocket came into doubt while the cards were put back; `message` says which. The other three: the next card could not be taken, or the machine could not move, three times in a row `[assumed: jobs.py STALLS]`, or a pocket of the column is suspect; `message` says which. Retrieval, `finished`: some cards that exist did not come (one the estimate named, a pocket became suspect, the retrieved tray is in doubt, the machine could not move three times in a row, or a pick found no vacuum on its third attempt `[assumed: pickplace.py PICK_ATTEMPTS, STATE_MACHINE.md section 4 no_vacuum_final]`); listed in `results` |
 
 ### 2e. Decklists (`JobRequest.decklist`)
 
@@ -484,7 +528,8 @@ pasted text unchanged, so the estimate and the job read it the same way and one 
 
 - **What it reads**: plain text, one card a line, in the shape the common deck sites and this API's own
   `GET /export/decklist.txt` write: `4 Lightning Bolt`, `4x Lightning Bolt`, or a bare name for one copy; after the
-  name, anything of the form `(SET) 123`, `(SET)`, `[SET]`, `*F*`, `*E*` or a trailing `#tag` is read and dropped
+  name, anything of the form `(SET) 123`, `(SET)`, `[SET]` or a site's `[Category]`, `*F*`, `*E*` or a trailing `#tag` is read and dropped,
+  unless it is part of a card's name (`Hazmat Suit (Used)`)
   `[assumed: Moxfield, Archidekt and MTG Arena text exports have these shapes; not checked against each site]`.
   `.dek`, `.csv` and other files are not read: paste the text.
 - **Lines that are not cards**: blank lines, lines starting `//` or `#`, and a heading alone on its line (`Deck`,
@@ -492,7 +537,7 @@ pasted text unchanged, so the estimate and the job read it the same way and one 
   `:` after it, any case) are skipped. A `Name <text>` line under `About` gives the deck's name when the request has
   no `deck_name`. **Cards under `Maybeboard`, `Considering` or `Tokens` are not wanted**; every other section is
   (sideboard, commander and companion come out with the deck).
-- **A line names a card, not a printing.** The name is matched without regard to case against the card data's
+- **A line names a card, not a printing.** The name is matched without regard to case, accents, curly quotes or the space round `//` against the card data's
   names, as a whole double-faced name (`A // B`) or its front face (`A`). Any printing the person owns will do: the
   planner takes the copies cheapest to reach, `name_only` copies included (their name is certain, ICD-05 3.4). A
   printing written on the line is not honoured, because a site's export names the printing chosen on the site, not
@@ -504,7 +549,8 @@ pasted text unchanged, so the estimate and the job read it the same way and one 
   estimate's `not_owned` (`{name, count}`), and copies that exist but cannot come out are in `unavailable`, as for
   `wanted`.
 - **A line it cannot read**, or a name not in the card data, refuses the whole request `400 invalid`, with
-  `detail: {lines: [{line, text, why}]}` (line numbers from 1). Nothing is estimated or moved; the app shows the
+  `detail: {lines: [{line, text, why}]}` (line numbers from 1; at most 100 lines, `[assumed]`). So does a number of copies outside 1 to 9,999.
+  A list with no card on it is `invalid` too. Lines under a board that is not wanted are not looked at. Nothing is estimated or moved; the app shows the
   lines under the text box so the person can fix them.
 
 ### 2f. Photos (`photo_url`)
@@ -568,9 +614,8 @@ Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on 
 No decision is left open (T-0261). What remains before the owner marks this document ready is work, not choices:
 
 - **T-0281** (in review) and **T-0291** may reword section 2.1's `calibrate` row and section 2b; neither adds a name.
-- The service reads the cover loop as `STATE_MACHINE.md` section 12 says, and parses decklists and keeps photos as
-  2e and 2f say: none of the three is in the service model yet (app, proposed in finding T-0261).
-- The routes the top of this page does not list, and `retrieve`: their tasks are proposed in finding T-0341, each adding its answers to
+- The service keeps no photos yet (2f; app, proposed in finding T-0261).
+- The routes the top of this page does not list: their tasks are proposed in finding T-0341, each adding its answers to
   the contract test there.
 - Authentication: none, because the API is not reachable from outside the home (ADR-0011). Remote access, if it
   returns, comes with an ADR that amends this document.
@@ -663,3 +708,9 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-23, T-0366: `reverify` is offered and starts its job: how it goes, what each stop leaves, and its `done`, `total` and `results` (2d); a
   doubted tray offers `pocket_is_right` only and `reverify_seconds` is optional (2b). `POST /attention/{id}` also answers `wall_full`
   and `reject_tray_full`. No path, field or code added.
+- 2026-12-23, T-0360: `retrieve` and `POST /jobs/estimate` exist, and decklists are read. Said: what the time is made of, which copies are taken,
+  how a retrieval meets doubt, a restart (it ends; the same request brings the rest), a cancel and a partly emptied tray, and what its `done`, `total`,
+  `seconds_left`, `results` and ends hold. `needs_attention` also for a retrieval while `retrieved_tray_not_empty` is open. No path, field or code added.
+- 2026-12-23, T-0361: `empty_column` parks and holds before it says the column can come off, waits for the wall to change, and finds out by
+  touch which column went. New: item `take_column_off`, `AttentionDetail.column`. The words of `take_column_off` and `column_missing`
+  and their buttons (2b). `empty_column` can end `calibration_stopped`, and its `message` is about the wall. No path, error or cause added.

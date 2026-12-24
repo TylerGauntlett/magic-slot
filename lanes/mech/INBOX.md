@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0146: re-run `section_check.py` part 11 with B-002 step 40's rail readings when they come → see `lanes/qa/findings/T-0146.md`
-- from T-0182: part 14's seated-switch block is rewritten; the Z home lever against the ceiling is T-0228 (after T-0151) → see `lanes/cad/findings/T-0182.md`
 - from T-0169: the wall search assumes the striker within 10 mm of a whole count (T-0180) → see `lanes/fw/findings/T-0169.md`
 - from T-0177: split a joint's error into the gap between bases and the tooth spacing across it, in ICD-01 section 6 (proposed, with sim); B-006 measures both (T-0230) → see `lanes/sim/findings/T-0177.md`
 - from T-0210: (proposed) state the bin placement tolerance (±2.5 mm, ±0.3°) in ICD-01 or report what the joints give (T-0198 or T-0189) → see `lanes/fw/findings/T-0210.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0173: ADR-0002, ADR-0003 and ADR-0018 now say at the top which parts ADR-0027 replaced; → see `lanes/sys/findings/T-0173.md`
 - from T-0292: (1) the coupler on the motor's 2 mm ring leaves the lift nut's arm 0.5 mm, not 2.50: settle its height or the arm's; → see `lanes/docs/findings/T-0292.md`
 - from T-0379: ICD-01 section 6 has the two rows and the trough keep-out names the exception, so **T-0247** need not add them. → see `lanes/cad/findings/T-0379.md`
+- from T-0365: `PLATE_BOLT_CB` is 7.5 × 6.0 and `LC_M3_CB` is the head's seat, 5.5; → see `lanes/cad/findings/T-0365.md`
+- from T-0369: nothing changes. → see `lanes/fw/findings/T-0369.md`

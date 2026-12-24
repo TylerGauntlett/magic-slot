@@ -132,7 +132,9 @@ def dress(parts, instances, solids):
         # the body fills the manifest's box exactly; the mounting face is its top (shaft up) or its bottom (shaft down)
         face = Pos(lo[0] + m.FLANGE / 2, lo[1] + m.FLANGE / 2, lo[2] + (m.BODY if up > 0 else 0.0))
         flip = Rot(0, 0, 0) if up > 0 else Rot(180, 0, 0)
-        body, shaft = face * flip * m.body(), face * flip * m.shaft()
+        cut = part.pop("shaft_cut_mm", None)             # (length, where the flat starts), from the face: a shaft the builder cuts (C8)
+        shaft_l = cut[0] if cut else m.SHAFT_L
+        body, shaft = face * flip * m.body(), face * flip * (m.shaft(*cut) if cut else m.shaft())
         solids[name], solids[name + "_shaft"] = body, shaft
         direction = "up" if up > 0 else "down"
         part.update(mesh=f"meshes/{name}.glb", source=f"cad/bought/{m.__name__.rsplit('.', 1)[1]}.py", bbox_mm=_bbox(body),
@@ -142,10 +144,10 @@ def dress(parts, instances, solids):
         parts[name + "_shaft"] = {
             "kind": "bought", "fidelity": part["fidelity"], "mesh": f"meshes/{name}_shaft.glb", "print_file": None,
             "source": f"cad/bought/{m.__name__.rsplit('.', 1)[1]}.py", "bbox_mm": _bbox(shaft),
-            "note": f"the shaft of {name}: {m.SHAFT_D:g} mm, {m.SHAFT_L:g} mm out of the mounting face, pointing {direction}; "
+            "note": f"the shaft of {name}: {m.SHAFT_D:g} mm, {shaft_l:g} mm out of the mounting face{f' (cut by hand from {m.SHAFT_L:g})' if cut else ''}, pointing {direction}; "
                     f"one turn moves the {axis} axis {turn[stepper]:g} mm (rotation_distance of [{stepper}])",
             "model": _model(title + ", shaft", m.__name__.rsplit(".", 1)[1], bom_id, m.EVIDENCE,
-                            (m.SHAFT_D, m.SHAFT_D, m.SHAFT_L - m.PILOT_H), m.SHAFT_COLOUR)}
+                            (m.SHAFT_D, m.SHAFT_D, shaft_l - m.PILOT_H), m.SHAFT_COLOUR)}
         for inst in list(by_part[name]):
             p = inst["position_mm"]
             instances.insert(instances.index(inst) + 1, {

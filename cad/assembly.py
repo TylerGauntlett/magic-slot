@@ -249,11 +249,12 @@ RETRIEVER = {
     "reach motor": ("reach_motor", "bought", "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; "
                                              "drives the head along the beam (ADR-0016 Amendment 3, C3)"),
     "reach motor mount": (None, None, None), "reach motor mount, flange": (None, None, None),   # drawn: BRIDGE below (T-0248)
-    "lift nut arm": ("lift_nut_arm", "printed", "arm from the lift plate to the T8 nut on the screw"),
-    # the reach guide and drive (ADR-0016 Amendment 3), drawn by parts/beam_root.py (T-0168): these seven envelopes are filled
+    # the reach guide and drive (ADR-0016 Amendment 3), drawn by parts/beam_root.py (T-0168): these envelopes are filled
     # by the drawn pieces in REACH below and get no box of their own
     "beam band": (None, None, None), "beam root clamp": (None, None, None), "reach drive": (None, None, None),
     "beam root block": (None, None, None), "beam root block, hook": (None, None, None), "beam root block, lip": (None, None, None), "reach pulley": (None, None, None),
+    "beam root block, arm": (None, None, None), "beam root block, neck": (None, None, None),     # the lift nut's arm, one print with the block (T-0365)
+    "beam root block, neck's back": (None, None, None), "beam root block, root": (None, None, None),
     "z home switch": (None, None, None),     # the Z home switch's cradle, drawn on the root block (T-0182); the switch is demo's
     # the track drive riding the cart (ADR-0027 Amendment 1, T-0190): the motor is dressed as bought by cad/bought; the
     # pinion and the printed mount are drawn by parts/track_motor_mount.py (TRACK below) and get no box of their own
@@ -286,7 +287,9 @@ REACH = {
     "reach_rail": ("reach_rail", "bought", "mgn7", "LDO MGN7H-1R-150 rail, 150 mm, hung upside down at x -4.5 from the cup's axis"),
     "reach_carriage": ("reach_carriage", "bought", "mgn7", "its MGN7H carriage, preload Z1; the head's mount plate is bolted to its face"),
     "beam_root": ("beam_root", "printed", None, "P-028 root block: two columns carry the flat in the band; its body stands in "
-                                                "front of the lift plate, hooks over its top and goes down its face as a lip; bosses carry the corner idlers"),
+                                                "front of the lift plate, hooks over its top and goes down its face as a lip; bosses carry the corner idlers; an arm toward the tower carries the lift nut"),
+    "root_washer_left": ("root_washer", "bought", "washer_m3", "M3 washer under the head of the root block's M3 into the lift plate (T-0358); the screws are not drawn"),
+    "root_washer_right": ("root_washer", "bought", "washer_m3", None),
     "reach_idler_tip": ("reach_idler", "bought", "f623zz", "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat"),
     "reach_idler_corner_outer": ("reach_idler", "bought", "f623zz", None),
     "reach_idler_corner_inner": ("reach_idler", "bought", "f623zz", None),
@@ -407,13 +410,15 @@ def _retriever(P):
                        "note": note + "; drawn as its envelope, the box the real part must stay inside [assumed sizes]"}
         instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES[group]})
+    # the lift motor's shaft is cut by hand and its flat filed on (ADR-0016 Amendment 3 C8, T-0374); bought.dress() draws it so
+    parts["lift_motor"]["shaft_cut_mm"] = (R.S.SHAFT_CUT, R.S.LM_RING_H + R.S.FLAT_TO_RING)
     return parts, instances, solids
 
 
 def _reach(R, beam_bx, cup_y, parts, instances, solids):
     """The drawn reach guide and drive (T-0168) where the envelope "beam band" stands: mast at its centre, b at its base."""
     import beam_root as BR
-    from bought import _model, dowel, f623zz, gt2_16t, mgn7
+    from bought import _model, dowel, f623zz, gt2_16t, mgn7, washer_m3
     from build123d import Pos
     x, b = (beam_bx[0] + beam_bx[1]) / 2, beam_bx[4]
     models = {
@@ -421,6 +426,7 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
                                      mgn7.RAIL_ENVELOPE if piece == "reach_rail" else mgn7.BLOCK_ENVELOPE, mgn7.COLOUR),
         "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", "S-053", f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
         "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", "S-052", gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
+        "washer_m3": lambda piece: _model("Flat washer M3, DIN 125-1A", "washer_m3", "F-022", washer_m3.EVIDENCE, washer_m3.ENVELOPE, washer_m3.COLOUR),
         "dowel": lambda piece: _model("Dowel pin 3 mm, DIN 6325 / ISO 8734A", "dowel", None,
                                       "3 mm across [verified: the F623ZZ's bore, via f623zz.py]; lengths 10 and 16 mm [assumed]: no page read "
                                       "(T-0168)", (3.0, 3.0, BR.TIP_PIN_L if "tip" in piece else BR.CORNER_PIN_L), dowel.COLOUR),

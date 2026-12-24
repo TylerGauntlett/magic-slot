@@ -1,5 +1,5 @@
 """ICD-04 over HTTP: the routes the service answers today: `/status` and `/guide/{path}` (T-0341), `/jobs…` and `/stop`
-(T-0352), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), and what only reads the catalog (`catalog_read.py`, T-0351).
+(T-0352), `/jobs/estimate` (T-0360), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), and what only reads the catalog (`catalog_read.py`, T-0351).
 
 **Threads.** The machine works on a thread of its own (`serve.MachineThread`), because one of its commands can take
 minutes. Each request here runs on a thread of the server's pool: the handlers are plain functions, which Starlette
@@ -43,6 +43,7 @@ import catalog_read
 import jobs
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
+import retrieval
 from catalog_file import reading, writing
 
 BASE = "/api/v1"                                 # ICD-04 section 1
@@ -111,7 +112,8 @@ def status(machine, data: card_data.CardData, db) -> dict:
     shown = (UNDER_A_JOB if in_job else {}).get(state, STATES[state])
     if state == "WALL" and machine.looking:                      # not start-up: the retrieved tray was just pushed in (T-0342)
         shown = "running"
-    elif state == "IDLE" and (parked or machine.tray_item is not None and not in_job):    # a job goes on beside the tray's question
+    elif state == "IDLE" and (parked or machine.tray_item is not None and (not in_job or job is not None and job["kind"] == "retrieve")):
+        # another job goes on beside the tray's question; a retrieval waits for its answer (T-0360)
         shown = "waiting_for_person"
     fault = machine.fault if state == "FAULT" else None          # `Machine._fault` writes the cause before the state
     suspect = _one(db, "SELECT COUNT(*) FROM pocket_state WHERE state = 'suspect'")
@@ -248,6 +250,21 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
                 return error(why.code, why.message, why.detail)
         return handler
 
+    def resolved(asked: dict) -> dict:
+        with reading(catalog_path) as db:
+            return jobs.resolve(asked, db, machine_thread.machine.station)
+
+    def estimate(body: bytes) -> Response:
+        asked = jobs.parse(body)
+        if asked["kind"] != "retrieve":
+            raise jobs.Refused("invalid", "Only a retrieval has an estimate.")
+        asked = resolved(asked)
+        with reading(catalog_path) as db:
+            return JSONResponse(retrieval.estimate(db, asked["wanted"], attention.REVERIFY_S_PER_CARD), headers=FRESH)
+
+    async def post_estimate(request: Request) -> Response:
+        return await posted(request, estimate)
+
     def start(asked: dict) -> str:
         """The new job's id. The answer never waits for a cycle: what can be refused is refused from here; the machine's
         thread then decides again, alone, so two requests at once start one job."""
@@ -282,7 +299,7 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         return await run_in_threadpool(answered(handle), bytes(body))
 
     async def post_job(request: Request) -> Response:
-        return await posted(request, lambda body: JSONResponse({"job_id": start(jobs.parse(body))}, 201))
+        return await posted(request, lambda body: JSONResponse({"job_id": start(resolved(jobs.parse(body)))}, 201))
 
     def list_jobs(request: Request) -> Response:
         limit = request.query_params.get("limit", str(JOBS_LISTED))
@@ -378,6 +395,7 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         Route(f"{BASE}/guide/{{path:path}}", get_guide, methods=["GET"]),
         Route(f"{BASE}/jobs", post_job, methods=["POST"]),
         Route(f"{BASE}/jobs", answered(list_jobs), methods=["GET"]),
+        Route(f"{BASE}/jobs/estimate", post_estimate, methods=["POST"]),
         Route(f"{BASE}/jobs/{{job_id}}", answered(one_job), methods=["GET"]),
         Route(f"{BASE}/jobs/{{job_id}}/cancel", answered(cancel_job), methods=["POST"]),
         Route(f"{BASE}/attention", answered(list_attention), methods=["GET"]),
