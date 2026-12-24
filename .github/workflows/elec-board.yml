@@ -188,6 +188,18 @@ jobs:
                               print("   ", line.strip()[:160])
           EOF
           head -c 30000 out/polarity.txt; notes "polarity" out/polarity.txt
+          python3 - > out/power_pads.txt 2>&1 <<'EOF' || true
+          import fitz, glob, os
+          for key in ("SIZE", "_Top.", "SCH"):
+              for f in glob.glob("src/hardware/*V3.0/**/*" + key + "*.pdf", recursive=True)[:1]:
+                  for n, page in enumerate(fitz.open(f)):
+                      w = page.get_text("words")
+                      for x in w:
+                          if any(t in x[4] for t in ("J12", "PAHB", "PAE0", "PAJ13", "PAJ11", "PAF10")):
+                              near = [y[4] for y in w if abs(y[0] - x[0]) < 40 and abs(y[1] - x[1]) < 12 and not y[4].startswith(("PA", "PI", "CO"))]
+                              print(os.path.basename(f)[-24:], "p", n + 1, x[4], "%.0f,%.0f" % (x[0], x[1]), near[:8])
+          EOF
+          cat out/power_pads.txt; notes "power pads" out/power_pads.txt
       - name: Klipper's current arithmetic (pinned)
         if: always()
         run: |
