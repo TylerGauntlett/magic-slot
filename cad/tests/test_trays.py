@@ -93,6 +93,8 @@ def test_no_tray_wire_can_reach_the_levers_room(io, S):
     below = B.box(x - 3.0, x, B.TW_RAMP_Y0, S.pocket_y1, S.win[0], B.TW_RAMP_Z)
     for wall in (front, below):
         assert B._common(wall, io) == pytest.approx(B._vol(wall), rel=1e-6)
+    case, _ = B.seated_switch(B.POCKET_X[0])
+    assert B._common(case, io) < 1e-6 and B._common(B.Pos(0, 0, 0.3) * case, io) > 2.0         # the ceiling left still holds it down
     assert B.TW_RAMP_Y0 > S.case_y0 and B.TW_RAMP_Z - S.sw_z0 >= 2.0 and d2f.LENGTH == S.SW[0]
 
 

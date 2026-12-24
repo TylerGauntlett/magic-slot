@@ -888,7 +888,9 @@ def _io_seats(cx):
 # lift tower. All in one line on the hollow's floor, so that a 1.75 mm filament pushed in at a window finds its own way.
 TW_Z = 8.0                    # mm the gaps in the webs and the hole in the end are high, from the hollow's floor (IO_SOLID_TO) [assumed design value]
 TW_END_Y = (4.4, LINTEL_Y - LINTEL_SKIN)      # 4.4 to 14.4: the hole in the left end, 10 wide; the webs' gaps are as wide as the hollow
-TW_RAMP_Y0 = 5.0              # mm the ramps start behind the switch's front face (4.55): no wire gets round into the lever's room
+TW_RAMP_Y0 = 5.6              # mm the ramps start behind the switch's front face (4.55): no wire gets round into the lever's room, and the
+                              # pocket's ceiling in front of it, still a bridge from wall to wall, holds the case down along 1 mm
+TW_CEIL = 5.0                 # mm of that ceiling left behind it at the pocket's right side, one-sided (6 prints bare [assumed: supports.md])
 TW_RAMP_Z = 61.5              # mm a ramp's foot at the window: 3.5 under the window's top; below it 2.7 of wall still stops the case
 TW_RAMP_L = 30.0              # mm from the window to the ramp's top at the hollow's floor: 16 degrees
 FISH_D, FISH_JOIN_D = 1.75, 3.0    # mm the filament; filament and two 1.51 mm wires lapped flat under tape [assumed]
@@ -905,6 +907,10 @@ def tray_wire_cuts():
         x = cx + _switch_room()[0][0]
         cuts.append(prism_y([(x + 0.01, TW_RAMP_Z), (x + 0.01, section().win[1]), (x, section().win[1]), (x, z0 + 0.01),
                              (x - TW_RAMP_L, z0 + 0.01), (x - TW_RAMP_L, z0)], TW_RAMP_Y0, y1))
+        r = cx + _switch_room()[0][1] - TW_CEIL                               # with its left wall gone the ceiling would hang there: it slopes up
+        lift = z0 - section().win[1] + 0.01                                   # at 45 degrees from its right-hand rest into the hollow
+        cuts.append(prism_y([(x - 0.01, section().win[1] - 0.01), (r, section().win[1] - 0.01), (r - lift, z0 + 0.01), (x - 0.01, z0 + 0.01)],
+                            TW_RAMP_Y0, section().pocket_y1 + 0.01))
         shaft = cx + section().sw_x0 + section().SW[0] / 2 - _switch_room()[1]    # the 0.4 mm of wall this would leave beside the lug shaft
         cuts.append(box(x - 0.01, shaft + 0.01, section().pocket_y1 - 0.01, y1, TW_RAMP_Z, z0 + 0.01))
     return cuts
