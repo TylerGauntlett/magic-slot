@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0223 (own lane): merged partly. (proposed) cap `x_max` by `wall_travel` less a margin, or narrow the window's short side: `_WALL_VERDICT` accepts a striker 10 mm short while moves run to 436 / 652 / 868, so a striker more than about 2 mm short puts the last column past the hard stop at travel speed; (proposed) lower X current or use StallGuard during `MEASURE_WALL` (a dead switch reading open pushes stalled about 40 s at full current); (proposed) one shared "measured wall" shim for batch timing → see `lanes/fw/findings/T-0223.md`
 - from T-0210 (own lane): merged. (proposed) model the DZ limits in `calibration_sim.py` (the "wall tops sd 0.8" row is inert); stale "(proposed)" on `SET_LEVEL_OFFSET` in ICD-03 section 6 (a) row d → see `lanes/fw/findings/T-0210.md`
 - from T-0179: add `hold_current: 0.4` to `[tmc2209 stepper_x]` (elec's call, reverses T-0169's; ICD-02 line 38 already states it and the pin file does not) and correct the lift comment from 0.337 to 0.306 A: added to T-0201 → see `lanes/elec/findings/T-0179.md`
 - from T-0208: no lowering step at the station; the empty-station picture is `GOTO_STATION` with no card → see `lanes/vision/findings/T-0208.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0396: `LIGHTS` is taken to act up to 0.3 s after it is answered `[assumed]`; → see `lanes/vision/findings/T-0396.md`
 - from T-0301: the guide's steps 8.6 to 8.9 are the last time the board is in the open; → see `lanes/docs/findings/T-0301.md`
 - from T-0390: nothing changes. → see `lanes/app/findings/T-0390.md`
+- from T-0395: the service now reads `_CC.grip` (0 from the end of `RELEASE` to `GRIP`). → see `lanes/app/findings/T-0395.md`
