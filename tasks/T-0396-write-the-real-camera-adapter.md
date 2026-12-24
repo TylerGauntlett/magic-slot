@@ -3,13 +3,13 @@ id: T-0396
 title: Write the camera adapter that takes the station's photo on a Pi with Picamera2
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0353, T-0387]
 needs: none
 outputs: [software/service/hardware.py, software/service/pi_camera.py, lanes/vision/findings/T-0396.md]
-claimed_by:
+claimed_by: R-20261224-0707-worker-T-0396
 ---
 
 ## Goal
