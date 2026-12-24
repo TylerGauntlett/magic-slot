@@ -3,13 +3,13 @@ id: T-0410
 title: Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0391]
 needs: none
 outputs: [release/bom/bom.csv, lanes/bom/findings/T-0410.md]
-claimed_by:
+claimed_by: R-20261224-1218-worker-T-0410
 ---
 
 ## Goal
