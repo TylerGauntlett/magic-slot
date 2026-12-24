@@ -3,13 +3,13 @@ id: T-0382
 title: Learn that the reject tray was emptied, and know a card from it when it is fed in again
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0351]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-catalog-schema.md, software/service/STATE_MACHINE.md, lanes/app/findings/T-0382.md]
-claimed_by:
+claimed_by: R-20261224-0348-worker-T-0382
 ---
 
 ## Goal
