@@ -246,6 +246,11 @@ jobs:
           python3 - <<'EOF'
           import base64, glob, io, os, fitz
           from PIL import Image
+          # the board's own printing, for the marks at POWER and the fan headers, and the maker's pin picture (T-0400)
+          import shutil
+          for tag, key in (("silk", "TOP_Slik"), ("pin", "_PIN")):
+              for f in glob.glob("src/hardware/*V3.0/**/*" + key + "*.pdf", recursive=True)[:1]:
+                  shutil.copy(f, f"out/img_{tag}.pdf")
           for pdf in sorted(glob.glob("out/img_*.pdf")):
               name = os.path.basename(pdf)[4:-4]
               doc = fitz.open(pdf)
