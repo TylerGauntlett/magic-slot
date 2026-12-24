@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0181: ADR-0008's `Identification` and `Vision` lines are behind ICD-06 section 2 (proposed, small) → see `lanes/vision/findings/T-0181.md`
 - from T-0215: ADR-0023 needs OP-6's fields and OP-8's exempt rows (T-0220 amended) → see `lanes/qa/findings/T-0215.md`
 - from T-0145: the machine's outside at the tower is 268 deep with the screen frame, not the bins' 247 (T-0200) → see `lanes/demo/findings/T-0145.md`
 - from T-0182: 251 mm over the tray lips is now drawn and checked in `bin_shell.verify()`; 254 to a post → see `lanes/cad/findings/T-0182.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0360: ICD-04 and ICD-05 changed before the freeze; → see `lanes/app/findings/T-0360.md`
 - from T-0376: ICD-04, on the G2 list, has section 2g; → see `lanes/app/findings/T-0376.md`
 - from T-0387: the order point runs ten workflows; → see `lanes/qa/findings/T-0387.md`
+- from T-0382: ICD-04 gained the item kind `reject_tray_not_empty` and ICD-05 a changed key in `service_tray_look`, both before the freeze. → see `lanes/app/findings/T-0382.md`

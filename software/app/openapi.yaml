@@ -566,8 +566,8 @@ components:
         id: {type: string}
         kind:
           type: string
-          enum: [jam, loose_card, suspect_pocket, tray_open, retrieved_tray_not_empty, cover_open, add_column,
-                 take_column_off, column_missing, fault]
+          enum: [jam, loose_card, suspect_pocket, tray_open, retrieved_tray_not_empty, reject_tray_not_empty,
+                 cover_open, add_column, take_column_off, column_missing, fault]
         opened_at: {type: string, format: date-time}
         closed_at: {type: string, format: date-time}
         job_id: {type: string}
