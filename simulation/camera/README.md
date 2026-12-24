@@ -31,8 +31,8 @@ class Camera:
   station lights are off and the empty station otherwise. `source(printing)` returns that printing's card image.
 
 `Frame.truth` (printing, pose, seed, capture number) is filled only by simulated cameras, for tests. The service
-must never read it. The real camera, `Picamera2Camera`, is lane `vision`'s under ADR-0008 (proposed by T-0043); a
-`PiCamera` written here from memory and never run was deleted by T-0157.
+must never read it. The real camera, `Picamera2Camera`, is `software/service/pi_camera.py` (ADR-0008,
+T-0396); no real camera has run it yet.
 
 **Deterministic:** capture *n* of a camera with seed *s* draws from `numpy.random.default_rng([s, n])`, so the
 same seed gives the same bytes, and one extra picture in a test does not change any other.
