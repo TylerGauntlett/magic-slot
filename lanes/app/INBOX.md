@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0233: (own lane, merged partly) the count is forgotten only on an `other` error with `homed` false: a restart seen as a dropped link, and a restart while idle, still send a pocket beyond the starter uncounted (T-0235); writing a card off after a `wall_count` fault for a removed column is (proposed, with T-0226) → see `lanes/app/findings/T-0233.md`
 - from T-0208: a calibration step to store and retake the empty-station picture, the window and the card's place; ICD-05 has no row for it (proposed, after T-0237) → see `lanes/vision/findings/T-0208.md`
 - from T-0179: tray inputs by column: tray 10 on GPIO 17, 11 on 27, 12 on 22 → see `lanes/elec/findings/T-0179.md`
 - from T-0193: (own lane, merged) review found a score tie that settles the wrong card (T-0241); merging a `none` re-read with its missing or checked-out row when a person names it is (proposed) → see `lanes/app/findings/T-0193.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0387: `MISSING_ON_A_PI` must stay one plain tuple of texts at the top of `software/service/hardware.py`; → see `lanes/qa/findings/T-0387.md`
 - from T-0389: two faults in the service: an extra card stays on the retrieved tray after a restart (**T-0402**), and one card read one high at filing is cataloged twice (**T-0403**) → see `lanes/sim/findings/T-0389.md`
 - from T-0396: the last adapter's task builds `cam = pi_camera.Picamera2Camera(settings)` and passes `camera=cam, camera_settings=cam.settings`. → see `lanes/vision/findings/T-0396.md`
+- from T-0301: the manual says to pull the Pi's plug to turn the machine off and on; → see `lanes/docs/findings/T-0301.md`

@@ -45,3 +45,11 @@ Created by R-20261214-1504-synth (2026-12-14).
 - From T-0162 (merged): `release/guide/SETUP.md` steps 2.4 (how the microSD slot is reached) and 2.5 (whether a light on the Pi can be seen) now wait on
   this task too. Give the docs lane the wording for both, and add the Pi's own light to the list in the first criterion. Step 3.2 also asks whether the
   Pi's Ethernet socket can be reached.
+
+## Amendment (R-20261224-1112-reviewer, 2026-12-24)
+
+From T-0301 (merged, #517; `lanes/docs/findings/T-0301.md`):
+
+- [ ] The assembly guide now gives the board its first power on the open bases (steps 8.6 to 8.9), the last time its light and its microSD slot are in the open. Say whether the board's
+      firmware should be written there instead of in `SETUP.md` chapter 1; if so, propose the docs task.
+- [ ] Say where a multimeter reaches the lift's home switch (`W12`) in the built machine, for a person who cannot hear it click (step 21.3's `OPEN`).

@@ -315,6 +315,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1873** | Where the trays' wires are joined (T-0400) | In the lift tower, by lever connectors, before its top segment goes on: six connectors more, reachable later from above | One long pair joined at the Pi with the bin held beside the machine: no extra parts, but the bases must be opened to change a switch | Re-cut six wires |
 | **C-1874** | How much spare BL and BR carry (T-0400) | About 80 mm each | None, by soldering BR's side of the lead straight to the contact: a joint fewer, but no room for error | Re-cut two wires a column |
 | **C-1875** | Lever connectors to buy (T-0400) | Four packs of ten | Three: one spare at 29 used, too few if the pump's leads are short | One order row, about $4.63 |
+| **C-1876** | When the board first gets power (T-0301) | On the open bases, end of chapter 8, with no motor, pump, valve or light connected | After everything is connected, before the covers: tests more, but the board is then under a bin and no meter reaches it | Move four steps |
+| **C-1877** | Lift stop's screws (T-0301) | F-006 thread-forming, as the parts list says | The plain M3 × 8 the task names | One word in two steps |
+| **C-1878** | Supports in the guide (T-0301) | The seven pieces copied into a table | A link to `lanes/qa/supports.md`, which the guide's build refuses: it lies outside `release/` | The table must be changed by hand when the scan's result changes |
+| **C-1879** | The lift stop's steps although the switch cannot be set yet (T-0301) | Written, behind an `OPEN` | Leave the chapter out until cad is done | None |
+| **C-1880** | Turning the machine off and on (T-0301) | Pull both plugs | Only the 24 V plug, which leaves the Pi running and does not clear the damaged file | One sentence |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -1,6 +1,6 @@
 # User manual
 
-Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172 and T-0370, 2026-12-23). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself), the card-data and calibration parts of chapter 10 and chapters 12 to 15 (adding a column, taking one off) are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
+Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172 and T-0370, 2026-12-23; T-0301, 2026-12-24). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself), the card-data and calibration parts of chapter 10 and chapters 12 to 15 (adding a column, taking one off) are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
 
 ## 1. The machine in one page
 <!-- source: docs/ARCHITECTURE.md "What it does"; lanes/sys/RECORD.md plain-words scope list -->
@@ -128,10 +128,19 @@ Updating the card data (chapter 10) lets the machine name it.
 > OPEN: searching by name, what "in", "out" and "missing" mean, and correcting a card, written once the app shell is built → `app`
 
 ## 5. Retrieve a card or a deck
-<!-- source: screen "Retrieve" (software/app/wireframes.html, section 4: estimate first, always); requirement R3; ADR-0016 Amendment 4 (the tray is pulled by its lip); docs/interfaces/ICD-04-service-api.md section 2b (retrieved_tray_not_empty) -->
+<!-- source: screen "Retrieve" (software/app/wireframes.html, section 4: estimate first, always); requirement R3; ADR-0016 Amendment 4 (the tray is pulled by its lip); docs/interfaces/ICD-04-service-api.md sections 2b (retrieved_tray_not_empty) and 2e (decklists); lanes/app/findings/T-0342.md -->
 
 To get cards out, make a pull list, ask the machine what it will take, and start. The machine brings the cards to
 the retrieved tray, the middle one, and tells you when they are ready.
+
+**A pasted decklist brings any printing.** A line names a card, not a printing: the machine brings the copies of that card it can
+reach soonest. You own a Lightning Bolt from Magic 2010 and one from Alpha, and paste `1 Lightning Bolt (M10) 146`: either one may come out, because the
+set and number on a line are read and dropped. The number on a deck site is the printing you picked there, not the one in your
+machine. If you want one certain printing, find it in Search and add that copy to the pull list.
+
+Paste the list as the site shows it, one card a line: `4 Lightning Bolt`, `4x Lightning Bolt` or the name alone for one copy.
+Sideboard, commander and companion come out with the deck; cards under `Maybeboard`, `Considering` or `Tokens` stay in. If the
+machine cannot read a line or does not know the name, nothing moves, and the app shows you which lines to mend.
 
 ### Step 5.1 · Make a pull list on the Retrieve screen
 
@@ -171,15 +180,16 @@ the retrieved tray, the middle one, and tells you when they are ready.
 - **Picture:** none needed
 - **Do:** Pull out the retrieved tray, the middle one of the three, by its lip, and take every card from it.
 - **Check:** The tray is empty.
-- **If not:** If you want only some of them, take them all anyway and keep the rest aside: the machine counts the tray as all or nothing.
+- **If not:** If you want only some of them, take them all anyway and keep the rest aside: the machine counts the tray as all or nothing. To give the rest back, add them as in chapter 3.
 
 ### Step 5.6 · Push the retrieved tray back in
 
 - **Screen:** Home
 - **Picture:** none needed
+- **Warning:** Once the tray is shut the machine moves by itself: it reaches over to look whether the tray is empty. Keep your hands out.
 - **Do:** Push the retrieved tray straight in until its magnet pulls it shut.
-- **Check:** The cards are marked as out, in the deck you named or as "no deck", and Home no longer shows them waiting.
-- **If not:** If the machine finds cards left in the tray, it asks whether you took them all or put them all back: take the rest and answer **Took them all**, or answer **Put them all back**.
+- **Check:** The machine looks at the tray and asks nothing. The cards are marked as out, in the deck you named or as "no deck", and Home no longer shows them waiting.
+- **If not:** If the machine finds cards left in the tray, it asks about them. If you left some, take the rest and push the tray in: it looks again by itself. If you did take them all, answer **I took them all, check again**. Or put back every card you took and answer **I put them all back**: nothing is marked as out.
 
 **Chapter check.** Every card you asked for is in your hand, and Decks lists them as out.
 
@@ -458,6 +468,19 @@ when you add it.
 <!-- source: release/MANIFEST.md row "User manual"; docs/interfaces/ICD-03-motion.md (error strings) -->
 
 > OPEN: a table of symptoms and what to do, from the first build → `docs` (after the first build)
+
+### What the app says, and what to do
+<!-- source: docs/interfaces/ICD-04-service-api.md section 1 (no_card_data, guide_not_installed, wrong_address; "Whose requests"); docs/interfaces/ICD-03-motion.md section 3 (c) (a damaged settings file is moved aside at the next start); findings T-0324, T-0340, T-0348, T-0352 -->
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| "No card data on this machine" | The file the machine compares cards with is missing. Cards can be brought out, but no new card can be read | Connect the Pi to the internet, run the install again (step 3.5 of the setup guide), and restart the machine |
+| "The guide pages are not installed on this machine" | The pages behind the help link are missing. Everything else works | The same: run the install again with the internet connected |
+| "Open the app at the machine's own address" | The name you typed is not one of the machine's own. It answers only to those, so that no strange web page can give it orders | Type `http://card-catalog.local`, or `http://card-catalog`, or the machine's number, such as `http://192.168.1.20`. If you gave the Pi another name in the setup guide, use that one in place of `card-catalog` |
+| The controller stopped, and clearing the message does not help, after the power went off during a calibration | A file with the machine's settings was cut short. The machine puts it aside at its next start and uses its own record | Turn the machine off and on, and clear the message if it still shows. You do not need to calibrate again |
+
+To turn the machine off and on, pull both plugs, the 24 V one and the Pi's, wait until all lights are out, and plug both in again.
+`OPEN`: how to shut the Pi down from the app first, so that pulling its plug cannot damage its card → `app` (proposed in finding T-0301)
 
 ### Names in the machine's record
 <!-- source: software/app/openapi.yaml FaultCause (nine names); docs/interfaces/ICD-04-service-api.md section 2c; docs/interfaces/ICD-03-motion.md section 3 (the controller's own error names, which the service turns into these) -->
