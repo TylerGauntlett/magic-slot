@@ -18,7 +18,7 @@ Reports what stands between `release/` and an honest release, and fails only whe
   6. Pocket ids in the live documents (T-0227): the ICDs, the interfaces README, the bench pages, `thresholds.md` and
      the Markdown under `release/` name pockets by column (ICD-01 section 2). A pocket id past the largest wall a
      starter serves, a station, bay or tray named by an id that is not the firmware's (`machine.cfg`), or a scratch
-     pocket that is neither decided (ICD-01 section 3) nor the twin's (`simulation/twin/params.py`) fails. ADRs,
+     pocket that is neither decided (ICD-01 section 3) nor in its data file (`ICD-01-wall.json`) fails. ADRs,
      findings and run logs are history and are not read (ADR-0021). Check 6 has no baseline: nothing on `main` fails it.
 
 Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
@@ -35,6 +35,7 @@ Run: python3 lanes/qa/release_checks.py          (exit 1 when a check fails)
 """
 import ast
 import csv
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -382,15 +383,13 @@ ID_RULES = (   # (rule, pattern, the role whose ids it may name)
 
 
 def pocket_roles():
-    """The ids each role may have, from the firmware's config and the twin: {role: set of ids}."""
+    """The ids each role may have, from the firmware's config and ICD-01's pocket table: {role: set of ids}."""
     cfg = (ROOT / "simulation" / "klipper" / "config" / "machine.cfg").read_text()
     v = {k: int(n) for k, n in re.findall(r"(?m)^variable_(\w+):\s*(\d+)\s*$", cfg)}
-    params = (ROOT / "simulation" / "twin" / "params.py").read_text()
-    m = re.search(r"(?m)^ENCLOSED_ROLES\s*=\s*(\{[^}]*\})", params)
-    twin_scratch = {k for k, r in eval(m.group(1), {}).items() if r == "scratch"} if m else set()
+    drawn_scratch = set(json.loads((ROOT / "docs" / "interfaces" / "ICD-01-wall.json").read_text())["roles"]["scratch"])   # T-0386
     return {"wall": set(range(1, v["wall_max"] * v["col_pockets"] * 2 * v["levels"] + 1)),
             "trays": set(range(v["tray_first"], v["tray_last"] + 1)),
-            "scratch": DECIDED_SCRATCH | twin_scratch,
+            "scratch": DECIDED_SCRATCH | drawn_scratch,
             "bay": {v["bay_pocket"]}, "station": {v["station_pocket"]}, "none": set()}
 
 
@@ -486,8 +485,6 @@ def self_test():
               "simulation/klipper/config", "docs/interfaces"):
         if (real / d).exists() and not (tmp / d).exists():
             shutil.copytree(real / d, tmp / d)
-    (tmp / "simulation" / "twin").mkdir(parents=True, exist_ok=True)
-    shutil.copy(real / "simulation" / "twin" / "params.py", tmp / "simulation" / "twin" / "params.py")
     ROOT = tmp
     try:
         base_a, base_u = len(assumed_values()), len(unknown_ids()[0])
