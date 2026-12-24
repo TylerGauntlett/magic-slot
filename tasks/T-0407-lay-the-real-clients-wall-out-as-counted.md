@@ -3,13 +3,13 @@ id: T-0407
 title: Lay the real client's wall out again when the machine counts a width that is not three columns
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0386]
 needs: none
 outputs: [software/service/moonraker.py, software/service/hardware.py, lanes/app/findings/T-0407.md]
-claimed_by:
+claimed_by: R-20261224-1342-worker-T-0407
 ---
 
 ## Goal
