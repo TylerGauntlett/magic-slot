@@ -3,13 +3,13 @@ id: T-0408
 title: Draw how the reach belt is tightened and held: the beam's slots, the ribbed clamp and the loop on its pitch line
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0391, T-0392]
 needs: none
 outputs: [cad/parts/beam_root.py, cad/parts/pick_head.py, docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/cad/findings/T-0408.md]
-claimed_by:
+claimed_by: R-20261224-1218-worker-T-0408
 ---
 
 ## Goal
