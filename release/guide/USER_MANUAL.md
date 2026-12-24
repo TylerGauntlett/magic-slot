@@ -1,6 +1,6 @@
 # User manual
 
-Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172, 2026-12-23). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself), the card-data part of chapter 10 and chapters 12 to 15 (adding a column, taking one off) are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
+Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172 and T-0370, 2026-12-23). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself), the card-data and calibration parts of chapter 10 and chapters 12 to 15 (adding a column, taking one off) are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
 
 ## 1. The machine in one page
 <!-- source: docs/ARCHITECTURE.md "What it does"; lanes/sys/RECORD.md plain-words scope list -->
@@ -392,6 +392,62 @@ swapped in between two cards, the card data it replaces is kept one step back, a
 - **Do:** On the Export and setup screen, beside the card data's date, tap **Check for an update**.
 - **Check:** The card data's date is now the newest the project has published, or the screen says it already is.
 - **If not:** `OPEN`: the app's request for this, and the screen's wording when there is no internet → `app` (proposed in finding T-0207)
+
+### Calibrating the machine again
+<!-- source: docs/interfaces/ICD-03-motion.md section 6 b ("After changing the cup, run a full calibration"; "Restore": the record wins); docs/interfaces/ICD-05-catalog-schema.md sections 3.11 and 3.12; docs/interfaces/ICD-04-service-api.md section 2.1 (calibrate, full); lanes/app/findings/T-0323.md; lanes/docs/findings/T-0370.md -->
+
+A **full calibration** finds every pocket and tray again by touch. The machine does not ask for one after either of
+these, so start it yourself:
+
+| After you | Why |
+| --- | --- |
+| Changed the suction cup, even for the same model | Every pocket's place was found with the old cup. With a new one the machine may aim beside the middle of a pocket |
+| Put the catalog back from a backup | The backup holds the calibration of the day it was made. At its next start the machine goes back to those older places, and does not say so |
+
+Chapter 7 of the setup guide lists the other times. The cards in the pockets stay where they are; only the three trays
+must be empty.
+
+### Step 10.2 · Empty the three trays before a full calibration
+
+- **Screen:** Home
+- **Picture:** none needed
+- **Do:** Empty each of the three trays, pulling it out by the lip along the top of its face, and leave it pushed fully in.
+- **Check:** Home shows all three trays shut.
+- **If not:** If a tray shows open, pull it out and push it in again until the magnet holds it.
+
+### Step 10.3 · Start the full calibration
+
+- **Screen:** More
+- **Picture:** none needed
+- **Warning:** From here the machine moves by itself. Keep every cover on and hands out until it says it has finished.
+- **Do:** Open **More** › **Calibrate** and start the calibration of the whole machine, not of one bin or the camera.
+- **Check:** Home says the machine is calibrating, and the retriever starts to move.
+- **If not:** The app says what is in the way: a tray open, a cover off, a job running, or a question waiting under **Needs attention**. Put that right and start it again. `OPEN`: the button's name on the built screen → `app`
+
+### Step 10.4 · Wait for the full calibration to finish
+
+- **Screen:** Home
+- **Picture:** none needed
+- **Do:** Leave the machine alone until Home says the calibration has finished.
+- **Check:** Home says the machine is idle.
+- **If not:** If it stops and names a pocket, take that column's lid off and look for a card or a tool across the mouth of that pocket. Put the lid back and start again from step 10.3. If the app now asks for the camera to be calibrated, follow chapter 7 of the setup guide from "Pull out the feed tray".
+
+### Changing the suction cup
+<!-- source: lanes/app/findings/T-0323.md (Impacts → docs); ICD-03 section 6 b; release/bom/bom.csv S-005 -->
+
+Use the same cup as the one that came off (S-005 in the parts list). Then **run a full calibration, steps 10.2 to
+10.4, before the machine moves another card.**
+
+> OPEN: how the cup is reached, unscrewed and replaced in the built machine, and how to tell that it is worn → `docs` (after the first build)
+
+### Putting the catalog back from a backup
+<!-- source: ICD-03 section 6 b, "Restore"; ICD-05 sections 3.11 and 3.12 (a copy of the database without its folder has no camera calibration); lanes/docs/findings/T-0370.md -->
+
+Once the catalog is back and the machine has started, **run a full calibration, steps 10.2 to 10.4, before anything
+else.** The catalog also lists the cards as they lay on the day of the backup: a card added, brought out or moved since
+then is not where it says.
+
+> OPEN: how a backup of the catalog is made and put back, and how the machine finds the cards moved since → `app` (proposed in finding T-0370)
 
 **Chapter check.** The setup screen shows the card data's date, and a card from the newest set you own is identified
 when you add it.

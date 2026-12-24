@@ -28,8 +28,9 @@ Rules checked (STYLE.md marks each with a tick):
     times`) and names earlier steps;
   * the assembly guide's table of printed pieces agrees with the drawn machine (demo/cad_positions.json) both ways
     (T-0206, T-0257): a row's count differs, a row names no drawn piece, or a drawn printed piece has no row; and its
-    `**In all**` row is the sum of the rows. In draft mode these are warnings, since cad adds and removes pieces in its
-    own pull requests and may not edit this lane's guide; with --release they are errors;
+    `**In all**` row is the sum of the rows. Here these are warnings in draft mode and errors with --release; the test
+    test_parts_table_agrees_with_the_drawn_wall fails on them in CI (`guide pages`), and the pull request that changes
+    the pieces corrects the row, whatever its lane (T-0370, meta/PROTOCOL.md "Checks that must be green");
   * that table has its `**In all**` row: an error in draft mode too, since only this lane can delete it (T-0292);
   * STYLE.md contains at least one well-formed step (the worked example).
 With --release: no assumption tag (`[assumed`, `[derived from assumed`, any `[... assumed ...]`), no `OPEN` and no
