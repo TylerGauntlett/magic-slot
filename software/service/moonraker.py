@@ -198,11 +198,29 @@ class MoonrakerMotion:
         self.moonraker = Connection(path)
         self.timeout_s = timeout_s
         self._drawn = hardware.drawn_wall(wall.COLUMNS_MIN)      # replaced whole by a count: no reader sees half of one
+        self._inputs = inputs if hasattr(inputs, "zero") else None      # one that measures the air (`pi_inputs.PiInputs`)
         if inputs is not None:                                   # the Pi's own wires: never through Moonraker, so a command
             self.vacuum_ok, self.tray_seated = inputs.vacuum_ok, inputs.tray_seated   # that runs holds neither back
+            if self._inputs is not None:
+                self.vacuum_ok = self._vacuum_ok
+            if hasattr(inputs, "tray_pulls"):
+                self.tray_pulls = inputs.tray_pulls
 
     def close(self) -> None:
         self.moonraker.close()
+        if self._inputs is not None:
+            self._inputs.close()
+
+    def _vacuum_ok(self) -> bool:
+        if not self._inputs.zeroed:                              # only until this machine's first good measurement of the air
+            self._zero()
+        return self._inputs.vacuum_ok()
+
+    def _zero(self) -> None:
+        """Measure the air, if the firmware says that the pump is off (`_CC.grip`, 0 from the end of `RELEASE` to `GRIP`). With the pump
+        on, or no firmware to ask, the last measurement stands."""
+        if self._status("last_probe_z", "gcode_macro _CC", "grip") == 0:
+            self._inputs.zero()
 
     # ---- the wall as drawn, at the width last counted ---------------------------------------------
 
@@ -266,6 +284,13 @@ class MoonrakerMotion:
         self._run("touch", f"TOUCH SAMPLES={samples}" + ("" if expect is None else f" EXPECT={_number(expect)}"))
 
     def grip(self) -> None:
+        if self._inputs is not None:                             # a sensor that cannot be read now could not tell a held card after
+            try:
+                self._zero()                               # either, so nothing is gripped
+            except MotionError:
+                raise
+            except Exception as err:  # noqa: BLE001
+                raise motion.SensorError("vacuum_ok", err) from err
         self._run("grip", "GRIP")
 
     def release(self) -> None:

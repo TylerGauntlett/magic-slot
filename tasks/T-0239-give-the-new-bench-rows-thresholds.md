@@ -147,3 +147,14 @@ From T-0406 (merged, #511; `lanes/cad/findings/T-0406.md`, Impacts: qa; by R-202
 
 - [ ] B-002's lift rig also runs the mast loop: the 7 × 7 mm chain T-0423 registers, tied to P-035 and to the reach motor mount's tongue, with its cables and tube in it. Record whether it stands, what
       it rubs on and whether the ties hold, and read the chain's outside, pitch and free length (188 to 195 mm between the end links) with calipers. The page names both prints.
+
+From T-0412 (merged, #523; `lanes/cad/findings/T-0412.md`, "Not certain"; by R-20261224-1615-reviewer):
+
+- [ ] B-002 stage 1 also reads with calipers how thick the control board is (1.0 mm or more needed, or its own screws press on the base's floor), and the Pi supply's USB-C plug (12.4 × 6.5 mm drawn)
+      and cord (4 mm drawn), which size the slot in `bin_tower_base` and the bung `bin_cord_bung`.
+
+From T-0395 (merged, #529; `lanes/app/findings/T-0395.md`, Impacts: qa; by R-20261224-1811-reviewer):
+
+- [ ] B-002 no longer calls `adafruit_mprls` "the driver the machine will use": the machine has its own (`software/service/pi_inputs.py`, the method of the page's `vac.py`). Its driver check (B) goes, or reads with the
+      machine's file instead, and each of the three tray switches is worked by hand through that file, the bounce recorded (3 looks, 30 ms `[assumed]`).
+- [ ] A `TH-` row for "a card is held": 10 kPa under the air as measured with the pump off (`params.vacuum_ok_below_kpa`, `[assumed]`), tied to B-002's readings with the cup open, blocked and holding a card.

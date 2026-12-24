@@ -85,3 +85,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0204: five drawn wires still name S-035; point them at S-066, S-067, S-068 (T-0218, amended) → see `lanes/bom/findings/T-0204.md`
 - from T-0212: the install can serve guide pages from an archive `guide-pages.tar.gz` with a top-level `index.html` on a `guide-YYYYMMDD` release; nothing publishes one yet. Build and publish it, then fw sets the `GUIDE_*` pins (proposed) → see `lanes/fw/findings/T-0212.md`
 - from T-0206: the guide's render list changed (A-1.1, A-1.2 new; A-1.4 gone; A-6.1's reason) (T-0218, amended) → see `lanes/docs/findings/T-0206.md`
+- from T-0228: draw the Z home lever pressed at travel height (in T-0254) → see `lanes/mech/findings/T-0228.md`

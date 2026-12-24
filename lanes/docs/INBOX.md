@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0288: the parts table of `ASSEMBLY.md` lacks `bin_tower_stop`, and the test that says so runs in no workflow (T-0292). → see `lanes/qa/findings/T-0288.md`
-- from T-0311: `release/guide/ASSEMBLY.md` needs rows for `bin_deck_pi` and `bin_deck_board` (one each, chapter 3), and its Pi base and board base rows no longer have a deck or the Pi's posts. → see `lanes/cad/findings/T-0311.md`
 - from T-0294: ICD-06 names you as a consumer; → see `lanes/vision/findings/T-0294.md`
 - from T-0295: the setup step above; → see `lanes/app/findings/T-0295.md`
 - from T-0298: the manual's cover page can say what happens: the machine stops, keeps its card, asks "nothing moved" or "I touched cards", then checks every pocket that holds cards before it goes on. → see `lanes/app/findings/T-0298.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0407: nothing in the guides changes. → see `lanes/app/findings/T-0407.md`
 - from T-0410: the idlers' spacer is F-028 (steps 9.12, 10.10 and 12.8, and chapter 12's parts line); → see `lanes/bom/findings/T-0410.md`
 - from T-0412: guide step 4.4: "Do: lower the tray flat onto the floor in front of the low wall, then drive one M3 × 8 (F-006) down through the raised ring at each end of the board, until the head touches." Drop its warning and its `OPEN`; → see `lanes/cad/findings/T-0412.md`
+- from T-0416: T-0414, T-0419, T-0424, T-0363: chapter 15's top segments are steps 15.9 and 15.10; → see `lanes/docs/findings/T-0416.md`
+- from T-0395: the install starts the service and may ask for one restart of the Pi (I2C). → see `lanes/app/findings/T-0395.md`
