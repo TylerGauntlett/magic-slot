@@ -1,0 +1,36 @@
+---
+id: T-0393
+title: Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set
+lane: mech
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0380]
+needs: none
+outputs: [lanes/mech/section_check.py, docs/interfaces/ICD-01-mechanical.md, lanes/mech/findings/T-0393.md]
+claimed_by:
+---
+
+## Goal
+
+A later change to the cart bridge, the root block or the switch's stem cannot close the gap the assembly guide's step 11.2 needs without a red check.
+
+## Context
+
+- `lanes/docs/findings/T-0380.md`, Evidence rows 1, 2 and 4 (a one-off CAD intersection, held by no check) and Impacts, `mech`
+- `lanes/mech/section_check.py`, block "T-0373"; `cad/parts/_xhome.py` `check()`; ICD-01 section 6, X home row
+
+## Acceptance criteria
+
+- [ ] A check CI runs fails when a 10 mm wide card strip no longer stands between the cart plate's edge and the nib, behind the lever, clear of the
+      bridge and of the root block with the lift at its lowest; a planted change shows it red.
+- [ ] The same for the hex driver's way to both screws, or the finding says why it cannot be held.
+- [ ] ICD-01 section 6's X home row says what the switch is set with: a strip of card at most as wide as the room allows, behind the lever and not over it.
+- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- The guide's steps; any change to a drawn part.
+
+Created by R-20261224-0319-reviewer (2026-12-24) from review of T-0380 (#491).

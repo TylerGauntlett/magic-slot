@@ -66,8 +66,9 @@ jobs:
           # collect ignores them (T-0215). Two minutes back allows for the runner's clock; an earlier order-point run's
           # gate runs started at least twenty minutes before this one could start (the concurrency group).
           echo "since=$(date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          # The same list as WORKFLOWS in meta/order_point.py: its self-test (in `board`) fails when they differ (T-0387).
           for wf in board.yml demo.yml sim-twin.yml sim-klipper.yml service.yml vision-real.yml sim-e2e.yml \
-                    fw-board.yml fw-pi-install.yml; do
+                    fw-board.yml fw-pi-install.yml service-install.yml; do
             if gh api -X POST "repos/$REPO/actions/workflows/$wf/dispatches" -f ref="${{ steps.c.outputs.branch }}"; then
               echo "dispatched $wf"
             else
