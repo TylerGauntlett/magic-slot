@@ -1827,3 +1827,9 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1803** | How the belt is tightened (T-0375) | By the length clamped, with the last bearing pressed on against it | A tensioner, to be drawn | A part and two steps |
 | **C-1804** | Which end of the lift screw goes down (T-0375) | The seller's own end; the cut end is up in the air | The cut end down, which needs its thread cleaned | One sentence |
 | **C-1805** | The head's third screw (T-0375) | Left out, marked open | Name a longer screw nobody has listed | One step |
+| **C-1806** | How the service notices a change (T-0376) | It looks every half second while a page is open | The machine reports each change itself, which is faster but must be remembered at every new place | One module; the stream looks the same |
+| **C-1807** | What an event holds (T-0376) | The whole object, the newest only | Only what changed, with numbered events to catch up on | The app and section 2g |
+| **C-1808** | A page that comes back (T-0376) | Gets the whole picture again and forgets the old one | Gets the events it missed | The app and section 2g |
+| **C-1809** | A page can tell a dead machine (T-0376) | The state is sent again after 15 quiet seconds; 30 s of silence is "not answering" | Rely on the browser, which may take many minutes | One number |
+| **C-1810** | An open question whose details change (T-0376) | Sent again with the same id | Told only when it opens and closes, as the task's words could be read | One condition |
+| **C-1811** | A stop of the service with a page that does not read (T-0376) | Cut off after 5 s | Wait for it without end | One number |

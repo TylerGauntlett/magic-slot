@@ -12,7 +12,7 @@ T-0059); T-0150 added what the wireframes (`software/app/wireframes.html`, T-007
 and `GET /guide/{path}` (T-0341); `POST /jobs`, `POST /jobs/estimate` (with the kind `retrieve`, T-0360), `GET /jobs`, `GET /jobs/{job_id}`,
 `POST /jobs/{job_id}/cancel` and `POST /stop` (T-0352); `GET /attention`, `POST /attention/{id}`
 and `POST /pockets/{pocket_id}/suspect` (T-0359; the choice `reverify` and its job, T-0366); `GET /cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/decks/{deck_id}`,
-`/review`, `/pockets` and `/calibration` (T-0351). Every other path and field name below is `[assumed]` until its route and the app shell are built
+`/review`, `/pockets` and `/calibration` (T-0351); `GET /events` (T-0376). Every other path and field name below is `[assumed]` until its route and the app shell are built
 against it, but each one now has a screen that reads it and a service state or ICD-05 row that feeds it. T-0219 removed the places where the document disagreed with itself and wrote it out as
 `software/app/openapi.yaml`, held to this text by a test.
 
@@ -112,7 +112,7 @@ Every endpoint, with its request, the body of its success answer and its own err
 | Method and path | Screen | Request | Response | Errors | What it does |
 | --- | --- | --- | --- | --- | --- |
 | `GET /status` | Home | — | `200` `Status` (2a) | — | The machine's state. The machine screen reads `screen_dim_after_s` from it at boot |
-| `GET /events` | Home | — | `200` `text/event-stream`, one event per change: `status` (`Status`), `job_progress` (`Job`), `attention` (`AttentionItem`, with `closed_at` set when it closed), `review` (`ReviewCount`) | — | Server-sent events, so the page does not poll |
+| `GET /events` | Home | — | `200` `text/event-stream`, one event per change: `status` (`Status`), `job_progress` (`Job`), `attention` (`AttentionItem`, with `closed_at` set when it closed), `review` (`ReviewCount`) | — | Server-sent events, so the page does not poll: section 2g |
 | `POST /stop` | Home | — | `202`, no body | — | **Stop now**: the firmware's stop (ICD-03 section 3), everything off at once, pump included; a carried card drops and becomes a `loose_card` prompt after the fault is answered. Always accepted, in every state. It is a software stop, not a hardware one, and screens and guides call it "Stop now" and nothing else (ADR-0025 decision 4). Afterwards `state` is `fault` with cause `stopped`, until a person answers. The app sends it only after a press held for 1 s `[assumed: T-0150, so a brush of the panel does not drop a card]` |
 | `POST /jobs` | Add, Retrieve, Setup | `JobRequest` | `201` `JobCreated` | `invalid`, `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full`, `retrieved_tray_full`, `camera_uncalibrated`, `no_card_data` | Starts a job of one of the kinds in 2.1; which codes each kind can get is there |
 | `POST /jobs/estimate` | Retrieve | `JobRequest` (kind `retrieve`) | `200` `Estimate` | `invalid` | Moves nothing. What a retrieval would bring out, how many moves and how long (2.1) |
@@ -571,6 +571,35 @@ Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on 
 - **`photo_url`** is the path of `GET /photos/{card_id}` with a version the service adds; it changes when the photo
   is replaced, so a browser may cache it. A card with no photo kept has no `photo_url` (`Copy.photo_url?`).
 
+### 2g. The event stream (`GET /events`)
+
+Built by T-0376 (`software/service/events.py`). One stream tells an open page everything `GET /status`, `GET /attention` and the running
+job's `GET /jobs/{job_id}` would answer, so the page asks for none of them again and again. It is the browser's `EventSource`: each event
+is `event: <name>` and one line `data: <JSON>`. There are no event ids.
+
+| Event | Data | Sent when |
+| --- | --- | --- |
+| `attention` | `AttentionItem` | An item opened; an open one changed (the same `id`, no `closed_at`: put it in the old one's place); an item closed (with `closed_at`: take it away; a page that does not know the `id` ignores it) |
+| `job_progress` | `Job` | The running job changed in anything `Job` holds; once more when it ended, with `ended_at`. Every job that ends while the page is connected is told, a short one perhaps only by its end |
+| `review` | `ReviewCount` | The number of cards in the review queue changed. An answer that leaves the number as it was is not told |
+| `status` | `Status` | Anything in it changed, and again after 15 s `[assumed: events.py BEAT_S]` in which nothing did |
+
+- **Every event holds its object whole**, never a difference, so the newest one of an object is all a page needs.
+- **The opening picture.** On every connection, the first one and each later one, the service first sends all that is so now: one
+  `attention` per open item, `job_progress` if a job runs, `review`, and `status` **last**. A page that connects forgets the items and the job
+  it had when the first `status` has come, and shows what came with it. What opened and closed while it was away is in no event. A job
+  that ended meanwhile is `status` `last_job`.
+- **How late**: the service looks at the machine every 0.5 s while a page is connected (`LOOK_S` `[assumed]`), and a change of the open
+  items is sent when a second look 0.1 s later finds it too. What began and ended between two looks is not told, except a job.
+- **A silent connection.** No event for 30 s means the connection is dead, though the browser may not know (the machine lost its power): the
+  app shows "The machine's software is not answering", closes the stream and opens another.
+- **The end.** When the service stops it ends the stream as a whole answer. The browser connects again by itself, 2 s later (`retry`)
+  `[assumed]`, and keeps trying. After an answer that is not `200` (`wrong_address`) it does not.
+- **A page that stops reading** (a phone asleep) holds up neither the machine nor another page. When it reads again it gets the newest of
+  each object, not what lay between. Past 200 objects `[assumed]` its stream ends, and the next one begins with the opening picture.
+- **Not sent, because the service cannot produce it yet**: an `attention` item of kind `tray_open` (2b), and `job_progress` of a job of kind
+  `resolve` (2d). `status` never carries a changed `screen_dim_after_s` until `PUT /settings` exists.
+
 ### 3. What the app must not assume
 
 - A card in a suspect pocket is still in search results, marked `not_retrievable` (ICD-05 section 3.6).
@@ -603,6 +632,8 @@ Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on 
 - **Jobs and Stop now** (T-0352): `software/service/test_jobs.py`, the same way; and that another page's requests are refused.
 - **Attention** (T-0359): `software/service/test_attention.py`, the same way: each kind the service can open, answered in an intake
   that then goes on, with the catalog held to the twin; and Stop now against an answer.
+- **The event stream** (T-0376): `software/service/test_events.py`, the same way: an intake with a jam told from start to end, several pages, one that comes
+  late, one that does not read, a card held in mid-move, the service stopping.
 - **The catalog** (T-0351): `software/service/test_catalog_read.py`, the same way: empty, and with cards stored, checked out, missing
   and in review; wrong parameters; and how long a search takes on 4,100 cards, printed in the workflow's log.
 - To add with the app shell: that every path of the file has a route; a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
@@ -714,3 +745,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
 - 2026-12-23, T-0361: `empty_column` parks and holds before it says the column can come off, waits for the wall to change, and finds out by
   touch which column went. New: item `take_column_off`, `AttentionDetail.column`. The words of `take_column_off` and `column_missing`
   and their buttons (2b). `empty_column` can end `calibration_stopped`, and its `message` is about the wall. No path, error or cause added.
+- 2026-12-24, T-0376: `GET /events` exists. New section 2g: when each event is sent, the opening picture with `status` last, an open item that
+  changes is sent again, `status` as a heartbeat after 15 s, how the stream ends, and what is not sent yet. No path, field or code added.

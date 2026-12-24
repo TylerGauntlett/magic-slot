@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0138 and T-0150: ADR-0023's OP-10 wording, ADR-0025 decision 4, the ICD-04 rows and `release checks` in the protocol are T-0220
 - from T-0138: OP-7 reads the task IDs in `human/REVIEW.md` section 0's O-n table; the synthesizer keeps that table current → see `lanes/qa/findings/T-0138.md`
 - from T-0181: ADR-0008's `Identification` and `Vision` lines are behind ICD-06 section 2 (proposed, small) → see `lanes/vision/findings/T-0181.md`
 - from T-0215: ADR-0023 needs OP-6's fields and OP-8's exempt rows (T-0220 amended) → see `lanes/qa/findings/T-0215.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0367: G2's first criterion has no Klipper-only `E_` name left; → see `lanes/sim/findings/T-0367.md`
 - from T-0354: `service install` is a new workflow on its own paths, not yet named in `meta/PROTOCOL.md`'s list of checks, nor run by `order-point.yml`. → see `lanes/app/findings/T-0354.md`
 - from T-0360: ICD-04 and ICD-05 changed before the freeze; → see `lanes/app/findings/T-0360.md`
+- from T-0376: ICD-04, on the G2 list, has section 2g; → see `lanes/app/findings/T-0376.md`
