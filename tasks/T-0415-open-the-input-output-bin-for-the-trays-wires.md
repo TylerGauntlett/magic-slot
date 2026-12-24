@@ -3,13 +3,13 @@ id: T-0415
 title: Open the input/output bin's lintel for the tray switches' wires
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0400]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/tests/, lanes/cad/findings/T-0415.md]
-claimed_by:
+claimed_by: R-20261224-1729-worker-T-0415
 ---
 
 ## Goal
