@@ -1,0 +1,22 @@
+name: tmp T-0391 motor sheet
+on:
+  pull_request:
+    paths: [".github/workflows/tmp-t0391.yml"]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          sudo apt-get install -y -q poppler-utils >/dev/null 2>&1 || true
+          ua='Mozilla/5.0 (X11; Linux x86_64) magic-slot-ci'
+          n=0
+          for u in https://files.omc-stepperonline.com/11HS20-0674S_Full_Datasheet.pdf https://www.skysmotor.co.uk/images/upload/File/11HS20-0674S.pdf; do
+            n=$((n+1))
+            code=$(curl -sL -A "$ua" --max-time 40 -o s$n.pdf -w '%{http_code} %{content_type} %{size_download}' "$u" || true)
+            pdftotext -layout s$n.pdf s$n.txt || true
+            body=$(head -c 6000 s$n.txt 2>/dev/null | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::notice title=sheet $n $code::$body"
+          done
