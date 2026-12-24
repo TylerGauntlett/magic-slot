@@ -3,13 +3,13 @@ id: T-0401
 title: Let the synthesizer run when pull requests never stop waiting for review, and count every pointer row when the calls are rolled
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [meta/lock.py, meta/test_lock.py, meta/bookkeep.py, meta/PROTOCOL.md, meta/limits.json, lanes/sys/findings/T-0401.md]
-claimed_by:
+claimed_by: R-20261224-0524-worker-T-0401
 ---
 
 ## Goal
