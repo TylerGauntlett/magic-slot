@@ -241,7 +241,7 @@ It is set in chapter 6, once the cart is there to set it against.
 - **Tools:** 1.5 mm hex key
 - **Picture:** required (switch on edge in front of the small plate, hinge at the top, lever to the right; a nut in each groove behind) — `img/A-1.7.png`, not rendered yet
 - **Way round:** Switch in front of the small plate, standing on edge, the lever's hinge at the top, the lever facing right, its wires to the left. The nuts lie in the two grooves in the plate's back, which keep them from turning: no spanner is needed.
-- **Warning:** The legs are 2.4 mm thin and break if they are bent far. Hold the small plate, not the switch, while you turn a screw.
+- **Warning:** The legs are thin and break if they are bent far. Hold the small plate, not the switch, while you turn a screw.
 - **Do:** From the front, drive each screw through the switch and its slot into a nut held in the groove behind.
 - **Check:** The switch slides left and right in the slots when you push it, and stays where you leave it. Leave it at the left end, away from where the cart will come.
 - **If not:** If a screw does not catch, press its nut into the groove with a fingertip and turn again. If the switch cannot slide, loosen both screws a little.
@@ -275,7 +275,9 @@ now:** once the cart is in the wall, no key reaches its screws.
 Nothing is drilled in the cart plate.
 
 The figures of steps 2.3, 2.7, 2.8 and 2.12, and what is said below about a jam, are design values that nobody has tried
-yet `[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row]`.
+yet. So are those behind steps 6.2 and 6.3, which set the home switch: its click has to come 0.2 to 0.4 mm before the cart
+meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken as 0.1 mm
+`[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row and X home row; finding T-0380]`.
 
 > OPEN: the switch goes on with its two wires already soldered to it; that step belongs to chapter 10 and is not written → `docs` (proposed in finding T-0257)
 
@@ -725,9 +727,8 @@ If the switch is set wrong, this is what you get later:
 - **Too far right:** nothing shows at first. Each time, the cart pushes the lever further than the switch is made for, and
   that can break it. Only the check in step 6.3 finds this.
 
-The figures behind these two steps are design values that nobody has tried yet: the click has to come 0.2 to 0.4 mm before the
-nib, a card is 0.305 mm thick and a sheet of printer paper is taken as 0.1 mm
-`[derived from assumed: ICD-01 section 6, X home row; lanes/mech/section_check.py, block "T-0373"; finding T-0380]`.
+Nobody has tried these two steps on a printed machine yet. The figures behind them, and where they come from, are at the
+start of chapter 2.
 
 ### Step 6.2 · Slide the home switch until it clicks against the cart
 
