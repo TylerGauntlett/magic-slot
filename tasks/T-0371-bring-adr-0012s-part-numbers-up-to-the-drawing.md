@@ -3,7 +3,7 @@ id: T-0371
 title: Bring ADR-0012's part numbers up to the drawing, and close the freeze plan's rows that are already settled
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
