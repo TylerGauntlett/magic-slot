@@ -1833,3 +1833,10 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1809** | A page can tell a dead machine (T-0376) | The state is sent again after 15 quiet seconds; 30 s of silence is "not answering" | Rely on the browser, which may take many minutes | One number |
 | **C-1810** | An open question whose details change (T-0376) | Sent again with the same id | Told only when it opens and closes, as the task's words could be read | One condition |
 | **C-1811** | A stop of the service with a page that does not read (T-0376) | Cut off after 5 s | Wait for it without end | One number |
+| **C-1812** | Where the setting's assumed figures are tagged (T-0380) | In chapter 2, under one tag with the wall-end switch's, so that the assumed count stays at its baseline | A tag in chapter 6 (now 11), where they are used, and the baseline raised to 17, which CI refuses | Two sentences and one number |
+| **C-1813** | The gauge for the home switch (T-0380) | A 10 mm strip cut from a card you can spare | A 0.30 mm feeler blade: no card is cut, one more tool to own | One tool row and two steps |
+| **C-1814** | Where the switch is set (T-0380) | Start of the bottom level (chapter 6, now 11), after the first bins | End of chapter 4 (now 5), with more room, but that chapter is at the 12-step limit | Move two steps |
+| **C-1815** | Where the switch is fitted (T-0380) | End of chapter 1, all five bases joined | Right after step 1.1, with the base loose in the hand | Renumber chapter 1 |
+| **C-1816** | How the setting is checked (T-0380) | Paper strips as go and no-go, no meter | A multimeter on the wires, or no check after tightening | One Check line |
+| **C-1817** | An emptied list while `build` still refuses the real machine (T-0387) | OP-10 stays not met | Trust the list alone | Remove one check of six lines |
+| **C-1818** | A rename of `MISSING_ON_A_PI` in the service (T-0387) | Turns `board` red at once | Show only as `not met` in the order point, which few read | Remove one line of the self-test |

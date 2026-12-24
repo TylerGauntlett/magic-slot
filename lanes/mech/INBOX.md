@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0210: (proposed) state the bin placement tolerance (±2.5 mm, ±0.3°) in ICD-01 or report what the joints give (T-0198 or T-0189) → see `lanes/fw/findings/T-0210.md`
 - from T-0151 (rework): the Z home lever has 1.9 mm over the case against a trip at 1.8 nominal (0.3 to 3.3): T-0228 amended; the lift nut's `[assumed]` 25 mm has 23.84 mm of room along the screw (proposed: fit the nut, then amend T-0190) → see `tasks/T-0228-*.md`
 - from T-0180 (own lane): merged. ADR-0027 line 153 pairs 14.1 µm/N with a 12.8 µm that comes from 15.7 µm/N; two cosmetic rows in `section_check.py`; under the new give rule a one-piece rail would pass at four columns (the ADR keeps the joint frame on other grounds) → see `lanes/mech/findings/T-0180.md`
 - from T-0151: with the D2F as read from its drawing the tray nose's drawn range does not trip every switch, and `section_check.py` lines 697 and 756-757 still use the old lever (10.8, OP from the case mid-line, 3.5 lugs) tagged `[verified: d2f.py]`: part 14 needs redoing; `bin_shell._switch_room()` overrides its `pocket_x` and `shaft_x` meanwhile (proposed) → see `lanes/demo/findings/T-0151.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0369: nothing changes. → see `lanes/fw/findings/T-0369.md`
 - from T-0371: ADR-0016 Amendment 2's part table still calls the mast cap "next free ID, P-012"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: (1) nothing tensions the reach belt: no tensioner is drawn and the 15 N a strand is assumed. → see `lanes/docs/findings/T-0375.md`
+- from T-0380: ICD-01 section 6's X home row says "Set with a Magic card between plate and nib"; → see `lanes/docs/findings/T-0380.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0183: four new parts have no label in `demo/blueprint.json` (T-0218 amended); the track loop's rolling bend inside `base_umbilical` is (proposed) → see `lanes/cad/findings/T-0183.md`
 - from T-0198: the stop tab gains slots (a 1.5 mm feature under the tower lid); nothing that shows changes → see `lanes/mech/findings/T-0198.md`
 - from T-0203: after cad (T-0248) the cart plate in `components.json` ends at y 208 and the drop bracket becomes a web plus a foot (`demo/components.json:201,3382`) → see `lanes/mech/findings/T-0203.md`
 - from T-0201: `demo/cad_positions.json` regenerated: the reach shaft's turn follows `machine.cfg`'s 32 mm → see `lanes/fw/findings/T-0201.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0379: the switch stands on its drawn stem; → see `lanes/cad/findings/T-0379.md`
 - from T-0365: the blueprint has one printed piece fewer and two washers more; → see `lanes/cad/findings/T-0365.md`
 - from T-0375: pictures of old chapters 4 to 13 have new names, as in the table; → see `lanes/docs/findings/T-0375.md`
+- from T-0380: four pictures are asked for by new names: `A-1.7`, `A-1.8`, `A-6.2` (the setting) and `A-6.4` (was `A-6.2`, the lift tower segment). → see `lanes/docs/findings/T-0380.md`

@@ -1,0 +1,37 @@
+---
+id: T-0394
+title: Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag
+lane: qa
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0380, T-0387]
+needs: none
+outputs: [lanes/qa/release_checks.py, lanes/qa/findings/T-0394.md]
+claimed_by:
+---
+
+## Goal
+
+The release check on assumed values rewards tagging a figure where it is used, instead of hiding it to keep a count from rising.
+
+## Context
+
+- `lanes/docs/findings/T-0380.md`, Evidence and the first judgment call: chapter 11's three assumed figures stand under chapter 2's tag, because check 1
+  refuses a seventeenth tag. T-0257, T-0267 and T-0375 worked around the same count.
+- `lanes/qa/release_checks.py`, check 1 and `BASELINE`; `CLAUDE.md`, "Evidence tags on every number that matters"
+
+## Acceptance criteria
+
+- [ ] A pull request that adds a guide step with a new assumed figure, tagged where it is used, can pass; one that adds an untracked assumed value without
+      saying so still fails. The rule is written in the script's header, and the self-test plants both.
+- [ ] What must be measured before the release stays visible: the assumed values are listed by place, not only counted.
+- [ ] The guides' tags that were merged to save the count are named in the finding, for `docs` to put back where the figures are used.
+- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Editing the guides.
+
+Created by R-20261224-0319-reviewer (2026-12-24) from review of T-0380 (#491).
