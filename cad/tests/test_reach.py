@@ -32,7 +32,7 @@ def test_the_root_block_only_touches_the_lift_plate():
     blk = beam_root.root_block()
     for name, bx in R.LIFT.items():
         if name.startswith("beam root block"):
-            continue
+            continue                                                      # its own boxes, the nut arm's included
         assert _common(blk, R.solid(bx)) < EPS, f"the root block enters the {name}"
 
 
@@ -55,6 +55,69 @@ def test_the_lips_m4_heads_can_be_brought_in():
         assert _common(flat, way) > EPS
 
 
+def _there(blk, x, y, z):
+    """Is there print at this point (a 0.1 mm cube of it)?"""
+    return _common(blk, R.B.box(x - 0.05, x + 0.05, y - 0.05, y + 0.05, z - 0.05, z + 0.05)) > 5e-4
+
+
+def test_the_nut_arm_is_drawn_as_c8_says():
+    """ADR-0016 Amendment 3 C8 "The arm" (T-0357, T-0374), figure by figure, typed here on purpose and probed 0.15 mm either side of each
+    face: section_check.py's na_section() computes the stress on these outlines."""
+    blk, d = beam_root.root_block(), 0.15
+    faces = [((-66.65, 217.5 - 8.5, -20.0), (1, 0, 0)), ((-60.0, 206.5, -20.0), (0, 1, 0)), ((-60.0, 228.5, -20.0), (0, -1, 0)),   # the arm's end, front, back
+             ((-64.5, 209.0, -28.0), (0, 0, 1)), ((-64.5, 209.0, -18.0), (0, 0, -1)),                                           # its underside and top
+             ((-42.0, 212.0, -30.0), (0, 0, 1)), ((-43.5, 212.0, -29.0), (1, 0, 0)),                                          # the neck's underside, and the step
+             ((-41.75, 201.25, -20.0), (0.7071, 0.7071, 0)), ((-43.65, 223.0, -20.0), (-0.7071, -0.7071, 0)),                 # the 45 degree slopes
+             ((-34.0, 196.0, -20.0), (0, 1, 0)), ((-33.0, 216.0, -20.0), (-1, 0, 0)), ((-35.0, 217.5, -20.0), (0, -1, 0)),    # beside the plate
+             ((-30.0, 205.0, -10.0), (0, 0, -1)), ((-30.0, 205.0, -30.0), (0, 0, 1)), ((-36.75, 205.0, -14.0), (0.7071, 0, -0.7071))]     # the root, the gusset
+    for at, inward in faces:
+        inside, outside = [[p + s * d * v for p, v in zip(at, inward)] for s in (1, -1)]
+        assert _there(blk, *inside) and not _there(blk, *outside), f"the face at {at} is not where C8 has it"
+    assert max(blk.bounding_box().size) < 250.0 and len(blk.solids()) == 1
+    # the nut's hole 10.6, its four 3.4 mm holes on 16 mm at 45 degrees, counterbores 6.2 x 3.5 from below
+    for r, there in ((5.15, False), (5.45, True)):
+        assert _there(blk, -55.65, 217.5 - r, -20.0) == there
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = -55.65 + sx * 5.657, 217.5 + sy * 5.657
+            assert not _there(blk, x, y, -20.0) and _there(blk, x + sx * 1.9, y, -20.0) and not _there(blk, x + sx * 2.9, y, -24.65)
+            assert _there(blk, x + sx * 2.9, y, -24.35) and _there(blk, x + sx * 3.3, y, -26.0)
+
+
+def test_the_nut_arm_and_the_section_check_use_the_same_outline():
+    """section_check.py's stresses stand on na_span() and its Z figures: the drawn arm's section at each cut has that area."""
+    blk = beam_root.root_block()
+    for x in (-46.5, -45.0, -42.0, -37.0):                                   # clear of the nut's screws, which na_section() counts apart
+        y0, y1 = R.S.na_span(x)
+        z0, z1 = R.S.ARM_Z if x <= R.S.NA_STEP_X else R.S.NA_NECK_Z
+        got = _common(blk, R.B.box(x - 0.005, x + 0.005, 190.0, 235.0, z0 - 5.0, z1)) / 0.01
+        assert got == pytest.approx((y1 - y0) * (z1 - z0), rel=0.002), x
+
+
+@pytest.mark.parametrize("name, value, says", [
+    ("NUT_HOLE_D", 10.0, "enters its arm"),                      # tighter than the barrel
+    ("NUT_CB", (6.2, 4.5), "nut screw"),                         # the heads sit too deep: the tips pass the flange
+])
+def test_the_nut_arms_check_bites(monkeypatch, name, value, says):
+    monkeypatch.setattr(beam_root, name, value)
+    with pytest.raises(AssertionError, match=says):
+        beam_root.check()
+
+
+def test_the_shaft_and_the_lift_screw_meet_inside_the_coupler():
+    """C8 (T-0374): the coupler a card over the motor's ring, z -13.7 to 11.3; the shaft cut to 15.5 and the 175 mm screw standing on it."""
+    assert R.CART["coupler"][4:] == pytest.approx((-13.7, 11.3))
+    assert R.CART["lift screw"][4:] == pytest.approx((-0.5, 174.5))
+    import assembly
+    manifest, solids = assembly.build()
+    at = {i["id"]: i for i in manifest["instances"]}
+    shaft, screw = (manifest["parts"][at[n]["part"]]["bbox_mm"] for n in ("lift_motor_shaft", "lift_screw"))
+    top = at["lift_motor_shaft"]["position_mm"][2] + shaft[1][2]
+    assert (top, at["lift_screw"]["position_mm"][2] + screw[0][2]) == pytest.approx((-0.5, -0.5))
+    assert "lift_nut_arm" not in manifest["parts"]
+    assert [i["part"] for i in manifest["instances"]].count("root_washer") == 2
+
+
 def test_the_block_meets_holes_the_plate_has():
     """beam_root.check() puts the M4s through the plate's own holes; 1 mm off them it must fail."""
     off = [(x + 1.0, z) for x, z in beam_root.LIP_BOLTS]
@@ -73,7 +136,7 @@ def test_the_check_bites_when_the_saddle_drops_into_the_plate(monkeypatch):
 # down to z -33.2) and its wheels went through both, six interferences held here as strict xfails (T-0202). ADR-0016
 # Amendment 3 C6 and C7 (mech, T-0203, T-0246, T-0336) end the bought plate at y 197.75 and bridge it to the mast's socket in a
 # foot under the lift's lowest reach (parts/cart_bridge.py), so every pair now clears.
-BY_DESIGN = {("lift nut arm", "lift screw")}                              # the nut runs on the screw
+BY_DESIGN = {("beam root block, arm", "lift screw")}                      # the box round the nut: the drawn arm has the nut's hole there (T-0365)
 
 
 def interferences(cart=None, b=None):
@@ -100,7 +163,10 @@ def test_the_lift_clears_the_cart_at_the_lowest_pick():
              "reach motor mount": reach_motor_mount.in_place(0.0, R.B_MIN)["reach_motor_mount"]}
     for dn, ds in drawn.items():
         for cn, cb in R.CART.items():
-            assert _common(ds, R.solid(cb)) < EPS, f"the drawn {dn} enters the {cn} at the lowest pick"
+            there = R.solid(cb)
+            if cn == "lift screw":                                         # round, as bought: its box's corners reach past the nut's hole
+                there = there & (beam_root.Pos(R.SCREW_X, R.S.LM_AXIS[1], cb[4]) * beam_root.Cylinder(R.SCREW_D / 2, cb[5] - cb[4], align=beam_root._C))
+            assert _common(ds, there) < EPS, f"the drawn {dn} enters the {cn} at the lowest pick"
 
 
 def too_near(cart=None):

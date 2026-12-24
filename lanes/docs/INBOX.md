@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0276: `release/guide/ASSEMBLY.md` lines 94, 116, 149 call the release hole "low"; it is about halfway up, beside the joint (**T-0257**, amended); the board base's manual-support recipe in B-006 is the one to copy when the guide gets its print settings → see `lanes/qa/findings/T-0276.md`
 - from T-0246: the bridge's tongue is the drill jig for two 3.2 mm holes through the bought cart plate, countersunk 90° to 6.7 mm. **Do not copy the finding's assembly order** (the flange goes on before the motor; mech corrects it in T-0286) (proposed, with T-0257) → see `lanes/mech/findings/T-0246.md`
 - from T-0251: ASSEMBLY step 4 names the joint frame (`bin_frame`, P-031) and the starter's first-column covers; the frame's tabs go down the slots in the two top bins (proposed, with T-0257) → see `lanes/cad/findings/T-0251.md`
 - from T-0277: the cover-loop chapter says a reed that went through B-002 has a bench joint the 60 mm cut removes, and the S-051 halves come with bench tails to unsolder; a 0.15 mm feeler joins "Tools you must own" (proposed) → see `lanes/qa/findings/T-0277.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0348: T-0301's line for a controller that stays stopped after power was lost during a calibration becomes: "Turn the machine off and on, and clear the message if it still shows. → see `lanes/fw/findings/T-0348.md`
 - from T-0354: the setup guide can name the command, `~/magic-slot/release/software/install.sh`, after the firmware's; → see `lanes/app/findings/T-0354.md`
 - from T-0360: chapter 5 of the user manual can say: paste the list as the site gives it; → see `lanes/app/findings/T-0360.md`
+- from T-0365: T-0375: the guide's parts table, chapter 5's parts line and step 5.5 are already changed here. → see `lanes/cad/findings/T-0365.md`

@@ -40,8 +40,9 @@ def body():
     return b
 
 
-def shaft():
-    """What turns: the shaft from the top of the pilot to its end, with the flat."""
-    s = Pos(0, 0, PILOT_H) * Cylinder(SHAFT_D / 2, SHAFT_L - PILOT_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    cut = Box(SHAFT_D, SHAFT_D, FLAT_L, align=(Align.MIN, Align.CENTER, Align.MIN))
-    return s - Pos(FLAT_ACROSS - SHAFT_D / 2, 0, SHAFT_L - FLAT_L) * cut
+def shaft(length=SHAFT_L, flat_from=SHAFT_L - FLAT_L):
+    """What turns: the shaft from the top of the pilot to its end, with the flat. `length` (from the mounting face) for a shaft
+    the builder cuts, `flat_from` where its flat then starts (the lift motor's, ADR-0016 Amendment 3 C8)."""
+    s = Pos(0, 0, PILOT_H) * Cylinder(SHAFT_D / 2, length - PILOT_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    cut = Box(SHAFT_D, SHAFT_D, length - flat_from, align=(Align.MIN, Align.CENTER, Align.MIN))
+    return s - Pos(FLAT_ACROSS - SHAFT_D / 2, 0, flat_from) * cut

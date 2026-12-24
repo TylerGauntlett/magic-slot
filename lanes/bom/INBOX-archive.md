@@ -73,3 +73,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
 - from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
 - (proposed) cad: a slicer run in CI for filament mass, then bom prices it
+- from T-0129: the D2F-01FL-D row's 0.74 N is the pin plunger's force; the lever's is 0.25 N max (T-0204 amended) → see `lanes/fw/findings/T-0129.md`

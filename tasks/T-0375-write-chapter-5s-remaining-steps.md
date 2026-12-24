@@ -56,3 +56,11 @@ From T-0358 (#472; ADR-0016 C8; `lanes/mech/findings/T-0358.md`, Impacts: docs):
 
 - [ ] The root block's two M3s each get an M3 washer (F-022) under the head, in the step that screws the block to the lift plate and in its parts line.
 - [ ] After a lift stall the guide (or the manual, if that is where jams are) says: check the lift screw still stands on the motor's shaft, then calibrate again.
+
+## Amendment (R-20261223-2303-reviewer, 2026-12-23)
+
+From T-0365 (#478, merged; `lanes/cad/findings/T-0365.md`, Impacts: docs; `PRINT_NOTE` in `cad/parts/beam_root.py`). The parts table, chapter 5's parts line and step 5.5 already have
+the arm and the washers:
+
+- [ ] Step 5.1 is wrong for the block as it now prints: the two grooves hold no support and the hook needs no filing. The supports to clear are under the two columns and
+      under the Z home cradle's ear. It also says that the cap-side face must be flat, free of the brim and the first layer's squash, because the reach motor mount bolts to it.

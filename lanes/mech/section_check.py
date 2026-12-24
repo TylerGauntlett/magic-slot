@@ -139,7 +139,7 @@ for n in (2, 3, 4):
     top = n * P.PITCH_Z_MM
     low = P.POCKET_WALL_TOP_MM + 1.0                           # underside of the beam band, cup on the floor of the bottom level
     high = (n - 1) * P.PITCH_Z_MM + P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + 0.3 + P.HEAD_DROP_MM
-    lift[n] = {"travel": high - low, "mast": top - 24 + 64, "screw": top - 24 + 6}
+    lift[n] = {"travel": high - low, "mast": top - 24 + 64, "screw": top - 25.0}      # screw: 175 for two levels, block T-0374 (182 before it)
     check(f"{n} levels: reach motor top under the top guide", high - 10, top - 22, high - 10 <= top - 22 - GAP)
     check(f"{n} levels: beam band under the lid", high + P.BEAM_BAND_MM, top, high + P.BEAM_BAND_MM <= top - 1.5)
 check("2 levels: lift travel against the twin", lift[2]["travel"], P.TRAVEL_Z_MM, lift[2]["travel"] <= P.TRAVEL_Z_MM)
@@ -1868,7 +1868,8 @@ FL_SCREW_Z = -25.5              # mm from b [assumed design value]
 FL_SCREW_L = 10.0               # mm M2.5 x 10 ISO 7046, overall (head included): tip at x 22.5
 NUT_POCKET_X = (22.8, 25.0)     # mm [assumed design value] the nut's slot: 3.0 mm of block between it and the face at x 28
 PLATE_BOLT = (10.0, -15.5)      # mm (x, z from b) [assumed design value] the nearer of the two M3 into the lift plate, along y (T-0318; drawn by T-0338)
-PLATE_BOLT_CB = (6.2, 5.5)      # mm [assumed design value] its counterbore, from y 196: T-0318 sank it 2 mm deeper for an M3 x 16
+PLATE_BOLT_CB = (7.5, 6.0)      # mm [assumed design value] its counterbore, from y 196, for an M3 washer under the head (T-0358, drawn by T-0365; was 6.2 x 5.5)
+PLATE_WASHER_T = 0.5            # mm that washer, F-022 (0.45 to 0.55, 7 mm outside, 3.38 inside) [verified: https://zoro.com/zoro-select-flat-washer-for-screw-size-m3-stainless-steel-plain-finish-50-pk-m514200300001/i/G5355725, read 2026-12-22 by bom]
 PILOT_REC = (22.4, 2.0)         # mm [assumed design value] blind recess in the plate's underside for the pilot (22 x 1.5 [assumed: cad/bought/nema11.py])
 SHAFT_HOLE = 8.0                # mm [assumed design value] through hole for the shaft, under the pulley's hub
 belt_n = 2 * BELT_TENSION_N
@@ -2306,13 +2307,12 @@ ARM_Z = (-NUT_ARM_LOW, -18.0)   # mm the nut arm, from b: 10 thick since T-0374 
 COUPLER_TOP = LM_FACE_Z + LM_RING_H + CPL_OFF_RING + CPL_L          # 11.3: S-025, a card's thickness over the ring (T-0374; was 9.0, standing on the face)
 SOCK_GUSSET = 16.0              # mm [cad: bin_shell.py GUSSET] the tower socket's printing gusset: 45 degrees under the ledge from the outer wall (x -117)
 X_FAR = -40.0                   # mm the cart's furthest toward the tower, while homing [ADR-0016 C7: "x -40 to 619.5"]; the well is -37
-for _name, _want in (("retriever_envelope.py", {"NUT_BELOW": (-ARM_Z[0], 30.0), "NUT_ARM_T": (ARM_Z[1] - ARM_Z[0], 12.0), "COUPLER_L": (CPL_L,)}), ("bin_shell.py", {"GUSSET": (SOCK_GUSSET,)})):
+for _name, _want in (("retriever_envelope.py", {"NUT_BELOW": -ARM_Z[0], "NUT_ARM_T": ARM_Z[1] - ARM_Z[0], "COUPLER_L": CPL_L}), ("bin_shell.py", {"GUSSET": SOCK_GUSSET})):
     _src = (Path(__file__).resolve().parents[2] / "cad" / "parts" / _name).read_text()
     for _k, _v in _want.items():
         _m = re.search(rf"^{_k} = ([\d.]+)", _src, re.M)
         _got = float(_m.group(1)) if _m else -1.0
-        check(f"T-0290 {_k} as {_name} has it (mm)", _got, _v[0], min(abs(_got - v) for v in _v) < 1e-9,     # T-0365 drops the second value when it draws the arm
-              "the rows below stand on it" if abs(_got - _v[0]) < 1e-9 else "still as before T-0374: T-0365 draws the new one")
+        check(f"T-0290 {_k} as {_name} has it (mm)", _got, _v, abs(_got - _v) < 1e-9, "the rows below stand on it")
 _cfg = (Path(__file__).resolve().parents[2] / "simulation/klipper/config/machine.cfg").read_text()
 _c = LT.H.worst_corner()
 home_over = (float(re.search(r"^variable_trip:\s*([\d.]+)", _cfg, re.M).group(1))       # the lift homes this far over travel height: trip and
@@ -2607,7 +2607,7 @@ LC_AXLE = (LC_MID + KP_ROW, LC_MID - KP_ROW)                        # b - 22.75 
 LC_BACK = lift_front + PLATE_READ_T                                 # 217.5
 LC_SADDLE_Y1 = 217.0            # mm [assumed design value] the hook over the plate's top edge ends here, 0.5 short of the plate's back
 LC_M3 = PLATE_BOLT              # (10.0, b - 15.5): 2 x M3 x 16 (F-004) into holes tapped in the plate, one each side
-LC_M3_CB = PLATE_BOLT_CB[1]     # 5.5: their counterbores' depth from y 196
+LC_M3_CB = PLATE_BOLT_CB[1] - PLATE_WASHER_T             # 5.5: their heads' seat from y 196, on the washer
 LC_KEY = 4.0                    # mm [assumed design value] the way in for a 3 mm key (3.5 over its corners) to the tower-side upper axle, along y down the block's side
 LC_HEAD = (11.0, 2.0)           # mm [assumed design value] pocket in the seat for a wheel axle's low head: diameter, depth
 M4_AF, M4_M = 7.0, 3.2          # mm M4 nut: across flats, height [verified: https://www.zoro.com/zoro-select-hex-nut-m4-070-18-8-stainless-steel-not-graded-plain-320-mm-ht-50-pk-m510800400001/i/G5337595, 2026-12-22] "7 mm", "3.2 mm"
@@ -2718,7 +2718,7 @@ for name, value, limit, verdict, note in rows[_rows_0318:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 # ---- T-0357: the lift nut's arm is one print with the root block (ADR-0016 Amendment 3, C8) ---------------------------
-# Not drawn yet: retriever_envelope.py still has the arm as a box, y 210 to 228.5, that nothing holds. cad draws these NA_ names.
+# Drawn from these NA_ names by cad/parts/beam_root.py (T-0365); cad/tests/test_reach.py compares the drawing with na_span().
 # Three pieces of one print, in plan (z from b): the ARM round the nut, a NECK whose front slopes 45 degrees forward to the
 # block's front face, and the ROOT, which is the block's body carried on toward the tower over the lip. Behind the plate's
 # front face the arm slopes away at 45 degrees too, so that a spanner still reaches the eccentric spacer.
@@ -2733,7 +2733,7 @@ NA_STEP_X = -43.5               # mm [assumed design value] T-0374: tower side o
 NA_NECK_Z = (NA_ROOT_Z[0], ARM_Z[1])                                # b - 30 to b - 18
 NA_GUSSET_X = -40.75            # mm [assumed design value] a 45 degree gusset over the neck from here (b - 18) to x -32.75 (b - 10), y 196 to 214.5
 NA_SCREW_DEG = 45.0             # the nut's four screws stand at 45, 135 ... degrees round the lift screw
-NA_CB_D = PLATE_BOLT_CB[0]      # 6.2: their counterbores' diameter (NUT_CB deep, C8)
+NA_CB_D = 6.2                   # mm [assumed design value] their counterbores' diameter (NUT_CB deep, C8); no washer here, unlike PLATE_BOLT_CB
 M4_PRELOAD, M3_PRELOAD = 150.0, 100.0   # N [assumed design values] each screw of C7 item 8: about 0.12 and 0.06 N m at a nut factor of 0.2
 MU_PRINT = 0.2                  # print on aluminium [assumed]
 
@@ -2748,7 +2748,7 @@ def na_span(x):
 # (a) The nut's screws in the arm. With the front at y 210 (T-0318) the front pair's counterbores break out of it.
 _off = NUT_PCD / 2 * math.sin(math.radians(NA_SCREW_DEG))           # 5.66
 na_screws = [(LM_AXIS[0] + sx * _off, LM_AXIS[1] + sy * _off) for sx in (-1, 1) for sy in (-1, 1)]
-check("T-0357 nut screws: print in front of the front heads with the arm's front at y 210, as the envelope has it (mm)", LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2], EDGE_HEAD,
+check("T-0357 nut screws: print in front of the front heads with the arm's front at y 210, as the envelope had it (mm)", LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2], EDGE_HEAD,
       LM_AXIS[1] - _off - NA_CB_D / 2 - LC_LIP[2] < EDGE_HEAD, "does NOT fit: they break out of it, and at 0 and 90 degrees more so. Reason for the front at y 206.5")
 _back_cut = min(((NA_BACK[1][0] + NA_BACK[1][1]) - (x + y)) / math.sqrt(2) for x, y in na_screws)      # to the 45 degree back edge
 na_wall = min(LM_AXIS[1] - _off - NA_Y[0], LM_AXIS[0] - _off - NA_X0, _back_cut) - NA_CB_D / 2
@@ -2808,7 +2808,7 @@ for who, n in (("at the set current", STALL_PUSH_N), ("at the motor's full curre
 NA_LAYER = 0.5                  # share of PRINT_MPA allowed across the layers [assumed]: printed on its cap side the arm is pulled across them
 na_b = max(na_section(x, STALL_PUSH_N)[0] for x in NA_CUTS)
 check("T-0357 the same at the set current, across the layers (printed on the cap side) (MPa)", na_b, NA_LAYER * PRINT_MPA, na_b <= NA_LAYER * PRINT_MPA)
-check("T-0357 the lip's pull at the set current, across the layers (printed standing, as today) (MPa)", lip_mpa, NA_LAYER * PRINT_MPA, lip_mpa > NA_LAYER * PRINT_MPA,
+check("T-0357 the lip's pull at the set current, across the layers (printed standing, as before T-0365) (MPa)", lip_mpa, NA_LAYER * PRINT_MPA, lip_mpa > NA_LAYER * PRINT_MPA,
       "does NOT hold by the same measure. Reason to print the block on its cap side, where the lip bends along its layers")
 
 # (d) The fixing: C7 item 8's four screws and the hook, no new one. The nut pushes 55.65 mm to the side of the cup, so the block
@@ -2845,7 +2845,7 @@ check("T-0357 the same at a stall at the set current, turning about the hook's e
 # at the full current it lets go, and the M3s' shanks, threaded into the plate, take it in the block's holes
 na_r = sorted(math.hypot(sx * LC_M3[0] + 20.0, LC_M3[1] - LC_TOP) for sx in (-1, 1))
 na_shank = stall_n * abs(LM_AXIS[0]) * na_r[1] / sum(r * r for r in na_r)
-na_shank_mpa = na_shank / (3.0 * (LIFT_PLATE_Y0 - 196.0 - LC_M3_CB))
+na_shank_mpa = na_shank / (3.0 * (LIFT_PLATE_Y0 - 196.0 - PLATE_BOLT_CB[1]))
 check("T-0357 at the motor's full current: friction over the moment (x)", na_hold[_k] * na_stall_m / (stall_n * abs(LM_AXIS[0])), 1.0,
       na_hold[_k] * na_stall_m / (stall_n * abs(LM_AXIS[0])) < 1.0, "it lets go; the lift plate bends there too (C7 item 8). The next row is what stops it")
 check("T-0357 the same: the farther M3's shank in the block's hole, friction not counted (MPa)", na_shank_mpa, PRINT_MPA, na_shank_mpa <= PRINT_MPA, f"{na_shank:.0f} N")
@@ -3050,7 +3050,8 @@ CPL_D = _bought("coupler_5x8.py", "D")                              # 18 [verifi
 LM_SHAFT_L, LM_SHAFT_TOL = _bought("nema17.py", "SHAFT_L"), 1.0     # 24 +-1 from the face [verified there]
 LM_FLAT_L = _bought("nema17.py", "FLAT_L")                          # 15 from the shaft's end [verified there]
 SHAFT_CUT = 15.5                # mm [assumed design value] the lift motor's shaft, cut to this from the motor's face
-SCREW_CUT = 175.0               # mm [assumed design value] the lift screw, cut to this from 200 (was 182)
+SCREW_CUT = lift[P.BLOCKS_HIGH]["screw"]                            # 175 [assumed design value]: the lift screw, cut to this from 200
+SCREW_OLD = 182.0               # mm what it was cut to before T-0374
 CUT_TOL = 0.5                   # mm [assumed] a hacksaw cut filed square and measured with calipers
 FLAT_TO_RING = 1.0              # mm [assumed design value] the lift motor's flat filed on toward the motor, to this over the ring: 3 mm from the face
 SET_OFF = 3.5                   # mm [assumed] a set screw's middle from the coupler's end; its size is not on the page, only its 2 mm key
@@ -3063,7 +3064,7 @@ check("T-0374 coupler's top over the motor's face, against the most the arm allo
 check("T-0374 arm's step to the coupler's side, in the 20 mm room cad gives it (mm)", NA_STEP_X - (LM_AXIS[0] + 10.0), GAP, NA_STEP_X - (LM_AXIS[0] + 10.0) >= GAP, "the neck beyond it is 0.2 over the coupler's top, beside it")
 old_grip = COUPLER_TOP - (LM_FACE_Z + LM_SHAFT_L)
 check("T-0374 shaft as sold: what it leaves of the coupler for the lift screw (mm)", old_grip, 8.0, old_grip < 8.0,
-      f"does NOT hold: the {LM_SHAFT_L:.0f} mm shaft ends at z {LM_FACE_Z + LM_SHAFT_L:.0f}, {LM_FACE_Z + LM_SHAFT_L - CPL_MID:.1f} up the 8 mm bore; the drawn screw's end at {176.0 - lift[2]['screw']:.0f} is {LM_FACE_Z + LM_SHAFT_L - 176.0 + lift[2]['screw']:.0f} mm inside it. Reason for the cut")
+      f"does NOT hold: the {LM_SHAFT_L:.0f} mm shaft ends at z {LM_FACE_Z + LM_SHAFT_L:.0f}, {LM_FACE_Z + LM_SHAFT_L - CPL_MID:.1f} up the 8 mm bore; the {SCREW_OLD:.0f} mm screw's end at {176.0 - SCREW_OLD:.0f} was {LM_FACE_Z + LM_SHAFT_L - 176.0 + SCREW_OLD:.0f} mm inside it. Reason for the cut")
 sh_end = [LM_FACE_Z + SHAFT_CUT + d for d in (-CUT_TOL, CUT_TOL)]
 check("T-0374 shaft cut: its end over the bore's middle, cut short (mm)", sh_end[0] - CPL_MID, 0.0, sh_end[0] - CPL_MID >= 0.0, "so the screw stands on the shaft, not on the coupler's step")
 check("T-0374 shaft's grip: length in the 5 mm bore (mm, one diameter)", min(sh_end[0], CPL_MID) - CPL_BOT, 5.0, min(sh_end[0], CPL_MID) - CPL_BOT >= 5.0)
@@ -3078,7 +3079,7 @@ top_lo, top_hi = sh_end[0] + SCREW_CUT - CUT_TOL, sh_end[1] + SCREW_CUT + CUT_TO
 check("T-0374 lift screw's top under the top rail's tower socket, both cuts long (mm)", SOCKET_Z0 - top_hi, GAP, SOCKET_Z0 - top_hi >= GAP, f"nominal top z {LM_FACE_Z + SHAFT_CUT + SCREW_CUT:.1f}")
 nut_top = b_high + ARM_Z[1] + NUT_FL_T + NUT_STUB
 check("T-0374 lift screw past the nut's top at homing's end, both cuts short (mm)", top_lo - nut_top, 1.0, top_lo - nut_top >= 1.0)
-long_top = sh_end[1] + lift[2]["screw"] + CUT_TOL
+long_top = sh_end[1] + SCREW_OLD + CUT_TOL
 check("T-0374 the 182 mm screw on that shaft: its top under the socket (mm)", SOCKET_Z0 - long_top, GAP, SOCKET_Z0 - long_top < GAP, "does NOT fit. Reason for 175")
 # order: a key goes in level, straight at the shaft; the shaft turns, so one open side is enough
 low_set, top_set = CPL_BOT + SET_OFF, COUPLER_TOP - SET_OFF
@@ -3237,9 +3238,9 @@ if __name__ == "__main__":
           f"so B-002 step 39 (c)'s slow reading should stay under {ST_READ + LCUR.MASS * LCUR.G:.0f} N, {(ST_READ + LCUR.MASS * LCUR.G) / 9.81:.1f} kg")
     st_wash = (M3_WASHER ** 2 - M3_CLEAR ** 2) / (M3_SHCS_DK ** 2 - M3_CLEAR ** 2)      # what a washer under each M3's head makes of its seat
     check("T-0358 going up at 50 mm/s with a washer under each of the block's M3s (N)", st_eq(-1, ST_V["travel"]), ST_LIM_UP * st_wash, st_eq(-1, ST_V["travel"]) <= ST_LIM_UP * st_wash / 1.5,
-          f"seat x{st_wash:.1f}. Without them the rows going up hold by a hair, and not at all if nothing damps the blow (39.0 and 39.5): so the washers go in, counterbores {M3_WASHER + 0.5:.1f} (cad)")
-    _cb = cb_dist - (M3_WASHER + 0.5 - PLATE_BOLT_CB[0]) / 2
-    check("T-0358 that wider counterbore against the flange nut's slot (mm)", _cb, 0.5, _cb >= 0.5, "the nearest thing in the block; the washer's 0.5 comes off the screw's 2.5 mm of thread in the plate unless the counterbore goes 0.5 deeper")
+          f"seat x{st_wash:.1f}. Without them the rows going up hold by a hair, and not at all if nothing damps the blow (39.0 and 39.5): so the washers go in, counterbores {PLATE_BOLT_CB[0]:.1f} (drawn, T-0365)")
+    check("T-0358 the drawn counterbore against the washer (mm a side)", (PLATE_BOLT_CB[0] - M3_WASHER) / 2, 0.2, (PLATE_BOLT_CB[0] - M3_WASHER) / 2 >= 0.2)
+    check("T-0358 that wider counterbore against the flange nut's slot (mm)", cb_dist, 0.5, cb_dist >= 0.5, "the nearest thing in the block; the counterbore is 0.5 deeper for the washer, so the screw keeps its 2.5 mm of thread in the plate")
     ST_SLOW = 30.0                  # mm/s the lift's travel speed that would keep such a motor inside the lift plate's yield
     _fast, _slow = (max(r[1] for r in st_run(1, v, ST_READ).values()) for v in (ST_V["travel"], ST_SLOW))
     check("T-0358 a motor that pushes 46 N, a travel move down onto something: peak at the cup (N)", _fast, ST_LIM_DOWN, _fast > ST_LIM_DOWN,
