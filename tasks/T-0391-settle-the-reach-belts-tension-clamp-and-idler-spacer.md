@@ -3,7 +3,7 @@ id: T-0391
 title: Settle the reach belt's tension, its clamp's grip and the idlers' 0.5 mm spacer
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0375]

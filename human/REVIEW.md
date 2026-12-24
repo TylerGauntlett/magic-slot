@@ -293,6 +293,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1851** | One set of classes or two (T-0386) | The service has its own small ones, 40 lines, held equal to the twin's by a test | The twin imports the service's, or a third shared module | Delete one set and import the other |
 | **C-1852** | What else the service takes from the twin (T-0386) | Listed, with a task proposed | Move the two error classes now, by editing `twin.py` and every file that imports them | The proposed task |
 | **C-1853** | What the file leaves out (T-0386) | Card size and thickness, bin sizes, travel and envelopes: the file is the pocket table only | Every number of ICD-01 in the file | Add keys; the test then asks for the same value in the document |
+| **C-1854** | How the belt is tightened (T-0391) | The beam slides on three slotted holes, filed by hand | A screw tensioner at the clamp: finer, but a new print, a screw and little room | Two prints; the slots do no harm |
+| **C-1855** | How the builder tells (T-0391) | A phone's tuner on the plucked strand | A luggage scale at 2.5 kg, kept as the fallback | One step in the guide |
+| **C-1856** | The most tension allowed (T-0391) | 16 N, from another maker's motor of the same size | 10 N, from a stricter maker, which would let the belt go slack at a stall | One figure and the note |
+| **C-1857** | The spacer (T-0391) | A bought shim, 100 for $9.49 when three are needed | Three printed rings 0.5 mm thick | One row |
+| **C-1858** | Slack allowed while the motor stalls (T-0391) | 0.2 mm | None: 14 N at least, which leaves 2 N of range | One figure |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
