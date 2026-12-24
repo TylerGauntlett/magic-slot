@@ -3,7 +3,7 @@ id: T-0386
 title: Keep the pocket table in one file that the service and the twin both read
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0353]

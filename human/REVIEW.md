@@ -289,6 +289,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1850** | Where the table lives (T-0386) | Beside ICD-01, as JSON that the document names | In `simulation/twin/` (no workflow to change, but the real machine would read the simulation's folder) or in `software/service/` | Move one file; two paths, the install's list and the workflows' lists |
+| **C-1851** | One set of classes or two (T-0386) | The service has its own small ones, 40 lines, held equal to the twin's by a test | The twin imports the service's, or a third shared module | Delete one set and import the other |
+| **C-1852** | What else the service takes from the twin (T-0386) | Listed, with a task proposed | Move the two error classes now, by editing `twin.py` and every file that imports them | The proposed task |
+| **C-1853** | What the file leaves out (T-0386) | Card size and thickness, bin sizes, travel and envelopes: the file is the pocket table only | Every number of ICD-01 in the file | Add keys; the test then asks for the same value in the document |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
