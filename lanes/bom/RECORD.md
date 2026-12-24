@@ -3,6 +3,11 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0410, 2026-12-24).** **The shims under the reach's idlers are in the register:** F-028, 3 × 5 × 0.5 mm, 50 for $5.89
+> at KB-3D, a new seller. The pick head's cage screws are counted as drawn, and the belt reads 470 mm. Register 103 rows; O-003 100
+> lines, 32 sellers, $1,504.86 (was $1,498.97); machine $1,291.57 for 88 rows; bench subset and add-on kit unchanged. No headline
+> changed. Finding `findings/T-0410.md`.
+
 > **Status note (R-20261223-1241-synthesizer, 2026-12-23).** Merged: T-0285, T-0320, T-0337. **The register holds every fastener of ADR-0016 C7 (the cart bridge, the lift plate, the mount, the stop) and the plain lift nut of C8:** eleven new fastener rows (F-017 to F-027), F-013 retired and not reused, S-021 is Pololu 2688 ($9.95, was $6.95), an M3 tap if Tyler has none (S-082). 102 rows; needed lines $1,340.71, everything $1,498.97; the seller count is unchanged (31). A test holds the PLA line to cad's manifest (about 3 kg at the assumed fill; the old "under 5.6 kg" was wrong). No Zoro page states stock. No headline changed. Ready: T-0214, T-0284 (the cover wire, the tape, the reed clip in the add-on's printed list), T-0350 (thread locker, the PETG volume). Next free: F-028, S-083.
 
 > **Status note (T-0337, 2026-12-23).** **The lift plate's and the cart bridge's last fasteners are in the register:** M4 × 10 and M4
@@ -135,7 +140,7 @@ rule, which parts are alternates, and accepting many parcels for now (finding T-
 | `B-nnn` | A bench request, never a part | the task that writes the request | B-002, the pick rig |
 
 IDs are never reused or renumbered. Things you already own that are not part of the machine (a ruler, test cards)
-get no ID. S-001 to S-082 and F-001 to F-027 are allocated (F-013 is retired); the next free ones are **S-083** and **F-028** `[verified: lanes/bom/build_bom.py, 2026-12-23]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
+get no ID. S-001 to S-082 and F-001 to F-028 are allocated (F-013 is retired); the next free ones are **S-083** and **F-029** `[verified: lanes/bom/build_bom.py, 2026-12-24]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
 assembly manifest under these same IDs (ADR-0017).
 
 **Why:** before this, the two bench requests used four overlapping schemes and `B-` meant both a bench request and
