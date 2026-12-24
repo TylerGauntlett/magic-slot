@@ -90,3 +90,28 @@ def test_the_wall_end_leaf_is_drawn_for_the_read_lever():
     u0, u1 = B.STRIKER[0], B.STRIKER[1]
     assert u1 - u0 == pytest.approx(S.WE_RD_LEAF_T) == pytest.approx(1.8)
     assert u0 == pytest.approx(B.TRIP_U + S.WE_RD_TRIP_X) == pytest.approx(69.5)
+
+
+def test_the_z_home_screws_can_be_turned_and_the_check_says_when_not(monkeypatch):
+    """T-0418: heads on the tower's side for a 1.5 mm key, nuts held from turning. Each thing that would undo it fails the check."""
+    BR.z_home_screw_check()
+    with pytest.raises(AssertionError, match="to the flat|from the flat"):
+        BR.z_home_screw_check(length=12.0)
+    with pytest.raises(AssertionError, match="thread in its nut"):
+        BR.z_home_screw_check(length=8.0)
+    post = BR.box(-45.0, -44.0, 189.0, 194.0, 0.0, 15.0)                      # something beside the ear, in the key's way
+    with pytest.raises(AssertionError, match="the post blocks the key's long arm"):
+        BR.z_home_screw_check(others={"post": post})
+    whole = BR.root_block()
+    ribs = BR.box(BR.HS_RIB_X[0] - 0.1, BR.COL_L[0], 180.0, 194.0, BR.HS_FLOOR_TOP, 15.0)
+    monkeypatch.setattr(BR, "root_block", lambda: whole - ribs)
+    with pytest.raises(AssertionError, match="turns in its channel"):
+        BR.z_home_screw_check()
+
+
+def test_the_feelers_touch_the_ears_top():
+    """ADR-0016 Amendment 4 D4: the 1.0 + 0.9 mm feelers lie on a hard face at the beam band's top, 1.9 mm under the lid."""
+    assert BR.HS_EAR_TOP == pytest.approx(S.P.BEAM_BAND_MM)
+    ear = BR.root_block() & BR.box(*BR.HS_EAR_X, *BR.HS_Y, BR.HS_EAR_TOP - 0.1, BR.HS_EAR_TOP + 5.0)
+    bb = ear.bounding_box()
+    assert bb.max.Z == pytest.approx(15.0) and bb.size.X == pytest.approx(2.5) and bb.size.Y == pytest.approx(12.8)

@@ -61,4 +61,5 @@ def test_the_z_home_cradle_is_on_the_root_block():
     out = BR.check()
     lo, hi = out["z_home_slots_z_above_b_mm"]
     assert hi - lo == pytest.approx(2 * BR.HS_SLOT + BR.HS_SLOT_W)
-    assert out["z_home_heads_to_flat_and_tube_mm"][1] >= BR.S.GAP - 1e-9
+    thread, to_flat, to_tube = out["z_home_thread_tip_to_flat_and_nut_to_tube_mm"]
+    assert thread >= 1.2 and to_flat >= 0.1 and to_tube >= 1.5
