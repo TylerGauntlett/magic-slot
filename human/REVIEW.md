@@ -310,6 +310,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1911** | How the cord's slot closes (T-0412) | A new small printed bung, pushed in from outside | A bought rubber grommet, or an open slot with a baffle behind it | One small print; the slot stays |
 | **C-1912** | The plug's size is unknown (T-0412) | A slot with 1.3 mm to spare a side | Wait for a measurement | Reprint the tower base and the bung |
 | **C-1913** | Pi and sensor screws too long (T-0412) | Bosses 1 mm higher, same screws | Buy M2.5 × 5 screws | Reprint one deck |
+| **C-1914** | How the six lever connectors are held in the lift tower (T-0416) | Polyimide tape against the front wall, at most 15 mm deep | A printed clip in the segment: firmer, but a new piece or a redraw | One step's text, one drawn feature |
+| **C-1915** | When the trays' lower wires are laid (T-0416) | In chapter 6, with the home switch's, their ends taped outside the lift tower base until step 14.4 | After the board's first power, at the end of chapter 8: fewer loose ends meanwhile, but a second wiring round | Four steps moved |
+| **C-1916** | Where the power terminal's meter check stands (T-0416) | In step 5.12's "Way round", before the wires go in; the chapter is at its 12 steps | A step of its own, by splitting the chapter: clearer, but every later chapter gets a new number | A renumbering by script |
 
 <!-- calls:previous -->
 The run before: C-1850 to C-1903, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -3,7 +3,7 @@ id: T-0416
 title: Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0399, T-0400]

@@ -318,7 +318,7 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 | M3 × 16 socket screws, 50 pack | F-004 | Join the printed parts P-008 to P-010 through a captive nut `[assumed: C-220]` |
 | M3 thin hex nuts, 100 pack | F-005 | Captive nuts for F-004: a 5.6 mm hex pocket, 2 mm deep, in the printed part `[assumed: C-220]` |
 | Control board; 24 V adapter | S-017, S-018 | |
-| USB cable, A to Micro-B | S-059 | The Pi to the board. The board's `USB_PWR` jumper stays off (ADR-0005): the board's logic runs from 24 V |
+| USB cable, A to Micro-B | S-059 | The Pi to the board. The board's USB power jumper (printed `SW_USB`, `USB_PWR` in the schematic) stays off (ADR-0005): the board's logic runs from 24 V |
 | microSD card | S-028 | The machine's Pi card. Used first, empty and FAT32, to flash the board (setup J), then written with the Pi's system (setup K). The register has no second card for the board alone (finding T-0117) |
 | Pigtails, 2-pin JST XH-style | S-055 | The valve to FAN0 and the regulator to FAN1, after setup M; the pump goes to HE0's screw terminal |
 | Contact switches: a third S-015 piece | S-015 | For setup P (the wall-end input). The pack has ten |
