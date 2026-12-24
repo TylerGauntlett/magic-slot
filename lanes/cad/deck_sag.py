@@ -20,7 +20,7 @@ import bin_shell as B  # noqa: E402
 E, NU = 1500.0, 0.35      # MPa: half of PLA's 3000 short-term, for creep [assumed, as bin_shell.py's sag checks]
 STEP = 2.0                # mm element
 FLANGE = 20.0             # mm of plate working with a rib [assumed: about a tenth of its length either side]
-GAP = B.LOOP_TOP - (B.SHELL + 17.0)       # 1 mm: deck underside over the chain (ADR-0027 section 4)
+GAP = B.LOOP_TOP - (B.SHELL + 17.2)       # 0.8 mm: deck underside over the chain, 17.2 mm wide (cad/bought/drag_chain.py, T-0406; was 17)
 G = 9.81e-3               # N per gram
 # What stands on each deck: grams, and the bin x0, x1, y0, y1 it presses on. Masses [assumed]: a Pi 4 with its plugs, the
 # valve, the tee with its tube ends, three lever connectors; the sensor board with its cable.

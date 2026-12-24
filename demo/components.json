@@ -3138,7 +3138,7 @@
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 10,
-   "size_tag": "[assumed] its run in cad's placeholder room base_umbilical; register row S-039, 10 x 10 mm inside, R18 [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-05]",
+   "size_tag": "[assumed] the tube and the 20 wires as one 10 mm bundle inside the chain; the chain is drawn by cad link by link: register row S-039, 10 x 10 mm inside, R18 [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-24]",
    "points_mm": [
     [
      400,
@@ -3146,36 +3146,61 @@
      -38
     ],
     [
-     420,
-     88,
-     -52
+     422,
+     76,
+     -50
     ],
     [
-     425,
-     92.5,
-     -58.5
+     424,
+     90,
+     -58.4
     ],
     [
-     7,
-     145.5,
-     -58.5
+     414,
+     93.5,
+     -58.4
     ],
     [
-     -2,
-     236,
-     -10
+     23,
+     144,
+     -58.4
     ],
     [
-     -78,
-     235,
-     10
+     27,
+     160,
+     -34
+    ],
+    [
+     21,
+     190,
+     -30
+    ],
+    [
+     21,
+     226,
+     -30
+    ],
+    [
+     39,
+     234,
+     -12
+    ],
+    [
+     60,
+     226,
+     2
+    ],
+    [
+     64,
+     209,
+     15
     ]
    ],
    "closed": false,
    "rides": null,
    "tail": {
     "rides": "track",
-    "from": 3
+    "from": 4
    },
    "connects_to": [
     "board",
@@ -3191,48 +3216,53 @@
     "cup switch pair",
     "vacuum tube (S-011)"
    ],
-   "fidelity": "concept",
-   "source": "docs/interfaces/ICD-02-electrical.md",
-   "replaced_by": "T-0183 (the bases), T-0071",
-   "note": "Points 2 to 3 are the chain in cad's room for it (base_umbilical: the starter's floor under the decks, y 85 to 153, ADR-0027 section 4): from its fixed end at x 425 on the fixed lane to its moving end on the cart's arm, 44 mm right of the mast at home, on the moving lane. The rolling bend between them (outside at x -70.4 at home) is not drawn. Point 0 to 2 is the feed from the board, point 3 to 5 the riser up the cart bridge's foot (T-0248) to the mast loop.",
+   "fidelity": "designed",
+   "source": "cad/parts/_loops.py",
+   "replaced_by": "T-0309 (the feed's way through the bases)",
+   "note": "Points 3 to 4 are the chain's two mouths; between them the bundle bends with cad's links (base_umbilical, T-0406): fixed end at x 415, tied up under the board's deck, moving end under the loop arm on the cart. Points 0 to 3 are the feed from the board, 4 to 10 the way up past the track motor's rear to the mast loop's foot.",
    "cad": {
     "ref": "instance:base_umbilical",
     "points": [
-     2,
-     3
+     3,
+     4
     ],
-    "tag": "[assumed] the chain from its fixed end mid-wall (point 2) to the cart (point 3) lies in cad's room for it; the feed from the board and the riser up the cart bridge (T-0248) to the mast loop are this lane's placement (T-0134)"
+    "tag": "[assumed] the chain is cad's (T-0406); the feed from the board and the way from the arm to the mast loop's foot are placed here on judgement, clear of the reach motor at its lowest"
    }
   },
   {
    "id": "w-loop-mast",
-   "bom_id": "S-039",
-   "name": "Mast loop: cable chain up the mast, behind the screw",
+   "bom_id": null,
+   "name": "Mast loop: cable chain beside the reach motor",
    "lane": "elec",
    "category": "wiring",
    "kind": "chain",
-   "diameter_mm": 10,
-   "size_tag": "[assumed] 20 mm loop radius (ADR-0016); register row S-039, 10 x 10 mm inside, R18 [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-05]",
+   "diameter_mm": 6,
+   "size_tag": "[assumed] the tube and ten wires as one 6 mm bundle inside the chain; the chain is drawn by cad link by link: 7 x 7 mm inside, 10 x 13.3 mm outside, R15 [verified: https://vxb.com/products/drag-chain-cable-carrier-for-3d-printers-and-cnc-m, 2026-12-24]; no register row yet, proposed to bom by T-0406",
    "points_mm": [
     [
-     -78,
-     235,
-     10
+     64,
+     209,
+     15
     ],
     [
-     -107,
-     235,
-     12
+     34,
+     209,
+     53.1
     ],
     [
-     -107,
-     235,
-     55
+     34,
+     231,
+     44
     ],
     [
-     -78,
-     235,
-     70
+     33,
+     232,
+     90
+    ],
+    [
+     10,
+     212,
+     97
     ],
     [
      -27,
@@ -3244,7 +3274,7 @@
    "rides": "track",
    "tail": {
     "rides": "lift",
-    "from": 3
+    "from": 1
    },
    "connects_to": [
     "w-loop-track",
@@ -3259,16 +3289,16 @@
     "vacuum tube (S-011)"
    ],
    "fidelity": "designed",
-   "source": "docs/interfaces/ICD-02-electrical.md",
-   "replaced_by": "T-0071",
-   "note": "Points 0 to 3 are the chain in cad's room behind the screw: fixed on the cart at its foot, its moving end on the lift. Point 3 to 4 is the lead over the lift plate to the beam loop. Cut from the 1 m chain S-039 with the track loop.",
+   "source": "cad/parts/_loops.py",
+   "replaced_by": "T-0406",
+   "note": "Points 0 to 1 are the chain's two mouths; between them the bundle bends with cad's links (mast_umbilical, T-0406): foot on the cart over the track motor, moving end on the reach motor mount's tongue. Points 1 to 5 are the lead behind the reach motor and over the lift to the beam loop. ICD-02's place behind the lift screw is 10 mm deep and takes no chain.",
    "cad": {
     "ref": "instance:mast_umbilical",
     "points": [
      0,
-     3
+     1
     ],
-    "tag": "[assumed] the chain lies in cad's room for it behind the screw (x 40 by y 10); the lead from its moving end over the lift plate to the beam loop (point 3 to 4) is this lane's placement (T-0134)"
+    "tag": "[assumed] the chain is cad's (T-0406); the lead from its moving end to the beam loop is placed here on judgement"
    }
   },
   {

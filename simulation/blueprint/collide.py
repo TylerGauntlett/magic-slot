@@ -12,7 +12,7 @@ draws it could do it. Both sides come from cad's assembly manifest (`cad/assembl
     envelope (a motor's pilot ring). A box inside another box of the same motion is dropped. The held card is not a
     part of the machine: it is taken from `retriever_envelope.retriever()`;
   * **what stands**: every static manifest instance (51 printed pieces, the rails in their pieces, the cover magnets,
-    the screen, frame and cable, and the placeholders: the base umbilical; the track motor rides the cart since T-0190)
+    the screen, frame and cable, and the track loop as the room it rolls in, T-0406; the track motor rides the cart since T-0190)
     as its drawn solid, or its box if it has none; and every fixed bought part `demo/components.json` places on its own
     (Pi, board, pump, valve, camera, light strips, tray switches ...) as its box.
 
@@ -412,6 +412,11 @@ def moving() -> list[Body]:
         axes = tuple(inst["moves_with"] or ())
         if inst["position_mm"] is None or axes not in GROUP_OF_AXES:
             continue
+        room = manifest["parts"][inst["part"]].get("room_mm")
+        if room:                                      # a cable chain (T-0406): it rolls as the lift moves, so its room is swept, not its shape at one pose
+            raw.extend(Body(f"{inst['id']} (room {k})", inst["id"], GROUP_OF_AXES[axes], (r[0], r[3], r[1], r[4], r[2], r[5]), "manifest")
+                       for k, r in enumerate(room))
+            continue
         cut(inst["id"], GROUP_OF_AXES[axes], _placed_solid(inst, manifest, solids), "manifest")
     for e in placed_components()["components"]:
         if e.get("rides") and e["position_mm"] is not None:
@@ -506,7 +511,13 @@ def obstacles() -> list:
         manifest, solids = cad()
         out = []
         for inst in assembly.static_instances(manifest):
-            s = _placed_solid(inst, manifest, solids)
+            room = manifest["parts"][inst["part"]].get("room_mm")
+            if room:                                  # the track loop: wherever its moving run may lie while the cart is somewhere else (T-0406)
+                s = B.box(*[room[0][k] for k in (0, 3, 1, 4, 2, 5)])
+                for r in room[1:]:
+                    s = s + B.box(r[0], r[3], r[1], r[4], r[2], r[5])
+            else:
+                s = _placed_solid(inst, manifest, solids)
             pieces = [(inst["id"], inst["part"], s)]
             if inst["part"] == "bin_tower_base":                      # the stem that bends is no part of what stands still for the plate
                 stem = B._xhome.stem()

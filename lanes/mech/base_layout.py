@@ -304,12 +304,12 @@ for side, (x0, x1) in BASES.items():
         KEEP[f"joint hardware, {side} at x {xf:.0f}"] = (a, b, 0.0, TROUGH_Y0, FLOOR_Z, TOP_Z)
 
 # 0. the sources agree ---------------------------------------------------------------------------------------------------
-_room = re.search(r'"base_umbilical", "bought", "base", None, \((-?[\d.]+), .*?, ([\d.]+), ([\d.]+), -B\.BASE_H', (ROOT / "cad" / "assembly.py").read_text())
-room = [float(v) for v in _room.groups()] if _room else [99.0] * 3
-off = max(abs(room[0] - round(S.bend_home - S.LOOP_R, 1)), abs(room[1] - S.LOOP_FIX_X), abs(room[2] - S.LANE_MOVE_Y[1]),
-          abs(B.LOOP_LANES_Y[0] - S.LANE_FIX_Y[0]))
-check("sources: cad's loop room and lanes against section_check.py's (mm off)", off, 0.05, off <= 0.05,
-      f"bend at home x {S.bend_home - S.LOOP_R:.1f}, fixed end {S.LOOP_FIX_X:.0f}, lanes y {S.LANE_FIX_Y[0]:.0f} to {S.LANE_MOVE_Y[1]:.0f}; cad/assembly.py says {room[0]}, {room[1]:.0f}, {room[2]:.0f}")
+sys.path[:0] = [str(ROOT / "cad" / "parts"), str(ROOT / "cad")]
+import _loops as CL  # noqa: E402  the chain as cad draws it (T-0406): its room on the starter's floor must lie in the room this layout keeps clear
+room = CL.track_room(3)[0]
+off = max(LOOP_X0 - room[0], room[1] - S.LOOP_FIX_X, S.LANE_FIX_Y[0] - room[2], room[3] - S.LANE_MOVE_Y[1], abs(B.LOOP_LANES_Y[0] - S.LANE_FIX_Y[0]))
+check("sources: cad's drawn loop inside the room and lanes of section_check.py (mm outside)", max(off, 0.0), 0.05, off <= 0.05,
+      f"bend at home x {S.bend_home - S.LOOP_R:.1f}, fixed end {S.LOOP_FIX_X:.0f}, lanes y {S.LANE_FIX_Y[0]:.0f} to {S.LANE_MOVE_Y[1]:.0f}; cad draws x {room[0]:.1f} to {room[1]:.0f}, y {room[2]:.2f} to {room[3]:.2f}")
 off = max(abs(B.TRACK_Y - S.TRACK_Y), abs(SAD_Y[1] - S.SADDLE_Y1), abs(FLOOR_Z - S.FLOOR_Z), abs(_end0 - S.rail_x0))
 check("sources: cad's track rail, saddles and floor against section_check.py's (mm off)", off, 0.0, off < 1e-9)
 SAME = {"control board": "board", "pump": "pump", "valve": "valve", "tee": "tee", "Raspberry Pi 4": "pi", "vacuum sensor": "vacuum-sensor",
