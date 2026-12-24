@@ -280,7 +280,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-1683 to C-1687** | Where the tower base's wires run, how much room they keep, and what the check does with what it finds wrong (T-0186) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1683 to C-1687** | Where the tower base's wires run, how much room they keep, and what the check does with what it finds wrong (T-0186) | See [`CALLS.md`](calls/CALLS.md) | – | Little, but moving the deck's post (C-1686) reprints a base and its deck |
 | **C-1688** | How a lid sensor's solder joints are insulated (T-0289) | Two turns of polyimide tape, so they lie flush in the 1.5 mm channel | Heat-shrink as before, with a deeper pocket cut in the strut: tougher, but it changes a printed part | One cut in `build_strut()` and one line in ICD-02 |
 | **C-1689** | Where the wire runs in a base (T-0289) | x0 + 210, 6 mm inside the base | On the seam like the frame's channels: straight, but between two bases' side walls | One constant; nothing is drawn yet |
 | **C-1690** | Slack in the strut's two wires (T-0289) | 30 mm each, counted in the cut length | None, relying on the 100 mm end allowance | One constant |
