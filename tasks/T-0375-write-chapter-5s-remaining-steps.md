@@ -3,7 +3,7 @@ id: T-0375
 title: Write chapter 5's remaining steps: the beam, reach rail, belt and pick head, then the lift nut, the screw and the mast cap
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0292, T-0365, T-0374]

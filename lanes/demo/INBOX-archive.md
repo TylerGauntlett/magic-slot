@@ -76,3 +76,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0151 (own lane): sent back as rework (#251 closed): D2F drawing misread, and `bin_shell` shares volume with the read D2F after T-0182; branch `task/T-0151` holds the reviewer's merge and correction → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`
 - from T-0151: (own lane, merged) `cad/bought/d2f.py:64`'s `EVIDENCE` string still calls the lugs' width `[assumed]` though page 4 was read; the screw's turning is not visible (a marker under 60 kB, proposed); `ACCEPTED` is two entries (T-0183, T-0190) → see `lanes/demo/findings/T-0151.md`
 - from T-0208: the station's strips are at ±29.9 mm (`demo/components.json:1630` draws ±31) with polarisers over strips and lens → see `lanes/vision/findings/T-0208.md`
+- from T-0179: the wall-end switch wires and the track motor's lead run from the loop's arm at +44; no shape changed → see `lanes/elec/findings/T-0179.md`

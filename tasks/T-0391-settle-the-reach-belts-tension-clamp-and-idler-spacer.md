@@ -1,0 +1,37 @@
+---
+id: T-0391
+title: Settle the reach belt's tension, its clamp's grip and the idlers' 0.5 mm spacer
+lane: mech
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0375]
+needs: none
+outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/findings/T-0391.md]
+claimed_by:
+---
+
+## Goal
+
+The reach belt can be put on, tightened and trusted: how tight, how the builder can tell, whether its clamp holds, and which spacer stands under the bearings.
+
+## Context
+
+- `lanes/docs/findings/T-0375.md`, Impacts (mech) 1 to 3; `release/guide/ASSEMBLY.md` steps 6.12, 7.10, 9.2, 9.3 and 9.8, whose `OPEN`s name these questions
+- ADR-0016 Amendment 3 C3 and C6 item 2 (loop, idlers, spacer), C7 item 1 (15 N a strand `[assumed]`); `cad/parts/beam_root.py` `belt_length()`, `cad/parts/pick_head.py` `LUG_X`, `LUG_Y`
+
+## Acceptance criteria
+
+- [ ] The tension needed for the reach motor's pull without a skipped tooth, and the most the pins, columns and motor bearing take, each with its evidence tag.
+- [ ] Whether tightening by the clamped length, one 2 mm tooth at a time, can land between the two; if not, the smallest change that can (cad draws it in a task of its own).
+- [ ] Whether 6 mm of smooth 1.0 mm slot holds each belt end against that pull; if not, a clamp that does, within the head's envelope.
+- [ ] A spacer that exists: its size against the bearing's outer ring and flange, with a looked-up part for `bom`, or a printed one.
+- [ ] One check a builder can do by hand or eye for the tension, ready for the guide.
+- [ ] ADR-0016 amended; finding with Impacts (docs, bom, cad), Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Editing the guide, the parts register or `cad/`.
+
+Created by R-20261224-0227-reviewer (2026-12-24) from review of T-0375 (#487).
