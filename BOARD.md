@@ -23,18 +23,17 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0430` [demo] P1 — Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser
+- `T-0436` [demo] P1 — Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser
 - `T-0417` [mech] P2 — Place the reach's home switch and draw its seat
-- `T-0418` [cad] P2 — Make the lift's home switch one a person can screw on and set
-- `T-0421` [sim] P2 — Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail
 - `T-0422` [elec] P2 — Bring the electrical interface and the cable lengths to the two cable loops as drawn
 - `T-0423` [bom] P2 — Put cable chains that open in the register, one for each loop, with the screws and ties that hold them
 - `T-0426` [app] P2 — Refuse card jobs on a real wall that was never calibrated
 - `T-0427` [docs] P2 — Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide
 - `T-0428` [docs] P2 — Write the guide's chapter 17: fit the three tray switches into the input/output bin, and the trays
 - `T-0429` [docs] P2 — Write the setup guide's step that installs the Card Catalog service, and open the chapter on the app
-- `T-0431` [demo] P2 — Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens
-- `T-0435` [app] P2 — Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports
+- `T-0430` [app] P2 — Touch a pocket again when the one touch that decides where a card is lies between two answers
+- `T-0437` [demo] P2 — Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens
+- `T-0441` [app] P2 — Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports
 - `T-0196` [sim] P3 — Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 - `T-0197` [cad] P3 — State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 - `T-0200` [sys] P3 — Correct the architecture's cost floor and close the two index rows T-0097 left open
@@ -79,9 +78,10 @@ Gates ticked: G0, G1
 - `T-0397` [sim] P3 — Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out
 - `T-0398` [app] P3 — Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05
 - `T-0405` [fw] P3 — Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs
+- `T-0419` [docs] P3 — Write the steps that fit and set the lift's home switch
 - `T-0420` [sim] P3 — Stall the track at random in the end-to-end suite and say how often a job should send HOME
 - `T-0425` [app] P3 — Check a card nobody asked for out to no deck when a person takes it off the retrieved tray
-- `T-0434` [demo] P3 — More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
+- `T-0440` [demo] P3 — More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
 
 ## F0
 
@@ -490,10 +490,10 @@ Gates ticked: G0, G1
 | [T-0415](tasks/T-0415-open-the-input-output-bin-for-the-trays-wires.md) | cad | done |  | Open the input/output bin's lintel for the tray switches' wires |
 | [T-0416](tasks/T-0416-close-the-guides-wiring-openings.md) | docs | done |  | Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths |
 | [T-0417](tasks/T-0417-place-the-reachs-home-switch.md) | mech | ready |  | Place the reach's home switch and draw its seat |
-| [T-0418](tasks/T-0418-make-the-lifts-home-switch-reachable.md) | cad | ready |  | Make the lift's home switch one a person can screw on and set |
-| [T-0419](tasks/T-0419-write-the-lifts-home-switch-steps.md) | docs | todo | waits on T-0418 | Write the steps that fit and set the lift's home switch |
+| [T-0418](tasks/T-0418-make-the-lifts-home-switch-reachable.md) | cad | done |  | Make the lift's home switch one a person can screw on and set |
+| [T-0419](tasks/T-0419-write-the-lifts-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the lift's home switch |
 | [T-0420](tasks/T-0420-stall-the-track-at-random-end-to-end.md) | sim | ready |  | Stall the track at random in the end-to-end suite and say how often a job should send HOME |
-| [T-0421](tasks/T-0421-interrupt-a-list-with-two-cards-on-the-cup.md) | sim | ready |  | Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail |
+| [T-0421](tasks/T-0421-interrupt-a-list-with-two-cards-on-the-cup.md) | sim | done |  | Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail |
 | [T-0422](tasks/T-0422-bring-icd-02-to-the-drawn-cable-loops.md) | elec | ready |  | Bring the electrical interface and the cable lengths to the two cable loops as drawn |
 | [T-0423](tasks/T-0423-buy-cable-chains-that-open.md) | bom | ready |  | Put cable chains that open in the register, one for each loop, with the screws and ties that hold them |
 | [T-0424](tasks/T-0424-write-the-steps-that-lay-the-cable-chains.md) | docs | todo | waits on T-0422, T-0423 | Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them |
@@ -502,12 +502,14 @@ Gates ticked: G0, G1
 | [T-0427](tasks/T-0427-write-the-board-trays-screws-and-the-pi-cords-way-in.md) | docs | ready |  | Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide |
 | [T-0428](tasks/T-0428-write-chapter-17-the-trays-and-their-switches.md) | docs | ready |  | Write the guide's chapter 17: fit the three tray switches into the input/output bin, and the trays |
 | [T-0429](tasks/T-0429-write-the-step-that-installs-the-service.md) | docs | ready |  | Write the setup guide's step that installs the Card Catalog service, and open the chapter on the app |
-| [T-0430](tasks/T-0430-real-cards-in-the-playground.md) | demo | ready |  | Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser |
-| [T-0431](tasks/T-0431-start-the-playground-on-a-filled-machine.md) | demo | ready |  | Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens |
-| [T-0432](tasks/T-0432-paste-a-decklist-into-the-playgrounds-binder.md) | demo | todo | waits on T-0430 | Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns |
-| [T-0433](tasks/T-0433-keep-a-playground-session-across-a-reload.md) | demo | todo | waits on T-0431 | Keep a playground session across a reload |
-| [T-0434](tasks/T-0434-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
-| [T-0435](tasks/T-0435-serve-what-the-apps-screens-ask-for.md) | app | ready |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
+| [T-0430](tasks/T-0430-touch-again-when-recovery-cannot-tell-where-the-card-is.md) | app | ready |  | Touch a pocket again when the one touch that decides where a card is lies between two answers |
+| [T-0431](tasks/T-0431-say-when-to-feed-in-the-cards-off-a-doubted-tray.md) | app | todo | waits on T-0430 | Tell the person when to feed in the cards taken off a doubted retrieved tray |
+| [T-0436](tasks/T-0436-real-cards-in-the-playground.md) | demo | ready |  | Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser |
+| [T-0437](tasks/T-0437-start-the-playground-on-a-filled-machine.md) | demo | ready |  | Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens |
+| [T-0438](tasks/T-0438-paste-a-decklist-into-the-playgrounds-binder.md) | demo | todo | waits on T-0436 | Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns |
+| [T-0439](tasks/T-0439-keep-a-playground-session-across-a-reload.md) | demo | todo | waits on T-0437 | Keep a playground session across a reload |
+| [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
+| [T-0441](tasks/T-0441-serve-what-the-apps-screens-ask-for.md) | app | ready |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
 
 ## F2
 

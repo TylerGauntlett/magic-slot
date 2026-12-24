@@ -1,14 +1,14 @@
 ---
-id: T-0432
+id: T-0438
 title: Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
 lane: demo
 phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0430]
+depends_on: [T-0436]
 needs: none
-outputs: [demo/play/play.js, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0432.md]
+outputs: [demo/play/play.js, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0438.md]
 claimed_by:
 ---
 
@@ -19,7 +19,7 @@ A visitor pastes a decklist (Moxfield's export, or plain lines) beside "Cards to
 ## Context
 
 - `software/service/decklist.py`: the service's own reader of pasted lists; the page should not grow a second one (ask the worker's Python, or say in the finding why not)
-- `demo/play/play.js` (`cardsBox`, `hand`); T-0430 gives the names to match against
+- `demo/play/play.js` (`cardsBox`, `hand`); T-0436 gives the names to match against
 
 ## Acceptance criteria
 

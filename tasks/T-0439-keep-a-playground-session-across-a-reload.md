@@ -1,14 +1,14 @@
 ---
-id: T-0433
+id: T-0439
 title: Keep a playground session across a reload
 lane: demo
 phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0431]
+depends_on: [T-0437]
 needs: none
-outputs: [demo/play/play.js, demo/play/worker.mjs, demo/play/vm.py, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0433.md]
+outputs: [demo/play/play.js, demo/play/worker.mjs, demo/play/vm.py, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0439.md]
 claimed_by:
 ---
 
@@ -18,7 +18,7 @@ Closing the tab does not empty the machine: the catalog and the piles are kept i
 
 ## Context
 
-- T-0431's way of loading a starting state; `Twin.power_loss` and the service's recovery from its journal (`software/service/STATE_MACHINE.md` section 7): a tab closed in mid-move is a power cut
+- T-0437's way of loading a starting state; `Twin.power_loss` and the service's recovery from its journal (`software/service/STATE_MACHINE.md` section 7): a tab closed in mid-move is a power cut
 - ADR-0030, "Not decided here"
 
 ## Acceptance criteria

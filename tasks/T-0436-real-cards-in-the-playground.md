@@ -1,5 +1,5 @@
 ---
-id: T-0430
+id: T-0436
 title: Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser
 lane: demo
 phase: F1
@@ -8,7 +8,7 @@ priority: 1
 model: fable
 depends_on: []
 needs: none
-outputs: [demo/play/cards.py, demo/play/play.js, demo/play/worker.mjs, demo/tests/test_play_vm.py, lanes/demo/findings/T-0430.md]
+outputs: [demo/play/cards.py, demo/play/play.js, demo/play/worker.mjs, demo/tests/test_play_vm.py, lanes/demo/findings/T-0436.md]
 claimed_by:
 ---
 

@@ -1,5 +1,5 @@
 ---
-id: T-0431
+id: T-0437
 title: Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens
 lane: demo
 phase: F1
@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [demo/play/playground.py, demo/play/vm.py, demo/play/play.js, demo/tests/test_play_vm.py, lanes/demo/findings/T-0431.md]
+outputs: [demo/play/playground.py, demo/play/vm.py, demo/play/play.js, demo/tests/test_play_vm.py, lanes/demo/findings/T-0437.md]
 claimed_by:
 ---
 
@@ -31,6 +31,6 @@ The page can open on a machine that already holds a collection, so that pulling 
 
 ## Out of scope
 
-- Keeping a visitor's own session (T-0433).
+- Keeping a visitor's own session (T-0439).
 
 Created by R-20261224-1913-human-assist (2026-12-24) on Tyler's word in chat ("create these"), after ADR-0030 (#539).
