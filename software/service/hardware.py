@@ -62,6 +62,7 @@ class DrawnPocket:
     level: int                                   # 0 is the bottom
     tray: bool
     column: int                                  # bin column (ADR-0027), 0 at the tower
+    xy: tuple                                    # its centre as drawn, mm, motion frame: X from the well, Y from the corridor end
 
 
 @dataclass(frozen=True)
@@ -118,12 +119,14 @@ def drawn_wall(columns: int | None = None) -> DrawnWall:
     grid = Grid(columns, t["pockets_per_bin"]["across"], t["pockets_per_bin"]["deep"], t["levels"])
     kept = Reserved({i: role for role, ids in t["roles"].items() for i in ids},
                     (t["station"]["photo"], t["station"]["camera_bay"]), tuple(t["trays"]))
+    first, pitch = t["first_pocket"]["motion_frame"], t["pitch"]
     pockets = {}
     for i in range(1, grid.positions + 1):
         if i not in kept.station:
             col, row, level = grid.position(i)
             pockets[i] = DrawnPocket(i, f"L{level}-R{row}-C{col}", kept.roles.get(i, "storage"), t["pocket"]["capacity"],
-                                     col, row, level, i in kept.trays, col // grid.across)
+                                     col, row, level, i in kept.trays, col // grid.across,
+                                     (first["x"] + col * pitch["x"], first["y"] + row * pitch["y"]))
     return DrawnWall(pockets, grid, kept)
 
 

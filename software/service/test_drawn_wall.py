@@ -87,14 +87,18 @@ def test_every_width_has_the_pockets_it_had(columns):
     for pockets in (hardware.drawn_wall(columns).pockets.values(), default_pockets(wall=P.Wall(columns))):
         assert [(p.pocket_id, p.label, p.role, p.tray) for p in pockets] == expected
         assert {p.capacity for p in pockets} == {100}
+    assert {p.pocket_id: p.xy for p in hardware.drawn_wall(columns).pockets.values()} == {
+        12 * (col // 3) + 6 * level + 3 * row + col % 3 + 1: (73.0 + 72 * col, 10.0 + 97 * row)
+        for col in range(3 * columns) for row in (0, 1) for level in (0, 1) if (col, row) != (0, 0)}
 
 
 @pytest.mark.parametrize("columns", WIDTHS)
 def test_the_drawn_wall_is_the_twin_s(columns):
     drawn, grid = hardware.drawn_wall(columns), P.Wall(columns)
     assert list(drawn.pockets) == [p.pocket_id for p in drawn.pockets.values()]
+    same = [name for name in hardware.DrawnPocket.__dataclass_fields__ if name != "xy"]
     assert [asdict(p) for p in drawn.pockets.values()] == [
-        {name: getattr(p, name) for name in hardware.DrawnPocket.__dataclass_fields__} for p in default_pockets(wall=grid)]
+        {**{name: getattr(p, name) for name in same}, "xy": p.xyz[:2]} for p in default_pockets(wall=grid)]
     assert (drawn.wall.columns, drawn.wall.pocket_cols, drawn.wall.positions) == (columns, grid.pocket_cols, grid.positions)
     ids = range(1, grid.positions + 1)
     assert [drawn.wall.position(i) for i in ids] == [grid.position(i) for i in ids]
