@@ -1,0 +1,38 @@
+---
+id: T-0424
+title: Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them
+lane: docs
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0406, T-0422, T-0423]
+needs: none
+outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0424.md]
+claimed_by:
+---
+
+## Goal
+
+The guide has four `OPEN` notes that wait for the cable chains, and two printed pieces (P-034, P-035) with no chapter. A builder can lay both chains, tie their four ends and join `W11` to `W14`, the
+motor leads and the air tube.
+
+## Context
+
+- `lanes/cad/findings/T-0406.md` (Impacts: docs, the order of assembly); `cad/parts/loop_arm.py`, `mast_loop_foot.py`, `_loops.py`
+- `grep -n 'cable chain' release/guide/ASSEMBLY.md` for the open notes; ICD-02 section 4 as T-0422 leaves it; the chains T-0423 buys
+- Never run beside another task that adds chapters or steps to the guide (T-0363, T-0419)
+
+## Acceptance criteria
+
+- [ ] Steps fit the loop arm before the cart goes in and the mast loop's foot after the track motor, tie each of the four ends twice, and lay the track chain on the floor before a deck closes over it.
+- [ ] Steps lead the cables and the tube through both chains and join them at the board; the `OPEN` notes on the chains are closed or say what is still missing.
+- [ ] A check by hand before power: the cart from end to end and the lift from bottom to top, with what to look for at both ends of each chain.
+- [ ] The parts table names the chapter of P-034 and P-035. Every size is as drawn or bought. `guide pages` and `release checks` pass.
+- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Changing the drawing or the cut lengths.
+
+Created by R-20261224-1219-reviewer (2026-12-24) from review of T-0406 (#511).

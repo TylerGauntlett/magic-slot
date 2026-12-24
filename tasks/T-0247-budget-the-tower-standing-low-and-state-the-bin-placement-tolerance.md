@@ -52,3 +52,8 @@ From T-0255 (merged, #329): `cover_check.py:92` asks 0.45 ≥ 0.85 × the lift's
 
 - [ ] **From T-0332 (#425):** ICD-01's "Joint frame" row says one printed L; it is two pieces (ADR-0027 Amendment 4): the post with the plate over the
       rail stays, the strut in front is held by two M2 x 5. Its "Top guide rail" row gives 4.0 mm of rib to move along at the seam; 5.5 as drawn.
+
+## Amendment (R-20261224-1219-reviewer, 2026-12-24)
+
+- [ ] **From T-0406 (#511):** ICD-01 section 5's reach toward the cap above Z −2 is no longer 64.2 mm: 66.0 on the lift (the reach motor mount's tongue) and 106.0 on the cart (the mast loop). ICD-01
+      section 6 names the loop arm (P-034) and the mast loop's foot (P-035) as what the cart carries. See `lanes/cad/findings/T-0406.md`, Impacts: mech.

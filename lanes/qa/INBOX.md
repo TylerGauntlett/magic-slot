@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0260: TH-H5's give line is now ±0.6 holds, ±0.9 fails; `thresholds.md`:181 and B-002:686 quote the retired model (**T-0288**, amended) → see `lanes/fw/findings/T-0260.md`
-- from T-0248 and T-0257: B-002 should read the cart plate's thickness before drilling (**T-0288**, amended); `pytest lanes/docs` runs in no CI job (T-0292 says whether it should); B-001 part B loads the index from ICD-06 section 5's path → see `lanes/cad/findings/T-0248.md`
 - from T-0252: B-006 measures the step at a top-rail seam (≤ 0.2 mm [assumed]) as for the track rail. → see `lanes/cad/findings/T-0252.md`
 - from T-0266: T-0277 lists the same rows from the bench page's side. → see `lanes/bom/findings/T-0266.md`
 - from T-0253: B-005's two shelf coupons gain a 4.7 mm lead-in (35 mm³) under the floor's left edge at y 178 to 182; → see `lanes/cad/findings/T-0253.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0399: B-002 step 1 should also note the shape of the pump's underside, whether the valve's wires have a plus, and how long both harnesses are; → see `lanes/docs/findings/T-0399.md`
 - from T-0400: B-002 stage 1 could look at the `POWER` marks and try the meter check on the real board → see `lanes/elec/findings/T-0400.md`
 - from T-0390: B-002's proposed row (hold the cart until the motor skips) now also shows the service calibrating, if the service runs → see `lanes/app/findings/T-0390.md`
+- from T-0403: single touches no longer make fault 2 of T-0389 likely between 0.030 and 0.050 mm (2 in 25,440 filings at 0.050 mm with 2 % doubles), but TH-H2's condition of three-sample touches there still stands → see `lanes/app/findings/T-0403.md`
+- from T-0406: B-002 should run the mast loop on the lift rig: does it stand, does it rub, do the ties hold → see `lanes/cad/findings/T-0406.md`

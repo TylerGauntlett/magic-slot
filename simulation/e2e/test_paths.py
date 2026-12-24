@@ -102,6 +102,37 @@ def test_a_double_the_service_cannot_confirm_stays_suspect_until_repaired(column
     assert {src, dst} <= set(world.repairs)
 
 
+@pytest.mark.parametrize("job", ["filing", "reverify"])
+def test_one_card_that_only_read_high_is_not_catalogued_twice(columns, job):
+    """T-0403. Both touches as one card is set down read a card too high (planted between the twin and the service; the
+    stack is right). The service takes the card to a second pocket as if it were the upper of two, touches the first again,
+    finds it as high as before, and moves the card's row: no card appears in the catalog that does not exist."""
+    world = filed_world(columns, 27, QUIET, cards=40)
+    m, real, high = world.m, world.m._read_touch, {"left": 2}
+
+    def read(pocket):
+        measured = real(pocket)
+        if world.twin.held and high["left"] and pocket not in m.trays:
+            high["left"] -= 1
+            return measured + P.CARD_THICKNESS_MM
+        return measured
+
+    known = lambda: m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0]
+    m._read_touch = read
+    if job == "filing":
+        world.file(printings_for(3, 270))
+        assert known() == 43
+    else:
+        pocket = _stacked(world, 1)[0]
+        m._mark(pocket, "user")
+        world.repair()
+        assert known() == 40 and world.repairs == [pocket]
+    assert high["left"] == 0 and not world.events("double")
+    v = world.verdict()
+    assert not v.wrong and v.lost is None and not v.suspect
+    assert not m.db.execute("SELECT 1 FROM missing").fetchone()
+
+
 # ---- FAULT and its recovery ------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("cause", ["switch_failed", "link_lost"])
