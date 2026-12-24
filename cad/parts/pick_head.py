@@ -5,7 +5,7 @@ Four printed pieces, one file, because they must fit each other (cad/README.md "
   pick_head          the cage: holds the plunger on a 1.5 mm lip, carries the switch on a slotted shelf, guides it
   pick_head_plunger  the sprung plunger: the cup's M5 port, the tube's M5 port, the switch ramp, the spring's tube
                      and two legs that carry the peel posts on the x axis (posts ride on the plunger, B-002)
-  pick_head_mount    the plate bolted to the reach carriage's face (b); the cage hangs from it on three M3 screws,
+  pick_head_mount    the plate bolted to the reach carriage's face (b); the cage hangs from it on two M3 screws and one M2,
                      and it clamps the reach belt's inner strand in the band above b
   peel_post_1/2/3    the three P-004 variants: tip 1, 2 or 3 mm behind the relaxed cup lip, pushed into a leg by hand
 
@@ -77,6 +77,7 @@ M2_CLEAR, M2_HEAD_D, M2_HEAD_H = 2.4, 3.8, 2.0   # mm ISO 4762 M2 [assumed] stan
 M2_NUT_AF, M2_NUT_T = 4.0, 1.6                   # mm ISO 4032 M2 nut [assumed]
 M3_CLEAR, M3_HEAD_D = 3.4, 5.5                   # mm [assumed]
 M3_NUT_AF, M3_NUT_POCKET = 5.6, 2.0              # mm thin nut pocket (finding T-0136, C-220) [assumed]
+M3_HEAD_H, M3_NUT_T = 3.0, 1.8                   # mm ISO 4762 M3 head [assumed]; thin nut DIN 439B [verified: release/bom/bom.csv F-005]
 CAR_HOLES = [(RAIL_X + sx * mgn7.CAR_B / 2, sy * mgn7.CAR_C / 2) for sx in (-1, 1) for sy in (-1, 1)]
 # ^ the carriage's four M2 holes, B 12 across x by C 13 along y round its centre, M2 x 2.5 deep [verified: mgn7.CAT p. 88,
 #   2026-12-11] (T-0202). ADR-0016 Amendment 3's "M2 holes at 15 mm" is the rail's pitch, not the carriage's.
@@ -131,8 +132,15 @@ PEG_L = 6.0
 CAGE_HALF = 19.5                       # cage and plate stay 0.5 inside the envelope's 20
 CAGE_TOP = HEAD_DROP - 3.0             # 37: the plate is 3 mm, 37 to 40
 CAR_SCREW_HEAD_Z = CAGE_TOP - M2_HEAD_H   # 35: the carriage screws' heads hang under the plate from here
-CAGE_SCREWS = [(15.0, 15.0, 3), (15.0, -15.0, 3), (-17.0, 6.5, 2)]
-# ^ cage to plate: two M3 x 16 (F-004) into thin nuts (F-005), one M2 x 12 and nut where the -x leg, switch and spring leave room
+CAGE_SCREWS = [(15.0, 15.0, 3), (15.0, -15.0, 3), (-16.2, 6.8, 2)]
+# ^ cage to plate, (x, y, M): two M3 x 10 (F-003) into thin nuts (F-005), one M2 x 10 (F-008) into a nut (F-009) where the -x leg, switch and
+#   spring leave room. The heads sit in counterbores from below (T-0392): from the lip's underside an M2 x 10 ended 2.2 mm short of its nut,
+#   and an M3 x 16 stood 2.0 mm above b, where the front one ran into the tip idler (underside at b) at the front of the reach
+CAGE_SCREW_L = {3: 10.0, 2: 10.0}      # mm under the head [verified: release/bom/bom.csv F-003, F-008]
+CAGE_SCREW_SEAT = {3: 29.8, 2: 30.0}   # z the heads' seats: the tips end at 39.8 and 40.0, past the nuts and not above b [derived]
+CAGE_CB_D = {3: 6.2, 2: 4.4}           # mm the counterbores, 0.35 and 0.3 a side round the heads [assumed design values]
+CAGE_BOSS_R = {3: 4.3, 2: 3.1}         # mm the bosses round them, up to CAGE_BOSS_OVER above the seat; narrower above
+CAGE_BOSS_OVER = 1.5
 WALL = 1.6
 SHELF_Z = (29.1, SW_C[2] - d2f.DEPTH / 2)   # 29.1 to 30.6: the switch sits on it
 SW_SLOT = 1.0                          # mm each way the switch slides along y to set the trip (see finding T-0060)
@@ -142,7 +150,7 @@ CLAMP_SLOT = 1.0                       # mm: the strand pressed in teeth first [
 WIRE_HOLE = (-12.0, 17.5, 3.0)         # wire exit through the plate beside the switch's lugs, outside the carriage
 PLA_G_CM3 = 1.24                       # g/cm3 solid PLA [assumed]; a print with infill weighs less
 MU_RAMP = 0.3                          # PLA on the stainless lever [assumed]
-HARDWARE_G = 1.0 + 0.3 + 3 * 0.35 + 2 * 1.3 + 4 * 0.3   # switch, spring, 3 M2 + nuts, 2 M3 x 16 + nuts, 4 M2 x 5 into the carriage [assumed] g
+HARDWARE_G = 1.0 + 0.3 + 3 * 0.35 + 2 * 1.1 + 4 * 0.3   # switch, spring, 3 M2 + nuts, 2 M3 x 10 + nuts, 4 M2 x 5 into the carriage [assumed] g
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -282,6 +290,7 @@ def cage():
     g += box(-h, h, -h, h, CAGE_TOP - 2.0, CAGE_TOP) - box(-h + WALL, h - WALL, -h + WALL, h - WALL, CAGE_TOP - 2.1, CAGE_TOP + 0.1)
     for x, y, m in CAGE_SCREWS:
         g += cyl_z(x, y, 3.5 if m == 3 else 2.3, LIP_Z[0], CAGE_TOP)
+        g += cyl_z(x, y, CAGE_BOSS_R[m], LIP_Z[0], CAGE_SCREW_SEAT[m] + CAGE_BOSS_OVER)
     sw_x = (SW_C[0] - d2f.LENGTH / 2 - 0.6, SW_C[0] + d2f.LENGTH / 2 + 0.4)
     case_y0 = SW_C[1] - d2f.HEIGHT / 2                                                 # the case's lever face
     g += box(sw_x[0], sw_x[1], case_y0 - 0.5, h, LIP_Z[0], SHELF_Z[1])                 # shelf on a block down to the lip
@@ -294,6 +303,7 @@ def cage():
     g -= cyl_z(0, 0, NECK_D / 2 + c, LIP_Z[0] - 0.1, LIP_Z[1] + 0.1)
     for x, y, m in CAGE_SCREWS:
         g -= cyl_z(x, y, (M3_CLEAR if m == 3 else M2_CLEAR) / 2, LIP_Z[0] - 0.1, CAGE_TOP + 0.1)
+        g -= cyl_z(x, y, CAGE_CB_D[m] / 2, LIP_Z[0] - 0.1, CAGE_SCREW_SEAT[m])                 # the head's counterbore, from below
     for dx in (-d2f.HOLE_PITCH / 2, d2f.HOLE_PITCH / 2):                               # slotted: the switch slides +-1 mm in y
         x = SW_C[0] + dx
         g -= box(x - M2_CLEAR / 2, x + M2_CLEAR / 2, SW_C[1] - SW_SLOT - M2_CLEAR / 2, SW_C[1] + SW_SLOT + M2_CLEAR / 2,
@@ -353,6 +363,30 @@ def bought_parts(u=0.0):
         hd = cyl_z(x, y, M2_HEAD_D / 2, CAR_SCREW_HEAD_Z, CAGE_TOP)
         heads = hd if heads is None else heads + hd
     return {"cup": cup, "fitting": fitting, "switch": sw, "carriage screw heads": heads}
+
+
+def cage_nut_z(m):
+    """(underside, top) of the nut on its pocket's floor in the plate."""
+    z = HEAD_DROP - (M3_NUT_POCKET if m == 3 else M2_NUT_T + 0.2)
+    return z, z + (M3_NUT_T if m == 3 else M2_NUT_T)
+
+
+def cage_screws(length=CAGE_SCREW_L, seat=CAGE_SCREW_SEAT):
+    """The three screws as solids where they sit, heads down, in the order of CAGE_SCREWS."""
+    head = {3: (M3_HEAD_D, M3_HEAD_H), 2: (M2_HEAD_D, M2_HEAD_H)}
+    return [cyl_z(x, y, head[m][0] / 2, seat[m] - head[m][1], seat[m]) + cyl_z(x, y, m / 2, seat[m], seat[m] + length[m]) for x, y, m in CAGE_SCREWS]
+
+
+def cage_screw_check(length=CAGE_SCREW_L, seat=CAGE_SCREW_SEAT):
+    """T-0392: each cage screw goes right through its nut and no tip stands above b, where the tip idler passes. Returns
+    {M: (mm past the nut's top, mm under b)}."""
+    out = {}
+    for m in sorted({m for _, _, m in CAGE_SCREWS}):
+        tip, (n0, n1) = seat[m] + length[m], cage_nut_z(m)
+        assert tip >= n1 - 1e-9, f"the cage's M{m} x {length[m]:g} ends at z {tip:.1f}, short of its nut's top (nut {n0:.1f} to {n1:.1f})"
+        assert tip <= HEAD_DROP + 1e-9, f"the cage's M{m} x {length[m]:g} stands {tip - HEAD_DROP:.1f} mm above b, in the tip idler's way"
+        out[m] = (round(tip - n1, 2), round(HEAD_DROP - tip, 2))
+    return out
 
 
 def _vol(a, b):
@@ -535,6 +569,15 @@ def verify():
     into = CAR_SCREW_L - (HEAD_DROP - CAGE_TOP)
     assert 1.5 <= into <= mgn7.CAR_THREAD_L - 0.3, f"an M2 x {CAR_SCREW_L:g} goes {into:.2f} mm into the carriage's {mgn7.CAR_THREAD_L} of thread"
     assert all(abs(abs(x - RAIL_X) - mgn7.CAR_B / 2) < 1e-9 and abs(abs(y) - mgn7.CAR_C / 2) < 1e-9 for x, y in CAR_HOLES)
+    # 8b. the cage's three screws (T-0392): long enough, not too long, and clear of everything drawn; each head on its seat
+    out["cage_screw_past_nut_and_under_b_mm"] = cage_screw_check()
+    swept, bp = _plunger_clearance(), bought_parts()
+    for (x, y, m), sc in zip(CAGE_SCREWS, cage_screws()):
+        for name, other in (("cage", cg), ("plate", mt), ("plunger's sweep", swept), ("switch", bp["switch"]), ("carriage screw heads", bp["carriage screw heads"])):
+            v = _vol(sc, other)
+            assert v < 1e-3, f"the cage's M{m} at ({x:g}, {y:g}) meets the {name}: {v:.3f} mm3"
+        assert _vol(Pos(0, 0, 0.05) * sc, cg) > 0.2, f"the cage's M{m} at ({x:g}, {y:g}) has no seat under its head"
+        assert sc.bounding_box().min.Z >= LIP_Z[0], f"the cage's M{m} head at ({x:g}, {y:g}) hangs below the lip"
     # 9. the plate prints on its wide face: turned over (as exported until T-0312) it stands on the clamp's 48 mm2
     out.update(mount_on_the_bed_mm2=round(mount_bed_check(PIECES["pick_head_mount"]())))
     out.update(carriage_screw_into_thread_mm=round(into, 2), carriage_thread_left_mm=round(mgn7.CAR_THREAD_L - into, 2))

@@ -270,7 +270,7 @@ RETRIEVER = {
 # stays the box the collision sweep and the demo's bought parts are placed by. The cage keeps the envelope's id.
 HEAD = {
     # piece in pick_head.in_place(): (manifest part, print file stem, note)
-    "pick_head": ("pick_head", "pick_head", "P-003 cage: the plunger's lip and guide, the switch's slotted shelf; hangs from the mount plate on three M3 screws"),
+    "pick_head": ("pick_head", "pick_head", "P-003 cage: the plunger's lip and guide, the switch's slotted shelf; hangs from the mount plate on two M3 screws and one M2"),
     "pick_head_plunger": ("pick_head_plunger", "pick_head_plunger", "P-003 plunger: the cup and the tube's fitting screw into it; carries the switch "
                           "ramp, the spring's tube and the two post legs; rises 4 mm, the switch trips at 1 mm"),
     "pick_head_mount": ("pick_head_mount", "pick_head_mount", "P-003 mount plate: bolted to the reach carriage's face (b); seats the spring beside "

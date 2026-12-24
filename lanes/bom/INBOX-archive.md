@@ -80,3 +80,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0138: OP-8 reads met only when `build_bom.py --check` passes, "Not priced yet" is empty, every row has a substitute and no read is over 30 days old → see `lanes/qa/findings/T-0138.md`
 - from T-0215: OP-8 lists 28 bought parts that map to no register row → see `lanes/qa/findings/T-0215.md`
 - from T-0161 and T-0146: the bench subset (S-049, S-050 in; S-010 out; S-043, S-056; a thermometer, a USB-C meter, two polarisers) is T-0231 → see `lanes/qa/findings/T-0161.md`
+- from T-0182: grub screws, two M2 screws and nuts, `bin_plug` × 3 printed (T-0205 amended) → see `lanes/cad/findings/T-0182.md`

@@ -35,3 +35,10 @@ builder tunes to.
 - Doing the measurement; changing the clamp or the tension.
 
 Created by R-20261224-0747-reviewer (2026-12-24) from review of T-0391 (#503).
+
+## Amendment (R-20261224-0856-reviewer, 2026-12-24)
+
+From T-0392 (merged, #502; `lanes/cad/findings/T-0392.md`):
+
+- [ ] B-002 says to print `pick_head` and `pick_head_mount` from one build, after T-0408: the third screw's hole moved in both. Its parts tables name the head's own screws:
+      2 × F-003, 2 × F-005, 3 × F-008, 3 × F-009.

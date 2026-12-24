@@ -68,7 +68,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `photo_station` (B-001 stand) | 130.4 × 154.8 × 137.8 | yes | 1,100 | 20 | — | — | — | no supports |
 | `photo_station_frame` (B-001 stand) | 134.2 × 158.6 × 44.0 | yes | 42 | 6 | — | — | — | no supports |
 | `photo_station_frame_wide` (B-001 stand) | 134.2 × 158.6 × 8.2 | yes | 440 | 30 | 2 | — | — | no supports |
-| `pick_head` | 39.0 × 39.0 × 11.0 | yes | 270 | 8 | 4 | 120 | < 1 | **supports here** |
+| `pick_head` | 39.0 × 39.0 × 11.0 | yes | 320 | 8 | 4 | 120 | < 1 | **supports here** |
 | `pick_head_mount` | 39.0 × 39.0 × 11.0 | yes | 66 | 5 | — | — | — | no supports |
 | `pick_head_plunger` | 38.2 × 21.7 × 29.3 | yes | 470 | 4 | 1 | 110 | < 1 | **supports here** |
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
