@@ -149,6 +149,7 @@ class Person:
     def __init__(self, world: "World"):
         self.w = world
         self.asked: dict[str, int] = {}
+        self.in_hand: list[str] = []                              # taken off a wrong retrieved tray, to be fed in again (T-0421)
 
     def _count(self, what: str) -> None:
         self.asked[what] = self.asked.get(what, 0) + 1
@@ -187,13 +188,18 @@ class Person:
 
     def look_at_the_retrieved_tray(self) -> None:
         """Answers the `suspect_pocket` item of a doubted retrieved tray, whose only choice is "it is right" (ICD-04 2b): the
-        person compares the pile with the list on the screen, and says so only if it is."""
+        person compares the pile with the list on the screen, and says so only if it is. If it is not, everything comes off the
+        tray first, which makes it right, and is fed in again once no pocket is in doubt (`World.repair`; T-0421)."""
         m = self.w.m
         item = next((i for i in attention.items(m, m.db) if i["kind"] == "suspect_pocket" and i["where"]["pocket_id"] == m.output), None)
         if item is None:
             return
         if m.output in self.w.verdict().wrong:
-            raise RuntimeError("the retrieved tray is not what the catalog says: a person would empty it first, which no scenario does yet")
+            self._count("wrong pile")
+            self.in_hand += self.empty_tray(m.output)
+            self.attend()
+            if m.output in self.w.verdict().wrong:
+                raise RuntimeError("the retrieved tray was emptied, and the catalog still has cards on it")
         self._count("doubted tray")
         with m.db:
             attention.pocket_is_right(m.db, item)
@@ -287,13 +293,18 @@ class World:
 
     def repair(self) -> None:
         """The planner's repair job: re-verify every suspect pocket through the station (pickplace.reverify).
-        A doubted retrieved tray is the person's to look at (`Person.look_at_the_retrieved_tray`)."""
+        A doubted retrieved tray is the person's to look at (`Person.look_at_the_retrieved_tray`). Cards the person took off it are
+        fed in last: until the pocket they came from was checked, the catalog still has them there and would take them for new."""
         self.person.look_at_the_retrieved_tray()
         for _ in range(3 * len(self.storage)):
             todo = sorted(self.m.suspect - set(self.m.scratch) - self.m.trays)
             scratch_bad = sorted(set(self.m.scratch) & self.m.suspect)
             if not todo and not scratch_bad:
-                return
+                if not self.person.in_hand:
+                    return
+                back, self.person.in_hand = self.person.in_hand, []
+                self.file(back)
+                continue
             pocket = (todo or scratch_bad)[0]
             hold, spare = self._spares(pocket)
             try:
@@ -501,6 +512,20 @@ def cut_power_at(world: World, point: str, leg, fell: bool = False) -> None:
     m.hook = hook
 
 
+def pick_two_on(world: World, leg) -> list[tuple[int, int]]:
+    """The first of a job's moves for which `leg(src, dst)` holds, out of a pocket with two cards or more, picks two (T-0421). Returns
+    a list that names the move once it was made."""
+    m, real, made = world.m, world.m.transfer, []
+
+    def transfer(src, dst, *args, **kwargs):
+        if not made and len(world.twin.pockets[src].stack) > 1 and leg(src, dst):
+            made.append((src, dst))
+            world.twin.force_next("double")
+        return real(src, dst, *args, **kwargs)
+    m.transfer = transfer
+    return made
+
+
 def shut_down_on_the_way(world: World, leg) -> dict:
     """The firmware shuts down for real (`Twin.shutdown`, ICD-03 section 3 c) in the first carried move for which `leg(src, dst)`
     holds: the card falls in the corridor, and every command is refused until a person clears the fault and the service
@@ -518,5 +543,5 @@ def shut_down_on_the_way(world: World, leg) -> dict:
     return shot
 
 
-__all__ = ["World", "PowerCut", "cut_power_at", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
+__all__ = ["World", "PowerCut", "cut_power_at", "pick_two_on", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
            "printings_for", "shutdown_in_transit", "supported_columns", "pickplace", "STREAMS"]

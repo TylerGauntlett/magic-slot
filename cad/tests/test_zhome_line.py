@@ -90,3 +90,12 @@ def test_the_walk_fails_on_a_gap_over_2mm():
     wide = [g for g in gs if g[2] > B.ZH_GAP_MAX]
     assert wide and not wide[0][3], "a gap with 1 mm lead-ins on its sides passes"
     assert Z.walk(3, 1, omit=("strut0",))                              # and the lever, risen into it, catches the far lid
+
+
+def test_the_switch_can_be_set_in_the_standing_wall():
+    """T-0418: with the tower's lid off, the key turns on both screws and the feelers reach under column 0's lid; a thing in the way fails."""
+    key, lid, short = Z.setting_room()
+    assert key >= 2.0 and lid >= 2.0 and short >= 5.0
+    post = B.box(-20.0, -18.0, 175.0, 215.0, 150.0, 200.0)
+    with pytest.raises(AssertionError, match="the post stands in the way of the key's long arm"):
+        Z.setting_room((36.0,), extra=[("post", post)])

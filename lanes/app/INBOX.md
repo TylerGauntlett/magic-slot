@@ -2,12 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0179: tray inputs by column: tray 10 on GPIO 17, 11 on 27, 12 on 22 → see `lanes/elec/findings/T-0179.md`
-- from T-0193: (own lane, merged) review found a score tie that settles the wrong card (T-0241); merging a `none` re-read with its missing or checked-out row when a person names it is (proposed) → see `lanes/app/findings/T-0193.md`
-- from T-0195: no service change; five of the seven refusals in the suite are sent by the harness through the service's link, and the service is shown meeting `E_WALL_COUNT` at start-up and recovering → see `lanes/sim/findings/T-0195.md`
-- from T-0235: (own lane, merged) review found `check_columns` trusts the old count after an idle restart, and a silent restart in mid-cycle costs one refused move (T-0242) → see `lanes/app/findings/T-0235.md`
-- from T-0244: none to do: a broken switch wire shows as a failed `HOME`, `Probe triggered prior to movement` or `E_WALL_COUNT`, names the service already handles → see `lanes/fw/findings/T-0244.md`
-- from T-0199: `service` now also runs on the interface and threshold files its tests read; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0212: the index is at `~/card-catalog/index/` and the guide pages at `~/card-catalog/guide/` (may be missing); the service should read them there, never fetch at install, and keep `previous/` (proposed; ICD-06 wording is T-0258) → see `lanes/fw/findings/T-0212.md`
 - from T-0188: the app's wording for what may stand on the machine is "about 450 g" → see `lanes/cad/findings/T-0188.md`
 - from T-0216: `Job.run` sends `MEASURE_WALL`; store touched floors; a rule for `None` floors (T-0226, amended) → see `lanes/sim/findings/T-0216.md`
@@ -67,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from R-20261224-1913-human-assist: (proposed) the app's screens for routes not in `api.py` yet say "not in the service yet": Review's confirm, correcting a card, write-off, exports, photos, the dim time (T-0302, T-0383, T-0384, T-0398, T-0425 touch some); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) the app has no test of its own in the `service` workflow: one that opens `/` on `serve.py --hardware twin` in a browser and files a card, on `/events`; → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) the machine screen's layout (`?screen=machine`): the page keyboard, the QR code to the phone and the wall map on Home are in the wireframes and not in the app; → see `docs/decisions/ADR-0030-playground.md`
+- from T-0421: T-0430 (P2) mends the service's one-touch decisions and takes the marks off 15 strict expected failures, which turn `sim e2e` red once they pass → see `lanes/sim/findings/T-0421.md`

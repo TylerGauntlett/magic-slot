@@ -89,3 +89,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0203: four M2.5 × 6 countersunk screws, two M3 countersunk screws and two M3 nuts for the reach motor mount, and one small bottle of bearing-mount retaining compound; the mount is one more printed piece (about 2 cm³, PETG) (T-0205 amended) → see `lanes/mech/findings/T-0203.md`
 - from T-0199: the `bom` workflow's reads were audited; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0228: the three tray-lip grub screws are M2 × 8, not M2 × 6 (T-0205, amended) → see `lanes/mech/findings/T-0228.md`
+- from T-0206: the guide's tools table gained a multimeter and feeler gauges; S-023's "cut by hand" contradicts the guide (T-0205, amended) → see `lanes/docs/findings/T-0206.md`

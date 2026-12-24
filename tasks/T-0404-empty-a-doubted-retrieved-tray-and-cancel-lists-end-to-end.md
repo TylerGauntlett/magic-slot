@@ -27,6 +27,11 @@ The suite answers a doubted retrieved tray only when it is right; when it is not
 - [ ] `simulation/e2e/COVERAGE.md` is generated again (`FAULT` cause `cancelled` if a scenario reaches it); `sim e2e` stays inside its time limit.
 - [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself). A fault found in the service becomes an `app` task.
 
+## Amendment (review of T-0421, #537)
+
+The first criterion is largely met: `Person.look_at_the_retrieved_tray` empties a wrong tray and `World.repair` feeds the cards in again once no
+pocket is in doubt, and the scenarios with a pair set down on the tray use it. Check what is left of it, then do the cancelled lists.
+
 ## Out of scope
 
 - Any change to the service.
