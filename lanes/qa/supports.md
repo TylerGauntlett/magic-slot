@@ -66,8 +66,8 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `photo_station` (B-001 stand) | 130.4 × 154.8 × 137.8 | yes | 1,100 | 20 | — | — | — | no supports |
 | `photo_station_frame` (B-001 stand) | 134.2 × 158.6 × 44.0 | yes | 42 | 6 | — | — | — | no supports |
 | `photo_station_frame_wide` (B-001 stand) | 134.2 × 158.6 × 8.2 | yes | 440 | 30 | 2 | — | — | no supports |
-| `pick_head` | 39.0 × 39.0 × 11.0 | yes | 320 | 8 | 4 | 120 | < 1 | **supports here** |
-| `pick_head_mount` | 39.0 × 39.0 × 11.0 | yes | 66 | 5 | — | — | — | no supports |
+| `pick_head` | 39.0 × 39.0 × 11.0 | yes | 310 | 8 | 4 | 110 | < 1 | **supports here** |
+| `pick_head_mount` | 39.0 × 39.0 × 11.0 | yes | 64 | 6 | 1 | — | — | no supports |
 | `pick_head_plunger` | 38.2 × 21.7 × 29.3 | yes | 470 | 4 | 1 | 110 | < 1 | **supports here** |
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
 | `reach_motor_mount` | 36.2 × 29.7 × 22.5 | yes | 42 | 4 | 1 | — | — | no supports |
@@ -92,7 +92,7 @@ needs them too.
 | `bin_tower_top` | supports here | x 24 to 43, y 217 to 235, z 78.0 (250 mm²) | the inner corner of the top rail's socket, outside its gusset, over the open well |
 | `cart_bridge` | supports here | x 0 to 42, y 19 to 62, z 48.0 (1,300 mm²); x 71 to 83, y 9 to 15, z 28.3 (77 mm²); x 71 to 83, y 0 to 4, z 35.0 (37 mm²) | the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem |
 | `mast_cap` | supports here | x -3 to 3, y 4 to 13, z 14.7 (48 mm²) | the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare |
-| `pick_head` | supports here | x -20 to 19, y -19 to 19, z 9.0 (120 mm²) | the thin flange between the walls, 9 mm up |
+| `pick_head` | supports here | x -20 to 19, y -19 to 19, z 9.0 (83 mm²); x -10 to 19, y 5 to 19, z 9.0 (29 mm²) | the thin flange between the walls, 9 mm up |
 | `pick_head_plunger` | supports here | x -10 to -5, y -10 to -1, z 21.8 (10 mm²); x -5 to 6, y 0 to 8, z 16.3 (35 mm²); x -18 to -11, y 1 to 8, z 3.3 (31 mm²); x 12 to 19, y 1 to 8, z 3.3 (31 mm²) | the feet of the two post legs start 3.3 mm above the plate; two edges under the hub |
 
 Left bare on purpose, although past the one-sided limit:
