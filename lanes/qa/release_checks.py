@@ -33,6 +33,7 @@ JavaScript and files with no suffix. Not read: binary print files (`.3mf`, `.stl
 Run: python3 lanes/qa/release_checks.py          (exit 1 when a check fails)
      python3 lanes/qa/release_checks.py --test   (self-test on scratch copies)
 """
+import ast
 import csv
 import re
 import sys
@@ -180,6 +181,65 @@ def _read_date(s):
         return None
 
 
+HARDWARE = "software/service/hardware.py"
+
+
+def missing_on_a_pi(text=None):
+    """(parts, problem) from `MISSING_ON_A_PI` in software/service/hardware.py (T-0387): what the service still lacks to
+    run the real machine. While it names anything, release/software/install.sh leaves the service switched off.
+
+    Read from the source, never imported: the service's libraries are not on the order point's runner. Fails closed: a
+    file, name or value that is not in the known form is a problem, never an empty list. An emptied list does not count
+    while `build` still refuses the kind "pi" outright, because the program would then be switched on and end at once."""
+    if text is None:
+        try:
+            text = (ROOT / HARDWARE).read_text()
+        except OSError:
+            return [], f"{HARDWARE} cannot be read, so whether the service can run the machine is not known"
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as e:
+        return [], f"{HARDWARE} does not parse (line {e.lineno})"
+    stores = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "MISSING_ON_A_PI"
+              and not isinstance(n.ctx, ast.Load)]
+    value = [n.value for n in tree.body
+             if (isinstance(n, ast.Assign) and len(n.targets) == 1 and n.targets[0] in stores)
+             or (isinstance(n, ast.AnnAssign) and n.target in stores)]
+    if len(stores) != 1 or len(value) != 1:
+        return [], f"{HARDWARE} does not set MISSING_ON_A_PI exactly once, at the top level (renamed or moved?)"
+    try:
+        parts = ast.literal_eval(value[0])
+    except (ValueError, TypeError):
+        parts = None
+    if not isinstance(parts, (tuple, list)) or not all(isinstance(x, str) and x.strip() for x in parts):
+        return [], f"MISSING_ON_A_PI in {HARDWARE} is not a plain list of texts"
+    if parts:
+        return list(parts), None
+    build = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build"]
+    if len(build) != 1:
+        return [], f"{HARDWARE} has no one `build`, so whether it refuses the real machine is not known"
+    for n in ast.walk(build[0]):
+        if isinstance(n, ast.If) and any(isinstance(c, ast.Constant) and c.value == "pi" for c in ast.walk(n.test)) \
+                and any(isinstance(b, ast.Raise) for b in n.body):
+            return [], f"MISSING_ON_A_PI is empty but `build` in {HARDWARE} (line {n.lineno}) still refuses the real machine"
+    return [], None
+
+
+def install_run(runs, wf):
+    """Why an install workflow does not show its install on the Pi OS image at the commit: [] when it does."""
+    r = runs.get(wf) or {}
+    why = []
+    if r.get("status", "completed") != "completed" or r.get("conclusion") != "success":
+        why.append(f"{wf} {r.get('conclusion') or r.get('status') or 'did not run'} at the commit {r.get('url', '')}".rstrip())
+    pi_os = {n: c for n, c in (r.get("jobs") or {}).items() if re.search(r"pi os", n, re.I)}
+    bad = [f"{n} {c}" for n, c in pi_os.items() if c != "success"]
+    if r and not pi_os:
+        why.append(f"{wf} has no job on the Pi OS image")
+    elif bad:
+        why.append(f"{wf}'s job on the Pi OS image is not green ({', '.join(bad)})")
+    return why
+
+
 def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., bom_check=None):
     """OP-8 to OP-11 of ADR-0023, as far as files (and, given `runs`, the CI runs at one commit, and given `asm`,
     cad's manifest) can show them. Returns [(line, state, reason)], state one of MET, NOT, HAND.
@@ -249,27 +309,31 @@ def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., b
                    ("OP-9", HAND, f"plan names {len(ids)} P- IDs once each; check filament per part and the tools "
                                   "the guides use are listed"))
 
-    # OP-10: firmware config loads and matches ICD-02 (fw-board); install on a clean Pi OS image (fw-pi-install);
-    # the Pi software's own install (release/software/).
+    # OP-10: firmware config loads and matches ICD-02 (fw-board); the firmware's and the service's installs pass on the
+    # Pi OS image (fw-pi-install, service-install); the installed service can run the real machine (T-0387).
     why, hand = [], []
-    fw = ROOT / "release" / "firmware"
-    if not (fw / "install.sh").exists():
+    if not (ROOT / "release" / "firmware" / "install.sh").exists():
         why.append("release/firmware/install.sh missing")
-    sw = ROOT / "release" / "software"
-    if not (sw.exists() and any(sw.glob("install*.sh"))):
-        why.append("no release/software/ install script: the catalog service's install (app, proposed)")
+    if not (ROOT / "release" / "software" / "install.sh").exists():
+        why.append("release/software/install.sh missing (the service's install)")
+    lacking, problem = missing_on_a_pi()
+    if problem:
+        why.append(problem)
+    if lacking:
+        why.append(f"the service is installed switched off: {len(lacking)} part{'' if len(lacking) == 1 else 's'} missing "
+                   f"to run the real machine ({HARDWARE}, MISSING_ON_A_PI): "
+                   + ", ".join(f"({i}) {x}" for i, x in enumerate(lacking, 1)))
     if runs is None:
-        hand.append("fw-board and fw-pi-install green at the commit")
+        hand.append("fw-board, fw-pi-install and service-install green at the commit, the two installs on the Pi OS image")
     else:
-        for wf in ("fw-board.yml", "fw-pi-install.yml"):
-            r = runs.get(wf) or {}
-            if r.get("conclusion") != "success":
-                why.append(f"{wf} {r.get('conclusion') or 'did not run'} at the commit {r.get('url', '')}".rstrip())
-        pi_os = [n for n in (runs.get("fw-pi-install.yml") or {}).get("jobs", {}) if re.search(r"pi os", n, re.I)]
-        if not pi_os:
-            why.append("fw-pi-install runs on Debian 13, not the Pi OS image (T-0213)")
+        r = runs.get("fw-board.yml") or {}
+        if r.get("conclusion") != "success":
+            why.append(f"fw-board.yml {r.get('conclusion') or 'did not run'} at the commit {r.get('url', '')}".rstrip())
+        for wf in ("fw-pi-install.yml", "service-install.yml"):
+            why += install_run(runs, wf)
     out.append(("OP-10", NOT, "; ".join(why + hand)) if why else
-               ("OP-10", HAND if hand else MET, "; ".join(hand) or "both installs and the pin check green at the commit"))
+               ("OP-10", HAND if hand else MET, "; ".join(hand) or
+                "the pin check and both installs on the Pi OS image green at the commit; the service lacks nothing to run the machine"))
 
     # OP-11: three guides, none a skeleton, every part ID registered; then the narrower cold read (qa RECORD decision 3).
     guides = ["ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md"]
@@ -461,6 +525,47 @@ def self_test():
         assert op["OP-8"][0] == NOT and "map to no row" in op["OP-8"][1] and "machine rows map to no" in op["OP-8"][1], op["OP-8"]
         op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], asm={"instances": [], "parts": {}}, bom_check=0))
         assert op["OP-8"][0] == NOT and "cannot be read" in op["OP-8"][1], op["OP-8"]
+        # T-0387 OP-10: first the real file is in the form the check reads (a rename there must be made here too)
+        assert missing_on_a_pi((real / HARDWARE).read_text())[1] is None, missing_on_a_pi((real / HARDWARE).read_text())
+        hw = tmp / HARDWARE
+        hw.parent.mkdir(parents=True)
+        runs_ok = 'def build(kind):\n    if kind == "pi":\n        return _pi()\n'
+        refuses = 'def build(kind):\n    if kind == "pi":\n        raise NotBuilt("no")\n'
+        jobs = {"install on arm64 Debian 13": "success", "install on the Pi OS image": "success"}
+        ok = {"status": "completed", "conclusion": "success", "url": "u", "jobs": jobs}
+        green = {wf: ok for wf in ("fw-board.yml", "fw-pi-install.yml", "service-install.yml")}
+
+        def op10(runs=green, source="MISSING_ON_A_PI = ()\n" + runs_ok):
+            hw.write_text(source)
+            return next((st, w) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], runs=runs, bom_check=0)
+                        if k == "OP-10")
+        # nothing missing and every run green is met, or the cases below would prove nothing; without the runs, by hand
+        assert op10()[0] == MET, op10()
+        assert op10(source="import nowhere_to_be_found\nMISSING_ON_A_PI: tuple = ()\n" + runs_ok)[0] == MET, "it was imported"
+        assert op10(runs=None)[0] == HAND and "service-install" in op10(runs=None)[1], op10(runs=None)
+        for runs in (green, None):      # a part missing: not met with or without the runs, and named
+            st, w = op10(runs, 'MISSING_ON_A_PI = (\n    "the camera (x)",\n    "the inputs",\n)\n' + runs_ok)
+            assert st == NOT and "2 parts missing" in w and "the camera (x)" in w and "the inputs" in w, w
+        for source in ("", "MISSING = ()\n" + runs_ok, "def build(:\n", "MISSING_ON_A_PI = found()\n" + runs_ok,
+                       'MISSING_ON_A_PI = ""\n' + runs_ok, 'MISSING_ON_A_PI = ("",)\n' + runs_ok, "MISSING_ON_A_PI = None\n" + runs_ok,
+                       "MISSING_ON_A_PI = ()\nMISSING_ON_A_PI += (camera,)\n" + runs_ok,
+                       "if True:\n    MISSING_ON_A_PI = ()\n" + runs_ok, "MISSING_ON_A_PI = ()\n", "MISSING_ON_A_PI = ()\n" + refuses):
+            assert op10(source=source)[0] == NOT, source
+        for wf in ("fw-pi-install.yml", "service-install.yml"):
+            for what, r in (("did not run", None), ("failure", {**ok, "conclusion": "failure"}),
+                            ("in_progress", {**ok, "status": "in_progress", "conclusion": None}),
+                            ("no job on the Pi OS image", {**ok, "jobs": {"install on arm64 Debian 13": "success"}}),
+                            ("no job on the Pi OS image", {k: v for k, v in ok.items() if k != "jobs"}),
+                            ("not green", {**ok, "jobs": {**jobs, "install on the Pi OS image": "skipped"}})):
+                st, w = op10({**green, wf: r})
+                assert st == NOT and wf in w and what in w, (wf, what, w)
+        assert op10({**green, "fw-board.yml": None})[0] == NOT
+        hw.unlink()
+        op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], runs=green, bom_check=0))
+        assert op["OP-10"][0] == NOT and "cannot be read" in op["OP-10"][1], op["OP-10"]
+        script = tmp / "release" / "software" / "install.sh"
+        script.rename(script.with_name("install-old.sh"))
+        assert op10()[0] == NOT and "release/software/install.sh missing" in op10()[1], op10()
         tasks = {"T-9999": {"status": "done", "lane": "qa", "claimed_by": "R-20991231-2359-worker-T-9999"},
                  "T-9998": {"status": "review", "lane": "qa", "claimed_by": "R-20991231-2359-worker-T-9999"},
                  "T-9997": {"status": "todo", "lane": "qa", "claimed_by": ""}}
