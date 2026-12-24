@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0255: the leaf is 1.8 mm and k is taken at the lever's tip, 51.05 mm over the floor: B-006 steps 3.8 and 3.9 follow (**T-0278**, amended) → see `lanes/mech/findings/T-0255.md`
-- from T-0272: a B-001 row: the 200 mm camera cable reaches the Pi on the drawn route with both crease folds, and the slack left (proposed; with the fold row already proposed) → see `lanes/elec/findings/T-0272.md`
 - from T-0251 (review): B-005's `shelf_lower` gained one hook slot (153.7 cm³; the page is corrected); a coupon printed before 2026-12-13 lacks it; mech says whether that matters (T-0287) → see `lanes/cad/findings/T-0251.md`
 - from T-0260: TH-H5's give line is now ±0.6 holds, ±0.9 fails; `thresholds.md`:181 and B-002:686 quote the retired model (**T-0288**, amended) → see `lanes/fw/findings/T-0260.md`
 - from T-0248 and T-0257: B-002 should read the cart plate's thickness before drilling (**T-0288**, amended); `pytest lanes/docs` runs in no CI job (T-0292 says whether it should); B-001 part B loads the index from ICD-06 section 5's path → see `lanes/cad/findings/T-0248.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0391: a printed clamp with 0.7 mm ribs and the belt's weight have never been tried: a pull test of 3 kg an end, and the length and weight of the bought belt, are one bench row → see `lanes/mech/findings/T-0391.md`
 - from T-0392: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`, no result in hand): print both from one build after this merge, because the third hole moved in both. → see `lanes/cad/findings/T-0392.md`
 - from T-0396: OP-10 names one missing part now, the Pi's inputs (T-0395). → see `lanes/vision/findings/T-0396.md`
+- from T-0399: B-002 step 1 should also note the shape of the pump's underside, whether the valve's wires have a plus, and how long both harnesses are; → see `lanes/docs/findings/T-0399.md`
+- from T-0400: B-002 stage 1 could look at the `POWER` marks and try the meter check on the real board → see `lanes/elec/findings/T-0400.md`

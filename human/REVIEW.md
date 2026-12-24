@@ -306,6 +306,15 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1864** | White balance (T-0396) | Fixed at the strips' 4000 K | Automatic, as `rpicam-still` has it on the bench | Two lines, and a new camera calibration |
 | **C-1865** | The camera between two pictures (T-0396) | Kept running | Started for each picture: cooler, about half a second slower a card `[assumed]` | A few lines |
 | **C-1866** | A Pi whose camera or library is missing (T-0396) | The service starts, and the first picture says why | Refuse to start | A check in `hardware.build` |
+| **C-1867** | Pi or deck first (T-0399) | The bare deck is screwed in, and the Pi goes on in the base | Fit the Pi on the bench, where it is easier, and hope the screwdriver passes it | Swap two steps |
+| **C-1868** | Decks before the chain has steps (T-0399) | Decks go in now, with an `OPEN` where the chain belongs | Leave the whole chapter open until the chain is drawn | Move steps, or lift out six screws |
+| **C-1869** | The board tray's screws (T-0399) | Not driven; the tray lies loose with an `OPEN` | Let the builder cut two screws to 4.5 mm | One step |
+| **C-1870** | The regulator's wires (T-0399) | Left off; it lifts out again | Screw unlabelled wires on now | One step |
+| **C-1871** | Step limit (T-0399) | Tubes and `W06` to `W08` left for a later chapter | Renumber chapters 5 to 21 a fourth time today | A script, free until the first build |
+| **C-1872** | How the switches' soldered lugs are insulated (T-0400) | Two turns of polyimide tape on every used lug, the same at all eight | Heat-shrink where it fits, tape at the lift's and the trays' switches: tougher, but two methods and hot air on the switch | One step's text |
+| **C-1873** | Where the trays' wires are joined (T-0400) | In the lift tower, by lever connectors, before its top segment goes on: six connectors more, reachable later from above | One long pair joined at the Pi with the bin held beside the machine: no extra parts, but the bases must be opened to change a switch | Re-cut six wires |
+| **C-1874** | How much spare BL and BR carry (T-0400) | About 80 mm each | None, by soldering BR's side of the lead straight to the contact: a joint fewer, but no room for error | Re-cut two wires a column |
+| **C-1875** | Lever connectors to buy (T-0400) | Four packs of ten | Three: one spare at 29 used, too few if the pump's leads are short | One order row, about $4.63 |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
