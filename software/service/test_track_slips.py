@@ -3,6 +3,7 @@ The machine's own part is in `test_pickplace.py`."""
 import calibration
 import jobs
 import pickplace
+import station
 from test_jobs import ask, ended, job, ready, refused, start
 from test_serve import running  # noqa: F401  (a fixture)
 
@@ -129,3 +130,16 @@ def test_the_motor_that_stalls_after_every_calibration_ends_the_job_with_what_to
     got = ended(r, start(r, kind="intake"))
     assert (got["stopped_because"], got["message"], got["done"]) == ("wall_uncalibrated", jobs.STALLED_AGAIN, 1 + pickplace.CAL_TRIES)
     assert job(r, got["job_id"]) == got
+
+
+def test_calibrating_the_wall_again_leaves_the_cameras_calibration_in_use(running):
+    """Each full calibration measures the station's level afresh, a few hundredths of a millimetre off: not another height."""
+    r = ready(running)
+    r.do(lambda m: setattr(r.hw.motion.params, "touch_noise_mm", 0.05))
+    for _ in range(2):
+        assert ended(r, start(r, kind="calibrate", what="full"))["state"] == "finished"
+        dz = r.do(lambda m: m._station_level_dz())
+        assert 0 < abs(dz) < station.LEVEL_SAME_MM and r.status()["camera"]["calibrated"]
+    assert ended(r, start(r, kind="intake"))["done"] == 3
+    r.do(lambda m: m._level_sent(1, dz - 2 * station.LEVEL_SAME_MM))
+    assert r.status()["camera"]["changed"] == ["level_offset_mm"]

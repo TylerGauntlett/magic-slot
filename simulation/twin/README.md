@@ -159,7 +159,8 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
 ## Failures on demand and shutdown (T-0100; ICD-03 section 3)
 
 - `fail_next(command, error)` makes the next call of that command fail, queued per command and used once. `error` is
-  an `E_` name of section 3 (a) (refused, nothing moved), `T.HOME_NO_TRIGGER` or `T.HOME_STILL_TRIGGERED` for `home`
+  an `E_` name of section 3 (a) (refused, nothing moved), `T.HOME_NO_TRIGGER`, `T.HOME_NO_TRIGGER_X` (the track's switch) or
+  `T.HOME_STILL_TRIGGERED` for `home`
   (Klipper switches the motors off: not homed, a held card stays on the cup), `T.NO_TRIGGER`, `T.TRIGGERED_PRIOR` or
   `T.SAMPLES_EXCEED` for `touch` (as the natural fault, once the touch is past its own refusals), `T.OUT_OF_RANGE` or
   `T.MUST_HOME` for a travel command (nothing moved), or a shutdown message for any command.
@@ -168,6 +169,10 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
   `"shutdown"` and every command raises `T.FirmwareShutdown` (a `MotionError` with no code) until `firmware_restart()`,
   which charges `P.FIRMWARE_RESTART_S` `[assumed]`, keeps the saved offsets, drops a held card if there is one, and
   leaves the machine ready but not homed.
+- `stall_track(pole_pairs=1, turn_mm=0.8)` jams the next track move (T-0390; ICD-03 section 4): no command fails, the cart stands 1.25 mm a
+  pole pair short of where the firmware has it until `home()`, which adds 1 to `track_slips` as `machine.cfg` does, and the cart bridge stays turned,
+  `turn_mm` at the front row and a sixth of that at the rear, until the pockets are calibrated again. How a real motor stalls and how a real bridge
+  turns are not modelled: the two numbers are given to it.
 - Idle (`wait`) follows `machine.cfg`'s `[idle_timeout]`: lights off and motors off after 600 s whether or not the
   machine is homed, once until the next command, never with the pump on.
 

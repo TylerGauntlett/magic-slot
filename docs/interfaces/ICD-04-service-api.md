@@ -208,8 +208,9 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   tray; the person takes them from there and may feed them again to file them. They are not catalogued and no `results`
   list them; `done` counts pictures, `total` is 5. It ends `finished` with `camera.calibrated` true, or `failed` with
   `calibration_stopped` and `message`: the feed tray ran out, a picture shows no card or one far from the others, or a
-  setting changed meanwhile. A calibration that does not finish leaves the earlier one in use. Do it after `full`, which
-  may move the station's level and so end the camera's calibration (`why` `settings`).
+  setting changed meanwhile. A calibration that does not finish leaves the earlier one in use. Do it after the first `full`, which
+  moves the station's level and so ends the camera's calibration (`why` `settings`); a later `full` that finds the level within
+  0.15 mm of where it was leaves it in use (ICD-05 3.12, T-0390).
 - **`CameraCalibration`**, in `Status` (2a) and `CalibrationRecord`: `calibrated` is whether cards may be read at the
   photo station now; `taken_at` when the stored one was taken. When false, `why`: `not_taken`; `unreadable` (its file is
   missing or damaged); `picture_size` (the camera's pictures changed size: found by a picture, which ended in the fault

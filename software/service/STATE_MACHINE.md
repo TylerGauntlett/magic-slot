@@ -1147,3 +1147,6 @@ finds the new ones.
   `wall_uncalibrated`, and a person looks for what is in the way. `calibrate` `full` clears it. A bridge turned so far that a pocket is past ±3.0 mm
   (`SET_POCKET_OFFSET`'s limit) ends here too: it has to be squared by hand.
 - A calibration inside another job counts no pockets into that job's `done`; a cancel ends both.
+- **The camera's calibration stays in use.** Every calibration of the wall measures the station's level afresh, a few hundredths of a millimetre off, which
+  used to end it (section 13), so an intake would have stopped at `camera_uncalibrated` after each. A level within 0.15 mm of where it was is the same
+  (`station.LEVEL_SAME_MM`, ICD-05 3.12).

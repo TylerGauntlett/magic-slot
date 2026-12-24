@@ -20,7 +20,7 @@ recovery (`dst_h`), and a pile's height moved with its floor at a first calibrat
 3.8, 3.9, 3.11; what a retrieval keeps with its job (`service_job.detail`), and the deck of a delivered card, by T-0360, 2026-12-23: sections
 2, 3.5, 3.13; the reject tray's cards leaving the catalog when the service finds it empty, and `service_tray_look` by tray, by T-0382,
 2026-12-24: sections 1, 2, 3.5, 3.7, 3.8; whether the wall's calibration still stands after a stalled track motor (`service_track_cal`), by T-0390,
-2026-12-24: sections 1, 2, 3.11). Frozen at G2. Owner: `app`.
+2026-12-24: sections 1, 2, 3.11, 3.12). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -859,7 +859,8 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
 - **It may be used** only while all of these hold, checked before every cycle that passes the camera: the row exists; the
   file is there, matches `sha256` and loads; `stale` is NULL; and each key of `settings` (`px_per_mm`, `exposure_us`,
   `gain`, `lens_position`, `level_offset_mm`) equals what the service has now. `level_offset_mm` is `dz` of level 1, the
-  station's, in `service_level_cal` (3.11), 0 before any. A setting put back makes the calibration usable again.
+  station's, in `service_level_cal` (3.11), 0 before any; it counts as equal within 0.15 mm `[assumed: TH-H1, a touch's scatter]`,
+  because every calibration of the whole wall measures it afresh (T-0390). A setting put back makes the calibration usable again.
 - `stale` is set when a picture did not fit the calibration's `frame` (`recog.CaptureError`, "retake the calibration").
   Only a new calibration clears it.
 - **Without a usable one nothing is filed at the station**: intake, re-verify and resolve cycles are refused before
