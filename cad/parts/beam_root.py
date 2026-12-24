@@ -30,7 +30,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, extrude
+from build123d import Align, Box, Cone, Cylinder, GeomType, Plane, Polygon, Pos, Rot, extrude
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):
@@ -73,8 +73,19 @@ SADDLE_X = (-20.0, 20.0)   # the hook over the plate's top edge
 PLATE_Y = R.PLATE_Y    # (214.5, 217.5) the lift plate as bought (retriever_envelope.py, from section_check.py)
 SADDLE_Y1 = S.LC_SADDLE_Y1 # 217.0: the hook ends 0.5 short of the plate's back
 LIP = S.LC_LIP         # (-27, 28, 210, -37.5): x0, x1, front y, underside of the lip down the plate's face, up to PLATE_TOP
-FLAT_SCREWS = [(-6.0, 186.0), (-6.0, 203.0), (12.5, 190.0)]   # 3 x M3 through the flat into the columns (Amendment 3, C2)
-M3_CLEAR, M3_PILOT = 3.4, 2.5   # mm
+FLAT_SCREWS = [(-6.0, 186.0), (-6.0, 203.0), (12.5, 190.0)]   # 3 screws through the flat into the columns (Amendment 3, C2: there M3)
+M3_CLEAR = 3.4                  # mm
+# They are M2.5 x 10 countersunk (F-017, bought for the reach motor mount's flange), not M3 (T-0392): the air tube's right leg (x 10.5 to 14.5)
+# lies on the flat right over the one at x 12.5, so no head may stand above the flat, and no M3 countersunk screw is in the parts list
+FLAT_SCREW_D, FLAT_SCREW_L = 2.5, 10.0            # mm, 10 overall, head included [verified: release/bom/bom.csv F-017]
+FLAT_HEAD_D, FLAT_HEAD_H, FLAT_HEAD_CONE = 4.7, 1.5, 5.5   # mm the 90 degree head: across, high [verified: same, "head 4.7 x 1.5 mm"], and across at
+                                                  # its sharp edge [derived: 2.5 + 2 x 1.5]; ISO 7046 cuts that edge off at 4.7
+FLAT_SINK = 0.25                                  # mm the heads' tops under the flat's top, where the tube lies [assumed design value]
+FLAT_CSK_D = FLAT_HEAD_CONE + 2 * FLAT_SINK       # 6.0: the 90 degree countersink across, at the flat's top [derived]
+FLAT_HOLE = 3.0                                   # mm through the flat, the tip pin's own bit: 0.25 of play a side. A head that uses all of it climbs its
+                                                  # cone by as much and ends flush with the flat, never over it [assumed design value]
+FLAT_PILOT = 2.1                                  # mm in the columns: the M2.5 cuts its own thread (tap drill 2.05) [assumed design value]
+FLAT_PILOT_Z0 = 0.0                               # the pilots go down to the columns' undersides, b: no screw meets a hole's bottom
 # The reach motor mount's flange (P-029, parts/reach_motor_mount.py): 2 x M2.5 x 10 ISO 7046 along -x through it into this
 # side face, nuts in slots from the underside (section_check.py block T-0246: FL_SCREW_*, NUT_POCKET_X, M25_*)
 FL_Y, FL_Z, FL_L = S.FL_SCREW_Y, S.FL_SCREW_Z, S.FL_SCREW_L         # (199.5, 206.0), b - 25.5, 10 mm overall
@@ -118,7 +129,8 @@ def flat():
     f = box(-FLAT_W / 2, FLAT_W / 2, *FLAT_Y, UNDER_FLAT, UNDER_FLAT + FLAT_T)
     f -= Pos(*TIP, UNDER_FLAT - 0.01) * Cylinder(PIN_D / 2, FLAT_T + 0.02, align=_C)
     for x, y in FLAT_SCREWS:
-        f -= Pos(x, y, UNDER_FLAT - 0.01) * Cylinder(M3_CLEAR / 2, FLAT_T + 0.02, align=_C)
+        f -= Pos(x, y, UNDER_FLAT - 0.01) * Cylinder(FLAT_HOLE / 2, FLAT_T + 0.02, align=_C)
+        f -= Pos(x, y, UNDER_FLAT + FLAT_T - FLAT_CSK_D / 2) * Cone(0.0, FLAT_CSK_D / 2, FLAT_CSK_D / 2, align=_C)
     for y in rail_holes():
         f -= Pos(RAIL_X, y, UNDER_FLAT - 0.01) * Cylinder(1.6 / 2, FLAT_T + 0.02, align=_C)   # M2 tapping drill [assumed]
     return f
@@ -206,7 +218,7 @@ def root_block():
         blk += Pos(cx, cy, ROOT_TOP) * Cylinder(BOSS_R, IDL_Z0 - WASHER - ROOT_TOP, align=_C)
         blk -= Pos(cx, cy, IDL_Z0 - CORNER_PIN_L / 2) * Cylinder(PIN_D / 2, CORNER_PIN_L / 2 + 0.01, align=_C)
     for x, y in FLAT_SCREWS:
-        blk -= Pos(x, y, UNDER_FLAT - 8.0) * Cylinder(M3_PILOT / 2, 8.01, align=_C)
+        blk -= Pos(x, y, FLAT_PILOT_Z0 - 0.01) * Cylinder(FLAT_PILOT / 2, UNDER_FLAT - FLAT_PILOT_Z0 + 0.02, align=_C)
     for x, z in PLATE_BOLTS:
         blk -= Pos(x, (ROOT_Y_FRONT + PLATE_Y[0]) / 2, z) * (Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, PLATE_Y[0] - ROOT_Y_FRONT + 0.02))
         blk -= Pos(x, ROOT_Y_FRONT - 0.01, z) * (Rot(-90, 0, 0) * Cylinder(BOLT_CBORE[0] / 2, BOLT_CBORE[1] + 0.01, align=_C))
@@ -224,6 +236,32 @@ def root_block():
         blk -= Pos(ROOT_X[1] + 0.01, y, FL_Z) * (Rot(0, -90, 0) * Cylinder(S.M25_CLEAR / 2, ROOT_X[1] - FL_TIP_X + 1.0, align=_C))
         blk -= box(NUT_X[0], NUT_X[1], y - NUT_SLOT_W / 2, y + NUT_SLOT_W / 2, ROOT_Z0 - 0.01, NUT_SLOT_TOP)
     return blk
+
+
+def flat_screws(sink=FLAT_SINK):
+    """The three screws that hold the flat on the columns, as they sit (T-0392)."""
+    top, out = UNDER_FLAT + FLAT_T - sink, []
+    for x, y in FLAT_SCREWS:
+        s = Pos(x, y, top - FLAT_SCREW_L) * Cylinder(FLAT_SCREW_D / 2, FLAT_SCREW_L, align=_C)
+        cone = Pos(x, y, top - FLAT_HEAD_CONE / 2) * Cone(0.0, FLAT_HEAD_CONE / 2, FLAT_HEAD_CONE / 2, align=_C)
+        out.append(s + (cone & Pos(x, y, top - FLAT_HEAD_H) * Cylinder(FLAT_HEAD_D / 2, FLAT_HEAD_H, align=_C)))
+    return out
+
+
+def tube_legs():
+    """The air tube's two legs where they lie on the flat (section_check.py "beam tube loop"), over the flat's whole length."""
+    return [along_y(sx * S.BEND_R["y"], UNDER_FLAT + FLAT_T + S.TUBE_OD / 2, S.TUBE_OD, *FLAT_Y) for sx in (-1, 1)]
+
+
+def flat_screw_check(length=FLAT_SCREW_L, head_top=-FLAT_SINK):
+    """The screws that hold the flat: thread in the columns, a tip that stays in them, a head under the tube. `length` from the head's
+    top to the tip, `head_top` that top over the flat's. Returns (mm of thread in the plastic, mm of plastic past the tip, mm to the tube)."""
+    tip = UNDER_FLAT + FLAT_T + head_top - length
+    grip = UNDER_FLAT - tip
+    assert head_top <= -0.2 + 1e-9, f"a flat screw's head stands at {head_top:+.2f} mm from the flat's top: the air tube's leg lies there"
+    assert grip >= 2.5 * FLAT_SCREW_D, f"a flat screw {length:g} mm long has {grip:.2f} mm of thread in its column, under {2.5 * FLAT_SCREW_D:g}"
+    assert tip >= FLAT_PILOT_Z0 + 0.3, f"a flat screw {length:g} mm long ends at b + {tip:.2f}: it comes out under its column, where the head passes"
+    return round(grip, 2), round(tip - FLAT_PILOT_Z0, 2), round(-head_top, 2)
 
 
 def lip_head_way(x, z):
@@ -426,7 +464,9 @@ def check(eps=0.01):
             assert left < eps, f"{k} stands {left:.2f} mm3 outside its envelopes (cup at y {cup_y})"
         # 3. the drawn head clears every piece but the strand its clamp grips
         import pick_head as PH
-        for hk, hv in PH.in_place(0.0, cup_y, b0).items():
+        head = PH.in_place(0.0, cup_y, b0)
+        head.update({f"cage screw {i}": Pos(0, cup_y, b0 - PH.HEAD_DROP) * sc for i, sc in enumerate(PH.cage_screws())})   # T-0392
+        for hk, hv in head.items():
             for k, v in drawn.items():
                 if hk == "pick_head_mount" and k == "reach_belt":
                     continue
@@ -447,6 +487,15 @@ def check(eps=0.01):
     # its head sinks in the counterbore, under the rail's top face (which faces down, toward the carriage's channel)
     assert M2_HEAD_D < mgn7.CBORE_D and M2_HEAD_H <= mgn7.CBORE_H - 0.2, "the rail screws' heads stand out of their counterbores"
     out["m2_head_below_rail_face_mm"] = round(mgn7.CBORE_H - M2_HEAD_H, 2)
+    # 5b. the flat's own three screws (T-0392): length, thread, and heads sunk under the tube; each in its countersink, on its cone
+    out["flat_screw_thread_plastic_past_tip_and_gap_to_tube_mm"] = flat_screw_check()
+    fl = flat()
+    for (x, y), sc in zip(FLAT_SCREWS, flat_screws()):
+        assert B._common(sc, fl) < eps, f"the flat screw at ({x:g}, {y:g}) does not fit its hole and countersink"
+        assert B._common(Pos(0, 0, -0.05) * sc, fl) > eps, f"the flat screw at ({x:g}, {y:g}) has no seat"
+        assert all(B._common(sc, leg) < eps for leg in tube_legs()), f"the flat screw at ({x:g}, {y:g}) stands in the air tube"
+        assert (FLAT_HOLE - FLAT_SCREW_D) / 2 <= FLAT_SINK + 1e-9, "a screw set against its hole's side could lift its head into the tube"
+        assert abs(x) + FLAT_CSK_D / 2 <= FLAT_W / 2, f"the countersink at ({x:g}, {y:g}) breaks the flat's edge"
     # 6. pins: the tip's ends inside the idler and the flat; the corner's 8 mm in its boss
     assert TIP_PIN_L <= UNDER_FLAT + FLAT_T - IDL_Z0 and TIP_PIN_L >= UNDER_FLAT + 0.5 - IDL_Z0, "the tip pin does not sit in the flat"
     # 7. the plate: under the band by at least Amendment 3's 2 mm, and the inner corner idler's boss on the body in front of it

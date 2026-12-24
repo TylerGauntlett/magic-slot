@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0276 (review): B-006 line 115's tag can be `[verified]`, the page does not say how to reach the deck's underside to paint it, and one line of finding T-0273 reads wrongly (**T-0278**, amended) → see `sync/runs/R-20261213-0755-synth.md`
-- from T-0277 (review): #328 does not cover the 14 mm amendment and adds three sentences ICD-02 makes false; from T-0249: B-002:551 and `thresholds.md`:350 still say an 18 mm/s home ceiling (12); from T-0255: step 41's floor is measured OP ≥ 6.0; from T-0246: read the bought cart plate before drilling (**T-0288**) → see `sync/runs/R-20261213-0914-synth.md`, `lanes/fw/findings/T-0249.md`, `lanes/mech/findings/T-0255.md`, `lanes/mech/findings/T-0246.md`
 - from T-0255: the leaf is 1.8 mm and k is taken at the lever's tip, 51.05 mm over the floor: B-006 steps 3.8 and 3.9 follow (**T-0278**, amended) → see `lanes/mech/findings/T-0255.md`
 - from T-0272: a B-001 row: the 200 mm camera cable reaches the Pi on the drawn route with both crease folds, and the slack left (proposed; with the fold row already proposed) → see `lanes/elec/findings/T-0272.md`
 - from T-0251 (review): B-005's `shelf_lower` gained one hook slot (153.7 cm³; the page is corrected); a coupon printed before 2026-12-13 lacks it; mech says whether that matters (T-0287) → see `lanes/cad/findings/T-0251.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0389: B-002 step 11's touch noise decides how often fault 2 happens; → see `lanes/sim/findings/T-0389.md`
 - from T-0386: `release_checks.py` check 6 reads the drawn scratch pockets from ICD-01's data file, not from `params.py`. → see `lanes/app/findings/T-0386.md`
 - from T-0391: a printed clamp with 0.7 mm ribs and the belt's weight have never been tried: a pull test of 3 kg an end, and the length and weight of the bought belt, are one bench row → see `lanes/mech/findings/T-0391.md`
+- from T-0392: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`, no result in hand): print both from one build after this merge, because the third hole moved in both. → see `lanes/cad/findings/T-0392.md`
+- from T-0396: OP-10 names one missing part now, the Pi's inputs (T-0395). → see `lanes/vision/findings/T-0396.md`
