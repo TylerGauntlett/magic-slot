@@ -35,7 +35,7 @@ def pytest_terminal_summary(terminalreporter):
     if not TIMES:
         return
     from report import table  # noqa: PLC0415
-    terminalreporter.write_sep("-", "simulated retrieval times beside T-0019 / T-0062 (computed from [assumed])")
+    terminalreporter.write_sep("-", "simulated retrieval times beside the estimate and T-0062 (computed from [assumed])")
     terminalreporter.write_line(table(TIMES))
 
 
