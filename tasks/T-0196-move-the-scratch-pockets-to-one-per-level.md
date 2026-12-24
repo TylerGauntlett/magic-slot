@@ -39,3 +39,8 @@ Created by R-20261206-1016-synth (2026-12-06).
 ## Amendment (R-20261209-2207-synth, 2026-12-09)
 
 - **From T-0177 (#250):** ICD-01's scratch row reads "8, 9 in use … until T-0196" beside the decided 2 and 8; drop that wording when `ENCLOSED_ROLES` moves → `lanes/sim/findings/T-0177.md`.
+
+## Amendment (R-20261224-0747-reviewer, 2026-12-24)
+
+- **From T-0386 (#504):** `ENCLOSED_ROLES` is read from `docs/interfaces/ICD-01-wall.json`. Move the scratch pockets there (`roles.scratch`) and in ICD-01 section 3's row together, and
+  correct `COLUMN_0` in `software/service/test_drawn_wall.py`, which holds today's.

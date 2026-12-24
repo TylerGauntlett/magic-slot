@@ -115,7 +115,7 @@ class Running:
 # ---- the commands and the reads --------------------------------------------------------------------------------
 
 def test_every_command_does_on_the_board_what_icd03_says(rig, link):
-    x, y, _ = TOP.xyz
+    x, y = TOP.xy
     assert link.homed and rig.mm == (0.0, 0.0, -1.0) and link.wall_columns == 0 and link.state == motion.READY
     link.goto_pocket(TOP.pocket_id)
     assert rig.mm == pytest.approx((x, y, -1.0), abs=0.03)
@@ -258,7 +258,7 @@ def test_an_emergency_stop_from_another_thread_cuts_a_move_short_and_fails_its_c
     link.grip()
     assert until(lambda: rig.board.out[PUMP], 2)
     move = Running(link.park)
-    assert until(lambda: rig.moving(0.05) > 50 and rig.mm[0] < FAR.xyz[0] - 60, 5), "not moving"
+    assert until(lambda: rig.moving(0.05) > 50 and rig.mm[0] < FAR.xy[0] - 60, 5), "not moving"
     t0 = time.monotonic()
     link.emergency_stop()
     answered = time.monotonic()
@@ -267,8 +267,8 @@ def test_an_emergency_stop_from_another_thread_cuts_a_move_short_and_fails_its_c
     x = rig.mm[0]
     move.join(5)
     note(f"stop answered in {(answered - t0) * 1000:.0f} ms, no step after {(still - t0) * 1000:.0f} ms, the command failed after "
-         f"{(move.ended - t0) * 1000:.0f} ms; stopped at X {x} on the way from {FAR.xyz[0]} to 0")
-    assert 5 < x < FAR.xyz[0] - 60
+         f"{(move.ended - t0) * 1000:.0f} ms; stopped at X {x} on the way from {FAR.xy[0]} to 0")
+    assert 5 < x < FAR.xy[0] - 60
     assert isinstance(move.err, MotionError) and not isinstance(move.err, motion.LinkError)
     assert "Shutdown due to webhooks request" in motion.text(move.err)
     assert until(lambda: not rig.board.out[PUMP], 2) and link.state == "shutdown" and not rig.moving(1.0)
