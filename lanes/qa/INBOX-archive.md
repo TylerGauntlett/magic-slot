@@ -151,3 +151,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0234 (review): merged partly met. B-002 and `thresholds.md` say four parts have no register row that have one (F-010, S-042, S-077, S-075, S-079), step 44 does not say how the machine's own reeds and S-051 pairs are reused, the 1,000 presses sit in stage 2 → **T-0277** → see `lanes/qa/findings/T-0234.md`
 - from T-0234: a first-build step that lifts each real cover 10 mm and reads `cover` (proposed; F4, not a B-002 step) → see `lanes/qa/findings/T-0234.md`
 - from T-0269 (review): B-001 wants a row: the flat cable takes the drop, the 45° fold and the turn through the slot without creasing, and the tape holds (proposed; with T-0239) → see `lanes/cad/findings/T-0269.md`
+- from T-0236: S-081 (grey filament) is one more row with a substitute; 'Not priced yet' stays at 3 → see `lanes/bom/findings/T-0236.md`

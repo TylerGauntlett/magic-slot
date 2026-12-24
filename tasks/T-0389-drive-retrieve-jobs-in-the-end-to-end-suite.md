@@ -3,13 +3,13 @@ id: T-0389
 title: Bring lists of cards out through the service's planner in the end-to-end suite
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0360]
 needs: none
 outputs: [simulation/e2e/, lanes/sim/findings/T-0389.md]
-claimed_by:
+claimed_by: R-20261224-0318-worker-T-0389
 ---
 
 ## Goal

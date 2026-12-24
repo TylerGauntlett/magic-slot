@@ -13,8 +13,8 @@ It runs `pytest simulation/e2e` in-process with a plugin that watches, per test,
   timeout is not a command and is not counted (T-0195). CI runs the suite only through this script, so its streams
   are the ones replayed;
 * every status and sensor read through the service's `motion.Link` (ICD-03 section 2, ICD-02);
-* the service's public calls (`Machine.intake`, `retrieve`, `jam_cleared`, …): the functions ICD-04's endpoints
-  would call; and its state-machine transitions, `FAULT` causes and recoveries;
+* the service's public calls (`Machine.intake`, `jam_cleared`, …), the jobs its runner starts (`jobs.Jobs.start`, T-0389)
+  and the estimate: the functions ICD-04's endpoints call; and its state-machine transitions, `FAULT` causes and recoveries;
 * at the end of each test, from each service's catalog: the ICD-05 move kinds and reasons, the suspect and verified
   causes, and whether the `missing`, `review_queue` and `checkout` views held rows; the identification outcomes
   (ICD-06); the wall's width and numbering, the pocket roles visited (ICD-01); the twin's own events.
@@ -128,6 +128,21 @@ class Collector:
                 col.hit(f"api:{__name}")
                 return __real(self_, *args, **kwargs)
             setattr(pickplace.Machine, name, functools.wraps(real)(api))
+
+        real_start = harness.jobs.Jobs.start
+
+        def start(self_, request, *args, **kwargs):
+            job_id = real_start(self_, request, *args, **kwargs)
+            col.hit(f"job:{request['kind']}")           # accepted: a refusal raises (T-0389)
+            return job_id
+        harness.jobs.Jobs.start = functools.wraps(real_start)(start)
+
+        real_estimate = harness.retrieval.estimate
+
+        def estimate(*args, **kwargs):
+            col.hit("api:estimate")
+            return real_estimate(*args, **kwargs)
+        harness.retrieval.estimate = functools.wraps(real_estimate)(estimate)
 
         real_init = harness.World.__init__
 
@@ -291,11 +306,13 @@ def icd_rows() -> dict[str, tuple[str, list]]:
     rows["ICD-04 service API"] = ("Not driven through HTTP here, by design (finding T-0154): each row is the service function an endpoint calls. The HTTP "
                                   "server is `software/service/serve.py` (T-0341); its own tests ask it through a socket, on the twin, and "
                                   "hold every answer to `software/app/openapi.yaml`: `test_serve.py` (the status, Stop now, the guide, the "
-                                  "list of routes), `test_jobs.py` (jobs and their refusals), `test_attention.py` (questions and answers, a "
+                                  "list of routes), `test_jobs.py` and `test_retrieve_job.py` (jobs, the estimate and their refusals), `test_events.py`, `test_attention.py` (questions and answers, a "
                                   "pocket marked suspect), `test_reverify_job.py` and `test_catalog_read.py` (the catalog's reads), all in "
                                   "`software/service/`. `software/app/test_icd04_openapi.py` (T-0219) holds ICD-04 to the same file.", [
         ("`POST /jobs` intake → `Machine.intake`", any_of("api:intake"), ""),
-        ("`POST /jobs` retrieve → `Machine.retrieve`", any_of("api:retrieve"), ""),
+        ("`POST /jobs` retrieve → `jobs._retrieve`, planned by `retrieval.next_move`", any_of("job:retrieve"), ""),
+        ("`POST /jobs/estimate` → `retrieval.estimate`", any_of("api:estimate"), ""),
+        ("No endpoint: `Machine.retrieve`, the reference for one card (`STATE_MACHINE.md` section 8)", any_of("api:retrieve"), ""),
         ("`reverify` job → `Machine.reverify`", any_of("api:reverify"), ""),
         ("`POST /attention` jam → `Machine.jam_cleared`", any_of("api:jam_cleared"), ""),
         ("`POST /attention` loose card → `Machine.loose_resolved`", any_of("api:loose_resolved"), ""),
@@ -305,7 +322,8 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`POST /stop` (Stop now, ADR-0025) → `Machine.stop`", any_of("api:stop"), unit_tests("emergency_stop")),
         ("`GET /status`, `/jobs`, `/attention`, `/cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/review`, `/pockets`, `/calibration`, `/guide`", lambda f: set(),
          "served and tested over HTTP: `software/service/test_serve.py`, `test_jobs.py`, `test_attention.py`, `test_catalog_read.py`"),
-        ("`/events`, `/jobs/estimate`, `/cards/{card_id}/identity` and `write_off`, `/photos`, `/settings`, the two exports", lambda f: set(),
+        ("`GET /events`", lambda f: set(), "served and tested over HTTP: `software/service/test_events.py` (T-0376)"),
+        ("`/cards/{card_id}/identity` and `write_off`, `/photos`, `/settings`, the two exports", lambda f: set(),
          "no service serves them yet; only the document is held to `openapi.yaml` (`software/app/test_icd04_openapi.py`)"),
     ])
     app_writes = {"remove": "the service writes one for a card it never read, once the reject tray was emptied (T-0382); unit tests only: `software/service/test_pickplace.py`"}

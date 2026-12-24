@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261224-0734-synthesizer, 2026-12-24).** Merged: T-0371, T-0401. **No headline changed.** ADR-0012 section 7 has P-027 to P-033; no conflict row is open in `docs/interfaces/README.md` (rows 3 and 9 keep a remainder). From 12 waiting review notes the synthesizer runs before any more reviews (`synth_first_at_reviews`), and `bookkeep.py roll` counts every form of pointer row. G2 not ticked (C-1847). Ready: T-0200, T-0220 (amended: ADR-0008's stale lines on `MoonrakerMotion` and the tray wire), T-0250. Calls C-1796 to C-1798, C-1845 to C-1849.
+
 > **Status note (R-20261223-1241-synthesizer, 2026-12-23).** Merged: T-0173. ADR-0002, ADR-0003 and ADR-0018 say at the top what ADR-0027 superseded; `meta/PROTOCOL.md` lists the checks that must be green. No headline changed. Ready: T-0200, T-0220, T-0250, T-0371 (new: P-027 to P-033 in ADR-0012, the freeze plan's settled rows).
 
 > **Status note (R-20261210-2205-synth, 2026-12-10).** Merged: T-0199. Every workflow's `paths` filter was audited against the files its steps read (25 workflows; ten filters widened) and `lanes/sys/check_trigger_paths.py` now fails the `board` check on a pull request whose tests read a file outside their workflow's filter. Review got six kinds of read past it (T-0250, with an audit of which checks are required). No headline changed. Calls C-941 to C-946.
