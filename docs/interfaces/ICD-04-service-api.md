@@ -225,7 +225,8 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   `not_retrievable` (in a suspect pocket; `check_seconds` is what a check would add, 31 s for each card in the pocket
   `[derived from assumed]`; without it, the card lies on the reject tray and is taken from there by hand) or `not_connected` (in an
   `absent` or `uncalibrated` column, ICD-05 3.10: put the column back, or let its check finish). `already_on_tray`:
-  wanted cards already on the retrieved tray, which the job will not move (review of T-0174); they count towards the list. Of the copies that
+  wanted cards already on the retrieved tray, which the job brings out no second time (review of T-0174); they count towards the list. A card there that no list wanted, left by a job
+  that ended before it could take a double back, goes back to storage first: `moves` and `seconds` count that, `cards` does not (T-0402). Of the copies that
   cannot come out, only as many are listed as the list is short of, the soonest mended first (the order above from `not_retrievable`,
   then `not_connected`, `checked_out`, `missing`); what no copy exists for is `not_owned`.
 - **Which copies a retrieval takes** (T-0360): the easiest to reach, two wanted cards in one pocket sharing a dig. A `scryfall_id` is served

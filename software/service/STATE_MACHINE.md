@@ -593,8 +593,8 @@ before the job.
 **The real one is `retrieval.py`** (T-0360), used by the job `retrieve` (`jobs._retrieve`) and by its estimate; `Machine.retrieve` stays the
 reference for one card. `next_move` looks at a picture of the catalog and gives one `transfer`, the first of these that applies:
 
-1. A card this job put on the retrieved tray that the list does not want (a double) goes to storage; if a wanted card lies on it, that one
-   steps aside to scratch first.
+1. A card a job put on the retrieved tray that nobody asked for (a double) goes to storage; if other cards lie on it, those
+   step aside to scratch first, and come back.
 2. A wanted card on top of its pocket is delivered.
 3. A card in scratch goes to a storage pocket that holds no wanted card, if there is one. So a dig is finished before the next begins,
    and what a cut job left in scratch is put away first.
@@ -604,7 +604,16 @@ reference for one card. `next_move` looks at a picture of the catalog and gives 
 
 The copies are chosen once (finding T-0062's rule) and kept while each can still be had; a copy in a pocket that comes into doubt, or
 that is lost, is replaced by the next easiest. A pocket is never dug twice for one card, and a card never goes back to the pocket it just left, except
-from scratch. Three moves in a row refused with nobody asked end the job (`STALLS`): a pump that has failed would otherwise put every pocket in doubt.
+from scratch.
+
+**An extra card outlives its job** when that job ends before step 1 has taken it back: a power cut, a restart, a retrieved tray in doubt, a cancel
+while a person was needed. The next `retrieve` takes it back before it brings anything (T-0402), and its estimate counts those moves. An extra card
+(`retrieval._unasked`) is one that a retrieval put on the tray, and that neither that retrieval's list nor a later one wanted. Each job writes the cards
+it went for into `service_job.detail` (`chosen`) before every move; a card that came with its very last move is held against its list again. So a card an
+earlier list wanted stays, also when its name is corrected afterwards, and so does an extra card that the new list wants: it is `already_on_tray`. Where
+the cards above it do not fit in scratch, or storage has no room, it stays and the job's `message` says so. While the tray is in doubt nothing is taken from it.
+
+Three moves in a row refused with nobody asked end the job (`STALLS`): a pump that has failed would otherwise put every pocket in doubt.
 After a cancel only steps 1 to 3 are made, and of step 2 only for a card that stepped aside (`jobs.TIDY`). Tests: `test_retrieve_job.py`.
 
 **Recovery does not mark the feed tray.** The feed pile has no catalog, so a height mark on it could never be
