@@ -3,7 +3,7 @@ id: T-0376
 title: Send the app what changes over `GET /events`, so that no page has to ask again and again
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0359]
