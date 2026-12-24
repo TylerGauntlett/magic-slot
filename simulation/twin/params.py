@@ -1,44 +1,49 @@
 """Every number the twin uses, with its evidence tag (CLAUDE.md: "evidence tags on every number that matters").
 
 Nothing here is measured. A value tagged [assumed] is a placeholder until the bench request named beside it
-reports; change it here and nowhere else. Sources are files in this repository.
+reports; change it here and nowhere else. Sources are files in this repository. The pocket table (what ICD-01 sections 2
+and 3 give a machine) is not typed here: it is read from ICD-01's own data file, as the service reads it (T-0386).
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
+
+_table = json.loads((Path(__file__).resolve().parents[2] / "docs" / "interfaces" / "ICD-01-wall.json").read_text())
 
 # --- card -----------------------------------------------------------------------------------------
 CARD_THICKNESS_MM = 0.305      # [verified: https://mtg.wiki/page/Card, 2026-12-01] via docs/ARCHITECTURE.md
 
 # --- wall geometry (MVP: 3 blocks wide x 2 high, 3 x 2 pockets per block) --------------------------
-BLOCKS_WIDE = 3                # [assumed] docs/ARCHITECTURE.md "the default 3 x 2 wall"
-BLOCKS_HIGH = 2                # [assumed] same
-POCKET_COLS_PER_BLOCK = 3      # [assumed] docs/ARCHITECTURE.md "3 x 2 pockets"
-POCKET_ROWS_PER_BLOCK = 2      # [assumed] same
-PITCH_X_MM = 72.0              # [assumed] ADR-0003: 216 / 3
-PITCH_Y_MM = 97.0              # [assumed] ADR-0003: 194 / 2
-PITCH_Z_MM = 100.0             # [assumed] ADR-0016: level pitch (was 90, ADR-0003). 40.8 wall + 59.2 headroom, see ENCLOSURE_* below
-FRONT_ROW_Y_BIN_MM = 48.5      # [derived] ICD-01 section 2, bin frame: front-row pocket centre from the bins' front face (97 / 2)
-REAR_ROW_Y_BIN_MM = 145.5      # [derived] ICD-01 section 2, bin frame: rear-row centre (row 0, next to the corridor): 48.5 + 97
+BLOCKS_WIDE = _table["columns"]["mvp"]  # [assumed] docs/ARCHITECTURE.md "the default 3 x 2 wall"
+BLOCKS_HIGH = _table["levels"]  # [assumed] same
+POCKET_COLS_PER_BLOCK = _table["pockets_per_bin"]["across"]  # [assumed] docs/ARCHITECTURE.md "3 x 2 pockets"
+POCKET_ROWS_PER_BLOCK = _table["pockets_per_bin"]["deep"]  # [assumed] same
+PITCH_X_MM = _table["pitch"]["x"]  # [assumed] ADR-0003: 216 / 3
+PITCH_Y_MM = _table["pitch"]["y"]  # [assumed] ADR-0003: 194 / 2
+PITCH_Z_MM = _table["pitch"]["z"]  # [assumed] ADR-0016: level pitch (was 90, ADR-0003). 40.8 wall + 59.2 headroom, see ENCLOSURE_* below
+REAR_ROW_Y_BIN_MM = _table["first_pocket"]["bin_frame"]["y"]  # [derived] ICD-01 section 2, bin frame: rear-row centre (row 0, next to the corridor): 48.5 + 97
+FRONT_ROW_Y_BIN_MM = REAR_ROW_Y_BIN_MM - PITCH_Y_MM     # [derived] ICD-01 section 2, bin frame: front-row pocket centre from the bins' front face (97 / 2)
 FRONT_POCKET_Y_MM = FRONT_ROW_Y_BIN_MM   # deprecated name, kept for cad/ and lanes/mech (both mean the front row). The twin no
                                          # longer applies it to row 0, which is the REAR row (docs/interfaces/README.md, conflict 3)
-POCKET_FLOOR_MM = 3.0          # [assumed] ADR-0003 via ICD-01 section 2: pocket floor above the bin's underside
-POCKET_WALL_TOP_MM = 40.8      # [measured: finding T-0057, on the built solid] wall top above a bin's underside
+POCKET_FLOOR_MM = _table["pocket"]["floor"]  # [assumed] ADR-0003 via ICD-01 section 2: pocket floor above the bin's underside
+POCKET_WALL_TOP_MM = _table["pocket"]["wall_top"]  # [measured: finding T-0057, on the built solid] wall top above a bin's underside
 POCKET_MOUTH_MM = round(POCKET_WALL_TOP_MM - POCKET_FLOOR_MM, 1)   # 37.8 [derived] finding T-0057: wall top above an empty storage-pocket
                                                          # floor; where the switch trips on a card lodged in the mouth (was 56.5, ADR-0003)
-TRAY_FLOOR_RISE_MM = 1.8       # [assumed] finding T-0065 (the drawn tray): a tray's pile sits this much above a storage pocket's
+TRAY_FLOOR_RISE_MM = _table["pocket"]["tray_floor_rise"]  # [assumed] finding T-0065 (the drawn tray): a tray's pile sits this much above a storage pocket's
                                # floor. ICD-01 section 2 says 6.0 (3 + 4 runner + 2 tray = 9.0 above the underside): open, see finding T-0063
-POCKET_CAPACITY = 100          # [assumed] ICD-05 section 3.2 planning value
+POCKET_CAPACITY = _table["pocket"]["capacity"]  # [assumed] ICD-05 section 3.2 planning value
 # The lead-in at every pocket's mouth (finding T-0057; ICD-03 section 6 b). Used by as_built.py and CAL_TOUCH (T-0131)
 POCKET_HALF_INSIDE_MM = {"x": 32.45, "y": 45.15}   # [derived] finding T-0057: the pocket's inside below the lead-in, 64.9 x 90.3, halved
-LEAD_IN_WIDTH_MM = 2.5         # [assumed] finding T-0057, ICD-03 section 6 b: the slope's width on each wall (also Params.lead_in_mm)
-LEAD_IN_ANGLE_DEG = 30.0       # [assumed] same: from the vertical, so the slope is 2.5 / tan 30 = 4.33 mm tall
+LEAD_IN_WIDTH_MM = _table["pocket"]["lead_in_width"]  # [assumed] finding T-0057, ICD-03 section 6 b: the slope's width on each wall (also Params.lead_in_mm)
+LEAD_IN_ANGLE_DEG = _table["pocket"]["lead_in_angle_deg"]  # [assumed] same: from the vertical, so the slope is 2.5 / tan 30 = 4.33 mm tall
 CUP_LIP_RADIUS_MM = 5.2        # [verified: cad/parts/pick_head.py CUP_LIP_D 10.4, finding T-0022's Schmalz datasheet] the drawn cup's lip;
                                # as_built.ASSUMED sweeps calibration_sim's 5.5 to 6.5 and test_calibration.py 4.0 to 6.5 (T-0131)
 
 # --- motion frame (ICD-01 section 1): X track from the well centre, Y reach from the corridor end, Z lift ----------
-WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (half a pitch) + 37 (well centre left of the first bin)
-REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the head homes 10 mm behind the rear-row centre
+WELL_TO_FIRST_COLUMN_MM = _table["first_pocket"]["motion_frame"]["x"]  # [derived] ICD-01: X_motion of column 0 = 36 (half a pitch) + 37 (well centre left of the first bin)
+REACH_HOME_TO_REAR_ROW_MM = _table["first_pocket"]["motion_frame"]["y"]  # [derived] ICD-01: Y_motion of row 0; the head homes 10 mm behind the rear-row centre
 
 # --- enclosed bin modules (ADR-0015, Tyler 2026-12-04) ---------------------------------------------
 # Each block is a closed "tissue box" bin; track and retriever run inside a service corridor at the back of the
@@ -46,12 +51,12 @@ REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the he
 ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 inside, 247 outside as drawn with the 3 mm front face (cad, T-0067) <= 250 (A1)
 ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply; ADR-0016 puts the track (X rail, cart) in it
-ENCLOSED_ROLES = {10: "input", 11: "output", 12: "reject", 8: "scratch", 9: "scratch"}  # [assumed] top level, under the lid. How many of
+ENCLOSED_ROLES = {i: role for role, ids in _table["roles"].items() for i in ids}        # [assumed] top level, under the lid. How many of
                                # each: ICD-05 section 3.2 (one input, one output, one reject, two scratch). Ids by column
                                # (ICD-01 section 2, T-0177): all in column 0, so the same at 2, 3 and 4 columns. ICD-01 section 3 now puts the
                                # scratch pockets at 2 and 8, one per level: that move is T-0196, not made here
-STATION_POCKETS = (7, 1)       # [assumed] ADR-0013 in this layout: open floor behind the feed (7), camera bay below (1)
-TRAY_POCKETS = (10, 11, 12)    # [assumed] ADR-0015 addendum 2: feed, retrieved and reject piles sit on pull-out front trays
+STATION_POCKETS = (_table["station"]["photo"], _table["station"]["camera_bay"])  # [assumed] ADR-0013 in this layout: open floor behind the feed (7), camera bay below (1)
+TRAY_POCKETS = tuple(_table["trays"])  # [assumed] ADR-0015 addendum 2: feed, retrieved and reject piles sit on pull-out front trays
 
 # --- retriever inside the enclosure (ADR-0016, T-0064). Checked by lanes/mech/section_check.py ----------------------
 # The reach axis is a fixed beam from the lift carriage to the front row; the head runs along it. Nothing retracts
@@ -152,8 +157,8 @@ ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKE
 # two levels high, 3 pocket columns x 2 rows x 2 levels = 12 grid positions. `Pocket.col` stays the pocket column (72 mm).
 COLUMN_WIDTH_MM = POCKET_COLS_PER_BLOCK * PITCH_X_MM   # 216 [derived] ADR-0027 section 7: each add-on is + 216 mm of wall and of travel
 POSITIONS_PER_COLUMN = POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK * BLOCKS_HIGH   # 12 [derived] ADR-0027 section 6
-COLUMNS_MIN = 2                # [assumed] ADR-0027, Tyler (O-5): the 2 x 2 starter is the smallest wall
-COLUMNS_MAX = 4                # [derived from assumed] ADR-0027 section 4: one starter's cable loop serves at most four columns
+COLUMNS_MIN = _table["columns"]["starter"]  # [assumed] ADR-0027, Tyler (O-5): the 2 x 2 starter is the smallest wall
+COLUMNS_MAX = _table["columns"]["most"]  # [derived from assumed] ADR-0027 section 4: one starter's cable loop serves at most four columns
 STRIKER_GAP_MM = 5.0           # [assumed] ADR-0027 section 6: with the mast at the last column's centre the cart's lever is 5 mm short of the striker
 WALL_REMAINDER_FAULT_MM = 10.0 # [derived] ADR-0027 section 6: a measured travel more than this from a whole number of columns is a fault
 WALL_SEARCH_MARGIN_MM = 20.0   # [derived] ADR-0027 section 6: no trip within four columns' travel plus this is a fault (cap missing, switch dead)

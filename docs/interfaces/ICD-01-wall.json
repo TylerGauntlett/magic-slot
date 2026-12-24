@@ -1,0 +1,16 @@
+{
+  "about": "The pocket table: what ICD-01 sections 2 and 3 give a machine (T-0386). Read by simulation/twin/params.py and software/service/hardware.py. Each number's evidence tag is in ICD-01's row for it; change both in one pull request (software/service/test_drawn_wall.py holds them equal). Lengths in mm.",
+  "columns": {"starter": 2, "mvp": 3, "most": 4},
+  "levels": 2,
+  "pockets_per_bin": {"across": 3, "deep": 2},
+  "pitch": {"x": 72.0, "y": 97.0, "z": 100.0},
+  "first_pocket": {
+    "about": "Centre of pocket column 0 (its bin X is half a pitch) and of row 0, the rear row. Motion Y grows with the row, bin Y falls.",
+    "bin_frame": {"y": 145.5},
+    "motion_frame": {"x": 73.0, "y": 10.0}
+  },
+  "pocket": {"floor": 3.0, "wall_top": 40.8, "tray_floor_rise": 1.8, "lead_in_width": 2.5, "lead_in_angle_deg": 30.0, "capacity": 100},
+  "roles": {"input": [10], "output": [11], "reject": [12], "scratch": [8, 9]},
+  "trays": [10, 11, 12],
+  "station": {"photo": 7, "camera_bay": 1}
+}

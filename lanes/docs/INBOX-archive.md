@@ -107,3 +107,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0258: SETUP 6.2 says "newest release" (**T-0267**, amended) → see `lanes/vision/findings/T-0258.md`
 - from T-0256: the firmware README no longer says "either way"; T-0207's note on a re-run is closed → see `lanes/fw/findings/T-0256.md`
 - from T-0252: `release/guide/ASSEMBLY.md` line 47 and step at line 279 describe the top cap segment "with a socket at the back of its top edge": there is none. → see `lanes/cad/findings/T-0252.md`
+- from T-0261: the user manual's Retrieve page has to say that a pasted decklist brings any printing. → see `lanes/app/findings/T-0261.md`
+- from T-0262: a guide link that leads nowhere now fails `guide-pages` on the pull request, as does a step reference to a step that is not there, raw HTML, or a picture field naming a file that is not rendered without the marker. → see `lanes/demo/findings/T-0262.md`

@@ -25,8 +25,9 @@ import jinja2
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 EPS = 0.011
-PARAMS = {}
-exec((ROOT / "simulation" / "twin" / "params.py").read_text(), PARAMS)
+PARAMS_PY = ROOT / "simulation" / "twin" / "params.py"
+PARAMS = {"__file__": str(PARAMS_PY)}               # params.py finds ICD-01's pocket table from its own place (T-0386)
+exec(PARAMS_PY.read_text(), PARAMS)
 # Where something stuck in a pocket's mouth stops the cup: a card lodged there, or a held card resting on a blocked
 # mouth (the twin's `jam` and `blocked`, finding T-0104). Its top is the pocket's wall top [derived: params.py].
 MOUTH = PARAMS["POCKET_MOUTH_MM"]
@@ -462,8 +463,8 @@ def goto(pid):
 # ----------------------------------------------------------------------------------------------------------
 
 def test_limits_match_the_twin_and_the_geometry():
-    params = {}
-    exec((ROOT / "simulation" / "twin" / "params.py").read_text(), params)
+    params = {"__file__": str(PARAMS_PY)}
+    exec(PARAMS_PY.read_text(), params)
     m, c = Machine(), Machine().c
     over = 3.0
     four = params["Wall"](4)                           # ADR-0027: one X limit for every width, the widest wall's search

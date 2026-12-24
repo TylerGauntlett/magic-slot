@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0231: the lens polariser is a piece of film about 15 to 20 mm across, not glass in a mount; strip seats 5 × 76 mm, thickness `[assumed]` (T-0217) → see `lanes/bom/findings/T-0231.md`
 - from the synthesizer (R-20261211-0846-synth): B-006 was sent back (T-0230, rework); when it returns it decides the draw-in (C-588), the leaf, the tooth form (C-447) and the seat size, and its Part C waits on T-0191's striker → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0191 (review): the cap's top socket hangs off the rear wall (T-0252, amended); `collide.py` `RUNS_ON` exempts the pinion from all of `bin_cap_base`, only `retriever_envelope.verify()` 4f covers it; the wall-end switch is still not drawn nor in the cart's envelopes (proposed, after T-0255). `lanes/cad/RECORD.md` lines 101, 125, 140 corrected by the synthesizer → see `lanes/cad/findings/T-0191.md`
 - from T-0217 (review): the camera cable's route contradicts ADR-0013 Amendment 1 (**T-0269, priority 1**); the lens polariser's holder is not drawn (proposed); B-001's stand now has 18.45 mm bosses and moved holes → see `lanes/cad/findings/T-0217.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0375: the pick head cage's third screw needs about 14 mm or a counterbore; → see `lanes/docs/findings/T-0375.md`
 - from T-0378: no step or drawing lays the cable chains with their wires; → see `lanes/docs/findings/T-0378.md`
 - from T-0385: T-0309 decides three `OPEN`s here (now after steps 2.9 and 20.11, and in chapter 19). → see `lanes/docs/findings/T-0385.md`
+- from T-0391: draw C9: the flat's three holes become slots 3.4 × 4.5 (1.1 mm toward the front), the rail 3.0 mm from the flat's front end, the clamp's ribs and post (`pick_head.py` `LUG_Y` 5.5 to 19.5), `belt_length()` on the pitch line. → see `lanes/mech/findings/T-0391.md`

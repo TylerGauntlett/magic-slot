@@ -5,12 +5,12 @@ name: sim pi parity
 # What it cannot show (camera driver, GPIO, USB serial to the board, speed on a Pi 4) is listed in ADR-0008 section 5.
 on:
   pull_request:
-    paths: ["software/service/**", "software/app/openapi.yaml", "software/recognition/**", ".github/workflows/vision-index.yml", "release/firmware/install.sh", "release/firmware/versions.env", "simulation/twin/**", "simulation/camera/**",
+    paths: ["docs/interfaces/ICD-01-wall.json", "software/service/**", "software/app/openapi.yaml", "software/recognition/**", ".github/workflows/vision-index.yml", "release/firmware/install.sh", "release/firmware/versions.env", "simulation/twin/**", "simulation/camera/**",
             "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", "docs/interfaces/ICD-0*.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "lanes/qa/thresholds.md", "lanes/qa/thresholds_calc.py", "simulation/klipper/config/machine.cfg", "cad/parts/pick_head.py", "cad/parts/pocket_study.py", "lanes/fw/calibration_sim.py",
             ".github/workflows/sim-pi-parity.yml"]
   push:
     branches: [main]
-    paths: ["software/service/**", "software/app/openapi.yaml", "software/recognition/**", ".github/workflows/vision-index.yml", "release/firmware/install.sh", "release/firmware/versions.env", "simulation/twin/**", "simulation/camera/**",
+    paths: ["docs/interfaces/ICD-01-wall.json", "software/service/**", "software/app/openapi.yaml", "software/recognition/**", ".github/workflows/vision-index.yml", "release/firmware/install.sh", "release/firmware/versions.env", "simulation/twin/**", "simulation/camera/**",
             "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", "docs/interfaces/ICD-0*.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "lanes/qa/thresholds.md", "lanes/qa/thresholds_calc.py", "simulation/klipper/config/machine.cfg", "cad/parts/pick_head.py", "cad/parts/pocket_study.py", "lanes/fw/calibration_sim.py",
             ".github/workflows/sim-pi-parity.yml"]
   workflow_dispatch:

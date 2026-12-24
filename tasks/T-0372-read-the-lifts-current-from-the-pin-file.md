@@ -49,3 +49,15 @@ From T-0358 (#472; `lanes/mech/findings/T-0358.md`):
 
 - [ ] The second criterion follows T-0358: the 60 N is the root block's M3 seats **without** washers. With the washers of T-0365 the seats hold twice that and the lift plate's
       63 N is the first limit again; the slow bench reading is held to 57 N for the blow at speed. The sentences say that, not "60".
+
+## Amendment (R-20261224-0734-synthesizer, 2026-12-24)
+
+Two more stale lines in mech's decisions, from the review notes of T-0365 (#478) and T-0371 (#483); correct them with dated notes, changing no decision:
+
+- [ ] ADR-0016 Amendment 2 (about line 473) calls the mast cap "next free ID, P-012"; it is P-027 (ADR-0012 section 7).
+- [ ] ADR-0003 line 215 still says a 182 mm lift screw; it is 175 mm since T-0374 (ADR-0016 Amendment 3 C8). `release/bom/bom.csv` S-020 is T-0350's and the guide's table is done (T-0375).
+
+## Amendment (R-20261224-0747-reviewer, 2026-12-24)
+
+- The reach motor's sheet has been read by T-0391 (#503): four M2.5 holes at least 4.0 mm deep, 23 ± 0.1 apart, `[verified: https://www.skysmotor.co.uk/images/upload/File/11HS20-0674S.pdf, 2026-12-24]`,
+  a reseller's copy read by OCR (`lanes/mech/findings/T-0391.md`, Evidence). M2.5 × 6 takes 1.5 mm of that and M2.5 × 8 would take 3.5. The screws' criterion uses it, and chooses the length.

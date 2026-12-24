@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0353, T-0387]
+depends_on: [T-0353, T-0387, T-0407]
 needs: none
 outputs: [software/service/hardware.py, software/service/pi_inputs.py, lanes/app/findings/T-0395.md]
 claimed_by:
@@ -39,3 +39,16 @@ The service on a Pi knows which tray is seated and whether the cup holds a card.
 - The pocket table (T-0386), the camera (T-0396), any change of a pin.
 
 Created by R-20261224-0319-reviewer (2026-12-24) from review of T-0387 (#488).
+
+## Amendment (R-20261224-0747-reviewer, 2026-12-24)
+
+- T-0386 (#504) took the pocket table's line out of `MISSING_ON_A_PI`, and found that the real client's wall is always three columns wide: **T-0407** repairs it and comes first,
+  so that `build` does not stop refusing `pi` for a machine whose starter is two columns.
+
+## Amendment (R-20261224-0856-reviewer, 2026-12-24)
+
+From T-0396 (merged, #506; `lanes/vision/findings/T-0396.md`):
+
+- [ ] The camera's line is gone, so this task's line is the last one and the fifth criterion's second half applies: `build("pi")` makes `cam = pi_camera.Picamera2Camera()` and passes
+      `camera=cam, camera_settings=cam.settings`; `service install` starts `--hardware pi` with stand-ins. `test_pi_camera.py` has a stand-in library to start from.
+- [ ] Stopping the service lets the camera go (`Picamera2Camera.close()`), or the finding says why the process's end is enough.
