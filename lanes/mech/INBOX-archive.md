@@ -103,3 +103,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0182: part 14's seated-switch block is rewritten; the Z home lever against the ceiling is T-0228 (after T-0151) → see `lanes/cad/findings/T-0182.md`
 - from T-0169: the wall search assumes the striker within 10 mm of a whole count (T-0180) → see `lanes/fw/findings/T-0169.md`
 - from T-0177: split a joint's error into the gap between bases and the tooth spacing across it, in ICD-01 section 6 (proposed, with sim); B-006 measures both (T-0230) → see `lanes/sim/findings/T-0177.md`
+- from T-0210: (proposed) state the bin placement tolerance (±2.5 mm, ±0.3°) in ICD-01 or report what the joints give (T-0198 or T-0189) → see `lanes/fw/findings/T-0210.md`

@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, 2026-12-24). Chapters 1, 13, 14 and 17 to 19 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 2 and 6 to 12 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365). Chapters 0, 4 and 5 are written from the wiring as designed (ADR-0019, ICD-02 section 8). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. On 2026-12-24 the chapters were numbered anew twice; the last time chapters 0, 4 and 5 came in, and what was 4 to 18 is now 6 to 20. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, 2026-12-24). Chapters 1, 13, 14 and 17 to 19 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 2 and 6 to 12 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365). Chapters 0, 4 and 5 are written from the wiring as designed (ADR-0019, ICD-02 section 8). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. On 2026-12-24 the chapters were numbered anew twice; the last time chapters 0, 4 and 5 came in, and what was 4 to 18 is now 6 to 20. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -35,7 +35,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 
 | Piece | File name | How many | Chapter | Looks like |
 | --- | --- | --- | --- | --- |
-| Lift tower base | `bin_tower_base` | 1 | 1 | A narrower tub, 120 mm wide, one pedestal, a round hole in its outer wall, two pins on its right-hand wall |
+| Lift tower base | `bin_tower_base` | 1 | 1 | A narrower tub, 120 mm wide, one pedestal, a round hole in its outer wall, two pins on its right-hand wall; near the back, two thin legs with a small upright plate on top |
 | Pi base | `bin_base_pi` | 1 | 1 | An open tub as wide as a bin, with a low wall across its middle for a deck, and two holes in its left wall |
 | Board base | `bin_base_board` | 1 | 1 | Like the Pi base, with four round collars on its floor |
 | Base | `bin_base` | 1 | 1 | Like the Pi base, with a flat floor: no low wall, no collars |
@@ -98,16 +98,16 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2, 9, 10, 11, 17 and 19), and most likely the pulley's (chapter 8). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the coupler's screws (chapters 6 and 12), the reach motor's front screws (chapter 8). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 6, 8, 11 and 12). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 7, 8 and 12). 4 mm: the mast's M5 screws (chapter 6) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
+| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 1, 2, 9, 10, 11, 13, 17 and 19), and most likely the pulley's (chapter 8). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the coupler's screws (chapters 6 and 12), the reach motor's front screws (chapter 8). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 6, 8, 11 and 12). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 7, 8 and 12). 4 mm: the mast's M5 screws (chapter 6) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 8) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 7 and 12) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 4); pressing the belt into its clamp (chapter 11) | ADR-0019; finding T-0168 |
 | A Torx screwdriver that fits the M3 × 8 thread-forming screws (F-006) | The beam on the root block (chapter 11) | `release/bom/bom.csv`, F-006 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors' in chapter 17). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
-| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire (chapter 4); the five-pin lead's first wire (chapter 5); the pick head's switch (chapter 10); that each cover sensor closes (chapter 17) | ADR-0019 decision 8; finding T-0060 |
+| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire (chapter 4); the five-pin lead's first wire (chapter 5); the pick head's switch (chapter 10); that each cover sensor closes (chapter 17); the home switch's click, if you cannot hear it (step 13.2) | ADR-0019 decision 8; finding T-0060 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
 | A wire stripper | The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 4 and 5); the cover sensors' 28 and 30 AWG wire (chapter 17) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | The wires (chapters 0, 4 and 5); cutting the reach belt (chapter 11); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 17) | ADR-0019 section 4 |
+| Scissors | The wires (chapters 0, 4 and 5); cutting the reach belt (chapter 11); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 17); the tape and the two strips for the home switch (chapters 1 and 13) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 8) | ADR-0016 Amendment 3 C7 item 8 |
 | An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 3.4 mm | The fourteen holes in the steel beam, ten of them tapped (chapter 9) | ADR-0016 Amendment 3, findings T-0164, T-0168 |
 | A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 6); pressing the pin into the mast cap (chapter 12) | ADR-0016 Amendment 3 C8 (T-0374) |
@@ -118,6 +118,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 1.5, 2.7 and 2.8); the lift motor's shaft and coupler (chapter 6); the beam's holes and the pins (chapters 8 to 12) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 1.5 and 2.7); the switches' and power wires (chapters 0 and 4); the sensors' wires (chapters 17 and 19); setting the rail keepers (chapter 18) | findings T-0147, T-0205, T-0330 |
+| A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 13.2 and 13.3). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 19) | finding T-0328 |
 
 ### Cut the bought metal
@@ -261,10 +262,11 @@ The lengths and distances in this table and in steps 0.2, 4.1, 4.2, 5.2, 5.12, 1
 tray switches W21 to W23 are silent until you press them. Pull lightly on each wire: no joint moves.
 
 ## 1. Bases and their joints
-<!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
+<!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); the home switch on its stem: findings T-0373, T-0379 (cad/parts/_xhome.py), ICD-01 section 6, ICD-02 section 7; pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
-Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base. Tools: calipers, steel
-ruler, 2 mm hex key (only to part two bases).
+Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base, 1 switch, 2
+screws M2 × 10, 2 nuts M2, polyimide tape. Tools: calipers, steel ruler, 1.5 mm hex key, scissors, 2 mm hex key (only to
+part two bases).
 
 Every joint between two bases is the same. The piece on the left has two tapered pins and a small hooked arm, the
 latch, on its right-hand wall. The piece on the right has two holes and a slot for them in its left-hand wall, and a
@@ -333,9 +335,37 @@ small round hole in its front wall, about halfway up, beside the joint: that hol
 - **Check:** At the back, one open channel runs through all five pieces and is closed at both ends.
 - **If not:** If the end cap base will not go onto the pins, turn it round so the wall with two holes faces the row.
 
+The last two steps of this chapter fit the **home switch**: it tells the machine where the wall begins. It sits in the lift
+tower base on two thin legs that are made to bend. It goes in now, because the cart later covers the groove for its wires.
+It is set in chapter 13, once the cart is there to set it against.
+
+The switch goes on with its two wires already on it, from chapter 0. From the lift tower base they run on to the board in step 5.10.
+
+### Step 1.7 · Screw the home switch loosely to the plate on the two legs
+
+- **Parts:** 1 × switch with the wires `W10` from chapter 0 (S-015), 2 × socket head screw M2 × 10 (F-008), 2 × nut M2 (F-009)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (switch on edge in front of the small plate, hinge at the top, lever to the right; a nut in each groove behind) — `img/A-1.7.png`, not rendered yet
+- **Way round:** Switch in front of the small plate, standing on edge, the lever's hinge at the top, the lever facing right, its wires to the left. The nuts lie in the two grooves in the plate's back, which keep them from turning: no spanner is needed.
+- **Warning:** The legs are thin and break if they are bent far. Hold the small plate, not the switch, while you turn a screw.
+- **Do:** From the front, drive each screw through the switch and its slot into a nut held in the groove behind.
+- **Check:** The switch slides left and right in the slots when you push it, and stays where you leave it. Leave it at the left end, away from where the cart will come.
+- **If not:** If a screw does not catch, press its nut into the groove with a fingertip and turn again. If the switch cannot slide, loosen both screws a little.
+
+### Step 1.8 · Tape the home switch's two wires into the groove in the floor
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** scissors
+- **Picture:** required (seen from the left: the wires down behind the small plate, in under its head, down between the legs and into the groove) — `img/A-1.8.png`, not rendered yet
+- **Way round:** From the switch the wires go left, down behind the small plate, in under the block it stands on, and down between the two legs. There the groove begins: it runs left to the outer wall, and along that wall to the front.
+- **Warning:** Do not twist the two wires: twisted, they stand out of the groove and the cart passes just above.
+- **Do:** From the legs to the front wall, press the two wires side by side into the groove and stick short strips of tape across it.
+- **Check:** No wire stands above the floor. The switch still slides from one end of its slots to the other without pulling on the wires.
+- **If not:** If the wires pull, peel off the tape nearest the legs, give them a little more length and tape them again.
+
 **Chapter check.** Push the left end of the row along the table: all five pieces move as one. At each of the four
 joints the front is one straight line with no gap, and a small round hole shows halfway up the front of the right-hand
-piece, beside the joint.
+piece, beside the joint. In the lift tower base the home switch clicks when you press its lever with a fingertip.
 
 ## 2. Cart: track motor, cart plate and bridge
 <!-- source: ADR-0016 Amendment 3 C7 items 4, 7 and 9 (order, grip), ADR-0027 Amendment 2 and ICD-01 section 6 hard stop row (the switch and its setting); findings T-0305, T-0319, T-0330, T-0336; pieces track_motor_mount, cart_bridge -->
@@ -351,7 +381,9 @@ now:** once the cart is in the wall, no key reaches its screws.
 Nothing is drilled in the cart plate.
 
 The figures of steps 2.3, 2.7, 2.8 and 2.12, and what is said below about a jam, are design values that nobody has tried
-yet `[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row]`.
+yet. So are those behind steps 13.2 and 13.3, which set the home switch: its click has to come 0.2 to 0.4 mm before the cart
+meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken as 0.1 mm
+`[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row and X home row; finding T-0380]`.
 
 > OPEN: which way each motor's cable points, so that it reaches its cable chain → `elec` (proposed in finding T-0292)
 
@@ -955,7 +987,9 @@ Parts for this chapter: the cart from chapter 6, 2 track rail pieces (543 and 21
 
 **Chapter check.** With one hand low on the mast, roll the cart slowly from the lift tower to the last bin base and back.
 It crosses both rail pieces without a bump, the pinion turns all the way, and nothing touches. Stop before the end cap.
-Leave the cart in the lift tower base: from here on the bins go in beside it.
+Leave the cart in the lift tower base: from here on the bins go in beside it. Roll it in gently, and never push it hard to the
+left: the home switch's thin legs stand there behind the rail, and in front of the rail the **stop post**, a thick block. The post
+is there to catch the cart if the switch fails. It is not a place to push the cart against.
 
 ## 8. Lift carriage: root block and reach motor
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C6 item 2 (the idlers on their pins); findings T-0318, T-0338, T-0248, T-0365, T-0358, T-0374; pieces beam_root, reach_motor_mount -->
@@ -1576,9 +1610,10 @@ the mast's cap.** Without the rail the cart bridge cannot carry a stalled lift t
 back of the beam. Nothing touches, the belt stays in its channels, and the bearings on the cap spin.
 
 ## 13. Bottom level: bins, lift tower and end cap
-<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0) -->
+<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0); the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6 -->
 
-Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment. Tools: none.
+Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment. Tools: 1.5 mm
+hex key, card strip, paper strip.
 
 Keep the input/output bin, the one with three tray openings, for chapter 14. It can only go on the top level.
 
@@ -1592,17 +1627,52 @@ Keep the input/output bin, the one with three tray openings, for chapter 14. It 
 - **Check:** The front of each of the three bins is flush with the front of its base. A bin does not slide left or right, and does not rock when you press down on its middle.
 - **If not:** If it slides, the grooves have missed the tongues: lift the bin and set it down again a little further back or forward. If it rocks, look for a joint below it that is not pushed fully home (step 1.2).
 
-### Step 13.2 · Stand the lift tower segment on the lift tower base
+**Set the home switch now,** in the next two steps: once the lift tower segment stands, you can hardly reach it. When the
+machine looks for home, the left edge of the cart plate pushes the lever until the switch clicks. One card's thickness later it
+meets the **nib**, the right-hand edge of the small plate behind the lever, and pushes that instead of the lever.
+
+If the switch is set wrong, this is what you get later:
+
+- **Too far left:** the cart meets the nib before the switch clicks. It bends the legs over, runs up against the stop post and
+  strains there, and the app says that the retriever did not reach home.
+- **Too far right:** nothing shows at first. Each time, the cart pushes the lever further than the switch is made for, and
+  that can break it. Only the check in step 13.3 finds this.
+
+Nobody has tried these two steps on a printed machine yet. The figures behind them, and where they come from, are at the
+start of chapter 2.
+
+### Step 13.2 · Slide the home switch until it clicks against the cart
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, card strip
+- **Picture:** required (seen from the front left: the card strip upright between the cart plate's edge and the nib, behind the lever and not touching it) — `img/A-13.2.png`, not rendered yet
+- **Way round:** Start with the switch at the left end of its slots; loosen its screws if it does not slide. Stand the card strip upright between the cart plate's left edge and the nib. Keep it behind the lever: a strip that also covers the lever sets the switch wrong.
+- **Warning:** Push the cart with one finger, just until the strip is held. Never push it hard to the left: the legs bend and can break, and the stop post is not there to be pushed against.
+- **Do:** With the cart pushed lightly left so that it nips the card strip against the nib, slide the switch right until it clicks.
+- **Check:** The strip is still held, and you stopped at the click. Pull the cart back a little: the switch clicks again as the lever lets go.
+- **If not:** If you went past the click, slide the switch well back to the left and come again. If you cannot hear it, lift the bin off the board base, pull the plug `W10 XSTOP` out of the board and hold a multimeter that beeps on its two contacts: the beep stops at the click. Put both back afterward. If it never clicks, look whether the strip stands in front of the lever.
+
+### Step 13.3 · Tighten the home switch's two screws
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, card strip, paper strip
+- **Picture:** none needed
+- **Way round:** Hold the small plate, not the switch. For the check, put the strips where the card strip stood in step 13.2, behind the lever, and push the cart just as lightly.
+- **Do:** From the front, tighten both screws a little at a time, one after the other.
+- **Check:** With only the paper strip, folded once, between cart and nib, the switch clicks. With the card strip and one layer of paper together, it does not click.
+- **If not:** The switch moved as it was tightened. If the folded paper gives no click, it stands too far left; if card and paper together click, too far right. Loosen both screws and do step 13.2 again; a few tries are normal.
+
+### Step 13.4 · Stand the lift tower segment on the lift tower base
 
 - **Parts:** 1 × lift tower segment (`bin_tower`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (which edge is up; open side toward the bins) — `img/A-13.2.png`, not rendered yet
+- **Picture:** required (which edge is up; open side toward the bins) — `img/A-13.4.png`, not rendered yet
 - **Way round:** Open side toward the bins, grooved edge down, the screen frame on the front.
 - **Do:** On the lift tower base, stand the lift tower segment so its grooves drop over the tongues on the base's three walls.
 - **Check:** Tongues show along the segment's top edge. Its front wall is flush with the front of the first bin, and its outer wall is flush with the outside of the base.
 - **If not:** If the top edge shows grooves instead of tongues, the segment is upside down. Turn it over.
 
-### Step 13.3 · Stand the end cap segment on the end cap base
+### Step 13.5 · Stand the end cap segment on the end cap base
 
 - **Parts:** 1 × end cap segment (`bin_cap`, P- not allocated)
 - **Tools:** none
@@ -1610,7 +1680,7 @@ Keep the input/output bin, the one with three tray openings, for chapter 14. It 
 - **Way round:** Open side toward the bins, grooved edge down.
 - **Do:** On the end cap base, stand the end cap segment so its grooves drop over the tongues on the base.
 - **Check:** Tongues show along its top edge. Its front wall is flush with the front of the last bin.
-- **If not:** Turn it over, as in step 13.2.
+- **If not:** Turn it over, as in step 13.4.
 
 **Chapter check.** From the front you see one flat face from the lift tower to the end cap, with three windows.
 From above, the space behind the bins is open from one end wall to the other, and the back is open.
@@ -1684,7 +1754,7 @@ Do steps 14.1 to 14.4 twice more for the two other bins, each on a lower bin tha
 - **Way round:** Open side toward the bins, grooved edge down, the two small blocks at the top.
 - **Do:** On top of the end cap segment, stand the top segment so its grooves drop over the tongues.
 - **Check:** The two segments make one flat outer wall. The top edge carries no socket: the top guide rail does not reach into the end cap.
-- **If not:** Turn it over, as in step 13.2.
+- **If not:** Turn it over, as in step 13.4.
 
 **Chapter check.** The front and both ends are closed to the full height; the back and the top are open. No upper
 bin moves when you press down on its back edge. One socket stands open toward the sky, at the back of the lift tower.
