@@ -515,7 +515,7 @@ PRINT_NOTE = ("Print on the cap side (the flat face at x 28 that the reach motor
               "brim: 95 mm tall on 5.6 cm2. The lip then bends along its layers, and the arm needs no support. Supports are needed at three places: under "
               "the outer column (12.5 mm up), under the inner column (24 mm up) and under the Z home cradle's ear (52 mm up); the last two stand "
               "partly or wholly on the print, so allow that. Keep them out of the bores, the two grooves in the body's underside and the four "
-              "nut slots: those print without. Keep the first layer's squash off the face on the plate, "
+              "nut slots: those print without. Clear them out of the Z home nuts' two channels, under the ear. Keep the first layer's squash off the face on the plate, "
               "the mount must lie flat on it.")
 SUPPORTED = 3   # the faces PRINT_NOTE names: check() fails if the drawing gains or loses one
 PRINT_TURN = (0, 90, 0)   # the block's x 28 face down, its tower side up
