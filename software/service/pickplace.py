@@ -39,6 +39,7 @@ from twin import MotionError  # noqa: E402
 T = P.CARD_THICKNESS_MM
 MISMATCH_MM = 0.15             # [assumed: lanes/qa/thresholds.md TH-H1] a height difference beyond this is a mismatch.
                                # ICD-05 section 3.6 states the same number; test_icd05.py holds the two equal
+COPY_MM = 0.10                 # [assumed] T-0403: how much less than a card higher a pocket may read and still prove a second copy of the same card
 SEAT_MM = 0.55                 # how far a tray's first touch after it was put back may be off: TH-Y3's 0.5 mm [assumed:
                                # lanes/qa/thresholds.md] and 0.05 for the touches' own scatter; two cards are 0.61.
                                # ICD-05 section 3.8 states the same number; test_icd05.py holds the two equal
@@ -324,6 +325,7 @@ class Machine:
         # Between state reads after a restart, start-up's included. The twin's restart charges its own time, so nothing by
         # default; on a real machine it must be `time.sleep`, or the service gives up at once (T-0349; T-0353 passes it).
         self.pause = pause or (lambda seconds: None)
+        self.resolve_base: float | None = None                   # height of a `resolve`'s source before the cards in doubt came (T-0403)
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
@@ -2072,9 +2074,14 @@ class Machine:
                     self._set_height(src, self.expected(src) - delta * T)
         if kind == "transfer" and was_suspect:                    # T-0041 rule (c); only reachable by a forced move
             self._mark(dst, "spread", ctx["job_id"])
+        if kind == "resolve" and self.resolve_base is not None:   # one card or two? before the catalog is written (T-0403)
+            at_src = self._probe(src)
+            self._set_height(src, at_src if at_src <= self._mouth(src) else None)
+            ctx["cards"] = self._one_or_two(ctx, at_src)
         card_id = self._log(ctx, delta if found == "mismatch" else 0, measured)
         self._go("IDLE", "placed" if found != "mismatch" else "placed_mismatch")
-        placed = dict(card_id=card_id, dst=dst, printing=ctx["scryfall_id"], delta=delta if found == "mismatch" else 0)
+        placed = dict(card_id=card_id, dst=dst, printing=ctx["scryfall_id"], delta=delta if found == "mismatch" else 0,
+                      cards=ctx.get("cards"))
         if ctx.get("then") is not None:
             return self._carry_on(ctx, placed)
         return placed
@@ -2113,6 +2120,23 @@ class Machine:
             return ("mismatch", extra, False) if extra else ("match", 0, True)
         return "mismatch", delta, whole and extra == 0
 
+    def _one_or_two(self, ctx: dict, at_src: float) -> int | None:
+        """A `resolve` has taken the top card (or the pair again) off a pocket that read one card high; `at_src` is that
+        pocket's touch since. As high as before it received anything (`resolve_base`): nothing is left of what it received,
+        so 1, the catalog's one row for it moves on. One card higher: the first card is still there, so 2, the one just moved
+        is another card. Anything else: None, nobody knows (T-0403).
+
+        `resolve_base` is itself one noisy touch, and one read too low is how a single card comes to look like two, here
+        again. The camera shares none of that. One card cannot be read as two different ones: None. And two cards it cannot
+        tell apart must read nearly the whole card higher (COPY_MM), since one card seen twice looks the same."""
+        above = at_src - self.resolve_base
+        read = ctx["scryfall_id"] and self._options(ctx["scryfall_id"], ctx.get("candidates"))
+        first = {o for (o,) in self.db.execute("SELECT scryfall_id FROM card_option WHERE card_id = ?", (self._top(ctx["src"]),))}
+        alike = not read or not first.isdisjoint(read)
+        if abs(above) <= MISMATCH_MM:
+            return 1 if alike else None
+        return 2 if T - (COPY_MM if alike else MISMATCH_MM) <= above <= T + MISMATCH_MM else None
+
     def _set_down_for_count(self, ctx: dict) -> None:
         """A card still held, on its way to a pocket beyond the starter, and the firmware has no count: the cover loop
         opened and closed under the cycle (ICD-03 section 4: the head held, the pump on, not homed, `_CC.wall_columns` 0).
@@ -2142,7 +2166,7 @@ class Machine:
         trusted = ctx.get("force") or ctx["kind"] in ("reverify", "resolve")
         moved = self._cycle("transfer", placed["dst"], ctx["then"], card_id=placed["card_id"],
                             reason=ctx["reason"] or "transfer", job_id=ctx["job_id"], force=bool(trusted))
-        return dict(moved, printing=placed["printing"])
+        return dict(moved, printing=placed["printing"], cards=None if placed["delta"] else placed["cards"])
 
     def _loose(self, ctx: dict, signal: str) -> dict:
         """The card left the cup somewhere that is not a pocket the machine can name."""
@@ -2327,8 +2351,9 @@ class Machine:
             elif kind == "transfer":
                 card_id = ctx["card_id"]
                 self._move(card_id, "transfer", src, dst, ctx["reason"], job)
-            elif kind == "resolve" and delta >= 1:
-                # The pair came up together again. The camera saw the lower card a second time: move its catalog row, add nothing.
+            elif kind == "resolve" and ctx.get("cards") != 2 and (delta >= 1 or ctx.get("cards") == 1):
+                # There was only the one card (T-0403), or the pair came up together again. Either way the camera saw the
+                # card already logged a second time: move its catalog row, add nothing.
                 card_id = self._top(src)
                 self._move(card_id, "transfer", src, dst, "resolve", job)
             elif kind == "intake" or (kind == "resolve" and ctx["origin"] is None) or printing is None:
@@ -2545,10 +2570,10 @@ class Machine:
     def intake(self, dst: int, alt: int | None = None, job_id=None) -> dict:
         """File the top card of the feed pile into `dst`. `alt` is a second pocket the planner offers, used only
         to sort out a double pick on the spot."""
-        dst_ok = dst not in self.suspect
+        dst_ok, before = dst not in self.suspect, self.expected(dst)
         result = self._cycle("intake", self.input, dst, job_id=job_id)
         if result["delta"] == 1 and result["dst"] == dst and dst_ok and alt is not None and alt not in self.suspect:
-            self._resolve_top(dst, alt, origin=None, depth=1, clear={dst, alt}, job_id=job_id)
+            self._resolve_top(dst, alt, before, origin=None, depth=1, clear={dst, alt}, job_id=job_id)
         return result
 
     @passes_cancel_on
@@ -2684,17 +2709,26 @@ class Machine:
             "WHERE m.card_id = ? AND k.role = 'storage' ORDER BY m.seq DESC LIMIT 1", (card_id,)).fetchone()
         return row[0] if row else None
 
-    def _resolve_top(self, pocket: int, other: int, origin, depth: int, clear: set[int], job_id=None) -> bool:
-        """A place read one card high: two cards arrived and the top one was never seen by the camera.
-        Take it to the station and put it on a different pocket. True when the doubt is gone."""
-        result = self._cycle("resolve", pocket, other, origin=origin, job_id=job_id)
-        if result["delta"] == 0 and result["dst"] == other:
+    def _resolve_top(self, pocket: int, other: int, base: float, origin, depth: int, clear: set[int], job_id=None) -> int:
+        """A place read one card high: two cards arrived and the top one was never seen by the camera, or the reading was
+        wrong and there is only the one. Take the top card to the station and put it on a different pocket, then touch the
+        first again and hold it against `base`, its height before anything arrived (`_one_or_two`, T-0403). Returns how many
+        cards there were, 1 or 2, when the doubt is gone; 0 when it is not."""
+        next_base = self.expected(other)
+        self.resolve_base = base                                  # in memory only: after a restart both pockets keep their doubt
+        try:
+            result = self._cycle("resolve", pocket, other, origin=origin, job_id=job_id)
+        finally:
+            self.resolve_base = None
+        if result["delta"] == 0 and result["dst"] == other and result["cards"]:
             for p in clear:
                 self._verify(p, "resolved")
-            return True
-        if result["delta"] == 1 and depth < RESOLVE_DEPTH:
-            return self._resolve_top(other, pocket, origin, depth + 1, clear, job_id)
-        return False
+            return result["cards"]
+        if result["delta"] == 1 and result["dst"] == other and result["cards"] == 1 and depth < RESOLVE_DEPTH:
+            return self._resolve_top(other, pocket, next_base, origin, depth + 1, clear, job_id)
+        if result["dst"] == other:                                # nothing says how many there were: neither pocket is trusted
+            self._mark(other, "height_mismatch", job_id)
+        return 0
 
     @passes_cancel_on
     @a_job
@@ -2733,13 +2767,13 @@ class Machine:
     @a_job
     def reverify_one(self, job_id=None) -> int:
         """The next card of the open re-verify, through the station onto its hold. Returns the cards found by it (2: a double,
-        sorted out), or 0 at the floor: the readings are matched, the catalog is written, the pocket is verified and the
+        sorted out; 1 also when the hold only read one high, T-0403), or 0 at the floor: the readings are matched, the catalog is written, the pocket is verified and the
         re-verify is closed. Any `Stop` gives the re-verify up, except `tray_open` before the card was touched: nothing
         moved, so it may be asked again once the tray is in."""
         if self.reads is None:                                    # a cover came off since the last card (`_pause_for_cover`)
             raise Stop("cover_open")
         pocket, hold, spare = self.db.execute("SELECT pocket_id, hold, spare FROM service_reverify").fetchone()
-        waits = False
+        waits, before = False, self.expected(hold)
         try:
             try:
                 result = self._cycle("reverify", pocket, hold, origin=pocket, reason="reverify", job_id=job_id)
@@ -2751,10 +2785,11 @@ class Machine:
                 if result["delta"] != 1 or result["dst"] != hold:
                     waits = True
                     return 1
-                if not self._resolve_top(hold, spare, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id):
+                cards = self._resolve_top(hold, spare, before, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id)
+                if not cards:
                     raise Stop("suspect", hold)
                 waits = True
-                return 2
+                return cards
             with self.db:
                 self._rematch(self.reads_start, job_id)
                 self.db.execute("DELETE FROM service_reverify")
@@ -3014,9 +3049,11 @@ class Machine:
                 off = abs(at_dst - before - T) > (SEAT_MM if new_seat else MISMATCH_MM)
                 if set_down and not self._uncatalogued(ctx) and (off or not near(at_src, h0 - T)):
                     self._mark(dst, "fault", j["job_id"])         # more than the one card came, or was there: its re-verify tells
+                if j["kind"] == "resolve" and self.resolve_base is not None:   # an error in this process, not a restart
+                    ctx["cards"] = self._one_or_two(ctx, at_src)
                 card_id = self._log(ctx, 0, at_dst)               # it was set down before the lights went out
                 self._go("IDLE", "card_at_destination")
-                return dict(card_id=card_id, dst=dst, printing=j["scryfall_id"], delta=0)
+                return dict(card_id=card_id, dst=dst, printing=j["scryfall_id"], delta=0, cards=ctx.get("cards"))
             self._set_height(dst, at_dst)
             if not near(at_dst, before):
                 self._mark(dst, "fault", j["job_id"])
