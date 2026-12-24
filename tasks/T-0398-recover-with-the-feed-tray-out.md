@@ -27,6 +27,7 @@ After a power cut with the feed tray out, recovery does not take the bay's floor
 - [ ] Tests cut the power at each point of an intake cycle with the feed tray then out, and end with the catalog matching the twin.
 - [ ] ICD-05 says that the retrieved tray's kept height rises with a card logged before the look (3.5), and that a tray that is out is neither touched nor doubted unless the
       card had been set down on it (3.6). `STATE_MACHINE.md` agrees.
+- [ ] ICD-05 3.6's cause `resolved` also says that the first pocket was touched again and showed whether one card or two had come (T-0403, `STATE_MACHINE.md` section 5, rule 6).
 - [ ] `service`, `sim e2e` and `sim pi parity` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
@@ -34,3 +35,4 @@ After a power cut with the feed tray out, recovery does not take the bay's floor
 - The wait with a card held (T-0377); a tray pulled and pushed back between two reads of its switch.
 
 Created by R-20261224-0412-reviewer (2026-12-24) from review of T-0377 (#494).
+Amended by R-20261224-1219-reviewer (2026-12-24) from review of T-0403 (#513): the line on `resolved`.

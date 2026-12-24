@@ -3,13 +3,13 @@ id: T-0403
 title: Do not sort out a double at filing that was not one, so that a touch read one card high cannot put a card in the catalog twice
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0389]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, simulation/e2e/, lanes/app/findings/T-0403.md]
-claimed_by:
+claimed_by: R-20261224-0856-worker-T-0403
 ---
 
 ## Goal
