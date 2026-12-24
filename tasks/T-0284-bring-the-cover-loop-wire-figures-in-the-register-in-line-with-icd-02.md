@@ -88,3 +88,8 @@ From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
 From T-0301 (merged, #517; `lanes/docs/findings/T-0301.md`):
 
 - [ ] `build_bom.py`'s bench line on the 0.15 mm feeler says that the guide's set names 0.25 mm. The guide names 0.15, 0.9 and 1.0: correct the line and build the order page again.
+
+From T-0409 (merged, #531; `lanes/docs/findings/T-0409.md`, Impacts: bom; by R-20261224-1811-reviewer):
+
+- [ ] The beam's screws as T-0408 drew them: F-003, F-005 and F-022 are each used twice more, for the beam on the left column (`release/guide/ASSEMBLY.md` step 12.6), and F-006 is not used on the beam. Their texts in
+      `build_bom.py` say so. The finding shows from the packs' sizes that nothing more is bought.

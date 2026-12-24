@@ -7,14 +7,13 @@ firmware half (`release/firmware/README.md` step 4), from the same copy of this 
 ~/magic-slot/release/software/install.sh
 ```
 
-**In this release the service is installed but not switched on.** The program cannot run the real machine yet: parts of
-it are not written (the script names them). The release that has them switches the service on by itself when this
-script is run again. Until then the program can be watched on a simulated machine; the script's last line gives the
-command.
+The script also starts the service, and from then on it starts with the Pi. On Raspberry Pi OS it switches on the header's I2C bus, which
+the vacuum sensor is on; if it then says that `/dev/i2c-1` is not there yet, restart the Pi. To watch the program without a machine:
+`python3 ~/card-catalog-service/software/service/serve.py --hardware twin`, then `http://<host name>.local:8080/api/v1/status`.
 
 | What | Where | From |
 | --- | --- | --- |
-| The libraries it uses | the system's own | Debian's packages, and Raspberry Pi's own for the camera (`python3-picamera2`), by `apt`; nothing by `pip` |
+| The libraries it uses | the system's own | Debian's packages, and Raspberry Pi's own for the camera and the pins (`python3-picamera2`, `python3-lgpio`), by `apt`; nothing by `pip` |
 | The program | `~/card-catalog-service/` | this repository: a copy, so updating or deleting the repository's folder does not touch a running service |
 | The service `card-catalog` | `/etc/systemd/system/card-catalog.service` | `card-catalog.service` here, with the user's name filled in |
 

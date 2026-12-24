@@ -5,9 +5,10 @@
 #   release/software/install.sh
 #
 # It installs, and changes nothing else:
-#   - the libraries the service uses, from Debian's own packages, and the camera's from Raspberry Pi's (apt); never with pip
+#   - the libraries the service uses, from Debian's own packages, the camera's and the pins' from Raspberry Pi's (apt); never with pip
 #   - the service's program in ~/card-catalog-service
 #   - one systemd service, card-catalog, which runs as this user and answers on port 80
+#   - on Raspberry Pi OS it switches the header's I2C bus on, which the vacuum sensor is on (raspi-config)
 # It downloads neither the recognition index nor the guide pages: the firmware install put them in ~/card-catalog
 # (ICD-06 section 5). The catalog, also in ~/card-catalog, is never touched.
 #
@@ -32,8 +33,10 @@ UNIT=/etc/systemd/system/card-catalog.service
 FOLDERS=(software/service software/recognition simulation/twin simulation/camera)
 FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg
        software/app/web/index.html software/app/web/app.js software/app/web/app.css)     # the app, which api.py serves at /
-CAMERA=python3-picamera2   # the camera's library (T-0396): Raspberry Pi's own package, which Debian does not have
-PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng)
+# Raspberry Pi's own packages, which Debian does not have: the camera's library (T-0396), and what gpiozero reads the tray switches with
+# (T-0395). The vacuum sensor needs no library.
+PI_PKGS=(python3-picamera2 python3-lgpio)
+PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero)
 
 say() { printf '%s\n' "install: $*"; }
 die() { printf '%s\n' "install: FAIL: $*" >&2; exit 1; }
@@ -57,12 +60,12 @@ fi
 case "$HOME" in *[!A-Za-z0-9/._-]*) die "the home folder's name '$HOME' has a character this script will not write into a unit";; esac
 say "on $PRETTY_NAME ($(uname -m)), user $(id -un)"
 
-# 1. Libraries, from Debian (ADR-0008 section 4): its security team patches them, with the rest of the Pi. The camera's comes from
-#    Raspberry Pi's archive, which every Raspberry Pi OS image is set up for; Lite does not have it installed.
+# 1. Libraries, from Debian (ADR-0008 section 4): its security team patches them, with the rest of the Pi. The camera's and the pins' come from
+#    Raspberry Pi's archive, which every Raspberry Pi OS image is set up for; Lite does not have the camera's installed.
 if [ -f /etc/rpi-issue ]; then
-  PKGS+=("$CAMERA")
+  PKGS+=("${PI_PKGS[@]}")
 else
-  say "WARNING: this is not Raspberry Pi OS, so the camera's library ($CAMERA) is not installed and no picture can be taken"
+  say "WARNING: this is not Raspberry Pi OS, so ${PI_PKGS[*]} are not installed: no picture can be taken and no tray switch read"
 fi
 missing=()
 for p in "${PKGS[@]}"; do
@@ -76,6 +79,19 @@ else
      ! sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -q --no-install-recommends "${missing[@]}"; then
     die "the packages could not be installed; what apt said is above. If the Pi is not on the network, connect it and run $0 again. Nothing else was changed"
   fi
+fi
+
+# The vacuum sensor's bus (ICD-02 section 3) is off in a new Raspberry Pi OS. raspi-config says 0 for on.
+if command -v raspi-config > /dev/null; then
+  i2c() { sudo raspi-config nonint get_i2c 2> /dev/null || true; }
+  if [ "$(i2c)" = 0 ]; then
+    say "I2C unchanged: on"
+  else
+    sudo raspi-config nonint do_i2c 0 || true  # judged by what it then says of itself
+    [ "$(i2c)" = 0 ] || die "I2C could not be switched on; what raspi-config said is above. Switch it on with 'sudo raspi-config' (Interface Options, I2C) and run $0 again"
+    say "I2C switched on"
+  fi
+  [ -e /dev/i2c-1 ] || say "WARNING: /dev/i2c-1 is not there yet, so the vacuum sensor cannot be read. Restart the Pi"
 fi
 
 # 2. The program. Built whole beside the installed one, tried, and only then renamed into its place.
@@ -105,7 +121,9 @@ fi
 # 3. The systemd service.
 tmp="$(mktemp)"
 trap 'rm -rf "$APP.new" "$tmp"' EXIT
-sed -e "s|@USER@|$(id -un)|g" -e "s|@HOME@|$HOME|g" "$HERE/card-catalog.service" > "$tmp"
+groups=
+for g in video gpio i2c; do if getent group "$g" > /dev/null; then groups+="${groups:+ }$g"; fi; done
+sed -e "s|@USER@|$(id -un)|g" -e "s|@HOME@|$HOME|g" -e "s|@GROUPS@|$groups|g" "$HERE/card-catalog.service" > "$tmp"
 if [ -f "$UNIT" ] && cmp -s "$tmp" "$UNIT"; then
   say "$UNIT unchanged"
 else
@@ -124,6 +142,7 @@ else
   fi
   if systemctl is-active --quiet card-catalog; then
     if [ -e "$APP/$OWED" ]; then
+      sudo systemctl reset-failed card-catalog 2> /dev/null || true  # nor may the unit's limit of starts, which counts this one too
       sudo systemctl restart card-catalog; say "card-catalog restarted"
     else
       say "card-catalog unchanged, left running"

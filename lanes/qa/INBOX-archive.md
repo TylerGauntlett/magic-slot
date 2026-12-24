@@ -164,3 +164,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0252: B-006 measures the step at a top-rail seam (≤ 0.2 mm [assumed]) as for the track rail. → see `lanes/cad/findings/T-0252.md`
 - from T-0266: T-0277 lists the same rows from the bench page's side. → see `lanes/bom/findings/T-0266.md`
 - from T-0253: B-005's two shelf coupons gain a 4.7 mm lead-in (35 mm³) under the floor's left edge at y 178 to 182; → see `lanes/cad/findings/T-0253.md`
+- from T-0192: `bin_base` and `bin_base_board` did not change: prints made for B-006 stay current. → see `lanes/cad/findings/T-0192.md`
+- from T-0254: B-002's hinge question (`SW_HINGE_IN`, `SW_HINGE_UP`) now has a drawn value to confirm: 1.25 over the case's lever face, 1.16 in from its hinge end. → see `lanes/cad/findings/T-0254.md`

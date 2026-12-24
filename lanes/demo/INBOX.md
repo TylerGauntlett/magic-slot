@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0228: draw the Z home lever pressed at travel height (in T-0254) → see `lanes/mech/findings/T-0228.md`
 - from T-0188: no drawn shape changed; the frames, narrower lids and rail pieces arrive with T-0251 and T-0252 → see `lanes/cad/findings/T-0188.md`
 - from the synthesizer (R-20261211-0624-synth): review of T-0152 (proposed): the magnet check only asserts each magnet moved, not that it stays inside its cover; show the cover sensors reading "off" once cad seats them; `lanes/demo/RECORD.md:29` frame count and session length are behind T-0245 (one more `measure_wall` frame) → see `sync/runs/R-20261211-0624-synth.md`
 - from T-0224: replayed paths gain a 1 mm corner on leftward arrivals; the collision sweep labels it → see `lanes/fw/findings/T-0224.md`
@@ -62,6 +61,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0406: the page rolls any part that carries `loop`; → see `lanes/cad/findings/T-0406.md`
 - from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
 - from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`
+- from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
 - from R-20261224-1913-human-assist: the playground (`demo/play`, ADR-0030) is this lane's: its page is `template.html` with frames pushed live, so a change to `render`, `go`, `target`, `drawStacks`, `screenState`, `show` or the globals `play.js` names must keep `demo/tests/test_play_in_browser.py` green; → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) adding and taking off a column in the playground (`Twin.add_column`, `remove_column`; the picture's grow act already draws it); → see `docs/decisions/ADR-0030-playground.md`
 - from R-20261224-1913-human-assist: (proposed) a power cut in the playground (`Twin.power_loss`, then `VM.boot()` again on the same twin and catalog: the service's recovery from its journal); → see `docs/decisions/ADR-0030-playground.md`

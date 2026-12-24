@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = ("software/service", "simulation/twin", "simulation/camera", "software/recognition")
-LEFT_OUT = {"serve.py", "soak_report.py", "pi_camera.py", "moonraker.py", "conftest.py", "cli.py", "evaluate.py", "full_index.py",
+LEFT_OUT = {"serve.py", "soak_report.py", "pi_camera.py", "pi_inputs.py", "moonraker.py", "conftest.py", "cli.py", "evaluate.py", "full_index.py",
             "real_eval.py", "renumber_audit.py", "synth.py", "accuracy.py", "soak.py", "sweeps.py", "check_klipper_clock.py"}
 DATA = ("docs/interfaces/ICD-01-wall.json", "docs/interfaces/ICD-05-catalog-schema.md", "simulation/klipper/config/machine.cfg")
 # Pure Python, each under a licence that lets it be passed on with its text. `test_play_vm.py` fails if the service's session loads
