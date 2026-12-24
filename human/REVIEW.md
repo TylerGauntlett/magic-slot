@@ -352,6 +352,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1824** to **C-1829** | Where the switches' soldering, the 24 V run and the lever joins stand in the assembly guide, and how the reader tells the wires apart with a meter (T-0378) | See [`CALLS.md`](calls/CALLS.md) | – | Free until the first build; a script |
 | **C-1830** to **C-1833** | An emptied reject tray: known cards count as checked out until fed in again, unread ones leave the catalog; if only some were taken it asks, and adding cards waits (T-0382) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1834** to **C-1840** | The cover sensors' wires in the assembly guide: made at the bench in a new chapter 1, so later chapters move up by one (T-0385) | See [`CALLS.md`](calls/CALLS.md) | – | Free until the first build; a script |
+| **C-1841 to C-1844** | How lists of cards are tried in the simulation: the service's own job runner, and one known fault kept as a test that must fail until it is mended (T-0389) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
