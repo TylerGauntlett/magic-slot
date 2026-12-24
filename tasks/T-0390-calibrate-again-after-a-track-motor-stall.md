@@ -3,7 +3,7 @@ id: T-0390
 title: Calibrate the wall again when the firmware has counted a stall of the track motor
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0369]

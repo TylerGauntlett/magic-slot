@@ -320,6 +320,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1878** | Supports in the guide (T-0301) | The seven pieces copied into a table | A link to `lanes/qa/supports.md`, which the guide's build refuses: it lies outside `release/` | The table must be changed by hand when the scan's result changes |
 | **C-1879** | The lift stop's steps although the switch cannot be set yet (T-0301) | Written, behind an `OPEN` | Leave the chapter out until cad is done | None |
 | **C-1880** | Turning the machine off and on (T-0301) | Pull both plugs | Only the 24 V plug, which leaves the Pi running and does not clear the damaged file | One sentence |
+| **C-1881** | After a jam that stalled the cart's motor (T-0390) | The machine measures all its pockets again by itself, 9 to 20 minutes, without asking | Stop and ask a person to start it: nothing moves unasked, but a job left alone stands still | One constant (`CAL_TRIES` 0) |
+| **C-1882** | A job that was running (T-0390) | It waits for the measuring and then goes on | End it, so the person sees at once that something happened | A few lines in `jobs.py` |
+| **C-1883** | When the machine stops trying (T-0390) | After two of its own since a person last started a job, or when a person cancels one | Keep trying: a cart with something in its way would measure for hours | One constant |
+| **C-1884** | A card held when the stall is found (T-0390) | Set down in a scratch pocket, taken on afterwards | Straight to where it was going: one move fewer, up to 0.8 mm off in the front row | Delete one method |
+| **C-1885** | How far the station's height may move before the camera must be calibrated again (T-0390) | 0.15 mm | Any change, as before: five cards by hand after every measuring of the wall | One constant |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
