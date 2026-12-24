@@ -3,7 +3,7 @@ id: T-0406
 title: Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
