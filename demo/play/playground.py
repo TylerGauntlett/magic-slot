@@ -91,3 +91,17 @@ def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
         problems.append(f"PLAY_REAL_REQUIRED=1 and the cards are stand-ins: {doc['why']}")
     return {"cards": len(doc["cards"]), "source": doc["source"], "why": doc["why"], "names": len({c["name"] for c in doc["cards"]}), "decks": len(doc["decks"]), "machine_bytes": len(machine), "picture_bytes": pictures,
             "files": len(bundle.files()), "libraries": bundle.versions(), "page_bytes": len(html)}, problems
+
+
+def restock(play: Path, source: str) -> dict:
+    """Give a playground already built at `play` its other cards ("stand-in" or "scryfall"): the index, `cards.json`, the drawn
+    pictures or none, and the list the page carries. The browser tests run their whole sessions on stand-ins this way, so they
+    ask Scryfall for nothing and do not fail when it cannot be reached."""
+    sys.path.insert(0, str(HERE))
+    import cards  # noqa: PLC0415
+    doc = cards.build(play, source)
+    html = (play / "index.html").read_text()
+    start = html.index("window.PLAY_CARDS = ") + len("window.PLAY_CARDS = ")
+    end = html.index(";</script>", start)
+    (play / "index.html").write_text(html[:start] + json.dumps(doc, separators=(",", ":")) + html[end:])
+    return doc
