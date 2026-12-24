@@ -181,12 +181,27 @@ owner's assumption cannot work.**
 | P-009 | Pocket shuttle with snap-in spacers (B-002 stage 2) *[added 2026-12-06, T-0139]* | — (B-002, "Printed, not drawn yet") |
 | P-010 | Rig column parts: motor mount, nut mount, top bush, home-switch stop, base (B-002 stage 2) *[added 2026-12-06, T-0139]* | — (same) |
 | P-011 | Assembly prop, `bin_prop` (a tool, not in the finished wall) *[added 2026-12-06, T-0139]* | — (finding `lanes/cad/findings/T-0121.md`) |
+| P-027 | Mast cap, `mast_cap` *[P-027 to P-033 added 2026-12-23, T-0371]* | "P-012 proposed" (`lanes/cad/RECORD.md`, T-0202) |
+| P-028 | Beam root block, `beam_root` | "P-026 proposed" (same) |
+| P-029 | Reach motor mount, `reach_motor_mount` (ADR-0016 Amendment 3 C7) | — |
+| P-030 | Cart bridge, `cart_bridge` (ADR-0016 Amendment 3 C7) | — |
+| P-031 | Joint frame, `bin_frame`: the post, the plate over the top rail and the rib; one per bin column (ADR-0027 section 2 and Amendment 4) | the whole frame, before T-0332 cut it in two |
+| P-032 | The lift's stop, `bin_tower_stop` (ADR-0016 Amendment 4 D4) | — |
+| P-033 | The joint frame's strut, `bin_strut`: one per bin column (ADR-0027 Amendment 4) | the front of P-031, before T-0332 |
 | F-001 to F-005 | Fasteners: M5 drop-in tee nuts (F-001), M5 × 12 socket screws (F-002), M3 × 10 and M3 × 16 socket screws (F-003, F-004), thin M3 nuts (F-005) *[added 2026-12-06, T-0139]* | — (`release/bom/bom.csv`, T-0086 and T-0136) |
 
 *[2026-12-06, T-0139: the IDs after this ADR were handed out by later tasks; the table now lists them up to P-011
 and F-005. Next free: **P-012**, F-006, S-043 (`sync/DIGEST.md`). The docs lane's proposed shell-piece IDs (finding
 `lanes/docs/findings/T-0106.md`, P-011 `bin_shell` onward) move up by one and start at **P-012**; `cad` assigns them
 when the pieces get IDs.]*
+
+*[2026-12-23, T-0371: P-027 to P-033 are listed above as `cad` allocated them (`lanes/cad/RECORD.md`, "Printed-part
+numbers"; T-0202, T-0251, T-0253, T-0332). **P-012 to P-026 stay reserved** for the docs lane's fifteen shell pieces; none
+is given out, so none has a row, and a file under `release/` or `human/bench/` that uses one fails
+`lanes/qa/release_checks.py`. That check reads the
+`P-` rows of this table, one ID to a row (a range is not read), so **whoever gives out a `P-` ID adds its row here in the
+same pull request**. Next free: **P-034**. `S-` and `F-` IDs after the ones above are in `release/bom/bom.csv` and are
+not repeated here; the "next free" figures for them in the note above are out of date.]*
 
 ### 8. Catalog state for double picks — a pocket check log in ICD-05
 
@@ -248,6 +263,7 @@ Needed outside this task's files; proposed, not made:
 - The pocket check log is Draft like the rest of ICD-05; `app` owns it and may reshape it before G2.
 - Bench requests B-003 and B-004, being written by T-0013 and T-0051, should take their part IDs from this
   scheme: next free numbers are S-019 and P-009. *[2026-12-06, T-0139: now S-043, P-012, F-006; see the table.]*
+  *[2026-12-23, T-0371: next free `P-` is P-034; `S-` and `F-`: see `release/bom/bom.csv`.]*
 
 **Revisit if**: B-004 measures a card outside both published sizes; T-0052 finds no board output can switch the
 lights; T-0053 puts the Pi on the picker (decisions 3 and 4 then need the sensor and tube runs re-checked); Tyler

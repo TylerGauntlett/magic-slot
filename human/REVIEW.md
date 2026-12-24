@@ -349,6 +349,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1781 to C-1783** | How the lift nut's arm and its washers are shown in the drawing (T-0365) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1784 to C-1787** | "Empty a column" waits until the column is off, finds out by touch which one went, and asks one question (T-0361) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines; text for the words |
 | **C-1788 to C-1791** | The motors let go ten minutes into a column change; a stalled track motor is counted, not refused (T-0369) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1792 to C-1795** | Whoever changes a printed piece corrects the guide's parts table; calibrate again after a new suction cup or a restored catalog, cards left in (T-0370) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1796 to C-1798** | How the printed-part numbers and the interfaces' old count are written down (T-0371) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
