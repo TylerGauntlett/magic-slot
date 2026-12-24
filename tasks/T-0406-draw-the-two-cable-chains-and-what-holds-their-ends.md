@@ -3,7 +3,7 @@ id: T-0406
 title: Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -26,11 +26,11 @@ The track loop and the mast loop of S-039 (the 10 × 10 mm cable chain) stand in
 
 ## Acceptance criteria
 
-- [ ] Each loop is a part or an assembly of links in `cad/`, named with its `S-` row, at ICD-02's fixed end, lane and moving end, drawn at home and at the far end of its travel; `demo/build.py --check` passes and the demo shows both.
-- [ ] What holds each of the four ends is drawn: a printed seat, screw holes in a piece that exists, or the chain's own end bracket with its screws named from the register. A new printed piece gets its `P-` row in ADR-0012 section 7 and its row in `release/guide/ASSEMBLY.md`'s parts table in this pull request (PROTOCOL, T-0370).
-- [ ] The sweep runs with both chains as obstacles through the whole travel at 2, 3 and 4 columns with no accepted conflict; if the chain as bought (R18, 1 m cut in two) cannot follow ICD-02's route, the finding says what must change and routes it to `elec` and `bom`.
-- [ ] The 600 mm and 333 mm lengths are checked against the drawn route; a difference goes to `elec` (ICD-02) as an impact, and `elec cables` stays green.
-- [ ] Finding with evidence tags, Impacts (docs: the steps that lay the chains; bom: any screw or bracket), Proposed next tasks and Judgment calls.
+- [x] Each loop is a part or an assembly of links in `cad/`, named with its `S-` row, at ICD-02's fixed end, lane and moving end, drawn at home and at the far end of its travel; `demo/build.py --check` passes and the demo shows both.
+- [x] What holds each of the four ends is drawn: a printed seat, screw holes in a piece that exists, or the chain's own end bracket with its screws named from the register. A new printed piece gets its `P-` row in ADR-0012 section 7 and its row in `release/guide/ASSEMBLY.md`'s parts table in this pull request (PROTOCOL, T-0370).
+- [x] The sweep runs with both chains as obstacles through the whole travel at 2, 3 and 4 columns with no accepted conflict; if the chain as bought (R18, 1 m cut in two) cannot follow ICD-02's route, the finding says what must change and routes it to `elec` and `bom`.
+- [x] The 600 mm and 333 mm lengths are checked against the drawn route; a difference goes to `elec` (ICD-02) as an impact, and `elec cables` stays green.
+- [x] Finding with evidence tags, Impacts (docs: the steps that lay the chains; bom: any screw or bracket), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
