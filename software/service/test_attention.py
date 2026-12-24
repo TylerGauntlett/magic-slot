@@ -259,6 +259,86 @@ def test_put_back_changes_nothing_and_an_open_tray_refuses_took_all(running):
     agrees(r)
 
 
+# ---- the reject tray (T-0382) -----------------------------------------------------------------------------------------------------
+
+def rejects(r):
+    """Three cards filed, and two of them set down on the reject tray, as when their pocket is blocked. The tray's pile."""
+    pocket = r.do(lambda m: storage(m.db))[0]
+    r.do(lambda m: [m.intake(pocket) for _ in range(3)] + [m.transfer(pocket, m.reject, "reject") for _ in range(2)])
+    return r.hw.motion.pockets[r.thread.machine.reject].stack
+
+
+def feed(r, cards):
+    r.do(lambda m: (m.tray_opened(m.input), r.hw.motion.pockets[m.input].stack.extend(cards), m.tray_closed(m.input)))
+
+
+def test_a_full_reject_tray_that_was_emptied_no_longer_stops_intake_and_its_cards_come_back_as_themselves(running):
+    r = ready(running)
+    pile = rejects(r)
+    r.do(lambda m: (m.db.execute("UPDATE pocket SET capacity = 2 WHERE role = 'reject'"), m.db.commit()))
+    ids = {c for (c,) in r.do(lambda m: m.db.execute("SELECT card_id FROM card").fetchall())}
+    refused(r, "reject_tray_full", kind="intake")
+    taken = pile[:]
+    r.do(lambda m: (m.tray_opened(m.reject), pile.clear(), m.tray_closed(m.reject)))
+    s = r.status()
+    assert s["trays"][2]["state"] == "empty" and not s["trays"][2]["full"] and s["state"] == "idle"
+    assert (s["counts"]["stored"], s["counts"]["checked_out"], s["counts"]["missing"], s["counts"]["review"]) == (1, 2, 0, 1)
+    feed(r, taken)
+    got = ended(r, start(r, kind="intake"))
+    assert got["done"] == 2 and {i["card_id"] for i in got["results"]} < ids
+    s = r.status()
+    assert (s["counts"]["stored"], s["counts"]["checked_out"]) == (3, 0)
+    assert r.do(lambda m: m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0]) == 3
+    agrees(r)
+
+
+def test_the_reject_tray_is_asked_about_and_only_an_intake_is_refused_meanwhile(running):
+    r = ready(running)
+    pile = rejects(r)
+    r.do(lambda m: (m.tray_opened(m.reject), pile.pop(), m.tray_closed(m.reject)))
+    item = one(r, "reject_tray_not_empty")
+    assert item["choices"] == ["took_all", "put_back"] and item["detail"] == {"cards_estimate": 1} and r.status()["state"] == "waiting_for_person"
+    refused(r, "needs_attention", kind="intake")
+    ended(r, start(r, kind="check_columns"))
+    with Paused(r):
+        r.hw.motion.trays[r.thread.machine.reject] = P.TRAY_SEAT_TOLERANCE_MM + 5
+        got = ask(r, "POST", f"/attention/{item['id']}", {"choice": "took_all"}, want=409)
+        assert (got["error"], got["detail"]) == ("tray_open", {"tray": "reject"})
+        r.hw.motion.trays[r.thread.machine.reject] = 0.0
+    left = answer(r, item, "took_all")                            # there is one left: the same question stays open
+    assert "closed_at" not in left and left["id"] == item["id"]
+    pile.clear()
+    closes(r, left, "took_all")
+    s = r.status()
+    assert s["state"] == "idle" and s["counts"]["checked_out"] == 2 and listed(r) == []
+    agrees(r)
+
+
+def test_an_intake_waits_for_the_answer_about_the_reject_tray_and_goes_on(running):
+    """The tray comes out while a card is carried; the feed tray is not touched again before the answer."""
+    r = ready(running)
+    pocket, reject = r.do(lambda m: storage(m.db))[0], r.thread.machine.reject
+    for _ in range(2):
+        r.do(lambda m: (m.intake(pocket), m.transfer(pocket, reject, "reject")))
+    pile, top = r.hw.motion.pockets[reject].stack, []
+
+    def out():
+        r.hw.motion.trays[reject] = P.TRAY_SEAT_TOLERANCE_MM + 5
+        top.append(pile.pop())
+    at(r, "carrying", out)
+    going = start(r, kind="intake")
+    r.until(lambda s: s["state"] == "tray_open")
+    r.hw.motion.trays[reject] = 0.0
+    item = one(r, "reject_tray_not_empty")
+    waiting(r, going)
+    assert r.status()["state"] == "waiting_for_person" and "ended_at" not in job(r, going)
+    pile.append(top[0])
+    closes(r, item, "put_back")
+    got = ended(r, going)
+    assert (got["state"], got["stopped_because"], got["done"]) == ("finished", "input_empty", 1)
+    agrees(r)
+
+
 def test_a_column_added_and_the_check_of_it_have_their_item_and_their_job(running):
     r = ready(running)
     columns = r.status()["wall"]["columns"]

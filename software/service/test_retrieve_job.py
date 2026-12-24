@@ -269,7 +269,7 @@ def test_a_list_waits_for_what_was_taken_from_the_tray(running):
     ended(r, start(r, kind="check_columns"))                      # another job goes on beside the question
     pile.append(top)
     closes(r, item, "put_back")
-    r.do(lambda m: (m._owe_look(), refused_in_place(m)))
+    r.do(lambda m: (m._owe_look(m.output), refused_in_place(m)))
 
     def owed():                                                   # not through the machine's thread: it looks when nobody calls
         with catalog_file.reading(r.service.catalog_path) as db:
