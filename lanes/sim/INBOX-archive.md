@@ -104,3 +104,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0184: no twin change; the service's tests now use the twin's own `shutdown()`, `fail_next` and `state` → see `lanes/app/findings/T-0184.md`
 - from T-0193: `simulation/twin/catalog.diff` compares best guesses only and should compare by `card_option` (proposed) → see `lanes/app/findings/T-0193.md`
 - from T-0195: (own lane, merged) left: the cover loop in the twin (`E_COVER_OPEN`), end-to-end scenarios for `triggered_prior` and `endstop_stuck` (both proposed); `E_REACH_LIMIT` and `E_COVER_OPEN` are Klipper-only tests → see `lanes/sim/findings/T-0195.md`
+- from T-0235: the twin lacks `wall_columns`; the service patches a stand-in onto `Twin` (T-0245) → see `lanes/app/findings/T-0235.md`

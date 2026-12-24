@@ -160,7 +160,7 @@ def test_a_tray_emptied_while_the_service_was_off_is_looked_at_once_it_runs(runn
     r.do(lambda m: m.intake(pocket))
     r.do(lambda m: m.retrieve(m._top(pocket)))
     out.stack.clear()
-    r.do(lambda m: m._owe_look())                                 # what a start does
+    r.do(lambda m: m._owe_look(m.output))                                 # what a start does
     assert r.until(lambda s: s["counts"]["checked_out"] == 1)["trays"][1]["state"] == "empty"
 
 

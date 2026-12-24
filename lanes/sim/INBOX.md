@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0235: the twin lacks `wall_columns`; the service patches a stand-in onto `Twin` (T-0245) → see `lanes/app/findings/T-0235.md`
 - from T-0244: the macro model now reads switches through the wiring (high when pressed or the wire is broken); a twin fault "switch wire broken" (each of the five reads pressed at rest) is (proposed), low priority → see `lanes/fw/findings/T-0244.md`
 - from T-0199: `sim twin`, `sim pi parity` and `sim e2e` now also run on ICD-04, ICD-06, ADR-0027, `lanes/qa/thresholds*`, `cad/parts/pick_head.py` and the klipper files listed; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0201: none to do: the twin works in mm and does not read the reach's step rate → see `lanes/fw/findings/T-0201.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0369: Klipper words a failed home `No trigger on stepper_z after full movement` [measured: same job, for X]; → see `lanes/fw/findings/T-0369.md`
 - from T-0376: `simulation/e2e/coverage.py` still lists `/events` (and `/jobs/estimate`) as served by nobody. → see `lanes/app/findings/T-0376.md`
 - from T-0377: the twin leaves a card dropped above a tray that is out across that tray's mouth, though the tray is not there; → see `lanes/app/findings/T-0377.md`
+- from T-0382: `Person.empty_tray` on the reject tray now takes its cards off the catalog; → see `lanes/app/findings/T-0382.md`

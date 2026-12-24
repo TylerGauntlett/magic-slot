@@ -66,3 +66,8 @@ From T-0375 (#487): the steps that take a drop are now 2.12, 6.6, 6.7 and 10.3 o
 T-0378 (#493) renumbered the assembly guide again: chapters 0, 4 and 5 are new, and T-0375's chapters 4 to 18 are 6 to 20 (a step keeps its own number, 15.5 is 17.5);
 table with all three numberings in `lanes/docs/findings/T-0378.md`. T-0375 added joints too:
 find the thread locker steps with `grep -n "hread locker"` and not by the numbers above.
+
+## Amendment (R-20261224-0525-reviewer, 2026-12-24)
+
+T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
+are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. Step 2.12 named here is 3.12.
