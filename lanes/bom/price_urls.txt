@@ -58,3 +58,6 @@ cuts-openbuilds https://support.openbuilds.com/support/solutions/articles/650001
 # T-0320 (2026-12-22): S-021 is now Pololu's plain nut. F-013, F-022 and F-023 are Zoro pages (403, header): a session read them.
 nut-pololu https://www.pololu.com/product/2688 (?i)(\$\s?\d|stock|backorder|price|M3)
 # T-0337 (2026-12-23): F-024 to F-027 and S-082 are Zoro pages (403, header): sessions read them (lanes/bom/findings/T-0337.md).
+# T-0410 (2026-12-24): the reach idlers' shim, F-028, and the kit that is its substitute. Both URLs came from a search result this run.
+shim-kb3d https://kb-3d.com/store/inserts-fasteners-adhesives/3009-3x5x05mm-shim-ring-washer-pack-of-50-din988-1635423113345.html (?i)(\$\s?\d|stock|I\.D|O\.D|stainless|items)
+shim-vxb https://vxb.com/products/shim-washers-stainless-steel-3x5-precision-spacer (?i)(\$\s?\d|stock|sold out|3x5|pieces)

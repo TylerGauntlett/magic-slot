@@ -1,59 +1,59 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-24 about 08:30 UTC, R-20261224-0734-synthesizer (34 merges by the reviewer since yesterday's update, folded in here).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-24 about 15:30 UTC, R-20261224-1449-synthesizer (12 merges by the reviewer since this morning's update, folded in here).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
 ## 0. For you now
 
-1. **Nothing new needs your hands or a decision.** No gate (G4, G5) and no lane report is waiting for you. The
-   bench work you can do with nothing bought is the same four pages as yesterday (section 4): B-006 Part A
-   (both bases from one build, no supports), B-005, B-004 and B-003. None of their prints changed. You sent no
-   input since the last update.
+1. **Nothing new needs your hands or a decision.** No gate (G4, G5) and no lane report is waiting for you. You
+   sent no input since the last update. The bench work you can do with nothing bought is the same four pages
+   (section 4): B-004, B-005, B-003 and B-006 Part A. **One caution on B-006 Part A: if you have not printed the
+   two bases yet, wait for T-0412** (in review today). It changes how the control board's tray is held in the
+   board base and widens the slot for the Pi's cord, so that base's file is about to change. The joint the test
+   measures is not touched; a pair already printed is still a fair test.
 2. **The parts lists did not change (section 3): needed lines $1,340.71, everything on the page $1,498.97**,
-   before shipping and tax; no line was added, dropped or swapped by these 34 merges. Five open tasks may
-   still add or change small lines before the order (a plug lead for each column's sensor wires, thread
-   locker, a longer M2 screw, something to tension the reach belt, perhaps insulated lugs). **The design has
-   not reached the point you named** ("fully integration tested and plans finalized"): gate G2 is not met and
-   most of the fourteen order-point lines are open (section 3). This page will say at the top when all
-   fourteen are met.
-3. **Three things in these merges you may want to know about, each a call you can override (section 5):**
-   - **The build asks you to hacksaw the lift motor's shaft, and to cut the lift screw to 175 mm (C-1734).**
-     Drawn at real size, the shaft and the screw ran 14 mm into each other inside the coupler. A sawn motor
-     cannot be returned. The way back is a motor with its lead screw in one piece, which costs nothing only
-     before the order (C-1756).
-   - **About 76 solder joints at the bench, not 64 (C-1744 to C-1747; the electrical report's headline 3).**
-     Each column's two sensor wires now join their base through a small plug at the foot of the post, pushed
-     together by hand, because the base goes on first and the post last. The rule did not change: you solder
-     only on the bench, only on parts' own leads, never on the machine.
-   - **A 100-card deck from a full wall is about 3 hours `[derived from assumed]`, and after a power cut you
-     ask for the rest again; it does not resume by itself (C-1774).** You said an overnight first pull is fine.
-4. **The machine could not find its left end as designed; now it can (T-0186, T-0373, T-0379, T-0380).** A
-   check of everything in the tower's base found that nothing pressed the X home switch and nothing held it.
-   It now stands on a printed stem that bends, pressed by the bought cart plate's edge, with a stop post
-   behind it, and it is drawn, in the demo, and in the guide (set with a strip cut from a spare card).
-5. **The lift is drawn as it will be built (T-0374, T-0358, T-0365).** The block that carries the reach and
-   the lift nut's arm is one print (P-028), with the coupler one card above the motor's raised ring. A lift
-   that runs into a stop at full speed breaks nothing, by a hair, with a washer under two screws. The motor's
-   shaft rests 11.7 N where two makers allow 10; accepted and read on the bench (C-1755).
-6. **The catalog service now talks to the real controller software (T-0353) and has a one-command install
-   (T-0354).** The automatic checks run it against the pinned Klipper and Moonraker with a simulated board:
-   homing, counting the wall, an emergency stop in mid-move. The install leaves it **switched off** until
-   three parts exist that only matter on a Pi: the pocket table from a file (T-0386, being written), the tray
-   switches and vacuum sensor (T-0395) and the camera (T-0396, being written). Nothing has run on a Pi.
-   Over HTTP it now also answers a waiting job, checks a pocket it doubts, brings out a list or a pasted
-   decklist with an estimate first, empties a column, searches the catalog, and tells an open page what
-   changed. Behaviours to know: a card held over a tray you pulled out goes down by itself as soon as the
-   tray is back (C-1819); when you empty the reject tray, cards it had read count as taken out and keep their
-   identity if fed in again (C-1830). **Two faults the whole-process run found, both now tasks:** an extra
-   card can stay on the retrieved tray when a job ends first (T-0402), and a height read one card too high
-   can put one card in the catalog twice without telling anyone (T-0403, first in the queue).
-7. **The assembly guide grew from 13 chapters to 22 (seven docs merges).** It now builds the cart, the mast,
-   the lift, the beam with its belt and pick head, all the switch wiring, the 24 V run, and the cover sensors
-   with their plugs. Writing it step by step found four faults in parts, all tasks: the reach belt has nothing
-   to tension it (T-0391, in review), the pick head's third screw is too short to reach its nut (T-0392, in
-   review), no drawing lays the two cable chains (T-0406, new), and four wiring details are unanswered
-   (T-0400). Still unwritten: mounting the electronics (T-0399, being written). Nobody has read it cold yet.
+   before shipping and tax; no line was added, dropped or swapped by these 12 merges. The tool list on the
+   order page grew by a second Torx screwdriver (for the M2.5 screws). Several open tasks will add or change
+   small lines before the order, and **one line is known to be wrong: the cable chain (S-039) has closed
+   links, so a cable with its plug on cannot be laid in, and it does not fit the smaller of the two loops
+   (T-0423 replaces it).** **The design has not reached the point you named** ("fully integration tested and
+   plans finalized"): gate G2 is not met and most of the fourteen order-point lines are open (section 3). This
+   page will say at the top when all fourteen are met.
+3. **Calls in these merges you may want to know about, each one you can override (section 5):**
+   - **After a jam that stalled the cart's motor, the machine measures all its pockets again by itself, 9 to 20
+     minutes, without asking (C-1881 to C-1883).** A running job waits and then goes on. It asks you after two
+     tries of its own.
+   - **A card nobody asked for, left on the retrieved tray, is taken back to storage by the next retrieval
+     before it brings anything out (C-1894, C-1895).** Nothing moves by itself after a power cut.
+   - **The reach belt is tightened by sliding the beam on two screws and judged by ear, with a phone's tuner on
+     the plucked belt (C-1854, C-1855, C-1898).** A luggage scale is the fallback.
+   - **The mast's cables loop in a second, smaller cable chain beside the reach motor (C-1890), and all four
+     chain ends are held by cable ties (C-1891)**, because no seller's page gives the end pieces' holes.
+   - **Every soldered switch lug is wrapped in two turns of polyimide tape (C-1872); the tray switches' wires
+     are joined in the lift tower by lever connectors (C-1873).** Four packs of connectors, not three (C-1875).
+   - **To turn the machine off, the manual says to pull both plugs (C-1880).** A shutdown from the app is
+     proposed, not yet a task.
+4. **Both faults the whole-process run found this morning are mended (T-0402, T-0403).** A height read one
+   card too high can no longer put a card in the catalog twice: the camera and a second touch decide whether
+   there was one card or two before anything is written. The extra card on the retrieved tray is item 3. The
+   whole-process run now passes with no known fault held as a test that must fail.
+5. **Writing the guide and drawing the last parts found six more places where the machine could not be built
+   as drawn, all tasks now, none bought yet:** the lift's home switch cannot be screwed on or set (its screw
+   heads stand 2 mm from the beam's edge; T-0418); the reach's home switch has no drawn seat (T-0417); the
+   board tray's screws are longer than the tray and floor together and the Pi cord's slot is smaller than its
+   plug (T-0412, in review); the pump's maker hangs it in rubber bands where we drew four feet (T-0413, after
+   the pick-rig bench test); the tray switches' wires have no way out of the input/output bin (T-0415); and
+   the cable chain above. Mended in these merges: the reach belt's tension, its clamp and the beam's screws
+   (T-0391, T-0392, T-0408), the two cable chains' drawing (T-0406), four wiring questions (T-0400).
+6. **The service is one part short of running on a Pi.** The camera adapter is written (T-0396) and the
+   pocket table is one file the service and the simulation both read (T-0386). Left: the tray switches and
+   vacuum sensor (T-0395), after a repair to the wall's width in the real client (T-0407, in review). Nothing
+   has run on a Pi or with a real camera.
+7. **The assembly guide has 23 chapters (0 to 22).** New: chapter 4 puts the electronics into the two bases;
+   the control board gets its first power on the open bases, with nothing else connected (C-1876); chapter 21
+   sets the lift stop. Open marks stand where a part cannot be built yet (item 5), at the air tubes and at
+   the cable chains. The belt's steps are wrong until T-0409. Nobody has read it cold yet.
 
 8. **Your four changes of 2026-12-05.** Your words, recorded by the human-assist session R-20261205-0135 after
    you looked at the demo:
@@ -97,16 +97,17 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. Its last finished run built and published the page at commit 753e031 (run 51528272751, 2026-12-24 about 07:07 UTC), with every drawing change above; the two merges after it change no drawing, and a run at the newest commit was building when this was written. This run could not open the page (the session's network refuses the address).
+`main` by the `demo` workflow. Its last finished run built and published the page at commit 13369cc (run 51591188842, 2026-12-24 about 13:06 UTC). **That is before the cable chains (T-0406) and the belt's clamp (T-0408) merged**; four runs after it were cancelled by the next merge, as they are, and the run at the newest commit (51608098359) was building when this was written. When it finishes the page shows both. This run could not open the page (the session's network refuses the address).
 
-**What changes on the page with these merges:** the X home switch stands on its stem at the left end of the
-track, with the stop post behind it (T-0379); the lift nut's arm is part of the block that carries the reach,
-with the coupler, the shortened screw and the two washers (T-0365). The page is under its 3 MB limit.
+**What changes on the page with these merges:** both cable chains, link by link, rolling as the cart and the
+lift move, with the two new printed pieces that hold them (the loop arm and the mast loop's foot); the reach
+beam on two screws with its ribbed belt clamp; the pick head's screws at the lengths that are bought.
 
 **Where the page is behind the design:**
 
-- The two cable chains, which carry every wire and the air tube from the cart and the mast, are not drawn (T-0406, new).
-- The reach belt has no tensioner and the pick head's third screw is drawn too short (T-0391, T-0392, both in review).
+- The belt is one closed ribbon; it is not shown cut at the clamp (C-1901).
+- The lift's and the reach's home switches are drawn where they cannot be fitted or have no seat (T-0418, T-0417).
+- The board tray's fixing, the pump's seat and the tray wires' way out are as before (T-0412, T-0413, T-0415).
 - The printed prop that holds things while a column goes on is not shown (T-0334). The growing wall is shown
   from two columns to three; a four-column replay is proposed, not a task.
 - The wall-end switch's lever is drawn at rest while the machine counts the wall (demo, proposed). The home
@@ -117,39 +118,38 @@ with the coupler, the shortened screw and the two washers (T-0365). The page is 
   are still plain boxes of the right size.
 - The guide pages are not beside the demo yet (T-0303); the guide's new steps ask for pictures nobody has drawn yet (demo, proposed).
 
-**Collision check:** green with **no** listed conflict. Its tightest pass is now the cart's rear wheels by the
-home switch's nib: it reports 0.20 mm because it sweeps the stem unbent; with the stem bent as the plate bends
-it, 0.68 mm or more (T-0379). Wires, tubes and the cable chains are not checked.
+**Collision check:** green with **no** listed conflict, the two cable chains now included over the whole
+travel at two, three and four columns. Its tightest pass is 0.2 mm, between the mast's chain and the end
+cap's top gusset, only with the cart against its hard stop, and it rests on a chain outline taken from
+another seller's page. Wires and tubes are not checked; how the free-standing chain behaves is not shown.
 
 ## 2. Lane reports
 
 Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `human/GATES.md` completes a lane; no
-work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked.** One headline's
-figure changed: the electrical report's decision 3 counts about 76 solder joints, was 64 (item 3 above); its
-rule stands. No lane has finished its tasks, so none is at "report ready for final review".
+work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked.** No headline
+changed in these 12 merges. No lane has finished its tasks, so none is at "report ready for final review".
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 51 of 63 | Proposed. **Merged, eleven: the client for the real controller, the install, answers to waiting jobs, the pocket check, lists and decklists, emptying a column, the catalog's read routes, live updates, the reject tray.** Next: a card filed twice (T-0403), the Pi's parts (T-0386 being written, T-0395), the extra card on the tray (T-0402). Look first at C-1774, C-1819, C-1830, C-1768 | not yet |
-| [bom](../lanes/bom/RECORD.md) | 18 of 21 | Proposed. Nothing merged; the lists are unchanged. Next: the cover wire, its tape and the plug lead (T-0284), thread locker and the 175 mm screw's row (T-0350), fewer sellers (T-0214) | not yet |
-| [cad](../lanes/cad/RECORD.md) | 48 of 53 | Proposed. **Merged, two: the lift nut's arm on its block; the X home switch's stem and stop post.** Next: the pick head's third screw (T-0392, in review), the cable chains (T-0406), rail snaps that can bend (T-0333). Look first at C-1761 | not yet |
+| [app](../lanes/app/RECORD.md) | 55 of 65 | Proposed. **Merged, four: the pocket table from one file, a new calibration after a stalled track motor, one card or two, the extra card on the tray.** Next: the real client's wall width (T-0407, in review), the Pi's inputs (T-0395). Look first at C-1881, C-1894, C-1886 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 18 of 23 | Proposed. Nothing merged; the lists are unchanged. Next: the idlers' shim (T-0410, in review), cable chains that open (T-0423), the cover wire and connectors (T-0284), thread locker (T-0350) | not yet |
+| [cad](../lanes/cad/RECORD.md) | 51 of 59 | Proposed. **Merged, three: the pick head's and beam's screws, both cable chains, the belt's clamp and the sliding beam.** Next: the board tray (T-0412, in review), the tray wires' way out (T-0415), the lift's home switch (T-0418). Look first at C-1890, C-1891, C-1898 | not yet |
 | [demo](../lanes/demo/RECORD.md) | 18 of 22 | Proposed. Nothing of its own merged; the page follows cad. Next: labels and the home switch's lever (T-0218), proof that no moving part is left out (T-0222), the guide beside the demo (T-0303), the prop (T-0334) | not yet |
-| [docs](../lanes/docs/RECORD.md) | 21 of 24 | Proposed. **Merged, seven: the assembly guide from the cart to the pick head, all switch and sensor wiring, the X home switch; the guides' own tests run automatically.** Next: mounting the electronics (T-0399, being written), lines other merges left (T-0301), an added column made up on the table (T-0363). Look first at C-1799 (no belt tensioner, a screw left out), C-1812 | not yet |
-| [elec](../lanes/elec/RECORD.md) | 18 of 21 | Proposed. **Merged, two: the cover loop's wires on the drawn frame; a plug at each post's foot.** Decision 3's count is now about 76 joints. Next: the wiring questions the guide found (T-0400), the station's lights (T-0240), reaching the Pi's plugs (T-0300). Look first at C-1744, C-1745, C-1688 | not yet |
-| [fw](../lanes/fw/RECORD.md) | 30 of 33 | Proposed. **Merged, three: the install proven on the Pi's own system image; a calibration file damaged by a power cut is set aside; a stalled track motor is counted.** Next: the board's firmware as a download (T-0356), one lock for install and service (T-0343), a sentence of the motion interface (T-0405). Look first at C-1788 (the motors let go after ten minutes) | not yet |
-| [mech](../lanes/mech/RECORD.md) | 36 of 40 | Proposed. **Merged, four: the base check, the X home switch, the coupler's height and the cut shaft, a lift stall at speed.** Next: the reach belt's tension (T-0391, in review), the tower standing low (T-0247), the lift's current read from its file (T-0372). Look first at C-1734, C-1755, C-1756, C-1710 | not yet |
-| [qa](../lanes/qa/RECORD.md) | 25 of 30 | Proposed. **Merged: the order point can no longer pass with the service switched off (T-0387).** Next: thresholds for the new bench rows (T-0239), a cold read of the setup guide (T-0355). Look first at C-1817 | not yet |
-| [sim](../lanes/sim/RECORD.md) | 32 of 39 | Proposed. **Merged, two: the simulated machine refuses every move the firmware refuses; lists of cards run through the service's own planner, which found two faults.** Next: the scratch pockets (T-0196), a tray pulled out under a held card (T-0397). Look first at C-1841 | not yet |
-| [sys](../lanes/sys/RECORD.md) | 17 of 20 | Proposed. **Merged, two: part numbers brought up to the drawing; this page is rewritten before the review queue can fill it (T-0401).** Next: the architecture's cost and depth (T-0200), stale lines in three decisions (T-0220). Look first at C-1845, C-1847 | not yet |
-| [vision](../lanes/vision/RECORD.md) | 17 of 22 | Proposed. Nothing merged. Being written: the camera adapter for the Pi (T-0396). Next: a camera job that fails when it should (T-0221), the station's offset and the calibration (T-0325) | not yet |
+| [docs](../lanes/docs/RECORD.md) | 23 of 29 | Proposed. **Merged, two: mounting the electronics; first power, the lift stop and what four merges left.** Next: the wiring answers (T-0416, in review), an added column made up on the table (T-0363), the belt's steps (T-0409). Look first at C-1876, C-1880, C-1869 | not yet |
+| [elec](../lanes/elec/RECORD.md) | 19 of 22 | Proposed. **Merged: the wiring questions the guide found.** Next: the cable loops as drawn (T-0422), the station's lights (T-0240), reaching the Pi's plugs (T-0300). Look first at C-1872, C-1873 | not yet |
+| [fw](../lanes/fw/RECORD.md) | 30 of 34 | Proposed. Nothing merged. Next: a guide release that matches today's guides (T-0329), the board's firmware as a download (T-0356), one lock for install and service (T-0343), a sentence of the motion interface (T-0405) | not yet |
+| [mech](../lanes/mech/RECORD.md) | 37 of 41 | Proposed. **Merged: the reach belt's tension, clamp and shim.** Next: the reach's home switch (T-0417), the tower standing low (T-0247), the lift's current read from its file (T-0372). Look first at C-1854 to C-1856 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 25 of 31 | Proposed. Nothing merged. Next: bench rows that pull the belt's clamp (T-0411), thresholds for the new bench rows (T-0239), a cold read of the setup guide (T-0355) | not yet |
+| [sim](../lanes/sim/RECORD.md) | 32 of 41 | Proposed. Nothing merged. Next: interruptions with two cards on the cup (T-0421), the scratch pockets (T-0196), a stalled track at random (T-0420) | not yet |
+| [sys](../lanes/sys/RECORD.md) | 17 of 20 | Proposed. Nothing merged. Next: the architecture's cost and depth (T-0200), stale lines in three decisions (T-0220). Look first at C-1902 | not yet |
+| [vision](../lanes/vision/RECORD.md) | 18 of 22 | Proposed. **Merged: the camera adapter for the Pi.** Next: a camera job that fails when it should (T-0221), the station's offset and the calibration (T-0325). Look first at C-1863, C-1864 | not yet |
 
-**Gate G2 (the agents' own) is not met (C-1847).** It needs a whole-process simulation passing and the six interface
-documents frozen. On the first: the whole-process run is green at two, three and four columns, the collision
-check lists no conflict, and the simulated machine now refuses every move the firmware refuses (T-0367); but
-the run carries one known fault as a test that must fail (T-0402), and the full set must be shown at one
+**Gate G2 (the agents' own) is not met (C-1902).** It needs a whole-process simulation passing and the six interface
+documents frozen. On the first: the whole-process run is green at two, three and four columns with no known
+fault left in it (T-0402), and the collision check lists no conflict; the full set must still be shown at one
 commit. On the second: two of the six documents are marked ready (motion ICD-03, vision ICD-06); the mechanical
-one needs two tasks (T-0196, T-0247), the electrical one three (T-0240, T-0300, T-0400), and the service's two
-(ICD-04, ICD-05) gained names with almost every app merge and are not yet marked.
+one needs four tasks (T-0196, T-0247, T-0417, T-0418), the electrical one four (T-0240, T-0300, T-0417,
+T-0422), and the service's two (ICD-04, ICD-05) are not yet marked by the app lane.
 
 **Gate G3 is the order point (C-147).** G4 and G5 are yours and nothing about them is ready.
 
@@ -164,8 +164,15 @@ generated from the register (`release/bom/bom.csv`) and kept in step by an autom
 ([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
 to it.
 
-**Changes since the last update (2026-12-23, about 13:30 UTC): none.** `python3 lanes/bom/build_bom.py --changes 2e422265`
-answers "no change": no line added, dropped or swapped, no price moved. The register has 102 rows.
+**Changes since the last update (2026-12-24, about 08:30 UTC): no line added, dropped or swapped, no price moved.**
+`python3 lanes/bom/build_bom.py --changes dde778f8` answers "no change"; the register has 102 rows. Two things on
+the order page did change, neither a price: the PETG spool's line now also names the two new printed pieces for
+the cable chains (154 cm3 in all, was 132; still one spool), and the tool list asks for two Torx screwdrivers
+(one for the M2.5 screws of the Pi and the vacuum sensor) and scissors for cable ties.
+
+**One line is known to be wrong: the cable chain, S-039.** Its links are closed, so a motor cable with its plug
+on does not go in, and it does not fit the mast's smaller loop. T-0423 puts chains that open in the list, one
+for each loop, with what holds them.
 
 **Queued, and each may add or change a line before the order:**
 
@@ -173,10 +180,11 @@ answers "no change": no line added, dropped or swapped, no price moved. The regi
   its US price is not read yet) and the cover loop's wire lengths and tape (T-0284).
 - Thread locker for the joints that take a drop, and the lift screw's row, which still says 182 mm where the
   design cuts it to 175 (T-0350). The M3 washers' count rises by two (T-0284).
-- A longer M2 screw for the pick head and lower heads for three beam screws (T-0392, in review); whatever
-  tensions the reach belt and spaces its idlers (T-0391, in review).
-- Possibly insulated lugs or sleeves for the switches' bare terminals (T-0400), and screws or brackets for the
-  cable chains' ends (T-0406).
+- A 3 × 5 × 0.5 mm shim under each of the reach's idlers, 100 for $9.49 as read (T-0410, in review). The pick
+  head's and the beam's screws need no new pack: they use lengths already bought (T-0392, T-0408).
+- Eight pieces of switch wire and four packs of lever connectors instead of three, about $4.63 (T-0284).
+- The beam's two M3 × 10, washers and nuts in the register (T-0350).
+- Whatever holds the board tray and the pump, if it is bought and not printed (T-0412, T-0413).
 
 **The design has not reached the point you named: gate G2 is not met and the order-point script finds 1 of the 14 lines met, 7 not met and 6 it leaves to a person or to the hand-started job.**
 
@@ -209,25 +217,26 @@ it declares nothing.
 
 | | Line | Script | Today |
 | --- | --- | --- | --- |
-| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: two of six interface documents are marked ready. No conflict row is open in the freeze plan any more (T-0371) |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | met at commit bb880b3 in the recorded run (T-0225); run again at the commit that is declared. Today's end-to-end run is green with one fault held as a test that must fail (T-0402) |
-| OP-3 | No part is a box | by hand | not met. Drawn since the last update: the lift nut's arm, the X home switch's stem and stop post. Not drawn: the cable chains and their ends (T-0406), the channels and plug pockets in the bases (T-0309), a belt tensioner (T-0391), the polariser's holder and the strips' leads (cad, proposed) |
-| OP-4 | Every bought part drawn as the part it is | by hand | not met: the recorded run counted 14 of 35 bought part kinds with no model; the cable chain is one of them |
+| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: two of six interface documents are marked ready; the mechanical and the electrical one wait on four tasks each (section 2) |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | met at commit bb880b3 in the recorded run (T-0225); run again at the commit that is declared. Today's end-to-end run is green with no fault held back (T-0402 merged) |
+| OP-3 | No part is a box | by hand | not met. Drawn since the last update: both cable chains and their ends, the belt's clamp and the sliding beam. Not drawn or not buildable as drawn: the lift's and the reach's home switches (T-0418, T-0417), the board tray's fixing (T-0412), the pump's seat (T-0413), the tray wires' way out (T-0415), the channels and plug pockets in the bases (T-0309), the polariser's holder and the strips' leads (cad, proposed) |
+| OP-4 | Every bought part drawn as the part it is | by hand | not met: the recorded run counted 14 of 35 bought part kinds with no model; the cable chains are drawn now (T-0406), from another seller's outline until T-0423 names the part |
 | OP-5 | Every position stated once | not met | 29 positions are stated by both the CAD and the demo (T-0197 takes the travel height) |
 | OP-6 | The full collision check, bought parts included | not met | the list of accepted conflicts is empty on `main`; the script judges it from the hand-started job's output at the declared commit |
 | OP-7 | The demo shows everything you asked for | not met | every task named in your changes' table is merged; one lane report (sys) still carries a "not yet shown in the blueprint" note |
-| OP-8 | One priced parts list, read within 30 days | not met | 3 lines unpriced; the reed sensor's US price is marked to re-read; the plug lead is not on the list yet (T-0284) |
+| OP-8 | One priced parts list, read within 30 days | not met | 3 lines unpriced; the reed sensor's US price is marked to re-read; the plug lead and the idlers' shim are not on the list yet (T-0284, T-0410); the cable chain's line is wrong (T-0423) |
 | OP-9 | Print files and a print plan | not met | no print plan and no print set in the release folder |
-| OP-10 | Firmware and Pi software at draft in the release folder | not met | the firmware install now runs on the Pi's own system image (T-0213) and the service has its install (T-0354), switched off until three parts exist: the pocket table (T-0386, being written), the Pi's inputs (T-0395), the camera (T-0396, being written). The script now reads this itself (T-0387). The board's firmware has no download address (T-0356) |
-| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | written since the last update: the cart, mast, lift, beam, belt and pick head, the switch wiring, the 24 V run, the X home switch, the cover sensors and their plugs. Not written: mounting the electronics (T-0399, being written), laying the cable chains (after T-0406), the wires' way through the bases (T-0309), the deck plates and first-power check (T-0301), an added column on the table (T-0363). No cold read by a second reader (T-0355) |
-| OP-12 | The bench tests can start the day parts arrive | by hand | the pick-rig page is behind the design in three rows (the stall limit is 5.8 kg, not 6.1; the X home switch; the lift nut's size) and the photo station's rows have no thresholds yet (all T-0239) |
+| OP-10 | Firmware and Pi software at draft in the release folder | not met | the firmware install now runs on the Pi's own system image (T-0213) and the service has its install (T-0354), switched off until one part exists: the tray switches and vacuum sensor (T-0395, after T-0407). The pocket table and the camera adapter are written (T-0386, T-0396). The script reads this itself (T-0387). The board's firmware has no download address (T-0356) |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | written since the last update: mounting the electronics, first power at the board, the lift stop. Not written or behind an open mark: the belt's steps as now drawn (T-0409), the wiring answers (T-0416, in review), laying the cable chains (T-0424), the air tubes (T-0414), setting the lift's home switch (T-0419), the wires' way through the bases (T-0309), an added column on the table (T-0363). No cold read by a second reader (T-0355) |
+| OP-12 | The bench tests can start the day parts arrive | by hand | the pick-rig page is behind the design in four rows (the stall limit is 5.8 kg, not 6.1; the X home switch; the lift nut's size; the mast's cable loop), has no rows yet for the belt's clamp (T-0411), and the photo station's rows have no thresholds yet (all T-0239) |
 | OP-13 | Every bench result you have sent is used | met | none sent yet |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand | partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met |
 
 ## 4. Bench work you can do any time (nothing to buy)
 
-- **B-006 — the joint between two bases, and the rack across it. Print both bases now, from one build of the
-  files, no supports.** `human/bench/B-006-base-joint.md`. Part A (chapters 1 and 2), nothing bought: one
+- **B-006 — the joint between two bases, and the rack across it. Both bases from one build of the files, no
+  supports. If you have not printed them yet, wait for T-0412 (in review): it changes the board base's tray
+  fixing and cord slot, not the joint.** `human/bench/B-006-base-joint.md`. Part A (chapters 1 and 2), nothing bought: one
   `bin_base_board` and one `bin_base` (the machine's columns 1 and 2; stock 0.20 mm PLA, no brim; up to about
   1 kg for the pair if printed solid and 11 to 19 hours a base `[assumed]`, not sliced; both are kept if they
   pass). **Both changed on 2026-12-22 (T-0311):** the board base's deck is now a separate flat plate, so neither
@@ -252,9 +261,10 @@ it declares nothing.
 
 B-003, B-005 and B-006 need calipers; if you have none, they are an optional line of the parts page (S-034).
 
-**Do not print yet:** the block that carries the reach and the lift nut (P-028). It is drawn in full now
-(T-0365), but the nut it grips is measured with calipers first, and the nut comes with the order (B-002;
-T-0239 writes the step). The cart bridge (P-030) is printed after B-002 step 45 reads the bought plate. The
+**Do not print yet:** the block that carries the reach and the lift nut (P-028). The nut it grips is measured
+with calipers first, and the nut comes with the order (B-002; T-0239 writes the step); the block also changes
+once more so that the lift's home switch can be screwed on (T-0418). The pick head and its mount changed in
+today's merges (T-0392, T-0408): print both from one build of the files made after 2026-12-24. The cart bridge (P-030) is printed after B-002 step 45 reads the bought plate. The
 tower's base now carries the X home switch's stem; no bench page prints it, and how far the stem bends is
 first seen when it is printed for the build.
 
@@ -264,7 +274,8 @@ the bare wheel plate and drills nothing, and the pick head's mount is printed fr
 2026-12-22). Neither page has a verdict. Stage 1 also needs five small printed parts (T-0060) and assumes a
 soldering iron, a multimeter, a phone charger, a spare USB cable, a stiff board and a scale that reads to 5 kg.
 
-**B-002's page is behind the design in three places until T-0239 merges:** step 39 (c) says the lift may
+**B-002's page is behind the design in four places until T-0239 and T-0411 merge (the fourth: it does not yet
+run the mast's cable loop or pull the belt's clamp):** step 39 (c) says the lift may
 push 6.1 kg, and the figure is 5.8 with two more readings after it (T-0358); step 45 does not yet set the X
 home switch; and the lift nut's caliper check is not a step yet. None of it matters before parts arrive.
 
@@ -282,60 +293,22 @@ Agents decided these instead of asking. To override one, write your choice besid
 "override C-n: …"; the synthesizer turns it into rework. Only the two newest batches are on this page; every call
 is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
-**C-1683 to C-1849 are the newest (the reviewer's 34 merges and this run's three); start with C-1734 (you saw the lift motor's shaft and the lift screw short by hand), C-1755 and C-1756 (the shaft carries a little more than two makers allow; whether to buy a motor with its screw in one piece), C-1744 and C-1745 (a plug at each post's foot, and twelve more solder joints at the bench), C-1774 (a list interrupted by a power cut is asked for again), C-1819 (a card held over a tray that is out goes down by itself when the tray is back), C-1830 (what an emptied reject tray does to the catalog), C-1788 (the motors let go ten minutes into a column change), C-1768 (the service answers on port 80 and is installed switched off), C-1799 (the reach belt has no tensioner yet and one screw is left out of the guide), C-1845 (reviews wait once twelve notes are waiting for this page's rewrite).**
+**C-1850 to C-1903 are the newest (the reviewer's 12 merges and this run's two); start with C-1881 to C-1883 (after a stalled cart motor the machine measures its pockets again by itself), C-1894 and C-1895 (an extra card on the retrieved tray goes back to storage at the next retrieval), C-1854, C-1855 and C-1898 (the belt is tightened by sliding the beam and judged with a phone's tuner), C-1890 and C-1891 (a second cable chain for the mast; chain ends held by cable ties), C-1872 and C-1873 (taped lugs; tray wires joined in the lift tower), C-1876 (the board's first power on the open bases), C-1880 (off means both plugs), C-1863 (a failed camera stops the machine with the card held), C-1886 (the camera has a say in one card or two).**
 
 <!-- calls:new -->
 ### New since the last synthesizer run
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-1850** | Where the table lives (T-0386) | Beside ICD-01, as JSON that the document names | In `simulation/twin/` (no workflow to change, but the real machine would read the simulation's folder) or in `software/service/` | Move one file; two paths, the install's list and the workflows' lists |
-| **C-1851** | One set of classes or two (T-0386) | The service has its own small ones, 40 lines, held equal to the twin's by a test | The twin imports the service's, or a third shared module | Delete one set and import the other |
-| **C-1852** | What else the service takes from the twin (T-0386) | Listed, with a task proposed | Move the two error classes now, by editing `twin.py` and every file that imports them | The proposed task |
-| **C-1853** | What the file leaves out (T-0386) | Card size and thickness, bin sizes, travel and envelopes: the file is the pocket table only | Every number of ICD-01 in the file | Add keys; the test then asks for the same value in the document |
-| **C-1854** | How the belt is tightened (T-0391) | The beam slides on three slotted holes, filed by hand | A screw tensioner at the clamp: finer, but a new print, a screw and little room | Two prints; the slots do no harm |
-| **C-1855** | How the builder tells (T-0391) | A phone's tuner on the plucked strand | A luggage scale at 2.5 kg, kept as the fallback | One step in the guide |
-| **C-1856** | The most tension allowed (T-0391) | 16 N, from another maker's motor of the same size | 10 N, from a stricter maker, which would let the belt go slack at a stall | One figure and the note |
-| **C-1857** | The spacer (T-0391) | A bought shim, 100 for $9.49 when three are needed | Three printed rings 0.5 mm thick | One row |
-| **C-1858** | Slack allowed while the motor stalls (T-0391) | 0.2 mm | None: 14 N at least, which leaves 2 N of range | One figure |
-| **C-1859** | How the cage's third screw reaches its nut (T-0392) | A counterbore in the cage, for the M2 × 10 already bought | An M2 × 14 or × 16 under the lip, a new pack for one screw | One constant and a print of the cage |
-| **C-1860** | The cage's two M3 (T-0392) | M3 × 10 in counterbores, because M3 × 16 hit the front bearing | Cut the M3 × 16 short by hand | One constant and a print of the cage |
-| **C-1861** | The beam's screws (T-0392) | M2.5 × 10 countersunk, already bought for the motor mount | An M3 countersunk screw, as ADR-0016 says M3: a new pack | One pack, three constants, a print of the root block and a larger hole in the beam |
-| **C-1862** | How many of the three are countersunk (T-0392) | All three, so the tube may cross any of them and there is one screw to pick | Only the one under the tube | Free until the beam is drilled |
-| **C-1863** | What a failed camera does to the card in hand (T-0396) | The machine stops and holds the card, as ICD-06 says | Outcome "none", as the task's words say: the card goes to the reject tray and the machine carries on | One `except` in `station.py`, and ICD-06's rule 2 |
-| **C-1864** | White balance (T-0396) | Fixed at the strips' 4000 K | Automatic, as `rpicam-still` has it on the bench | Two lines, and a new camera calibration |
-| **C-1865** | The camera between two pictures (T-0396) | Kept running | Started for each picture: cooler, about half a second slower a card `[assumed]` | A few lines |
-| **C-1866** | A Pi whose camera or library is missing (T-0396) | The service starts, and the first picture says why | Refuse to start | A check in `hardware.build` |
-| **C-1867** | Pi or deck first (T-0399) | The bare deck is screwed in, and the Pi goes on in the base | Fit the Pi on the bench, where it is easier, and hope the screwdriver passes it | Swap two steps |
-| **C-1868** | Decks before the chain has steps (T-0399) | Decks go in now, with an `OPEN` where the chain belongs | Leave the whole chapter open until the chain is drawn | Move steps, or lift out six screws |
-| **C-1869** | The board tray's screws (T-0399) | Not driven; the tray lies loose with an `OPEN` | Let the builder cut two screws to 4.5 mm | One step |
-| **C-1870** | The regulator's wires (T-0399) | Left off; it lifts out again | Screw unlabelled wires on now | One step |
-| **C-1871** | Step limit (T-0399) | Tubes and `W06` to `W08` left for a later chapter | Renumber chapters 5 to 21 a fourth time today | A script, free until the first build |
-| **C-1872** | How the switches' soldered lugs are insulated (T-0400) | Two turns of polyimide tape on every used lug, the same at all eight | Heat-shrink where it fits, tape at the lift's and the trays' switches: tougher, but two methods and hot air on the switch | One step's text |
-| **C-1873** | Where the trays' wires are joined (T-0400) | In the lift tower, by lever connectors, before its top segment goes on: six connectors more, reachable later from above | One long pair joined at the Pi with the bin held beside the machine: no extra parts, but the bases must be opened to change a switch | Re-cut six wires |
-| **C-1874** | How much spare BL and BR carry (T-0400) | About 80 mm each | None, by soldering BR's side of the lead straight to the contact: a joint fewer, but no room for error | Re-cut two wires a column |
-| **C-1875** | Lever connectors to buy (T-0400) | Four packs of ten | Three: one spare at 29 used, too few if the pump's leads are short | One order row, about $4.63 |
-| **C-1876** | When the board first gets power (T-0301) | On the open bases, end of chapter 8, with no motor, pump, valve or light connected | After everything is connected, before the covers: tests more, but the board is then under a bin and no meter reaches it | Move four steps |
-| **C-1877** | Lift stop's screws (T-0301) | F-006 thread-forming, as the parts list says | The plain M3 × 8 the task names | One word in two steps |
-| **C-1878** | Supports in the guide (T-0301) | The seven pieces copied into a table | A link to `lanes/qa/supports.md`, which the guide's build refuses: it lies outside `release/` | The table must be changed by hand when the scan's result changes |
-| **C-1879** | The lift stop's steps although the switch cannot be set yet (T-0301) | Written, behind an `OPEN` | Leave the chapter out until cad is done | None |
-| **C-1880** | Turning the machine off and on (T-0301) | Pull both plugs | Only the 24 V plug, which leaves the Pi running and does not clear the damaged file | One sentence |
-| **C-1881** | After a jam that stalled the cart's motor (T-0390) | The machine measures all its pockets again by itself, 9 to 20 minutes, without asking | Stop and ask a person to start it: nothing moves unasked, but a job left alone stands still | One constant (`CAL_TRIES` 0) |
-| **C-1882** | A job that was running (T-0390) | It waits for the measuring and then goes on | End it, so the person sees at once that something happened | A few lines in `jobs.py` |
-| **C-1883** | When the machine stops trying (T-0390) | After two of its own since a person last started a job, or when a person cancels one | Keep trying: a cart with something in its way would measure for hours | One constant |
-| **C-1884** | A card held when the stall is found (T-0390) | Set down in a scratch pocket, taken on afterwards | Straight to where it was going: one move fewer, up to 0.8 mm off in the front row | Delete one method |
-| **C-1885** | How far the station's height may move before the camera must be calibrated again (T-0390) | 0.15 mm | Any change, as before: five cards by hand after every measuring of the wall | One constant |
-| **C-1886** | Whether the camera has a say in "one card or two" (T-0403) | Yes. One card by height but two different cards by the camera leaves both pockets in doubt, and two cards that may be the same printing must read at least 0.205 mm higher, not 0.155 | Height alone, as the task was written: simpler, but 7 silently wrong pockets in 25,440 filings at 0.050 mm instead of 0 | One method, `_one_or_two`, and one constant, `COPY_MM` |
-| **C-1887** | When the new touch is made (T-0403) | Before the catalog is written, so no wrong row is ever logged and a refused command is recovered like any other | After the move is logged, with a correction: a card that does not exist would stay in the logs | `_set_down` and `_log` |
-| **C-1888** | The height from before the filing, across a power cut (T-0403) | Kept in memory only; after a restart the first pocket stays in doubt and is re-verified | A new column in `service_inflight`: the row comes out right, at the price of an ICD-05 change | One column and a migration |
-| **C-1889** | A card the camera cannot read the second time, when there was only one (T-0403) | Its known row goes with it to the reject tray, and the first pocket stays in doubt | A new unidentified card beside the known one, as before | One line in `_log` |
-| **C-1890** | Where the mast's cables loop (T-0406) | A second, smaller chain standing beside the reach motor, on a foot over the track motor | No chain behind the lift screw: a loose bundle in 10 mm, next to a turning screw | Redraw the foot and the reach motor mount's tongue; no other print |
-| **C-1891** | How the chains' ends are held (T-0406) | Two cable ties each, because no seller gives the end pieces' holes | Screws into the end pieces, once a chain is in hand | Four holes in four prints |
-| **C-1892** | What pulls the track chain (T-0406) | A separate arm (P-034) screwed onto the track motor mount, printed flat without supports | One piece with the mount, which would need supports | Redraw both |
-| **C-1893** | Track chain's fixed end (T-0406) | 10 mm further in, tied up under the board's deck | ICD-02's x 425 with a new hole through base 2's wall | A slot in one base and four in the deck |
+| **C-1904** | What the client's wall is before a count (T-0407) | The two-column starter, as the firmware has it | An error on any read, which needs the machine's start-up and the new catalog rebuilt to do without pockets | Small: one property, but `Machine` and `open_catalog` must change with it |
+| **C-1905** | Columns three and four of a new machine at its first count (T-0407) | Set up with the machine: `ready`, like the first two and as three columns were before | `uncalibrated`, so the service calibrates them by itself at once, but not the first two | One line in `wall.reconcile` |
+| **C-1906** | A calibration asked for a pocket not on the wall (T-0407) | The job stops and names it | Skip it and measure the rest | One line |
+| **C-1907** | Where the shims come from (T-0410) | KB-3D, $5.89 and one more parcel (about $16 landed) | VXB's kit at $49.98, no new parcel | One row |
+| **C-1908** | Bought or printed (T-0410) | Bought | Three printed rings 0.5 mm thick, free and without a new seller, but thin and never tried under a bearing | One row out, one print in |
+| **C-1909** | A page that contradicts itself on size (T-0410) | Trust the title, the body and the reference; the row says to check the size in the cart | Leave the row out until the seller answers | One row |
 
 <!-- calls:previous -->
-The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
+The run before: C-1850 to C-1903, in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 <!-- calls:end -->
 
@@ -353,24 +326,19 @@ has fourteen).
 
 Decisions and interfaces that changed since the last update (all six interface documents are still Draft):
 
-- **ADR-0016 Amendment 3, C7 items 1, 7 and 8, and C8 (mech, cad; C-1734 to C-1738, C-1754 to C-1757):** the
-  coupler one card above the motor's ring, the shaft and the lift screw cut by hand, a washer under each of
-  the root block's two M3 screws. With the washers the lift plate (63 N) is again the first thing to give.
-  C8's "way back", a motor with its screw in one piece, no longer answers the shaft's load.
-- **ADR-0027 Amendment 5 (fw; C-1788 to C-1791):** the motors let go ten minutes into a column change and the
-  machine homes afterwards; nothing is lost by it. A stalled track motor is counted, not refused.
-- **ADR-0019 decision 6 and ADR-0005 Amendment 2 (elec):** dated corrections for the plug at each post's foot
-  and the wire lengths; no decision changed. **ADR-0012 section 7** has rows for P-027 to P-033 (T-0371).
-- **ICD-01 (mechanical):** the X home switch's striker and the left hard stop. **ICD-02 (electrical):** the
-  cover loop on the drawn two-piece frame, two wires in a post, the plug, taped joints. **ICD-03 (motion),
-  still marked ready:** `HOME` may take 60 s, one new status value (`track_slips`), what happens when only
-  the USB cable is out; no command or error name. **ICD-04 and ICD-05 (service and catalog):** answers to
-  attention items, the pocket check, `retrieve` and its estimate, `GET /events`, the kinds `take_column_off`,
-  `tray_open` and `reject_tray_not_empty`, printings with real names; one new column, `service_job.detail`.
-  **ICD-06 (vision), still ready:** wording on how the install ends.
-- **`meta/PROTOCOL.md`:** from twelve waiting review notes the synthesizer runs before more reviews (T-0401);
-  whoever changes a printed piece corrects the assembly guide's parts table in the same pull request (T-0370);
-  `service moonraker` and `service install` are among the checks that must be green.
+- **ADR-0016 Amendment 3, new C9 and corrected C2 (mech, cad; C-1854 to C-1862, C-1898 to C-1900):** the reach
+  belt's tension, the ribbed clamp, a bought shim under each idler; the beam on two M3 screws with washers,
+  sliding 1.1 mm to tighten the belt, not three fixed screws. **Amendment 4 D4 (the lift's home switch) is
+  about to change (T-0418).** Its corridor table is behind the cable chains as drawn (T-0422).
+- **ADR-0008 (app, vision):** `identify` raises when a picture fails; it said never.
+- **ICD-01 (mechanical):** the pocket table lives in one data file beside the document
+  (`ICD-01-wall.json`), which the service and the simulation both read; no figure changed.
+- **ICD-02 (electrical):** sections 6 to 8 name the control board's plus terminals, taped lugs, the cut 5 V
+  wire, the tray wires' join in the lift tower, shorter BL and BR. Section 4 still describes the old cable
+  loops (T-0422).
+- **ICD-03 (motion), still marked ready:** text only. **ICD-04 and ICD-05 (service and catalog):** a lost
+  wall calibration (`Wall.calibration_lost`, `wall_uncalibrated`, table `service_track_cal`), the estimate's
+  extra moves, `chosen` and `extra` in a job's detail. **ICD-06 (vision), still ready:** state text only.
 
 ## How to respond
 

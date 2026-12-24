@@ -95,7 +95,7 @@ equal the twin exactly with nothing suspect.
 | The same with a firmware shutdown | in a dig, in a delivery | The job goes on by itself after the person's answers; once the fallen card is found and filed, the same request brings it, and only it |
 | The same with a power cut | in a dig, in a delivery; the card set down, or fallen in the corridor | The job is `restarted` and nothing moves by itself; the same request brings the rest |
 | A list with a card from every storage pocket | qa thresholds; whole, and with a power cut on the way back from scratch | As above. The only lists that need scratch: a twelve-card one always finds a pocket without a wanted card |
-| The same with a double on the tray as the power goes | forced | **Expected to fail**: the extra card stays on the tray (finding T-0389, a task for lane `app`) |
+| The same with a double on the tray as the power goes | forced | The next request takes the extra card back first (T-0402): exactly the list |
 | Double pick, forced | at intake; on a dig, the deliver, a restore; inside a re-verify; at 20 % through filing 120 cards | Verdict, then exact after repair; the wanted card delivered |
 | Firmware shutdown mid-move | a carried move on a dig, the deliver, a restore; on the way to the station or to the pocket at intake | The held card falls in the corridor, `HOME` runs, the catalog lists it missing (or it goes back on the feed pile if never catalogued); exact after repair; the machine files again |
 | Camera in the loop | qa thresholds, 20 stand-in cards | Verdict (a confidently wrong identification would be undetected and fail it); rejected cards are the review queue |

@@ -1,6 +1,6 @@
 """The motion client that drives the real firmware (ADR-0008 `MoonrakerMotion`; ICD-03 sections 1 to 3; T-0353).
 
-`MoonrakerMotion(socket_path, table, inputs)` has the commands, status reads and endpoints of ICD-03 under the names the
+`MoonrakerMotion(socket_path, inputs)` has the commands, status reads and endpoints of ICD-03 under the names the
 twin gives them (`motion.LINKED`), so `pickplace.Machine` drives either. It speaks JSON-RPC over Moonraker's Unix socket, each
 message ended by ETX (0x03).
 
@@ -13,12 +13,17 @@ that waits on it, and the next request opens a new one.
 
 | What came back | Raised |
 | --- | --- |
-| Klipper's own error (HTTP code 400) | `KlipperError`, a `MotionError`, `.message` Klipper's text unchanged, for `motion.classify` |
+| An error with one of the macros' `E_` names in it (HTTP code 400; ICD-03 section 3 a) | `NamedRefusal`, a `MotionError`: `.code` the name, nothing moved |
+| Any other of Klipper's (400; section 3 b) | `KlipperError`, a `MotionError` with no `.code`: the head has moved. In both `.message` is Klipper's text unchanged, for `motion.classify` |
 | Moonraker has no Klipper (503; -32601 before its first): one of them is restarting | a status read answers what is true of a firmware that is not there (below); a command raises `KlipperGone`, a `MotionError`: Klipper is not running it, or not any more |
 | Nothing within `motion.timeout_s`, a closed or missing socket, a reply that is no reply, any other error of Moonraker's | `LinkError` |
 
 With no Klipper `state` reads `startup`, `homed` and `cover_open` read False, `wall_columns` 0, the saved calibration None. The
 state machine reads `state` beside each of them.
+
+**The wall is as wide as the machine last counted** (T-0407). `pockets`, `wall` and `layout` are `hardware.drawn_wall(columns)` of the
+last `MEASURE_WALL`. Before the first count, and after one that failed, they are the two-column starter's: what every machine has, and
+all that the firmware lets the head go to until it has counted (ICD-03 section 1). A travel that is no count of columns is an error.
 """
 from __future__ import annotations
 
@@ -30,7 +35,9 @@ import threading
 import time
 from pathlib import Path
 
+import hardware
 import motion
+import wall
 from twin import KlipperError, MotionError
 
 SOCKET = Path("~/printer_data/comms/moonraker.sock")   # where Moonraker's data folder (install.sh) has it
@@ -40,6 +47,15 @@ STOP_RETRY_S = 0.1               # between two tries at an emergency stop that r
 # `printer.` method until it has first reached a Klipper since Moonraker itself started.
 NO_KLIPPER = (503, -32601)
 KLIPPER_SAID = 400               # Moonraker's code for an error Klipper answered with
+
+
+class NamedRefusal(MotionError):
+    """A command one of our macros refused by name. Klipper wraps it as it wraps its own errors, but it must not be taken for one:
+    the calibration skips a point that is out of reach (`E_BAD_PARAMETER`) and homes after a probe error (T-0407)."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(code, message)
+        self.message = message
 
 
 class KlipperGone(KlipperError):
@@ -176,18 +192,31 @@ def _number(value: float) -> str:
 
 class MoonrakerMotion:
     """The real `Motion` port, and with `inputs` (ADR-0008 `PiInputs`: `vacuum_ok()`, `tray_seated(pocket)`) all that
-    `pickplace.Machine` reads. `table` is the wall as drawn: `pockets`, `wall` and `layout` (`hardware.drawn_wall`)."""
+    `pickplace.Machine` reads."""
 
-    def __init__(self, path=SOCKET, table=None, inputs=None, timeout_s=motion.timeout_s):
+    def __init__(self, path=SOCKET, inputs=None, timeout_s=motion.timeout_s):
         self.moonraker = Connection(path)
         self.timeout_s = timeout_s
-        if table is not None:
-            self.pockets, self.wall, self.layout = table.pockets, table.wall, table.layout
+        self._drawn = hardware.drawn_wall(wall.COLUMNS_MIN)      # replaced whole by a count: no reader sees half of one
         if inputs is not None:                                   # the Pi's own wires: never through Moonraker, so a command
             self.vacuum_ok, self.tray_seated = inputs.vacuum_ok, inputs.tray_seated   # that runs holds neither back
 
     def close(self) -> None:
         self.moonraker.close()
+
+    # ---- the wall as drawn, at the width last counted ---------------------------------------------
+
+    @property
+    def pockets(self) -> dict:
+        return self._drawn.pockets
+
+    @property
+    def wall(self) -> hardware.Grid:
+        return self._drawn.wall
+
+    @property
+    def layout(self) -> hardware.Reserved:
+        return self._drawn.layout
 
     # ---- asking ----------------------------------------------------------------------------------
 
@@ -199,7 +228,8 @@ class MoonrakerMotion:
             if err.code in NO_KLIPPER:
                 raise KlipperGone(err.message) from err
             if err.code == KLIPPER_SAID:
-                raise KlipperError(err.message) from err
+                name_ = motion.error_name(err.message)
+                raise (NamedRefusal(name_, err.message) if name_ else KlipperError(err.message)) from err
             raise motion.LinkError(name, err) from err
         except (OSError, ValueError) as err:                     # TimeoutError and ConnectionError are OSErrors
             raise motion.LinkError(name, err) from err
@@ -262,9 +292,17 @@ class MoonrakerMotion:
         return self._measured("cal_touch", "touch_z")
 
     def measure_wall(self) -> float:
-        """Returns the travel to the striker, mm (`wall.columns_from_travel`)."""
+        """Returns the travel to the striker, mm, and lays the wall out at the width it means (`wall.columns_from_travel`). A travel
+        that means none is a `MotionError` in plain words, as the firmware's own `E_WALL_COUNT` is."""
+        self._drawn = hardware.drawn_wall(wall.COLUMNS_MIN)      # the firmware forgets its count too when it begins one
         self._run("measure_wall", "MEASURE_WALL")
-        return self._measured("measure_wall", "wall_travel")
+        travel = self._measured("measure_wall", "wall_travel")
+        try:
+            columns = wall.columns_from_travel(travel)
+        except wall.WallError as err:
+            raise MotionError(None, str(err)) from err
+        self._drawn = hardware.drawn_wall(columns)
+        return travel
 
     def _measured(self, name: str, variable: str) -> float:
         """What a command has just measured, from the macros' own variables."""
