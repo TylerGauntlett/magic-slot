@@ -132,3 +132,15 @@ Figures live in the files named here; read the file, do not copy from this page.
   hinge sweep, the top rail and the wall-end switch to cad's files: a rename in cad fails it by name. `collide.py` `ACCEPTED` is empty; `collide` has
   15 min and two workers. Service: `serve.py`, `jobs.py`, `station.py`, `card_data.py`; tables `service_job`, `service_tray_look`; state `COVER`.
   Checks that must be green: `meta/PROTOCOL.md` (T-0173), `sim pi parity` and `sim e2e` included. Workflow `elec cables` holds ICD-02 to the scripts.
+- **Settled by the 34 merges of 2026-12-23 and 24 (detail in each lane's newest RECORD status note):** ADR-0016 Amendment 3 **C7 items 1, 7** and
+  **C8** as drawn (T-0374, T-0358, T-0365): coupler one card over the motor's ring, shaft and lift screw cut by hand (screw 175 mm), root block
+  P-028 with the nut's arm, a washer under each of its two M3s (plate 63 N first; seats 60 N without). **X home switch** (T-0373, T-0379):
+  `cad/parts/_xhome.py` from mech's `XH_*`, checked inside `cad / build`; a stop post makes `HOME_OVER` a limit. `lanes/mech/base_layout.py`
+  runs in `cad` (`test_base_fit.py`). **Cover loop** (T-0289, T-0362): ICD-02 section 6, two wires in a post, taped joints, a 2-pin plug
+  (Molex 2181130204) at each post's foot, about 76 joints; `cable_runs.py` walks the loop as a circuit. **Firmware:** `fw-pi-install` on the
+  Pi OS Lite image; `check-variables.py` before each Klipper start; ADR-0027 Amendment 5 (600 s), `track_slips`. **Service:** `moonraker.py`
+  (workflow `service moonraker`), `release/software/install.sh` (workflow `service install`, unit off while `hardware.MISSING_ON_A_PI` is not
+  empty), `attention.py`, `retrieval.py`, `decklist.py`, `catalog_read.py`, `events.py` (ICD-04 2g), state `TRAY_HELD`, reverify, the reject
+  tray's look. **Guides:** `ASSEMBLY.md` chapters 0 to 21; `pytest lanes/docs` in `guide pages`. **Order point:** OP-10 reads
+  `MISSING_ON_A_PI` (T-0387). **Part numbers:** ADR-0012 section 7 has P-027 to P-033; mount P-029, bridge P-030. **Twin:**
+  `FIRMWARE_ONLY_ERRORS` empty; `sim e2e` asks for lists through the service's job runner (`World.ask`, `World.bring`).
