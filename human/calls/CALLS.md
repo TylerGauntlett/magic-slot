@@ -1851,3 +1851,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1827** | How the five-pin lead is told apart (T-0378) | A meter pattern the reader finds | By wire colour or a drawing, neither of which has been seen | One step |
 | **C-1828** | The unused 5 V wire (T-0378) | Cut, taped and folded back | Pull its contact out of the plug | One step |
 | **C-1829** | Colour of the switch wires (T-0378) | All black, told apart by labels, as bought | A second colour | One order row |
+| **C-1830** | Where a known card taken off the reject tray is, until it is fed in again (T-0382) | "Checked out", under no deck, so it is counted among the cards out | "Missing", which would say the machine lost it, or a state of its own | One word in `_taken`; rows already written stay |
+| **C-1831** | A card the camera never read, once taken (T-0382) | Leaves the catalog without a trace on the screens; the history stays in the log | Keep it as "an unread card, out", which nothing could ever close | One word in `_taken` |
+| **C-1832** | Some of the cards taken (T-0382) | Ask, and let only adding cards wait | Guess how many went from the height, or stop everything | One check |
+| **C-1833** | When the machine looks (T-0382) | By itself a moment after the tray is pushed in, and at every start with cards on that tray | Only when the next intake is asked for | One line in `tray_closed` and one in `serve.py` |

@@ -3223,27 +3223,18 @@ def test_two_cards_on_a_tray_that_sits_one_card_low_are_found_at_the_sources_nex
     assert stop.value.kind == "suspect" and m.suspect == {A, m.output}
 
 
-def test_cards_left_on_or_taken_off_a_tray_one_is_its_baseline_two_are_a_doubt():
-    """A person closes the tray with cards the catalog does not have there, or without cards it has. One card is within
-    the tray's own seat error, so it is taken for that; two are not. Cards missing from the retrieved tray are asked about
-    before it is used again (T-0342), so there the rule is the reject tray's alone."""
-    for left, doubted in ((1, False), (2, True)):
-        twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
-        m.intake(A)
-        m.intake(A)
-        reseat(twin, m, m.output)
-        twin.load(m.output, ["x"] * left)
-        m.transfer(A, m.output, "deliver")
-        assert m.suspect == ({m.output} if doubted else set())    # the source was touched and is right
-    for gone, doubted in ((1, False), (2, True)):
-        twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
-        for _ in range(4):
+def test_a_card_left_on_a_tray_is_its_baseline_two_are_a_doubt():
+    """A person closes the tray with cards the catalog does not have there. One card is within the tray's own seat error, so it
+    is taken for that; two are not. Cards missing from a tray are asked about before it is used again (T-0342, T-0382)."""
+    for tray in (OUTPUT, REJECT):
+        for left, doubted in ((1, False), (2, True)):
+            twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
             m.intake(A)
-        for _ in range(3):
-            m.transfer(A, m.reject, "reject")
-        reseat(twin, m, m.reject, take=gone)
-        m.transfer(A, m.reject, "reject")
-        assert m.suspect == ({m.reject} if doubted else set())
+            m.intake(A)
+            reseat(twin, m, tray)
+            twin.load(tray, ["x"] * left)
+            m.transfer(A, tray, "deliver")
+            assert m.suspect == ({tray} if doubted else set())    # the source was touched and is right
 
 
 @pytest.mark.parametrize("columns", (2, 3, 4))
@@ -6233,6 +6224,273 @@ def test_a_reverify_whose_unread_card_waits_over_the_reject_tray_is_given_up():
     assert m.reads is None and m.suspect == set()
     put_in(twin, m, REJECT)
     assert m.state == "IDLE" and m.suspect == {S1} and m._count(REJECT) == 1 == len(twin.pockets[REJECT].stack)
+
+
+# ---- the reject tray after it was out (T-0382) -------------------------------------------------------------------------
+
+def rejected(names):
+    """A machine that has put `names` on the reject tray, last on top: "" is a card the camera could not read, any other was
+    read and set down there because its pocket was blocked twice."""
+    twin, m = setup(list(reversed(names)))
+    real = twin.visible_printing
+    twin.visible_printing = lambda: real() or None
+    real_mouth = m._mouth
+    for name in names:
+        m._mouth = (lambda pocket: -1.0 if pocket == A else real_mouth(pocket)) if name else real_mouth
+        assert m.intake(A, job_id="J1")["dst"] == REJECT
+        for p in m.suspect:                                       # the block is not what is under test
+            m._verify(p, "user")
+    m._mouth = real_mouth
+    twin.visible_printing = real
+    return twin, m
+
+
+def person_at_reject(twin, m, take=0, put=()):
+    twin.pull_tray(REJECT)
+    m.tray_opened(REJECT)
+    taken = [twin.pockets[REJECT].stack.pop() for _ in range(take)]
+    twin.pockets[REJECT].stack.extend(put)
+    assert twin.push_tray(REJECT)
+    m.tray_closed(REJECT)
+    return taken
+
+
+def feed_again(twin, m, cards):
+    twin.pull_tray(INPUT)
+    m.tray_opened(INPUT)
+    twin.load(INPUT, cards)
+    twin.push_tray(INPUT)
+    m.tray_closed(INPUT)
+
+
+def agree(twin, m):
+    """The catalog has every card where it lies, in order; one it never read is a card it cannot name."""
+    return all(believed is None or believed == real for lists in catalog.diff(twin, m.db).values() for believed, real in zip(*lists, strict=True))
+
+
+def in_catalog(m):
+    """Cards the catalog believes exist: in the machine, out, or lost."""
+    return m.db.execute("SELECT (SELECT COUNT(*) FROM placement) + (SELECT COUNT(*) FROM checkout) + (SELECT COUNT(*) FROM missing)").fetchone()[0]
+
+
+@pytest.mark.parametrize("was", ("", "a"))
+def test_a_card_taken_off_the_reject_tray_and_fed_in_again_is_counted_once(was):
+    """Finding T-0351, played: before T-0382 it was two cards, one of them on the reject tray for good."""
+    twin, m = rejected([was])
+    old = m._top(REJECT)
+    person_at_reject(twin, m, take=1)
+    feed_again(twin, m, ["a"])
+    again = m.intake(B)["card_id"]
+    assert in_catalog(m) == 1 and agree(twin, m) and m.suspect == set()
+    assert (again == old) == (was == "a")                         # never read: nothing says which card it was
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("names", (["", "", ""], ["a"], ["", "a", "", "b"], ["", "n", "a"] + [""] * 9))
+def test_an_emptied_reject_tray_leaves_the_catalog_and_every_card_comes_back_once(names):
+    """Known by printing or by name: checked out, to no deck, and the same row when it is fed in again. Never read: written off."""
+    twin, m = rejected(names)
+    known = {n: card(m, n) for n in names if n}
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == len(names)
+    log = record(twin, ["goto_pocket", "grip"])
+    person_at_reject(twin, m, take=len(names))
+    assert log == [("goto_pocket", REJECT)] + [("grip",)] * 3     # one look, three tries to pick, none of them a card
+    assert m._count(REJECT) == 0 and owed(m) == 0 and not m.tray_items and m.state == "IDLE" and m._inflight() is None
+    assert checked_out(m) == set(known) and in_catalog(m) == len(known)
+    assert m.db.execute("SELECT (SELECT COUNT(*) FROM review_queue), (SELECT COUNT(*) FROM missing)").fetchone() == (0, 0)
+    rows = m.db.execute("SELECT kind, COUNT(*), COUNT(job_id), COUNT(deck_id) FROM move_log WHERE reason = 'taken' GROUP BY kind").fetchall()
+    assert dict((k, n) for k, n, _, _ in rows) == {k: n for k, n in (("checkout", len(known)), ("remove", len(names) - len(known))) if n}
+    assert all(jobs == decks == 0 for _, _, jobs, decks in rows)  # the taking is no part of the intake that rejected them
+    back = [n or f"x{i}" for i, n in enumerate(names)]            # this time each is read
+    feed_again(twin, m, back)
+    ids = {n: m.intake(B)["card_id"] for n in reversed(back)}
+    assert {n: ids[n] for n in known} == known and len(set(ids.values())) == len(names)
+    assert in_catalog(m) == m._count(B) == len(names) and checked_out(m) == set()
+    assert agree(twin, m) and m.suspect == set()
+
+
+def test_a_card_not_read_the_second_time_either_is_still_one_card():
+    twin, m = rejected(["", ""])
+    for _ in range(3):
+        person_at_reject(twin, m, take=m._count(REJECT))
+        assert in_catalog(m) == 0
+        feed_again(twin, m, ["", ""])
+        real = twin.visible_printing
+        twin.visible_printing = lambda: None
+        assert [m.intake(A)["dst"] for _ in range(2)] == [REJECT] * 2
+        twin.visible_printing = real
+        assert in_catalog(m) == 2 and agree(twin, m)
+
+
+def test_a_name_only_card_from_the_reject_tray_is_known_by_its_candidates():
+    twin, m = rejected(["a"])
+    old = card(m, "a")
+    with m.db:
+        m._ident(old, "a", 0.5, '["a", "a2"]')                    # what it is when only the name was certain
+    person_at_reject(twin, m, take=1)
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 0 and checked_out(m) == {"a"}
+    feed_again(twin, m, ["a2"])
+    assert m.intake(B)["card_id"] == old and in_catalog(m) == 1
+    assert m.db.execute("SELECT scryfall_id, outcome FROM card_identity WHERE card_id = ?", (old,)).fetchone() == ("a2", "exact")
+
+
+@pytest.mark.parametrize("dz", (0.0, 0.3, 0.45))
+@pytest.mark.parametrize("n", (1, 2, 5))
+def test_a_reject_tray_put_back_untouched_changes_nothing_and_intake_goes_on(n, dz):
+    twin, m = rejected([""] * n)
+    before = moves_logged(m)
+    reseat(twin, m, REJECT, dz)
+    assert moves_logged(m) == before and m._count(REJECT) == n and owed(m) == 0 and not m.tray_items
+    feed_again(twin, m, ["b"])
+    m.intake(B)
+    m.transfer(B, REJECT, "reject")
+    assert agree(twin, m) and m.suspect == set()
+
+
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+@pytest.mark.parametrize("n", (1, 2, 6))
+def test_an_emptied_reject_tray_is_found_empty_wherever_it_sits(n, dz):
+    twin, m = rejected([""] * n)
+    reseat(twin, m, REJECT, dz, take=n)
+    assert in_catalog(m) == 0 and not m.tray_items and agree(twin, m) and m.suspect == set()
+
+
+@pytest.mark.parametrize("restart", (False, True))
+@pytest.mark.parametrize("seen", (False, True))
+def test_a_partly_emptied_reject_tray_asks_and_only_intake_waits(seen, restart):
+    twin, m = rejected(["", "a", "", ""])
+    before, was = moves_logged(m), m._cards(REJECT)
+    twin.pull_tray(REJECT)
+    if seen:
+        m.tray_opened(REJECT)
+    taken = [twin.pockets[REJECT].stack.pop() for _ in range(3)]
+    if restart:                                                   # between the opening and the answer
+        m = Machine(twin, m.db)
+    twin.push_tray(REJECT)
+    if seen and not restart:
+        m.tray_closed(REJECT)
+    elif not seen and not restart:
+        m.tray_opened(REJECT), m.tray_closed(REJECT)
+    m.look_at_tray()
+    assert m.tray_items[REJECT]["cards_estimate"] == 1 and m.tray_item is None
+    assert m._cards(REJECT) == was and moves_logged(m) == before
+    feed_again(twin, m, ["a", "c", "b"])                          # the person feeds the ones they took, with the question open
+    with pytest.raises(Stop) as stop:
+        m.intake(B)
+    assert (stop.value.kind, stop.value.pocket, m.state) == ("tray_unsettled", REJECT, "IDLE")
+    assert m.tray_answered("took_all", REJECT) is False and moves_logged(m) == before
+    twin.pockets[REJECT].stack.clear()
+    if restart:
+        m = Machine(twin, m.db)
+        m.look_at_tray()                                          # the look is still owed: the answer is found without the question
+    else:
+        assert m.tray_answered("took_all", REJECT) is True
+    assert not m.tray_items and owed(m) == 0 and checked_out(m) == {"a"} and len(taken) == 3
+    for _ in range(3):
+        m.intake(B)
+    assert in_catalog(m) == 3 and checked_out(m) == set() and agree(twin, m) and m.suspect == set()
+
+
+def test_a_card_diverted_to_the_reject_tray_during_the_question_is_counted_into_it():
+    """Moves that need neither tray go on, and one whose pocket is blocked twice ends on the reject tray."""
+    twin, m = rejected(["", "", "", ""])
+    feed_again(twin, m, ["b", "c"])
+    m.intake(B), m.intake(B)
+    top = twin.pockets[REJECT].stack[-1]
+    person_at_reject(twin, m, take=1)
+    assert REJECT in m.tray_items
+    real = m._mouth
+    m._mouth = lambda pocket: -1.0 if pocket == C else real(pocket)
+    assert m.transfer(B, C)["dst"] == REJECT
+    m._mouth = real
+    assert REJECT in m.tray_items and m._count(REJECT) == 5 and REJECT not in m.suspect
+    person_at_reject(twin, m)                                     # the tray out and in again, nothing put back: four lie there, of five
+    assert m.tray_items[REJECT]["cards_estimate"] == 4
+    twin.pockets[REJECT].stack.insert(3, top)                     # the person puts theirs back
+    person_at_reject(twin, m)                                     # by opening the tray again, not by answering
+    assert not m.tray_items and owed(m) == 0 and m._count(REJECT) == 5 and agree(twin, m)
+
+
+def test_a_reject_tray_emptied_while_the_service_was_off_is_known_before_the_next_card():
+    """No watch, no event: the first cycle itself looks, whatever it moves."""
+    twin, m = rejected(["", "a"])
+    feed_again(twin, m, ["b"])
+    m.intake(B)
+    twin.pockets[REJECT].stack.clear()
+    again = Machine(twin, m.db)
+    assert again._count(REJECT) == 2 and owed(again) == 1
+    again.transfer(B, C)
+    assert checked_out(again) == {"a"} and in_catalog(again) == 2 and agree(twin, again)
+
+
+@pytest.mark.parametrize("take", (0, 1, 3))
+def test_cards_taken_from_the_reject_tray_while_one_is_held_over_it_are_asked_about(take):
+    """T-0377's wait on the reject tray: the card is set down on what is left, then one question, and no doubt beside it."""
+    twin, m = rejected(["", "", ""])
+    feed_again(twin, m, ["b", ""])                                # the unread one on top
+    real = twin.visible_printing
+    twin.visible_printing = lambda: real() or None
+    pull_at(m, twin, "carrying", REJECT)
+    held_over(twin, m, lambda: m.intake(B), REJECT)
+    for _ in range(take):
+        twin.pockets[REJECT].stack.pop()
+    put_in(twin, m, REJECT)
+    assert m.state == "IDLE" and m.suspect == set() and m._count(REJECT) == 4
+    assert (REJECT in m.tray_items) == bool(take) and owed(m) == bool(take)
+    if take:
+        person_at_reject(twin, m, take=len(twin.pockets[REJECT].stack))
+        assert in_catalog(m) == 0
+    assert agree(twin, m) and m.intake(B)["dst"] == B             # and the intake goes on
+
+
+def test_both_trays_out_at_once_are_each_settled_by_themselves():
+    twin, m = rejected(["", "", ""])
+    feed_again(twin, m, ["b", "c"])
+    m.intake(B), m.intake(B)
+    m.transfer(B, OUTPUT, "deliver"), m.transfer(B, OUTPUT, "deliver")
+    for tray in (OUTPUT, REJECT):
+        twin.pull_tray(tray)
+        m.tray_opened(tray)
+    twin.pockets[OUTPUT].stack.clear()
+    twin.pockets[REJECT].stack.pop()
+    for tray in (OUTPUT, REJECT):
+        twin.push_tray(tray)
+        m.tray_closed(tray)
+    assert checked_out(m) == {"b", "c"} and m._count(REJECT) == 3 and set(m.tray_items) == {REJECT} and owed(m) == 1
+    with pytest.raises(Stop) as stop:                             # the other tray's question is not open
+        m.tray_answered("took_all")
+    assert stop.value.kind == "busy"
+
+
+@pytest.mark.parametrize("n", (1, 4))
+def test_a_power_cut_while_the_reject_tray_is_written_off_leaves_all_or_none(n):
+    twin, m = rejected((["", "a"] * n)[:n])
+    twin.pull_tray(REJECT), m.tray_opened(REJECT)
+    twin.pockets[REJECT].stack.clear()
+    twin.push_tray(REJECT)
+    seen = []
+    def hook(name):
+        seen.extend([name] if name == "checking_out" else [])
+        if len(seen) == n:                                        # every row written, none committed
+            raise PowerCut
+    m.hook = hook
+    with pytest.raises(PowerCut):
+        m.tray_closed(REJECT)
+    assert m._count(REJECT) == n and owed(m) == 1 and checked_out(m) == set()
+    again = Machine(twin, m.db)
+    again.look_at_tray()
+    assert again._count(REJECT) == 0 and in_catalog(again) == n // 2 and owed(again) == 0 and agree(twin, again)
+
+
+def test_a_catalog_made_before_the_reject_trays_look_keeps_the_look_it_owes():
+    twin, m = delivered(["a", "b", "c"])
+    m.db.executescript("""DROP TABLE service_tray_look; CREATE TABLE service_tray_look (one INTEGER PRIMARY KEY CHECK (one = 1),
+                          height_mm REAL, ts TEXT NOT NULL); INSERT INTO service_tray_look VALUES (1, 0.93, '2026-12-23T10:00:00+00:00');""")
+    again = Machine(twin, m.db)
+    assert again.db.execute("SELECT * FROM service_tray_look").fetchall() == [(OUTPUT, 0.93, "2026-12-23T10:00:00+00:00")]
+    twin.pockets[OUTPUT].stack.clear()
+    again.look_at_tray()
+    assert checked_out(again) == {"a", "b", "c"} and owed(again) == 0
 
 
 # ---- a catalog made before a check cause was added (ICD-05 3.6; T-0298) ----------------------------------------------
