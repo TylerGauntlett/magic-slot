@@ -48,6 +48,7 @@ WATCH_S = 0.5                                    # [assumed] how often the switc
 FIRMWARE_WAIT_S = 120.0                          # [assumed] how long start-up waits for Moonraker's first answer; then it is `link_lost`
 FIRMWARE_POLL_S = 1.0                            # [assumed] between two tries
 STOP_S = 10.0                                    # [assumed] what a stop gives the cycle in flight to end; the journal has it if not
+STREAMS_S = 5                                    # [assumed] what a stop gives open answers to end, before STOP_S; systemd waits 30 s for both
 
 log = logging.getLogger("card-catalog")
 
@@ -221,6 +222,19 @@ class Service:
         self._lock.close()
 
 
+class Server(uvicorn.Server):
+    """uvicorn, which waits at a stop until every connection has ended: the event streams, which never end by themselves, are ended
+    first (T-0376). A page that has stopped reading cannot take that end; it is cut off after STREAMS_S."""
+
+    def __init__(self, app, **config):
+        super().__init__(uvicorn.Config(app, log_config=None, lifespan="off", timeout_graceful_shutdown=STREAMS_S, **config))
+        self._events = app.state.events
+
+    async def shutdown(self, sockets=None) -> None:
+        self._events.end()
+        await super().shutdown(sockets)
+
+
 def listen(host: str, port: int) -> socket.socket:
     """The address, taken before anything moves, so a port in use stops the start and not a machine that has homed."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -270,7 +284,7 @@ def main(argv=None) -> int:
         hw = hardware.build(args.hardware, folder, args.stand_in_cards)
         sock = listen(args.host, args.port)
         service = Service(hw, folder, on_death, args.name)
-        server = uvicorn.Server(uvicorn.Config(service.app, log_config=None, access_log=False, lifespan="off"))
+        server = Server(service.app, access_log=False)
         if died.is_set():
             return 1
         sock.listen(128)                                         # from here a connection waits instead of being refused

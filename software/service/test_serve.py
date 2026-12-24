@@ -20,7 +20,6 @@ from pathlib import Path
 
 import jsonschema
 import pytest
-import uvicorn
 import yaml
 
 import api
@@ -60,7 +59,7 @@ class Running:
         self.sock = serve.listen("127.0.0.1", 0)
         self.port = self.sock.getsockname()[1]
         self.sock.listen(128)
-        self.server = uvicorn.Server(uvicorn.Config(self.service.app, log_config=None, lifespan="off"))
+        self.server = serve.Server(self.service.app)
         self.serving = threading.Thread(target=self.server.run, kwargs={"sockets": [self.sock]})
         self.serving.start()
 
