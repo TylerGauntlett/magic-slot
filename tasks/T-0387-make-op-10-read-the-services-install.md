@@ -3,7 +3,7 @@ id: T-0387
 title: Make OP-10 read the service's own install, so the order point cannot pass with the service switched off
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0354]
