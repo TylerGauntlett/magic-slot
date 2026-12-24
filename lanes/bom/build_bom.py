@@ -508,7 +508,7 @@ ADDON_PRINTED = [
 # T-0320], with the assembly prop. The add-on column's pieces are ADDON_PRINTED. What is
 # left out is named in PRINTED_LEFT_OUT. A new printed piece in cad needs a line in one of the three: printed_gaps() fails --check.
 STARTER_PRINTED = {
-    "beam_root": 1, "bin_back": 1, "bin_back_first": 1, "bin_base_board": 1, "bin_base_pi": 1, "bin_clip": 6,
+    "beam_root": 1, "bin_back": 1, "bin_back_first": 1, "bin_base_board": 1, "bin_base_pi": 1, "bin_clip": 6, "bin_cord_bung": 1,
     "bin_deck_board": 1, "bin_deck_pi": 1, "bin_frame": 2, "bin_keeper": 8, "bin_lid": 1, "bin_lid_first": 1, "bin_plug": 3,
     "bin_reed_holder": 2, "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_strut": 2, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
     "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "mast_cap": 1, "peel_post_2": 2, "pick_head": 1,

@@ -221,6 +221,85 @@ def test_the_jack_grommet_knockout_and_x_home_groove_are_in_the_tower_base(piece
         "something stands over the groove that the plain tower base does not have"
 
 
+# --- the board tray's fixing, the Pi cord's way in, the straps, every screw (T-0412) ---------------------------------
+def _screws_of(which, screws=None):
+    ox = OFFSET[which][0]
+    return [(n, x - ox, *rest) for n, w, x, *rest in (screws or B.base_screws()) if w == which]
+
+
+def _tray_in_base():
+    return B.Pos(B.TRAY_RECT[0] - B.W, B.TRAY_RECT[2], B.SHELL) * B.build_board_tray()
+
+
+def test_every_screw_in_the_bases_ends_inside_what_it_goes_into(pieces, decks):
+    assert len(B.base_screws()) == 18                                              # decks 6, tray 2, board 4, Pi 4, sensor 2
+    assert B.screw_faults(pieces["pi"], decks["pi"], None, _screws_of("pi")) == []
+    assert B.screw_faults(pieces["board"], decks["board"], _tray_in_base(), _screws_of("board")) == []
+
+
+def test_the_screw_check_bites(monkeypatch, pieces, decks):
+    longer = [(*s[:6], s[6] + 2.0, s[7]) for s in B.base_screws()]                 # every screw 2 mm longer: each one is named
+    for which, tray in (("pi", None), ("board", _tray_in_base())):
+        bad = B.screw_faults(pieces[which], decks[which], tray, _screws_of(which, longer))
+        assert {b.split(":")[0] for b in bad} == {s[0] for s in _screws_of(which)}
+    monkeypatch.setattr(B, "TRAY_BOSS", (7.6, 2.0))                                # the tray as T-0183 drew it: 2 mm under an M3 x 8
+    bad = B.screw_faults(pieces["board"], decks["board"], _tray_in_base(), _screws_of("board"))
+    assert [b for b in bad if b.startswith("board tray 1: the tip comes out")]
+    monkeypatch.setattr(B, "PI_STANDOFF", (6.0, 2.0, 2.2))                         # and the Pi's bosses at 2 mm
+    bad = B.screw_faults(pieces["pi"], B.build_deck("pi"), None, _screws_of("pi"))
+    assert len({b.split(":")[0] for b in bad}) == 4 and sum("the tip comes out" in b for b in bad) == 3    # the fourth meets the post under it
+
+
+def test_the_board_tray_is_screwed_down_and_comes_out_again(layout, pieces, decks):
+    tray = _tray_in_base()
+    assert tray.is_valid and len(tray.solids()) == 1
+    assert B._vol(tray & pieces["board"]) < 1e-3 and B._vol(tray & decks["board"]) < 1e-3
+    board = layout["bodies"]["control board"]
+    for x, y in B.TRAY_SCREWS:
+        z = B.SHELL + B.TRAY_BOSS[1]
+        assert z < B.SHELL + B.BOARD_UNDER, "the boss is as high as the board"
+        way = (x - 3.0, x + 3.0, y - 3.0, y + 3.0, z - B.BASE_H, 0.0)                # the head (5.6) and a driver's shaft straight up, out of the base
+        hits = {n: layout["overlap"](way, b) for n, b in layout["bodies"].items() if n != "control board's far end"}
+        assert max(hits.values()) == 0.0, f"no way to the tray's screw at x {x}: {hits}"
+        up = B._cyl_z(x - B.W, y, z + 0.01, B.BASE_H, 3.0)
+        assert all(B._vol(p & up) < 1e-3 for p in (pieces["board"], decks["board"], tray))
+        assert x < board[0] or x > board[1], "the screw is under the board"
+    for dz in (5.0, 20.0, 40.0):                                                     # straight up, past the deck, its posts and the wall
+        moved = B.Pos(0, 0, dz) * tray
+        assert B._vol(moved & pieces["board"]) < 1e-3 and B._vol(moved & decks["board"]) < 1e-3
+
+
+def test_the_pi_cords_plug_goes_in_and_its_bung_closes_the_slot(pieces):
+    t, pw, ph = pieces["tower"], 12.4, 6.5                                          # the plug [assumed: base_layout.py]
+    gy, gz, gw, gh = B.GROMMET
+    assert (gw - pw) / 2 >= 1.25 and (gh - ph) / 2 >= 1.2
+    assert B._vol(t & B.box(-1, B.SHELL + 1, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2)) < 1e-6
+    n0, n1, nh = B.PLUG_NOTCH                                                       # then through both facing walls, over the 24 V pair (2.2 mm)
+    over = B.box(-B.SHELL, B.SHELL, (n0 + n1 - pw) / 2, (n0 + n1 + pw) / 2, B.SHELL + 2.7, B.SHELL + 2.7 + ph)
+    assert B.SHELL + 2.7 + ph <= B.SHELL + nh
+    assert B._vol(t & (B.Pos(B.TOWER, 0, 0) * over)) < 1e-6 and B._vol(pieces["pi"] & over) < 1e-6
+    bung = B.build_cord_bung()
+    assert bung.is_valid and len(bung.solids()) == 1 and B._vol(bung & t) < 1e-3
+    assert bung.bounding_box().min.X > 0.0, "the bung stands out of the wall"
+    assert B._vol(t & (B.Pos(-0.6, 0, 0) * bung)) > 0.1, "nothing snaps behind the wall"
+    cord = B._cyl_x(gy, gz - gh / 2, -0.5, 5.0, B.CORD_D / 2)
+    assert B._vol(cord & t) < 1e-3 and B._vol(cord & bung) < 1e-3
+    lo, hi = (0.0, gy - 12, gz - 9), (B.SHELL, gy + 12, gz + 8)
+    assert B.see_through(lo, hi, 0, [t]) > 100.0 and B.see_through(lo, hi, 0, [t, bung, cord], thin=0.05, probe=0.1) < 0.1
+
+
+def test_the_straps_lie_inside_the_deck(decks):
+    under, (gw, gd) = B.DECK_TOP - B.DECK_T, B.STRAP_GROOVE
+    sw, sl, gap = B.STRAP_SLOT
+    assert gd >= 1.1 and gw >= 2.4 + 1.0 and B.DECK_T - gd >= 0.8                  # the tie (S-076) and four layers over it
+    for (x0, x1), ys in B.STRAPS:
+        y1 = sum(ys) / 2 + sl / 2
+        strap = B.box(x0 - gap - sw - B.W, x1 + gap + sw - B.W, y1 - gw / 2 - 1.2, y1 - gw / 2 + 1.2, under, under + 1.1)
+        assert B._vol(decks["board"] & strap) < 1e-6
+        roof = B.box(x0 - B.W, x1 - B.W, y1 - gw, y1, under + gd, B.DECK_TOP)
+        assert B._vol(decks["board"] & roof) == pytest.approx(roof.volume, rel=1e-6)
+
+
 # --- the X home switch's stem and the stop post (T-0379; sized by mech, T-0373) ---------------------------------------
 def test_the_drawn_stem_and_post_stand_in_the_room_mech_checked(layout, pieces):
     """Drawn from section_check.py's XH_* names; all of it inside base_layout.py's boxes but for the 45 degree undersides and the fillets."""
