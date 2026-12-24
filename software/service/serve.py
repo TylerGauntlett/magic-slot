@@ -170,6 +170,8 @@ class MachineThread(threading.Thread):
             if m.state in ("IDLE", "TRAY_OPEN"):
                 m._read_tray_switches()
                 m.look_at_tray()                                 # owed since a start, or put off by a cover or a fault (T-0342)
+            elif m.state == "TRAY_HELD":
+                m.watch_held_tray()                              # the tray is in: the held card is set down on it (T-0377)
             closed = m.covers()["closed"]                        # None: the firmware cannot be read, which is no edge
             if closed is not None and closed == self._cover_open:
                 self._cover_open = not closed
