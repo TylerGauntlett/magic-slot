@@ -460,7 +460,7 @@ def main():
 
     print("\n## 6. Pocket ids in the live documents, by column (T-0227; ICD-01 section 2)")
     roles = pocket_roles()
-    print(f"  from machine.cfg and the twin: ids 1 to {max(roles['wall'])}, station {sorted(roles['station'])}, "
+    print(f"  from machine.cfg and ICD-01-wall.json: ids 1 to {max(roles['wall'])}, station {sorted(roles['station'])}, "
           f"bay {sorted(roles['bay'])}, trays {sorted(roles['trays'])}, scratch {sorted(roles['scratch'])}")
     bad = pocket_ids()
     for where, name, ids, allowed in bad:
