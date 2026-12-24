@@ -91,3 +91,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0228: the three tray-lip grub screws are M2 × 8, not M2 × 6 (T-0205, amended) → see `lanes/mech/findings/T-0228.md`
 - from T-0206: the guide's tools table gained a multimeter and feeler gauges; S-023's "cut by hand" contradicts the guide (T-0205, amended) → see `lanes/docs/findings/T-0206.md`
 - from the synthesizer (R-20261210-2348-synth): review of T-0204 left S-047 unread, three stale "Re-read before ordering" lines (S-051, S-024, S-020) and three-decimal unit prices shown to the cent (T-0205, amended) → see `sync/runs/R-20261210-2348-synth.md`
+- from T-0190, T-0202: one new printed part and four M3 × 8; rail and carriage screws are M2 × 5; S-052 against the pulley cad draws (T-0205, amended) → see `lanes/cad/findings/T-0202.md`

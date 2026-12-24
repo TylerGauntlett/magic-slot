@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0286: B-002 stage 2 runs the lift on a rig. → see `lanes/mech/findings/T-0286.md`
 - from T-0311: `overhang_scan.py` lost four `REDRAW` notes and its page now carries the support recipe B-006 used to hold. → see `lanes/cad/findings/T-0311.md`
 - from T-0287: **the answer on the leaf (T-0276's question): "4.2 mm short of the cap's wall" is taken at the lever's tip A, 51.05 mm over the floor; at the free end it is 3.6 mm** (B-006 already says both). B-002 step 42 and B-005: T-0239, amended → see `lanes/mech/findings/T-0287.md`
 - from T-0290: TH-H7's reason names the anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0418: `supports.md` is regenerated; → see `lanes/cad/findings/T-0418.md`
 - from T-0421: at 0.030 mm of touch noise a silent error by this fault is about 1 in 7,700 decisions, at 0.050 mm 1 in 70; → see `lanes/sim/findings/T-0421.md`
 - from T-0417: B-002's print `pick_head_mount` changed again (the ramp, 1.6 mm high): print it from a build after this merge. → see `lanes/mech/findings/T-0417.md`
+- from T-0422: B-002's lift rig: use the pairs' new lengths, and look at whether five per cent of play is enough for the ten wires and the tube in the 7 × 7 mm chain → see `lanes/elec/findings/T-0422.md`
