@@ -1,0 +1,440 @@
+// Card Catalog's app (ICD-04). One file, no build step, nothing fetched from outside the machine: the Pi serves these three files
+// and answers under /api/v1. The screens are the wireframes' (wireframes.html, T-0076); the words on them are the service's where it
+// sends words (`message`, `reason`), and this file's where ICD-04 sends a code.
+//
+// What is left out is what the service does not answer yet: correcting a card, writing one off, confirming a review, photos, exports
+// and the screen's dim time (their routes are in ICD-04 and openapi.yaml, not in api.py). Their rows say so instead of failing.
+"use strict";
+(() => {
+  const BASE = "/api/v1";
+  // The playground (demo/play) runs the service inside the page and hands in its own way to reach it; everywhere else, HTTP.
+  const bridge = (() => { try { return window.parent !== window && window.parent.cardCatalogBridge; } catch { return null; } })();
+  const http = bridge || window.fetch.bind(window);
+  const MACHINE = new URLSearchParams(location.search).get("screen") === "machine";      // the 5-inch screen on the tower (ADR-0025)
+  if (MACHINE) document.documentElement.classList.add("machine");
+
+  const S = { status: null, attention: [], reach: null, pull: load("pull", []), deckName: "", estimate: null, estimateErr: null,
+              mode: "list", decklist: "", q: "", rows: null, sub: null, lastIntake: null, busy: false };
+  function load(k, d) { try { return JSON.parse(localStorage.getItem("cc." + k)) ?? d; } catch { return d; } }
+  function save(k, v) { try { localStorage.setItem("cc." + k, JSON.stringify(v)); } catch { /* a private window: the list lives as long as the page */ } }
+
+  async function api(method, path, body) {
+    let r;
+    try {
+      r = await http(BASE + path, body === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    } catch (err) { return { ok: false, status: 0, data: { error: "unreachable", message: "Can't reach the machine's software." } }; }
+    let data = null;
+    try { data = await r.json(); } catch { /* 202 with no body */ }
+    return { ok: r.ok, status: r.status, data };
+  }
+
+  // ---- words ---------------------------------------------------------------------------------------------------------------
+  const num = n => Number(n).toLocaleString("en-US");
+  const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many || one + "s"}`;
+  const clock = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+  function about(seconds) {
+    if (seconds == null) return "";
+    if (seconds < 90) return `about ${Math.max(5, Math.round(seconds / 5) * 5)} s`;
+    if (seconds < 5400) return `about ${Math.round(seconds / 60)} min`;
+    const h = seconds / 3600;
+    return `about ${h < 10 ? h.toFixed(1).replace(".0", "") : Math.round(h)} h` + (h >= 6 ? ": overnight" : "");
+  }
+  const STATE = { starting: ["Starting", "quiet"], idle: ["Idle", ""], running: ["Running", ""], waiting_for_person: ["Needs you", "warn"],
+                  tray_open: ["Tray out", "warn"], fault: ["Stopped", "bad"] };
+  const KIND = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", add_column: "Adding a column",
+                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", resolve: "Sorting out a double pick" };
+  const ENDED = { finished: "finished", cancelled: "stopped", failed: "did not finish" };
+  const TRAY = { feed: "Feed", retrieved: "Retrieved", reject: "Reject" };
+  const WHICH = { feed: "left", retrieved: "middle", reject: "right" };
+  const FAULT = { stopped: "Stop now was pressed.", home_failed: "Finding home failed.", switch_failed: "A switch did not answer as expected.",
+                  recovery_failed: "It could not pick up where it left off.", link_lost: "The motion controller did not answer.",
+                  sensor_failed: "A sensor could not be read.", cancelled: "A command was cut off.", shutdown: "The motion controller shut itself down.",
+                  wall_count: "The columns could not be counted." };
+  const CAUSE = { height_mismatch: "Two touches of its pile disagreed.", jam: "A card was stuck in its opening.", obstructed: "Something is in its opening.",
+                  pick_failed: "A pick there failed three times.", spread: "Its pile reads uneven.", fault: "The machine stopped while working in it.",
+                  user: "You said it was disturbed.", wall_changed: "The wall was changed around it.", reverify_stopped: "A check of it was stopped." };
+  const CHOICE = { pushed_in: "Pushed it onto the pile", taken_out: "Took it out", looked: "I've looked", pocket_is_right: "The pocket is right",
+                   reverify: "Check it", took_all: "I took them all", put_back: "I put them back", nothing_moved: "Nothing was moved",
+                   cards_touched: "Cards were touched", gone: "It is gone for good", taken: "That column was taken off", fault_cleared: "I've looked: try again" };
+  function where(w) {
+    if (!w) return "";
+    const parts = [];
+    if (w.level != null) parts.push(w.level ? "Top level" : "Bottom level");
+    parts.push(`column ${w.column + 1}`);
+    if (w.k != null) parts.push(["left-hand", "middle", "right-hand"][w.k] + " pocket");
+    if (w.row != null) parts.push(w.row ? "front row" : "back row");
+    return parts.join(" · ");
+  }
+  function attn(item) {                           // [title, what to do, tone]
+    const d = item.detail || {}, tray = d.tray && TRAY[d.tray].toLowerCase();
+    switch (item.kind) {
+      case "jam": return ["A card is stuck", "Lift the lid over that column (magnets hold it), push the card flat onto the pile or take it out, and put the lid back. Then say which.", "warn"];
+      case "loose_card": return ["A card was dropped", "The vacuum was lost while a card was being carried. Look inside for it; if you find it, put it on the feed tray with your next stack.", "warn"];
+      case "suspect_pocket": return ["Pocket not trusted", `${d.cards != null ? plural(d.cards, "card") + ". " : ""}${CAUSE[d.cause] || ""} Its cards are not retrievable until it is checked.`, "warn"];
+      case "tray_open": return [`Push the ${tray} tray in`, "The machine is holding a card over it and sets it down once the tray is shut.", "warn"];
+      case "retrieved_tray_not_empty": return ["Cards are still on the retrieved tray", `${d.cards_estimate != null ? "About " + plural(d.cards_estimate, "card") + ". " : ""}Take every card and push the tray in, or say you put them back.`, "warn"];
+      case "reject_tray_not_empty": return ["Cards are still on the reject tray", "Take every card and push the tray in, or say you put them back.", "warn"];
+      case "cover_open": return ["A cover was lifted", "The job is paused. Put every cover back, then say whether any cards were touched.", "warn"];
+      case "add_column": return ["Add the column now", "The retriever is parked. Take the end cap off, push the new column on, put the cap back.", "warn"];
+      case "take_column_off": return [`Take column ${d.column + 1} off now`, "It is empty and the retriever is parked.", "warn"];
+      case "column_missing": return ["A column is missing", `${d.cards != null ? plural(d.cards, "card") + " were in it. " : ""}Put it back, or say it is gone.`, "warn"];
+      case "fault": return ["The machine stopped itself", (FAULT[d.cause] || "") + (d.message ? " " + d.message : "") + (d.card_held ? " A card is still held on the cup." : "") + " Nothing moves until you press the button.", "bad"];
+      default: return [item.kind, "", "warn"];
+    }
+  }
+
+  // ---- tiny DOM ------------------------------------------------------------------------------------------------------------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k in el && k !== "list") el[k] = v; else el.setAttribute(k, v);
+    }
+    for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  const kv = (k, v, href) => h(href ? "a" : "div", { class: "kv", href }, h("span", {}, k), h("span", {}, v));
+  const card = (cls, title, ...kids) => h("section", { class: "card " + (cls || "") }, title && h("h2", {}, title), kids);
+  const bar = f => h("div", { class: "bar" }, h("i", { style: `width:${Math.round(100 * Math.max(0, Math.min(1, f)))}%` }));
+  let toastTimer = 0;
+  function toast(text) { const t = document.getElementById("toast"); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4500); }
+  async function act(button, method, path, body, then) {                 // a button that asks the machine for something
+    if (button) button.disabled = true;
+    const r = await api(method, path, body);
+    if (button) button.disabled = false;
+    if (!r.ok) toast(r.data && r.data.message || "The machine did not take that.");
+    await refresh();
+    if (r.ok && then) then(r.data);
+    return r;
+  }
+  let holding = false;
+  function holdButton(label, cls, fire) {                               // Stop now: a press held for a second (wireframes, "Two ways to stop")
+    let t = 0;
+    const b = h("button", { class: "hold " + cls }, h("i"), label, h("small", {}, "hold 1 s"));
+    const up = () => { clearTimeout(t); b.classList.remove("down"); if (holding) { holding = false; paint(); } };
+    b.addEventListener("pointerdown", () => { holding = true; b.classList.add("down"); t = setTimeout(() => { up(); fire(b); }, 1000); });
+    for (const e of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(e, up);
+    return b;
+  }
+
+  // ---- what the machine says: /events where it is served, else asked for every second ------------------------------------------
+  async function refresh() {
+    const r = await api("GET", "/status");
+    S.reach = r.ok;
+    if (r.ok) {
+      S.status = r.data;
+      const need = r.data.counts.attention > 0 || ["waiting_for_person", "fault"].includes(r.data.state);
+      if (need || S.attention.length) { const a = await api("GET", "/attention"); if (a.ok) S.attention = a.data.items; }
+    }
+    paint();
+  }
+  function live() {
+    let timer = setInterval(refresh, 1000);
+    if (bridge || !window.EventSource) return;
+    const es = new EventSource(BASE + "/events");
+    es.addEventListener("status", e => { clearInterval(timer); timer = 0; S.reach = true; S.status = JSON.parse(e.data); api("GET", "/attention").then(a => { if (a.ok) S.attention = a.data.items; paint(); }); paint(); });
+    es.addEventListener("job_progress", e => { const j = JSON.parse(e.data); if (S.status && S.status.job && S.status.job.job_id === j.job_id) { S.status.job = j; paint(); } });
+    es.onerror = () => { if (!timer) timer = setInterval(refresh, 1000); };
+  }
+
+  // ---- screens -------------------------------------------------------------------------------------------------------------
+  const tab = () => (location.hash.slice(1).split("/")[0] || "home");
+  const arg = () => location.hash.slice(1).split("/").slice(1).join("/");
+  const go = to => { location.hash = to; };
+  const traysShut = st => st.trays.every(t => t.seated);
+  function trayWords(t) {
+    if (t.state === "open") return "out";
+    if (t.state === "ready_to_empty") return `ready to empty: ${t.cards_estimate != null ? plural(t.cards_estimate, "card") : "cards"}`;
+    if (t.state === "holding") return t.cards_estimate ? `shut · about ${plural(t.cards_estimate, "card")}` : t.tray === "feed" ? "shut" : "shut · holding cards";
+    return "shut · empty";
+  }
+  function jobCard(st) {
+    const j = st.job;
+    const title = j.kind === "retrieve" && j.total ? `Retrieving ${plural(j.total, "card")}` : j.kind === "calibrate" ? "Calibrating" : KIND[j.kind] || j.kind;
+    const paused = j.state === "waiting_for_person";
+    const rows = [];
+    if (j.kind === "intake") {
+      rows.push(kv("Filed", num(j.results.filter(r => r.placed === "pocket").length)));
+      if (j.feed_estimate != null) rows.push(kv("Left on the feed tray", `about ${num(j.feed_estimate)}`));
+      const unsure = j.results.filter(r => r.outcome === "name_only").length, rej = j.results.filter(r => r.placed === "reject_tray").length;
+      if (unsure) rows.push(kv("To review (printing not certain)", num(unsure)));
+      if (rej) rows.push(kv("In the reject tray", num(rej)));
+    } else if (j.total != null) {
+      rows.push(kv(j.kind === "retrieve" ? "In the retrieved tray" : "Done", `${num(j.done)} of ${num(j.total)}`), bar(j.total ? j.done / j.total : 0));
+    }
+    if (j.seconds_left != null) rows.push(kv("Time left", about(j.seconds_left)));
+    return card("", [title, " ", h("small", {}, `· ${paused ? "paused" : "started " + clock(j.started_at)}`)], rows,
+      h("div", { class: "two" },
+        h("button", { class: "ghost", onclick: e => act(e.target, "POST", `/jobs/${j.job_id}/cancel`) }, "Stop after this card"),
+        MACHINE && holdButton("Stop now", "bad", b => act(b, "POST", "/stop"))));
+  }
+  function lastJobLine(st) {
+    const j = st.last_job;
+    return j ? h("p", { class: "note" }, `Last: ${(KIND[j.kind] || j.kind).toLowerCase()} · ${ENDED[j.state] || j.state} ${clock(j.ended_at)}`) : null;
+  }
+  function home(st) {
+    const out = [];
+    if (st.state === "starting") out.push(card("", "Starting up…", h("p", {}, "Finding home and counting the columns."), h("p", { class: "note" }, "Keep the covers on while the machine starts.")));
+    if (st.job) out.push(jobCard(st));
+    const ready = st.trays.find(t => t.tray === "retrieved" && t.state === "ready_to_empty");
+    if (ready && !st.job) out.push(card("ok", `Ready: ${ready.cards_estimate != null ? plural(ready.cards_estimate, "card") : "cards"} in the retrieved tray`,
+      h("p", {}, "Pull the middle tray out, take every card, push it back in.")));
+    if (!st.camera.calibrated && !st.job && st.state !== "starting") out.push(card("warn", "First: calibrate the camera",
+      h("p", {}, "The camera has to see five cards once before it can read any. They come back on the retrieved tray."),
+      h("a", { class: "btn", href: "#add" }, "Set it up")));
+    const cap = st.wall.capacity;
+    out.push(card("", "In the machine",
+      kv("Cards stored", `${num(st.counts.stored)} of ${num(cap.cards)}`),
+      kv("Out in decks", num(st.counts.checked_out), "#decks"),
+      st.counts.missing ? kv("Missing", num(st.counts.missing), "#decks") : null,
+      kv("Waiting for review", num(st.counts.review), "#review"),
+      kv("Pockets not trusted", st.pockets.suspect ? num(st.pockets.suspect) : "no pocket in doubt", "#wall")));
+    out.push(card("", "Trays", st.trays.map(t => kv(`${TRAY[t.tray]} (${WHICH[t.tray]})`, trayWords(t))),
+      st.covers.closed === false ? kv("Covers", "one is off") : null));
+    if (!st.job) out.push(lastJobLine(st));
+    return out;
+  }
+
+  function add(st) {
+    const j = st.job, out = [];
+    if (j && (j.kind === "intake" || j.kind === "calibrate")) return [jobCard(st), h("p", { class: "note" }, "You can leave: the machine stops by itself when the feed tray is empty.")];
+    const shut = traysShut(st), busy = !!j || st.state === "starting";
+    const why = busy ? (j ? `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}` : "The machine is starting") : !shut ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : null;
+    const steps = h("ol", { class: "steps" },
+      h("li", {}, "Pull the feed tray out (the left of the three trays)."),
+      h("li", {}, st.camera.calibrated ? "Put up to 100 cards on it." : "Put at least five cards on it."),
+      h("li", {}, "Push the tray in until it clicks."));
+    const trays = h("p", { class: "note" }, st.trays.map(t => `${TRAY[t.tray]}: ${t.seated ? "shut ✓" : "out"}`).join(" · "));
+    if (!st.camera.calibrated) {
+      out.push(card("warn", "First: calibrate the camera", h("p", {}, "Once, before the first cards: the machine holds five cards over the camera to learn where a card sits in the picture. It files none of them: they come back on the retrieved tray."),
+        steps, trays, h("button", { disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "camera" }) }, why || "Calibrate the camera")));
+      return out;
+    }
+    out.push(card("", "Add cards", steps, trays,
+      h("button", { disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "intake" }) }, why || "Start adding"),
+      h("p", { class: "note" }, "Cards it cannot read go to the reject tray. Cards it can read but whose exact printing is unsure are filed and listed under Review.")));
+    const last = S.lastIntake;
+    if (last) {
+      const filed = last.results.filter(r => r.placed === "pocket").length, rej = last.results.filter(r => r.placed === "reject_tray").length;
+      out.push(card("", ["Last time ", h("small", {}, `· ${ENDED[last.state] || last.state} ${clock(last.ended_at)}`)],
+        kv("Cards filed", num(filed)), kv("Identified exactly", num(last.results.filter(r => r.outcome === "exact" && r.placed === "pocket").length)),
+        kv("Filed, printing to pick (Review)", num(last.results.filter(r => r.outcome === "name_only").length)), kv("In the reject tray", num(rej)),
+        last.message && h("p", { class: "note" }, last.message)));
+    }
+    return out;
+  }
+
+  let searchTimer = 0;
+  async function doSearch() {
+    const q = S.q.trim();
+    if (!q) { S.rows = null; paint(); return; }
+    const r = await api("GET", "/cards?q=" + encodeURIComponent(q));
+    if (q !== S.q.trim()) return;
+    S.rows = r.ok ? r.data.rows : []; S.searchErr = r.ok ? null : r.data && r.data.message;
+    paint();
+  }
+  function pullAdd(row) {
+    const at = S.pull.find(p => p.scryfall_id === row.scryfall_id);
+    if (at) at.count++; else S.pull.push({ scryfall_id: row.scryfall_id, name: row.name, set: row.set, collector_number: row.collector_number, count: 1 });
+    save("pull", S.pull); S.estimate = null; toast(`${row.name} is on the pull list (${S.pull.reduce((n, p) => n + p.count, 0)})`); paint();
+  }
+  function printing(row) { return `${String(row.set).toUpperCase()} · ${row.collector_number}`; }
+  function search() {
+    const box = h("input", { type: "search", placeholder: "A card's name", value: S.q, id: "q", autocomplete: "off",
+      oninput: e => { S.q = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 250); } });
+    const out = [box];
+    if (S.rows == null) out.push(h("p", { class: "note", style: "margin-top:10px" }, "Type a part of a name. Searching moves nothing."));
+    else if (!S.rows.length) out.push(h("p", { class: "note", style: "margin-top:10px" }, S.searchErr || "No card of that name is in the catalog."));
+    else {
+      const by = new Map();
+      for (const r of S.rows) (by.get(r.name) || by.set(r.name, []).get(r.name)).push(r);
+      for (const [name, rows] of by) out.push(card("", name, rows.map(r => {
+        const counts = [`${r.in_machine} in`, r.checked_out && `${r.checked_out} out`, r.missing && `${r.missing} missing`, r.not_retrievable && `${r.not_retrievable} not retrievable until checked`].filter(Boolean).join(" · ");
+        return h("div", { class: "row" },
+          h("a", { href: `#copies/${r.scryfall_id}`, style: "flex:1;color:inherit;text-decoration:none" }, r.printing_sure ? printing(r) : `one of ${r.printings_possible} printings (not reviewed)`, h("span", { class: "sub" }, counts)),
+          h("button", { class: "small ghost", disabled: !(r.in_machine - r.not_retrievable > 0), onclick: () => pullAdd(r) }, "Add to pull list"));
+      })));
+    }
+    return out;
+  }
+  function copies() {
+    const d = S.sub;
+    if (!d) return [h("p", { class: "note" }, "…")];
+    const place = c => c.place === "pocket" ? `in the machine · pocket ${c.pocket_id}` : c.place === "checked_out" ? "out in a deck" : c.place === "missing" ? "missing" : c.place === "retrieved_tray" ? "on the retrieved tray" : "on the reject tray";
+    const how = { exact: "identified exactly", name_only: "name certain, printing not", user: "corrected by you", none: "not read" };
+    return [h("button", { class: "back", onclick: () => go("search") }, "‹ Search"),
+      card("", `${plural(d.copies.length, "copy", "copies")} of this printing`, d.copies.map((c, i) => h("div", { class: "row" }, h("span", {}, `Copy ${i + 1} · ${place(c)}`, h("span", { class: "sub" }, how[c.outcome] || c.outcome)))),
+        h("p", { class: "note" }, "Correcting a copy and the machine's photo of it are not in the service yet."))];
+  }
+
+  let estTimer = 0;
+  function wantedBody() {
+    return S.mode === "paste" ? { kind: "retrieve", decklist: S.decklist } : { kind: "retrieve", wanted: S.pull.map(p => ({ scryfall_id: p.scryfall_id, count: p.count })) };
+  }
+  async function estimate() {
+    const body = wantedBody();
+    if (S.mode === "paste" ? !S.decklist.trim() : !S.pull.length) { S.estimate = S.estimateErr = null; paint(); return; }
+    const r = await api("POST", "/jobs/estimate", body);
+    S.estimate = r.ok ? r.data : null; S.estimateErr = r.ok ? null : r.data;
+    paint();
+  }
+  const later = () => { clearTimeout(estTimer); estTimer = setTimeout(estimate, 500); };
+  function retrieve(st) {
+    const j = st.job, out = [];
+    if (j && j.kind === "retrieve") return [jobCard(st), h("p", { class: "note" }, "The retrieved tray holds the cards; the machine tells you when it is ready to pull.")];
+    const ready = st.trays.find(t => t.tray === "retrieved" && t.state === "ready_to_empty");
+    if (ready) out.push(card("ok", `Ready: ${ready.cards_estimate != null ? plural(ready.cards_estimate, "card") : "cards"} in the retrieved tray`,
+      h("p", {}, "Pull the middle tray out, take every card, push it back in. When it closes empty, the cards are marked as out.")));
+    const n = S.pull.reduce((k, p) => k + p.count, 0);
+    out.push(h("div", { class: "seg" },
+      h("button", { class: S.mode === "list" ? "on" : "", onclick: () => { S.mode = "list"; S.estimate = S.estimateErr = null; paint(); estimate(); } }, `Pull list (${n})`),
+      !MACHINE && h("button", { class: S.mode === "paste" ? "on" : "", onclick: () => { S.mode = "paste"; S.estimate = S.estimateErr = null; paint(); estimate(); } }, "Paste a decklist")));
+    if (S.mode === "paste") out.push(h("textarea", { id: "decklist", placeholder: "1 Sol Ring\n1 Arcane Signet\n…", value: S.decklist, oninput: e => { S.decklist = e.target.value; later(); } }));
+    else if (!S.pull.length) out.push(h("p", { class: "note" }, "Nothing on the pull list. Find cards under Search and add them", MACHINE ? "; to paste a decklist, use your phone." : ", or paste a decklist."));
+    else out.push(card("", null, S.pull.map((p, i) => h("div", { class: "row" },
+      h("span", {}, p.name, h("span", { class: "sub" }, `${printing(p)}${p.count > 1 ? " · × " + p.count : ""}`)),
+      h("button", { class: "x", "aria-label": "Take off the list", onclick: () => { S.pull.splice(i, 1); save("pull", S.pull); paint(); estimate(); } }, "✕")))));
+    out.push(h("input", { type: "text", id: "deck", placeholder: "Deck name (optional)", value: S.deckName, oninput: e => { S.deckName = e.target.value; }, style: "margin:2px 0 10px" }));
+    const e = S.estimate;
+    if (S.estimateErr) {
+      const lines = S.estimateErr.detail && S.estimateErr.detail.lines;
+      out.push(card("bad", S.estimateErr.message || "That list cannot be read.", lines && lines.slice(0, 8).map(l => h("p", { class: "note" }, `Line ${l.line}: ${l.text} — ${l.why}`))));
+    }
+    if (e) {
+      const why = { checked_out: "out in a deck", missing: "missing", not_retrievable: "in a pocket not trusted", not_connected: "in a column that is off" };
+      out.push(card("", "Estimate", kv("Cards to bring out", num(e.cards)), kv("Card moves (digging included)", num(e.moves)), kv("Time", about(e.seconds)),
+        e.already_on_tray.length ? kv("Already on the retrieved tray", num(e.already_on_tray.length)) : null,
+        e.unavailable.map(u => kv(`${u.name}${u.count > 1 ? " × " + u.count : ""}`, why[u.reason] || u.reason)),
+        e.not_owned.length ? h("p", { class: "note" }, `Not owned: ${e.not_owned.map(o => (o.count > 1 ? o.count + " " : "") + o.name).join(", ")}`) : null));
+      const shut = traysShut(st), why2 = j ? `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}` : !shut ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : !e.cards ? "None of these can be brought out" : null;
+      out.push(h("button", { disabled: !!why2, onclick: ev => act(ev.target, "POST", "/jobs", { ...wantedBody(), ...(S.deckName.trim() ? { deck_name: S.deckName.trim() } : {}) },
+        () => { if (S.mode === "list") { S.pull = []; save("pull", S.pull); } else S.decklist = ""; S.estimate = null; }) }, why2 || `Start: bring out ${plural(e.cards, "card")}`));
+    }
+    return out;
+  }
+
+  function attention() {
+    if (!S.attention.length) return [h("div", { class: "center" }, h("b", {}, "Nothing needs you"), "The machine asks here when it does.")];
+    return S.attention.map(item => {
+      const [title, what, tone] = attn(item), d = item.detail || {};
+      return card(tone, title, item.where && h("p", {}, h("b", {}, where(item.where))), h("p", {}, what),
+        item.choices.map(c => h("button", { class: c === item.choices[0] ? "" : "ghost", onclick: e => act(e.target, "POST", `/attention/${encodeURIComponent(item.id)}`, { choice: c }) },
+          CHOICE[c] + (c === "reverify" && d.reverify_seconds ? ` (${about(d.reverify_seconds)})` : ""))),
+        item.job_id && item.kind !== "fault" && h("p", { class: "note" }, "The job carries on once this is answered."));
+    });
+  }
+  function more(st) {
+    const v = st.version;
+    return [card("", null,
+      kv("Needs attention", num(S.attention.length), "#attention"), kv("Decks and missing cards", num(st.counts.checked_out + st.counts.missing), "#decks"),
+      kv("Review", num(st.counts.review), "#review"), kv("Wall map and pockets", `${num(st.pockets.storage)} pockets`, "#wall"),
+      kv("Calibrate", st.camera.calibrated ? "camera ✓" : "camera not yet", "#setup"), kv("What it has done", "", "#jobs")),
+      card("", "This machine", kv("Columns", `${st.wall.columns}${st.wall.counted ? "" : " (not counted)"}`), kv("Room for", `${num(st.wall.capacity.cards)} cards`),
+        kv("Card data", st.card_data.loaded ? `${num(st.card_data.printings)} printings · ${st.card_data.date || ""}` : "none"), kv("Software", v.service)),
+      holdButton("Stop now", "bad", b => act(b, "POST", "/stop")),
+      h("p", { class: "note" }, "Stop now switches everything off at once, pump included: a card being carried drops. The everyday stop is “Stop after this card” on Home.")];
+  }
+  const back = (to, label) => h("button", { class: "back", onclick: () => go(to) }, `‹ ${label}`);
+  function decks() {
+    const d = S.sub;
+    if (!d) return [back("more", "More"), h("p", { class: "note" }, "…")];
+    const names = Object.fromEntries((d.printing_list || []).map(p => [p.scryfall_id, p]));
+    const out = [back("more", "More")];
+    if (!d.decks.length && !d.missing_cards.length) out.push(h("div", { class: "center" }, h("b", {}, "No cards are out"), "Cards you take from the retrieved tray are listed here until they come back through the feed tray."));
+    for (const k of d.decks) out.push(card("", [k.name || "No deck", " ", h("small", {}, `· ${plural(k.cards, "card")} · out since ${new Date(k.out_since).toLocaleDateString()}`)],
+      h("p", { class: "note" }, "To return it: put the cards on the feed tray and press Add. Each card is matched to the copy that went out.")));
+    if (d.missing_cards.length) out.push(card("warn", `Missing: ${plural(d.missing_cards.length, "card")}`, h("p", { class: "note" }, "Lost inside the machine and not found yet."),
+      d.missing_cards.map(m => h("div", { class: "row" }, h("span", {}, m.name || (names[m.scryfall_id] || {}).name || "A card never read", h("span", { class: "sub" }, `last in pocket ${m.last_pocket}`))))));
+    return out;
+  }
+  function review() {
+    const d = S.sub;
+    if (!d) return [back("more", "More"), h("p", { class: "note" }, "…")];
+    const names = Object.fromEntries((d.printing_list || []).map(p => [p.scryfall_id, p]));
+    if (!d.count) return [back("more", "More"), h("div", { class: "center" }, h("b", {}, "Nothing to review"), "Cards whose printing the camera was not sure of are listed here.")];
+    return [back("more", "More"), card("", `${plural(d.count, "card")} to review`, d.items.slice(0, 60).map(i => h("div", { class: "row" },
+      h("span", {}, (names[i.guess] || {}).name || "A card the camera could not read", h("span", { class: "sub" }, i.reason)), h("span", { class: "n" }, plural(i.candidates.length, "choice"))))),
+      h("p", { class: "note" }, "Picking the printing is not in the service yet. A card can be retrieved by name without it.")];
+  }
+  function wall(st) {
+    const d = S.sub;
+    if (!d) return [back("more", "More"), h("p", { class: "note" }, "…")];
+    const cols = Math.max(...d.items.map(p => p.column * 3 + p.k)) + 1, cap = 100, sel = S.selPocket && d.items.find(p => p.pocket_id === S.selPocket);
+    const letter = { input: "F", output: "R", reject: "X", scratch: "S" };
+    const grid = level => h("div", { class: "wall", style: `grid-template-columns:repeat(${cols},1fr)` }, [0, 1].flatMap(row => Array.from({ length: cols }, (_, c) => {
+      const p = d.items.find(x => x.level === level && x.row === row && x.column * 3 + x.k === c);
+      if (!p) return h("div", { class: "absent", title: "photo station" }, "⎚");
+      return h("div", { class: `${p.state === "ok" ? "" : p.state} ${S.selPocket === p.pocket_id ? "sel" : ""}`, onclick: () => { S.selPocket = p.pocket_id; paint(); } },
+        h("i", { style: `height:${Math.min(100, p.count / cap * 100)}%` }), h("b", {}, letter[p.role] || (p.count || "")));
+    })));
+    return [back("more", "More"), card("", "Wall map", h("p", { class: "note" }, "Top level (back row above, front row below)"), grid(1), h("p", { class: "note" }, "Bottom level"), grid(0),
+      h("p", { class: "note" }, "A number is how many cards the catalog has there. F, R, X: the feed, retrieved and reject trays; S: scratch pockets the machine digs onto; ⎚: the photo station.")),
+      sel && card(sel.state === "suspect" ? "warn" : "", `Pocket ${sel.pocket_id}`, kv("Where", where(sel)), kv("Use", sel.role), kv("Cards", num(sel.count)), kv("State", sel.state === "ok" ? "trusted" : sel.state),
+        sel.state === "ok" && sel.role !== "input" && h("button", { class: "ghost", onclick: e => act(e.target, "POST", `/pockets/${sel.pocket_id}/suspect`, undefined, () => open("wall")) }, "I disturbed this pocket: stop trusting it"))];
+  }
+  function setup(st) {
+    const j = st.job, why = j ? `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}` : !traysShut(st) ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : null;
+    return [back("more", "More"),
+      card("", "Camera", kv("Calibrated", st.camera.calibrated ? clock(st.camera.taken_at) + " ✓" : "not yet"),
+        h("p", { class: "note" }, "Needs at least five cards on the feed tray; they come back on the retrieved tray."),
+        h("button", { class: "ghost", disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "camera" }, () => go("home")) }, why || "Calibrate the camera")),
+      card("", "Columns and levels", h("p", { class: "note" }, "The retriever touches every pocket to learn where it is. Do it after building or moving the machine."),
+        h("button", { class: "ghost", disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "full" }, () => go("home")) }, why || "Calibrate the whole wall"))];
+  }
+  function jobsList() {
+    const d = S.sub;
+    if (!d) return [back("more", "More"), h("p", { class: "note" }, "…")];
+    return [back("more", "More"), card("", "What it has done", d.jobs.length ? d.jobs.map(j => h("div", { class: "row" },
+      h("span", {}, KIND[j.kind] || j.kind, h("span", { class: "sub" }, j.message || (j.total != null ? `${num(j.done)} of ${num(j.total)}` : j.done ? plural(j.done, "card") : ""))),
+      h("span", { class: "n" }, `${ENDED[j.state] || j.state}`, h("br"), clock(j.ended_at || j.started_at)))) : h("p", { class: "note" }, "Nothing yet."))];
+  }
+
+  const SUB = { copies: () => "/printings/" + arg() + "/copies", decks: () => "/decks", review: () => "/review", wall: () => "/pockets", jobs: () => "/jobs?limit=30" };
+  async function open(t) {
+    S.sub = null;
+    if (SUB[t]) { const r = await api("GET", SUB[t]()); if (tab() === t) { S.sub = r.ok ? r.data : null; paint(); } }
+    if (t === "add") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastIntake = r.data.jobs.find(j => j.kind === "intake" && j.ended_at) || null; paint(); } }
+    if (t === "retrieve") estimate();
+  }
+  const SCREENS = { home, add, search, retrieve, more, attention, copies, decks, review, wall, setup, jobs: jobsList };
+  const TITLE = { home: "Card Catalog", add: "Add cards", search: "Search", retrieve: "Retrieve", more: "More", attention: "Needs attention", copies: "Copies",
+                  decks: "Decks", review: "Review", wall: "Wall map", setup: "Calibrate", jobs: "History" };
+  const UNDER = { attention: "more", decks: "more", review: "more", wall: "more", setup: "more", jobs: "more", copies: "search" };
+
+  let lastJobEnd = null, lastSig = "";
+  function paint() {
+    if (holding) return;                                               // a press being held is not painted over
+    const st = S.status, t = SCREENS[tab()] ? tab() : "home", main = document.getElementById("main");
+    document.getElementById("title").textContent = TITLE[t];
+    for (const a of document.querySelectorAll("#tabs a")) a.classList.toggle("on", a.dataset.tab === (UNDER[t] || t));
+    const pill = document.getElementById("pill"), banner = document.getElementById("banner");
+    if (!st) {
+      pill.textContent = S.reach === false ? "No answer" : "…"; pill.className = "pill quiet"; banner.hidden = true;
+      lastSig = "";
+      main.replaceChildren(S.reach === false ? h("div", { class: "center" }, h("b", {}, "Can't reach the machine's software"), "The app keeps trying every second. Nothing is moving.") : h("div", { class: "center" }, "…"));
+      return;
+    }
+    const [word, tone] = S.reach === false ? ["No answer", "quiet"] : STATE[st.state] || [st.state, ""];
+    pill.textContent = word; pill.className = "pill " + tone;
+    const more = document.querySelector('#tabs a[data-tab="more"]');
+    if (S.attention.length) more.dataset.n = S.attention.length; else delete more.dataset.n;
+    const first = S.attention[0], open = st.trays.find(x => !x.seated);
+    if (first && t !== "attention") { const [title, , bt] = attn(first); banner.hidden = false; banner.className = bt === "bad" ? "bad" : ""; banner.replaceChildren(h("b", {}, title), where(first.where) || "Tap to see what to do."); banner.onclick = () => go("attention"); }
+    else if (st.state === "tray_open" && open) { banner.hidden = false; banner.className = ""; banner.replaceChildren(h("b", {}, `The ${open.tray} tray is out`), "Nothing moves until it is pushed in."); banner.onclick = null; }
+    else banner.hidden = true;
+    if (st.last_job && lastJobEnd && st.last_job.ended_at !== lastJobEnd) { if (t === "add") openQuiet("add"); if (SUB[t]) openQuiet(t); }
+    lastJobEnd = st.last_job ? st.last_job.ended_at : lastJobEnd || "none";
+    const sig = JSON.stringify([t, arg(), st, S.attention, S.pull, S.estimate, S.estimateErr, S.mode, S.rows, S.sub, S.lastIntake, S.selPocket, S.reach, S.searchErr]);
+    if (sig === lastSig) return;                                       // nothing on this screen changed: a text box keeps its place
+    lastSig = sig;
+    const active = document.activeElement, id = active && active.id, pos = active && active.selectionStart, scroll = main.scrollTop;
+    main.replaceChildren(...[SCREENS[t](st)].flat(Infinity).filter(Boolean));
+    main.scrollTop = scroll;
+    if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch { /* not a text box */ } } }
+  }
+  function openQuiet(t) { setTimeout(() => { if (tab() === t) open(t).catch(() => {}); }, 0); }
+
+  window.addEventListener("hashchange", () => { S.selPocket = null; paint(); open(tab()); });
+  refresh().then(() => open(tab()));
+  live();
+})();

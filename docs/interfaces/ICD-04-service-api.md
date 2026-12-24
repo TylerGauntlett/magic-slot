@@ -347,7 +347,7 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
     | --- | --- | --- | --- |
     | `track_stalled` | "The cart got stuck on its way, so the machine no longer knows exactly where its pockets are." | "It is measuring them again. This takes up to 20 minutes, and your cards stay where they are." | "Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall." |
     | `track_not_found` | "The cart could not find its home switch, so the machine no longer knows exactly where its pockets are." | the same | the same |
-- **`version`**: `service` and `app` are the release's version strings (`app` empty while the Pi has no web app); `index` is the card-data release the
+- **`version`**: `service` and `app` are the release's version strings (`app` is that of `software/app/web`, which the service serves at `/`, `/app.js` and `/app.css` beside this API; ADR-0030); `index` is the card-data release the
   recogniser uses, `index-YYYYMMDD` (ICD-06 section 5, finding T-0108): worked out from the installed manifest each time
   the index is loaded, and the empty string with no card data or a manifest that names no date. Shown under Setup.
 - **`card_data`** (`card_data.CardData.status`, T-0324): `loaded` is whether the service has an index to read cards
@@ -743,7 +743,7 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   `version.index` always present and empty with none, decklists matched against the catalog then; the guide pages at
   `GET /guide/{path}` with `guide_not_installed`.
 - 2026-12-23, T-0341: the first two routes exist. Said what the service found unsaid: `state` for `WALL`, the feed and
-  reject trays' `state`, what `counts` and `pockets.storage` count, `version.app` empty without an app, and `wall.columns`
+  reject trays' `state`, what `counts` and `pockets.storage` count, `version.app`, and `wall.columns`
   0 before the first count (the file said 2 or more). No field, state, code or path added.
 - 2026-12-23, T-0346: `message` is also set when an intake ends `finished` with `input_empty`. No field, state, cause or
   error added.

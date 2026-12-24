@@ -1,0 +1,156 @@
+// The playground's machine, in a worker: Pyodide runs demo/play/vm.py, which runs the service on the twin (see that file).
+// This file only carries messages and lets time pass. Nothing about the machine is decided here.
+//
+// The page sends:   { type: "http", id, method, path, body, contentType }   a request of the app's, answered by the service
+//                   { type: "person", id, act, how }                         something a person does at the machine (vm.person)
+//                   { type: "speed", value }                                 machine seconds per real second; "max": do not wait
+//                   { type: "warm", cards }                                  fetch these cards' pictures now (they are in a hand)
+// The worker sends: { type: "progress", text }, { type: "ready", info }, { type: "frame", frame, ms }, { type: "bench", bench },
+//                   { type: "reply", id, … }, { type: "dead", error }
+//
+// Time: the twin charges each command its seconds and returns at once; vm.py then calls `pace(seconds)`. Where the browser can
+// suspend Python in mid-call (JSPI; `can_run_sync`), `pace` waits here for seconds / speed, and requests are answered meanwhile,
+// in the middle of a move, as the Pi's second thread does. Where it cannot, the seconds are owed and waited for after the turn:
+// the picture then runs up to one card behind what the app is told.
+const Q = new URL(self.location.href).searchParams;
+const PYODIDE = Q.get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const HERE = new URL(".", self.location.href).href;
+const post = m => self.postMessage(m);
+const progress = text => post({ type: "progress", text });
+const delay = ms => new Promise(r => setTimeout(r, ms));
+
+const asSpeed = v => v === "max" ? Infinity : Number(v) > 0 ? Number(v) : 16;
+let speed = asSpeed(Q.get("speed")), owed = 0, wake = null, vm = null, py = null;
+const have = new Set();                                         // card pictures already in Python's files
+
+async function pace(seconds) {                                  // machine seconds, at whatever the speed is while they pass
+  let left = seconds;
+  while (left > 1e-6 && Number.isFinite(speed)) {
+    const part = Math.min(left, speed * 0.05);
+    await delay(1000 * part / speed);
+    left -= part;
+  }
+  if (!Number.isFinite(speed)) await delay(0);                  // still let a request in
+}
+
+const fetching = new Map();
+function pictures(cards) {                                      // each card's picture into Python's files, once
+  return Promise.all([...new Set(cards)].filter(c => !have.has(c)).map(c => {
+    if (!fetching.has(c)) fetching.set(c, (async () => {
+      const r = await fetch(`${HERE}cards/${c}.jpg`);
+      if (!r.ok) throw new Error(`no picture of card ${c}`);
+      py.FS.writeFile(`/play/cards/${c}.jpg`, new Uint8Array(await r.arrayBuffer()));
+      have.add(c);
+    })().finally(() => fetching.delete(c)));
+    return fetching.get(c);
+  }));
+}
+
+async function start() {
+  progress("Loading Python (Pyodide)");
+  const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
+  py = await loadPyodide({ indexURL: PYODIDE });
+  progress("Loading numpy and OpenCV: the camera's pictures are read from pixels");
+  await py.loadPackage(["numpy", "opencv-python"], { messageCallback: () => {} });
+  progress("Unpacking the service and the machine twin");
+  const get = async name => { const r = await fetch(HERE + name); if (!r.ok) throw new Error(`${name}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); };
+  py.unpackArchive(await get("machine.zip"), "zip", { extractDir: "/repo" });
+  for (const d of ["/play/cards", "/play/index", "/data"]) py.FS.mkdirTree(d);
+  for (const f of ["cards.json", "index/index.npz", "index/index.json"]) py.FS.writeFile("/play/" + f, await get(f));
+  self.play_emit = text => { const frame = JSON.parse(text); post({ type: "frame", frame, ms: Number.isFinite(speed) ? 1000 * frame.seconds / speed : 0 }); };
+  self.play_pace = pace;
+  self.play_no_jspi = Q.get("jspi") === "0";                    // for a test: wait after the turn, as a browser without JSPI must
+  py.runPython(`
+import sys, json, logging
+sys.path[:0] = ["/repo/site", "/repo/demo/play"]
+logging.basicConfig(level=logging.WARNING)
+import js, vm
+from pyodide.ffi import can_run_sync, run_sync
+
+OWED, JSPI = [0.0], [False]
+def _pace(seconds):
+    JSPI[0] = can_run_sync() and not js.play_no_jspi
+    if JSPI[0]:
+        run_sync(js.play_pace(seconds))
+    else:
+        OWED[0] += seconds
+
+machine = vm.VM("/data", "/play", emit=lambda f: js.play_emit(json.dumps(f)), pace=_pace)
+
+def boot():
+    machine.boot()
+    return json.dumps(machine.bench())
+
+def turn():
+    more = machine.turn()
+    owed, OWED[0] = OWED[0], 0.0
+    return [more, owed]
+
+async def http(method, path, body, content_type):
+    status, headers, answer = await machine.http(method, path, bytes(body), content_type or None)
+    return [status, headers.get("content-type", ""), answer]
+
+def person(act, how):
+    try:
+        return json.dumps({"bench": machine.person(act, **json.loads(how))})
+    except vm.Refused as no:
+        return json.dumps({"refused": str(no), "bench": machine.bench()})
+
+def bench():
+    return json.dumps(machine.bench())
+`);
+  vm = { boot: py.globals.get("boot"), turn: py.globals.get("turn"), http: py.globals.get("http"), person: py.globals.get("person"),
+         bench: py.globals.get("bench") };
+  progress("Switching the machine on: it homes and counts its columns");
+  post({ type: "bench", bench: JSON.parse(await vm.boot.callPromising()) });
+  await settle();
+  post({ type: "ready", info: { jspi: py.runPython("JSPI[0]"), pyodide: py.version, python: py.runPython("sys.version.split()[0]") } });
+  run();
+}
+
+async function settle() {                                       // what a turn could not wait for itself
+  const o = owed; owed = 0;
+  if (o) await pace(o);
+}
+
+async function run() {
+  for (;;) {
+    let more = false;
+    try {
+      const r = await vm.turn.callPromising();
+      const [m, o] = r.toJs(); r.destroy();
+      more = m; owed += o;
+    } catch (err) {
+      post({ type: "dead", error: String(err && err.message || err) });
+      return;
+    }
+    await settle();
+    post({ type: "bench", bench: JSON.parse(vm.bench()) });
+    if (!more) await Promise.race([delay(200), new Promise(r => wake = r)]);
+    wake = null;
+  }
+}
+
+self.onmessage = async ev => {
+  const m = ev.data;
+  try {
+    if (m.type === "speed") { speed = asSpeed(m.value); return; }
+    if (m.type === "warm") { if (py) pictures(m.cards).catch(() => {}); return; }      // cards in a hand: their pictures, before they are set down
+    if (!vm) { post({ type: "reply", id: m.id, status: 503, contentType: "application/json", body: new TextEncoder().encode('{"error":"busy","message":"The machine is switching on."}') }); return; }
+    if (m.type === "http") {
+      const r = await vm.http(m.method, m.path, m.body || new Uint8Array(0), m.contentType || "");
+      const [status, contentType, body] = r.toJs(); r.destroy();
+      post({ type: "reply", id: m.id, status, contentType, body });
+    } else if (m.type === "person") {
+      if (m.act === "put") await pictures(m.how.cards || []);
+      const out = JSON.parse(vm.person(m.act, JSON.stringify(m.how || {})));
+      post({ type: "reply", id: m.id, ...out });
+      post({ type: "bench", bench: out.bench });
+    }
+    if (wake) wake();
+  } catch (err) {
+    post({ type: "reply", id: m.id, status: 500, error: String(err && err.message || err) });
+  }
+};
+
+start().catch(err => post({ type: "dead", error: String(err && err.message || err) }));
