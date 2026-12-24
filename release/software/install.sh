@@ -30,7 +30,8 @@ UNIT=/etc/systemd/system/card-catalog.service
 # machine's speeds, which the program reads. The simulated machine (simulation/) is part of it: the service still takes
 # numbers and the calibration's geometry from it, and "--hardware twin" runs the whole service without a machine.
 FOLDERS=(software/service software/recognition simulation/twin simulation/camera)
-FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg)
+FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg
+       software/app/web/index.html software/app/web/app.js software/app/web/app.css)     # the app, which api.py serves at /
 CAMERA=python3-picamera2   # the camera's library (T-0396): Raspberry Pi's own package, which Debian does not have
 PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng)
 

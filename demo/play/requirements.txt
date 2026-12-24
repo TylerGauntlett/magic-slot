@@ -1,0 +1,6 @@
+# What building and testing the playground needs beyond demo/build.py's own (the standard library): the service's HTTP library at
+# its pinned version, and what the simulated camera and the recognition use, as the `service` and `sim e2e` workflows install them.
+-r ../../software/service/requirements.txt
+numpy
+opencv-python-headless
+Pillow
