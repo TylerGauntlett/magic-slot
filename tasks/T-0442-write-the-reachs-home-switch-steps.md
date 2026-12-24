@@ -1,5 +1,5 @@
 ---
-id: T-0436
+id: T-0442
 title: Write the steps that fit and set the reach's home switch
 lane: docs
 phase: F1
@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: [T-0417]
 needs: none
-outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0436.md]
+outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0442.md]
 claimed_by:
 ---
 
@@ -34,4 +34,4 @@ A builder fits the reach's home switch on the root block and sets it on the benc
 
 - The lift's home switch (T-0419). Any change to a part.
 
-Created by R-20261224-2209-reviewer (2026-12-24) from review of T-0417 (#535). The ids T-0430 to T-0435 are used by #544.
+Created by R-20261224-2209-reviewer (2026-12-24) from review of T-0417 (#535).
