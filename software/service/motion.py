@@ -135,12 +135,12 @@ class Cancelled(LinkError):
 # What the service asks Moonraker for (ICD-03 sections 1 and 2): every firmware command (the twin's list, which
 # test_icd.py holds to section 1), the status reads, `toolhead.homed_axes`, `_CC.touch_z`, `_CC.wall_columns`
 # (T-0235), the cover loop (`gcode_button cover_loop`, the twin's `cover_open`, T-0298), the saved calibration
-# (`save_variables.variables`, the twin's `offsets` and `level_dz`, T-0323), the firmware state and its reason
+# (`save_variables.variables`, the twin's `offsets` and `level_dz`, T-0323) and count of track stalls (`track_slips`, T-0390), the firmware state and its reason
 # (`/printer/info` `state` and `state_message`, the twin's `state` and `shutdown_message`), and Moonraker's three endpoints
 # (section 3 c): `POST /printer/firmware_restart`, `POST /printer/emergency_stop` (T-0184) and `POST /printer/restart` (T-0349).
 COMMANDS_LINKED = frozenset(COMMANDS)
 READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns", "cover_open", "offsets", "level_dz",
-                          "shutdown_message"})
+                          "track_slips", "shutdown_message"})
 ENDPOINTS_LINKED = frozenset({"firmware_restart", "restart", "emergency_stop"})
 # What the service reads from the Pi itself, not through the firmware (ICD-03 section 2, ICD-02 section 3; ICD-06).
 SENSORS = frozenset({"vacuum_ok", "tray_seated", "visible_printing"})
@@ -151,6 +151,10 @@ LINKED = COMMANDS_LINKED | READS_LINKED | ENDPOINTS_LINKED | SENSORS
 READY = "ready"
 STARTUP = "startup"
 FIRMWARE_STATES = ("ready", "startup", "error", "shutdown")
+
+# In reply to `HOME`: the track never found its switch (ICD-03 section 4, "A stalled track motor"; T-0390). A phrase Klipper
+# words otherwise after an upgrade costs one missed doubt when the power goes off before the next `HOME`, which counts it.
+NO_TRACK_SWITCH = "No trigger on stepper_x"
 
 # What in Klipper's `state_message` decides which restart is sent (ICD-03 section 3 c; T-0349). If a Klipper upgrade words the
 # first two otherwise, the service sends one `restart` too many, or stops for a person.

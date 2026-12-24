@@ -33,8 +33,8 @@ on what is in `release/`: a part ID in the parts list or the print plan, a tool 
 
 | Guide | Covers | The reader is |
 | --- | --- | --- |
-| `ASSEMBLY.md` | From a pile of printed and bought parts to a closed machine that has never been switched on | Building |
-| `SETUP.md` | From first power to a calibrated machine that has filed its first cards | Installing |
+| `ASSEMBLY.md` | From a pile of printed and bought parts to a closed machine whose board has had power only for a test | Building |
+| `SETUP.md` | From the closed machine to a calibrated machine that has filed its first cards | Installing |
 | `USER_MANUAL.md` | Everything after that: adding cards, finding them, getting them back, answering the machine | Using |
 
 A guide never sends the reader to another guide in the middle of a chapter. Ordering and printing are covered by

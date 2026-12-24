@@ -79,16 +79,17 @@ NO_TRIGGER = "No trigger on probe after full movement"
 SAMPLES_EXCEED = "Probe samples exceed samples_tolerance"
 TRIGGERED_PRIOR = "Probe triggered prior to movement"
 # T-0100: `HOME` that cannot find a switch. facts.sh finds "No trigger on %s after full movement" and "Endstop %s still
-# triggered after retract" in Klipper's source; %s is the endstop's name, here the lift's: "z" [assumed: Klipper names a
-# rail's endstop by its stepper's short name; the service matches the parts either side of it, as ICD-03 writes them]
-HOME_NO_TRIGGER = "No trigger on z after full movement"
-HOME_STILL_TRIGGERED = "Endstop z still triggered after retract"
+# triggered after retract" in Klipper's source; %s is the endstop's name: `stepper_x` for the track, `stepper_z` for the lift
+# [measured: CI job 158966526841, X's; derived for Z and for the second message, which Klipper names alike]
+HOME_NO_TRIGGER = "No trigger on stepper_z after full movement"
+HOME_NO_TRIGGER_X = "No trigger on stepper_x after full movement"
+HOME_STILL_TRIGGERED = "Endstop stepper_z still triggered after retract"
 # Klipper's guards behind the named commands: nothing moved (ICD-03 section 3 b, last row)
 OUT_OF_RANGE = "Move out of range"
 MUST_HOME = "Must home axis first"
-KLIPPER_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR, HOME_NO_TRIGGER, HOME_STILL_TRIGGERED, OUT_OF_RANGE, MUST_HOME)
+KLIPPER_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR, HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, HOME_STILL_TRIGGERED, OUT_OF_RANGE, MUST_HOME)
 PROBE_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR)
-HOME_MESSAGES = (HOME_NO_TRIGGER, HOME_STILL_TRIGGERED)
+HOME_MESSAGES = (HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, HOME_STILL_TRIGGERED)
 GUARD_MESSAGES = (OUT_OF_RANGE, MUST_HOME)
 # Shutdowns (ICD-03 section 3 c; both strings found in Klipper's source by facts.sh). 'mcu' is the board's MCU name in
 # machine.cfg's [mcu] section [assumed: Klipper's default name for the main MCU]
@@ -237,6 +238,12 @@ class Twin:
         self.offsets: dict[int, tuple[float, float]] = {}   # SET_POCKET_OFFSET: the firmware's saved variables, kept across restarts
         self.misplaced: dict[int, tuple[float, float]] = {} # ground truth: where a pocket really is against its drawing (tests set it)
         self.level_dz: dict[int, float] = {}                # SET_LEVEL_OFFSET: the firmware's saved `l<level>_dz`, kept across restarts
+        self.track_slips = 0                                # machine.cfg's saved `track_slips`: stalls HOME has found; kept across restarts (T-0390)
+        self.track_off_mm = 0.0                             # ground truth: the cart is this far right of where the firmware has it (a stall; 0 after HOME)
+        self.bridge_turn_mm = 0.0                           # ground truth: a jam turned the cart bridge: the cup's X shift at the front row
+        self._stall: tuple[int, float] | None = None        # `stall_track`: the next track move jams
+        self._track_known = False                           # machine.cfg `_TRACK` KEPT: the motor has been on since the last HOME
+        self._track_home_failed = False                     # machine.cfg `_TRACK` FAILED: an earlier HOME never found the X switch
         self.built = B.Built()                              # ground truth: the wall as built (lead-ins, bin heights); the drawing until build_with
         self.cal_down = False             # machine.cfg `_CC.at == 4`: down at a CAL_TOUCH's trip; the travel commands rise first
         self.last_probe_z: float | None = None   # Z_motion where the switch last tripped (probe.last_probe_position, ICD-03 section 2)
@@ -321,6 +328,30 @@ class Twin:
         if fault not in FAULTS:
             raise ValueError(f"unknown fault {fault!r}")
         self._forced.append(fault)
+
+    def stall_track(self, pole_pairs: int = 1, turn_mm: float = P.BRIDGE_TURN_MM) -> None:
+        """The next track move jams (T-0390; ICD-03 section 4): the motor loses `pole_pairs` whole pole pairs and the shove turns
+        the cart bridge, `turn_mm` at the front row. No command fails. The cart stays that far off until HOME, which counts the
+        stall in `track_slips`; the bridge stays turned until every pocket is calibrated again (or a person squares it)."""
+        self._stall = (pole_pairs, turn_mm)
+
+    def _jams(self, direction: int) -> None:
+        if self._stall is not None:
+            (pairs, turn), self._stall = self._stall, None
+            self.track_off_mm -= direction * pairs * P.TRACK_POLE_PAIR_MM      # it falls short of where it was sent
+            self.bridge_turn_mm -= direction * turn
+            self.events.append(("track_stall", None, ()))
+
+    def _cart_off_mm(self) -> float:
+        """Ground truth: how far right of where the firmware has it the cup stands, by a stall and by a turned bridge."""
+        lever = P.BRIDGE_LEVER_REAR_MM + self.y_mm - P.REACH_HOME_TO_REAR_ROW_MM
+        return self.track_off_mm + self.bridge_turn_mm * lever / (P.BRIDGE_LEVER_REAR_MM + P.PITCH_Y_MM)
+
+    def _track_homed(self) -> None:
+        """machine.cfg `_TRACK`, straight after the track has found its switch."""
+        if (self._track_known and abs(self.track_off_mm) >= P.TRACK_SLIP_MM) or self._track_home_failed:
+            self.track_slips += 1
+        self.track_off_mm, self._track_known, self._track_home_failed = 0.0, True, False
 
     def clear_jam(self, pocket_id: int, to: str = "top") -> list[Card]:
         """A person clears a jam: pushes the lodged cards onto the stack ("top") or takes them away ("out")."""
@@ -493,7 +524,7 @@ class Twin:
         """Make the next call of `command` fail with `error`, whatever the rates say. Queued per command, used once.
 
         - an `E_` name of ICD-03 section 3 (a): refused before anything moves, the pump as it was;
-        - `HOME_NO_TRIGGER` or `HOME_STILL_TRIGGERED` (only `home`): Klipper switches the motors off, position unknown,
+        - `HOME_NO_TRIGGER`, `HOME_NO_TRIGGER_X` (the track's switch) or `HOME_STILL_TRIGGERED` (only `home`): Klipper switches the motors off, position unknown,
           not homed; a held card stays on the cup (the pump is not a motor);
         - `NO_TRIGGER`, `TRIGGERED_PRIOR`, `SAMPLES_EXCEED` (only `touch`; the first two also `cal_touch`): as the natural
           fault would, frame shifted after;
@@ -514,6 +545,7 @@ class Twin:
         lost. With `mid_travel` the head had already left where it was: a card falls between pockets and is lost
         [assumed: it lands on the wall tops or in the corridor, in no pocket]. Every command then raises
         `FirmwareShutdown` until `firmware_restart()`; the state reads "shutdown"."""
+        self._track_known = self._track_home_failed = False       # what `_TRACK` knows goes with Klipper's restart
         if mid_travel:
             self.at, self.at_station, self.over_pocket = None, False, False
         self.events.append(("shutdown", self.at, tuple(c.uid for c in self.held)))
@@ -529,6 +561,7 @@ class Twin:
         """Moonraker's `POST /printer/firmware_restart`, the recovery from a shutdown (ICD-03 section 3 c). Works in any
         state. The board restarts, so the outputs go off as in a shutdown (a held card falls); the saved variables (the
         pocket offsets) are kept; nothing moves until `home()`."""
+        self._track_known = self._track_home_failed = False
         if self.held or self.pump:
             self.events.append(("dropped_by_restart", self.at, tuple(c.uid for c in self.held)))
             self._vent()
@@ -548,6 +581,7 @@ class Twin:
             raise FirmwareShutdown(error)
         if error in HOME_MESSAGES:                     # Klipper's homing.py switches the motors off
             self.homed, self.probe_locked, self.over_pocket, self.at, self.at_station = False, False, False, None, False
+            self._track_known, self._track_home_failed = False, self._track_home_failed or error == HOME_NO_TRIGGER_X
             self.events.append(("home_failed", None, ()))
             raise KlipperError(error)
         if error in GUARD_MESSAGES:
@@ -562,6 +596,7 @@ class Twin:
         self.events.append(("power_loss", self.at, tuple(c.uid for c in self.held)))
         self._vent()
         self.lit, self.homed, self.probe_locked = False, False, False
+        self._track_known = self._track_home_failed = False
         self._wall_columns = 0                         # the firmware starts again with mains: the count is gone (T-0245)
 
     # ---- motion commands -----------------------------------------------------------------------
@@ -581,6 +616,7 @@ class Twin:
         self.x_dir = -1                                # the track homes into the well moving left
         self.over_pocket, self.probe_locked, self.cal_down = False, False, False
         self.x_mm, self.level = 0.0, P.BLOCKS_HIGH - 1
+        self._track_homed()
 
     def park(self) -> None:
         """PARK: the track to the well, then the lift up to the top level's travel height (machine.cfg). The head
@@ -646,7 +682,7 @@ class Twin:
         mx, my = self.misplaced.get(position, (0.0, 0.0))      # the position really is here; the head went to nominal + offset,
         short = self.seam_shift_mm(self.x_mm)                  # less what the joints under the pinion's path took (T-0177),
         lag = self.backlash_lag_mm()                           # plus the backlash if it came moving left (none since T-0224)
-        return (rng.uniform(-e, e) + dx - mx - short + lag, rng.uniform(-e, e) + dy - my)
+        return (rng.uniform(-e, e) + dx - mx - short + lag + self._cart_off_mm(), rng.uniform(-e, e) + dy - my)
 
     def goto_station(self) -> None:
         """Hold the cup over the photo station at the picture height (ADR-0013): its drawn centre plus its stored offset,
@@ -745,7 +781,7 @@ class Twin:
             return self._probe_failed(TRIGGERED_PRIOR)
         mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))
         inside = pocket.mouth_mm if pocket.lodged else len(pocket.stack) * P.CARD_THICKNESS_MM
-        x_true = x - self.seam_shift_mm(x) + self.backlash_lag_mm()
+        x_true = x - self.seam_shift_mm(x) + self.backlash_lag_mm() + self._cart_off_mm()
         height, _ = self.built.surface(pocket_id, x_true - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
         hit = round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + height - P.POCKET_FLOOR_MM + self._bin_dz(pocket), 6)
         trips = fault != NO_TRIGGER and not self._draw("no_trigger")
@@ -822,7 +858,8 @@ class Twin:
             raise MotionError("E_CARD_HELD")
         self._wall_columns = 0                                    # machine.cfg zeroes the count before it searches (T-0245)
         self.wall_travel_mm = None
-        plan = M.measure_wall_plan(self.striker_mm, x=self.x_mm, y=self.y_mm, rise_mm=self.depth_mm,
+        striker = self.striker_mm                                 # a cart that lags after a stall is sent further before it trips
+        plan = M.measure_wall_plan(None if striker is None else striker - self.track_off_mm, x=self.x_mm, y=self.y_mm, rise_mm=self.depth_mm,
                                    levels_below_top=P.BLOCKS_HIGH - 1 - self.level)
         self.last_wall_plan = plan
         self.at, self.at_station, self.over_pocket = None, False, False
@@ -842,6 +879,7 @@ class Twin:
         self.x_mm, self.x_dir = 0.0, -1                           # back to the well moving left (a plain move, or HOME)
         if plan.home_s:
             self.homed, self.probe_locked, self.level = True, False, P.BLOCKS_HIGH - 1
+            self._track_homed()
         self.events.append(("measure_wall", None, ()))
         if plan.fault == 1:
             raise MotionError("E_WALL_COUNT", "wall-end switch pressed before the cart moved")
@@ -1056,6 +1094,8 @@ class Twin:
         if self.homed and (not self.down or self.cal_down) and not self.probe_locked:   # machine.cfg parks a homed head that is up
                                                         # or down at a CAL_TOUCH's trip;
             self.park()                                 # a shifted frame refuses PARK (T-0109). Resets idle_s, as Klipper's own PARK would
+            self._track_homed()                         # and homes (T-0369): a stall nobody asked about is counted
+        self._track_known = False
         self.lit, self.homed = False, False             # lights off and M84 whether or not it was homed (T-0100: machine.cfg [idle_timeout])
         self.events.append(("idle_off", self.at, ()))
         self.idle_s, self._idle_fired = 0.0, True       # Klipper's idle_timeout fires once, then waits for the next command
@@ -1175,6 +1215,7 @@ class Twin:
         for (x0, _, _), (x1, _, _) in zip(self.path, self.path[1:]):
             if abs(x1 - x0) > M.ARRIVE_EPS_MM:
                 self.x_dir = 1 if x1 > x0 else -1
+                self._jams(self.x_dir)
         if self.pump:
             for (x0, y0, l0), (x1, y1, l1) in zip(self.path, self.path[1:]):
                 if abs(x1 - x0) > M.ARRIVE_EPS_MM or l1 != l0:   # the firmware's "the track moves" (T-0263, T-0279)

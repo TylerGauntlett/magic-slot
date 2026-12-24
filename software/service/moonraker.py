@@ -320,6 +320,12 @@ class MoonrakerMotion:
         saved = self._saved("level_dz", r"l(\d+)_dz")
         return None if saved is None else {n: saved["values"][f"l{n}_dz"] for n in saved["ids"]}
 
+    @property
+    def track_slips(self) -> int | None:
+        """How often `HOME` has found that the track motor lost steps; None: not known (ICD-03 section 2; T-0390)."""
+        values = self._status("track_slips", "save_variables", "variables")
+        return None if values is None else int(values.get("track_slips", 0))
+
     def _saved(self, name: str, pattern: str) -> dict | None:
         values = self._status(name, "save_variables", "variables")
         if values is None:

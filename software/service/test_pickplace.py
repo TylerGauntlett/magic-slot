@@ -23,7 +23,7 @@ import motion
 import params as P
 import pickplace
 from pickplace import Machine, Stop, T
-from twin import EMERGENCY_STOP, HOME_NO_TRIGGER, LOST_COMMS, NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
+from twin import EMERGENCY_STOP, HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, LOST_COMMS, NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
 
 A, B, C = 19, 20, 21             # storage pockets on the top level, beside the trays and the station: no level change
 INPUT, OUTPUT, REJECT, S1, S2 = 10, 11, 12, 8, 9      # feed, retrieved and reject trays; scratch (ICD-01 section 3)
@@ -6609,6 +6609,234 @@ def test_stop_now_voids_an_answer_given_before_it():
     twin.clear_jam(B, "top")
     m.jam_cleared("top")
     assert m.state == "IDLE" and m.prompt is None and catalog.diff(twin, m.db) == {}
+
+
+# ---- a stalled track motor (section 15; ICD-03 section 4; T-0390) ----------------------------------------------------
+
+def marked(m):
+    """(the number the calibration goes by, why it counts as lost)"""
+    return m.db.execute("SELECT slips, cause FROM service_track_cal").fetchone()
+
+
+def worst_mm(twin):
+    """Ground truth: how far the worst pocket's stored place is from where the cup really comes down over it."""
+    out = 0.0
+    for p, (dx, dy) in twin.offsets.items():
+        x, y, _ = twin.pockets[p].xyz if p in twin.pockets else (None, None, None)
+        if x is None:
+            continue
+        turn = twin.bridge_turn_mm * (P.BRIDGE_LEVER_REAR_MM + y - P.REACH_HOME_TO_REAR_ROW_MM) / (P.BRIDGE_LEVER_REAR_MM + P.PITCH_Y_MM)
+        mx, my = twin.misplaced.get(p, (0.0, 0.0))
+        out = max(out, abs(dx + turn - mx), abs(dy - my))
+    return out
+
+
+def full_calibrations(m):
+    """Record what every calibration of `m` was asked to measure; None: the whole wall."""
+    return watch(m, [])
+
+
+def test_the_number_of_stalls_is_kept_with_each_full_calibration_and_a_higher_one_loses_it():
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    assert marked(m) == (0, None) and "calibration_lost" not in m.wall_status()
+    asked = full_calibrations(m)
+    twin.track_slips = 3
+    m._home()
+    assert marked(m) == (0, "track_stalled") and m.wall_status()["calibration_lost"]["cause"] == "track_stalled"
+    since = m.calibration_lost()["since"]
+    m._home()
+    assert m.calibration_lost()["since"] == since                 # one stall, however often it is read
+    m.calibrate_wall(wall.column_pockets(1)[:6])
+    assert m.calibration_lost()                                   # a part of the wall is not the wall
+    m = Machine(twin, m.db)
+    assert m.calibration_lost()["since"] == since                 # kept across a restart
+    asked = full_calibrations(m)
+    m.intake(14)
+    assert asked == [None] and marked(m) == (3, None) and catalog.diff(twin, m.db) == {}
+    m.intake(14)
+    assert asked == [None]
+
+
+def test_a_lower_or_missing_number_of_stalls_is_taken_and_nothing_follows():
+    twin, m, w, feed = calibrated_wall(["a"], columns=2)
+    twin.track_slips = 4
+    m.calibrate_wall()
+    assert marked(m) == (4, None)
+    twin.track_slips = 0                                          # the variables file was lost (T-0348)
+    asked = full_calibrations(m)
+    m._home()
+    assert marked(m) == (0, None) and m.calibration_lost() is None
+    twin.track_slips = 1                                          # and the count goes on from there
+    m._home()
+    assert marked(m) == (0, "track_stalled")
+    twin.track_slips = 0                                          # lost again, with the doubt standing: it goes on standing
+    m._home()
+    assert marked(m) == (0, "track_stalled")
+    m.intake(14)
+    assert asked == [None] and marked(m) == (0, None)
+    m.db.execute("DELETE FROM service_track_cal")                 # a catalog from before T-0390: no number was kept
+    twin.track_slips = 7
+    m = Machine(twin, m.db)
+    assert marked(m) == (7, None)
+
+
+def test_a_number_of_stalls_that_reads_null_is_not_known_and_nothing_follows():
+    twin, m, w, feed = calibrated_wall([], columns=2)
+    twin.track_slips = 2
+    m.calibrate_wall()
+    twin.track_slips = None                                       # `variables` reads null: the firmware is in `error`
+    m._home()
+    assert marked(m) == (2, None)
+    twin.track_slips = 3
+    m._home()
+    assert marked(m) == (2, "track_stalled")
+    twin.track_slips = None
+    m._home()
+    assert marked(m) == (2, "track_stalled")
+
+
+def test_a_wall_never_calibrated_has_nothing_to_lose():
+    twin, m = filed(["a"])
+    twin.track_slips = 5
+    m._home()
+    assert marked(m) == (5, None)
+    m.transfer(A, B)
+    assert twin.offsets == {}
+
+
+@pytest.mark.parametrize("switched_off", [False, True])
+def test_a_home_that_never_found_the_track_switch_loses_the_calibration_at_once(switched_off):
+    """The firmware counts it at the next `HOME`, but forgets it if the machine is switched off before that (ICD-03 section 4)."""
+    twin, m, w, feed = calibrated_wall(["a"], columns=2)
+    twin.fail_next("home", HOME_NO_TRIGGER_X)
+    m.must_home = True
+    with pytest.raises(Stop):
+        m.intake(14)
+    assert m.state == "FAULT" and m.fault == "home_failed" and marked(m) == (0, "track_not_found")
+    if switched_off:
+        twin.power_loss()
+        m = Machine(twin, m.db)
+        assert twin.track_slips == 0
+    else:
+        m.fault_cleared()
+        assert twin.track_slips == 1
+    asked = full_calibrations(m)
+    m.intake(14)
+    assert asked == [None] and marked(m) == (twin.track_slips, None) and catalog.diff(twin, m.db) == {}
+    twin.fail_next("home", HOME_NO_TRIGGER)                       # the lift's switch says nothing about the track
+    m.must_home = True
+    with pytest.raises(Stop):
+        m.transfer(14, 8)
+    assert m.fault == "home_failed" and m.calibration_lost() is None
+
+
+def test_a_cart_that_jams_in_a_job_is_calibrated_again_before_the_next_card():
+    """The whole story on the twin: the cart jams on its way with a card, the motor loses two pole pairs and the bridge turns, the
+    card is stripped off by the pocket's mouth; a person opens a cover, frees it and shuts the cover again."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d"], columns=2)
+    asked = full_calibrations(m)
+    assert worst_mm(twin) < 0.5
+    m.intake(14)
+    m.hook = lambda at: twin.stall_track(2) if at == "photographed" else None
+    with m.job():
+        with pytest.raises(Stop) as stop:
+            m.intake(17)
+        assert stop.value.kind == "jam" and ("track_stall", None, ()) in twin.events and twin.track_slips == 0
+        m.hook = lambda at: None
+        assert worst_mm(twin) > 0.75                              # the budget for placing a card (ADR-0003)
+        twin.open_cover(), m.cover_opened()
+        twin.clear_jam(17, "top")
+        twin.close_cover(), m.cover_closed()
+        m.jam_cleared("top")
+        assert m.state == "IDLE" and twin.track_slips == 1 and m.calibration_lost() and asked == []
+        for pocket in (17, 14):
+            m.intake(pocket)
+    assert asked == [None] and marked(m) == (1, None) and worst_mm(twin) < 0.5
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and twin.count() == 4 and not twin.lost
+
+
+def test_a_card_on_the_cup_waits_in_a_scratch_pocket_while_the_wall_is_calibrated():
+    twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
+    m.intake(14)
+    asked = full_calibrations(m)
+    for move, dst in ((lambda: m.intake(17), 17), (lambda: m.transfer(14, m.output), m.output)):
+        def jam(at):
+            if at == "over_dst" and twin.held:
+                m.hook = lambda at: None
+                twin.stall_track(1, turn_mm=0.4)
+                twin.fail_next("touch", "E_NOT_HOMED")            # any refusal that makes recovery send `HOME`, the card held
+                twin._jams(-1)                                    # the move there was the one that jammed
+        m.hook = jam
+        before = len(asked)
+        assert move()["dst"] == dst
+        assert ("TO_DST", "calibration_lost_held", "TO_DST") in m.trace and asked[before:] == [None]
+        places = [r[0] for r in m.db.execute("SELECT to_pocket FROM move_log ORDER BY seq DESC LIMIT 2")]
+        assert places[0] == dst and places[1] in m.scratch
+        assert catalog.diff(twin, m.db) == {} and m.suspect == set() and m.calibration_lost() is None
+    assert twin.track_slips == 2
+
+
+def test_a_card_on_the_cup_goes_where_it_was_going_when_no_scratch_pocket_is_free_of_doubt():
+    twin, m, w, feed = calibrated_wall(["a"], columns=2)
+    for p in m.scratch:
+        m._mark(p, "user")
+    m.intake(14)
+    twin.load(feed, ["b"])
+    m.hook = lambda at: at == "over_dst" and (setattr(m, "hook", lambda at: None), setattr(twin, "track_slips", 1),
+                                              twin.fail_next("touch", "E_NOT_HOMED"))
+    assert m.intake(14)["dst"] == 14 and m.calibration_lost() and catalog.diff(twin, m.db) == {}
+
+
+def test_a_stall_the_idle_timeout_counted_is_found_before_the_next_pick():
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(14)
+    asked = full_calibrations(m)
+    twin.stall_track(1)
+    twin.goto_pocket(14)
+    twin.wait(P.IDLE_TIMEOUT_S + 1)
+    assert twin.track_slips == 1 and not twin.homed and m.calibration_lost() is None
+    m.intake(14)
+    assert ("TO_SRC", "calibration_lost", "IDLE") in m.trace and asked == [None]
+    assert catalog.diff(twin, m.db) == {} and worst_mm(twin) < 0.5
+
+
+def test_the_service_calibrates_twice_by_itself_then_refuses_cards_until_a_person_asks():
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    real, tried = m.calibrate, []
+
+    def stops(pockets):
+        tried.append(pockets)
+        raise calibration.CalibrationStopped(9, "still wrong")
+    m.calibrate = stops
+    twin.track_slips = 1
+    m._home()
+    for n in (1, 2, 2):
+        with pytest.raises(Stop) as stop:
+            m.intake(14)
+        assert stop.value.kind == "wall_uncalibrated" and m.state == "IDLE" and len(tried) == n
+        assert m.trace[-1] == ("IDLE", "refused_calibration", "IDLE")
+        assert m.wall_status()["calibration_lost"]["waits_for_person"] is (n == 2)
+    assert twin.count() == 2 and "pocket 9" in m.calibration_error and not twin.held
+    m.calibrate = real
+    assert m.calibrate_wall() is not None and m.calibration_lost() is None
+    assert m.intake(14)["dst"] == 14
+
+
+def test_a_stall_during_the_calibration_is_found_by_the_next_home():
+    """The number kept is the one read at the `HOME` the calibration began with."""
+    twin, m, w, feed = calibrated_wall(["a"], columns=2)
+    real = m.calibrate
+
+    def jams(pockets):
+        real(pockets)
+        twin.stall_track(1)
+        twin.goto_pocket(14)
+    m.calibrate = jams
+    m.calibrate_wall()
+    assert m.calibration_lost() is None
+    m.calibrate = real
+    m._home()
+    assert marked(m) == (0, "track_stalled")
 
 
 def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():

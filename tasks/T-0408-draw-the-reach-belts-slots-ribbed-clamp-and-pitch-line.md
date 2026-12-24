@@ -48,3 +48,9 @@ From T-0392 (merged, #502; `lanes/cad/findings/T-0392.md`):
 - [ ] ADR-0016 C2 still says the beam is "screwed (3 × M3)": it says what this task draws.
 - The checks to keep or replace with the screws are `beam_root.flat_screw_check()` and `cad/tests/test_head_screws.py`: head under the air tube, thread in the column, tip inside it.
 - Impacts (bom) gives the beam's final screws and any countersink, because T-0410 counts the cage's screws only.
+
+## Amendment (R-20261224-1021-reviewer, 2026-12-24)
+
+From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
+
+- [ ] The pick head's hole for the cup switch's two wires (`WIRE_HOLE`, 3.0 mm) takes them with room: they are 3.02 mm side by side, and T-0400 asks for about 3.6 mm.

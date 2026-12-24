@@ -163,6 +163,43 @@ jobs:
           print("openings listed:", n)
           EOF
           notes "STEP holes" out/step.txt
+      - name: Fan headers and power terminal, which pin is plus and how the board marks it (T-0400)
+        if: always()
+        run: |
+          . ./note.sh
+          python3 - > out/polarity.txt 2>&1 <<'EOF' || true
+          import fitz, glob, os, re
+          KEY = re.compile(r"FAN|POWER|DCIN|VIN|VCC_IN|HB|HE0|E0|^[+-]$|24V|12V|\\+|风扇|电源|正|负|GND", re.I)
+          for f in sorted(glob.glob("src/hardware/*V3.0/**/*.pdf", recursive=True)):
+              doc = fitz.open(f)
+              print("==", os.path.relpath(f, "src/hardware"), "pages", len(doc))
+              up = f.upper()
+              for n, page in enumerate(doc):
+                  w = page.get_text("words")
+                  print(" page", n + 1, [round(v) for v in page.rect], "rot", page.rotation, "words", len(w), "images", len(page.get_images()))
+                  if any(k in up for k in ("SCH", "SIZE", "PIN")):
+                      fans = [x for x in w if re.search(r"FAN\d|FAN|POWER|DCIN|VIN\b", x[4], re.I)]
+                      for a in fans[:24]:
+                          near = sorted((x for x in w if abs(x[0] - a[0]) < 60 and abs(x[1] - a[1]) < 40), key=lambda x: (round(x[1]), x[0]))
+                          print("  %s @%.0f,%.0f: %s" % (a[4], a[0], a[1], " ".join("%s(%.0f,%.0f)" % (x[4], x[0], x[1]) for x in near[:22])))
+                  else:
+                      for line in page.get_text().splitlines():
+                          if re.search(r"FAN|POWER|DCIN|正极|负极|反接|polarity|reverse|positive|negative", line, re.I):
+                              print("   ", line.strip()[:160])
+          EOF
+          head -c 30000 out/polarity.txt; notes "polarity" out/polarity.txt
+          python3 - > out/power_pads.txt 2>&1 <<'EOF' || true
+          import fitz, glob, os
+          for key in ("SIZE", "_Top.", "SCH"):
+              for f in glob.glob("src/hardware/*V3.0/**/*" + key + "*.pdf", recursive=True)[:1]:
+                  for n, page in enumerate(fitz.open(f)):
+                      w = page.get_text("words")
+                      for x in w:
+                          if any(t in x[4] for t in ("J12", "PAHB", "PAE0", "PAJ13", "PAJ11", "PAF10")):
+                              near = [y[4] for y in w if abs(y[0] - x[0]) < 40 and abs(y[1] - x[1]) < 12 and not y[4].startswith(("PA", "PI", "CO"))]
+                              print(os.path.basename(f)[-24:], "p", n + 1, x[4], "%.0f,%.0f" % (x[0], x[1]), near[:8])
+          EOF
+          cat out/power_pads.txt; notes "power pads" out/power_pads.txt
       - name: Klipper's current arithmetic (pinned)
         if: always()
         run: |
@@ -221,6 +258,11 @@ jobs:
           python3 - <<'EOF'
           import base64, glob, io, os, fitz
           from PIL import Image
+          # the board's own printing, for the marks at POWER and the fan headers, and the maker's pin picture (T-0400)
+          import shutil
+          for tag, key in (("silk", "TOP_Slik"), ("pin", "_PIN")):
+              for f in glob.glob("src/hardware/*V3.0/**/*" + key + "*.pdf", recursive=True)[:1]:
+                  shutil.copy(f, f"out/img_{tag}.pdf")
           for pdf in sorted(glob.glob("out/img_*.pdf")):
               name = os.path.basename(pdf)[4:-4]
               doc = fitz.open(pdf)
