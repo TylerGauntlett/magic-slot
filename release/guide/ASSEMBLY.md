@@ -2245,7 +2245,7 @@ Do steps 15.4 to 15.6 twice more for the middle window with `W22` and the left w
 - **Warning:** Push on the switch's case, not on its lever: a bent lever cannot be set.
 - **Do:** Into each window, push its switch until the case stops against the back.
 - **Check:** The whole lever lies below the bin's front. Press it with the marker's cap: it clicks, and the meter on that pair beeps.
-- **If not:** If the case stands higher at one end or stops early, a wire lies under it: draw the switch out, pull its wires tight and push again. If the lever's hinge is at the right, turn the switch round. If the case slides forward by itself, put one small drop of glue (S-073) on the case's right end, away from the hinge and the wires.
+- **If not:** If the case stands higher at one end or stops early, a wire lies under it: draw the switch out, pull its wires tight and push again. If the lever's hinge is at the right, turn the switch round. If the case slides forward by itself, put one small drop of glue (S-073) on the case's right end, low down, clear of the lever.
 
 ### Step 15.8 · Press a window plug into each window
 
