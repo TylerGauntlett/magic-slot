@@ -708,8 +708,9 @@ class Jobs:
             job_id = f"job-{n}"
             m.db.execute("INSERT INTO service_job (seq, job_id, kind, request, state, started_at, total, detail) VALUES (?, ?, ?, ?, "
                          "'running', ?, ?, ?)", (n, job_id, request["kind"], json.dumps(request), now(), total, detail and json.dumps(detail)))
+        m.own_job = own
         if not own:                                              # a person is here: the service may calibrate by itself again,
-            m.cal_tries = CAL_TRIES if request.get("what") == "full" else 0      # but not after the one they asked for
+            m.cal_tries = CAL_TRIES if request.get("what") == "full" else 0      # but not after theirs has failed
         self._kept, self._progress, self._request, self._tidying = ("running", None), None, request, False
         m._job_id = job_id                                       # what a count or a check between two steps is logged under
         self._run = self._whole(RUN[request["kind"]](m, job_id, request))

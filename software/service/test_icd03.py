@@ -38,6 +38,7 @@ SIGNALS = {
     "cover_open": "ICD-03 section 2: `gcode_button cover_loop` `state`, `PRESSED` = open; T-0298",
     "offsets": "ICD-03 section 2: `save_variables` `variables`, `p<id>_dx` and `p<id>_dy`, as `SET_POCKET_OFFSET` stored them; T-0323",
     "level_dz": "ICD-03 section 2: `save_variables` `variables`, `l<level>_dz`, as `SET_LEVEL_OFFSET` stored them; T-0323",
+    "track_slips": "ICD-03 section 2: `save_variables` `variables`, `track_slips`, missing counts as 0; T-0390",
 }
 
 # Moonraker's own endpoints the model calls: not firmware commands, each named in ICD-03 section 3 (c) (T-0184).
@@ -154,6 +155,7 @@ def test_what_the_link_wraps_and_the_cause_each_ends_in():
     from twin import COMMANDS
     assert motion.READS_LINKED == {"homed", "last_probe_z", "state", "wall_columns", "cover_open",
                                    "offsets", "level_dz",   # T-0235: the count; T-0298: the cover loop; T-0323: the saved calibration
+                                   "track_slips",           # T-0390: the stalls of the track motor
                                    "shutdown_message"}      # T-0349: Klipper's reason
     assert motion.ENDPOINTS_LINKED == set(ENDPOINTS)                                  # T-0184, T-0349
     assert motion.SENSORS == {"vacuum_ok", "tray_seated", "visible_printing"}

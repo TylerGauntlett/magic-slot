@@ -19,7 +19,8 @@ order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.
 recovery (`dst_h`), and a pile's height moved with its floor at a first calibration, by T-0347, 2026-12-23: sections 2, 3.6,
 3.8, 3.9, 3.11; what a retrieval keeps with its job (`service_job.detail`), and the deck of a delivered card, by T-0360, 2026-12-23: sections
 2, 3.5, 3.13; the reject tray's cards leaving the catalog when the service finds it empty, and `service_tray_look` by tray, by T-0382,
-2026-12-24: sections 1, 2, 3.5, 3.7, 3.8). Frozen at G2. Owner: `app`.
+2026-12-24: sections 1, 2, 3.5, 3.7, 3.8; whether the wall's calibration still stands after a stalled track motor (`service_track_cal`), by T-0390,
+2026-12-24: sections 1, 2, 3.11). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -45,7 +46,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Column state | `column_state` (view) | Derived: `ready`, `uncalibrated`, `absent` or `gone`, from the latest `column_log` row (3.10) |
 | Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect` from the latest `pocket_check_log` row, or its column's `uncalibrated` or `absent` (3.10) |
 | Card options | `card_option` (view) | Derived: every printing a catalogued card may be, ranked, for matching a reading to it (3.4) |
-| Calibration record | `service_pocket_cal`, `service_level_cal`, `service_cup_cal` | Service working state: what the calibration job learnt (3.11) |
+| Calibration record | `service_pocket_cal`, `service_level_cal`, `service_cup_cal`, `service_track_cal` | Service working state: what the calibration job learnt, and whether it still stands (3.11) |
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
@@ -316,6 +317,13 @@ CREATE TABLE service_cup_cal (              -- the cup's effective radius at the
   one        INTEGER PRIMARY KEY CHECK (one = 1),
   r_eff      REAL NOT NULL,
   ts         TEXT NOT NULL
+);
+CREATE TABLE service_track_cal (            -- at most one row: whether the wall's calibration still stands (3.11, T-0390)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  slips      INTEGER,                       -- the firmware's track_slips the calibration goes by; NULL: never read
+  lost_at    TEXT,                          -- since when every pocket's calibration counts as lost; NULL: it stands
+  cause      TEXT CHECK (cause IN ('track_stalled','track_not_found')),
+  CHECK ((lost_at IS NULL) = (cause IS NULL))
 );
 CREATE TABLE service_station_cal (          -- at most one row: the camera's station calibration (3.12, T-0295)
   one        INTEGER PRIMARY KEY CHECK (one = 1),
@@ -781,7 +789,7 @@ catalog (`software/service/wall.py`, `reconcile`). What it learns is appended to
   pockets of every `uncalibrated` column, and the third pocket column of the column before each. A check cut short by
   a refusal, a re-home or a restart starts again, whole, at the next count.
 
-### 3.11 The calibration record (`service_pocket_cal`, `service_level_cal`, `service_cup_cal`; T-0226)
+### 3.11 The calibration record (`service_pocket_cal`, `service_level_cal`, `service_cup_cal`, `service_track_cal`; T-0226)
 
 What the calibration job (ICD-03 section 6; `software/service/calibration.py`) learnt, kept by the service so that a
 partial calibration can build on it and the firmware's values are sent again if its variables file is lost
@@ -792,6 +800,7 @@ partial calibration can build on it and the firmware's values are sent again if 
 | `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it, as last touched; `floor_z` the floor kept (below); `floor_top_z` the land that floor was set against | After every job, for the positions it measured; a column left out keeps its row. `dx`, `dy` alone are also taken from the firmware when this table has none for a position the firmware holds (the catalog was lost, not the firmware's file) | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights; **`dx`, `dy` are compared with the firmware's before every count of the wall, and sent again where it has lost them or holds others** (not for an `absent` column) |
 | `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | As soon as the firmware accepts each `SET_LEVEL_OFFSET`, before the job goes on (T-0265): a job that stops or faults after it leaves the row equal to what the firmware holds. A full job sends and writes every level, changed or not (T-0323). Taken from the firmware when this table has no row for a level it holds | A partial job never lowers a level below it; compared and sent again as `dx`, `dy` are |
 | `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | By a full job, by the first, and by a partial job whose own pockets' `r` is more than 0.18 mm from it (`calibration.KEEP_R_MM`: the cup was changed); any other partial job leaves the row as it is (T-0323) | Every other partial job places its pockets with it |
+| `service_track_cal` | One: the firmware's `track_slips` (ICD-03 section 2) the calibration goes by, and since when and why it counts as lost | See "Whether it still stands" below | After every `HOME`, and before every card cycle |
 
 - **The floor kept** (`floor_z`, and the floor table from it) for a storage or scratch pocket or a tray the job touched, from
   the land beside it (`top_z`, row c) and one touch at its drawn centre (row e). One rule, `Machine.floor_from`
@@ -825,6 +834,15 @@ partial calibration can build on it and the firmware's values are sent again if 
   taken either: it is the bay under a tray left open. The feed pile is not in the catalog, so rule 1 always counts the feed
   tray as empty and its upper bound alone keeps cards on it from being taken for its floor. This floor is what a tray's
   first touch after a seating is compared with (3.8); a seating does not change it.
+- **Whether it still stands** (T-0390; `Machine._read_slips`). A jam that stalls the track motor may turn the cart bridge, up to 0.8 mm at the
+  front row `[derived from assumed: finding T-0336]`, and no height shows it (ICD-03 section 4). After every `HOME` the service compares
+  `track_slips` with `slips`. **Higher**: `lost_at` and `cause` `track_stalled` are written. **Lower, or no number kept yet**: `slips` becomes the new one and
+  nothing else follows; a `lost_at` that stands goes on standing. **`null`**: not known, nothing is written. A `HOME` that failed with `No trigger
+  on stepper_x` writes `lost_at` at once (`track_not_found`). With no `dx` in `service_pocket_cal` there is no calibration to lose, and the number is just taken.
+  - `lost_at` holds for every pocket. No row of the other tables is removed: the old offsets are still the best known, and a card on the cup is set
+    down by them. No card cycle starts while it is set (`software/service/STATE_MACHINE.md` section 15).
+  - Only a calibration of the whole wall clears it, and then `slips` is the number read at the `HOME` that calibration began with, so a stall
+    during it is found by the next `HOME`. One bin, or a new column's check, does not.
 - Positions, not bins, as in 3.10: when a middle column is taken and the catalog shifts its cards (`column_shift`),
   these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (open, below).
 
@@ -967,7 +985,7 @@ Open until G2:
 - ~~Whether `image_ref` captures are kept, and for how long~~: answered by ICD-04 section 2f (T-0261).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.
-- The three calibration tables (3.11, T-0226): the service's working state; their columns may follow the calibration
+- The four calibration tables (3.11, T-0226): the service's working state; their columns may follow the calibration
   job (T-0098's `verify` and `restore`, the tray agreement reads) without an ADR. Whether the columns to the right of
   a middle column taken off should be calibrated again, not only touched: their bins moved one place along the wall
   and the firmware's offsets are by id.

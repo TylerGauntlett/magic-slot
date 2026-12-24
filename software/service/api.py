@@ -56,7 +56,7 @@ SCREEN_DIM_AFTER_S = 300                         # [assumed, ADR-0025] ICD-04 `S
 HTTP_STATUS = {"invalid": 400, "not_found": 404, "guide_not_installed": 404, "wrong_address": 403,      # ICD-04 section 1's
                **dict.fromkeys(("busy", "tray_open", "cover_open", "needs_attention", "machine_fault", "wall_full",      # table
                                 "wall_changing", "reject_tray_full", "retrieved_tray_full", "camera_uncalibrated",
-                                "no_card_data"), 409)}
+                                "no_card_data", "wall_uncalibrated"), 409)}
 BODY_MAX = 256 * 1024                            # [assumed] bytes; the longest body is a pasted decklist (ICD-04 2e)
 START_WAIT_S = 2.0                               # [assumed] what a start waits for a machine's thread that turns out to be busy
 JOBS_LISTED, JOBS_MAX = 20, 100                  # ICD-04 `GET /jobs`, `?limit=`

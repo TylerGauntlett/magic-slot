@@ -356,6 +356,7 @@ class Machine:
         self.calibration_resent: dict | None = None              # the last time the firmware's saved calibration was not the record's: what was sent again (T-0323)
         self.slips_seen: int | None = None                       # `track_slips` at the last `HOME` (T-0390)
         self.cal_tries = 0                                       # whole calibrations begun by the service itself (CAL_TRIES)
+        self.own_job = False                                     # the job that runs was begun by the service (`jobs.py`)
         self._in_cycle = False                                   # such a one runs inside another job: its pockets are not that job's progress
         self.check_stops = 0                                     # column checks in a row whose calibration stopped (CHECK_TRIES)
         self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
@@ -1435,6 +1436,8 @@ class Machine:
             self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
             if pockets is None:
                 self._calibration_stands()
+                if not (self._in_cycle or self.own_job):         # a person had it made: the service has its tries again
+                    self.cal_tries = 0
         except Stop:                                             # cancelled (`checkpoint`): no pocket's offset was sent
             self.cal_tries = CAL_TRIES                           # and the service does not begin another by itself
             self._go("IDLE", "calibration_cancelled")
