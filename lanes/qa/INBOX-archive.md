@@ -159,3 +159,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0255: the leaf is 1.8 mm and k is taken at the lever's tip, 51.05 mm over the floor: B-006 steps 3.8 and 3.9 follow (**T-0278**, amended) → see `lanes/mech/findings/T-0255.md`
 - from T-0272: a B-001 row: the 200 mm camera cable reaches the Pi on the drawn route with both crease folds, and the slack left (proposed; with the fold row already proposed) → see `lanes/elec/findings/T-0272.md`
 - from T-0251 (review): B-005's `shelf_lower` gained one hook slot (153.7 cm³; the page is corrected); a coupon printed before 2026-12-13 lacks it; mech says whether that matters (T-0287) → see `lanes/cad/findings/T-0251.md`
+- from T-0260: TH-H5's give line is now ±0.6 holds, ±0.9 fails; `thresholds.md`:181 and B-002:686 quote the retired model (**T-0288**, amended) → see `lanes/fw/findings/T-0260.md`
