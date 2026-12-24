@@ -3,13 +3,13 @@ id: T-0406
 title: Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/manifest.lock.json, demo/cad_positions.json, lanes/cad/findings/T-0406.md]
-claimed_by:
+claimed_by: R-20261224-0856-worker-T-0406
 ---
 
 ## Goal
