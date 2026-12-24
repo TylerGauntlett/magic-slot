@@ -349,6 +349,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1812 to C-1816** | How the home switch at the left end is fitted and set: with a strip cut from a spare card, checked with paper (T-0380) | See [`CALLS.md`](calls/CALLS.md) | – | A few steps of the guide |
 | **C-1817 to C-1818** | How strictly the order point reads what the service still lacks (T-0387) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1819** to **C-1823** | A tray pulled out under a held card: the card goes down as soon as the tray is in, with no button, even if the job was cancelled (T-0377) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1824** to **C-1829** | Where the switches' soldering, the 24 V run and the lever joins stand in the assembly guide, and how the reader tells the wires apart with a meter (T-0378) | See [`CALLS.md`](calls/CALLS.md) | – | Free until the first build; a script |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
