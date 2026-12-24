@@ -3,7 +3,7 @@ id: T-0403
 title: Do not sort out a double at filing that was not one, so that a touch read one card high cannot put a card in the catalog twice
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0389]
@@ -24,12 +24,12 @@ the catalog then holds it twice and both pockets are marked verified: a wrong ca
 
 ## Acceptance criteria
 
-- [ ] After the top card has left it, the first pocket is touched again. As high as before the filing means one card: its row moves to the second pocket and no new card appears.
+- [x] After the top card has left it, the first pocket is touched again. As high as before the filing means one card: its row moves to the second pocket and no new card appears.
       One card higher means a true double, as now. Anything else leaves both pockets in doubt.
-- [ ] A test plants a reading one card high with no double, at filing and at every other caller of `_resolve_top`; each fails on today's code or the finding says why that caller is safe.
-- [ ] A power cut between the second card's move and the new touch ends with the catalog right or a pocket in doubt, never silently wrong.
-- [ ] The finding repeats T-0389's count of silently wrong pockets at 0.030, 0.040 and 0.050 mm of touch noise and says what is left; the time the extra touch costs is stated.
-- [ ] `service`, `sim e2e` and `sim pi parity` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A test plants a reading one card high with no double, at filing and at every other caller of `_resolve_top`; each fails on today's code or the finding says why that caller is safe.
+- [x] A power cut between the second card's move and the new touch ends with the catalog right or a pocket in doubt, never silently wrong.
+- [x] The finding repeats T-0389's count of silently wrong pockets at 0.030, 0.040 and 0.050 mm of touch noise and says what is left; the time the extra touch costs is stated.
+- [x] `service`, `sim e2e` and `sim pi parity` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

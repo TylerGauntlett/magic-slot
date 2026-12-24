@@ -722,6 +722,10 @@ the enclosed layout, then re-verifies every suspect pocket. Averages over 20 see
 does at those rates, nothing about the real machine. [measured: T-0177 run, `python3 software/service/soak_report.py`;
 the first three tables re-run by T-0291 (run R-20261214-1504, 20 seeds), its rows above the *T-0280's code* rows]
 
+**T-0403** re-ran the first table only (run R-20261224-0856, 20 seeds). Its last row is new: with the second touch of rule 6
+no pocket ends wrong at 0.05 mm noise. At 0.00 to 0.03 mm nothing is wrong either, before or after; the counts of faults
+differ by the draw, because every added touch shifts the twin's random numbers.
+
 **T-0291 moves three things in the first three tables.** A re-verify that stops now doubts its hold (section 6 item
 5), and the soak's planner stand-in may re-verify onto any empty, trusted storage pocket, not only the scratch and
 reserve pockets. At 0.05 mm noise "suspect after" falls from 0.25 to 0.00 and "wrong after" from 0.35 to 0.25 (the
@@ -738,6 +742,7 @@ holds cards. The extra re-verifies read about 0.15 more cards `none` a run, each
 | 0.03 | 5.15 | 9.85 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
 | 0.05 | 4.70 | 9.75 | 2.45 | 3.95 | 0.25 | 0.00 | 0.25 |
 | *T-0280's code:* 0.05 | 4.65 | 9.70 | 2.45 | 3.95 | 0.25 | 0.25 | 0.35 |
+| *T-0403's code:* 0.05 | 4.60 | 9.25 | 2.25 | 3.60 | 0.00 | 0.00 | 0.00 |
 
 - Up to 0.03 mm the catalog ends exactly right in all 20 runs, and almost no pocket is ever suspect. The reference
   controller, which marks and carries on, ends the same job with 13.6 suspect pockets (finding T-0041).
