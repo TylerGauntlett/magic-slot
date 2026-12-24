@@ -20,7 +20,6 @@ from pathlib import Path
 
 import jsonschema
 import pytest
-import uvicorn
 import yaml
 
 import api
@@ -60,7 +59,7 @@ class Running:
         self.sock = serve.listen("127.0.0.1", 0)
         self.port = self.sock.getsockname()[1]
         self.sock.listen(128)
-        self.server = uvicorn.Server(uvicorn.Config(self.service.app, log_config=None, lifespan="off"))
+        self.server = serve.Server(self.service.app)
         self.serving = threading.Thread(target=self.server.run, kwargs={"sockets": [self.sock]})
         self.serving.start()
 
@@ -330,7 +329,7 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     r = running()
     served = {(m, route.path.removeprefix(api.BASE).replace(":path}", "}")) for route in r.service.app.routes for m in route.methods if m != "HEAD"}
     listed = {(m.upper(), path) for path, item in SPEC["paths"].items() for m in item if m in ("get", "post", "put", "delete", "patch")}
-    assert served == {("GET", "/status"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("POST", "/jobs/estimate"), ("GET", "/jobs/{job_id}"),
+    assert served == {("GET", "/status"), ("GET", "/events"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("POST", "/jobs/estimate"), ("GET", "/jobs/{job_id}"),
                       ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop"), ("GET", "/attention"), ("POST", "/attention/{id}"),
                       ("POST", "/pockets/{pocket_id}/suspect"), ("GET", "/cards"), ("GET", "/printings/{scryfall_id}/copies"),
                       ("GET", "/decks"), ("GET", "/decks/{deck_id}"), ("GET", "/review"), ("GET", "/pockets"), ("GET", "/calibration")} and served <= listed

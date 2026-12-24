@@ -3,13 +3,13 @@ id: T-0376
 title: Send the app what changes over `GET /events`, so that no page has to ask again and again
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0359]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0376.md]
-claimed_by:
+claimed_by: R-20261224-0127-worker-T-0376
 ---
 
 ## Goal
@@ -24,12 +24,12 @@ the app has to poll `/status` and `/attention`.
 
 ## Acceptance criteria
 
-- [ ] `GET /events` sends every event ICD-04 lists that the service can produce today, each fitting `openapi.yaml`; the ones it cannot are named in the ICD.
-- [ ] An attention item that opens and closes gives one event each, with the item's id; a jam in an intake answered over HTTP is the test.
-- [ ] The stream never waits on or slows the machine's thread, held by a test with a card in mid-move; several pages at once and a page that stops reading are tested.
-- [ ] A page that connects late or again gets a consistent picture (how is stated in ICD-04); the stream ends cleanly when the service stops.
-- [ ] Another page's request is refused as on the other routes. `service`, `sim e2e` and `sim pi parity` pass.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] `GET /events` sends every event ICD-04 lists that the service can produce today, each fitting `openapi.yaml`; the ones it cannot are named in the ICD.
+- [x] An attention item that opens and closes gives one event each, with the item's id; a jam in an intake answered over HTTP is the test.
+- [x] The stream never waits on or slows the machine's thread, held by a test with a card in mid-move; several pages at once and a page that stops reading are tested.
+- [x] A page that connects late or again gets a consistent picture (how is stated in ICD-04); the stream ends cleanly when the service stops.
+- [x] Another page's request is refused as on the other routes. `service`, `sim e2e` and `sim pi parity` pass.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

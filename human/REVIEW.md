@@ -350,6 +350,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1784 to C-1787** | "Empty a column" waits until the column is off, finds out by touch which one went, and asks one question (T-0361) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines; text for the words |
 | **C-1788 to C-1791** | The motors let go ten minutes into a column change; a stalled track motor is counted, not refused (T-0369) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1792 to C-1795** | Whoever changes a printed piece corrects the guide's parts table; calibrate again after a new suction cup or a restored catalog, cards left in (T-0370) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1796 to C-1798** | How the printed-part numbers and the interfaces' old count are written down (T-0371) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1799 to C-1805** | How the beam, reach belt, pick head and lift screw go together by hand; the belt has no tensioner, the head's third screw is left out (T-0375) | See [`CALLS.md`](calls/CALLS.md) | – | A step or two of the guide |
+| **C-1806 to C-1811** | How an open page hears of changes: a look every half second, whole objects, the full picture on each connection (T-0376) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1812 to C-1816** | How the home switch at the left end is fitted and set: with a strip cut from a spare card, checked with paper (T-0380) | See [`CALLS.md`](calls/CALLS.md) | – | A few steps of the guide |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

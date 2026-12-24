@@ -1,5 +1,6 @@
 """ICD-04 over HTTP: the routes the service answers today: `/status` and `/guide/{path}` (T-0341), `/jobs…` and `/stop`
-(T-0352), `/jobs/estimate` (T-0360), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), and what only reads the catalog (`catalog_read.py`, T-0351).
+(T-0352), `/jobs/estimate` (T-0360), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), what only reads the catalog (`catalog_read.py`, T-0351), and
+`/events` (`events.py`, T-0376).
 
 **Threads.** The machine works on a thread of its own (`serve.MachineThread`), because one of its commands can take
 minutes. Each request here runs on a thread of the server's pool: the handlers are plain functions, which Starlette
@@ -12,6 +13,7 @@ runs there. A request never waits for the machine and never uses its database co
 
 A request that must *do* something gives it to the machine's thread (`MachineThread.call`), except Stop now, which is made
 to cut in (`MachineThread.stop_now`), and what a person says about one pocket, which the request writes itself (`attention.py`).
+`/events` holds no thread of the pool: its pages are the event loop's, and one thread reads for all of them (`events.py`).
 
 **Whose requests** (`OwnPages`, ICD-04 section 1). There is no password, so the service answers only a browser that has *this
 machine's* page open. Another web page can send requests here too, in two ways: straight to this address, where the browser
@@ -40,6 +42,7 @@ from starlette.routing import Route
 import attention
 import card_data
 import catalog_read
+import events
 import jobs
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
@@ -104,8 +107,9 @@ def _trays(machine, db, in_job: bool) -> list[dict]:
     return out
 
 
-def status(machine, data: card_data.CardData, db) -> dict:
-    """ICD-04 `Status`. `db` is the request's own connection. Changes nothing, and asks nothing of the machine's thread."""
+def status(machine, data: card_data.CardData, db, items: list | None = None) -> dict:
+    """ICD-04 `Status`. `db` is the request's own connection; `items`: `attention.items`, if the caller has them. Changes nothing, and
+    asks nothing of the machine's thread."""
     state, parked = machine.state, machine.parked                # once: the machine's thread moves on meanwhile
     job = jobs.open_job(db, machine)
     in_job = job is not None or machine._jobs > 0                # the second: a check the service started by itself
@@ -126,7 +130,7 @@ def status(machine, data: card_data.CardData, db) -> dict:
             "checked_out": _one(db, "SELECT COUNT(*) FROM checkout"),
             "missing": _one(db, "SELECT COUNT(*) FROM missing"),
             "review": _one(db, "SELECT COUNT(*) FROM review_queue"),
-            "attention": len(attention.items(machine, db)),
+            "attention": len(attention.items(machine, db) if items is None else items),
         },
         "trays": _trays(machine, db, in_job),
         "covers": {k: v for k, v in machine.covers().items() if k == "closed" or v is not None},
@@ -380,6 +384,18 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         with reading(catalog_path) as db:
             return JSONResponse(status(machine_thread.machine, data, db), headers=FRESH)
 
+    def look(after: int | None) -> events.Look:
+        """For `/events`, on its thread: one picture of everything it tells of."""
+        machine = machine_thread.machine
+        with reading(catalog_path) as db:
+            items = attention.items(machine, db)
+            return events.Look(status(machine, data, db, items), items, *jobs.ended_after(db, machine, after))
+
+    feed = events.Feed(look)
+
+    async def get_events(request: Request):
+        return Response(headers=events.HEADERS) if request.method == "HEAD" else events.Page(feed)
+
     def get_guide(request: Request) -> Response:
         try:
             file, media = guide.page(request.path_params["path"])
@@ -390,8 +406,9 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
             return error("not_found", "There is no such page in the guide.")
         return Response(body, media_type=media, headers={"Cache-Control": "no-cache"})       # new pages show at once
 
-    return Starlette(routes=[
+    app = Starlette(routes=[
         Route(f"{BASE}/status", get_status, methods=["GET"]),
+        Route(f"{BASE}/events", get_events, methods=["GET"]),
         Route(f"{BASE}/guide/{{path:path}}", get_guide, methods=["GET"]),
         Route(f"{BASE}/jobs", post_job, methods=["POST"]),
         Route(f"{BASE}/jobs", answered(list_jobs), methods=["GET"]),
@@ -404,3 +421,5 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         Route(f"{BASE}/stop", stop, methods=["POST"]),
         *(Route(BASE + path, reads(answer), methods=["GET"]) for path, answer in catalog_routes.items()),
     ], exception_handlers={404: _unknown}, middleware=[Middleware(OwnPages, names=own_names(names))])
+    app.state.events = feed                                      # `serve.Server` ends it
+    return app

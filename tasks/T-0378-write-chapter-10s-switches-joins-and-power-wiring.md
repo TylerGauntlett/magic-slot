@@ -36,3 +36,8 @@ STYLE.md's 12-step limit; its `OPEN`s on the wiring, the switches and the joins 
 - The cover sensors (T-0345); the first-power check of chapter 13 (T-0301)
 
 Created by R-20261223-1511-reviewer (2026-12-23) from review of T-0345 (#459).
+
+## Amendment (R-20261224-0227-reviewer, 2026-12-24)
+
+T-0375 (#487) renumbered the assembly guide: old chapters 6 to 13 are 11 to 18 (a step keeps its own number, 10.5 is 15.5), old 4 and 5 are 4 to 10; table in
+`lanes/docs/findings/T-0375.md`. "Chapter 10" here is chapter 15. Steps 2.7 and 8.5 fit switches whose wires this task solders.

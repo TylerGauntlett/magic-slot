@@ -38,7 +38,9 @@ paths:
       x-errors: []
       responses:
         "200":
-          description: One event per change; the event name says which object its data is
+          description: >-
+            The whole picture first, `status` last, then one event per change (ICD-04 section 2g); the event name says which
+            object its data is: status Status, job_progress Job, attention AttentionItem, review ReviewCount
           content:
             text/event-stream:
               schema:

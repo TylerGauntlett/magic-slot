@@ -886,3 +886,11 @@ def get(db, m: Machine, job_id: str) -> dict | None:
 def newest(db, m: Machine, limit: int) -> list[dict]:
     rows = db.execute(f"SELECT {FIELDS} FROM service_job ORDER BY seq DESC LIMIT ?", (limit,)).fetchall()
     return [_view(db, row, m) for row in rows]
+
+
+def ended_after(db, m: Machine, seq: int | None) -> tuple[list[dict], int]:
+    """The jobs that ended after the `seq`-th, oldest first, and the number of the newest that has ended (jobs end in the order they
+    start). None: no jobs, only the number."""
+    rows = [] if seq is None else db.execute(f"SELECT {FIELDS} FROM service_job WHERE ended_at IS NOT NULL AND seq > ? ORDER BY seq", (seq,)).fetchall()
+    last = db.execute("SELECT COALESCE(MAX(seq), 0) FROM service_job WHERE ended_at IS NOT NULL").fetchone()[0]
+    return [_view(db, row, m) for row in rows], last
