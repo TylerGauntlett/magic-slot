@@ -9,6 +9,9 @@ underside of the beam band). It rides the lift.
            22.4 x 2.0 from the underside takes the motor's pilot and an 8 mm hole lets the shaft through to the pulley
            A notch in its inner edge, 1.25 deep over y 213.5 to 218.5, passes the bought lift plate's corner, which stands to
            x 32.75 and b - 10 (T-0338)
+  tongue   x 64.0 to 66.0, y 202.35 to 215.65, b - 30 up to the plate's top: the mast loop's moving end link is tied to it by two
+           cable ties in its nicks (T-0406); 1.3 mm beside the motor, so a tie passes behind it. A 5 mm
+           hole below the ties lets the driver through to the flange's rear screw
   flange   x 28.0 to 32.5, y 196.0 to 209.5, b - 30 up to the plate's top, against the root block's side face (x 28):
            2 x M2.5 x 10 ISO 7046 countersunk along -x at y 199.5 and 206.0, b - 25.5, into nuts in slots from the root
            block's underside (beam_root.py). The root block is not extended (C6's lap is gone)
@@ -50,6 +53,8 @@ CLEAR = S.M25_CLEAR                                                # 2.7
 CSK_D = S.M25_CSK_DK + S.CSK_CLEAR                                 # 5.0: the countersink's rim, 0.3 over ISO 7046's dk 4.7
 FRONT_Y = min(y for _, y in FACE_HOLES)                            # 198.6: the front pair take socket heads (C7 item 2)
 SHCS_K = S.HEAD_M25_SHCS                                           # 2.5 mm ISO 4762 M2.5 head height [verified, section_check.py]
+TIE_W, TIE_NICK, TIE_DZ = 3.0, 1.0, (7.6, 11.4)                    # mm a tie's nick along z, its depth, and the two ties' heights over the tongue's end [assumed design value]
+DRIVER_D = 5.0                                                     # mm the hole in the tongue a No. 1 driver reaches the flange's rear screw through [assumed]
 CSK_ANGLE = 90.0                                                   # degrees ISO 7046 [assumed: the standard's nominal]
 
 PRINT_NOTE = ("Print upside down on the plate's top face (b - 7.5), the flange standing up from it; the pilot recess opens "
@@ -72,6 +77,12 @@ def mount():
     """The printed mount in place, lift frame (mast at x = 0, z from b)."""
     m = B.box(X_FACE, X1, Y0, Y1, Z_FACE, Z_TOP)                                         # plate
     m += B.box(X0, X_FACE, Y0, Y_FL, Z_FL, Z_TOP)                                        # flange
+    tx0, tx1, ty0, ty1, tz0, _ = R.LIFT["reach motor mount, tongue"]
+    m += B.box(tx0, tx1, ty0, ty1, tz0, Z_TOP)                                           # the mast loop's tongue (T-0406)
+    for dz in TIE_DZ:                                                                    # nicks in its two edges keep the ties from sliding
+        for ya, yb in ((ty0 - 0.01, ty0 + TIE_NICK), (ty1 - TIE_NICK, ty1 + 0.01)):
+            m -= B.box(tx0 - 0.01, tx1 + 0.01, ya, yb, tz0 + dz, tz0 + dz + TIE_W)
+    m -= Pos(tx0 - 1.0, FL_Y[1], FL_Z) * (Rot(0, 90, 0) * Cylinder(DRIVER_D / 2, tx1 - tx0 + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
     m -= B.box(X_FACE - 1.0, S.MOUNT_NOTCH[0], *S.MOUNT_NOTCH[1:], Z_FACE - 0.01, Z_TOP + 0.01)   # round the lift plate's corner
     m -= Pos(*MOT, Z_FACE - 0.01) * Cylinder(REC_D / 2, REC_H + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
     m -= Pos(*MOT, Z_FACE - 0.01) * Cylinder(SHAFT_HOLE / 2, Z_TOP - Z_FACE + 0.02, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -94,7 +105,7 @@ def check(eps=1e-3):
     import beam_root as BR
     out = {}
     m = mount()
-    env = R.solid(R.LIFT["reach motor mount"]) + R.solid(R.LIFT["reach motor mount, flange"])
+    env = R.solid(R.LIFT["reach motor mount"]) + R.solid(R.LIFT["reach motor mount, flange"]) + R.solid(R.LIFT["reach motor mount, tongue"])
     assert B._vol(m - env) < eps, "the mount stands outside its envelopes"
     blk = BR.root_block()
     at = Pos(*MOT, Z_FACE)

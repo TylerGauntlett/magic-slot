@@ -81,7 +81,7 @@ X_WELL = -S.well_from_edge                                   # -37: mast centre 
 X_LAST = S.last_col                                          # 612: mast centre at the last column [derived]
 X_HOME, X_STOP = S.x_lo, S.x_hi                              # -40 and 619.5: homing's farthest and the hard stop, the ends of the cart's sweep [derived]
 MAST_Z0 = -S.trough + 3.0                                    # -64: foot of the mast and of the lift motor (section_check.py part 6)
-PASS_Z1 = MAST_Z0 + S.lift[NZ]["mast"]                       # 176: top of the umbilical, over the screw's, as section_check.py's
+PASS_Z1 = MAST_Z0 + S.lift[NZ]["mast"]                       # 176: what may stand behind the socket's web, over the screw's top, as section_check.py's
                                                              # socket ledge check has them (`passing_top`) [derived]
 MAST_Z1 = MAST_Z0 + S.MAST_CUT[NZ]                           # 172: top of the column, cut to 236 mm for the cap (ADR-0016 Amendment 2)
 SCREW_Z0 = S.LM_FACE_Z + S.SHAFT_CUT                         # -0.5: the lift screw stands on the lift motor's cut shaft, inside the coupler (C8, T-0374) [derived]
@@ -95,17 +95,24 @@ TRIP = 1.5            # mm plunger travel when the switch has tripped and the li
 ROOT_Y0 = D           # beam root clamp and reach belt: from the back of the pockets to the lift plate (ADR-0016 section table)
 NUT_BELOW = 28.0      # mm the lift nut arm's underside below the beam band (ADR-0016 Amendment 3 C8; section_check.py block T-0290 compares)
 COUPLER_L = 25.0      # mm coupler above the lift motor (section_check.py part 6)
-CHAIN_Y = (230.0, 240.0)       # mm mast umbilical loop behind the screw (ADR-0016 section table)
 SCREW_D = 8.0         # mm T8 [verified by name, ADR-0003]
 NUT_ARM_T = 10.0      # mm height of that arm round the nut (C8, T-0374); the neck behind it keeps 12
 COUPLER_D = 20.0      # mm [assumed] 5 to 8 mm flexible coupler
 WHEEL_T = 10.2        # mm V-wheel thickness [assumed, not looked up]
 CAP_HALF = 8.0        # mm half of the mast cap and its follower along the wall (ADR-0016 Amendment 2, B5: x X +/- 8)
-CHAIN_W = 40.0        # mm room for the umbilical loop along the wall: two 20 mm radii (section_check.py BEND_R["z"])
+# The cable loops' ends on the cart and the lift (T-0406; the loops: _loops.py; x from the mast). All [assumed design value]:
+LOOP_ARM_X = (43.0, 60.0)      # the loop arm (P-034, loop_arm.py) along the wall: clear of the cart plate and wheels (32.75) and the track motor (64.7)
+LOOP_LANE_Y = 144.0            # the track loop's moving run: 2.2 mm in front of the rail's saddles (y 153)
+ML_X, ML_Y = (71.0, 101.0), 209.0   # the mast loop's legs (moving, fixed) and its plane: beside the reach motor, over the track motor
+ML_H, ML_W, ML_PITCH, ML_FLEX = 10.0, 13.3, 15.0, 13   # the 7 x 7 chain's outside, pitch and links between its ends: held to drag_chain.py by verify()
+ML_FOOT_Z, ML_LIFT_Z = 29.0, -15.0   # the two pivots the end links stop at: absolute, and from b. Under each, 15 mm of end link, then room for
+                               # the tube (R10) to turn: 17 mm over the track motor, 14.8 with the lift at its lowest
+ML_OVER = 1.2                  # the lift's home switch stops it this far over travel height (collide.py LIFT_TRIP 1.199)
 PULLEY_D, SHAFT_D = 2 * S.PULLEY_FLANGE_R, 5.0   # mm the 16-tooth pulley's flange (13, section_check.py [assumed]); NEMA 17 shaft [assumed]
 FINGER = (34.0, 4.0)  # mm tray release finger: off the cup centre along the wall (ADR-0016), and its width [assumed]
 TAB_T0065 = 6.0       # mm the tray's rear push tab of T-0065 stood this far above the pocket walls (finding T-0065)
 AXLE_HEAD_D = 10.0    # mm the kit's low profile M5 head across [assumed, not looked up; its height, 1.5, is section_check.py LOW_HEAD_K [verified there]]
+M2_NUT = 1.6           # mm an M2 nut's height [assumed: track_motor_mount.py M2_NUT_T]
 TM_MOUNT_DEPTH = 8.0   # mm the track motor's mount below the motor's face, plate and arm (T-0190): 4 mm over the rack's curb
 
 # --- derived ----------------------------------------------------------------------------------------------------
@@ -167,7 +174,6 @@ CART = {
                              S.COUPLER_TOP - COUPLER_L, S.COUPLER_TOP),       # -13.7 to 11.3: a card over the motor's ring (C8, T-0374)
     "lift screw":           (SCREW_X - SCREW_D / 2, SCREW_X + SCREW_D / 2, sum(CORR_Y) / 2 - SCREW_D / 2, sum(CORR_Y) / 2 + SCREW_D / 2, SCREW_Z0, SCREW_Z1),
     "mast":                 (-RAIL / 2, RAIL / 2, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_Z0, MAST_Z1),
-    "mast umbilical":       (SCREW_X - CHAIN_W / 2, SCREW_X + CHAIN_W / 2, *CHAIN_Y, MAST_Z0 + MOTOR_LEN + COUPLER_L, PASS_Z1),
     # The track drive riding the cart (ADR-0027 Amendment 1, ICD-01 section 6; drawn by parts/track_motor_mount.py, T-0190):
     # the 17HS15-1504S1 shaft down under the rear pocket row, beyond the reach motor on the cap side; the pinion on its
     # shaft, meshing with the rack on the trough floor; the printed mount from the cart bridge's cap-side face (x 32.5).
@@ -195,6 +201,45 @@ CART.update({
                              S.WE_TOP_Z - S.SW_HINGE_IN - S.SW_LEVER_L, S.WE_TOP_Z - S.SW_HINGE_IN + S.SW_LEVER_T),
 })
 MEETS_LEAF = ("wall-end switch", "wall-end lever")   # they meet the cap's striker by design, past the last column only: 4f
+
+# The two cable loops on the cart (T-0406). The loop arm (P-034): a foot on the track motor mount's arm, a post up in front of the
+# corridor, a beam over the track rail and under the bins, a leg down to the sole the track loop's moving end is tied under.
+LA_FOOT_T = 6.5                # mm [assumed design value] the foot: M3 x 16 (F-004) through it and the mount's 8 mm arm into nuts in the arm's underside
+LA_COL_Y, LA_BEAM_Z = (183.0, 191.0), (-9.0, -2.0)   # mm the post; the beam, 2 over the track rail and 2 under the bins' floor
+LA_LEG_Y = (LOOP_LANE_Y - 3.0, LOOP_LANE_Y + 3.0)
+LA_SOLE_Y, LA_SOLE_Z = (LOOP_LANE_Y - 6.75, LOOP_LANE_Y + 6.75), (-49.6, -44.6)   # as wide as the chain is high; 0.2 over the lying chain
+LA_FOOT_Y1 = 223.0
+LA_SCREWS = ((55.0, 205.0), (55.0, 217.0))   # mm x, y of its two M3
+TIE = 1.1                      # mm a 3/32 in cable tie's thickness (S-076) [assumed]
+_FZ = S.TM_FACE_Z              # -42: the mount's arm's top
+CART.update({
+    "loop arm, foot":       (*LOOP_ARM_X, LA_COL_Y[0], LA_FOOT_Y1, _FZ, _FZ + LA_FOOT_T + 3.0),     # with its screws' heads
+    "loop arm, nuts":       (LA_SCREWS[0][0] - 3.5, LA_SCREWS[0][0] + 3.5, LA_SCREWS[0][1] - 3.5, LA_SCREWS[1][1] + 3.5, _FZ - 10.0, _FZ - TM_MOUNT_DEPTH),
+    "loop arm, post":       (*LOOP_ARM_X, *LA_COL_Y, _FZ, LA_BEAM_Z[1]),
+    "loop arm, beam":       (*LOOP_ARM_X, LA_LEG_Y[0], LA_COL_Y[1], *LA_BEAM_Z),
+    "loop arm, leg":        (*LOOP_ARM_X, *LA_LEG_Y, LA_SOLE_Z[1], LA_BEAM_Z[1]),
+    "loop arm, sole":       (*LOOP_ARM_X, LA_SOLE_Y[0] - TIE, LA_SOLE_Y[1] + TIE, LA_SOLE_Z[0], LA_SOLE_Z[1] + TIE),   # with the ties round it
+})
+# The mast loop's foot (P-035, mast_loop_foot.py): an angle on the wall-end web's top, its plate between the loop's legs.
+MF_Z1, MF_T = 12.0, 3.0        # mm [assumed design value] the web's raised top; the angle's two plates
+MF_PLATE_X = (ML_X[1] - ML_H / 2 - MF_T, ML_X[1] - ML_H / 2)          # 93 to 96: against the fixed leg's inner side
+MF_Z0 = S.TM_TOP_Z + GAP       # -1: 2 over the track motor
+CART.update({
+    "wall-end web, post":   (WE_X0, WE_WEB_X1, WE_WEB_Y[0], WE_WEB_Y[1] + M2_NUT, S.WE_TOP_Z, MF_Z1),
+    "mast loop foot, flange": (WE_X0, WE_WEB_X1, WE_WEB_Y[0] - MF_T - 2.0, WE_WEB_Y[0], MF_Z0, MF_Z1),    # with its two M2 heads
+    "mast loop foot, plate": (*MF_PLATE_X, ML_Y - ML_W / 2, WE_WEB_Y[0], MF_Z0, ML_FOOT_Z),
+})
+# The mast loop itself, everywhere it goes as the lift does: straight up to `ML_ROUND`[0] over the bend's highest centre, then in steps
+# that follow the bend, because the end cap has a gusset in its top corner that a square top would meet at the hard stop.
+ML_R = (ML_X[1] - ML_X[0]) / 2
+ML_TOP_C = ML_FOOT_Z + (ML_FLEX * ML_PITCH - math.pi * ML_R + (b_travel(NZ - 1) + ML_OVER + ML_LIFT_Z - ML_FOOT_Z)) / 2   # 173.1: the bend's centre, highest
+ML_ROUND = (6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, ML_R + ML_H / 2)
+_mlx, _mly = sum(ML_X) / 2, (ML_Y - ML_W / 2, ML_Y + ML_W / 2)
+CART["mast umbilical"] = (_mlx - ML_ROUND[-1], _mlx + ML_ROUND[-1], *_mly, min(ML_FOOT_Z, B_MIN + ML_LIFT_Z) - ML_PITCH, ML_TOP_C + ML_ROUND[0])
+ML_BEND = tuple(f"mast umbilical, bend {k}" for k in range(1, len(ML_ROUND)))
+for _n, _lo, _hi in zip(ML_BEND, ML_ROUND, ML_ROUND[1:]):
+    _half = math.sqrt(ML_ROUND[-1] ** 2 - _lo ** 2)
+    CART[_n] = (_mlx - _half, _mlx + _half, *_mly, ML_TOP_C + _lo, ML_TOP_C + _hi)
 TRACK_DRIVE = ("track motor", "track pinion", "track motor mount")
 # What rides the top guide rail (ADR-0016 Amendment 2, B2 and B5): a printed cap on the column's top (parts/mast_cap.py)
 # and, standing on it, a roller of two MR52ZZ bearings on a pin, beside a backstop tongue. "top follower" is the part in
@@ -218,6 +263,8 @@ LIFT = {
     # the root block's side face; the root block is not extended
     "reach motor mount":    (S.MOUNT_LAP[1], S.MOUNT_X1, S.MOUNT_LAP[2], S.MOUNT_Y1, S.R11_FACE, S.mount_top),
     "reach motor mount, flange": (S.MOUNT_LAP[0], S.MOUNT_LAP[1], S.MOUNT_LAP[2], S.MOUNT_LAP[3], S.FLANGE_Z0, S.mount_top),
+    # the mast loop's moving end is tied to a tongue hanging from the plate's edge (T-0406)
+    "reach motor mount, tongue": (ML_X[0] - ML_H / 2 - 2.0, ML_X[0] - ML_H / 2, ML_Y - ML_W / 2, ML_Y + ML_W / 2, ML_LIFT_Z - ML_PITCH, S.mount_top),
     "reach pulley":         (R11[0] - S.PULLEY_FLANGE_R, R11[0] + S.PULLEY_FLANGE_R, R11[1] - S.PULLEY_FLANGE_R, R11[1] + S.PULLEY_FLANGE_R,
                              R11[4], 1.0 + S.BELT_W + 1.0),          # shaft, hub and pulley, from the motor's face to b + 8
     # the root block below b (parts/beam_root.py): the body behind y 196 (Amendment 3, C2) back to its seat on the plate, the hook
@@ -236,6 +283,8 @@ LIFT = {
 # the 2 mm (cart_bridge.check(), tests/test_reach.py) take exactly these and nothing else, and fail once one is gone.
 OPEN_GAPS = {}
 ACCEPTED_GAPS = {("lift plate", "cart bridge, shelf"): 1.75,   # C7 item 8 accepts it: 0.25 less than beside a 65 mm plate, both hang on the one bridge
+                 **{("reach motor mount", n): 1.8 for n in ("mast umbilical",)},   # the loop's near leg rides the lift itself (T-0406)
+                 ("reach motor mount, tongue", "mast umbilical"): 0.0,    # it is tied to it
                  ("reach motor", "cart plate"): 1.75}          # the same 0.25, the cart's plate this time (T-0319): the lift stands on that plate
 # The beam over the pockets and its root (z from b). Both stay inside a level's headroom except in the well: the root
 # clamp starts at the plane of the bins' backs, so it passes 1 mm over the pocket block like the beam does.
@@ -426,7 +475,7 @@ FLOORS = {            # the least clearance each envelope may have to anything p
     "beam root clamp": 1.0,   # the same, over the back edge of the pocket block
     "reach drive": 1.0,       # a band part: under the lid by the band's 1.9 less what the lid's bosses take (T-0168)
     "z home switch": 1.0,     # a band part: over the rear row's walls as the beam is (T-0182)
-    "mast umbilical": 1.0,    # ADR-0016 puts it at y 230 to 240, 1 mm from the back panel
+    "loop arm, sole": 1.0,    # its ties past the track rail's saddles (T-0406)
 }
 FLOORS["track pinion"] = 0.25 * S.MODULE   # its tips over the rack's roots: the standard tip clearance (T-0190; 0.87 drawn)
 FLOORS["mast cap"] = 2.0                    # its top is 2.2 mm under the rail (section_check.py part 11): the rail may come down 1.9
@@ -441,6 +490,7 @@ END_FLOORS = {"lift motor": _AT_HOME, "cart bridge, shelf": _AT_HOME, "cart brid
               "track wheels, rear": 1.3,     # to the X home stem's legs (T-0379): their box is 32.5 wide and goes to 3 mm past the well; the wheels' 31.95 and
                                              # the stop post, which ends the cart 2.75 past it, leave 2.1 (section_check.py "a rear wheel clear of the legs")
               "wall-end web": 1.0, "wall-end web, head": 0.8,   # to the striker's leaf at the hard stop: WE_WEB_X1 and WE_HEAD_Z0 below (T-0305)
+              "mast umbilical": 1.5, **{n: 0.2 for n in ML_BEND},      # to the end cap's wall and the gusset in its top corner (T-0406)
               "wall-end switch": 0.0, "wall-end lever": 0.0}   # they meet the striker's leaf: track_motor_mount.wall_end() works it out
 
 
@@ -469,7 +519,7 @@ def verify():
     # ADR-0016 Amendment 2 (T-0126, drawn by T-0147): the mast and the top guide's lever as section_check.py has them
     assert abs((MAST_Z1 - MAST_Z0) - S.MAST_CUT[NZ]) < 1e-6 and abs(MAST_Z1 - S.mast_top) < 1e-6, "the mast column differs from section_check.py's MAST_CUT"
     assert abs((PASS_Z1 - MAST_Z0) - S.lift[NZ]["mast"]) < 1e-6 and abs(PASS_Z1 - (S.SOCKET_Z0 - S.GAP)) < 1e-6, \
-        "the screw and the umbilical no longer top out where section_check.py's socket ledge check has them"
+        "the screw's room no longer tops out where section_check.py's socket ledge check has them"
     assert abs(FOLLOWER["mast cap"][5] - S.CAP_BODY_TOP) < 1e-6 and FOLLOWER["top follower"][4:] == S.ROLLER_Z, "the cap or the roller differs from section_check.py"
     contact_z = S.RAIL_Z0 + S.LIP_T - S.LIP_LAND / 2                     # 181.625: where the roller meets the rear lip
     lever = contact_z - (TRACK_TOP - RAIL / 2)                            # from the track rail's centre, about which the cart tips
@@ -678,15 +728,15 @@ def verify():
     right_lift = max(bx[1] for bx in LIFT.values())
     # ADR-0016 Amendment 3 C7 (T-0246): the reach motor mount's plate runs 1.5 mm past the motor, to x 64.2; ICD-01 section 5
     # still states C5's 62.7 above z -2 (finding T-0248 asks sys to restate it)
-    assert abs(right_lift - max(S.mot_xc + S.R11_SQ / 2, S.MOUNT_X1)) < 1e-6, "the lift's right overhang is not the reach motor mount's (C7: 64.2)"
+    assert abs(right_lift - LIFT["reach motor mount, tongue"][1]) < 1e-6 and right_lift < right, "the lift's right overhang is not the reach motor mount's tongue (T-0406: 66)"
     tower_need = -(X_WELL + left) + GAP + SHELL
     cap_need = X_LAST + right - NX_BINS * B.W + GAP + SHELL
     assert tower_need <= B.TOWER + 1e-6, "the tower is too narrow for the retriever"
     # ADR-0027's 82 mm cap holds the track drive at the hard stop (section_check.py: the striker 5 mm past the last column,
     # the stop 2.5 mm past the trip, 0.5 mm to the cap's inner wall); the cap drawn now is checked in 4f.
     assert S.cap_need_0027 <= S.CAP_W_0027 + 1e-6, "ADR-0027's end cap is too narrow for the track drive"
-    out["overhang_mm"] = {"left, in the base (lift motor)": round(-left, 2), "left, above the base (umbilical, nut arm)": round(-left_above_base, 2),
-                          "right, in the base (track motor, ADR-0027)": round(right, 2), "right, on the lift (reach motor mount, C7)": round(right_lift, 2)}
+    out["overhang_mm"] = {"left, in the base (lift motor)": round(-left, 2), "left, above the base (nut arm)": round(-left_above_base, 2),
+                          "right, in the base (track motor, ADR-0027)": round(right, 2), "right, on the lift (reach motor mount's tongue, T-0406)": round(right_lift, 2)}
     out["tower_width_mm"] = {"drawn": B.TOWER, "needed": round(tower_need, 1), "spare": round(B.TOWER - tower_need, 1)}
     out["cap_width_mm"] = {"drawn": B.CAP, "needed at the last column": round(cap_need, 1),
                            "ADR-0027 (to the hard stop)": S.CAP_W_0027, "needed to the hard stop": round(S.cap_need_0027, 1)}
@@ -758,6 +808,14 @@ def verify():
     out["cart_bridge"] = CB.check()
     out["reach_motor_mount"] = RM.check()
 
+    # 4j. The two cable loops (T-0406): long enough, in their rooms, and what holds their ends.
+    import _loops
+    import loop_arm
+    import mast_loop_foot
+    c7 = _loops.C7
+    assert (ML_H, ML_W, ML_PITCH) == (c7["h"], c7["w"], c7["pitch"]), "the mast loop's room is not cut for drag_chain.py's 7 x 7 chain"
+    out["loops"], out["loop_arm"], out["mast_loop_foot"] = _loops.check(), loop_arm.check(), mast_loop_foot.check()
+
     # 4g. The heads on the bought cart plate: the kit's four low axle heads and the grip's M5 (C7 item 9, T-0319). Step 1 swept them
     #     under every bin; nothing of the cart or of the lift at its lowest stands over them, so a key reaches them on the bench. A
     #     button head on an axle would pass too, with the plate where the kit's spacers put it (T-0248 reported 0.5 mm under the old one).
@@ -800,8 +858,8 @@ def _checked_once():
     for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION,
                  _HERE / "mast_cap.py", _HERE.parent / "bought" / "mr52zz.py", _HERE.parent / "bought" / "dowel.py",
                  _HERE.parent / "bought" / "vslot2020.py", _HERE / "beam_root.py", _HERE / "pick_head.py",
-                 _HERE / "track_motor_mount.py", _HERE / "_rack.py", _HERE / "_xhome.py", _HERE / "cart_bridge.py", _HERE / "reach_motor_mount.py",
-                 *[_HERE.parent / "bought" / f"{m}.py" for m in ("mgn7", "f623zz", "gt2_16t", "nema11", "nema17", "nema17_39", "khk_ss1_20a")]):
+                 _HERE / "track_motor_mount.py", _HERE / "_rack.py", _HERE / "_xhome.py", _HERE / "_loops.py", _HERE / "loop_arm.py", _HERE / "mast_loop_foot.py", _HERE / "cart_bridge.py", _HERE / "reach_motor_mount.py",
+                 *[_HERE.parent / "bought" / f"{m}.py" for m in ("mgn7", "f623zz", "gt2_16t", "nema11", "nema17", "nema17_39", "khk_ss1_20a", "drag_chain")]):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-retriever-{digest.hexdigest()[:20]}.verified"
     if not marker.exists():
