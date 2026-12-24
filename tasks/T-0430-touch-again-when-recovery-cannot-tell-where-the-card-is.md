@@ -3,13 +3,13 @@ id: T-0430
 title: Touch a pocket again when the one touch that decides where a card is lies between two answers
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0421]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, simulation/e2e/test_e2e.py, simulation/e2e/COVERAGE.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0430.md]
-claimed_by:
+claimed_by: R-20261224-2343-worker-T-0430
 ---
 
 ## Goal
