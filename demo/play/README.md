@@ -13,7 +13,7 @@ push it in, and work the app, and the machine does what its software decides (AD
 | The app, in the phone | The pages the Pi serves | `software/app/web`; its requests go to the service in the worker |
 | The screen on the tower | The app's Home, drawn from `GET /status` | as in the walk-through (T-0145) |
 | You | Trays, cards, a lid, a stuck or dropped card; arranging what goes wrong next | `vm.py` `person()`: the twin's `pull_tray`, `push_tray`, `load`, `open_cover`, `clear_jam`, `force_next` |
-| The cards | 216 stand-ins: real names, drawn pictures, a set called `PLAY` | `cards.py`, from `software/planner_sim/decks` |
+| The cards | Real printings: every printing of the three decklists' 216 names (2,970; basic lands from the decks' own sets only), with set and collector number. Their pictures are not here: the visitor's browser loads each from Scryfall when the card is picked | `cards.py`, from the published index (release `index-20261204`, built by `software/recognition/full_index.py` from Scryfall's bulk file); names from `software/planner_sim/decks` |
 
 ## A first session
 
@@ -22,7 +22,8 @@ push it in, and work the app, and the machine does what its software decides (AD
    retrieved tray. Pull it out, take them, push it in, pick them up, and feed them again.
 3. Add, **Start adding**. Watch each card go to the photo station and to a pocket.
 4. Search a name, **Add to pull list**, Retrieve, **Start**. Or paste a decklist: `software/planner_sim/decks/*.txt`
-   are three whole decks of these cards.
+   are three whole decks of these cards. Review lists the cards filed by name alone.
+   The binder shows one printing a name (the decks' own); type a name, or a set and number (`clb 8`), for the others.
 5. Pull the retrieved tray out and take the cards. The app lists them as out; feed them again to return them.
 
 Things to try: **Stop now** while a card is in the air (it drops; the app asks you to look for it), a tray pulled in
@@ -30,7 +31,17 @@ mid-job, a lid lifted, a pick that misses or takes two cards ("More you can do")
 
 ## What is not real
 
-- **The cards.** Names only. No reprints, so every card is read exactly and nothing lands in Review.
+- **Reading the collector line.** The cards are real (ADR-0030 Amendment 1): real names, sets and numbers, read by the
+  camera from Scryfall's own pictures. What the camera here does not do is read the small print: the twin's hardware has no
+  OCR (`hardware.build("twin")`: `use_ocr=False`; Tesseract is not in Pyodide). So a card whose reprints share its art is
+  filed by name (`name_only`) with those printings as candidates and listed in the app's Review; a card with art of its own
+  is read exactly. A Pi reads the line and settles most of these itself.
+- **The pictures are Scryfall's, not ours.** None is in this repository or in `demo/dist`; `demo/build.py --check` fails
+  if one is. A browser that cannot reach `cards.scryfall.io` can pick cards but not set them on a tray: the page says why.
+- **A build without the published index** (no network to github.com, or `PLAY_CARDS=stand-in`) uses 224 stand-ins and says
+  so, in the build's output and on the page: the 216 names with drawn pictures in a set `PLAY` that is not one, eight of
+  them printed a second time with the same art (`PLAY2`) so Review still has something in it. The tests' whole sessions
+  run on these. CI sets `PLAY_REAL_REQUIRED=1`: there a build that falls back fails.
 - **Contact physics.** The twin picks, carries and places without fail unless a mishap is arranged; its rates are
   zero here, as in `serve.py --hardware twin`. Suction, friction, curl and print tolerances are the bench's.
 - **Pile heights.** A pile is drawn at its true height plus up to nine cards' thickness, so one card on a floor can be
@@ -57,6 +68,10 @@ and read from pixels.
 
     python3 demo/play/vm.py demo/dist/play          # a short session with no browser, printed
     python3 -m pytest demo/tests/test_play_vm.py demo/tests/test_play_in_browser.py -q
+
+`PLAY_CARDS=stand-in` builds the drawn cards; `PLAY_INDEX=<index.npz>` gives the build a copy of the published index
+that is already on disk. The page and the license texts it must carry (Wizards' Fan Content notice, Scryfall's credit) are in
+`play.js` (`p.note.legal`); `lanes/demo/findings/T-0436.md` quotes the rules they answer.
 
 Without those libraries `demo/build.py` builds the walk-through alone and says so; CI sets `PLAY_REQUIRED=1`, which
 fails instead. The browser test loads Pyodide from its CDN as a visitor does, or from `PYODIDE_DIR` (an unpacked
