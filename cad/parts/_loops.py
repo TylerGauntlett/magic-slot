@@ -25,7 +25,7 @@ C10, C7 = DC.CHAINS["10x10"], DC.CHAINS["7x7"]
 
 # --- the track loop [assumed design values unless derived] ---------------------------------------------------------------
 TRACK_FIX_X = B.LOOP_FIX_X                               # 415: where the fixed end link's mouth stands
-TRACK_Y = (B.LOOP_FIX_Y, R.LOOP_LANE_Y)                          # the two runs' middles: 93.5 and 144.0
+TRACK_Y = (B.LOOP_FIX_Y, R.LOOP_LANE_Y)                          # the two runs' middles: 94.2 and 144.0
 TRACK_ARM_X = R.LOOP_ARM_X[1] - C10["pitch"]             # 40: the moving run's last pivot; the end link lies under the arm, to x 60 (ICD-02: the arm at +44)
 TRACK_FLEX = 28                                          # links between the end links: 560 mm
 TRACK_Z = FLOOR + C10["w"] / 2                           # -58.4

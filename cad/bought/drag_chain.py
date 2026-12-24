@@ -4,8 +4,8 @@
   CHAINS["7x7"]    the mast loop (no register row yet, proposed to bom by T-0406): 7 x 7 mm inside, R15
 
 Height is across the bend (the radius lies in it), width is along the links' pins. The sellers give the inside, the outside and
-the bend; **none gives the pitch, the links' outline or the end connectors' holes** (eight listings read, finding T-0406), so the
-pitch and the outline here are [assumed] and nothing in the machine is screwed to a chain: cable ties hold every end.
+the bend; **none gives the pitch, the links' outline or the end connectors' holes** (finding T-0406), so the
+pitch (igus's own 10 mm chain has 20 mm) and the outline here are [assumed] and nothing in the machine is screwed to a chain: cable ties hold every end.
 
 Link's frame: pivot to pivot along x, centred on the origin; +y toward the inside of the bend; the pins along z.
 """
@@ -20,6 +20,7 @@ VXB7 = "https://vxb.com/products/drag-chain-cable-carrier-for-3d-printers-and-cn
 COLOUR = (0.13, 0.13, 0.14, 1.0)     # black [verified: VXB10 "Black Plastic", 2026-12-24]
 
 CHAINS = {
+    # The openable igus E2i.10.10.018.0 is 15 x 17.4 outside; the arm, the deck's slots and the lanes take it too.
     # S-039's own page gives no outside: 13.5 x 17.2 is the Linder Group's chain of the same inside; Grobotronics lists 14 x 17
     "10x10": {"inside": 10.0, "h": 13.5, "w": 17.2, "r": 18.0, "pitch": 20.0, "bom": "S-039",
               "evidence": f"inside 10 x 10 mm, bend R18 [verified: {VXB10}, 2026-12-24]; outside 13.5 x 17.2 mm is another seller's "
