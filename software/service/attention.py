@@ -1,7 +1,7 @@
 """What the machine asks of a person, and the answers (ICD-04 section 2b; T-0359).
 
 **An item is not stored, it is read** (`items`): from the machine's own fields for what it waits in now (`Machine.prompt`:
-a jam, a loose card, a fault; the cover loop; the retrieved tray; "Add a column"), from the catalog for what lasts (a suspect
+a jam, a loose card, a fault; the cover loop; the retrieved tray; a column going on or off), from the catalog for what lasts (a suspect
 pocket, a missing column). So the list cannot disagree with the machine, and `/status` counts the same list. An item's id
 names that one occurrence: a page left open since the jam before cannot answer this one.
 
@@ -32,9 +32,10 @@ ON_A_TRAY = ["pocket_is_right"]                                 # a doubted tray
 ANSWER_WAIT_S = 2.0                              # [assumed] what a request gives the machine to carry its answer out
 REVERIFY_S_PER_CARD = 31                         # [derived from assumed: STATE_MACHINE.md section 6, 60 cards in about 31 min and back]
 STEPS = ["cap", "base", "bins", "frame", "lid", "cap"]                          # ADR-0027 section 3, steps 2 to 5
+STEPS_OFF = ["cap", "lid", "frame", "bins", "base", "cap"]                      # the same backward (its Amendment 3)
 SENSORS = {"vacuum_ok": "vacuum", "tray_seated": "tray_switch"}                 # any other read of the Pi's own is the camera
 CHOICES = {"jam": ["pushed_in", "taken_out"], "loose_card": ["looked"], "fault": ["fault_cleared"],
-           "cover_open": ["nothing_moved", "cards_touched"], "retrieved_tray_not_empty": ["took_all", "put_back"], "add_column": [],
+           "cover_open": ["nothing_moved", "cards_touched"], "retrieved_tray_not_empty": ["took_all", "put_back"], "add_column": [], "take_column_off": [],
            "suspect_pocket": ["pocket_is_right", "reverify"]}
 
 
@@ -118,6 +119,7 @@ def items(m: Machine, db) -> list[dict]:
     A pocket with a jam open is not listed as suspect beside it: it is one thing for a person to do, and the jam's answer
     settles the pocket or leaves it suspect, which is listed then."""
     prompt, cover, tray, parked = m.prompt, m.cover_item, m.tray_item or m.tray_checking, m.parked_at if m.parked else None    # once each
+    off = m.taking_off
     job = db.execute("SELECT job_id FROM service_job WHERE ended_at IS NULL").fetchone()
     job_id = job and job[0]
     out = []
@@ -129,9 +131,10 @@ def items(m: Machine, db) -> list[dict]:
         out.append(_item("retrieved_tray_not_empty", tray["opened_at"], tray["opened_at"],
                          {"cards_estimate": tray["cards_estimate"], "job_id": tray["job_id"]}))
     if parked:
-        out.append(_item("add_column", parked, parked, {"steps": STEPS}, job_id))
+        out.append(_item("add_column", parked, parked, {"steps": STEPS}, job_id) if off is None else
+                   _item("take_column_off", parked, parked, {"column": off, "steps": STEPS_OFF}, job_id))
     missing = _missing_columns(db)
-    if missing:
+    if missing and (off is None or not missing["detail"]["ask_which"]):          # else the job is finding that out (T-0361)
         out.append(missing)
     return out + _suspects(db, prompt["at_pocket"] if prompt and prompt["kind"] == "jam" else None)
 
@@ -182,7 +185,7 @@ def look(m: Machine, db, item_id: str, asked: dict, started_up: bool) -> dict:
         if m.state in ("JAMMED", "LOOSE", "COVER"):
             raise Refused("needs_attention", "Answer what the machine is waiting for first.")
         if m.parked:
-            raise Refused("wall_changing", "Finish adding the column first.")
+            raise Refused("wall_changing", "Finish changing the wall first.")
         if not jobs._seated(m, m.output):
             raise Refused("tray_open", "Shut the retrieved tray.", tray="retrieved")
     if choice == "taken":                                        # a check of what shifted follows at once, or nothing is written

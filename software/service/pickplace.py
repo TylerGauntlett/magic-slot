@@ -350,7 +350,9 @@ class Machine:
         self.cover_item: dict | None = None                      # in COVER, under a job: the open `cover_open` item (ICD-04 2b)
         self.cover_event = False                                 # the loop opened under a command, unasked: COVER before anything more
         self.touched: set[int] | None = None                     # the touches owed after an unasked opening: pockets done; None: none owed
-        self.parked = False                                      # "Add a column" sent the person to the end cap: an opening is asked
+        self.parked = False                                      # "Add a column" or "Empty a column" sent the person to the end cap: an opening is asked
+        self.taking_off: int | None = None                       # the emptied column they were told to take off, until its job ends (T-0361)
+        self.checks_ended = 0                                    # column checks that touched every pocket they had to (`jobs.py`)
         self.parked_at: str | None = None                        # since when, while `parked` (T-0359)
         # The retrieved tray after it was out (T-0342). In memory only: a restart looks at the tray again (`service_tray_look`).
         self.tray_item: dict | None = None                       # the open `retrieved_tray_not_empty` item (ICD-04 2b)
@@ -1057,10 +1059,19 @@ class Machine:
     def add_column(self, job_id=None) -> None:
         """"Add a column" (ADR-0027 section 3, step 1): park in the tower and hold. The person then takes the cap
         off; `cover_opened` and `cover_closed` do the rest."""
+        self._park_for("add_column")
+
+    @passes_cancel_on
+    def take_column_off(self, column: int, job_id=None) -> None:
+        """The end of "Empty a column" (T-0361): park and hold as for "Add a column", so that nothing of the retriever reaches
+        into `column` while a person takes it off."""
+        self._park_for("take_column_off", column)
+
+    def _park_for(self, signal: str, column: int | None = None) -> None:
         if self.state != "IDLE":
             raise Stop("busy")
         self._need_cover_closed()
-        self._go("WALL", "add_column")
+        self._go("WALL", signal)
         try:
             self._ready()
             self.twin.park()
@@ -1071,7 +1082,7 @@ class Machine:
             self._go("RECOVER", "motion_error")
             self._recover(err=err)
             return
-        self.wall_known, self.parked_at, self.parked = False, now(), True
+        self.wall_known, self.parked_at, self.taking_off, self.parked = False, now(), column, True
         self._go("IDLE", "parked")
 
     def _check_new(self, job_id=None) -> None:
@@ -1183,6 +1194,7 @@ class Machine:
         for pocket in left:
             self._mark(pocket, "wall_changed", job_id)
         self.check_stops, self.calibration_error = 0, None
+        self.checks_ended += 1
         self._go("IDLE", "columns_checked")
         return sorted(left)
 

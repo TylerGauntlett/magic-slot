@@ -312,11 +312,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1712** | A hard stop at the home end (T-0373) | Added: a post in the same print, matching the one at the wall's far end | None: a switch that never trips ends with the lift motor on the tower's wall | Leave the post out of the drawing |
 | **C-1713** | The gauge for setting it (T-0373) | A Magic card (0.305 mm) | A 0.30 mm feeler blade | None |
 | **C-1714** | Where the switch reaches above the base (T-0373) | 6.65 mm up into the open tower | Hinge down, which puts the hinge in the rear wheel's way; laid flat, where a straight edge meets the hinge before the tip on a low switch | Reprint the tower base |
-| **C-1715** | Choosing the restart from Klipper's message as well as its state (T-0349) | Four phrases, quoted in ICD-03; an unknown message gets `restart` in `error` and `firmware_restart` in `shutdown` | State only: a board that had shut down would need a second answer from the person | Delete two branches of `next_restart` |
-| **C-1716** | Clearing the fault with the cable still out (T-0349) | Waits the 90 s Klipper takes, then shows its reason | Give up after 30 s as before, with "Printer is not ready" as the reason | `RESTART_POLLS` |
-| **C-1717** | Where the reason goes (T-0349) | A new field `Status.fault_message`, Klipper's words unchanged, also used for `wall_count` | The service's own sentence for each known message | One function; the app's text for the cause stays above it |
-| **C-1718** | Limit for a read or an endpoint (T-0349) | 10 s | 30 s, as for a command | One constant and one ICD row |
-| **C-1719** | The CI probe (T-0349) | Temporary, removed; its results are in ICD-03 with job ids | A permanent workflow in this lane | Restore it from this pull request's commits |
+| **C-1715 to C-1719** | Which restart clears a Klipper fault, how long it waits, and where its reason shows (T-0349) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1720** | Where names come from (T-0351) | The recognition index already on the Pi (name, set, number) | Load Scryfall's whole card file (420 MB), which also has release dates and Oracle ids | A loader; the rows are overwritten |
 | **C-1721** | What a search matches (T-0351) | Any part of the name, ignoring capitals, accents and curly quotes; alphabetical | Best match first, or whole words | A few lines |
 | **C-1722** | Several copies of one printing, one of them a guess (T-0351) | The whole row says "one of N printings", so it never claims too much | Two rows for one printing | The query and the app's row |
@@ -354,6 +350,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1768 to C-1773** | The service's install: port 80, off until it can run the machine, five restarts at most (T-0354) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1774 to C-1780** | Bringing a list out: after a power cut ask again, a cancel tidies up first, delivered cards are not photographed (T-0360) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1781 to C-1783** | How the lift nut's arm and its washers are shown in the drawing (T-0365) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1784 to C-1787** | "Empty a column" waits until the column is off, finds out by touch which one went, and asks one question (T-0361) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines; text for the words |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
