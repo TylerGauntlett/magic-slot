@@ -74,3 +74,9 @@ the post's channel from its foot (finding T-0332, Impacts: elec).
 T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
 are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. Its `OPEN`s that wait for this task: after step 2.9 (the wires' way in
 the bases, W15 too), in chapter 19 (the pocket) and after step 20.11 (stowing the plug). The spare wire to take in: BL about 330 mm, BR about 280 (finding T-0385).
+
+## Amendment (R-20261224-1021-reviewer, 2026-12-24)
+
+From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
+
+- [ ] The base's floor groove ends at y 82, not at the contact (y 67): the lead's joints and their sleeves lie in front of it (ICD-02 section 6). BL and BR leave about 80 mm each to stow.

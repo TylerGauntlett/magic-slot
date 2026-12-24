@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0179: three 2,000 mm motor cables (XH2.54 4-pin to 6-pin; needs 1,150, 1,200 and 1,600 mm) have no register row, and the motors' 1 m leads leave the plan: in T-0204's wiring lines; switch pairs are 50 to 200 mm longer, the X home pair 1,300 mm → see `lanes/elec/findings/T-0179.md`
 - from T-0208: three lines to come for the photo station: polarising film for the strips, a lens polariser, a matte mid-grey spool (T-0236) → see `lanes/vision/findings/T-0208.md`
 - from T-0183: rows wanted for the board tray's PETG, M3 and M2.5 thread-forming screws, cable ties, four rubber feet (T-0204 amended) → see `lanes/cad/findings/T-0183.md`
 - from T-0194: fuse 0287004 × 3 and holder 78325, 18 AWG about 3 m each colour, 24 AWG high-flex about 20 m, S-058 to 3 packs, 221-413 × 2, S-035 now unused, S-051 a second seller and its count (T-0204 amended) → see `lanes/elec/findings/T-0194.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0391: three 3 × 5 × 0.5 mm stainless shims (uxcell 100 pack, $9.49); → see `lanes/mech/findings/T-0391.md`
 - from T-0392: F-003 gains 2 (cage; → see `lanes/cad/findings/T-0392.md`
 - from T-0399: S-076 is used 5 times for the valve and tee, not 4, and once more for the USB cable (pack of 100); → see `lanes/docs/findings/T-0399.md`
+- from T-0400: S-068 eight pieces, was seven ($1.45 each, register price of 2026-12-10); → see `lanes/elec/findings/T-0400.md`

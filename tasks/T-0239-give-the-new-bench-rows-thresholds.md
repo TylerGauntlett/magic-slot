@@ -138,3 +138,7 @@ From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
 
 - [ ] B-002 step 1 also records the shape of the pump's underside, whether the valve's wires have a plus, and how long the wires of both are. Stage 1 also tries F-006 in the control
       board's four outer holes and F-012 in the vacuum sensor's.
+
+From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
+
+- [ ] B-002 stage 1 also looks at what the control board prints at `POWER` and at the fan sockets, and tries the meter check of ICD-02 section 8 on the real board, adapter unplugged.

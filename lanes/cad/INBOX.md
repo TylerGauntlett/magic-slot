@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0191 (review): the cap's top socket hangs off the rear wall (T-0252, amended); `collide.py` `RUNS_ON` exempts the pinion from all of `bin_cap_base`, only `retriever_envelope.verify()` 4f covers it; the wall-end switch is still not drawn nor in the cart's envelopes (proposed, after T-0255). `lanes/cad/RECORD.md` lines 101, 125, 140 corrected by the synthesizer → see `lanes/cad/findings/T-0191.md`
 - from T-0217 (review): the camera cable's route contradicts ADR-0013 Amendment 1 (**T-0269, priority 1**); the lens polariser's holder is not drawn (proposed); B-001's stand now has 18.45 mm bosses and moved holes → see `lanes/cad/findings/T-0217.md`
 - from T-0232: the cover sensor, wire and heat-shrink are in the register (S-042, S-077, S-080); the wire is 1.2 mm over its insulation, two side by side 2.4 mm (**T-0270** draws the seats and channels) → see `lanes/bom/findings/T-0232.md`
 - from T-0230: B-006 decides the latch draw-in, the leaf, the tooth form and the contact seat; a change to `bin_base` or `bin_base_board` before Tyler's result makes his two prints stale: say so in `human/REVIEW.md` through your finding → see `lanes/qa/findings/T-0230.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0385: T-0309 decides three `OPEN`s here (now after steps 2.9 and 20.11, and in chapter 19). → see `lanes/docs/findings/T-0385.md`
 - from T-0391: draw C9: the flat's three holes become slots 3.4 × 4.5 (1.1 mm toward the front), the rail 3.0 mm from the flat's front end, the clamp's ribs and post (`pick_head.py` `LUG_Y` 5.5 to 19.5), `belt_length()` on the pitch line. → see `lanes/mech/findings/T-0391.md`
 - from T-0399: the board tray needs a fixing that stays inside the 3 mm floor (neither M3 × 8 nor M3 × 6 does); → see `lanes/docs/findings/T-0399.md`
+- from T-0400: the input/output bin needs three holes for the trays' wires, 8 × 6 mm in one line above z 70: in its left end wall and in the webs at x 72 and 144, and a way to thread them (the hollow is closed on top) → see `lanes/elec/findings/T-0400.md`
