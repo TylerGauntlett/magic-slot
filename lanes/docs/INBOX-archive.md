@@ -116,3 +116,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0171: T-0172 (the guide's "add a column") should follow `demo/grow.json`, not ADR-0027's steps 2 and 4: cap off in one piece, last frame off, two bins and clips, frame back on, new frame with its rail piece left end first → see `lanes/demo/findings/T-0171.md`
 - from T-0274: the guide needs the two folds: the first begins 3 mm out of the camera's socket, turning the cable toward the front; → see `lanes/cad/findings/T-0274.md`
 - from T-0278: ASSEMBLY.md's open line on supports (line 79) can close: link `lanes/qa/supports.md` and use the text below. → see `lanes/qa/findings/T-0278.md`
+- from T-0285: the finding's first table gives each cart and reach joint its screw row; M5 × 20 needs a 4 mm hex key, M3 × 12 flat and M2.5 socket heads a 2 mm one → see `lanes/bom/findings/T-0285.md`
