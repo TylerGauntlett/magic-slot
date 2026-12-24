@@ -3,7 +3,7 @@ id: T-0401
 title: Let the synthesizer run when pull requests never stop waiting for review, and count every pointer row when the calls are rolled
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []
