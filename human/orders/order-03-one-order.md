@@ -367,15 +367,15 @@ Not bought in this order.
 **Tools the assembly guide asks for** (`release/guide/ASSEMBLY.md`, "Tools you must own"; read by this script, so the list follows the guide):
 
 - A Bambu Lab A1: Every printed piece
-- A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm: The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2, 10 and 12). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the reach motor's front screws (chapter 5). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 4 and 5). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 4 and 5). 4 mm: the mast's M5 screws (chapter 4)
+- A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm: The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 1, 2, 6, 10 and 12). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the reach motor's front screws (chapter 5). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 4 and 5). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 4 and 5). 4 mm: the mast's M5 screws (chapter 4)
 - A small Phillips screwdriver: The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 5)
 - Open-ended spanners, 7, 8 and 10 mm: 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 2, 4 and 5)
 - A small flat screwdriver: The power jacks' screw terminals
 - A soldering iron and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints: Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it (the cover sensors' in chapter 10)
-- A multimeter: The check at the power jack, before the control board is connected: +24 V on the red wire; that each cover sensor closes (chapter 10)
+- A multimeter: The check at the power jack, before the control board is connected: +24 V on the red wire; that each cover sensor closes (chapter 10); the home switch's click, if you cannot hear it (step 6.2)
 - Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm: Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9)
 - A wire stripper: Wire ends for the lever connectors; the cover sensors' 28 and 30 AWG wire (chapter 10)
-- Scissors: Cutting the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 10)
+- Scissors: Cutting the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 10); the tape and the two strips for the home switch (chapters 1 and 6)
 - A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list): Two holes in the bought lift plate (chapter 5)
 - An M2 tap with a tap wrench, and a drill with the bit the tap names: Ten M2 holes in the steel beam
 - An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap: The M5 threads in the pick head plunger's ports (chapter 5)
@@ -384,6 +384,7 @@ Not bought in this order.
 - Calipers with a depth rod (S-034, in the parts list): Setting the wall-end switch (steps 1.5, 2.7 and 2.8)
 - Tin snips: Cutting the shim strip from the roll (S-071)
 - A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 1.5 and 2.7); the sensors' wires (chapters 10 and 12); setting the rail keepers (chapter 11)
+- A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper: Setting the home switch in the lift tower base (steps 6.2 and 6.3). A whole card does not fit there
 - A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 12)
 
 A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a line of this order instead. Filament is under "Not priced yet" until a slicer gives its mass.
