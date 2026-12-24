@@ -28,8 +28,8 @@ from collections import Counter
 import movetime as M
 import pytest
 
-from harness import (P, PowerCut, THRESHOLD_RATES, World, cut_power_at, jobs, printings_for, shut_down_on_the_way,
-                     shutdown_in_transit)
+from harness import (P, PowerCut, THRESHOLD_RATES, World, cut_power_at, jobs, pick_two_on, printings_for,
+                     shut_down_on_the_way, shutdown_in_transit)
 from predict import Snapshot
 from report import storage_cards, uid_of
 
@@ -136,10 +136,19 @@ def test_a_list_comes_out_through_the_jobs_own_planner(columns, faults, seed, re
     assert world.m.db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == 12
 
 
-# One card on the cup: at the qa rates a move picks two now and then, and what an interruption does to a pair is another scenario
-# (T-0402). Which move does so changes with every touch the service adds (T-0403).
-LEGS = {"dig": lambda world: lambda src, dst: src in world.storage and dst != world.m.output and len(world.twin.held) == 1,
-        "deliver": lambda world: lambda src, dst: dst == world.m.output and len(world.twin.held) == 1}
+# The two kinds of move a list is made of. An interruption waits for a move with the number of cards on the cup it is about: at the
+# qa rates a move picks two now and then, and which one does changes with every touch the service adds (T-0403).
+LEGS = {"dig": lambda world: lambda src, dst: src in world.storage and dst != world.m.output,
+        "deliver": lambda world: lambda src, dst: dst == world.m.output}
+CARDS = pytest.mark.parametrize("cards", [1, 2], ids=["one card", "a pair"])
+
+
+def carrying(world: World, leg: str, cards: int):
+    """When to interrupt: on `leg`, with that many cards on the cup. A pair is made to happen, not waited for (T-0421)."""
+    on_leg = LEGS[leg](world)
+    if cards == 2:
+        pick_two_on(world, on_leg)
+    return lambda src, dst: on_leg(src, dst) and len(world.twin.held) == cards
 
 
 def ready_for_a_list(columns, seed) -> tuple[World, Counter]:
@@ -148,12 +157,29 @@ def ready_for_a_list(columns, seed) -> tuple[World, Counter]:
     return world, a_deck(world, seed)
 
 
+def nothing_silent(world: World) -> None:
+    """Every pocket the catalog has wrong is in doubt, and so is every card it has wrong altogether: one that fell and is not
+    listed missing is listed in a doubted pocket (the second card of a pair, which the service never saw), and one listed missing
+    that did not fall lies in a doubted pocket."""
+    v = world.verdict()
+    assert not v.undetected, f"undetected: {sorted(v.undetected)} lost: {v.lost}"
+    if v.lost is not None:
+        missing, fell = Counter(v.lost[0]), Counter(v.lost[1])
+        listed = Counter(p for pid in v.suspect for p in v.wrong.get(pid, ((), ()))[0])
+        there = Counter(p for pid in v.suspect for p in v.wrong.get(pid, ((), ()))[1])
+        assert not (fell - missing) - listed and not (missing - fell) - there, (v.lost, v.wrong, v.suspect)
+
+
 def the_same_request_brings_the_rest(world: World, deck: Counter, fell: list) -> None:
     """`fell`: the cards that dropped into the corridor. The person finds them and puts them on the feed tray; the catalog knows
     each for the one it missed (ICD-05 3.5). Then the same list again."""
-    v = world.verdict()
-    assert v.ok, f"undetected: {sorted(v.undetected)} lost: {v.lost}"
+    nothing_silent(world)
+    if len(fell) == 1:                                                  # the one card the service had on the cup: known at once
+        v = world.verdict()
+        assert v.ok, f"undetected: {sorted(v.undetected)} lost: {v.lost}"
     world.repair()
+    v = world.verdict()
+    assert v.lost is None and not v.wrong, (v.lost, v.wrong)            # the check found what the pair left behind
     assert world.twin.lost == fell
     if fell:
         world.twin.lost.clear()
@@ -166,36 +192,41 @@ def the_same_request_brings_the_rest(world: World, deck: Counter, fell: list) ->
     assert answers[0]["total"] == sum((deck - before).values())         # only what was missing
     exactly(world, deck)
     settled(world)
+    assert not world.m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0]
 
 
+@CARDS
 @pytest.mark.parametrize("leg", LEGS)
-def test_a_firmware_shutdown_in_a_list_costs_one_card_and_the_same_request_brings_it(columns, leg):
-    """The firmware shuts down with a card on its way; a person clears the fault and says the card fell. The job goes on by itself
-    to the end of the list."""
+def test_a_firmware_shutdown_in_a_list_costs_what_was_on_the_cup_and_the_same_request_brings_it(columns, leg, cards):
+    """The firmware shuts down with a card on its way, or two; a person clears the fault and says the card fell. The job goes on by
+    itself to the end of what it can reach: the second card of a pair leaves its pocket in doubt."""
     world, deck = ready_for_a_list(columns, 9)
-    shot = shut_down_on_the_way(world, LEGS[leg](world))
+    shot = shut_down_on_the_way(world, carrying(world, leg, cards))
     first = world.ask(deck)
     assert world.events("shutdown") == 1 and world.events("firmware_restart") == 1
     assert world.stops.get("fault") == 1 and world.person.asked.get("loose") == 1
-    assert first["state"] == "finished"
+    assert first["state"] == "finished" and len(shot["held"]) == cards
     the_same_request_brings_the_rest(world, deck, shot["held"])
 
 
+@CARDS
 @pytest.mark.parametrize("where", ["set down", "corridor"])
 @pytest.mark.parametrize("leg", LEGS)
-def test_a_power_cut_in_a_list_ends_the_job_and_the_same_request_brings_the_rest(columns, leg, where):
-    """Mains goes with the card just set down and not yet released, or on its way (it falls in the corridor). The service starts on
-    the catalog as the disk had it, closes the job (`restarted`), recovers, and moves nothing more by itself."""
+def test_a_power_cut_in_a_list_ends_the_job_and_the_same_request_brings_the_rest(columns, leg, where, cards):
+    """Mains goes with the card just set down and not yet released, or on its way (it falls in the corridor), or with two. The
+    service starts on the catalog as the disk had it, closes the job (`restarted`), recovers, and moves nothing more by itself."""
     world, deck = ready_for_a_list(columns, 10)
-    cut_power_at(world, "carrying" if where == "corridor" else "at_dst_down", LEGS[leg](world), fell=where == "corridor")
+    cut_power_at(world, "carrying" if where == "corridor" else "at_dst_down", carrying(world, leg, cards), fell=where == "corridor")
     with pytest.raises(PowerCut) as cut:
         world.ask(deck)
     fell = list(world.twin.lost)
-    assert len(fell) == (1 if where == "corridor" else 0)
+    assert len(fell) == (cards if where == "corridor" else 0)
     world.power_returns(cut.value.db)
     world.person.attend()
     job = jobs.get(world.m.db, world.m, "job-1")
     assert (job["state"], job["stopped_because"]) == ("failed", "restarted")
+    if cards == 2:
+        assert world.m.suspect                                          # the pair is never taken for one card
     the_same_request_brings_the_rest(world, deck, fell)
 
 
