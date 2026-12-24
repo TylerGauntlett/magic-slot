@@ -119,3 +119,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0285: the finding's first table gives each cart and reach joint its screw row; M5 × 20 needs a 4 mm hex key, M3 × 12 flat and M2.5 socket heads a 2 mm one → see `lanes/bom/findings/T-0285.md`
 - from T-0286: the guide follows C7 item 7. → see `lanes/mech/findings/T-0286.md`
 - from T-0288: the parts table of `ASSEMBLY.md` lacks `bin_tower_stop`, and the test that says so runs in no workflow (T-0292). → see `lanes/qa/findings/T-0288.md`
+- from T-0311: `release/guide/ASSEMBLY.md` needs rows for `bin_deck_pi` and `bin_deck_board` (one each, chapter 3), and its Pi base and board base rows no longer have a deck or the Pi's posts. → see `lanes/cad/findings/T-0311.md`

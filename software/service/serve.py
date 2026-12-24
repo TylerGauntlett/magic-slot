@@ -10,7 +10,7 @@ server listens as soon as the machine exists and answers `starting` until it is 
 at the same time, so before the first move the machine waits, still `starting`, until Moonraker answers, at most FIRMWARE_WAIT_S
 (T-0354). `release/software/install.sh` puts this program on a Pi, with its systemd unit.
 
-`--hardware pi` is refused until the parts `hardware.MISSING_ON_A_PI` lists are written. Nothing is downloaded, at start
+`--hardware pi` starts without a camera, a sensor or Moonraker, and says what does not answer. Nothing is downloaded, at start
 or later. Everything the service keeps is in one folder (`--folder`, on a Pi `~/card-catalog`).
 
 Exit status: 0 stopped as asked, 1 the start failed or the machine's thread died, 2 it cannot run here as asked.
@@ -189,7 +189,7 @@ class Service:
     """Everything that runs, started in order. `close()` ends it."""
 
     def __init__(self, hw: hardware.Hardware, folder: Path, on_death=lambda: None, names=()):
-        self.folder = Path(folder)
+        self.folder, self.hw = Path(folder), hw
         self.folder.mkdir(parents=True, exist_ok=True)
         self.catalog_path = self.folder / catalog_file.NAME
         self.data = card_data.CardData(self.folder)
@@ -221,6 +221,8 @@ class Service:
     def close(self) -> None:
         if not self.machine_thread.close():
             log.warning("stopped with a card cycle in flight: the next start finishes it from the journal")
+        else:                                                    # a cycle that still runs keeps its hardware: the process's end frees it
+            self.hw.close()
         self._lock.close()
 
 

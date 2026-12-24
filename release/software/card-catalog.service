@@ -15,10 +15,14 @@ StartLimitBurst=5
 [Service]
 Type=simple
 User=@USER@
-# The camera's devices belong to this group. Raspberry Pi OS puts its first user in it; a user added later may not be.
-SupplementaryGroups=video
-WorkingDirectory=@HOME@/card-catalog-service
+# The camera's, the header pins' and the I2C bus's devices belong to these groups. Raspberry Pi OS puts its first user in them; a user
+# added later may not be. install.sh names only those that this system has: one that is not there would keep the service from starting.
+SupplementaryGroups=@GROUPS@
+# The pins' library (lgpio) makes a file in the folder it is started in, so that is one of its own, in memory, gone at a stop.
+RuntimeDirectory=card-catalog
+WorkingDirectory=/run/card-catalog
 Environment=MAGIC_SLOT_HARDWARE=pi
+Environment=GPIOZERO_PIN_FACTORY=lgpio
 ExecStart=/usr/bin/python3 @HOME@/card-catalog-service/software/service/serve.py --folder @HOME@/card-catalog --port 80
 # Port 80 is a right given to this one program; nothing runs as root.
 AmbientCapabilities=CAP_NET_BIND_SERVICE

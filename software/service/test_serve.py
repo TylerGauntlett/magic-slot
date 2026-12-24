@@ -377,8 +377,8 @@ def program(*args, **env):
                             text=True, env={**{k: v for k, v in os.environ.items() if k != "MAGIC_SLOT_HARDWARE"}, **env})
 
 
-def test_the_documented_command_starts_answers_and_stops(tmp_path):
-    p = program("--hardware", "twin", "--stand-in-cards", "--folder", str(tmp_path), "--host", "127.0.0.1", "--port", "0")
+def started(p):
+    """What the program answers `GET /status` once it listens; it is then asked to stop, and must."""
     try:
         said = ""
         while not (at := re.search(r"listening on http://127\.0\.0\.1:(\d+)", said)):
@@ -390,9 +390,9 @@ def test_the_documented_command_starts_answers_and_stops(tmp_path):
         body = json.loads(c.getresponse().read())
         c.close()
         validate(body, "Status")
-        assert body["card_data"]["loaded"] and body["state"] in ("starting", "idle")
         p.send_signal(signal.SIGTERM)
         assert p.wait(20) == 0
+        return body
     finally:
         with contextlib.suppress(OSError):
             p.kill()
@@ -400,10 +400,18 @@ def test_the_documented_command_starts_answers_and_stops(tmp_path):
         p.wait()
 
 
-def test_a_real_machine_is_refused_by_name_and_nothing_is_simulated_unasked():
-    p = program("--hardware", "pi")
-    said, _ = p.communicate(timeout=30)
-    assert p.returncode == 2 and all(part in said for part in hardware.MISSING_ON_A_PI)
+def test_the_documented_command_starts_answers_and_stops(tmp_path):
+    body = started(program("--hardware", "twin", "--stand-in-cards", "--folder", str(tmp_path), "--host", "127.0.0.1", "--port", "0"))
+    assert body["card_data"]["loaded"] and body["state"] in ("starting", "idle")
+
+
+def test_the_real_machine_s_program_starts_with_nothing_connected_and_simulates_nothing(tmp_path):
+    """No Moonraker, no pins, no sensor, no camera (T-0395): it answers `starting` while it waits for Moonraker."""
+    body = started(program("--hardware", "pi", "--folder", str(tmp_path / "data"), "--host", "127.0.0.1", "--port", "0", HOME=str(tmp_path)))
+    assert hardware.MISSING_ON_A_PI == () and body["state"] == "starting" and not body["card_data"]["loaded"]
+
+
+def test_nothing_is_simulated_unasked():
     p = program()
     assert "say what to run" in p.communicate(timeout=30)[0] and p.returncode == 2
 
