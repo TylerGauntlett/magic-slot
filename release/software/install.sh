@@ -26,11 +26,11 @@ APP="$HOME/card-catalog-service"
 DATA="$HOME/card-catalog"
 UNIT=/etc/systemd/system/card-catalog.service
 # What the program is made of, at the places it has in this repository: the files find each other by them. Of each
-# folder its Python files, without the tests; the two documents hold the catalog's schema and the machine's speeds,
-# which the program reads. The simulated machine (simulation/) is part of it: it holds the pocket table, and
-# "--hardware twin" runs the whole service without a machine.
+# folder its Python files, without the tests; the three documents hold the pocket table, the catalog's schema and the
+# machine's speeds, which the program reads. The simulated machine (simulation/) is part of it: the service still takes
+# numbers and the calibration's geometry from it, and "--hardware twin" runs the whole service without a machine.
 FOLDERS=(software/service software/recognition simulation/twin simulation/camera)
-FILES=(docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg)
+FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg)
 CAMERA=python3-picamera2   # the camera's library (T-0396): Raspberry Pi's own package, which Debian does not have
 PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng)
 

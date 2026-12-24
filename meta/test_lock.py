@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
-"""Tests for lock.py: stale locks (T-0078, T-0107, T-0211), orphans and resuming (ADR-0028), the review cap, run ids, model tiers. No network: GitHub is faked.
+"""Tests for lock.py: stale locks (T-0078, T-0107, T-0211), orphans and resuming (ADR-0028), the review cap, run ids, model tiers, and
+bookkeep.py's pointer rows (T-0401). No network: GitHub is faked.
 
 Run: python3 meta/test_lock.py
 """
 import contextlib
 import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bookkeep  # noqa: E402
 import lock  # noqa: E402
+
+
+def setUpModule():
+    """No review notes unless a test says so, and a fixed limit: the checkout's own notes and tuning must not matter."""
+    for p in (mock.patch.object(lock, "pending_reviews", lambda: 0),
+              mock.patch.dict(lock.LIMITS, {"synth_first_at_reviews": 12})):
+        p.start()
+        unittest.addModuleCleanup(p.stop)
 
 
 def pr(number, label, title="Synthesizer run"):
@@ -352,9 +363,31 @@ class ReviewerAndSynthesizer(unittest.TestCase):
         self.assertIn("NEXT: nothing", self.capacity([], {}, 0))
 
     def test_review_comes_before_the_synthesizer(self):
-        out = self.capacity([pr(60, "review", "T-0060: x")], {}, 9)
-        self.assertIn("NEXT: fire reviewer", out)
+        for notes in (9, 11):
+            out = self.capacity([pr(60, "review", "T-0060: x")], {}, notes)
+            self.assertIn("NEXT: fire reviewer", out)
+            self.assertNotIn("fire synthesizer", out)
+
+    def test_synthesizer_goes_first_once_enough_notes_wait(self):
+        for notes in (12, 30):
+            out = self.capacity([pr(n, "review", f"T-00{n}: x") for n in (60, 61, 62, 63)], {}, notes)
+            self.assertIn("NEXT: fire synthesizer", out)
+            self.assertNotIn("fire reviewer", out)
+
+    def test_nobody_is_fired_for_the_shared_lock_while_it_is_held(self):
+        prs = [pr(70, "synthesizer"), pr(60, "review", "T-0060: x")]
+        out = self.capacity(prs, {70: (0.2, 2)}, 30)
         self.assertNotIn("fire synthesizer", out)
+        self.assertNotIn("fire reviewer", out)
+
+    def test_reviewer_leaves_the_free_lock_to_the_synthesizer(self):
+        with mock.patch.object(lock, "pending_reviews", lambda: 12):
+            code, out = run(["check", "reviewer"], [], {})
+            self.assertEqual(code, 1)
+            self.assertIn("left to the synthesizer", out)
+            self.assertEqual(run(["check", "synthesizer"], [], {})[0], 0)
+        with mock.patch.object(lock, "pending_reviews", lambda: 11):
+            self.assertEqual(run(["check", "reviewer"], [], {})[0], 0)
 
     def test_reviewer_title_takes_the_shared_lock(self):
         self.assertEqual(lock.role_label_of(pr(70, "orphaned", "Reviewer run R-1")), "synthesizer")
@@ -370,6 +403,52 @@ class ReviewerAndSynthesizer(unittest.TestCase):
     def test_check_reviewer_is_the_shared_lock(self):
         prs = [pr(72, "synthesizer")]
         self.assertEqual(run(["check", "reviewer"], prs, {72: (0.5, 2)})[0], 1)
+
+
+class PointerRows(unittest.TestCase):
+    """T-0401: section 5 of human/REVIEW.md, with rows shortened to a pointer to CALLS.md."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.review, self.calls = Path(tmp.name) / "REVIEW.md", Path(tmp.name) / "CALLS.md"
+        for name, path in (("REVIEW", self.review), ("CALLS", self.calls)):
+            p = mock.patch.object(bookkeep, name, path)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def write(self, *rows, recorded=range(1, 21)):
+        self.review.write_text("top\n" + bookkeep.NEW_BLOCK + "\n".join(rows) + "\n\n" + bookkeep.PREV
+                               + "\nThe run before: C-1 to C-2.\n\n" + bookkeep.END + "\nbottom\n")
+        self.calls.write_text("".join(f"| **C-{n}** | x (T-0001) | a | b | c |\n" for n in recorded))
+
+    def do(self, fn, *args):
+        with contextlib.redirect_stdout(io.StringIO()):
+            fn(*args)
+        return self.review.read_text()
+
+    def test_roll_reads_every_form_of_pointer_row(self):
+        for last in ("**C-6 to C-9**", "**C-6** to **C-9**", "**C-6, C-9**", "**C-6 to C-7, C-9**"):
+            self.write("| **C-5** | x, unlike **C-99** (T-0001) | a | b | c |", f"| {last} | y (T-0002) | a | b | c |")
+            self.assertIn("The run before: C-5 to C-9, in", self.do(bookkeep.roll), last)
+
+    def test_fold_makes_one_row_and_roll_still_counts_it(self):
+        self.write("| **C-5** | x (T-0001) | a | b | c |", "| **C-6** | y (T-0002) | a | b | c |",
+                   "| **C-7 to C-8** | z (T-0001) | a | b | c |")
+        text = self.do(bookkeep.fold, "T-0001", "What x and z do")
+        self.assertIn("| **C-5, C-7 to C-8** | What x and z do (T-0001) | See [`CALLS.md`](calls/CALLS.md) |", text)
+        self.assertIn("| **C-6** | y (T-0002) | a | b | c |", text)
+        self.assertEqual(text.count("(T-0001)"), 1)
+        self.assertEqual(self.do(bookkeep.fold, "T-0001", "What x and z do"), text)  # twice changes nothing
+        self.assertIn("The run before: C-5 to C-8, in", self.do(bookkeep.roll))
+
+    def test_fold_refuses_to_drop_a_call_that_calls_md_lacks(self):
+        self.write("| **C-5** | x (T-0001) | a | b | c |", recorded=[4])
+        before = self.review.read_text()
+        for args in (("T-0001", "x"), ("T-0003", "no such rows"), ("T-0001", "a | b")):
+            with self.assertRaises(SystemExit):
+                bookkeep.fold(*args)
+        self.assertEqual(self.review.read_text(), before)
 
 
 if __name__ == "__main__":

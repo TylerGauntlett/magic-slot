@@ -11,6 +11,10 @@ idempotent: running it twice for the same task changes nothing the second time.
                                    and to the "new" block of human/REVIEW.md section 5
   bookkeep.py call "<call>" "<chose>" "<alternative>" "<cost>" [--by synthesizer]
                                    record one call a reviewer or synthesizer made itself
+  bookkeep.py fold T-nnnn "<what they are about>" ["<cost>"]
+                                   shorten a finding's rows in the "new" block to one pointer row, when
+                                   human/REVIEW.md nears its limit (CALLS.md keeps them all; `reviewer` and
+                                   `synthesizer` work in place of the task id)
   bookkeep.py trim                 keep each lane INBOX.md to its newest entries (route does this as it goes)
   bookkeep.py roll                 synthesizer, once a run: the "new" calls become "the run before" (one line)
   bookkeep.py since                the previous synthesizer's merge commit on main
@@ -178,11 +182,53 @@ NEW_BLOCK = (NEW + "\n### New since the last synthesizer run\n\n"
              "| # | Call | Chose | Alternative | Cost to switch later |\n| --- | --- | --- | --- | --- |\n")
 
 
+def row_calls(row):
+    """Every call number a row of section 5 stands for, from its first cell only (other cells may cite old calls).
+    Reads `**C-1**`, `**C-1, C-3**` and both ways a range was written: `**C-1 to C-3**`, `**C-1** to **C-3**`."""
+    if not row.startswith("|"):
+        return []
+    nums = []
+    for a, b in re.findall(r"C-(\d+)(?:\s+to\s+C-(\d+))?", cells(row)[0].replace("*", "")):
+        nums += range(int(a), int(b or a) + 1)
+    return nums
+
+
+def span(nums):
+    """[1, 2, 3, 5] -> 'C-1 to C-3, C-5'."""
+    runs = []
+    for n in sorted(set(nums)):
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return ", ".join(f"C-{a}" if a == b else f"C-{a} to C-{b}" for a, b in runs)
+
+
+def fold(by, about, cost="A few lines"):
+    if "|" in about + cost or "\n" in about + cost:
+        sys.exit("bookkeep: a '|' or a line break in the text would break the table")
+    t = REVIEW.read_text()
+    a, b = t.index(NEW), t.index(PREV)
+    lines = t[a:b].split("\n")
+    mine = [i for i, l in enumerate(lines) if row_calls(l) and len(cells(l)) > 1 and cells(l)[1].endswith(f"({by})")]
+    if not mine:
+        sys.exit(f"bookkeep: no row of {by} among the new calls in human/REVIEW.md")
+    nums = [n for i in mine for n in row_calls(lines[i])]
+    recorded = {n for l in CALLS.read_text().splitlines() for n in row_calls(l)}
+    lost = [n for n in nums if n not in recorded]
+    if lost:
+        sys.exit(f"bookkeep: {span(lost)} not in human/calls/CALLS.md; nothing folded")
+    lines[mine[0]] = f"| **{span(nums)}** | {about} ({by}) | See [`CALLS.md`](calls/CALLS.md) | – | {cost} |"
+    for i in reversed(mine[1:]):
+        del lines[i]
+    REVIEW.write_text(t[:a] + "\n".join(lines) + t[b:])
+    print(f"{by}: {span(nums)} in one row; human/REVIEW.md is {REVIEW.stat().st_size} bytes")
+
+
 def roll():
     t = REVIEW.read_text()
     a, b, c = t.index(NEW), t.index(PREV), t.index(END)
-    # every bold id, so a pointer row "| **C-a** to **C-b** |" (written when the page hits its size limit) counts
-    nums = sorted(int(n) for n in re.findall(r"\*\*C-(\d+)\*\*", t[a:b]))
+    nums = sorted(n for line in t[a:b].splitlines() for n in row_calls(line))
     prev = (f"The run before: C-{nums[0]} to C-{nums[-1]}, in [`human/calls/CALLS.md`](calls/CALLS.md).\n\n"
             if nums else t[b + len(PREV):c].strip("\n") + "\n\n")
     REVIEW.write_text(t[:a] + NEW_BLOCK + "\n" + PREV + "\n" + prev + t[c:])
@@ -253,6 +299,8 @@ def main():
         by = a[a.index("--by") + 1] if "--by" in a else "reviewer"
         given = add_calls([a[1:5]], by)
         print(f"C-{given[0]}" if given else "already recorded")
+    elif cmd == "fold" and len(a) in (3, 4):
+        fold(*a[1:])
     elif cmd == "trim":
         trim_all()
     elif cmd == "roll":

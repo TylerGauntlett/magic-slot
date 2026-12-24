@@ -1,6 +1,6 @@
 # ICD-01: Mechanical — frames, pocket grid, envelopes
 
-Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, and by T-0328, 2026-12-23; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
+Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, by T-0328, 2026-12-23, and by T-0386, 2026-12-24; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
 
 Drafted by `sys` from ADR-0003, ADR-0012, ADR-0013, ADR-0015, ADR-0016 and findings T-0057 and T-0064. Nothing here
 is measured on hardware. Where those documents disagree, this draft picks one value and
@@ -10,6 +10,13 @@ is measured on hardware. Where those documents disagree, this draft picks one va
 
 Where things are: the frames every lane measures in, the pocket grid and its numbering, the travel of each axis,
 and the space each part must stay inside. `cad` draws to it, `fw` and `sim` move in it, `app` addresses pockets by it.
+
+**The pocket table is also a data file, [`ICD-01-wall.json`](ICD-01-wall.json)** (T-0386): the grid, the reserved positions, the
+trays and the station of sections 2 and 3, as a program needs them. The twin (`simulation/twin/params.py`) and the service of a real
+machine (`software/service/hardware.py` `drawn_wall`) both build their wall from it, and neither types those numbers again. The
+tables below hold each number's evidence tag. A change to one of these numbers changes the table and the file in one pull
+request: `software/service/test_drawn_wall.py` fails while they differ. The firmware keeps its own copy in `machine.cfg`, which
+`simulation/klipper/test_macros.py` holds to the same numbers.
 
 ## Definition
 
@@ -272,7 +279,8 @@ today `[derived: lanes/mech/cover_check.py, on the drawn covers]` unless tagged 
 
 - `cad` CI: every part within 250 mm; geometry lock (`cad/manifest.lock.json`).
 - `lanes/mech/section_check.py` reads `simulation/twin/params.py` and fails if a stack-up in section 5 or a figure in section 6 stops fitting.
-- To add at F2: one test that the twin's pocket coordinates equal section 2 of this file, so the numbers cannot drift.
+- `software/service/test_drawn_wall.py`: `ICD-01-wall.json` equals sections 2 and 3 of this file, value for value, and the service's wall
+  equals the twin's at 2, 3 and 4 columns. `simulation/twin/test_icd.py`: the twin's pocket coordinates equal section 2.
 - Bench: B-002 steps 21 and 22 (placing), 23 to 25 (tray); B-003 (print accuracy); B-004 (card size).
 
 ## Open in this draft
@@ -339,3 +347,4 @@ station's place (T-0088), the base's layout (drawn by T-0183), the covers (secti
   the open point of T-0297 is closed. The socket's web and pad stay 0.5 mm off the rail; no other figure of this document moves.
 - 2026-12-23, T-0379: section 6 names what homes X (the cart plate's left edge on a switch on a bending stem) and the left hard stop
   (a post), both drawn in the tower base; sized by T-0373. No other figure changes.
+- 2026-12-24, T-0386 (app): sections 2 and 3 are also a data file, `ICD-01-wall.json`, which the twin and the service read. No figure changes.

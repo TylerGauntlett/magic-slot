@@ -269,7 +269,7 @@ install's own `finish_swap()` on the same leftovers and compare). The fifth is p
 T-0324), and the paths and rules here are what it builds to. `software/service/serve.py` (T-0341) starts the service,
 which loads the index before the machine moves and serves the guide pages and `/status` over HTTP; CI runs it on the
 machine twin and the simulated camera `[measured: software/service/test_serve.py]`. **On a Pi it is still refused**: the
-pocket table's file and the Pi's inputs are not written (`hardware.MISSING_ON_A_PI`; ADR-0008). The camera adapter is
+Pi's inputs are not written (`hardware.MISSING_ON_A_PI`; ADR-0008). The camera adapter is
 (`software/service/pi_camera.py`, T-0396), and no real camera has run it yet. The service's own install,
 `release/software/install.sh` (T-0354), therefore puts the service on the Pi switched off, and switches it on when that list is empty.
 
