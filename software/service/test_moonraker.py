@@ -134,14 +134,14 @@ def test_each_status_read_asks_for_icd03_s_field_and_takes_it_apart(stand, link)
     assert link.homed is True and link.last_probe_z == -42.3 and link.wall_columns == 3 and link.cover_open is True
     assert link.offsets == {8: (1.0, 0.0), 14: (0.35, -0.25)} and link.level_dz == {0: -1.25}
     answers.update({"toolhead": {"homed_axes": "xy"}, "gcode_button cover_loop": {"state": "RELEASED"}, "save_variables": {"variables": {}}})
-    assert link.homed is False and link.cover_open is False and link.offsets == {} and link.level_dz == {}
+    assert link.homed is False and link.cover_open is False and link.offsets == {} and link.level_dz == {} and link.track_slips == 0
 
 
 @pytest.mark.parametrize("gone", [Refuse(503, "Klippy Host not connected"), Refuse(-32601, "Method not found"), None])
 def test_with_no_klipper_or_null_the_reads_say_a_firmware_that_is_not_there(stand, link, gone):
     stand.reply = lambda method, params: gone or ({"state": "error", "state_message": "Printer is halted"} if method == "printer.info"
                                                   else status(**dict.fromkeys(params["objects"])))
-    assert (link.homed, link.wall_columns, link.cover_open, link.offsets, link.level_dz) == (False, 0, False, None, None)
+    assert (link.homed, link.wall_columns, link.cover_open, link.offsets, link.level_dz, link.track_slips) == (False, 0, False, None, None, None)
     assert (link.state, link.shutdown_message) == (("startup", "") if gone else ("error", "Printer is halted"))
     with pytest.raises(moonraker.KlipperGone):                   # never a number that was not read
         link.last_probe_z
