@@ -84,7 +84,7 @@ class Vision(Protocol):
 
 class Camera(Protocol):                          # the half of Vision that differs between hosts; as merged in
     def capture(self) -> "Frame": ...            # simulation/camera/camera.py (T-0042): Frame.image is H x W x 3 uint8 BGR, the
-                                                 # full sensor frame (ICD-06 §1); Frame.truth is for tests only. Real class: Picamera2Camera (lane vision; none exists yet)
+                                                 # full sensor frame (ICD-06 §1); Frame.truth is for tests only. Real class: Picamera2Camera (software/service/pi_camera.py, T-0396)
 
 class Inputs(Protocol):
     def trays_seated(self) -> bool: ...          # ICD-02: ONE line, the three tray switches in series (see §3)

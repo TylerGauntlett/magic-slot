@@ -15,6 +15,8 @@ StartLimitBurst=5
 [Service]
 Type=simple
 User=@USER@
+# The camera's devices belong to this group. Raspberry Pi OS puts its first user in it; a user added later may not be.
+SupplementaryGroups=video
 WorkingDirectory=@HOME@/card-catalog-service
 Environment=MAGIC_SLOT_HARDWARE=pi
 ExecStart=/usr/bin/python3 @HOME@/card-catalog-service/software/service/serve.py --folder @HOME@/card-catalog --port 80

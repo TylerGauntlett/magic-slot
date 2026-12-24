@@ -269,9 +269,9 @@ install's own `finish_swap()` on the same leftovers and compare). The fifth is p
 T-0324), and the paths and rules here are what it builds to. `software/service/serve.py` (T-0341) starts the service,
 which loads the index before the machine moves and serves the guide pages and `/status` over HTTP; CI runs it on the
 machine twin and the simulated camera `[measured: software/service/test_serve.py]`. **On a Pi it is still refused**: the
-motion client, the pocket table's file, the Pi's inputs and the camera adapter are not written
-(`hardware.MISSING_ON_A_PI`; ADR-0008). The service's own install, `release/software/install.sh` (T-0354), therefore puts it on the
-Pi switched off, and switches it on when that list is empty.
+pocket table's file and the Pi's inputs are not written (`hardware.MISSING_ON_A_PI`; ADR-0008). The camera adapter is
+(`software/service/pi_camera.py`, T-0396), and no real camera has run it yet. The service's own install,
+`release/software/install.sh` (T-0354), therefore puts the service on the Pi switched off, and switches it on when that list is empty.
 
 | Duty | Rule | State |
 | --- | --- | --- |
@@ -360,3 +360,6 @@ Pi switched off, and switches it on when that list is empty.
   first four duties run, in CI on the simulated machine; what a Pi still lacks is named. No rule changed.
 - 2026-12-23, T-0354 (`app`): the service's own install exists (`release/software/install.sh`) and keeps to "Fetch nothing at
   its own install". No rule, path or name changed.
+- 2026-12-24, T-0396 (`vision`): the camera adapter for the Pi exists (`software/service/pi_camera.py`). It gives section 1's
+  picture and fails by rule 2 of "When it fails". It also keeps the white balance fixed, at the strips' 4000 K where the
+  camera allows it, so that a card's colours do not shift the next picture's. No rule, field or name changed.
