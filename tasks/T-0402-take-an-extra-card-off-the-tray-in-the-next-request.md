@@ -3,13 +3,13 @@ id: T-0402
 title: Take an extra card off the retrieved tray in the next request, when a job before it put the card there
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0389]
 needs: none
 outputs: [software/service/retrieval.py, software/service/jobs.py, software/service/test_retrieve_job.py, software/service/STATE_MACHINE.md, simulation/e2e/, lanes/app/findings/T-0402.md]
-claimed_by:
+claimed_by: R-20261224-1218-worker-T-0402
 ---
 
 ## Goal
@@ -24,12 +24,12 @@ and says `delivered` with one card too many on the tray.
 
 ## Acceptance criteria
 
-- [ ] A card that a job put on the retrieved tray and that its list did not want is taken back to storage by the next request, or named to the person; the choice is a judgment call.
+- [x] A card that a job put on the retrieved tray and that its list did not want is taken back to storage by the next request, or named to the person; the choice is a judgment call.
       A card that an earlier list did want stays where it is.
-- [ ] `POST /jobs/estimate` counts the same moves as the job then makes.
-- [ ] The end-to-end test above passes and its expected-failure mark is gone; `COVERAGE.md` is generated again.
-- [ ] A unit test does the same for a job that ended because the retrieved tray came into doubt.
-- [ ] `service`, `sim e2e` and `sim pi parity` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] `POST /jobs/estimate` counts the same moves as the job then makes.
+- [x] The end-to-end test above passes and its expected-failure mark is gone; `COVERAGE.md` is generated again.
+- [x] A unit test does the same for a job that ended because the retrieved tray came into doubt.
+- [x] `service`, `sim e2e` and `sim pi parity` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

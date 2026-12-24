@@ -373,8 +373,7 @@ def test_a_stop_of_the_service_while_it_waits_ends_at_once_and_sends_nothing(rig
 
 class Behind:
     """The twin's machine as Moonraker would show it: what `Stand` answers with, so that the service meets it through the client."""
-    ARGUMENTS = {"POCKET": ("pocket_id", int), "LEVEL": ("level", int), "DX": ("dx", float), "DY": ("dy", float), "DZ": ("dz", float),
-                 "SAMPLES": ("samples", int), "EXPECT": ("expect", float), "ON": ("on", lambda v: v == "1")}
+    WHOLE = ("POCKET", "LEVEL", "SAMPLES", "ON")                 # the parameters that are whole numbers
 
     def __init__(self, columns):
         self.twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT, wall=P.Wall(columns))
@@ -394,7 +393,8 @@ class Behind:
         assert method == "printer.gcode.script", method
         name, *given = params["script"].split()
         self.scripts.append(params["script"])
-        arguments = {self.ARGUMENTS[k][0]: self.ARGUMENTS[k][1](v) for k, v in (g.split("=") for g in given)}
+        arguments = {"pocket_id" if k == "POCKET" else k.lower(): (int if k in self.WHOLE else float)(v)
+                     for k, v in (g.split("=") for g in given)}
         try:
             getattr(t, name.lower())(**arguments)
         except MotionError as err:

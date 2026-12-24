@@ -20,7 +20,8 @@ recovery (`dst_h`), and a pile's height moved with its floor at a first calibrat
 3.8, 3.9, 3.11; what a retrieval keeps with its job (`service_job.detail`), and the deck of a delivered card, by T-0360, 2026-12-23: sections
 2, 3.5, 3.13; the reject tray's cards leaving the catalog when the service finds it empty, and `service_tray_look` by tray, by T-0382,
 2026-12-24: sections 1, 2, 3.5, 3.7, 3.8; whether the wall's calibration still stands after a stalled track motor (`service_track_cal`), by T-0390,
-2026-12-24: sections 1, 2, 3.11, 3.12; a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10). Frozen at G2. Owner: `app`.
+2026-12-24: sections 1, 2, 3.11, 3.12; the cards a retrieval chose and the extra ones it found, kept with its job, by T-0402, 2026-12-24: sections 3.5, 3.13;
+a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -552,7 +553,7 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   out with delivered cards on it, or a service start, writes one `service_tray_look` row with the height the pile had.
   Once the tray is in again it is touched; within 0.55 mm of its floor (3.8: a seating may move it by more than a card)
   the cup also tries to pick, and only three tries without a card make it empty. Then every card in the output pocket gets
-  a `checkout` row (reason `taken`, the `job_id` of the move that delivered it, and the deck of that job or, if a later retrieval with a deck
+  a `checkout` row (reason `taken`, the `job_id` of its last move, and the deck of the job that delivered it (not of one that only put it aside and back, T-0402) or, if a later retrieval with a deck
   found the card there and counted it (`already`, 3.13), of that one), top card first, **in
   the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
   again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
@@ -878,8 +879,9 @@ One row per job started with `POST /jobs`, by the service itself (`check_columns
   job's results, and nothing can disagree. `done` and `total` hold only what no log has: pockets measured, pictures taken, and the moves a re-verify still expects to make (`total`).
 - **`request` of a `retrieve`** is the list as it was read, not the pasted text: `{kind, wanted: [{scryfall_id?, name, count}], deck_name?}`, each
   card once, each name as the card data has it (T-0360). `deck_name` makes a `deck` row when the job starts, unless one has that name, capitals aside.
-- **`detail`** is NULL but for a `retrieve` (T-0360): `since`, the last `move_log` row before it; `before`, the cards then on the retrieved tray;
-  `already`, those of them the list wanted; `deck_id`; `seconds_left`; and, once it has ended by itself, `unavailable`, the cards that exist and did not come. A
+- **`detail`** is NULL but for a `retrieve` (T-0360): `since`, the last `move_log` row before it; `before`, the cards then on the retrieved tray
+  that stay there; `extra`, those that go back to storage, because no list wanted them (T-0402); `already`, those of `before` the list wanted; `chosen`, every
+  card the job went for or counted, written before each move, by which a later job tells an extra card from a wanted one (T-0402); `deck_id`; `seconds_left`; and, once it has ended by itself, `unavailable`, the cards that exist and did not come. A
   catalog made before T-0360 gets the column at the next start.
 - **At most one row is open** (`ended_at` NULL), held by a unique index. A row found open when the service starts is closed
   before anything moves: `fault` if the job was waiting in a fault (`fault_cause`), else `restarted`.

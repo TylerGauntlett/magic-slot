@@ -148,7 +148,7 @@ class Job(C.Job):
         Klipper error that is not a probe error is raised as it is (`MotionError`), for the state machine's recovery."""
         t = self.t
         self.subset = None if pockets is None else set(pockets)
-        unknown = sorted((self.subset or set()) - set(t.pockets))
+        unknown = sorted((self.subset or set()) - set(t.pockets) - set(t.layout.station))   # a bin may name those two
         if unknown:                                             # never dropped unsaid: their column would stay uncalibrated (T-0407)
             raise CalibrationStopped(unknown[0], f"it is not on the wall as it was counted, {t.wall.columns} columns")
         bins = self.bins()
