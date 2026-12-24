@@ -5,7 +5,7 @@
 #   release/software/install.sh
 #
 # It installs, and changes nothing else:
-#   - the libraries the service uses, from Debian's own packages (apt); never with pip
+#   - the libraries the service uses, from Debian's own packages, and the camera's from Raspberry Pi's (apt); never with pip
 #   - the service's program in ~/card-catalog-service
 #   - one systemd service, card-catalog, which runs as this user and answers on port 80
 # It downloads neither the recognition index nor the guide pages: the firmware install put them in ~/card-catalog
@@ -31,6 +31,7 @@ UNIT=/etc/systemd/system/card-catalog.service
 # numbers and the calibration's geometry from it, and "--hardware twin" runs the whole service without a machine.
 FOLDERS=(software/service software/recognition simulation/twin simulation/camera)
 FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg)
+CAMERA=python3-picamera2   # the camera's library (T-0396): Raspberry Pi's own package, which Debian does not have
 PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng)
 
 say() { printf '%s\n' "install: $*"; }
@@ -55,7 +56,13 @@ fi
 case "$HOME" in *[!A-Za-z0-9/._-]*) die "the home folder's name '$HOME' has a character this script will not write into a unit";; esac
 say "on $PRETTY_NAME ($(uname -m)), user $(id -un)"
 
-# 1. Libraries, from Debian (ADR-0008 section 4): its security team patches them, with the rest of the Pi.
+# 1. Libraries, from Debian (ADR-0008 section 4): its security team patches them, with the rest of the Pi. The camera's comes from
+#    Raspberry Pi's archive, which every Raspberry Pi OS image is set up for; Lite does not have it installed.
+if [ -f /etc/rpi-issue ]; then
+  PKGS+=("$CAMERA")
+else
+  say "WARNING: this is not Raspberry Pi OS, so the camera's library ($CAMERA) is not installed and no picture can be taken"
+fi
 missing=()
 for p in "${PKGS[@]}"; do
   [[ "$(dpkg-query -W -f='${Status}' "$p" 2> /dev/null || true)" = *"install ok installed" ]] || missing+=("$p")

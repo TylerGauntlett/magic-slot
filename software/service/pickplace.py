@@ -105,6 +105,7 @@ def assign(cost: list[list]) -> list[int]:
     return out
 RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
 SAVED_MM = 0.0005              # T-0323: a saved offset or level nearer than this to the record is the same: both are sent to 0.001 mm
+CAL_TRIES = 2                  # [assumed] T-0390: whole calibrations the service begins by itself, per job, before it waits for a person
 CHECK_TRIES = 2                # [assumed] T-0265: column checks in a row whose calibration stopped before the service stops starting one by itself
 RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
 RESTART_POLLS = 120            # T-0349: reads before giving up on one start. Klipper looks for its board for 90 s before it says there is none [measured: CI job 158660945731, 91.4 s at most]
@@ -169,6 +170,13 @@ CREATE TABLE IF NOT EXISTS service_cup_cal (     -- the cup's effective radius a
   r_eff      REAL NOT NULL,
   ts         TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS service_track_cal (   -- at most one row: whether the wall's calibration still stands (3.11, T-0390)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  slips      INTEGER,                       -- the firmware's track_slips the calibration goes by; NULL: never read
+  lost_at    TEXT,                          -- since when every pocket's calibration counts as lost; NULL: it stands
+  cause      TEXT CHECK (cause IN ('track_stalled','track_not_found')),
+  CHECK ((lost_at IS NULL) = (cause IS NULL))
+);
 CREATE TABLE IF NOT EXISTS service_station_cal ( -- at most one row: the camera's station calibration (3.12, T-0295)
   one        INTEGER PRIMARY KEY CHECK (one = 1),
   file       TEXT NOT NULL,                 -- ICD-06 section 1a's record, a file name in the service's data folder
@@ -227,7 +235,8 @@ class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
     jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated);
     `no_card_data` (a card would be read and the service has no recognition index, T-0324);
-    `camera_uncalibrated` (the same without a usable calibration, T-0295); `tray_not_empty`; `tray_unsettled` (a move to or
+    `camera_uncalibrated` (the same without a usable calibration, T-0295); `wall_uncalibrated` (the track motor stalled, and
+    the service could not calibrate the wall again by itself, T-0390); `tray_not_empty`; `tray_unsettled` (a move to or
     from the retrieved tray while a person is asked what they took from it, T-0342: ICD-04's `needs_attention`);
     `cancelled` (a person cancelled the job between two cards or pockets, `Machine.checkpoint`; nothing is in flight, T-0352);
     `stopped` (Stop now was pressed after a person had answered a fault: the answer is void, T-0359);
@@ -295,6 +304,10 @@ class CountLost(MotionError):
         self.pocket = pocket
 
 
+class CalibrationLost(Exception):
+    """The `HOME` before a pick found that the track motor had stalled (T-0390): nothing is gripped, the cycle starts over."""
+
+
 class WallUncounted(Exception):
     """Recovery needed the wall's count and could not have it (the firmware found no count, a count the service cannot use, or a
     journal pocket in a column no longer usable): `FAULT` (`wall_count`), journal kept (T-0233)."""
@@ -343,6 +356,10 @@ class Machine:
             self._name_printings()
         self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
         self.calibration_resent: dict | None = None              # the last time the firmware's saved calibration was not the record's: what was sent again (T-0323)
+        self.slips_seen: int | None = None                       # `track_slips` at the last `HOME` (T-0390)
+        self.cal_tries = 0                                       # whole calibrations begun by the service itself (CAL_TRIES)
+        self.own_job = False                                     # the job that runs was begun by the service (`jobs.py`)
+        self._in_cycle = False                                   # such a one runs inside another job: its pockets are not that job's progress
         self.check_stops = 0                                     # column checks in a row whose calibration stopped (CHECK_TRIES)
         self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
         self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
@@ -527,8 +544,76 @@ class Machine:
         except MotionError as err:
             if motion.classify(err) == motion.COVER_OPEN:
                 raise
+            if motion.NO_TRACK_SWITCH in motion.text(err):       # kept now: the machine may be switched off before the next one
+                self._lose_calibration("track_not_found")
             raise motion.HomeFailed(err) from err
         self.must_home = False
+        self._read_slips()
+
+    # ---- the track motor's stalls (ICD-03 section 4; STATE_MACHINE.md section 15; T-0390) ---------------------------
+
+    def _read_slips(self) -> None:
+        """After every `HOME`, the only thing that counts a stall: `track_slips` against the number the calibration goes by.
+        Higher: the calibration is lost. Lower (the variables file was lost), or none kept yet: the new number is taken and
+        nothing follows from it; a calibration already lost stays lost. `null`: not known, and nothing follows either."""
+        slips = self.twin.track_slips
+        if slips is None:
+            return
+        self.slips_seen = slips
+        row = self.db.execute("SELECT slips FROM service_track_cal").fetchone()
+        kept = row and row[0]
+        if kept is not None and slips > kept and self._lose_calibration("track_stalled"):
+            return
+        if slips != kept:
+            self._keep_slips()
+
+    def _keep_slips(self) -> None:
+        with self.db:
+            self.db.execute("INSERT INTO service_track_cal (one, slips) VALUES (1, ?) ON CONFLICT (one) DO UPDATE SET "
+                            "slips = excluded.slips", (self.slips_seen,))
+
+    def _lose_calibration(self, cause: str) -> bool:
+        """Every pocket's calibration counts as lost, from now until the whole wall has been calibrated (ICD-05 3.11). False:
+        no pocket has one yet, so there is nothing to lose."""
+        if not self.db.execute("SELECT 1 FROM service_pocket_cal WHERE dx IS NOT NULL LIMIT 1").fetchone():
+            return False
+        with self.db:
+            self.db.execute("INSERT INTO service_track_cal (one, lost_at, cause) VALUES (1, ?, ?) ON CONFLICT (one) DO UPDATE SET "
+                            "cause = COALESCE(cause, excluded.cause), lost_at = COALESCE(lost_at, excluded.lost_at)", (now(), cause))
+        return True
+
+    def _calibration_stands(self) -> None:
+        """The whole wall is calibrated. It goes by the number read at the `HOME` it began with, so a stall during it is found
+        by the next one."""
+        with self.db:
+            self.db.execute("INSERT INTO service_track_cal (one, slips) VALUES (1, ?1) ON CONFLICT (one) DO UPDATE SET "
+                            "slips = COALESCE(?1, slips), lost_at = NULL, cause = NULL", (self.slips_seen,))
+
+    def calibration_lost(self, db=None) -> dict | None:
+        """ICD-04 `Wall.calibration_lost`; None while the calibration stands. `waits_for_person`: the service will not begin
+        one by itself (any more). Any thread, with `db` its own connection."""
+        row = (db or self.db).execute("SELECT lost_at, cause FROM service_track_cal WHERE lost_at IS NOT NULL").fetchone()
+        return row and {"since": row[0], "cause": row[1], "waits_for_person": self.cal_tries >= CAL_TRIES}
+
+    def _calibrate_lost(self, job_id) -> None:
+        """In `IDLE`, before a card cycle: a lost calibration is made again there and then, as a part of the job. Returns with
+        it done; else raises `Stop`: `wall_uncalibrated` in `IDLE`, or what the state says."""
+        lost = self.calibration_lost()
+        if lost is None:
+            return
+        if not lost["waits_for_person"]:
+            self.cal_tries += 1
+            self._in_cycle, self.calibration_error = True, None
+            try:
+                self._calibrate_wall(None, job_id)
+            finally:
+                self._in_cycle = False
+            if self.state != "IDLE":
+                raise Stop(self._stopped_kind())
+            if self.calibration_lost() is None:
+                return
+        self._go("IDLE", "refused_calibration")
+        raise Stop("wall_uncalibrated")
 
     def _ready(self) -> None:
         """`HOME` first when the firmware is not homed (`toolhead.homed_axes`: it released the motors after 600 s
@@ -1215,8 +1300,8 @@ class Machine:
         """The calibration job on `pockets` (`calibration.Job`), homed, the wall counted. Writes the record (ICD-05
         3.11) and takes each touched empty floor into the floor table. Raises `calibration.CalibrationStopped` or the
         motion error as it came."""
-        rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent,
-                              on_pocket=self.checkpoint)
+        on_pocket = (lambda done, total: self.checkpoint(None, None)) if self._in_cycle else self.checkpoint
+        rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent, on_pocket=on_pocket)
         self._keep(rec, self._job_id)
 
     def _level_sent(self, level: int, dz: float) -> None:
@@ -1347,10 +1432,16 @@ class Machine:
             if self.state != "IDLE":
                 return None
         self._go("WALL", "calibrate")
+        self.must_home = self.must_home or pockets is None       # a stall since the last `HOME` would shift all it measures (T-0390)
         try:
             self._ready()
             self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
+            if pockets is None:
+                self._calibration_stands()
+                if not (self._in_cycle or self.own_job):         # a person had it made: the service has its tries again
+                    self.cal_tries = 0
         except Stop:                                             # cancelled (`checkpoint`): no pocket's offset was sent
+            self.cal_tries = CAL_TRIES                           # and the service does not begin another by itself
             self._go("IDLE", "calibration_cancelled")
             raise
         except calibration.CalibrationStopped as err:
@@ -1510,6 +1601,8 @@ class Machine:
                 pass
         out = wall.capacity(db, self.wall_travel, known)
         out["ask_which"] = wall.ask_which(db)               # from the catalog: survives a restart (T-0226)
+        if lost := self.calibration_lost(db):
+            out["calibration_lost"] = lost
         return out
 
     def tray_opened(self, pocket: int) -> None:
@@ -1815,6 +1908,7 @@ class Machine:
             self.count_wall(job_id)                              # that ended with a prompt, or a fault: count first
             if self.state != "IDLE":
                 raise Stop(self._stopped_kind(), src)
+        self._calibrate_lost(job_id)                             # before any touch: the cart may stand beside its pockets (T-0390)
         self._cover_touches()                                    # still owed: a prompt or a fault came between (T-0298)
         if self.state != "IDLE":
             raise Stop(self._stopped_kind(), src)
@@ -1838,7 +1932,11 @@ class Machine:
         def cycle(ctx):
             self._pick(ctx)
             return self._deliver(ctx)
-        resumed = self._or_recover(cycle, ctx)
+        try:
+            resumed = self._or_recover(cycle, ctx)
+        except CalibrationLost:                                  # nothing was touched: from the start, which calibrates first
+            return self._one_cycle(kind, src, dst, card_id=card_id, reason=reason, origin=origin, choose_dst=choose_dst,
+                                   job_id=job_id, force=force, snap=snap)
         if resumed is None:
             raise Stop(self._stopped_kind(), src)
         return resumed
@@ -1862,6 +1960,9 @@ class Machine:
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
         self._go("TO_SRC", "start")
         self._ready()                                             # a job after an idle park starts with HOME
+        if self.calibration_lost():                               # which found a stall nobody had asked about (T-0390)
+            self._go("IDLE", "calibration_lost")
+            raise CalibrationLost()
         self._to_pocket(src)                                      # counts first after a silent restart (T-0242)
         for attempt in range(PICK_ATTEMPTS):
             known, slack = self.expected(src), SEAT_MM if self._new_seat(src) else MISMATCH_MM
@@ -2002,6 +2103,8 @@ class Machine:
         """In TO_DST, from the travel to the destination on. Also where a card held over an open tray goes on (`_tray_resume`)."""
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
         blocked = 0
+        if self.calibration_lost():
+            self._set_down_for_calibration(ctx)
         while True:
             dst = ctx["dst"]
             try:
@@ -2159,8 +2262,24 @@ class Machine:
         if self._jobs and self.touched is None:                  # nobody told the service: this is how it learns that the
             self._owe_touches()                                  # loop opened, so the touches are owed all the same (T-0298)
 
+    def _set_down_for_calibration(self, ctx: dict) -> None:
+        """Recovery's `HOME` found that the track motor had stalled, with a card on the cup (T-0390). `CAL_TOUCH` refuses a held
+        card, so it is set down first, in a scratch pocket: they are in the rear row, where a turned bridge shifts the cup by a
+        sixth of what it does in front. `_carry_on` then moves it to where it was going, and that cycle calibrates first. A
+        card on its way to scratch goes there; so does a calibration card, which has no catalog row, to its tray. With no
+        scratch pocket free of doubt the card goes to its destination as it is: there is no better place."""
+        if ctx["dst"] in self.scratch or "then" in ctx or self._uncatalogued(ctx):
+            return
+        doubt = self.suspect | self.unusable | {ctx["src"]}
+        park = next((p for p in self.scratch if p not in doubt), None)
+        if park is None:
+            return
+        ctx["then"], ctx["dst"] = ctx["dst"], park
+        self._journal(dst=park)
+        self._go("TO_DST", "calibration_lost_held")
+
     def _carry_on(self, ctx: dict, placed: dict) -> dict:
-        """The second half of `_set_down_for_count`: the card lies on top of the scratch pocket and is catalogued there.
+        """The second half of `_set_down_for_count` and `_set_down_for_calibration`: the card lies on top of the scratch pocket and is catalogued there.
         A transfer from there to where it was going, which counts first as every cycle does after the firmware lost its
         count. Returns that move, with the identification the first half made."""
         trusted = ctx.get("force") or ctx["kind"] in ("reverify", "resolve")

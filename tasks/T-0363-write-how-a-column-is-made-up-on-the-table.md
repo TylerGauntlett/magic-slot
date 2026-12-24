@@ -56,3 +56,10 @@ table with all three numberings in `lanes/docs/findings/T-0378.md`. The assembly
 T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
 are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. The assembly guide's chapters 2, 10, 11 and 12 named here are 3, 18, 19 and 20; the making of the
 sensor wires and contacts of a base is chapter 1, and the plug at the post's foot is joined in step 20.11.
+
+## Amendment (R-20261224-1112-reviewer, 2026-12-24)
+
+From T-0390 (merged, #515; `lanes/app/findings/T-0390.md`):
+
+- [ ] `USER_MANUAL.md` says what happens after the cart got stuck: the machine measures its pockets again by itself, up to 20 minutes `[derived from assumed]`, and the cards stay where they are.
+      When it asks instead: look along the track for what stopped it, square the bridge as the assembly guide's note on a jam says, then "Calibrate the wall". The words are ICD-04 2a's (`calibration_lost`).

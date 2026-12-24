@@ -281,6 +281,14 @@ def columns_from_travel(travel_mm: float | None) -> int:
         raise ValueError(f"travel {travel_mm:.2f} mm reads as {n} columns; a wall has {COLUMNS_MIN} to {COLUMNS_MAX}")
     return n
 
+# A stalled track motor (T-0369, T-0390; ICD-03 section 4)
+TRACK_POLE_PAIR_MM = 1.25      # [derived] 4 full steps = 64 microsteps: a stalled motor loses whole pole pairs
+TRACK_SLIP_MM = 0.625          # [derived] machine.cfg `_TRACK.slip_steps`, 32 microsteps: HOME counts a stall from here on
+BRIDGE_TURN_MM = 0.8           # [derived from assumed: finding T-0336] how far a jam may shift the cup sideways at the front row
+BRIDGE_LEVER_REAR_MM = 19.5    # [derived] section_check.py `cup_lever`: 116.5 mm from the track to the cup at the front row, less the
+                               # pitch: at the rear row the same turn shifts the cup by a sixth of that
+
+
 @dataclass
 class FaultRates:
     """Probability of each fault per opportunity. All [assumed] until B-002 measures them."""

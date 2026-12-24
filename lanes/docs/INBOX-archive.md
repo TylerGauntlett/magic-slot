@@ -109,3 +109,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0252: `release/guide/ASSEMBLY.md` line 47 and step at line 279 describe the top cap segment "with a socket at the back of its top edge": there is none. → see `lanes/cad/findings/T-0252.md`
 - from T-0261: the user manual's Retrieve page has to say that a pasted decklist brings any printing. → see `lanes/app/findings/T-0261.md`
 - from T-0262: a guide link that leads nowhere now fails `guide-pages` on the pull request, as does a step reference to a step that is not there, raw HTML, or a picture field naming a file that is not rendered without the marker. → see `lanes/demo/findings/T-0262.md`
+- from T-0266: the 0.15 mm feeler is on the order page's bench list only. → see `lanes/bom/findings/T-0266.md`
+- from T-0253: the assembly guide's step that sets the switch then the tab (ADR-0016 Amendment 4 D4) can name the part now: `bin_tower_stop`, two M3 × 8, loosen, lower onto the 1.0 mm feeler until the switch trips, tighten. → see `lanes/cad/findings/T-0253.md`
+- from T-0192: T-0172 can start. → see `lanes/cad/findings/T-0192.md`

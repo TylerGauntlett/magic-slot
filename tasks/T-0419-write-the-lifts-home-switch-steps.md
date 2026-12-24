@@ -1,0 +1,37 @@
+---
+id: T-0419
+title: Write the steps that fit and set the lift's home switch
+lane: docs
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0418]
+needs: none
+outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0419.md]
+claimed_by:
+---
+
+## Goal
+
+A builder fits the lift's home switch and sets it before the lift stop is set to it. Chapter 21 of the assembly guide has the stop's steps and an `OPEN` where the switch's belong.
+
+## Context
+
+- `lanes/cad/findings/T-0418.md` (which tool, from where, against which face); ADR-0016 Amendment 4 D4
+- `release/guide/ASSEMBLY.md` chapter 21, the chapter that builds the root block, and the tool table's row on feeler gauges
+- The switch used here is the one of the four whose lever trips highest (finding T-0228)
+
+## Acceptance criteria
+
+- [ ] The switch is fitted where the root block is built and set before step 21.1, each step with its Check and If not; chapter 21's `OPEN` on it goes.
+- [ ] The guide says which of the four switches to use and how to find it.
+- [ ] The tool table's feeler row names the steps; no step sends the reader ahead to a chapter not yet built.
+- [ ] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- The tray switches' setting (chapter 17). Any change to a part.
+
+Created by R-20261224-1112-reviewer (2026-12-24) from review of T-0301 (#517).

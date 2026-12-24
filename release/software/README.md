@@ -14,7 +14,7 @@ command.
 
 | What | Where | From |
 | --- | --- | --- |
-| The libraries it uses | the system's own | Debian's packages, by `apt`; nothing by `pip` |
+| The libraries it uses | the system's own | Debian's packages, and Raspberry Pi's own for the camera (`python3-picamera2`), by `apt`; nothing by `pip` |
 | The program | `~/card-catalog-service/` | this repository: a copy, so updating or deleting the repository's folder does not touch a running service |
 | The service `card-catalog` | `/etc/systemd/system/card-catalog.service` | `card-catalog.service` here, with the user's name filled in |
 

@@ -1,11 +1,12 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, 2026-12-24). Chapters 1, 2, 14, 15 and 18 to 20 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 13 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. On 2026-12-24 the chapters were numbered anew three times; the last time chapter 1 came in, and what was 1 to 20 is now 2 to 21. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, 2026-12-24). Chapters 1, 2, 14, 15 and 18 to 21 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 13 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. On 2026-12-24 the chapters were numbered anew three times; the last time chapter 1 came in, and what was 1 to 20 is now 2 to 21. Since then chapter 21 (the lift's stop) came in, and the last check is chapter 22. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
 
-This guide takes you from a pile of printed and bought parts to a closed machine that has never been switched on.
+This guide takes you from a pile of printed and bought parts to a closed machine. Its control board gets
+power twice on the way, for a minute each time, to check the wiring (steps 5.9 and 8.7); no motor turns before the setup guide.
 
 **Directions.** *Front* is the side the trays slide out of. *Left* is the lift tower's end. *Top* is the lid. You
 stand at the front.
@@ -49,7 +50,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Lift tower segment | `bin_tower` | 1 | 14 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 14 | Three walls in a U, no floor |
 | Top lift tower segment | `bin_tower_top` | 1 | 15 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
-| Lift stop | `bin_tower_stop` | 1 | 13 | A thin plate, about 50 by 34 mm, with a short leg; screwed into the top lift tower segment, where it stops the lift |
+| Lift stop (P-032) | `bin_tower_stop` | 1 | 15, 21 | A thin plate, about 50 by 34 mm, with a short leg that has two upright slots; screwed into the top lift tower segment, where it stops the lift |
 | Top end cap segment | `bin_cap_top` | 1 | 15 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
 | Assembly prop (P-011) | `bin_prop` | 1 | 15 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
 | Clip | `bin_clip` | 9 | 15 | A tiny tapered bow-tie the size of a fingertip |
@@ -86,7 +87,26 @@ nut pocket in the stem `[derived from CAD: PRINT_NOTE in cad/parts/cart_bridge.p
 on its cap side, the flat face opposite the arm, with a brim. It needs supports at three places: under both columns and
 under the thin ear beside them. Its arm and its grooves need none `[derived from CAD: PRINT_NOTE in cad/parts/beam_root.py]`.
 
-> OPEN: which printed pieces need supports, and with what settings each is printed: the pieces that need supports, and where, are in `lanes/qa/supports.md`; the settings are not written here yet → T-0301
+**Print every piece the way its file opens**, with the slicer's stock 0.20 mm profile and no brim but the beam root block's. Most pieces
+need no supports. These seven do, at the places named and nowhere else
+`[derived: lanes/qa/supports.md, a scan of the drawn pieces; nothing has been printed]`:
+
+| Piece | Support this |
+| --- | --- |
+| `beam_root` | Under both columns and under the thin ear beside them |
+| `bin_shell_io` | The top edge of each of the three tray openings, just inside the front |
+| `bin_tower_top` | The inner corner of the socket at the back, on its underside |
+| `cart_bridge` | Under the shelf, the stem and the stem's root; not in the nut pocket |
+| `mast_cap` | The inner face of the rear prong, at the end where the prong hangs free of the plate |
+| `pick_head` | The thin flange between the walls, 9 mm up |
+| `pick_head_plunger` | The undersides of the two legs, and two edges under the middle |
+
+In Bambu Studio tick **Enable support**, set **Type** to **tree(manual)**, and paint only these faces as **enforcer**: supports then
+grow only there `[verified: https://wiki.bambulab.com/en/software/bambu-studio/support, 2026-12-22]`. Slice, and look at the
+preview before you print. Never support the thin springy leaf at a base's right-hand end: a support would weld it to the
+piece. The board tray is printed in PETG.
+
+> OPEN: the filament for each other piece, and how many hours and grams the set takes → `cad` (the print plan, order point line OP-9)
 
 ### Tools you must own
 <!-- source: release/guide/STYLE.md "Who we write for"; ADR-0019 section 6 and decision 8; ADR-0016 Amendment 3 (finding T-0164) and Amendment 4 (D3, D4); findings T-0147, T-0187 (the 2 mm release), T-0205 (hand cuts, the M5 tap), T-0228 (the 0.15 mm feeler) -->
@@ -102,12 +122,12 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 9) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 13) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 12) | ADR-0019; finding T-0168 |
-| A Torx screwdriver that fits the M3 × 8 thread-forming screws (F-006) | The beam on the root block (chapter 12) | `release/bom/bom.csv`, F-006 |
+| Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 50 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, the decks (chapter 4), the beam on the root block (chapter 12), the lift stop (chapters 15 and 21; in chapter 21 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0399 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 18). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
-| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire (chapter 5); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2) | ADR-0019 decision 8; finding T-0060 |
-| Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
+| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire (chapter 5); the first power at the board (chapter 8); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2) | ADR-0019 decision 8; finding T-0060 |
+| Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 17, not written yet). 1.0 mm: the lift stop (chapter 21). 1.0 and 0.9 mm together: the lift's home switch (chapter 21, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
 | A wire stripper | The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5 and 6); the cover sensors' 28 and 30 AWG wire (chapters 1 and 18) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | The wires (chapters 0, 5 and 6); cutting the reach belt (chapter 12); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 18); the tape and the two strips for the home switch (chapters 2 and 14) | ADR-0019 section 4 |
+| Scissors | The wires (chapters 0, 5 and 6); the cable ties (chapters 4 and 6); cutting the reach belt (chapter 12); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 18); the tape and the two strips for the home switch (chapters 2 and 14) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 9) | ADR-0016 Amendment 3 C7 item 8 |
 | An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 3.4 mm | The fourteen holes in the steel beam, ten of them tapped (chapter 10) | ADR-0016 Amendment 3, findings T-0164, T-0168 |
 | A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 13) | ADR-0016 Amendment 3 C8 (T-0374) |
@@ -193,7 +213,7 @@ Cut the wires to these lengths, two of each for one switch. All of it is black: 
 The wire comes as seven pieces of 3 m. Cut them so, and each leaves at least 100 mm over: two pieces give 1800 + 600 mm each,
 two give 1600 + 600 + 600 mm each, two give 1550 + 1250 mm each, and one gives 1450 + 1450 mm `[derived: the table above]`.
 
-The lengths and distances in this table and in steps 0.2, 1.1, 1.2, 1.4, 1.7, 1.10, 5.1, 5.2, 6.2, 6.12, 18.4, 18.5, 18.6, 18.9, 18.10 and 18.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
+The lengths and distances in this table and in steps 0.2, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 18.4, 18.5, 18.6, 18.9, 18.10 and 18.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD]`.
 
 > OPEN: whether the bare lugs get a sleeve or tape, and whether the switches' places have room for it. Two lugs that touch metal together look like a switch that is never pressed → `elec` (proposed in finding T-0378)
@@ -552,7 +572,7 @@ The switch goes on with its two wires already on it, from chapter 0. From the li
 
 > OPEN: how the sensor wires lie in the bases, and where their spare length goes: from the contacts along the floor and up the back wall to the plugs, and up the front corners of the two end bases. No groove is drawn for them yet; the cart runs through the bases later and must not meet them → T-0309
 
-> OPEN: the wires W15 left and W15 right stay free in the board base until they are joined to the control board's lead; the base has no way for them to it yet → T-0309
+> OPEN: the wires W15 left and W15 right stay free until they are joined to the control board's lead; from step 4.3 on they hang over the board base's front wall. The base has no way for them to it yet → T-0309
 
 **Chapter check.** Push the left end of the row along the table: all five pieces move as one. At each of the four
 joints the front is one straight line with no gap, and a small round hole shows halfway up the front of the right-hand
@@ -710,9 +730,154 @@ switch clicks when you press its lever. The cart: four free wheels, and the brid
 pads against the plate's edge as in step 3.11, tighten it and calibrate the machine again.
 
 ## 4. Inside the base: control board, Pi, pump and valve
-<!-- source: lanes/mech/base_layout.py (T-0089); ICD-02 sections 7 and 8; ADR-0019 -->
+<!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399; cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, SENSOR_C, REG_BODY, TRAY_SCREWS, PUMP_FEET, STRAPS; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
 
-> OPEN: where everything sits is decided (T-0089, T-0159) and drawn in the bases: the Pi's posts, the board tray on the board base's collars, the plug and cord holes (T-0183); the steps are not written → `docs` (proposed in finding T-0257)
+Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum sensor
+with its cable, 1 regulator, 1 USB cable, 10 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 6 cable ties.
+Tools: two Torx screwdrivers, scissors.
+
+Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
+tee; the **Pi base** the Pi, the vacuum sensor and the lights' regulator. A **deck** is a thin plate that lies on the low wall
+across the base. Under it, between that wall and the back, the cable chain of the cart will run. **Nothing may lie on the floor under a deck.**
+
+The deck screws sit deep in the base, 47 mm below its rim `[derived from CAD: DECK_TOP and BASE_H in cad/parts/bin_shell.py]`. You need a
+screwdriver with a bare shaft of at least 50 mm. So the decks go in first, while nothing tall stands in front of their screws.
+
+Touch something metal that is earthed, such as a radiator, before you pick up a bare circuit board, and hold the board by its edges.
+Nothing is plugged into the wall in this chapter.
+
+> OPEN: the cable chain belongs on the floor under both decks, and no step lays it yet. When its steps exist, they come before steps 4.3 and 4.8. As drawn, the space under the decks is open toward the back and 1 mm higher than the chain, so it may also slide in from behind later; nobody has tried → `cad`, `docs` (proposed in finding T-0378)
+
+### Step 4.1 · Screw the control board to its tray
+
+- **Parts:** 1 × control board (S-017), 1 × board tray (`bin_board_tray`, P- not allocated), 4 × thread-forming screw M3 × 8 (F-006)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (the tray's four posts under the board's four outer holes; the middle hole empty) — `img/A-4.1.png`, not rendered yet
+- **Way round:** On the bench. The tray's posts point up, the board's parts too. The tray has only four posts, and they meet the board's four outer holes in one way only. The board's fifth hole, near its middle, stays empty.
+- **Do:** Through the board's four outer holes, drive one screw each into the tray's posts.
+- **Check:** The board does not move on the tray, and no screw head touches a part or a solder joint beside its hole.
+- **If not:** If the holes do not meet the posts, turn the board round flat on the tray. If a screw will not pass through the board, do not force or drill it: `OPEN`: the size of the board's holes is read off a drawing, about 3 mm → `elec` (B-002 stage 1 looks at the board)
+
+### Step 4.2 · Tie the valve and the tee to the board deck
+
+- **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-007), 1 × push-in tee (S-014), 5 × cable tie (S-076)
+- **Tools:** scissors
+- **Picture:** required (the deck from above: three small cells at the left, the valve in the middle, the tee at the right, each tie through two slots) — `img/A-4.2.png`, not rendered yet
+- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The valve goes between the left pair of slots, the tee between the right pair. One tie is too short: hook three end to end for the valve, two for the tee.
+- **Do:** Through each pair of slots, pass its chain of ties under the deck, close it over the part and pull tight.
+- **Check:** Valve and tee do not slide. Under the deck lies only flat strap, at the rear end of the slots, and no tie's head. All openings for tubes are free.
+- **If not:** If a head is underneath, pull the strap on through the slot until the head is above. If the chain is too short, hook in one more tie. `OPEN`: what to do if your valve does not fit between the slots, whose places are drawn for a guessed size → `cad` (B-002 measures the valve)
+
+### Step 4.3 · Screw the board deck into the board base
+
+- **Parts:** 3 × thread-forming screw M3 × 8 (F-006)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (the deck on the low wall, its three screws in front of the wall) — `img/A-4.3.png`, not rendered yet
+- **Way round:** First hang the free ends of the wires W15 left and W15 right out over the front wall and tape them there: they stay outside until they are joined. The deck goes in as in step 4.2, its screw holes toward the front, over the three posts in front of the low wall.
+- **Do:** In the board base, drive the three screws down through the deck into the posts.
+- **Check:** The deck lies flat on the low wall and does not rock. From behind you see an empty space under its whole length.
+- **If not:** If it rocks, look for a wire or a string of plastic on the wall and the posts. A screw that turns without getting tight has stripped its post: stop there and leave it out. `OPEN`: the repair of a stripped post → `cad`
+
+### Step 4.4 · Set the board tray into the board base
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (from above: the tray at the right, its two empty screw holes toward the back, a finger's width free to the front wall) — `img/A-4.4.png`, not rendered yet
+- **Way round:** The edge with the screw terminals and the row of sockets faces front, the power terminal is at the left. The tray's two empty holes are toward the back.
+- **Warning:** Do not put M3 × 8 screws into those two holes. They are 8 mm long, the tray and the floor together only 5 mm: the tips would come out under the machine.
+- **Do:** At the right-hand end of the board base, lower the tray flat onto the floor in front of the low wall.
+- **Check:** The two holes stand over the two small holes in the floor. A narrow lane stays free along the front wall, for the 24 V wires.
+- **If not:** If it does not go down, something lies under it, or it touches the deck's post at its right: move it a little to the left. `OPEN`: what holds the tray down; the two screws it is drawn with are too long as well → `cad` (proposed in finding T-0399)
+
+### Step 4.5 · Press the pump onto its four feet
+
+- **Parts:** 1 × pump (S-007), 4 × rubber foot (S-072)
+- **Tools:** none
+- **Picture:** required (the four feet in their collars, sticky side up; the pump over them) — `img/A-4.5.png`, not rendered yet
+- **Way round:** The four round collars are on the floor, to the left of the tray. First stand one foot in the middle of each, its sticky side up. The pump's long side runs from front to back, its openings for tubes up.
+- **Do:** From above, press the pump down onto the four sticky feet.
+- **Check:** The pump stands on all four feet, touches neither the board nor a wall, and comes up with its feet when you lift it a little.
+- **If not:** `OPEN`: what to do if your pump has no flat underside for the feet. Its maker hangs it in rubber bands, and gives no size; the collars are drawn for a guessed one → `cad` (B-002 measures the pump; proposed in finding T-0399)
+
+### Step 4.6 · Cut the threads for the Pi in the Pi deck
+
+- **Parts:** 1 × Pi deck (`bin_deck_pi`, P- not allocated), 4 × thread-cutting screw M2.5 × 6 (F-012)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (the Pi deck from above: the four small bosses at the left, two more at the right) — `img/A-4.6.png`, not rendered yet
+- **Way round:** On the bench, ribs up, the screw holes toward you. The Pi's four bosses are at the left. The screw tips come out underneath: hold the deck so that the boss you work on is just past the table's edge.
+- **Do:** Into each of the Pi's four bosses, drive a screw all the way in and take it out again.
+- **Check:** By hand you feel the thread: each screw goes in again with little force. Keep the four for step 4.10.
+- **If not:** If a boss splits, print the deck again. Do not leave this step out: once the deck is in the base, its rear edge hangs free and bends if you push hard on a screw.
+
+### Step 4.7 · Screw the vacuum sensor to the Pi deck
+
+- **Parts:** 1 × vacuum sensor (S-049), 2 × thread-cutting screw M2.5 × 6 (F-012)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (the sensor on its two bosses, one socket to the left, the tube's port up) — `img/A-4.7.png`, not rendered yet
+- **Way round:** The two bosses at the right of the deck stand corner to corner. The sensor's port points up, and one of its two white sockets faces left, toward the Pi's place. The two other holes of the sensor stay empty.
+- **Do:** Over the edge of the bench, drive the two screws through the sensor's corners into the two bosses.
+- **Check:** The sensor sits level on both bosses and does not turn.
+- **If not:** If only one hole meets a boss, turn the sensor by a quarter turn or a half turn. If no way fits, stop there: `OPEN`: the places of the sensor's holes are guessed → `elec` (B-002 stage 1 looks at the sensor)
+
+### Step 4.8 · Screw the Pi deck into the Pi base
+
+- **Parts:** 3 × thread-forming screw M3 × 8 (F-006)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (the deck without the Pi, the left screw in front of the Pi's place) — `img/A-4.8.png`, not rendered yet
+- **Way round:** The Pi's bosses at the left, the screw holes toward the front. The Pi stays off for now. The left screw sits close in front of the Pi's corner, and nobody knows yet whether a screwdriver gets to it past the Pi.
+- **Do:** In the Pi base, drive the three screws down through the deck into the posts in front of the low wall.
+- **Check:** As in step 4.3: flat, no rocking, and an empty space under its whole length.
+- **If not:** As in step 4.3.
+
+### Step 4.9 · Lay the regulator between its four corners
+
+- **Parts:** 1 × regulator from 24 V to 5 V (S-057)
+- **Tools:** none
+- **Picture:** required (the regulator on its side, the end with the input terminals at the left, the groove for the rail toward the back) — `img/A-4.9.png`, not rendered yet
+- **Way round:** Flat on one of its two large sides, its long edge along the front wall. The end with the input terminals is at the left, the output end at the right: read the print beside the terminals. The groove for a metal rail faces back.
+- **Do:** In front of the Pi deck, lay the regulator down on the two low rails, between the four printed corners.
+- **Check:** It does not slide left, right or back, and air can pass under it. The lane along the front wall is free.
+- **If not:** If it does not go down, look for strings of plastic at the corners. Nothing holds it at the front or from above. That is meant: it comes out again when its wires are screwed on.
+
+### Step 4.10 · Screw the Pi to its deck
+
+- **Parts:** 1 × Raspberry Pi 4 (S-001)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (from above: the USB sockets at the right, the double row of pins at the back) — `img/A-4.10.png`, not rendered yet
+- **Way round:** The USB sockets point right, toward the board base. The double row of pins is at the back, the small power socket at the front. The four screws are those of step 4.6.
+- **Warning:** Do not lean on the two rear screws: the deck's rear edge hangs free.
+- **Do:** Through the Pi's four corner holes, turn the four screws into the threads you cut, until the heads touch.
+- **Check:** The Pi sits level on all four bosses. The deck's rear edge still stands straight.
+- **If not:** If a screw goes in hard, it has missed its thread: turn it backward until it clicks, and turn it in again.
+
+### Step 4.11 · Plug the sensor's four wires onto the Pi
+
+- **Parts:** 1 × sensor cable with one white plug and four single sockets (S-050)
+- **Tools:** none
+- **Picture:** required (the Pi's left end from above: red, blue and yellow side by side in the front row, three pins free behind them, black further right in the back row) — `img/A-4.11.png`, not rendered yet
+- **Way round:** First push the white plug into the sensor's left socket. Count the Pi's pins from the left end. Front row: red on the 1st, blue on the 2nd, yellow on the 3rd. Back row: black on the 7th. The first three of the back row stay free: the screen's plug goes there.
+- **Warning:** Three pins at the left end of the back row are 5 V and ground. Red, blue or yellow on one of them can destroy the sensor or the Pi.
+- **Do:** Onto the Pi's double row of pins, push the four single sockets, each on the pin of its colour.
+- **Check:** Say it aloud: front row red, blue, yellow; back row, seventh pin, black. The cable runs over the deck's rib, not under it.
+- **If not:** If your cable has other colours, stop there: look at the names printed beside the sensor's socket. 3.3V is red's place, SDA blue's, SCL yellow's, GND black's.
+
+### Step 4.12 · Connect the Pi to the control board with the USB cable
+
+- **Parts:** 1 × USB cable of 0.8 m (S-059), 1 × cable tie (S-076)
+- **Tools:** scissors
+- **Picture:** required (the cable from the Pi's USB sockets through the window between the two bases, over the deck, to the board; the coil in the Pi base) — `img/A-4.12.png`, not rendered yet
+- **Way round:** Look on the board for two pins named `USB_PWR`: no small black cap may sit across both. If one does, pull it off. The big plug goes into any USB socket of the Pi, the small one through the window high in the walls between the two bases. Coil and tie the spare length in the front right corner of the Pi base, above the three small cells.
+- **Do:** Through the window between the bases, connect a USB socket of the Pi to the small USB socket of the board.
+- **Check:** Both plugs sit and do not fall out when you move the cable. No cable hangs behind a deck or lies in the lane along the front walls.
+- **If not:** If the small plug does not go in, turn it over: it fits one way only. Do not force it. If you cannot find `USB_PWR`, look at the drawing that came with your board.
+
+> OPEN: the tubes from the pump to the valve, the tee and the sensor. The sizes of the pump's and the valve's openings are not known, so which tube fits which, and what joins them, is not decided → `mech`, `docs` (B-002 step 1 measures them; proposed in finding T-0399)
+
+> OPEN: the Pi's power cord comes in beside the 24 V jack, and the slot drawn for it looks smaller than the cord's plug → `cad` (proposed in finding T-0399)
+
+**Chapter check.** Look into the two bases from above. Pi base: the regulator in front, the Pi behind it at the left, the sensor at
+the right. Board base: the pump at the left, the board at the right, valve and tee behind them. A lane along both front walls is
+empty, and so is the floor under both decks. Behind the decks nothing hangs down. Two wires hang out over the board base's front wall: W15 left and W15 right.
 
 ## 5. Power: jack, fuse and the 24 V wires
 <!-- source: ADR-0019 decisions 1, 2, 3 and 8; ICD-02 sections 7 (jack, fuse holder, wire notches, floor wire lane) and 8 (W01); findings T-0183, T-0243, T-0378; cad/parts/bin_shell.py JACK, JACK_BODY, FUSE, WIRE_NOTCH -->
@@ -813,7 +978,7 @@ can see how far the wire goes. It takes 11 mm of bare wire
 - **Parts:** 1 × 24 V adapter (S-018), 1 × mains cord (S-032)
 - **Tools:** none
 - **Picture:** required (the two free ends taped apart on the board base's front wall) — `img/A-5.9.png`, not rendered yet
-- **Way round:** First tape the red and the black wire to the board base's front wall, 50 mm apart, the bare ends in the air. Put the plug into the jack, and the mains cord into the wall last.
+- **Way round:** First tape the red and the black wire to the board base's front wall, 50 mm apart, the bare ends in the air and away from the two W15 wires that hang there. Put the plug into the jack, and the mains cord into the wall last.
 - **Warning:** The bare ends are live after this step. 24 V is too low to give you a shock, but if the ends touch each other they spark and can blow the fuse. Keep them off the board.
 - **Do:** With the two free ends taped well apart, plug the adapter into the jack and into the wall.
 - **Check:** The light on the adapter is on and stays on.
@@ -834,7 +999,7 @@ can see how far the wire goes. It takes 11 mm of bare wire
 - **Parts:** none
 - **Tools:** multimeter
 - **Picture:** none needed
-- **Warning:** Do not go on with the adapter plugged in. Take it off the table: it stays out until the setup guide asks for it.
+- **Warning:** Do not go on with the adapter plugged in. Take it off the table: it stays out until step 8.7.
 - **Do:** Pull the mains cord out of the wall, and the plug out of the jack.
 - **Check:** The meter on the two free ends reads 0.
 - **If not:** If it still shows some volts, look whether the plug is really out.
@@ -850,7 +1015,7 @@ can see how far the wire goes. It takes 11 mm of bare wire
 - **Check:** Say it aloud: red at plus, black at minus. Neither wire comes out when you pull, and no strand stands out.
 - **If not:** `OPEN`: how the two power terminals are marked on the board you have, and what to do if you cannot read them → `elec` (proposed in finding T-0378)
 
-**Chapter check.** The adapter lies unplugged, away from the machine. Follow the red wire with a finger: jack's +, fuse,
+**Chapter check.** The adapter lies unplugged, away from the machine. Its next use is step 8.7. Follow the red wire with a finger: jack's +, fuse,
 lever connector, both notches, board's +. Follow the black one: jack's −, both notches, board's −.
 
 ## 6. Lever joins: the short leads at the board and the Pi
@@ -885,7 +1050,7 @@ either side: a switch has no plus and minus.
 
 **A lever connector sits only where its wires are held on both sides and do not bend.** None goes into a cable chain.
 
-> OPEN: the valve, the pump and the regulator are not mounted by any step yet, so `W06` to `W08` cannot be joined; and which wire of the FAN0 and FAN1 leads is plus is not known, which the regulator needs → chapter 4's steps, `docs`; `elec` (both proposed in finding T-0378)
+> OPEN: the valve, the pump and the regulator are in place since chapter 4, but three things are missing before `W06` to `W08` can be joined. `W06`, the pump: the plug at the end of its wires and their length, and so what is cut off before they go into the board's terminal `E0`; the pump's maker says its two wires may go either way round. `W07`, the valve: the same, and whether it has a plus. `W08`, the regulator: which wire of the FAN1 lead is plus. The regulator is lifted out of its corners for its wires → B-002 step 1 (`W06`, `W07`); T-0400 (the fan leads' plus)
 
 > OPEN: no step lays the cable chains, and the wires `W11` to `W14`, the three motor cables and the air tube reach the board through them. Join those four as in steps 6.10 to 6.12 when the chains are in, before the bins go on → `cad`, `docs` (proposed in finding T-0378)
 
@@ -1125,11 +1290,11 @@ The figures of steps 7.4 to 7.6 are design values that nobody has tried yet
 **Chapter check.** Hold the cart by the bridge and turn the coupler by hand: it turns without touching anything. Nothing on
 the cart moves when you shake it lightly.
 
-## 8. Cart: onto its rail and into the bases
-<!-- source: ADR-0016 Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0187 -->
+## 8. Cart: onto its rail and into the bases; first power
+<!-- source: ADR-0016 Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0187; the first power: ICD-02 sections 1 and 8 (W01, W07, W08, W16), ADR-0019 decision 8, finding T-0301 -->
 
-Parts for this chapter: the cart from chapter 7, 3 track rail pieces (543 and 216 mm of S-023). Tools: hex key 3 mm, spanners
-8 and 10 mm.
+Parts for this chapter: the cart from chapter 7, 2 track rail pieces (543 and 216 mm of S-023), the 24 V adapter with
+its mains cord from chapter 5. Tools: hex key 3 mm, spanners 8 and 10 mm, multimeter.
 
 ### Step 8.1 · Slide the cart onto the long track rail piece
 
@@ -1181,11 +1346,57 @@ Parts for this chapter: the cart from chapter 7, 3 track rail pieces (543 and 21
 - **Check:** The two rails' ends touch. A fingernail drawn along the top, across the joint, does not catch.
 - **If not:** If a gap shows, push the short piece left. If your nail catches, look for a burr on either cut end and file it off.
 
+**Now the control board gets its first power,** in steps 8.6 to 8.9, before anything stands over the bases and before the pump, the
+valve or a motor is connected. Later a bin stands over the board and the meter does not reach it. If something is wrong, only the board, the
+fuse and two wires can be the cause. The Pi stays without its own supply.
+
+### Step 8.6 · Measure that plus and minus do not touch at the board
+
+- **Parts:** none
+- **Tools:** multimeter
+- **Picture:** required (the two tips on the two screws of the `POWER IN` terminal) — `img/A-8.6.png`, not rendered yet
+- **Way round:** Meter on the setting that beeps. First look: the pump, the valve, the regulator and all three motors are not connected, and the levers of every empty hole are down.
+- **Do:** With the adapter unplugged, hold the meter's two tips on the two screws of the board's `POWER IN` terminal.
+- **Check:** The meter does not beep. One short beep that stops by itself is fine: the board fills up like a small battery.
+- **If not:** If it beeps on and on, plus and minus touch: do not plug the adapter in. Take the red wire out of the terminal and measure again. If the terminal still beeps, the fault is on the board. If not, look for a strand between the wires, back to the jack.
+
+### Step 8.7 · Plug the adapter into the jack for the board's first power
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the board seen from above, its red power light lit) — `img/A-8.7.png`, not rendered yet
+- **Way round:** The adapter and mains cord are those of step 5.9. The plug goes into the jack first, the mains cord into the wall last, with one hand ready to pull it out.
+- **Warning:** Keep metal and fingers off the board and out of the open lever connectors `W07` and `W08`: 24 V can stand on them. Never plug a motor in or out while the board has power: it can destroy the board.
+- **Do:** Plug the adapter into the jack and into the wall, and watch the board.
+- **Check:** A small red light on the board comes on and stays on `[verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-24, "Power LED = Red. Solid on = Normal power supply"]`. A second red light may blink. Nothing moves, smells hot or gets loud. No light is on at the Pi: the USB cable carries data only `[derived: ICD-02 section 8, W16]`.
+- **If not:** Smoke, a smell or heat: pull the mains cord at once, and do not plug it in again. No light: do step 8.8, which tells a missing 24 V from a dead board. If the Pi lights up, pull the cord and look for the cap on `USB_PWR` (step 4.12).
+
+### Step 8.8 · Measure 24 V at the board's power input
+
+- **Parts:** none
+- **Tools:** multimeter
+- **Picture:** required (red tip on the screw of the red wire, black tip on the screw of the black wire) — `img/A-8.8.png`, not rendered yet
+- **Way round:** Meter on DC volts, on a range above 24. The black lead goes in the socket marked COM.
+- **Warning:** Touch only the two screws. A tip that slips across both blows the fuse.
+- **Do:** On the board's `POWER IN` terminal, touch the red tip to the red wire's screw and the black tip to the black wire's.
+- **Check:** It reads between 23 and 25, with no minus sign `[derived: ICD-02 section 1, 24 V; the adapter's ± 3 % as in step 5.10]`.
+- **If not:** With a minus sign, pull the mains cord out at once and do steps 5.10 to 5.12 again. If it reads 0, pull the cord and look at the fuse: a blown one is broken inside. Find the short of step 8.6 before you put in a new one of 4 A `[derived: ICD-02 section 8, W01]`. If it reads 24 and no light is on, the board is dead: exchange it.
+
+### Step 8.9 · Unplug the adapter again
+
+- **Parts:** none
+- **Tools:** multimeter
+- **Picture:** none needed
+- **Warning:** Everything that follows is built with the power off. The adapter stays off the table until the setup guide asks for it.
+- **Do:** Pull the mains cord out of the wall, and the plug out of the jack.
+- **Check:** The red light goes out, and the meter on the two screws falls to 0 within a few moments.
+- **If not:** If some volts stay, the plug is still in the jack.
+
 **Chapter check.** With one hand low on the mast, roll the cart slowly from the lift tower to the last bin base and back.
 It crosses both rail pieces without a bump, the pinion turns all the way, and nothing touches. Stop before the end cap.
 Leave the cart in the lift tower base: from here on the bins go in beside it. Roll it in gently, and never push it hard to the
 left: the home switch's thin legs stand there behind the rail, and in front of the rail the **stop post**, a thick block. The post
-is there to catch the cart if the switch fails. It is not a place to push the cart against.
+is there to catch the cart if the switch fails. It is not a place to push the cart against. The adapter is unplugged and put away.
 
 ## 9. Lift carriage: root block and reach motor
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C6 item 2 (the idlers on their pins); findings T-0318, T-0338, T-0248, T-0365, T-0358, T-0374; pieces beam_root, reach_motor_mount -->
@@ -1793,7 +2004,7 @@ The cart stands in the lift tower base, where chapter 8 left it.
 - **Check:** No gap shows under the cap, and it does not lift off with a light pull. The lift carriage still runs to the top.
 - **If not:** If a prong will not go in, look for a burr on the mast's cut end, or for support left on the rear prong.
 
-> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 20. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[derived: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab is the lift stop (`bin_tower_stop`); it and the switch's seat are drawn (T-0253, T-0254). Where these steps go, and how the trip is seen, are not written → T-0301
+The lift's own home switch and the stop that belongs to it are set in chapter 21, when the lids are on.
 
 **If the lift ever jams** and its motor stalls, two things can have moved. Check that the lift screw still stands on the motor's
 shaft: its top is 163 mm above the coupler's top. If not, do step 13.5 again. The root block can also have slipped a little on its
@@ -1884,8 +2095,8 @@ From above, the space behind the bins is open from one end wall to the other, an
 ## 15. Upper level: bins, clips and top segments
 <!-- source: T-0067: "upper bins, three clips each"; ADR-0016 Amendment 1, A2 ("Standing before it is fastened": the prop) and Amendment 2, B3 step 3; the input/output bin goes on the top level -->
 
-Parts for this chapter: 1 input/output bin, 2 bins, 9 clips, 1 assembly prop, 1 top lift tower segment, 1 top end
-cap segment. Tools: none.
+Parts for this chapter: 1 input/output bin, 2 bins, 9 clips, 1 assembly prop, 1 lift stop, 2 screws M3 × 8, 1 top lift
+tower segment, 1 top end cap segment. Tools: Torx screwdriver that fits the screws.
 
 An upper bin stands only on a strip along the front of the bin below. Until its three clips are in, the prop holds
 it level. The back of the machine stays open in this chapter: the prop comes out that way.
@@ -1932,17 +2143,27 @@ it level. The back of the machine stays open in this chapter: the prop comes out
 
 Do steps 15.1 to 15.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
 
-### Step 15.5 · Stand the top lift tower segment on the lift tower segment
+### Step 15.5 · Screw the lift stop loosely into the top lift tower segment
+
+- **Parts:** 1 × lift stop (`bin_tower_stop`, P-032), 2 × thread-forming screw M3 × 8 (F-006)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (the segment on the table seen from its open side: the stop's leg in front of the socket, its plate level with the top edge, its narrow tab toward the bins) — `img/A-15.5.png`, not rendered yet
+- **Way round:** Do it on the table. Plate on top, leg down, the leg's two slots over the two small holes in the front of the socket. The narrow tab points to the open side and to the front.
+- **Do:** From the segment's front, drive the two screws through the slots into the holes until they just touch the leg.
+- **Check:** The stop slides about 1.5 mm up and down when you push it, and stays where you leave it. Leave it pushed fully up: its plate then lies level on the segment's top edge `[derived from CAD: build_tower_stop() and stop_travel() in cad/parts/bin_shell.py]`.
+- **If not:** If it drops by itself, turn both screws a little further. If the plate stands well over the edge or below it, the piece is the wrong way up.
+
+### Step 15.6 · Stand the top lift tower segment on the lift tower segment
 
 - **Parts:** 1 × top lift tower segment (`bin_tower_top`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-15.5.png`, not rendered yet
+- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-15.6.png`, not rendered yet
 - **Way round:** Open side toward the bins, grooved edge down, the socket at the back of the top edge. Lead the sensor with the wires T up through the inside, as in step 14.4.
 - **Do:** On top of the lift tower segment, stand the top segment so its grooves drop over the tongues.
 - **Check:** The two segments make one flat outer wall. At the back of the top edge, a socket stands open toward the sky.
 - **If not:** If there is no socket on top, you are holding the end cap's top segment or the piece is upside down.
 
-### Step 15.6 · Stand the top end cap segment on the end cap segment
+### Step 15.7 · Stand the top end cap segment on the end cap segment
 
 - **Parts:** 1 × top end cap segment (`bin_cap_top`, P- not allocated)
 - **Tools:** none
@@ -2381,10 +2602,78 @@ left end stays loose, and the pick head stands at a slightly different height ea
 **Chapter check.** The machine is closed on all six sides. Lift any lid straight up and set it back: it lands in the
 same place. Tip any back cover open and closed: the rail and the lids do not move.
 
-## 21. Check before first power
-<!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md -->
+## 21. Lift stop: set it against the lift's home switch
+<!-- source: ADR-0016 Amendment 4 D4 (T-0198, T-0228), ICD-01 sections 4 ("The ceiling at home") and 5 (the stop's row); findings T-0253, T-0301; piece bin_tower_stop -->
 
-> OPEN: written last, from the chapter checks → `docs` (once chapters 4, 16 and 17 are written)
+Parts for this chapter: none. Tools: feeler gauge 1.0 mm, Torx screwdriver shorter than 200 mm that fits the M3 × 8 screws.
+
+The lift finds its zero by going up until the lever of its home switch meets something and the switch clicks. Over the bins that is a
+lid; in the lift tower it is the **lift stop** from step 15.5. Both have to stop it at the same height, so the switch is set under the
+first lid, and the stop is set to the switch.
+
+> OPEN: fitting and setting the lift's home switch, which comes before step 21.1. As drawn it cannot be done: its two screws have their heads toward the beam's edge, 2 mm away, where no hex key goes in. Also open: what the 1.0 + 0.9 mm feelers touch on top of the beam while the lift is held 1.9 mm under the first lid → `cad` (proposed in finding T-0301)
+
+**Do steps 21.1 to 21.4 only when that switch is set, and do not turn the lift screw between setting it and step 21.3.** The figures here
+are design values that nobody has tried yet `[derived: ADR-0016 Amendment 4 D4]`.
+
+### Step 21.1 · Lift the lid off the lift tower
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** At the left end, lift the lift tower's lid straight up off its magnets and set it aside.
+- **Check:** You see the lift stop's plate from above, at the back of the lift tower. The first lid is still on.
+- **If not:** If the lid sticks, lift it at its front edge first.
+
+### Step 21.2 · Slide the cart gently into the lift tower
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (from above into the lift tower: the switch's lever under the stop's narrow tab) — `img/A-21.2.png`, not rendered yet
+- **Way round:** From behind, with the first two back covers off. Hold the mast low down and leave the lift at its height.
+- **Warning:** Stop when the cart meets the home switch at the end. Behind it stand thin legs that break.
+- **Do:** From behind, slide the mast to the left until the cart's home switch clicks.
+- **Check:** From above, the lever of the lift's home switch lies under the stop's narrow tab.
+- **If not:** If the lever is not under the tab, the cart is not fully in: look for a wire in its way.
+
+### Step 21.3 · Lower the lift stop onto the feeler until the switch clicks
+
+- **Parts:** none
+- **Tools:** feeler gauge 1.0 mm, Torx screwdriver shorter than 200 mm
+- **Picture:** required (from above: the feeler between the lever's tip and the tab, the screwdriver lying inside the lift tower) — `img/A-21.3.png`, not rendered yet
+- **Way round:** Reach in through the open top. Loosen the two screws until the stop slides, push it fully up, and lay the 1.0 mm feeler on the tip of the lever, under the tab.
+- **Do:** With the feeler lying on the lever's tip, press the stop slowly down until the switch clicks.
+- **Check:** You stopped at the click, and the stop went down by 1.5 mm at most.
+- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it clicks with the stop fully up, or not at all, the lift is not at its height: set the switch again. `OPEN`: how to tell the click if you cannot hear it → `elec` (proposed in finding T-0301)
+
+### Step 21.4 · Tighten the lift stop's two screws
+
+- **Parts:** none
+- **Tools:** Torx screwdriver shorter than 200 mm, feeler gauge 1.0 mm
+- **Picture:** none needed
+- **Way round:** Hold the stop where it is with a finger, and turn the two screws in turns, a little at a time.
+- **Do:** From inside the lift tower, tighten the stop's two screws without moving it.
+- **Check:** Pull the feeler out: the switch clicks as it lets go. Push it in again: it clicks again.
+- **If not:** If the switch does not let go without the feeler, the stop slipped down. If it does not click with it, the stop slipped up. Loosen both screws and do step 21.3 again.
+
+### Step 21.5 · Lower the lift tower's lid again
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Over the lift tower, lower the lid straight down onto the three walls.
+- **Check:** The lid lies flat: the stop's plate fits into the hollow in its underside, and the magnets pull it down.
+- **If not:** If it rocks, it is turned end for end, or the stop stands crooked: look at step 21.4 again.
+
+**Chapter check.** Put the back covers on again. All lids lie at one height, and the cart still rolls out of the lift tower and
+back in.
+
+## 22. Last check before the setup guide
+<!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md; the board's own first power is steps 8.6 to 8.9 -->
+
+The board had its first power in chapter 8, without a motor, the pump, the valve or the lights.
+
+> OPEN: written last, from the chapter checks, with step 8.6's measurement once more when everything is connected → `docs` (once chapters 16 and 17 and the cable chains are written)
 
 ## Growing the machine
 <!-- source: requirement R10; ADR-0027 (the wall grows one 1 × 2 column at a time) and its Amendment 1 -->

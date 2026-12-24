@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0266: the 0.15 mm feeler is on the order page's bench list only. → see `lanes/bom/findings/T-0266.md`
-- from T-0253: the assembly guide's step that sets the switch then the tab (ADR-0016 Amendment 4 D4) can name the part now: `bin_tower_stop`, two M3 × 8, loosen, lower onto the 1.0 mm feeler until the switch trips, tighten. → see `lanes/cad/findings/T-0253.md`
-- from T-0192: T-0172 can start. → see `lanes/cad/findings/T-0192.md`
 - from T-0254: the assembly guide sets each tray switch with a 0.15 mm feeler (not 0.25) and fits the M2 × 8 nose. → see `lanes/cad/findings/T-0254.md`
 - from T-0171: T-0172 (the guide's "add a column") should follow `demo/grow.json`, not ADR-0027's steps 2 and 4: cap off in one piece, last frame off, two bins and clips, frame back on, new frame with its rail piece left end first → see `lanes/demo/findings/T-0171.md`
 - from T-0274: the guide needs the two folds: the first begins 3 mm out of the camera's socket, turning the cable toward the front; → see `lanes/cad/findings/T-0274.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0385: the assembly guide's chapters 1 to 20 are 2 to 21 (chapter 1 is new, 0 stays); T-0363: the user manual's line that a contact half's holding "is not drawn" is out of date (steps 1.10 to 1.12 apply); → see `lanes/docs/findings/T-0385.md`
 - from T-0391: chapter 12: 235 teeth, 470 mm; → see `lanes/mech/findings/T-0391.md`
 - from T-0392: `ASSEMBLY.md` as numbered today. → see `lanes/cad/findings/T-0392.md`
+- from T-0399: T-0301: the deck step is done here; → see `lanes/docs/findings/T-0399.md`
+- from T-0400: chapter 0's `OPEN` becomes a step after 0.5: "Wrap each soldered lug in two turns of polyimide tape, from the switch's case onto 4 mm of the wire's insulation, each lug by itself; → see `lanes/elec/findings/T-0400.md`
+- from T-0390: after a jam the manual can say that the machine measures its pockets again by itself, up to 20 minutes, cards left where they are; → see `lanes/app/findings/T-0390.md`

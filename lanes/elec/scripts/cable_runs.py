@@ -147,6 +147,8 @@ BASE_TAIL = PLUG_CABLE - POST_TAIL   # 325: the plug half, on the base's: long e
 PLUG_FREE = 60.0                     # each half reaches this far past its place, to be joined in the fingers [assumed]
 PLUG_Z = 20.0                        # its middle, upright in the pocket in the post's foot [assumed]
 PLUG_ROOM = (8.0, 4.0, 55.0)         # that pocket: x0 + 206 to 214, y 241 to 245, z 0 to 55 (T-0309 draws it) [assumed]
+BASE_SPARE = 50.0                    # BL and BR over their way as drawn: a stripped joint at each end and a hand's pull (T-0400) [assumed]
+BRIDGE = 25.0                        # the insulated wire from pin 1 to pin 6 behind each contact half (T-0385) [assumed]
 STRUT_SLACK = 30.0                   # both wires in the strut: it is laid 27 mm aside when a column is added (T-0332) [assumed]
 
 
@@ -381,11 +383,68 @@ def cut_lengths():
     return {n: (at13, to_cut(max(each[f][i][1] for f in ROUTE_FACTORS))) for i, (n, at13) in enumerate(each[1.3])}
 
 
+def in_groove(name):
+    """BL and BR (T-0400): the base's two wires on the plug's long lead. They lie in a groove, or straight across the floor from
+    contact to contact, so nothing wanders and the way as drawn is the length."""
+    return " base: " in name
+
+
+def cut_groove(way_mm):
+    """Length to cut a wire that lies in a groove: its way as drawn, BASE_SPARE for its two joints, up to the next 50 mm."""
+    return math.ceil((way_mm + BASE_SPARE) / 50.0) * 50
+
+
 def cover_loop_summary(ncols=3):
-    """(wire to cut per leg with allowance, total cut, worst factor) for a wall of ncols columns."""
+    """(wire to cut per leg with allowance, total cut, worst factor) for a wall of ncols columns. Without the contacts' bridges."""
     worst = max(ROUTE_FACTORS)
-    rows = [(n, to_cut(mm)) for n, mm in cover_loop_runs(worst, ncols)]
+    drawn = dict(cover_loop_runs(1.0, ncols))
+    rows = [(n, cut_groove(drawn[n]) if in_groove(n) else to_cut(mm)) for n, mm in cover_loop_runs(worst, ncols)]
     return rows, sum(mm for _, mm in rows)
+
+
+def bridges(ncols=3):
+    """(how many, mm of wire in all): the short wire over the inner pins of each contact half, pin 1 to pin 6 (T-0385)."""
+    n = 2 * (ncols + 1)
+    return n, n * BRIDGE
+
+
+def lead_joint():
+    """mm of the plug's long lead past the floor groove's front end, the plug hanging PLUG_FREE out: the joints on BL and BR, under
+    sleeves thicker than the groove is deep, must lie outside it (T-0400). Negative: they lie in the groove."""
+    foot = cover_loop_paths(1, None)[0][1][2:]             # contact zone, down to the floor, back along it, up to the plug
+    return BASE_TAIL - PLUG_FREE - _path(foot[1:], 1.0)
+
+
+# --- the tray switches (T-0400): Pi header to a join in the lift tower, and from there to each switch ----------------
+# The switches sit in the input/output bin (column 0, top level). Both halves of each pair hang free at the tower's front inner
+# corner until the top tower segment goes on, so the join is made in the open, at the lower segment's top edge.
+PI_HEADER = (sum(x for x, _ in cad_value("PI_HOLES")) / 4, max(y for _, y in cad_value("PI_HOLES")), cad_value("DECK_TOP") - 70.0 + 12.0)
+                                     # (50, 122.5, -35): the header's middle, on the rear holes' line, 12 over the deck [assumed]
+PI_LEFT_X = 12.0                     # past the Pi's left end (x 17.5) and in front of the deck's edge (x 15) [assumed]
+TRAY_CORNER = (-12.0, 8.0)           # x, y in the tower, by the first bin: 10 mm in front of the beam's tip (y 18.5) [assumed]
+TRAY_JOIN_Z = 100.0                  # the lower tower segment's top edge
+TRAY_FREE = 60.0                     # each half reaches this far past the join, to be joined in the fingers [assumed]
+JUMPER = 140.0                       # a 150 mm socket jumper with one plug cut off (S-065)
+TRAY_C = [36.0 + 72.0 * i + 19.35 + 6.4 - 5.08 for i in range(3)]  # each switch's lug C: pocket column's centre, the case's end from it
+                                     # (section_check.py sw_x0), half the case, one lug pitch: 56.7, 128.7, 200.7
+TRAY_LUG_Z, TRAY_HOLLOW_Z = 161.9, 175.0   # the lugs' height; the wires in the lintel's hollow, over its floor at z 170 (IO_SOLID_TO)
+
+
+def tray_runs(f):
+    """[(name, mm)]: one wire of each tray pair's two halves, for routing factor f."""
+    cx, cy = TRAY_CORNER
+    base = [PI_HEADER, (PI_LEFT_X, PI_HEADER[1], PI_HEADER[2]), (PI_LEFT_X, NOTCH_Y, PI_HEADER[2]), (PI_LEFT_X, NOTCH_Y, LANE_Z),
+            (cx, NOTCH_Y, LANE_Z), (cx, cy, LANE_Z), (cx, cy, TRAY_JOIN_Z)]
+    out = [("trays, Pi to tower", _path(base, f) + TRAY_FREE - JUMPER)]
+    for label, x in zip("ABC", TRAY_C):
+        way = [(x, 13.0, TRAY_LUG_Z), (x, 13.0, TRAY_HOLLOW_Z), (cx, 13.0, TRAY_HOLLOW_Z), (cx, cy, TRAY_HOLLOW_Z), (cx, cy, TRAY_JOIN_Z)]
+        out.append((f"tray {label}, tower to switch", _path(way, f) + TRAY_FREE))
+    return out
+
+
+def tray_cuts():
+    """{name: mm to cut}, at the worst factor plus the end allowance."""
+    return {n: to_cut(mm) for n, mm in tray_runs(max(ROUTE_FACTORS))}
 
 
 def main():
@@ -416,7 +475,12 @@ def main():
         buy = to_cut(max(vals))
         print(f"  {name:18s}" + "".join(f"  {v:6.0f}" for v in vals) + f"  {buy:6d} mm")
     print()
-    print("Cover loop (T-0178), fixed 28 AWG single wires, cut at the worst factor + 100 mm, to 50 mm up:")
+    print("Tray switches (T-0400), single 24 AWG wires, two of each, cut at the worst factor + 100 mm, to 50 mm up:")
+    for (name, at13), cut in zip(tray_runs(1.3), tray_cuts().values()):
+        print(f"  {name:28s} {at13:6.0f} at x1.3  {cut:5d} mm")
+    print()
+    print("Cover loop (T-0178), fixed 28 AWG single wires, cut at the worst factor + 100 mm, to 50 mm up; the base's two on the")
+    print(f"plug's lead (T-0400) at their way as drawn + {BASE_SPARE:.0f} mm, to 50 mm up:")
     rows, total = cover_loop_summary(3)
     for n, mm in rows:
         print(f"  {n:44s} {mm:5d} mm")
@@ -426,6 +490,12 @@ def main():
         print(f"  {n} columns: {len(r)} wires, {t / 1000:.2f} m;", end="")
     per_col = [mm for n, mm in cover_loop_summary(3)[0] if n.startswith("col0")]
     print(f"\n  one add-on column's harness: {len(per_col)} wires, {sum(per_col)} mm")
+    way = dict(cover_loop_runs(1.0, 1, None))
+    for n in way:
+        if in_groove(n):
+            print(f"  {n}: {way[n]:.0f} mm as drawn, past the lead's {BASE_TAIL:.0f}")
+    print(f"  and {bridges(3)[0]} bridges of {BRIDGE:.0f} mm behind the contact halves at three columns, {bridges(3)[1]:.0f} mm in all")
+    print(f"  the lead's joints lie {lead_joint():.1f} mm past the front end of the floor groove")
     print()
     print(f"The loop's channels: {WIRE_D} mm a wire side by side + {WIRE_CLEAR}, {CH_DEEP} deep:")
     for name, (n, wide, drawn) in channels().items():
