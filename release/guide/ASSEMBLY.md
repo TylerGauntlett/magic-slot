@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, 2026-12-23). Chapters 1, 6, 7, 11, 12 and the cover sensors' part of 10 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 2, 4 and part of 5 are written from the retriever as drawn (T-0305, T-0319, T-0338). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, 2026-12-24). Chapters 1, 11, 12, 16, 17 and the cover sensors' part of 15 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 2 and 4 to 10 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. On 2026-12-24 the chapters after the fifth were numbered anew: what was 6 to 13 is now 11 to 18. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -43,42 +43,42 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pi deck | `bin_deck_pi` | 1 | 3 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
 | Board deck | `bin_deck_board` | 1 | 3 | A flat plate, 186 by 60 mm, with slots for straps; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 3 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
-| Camera bin | `bin_shell_cam` | 1 | 6 | Like a bin, with a narrow slot through the floor of one pocket |
-| Bin | `bin_shell` | 4 | 6, 7 | Six pockets, and a long window opening in its tall front wall |
-| Input/output bin | `bin_shell_io` | 1 | 7 | Like a bin, but its front has three openings for trays and no window |
-| Lift tower segment | `bin_tower` | 1 | 6 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
-| End cap segment | `bin_cap` | 1 | 6 | Three walls in a U, no floor |
-| Top lift tower segment | `bin_tower_top` | 1 | 7 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
-| Lift stop | `bin_tower_stop` | 1 | 5 | A thin plate, about 50 by 34 mm, with a short leg; screwed into the top lift tower segment, where it stops the lift |
-| Top end cap segment | `bin_cap_top` | 1 | 7 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
-| Assembly prop (P-011) | `bin_prop` | 1 | 7 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
-| Clip | `bin_clip` | 9 | 7 | A tiny tapered bow-tie the size of a fingertip |
+| Camera bin | `bin_shell_cam` | 1 | 11 | Like a bin, with a narrow slot through the floor of one pocket |
+| Bin | `bin_shell` | 4 | 11, 12 | Six pockets, and a long window opening in its tall front wall |
+| Input/output bin | `bin_shell_io` | 1 | 12 | Like a bin, but its front has three openings for trays and no window |
+| Lift tower segment | `bin_tower` | 1 | 11 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
+| End cap segment | `bin_cap` | 1 | 11 | Three walls in a U, no floor |
+| Top lift tower segment | `bin_tower_top` | 1 | 12 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
+| Lift stop | `bin_tower_stop` | 1 | 10 | A thin plate, about 50 by 34 mm, with a short leg; screwed into the top lift tower segment, where it stops the lift |
+| Top end cap segment | `bin_cap_top` | 1 | 12 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
+| Assembly prop (P-011) | `bin_prop` | 1 | 12 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
+| Clip | `bin_clip` | 9 | 12 | A tiny tapered bow-tie the size of a fingertip |
 | Screen frame | `screen_frame` | 1 | not written | A frame for the 5-inch screen, screwed to the front of the lift tower segment |
-| Tray | `bin_tray` | 3 | 9 | A shallow open drawer with a lip at the front to pull it by |
-| Window plug | `bin_plug` | 3 | 9 | A small plug with a hole through it that closes the window behind each tray switch in the input/output bin's front |
-| Window pane | `bin_window` | 5 | 11 | A thin strip with round ends |
-| Rail keeper | `bin_keeper` | 12 | 11 | A small block with a round hole for a magnet |
-| Reed clip | `bin_reed_holder` | 3 | 11 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
-| Joint frame, rear piece | `bin_frame` | 3 | 10, 11 | A post 205 mm tall and 47 mm deep, with a short plate on top and a rib under it, one at each bin column's right edge |
-| Joint frame, strut | `bin_strut` | 3 | 10 | A flat bar 218 mm long with two tabs, screwed onto the rear piece's plate |
-| First lid | `bin_lid_first` | 1 | 12 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
-| Lid | `bin_lid` | 2 | 12 | A flat plate as wide as a bin, with a rib underneath near the back |
-| Lift tower lid | `bin_tower_lid` | 1 | 12 | A narrower lid |
-| End cap lid | `bin_cap_lid` | 1 | 12 | The narrowest lid |
-| First back cover | `bin_back_first` | 1 | 12 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
-| Back cover | `bin_back` | 2 | 12 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
+| Tray | `bin_tray` | 3 | 14 | A shallow open drawer with a lip at the front to pull it by |
+| Window plug | `bin_plug` | 3 | 14 | A small plug with a hole through it that closes the window behind each tray switch in the input/output bin's front |
+| Window pane | `bin_window` | 5 | 16 | A thin strip with round ends |
+| Rail keeper | `bin_keeper` | 12 | 16 | A small block with a round hole for a magnet |
+| Reed clip | `bin_reed_holder` | 3 | 16 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
+| Joint frame, rear piece | `bin_frame` | 3 | 15, 16 | A post 205 mm tall and 47 mm deep, with a short plate on top and a rib under it, one at each bin column's right edge |
+| Joint frame, strut | `bin_strut` | 3 | 15 | A flat bar 218 mm long with two tabs, screwed onto the rear piece's plate |
+| First lid | `bin_lid_first` | 1 | 17 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
+| Lid | `bin_lid` | 2 | 17 | A flat plate as wide as a bin, with a rib underneath near the back |
+| Lift tower lid | `bin_tower_lid` | 1 | 17 | A narrower lid |
+| End cap lid | `bin_cap_lid` | 1 | 17 | The narrowest lid |
+| First back cover | `bin_back_first` | 1 | 17 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
+| Back cover | `bin_back` | 2 | 17 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 | Track motor mount | `track_motor_mount` | 1 | 2, 4 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch |
 | Cart bridge | `cart_bridge` | 1 | 2, 4 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
-| Mast cap | `mast_cap` | 1 | 5 | A small cap pressed onto the top of the mast, with a pin for a roller |
-| Beam root block | `beam_root` | 1 | 5 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, and an arm with a round hole for the lift nut |
-| Reach motor mount | `reach_motor_mount` | 1 | 5 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block |
-| Pick head cage (P-003) | `pick_head` | 1 | 5 | A small open cage that hangs under the beam |
-| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 5 | A small plate the cage hangs from |
-| Pick head plunger (P-003) | `pick_head_plunger` | 1 | 5 | A short tube with two legs; the cup screws into it |
-| Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 5 | A tiny insert, pushed into each of the plunger's legs |
+| Mast cap | `mast_cap` | 1 | 10 | A small cap pressed onto the top of the mast, with a pin for a roller |
+| Beam root block | `beam_root` | 1 | 6 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, and an arm with a round hole for the lift nut |
+| Reach motor mount | `reach_motor_mount` | 1 | 6 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block |
+| Pick head cage (P-003) | `pick_head` | 1 | 8 | A small open cage that hangs under the beam |
+| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 9 | A small plate the cage hangs from |
+| Pick head plunger (P-003) | `pick_head_plunger` | 1 | 8 | A short tube with two legs; the cup screws into it |
+| Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 8 | A tiny insert, pushed into each of the plunger's legs |
 | **In all** | | **80** | | |
 
-The joint frame is two pieces, screwed together in chapter 10; chapters 11 and 12 handle it as one.
+The joint frame is two pieces, screwed together in chapter 15; chapters 16 and 17 handle it as one.
 
 **Do not print the cart bridge yet.** It is drawn for one seller's cart plate; B-002 step 45 reads yours first. The
 bridge needs supports at three places: under the shelf, the stem and the stem's root. Keep them out of the hexagonal
@@ -98,54 +98,56 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2, 10 and 12). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the reach motor's front screws (chapter 5). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 4 and 5). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 4 and 5). 4 mm: the mast's M5 screws (chapter 4) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
-| A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 5) | `release/bom/bom.csv`, both rows |
-| Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 2, 4 and 5) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
-| A small flat screwdriver | The power jacks' screw terminals | ADR-0019 |
-| A soldering iron and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it (the cover sensors' in chapter 10) | ADR-0019 section 6; the heat-shrink: ICD-02 section 6 |
-| A multimeter | The check at the power jack, before the control board is connected: +24 V on the red wire; that each cover sensor closes (chapter 10) | ADR-0019 decision 8 |
+| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2, 7, 8, 9, 15 and 17), and most likely the pulley's (chapter 6). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the coupler's screws (chapters 4 and 10), the reach motor's front screws (chapter 6). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 4, 6, 9 and 10). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 5, 6 and 10). 4 mm: the mast's M5 screws (chapter 4) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
+| A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 6) | `release/bom/bom.csv`, both rows |
+| Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 5 and 10) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
+| A small flat screwdriver | The power jacks' screw terminals; pressing the belt into its clamp (chapter 9) | ADR-0019; finding T-0168 |
+| A Torx screwdriver that fits the M3 × 8 thread-forming screws (F-006) | The beam on the root block (chapter 9) | `release/bom/bom.csv`, F-006 |
+| A soldering iron and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints | Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it (the cover sensors' in chapter 15) | ADR-0019 section 6; the heat-shrink: ICD-02 section 6 |
+| A multimeter | The check at the power jack, before the control board is connected: +24 V on the red wire; the pick head's switch (chapter 8); that each cover sensor closes (chapter 15) | ADR-0019 decision 8; finding T-0060 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
-| A wire stripper | Wire ends for the lever connectors; the cover sensors' 28 and 30 AWG wire (chapter 10) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | Cutting the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 10) | ADR-0019 section 4 |
-| A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 5) | ADR-0016 Amendment 3 C7 item 8 |
-| An M2 tap with a tap wrench, and a drill with the bit the tap names | Ten M2 holes in the steel beam | ADR-0016 Amendment 3, finding T-0164 |
-| An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap | The M5 threads in the pick head plunger's ports (chapter 5) | finding T-0205 |
-| A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast and the lift screw square ("Cut the bought metal", below) | finding T-0205 (C-1078) |
-| A flat file | Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 2); the root block's hook (chapter 5) | findings T-0205, T-0286, T-0338 |
-| Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 1.5, 2.7 and 2.8) | ICD-01 section 6, hard stop row |
+| A wire stripper | Wire ends for the lever connectors; the cover sensors' 28 and 30 AWG wire (chapter 15) | ADR-0019 section 3; ICD-02 section 6 |
+| Scissors | Cutting the reach belt (chapter 9); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 15) | ADR-0019 section 4 |
+| A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 6) | ADR-0016 Amendment 3 C7 item 8 |
+| An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 3.4 mm | The fourteen holes in the steel beam, ten of them tapped (chapter 7) | ADR-0016 Amendment 3, findings T-0164, T-0168 |
+| A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 4); pressing the pin into the mast cap (chapter 10) | ADR-0016 Amendment 3 C8 (T-0374) |
+| A centre punch, a small hammer, two small clamps and some scrap wood | Marking and drilling the beam (chapter 7); tapping the pins in (chapters 6 and 7) | finding T-0375 |
+| An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap | The M5 threads in the pick head plunger's ports (chapter 8) | finding T-0205 |
+| A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 4) | finding T-0205 (C-1078) |
+| A flat file | Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 2) and on the lift motor's (chapter 4) | findings T-0205, T-0286, T-0374 |
+| Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 1.5, 2.7 and 2.8); the lift motor's shaft and coupler (chapter 4); the beam's holes and the pins (chapters 6 to 10) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 1.5 and 2.7); the sensors' wires (chapters 10 and 12); setting the rail keepers (chapter 11) | findings T-0147, T-0205, T-0330 |
-| A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 12) | finding T-0328 |
-
-> OPEN: how the three 3 mm dowel pins (one 3 × 10, F-014; two 3 × 16, F-015) are pressed into the reach's steel flat, and the 2 mm roller axle (F-016) into the mast cap, and with what → `mech` (proposed in finding T-0115; pins named by T-0205)
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 1.5 and 2.7); the sensors' wires (chapters 15 and 17); setting the rail keepers (chapter 16) | findings T-0147, T-0205, T-0330 |
+| A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 17) | finding T-0328 |
 
 ### Cut the bought metal
-<!-- source: lanes/bom/findings/T-0205.md (C-1078: cut by hand); release/bom/bom.csv rows S-020, S-023, S-071; lengths from cad: track_rail_pieces() and top_rail_pieces() (drawn by T-0187 and T-0252 from ADR-0027 section 2) in cad/parts/bin_shell.py, the 236 mm mast in cad/tests/test_assembly.py, shim() in cad/parts/beam_root.py; the lift screw's from ADR-0016, assumed in cad/bought/t8_screw.py -->
+<!-- source: lanes/bom/findings/T-0205.md (C-1078: cut by hand); release/bom/bom.csv rows S-020, S-023, S-071; lengths from cad: track_rail_pieces() and top_rail_pieces() (drawn by T-0187 and T-0252 from ADR-0027 section 2) in cad/parts/bin_shell.py, the 236 mm mast in cad/tests/test_assembly.py, shim() and flat() in cad/parts/beam_root.py; the lift screw's from ADR-0016 Amendment 3 C8, drawn since T-0365 -->
 
-Seven pieces are cut by hand before the chapters start. Mark each length from a square end, cut it in the mitre box,
+Eight pieces are cut by hand before the chapters start. Mark each length from a square end, cut it in the mitre box,
 and file the burr off. The lengths are the drawing's
-`[derived from CAD: the files in the source comment]`, but for the lift screw's, which carries its own tag:
+`[derived from CAD: the files in the source comment]`. The lift motor's shaft is cut later, in chapter 4:
 
 | Piece | Cut from | Length | Tools | Used in |
 | --- | --- | --- | --- | --- |
-| Track rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 4 |
-| Top guide rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 11 |
+| Track rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 5 |
+| Top guide rail, starter piece | S-023, bar 1 | 543 mm | hacksaw, mitre box, file | chapter 16 |
 | Mast | S-023, bar 1 | 236 mm | hacksaw, mitre box, file | chapter 4 |
-| Track rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 4 |
-| Top guide rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 11 |
-| Lift screw | S-020, bought 200 mm long | 182 mm `[assumed: ADR-0016]` | hacksaw, mitre box, file | chapter 5 |
-| Shim strip | S-071, a roll 0.51 mm thick | 150 × 7 mm, the reach rail's length and width | tin snips, file | chapter 5 |
+| Track rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 5 |
+| Top guide rail, add-on piece | S-023, bar 2 | 216 mm | hacksaw, mitre box, file | chapter 16 |
+| Lift screw | S-020, bought 200 mm long | 175 mm | hacksaw, mitre box, file | chapter 10 |
+| Beam | S-046, a steel strip 457 mm long | 191.5 mm | hacksaw, mitre box, file | chapter 7 |
+| Shim strip | S-071, a roll 0.51 mm thick | 150 × 7 mm, the reach rail's length and width | tin snips, file | chapter 7 |
 
 Bar 1 gives 543 + 543 + 236 = 1,322 mm of its 1,500, bar 2 gives 216 + 216 = 432 mm `[derived: the lengths above]`;
 the rest, less the saw cuts, is spare.
 
+The lift screw and the beam may each be 0.5 mm too long or too short. Cut the lift screw from one end only: the end you cut goes up,
+and the seller's own end goes down through the nut, so the cut thread needs no more than its burr filed off. The beam's strip
+is enough for two, so there is one to spare. File the shim strip's edges until it lies flat: a burr would tilt the rail.
+
 > OPEN: how square a rail piece must be cut, and how the builder checks it with the steel ruler. Decided for its length: 1.5 mm too long or too short only moves the next joint by as much, inside the 12 mm that the joint's rib reaches past the seam `[derived: ADR-0027 section 2]`; nothing stands at the top guide rail's right-hand end. Where two top pieces meet, the gap must be 1 mm or less for the roller that runs under them `[derived: ADR-0027 section 2]` → `mech` (proposed in finding T-0257)
 
 > OPEN: the mast's cut: how close to 236 mm, and which end is cut (the cap is pressed onto its top) → `mech` (proposed in finding T-0257)
-
-> OPEN: the lift screw's cut: where to cut it so the nut still runs on from the cut end, and how to clean the thread; or no cut at all if the lift can use the screw at its bought 200 mm → `mech` (proposed in finding T-0205)
-
-> OPEN: the shim strip's cut and how it is laid under the reach rail are written with chapter 5's steps → `docs` (proposed in finding T-0206)
 
 ### How to read a step
 <!-- source: STYLE.md -->
@@ -247,7 +249,7 @@ Nothing is drilled in the cart plate.
 The figures of steps 2.3, 2.7, 2.8 and 2.12, and what is said below about a jam, are design values that nobody has tried
 yet `[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row]`.
 
-> OPEN: the switch goes on with its two wires already soldered to it; that step belongs to chapter 10 and is not written → `docs` (proposed in finding T-0257)
+> OPEN: the switch goes on with its two wires already soldered to it; that step belongs to chapter 15 and is not written → `docs` (proposed in finding T-0257)
 
 > OPEN: which way each motor's cable points, so that it reaches its cable chain → `elec` (proposed in finding T-0292)
 
@@ -382,15 +384,19 @@ pads against the plate's edge as in step 2.11, tighten it and calibrate the mach
 
 > OPEN: where everything sits is decided (T-0089, T-0159) and drawn in the bases: the Pi's posts, the board tray on the board base's collars, the plug and cord holes (T-0183); the steps are not written → `docs` (proposed in finding T-0257)
 
-## 4. Cart: mast, lift motor and track rail
-<!-- source: ADR-0016 Amendment 3 C7 items 3, 5 and 7 (the cart on the bench), Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0319, T-0187; pieces cart_bridge, track_motor_mount -->
+## 4. Cart: mast and lift motor
+<!-- source: ADR-0016 Amendment 3 C7 items 3, 5 and 7 (the cart on the bench), C8 "The coupler, the shaft and the lift screw's end"; findings T-0286, T-0319, T-0374; pieces cart_bridge, track_motor_mount -->
 
 Parts for this chapter: the cart and the track motor on its mount from chapter 2, 1 mast (236 mm of S-023), 2 tee nuts M5,
-2 screws M5 × 20, 2 washers M5, 1 lift motor, 1 coupler, 3 screws M3 × 10, 3 washers M3, 2 screws M3 × 16, 2 nuts M3, 2
-track rail pieces (543 and 216 mm). Tools: hex keys 2.5, 3 and 4 mm, spanners 8 and 10 mm, steel ruler.
+2 screws M5 × 20, 2 washers M5, 1 lift motor, 1 coupler, 3 screws M3 × 10, 3 washers M3, 2 screws M3 × 16, 2 nuts M3.
+Tools: hex keys 2, 2.5 and 4 mm, vice, hacksaw, flat file, calipers, steel ruler, fine marker, tape, one Magic card.
 
 The mast and both motors go onto the cart on the bench. In the wall, the toothed strip in the bases covers the lower of
-the mast's two screws.
+the mast's two screws. The lift motor's shaft is too long for this machine: the lift screw stands on its end, inside the
+coupler. So you cut it, in steps 4.4 and 4.5.
+
+The figures of steps 4.4 to 4.6 are design values that nobody has tried yet
+`[derived from assumed: ADR-0016 Amendment 3 C8, "The coupler, the shaft and the lift screw's end"]`.
 
 ### Step 4.1 · Slide two tee nuts into the mast's front slot
 
@@ -422,78 +428,108 @@ the mast's two screws.
 - **Check:** The mast stands upright and does not move in the foot when you push its top. Its lower end is level with the foot's underside.
 - **If not:** If a screw turns without getting tight, its tee nut lies along the slot. Loosen the screw, turn the nut across the slot and tighten it again.
 
-### Step 4.4 · Clamp the coupler onto the lift motor's shaft
+### Step 4.4 · File the flat on the lift motor's shaft further down
 
-- **Parts:** 1 × lift motor (S-026, the longer of the two large motors), 1 × coupler (S-025)
-- **Tools:** hex key that fits the coupler's screws
-- **Picture:** required (5 mm end down, on the motor) — `img/A-4.4.png`, not rendered yet
-- **Way round:** The end with the smaller hole, 5 mm, goes on the motor. Do it now: once the motor is under the bridge's shelf, the shelf hides the coupler's lower screw.
-- **Do:** On the lift motor's shaft, clamp the coupler with its lower screw, just clear of the motor's raised ring.
-- **Check:** A sheet of paper slides between the coupler and the ring. The coupler turns with the shaft and does not rub.
-- **If not:** `OPEN`: how high the coupler may stand; its top must stay 2 mm under the lift nut's arm, and the motor's raised ring was not counted → `mech` (proposed in finding T-0292)
+- **Parts:** 1 × lift motor (S-026, the longer of the two large motors)
+- **Tools:** vice, flat file, calipers, tape
+- **Picture:** required (the end of the shaft in the vice, the flat, the tape over the ring) — `img/A-4.4.png`, not rendered yet
+- **Way round:** Tape over the raised ring round the shaft, so that no chip gets into the bearing. Grip the last 7 mm of the shaft in the vice, the end that step 4.5 cuts off. Never clamp the motor by its body. Hold the motor's weight with one hand.
+- **Warning:** After this step the motor cannot be returned. Turn its shaft by hand first: it should turn in small even steps, with no scraping.
+- **Do:** On the shaft, file the flat on toward the motor until it ends 1 mm short of the raised ring.
+- **Check:** The new part is level with the old one. The flat ends about 3 mm from the motor's face.
+- **If not:** If the new part stands higher, file on: the coupler's lower screws must press on the flat, not on the round.
 
-### Step 4.5 · Screw the lift motor under the bridge's shelf
+### Step 4.5 · Cut the lift motor's shaft to 15.5 mm
+
+- **Parts:** none
+- **Tools:** vice, hacksaw, flat file, calipers, fine marker
+- **Picture:** required (the mark 15.5 mm from the motor's face, the vice on the far side of it) — `img/A-4.5.png`, not rendered yet
+- **Way round:** Measure from the motor's face, not from the ring. The vice still holds the end that comes off. Saw by hand: a power tool heats the motor.
+- **Do:** At 15.5 mm from the motor's face, saw the shaft through and file its end square.
+- **Check:** The shaft stands 15 to 16 mm out of the face, and the coupler's small end slides on without force. Take the tape off and wipe the ring clean.
+- **If not:** If the coupler will not go on, file the burr off the cut. If the shaft is shorter than 15 mm, the coupler holds too little of it: use another motor.
+
+### Step 4.6 · Clamp the coupler onto the lift motor's shaft
+
+- **Parts:** 1 × coupler (S-025)
+- **Tools:** 2 mm hex key, calipers, one Magic card
+- **Picture:** required (5 mm end down, the card between coupler and ring, a lower screw on the flat) — `img/A-4.6.png`, not rendered yet
+- **Way round:** The end with the smaller hole, 5 mm, goes down on the motor. Push the card's edge in between coupler and ring, up to the shaft. Turn one of the two lower screws to face the flat. Do it now: once the motor is under the bridge's shelf, no key reaches these screws.
+- **Do:** On the lift motor's shaft, press the coupler down onto the card and tighten its two lower screws.
+- **Check:** Pull the card out. The coupler's top is 27.3 mm above the motor's face, 27.5 at most, and it turns without touching the ring.
+- **If not:** If it stands higher than 27.5 mm, the lift can strike it: loosen both screws and set it again, with one card only.
+
+### Step 4.7 · Screw the lift motor under the bridge's shelf
 
 - **Parts:** 3 × socket head screw M3 × 10 (F-003), 3 × washer M3 (F-022)
 - **Tools:** 2.5 mm hex key
-- **Picture:** required (three screws and the covered fourth hole; the notch in the rib) — `img/A-4.5.png`, not rendered yet
+- **Picture:** required (three screws and the covered fourth hole; the notch in the rib) — `img/A-4.7.png`, not rendered yet
 - **Way round:** Motor upright on the table, coupler up; the bridge's shelf comes down over it. A washer goes under each head. Only three of the motor's four holes are used: the rib covers the front one beside the mast.
 - **Do:** From above, drive the three screws with their washers through the shelf into the motor.
 - **Check:** The motor's face lies flat against the shelf's underside. The coupler stands in the middle of the shelf's hole and turns without touching.
 - **If not:** For the front screw, reach down through the notch in the rib with the key's long arm. If the coupler touches the hole, loosen the three screws and move the motor.
 
-### Step 4.6 · Slide two nuts into the lug on the bridge's right side
+### Step 4.8 · Slide two nuts into the lug on the bridge's right side
 
 - **Parts:** 2 × thin nut M3 (F-005)
 - **Tools:** none
-- **Picture:** required (the two slots in the lug's right face) — `img/A-4.6.png`, not rendered yet
+- **Picture:** required (the two slots in the lug's right face) — `img/A-4.8.png`, not rendered yet
 - **Way round:** The lug is the low block on the right of the foot. Its two slots open to the right.
 - **Do:** From the right, slide one nut into each slot of the lug until it stops.
 - **Check:** Look down the lug's two holes: a nut's thread shows in each.
 - **If not:** If a nut stops early, push it in with a hex key, or clean plastic out of its slot.
 
-### Step 4.7 · Screw the track motor's mount onto the lug
+### Step 4.9 · Screw the track motor's mount onto the lug
 
 - **Parts:** 2 × socket head screw M3 × 16 (F-004)
 - **Tools:** 2.5 mm hex key
-- **Picture:** required (arm on the lug, motor at the right, web and switch at the back) — `img/A-4.7.png`, not rendered yet
+- **Picture:** required (arm on the lug, motor at the right, web and switch at the back) — `img/A-4.9.png`, not rendered yet
 - **Way round:** Cart at the table's right edge, so that the pinion hangs free beside the table. The mount's arm lies on the lug, its end against the bridge, the switch at the back.
 - **Do:** From above, drive the two screws through the arm into the nuts in the lug.
 - **Check:** The arm lies flat on the lug and its end touches the bridge. The motor does not move when you lift its far side.
-- **If not:** If a screw finds no thread, its nut is not fully in: push it further, as in step 4.6.
+- **If not:** If a screw finds no thread, its nut is not fully in: push it further, as in step 4.8.
 
-### Step 4.8 · Slide the cart onto the long track rail piece
+**Chapter check.** Hold the cart by the bridge and turn the coupler by hand: it turns without touching anything. Nothing on
+the cart moves when you shake it lightly.
+
+## 5. Cart: onto its rail and into the bases
+<!-- source: ADR-0016 Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0187 -->
+
+Parts for this chapter: the cart from chapter 4, 2 track rail pieces (543 and 216 mm of S-023). Tools: hex key 3 mm, spanners
+8 and 10 mm.
+
+### Step 5.1 · Slide the cart onto the long track rail piece
 
 - **Parts:** 1 × starter piece of the track rail (543 mm of S-023)
 - **Tools:** none
-- **Picture:** required (two wheels in the rail's front slot, two in its back slot) — `img/A-4.8.png`, not rendered yet
+- **Picture:** required (two wheels in the rail's front slot, two in its back slot) — `img/A-5.1.png`, not rendered yet
 - **Way round:** Rail under the cart plate, running left to right, two wheels in front of it and two behind it.
 - **Do:** From the rail's end, slide the cart on so the wheels' edges run in the slots in the rail's front and back.
 - **Check:** All four wheels are in a slot, and the cart rolls to the middle of the rail.
-- **If not:** If the cart will not go on, turn both eccentric spacers half a turn, as in step 4.9, and try again.
+- **If not:** If the cart will not go on, turn both eccentric spacers half a turn, as in step 5.2, and try again.
 
-### Step 4.9 · Turn the two eccentric spacers until the cart has no play
+### Step 5.2 · Turn the two eccentric spacers until the cart has no play
 
 - **Parts:** none
 - **Tools:** 3 mm hex key, 8 mm spanner, 10 mm spanner
-- **Picture:** required (the spanner on a front spacer, the key in the screw above it) — `img/A-4.9.png`, not rendered yet
+- **Picture:** required (the spanner on a front spacer, the key in the screw above it) — `img/A-5.2.png`, not rendered yet
 - **Way round:** The eccentric spacers are at the front. Loosen a front axle screw a quarter turn, turn its spacer with a spanner, and hold the spacer still while you tighten the screw again.
 - **Do:** Under the plate's front, turn each eccentric spacer until its wheel presses lightly on the rail.
 - **Check:** The cart does not rock when you tip it by the mast. It rolls freely, and all four wheels turn as it rolls `[derived from verified: https://learn.ooznest.co.uk/Guide/2.+Y-Plate+Assembly/80, 2026-12-23]`.
 - **If not:** If the cart rocks, turn a spacer a little further. If it is hard to push, turn both back a little.
 
-### Step 4.10 · Lower the rail and the cart into the bases
+### Step 5.3 · Lower the rail and the cart into the bases
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (rail over the saddles, its left end at the stop in the lift tower base, the pinion over the toothed strip) — `img/A-4.10.png`, not rendered yet
+- **Picture:** required (rail over the saddles, its left end at the stop in the lift tower base, the pinion over the toothed strip) — `img/A-5.3.png`, not rendered yet
 - **Way round:** Mast at the back, lift motor to the left. The rail's left end goes in the lift tower base, its right end at the joint between the second and third bin bases.
-- **Warning:** The cart is top-heavy and tips backward. Keep one hand on the mast until step 4.11 is done.
+- **Warning:** The cart is top-heavy and tips backward. Keep one hand on the mast until step 5.4 is done.
 - **Do:** Above the open channel at the back, lower rail and cart straight down until the rail snaps onto its saddles.
 - **Check:** The rail lies on every saddle and does not lift. The pinion's teeth stand in the toothed strip.
 - **If not:** If the cart stands high, the pinion sits tooth on tooth: roll it a few millimetres. `OPEN`: what to do if a saddle's snap will not bend or breaks → T-0333
 
-### Step 4.11 · Push the rail toward the lift tower until it stops
+### Step 5.4 · Push the rail toward the lift tower until it stops
 
 - **Parts:** none
 - **Tools:** none
@@ -502,11 +538,11 @@ the mast's two screws.
 - **Check:** In the lift tower base the rail's end touches the stop. Its right end is level with the joint between the second and third bin bases.
 - **If not:** If the right end stands past the joint, look for plastic on the stop, and measure the rail: it should be 543 mm.
 
-### Step 4.12 · Press the short track rail piece in beside the long one
+### Step 5.5 · Press the short track rail piece in beside the long one
 
 - **Parts:** 1 × add-on piece of the track rail (216 mm of S-023)
 - **Tools:** none
-- **Picture:** required (the springy tongue under the short piece's left end, and the one standing at its right end) — `img/A-4.12.png`, not rendered yet
+- **Picture:** required (the springy tongue under the short piece's left end, and the one standing at its right end) — `img/A-5.5.png`, not rendered yet
 - **Way round:** Left end against the long piece, right end in front of the small springy tongue that stands up at the far right.
 - **Do:** In the third bin base, press the short piece straight down onto the saddles until it snaps in.
 - **Check:** The two rails' ends touch. A fingernail drawn along the top, across the joint, does not catch.
@@ -516,44 +552,60 @@ the mast's two screws.
 It crosses both rail pieces without a bump, the pinion turns all the way, and nothing touches. Stop before the end cap.
 Leave the cart in the lift tower base: from here on the bins go in beside it.
 
-## 5. Retriever: lift carriage, reach and pick head
-<!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C8 (the lift nut); findings T-0318, T-0338, T-0248; T-0168 (reach), T-0060 (pick head); pieces beam_root, reach_motor_mount, mast_cap -->
+## 6. Lift carriage: root block and reach motor
+<!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C6 item 2 (the idlers on their pins); findings T-0318, T-0338, T-0248, T-0365, T-0358, T-0374; pieces beam_root, reach_motor_mount -->
 
-Parts for this chapter: 1 gantry kit, 1 beam root block, 1 reach motor mount, 1 reach motor, 2 screws M3 × 16, 2 washers M3, 2 button
-head screws M4 × 10, 2 nuts M4, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 2 socket head and 2 countersunk screws
-M2.5 × 6, thread locker; the beam's and the head's parts are not listed yet. Tools: hex keys 2, 2.5 and 3 mm, small
-Phillips screwdriver, spanners 7, 8 and 10 mm, drill with a 2.5 mm bit, M3 tap with the tap wrench, flat file, fine
-marker, steel ruler.
+Parts for this chapter: 1 beam root block, 2 pins 3 × 16, 1 gantry kit, 2 screws M3 × 16, 2 washers M3, 1 button head screw
+M4 × 10, 1 nut M4, thread locker, 1 reach motor mount, 2 countersunk screws M2.5 × 10, 2 thin nuts M2.5, 1 reach motor, 2
+socket head and 2 countersunk screws M2.5 × 6, 1 pulley, 2 flanged bearings, 1 thin spacer, retaining compound. Tools: hex
+keys 2, 2.5 and 3 mm, the key that fits the pulley's screws, small Phillips screwdriver, spanners 7 and 8 mm, hammer and
+scrap wood, calipers, drill with a 2.5 mm bit, M3 tap with the tap wrench, fine marker, steel ruler.
 
 The lift carriage is the second gantry plate. It rides up and down the mast and carries the root block, which carries
-everything that reaches into the pockets. In this chapter *front* is still the side the trays slide out of: the plate stands
-upright, the root block in front of it, the wheels behind it.
+everything that reaches into the pockets. Chapters 6 to 9 build it on the bench; chapter 10 puts it on the mast. In all
+five *front* is still the side the trays slide out of: the plate stands upright, the root block in front of it, the wheels
+behind it. On the block, the long arm with the round hole points *left*, toward the lift tower.
 
-The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are design values that nobody has tried yet
-`[derived from assumed: ADR-0016 Amendment 3 C7 items 1, 4, 8 and 9]`.
+The figures of chapters 6 to 10 (steps 6.2 to 6.12, 7.1 to 7.10, 8.8, 9.2 to 9.8 and 10.4 to 10.9), and what is said about a
+jam at the end of chapter 10, are design values that nobody has tried yet
+`[derived from assumed: ADR-0016 Amendment 3 C1 to C8; the parts' drawings]`.
 
-### Step 5.1 · Clean the beam root block's underside
+Two bottles: **thread locker** goes on screws, **retaining compound** (S-074) goes between a steel pin and a bearing. Keep
+both off the printed parts: the compound can crack plastic
+`[verified: https://www.maxiparts.com.au/Documents/Information%20Sheets/Applied%20Industrial%20Technologies/LOC641TDS.pdf, 2026-12-24]`.
+
+### Step 6.1 · Clean the supports off the beam root block
 
 - **Parts:** 1 × beam root block (`beam_root`, P- not allocated)
-- **Tools:** flat file
-- **Picture:** required (the two grooves in the body's underside; the hook at the top of the back) — `img/A-5.1.png`, not rendered yet
-- **Way round:** Support plastic fills the two round-topped grooves under the body. The hook is the short ledge at the top of the block's back.
-- **Do:** Under the body, pull all support out of the two grooves, and file the hook's underside flat.
-- **Check:** The head of an M4 screw (F-024) slides along each groove from the front to the hole at its end.
-- **If not:** If a head sticks, there is still support in the groove. Scrape it out.
+- **Tools:** steel ruler
+- **Picture:** required (the supports under the two columns and the thin ear; the flat cap-side face) — `img/A-6.1.png`, not rendered yet
+- **Way round:** It was printed lying on its flat right-hand face, the arm upward. Support plastic sits under the two columns and under the thin ear beside them. The arm, the holes and the grooves have none.
+- **Do:** On the root block, break off the supports under both columns and the ear, and cut the brim off the flat face.
+- **Check:** The ruler lies flat on the right-hand face with no light under it: the reach motor's mount goes there. The head of an M4 screw (F-024) slides along both grooves in the underside.
+- **If not:** If the ruler rocks, the first layer has spread at the edges: scrape that edge flat.
 
-### Step 5.2 · Drill two 2.5 mm holes through the lift plate
+### Step 6.2 · Press two pins into the root block's small round bosses
+
+- **Parts:** 2 × dowel pin 3 × 16 (F-015)
+- **Tools:** hammer and scrap wood, calipers
+- **Picture:** required (the two bosses on top of the block: one at the front right, one further back) — `img/A-6.2.png`, not rendered yet
+- **Way round:** Block upright on scrap wood. Tap through a second piece of wood, and keep the pin upright. No compound here.
+- **Do:** From above, tap one pin straight down into each boss until it stops.
+- **Check:** Each pin stands 8.5 mm above its boss, upright from the front and from the side, and does not turn.
+- **If not:** If a pin leans, pull it out with pliers and start again. If it is loose, its hole printed too wide: print a new block. `OPEN`: how wide this printer makes a 3 mm hole → B-003
+
+### Step 6.3 · Drill two 2.5 mm holes through the lift plate
 
 - **Parts:** 1 × plate of the second gantry kit (S-024)
 - **Tools:** drill with a 2.5 mm bit, fine marker, steel ruler
-- **Picture:** required (the block hooked over the plate, the marker in one of its two upper holes) — `img/A-5.2.png`, not rendered yet
+- **Picture:** required (the block hooked over the plate, the marker in one of its two upper holes) — `img/A-6.3.png`, not rendered yet
 - **Way round:** The row with three wider holes stands upright on the left. To mark, hook the block over the plate's top edge, line its two lower holes up with the plate's own, and put a dot through each upper hole.
 - **Warning:** Take the block off before you drill. Clamp the plate down on scrap wood: a loose plate spins with the bit.
 - **Do:** At each of the two dots, drill a hole straight through the plate.
 - **Check:** The holes are 5.5 mm below the top edge, 10 mm left and right of the plate's middle. No burr stands up on either side.
 - **If not:** If a hole is up to 0.2 mm off, go on: the block's holes have that much room `[derived from CAD: M3_CLEAR in cad/parts/beam_root.py]`. If it is further off, flip the plate over so that its bottom edge is on top and the wider holes stay on the left, and drill two new ones.
 
-### Step 5.3 · Tap an M3 thread in both holes
+### Step 6.4 · Tap an M3 thread in both holes
 
 - **Parts:** none
 - **Tools:** M3 hand tap (S-082), tap wrench
@@ -563,135 +615,591 @@ The figures of steps 5.2, 5.7 and 5.8, and the rule at this chapter's end, are d
 - **Check:** An M3 × 16 screw (F-004) turns through both holes by hand and stands square to the plate.
 - **If not:** If the tap gets stiff, back it out and clear the chips. Do not force it: it breaks off in the hole.
 
-### Step 5.4 · Bolt four wheels to the lift plate
+### Step 6.5 · Bolt four wheels to the lift plate
 
 - **Parts:** the rest of the second gantry kit (S-024: 4 wheels with their screws M5 × 25, 2 plain and 2 eccentric spacers)
 - **Tools:** 3 mm hex key, 8 mm spanner
-- **Picture:** required (seen from the front: heads in front, eccentric spacers at the left) — `img/A-5.4.png`, not rendered yet
+- **Picture:** required (seen from the front: heads in front, eccentric spacers at the left) — `img/A-6.5.png`, not rendered yet
 - **Way round:** Heads in front, wheels behind. The eccentric spacers go in the wider holes, at the left, which is the lift tower's side. The parts go on each screw as in step 2.9.
 - **Do:** At the plate's four corners, bolt on a wheel, each on the outer hole of its row.
 - **Check:** The two new holes are at the top. All four wheels are behind the plate and spin freely.
 - **If not:** As in step 2.9.
 
-### Step 5.5 · Screw the root block to the lift plate
+### Step 6.6 · Screw the root block to the lift plate
 
 - **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), thread locker (S- not allocated)
 - **Tools:** 2.5 mm hex key
-- **Picture:** required (hook over the plate's top edge, lip down its front) — `img/A-5.5.png`, not rendered yet
+- **Picture:** required (hook over the plate's top edge, lip down its front) — `img/A-6.6.png`, not rendered yet
 - **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. A washer under each head: without it a jammed lift can sink the head into the plastic. One drop of thread locker on each screw.
 - **Do:** From the front, drive the two screws through the block's upper holes into the plate's new threads.
 - **Check:** The block lies flat on the plate: no gap at the hook or the lip. The upper wheels' screw heads have gone into its two round pockets.
 - **If not:** If the block stands off, an upper wheel's screw is not fully in, or the hook's underside is not flat.
 
-### Step 5.6 · Screw the lip's right-hand side to the plate
+### Step 6.7 · Screw the lip's right-hand side to the plate
 
 - **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
 - **Tools:** 2.5 mm hex key, 7 mm spanner
-- **Picture:** required (the screw's way in along the groove; the nut's flat side against the spacer above it) — `img/A-5.6.png`, not rendered yet
-- **Way round:** The head goes in along the right-hand groove. Behind the plate, the nut has a flat side toward the spacer above it. One drop of thread locker. Leave the left-hand hole empty until step 5.12.
+- **Picture:** required (the screw's way in along the groove; the nut's flat side against the spacer above it) — `img/A-6.7.png`, not rendered yet
+- **Way round:** The head goes in along the right-hand groove. Behind the plate, the nut has a flat side toward the spacer above it. One drop of thread locker. Leave the left-hand hole empty until step 10.3.
 - **Do:** From the front, drive the screw through the lip and the plate into the nut behind.
 - **Check:** The head is sunk in the lip and the nut lies flat on the plate. The wheel above it still spins.
 - **If not:** If the nut will not lie flat, turn it until a flat side, not a corner, faces the spacer.
 
-### Step 5.7 · Push two nuts up into the root block's slots
+### Step 6.8 · Push two nuts up into the root block's slots
 
 - **Parts:** 2 × thin nut M2.5 (F-018)
 - **Tools:** 2 mm hex key
-- **Picture:** required (two narrow slots in the block's underside near its right side) — `img/A-5.7.png`, not rendered yet
+- **Picture:** required (two narrow slots in the block's underside near its right side) — `img/A-6.8.png`, not rendered yet
 - **Way round:** The two narrow slots are in the block's underside, close to its right side, one behind the other.
 - **Do:** From below, push one nut up each slot with the key until it stops.
 - **Check:** Look into the two small holes in the block's right side: a nut's thread shows in each.
 - **If not:** If a nut sticks part way, pull it out and clean the slot. Press gently: the front slot's outer wall is only 0.9 mm thick.
 
-### Step 5.8 · Screw the reach motor mount to the root block
+### Step 6.9 · Screw the reach motor mount to the root block
 
 - **Parts:** 1 × reach motor mount (`reach_motor_mount`, P- not allocated), 2 × countersunk screw M2.5 × 10 (F-017)
 - **Tools:** small Phillips screwdriver
-- **Picture:** required (flange on the block's right side, plate at the top, pointing right) — `img/A-5.8.png`, not rendered yet
+- **Picture:** required (flange on the block's right side, plate at the top, pointing right) — `img/A-6.9.png`, not rendered yet
 - **Way round:** Flange against the block's right side, plate at the top and pointing right. The notch in the plate goes round the lift plate's corner.
-- **Warning:** Turn the screwdriver with two fingers and stop when the head is seated, about 0.03 N m. More breaks the nuts' slots open.
+- **Warning:** Hold the screwdriver by its bare steel shank, between thumb and one finger, and stop when the head is seated. The same grip on the handle is four times as strong and breaks the nuts' slots.
 - **Do:** From the right, drive the two screws through the flange into the nuts in the block.
 - **Check:** Both heads are level with the flange or below it. The flange lies flat on the block, and the mount does not move.
-- **If not:** If a screw finds no thread, push its nut up again, as in step 5.7. If the slot has cracked, print a new block.
+- **If not:** If a screw finds no thread, push its nut up again, as in step 6.8. If the slot has cracked, print a new block.
 
-### Step 5.9 · Screw the reach motor under its mount
+### Step 6.10 · Screw the reach motor under its mount
 
 - **Parts:** 1 × reach motor (S-048), 2 × socket head screw M2.5 × 6 (F-019), 2 × countersunk screw M2.5 × 6 (F-011)
 - **Tools:** 2 mm hex key, small Phillips screwdriver
-- **Picture:** required (socket heads in the front pair of holes, countersunk heads in the back pair) — `img/A-5.9.png`, not rendered yet
-- **Way round:** Motor under the plate, its shaft up through the large hole. The socket heads go in the front pair of holes, the countersunk ones in the back pair. The motor covers the flange's screws: step 5.8 comes first.
+- **Picture:** required (socket heads in the front pair of holes, countersunk heads in the back pair) — `img/A-6.10.png`, not rendered yet
+- **Way round:** Motor under the plate, its shaft up through the large hole. The socket heads go in the front pair of holes, the countersunk ones in the back pair. The motor covers the flange's screws: step 6.9 comes first.
 - **Do:** From above, drive the four screws through the plate into the motor.
 - **Check:** The motor's face lies flat under the plate. The back pair's heads are level with the plate. The shaft turns without touching the hole.
 - **If not:** If the motor will not lie flat, clean the round recess under the plate.
 
-> OPEN: here, still on the bench, come the pulley on the reach motor's shaft (S-052), the steel beam with its ten tapped M2 holes `[derived: ADR-0016 Amendment 3, finding T-0164]`, the reach rail on its shim strip, the pressed pins (F-014, F-015) and their bearings with a drop of retaining compound (S-074) on each pin `[derived: ADR-0016 Amendment 3 C6]`, the belt, and the pick head with its M5 ports (S-075). All of it is drawn (T-0168, T-0060); the steps are not written → `docs` (proposed in finding T-0206)
+### Step 6.11 · Set the pulley on the reach motor's shaft
 
-### Step 5.10 · Slide the lift carriage down onto the mast
+- **Parts:** 1 × pulley (S-052)
+- **Tools:** hex key that fits the pulley's screws
+- **Picture:** required (the pulley's plain end down, the shaft's end level with its top) — `img/A-6.11.png`, not rendered yet
+- **Way round:** The plain end with the two small screws goes down, the teeth up. If the shaft has a flat, turn one screw to face it.
+- **Do:** On the reach motor's shaft, slide the pulley down until the shaft's end is level with its top, and tighten both screws.
+- **Check:** The pulley turns with the shaft. Its underside stands about 4.5 mm above the mount's plate.
+- **If not:** If it touches the plate, it is on upside down or too low. If it slips on the shaft, tighten both screws again.
+
+### Step 6.12 · Put two bearings on the rear pin
+
+- **Parts:** 2 × flanged bearing (S-053), 1 × thin spacer of 0.5 mm (S- not allocated), retaining compound (S-074)
+- **Tools:** none
+- **Picture:** required (spacer, bearing with its flange down, bearing with its flange up, on the pin further back) — `img/A-6.12.png`, not rendered yet
+- **Way round:** Only on the pin further back. From below: the spacer, one bearing with its flange down, one with its flange up. The two flanges make a channel for the belt. One small drop, on the pin only, wiped off below the spacer. Leave the front pin bare until step 9.8.
+- **Do:** On the rear pin, stack the spacer and the two bearings, with a drop of retaining compound between pin and bearings.
+- **Check:** Both bearings touch each other and spin freely. The upper one is level with the pin's end.
+- **If not:** If a bearing scrapes on the spacer, the spacer is too wide. `OPEN`: which spacer to buy; an M3 washer (F-022) has the thickness, but whether it clears the bearing's outer ring is not known → `mech`, `bom` (proposed in finding T-0375)
+
+**Chapter check.** Leave the retaining compound a day before you load the bearing. The block does not move on the plate, all
+four wheels spin, the reach motor's shaft turns by hand with its pulley, and the front pin and the left-hand hole in the
+lip are still empty.
+
+## 7. Beam: drill it, and screw the reach rail under it
+<!-- source: ADR-0016 Amendment 3 C1 (rail, shim, flat), C2 (three screws), C3 and C6 item 2 (tip idler); findings T-0164, T-0168; cad/parts/beam_root.py flat(), rail_holes(), shim(), FLAT_SCREWS, TIP -->
+
+Parts for this chapter: 1 beam (191.5 mm of S-046), 1 shim strip (150 × 7 mm of S-071), 1 reach rail with its carriage, 10
+screws M2 × 5, 1 pin 3 × 10, 2 flanged bearings, 1 thin spacer, retaining compound. Tools: drill with bits of 1.6, 2.4, 3 and
+3.4 mm, M2 tap with the tap wrench, centre punch and hammer, two small clamps, flat file, calipers, fine marker, steel
+ruler, hex key 1.5 mm, scrap wood, tape.
+
+The beam is the steel strip that reaches over the pockets. The rail hangs under it, and the head rides on the rail. The
+beam lies **underside up** on the table for the whole chapter, its front end toward you. The side that will face the lift
+tower is then on your **right**. Mark that side now, and measure every distance from it or from the front end.
+
+**Never let the carriage run off the rail's end: its small balls can fall out.** Put a turn of tape round each end of the rail.
+
+### Step 7.1 · Mark four holes on the beam's underside
+
+- **Parts:** 1 × beam (191.5 mm of S-046)
+- **Tools:** calipers, fine marker, steel ruler, centre punch and hammer
+- **Picture:** required (the four holes with the front end and the tower side named) — `img/A-7.1.png`, not rendered yet
+- **Way round:** From the front end / from the tower side: 6.0 / 28.4 mm for the tip pin; 167.5 / 9.9, 184.5 / 9.9 and 171.5 / 28.4 mm for the three screws.
+- **Do:** On the beam's underside, mark the four holes and punch a small dent at each.
+- **Check:** Two holes are near the tower side and two near the other. The one near the front end is 3.4 mm from the far side.
+- **If not:** If a dent is more than 0.2 mm off, punch it again beside the mark, or start afresh on the beam's other face.
+
+### Step 7.2 · Clamp the shim strip and the rail onto the beam
+
+- **Parts:** 1 × shim strip (150 × 7 mm of S-071), 1 × reach rail with its carriage (S-045)
+- **Tools:** two small clamps, calipers, tape
+- **Picture:** required (from below: beam, shim strip, rail with its screw holes up; the two distances) — `img/A-7.2.png`, not rendered yet
+- **Way round:** Strip between beam and rail, the rail's wide screw holes up. Tape over the carriage, so that no chip gets in. The clamps go on the rail's ends.
+- **Do:** On the beam's underside, clamp strip and rail 7.9 mm from the tower side and 3.5 mm from the front end.
+- **Check:** Measured at both ends of the rail, the distance to the tower side is the same. The strip does not stick out beside the rail.
+- **If not:** If the two readings differ, the head will run crooked: loosen one clamp and correct it.
+
+### Step 7.3 · Drill through the strip in all ten holes of the rail
+
+- **Parts:** none
+- **Tools:** drill with a 2.4 mm bit
+- **Picture:** required (the bit in a rail hole, guided by it) — `img/A-7.3.png`, not rendered yet
+- **Way round:** The rail's own holes guide the bit. Stop as soon as the bit has made a small cone in the beam: that marks the hole for step 7.4. Move the carriage out of the way as you go.
+- **Do:** Through each of the rail's ten holes, drill through the strip until the bit marks the beam.
+- **Check:** Unclamp the rail and lift it and the strip off. The strip has ten holes and the beam ten small cones, in one straight line.
+- **If not:** If a hole is missing, clamp everything again on two of the finished holes, with a screw or a bit through each, and drill it.
+
+### Step 7.4 · Drill ten 1.6 mm holes through the beam
+
+- **Parts:** none
+- **Tools:** drill with a 1.6 mm bit, two small clamps, scrap wood
+- **Picture:** none needed
+- **Way round:** Beam clamped on scrap wood. A drop of oil, light pressure: a bit this thin snaps when it is pushed or tilted.
+- **Do:** At each of the ten cones, drill a 1.6 mm hole straight through the beam.
+- **Check:** Ten clean holes, square to the beam. No burr stands up on either side.
+- **If not:** If a bit snaps in a hole, tap it out from behind with the punch. Take burrs off with the file.
+
+### Step 7.5 · Tap an M2 thread in the ten holes
+
+- **Parts:** none
+- **Tools:** M2 tap, tap wrench
+- **Picture:** none needed
+- **Way round:** Hold the tap square to the beam, with oil. A quarter turn in, a quarter turn back. A tap this small breaks easily: never force it.
+- **Do:** In each of the ten holes, turn the tap in until its full thread has passed through the beam.
+- **Check:** An M2 × 5 screw (F-007) turns through each hole by hand.
+- **If not:** If the tap gets stiff, back it out and clear the chips. If one of the ten holes is lost, go on with nine, but not without the first or the last.
+
+### Step 7.6 · Drill the three screw holes to 3.4 mm
+
+- **Parts:** none
+- **Tools:** drill with 1.6 and 3.4 mm bits, two small clamps, scrap wood
+- **Picture:** none needed
+- **Way round:** These are the three dents near the beam's rear end. Drill each with the 1.6 mm bit first, so that the large bit does not wander.
+- **Do:** At each of the three rear dents, drill a 3.4 mm hole straight through the beam.
+- **Check:** Laid on the root block, its rear end toward the plate, the beam's three holes stand over the three holes in the columns.
+- **If not:** If a hole is up to 0.2 mm off, go on: the screws have that much room. If it is further off, open it a little with the 3.4 mm bit.
+
+### Step 7.7 · Drill the tip pin's hole to 3 mm
+
+- **Parts:** none
+- **Tools:** drill with 1.6 and 3 mm bits, two small clamps, scrap wood
+- **Picture:** none needed
+- **Way round:** This is the dent near the front end. The 1.6 mm bit first. The pin must stand upright, so hold the drill square to the beam.
+- **Do:** At the front dent, drill a 3 mm hole straight through the beam.
+- **Check:** The pin (F-014) goes in by hand or with a light tap, and stands upright.
+- **If not:** If the pin wobbles, go on: the retaining compound fills up to 0.2 mm. If it leans, the belt will climb: cut a new beam from the rest of the bar.
+
+### Step 7.8 · Push the tip pin into the beam
+
+- **Parts:** 1 × dowel pin 3 × 10 (F-014), retaining compound (S-074)
+- **Tools:** hammer and scrap wood, calipers
+- **Picture:** required (the pin standing 8.5 mm out of the underside) — `img/A-7.8.png`, not rendered yet
+- **Way round:** Beam underside up on scrap wood. Wipe oil and chips off first. One drop of compound in the hole.
+- **Do:** Into the front hole, push the pin until it stands 8.5 mm out of the beam's underside.
+- **Check:** Turn the beam over: the pin's end is about 0.9 mm below the top. It must not stick out there, because the air tube lies on it.
+- **If not:** Correct it at once, before the compound sets. Leave it to set for a day.
+
+### Step 7.9 · Screw the reach rail under the beam
+
+- **Parts:** 10 × socket head screw M2 × 5 (F-007)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (strip and rail on the underside, the screws from the rail's side) — `img/A-7.9.png`, not rendered yet
+- **Way round:** The strip goes back between beam and rail, its holes on the beam's. Start all ten screws before you tighten any. Tighten from the middle outward.
+- **Do:** Through the rail and the strip, drive the ten screws into the beam's threads.
+- **Check:** No screw end stands out of the beam's top, and no head out of the rail. The carriage rolls from end to end without a rough place.
+- **If not:** If the carriage sticks at one place, a chip lies under the rail there: take the rail off and wipe both faces.
+
+### Step 7.10 · Put two bearings on the tip pin
+
+- **Parts:** 2 × flanged bearing (S-053), 1 × thin spacer of 0.5 mm (S- not allocated), retaining compound (S-074)
+- **Tools:** none
+- **Picture:** required (from the beam: spacer, bearing with its flange toward the beam, bearing with its flange outward) — `img/A-7.10.png`, not rendered yet
+- **Way round:** As in step 6.12: the spacer against the beam, one flange toward the beam, one outward. One small drop, on the pin only.
+- **Do:** On the tip pin, stack the spacer and the two bearings, with a drop of retaining compound between pin and bearings.
+- **Check:** The last bearing is level with the pin's end: nothing stands further out. Both spin freely, and the carriage passes beside them.
+- **If not:** If the pin stands out past the bearing, the pockets' walls can catch it: press it further in, as in step 7.8. For the spacer, see step 6.12.
+
+**Chapter check.** After a day, hold the beam with the rail underneath, as it will hang. The carriage rolls by its own weight when
+you tilt the beam, the bearings at the front end do not slide off their pin, and nothing sticks out of the beam's top.
+
+## 8. Pick head
+<!-- source: cad/parts/pick_head.py; findings T-0060 (the head, its trip), T-0111 (the fitting); ADR-0002 (one cup, two posts); human/bench/B-002-pick-rig.md step G (setting the trip) -->
+
+Parts for this chapter: 1 pick head cage, 1 plunger, 2 peel posts, 1 push-in fitting, 1 switch, 2 screws M2 × 10, 2 nuts M2,
+1 suction cup. Tools: M5 tap with the tap wrench, hex key 1.5 mm, calipers, multimeter.
+
+The head has a fixed cage and a plunger that slides up in it by 4 mm. The suction cup hangs from the plunger. When the cup
+touches a card the plunger rises, a small ramp on it moves the switch's lever, and the lift stops. Here the *right* side
+of the head is the open one, where the air tube comes out.
+
+If you built the pick rig of bench test B-002, this is the same head: take it from the rig and start at step 8.8.
+
+> OPEN: the switch goes on with its two wires already soldered to its common and normally-closed lugs; that step belongs to chapter 15 and is not written → T-0378
+
+### Step 8.1 · Clean the supports off the cage and the plunger
+
+- **Parts:** 1 × pick head cage (`pick_head`, P-003), 1 × plunger (`pick_head_plunger`, P-003)
+- **Tools:** none
+- **Picture:** required (where the support sits: under the cage's thin flange, under the plunger's two legs and hub) — `img/A-8.1.png`, not rendered yet
+- **Way round:** In the cage the support is under the thin flange between the walls. On the plunger it is under the two legs' feet and under the edges of the hub.
+- **Do:** On cage and plunger, break off all the support plastic.
+- **Check:** The plunger drops into the cage from above, and slides up and down in it by its own weight.
+- **If not:** If it sticks, look for strings of plastic on the hub and in the slots for the legs, and scrape them off.
+
+### Step 8.2 · Tap an M5 thread in the plunger's two ports
+
+- **Parts:** none
+- **Tools:** M5 hand tap (S-075), tap wrench
+- **Picture:** required (one port in the underside, between the legs, one in the right side) — `img/A-8.2.png`, not rendered yet
+- **Way round:** One port is in the underside, between the two legs. The other is in the right side of the hub. No oil. Keep the tap in line with the hole.
+- **Do:** In each of the two ports, turn the tap in by hand until it reaches the bottom.
+- **Check:** Blow through one port: the air comes out of the other. The cup's screw end (S-005) turns in by hand.
+- **If not:** If no air comes through, chips lie in the narrow passage between the ports: push them out with a 2 mm hex key.
+
+### Step 8.3 · Push a peel post into each leg of the plunger
+
+- **Parts:** 2 × 2 mm peel post (`peel_post_2`, P-004)
+- **Tools:** none
+- **Picture:** required (the square peg up, the round tip down) — `img/A-8.3.png`, not rendered yet
+- **Way round:** The square peg goes up into the leg, the round tip points down. Use the post that did best in B-002 if it was not the 2 mm one.
+- **Do:** From below, push one post into the square hole in each leg until it stops.
+- **Check:** Both tips stand equally far down, and neither post falls out when you shake the plunger.
+- **If not:** If a post is loose, put a drop of instant glue (S-073) on its peg. If it will not go in, scrape the peg's edges.
+
+### Step 8.4 · Screw the push-in fitting into the plunger's side
+
+- **Parts:** 1 × push-in fitting (S-012)
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** The fitting points to the right. By hand only: the thread is plastic.
+- **Do:** Into the port in the plunger's right side, turn the fitting until its shoulder meets the plastic.
+- **Check:** The fitting does not wobble. One of its six corners, not a flat side, points straight up.
+- **If not:** If a flat side points up, that is safe too: it gives a little more room. If the fitting keeps turning, the thread is stripped: print a new plunger.
+
+### Step 8.5 · Screw the switch loosely onto the cage's shelf
+
+- **Parts:** 1 × switch (S-015), 2 × socket head screw M2 × 10 (F-008), 2 × nut M2 (F-009)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (the switch lying on the shelf at the back, its lever toward the middle) — `img/A-8.5.png`, not rendered yet
+- **Way round:** The shelf is at the back of the cage. The switch lies on its side, its lever toward the middle. The nuts go in the two slots under the shelf. Leave the screws loose enough for the switch to slide.
+- **Do:** From above, drive the two screws through the switch and the shelf into the nuts.
+- **Check:** The switch slides about 1 mm forward and back, and does not tip.
+- **If not:** If a nut turns with its screw, hold it in its slot from below with a fingertip.
+
+### Step 8.6 · Lower the plunger into the cage
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (seen from above: plate in front of the mast, two wheels on each side of it) — `img/A-5.10.png`, not rendered yet
+- **Picture:** required (the plunger going in from above, its legs through the slots, the fitting out at the right) — `img/A-8.6.png`, not rendered yet
+- **Way round:** Slide the switch back first. The legs go down through the slots at the left and right, the fitting lies in the open right side.
+- **Do:** From above, lower the plunger into the cage until its hub rests on the cage's floor.
+- **Check:** The switch's lever rests on the back of the hub, above the small ramp. The plunger still rises and falls freely.
+- **If not:** If the lever is caught under the hub, lift the plunger, slide the switch back and try again.
+
+### Step 8.7 · Screw the suction cup into the plunger from below
+
+- **Parts:** 1 × suction cup (S-005)
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** By hand only. Do not touch the cup's lip: grease on it lets cards slip. The cup is wider than the hole in the cage's floor, so from now on it also keeps the plunger in.
+- **Do:** From below, turn the cup into the plunger's port until its shoulder meets the plastic.
+- **Check:** Push the cup up: the plunger rises 4 mm, stops, and falls back when you let go. The posts' tips stand about 2 mm above the cup's lip.
+- **If not:** If it does not fall back, the cup's edge rubs in the hole: look for a burr there.
+
+### Step 8.8 · Slide the switch until it clicks at the right height
+
+- **Parts:** none
+- **Tools:** multimeter, calipers
+- **Picture:** required (the meter's clips on the switch's two wires; the way the switch slides) — `img/A-8.8.png`, not rendered yet
+- **Way round:** Meter on the beep setting, clipped to the switch's two wires: it beeps while the switch is at rest. With the plunger down, slide the switch forward until the beep just stops. From there, back by 0.6 mm.
+- **Do:** On its shelf, slide the switch back 0.6 mm from the place where the beep stops.
+- **Check:** It beeps again. Push the cup up slowly: the beep stops when the plunger has risen about 1 mm, between 0.5 and 1.5.
+- **If not:** If it stops too early, slide the switch back a little; too late, forward a little.
+
+### Step 8.9 · Tighten the switch's two screws
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, multimeter
+- **Picture:** none needed
+- **Way round:** Hold the switch still while you tighten.
+- **Do:** From above, tighten the two screws in turn, a little at a time.
+- **Check:** Do the check of step 8.8 again: the beep still stops after about 1 mm.
+- **If not:** If it has changed, the switch slid as you tightened: loosen the screws and do step 8.8 again.
+
+**Chapter check.** Push the cup up ten times. The beep stops every time, at about the same height, and comes back every time. Blow into
+the fitting: the air comes out at the cup.
+
+## 9. Reach: belt, beam and head on the lift carriage
+<!-- source: ADR-0016 Amendment 3 C2, C3 (the L-shaped loop) and C6 item 2; C8 (the lift nut, "Order"); findings T-0168 (belt_length, the clamp), T-0060 (the mount plate), T-0357; the order that lets the closed loop go round the right-hand column is finding T-0375's -->
+
+Parts for this chapter: the carriage from chapter 6, the beam from chapter 7, the head from chapter 8, 1 pick head mount plate, 2
+thin nuts M3, 1 belt (472 mm of S-070), 3 screws M3 × 8, 4 screws M2 × 5, 2 flanged bearings, 1 thin spacer, retaining
+compound, 1 plunger spring, 2 screws M3 × 16, 1 lift nut, 4 screws M3 × 10. Tools: scissors, steel ruler, small flat
+screwdriver, Torx screwdriver, hex keys 1.5 and 2.5 mm.
+
+The belt is one loop, closed in a slot on the head's mount plate. It runs from the head forward round the bearings at the
+beam's front end, back beside the beam, and round a corner to the motor's pulley. Its teeth are on the **inside** of the loop.
+The block's right-hand column stands inside the loop too, so the loop goes on before the beam does.
+
+### Step 9.1 · Lay a nut in each of the mount plate's two large pockets
+
+- **Parts:** 1 × pick head mount plate (`pick_head_mount`, P-003), 2 × thin nut M3 (F-005)
+- **Tools:** none
+- **Picture:** required (plate with its clamp up: the clamp at the back right, the round boss at the front left) — `img/A-9.1.png`, not rendered yet
+- **Way round:** The side with the clamp, two thin walls with a slot between them, is up. The clamp is at the back right, the round boss at the front left. The two six-sided pockets are at the right. Keep the plate level from here on, or put tape over the nuts.
+- **Do:** On the mount plate's upper side, lay one nut into each of the two large six-sided pockets.
+- **Check:** Each nut lies below the plate's surface and cannot turn.
+- **If not:** If a nut stands proud, clean the pocket.
+
+### Step 9.2 · Cut the belt to 472 mm
+
+- **Parts:** 1 × belt (S-070)
+- **Tools:** scissors, steel ruler
+- **Picture:** none needed
+- **Way round:** Cut in the groove between two teeth. 472 mm is 236 teeth.
+- **Do:** From the end of the roll, cut a piece of belt 236 teeth long.
+- **Check:** Laid flat, the piece is 472 mm long, within one millimetre, and both ends are cut square.
+- **If not:** If it is too long, cut one tooth off. If it is too short, cut a new piece: the roll is long enough for ten.
+
+### Step 9.3 · Press both ends of the belt into the plate's clamp
+
+- **Parts:** none
+- **Tools:** small flat screwdriver
+- **Picture:** required (the two ends meeting in the middle of the slot, the teeth toward the plate's right edge) — `img/A-9.3.png`, not rendered yet
+- **Way round:** The belt stands on its edge in the slot, its teeth toward the plate's right edge. One end comes from the front and one from the back. They meet in the middle.
+- **Do:** Into the slot from above, press the belt's two ends until they meet in the middle.
+- **Check:** Belt and plate make one loop with no twist and all teeth inside. A firm pull by hand moves neither end.
+- **If not:** If the loop is twisted, take one end out and turn it over. `OPEN`: whether 6 mm of slot holds each end against the motor's pull; no belt lock but this slot is drawn → `mech` (proposed in finding T-0375)
+
+### Step 9.4 · Lay the belt loop round the right-hand column
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (seen from above: the column and the rear bearings inside the loop, the bare front pin outside) — `img/A-9.4.png`, not rendered yet
+- **Way round:** The plate hangs in front of the block, on the loop's left strand, which runs between the two columns. The other strand passes on the right of the right-hand column.
+- **Do:** From above, lower the loop over the right-hand column and the rear pin's bearings.
+- **Check:** Seen from above, the column and the rear bearings are inside the loop. The bare front pin is outside it.
+- **If not:** If the front pin is inside, lift the loop over it.
+
+### Step 9.5 · Screw the beam onto the root block's two columns
+
+- **Parts:** 3 × thread-forming screw M3 × 8 (F-006)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (the beam on the columns, the rail underneath, the loop hanging below it) — `img/A-9.5.png`, not rendered yet
+- **Way round:** Rail underneath, the end with the bearings to the front. The beam's rear end lies over the rear bearings and just clears them. Drive all three screws in part way before you tighten any.
+- **Do:** From above, drive the three screws through the beam's rear holes into the columns.
+- **Check:** The beam lies flat on both columns and points straight forward. The rear bearings still spin.
+- **If not:** If a screw turns without getting tight, its hole in the plastic is stripped: print a new block. `OPEN`: the air tube runs over the right-hand screw, whose head stands up; a lower head may be needed → `cad` (proposed in finding T-0375)
+
+### Step 9.6 · Lead the belt round the front bearings and the pulley
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the loop from above, past the bare front pin) — `img/A-9.6.png`, not rendered yet
+- **Way round:** The belt goes in the channel between each pair of flanges, its teeth on the pulley's. The loop is still loose, because it takes a short cut past the bare front pin.
+- **Do:** From below, lead the loop round the beam's front bearings, and from above round the motor's pulley.
+- **Check:** The belt lies in both channels and is not twisted anywhere. It hangs slack.
+- **If not:** If it is too short to go on, it is caught behind a column or on the front pin.
+
+### Step 9.7 · Screw the mount plate under the carriage
+
+- **Parts:** 4 × socket head screw M2 × 5 (F-007)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (the plate under the carriage, the clamp in the gap beside the rail) — `img/A-9.7.png`, not rendered yet
+- **Way round:** The clamp stands up in the gap at the rail's right. The screws go in from below. The carriage's threads are only 2.5 mm deep: use no longer screw.
+- **Do:** From below, drive the four screws through the plate into the carriage.
+- **Check:** The plate lies flat under the carriage, and the carriage rolls along the rail with it. Take the tape off the rail's ends.
+- **If not:** If the plate stands off, a nut has come out of its pocket, or the belt lies between plate and carriage.
+
+### Step 9.8 · Press two bearings onto the front pin against the belt
+
+- **Parts:** 2 × flanged bearing (S-053), 1 × thin spacer of 0.5 mm (S- not allocated), retaining compound (S-074)
+- **Tools:** none
+- **Picture:** required (the belt's smooth back in the channel of the front pin's bearings) — `img/A-9.8.png`, not rendered yet
+- **Way round:** In the same order as in step 6.12. Hold the two bearings together with the belt's smooth back in their channel, start them on the pin's end, and press them down with your thumb. This takes up the slack.
+- **Do:** On the front pin, press the spacer and the two bearings down, the belt's back in their channel.
+- **Check:** The belt is tight all round, runs in every channel, and makes a low note when you pluck it. The head's plate moves when you turn the pulley by hand, with no jump.
+- **If not:** If the belt is slack or jumps, lift the bearings off before the compound sets. In the clamp, take one end out, cut one tooth off and press it in again. `OPEN`: how tight the belt must be, and how to tell → `mech` (proposed in finding T-0375)
+
+### Step 9.9 · Screw the pick head under the mount plate
+
+- **Parts:** 1 × plunger spring (S-016), 2 × socket head screw M3 × 16 (F-004)
+- **Tools:** 2.5 mm hex key
+- **Picture:** required (the spring in the plunger's tube, its top end under the plate's boss) — `img/A-9.9.png`, not rendered yet
+- **Way round:** Stand the spring in the plunger's narrow tube, at the front left. Its upper end goes into the hole under the plate's boss. The switch is at the back. Lead its wires up through the small round hole at the plate's back left.
+- **Do:** From below, drive the two screws through the cage and the plate into the nuts.
+- **Check:** No gap shows between cage and plate at the right. Push the cup up: it moves 4 mm and the spring pushes it back.
+- **If not:** If the cup does not come back, the spring has missed its hole: take the head down and start it again. `OPEN`: the third, small screw at the left; the M2 × 10 in the parts list is too short to reach its nut → `cad`, `bom` (proposed in finding T-0375)
+
+### Step 9.10 · Screw the lift nut loosely onto the root block's arm
+
+- **Parts:** 1 × lift nut (S-021), 4 × socket head screw M3 × 10 (F-003)
+- **Tools:** 2.5 mm hex key
+- **Picture:** required (the nut's flange on top of the arm, its long end down in the hole, the screws from below) — `img/A-9.10.png`, not rendered yet
+- **Way round:** The arm is the one with the round hole, at the left. The nut's flange lies on top, its longer end points down in the hole. The screws come from below.
+- **Do:** From below, drive the four screws through the arm into the nut, and turn each back one turn.
+- **Check:** The nut can shift a little in every direction and does not fall off.
+- **If not:** If the nut cannot move, a screw is still tight. It must stay loose until step 10.7, so that it finds its own place on the lift screw.
+
+**Chapter check.** Leave the retaining compound a day. Hold the carriage by its plate and turn the pulley by hand: the head runs
+smoothly from the front bearings to the block and back, the belt stays in its channels, and nothing touches the belt but the bearings,
+the pulley and the clamp.
+
+## 10. Lift: carriage, lift screw and cap on the mast
+<!-- source: ADR-0016 Amendment 3 C7 item 8 (the order on the mast), C8 ("The coupler, the shaft and the lift screw's end", "Order"), Amendment 2 B2 and B5 (the mast cap); findings T-0318, T-0338, T-0357, T-0374, T-0147; piece mast_cap -->
+
+Parts for this chapter: the lift carriage from chapter 9, 1 button head screw M4 × 10, 1 nut M4, thread locker, 1 lift screw (175 mm
+of S-020), 1 mast cap, 1 pin 2 × 10, 2 small bearings. Tools: hex keys 2, 2.5 and 3 mm, spanners 7, 8 and 10 mm, steel ruler, vice,
+calipers, two folded cloths.
+
+The cart stands in the lift tower base, where chapter 5 left it.
+
+### Step 10.1 · Slide the lift carriage down onto the mast
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (seen from above: plate in front of the mast, two wheels on each side of it) — `img/A-10.1.png`, not rendered yet
 - **Way round:** Root block to the front, plate in front of the mast, two wheels at the mast's left side and two at its right. The cart stands in the lift tower base.
-- **Warning:** Nothing holds the carriage up yet. Let it down by hand onto a folded cloth on the bridge's foot.
+- **Warning:** Nothing holds the carriage up yet, and the beam makes it heavy at the front. Let it down by hand onto a folded cloth on the bridge's foot, and keep a hand under the beam until step 10.2 is done.
 - **Do:** Over the mast's top, lower the carriage so its wheels run in the slots in the mast's left and right sides.
 - **Check:** All four wheels are in a slot. The carriage slides the length of the mast, and the plate passes behind the bridge's upright web.
-- **If not:** If it will not go on, turn both eccentric spacers half a turn, as in step 5.11, and try again.
+- **If not:** If it will not go on, turn both eccentric spacers half a turn, as in step 10.2, and try again.
 
-### Step 5.11 · Turn the lift carriage's eccentric spacers until it has no play
+### Step 10.2 · Turn the lift carriage's eccentric spacers until it has no play
 
 - **Parts:** none
 - **Tools:** 3 mm hex key, 8 mm spanner, 10 mm spanner
-- **Picture:** required (the key in the way down the block's left side; the spanner on the spacer behind the plate) — `img/A-5.11.png`, not rendered yet
-- **Way round:** Both are on the left. The key reaches the upper screw through the round way along the block's left side, the lower one below the lip. Loosen, turn, hold and tighten as in step 4.9.
+- **Picture:** required (the key in the way down the block's left side; the spanner on the spacer behind the plate) — `img/A-10.2.png`, not rendered yet
+- **Way round:** Both are on the left. The key reaches the upper screw through the round way along the block's left side, the lower one below the lip. Loosen, turn, hold and tighten as in step 5.2.
 - **Do:** Behind the plate's left side, turn each eccentric spacer until its wheel presses lightly on the mast.
 - **Check:** The carriage does not rock on the mast in any direction. It slides without sticking, and all four wheels turn.
 - **If not:** If it rocks, turn a spacer a little further. If it sticks, turn both back a little.
 
-### Step 5.12 · Screw the lip's left-hand side to the plate
+### Step 10.3 · Screw the lip's left-hand side to the plate
 
 - **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
 - **Tools:** 2.5 mm hex key, 7 mm spanner
 - **Picture:** none needed
-- **Way round:** As in step 5.6, along the left-hand groove. It comes last because its nut leaves no room for a spanner on the eccentric spacer above it `[derived: LC_AXLE and LC_M4 in lanes/mech/section_check.py]`.
+- **Way round:** As in step 6.7, along the left-hand groove. It comes last because its nut leaves no room for a spanner on the eccentric spacer above it `[derived: LC_AXLE and LC_M4 in lanes/mech/section_check.py]`.
 - **Do:** From the front, drive the screw through the lip and the plate into the nut behind.
-- **Check:** The head is sunk in the lip, the nut lies flat, and the carriage still slides as it did in step 5.11.
-- **If not:** If the carriage now rocks, the spacer above has turned. Take this screw out and do step 5.11 again.
+- **Check:** The head is sunk in the lip, the nut lies flat, and the carriage still slides as it did in step 10.2.
+- **If not:** If the carriage now rocks, the spacer above has turned. Take this screw out and do step 10.2 again.
 
-> OPEN: what follows on the mast: the lift nut (S-021) on its arm, the lift screw (S-020) through the nut into the coupler, and last the mast cap with its roller, pressed into the mast's top. The arm is not drawn as a part and how it is fixed is being settled → T-0357, then `docs` (proposed in finding T-0292)
+### Step 10.4 · Turn the lift screw down through the nut
 
-> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 12. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[derived: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab is the lift stop (`bin_tower_stop`); it and the switch's seat are drawn (T-0253, T-0254). Where these steps go, and how the trip is seen, are not written → T-0301
+- **Parts:** 1 × lift screw (175 mm of S-020)
+- **Tools:** steel ruler
+- **Picture:** required (the screw through the nut on the arm, its lower end in the coupler) — `img/A-10.4.png`, not rendered yet
+- **Way round:** The end you cut goes up, the seller's own end down. The screw goes down through the nut into the coupler, onto the end of the motor's shaft.
+- **Do:** From above, turn the lift screw down through the nut and into the coupler until it stops.
+- **Check:** The screw stands on the motor's shaft: its top is 163 mm above the coupler's top, within a millimetre.
+- **If not:** If it stands more than 164 mm out, it is not on the shaft: loosen the coupler's upper screws and turn it further down.
 
-**Do not drive the lift with the pick head over the front row of pockets until chapter 12 has put the top guide rail over
+### Step 10.5 · Tighten the coupler's two upper screws
+
+- **Parts:** none
+- **Tools:** 2 mm hex key
+- **Picture:** required (the key coming in from the left, the carriage raised on a second cloth) — `img/A-10.5.png`, not rendered yet
+- **Way round:** Raise the carriage by about 20 mm onto a second folded cloth; the screw turns as it rises. The key comes in level from the left. Turn the coupler to bring each screw round.
+- **Do:** At the coupler, push the lift screw down onto the shaft and tighten the two upper screws.
+- **Check:** The lift screw turns with the motor's shaft. Its top is still 163 mm above the coupler's top.
+- **If not:** If it has risen, loosen both screws, push it down and tighten them again: the lift's weight must rest on the shaft, not on the coupler.
+
+### Step 10.6 · Run the carriage up and down once by hand
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** Take both cloths out. Turn the coupler between two fingers. The nut is still loose on its arm, so it finds its own place on the screw.
+- **Do:** With the coupler, turn the carriage up to the top of the lift screw and down again.
+- **Check:** It takes about the same effort all the way, and the carriage stays where it is when you let go.
+- **If not:** If it gets stiff toward one end, the lift screw leans: check that the nut's four screws are loose. `OPEN`: if the carriage sinks by itself when you let go → B-002 step 19
+
+### Step 10.7 · Tighten the lift nut's four screws
+
+- **Parts:** none
+- **Tools:** 2.5 mm hex key
+- **Picture:** required (the key from below, the arm high above the coupler) — `img/A-10.7.png`, not rendered yet
+- **Way round:** Turn the carriage up first, near the top, so that the key has room between arm and coupler. Tighten crosswise, a little at a time.
+- **Do:** From below the arm, tighten the four screws of the lift nut.
+- **Check:** Run the carriage down and up once more: it turns as easily as in step 10.6.
+- **If not:** If it is stiffer now, loosen the four screws one turn and do steps 10.6 and 10.7 again.
+
+### Step 10.8 · Clean the support off the mast cap
+
+- **Parts:** 1 × mast cap (`mast_cap`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (the cap's two prongs; the support under the rear one) — `img/A-10.8.png`, not rendered yet
+- **Way round:** The face it was printed on is its front. Two prongs point down. The support is on the inner side of the rear prong.
+- **Do:** On the rear prong's inner side, break off the support and scrape the face flat.
+- **Check:** The two prongs look alike, and no rough plastic is left between them.
+- **If not:** If you are not sure it is flat, hold the prong against the end of a rail's slot: it must go in without force.
+
+### Step 10.9 · Press the small pin into the mast cap
+
+- **Parts:** 1 × dowel pin 2 × 10 (F-016)
+- **Tools:** vice, calipers
+- **Picture:** required (the pin in the round well on the cap's top) — `img/A-10.9.png`, not rendered yet
+- **Way round:** The hole is in the round well on the cap's top. Close the vice slowly on the cap's underside and the pin's end, between the prongs. Keep the pin upright.
+- **Do:** Into the hole in the cap's top, press the pin until 5 mm of it stands out.
+- **Check:** Measured from the small raised ring at its foot, the pin stands out 5 mm. It is upright and does not turn.
+- **If not:** If it goes in too far, push it back from below with a 1.5 mm hex key. If it is loose, print a new cap. `OPEN`: how wide this printer makes a 2 mm hole → B-003
+
+### Step 10.10 · Put two small bearings on the pin
+
+- **Parts:** 2 × ball bearing 2 × 5 × 2.5 (S-054)
+- **Tools:** none
+- **Picture:** required (both bearings on the pin, the upper one level with its end) — `img/A-10.10.png`, not rendered yet
+- **Way round:** Nothing holds them on until the top guide rail is over them: from now on, do not turn the cap upside down.
+- **Do:** On the mast cap's pin, slide the two bearings one on the other.
+- **Check:** The upper one is level with the pin's end, and both spin without touching the wall of the well.
+- **If not:** If one rubs, the pin leans: press it straight.
+
+### Step 10.11 · Press the cap onto the mast
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the prongs in the mast's front and back slots, the bearings toward the back) — `img/A-10.11.png`, not rendered yet
+- **Way round:** The prongs go in the mast's front and back slots, the bearings' side to the back. The left and right slots stay free for the lift's wheels.
+- **Do:** On top of the mast, press the cap straight down by its edges until it lies on the mast's end.
+- **Check:** No gap shows under the cap, and it does not lift off with a light pull. The lift carriage still runs to the top.
+- **If not:** If a prong will not go in, look for a burr on the mast's cut end, or for support left on the rear prong.
+
+> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 17. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[derived: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab is the lift stop (`bin_tower_stop`); it and the switch's seat are drawn (T-0253, T-0254). Where these steps go, and how the trip is seen, are not written → T-0301
+
+**If the lift ever jams** and its motor stalls, two things can have moved. Check that the lift screw still stands on the motor's
+shaft: its top is 163 mm above the coupler's top. If not, do step 10.5 again. The root block can also have slipped a little on its
+plate, so calibrate the machine again in either case.
+
+**Do not drive the lift with the pick head over the front row of pockets until chapter 17 has put the top guide rail over
 the mast's cap.** Without the rail the cart bridge cannot carry a stalled lift there.
 
-## 6. Bottom level: bins, lift tower and end cap
+**Chapter check.** Turn the lift up and down by hand through its whole height, with the head at the front, in the middle and at the
+back of the beam. Nothing touches, the belt stays in its channels, and the bearings on the cap spin.
+
+## 11. Bottom level: bins, lift tower and end cap
 <!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0) -->
 
 Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment. Tools: none.
 
-Keep the input/output bin, the one with three tray openings, for chapter 7. It can only go on the top level.
+Keep the input/output bin, the one with three tray openings, for chapter 12. It can only go on the top level.
 
-### Step 6.1 · Set a bin on the Pi base, the board base and the base
+### Step 11.1 · Set a bin on the Pi base, the board base and the base
 
 - **Parts:** 1 × camera bin (`bin_shell_cam`, P- not allocated), 2 × bin (`bin_shell`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (window to the front; grooves over the two tongues; the camera bin next to the lift tower) — `img/A-6.1.png`, not rendered yet
+- **Picture:** required (window to the front; grooves over the two tongues; the camera bin next to the lift tower) — `img/A-11.1.png`, not rendered yet
 - **Way round:** Pockets up, window to the front. The camera bin, the one with a slot through a pocket's floor, goes on the Pi base, next to the lift tower.
 - **Do:** On each base, lower a bin so the two short grooves under its front wall drop over the two tongues on the base's front wall.
 - **Check:** The front of each of the three bins is flush with the front of its base. A bin does not slide left or right, and does not rock when you press down on its middle.
 - **If not:** If it slides, the grooves have missed the tongues: lift the bin and set it down again a little further back or forward. If it rocks, look for a joint below it that is not pushed fully home (step 1.2).
 
-### Step 6.2 · Stand the lift tower segment on the lift tower base
+### Step 11.2 · Stand the lift tower segment on the lift tower base
 
 - **Parts:** 1 × lift tower segment (`bin_tower`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (which edge is up; open side toward the bins) — `img/A-6.2.png`, not rendered yet
+- **Picture:** required (which edge is up; open side toward the bins) — `img/A-11.2.png`, not rendered yet
 - **Way round:** Open side toward the bins, grooved edge down, the screen frame on the front.
 - **Do:** On the lift tower base, stand the lift tower segment so its grooves drop over the tongues on the base's three walls.
 - **Check:** Tongues show along the segment's top edge. Its front wall is flush with the front of the first bin, and its outer wall is flush with the outside of the base.
 - **If not:** If the top edge shows grooves instead of tongues, the segment is upside down. Turn it over.
 
-### Step 6.3 · Stand the end cap segment on the end cap base
+### Step 11.3 · Stand the end cap segment on the end cap base
 
 - **Parts:** 1 × end cap segment (`bin_cap`, P- not allocated)
 - **Tools:** none
@@ -699,12 +1207,12 @@ Keep the input/output bin, the one with three tray openings, for chapter 7. It c
 - **Way round:** Open side toward the bins, grooved edge down.
 - **Do:** On the end cap base, stand the end cap segment so its grooves drop over the tongues on the base.
 - **Check:** Tongues show along its top edge. Its front wall is flush with the front of the last bin.
-- **If not:** Turn it over, as in step 6.2.
+- **If not:** Turn it over, as in step 11.2.
 
 **Chapter check.** From the front you see one flat face from the lift tower to the end cap, with three windows.
 From above, the space behind the bins is open from one end wall to the other, and the back is open.
 
-## 7. Upper level: bins, clips and top segments
+## 12. Upper level: bins, clips and top segments
 <!-- source: T-0067: "upper bins, three clips each"; ADR-0016 Amendment 1, A2 ("Standing before it is fastened": the prop) and Amendment 2, B3 step 3; the input/output bin goes on the top level -->
 
 Parts for this chapter: 1 input/output bin, 2 bins, 9 clips, 1 assembly prop, 1 top lift tower segment, 1 top end
@@ -713,38 +1221,38 @@ cap segment. Tools: none.
 An upper bin stands only on a strip along the front of the bin below. Until its three clips are in, the prop holds
 it level. The back of the machine stays open in this chapter: the prop comes out that way.
 
-### Step 7.1 · Stand the prop across the left-hand bin's rear pockets
+### Step 12.1 · Stand the prop across the left-hand bin's rear pockets
 
 - **Parts:** 1 × assembly prop (`bin_prop`, P-011)
 - **Tools:** none
-- **Picture:** required (where the prop stands; which way up) — `img/A-7.1.png`, not rendered yet
+- **Picture:** required (where the prop stands; which way up) — `img/A-12.1.png`, not rendered yet
 - **Way round:** Wide foot down, running left to right, the tall web upright.
 - **Do:** On the bin next to the lift tower, stand the prop on the walls of the rear row of pockets, in the middle.
 - **Check:** The prop stands by itself and does not rock. Its foot rests on pocket walls, not down inside a pocket.
 - **If not:** Move it along until the foot spans the walls between two pockets.
 
-### Step 7.2 · Set the input/output bin on the prop and the bin below
+### Step 12.2 · Set the input/output bin on the prop and the bin below
 
 - **Parts:** 1 × input/output bin (`bin_shell_io`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-7.2.png`, not rendered yet
+- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-12.2.png`, not rendered yet
 - **Way round:** Tray openings to the front.
-- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 7.3 is done.
+- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 12.3 is done.
 - **Do:** On the bin with the prop, lower the input/output bin so the grooves under its front wall drop over the two tongues below.
 - **Check:** The two front faces are flush, the upper bin does not slide left or right, and it rests on the prop without rocking.
 - **If not:** Lift it and set it down again until the grooves find the tongues.
 
-### Step 7.3 · Push three clips into the joint under the new bin
+### Step 12.3 · Push three clips into the joint under the new bin
 
 - **Parts:** 3 × clip (`bin_clip`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-7.3.png`, not rendered yet
+- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-12.3.png`, not rendered yet
 - **Way round:** Narrow end first.
 - **Do:** Where the new bin meets the bin below, push a clip by thumb into each of the three front slots until it stops.
 - **Check:** Each clip stops a little inside the front face `[assumed: about 1 mm; no clip has been printed]`.
 - **If not:** A clip that stops proud of the face is in narrow end last. Pull it out with a fingernail and turn it round.
 
-### Step 7.4 · Pull the prop out through the back
+### Step 12.4 · Pull the prop out through the back
 
 - **Parts:** none
 - **Tools:** none
@@ -753,19 +1261,19 @@ it level. The back of the machine stays open in this chapter: the prop comes out
 - **Check:** The upper bin stays level with nothing under its back. Press down on its back edge: the front does not lift.
 - **If not:** `OPEN`: whether the clipped joint carries a full bin is not known → B-005 (T-0095)
 
-Do steps 7.1 to 7.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
+Do steps 12.1 to 12.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
 
-### Step 7.5 · Stand the top lift tower segment on the lift tower segment
+### Step 12.5 · Stand the top lift tower segment on the lift tower segment
 
 - **Parts:** 1 × top lift tower segment (`bin_tower_top`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-7.5.png`, not rendered yet
+- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-12.5.png`, not rendered yet
 - **Way round:** Open side toward the bins, grooved edge down, the socket at the back of the top edge.
 - **Do:** On top of the lift tower segment, stand the top segment so its grooves drop over the tongues.
 - **Check:** The two segments make one flat outer wall. At the back of the top edge, a socket stands open toward the sky.
 - **If not:** If there is no socket on top, you are holding the end cap's top segment or the piece is upside down.
 
-### Step 7.6 · Stand the top end cap segment on the end cap segment
+### Step 12.6 · Stand the top end cap segment on the end cap segment
 
 - **Parts:** 1 × top end cap segment (`bin_cap_top`, P- not allocated)
 - **Tools:** none
@@ -773,22 +1281,22 @@ Do steps 7.1 to 7.4 twice more for the two other bins, each on a lower bin that 
 - **Way round:** Open side toward the bins, grooved edge down, the two small blocks at the top.
 - **Do:** On top of the end cap segment, stand the top segment so its grooves drop over the tongues.
 - **Check:** The two segments make one flat outer wall. The top edge carries no socket: the top guide rail does not reach into the end cap.
-- **If not:** Turn it over, as in step 6.2.
+- **If not:** Turn it over, as in step 11.2.
 
 **Chapter check.** The front and both ends are closed to the full height; the back and the top are open. No upper
 bin moves when you press down on its back edge. One socket stands open toward the sky, at the back of the lift tower.
 
-## 8. Photo station: camera and lights
+## 13. Photo station: camera and lights
 <!-- source: ADR-0013, docs/ARCHITECTURE.md section 3. Position decided (7 over 1 by column), heights not (T-0088) -->
 
 > OPEN: the heights are not settled and nothing is drawn → T-0088, T-0061
 
-## 9. Trays and tray switches
+## 14. Trays and tray switches
 <!-- source: ADR-0016 Amendment 4 (magnet pair, 4 mm lip, no pop); docs/ARCHITECTURE.md (three trays, seated switches) -->
 
 > OPEN: the tray seat of ADR-0016 Amendment 4 is not drawn → T-0182
 
-## 10. Cables and tube
+## 15. Cables and tube
 <!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23); the cover sensors: ICD-02 section 6 ("Reed leads and their joints", "Order at a joint frame"), lanes/elec/scripts/cable_runs.py, findings T-0289, T-0332; pieces bin_frame, bin_strut -->
 
 > OPEN: the wiring is designed (ICD-02 section 8; ADR-0019, T-0194, T-0243), and of this chapter only the cover sensors' part is written; the rest needs chapters of its own. Decided for it: every power wire is 18 AWG `[derived: ADR-0019 decision 2]`; every soldered joint, about 64 (eight switches, eight reeds, the joint contacts), is made at the bench before the part goes into the machine, never inside it `[derived: ADR-0019 section 6]`; the jack, fuse and power run are wired with the board end free, and a meter on the two free ends reads +24 V on red before they go into the board's `POWER IN` `[derived: ADR-0019 decision 8]` → `docs` (proposed in finding T-0206)
@@ -806,7 +1314,7 @@ the back covers, and five **lid sensors** for the three bin lids, the lift tower
 off, its sensor opens and the machine stops.
 
 Each joint frame is two prints: the **rear piece** (a post, with a short plate and a rib on top) and the **strut** in
-front of it. From step 10.6 on they are one L, and "joint frame" means both. Each frame carries the lid sensor and the
+front of it. From step 15.6 on they are one L, and "joint frame" means both. Each frame carries the lid sensor and the
 back sensor of the bin column on its left. Do all of this on the bench. Nothing is soldered in the machine.
 
 Cut the wires for the sensors to these lengths:
@@ -819,12 +1327,12 @@ Cut the wires for the sensors to these lengths:
 | T | 2 | 700 mm | the lift tower's lid sensor | the joint at the tower's right |
 | C | 2 | 600 mm | the end cap's lid sensor | the joint at the end cap's left |
 
-The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, are design values that nobody has tried yet
+The wire lengths, and the distances in steps 15.1, 15.3, 15.8, 15.9 and 15.12, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 section 6 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; places from CAD]`.
 
 > OPEN: how the free ends of the wires L, R, T and C, and the wires that run straight from joint to joint, meet the magnetic contacts in the bases; no plug or connector between them is named → T-0362
 
-### Step 10.1 · Cut the leads of the eight reed sensors
+### Step 15.1 · Cut the leads of the eight reed sensors
 
 - **Parts:** 8 × reed sensor (S-042)
 - **Tools:** scissors, steel ruler
@@ -835,7 +1343,7 @@ The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, a
 - **Check:** Five sensors have long leads: these are the lid sensors. Three have short leads: these are the back sensors.
 - **If not:** A lead cut too short cannot be used. Take a new sensor: the parts list has two spare.
 
-### Step 10.2 · Cut the thirteen sensor wires
+### Step 15.2 · Cut the thirteen sensor wires
 
 - **Parts:** 28 AWG sensor wire (S-077)
 - **Tools:** scissors, steel ruler
@@ -844,7 +1352,7 @@ The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, a
 - **Check:** Side by side, the wires of one heap are equally long. There are three each of L, Link and R, and two each of T and C.
 - **If not:** All the wire is black. If two got mixed up, measure them: every kind has its own length.
 
-### Step 10.3 · Strip the ends of the wires and the leads
+### Step 15.3 · Strip the ends of the wires and the leads
 
 - **Parts:** none
 - **Tools:** wire stripper
@@ -853,17 +1361,17 @@ The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, a
 - **Check:** Bare strands show at every end, and none is cut off or sticks out sideways.
 - **If not:** If strands came off with the insulation, use the stripper's next larger notch. On a wire, cut the end off and strip again. On a lead, strip a little further back.
 
-### Step 10.4 · Solder two wires to each of the five lid sensors
+### Step 15.4 · Solder two wires to each of the five lid sensors
 
 - **Parts:** none
 - **Tools:** soldering iron and solder
-- **Picture:** required (the lead's and the wire's bare ends side by side, pointing opposite ways) — `img/A-10.4.png`, not rendered yet
+- **Picture:** required (the lead's and the wire's bare ends side by side, pointing opposite ways) — `img/A-15.4.png`, not rendered yet
 - **Way round:** Three sensors get one wire L and one Link each. The fourth gets both wires T, the fifth both wires C. Either lead takes either wire.
 - **Do:** Lay each lead's bare end along the bare end of its wire, and solder the two together.
 - **Check:** Each joint is smooth, hardly thicker than the wire, and holds when you pull lightly.
 - **If not:** If a joint is a blob or has a spike, melt it again and draw the iron off along the wire. A thick joint does not fit its groove.
 
-### Step 10.5 · Wrap each of the ten joints in tape
+### Step 15.5 · Wrap each of the ten joints in tape
 
 - **Parts:** polyimide tape (S- not allocated)
 - **Tools:** scissors
@@ -873,38 +1381,38 @@ The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, a
 - **Check:** No bare metal shows, and the two joints of a sensor cannot touch metal to metal.
 - **If not:** Peel the tape off and wrap again. Do not add a third turn.
 
-### Step 10.6 · Screw a strut onto each of the three rear pieces
+### Step 15.6 · Screw a strut onto each of the three rear pieces
 
 - **Parts:** 3 × joint frame rear piece (`bin_frame`, P- not allocated), 3 × joint frame strut (`bin_strut`, P- not allocated), 6 × socket head screw M2 × 5 (F-007)
 - **Tools:** 1.5 mm hex key
-- **Picture:** required (both pieces on their sides; the strut's thin end on the plate, its ridge in the plate's groove; the two screws) — `img/A-10.6.png`, not rendered yet
+- **Picture:** required (both pieces on their sides; the strut's thin end on the plate, its ridge in the plate's groove; the two screws) — `img/A-15.6.png`, not rendered yet
 - **Way round:** Lay both pieces on their sides, so that they make an L. The strut's thin end lies on the plate, on the side away from the post, with its ridge in the plate's groove. The strut's two tabs point the same way as the post.
 - **Warning:** A strut that is only laid in works loose, and the pick head then stands at a slightly different place each time.
 - **Do:** Through the two holes in the strut's thin end, turn two screws into each plate until their heads touch.
 - **Check:** The screws cut their own thread, so they turn stiffly. Post and strut do not rock against each other.
 - **If not:** If they rock, the ridge is beside its groove: take the screws out, slide the strut until the ridge drops in, and screw again.
 
-### Step 10.7 · Lead both wires of a lid sensor through each frame's tunnel
+### Step 15.7 · Lead both wires of a lid sensor through each frame's tunnel
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the frame upside down: the groove along the strut, the short tunnel over the rib, the groove down the post) — `img/A-10.7.png`, not rendered yet
+- **Picture:** required (the frame upside down: the groove along the strut, the short tunnel over the rib, the groove down the post) — `img/A-15.7.png`, not rendered yet
 - **Way round:** Stand the frame upside down, the strut's top on the table and the post pointing up. A groove runs along the strut. Between plate and rib it becomes a short tunnel. Take a sensor with the wires L and Link.
 - **Do:** From the strut's side, push the free ends of L and Link through the tunnel, and draw them on toward the post.
 - **Check:** Both wires come out at the post. The sensor is still at the strut's front end: it is too thick to go through.
 - **If not:** If a wire stops inside, turn it a little as you push, or send the wires through one after the other.
 
-### Step 10.8 · Tape the wires into the groove of each strut
+### Step 15.8 · Tape the wires into the groove of each strut
 
 - **Parts:** polyimide tape (S- not allocated)
 - **Tools:** steel ruler
-- **Picture:** required (wires side by side in the groove; tape across it in four places; the leads leaving at the front end) — `img/A-10.8.png`, not rendered yet
+- **Picture:** required (wires side by side in the groove; tape across it in four places; the leads leaving at the front end) — `img/A-15.8.png`, not rendered yet
 - **Way round:** The frame is still upside down. At the front end the leads leave the groove, with 36 mm free between groove and sensor. Put no tape within 20 mm of the front end, or on the plate.
 - **Do:** Along the strut, press the two wires side by side into the groove and stick short strips of tape across it.
 - **Check:** Lay the ruler's edge along the strut, over the groove: it touches the strut all the way. The wrapped joints lie in the groove, about 25 mm from its front end.
 - **If not:** If the ruler rocks on a joint, press the joint flat into the groove. If it still rocks, unwrap that joint, melt it flatter and wrap it again: the beam would hit it.
 
-### Step 10.9 · Slide a sleeve of heat-shrink onto each Link and each R
+### Step 15.9 · Slide a sleeve of heat-shrink onto each Link and each R
 
 - **Parts:** 3/32 inch heat-shrink (S-080)
 - **Tools:** scissors
@@ -914,17 +1422,17 @@ The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, a
 - **Check:** Each of the three Links and the three wires R carries one loose sleeve.
 - **If not:** After soldering, a sleeve no longer goes on. Count them now.
 
-### Step 10.10 · Solder a back sensor to the Link and an R at each frame
+### Step 15.10 · Solder a back sensor to the Link and an R at each frame
 
 - **Parts:** none
 - **Tools:** soldering iron and solder
-- **Picture:** required (the frame with its two sensors: Link and L through the tunnel, the back sensor on Link and R) — `img/A-10.10.png`, not rendered yet
+- **Picture:** required (the frame with its two sensors: Link and L through the tunnel, the back sensor on Link and R) — `img/A-15.10.png`, not rendered yet
 - **Way round:** One lead of the back sensor goes to the Link, the other to R, at the ends with the sleeves. L stays free.
 - **Do:** Lay each back sensor's two leads along the bare ends of the Link and R, and solder them.
 - **Check:** Each frame now has two sensors that cannot be taken off it, and two long free ends, L and R. L is the longer wire.
 - **If not:** If the short Link is the one left free, melt the joint on L and solder the Link there instead.
 
-### Step 10.11 · Shrink the six sleeves over the joints
+### Step 15.11 · Shrink the six sleeves over the joints
 
 - **Parts:** none
 - **Tools:** heat gun
@@ -934,11 +1442,11 @@ The wire lengths, and the distances in steps 10.1, 10.3, 10.8, 10.9 and 10.12, a
 - **Check:** No bare metal shows at either end of a sleeve, and it does not slide.
 - **If not:** If metal shows, wrap the gap in two turns of tape.
 
-### Step 10.12 · Tape L and R into the groove of each post
+### Step 15.12 · Tape L and R into the groove of each post
 
 - **Parts:** polyimide tape (S- not allocated)
 - **Tools:** steel ruler
-- **Picture:** required (the frame on its side; Link and R leaving the groove to the left, 10 mm below the plate; L and R going down) — `img/A-10.12.png`, not rendered yet
+- **Picture:** required (the frame on its side; Link and R leaving the groove to the left, 10 mm below the plate; L and R going down) — `img/A-15.12.png`, not rendered yet
 - **Way round:** Lay the frame on its side, the post's groove toward you. 10 mm below the plate, Link and R turn out of the groove to the left: the side where the rib ends level with the plate. On the other side the rib stands out 2 mm. Leave 135 mm of both between the groove and the back sensor.
 - **Do:** Down the post, lay L and R side by side in the groove and stick strips of tape flat across it.
 - **Check:** L and R leave the groove at the post's foot. A light pull on L slides it under the tape: it needs that when a column is added later.
@@ -951,51 +1459,51 @@ letter on each of the two ends, and do the same at the other two frames. Check t
 with one magnet each. A sensor that stays silent has a bad joint or is broken: find it now, while you can still reach
 it.
 
-## 11. Window panes and top guide rail
+## 16. Window panes and top guide rail
 <!-- source: ADR-0027 sections 2 and 3 (the rail in column lengths on the joint frames' ribs); findings T-0252 (rail pieces, ribs, tower socket), T-0296 (the order: whole rail lowered at once; the 0.2 mm step and the 0.5 mm of room in the socket are design values, B-006 measures the step), T-0308 (the reed clips) and T-0332 (the frame in two pieces); ADR-0016 Amendment 2, B3 step 4; finding T-0147 "How it goes together"; piece bin_window -->
 
 Parts for this chapter: 5 window panes, 12 rail keepers, glue, 2 top guide rail pieces (543 and 216 mm), 3 joint
-frames with their sensors from chapter 10, 3 reed clips, tape. Tools: steel ruler.
+frames with their sensors from chapter 15, 3 reed clips, tape. Tools: steel ruler.
 
 The top guide rail is two pieces, one for the first two columns and one for the third. They hang from the three joint
 frames: a rib under the plate of each frame's rear piece snaps into the rail's top slot, and the second frame's rib
 stands in both pieces and keeps their ends in line. You put rail and frames together on a table edge and lower them
 onto the wall as one. The lift tower's socket leaves the rail a little room in front and behind. One small screw
-behind the socket takes up the room behind; you set it in steps 12.4 to 12.6.
+behind the socket takes up the room behind; you set it in steps 17.4 to 17.6.
 
 The three back sensors sit in the rail's back slot. Each lies in a printed clip that you can pinch out again later, with
 only its back cover off. Its two wires leave to the right, to the joint frame: the Link goes up to the strut, R goes on
 down the frame's post.
 
-From step 11.4 on, sensors hang from the frames on thin wires. Never lift a frame by a wire, and let no sensor drop.
+From step 16.4 on, sensors hang from the frames on thin wires. Never lift a frame by a wire, and let no sensor drop.
 
-> OPEN: where the wires L and R go on from the foot of each joint frame's post: the bases have no channel for them yet, so as drawn the post would stand on them in step 12.2 → T-0309
+> OPEN: where the wires L and R go on from the foot of each joint frame's post: the bases have no channel for them yet, so as drawn the post would stand on them in step 17.2 → T-0309
 
 > OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
 
 > OPEN: the 32 magnets in the lids, back covers, keepers and top segments: which of each pair goes in first, and the tape trick that sets the second one the right way round (ADR-0018) for each piece → `docs`, after T-0188 settles the lids (proposed in finding T-0115)
 
-### Step 11.1 · Slide six keepers into one slot of the two rail pieces
+### Step 16.1 · Slide six keepers into one slot of the two rail pieces
 
 - **Parts:** 1 × starter piece of the top guide rail (543 mm of S-023), 1 × add-on piece of the top guide rail (216 mm of S-023), 6 × rail keeper with its magnet in (`bin_keeper`, P- not allocated)
 - **Tools:** steel ruler
-- **Picture:** required (keeper in the slot; magnet hole facing out of the slot) — `img/A-11.1.png`, not rendered yet
+- **Picture:** required (keeper in the slot; magnet hole facing out of the slot) — `img/A-16.1.png`, not rendered yet
 - **Way round:** Magnet facing the slot's opening. The end you slide them in from is now that piece's left end.
 - **Do:** From the left end of each piece, slide keepers into one slot, four in the long piece and two in the short one.
 - **Check:** From the left end to the middle of each keeper: 133, 305, 349 and 521 mm on the long piece, 22 and 194 mm on the short one `[derived from CAD: demo/cad_positions.json, "keeper_top00" to "keeper_top21"]`.
 - **If not:** A keeper that will not slide is turned the wrong way in the slot. Slide it out and turn it over.
 
-### Step 11.2 · Slide six keepers into the slot beside it
+### Step 16.2 · Slide six keepers into the slot beside it
 
 - **Parts:** 6 × rail keeper with its magnet in (`bin_keeper`, P- not allocated)
 - **Tools:** steel ruler
 - **Picture:** none needed
-- **Way round:** As in step 11.1, in the slot that faces the back when the first slot faces up and the left end is at your left.
+- **Way round:** As in step 16.1, in the slot that faces the back when the first slot faces up and the left end is at your left.
 - **Do:** From the same left ends, slide keepers into the back slot, four in the long piece and two in the short one.
 - **Check:** From the left end: 147, 291, 363 and 507 mm on the long piece, 36 and 180 mm on the short one `[derived from CAD: demo/cad_positions.json, "keeper_back00" to "keeper_back21"]`. On each piece two slots now hold keepers and two are empty.
-- **If not:** As in step 11.1.
+- **If not:** As in step 16.1.
 
-### Step 11.3 · Glue each of the twelve keepers where it stands
+### Step 16.3 · Glue each of the twelve keepers where it stands
 
 - **Parts:** instant adhesive gel (S-073)
 - **Tools:** none
@@ -1004,48 +1512,48 @@ From step 11.4 on, sensors hang from the frames on thin wires. Never lift a fram
 - **Check:** Once the glue has set, no keeper moves when you push it along the slot with a finger.
 - **If not:** Slide a loose one back to its distance and glue it again.
 
-### Step 11.4 · Press two joint frames onto the long rail piece
+### Step 16.4 · Press two joint frames onto the long rail piece
 
-- **Parts:** 2 × joint frame from chapter 10 (`bin_frame` with its strut, P- not allocated)
+- **Parts:** 2 × joint frame from chapter 15 (`bin_frame` with its strut, P- not allocated)
 - **Tools:** steel ruler
-- **Picture:** required (rail along the table edge, posts hanging down behind it, struts reaching forward over the table, the second frame half over the rail's end) — `img/A-11.4.png`, not rendered yet
+- **Picture:** required (rail along the table edge, posts hanging down behind it, struts reaching forward over the table, the second frame half over the rail's end) — `img/A-16.4.png`, not rendered yet
 - **Way round:** Rail along the table's back edge, top keepers up, back keepers facing off the table, left end at your left. Each frame's post hangs down behind the edge, its strut reaches forward over the table, and its back sensor hangs out to the left of the post.
 - **Do:** At 317 and 533 mm from the rail's left end, press a frame's rib down into the top slot until it clicks.
 - **Check:** The distances are to each frame's left edge `[derived from CAD: demo/cad_positions.json, "frame0", "frame1" and "top_guide_rail"]`. Link and R come out to the left between rail and post, not pinched. The second frame's middle is over the rail's right end. Lift a frame: the rail comes with it.
 - **If not:** If a frame does not click, look for strings of plastic in the slot or on the rib. If it sits at the wrong distance, slide it along the rail. If a wire is pinched, pull the frame off and lead the wire out to the left first.
 
-### Step 11.5 · Press the third joint frame onto the short rail piece
+### Step 16.5 · Press the third joint frame onto the short rail piece
 
-- **Parts:** 1 × joint frame from chapter 10 (`bin_frame` with its strut, P- not allocated)
+- **Parts:** 1 × joint frame from chapter 15 (`bin_frame` with its strut, P- not allocated)
 - **Tools:** steel ruler
 - **Picture:** none needed
-- **Way round:** As in step 11.4.
+- **Way round:** As in step 16.4.
 - **Do:** At 206 mm from the short piece's left end, press the frame's rib down into the top slot until it clicks.
 - **Check:** The distance is to the frame's left edge `[derived from CAD: demo/cad_positions.json, "frame2" and "top_guide_rail_2"]`. The frame's middle is over the rail's right end. Lift the frame: the rail comes with it.
-- **If not:** As in step 11.4.
+- **If not:** As in step 16.4.
 
-### Step 11.6 · Press the short rail piece up into the second frame
+### Step 16.6 · Press the short rail piece up into the second frame
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the two rail ends meeting under the second frame's rib) — `img/A-11.6.png`, not rendered yet
+- **Picture:** required (the two rail ends meeting under the second frame's rib) — `img/A-16.6.png`, not rendered yet
 - **Way round:** The short piece at the right of the long one, its keepers up and to the back like the long one's.
-- **Warning:** One snap holds both rail ends. Until step 12.2 is done, never lift the rail by one end: hold both pieces.
+- **Warning:** One snap holds both rail ends. Until step 17.2 is done, never lift the rail by one end: hold both pieces.
 - **Do:** Under the free half of the second frame, press the short piece's left end up onto the rib until it clicks.
 - **Check:** The two ends touch. A fingernail drawn along the underside, across the joint, does not catch.
 - **If not:** If there is a gap, push the two pieces together along the slot. If your nail catches, look for a burr on either cut end and file it off.
 
-### Step 11.7 · Slide a back sensor into each of the three clips
+### Step 16.7 · Slide a back sensor into each of the three clips
 
-- **Parts:** 3 × reed clip (`bin_reed_holder`, P- not allocated), 3 × back sensor from chapter 10 (S-042)
+- **Parts:** 3 × reed clip (`bin_reed_holder`, P- not allocated), 3 × back sensor from chapter 15 (S-042)
 - **Tools:** none
-- **Picture:** required (the tunnel's open end between the two arms; the wires trailing out) — `img/A-11.7.png`, not rendered yet
+- **Picture:** required (the tunnel's open end between the two arms; the wires trailing out) — `img/A-16.7.png`, not rendered yet
 - **Way round:** The tunnel is open at one end only. The sensor goes in with its bare end first, its wires last.
 - **Do:** At the clip's open end, slide the sensor between the two arms into the tunnel until it stops.
 - **Check:** The whole sensor is inside the tunnel. Only its two leads come out, between the arms.
 - **If not:** If it stops short, look for strings of plastic in the tunnel. Do not force it: the sensor has glass inside.
 
-### Step 11.8 · Glue the three sensors into their clips
+### Step 16.8 · Glue the three sensors into their clips
 
 - **Parts:** instant adhesive gel (S-073)
 - **Tools:** none
@@ -1055,31 +1563,31 @@ From step 11.4 on, sensors hang from the frames on thin wires. Never lift a fram
 - **Check:** Once the glue has set, a light pull on the wires does not move the sensor, and both arms still bend.
 - **If not:** If the sensor moves, push it back in and glue it again. If an arm is stuck, cut the glue away.
 
-### Step 11.9 · Press the three clips into the rail's back slot
+### Step 16.9 · Press the three clips into the rail's back slot
 
 - **Parts:** none
 - **Tools:** steel ruler
-- **Picture:** required (the clip half way between two keepers; ears out, wires toward the joint frame) — `img/A-11.9.png`, not rendered yet
+- **Picture:** required (the clip half way between two keepers; ears out, wires toward the joint frame) — `img/A-16.9.png`, not rendered yet
 - **Way round:** Ears facing out of the slot, wires leaving to the right. Each clip goes to the left of the joint frame its wire comes from.
 - **Do:** Half way between each two keepers of a column, press the clip straight into the back slot until both ends click.
 - **Check:** From the rail piece's left end to the clip's left end: 201 and 417 mm on the long piece, 90 mm on the short one, each within 1.5 mm `[derived from CAD: demo/cad_positions.json, "reed_holder0" to "reed_holder2"; finding T-0308]`. A light pull does not bring it out.
 - **If not:** At the wrong place, slide it along the slot. To take it out, pinch the ears at one end and lift that end, then do the same at the other.
 
-### Step 11.10 · Tape each clip's two wires into the slot, up to the joint frame
+### Step 16.10 · Tape each clip's two wires into the slot, up to the joint frame
 
 - **Parts:** polyimide tape (S- not allocated)
 - **Tools:** none
-- **Picture:** required (two wires side by side in the slot's mouth, past the keeper, to the post; the spare length folded beside the clip) — `img/A-11.10.png`, not rendered yet
+- **Picture:** required (two wires side by side in the slot's mouth, past the keeper, to the post; the spare length folded beside the clip) — `img/A-16.10.png`, not rendered yet
 - **Way round:** Fold the spare length, about 30 mm, into the slot between the clip and the keeper. The two sleeves lie there too. Put no tape over a keeper: the back cover rests on the rail there.
 - **Do:** From each clip to the post, lay its two wires side by side in the mouth of the back slot and tape them there.
 - **Check:** No wire or sleeve stands out past the rail's back face. Both wires pass flat in front of the keeper.
 - **If not:** If the wires stand out at the keeper, they are crossed or a sleeve lies on it: lay them flat and pull the spare length back toward the clip.
 
-### Step 11.11 · Tape each lid sensor to the top of its strut
+### Step 16.11 · Tape each lid sensor to the top of its strut
 
 - **Parts:** polyimide tape (S- not allocated)
 - **Tools:** none
-- **Picture:** required (the leads leaving the groove straight to the left, in front of the tab, round the strut's edge; the sensor on top) — `img/A-11.11.png`, not rendered yet
+- **Picture:** required (the leads leaving the groove straight to the left, in front of the tab, round the strut's edge; the sensor on top) — `img/A-16.11.png`, not rendered yet
 - **Way round:** The leads run straight out to the strut's left edge, in front of the tab, and up round it. There they drop into a groove in the bin when the rail goes on.
 - **Do:** At the front end of each strut, lead the sensor round the left edge and stick it on top with one strip.
 - **Check:** Under the strut the two leads lie side by side, square to the edge and without a loop. Nothing hangs below the tabs.
@@ -1089,41 +1597,41 @@ From step 11.4 on, sensors hang from the frames on thin wires. Never lift a fram
 keepers and three clips, and the other two slots are empty. The frames' posts hang free, each with the
 wires L and R leaving its foot. Each strut carries its lid sensor on top.
 
-## 12. Rail onto the wall, lids and back covers
+## 17. Rail onto the wall, lids and back covers
 <!-- source: findings T-0296 (the rail lowered as one set), T-0328 (the pad screw and how it is set) and T-0332 (the struts are screwed on); ADR-0016 Amendment 2, B3 step 5; ADR-0018 and finding T-0124 (covers on magnets) -->
 
-Parts for this chapter: the top guide rail with its three joint frames from chapter 11, 1 screw M2 × 5, glue,
-2 lid sensors with the wires T and C from chapter 10, tape, 1 first lid, 2 lids, 1 lift tower lid, 1 end cap lid, 1 first
+Parts for this chapter: the top guide rail with its three joint frames from chapter 16, 1 screw M2 × 5, glue,
+2 lid sensors with the wires T and C from chapter 15, tape, 1 first lid, 2 lids, 1 lift tower lid, 1 end cap lid, 1 first
 back cover, 2 back covers. Tools: 1.5 mm hex key, strip of printer paper, steel ruler.
 
 The covers lift off: lids straight up, back covers by tipping back about their foot (ADR-0018). Magnets hold them;
 grooves, ribs and edges place them. Stand nothing heavier than about 450 g on a lid
 `[derived from assumed: ADR-0018 Amendment 2, finding T-0188]`.
 
-Set the screw behind the rail (steps 12.4 to 12.6) while every lid and back cover is still off. Without it the rail's
+Set the screw behind the rail (steps 17.4 to 17.6) while every lid and back cover is still off. Without it the rail's
 left end stays loose, and the pick head stands at a slightly different height each time it stops near the lift tower.
 
-### Step 12.1 · Start the screw behind the lift tower's socket
+### Step 17.1 · Start the screw behind the lift tower's socket
 
 - **Parts:** 1 × socket head screw M2 × 5 (F-007)
 - **Tools:** 1.5 mm hex key
-- **Picture:** required (the small hole in the lift tower's back wall; the pad inside the socket) — `img/A-12.1.png`, not rendered yet
+- **Picture:** required (the small hole in the lift tower's back wall; the pad inside the socket) — `img/A-17.1.png`, not rendered yet
 - **Way round:** From behind the machine, into the small hole in the lift tower's back wall, about 17 mm below its top edge and 29 mm in from the outer wall `[derived from CAD: PAD_SCREW_UP and PAD_SCREW_X in cad/parts/bin_shell.py]`.
 - **Do:** Behind the lift tower, turn the screw into the hole until its tip is level with the pad inside the socket.
 - **Check:** The screw cuts its own thread, so it turns stiffly. A fingertip on the pad, inside the socket, feels no point standing out.
 - **If not:** If the tip stands out, turn it back until it does not: the rail would land on it.
 
-### Step 12.2 · Lower the rail and its three frames onto the wall
+### Step 17.2 · Lower the rail and its three frames onto the wall
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (left end over the socket, three posts behind the bins, the struts' tabs over their slots) — `img/A-12.2.png`, not rendered yet
+- **Picture:** required (left end over the socket, three posts behind the bins, the struts' tabs over their slots) — `img/A-17.2.png`, not rendered yet
 - **Way round:** One hand on each rail piece, the empty slot underneath, the posts at the back, the struts to the front, the left end over the lift tower's socket.
 - **Do:** Above the wall, lower the rail and frames straight down until the struts' tabs drop into their slots and the socket clicks.
 - **Check:** Each strut lies flat on the bins' fronts, the leads of its sensor lie in the groove at its left, its post stands on the bases' back walls, and the rail does not lift out of the socket.
-- **If not:** A strut that stands high has a tab beside its slot, or a lead under it. For a tab, slide the frame a little along the rail. For a lead, undo that strut's two screws, lift its front end, lay the leads in the groove and screw it down again as in step 10.6. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
+- **If not:** A strut that stands high has a tab beside its slot, or a lead under it. For a tab, slide the frame a little along the rail. For a lead, undo that strut's two screws, lift its front end, lay the leads in the groove and screw it down again as in step 15.6. If the left end stands on the socket's stop, slide the rail right. If the rail stays about 3 mm high at the mast, rock the mast's top until its roller enters the slot underneath `[derived from CAD: demo/cad_positions.json, "mast_cap" and "top_guide_rail"]`.
 
-### Step 12.3 · Push the rail toward the lift tower until it stops
+### Step 17.3 · Push the rail toward the lift tower until it stops
 
 - **Parts:** none
 - **Tools:** none
@@ -1132,67 +1640,67 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Check:** At the lift tower the rail's end touches the socket's stop. Under the second frame the two pieces still touch.
 - **If not:** If a gap stays under the second frame, push the short piece alone. If the long piece will not reach the stop, look for plastic strings in the socket.
 
-### Step 12.4 · Slide the mast to the second bin column
+### Step 17.4 · Slide the mast to the second bin column
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (seen from behind: the mast between the posts of the first and second joint frames) — `img/A-12.4.png`, not rendered yet
+- **Picture:** required (seen from behind: the mast between the posts of the first and second joint frames) — `img/A-17.4.png`, not rendered yet
 - **Way round:** From behind, hold the mast low down, just above the bases. There it leans the rail back on both frames, where it stands when the machine works.
 - **Do:** From behind, slide the mast slowly along the wall until it stands half way between the first and second joint frames.
 - **Check:** The mast's roller runs in the slot under the rail, and the mast stays where you leave it.
-- **If not:** If it jams or the rail lifts, the roller is not in the slot: rock the mast's top as in step 12.2.
+- **If not:** If it jams or the rail lifts, the roller is not in the slot: rock the mast's top as in step 17.2.
 
-### Step 12.5 · Turn the screw in until it holds a strip of paper
+### Step 17.5 · Turn the screw in until it holds a strip of paper
 
 - **Parts:** none
 - **Tools:** 1.5 mm hex key, strip of printer paper
-- **Picture:** required (the paper hanging from above between the rail's back and the pad; the key from behind) — `img/A-12.5.png`, not rendered yet
+- **Picture:** required (the paper hanging from above between the rail's back and the pad; the key from behind) — `img/A-17.5.png`, not rendered yet
 - **Way round:** The paper hangs from above behind the rail's left end, pushed down until it stops, so that the screw's tip meets it.
 - **Do:** With the paper hanging between rail and pad, turn the screw in from behind until the paper drags but still pulls out.
 - **Check:** The paper moves up and down with a steady drag and does not tear.
-- **If not:** If the paper does not go in, the frames already hold the rail against the pad: leave the screw as step 12.1 set it and go on to step 12.7. If the screw's head reaches the wall and the paper is still loose, do step 12.4 again.
+- **If not:** If the paper does not go in, the frames already hold the rail against the pad: leave the screw as step 17.1 set it and go on to step 17.7. If the screw's head reaches the wall and the paper is still loose, do step 17.4 again.
 
-### Step 12.6 · Turn the screw a quarter turn further
+### Step 17.6 · Turn the screw a quarter turn further
 
 - **Parts:** none
 - **Tools:** 1.5 mm hex key
 - **Picture:** none needed
 - **Do:** With the paper pulled out, turn the screw in by one more quarter turn.
 - **Check:** At the lift tower, press the rail toward the back with a finger: it does not move.
-- **If not:** If it moves, turn the screw back one full turn and do step 12.5 again. If you turned too far, do the same.
+- **If not:** If it moves, turn the screw back one full turn and do step 17.5 again. If you turned too far, do the same.
 
-### Step 12.7 · Press the five lid sensors into their pockets
+### Step 17.7 · Press the five lid sensors into their pockets
 
-- **Parts:** instant adhesive gel (S-073), 1 × lid sensor with the wires T and 1 × lid sensor with the wires C from chapter 10 (S-042)
+- **Parts:** instant adhesive gel (S-073), 1 × lid sensor with the wires T and 1 × lid sensor with the wires C from chapter 15 (S-042)
 - **Tools:** none
-- **Picture:** required (the pocket on top of an upper bin's front wall, near its right-hand end; the pocket in the front outer corner of the lift tower) — `img/A-12.7.png`, not rendered yet
+- **Picture:** required (the pocket on top of an upper bin's front wall, near its right-hand end; the pocket in the front outer corner of the lift tower) — `img/A-17.7.png`, not rendered yet
 - **Way round:** Peel the three sensors off the struts. In a bin: the pocket near the right-hand end of the front wall, the leads toward the strut. In the lift tower (wires T) and the end cap (wires C): the pocket in the front outer corner, the leads toward the outer wall, its wires hanging down inside.
 - **Warning:** Press with a fingertip and never with a tool: the sensor has glass inside.
 - **Do:** Into each of the five pockets, press its sensor flat onto one small drop of glue.
 - **Check:** A finger drawn across each pocket, and across the groove beside it, feels nothing standing out `[derived from CAD: lid_reed_cuts() and end_reed_cuts() in cad/parts/bin_shell.py]`.
 - **If not:** If a lead stands out, lay it in the groove beside the pocket. If a sensor stands out, look for strings of plastic under it before the glue sets.
 
-### Step 12.8 · Tape the wires T and C into their corner grooves
+### Step 17.8 · Tape the wires T and C into their corner grooves
 
 - **Parts:** polyimide tape (S- not allocated)
 - **Tools:** steel ruler
-- **Picture:** required (seen from above into the lift tower: the groove down the outer wall, next to the front wall) — `img/A-12.8.png`, not rendered yet
+- **Picture:** required (seen from above into the lift tower: the groove down the outer wall, next to the front wall) — `img/A-17.8.png`, not rendered yet
 - **Way round:** The groove runs down the inside of the outer wall, next to the front wall, through both levels.
 - **Do:** Inside the lift tower and the end cap, lay the two wires side by side in the groove and stick tape across it.
 - **Check:** Down both levels no wire and no wrapped joint stands out of the groove. Pull lightly: the wires stay in.
 - **If not:** Where your hand does not reach, hold the tape on the end of the steel ruler and press it on with that.
 
-### Step 12.9 · Lower a lid onto each of the three bin columns
+### Step 17.9 · Lower a lid onto each of the three bin columns
 
 - **Parts:** 1 × first lid (`bin_lid_first`, P- not allocated), 2 × lid (`bin_lid`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-12.9.png`, not rendered yet
+- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-17.9.png`, not rendered yet
 - **Way round:** Rib underneath, at the back. The first lid, the longer one, goes over the column next to the lift tower.
 - **Do:** Over each bin column, lower a lid straight down between the struts so its rib drops into the rail's top slot.
 - **Check:** Each lid lies flat on the bin's front and on the rail, and the magnets pull it down over the last few millimetres.
 - **If not:** A lid that rocks has its rib outside the slot. Lift it straight up and lower it again.
 
-### Step 12.10 · Lower the lift tower lid onto the lift tower
+### Step 17.10 · Lower the lift tower lid onto the lift tower
 
 - **Parts:** 1 × lift tower lid (`bin_tower_lid`, P- not allocated)
 - **Tools:** none
@@ -1201,32 +1709,32 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Check:** The lid lies flat and the magnets pull it down.
 - **If not:** Turn it end for end: the magnets only meet one way.
 
-### Step 12.11 · Lower the end cap lid onto the end cap
+### Step 17.11 · Lower the end cap lid onto the end cap
 
 - **Parts:** 1 × end cap lid (`bin_cap_lid`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Over the top end cap segment, lower the end cap lid straight down onto its three walls.
 - **Check:** The lid lies flat and the magnets pull it down.
-- **If not:** Turn it end for end, as in step 12.10.
+- **If not:** Turn it end for end, as in step 17.10.
 
-### Step 12.12 · Stand a back cover behind each bin column
+### Step 17.12 · Stand a back cover behind each bin column
 
 - **Parts:** 1 × first back cover (`bin_back_first`, P- not allocated), 2 × back cover (`bin_back`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-12.12.png`, not rendered yet
+- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-17.12.png`, not rendered yet
 - **Way round:** Bosses at the top, facing the machine. The first back cover, the wider one, goes behind the column next to the lift tower.
 - **Do:** Behind each bin column, set the cover's foot on the base's two rear tongues and tip its top in against the rail.
 - **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
-- **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again. If its middle stays out, the reed clip is too far along the slot: check it as in step 11.9.
+- **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again. If its middle stays out, the reed clip is too far along the slot: check it as in step 16.9.
 
 **Chapter check.** The machine is closed on all six sides. Lift any lid straight up and set it back: it lands in the
 same place. Tip any back cover open and closed: the rail and the lids do not move.
 
-## 13. Check before first power
+## 18. Check before first power
 <!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md -->
 
-> OPEN: written last, from the chapter checks → `docs` (once chapters 2 to 5 and 8 to 10 are written)
+> OPEN: written last, from the chapter checks → `docs` (once chapters 3 and 13 to 15 are written)
 
 ## Growing the machine
 <!-- source: requirement R10; ADR-0027 (the wall grows one 1 × 2 column at a time) and its Amendment 1 -->
