@@ -1398,7 +1398,7 @@
    ],
    "rides": null,
    "connects_to": [
-    "w-trays"
+    "w-tray-10"
    ],
    "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
    "replaced_by": null,
@@ -1447,7 +1447,7 @@
    ],
    "rides": null,
    "connects_to": [
-    "w-trays"
+    "w-tray-11"
    ],
    "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
    "replaced_by": null,
@@ -1496,7 +1496,7 @@
    ],
    "rides": null,
    "connects_to": [
-    "w-trays"
+    "w-tray-12"
    ],
    "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
    "replaced_by": null,
@@ -1714,7 +1714,9 @@
     "w-usb",
     "w-pi-power",
     "w-i2c",
-    "w-trays",
+    "w-tray-10",
+    "w-tray-11",
+    "w-tray-12",
     "sd-card"
    ],
    "fidelity": "concept",
@@ -2904,49 +2906,69 @@
    "note": "Along the floor wire lane and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch's stem, under everything the cart sweeps (T-0183), up between the stem's legs and round behind its head to the lugs (T-0373; cad/parts/_xhome.py WIRE_PATH, T-0379)."
   },
   {
-   "id": "w-trays",
-   "bom_id": "S-035",
-   "name": "Trays-seated loop: Pi GPIO 17 through the three tray switches in series",
+   "id": "w-tray-10",
+   "bom_id": "S-068",
+   "name": "Tray switch pair W21: Pi GPIO 17 to the feed tray's switch",
    "lane": "elec",
    "category": "switches",
    "kind": "wire",
-   "diameter_mm": 2,
-   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
    "points_mm": [
     [
-     36,
-     44,
-     -55
+     48.0,
+     122.5,
+     -35
     ],
     [
-     -6,
-     44,
-     -60
+     12,
+     122.5,
+     -35
     ],
     [
-     -6,
-     100,
-     -10
+     12,
+     38.2,
+     -35
     ],
     [
-     -6,
-     100,
-     107
+     12,
+     38.2,
+     -65.5
     ],
     [
-     60,
-     97,
-     107
+     -12.0,
+     38.2,
+     -65.5
     ],
     [
-     132,
-     97,
-     107
+     -12.0,
+     8,
+     -65.5
     ],
     [
-     204,
-     97,
-     107
+     -12.0,
+     8,
+     171.8
+    ],
+    [
+     -3,
+     12.4,
+     171.8
+    ],
+    [
+     25.15,
+     12.4,
+     171.8
+    ],
+    [
+     55.15,
+     12.8,
+     163.3
+    ],
+    [
+     59.21,
+     13.1,
+     163.0
     ]
    ],
    "closed": false,
@@ -2954,15 +2976,181 @@
    "tail": null,
    "connects_to": [
     "pi",
-    "tray-switch-10",
-    "tray-switch-11",
+    "tray-switch-10"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "cad/parts/bin_shell.py tray_wire_cuts() (T-0415) in the bin; lanes/elec/scripts/cable_runs.py tray_runs() below it (T-0400)",
+   "replaced_by": null,
+   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
+  },
+  {
+   "id": "w-tray-11",
+   "bom_id": "S-068",
+   "name": "Tray switch pair W22: Pi GPIO 27 to the retrieved tray's switch",
+   "lane": "elec",
+   "category": "switches",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
+   "points_mm": [
+    [
+     51.2,
+     122.5,
+     -35
+    ],
+    [
+     12,
+     122.5,
+     -35
+    ],
+    [
+     12,
+     35.0,
+     -35
+    ],
+    [
+     12,
+     35.0,
+     -65.5
+    ],
+    [
+     -15.2,
+     35.0,
+     -65.5
+    ],
+    [
+     -15.2,
+     8,
+     -65.5
+    ],
+    [
+     -15.2,
+     8,
+     171.8
+    ],
+    [
+     -3,
+     9.2,
+     171.8
+    ],
+    [
+     93.15,
+     9.2,
+     171.8
+    ],
+    [
+     97.15,
+     12.4,
+     171.8
+    ],
+    [
+     127.15,
+     12.8,
+     163.3
+    ],
+    [
+     131.21,
+     13.1,
+     163.0
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pi",
+    "tray-switch-11"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "cad/parts/bin_shell.py tray_wire_cuts() (T-0415) in the bin; lanes/elec/scripts/cable_runs.py tray_runs() below it (T-0400)",
+   "replaced_by": null,
+   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
+  },
+  {
+   "id": "w-tray-12",
+   "bom_id": "S-068",
+   "name": "Tray switch pair W23: Pi GPIO 22 to the reject tray's switch",
+   "lane": "elec",
+   "category": "switches",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
+   "points_mm": [
+    [
+     54.4,
+     122.5,
+     -35
+    ],
+    [
+     12,
+     122.5,
+     -35
+    ],
+    [
+     12,
+     31.8,
+     -35
+    ],
+    [
+     12,
+     31.8,
+     -65.5
+    ],
+    [
+     -18.4,
+     31.8,
+     -65.5
+    ],
+    [
+     -18.4,
+     8,
+     -65.5
+    ],
+    [
+     -18.4,
+     8,
+     171.8
+    ],
+    [
+     -3,
+     6.0,
+     171.8
+    ],
+    [
+     165.15,
+     6.0,
+     171.8
+    ],
+    [
+     169.15,
+     12.4,
+     171.8
+    ],
+    [
+     199.15,
+     12.8,
+     163.3
+    ],
+    [
+     203.21,
+     13.1,
+     163.0
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pi",
     "tray-switch-12"
    ],
    "carries": [],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0071, T-0069",
-   "note": "ICD-02 section 3. Climbs the tower's inside wall beside the first bin, in front of the well; the route is not designed."
+   "source": "cad/parts/bin_shell.py tray_wire_cuts() (T-0415) in the bin; lanes/elec/scripts/cable_runs.py tray_runs() below it (T-0400)",
+   "replaced_by": null,
+   "note": "ICD-02 section 7, two halves joined in the lift tower: from the Pi past its left end and through the bases' notch, up the tower's front inner corner, in at the input/output bin's left end, along the floor of its lintel's hollow through the webs' gaps, and down the ramp behind the switch to its lugs. Side by side and the corner's places [assumed]; the joints and the spare wire are not drawn."
   },
   {
    "id": "t-pump-valve",
@@ -3517,10 +3705,6 @@
   {
    "bom_id": "S-067",
    "reason": "wire: 18 AWG black runs, not drawn one by one (T-0204 added the row)"
-  },
-  {
-   "bom_id": "S-068",
-   "reason": "wire: 24 AWG signal runs, not drawn one by one (T-0204 added the row)"
   },
   {
    "bom_id": "S-069",
