@@ -14,10 +14,14 @@ its last move (STATE_MACHINE.md section 8, T-0174).
   such pocket does it go to scratch, and from there to the first storage pocket that no longer holds a wanted card.
 - *Which pocket next*: the one with the fewest cards to move before its last wanted card is out.
 
+**A card nobody asked for** (a double) goes back to storage, in the job that put it on the retrieved tray or, when that job ended
+first, in the next retrieval (`_unasked`; T-0402).
+
 Reads the catalog and nothing else: no machine, any thread.
 """
 from __future__ import annotations
 
+import json
 from typing import NamedTuple
 
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` and `movetime` are
@@ -122,10 +126,10 @@ def _depth(pic: Picture, card: int) -> int:
     return len(stack) - 1 - stack.index(card)
 
 
-def lines(db, pic: Picture, wanted: list[dict], here: set[int], prefer: set[int] = frozenset()) -> list[Line]:
+def lines(db, pic: Picture, wanted: list[dict], here: set[int], prefer: set[int] = frozenset(), first: set[int] = frozenset()) -> list[Line]:
     """`wanted`: ICD-04's, each name once and each printing once. A printing is served before a name, which takes what is left.
     `here`: the cards that count as delivered already. `prefer`: the copies chosen before, kept while each can still be had,
-    so that a job does not change its mind in the middle of a dig."""
+    so that a job does not change its mind in the middle of a dig. `first`: which of `here` count before the others."""
     known, away = cards_known(db), {c for c, in db.execute("SELECT card_id FROM checkout")}
     lost = {c for c, in db.execute("SELECT card_id FROM missing")}
     by_name, by_printing = {}, {}
@@ -144,7 +148,7 @@ def lines(db, pic: Picture, wanted: list[dict], here: set[int], prefer: set[int]
     for i, want in sorted(enumerate(wanted), key=lambda x: "scryfall_id" not in x[1]):
         printing = want.get("scryfall_id")
         copies = [c for c in (by_printing.get(printing, ()) if printing else by_name.get(key(want["name"]), ())) if c not in used]
-        got = [c for c in copies if c in here][:want["count"]]
+        got = sorted((c for c in copies if c in here), key=lambda c: (c not in first, c not in prefer, c))[:want["count"]]
         can = sorted((c for c in copies if c not in here and pic.reachable(c)),
                      key=lambda c: (bool(printing) and not known[c].sure, c not in prefer, _depth(pic, c), c))
         short = want["count"] - len(got)
@@ -227,15 +231,17 @@ def _aside(pic: Picture, src: int, chosen: set[int], from_scratch: bool = False)
 
 def next_move(pic: Picture, chosen: set[int], extra: set[int] = frozenset()) -> Move | None:
     """The next move of a retrieval, or None when there is none left to make. `chosen`: the copies still to bring out.
-    `extra`: cards this job put on the retrieved tray that nobody asked for (a double)."""
+    `extra`: cards on the retrieved tray that a job put there and nobody asked for (a double)."""
     tray = pic.stacks[pic.output]
     if pic.state[pic.output] != "ok":                            # doubted: nothing goes to it or from it
         chosen, extra = set(), set()
     if extra and not extra.isdisjoint(tray):
         if tray[-1] in extra:
             to = _aside(pic, pic.output, chosen)
-        else:                                                    # a card that belongs there lies on it: aside, then back
-            to = next((p for p in pic.scratch if pic.room(p)), None)
+        else:                                                    # cards that belong there lie on it: aside, then back
+            above = next(i for i, c in enumerate(reversed(tray)) if c in extra)
+            fits = above <= sum(pic.capacity[p] - len(pic.stacks[p]) for p in pic.scratch)      # else they would go to and fro for ever
+            to = next((p for p in pic.scratch if pic.room(p)), None) if fits else None
         if to is not None:
             return Move(pic.output, to, "restore" if tray[-1] in extra else "dig")
     chosen = {c for c in chosen if pic.reachable(c)}
@@ -259,7 +265,57 @@ def play(pic: Picture, chosen: set[int], extra: set[int] = frozenset()) -> tuple
         took += pic.apply(move)
         moves += 1
         chosen -= set(pic.stacks[pic.output][-1:])
+        if move.src == pic.output and move.reason == "dig":      # it stepped aside, and comes back
+            chosen.add(pic.stacks[move.dst][-1])
     return moves, took
+
+
+# ---- what a job before this one left on the retrieved tray (T-0402) ------------------------------------------------------------------
+
+def brought_by(db, card: int) -> tuple[str | None] | None:
+    """The job that put a card on the retrieved tray, in a tuple. A later job that only moved it aside and back found it there
+    (`before`), so that one does not count. None: no log has it there."""
+    return db.execute(
+        "SELECT l.job_id FROM move_log l LEFT JOIN service_job j ON j.job_id = l.job_id WHERE l.card_id = ? "
+        "AND l.to_pocket = (SELECT pocket_id FROM pocket WHERE role = 'output') "
+        "AND NOT EXISTS (SELECT 1 FROM json_each(j.detail, '$.before') WHERE value = l.card_id) ORDER BY l.seq DESC LIMIT 1", (card,)).fetchone()
+
+
+def _unasked(db, pic: Picture) -> set[int]:
+    """The cards on the retrieved tray that a retrieval put there and that neither its list nor a later one wanted: the second
+    card of a double, when the job ended before it was taken back. From the log and what each job kept (`service_job.detail`)."""
+    tray, by = pic.stacks[pic.output], {}
+    for card in tray:
+        job = brought_by(db, card)
+        if job and job[0] is not None:
+            by.setdefault(job[0], set()).add(card)
+    out: set[int] = set()
+    for job, cards in by.items():
+        row = db.execute("SELECT seq, request, detail FROM service_job WHERE job_id = ? AND kind = 'retrieve' AND detail IS NOT NULL", (job,)).fetchone()
+        if row is None:
+            continue
+        for detail, in db.execute("SELECT detail FROM service_job WHERE seq >= ? AND kind = 'retrieve' AND detail IS NOT NULL", (row[0],)):
+            later = json.loads(detail)
+            cards -= {*later.get("chosen", ()), *later["already"]}
+        if not cards:
+            continue
+        # What came after the job last wrote down its choice: a second card may be one its list was still short of.
+        kept = json.loads(row[2])
+        put = {c for c, to, kind, _ in db.execute("SELECT card_id, to_pocket, kind, MAX(seq) FROM move_log WHERE job_id = ? GROUP BY card_id", (job,))
+               if to == pic.output or kind == "checkout"}
+        put &= {*tray, *(c for c, in db.execute("SELECT card_id FROM checkout WHERE out_seq > ?", (kept["since"],)))}
+        before = set(kept["before"])
+        found = lines(db, pic, json.loads(row[1])["wanted"], put | before, set(kept.get("chosen", ())), before)
+        out |= cards - {c for line in found for c in line.here}
+    return out
+
+
+def _start(db, pic: Picture, wanted: list[dict]) -> tuple[list[Line], set[int]]:
+    """A list as it stands when nothing has moved for it yet, and the cards on the retrieved tray that go back to storage first. One
+    of those that this list wants counts towards it like any other card there, after those that stay in any case."""
+    tray, unasked = set(pic.stacks[pic.output]), _unasked(db, pic)
+    found = lines(db, pic, wanted, tray, first=tray - unasked)
+    return found, unasked - {c for line in found for c in line.here}
 
 
 class Standing:
@@ -270,30 +326,29 @@ class Standing:
         tray, before = set(self.pic.stacks[self.pic.output]), set(kept["before"])
         since = lambda table, seq: {c for c, in db.execute(f"SELECT card_id FROM {table} WHERE {seq} > ?", (kept["since"],))}
         moved = since("move_log", "seq")
-        here = tray | since("checkout", "out_seq")               # a person may empty the tray meanwhile: delivered all the same
-        self.lines = lines(db, self.pic, wanted, here, chosen)
-        counted = {c for line in self.lines for c in line.here}
-        self.done = len(counted - before)
-        self.extra = (tray & moved) - counted - before
-        self.bring = {c for line in self.lines for c in line.bring}
-        self.bring |= {c for c in before - here if c in moved and self.pic.reachable(c)}      # a double lifted it off the tray
+        aside = {c for c in before - tray if c in moved and self.pic.reachable(c)}     # stepped aside, or a double lifted it off: it goes back
+        here = tray | aside | since("checkout", "out_seq")       # a person may empty the tray meanwhile: delivered all the same
+        self.lines = lines(db, self.pic, wanted, here, chosen, before)
+        self.counted = {c for line in self.lines for c in line.here}
+        self.done = len(self.counted - before)
+        self.extra = (tray & (moved | set(kept.get("extra", ())))) - self.counted - before
+        self.bring = {c for line in self.lines for c in line.bring} | aside
 
 
 def begin(db, wanted: list[dict]) -> tuple[dict, int]:
     """What no log will tell of a retrieval that starts now (`service_job.detail`), and how many cards it is to bring."""
     pic = Picture(db)
-    before = list(pic.stacks[pic.output])
-    found = lines(db, pic, wanted, set(before))
-    return ({"since": db.execute("SELECT COALESCE(MAX(seq), 0) FROM move_log").fetchone()[0], "before": before,
+    found, extra = _start(db, pic, wanted)
+    return ({"since": db.execute("SELECT COALESCE(MAX(seq), 0) FROM move_log").fetchone()[0],
+             "before": [c for c in pic.stacks[pic.output] if c not in extra], "extra": sorted(extra),
              "already": [c for line in found for c in line.here]}, sum(len(line.bring) for line in found))
 
 
 def estimate(db, wanted: list[dict], check_s_per_card: float) -> dict:
     """ICD-04 `Estimate`. `check_s_per_card`: what a check of a doubted pocket takes for each card in it."""
     pic = Picture(db)
-    tray = set(pic.stacks[pic.output])
     known = cards_known(db)
-    found = lines(db, pic, wanted, tray)
+    found, extra = _start(db, pic, wanted)
     unavailable: dict[tuple, dict] = {}
     pockets: dict[tuple, set[int]] = {}
     for line in found:
@@ -307,7 +362,7 @@ def estimate(db, wanted: list[dict], check_s_per_card: float) -> dict:
         unavailable[at]["check_seconds"] = check_s_per_card * sum(len(pic.stacks[p]) for p in doubted)
     bring = {c for line in found for c in line.bring}
     left = set(bring)
-    moves, took = play(pic, left)
+    moves, took = play(pic, left, extra)
     return {"cards": len(bring), "moves": moves, "seconds": round(took), "unavailable": list(unavailable.values()),
             "not_owned": [{"name": line.name, "count": line.not_owned} for line in found if line.not_owned],
             "already_on_tray": [{"card_id": c, "scryfall_id": known[c].printing} for line in found for c in line.here]}

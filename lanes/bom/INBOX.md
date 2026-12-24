@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0183: rows wanted for the board tray's PETG, M3 and M2.5 thread-forming screws, cable ties, four rubber feet (T-0204 amended) → see `lanes/cad/findings/T-0183.md`
-- from T-0194: fuse 0287004 × 3 and holder 78325, 18 AWG about 3 m each colour, 24 AWG high-flex about 20 m, S-058 to 3 packs, 221-413 × 2, S-035 now unused, S-051 a second seller and its count (T-0204 amended) → see `lanes/elec/findings/T-0194.md`
 - from T-0203: four M2.5 × 6 countersunk screws, two M3 countersunk screws and two M3 nuts for the reach motor mount, and one small bottle of bearing-mount retaining compound; the mount is one more printed piece (about 2 cm³, PETG) (T-0205 amended) → see `lanes/mech/findings/T-0203.md`
 - from T-0199: the `bom` workflow's reads were audited; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0228: the three tray-lip grub screws are M2 × 8, not M2 × 6 (T-0205, amended) → see `lanes/mech/findings/T-0228.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0399: S-076 is used 5 times for the valve and tee, not 4, and once more for the USB cable (pack of 100); → see `lanes/docs/findings/T-0399.md`
 - from T-0400: S-068 eight pieces, was seven ($1.45 each, register price of 2026-12-10); → see `lanes/elec/findings/T-0400.md`
 - from T-0301: `human/orders/order-03-one-order.md` was regenerated because it copies the guide's tool table. → see `lanes/docs/findings/T-0301.md`
+- from T-0406: S-039's chain is closed and dear; → see `lanes/cad/findings/T-0406.md`
+- from T-0408: beam: F-003 gains 2, F-005 gains 2, F-022 gains 2; → see `lanes/cad/findings/T-0408.md`

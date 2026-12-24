@@ -144,3 +144,12 @@ Figures live in the files named here; read the file, do not copy from this page.
   tray's look. **Guides:** `ASSEMBLY.md` chapters 0 to 21; `pytest lanes/docs` in `guide pages`. **Order point:** OP-10 reads
   `MISSING_ON_A_PI` (T-0387). **Part numbers:** ADR-0012 section 7 has P-027 to P-033; mount P-029, bridge P-030. **Twin:**
   `FIRMWARE_ONLY_ERRORS` empty; `sim e2e` asks for lists through the service's job runner (`World.ask`, `World.bring`).
+- **Settled by the 12 merges of 2026-12-24, later (detail in each lane's newest RECORD status note):** the pocket table is
+  `docs/interfaces/ICD-01-wall.json`, read by `params.py` and `hardware.drawn_wall` (T-0386; a changed number is an edit in the file and in
+  ICD-01). **Reach belt** (T-0391, T-0392, T-0408): ADR-0016 Amendment 3 C9 and corrected C2; the beam on two M3 x 10 with washers, sliding
+  1.1 mm; `belt_length()`, `beam_root.head_gap()`, `test_head_screws.py`. **Cable chains** (T-0406): `cad/parts/_loops.py`, P-034 `loop_arm`,
+  P-035 `mast_loop_foot`, the mast loop a second chain; ICD-02 section 4 and `cable_runs.py` follow in T-0422, the register's S-039 in T-0423.
+  **Wiring** (T-0400): ICD-02 sections 6 to 8, `check_icd02.py`. **Service:** `track_slips` and a lost wall calibration (`STATE_MACHINE.md`
+  section 15, ICD-05 3.11, T-0390); one card or two (section 5 rule 6, T-0403); an unasked card on the retrieved tray (section 8, T-0402);
+  `sim e2e` 187 of 187 with no expected failure. **Camera on a Pi:** `software/service/pi_camera.py` (T-0396); `MISSING_ON_A_PI` names the
+  Pi's inputs only. **Guide:** `ASSEMBLY.md` chapters 0 to 22; chapter 4 mounts the electronics, 21 sets the lift stop (T-0399, T-0301).

@@ -1,11 +1,9 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-24 about 08:30 UTC, run R-20261224-0734-synthesizer (#508).
-**34 review notes folded in, all merges:** app T-0349, T-0351, T-0353, T-0354, T-0359, T-0360, T-0361, T-0366, T-0376, T-0377, T-0382;
-cad T-0365, T-0379; docs T-0292, T-0345, T-0370, T-0375, T-0378, T-0380, T-0385; elec T-0289, T-0362; fw T-0213, T-0348, T-0369;
-mech T-0186, T-0358, T-0373, T-0374; qa T-0387; sim T-0367, T-0389; sys T-0371, T-0401. The reviewer created T-0373 to T-0404; this run
-T-0405 (fw) and T-0406 (cad), and amended T-0220 and T-0372. Human input: none. **Figures live in the files named here; read the file,
-do not copy from this page.** Earlier digests are in git.
+Rewritten by the synthesizer every run. Last update: 2026-12-24 about 15:30 UTC, run R-20261224-1449-synthesizer (#527).
+**12 review notes folded in, all merges:** app T-0386, T-0390, T-0402, T-0403; cad T-0392, T-0406, T-0408; docs T-0301, T-0399 (partly
+met); elec T-0400; mech T-0391; vision T-0396. The reviewer created T-0407 to T-0425; this run created none (C-1903). Human input: none.
+**Figures live in the files named here; read the file, do not copy from this page.** Earlier digests are in git.
 
 **ADR-0029:** the reviewer leaves one note per merge in `sync/reviews/` and `meta/bookkeep.py` does the bookkeeping; calls live in
 `human/calls/CALLS.md`, settled detail in `sync/REFERENCE.md`. **From 12 waiting notes the synthesizer runs before more reviews (T-0401).**
@@ -15,27 +13,26 @@ do not copy from this page.** Earlier digests are in git.
 Phase **F2 Interfaces**. G0 and G1 ticked. ADR-0014: agents decide, record judgment calls and keep going; nobody
 waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
 
-**Next gate: G2 (agent), not met (C-1847).** Its two criteria:
+**Next gate: G2 (agent), not met (C-1902).** Its two criteria:
 
-1. *The end-to-end suite passes against the ICDs, with the collision sweep, at one commit.* `sim e2e` and `sim pi parity` are green on
-   `main` at 5db7d23, `sim twin`, `service`, `service moonraker` and `service install` at d401d02. `collide.py`'s `ACCEPTED` is
-   **empty**. `twin.FIRMWARE_ONLY_ERRORS` is empty (T-0367): no error name is Klipper-only; nine refusal *texts* are not compared and
-   do not hold the gate (C-1847). Left: **`sim e2e` carries one strict expected failure (T-0402, app)**, so it is not "passes" until
-   that merges and the mark comes off; and "at one commit" must be shown by the `order point` workflow at the commit that is declared.
+1. *The end-to-end suite passes against the ICDs, with the collision sweep, at one commit.* **`sim e2e` has no expected failure left
+   (T-0402 merged; 187 of 187 in `COVERAGE.md`).** `collide.py`'s `ACCEPTED` is **empty**, the cable chains included (T-0406).
+   `twin.FIRMWARE_ONLY_ERRORS` is empty. Left: "at one commit" must be shown by the `order point` workflow at the commit declared.
 2. *All six ICDs at Frozen.* All Draft. **Owners mark a document "ready"; the synthesizer freezes all six in one commit at G2.**
-   - ICD-03: **marked ready**; T-0348, T-0349, T-0353, T-0367, T-0369 changed text, one status value (`track_slips`) and `HOME`'s 60 s,
-     no command or error name. **T-0405** (new) corrects section 6 (b)'s "pockets empty"; T-0390 may add to ICD-04 and ICD-05.
-   - ICD-06: **marked ready, nothing on its list.** T-0325 may add one `settings` key: before the freeze, or as an amendment.
-   - ICD-01: needs **T-0196** (sim) and **T-0247** (mech); T-0393 corrects the X home row. T-0379 added the striker and stop rows.
-   - ICD-02: needs **T-0240** (also the X home switch's place and run, about 10 mm longer, and the tube row), **T-0300**, **T-0400**.
-   - ICD-04, ICD-05: no open decision, but eleven app merges each added names. The app lane marks them ready when the HTTP surface
-     stops growing; open tasks that still touch them: T-0302, T-0306, T-0383, T-0384, T-0390, T-0398, T-0402, T-0403.
+   - ICD-03: **marked ready**; T-0390 changed text only. **T-0405** corrects section 6 (b)'s "pockets empty".
+   - ICD-06: **marked ready, nothing on its list** (T-0396: state text only). T-0325 may add one `settings` key.
+   - ICD-01: needs **T-0196** (sim), **T-0247** (mech; also section 5's 64.2 mm, now 66.0), **T-0417** (mech: the reach's home
+     switch) and **T-0418** (cad: the lift's home switch, P-028); T-0393 corrects the X home row. Its pocket table is now
+     `ICD-01-wall.json` (T-0386): a changed number is an edit in the file and in the text.
+   - ICD-02: needs **T-0240**, **T-0300**, **T-0417** and **T-0422** (the cable loops as drawn). T-0400 is off its list.
+   - ICD-04, ICD-05: no open decision; T-0390, T-0402 and T-0403 are off their lists. The app lane marks them ready when the HTTP
+     surface stops growing; open tasks that still touch them: T-0302, T-0306, T-0383, T-0384, T-0398, T-0407, T-0425.
    - Freeze plan `docs/interfaces/README.md`: no conflict row open (T-0371); rows 3 and 9 keep a remainder.
 
 **Phases (ADR-0023, `meta/PHASES.md`).** F3 ends at **G3 = the order point**: OP-1 to OP-14 met at one commit of `main`
 (`python3 meta/order_point.py`: 1 met, 7 not met, 6 by hand today). F4 is "order, bench, build" (Tyler's G4). Order-point work sits
-in F1 tasks; do not re-phase or re-create it. **OP-10 is read from `hardware.MISSING_ON_A_PI` and the service's own install
-(T-0387): not met until T-0386, T-0395 and T-0396 merge.** Whichever lands last shows `--hardware pi` start.
+in F1 tasks; do not re-phase or re-create it. **OP-10: `MISSING_ON_A_PI` names one part, the Pi's inputs. It waits on T-0407
+(in review #524), then T-0395**, which also passes the camera in `build` and shows `--hardware pi` start.
 
 ## Tyler's overrides of 2026-12-05 (verbatim in `human/REVIEW.md` section 0, items 8 and 9)
 
@@ -51,63 +48,65 @@ OP-7 reads the task IDs in the override table of `human/REVIEW.md` section 0: ad
 
 ## Settled designs and built checks
 
-In `sync/REFERENCE.md`, one bullet per area; the last bullet lists what these 34 merges settled. Read only your lane's bullets.
+In `sync/REFERENCE.md`, one bullet per area; the last bullet lists what these 12 merges settled. Read only your lane's bullets.
 
 ## Ready queue
 
-| Lane | Ready (in progress and in review marked) |
+| Lane | Ready (in review marked) |
 | --- | --- |
-| app | **T-0403 (P1)**, T-0386 (**in progress #504**), T-0390, T-0395, T-0402 (all P2); P3: T-0302, T-0306, T-0364, T-0383, T-0384, T-0388, T-0398 |
-| bom | T-0214, T-0284, T-0350 |
-| cad | T-0392 (**in review #502**), **T-0406 (new, P2)**, T-0197, T-0316, T-0333. Waiting: T-0309 (`needs: bench:B-006`) |
+| app | T-0407 (**in review #524**); P3: T-0302, T-0306, T-0364, T-0383, T-0384, T-0388, T-0398, T-0425. Waiting: T-0395 (on T-0407) |
+| bom | T-0410 (**in review #521**), **T-0423 (P2)**, T-0214, T-0284, T-0350 |
+| cad | T-0412 (**in review #523**), **T-0415, T-0418 (P2)**, T-0197, T-0316, T-0333. Waiting: T-0413 (`bench:B-002`), T-0309 (`bench:B-006`) |
 | demo | T-0218, T-0222, T-0303, T-0334 |
-| docs | T-0399 (**in progress #507**), T-0301, T-0363 |
-| elec | **T-0400 (P2)**, T-0240, T-0300 |
-| fw | T-0343, T-0356, **T-0405 (new)**. Waiting: T-0329 (on T-0301) |
-| mech | T-0391 (**in review #503**), T-0247, T-0372, T-0393 |
-| qa | T-0239, T-0321, T-0331, T-0355, T-0394 |
-| sim | T-0196, T-0326, T-0368, T-0381, T-0397. Waiting: T-0404 (on T-0397, T-0402), T-0335 (on T-0325) |
+| docs | T-0416 (**in review #525**), T-0363. Waiting: T-0409 (on T-0410), T-0419 (on T-0418), T-0424 (on T-0422, T-0423), T-0414 (`bench:B-002`) |
+| elec | **T-0422 (P2)**, T-0240, T-0300 |
+| fw | T-0329, T-0343, T-0356, T-0405 |
+| mech | **T-0417 (P2)**, T-0247, T-0372, T-0393 |
+| qa | **T-0411 (P2)**, T-0239, T-0321, T-0331, T-0355, T-0394 |
+| sim | **T-0421 (P2)**, T-0196, T-0326, T-0368, T-0381, T-0397, T-0420. Waiting: T-0404 (on T-0397), T-0335 (on T-0325) |
 | sys | T-0200, T-0220, T-0250 |
-| vision | T-0396 (**in progress #506**), T-0221, T-0238, T-0315, T-0325 |
+| vision | T-0221, T-0238, T-0315, T-0325 |
 
-`lock.py capacity` is the live view. Every lane holds three or more: **create no task until a lane drains; app has twelve.**
-Proposals not yet tasks are the (proposed) lines in each lane's `INBOX.md`; read only your own lane's. Kept as proposals (C-1849):
-photos in Review (ICD-04 2f, asked for twice), the app shell that reads `/events`, backup and restore of the catalog, one card's cycle
-on the Moonraker rig, a slip count for the lift (fw), `E_COVER_OPEN` during `MEASURE_WALL` against Klipper (sim), where the lever
-connectors lie (T-0243's), numbers for P-012 to P-026 (cad), the guide's new pictures (demo), a docs task for laying the cable chains
-(after T-0406), three-sample touches (C-1848: only if B-002 step 11 reads 0.030 to 0.050 mm), and the last digest's list.
+`lock.py capacity` is the live view. Every lane holds two or more: **create no task until a lane drains.** Before the order point
+by the notes: T-0412, T-0415, T-0417, T-0418 (prints or homing), T-0422, T-0423.
+Proposals not yet tasks are the (proposed) lines in each lane's `INBOX.md`; read only your own lane's. Kept as proposals (C-1903,
+C-1849): a `HOME` every so many moves (app, after T-0420 names the number), shutting the Pi down from the app, stored camera
+settings with the setup screen, the `service_inflight` column for a height across a power cut (C-1888; before ICD-05 is marked ready
+or as an amendment), moving the error classes out of `simulation/twin` (C-1852), photos in Review, the app shell that reads
+`/events`, backup and restore, the guide's new pictures (demo), three-sample touches (C-1848), and the last digest's list.
 
 ## Waiting on the physical world (nothing else waits)
 
 - **Runnable now, nothing to buy: B-004, B-005, B-003 and B-006 Part A** (B-001 to B-006 all `Status: requested`, no result in hand).
-  B-006 Part A: `bin_base` and `bin_base_board` from one `cad` build after T-0311, no supports. B-003 has nine files. **No bench
-  print changed in these 34 merges.** B-002's text changed (loop wire 13.0 m) and is behind in three rows, all T-0239: step 39 (c)
-  says 6.1 kg where T-0358 gives 5.8 and two more readings; step 45 and the X home switch (T-0373); the nut's caliper check.
-- **Not to be printed yet:** P-028, the root block: drawn in full (T-0365), printed once B-002 has calipered the nut (T-0239).
-  P-030, the cart bridge, only after B-002 step 45 reads the bought plate. `bin_tower_base` now carries the X home stem: no bench
-  page prints it, and the stem's stiffness and trip are `[assumed]` until the build.
+  B-006 Part A prints `bin_base` and `bin_base_board`; **T-0412 (in review #523) changes the board base's tray fixing and cord slot,
+  so its page may change when that merges.** B-002's prints `pick_head` and `pick_head_mount` changed (T-0392, T-0408): both from
+  one build after T-0408. B-002's text is behind in rows T-0239 holds (5.8 kg, step 45, the nut's caliper check, the mast loop).
+- **Not to be printed yet:** P-028, the root block (after B-002 calipers the nut; T-0418 changes it too). P-030, the cart bridge,
+  only after B-002 step 45. `bin_tower_base` carries the X home stem: no bench page prints it.
 - Tyler orders once, at the order point. **Never show an order as "awaiting approval"**: `human/REVIEW.md` section 3 lists what
   changed in the parts lists (this run: nothing) and the unmet OP lines. A cad change to a bench print: read the page's `Status:` first.
 - One setting only Tyler can change, recommended (C-212): require a pull request on `main` (ruleset 28723677).
 
 ## Cross-lane watch list
 
-- **`release/guide/ASSEMBLY.md` has 22 chapters, 0 to 21, renumbered three times on 2026-12-24.** A task or finding written before
-  T-0385 merged that names a chapter or step is stale unless it carries the amendment; the tables are in
-  `lanes/docs/findings/T-0375.md`, `T-0378.md`, `T-0385.md`. **Never run two tasks that add chapters at once: T-0399 (in progress),
-  T-0301 and T-0363 all touch it**; the next docs worker takes one only after #507 merges, or takes care at the merge. The release
-  check's `[assumed]` tags are at 16 of 16 and one tag now covers several chapters (T-0394).
-- **Faults in parts the one order buys, found by writing the guide:** no belt tensioner, a clamp on three teeth, no idler spacer
-  (T-0391, #503); the pick head's third screw and a beam screw under the air tube (T-0392, #502); cable chains with no drawing and
-  no ends (T-0406); bare lugs, fan leads, power marks, tray joins, 280 to 330 mm spare of BL and BR by the cart's way (T-0400).
-- **Files several open tasks edit (merge `main` first, keep both sides):** ICD-01: T-0196, T-0247, T-0393. ICD-02: T-0240, T-0300,
-  T-0400. ICD-03: T-0405. ICD-04, ICD-05, `openapi.yaml`: T-0302, T-0306, T-0383, T-0384, T-0390, T-0398, T-0402, T-0403.
-  `pickplace.py`, `jobs.py`, `serve.py`, `STATE_MACHINE.md`: T-0306, T-0364, T-0384, T-0390, T-0398, T-0402, T-0403
-  (`test_every_transition…` catches a badly merged table). `hardware.py` (`MISSING_ON_A_PI`): T-0386, T-0395, T-0396.
-  `section_check.py`: T-0247, T-0372, T-0391, T-0393 (blocks side by side). `cad/manifest.lock.json`, `demo/cad_positions.json`,
-  `lanes/qa/supports.md`: T-0392, T-0406, T-0333 (regenerate after merging `main`). `release/firmware/`: T-0356, T-0343. Bench pages
-  and `thresholds.md`: T-0239, T-0321, T-0331. `build_bom.py` and `bom.csv`: T-0214, T-0284, T-0350 (run it after merging).
-  `simulation/e2e/`: T-0397, T-0404, and T-0402 takes its expected-failure mark off. `demo.yml`: T-0303. `cad.yml`: T-0316.
+- **`release/guide/ASSEMBLY.md` has 23 chapters, 0 to 22** (chapter 4 mounts the electronics, 21 sets the lift stop; old steps 15.5
+  and 15.6 are 15.6 and 15.7). A task or finding written before T-0301 merged that names a chapter or step may be stale; the tables
+  are in `lanes/docs/findings/T-0375.md`, `T-0378.md`, `T-0385.md`. **Never run two tasks that add chapters at once: T-0416 (in
+  review), T-0363, T-0409, T-0419 and T-0424 all touch it.** `OPEN` marks stand at the board tray and pump (T-0412, T-0413), the
+  tubes and `W06` to `W08` (T-0414), the chain (T-0424), chapter 21 (T-0418, T-0419). The belt's and beam's steps are wrong until
+  T-0409. The release check's `[assumed]` tags are at 16 of 16 (T-0394).
+- **Faults in parts the one order buys, still open:** the lift's home switch cannot be screwed on or set (T-0418); the reach's home
+  switch has no seat (T-0417); the board tray's screws and the Pi cord's slot (T-0412), the pump's seat (T-0413); no way out for the
+  tray wires (T-0415); **S-039, the cable chain as registered, has closed links and does not fit the mast loop (T-0423)**. Mended:
+  the belt's tension, clamp and screws (T-0391, T-0392, T-0408; the shim is #521), the chains' drawing (T-0406), the wiring (T-0400).
+- **Files several open tasks edit (merge `main` first, keep both sides):** ICD-01: T-0196, T-0247, T-0393, T-0417, T-0418.
+  ICD-02: T-0240, T-0300, T-0417, T-0422. ICD-03: T-0405. ICD-04, ICD-05, `openapi.yaml`: T-0302, T-0306, T-0383, T-0384, T-0398,
+  T-0407, T-0425. `pickplace.py`, `jobs.py`, `serve.py`, `STATE_MACHINE.md`: T-0306, T-0364, T-0384, T-0398, T-0425
+  (`test_every_transition…` catches a badly merged table). `hardware.py`: T-0407, T-0395. `section_check.py`: T-0247, T-0372,
+  T-0393, T-0417. `cad/parts/beam_root.py`, `cad/manifest.lock.json`, `demo/cad_positions.json`, `lanes/qa/supports.md`: T-0412,
+  T-0415, T-0418, T-0333 (regenerate after merging `main`). `release/firmware/`: T-0356, T-0343. Bench pages and `thresholds.md`:
+  T-0239, T-0321, T-0331, T-0411. `build_bom.py` and `bom.csv`: T-0410, T-0423, T-0214, T-0284, T-0350 (run it after merging).
+  `simulation/e2e/`: T-0397, T-0404, T-0420, T-0421. `cable_runs.py`: T-0422. `demo.yml`: T-0303. `cad.yml`: T-0316.
 - **Cross-lane couplings CI enforces:** a cad change to a seat that alters a wire length turns `elec cables` red; a plug left apart
   or half in must read open (`cable_runs.py`, T-0362); a rename in cad fails `section_check.py` or `collide` by name; `base_layout.py`
   runs in `cad` and still prints KNOWN rows that pass (T-0197 takes the screen cable's out); a changed calibration constant must
@@ -118,18 +117,21 @@ connectors lie (T-0243's), numbers for P-012 to P-026 (cad), the guide's new pic
   (T-0358). Two rows of `section_check.py` sit within 0.1 N of their limit: a change of the lift's weight or speed can turn `cad` red
   there, and the remedy is not a looser row. The shaft rests 11.7 N against 10 N by two makers (C-1755). The coupler's ring height
   is `[assumed]` 2 mm; over 2.2 the gap is lost. `LIFT_RUN_A` is typed, not read (T-0372). ADR-0003 line 215 and S-020 say 182 mm.
-- **The X home switch:** `collide.py` reports 0.20 mm at the nib (stem unbent; 0.68 bent). ICD-02's row follows the old place (T-0240).
-- **The motors let go after 600 s by design (ADR-0027 Amendment 5).** The service does not read `track_slips` yet (T-0390).
-- **Known faults in the service:** an extra card left on the retrieved tray when a job ends first (T-0402; `sim e2e` goes red when
-  it is mended until the mark is removed); a touch one card high files a card twice (T-0403, P1); one card taken from a reject
+- **The reach belt:** at a stall the clamp holds 1.7 times, under the 2 asked for standing tension (the row's limit is 1.2);
+  friction 0.2 and 10 MPa under the nuts are `[assumed]` (T-0411); 16 N at most rests on another maker's motor (C-1856).
+- **The cable chains:** tightest gap 0.2 mm (mast loop to the end cap's top gusset, at the hard stop, on a chain outline from
+  another seller's page); pitch and end holes `[assumed]`, all four ends held by cable ties (C-1891). Next free print number P-036.
+- **The motors let go after 600 s by design (ADR-0027 Amendment 5).** The service reads `track_slips` after every `HOME` (T-0390);
+  between a stall and the next `HOME` nothing knows, so a long job can file cards beside their pockets (T-0420 counts them).
+- **Known limits in the service:** 2 silently wrong pockets in 25,440 filings on the twin at 0.050 mm touch noise `[computed from
+  assumed]`, from a script that was not kept (T-0403); 3 of 234 one-card interruptions failed for a reason nobody looked into
+  (T-0421); an extra card stays checked out to the job's deck if the tray is emptied first (T-0425); one card taken from a reject
   pile of three or more can go unnoticed (TH-Y3 `[assumed]`, B-002). **TH-H2's middle band assumes three-sample touches the service
   does not send (C-1848).** New `Status`, `Job` or `AttentionItem` fields keep clocks and ages out, or every look sends an event
-  (T-0376). The `service` workflow takes about 6 of its 10 min: watch it.
+  (T-0376).
 - **Trays put back off their seat (TH-Y3, ±0.5 mm `[assumed]`)** set figures in the service; B-002 decides (C-1603, C-1658 stand).
-- **The service on a Pi:** nothing has run there; the unit is installed switched off. With only the USB cable out the pump keeps
-  running and the card stays on the cup. The firmware install does not restart the service after it replaces the index (T-0356).
-- **The guides:** the Pi shows pinned `guide-20261213` (T-0329); setup chapters 5 to 8 wait on the adapters and the app's page;
-  `firmware.bin` has no durable address (T-0356). No cold read yet (T-0355). The manual may offer "check this pocket" (not for a tray).
+- **The service on a Pi:** nothing has run there; the unit is installed switched off. The real client's wall is three columns
+  wide whatever the machine counts (T-0407, in review). A Pi whose camera is missing still starts; the first picture says why.
 - **The demo page** is under 3.0 MB. **A new piece of the add-on or the cap must be named in `demo/grow.json`** (`demo/build.py --check`).
 - **Checks that must be green** are listed in `meta/PROTOCOL.md`; merge on CI, never on local suites. **CI limits:** `cad / build`
   35 min, `collide` 15, `demo.yml`'s `build` 20, `service` 10. A cancelled run: `rerun-failed-jobs`. A `demo` run on `main` is
@@ -138,13 +140,11 @@ connectors lie (T-0243's), numbers for P-012 to P-026 (cad), the guide's new pic
   architecture (T-0200); ADR-0008's eleven commands, `MoonrakerMotion` "not written" and one tray wire (T-0220, amended); the mast
   cap as P-012 in ADR-0016 Amendment 2 (T-0372, amended); the lid's load, 0.45 kg (C-970), still 2 kg in the architecture (T-0200) and ICD-01 (T-0247); `oracle_id` is `name:<name>` (ICD-05 3.1).
 - **`bookkeep.py since` and `human-input` still return a synthesizer's own claim commit on its branch** (T-0250; again this run):
-  `git fetch --shallow-since=<date> origin main`, then `git log origin/main --format='%h %s' | grep 'Synthesizer run'` (this run:
-  2e422265, #455), and check that every commit since is a merged pull request.
+  `git log origin/main --format='%h %s' | grep -m1 'Synthesizer run'` (this run: dde778f8, #508); check every commit since is a merge.
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API or some vendors; **CI can** (ladder rung 2).
-  **Numbers:** next ADR-0030, B-007, task **T-0407**, call C-1850 (`bookkeep.py` numbers them), **S-083**, **F-028**, **P-034**,
-  RK-34. Take IDs last, and check open pull requests.
+  **Numbers:** next ADR-0030, B-007, task **T-0426**, call C-1904, **S-083**, **F-028**, **P-036**, RK-34. Take IDs last; check open PRs.
 
 ## Lane reports
 
-All twelve at Proposed, none ticked, none complete. **Elec's decision 3 now counts about 76 soldered joints, was 64 (T-0362); its rule
-stands, nothing withdrawn; Tyler is told in `human/REVIEW.md` section 0.** Status notes refreshed in every lane but bom and demo.
+All twelve at Proposed, none ticked, none complete. No headline changed in these 12 merges. Status notes refreshed in app, cad, docs,
+elec, mech and vision. ADR-0016's corridor table and ICD-02 section 4 are behind the drawn cable loops until T-0422.

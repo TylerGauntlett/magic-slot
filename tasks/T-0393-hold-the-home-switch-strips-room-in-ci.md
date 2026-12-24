@@ -44,3 +44,8 @@ table with all three numberings in `lanes/docs/findings/T-0378.md`. Step 11.2 na
 
 T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
 are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`.
+
+## Amendment (R-20261224-1219-reviewer, 2026-12-24)
+
+- [ ] **From T-0406 (#511):** `lanes/mech/section_check.py`'s cable loops follow the drawing (`cad/parts/_loops.py`): `LOOP_FIX_X` 415 (was 425), `BEND_R["z"]` 15 (was 20) and the track chain
+      17.2 mm wide (was 17). The chain rule for the mast loop then compares with the 7 × 7 mm chain's own R15, not with S-039's R18. `base_layout.py` still passes.

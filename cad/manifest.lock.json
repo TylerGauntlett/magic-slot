@@ -5,8 +5,8 @@
       48.5,
       94.65
     ],
-    "stl_sha256": "c3a32020b4ef46bfdafc56415a791558dfe9d143694e1465b600b26f8fe6ba4b",
-    "volume_mm3": 45802.75
+    "stl_sha256": "9b27914ec1ec995a10ba397f3e6854cec1e1f78c7e335b9a2da89fd6a7c01c6b",
+    "volume_mm3": 45555.46
   },
   "bin_back": {
     "size_mm": [
@@ -113,8 +113,8 @@
       60.0,
       10.0
     ],
-    "stl_sha256": "e839c07ed73dc4a860c14f8f180f6bfb261ee79cd15a711714c1328a02e9bd8c",
-    "volume_mm3": 26265.52
+    "stl_sha256": "ec2d821c33a2e7627ccc05b0d8b0744b842d0efb245f306fabde64083ed0ee9d",
+    "volume_mm3": 26218.72
   },
   "bin_deck_pi": {
     "size_mm": [
@@ -296,6 +296,15 @@
     "stl_sha256": "aa725066ebd7da8e931a69d5a06092e0dd119f3b68f3c585305f165b17ed1ffa",
     "volume_mm3": 113111.47
   },
+  "loop_arm": {
+    "size_mm": [
+      47.6,
+      85.75,
+      17.0
+    ],
+    "stl_sha256": "b8e4eeb891287d096da7019c1fcee801d1ed31113cb050fbeec2c4977107aa18",
+    "volume_mm3": 18557.87
+  },
   "mast_cap": {
     "size_mm": [
       16.0,
@@ -304,6 +313,15 @@
     ],
     "stl_sha256": "5d14f6f751e4b6a1dbfbb15cb426865835ea1ac3a65ce5bb997e27a7d2a31a60",
     "volume_mm3": 3012.09
+  },
+  "mast_loop_foot": {
+    "size_mm": [
+      9.5,
+      24.75,
+      30.0
+    ],
+    "stl_sha256": "3b4831fc828de2ea5974d076d886dfe98f25313f8feff2466c957544a5471a86",
+    "volume_mm3": 2399.86
   },
   "peel_post_1": {
     "size_mm": [
@@ -365,8 +383,8 @@
       39.0,
       11.0
     ],
-    "stl_sha256": "ecbef30e967b1cd689aa326b5d655606ad9ea8be2bd3bcd896eaae4c62e1d429",
-    "volume_mm3": 3617.95
+    "stl_sha256": "55b6f8500f22e900322c518e102f0415c6385c93ae4e8d66d086c2ed7203a97b",
+    "volume_mm3": 3603.83
   },
   "pick_head_mount": {
     "size_mm": [
@@ -374,8 +392,8 @@
       39.0,
       11.0
     ],
-    "stl_sha256": "b90b32172d8733871da268ca9ece0194784a35e9568fb7367bd204f52b7f3742",
-    "volume_mm3": 3800.12
+    "stl_sha256": "b1ee895c6dd8464375057b2bc74247b052d915f5fa3cd7775f87e78c3994ccee",
+    "volume_mm3": 3784.51
   },
   "pick_head_plunger": {
     "size_mm": [
@@ -397,21 +415,21 @@
   },
   "reach_motor_mount": {
     "size_mm": [
-      36.2,
+      38.0,
       29.7,
       22.5
     ],
-    "stl_sha256": "1bd460ccdfd575c9479a00d2d7395b3f0147eaffd4e4e4b83f3dd35936d75f3f",
-    "volume_mm3": 4478.23
+    "stl_sha256": "3e56187adc3b31fdd9bcba51d34920815d986fa9e5e22012507cffc7e052730e",
+    "volume_mm3": 5001.49
   },
   "retriever_envelope": {
     "size_mm": [
-      130.85,
+      132.65,
       220.88,
       90.5
     ],
-    "stl_sha256": "b86bb930d490b315a70fafad2b2efc97b67fcfc81f215cb15d76c2dfeee90c02",
-    "volume_mm3": 364257.85
+    "stl_sha256": "6f1dd99d7282f9abec3dcaaa73ae0140e8730b8917d3d919e63e68f99ccc2be6",
+    "volume_mm3": 364844.38
   },
   "sample_tray": {
     "size_mm": [
@@ -435,9 +453,9 @@
     "size_mm": [
       74.5,
       51.6318,
-      48.0
+      62.0
     ],
-    "stl_sha256": "5b9e6376d338ff0cde5a2d7ee36dc2351d39b7b1e2ec5d5c7a7b70b136859354",
-    "volume_mm3": 18885.62
+    "stl_sha256": "744c38011c2057c1a9bc4d836f56558d387aad93ef211d7be4e1dfa2c40c8d58",
+    "volume_mm3": 19013.11
   }
 }

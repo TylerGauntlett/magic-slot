@@ -35,7 +35,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Axis, Box, Cylinder, GeomType, Pos, Rot, Sphere
+from build123d import Align, Axis, Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, Sphere, extrude
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):                     # cad/parts, and cad/ for the bought-part models
@@ -59,7 +59,7 @@ BELT_Z = (1.0, 1.0 + S.BELT_W)   # the belt's channel, b + 1 to b + 7 (ADR-0016 
 FLAT_Z = S.RG_H + S.RAIL_SHIM    # 8.5: the flat's underside above b [derived] section_check.py
 TIP_IDLER = S.TIP                # (12.5, 24.5): the tip idler's centre, x from the cup axis, y in the bin frame
 IDLER_R = S.IDL_FL_D / 2         # 5.75: its flange
-CUP_Y_FRONT = R.HEAD_Y[0] + 10.0  # 48.5 - 10 = 38.5: the cup's frontmost y (the reach's front end)
+CUP_Y_FRONT = R.HEAD_Y[0]        # 38.5: the cup's frontmost y (the reach's front end); 10 mm too far back until T-0408
 
 # --- bought parts ---------------------------------------------------------------------------------------------------
 CUP_D = 13.0         # mm largest diameter of the cup [verified: finding T-0022, Schmalz datasheet 10.01.06.00086]
@@ -76,7 +76,8 @@ M5_TAP = 4.2         # mm tap drill for M5 x 0.8, cut with a tap after printing 
 M2_CLEAR, M2_HEAD_D, M2_HEAD_H = 2.4, 3.8, 2.0   # mm ISO 4762 M2 [assumed] standard sizes, not looked up
 M2_NUT_AF, M2_NUT_T = 4.0, 1.6                   # mm ISO 4032 M2 nut [assumed]
 M3_CLEAR, M3_HEAD_D = 3.4, 5.5                   # mm [assumed]
-M3_NUT_AF, M3_NUT_POCKET = 5.6, 2.0              # mm thin nut pocket (finding T-0136, C-220) [assumed]
+M3_NUT_AF, M3_NUT_POCKET = 5.6, 2.2              # mm thin nut pocket (finding T-0136, C-220; 2.0 there) [assumed]: the nut's top is IDLER_GAP under b, and
+                                                 # the 0.8 mm of plate under it is only squeezed, between the nut and the cage's boss (T-0408)
 M3_HEAD_H, M3_NUT_T = 3.0, 1.8                   # mm ISO 4762 M3 head [assumed]; thin nut DIN 439B [verified: release/bom/bom.csv F-005]
 CAR_HOLES = [(RAIL_X + sx * mgn7.CAR_B / 2, sy * mgn7.CAR_C / 2) for sx in (-1, 1) for sy in (-1, 1)]
 # ^ the carriage's four M2 holes, B 12 across x by C 13 along y round its centre, M2 x 2.5 deep [verified: mgn7.CAT p. 88,
@@ -137,17 +138,27 @@ CAGE_SCREWS = [(15.0, 15.0, 3), (15.0, -15.0, 3), (-16.2, 6.8, 2)]
 #   spring leave room. The heads sit in counterbores from below (T-0392): from the lip's underside an M2 x 10 ended 2.2 mm short of its nut,
 #   and an M3 x 16 stood 2.0 mm above b, where the front one ran into the tip idler (underside at b) at the front of the reach
 CAGE_SCREW_L = {3: 10.0, 2: 10.0}      # mm under the head [verified: release/bom/bom.csv F-003, F-008]
-CAGE_SCREW_SEAT = {3: 29.8, 2: 30.0}   # z the heads' seats: the tips end at 39.8 and 40.0, past the nuts and not above b [derived]
+CAGE_SCREW_SEAT = {3: 29.6, 2: 30.0}   # z the heads' seats: the tips end at 39.6 and 40.0, level with or past the nuts and not above b [derived]
+IDLER_GAP = 0.4                        # mm the tip idler passes over the plate, the front M3's nut and its tip (T-0408; all but the nut stood at b, 0.0) [assumed design value]
 CAGE_CB_D = {3: 6.2, 2: 4.4}           # mm the counterbores, 0.35 and 0.3 a side round the heads [assumed design values]
 CAGE_BOSS_R = {3: 4.3, 2: 3.1}         # mm the bosses round them, up to CAGE_BOSS_OVER above the seat; narrower above
 CAGE_BOSS_OVER = 1.5
 WALL = 1.6
 SHELF_Z = (29.1, SW_C[2] - d2f.DEPTH / 2)   # 29.1 to 30.6: the switch sits on it
 SW_SLOT = 1.0                          # mm each way the switch slides along y to set the trip (see finding T-0060)
-LUG_Y = (7.0, 19.0)                    # belt clamp along y (head frame): behind the tip idler at the front of travel
-LUG_X = (4.6, 9.6)
-CLAMP_SLOT = 1.0                       # mm: the strand pressed in teeth first [assumed] usual for a printed GT2 clamp; T-0168
-WIRE_HOLE = (-12.0, 17.5, 3.0)         # wire exit through the plate beside the switch's lugs, outside the carriage
+# The belt clamp (ADR-0016 Amendment 3 C9 item 3, drawn by T-0408; the figures are section_check.py's CL_ names, block T-0391)
+LUG_X, LUG_Y = S.CL_LUG_X, S.CL_Y      # (4.6, 9.6), (5.5, 19.5): behind the tip idler at the front of travel
+JAW_X, RIB_X, GROOVE_X = S.CL_X        # 6.05 the smooth jaw's face, against the belt's back; 6.85 the ribs' tips; 7.6 the grooves' floor
+POST_W = S.CL_POST                     # 1.6: left solid between the belt's two ends, from jaw to jaw
+TOOTH_Y = [S.CL_FIRST + S.GT2_PITCH * k for k in range(S.CL_TEETH)]   # 2, 4, 6: the grooves' middles from the post's, each way
+RIB_W = S.CL_RIB                       # (0.7, 1.3): a rib at its tip and its root
+CLAMP_FLOOR = 0.5                      # mm of lug under the belt's lower edge, over the plate's top
+_r = IDLER_R + 0.6                     # the tip idler's flange and 0.6 to a side
+IDLER_RECESS = (TIP_IDLER[0] - _r, TIP_IDLER[1] + S.BEAM_BACK - CUP_Y_FRONT + _r)   # (6.15, -6.55): the plate's front right corner is IDLER_GAP lower from
+                                       # this x to its side and from this y to its front: all the idler ever stands over, the flat right back too
+WIRE_HOLE = (-12.0, 17.2, 4.6, 3.0)    # wire exit through the plate beside the switch's lugs, behind the carriage: x, y, long across x, wide. The cup
+                                       # switch's two wires are 3.02 mm side by side (T-0400). The cage's rim, which stood under half of it, is open there
+WIRE_D = 1.51                          # mm over the insulation [verified: release/bom/bom.csv S-068]
 PLA_G_CM3 = 1.24                       # g/cm3 solid PLA [assumed]; a print with infill weighs less
 MU_RAMP = 0.3                          # PLA on the stainless lever [assumed]
 HARDWARE_G = 1.0 + 0.3 + 3 * 0.35 + 2 * 1.1 + 4 * 0.3   # switch, spring, 3 M2 + nuts, 2 M3 x 10 + nuts, 4 M2 x 5 into the carriage [assumed] g
@@ -191,7 +202,6 @@ HUB_Y = (HUB_Y[0], HUB_FACE_Y)
 def _fin():
     """The ramp under the lever's tip, on the hub's +y face: flat at HUB_FACE_Y from the lever's lower edge up, a
     RAMP_DEG ramp RAMP_U tall below it, then a flat as far down as full travel brings past the lever."""
-    from build123d import Plane, Polygon, extrude
     z_e = LEVER_Z[0]
     throw = ramp_push(RAMP_U)
     pts = [(HUB_FACE_Y - 1.0, z_e), (HUB_FACE_Y, z_e), (HUB_FACE_Y + throw, z_e - RAMP_U),
@@ -298,6 +308,8 @@ def cage():
     g -= _plunger_clearance()
     hinge_x = SW_C[0] - d2f.LENGTH / 2 + d2f.HINGE_IN
     g -= box(hinge_x - 0.5, HUB_X[0] + 2.0, HUB_FACE_Y - 0.3, case_y0 + 0.01, LEVER_Z[0] - 0.4, LEVER_Z[1] + 0.4)
+    wx, wy, wl, ww = WIRE_HOLE
+    g -= box(wx - wl / 2, wx + wl / 2, wy - ww / 2, h + 0.1, CAGE_TOP - 2.0, CAGE_TOP + 0.1)             # the rim, open for the switch's wires (T-0408)
     for x, y in CAR_HOLES:
         g -= cyl_z(x, y, M2_HEAD_D / 2 + GAP + 0.1, CAR_SCREW_HEAD_Z - GAP, CAGE_TOP + 0.1)   # +0.1: not tangent to the -x wall
     g -= cyl_z(0, 0, NECK_D / 2 + c, LIP_Z[0] - 0.1, LIP_Z[1] + 0.1)
@@ -333,11 +345,53 @@ def mount():
         m -= box(SW_C[0] + dx - M2_HEAD_D / 2 - c, SW_C[0] + dx + M2_HEAD_D / 2 + c,
                  SW_C[1] - SW_SLOT - M2_HEAD_D / 2 - c, SW_C[1] + SW_SLOT + M2_HEAD_D / 2 + c, CAGE_TOP - 0.1, SW_SCREW_TOP + GAP)
     m -= cyl_z(sx, sy, SPRING_BORE / 2, CAGE_TOP - 0.1, SPRING_SEAT_TOP)               # the spring's upper bore and seat
-    m -= cyl_z(WIRE_HOLE[0], WIRE_HOLE[1], WIRE_HOLE[2] / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
-    s0, s1 = STRAND_X - CLAMP_SLOT / 2, STRAND_X + CLAMP_SLOT / 2                      # belt clamp: two jaws round the strand
-    lug = box(LUG_X[0], LUG_X[1], LUG_Y[0], LUG_Y[1], HEAD_DROP - 0.01, HEAD_DROP + FLAT_Z - 0.5)
-    lug -= box(s0, s1, LUG_Y[0] - 0.1, LUG_Y[1] + 0.1, HEAD_DROP + 0.5, HEAD_DROP + FLAT_Z)
-    return m + lug
+    wx, wy, wl, ww = WIRE_HOLE
+    for dx in (-(wl - ww) / 2, (wl - ww) / 2):
+        m -= cyl_z(wx + dx, wy, ww / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+    m -= box(wx - (wl - ww) / 2, wx + (wl - ww) / 2, wy - ww / 2, wy + ww / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+    m -= box(IDLER_RECESS[0], h + 0.1, -h - 0.1, IDLER_RECESS[1], HEAD_DROP - IDLER_GAP, HEAD_DROP + 0.1)    # the tip idler's way (T-0408)
+    return m + belt_clamp()
+
+
+def belt_clamp():
+    """The lug that holds the belt's two cut ends on the inner strand (C9 item 3): a smooth jaw to the belt's back, a jaw with a groove for each
+    of three teeth an end, and the post between the ends. The belt is pressed in from above."""
+    z0, z1 = HEAD_DROP + CLAMP_FLOOR, HEAD_DROP + FLAT_Z - 0.5
+    mid = sum(LUG_Y) / 2
+    lug = box(*LUG_X, *LUG_Y, HEAD_DROP - 0.01, z1)
+    for end in (-1, 1):
+        y0, y1 = sorted((mid + end * POST_W / 2, mid + end * (LUG_Y[1] - mid + 0.1)))
+        lug -= box(JAW_X, RIB_X, y0, y1, z0, z1 + 0.1)
+        for t in TOOTH_Y:
+            y, wide, deep = mid + end * t, (S.GT2_PITCH - RIB_W[0]) / 2, (S.GT2_PITCH - RIB_W[1]) / 2
+            lug -= extrude(Plane.XY.offset(z0) * Polygon((RIB_X - 0.01, y - wide), (GROOVE_X, y - deep), (GROOVE_X, y + deep), (RIB_X - 0.01, y + wide), align=None),
+                           z1 + 0.1 - z0, dir=(0, 0, 1))
+    return lug
+
+
+def clamp_check(m=None):
+    """The clamp as drawn against C9 item 3, measured on the solid over the belt's whole height: raises if a rib, the post or the thin jaw is thinner.
+    Returns (rib at its tip, rib at its root, rib's height, post, thin jaw) mm, the least of each."""
+    m = m if m is not None else mount()
+    z0, z1, mid, e = HEAD_DROP + CLAMP_FLOOR, HEAD_DROP + FLAT_Z - 0.5, sum(LUG_Y) / 2, 0.02
+
+    def across_y(x, y0, y1):                                        # mm of print along y at x, the mean over the belt's height
+        return _vol(m, box(x, x + e, y0, y1, z0, z1)) / e / (z1 - z0)
+
+    def across_x(y, x0, x1):
+        return _vol(m, box(x0, x1, y - e / 2, y + e / 2, z0, z1)) / e / (z1 - z0)
+    ribs = [mid + end * (a + b) / 2 for end in (-1, 1) for a, b in zip(TOOTH_Y, TOOTH_Y[1:])]
+    half = S.GT2_PITCH / 2
+    tip = min(across_y(RIB_X, y - half, y + half) for y in ribs)
+    root = min(across_y(GROOVE_X - e, y - half, y + half) for y in ribs)
+    high = min(across_x(y, RIB_X - 0.5, GROOVE_X) for y in ribs)
+    post = min(across_y(x, mid - 1.0, mid + 1.0) for x in (JAW_X, (JAW_X + RIB_X) / 2, RIB_X - e))
+    jaw = min(across_x(mid + end * y, LUG_X[0] - 0.5, RIB_X - 0.1) for end in (-1, 1) for y in (1.0, 2.0, 4.0, 6.0, 6.9))
+    got = (tip, root, high, post, jaw)
+    for name, v, need in zip(("a rib's tip", "a rib's root", "a rib's height", "the post", "the thin jaw"), got,
+                             (S.CL_RIB[0], S.CL_RIB[1], S.CL_X[2] - S.CL_X[1], S.CL_POST, S.CL_X[0] - S.CL_LUG_X[0])):
+        assert v >= need - 0.03, f"belt clamp: {name} is {v:.2f} mm, C9 item 3 asks {need:.2f}"
+    return tuple(round(v, 2) for v in got)
 
 
 def peel_post(setback):
@@ -375,6 +429,11 @@ def cage_screws(length=CAGE_SCREW_L, seat=CAGE_SCREW_SEAT):
     """The three screws as solids where they sit, heads down, in the order of CAGE_SCREWS."""
     head = {3: (M3_HEAD_D, M3_HEAD_H), 2: (M2_HEAD_D, M2_HEAD_H)}
     return [cyl_z(x, y, head[m][0] / 2, seat[m] - head[m][1], seat[m]) + cyl_z(x, y, m / 2, seat[m], seat[m] + length[m]) for x, y, m in CAGE_SCREWS]
+
+
+def cage_nuts():
+    """The three nuts as solids on their pockets' floors, in the order of CAGE_SCREWS."""
+    return [hexagon_z(x, y, (M3_NUT_AF - 0.1) if m == 3 else M2_NUT_AF, *cage_nut_z(m)) for x, y, m in CAGE_SCREWS]
 
 
 def cage_screw_check(length=CAGE_SCREW_L, seat=CAGE_SCREW_SEAT):
@@ -533,9 +592,18 @@ def verify():
     above_b = mt & box(-HALF, HALF, -HALF, HALF, HEAD_DROP + 1e-3, HEAD_DROP + BAND)
     under_carriage = above_b & box(CAR_X[0] - 0.5, CAR_X[1] + 0.5, -CAR_L / 2, CAR_L / 2, HEAD_DROP, HEAD_DROP + BAND)
     assert under_carriage.volume < 1e-6 if under_carriage.solids() else True, "something on the plate stands in the carriage's place"
-    assert LUG_X[0] < STRAND_X - CLAMP_SLOT / 2 and STRAND_X + CLAMP_SLOT / 2 < LUG_X[1], "the clamp misses the strand"
-    lug_front = CUP_Y_FRONT + LUG_Y[0]
-    assert lug_front >= TIP_IDLER[1] + IDLER_R + GAP, "the clamp meets the tip idler at the front of travel"
+    out["clamp_rib_tip_root_height_post_and_thin_jaw_mm"] = clamp_check(mt)
+    assert JAW_X <= STRAND_X - BELT_T / 2 and RIB_X < STRAND_X + BELT_T / 2 <= GROOVE_X, "the clamp misses the strand"
+    assert mt.is_valid and len(mt.solids()) == 1, "the plate with its clamp is not one solid"
+    # the cup switch's two wires, side by side, go up through cage rim and plate with 0.3 mm round each (T-0408)
+    wx, wy = WIRE_HOLE[:2]
+    for sx in (-1, 1):
+        wire = cyl_z(wx + sx * (WIRE_D / 2 + 0.05), wy, WIRE_D / 2 + 0.3, CAGE_TOP - 1.0, HEAD_DROP + 1.0)
+        assert _vol(wire, mt) < 1e-3 and _vol(wire, cg) < 1e-3, "the cup switch's two wires do not pass side by side"
+        assert _vol(cyl_z(wx + sx * (WIRE_D / 2 + 0.05), wy, WIRE_D / 2, SW_C[2] + 0.5, HEAD_DROP), bought_parts()["switch"]) < 1e-3, "the wires rise from the lugs through the switch"
+    assert wy - WIRE_D / 2 >= CAR_L / 2 + 0.3, "the wires come up under the carriage"
+    lug_front = CUP_Y_FRONT + LUG_Y[0] - S.BEAM_BACK                      # the flat right back
+    assert lug_front >= TIP_IDLER[1] + IDLER_R + S.GAP, "the clamp meets the tip idler at the front of travel"
     out["clamp_behind_tip_idler_mm"] = round(lug_front - TIP_IDLER[1] - IDLER_R, 2)
     fit_top = PORT_Z + FIT_AF / math.sqrt(3) + TRAVEL
     assert fit_top <= HEAD_DROP, f"the fitting rises to z {fit_top:.2f}, above b"

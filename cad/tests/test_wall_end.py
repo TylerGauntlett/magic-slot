@@ -32,7 +32,9 @@ def test_the_switch_its_lever_and_the_web_are_in_the_manifest_and_ride_the_cart(
     assert case[2] == pytest.approx(-14.8) and case[5] == pytest.approx(-2.0)
     assert case[0] == pytest.approx(R.X_WELL + 93.7 - 1.5 - d2f.LUG[2])                   # the holes' line at X +93.7, lugs toward the tower
     mount = parts["track_motor_mount"]
-    assert inst["track_motor_mount"]["position_mm"][2] + mount["bbox_mm"][1][2] == pytest.approx(-2.0)      # the web reaches the case's top
+    y0, y1 = R.WE_WEB_Y
+    assert B._vol(TM.mount() & B.box(R.WE_X0, R.WE_WEB_X1, y0, y1, S.WE_TOP_Z - 0.5, S.WE_TOP_Z)) > 0.9 * (R.WE_WEB_X1 - R.WE_X0) * (y1 - y0) * 0.5   # the web reaches the case's top
+    assert inst["track_motor_mount"]["position_mm"][2] + mount["bbox_mm"][1][2] == pytest.approx(R.MF_Z1)   # and goes on up as the mast loop's foot's post (T-0406)
     assert max(b - a for a, b in zip(*mount["bbox_mm"])) <= 250.0
 
 

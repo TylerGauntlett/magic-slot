@@ -420,7 +420,7 @@ R = [
 UNPRICED = [
     ("Cord grommet, tower base left wall (T-0089)", "1", "cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom", "cad, then bom"),
     ("PLA filament other than the grey (S-081 is the matte mid-grey spool)", "under 9 kg if solid, about 3 kg at the 0.35 fill the add-on kit assumes [assumed]; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
-    ("PETG filament, one 1 kg spool (the cart bridge, 111.1 cm3, the board tray, 16.6, and the reach motor mount, 4.5: 132 cm3, about 168 g if solid at 1.27 g/cm3 [assumed]; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
+    ("PETG filament, one 1 kg spool (the cart bridge, 111.1 cm3, the board tray, 16.6, the reach motor mount, 5.0, the loop arm, 18.6, and the mast loop foot, 2.4: 154 cm3, about 195 g if solid at 1.27 g/cm3 [assumed]; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
 ]
 
 
@@ -523,7 +523,7 @@ STARTER_PRINTED = {
 # Pieces of cad's manifest that are not PLA of the first build, and why (T-0337).
 PRINTED_LEFT_OUT = {
     "bin_board_tray": "PETG: UNPRICED's PETG line", "cart_bridge": "PETG: UNPRICED's PETG line",
-    "reach_motor_mount": "PETG: UNPRICED's PETG line",
+    "reach_motor_mount": "PETG: UNPRICED's PETG line", "loop_arm": "PETG: UNPRICED's PETG line", "mast_loop_foot": "PETG: UNPRICED's PETG line",
     "photo_station": "B-001's stand, in the grey spool S-081", "photo_station_frame": "B-001's stand, in the grey spool S-081",
     "photo_station_frame_wide": "B-001's stand, in the grey spool S-081",
     "peel_post_1": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
