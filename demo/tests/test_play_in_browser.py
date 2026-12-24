@@ -125,6 +125,8 @@ def test_a_whole_session_by_the_pages_own_buttons(play):
     page, app, errors = play()
     assert page.evaluate("PLAY.ready.jspi") is True          # Chromium can pause Python in mid-move: requests are answered there
     run_session(page, app)
+    # Starlette's road for an address nobody serves loads more of its libraries than a job does: all of them must be in machine.zip
+    assert page.evaluate("cardCatalogBridge('/api/v1/nothing').then(async r => [r.status, (await r.json()).error])") == [404, "not_found"]
     page.evaluate("loop(performance.now() + 1e6)")           # one picture of the end: the walk-through's code draws a live frame
     assert errors == []
 

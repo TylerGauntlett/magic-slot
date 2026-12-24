@@ -3,13 +3,14 @@
 In it, under the paths they have in this repository (the code finds its files from its own place: `hardware.ROOT`, `catalog.py`,
 `params.py`): the service, the twin, the simulated camera, the recognition, the documents and the firmware configuration they read,
 and `demo/play/vm.py`. Tests, scripts that only a person runs and `serve.py` (uvicorn, a socket, a second thread) are left out.
-Under `site/`: the service's own libraries as installed here, which is `software/service/requirements.txt`'s Starlette with what it
-needs; numpy and OpenCV are not in it: they are compiled, and come with Pyodide.
+Under `site/`: `software/service/requirements.txt`'s Starlette and what it needs, as installed here; numpy and OpenCV are not in
+it: they are compiled, and come with Pyodide.
 """
 from __future__ import annotations
 
 import importlib.metadata
 import io
+import re
 import zipfile
 from pathlib import Path
 
@@ -18,9 +19,11 @@ CODE = ("software/service", "simulation/twin", "simulation/camera", "software/re
 LEFT_OUT = {"serve.py", "soak_report.py", "pi_camera.py", "pi_inputs.py", "moonraker.py", "conftest.py", "cli.py", "evaluate.py", "full_index.py",
             "real_eval.py", "renumber_audit.py", "synth.py", "accuracy.py", "soak.py", "sweeps.py", "check_klipper_clock.py"}
 DATA = ("docs/interfaces/ICD-01-wall.json", "docs/interfaces/ICD-05-catalog-schema.md", "simulation/klipper/config/machine.cfg")
-# Pure Python, each under a licence that lets it be passed on with its text. `test_play_vm.py` fails if the service's session loads
-# a library that is neither here nor Pyodide's own (`COMPILED`).
-SITE = ("starlette", "anyio", "sniffio", "idna", "typing_extensions")
+# Starlette and whatever the Starlette installed here needs, as installed here: pure Python, each under a licence that lets it be
+# passed on with its text. Which libraries that is depends on the versions pip resolved (anyio has needed sniffio and has not), so
+# the list is read from their own metadata, not written down. `test_play_vm.py` fails if the service's session loads a library that
+# is neither among them nor Pyodide's own (`COMPILED`).
+SITE_ROOT = "starlette"
 COMPILED = ("numpy", "cv2")                            # loaded by the page from Pyodide's distribution (worker.mjs)
 STAMP = (2026, 1, 1, 0, 0, 0)                          # one date for every entry: the same sources give the same file
 
@@ -32,12 +35,32 @@ def files() -> list[Path]:
     return out + [ROOT / d for d in DATA]
 
 
+def libraries() -> list[str]:
+    """`SITE_ROOT` and every library it requires that is installed, by name. A requirement behind an extra is not one; one that
+    this Python does not need is not installed, and Pyodide's Python is one version on from CI's at most."""
+    found, todo = [], [SITE_ROOT]
+    while todo:
+        name = todo.pop()
+        try:
+            dist = importlib.metadata.distribution(name)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+        key = re.sub(r"[-_.]+", "_", dist.metadata["Name"]).lower()
+        if key in found:
+            continue
+        found.append(key)
+        for line in dist.requires or []:
+            if "extra ==" not in line:
+                todo.append(re.match(r"[A-Za-z0-9_.\-]+", line).group())
+    return sorted(found)
+
+
 def site() -> list[tuple[str, bytes]]:
     out = []
-    for name in SITE:
+    for name in libraries():
         dist = importlib.metadata.distribution(name)
         for f in sorted(dist.files or [], key=str):
-            if "__pycache__" in f.parts or f.suffix in (".pyc", ".pyo") or ".." in f.parts:
+            if "__pycache__" in f.parts or f.suffix in (".pyc", ".pyo", ".so") or ".." in f.parts:
                 continue
             path = Path(dist.locate_file(f))
             if path.is_file():
@@ -46,7 +69,7 @@ def site() -> list[tuple[str, bytes]]:
 
 
 def versions() -> dict:
-    return {name: importlib.metadata.version(name) for name in SITE}
+    return {name: importlib.metadata.version(name) for name in libraries()}
 
 
 def build() -> bytes:

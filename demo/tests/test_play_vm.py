@@ -253,12 +253,9 @@ def test_the_bundle_holds_what_the_machine_loads(session, built):
     ours.discard("software/recognition/synth.py")                    # the build's: it drew the cards in this process (`built`)
     assert ours and ours <= names, sorted(ours - names)
     assert set(bundle.DATA) <= names and any(n.startswith("site/starlette/") for n in names)
-    # and every library those files loaded, in any test of this file (Stop now and an answer load more of anyio than a start does)
-    import sysconfig
-    lib = Path(sysconfig.get_paths()["purelib"]).resolve()
-    theirs = {Path(m.__file__).resolve().relative_to(lib).parts[0].removesuffix(".py") for m in list(sys.modules.values())
-              if getattr(m, "__file__", None) and Path(m.__file__).resolve().is_relative_to(lib)}
-    needed = {t for t in theirs if t in ("starlette", "anyio", "sniffio", "idna", "typing_extensions", "h11", "click", "multipart", "python_multipart")}
+    # and Starlette with every library its own metadata says it needs (the page's test asks for an address nobody serves, which
+    # loads the ones a job does not)
     packed = {n.split("/")[1].removesuffix(".py") for n in names if n.startswith("site/")}
-    assert needed - {"multipart", "python_multipart"} <= packed, sorted(needed - packed)      # Starlette looks for multipart and goes on without it
+    assert set(bundle.libraries()) <= packed, sorted(set(bundle.libraries()) - packed)
+    assert "starlette" in bundle.libraries() and "anyio" in bundle.libraries()
     assert not any(n.endswith("/serve.py") or "/test_" in n for n in names if not n.startswith("site/"))
