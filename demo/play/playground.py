@@ -8,6 +8,7 @@ walk-through alone, unless `PLAY_REQUIRED=1` (CI), which fails instead.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -20,7 +21,9 @@ NEEDS = ("numpy", "cv2", "PIL", "starlette")
 MODES = '<span class="modes"><a class="on" href="./">Walk-through</a><a href="play/"'
 MODES_PLAY = '<span class="modes"><a href="../">Walk-through</a><a class="on" href="./"'
 MACHINE_MAX_BYTES = 1_500_000          # machine.zip: the service, the twin and Starlette are about 0.6 MB; three times that is a mistake
-CARDS_MAX_BYTES = 20_000_000           # every card's picture together (GitHub Pages serves them one by one, as they are picked)
+CARDS_MAX_BYTES = 20_000_000           # every stand-in's drawn picture together (served one by one, as they are picked)
+PLAY_PAGE_MAX_BYTES = 3_500_000        # the playground's page: the walk-through's 3.0 MB budget less its replay, plus the list of printings (0.33 MB for 2,970)
+PICTURE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 
 
 def missing() -> list[str]:
@@ -66,12 +69,25 @@ def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
     html = (template.replace("/*__DATA__*/null", json.dumps(page, separators=(",", ":"))).replace(MODES, MODES_PLAY)
             .replace("</body>", extra))
     (out / "index.html").write_text(html)
-    pictures = sum(p.stat().st_size for p in (out / "cards").glob("*.jpg"))
+    drawn = sorted((out / "cards").glob("*")) if (out / "cards").is_dir() else []
+    pictures = sum(p.stat().st_size for p in drawn)
     if len(machine) > MACHINE_MAX_BYTES:
         problems.append(f"machine.zip is {len(machine)} bytes, over {MACHINE_MAX_BYTES}")
-    if pictures > CARDS_MAX_BYTES:
-        problems.append(f"the cards' pictures are {pictures} bytes, over {CARDS_MAX_BYTES}")
-    if len(list((out / "cards").glob("*.jpg"))) != len(doc["cards"]):
-        problems.append("a card has no picture")
-    return {"cards": len(doc["cards"]), "decks": len(doc["decks"]), "machine_bytes": len(machine), "picture_bytes": pictures,
+    if doc["source"] == "scryfall":
+        # T-0436: no picture of a real card is stored beside the page, in any format; the browser loads each from Scryfall
+        stored = [p.relative_to(out).as_posix() for p in out.rglob("*") if p.suffix.lower() in PICTURE_SUFFIXES and "app" not in p.relative_to(out).parts]
+        if stored:
+            problems.append(f"pictures are stored beside a page of real cards: {stored[:5]}")
+        if not all(v.startswith("https://cards.scryfall.io/") for v in doc["pictures"].values()):
+            problems.append(f"real cards' pictures must come from Scryfall's file host, not {doc['pictures']}")
+    else:
+        if pictures > CARDS_MAX_BYTES:
+            problems.append(f"the cards' pictures are {pictures} bytes, over {CARDS_MAX_BYTES}")
+        if {p.stem for p in drawn} != {c["id"] for c in doc["cards"]}:
+            problems.append("a stand-in card has no picture, or a picture no card")
+    if len(html) > PLAY_PAGE_MAX_BYTES:
+        problems.append(f"the playground's page is {len(html)} bytes, over {PLAY_PAGE_MAX_BYTES}")
+    if os.environ.get("PLAY_REAL_REQUIRED") == "1" and doc["source"] != "scryfall":
+        problems.append(f"PLAY_REAL_REQUIRED=1 and the cards are stand-ins: {doc['why']}")
+    return {"cards": len(doc["cards"]), "source": doc["source"], "why": doc["why"], "names": len({c["name"] for c in doc["cards"]}), "decks": len(doc["decks"]), "machine_bytes": len(machine), "picture_bytes": pictures,
             "files": len(bundle.files()), "libraries": bundle.versions(), "page_bytes": len(html)}, problems
