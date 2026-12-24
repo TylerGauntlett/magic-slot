@@ -23,17 +23,17 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0407` [app] P2 — Lay the real client's wall out again when the machine counts a width that is not three columns
-- `T-0410` [bom] P2 — Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register
-- `T-0411` [qa] P2 — Write the bench rows that pull the reach belt's printed clamp and weigh the belt
-- `T-0412` [cad] P2 — Hold the control board's tray without a screw through the floor, and open the Pi cord's slot for its plug
-- `T-0415` [cad] P2 — Open the input/output bin's lintel for the tray switches' wires
-- `T-0416` [docs] P2 — Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths
+- `T-0436` [demo] P1 — Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser
 - `T-0417` [mech] P2 — Place the reach's home switch and draw its seat
-- `T-0418` [cad] P2 — Make the lift's home switch one a person can screw on and set
-- `T-0421` [sim] P2 — Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail
 - `T-0422` [elec] P2 — Bring the electrical interface and the cable lengths to the two cable loops as drawn
 - `T-0423` [bom] P2 — Put cable chains that open in the register, one for each loop, with the screws and ties that hold them
+- `T-0426` [app] P2 — Refuse card jobs on a real wall that was never calibrated
+- `T-0427` [docs] P2 — Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide
+- `T-0428` [docs] P2 — Write the guide's chapter 17: fit the three tray switches into the input/output bin, and the trays
+- `T-0429` [docs] P2 — Write the setup guide's step that installs the Card Catalog service, and open the chapter on the app
+- `T-0430` [app] P2 — Touch a pocket again when the one touch that decides where a card is lies between two answers
+- `T-0437` [demo] P2 — Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens
+- `T-0441` [app] P2 — Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports
 - `T-0196` [sim] P3 — Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 - `T-0197` [cad] P3 — State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 - `T-0200` [sys] P3 — Correct the architecture's cost floor and close the two index rows T-0097 left open
@@ -78,8 +78,10 @@ Gates ticked: G0, G1
 - `T-0397` [sim] P3 — Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out
 - `T-0398` [app] P3 — Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05
 - `T-0405` [fw] P3 — Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs
+- `T-0419` [docs] P3 — Write the steps that fit and set the lift's home switch
 - `T-0420` [sim] P3 — Stall the track at random in the end-to-end suite and say how often a job should send HOME
 - `T-0425` [app] P3 — Check a card nobody asked for out to no deck when a person takes it off the retrieved tray
+- `T-0440` [demo] P3 — More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
 
 ## F0
 
@@ -465,7 +467,7 @@ Gates ticked: G0, G1
 | [T-0392](tasks/T-0392-give-the-pick-heads-third-screw-a-length-that-reaches-its-nut.md) | cad | done |  | Give the pick head's third screw a length that reaches its nut, and the beam's three screws a head that clears the air tube |
 | [T-0393](tasks/T-0393-hold-the-home-switch-strips-room-in-ci.md) | mech | ready |  | Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set |
 | [T-0394](tasks/T-0394-let-a-new-step-carry-an-honest-assumed-tag.md) | qa | ready |  | Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag |
-| [T-0395](tasks/T-0395-read-the-pis-own-inputs.md) | app | todo | waits on T-0407 | Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor |
+| [T-0395](tasks/T-0395-read-the-pis-own-inputs.md) | app | done |  | Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor |
 | [T-0396](tasks/T-0396-write-the-real-camera-adapter.md) | vision | done |  | Write the camera adapter that takes the station's photo on a Pi with Picamera2 |
 | [T-0397](tasks/T-0397-pull-a-tray-under-a-held-card-end-to-end.md) | sim | ready |  | Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out |
 | [T-0398](tasks/T-0398-recover-with-the-feed-tray-out.md) | app | ready |  | Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05 |
@@ -477,25 +479,37 @@ Gates ticked: G0, G1
 | [T-0404](tasks/T-0404-empty-a-doubted-retrieved-tray-and-cancel-lists-end-to-end.md) | sim | todo | waits on T-0397 | Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way |
 | [T-0405](tasks/T-0405-say-that-calibration-runs-with-cards-stored-in-icd-03.md) | fw | ready |  | Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs |
 | [T-0406](tasks/T-0406-draw-the-two-cable-chains-and-what-holds-their-ends.md) | cad | done |  | Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint |
-| [T-0407](tasks/T-0407-lay-the-real-clients-wall-out-as-counted.md) | app | ready |  | Lay the real client's wall out again when the machine counts a width that is not three columns |
+| [T-0407](tasks/T-0407-lay-the-real-clients-wall-out-as-counted.md) | app | done |  | Lay the real client's wall out again when the machine counts a width that is not three columns |
 | [T-0408](tasks/T-0408-draw-the-reach-belts-slots-ribbed-clamp-and-pitch-line.md) | cad | done |  | Draw how the reach belt is tightened and held: the beam's slots, the ribbed clamp and the loop on its pitch line |
-| [T-0409](tasks/T-0409-rewrite-the-reach-belts-steps-as-drawn.md) | docs | todo | waits on T-0410 | Rewrite the assembly guide's reach belt steps: 235 teeth, the clamp's test, the beam pulled forward to the note A2, and the idlers' shims |
-| [T-0410](tasks/T-0410-add-the-idlers-shim-to-the-register.md) | bom | ready |  | Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register |
-| [T-0411](tasks/T-0411-pull-the-belts-clamp-and-weigh-the-belt-on-the-bench.md) | qa | ready |  | Write the bench rows that pull the reach belt's printed clamp and weigh the belt |
-| [T-0412](tasks/T-0412-hold-the-board-tray-and-open-the-pi-cords-slot.md) | cad | ready |  | Hold the control board's tray without a screw through the floor, and open the Pi cord's slot for its plug |
-| [T-0413](tasks/T-0413-seat-the-pump-as-measured.md) | cad | todo | waits on T-0412 | Give the vacuum pump and the valve seats drawn for the measured parts |
+| [T-0409](tasks/T-0409-rewrite-the-reach-belts-steps-as-drawn.md) | docs | done |  | Rewrite the assembly guide's reach belt steps: 235 teeth, the clamp's test, the beam pulled forward to the note A2, and the idlers' shims |
+| [T-0410](tasks/T-0410-add-the-idlers-shim-to-the-register.md) | bom | done |  | Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register |
+| [T-0411](tasks/T-0411-pull-the-belts-clamp-and-weigh-the-belt-on-the-bench.md) | qa | done |  | Write the bench rows that pull the reach belt's printed clamp and weigh the belt |
+| [T-0412](tasks/T-0412-hold-the-board-tray-and-open-the-pi-cords-slot.md) | cad | done |  | Hold the control board's tray without a screw through the floor, and open the Pi cord's slot for its plug |
+| [T-0413](tasks/T-0413-seat-the-pump-as-measured.md) | cad | todo | needs bench:B-002 | Give the vacuum pump and the valve seats drawn for the measured parts |
 | [T-0414](tasks/T-0414-write-the-tubes-and-join-the-pump-valve-and-regulator.md) | docs | todo | needs bench:B-002 | Write the assembly guide's steps for the air tubes and for the pump's, the valve's and the regulator's wires |
-| [T-0415](tasks/T-0415-open-the-input-output-bin-for-the-trays-wires.md) | cad | ready |  | Open the input/output bin's lintel for the tray switches' wires |
-| [T-0416](tasks/T-0416-close-the-guides-wiring-openings.md) | docs | ready |  | Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths |
+| [T-0415](tasks/T-0415-open-the-input-output-bin-for-the-trays-wires.md) | cad | done |  | Open the input/output bin's lintel for the tray switches' wires |
+| [T-0416](tasks/T-0416-close-the-guides-wiring-openings.md) | docs | done |  | Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths |
 | [T-0417](tasks/T-0417-place-the-reachs-home-switch.md) | mech | ready |  | Place the reach's home switch and draw its seat |
-| [T-0418](tasks/T-0418-make-the-lifts-home-switch-reachable.md) | cad | ready |  | Make the lift's home switch one a person can screw on and set |
-| [T-0419](tasks/T-0419-write-the-lifts-home-switch-steps.md) | docs | todo | waits on T-0418 | Write the steps that fit and set the lift's home switch |
+| [T-0418](tasks/T-0418-make-the-lifts-home-switch-reachable.md) | cad | done |  | Make the lift's home switch one a person can screw on and set |
+| [T-0419](tasks/T-0419-write-the-lifts-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the lift's home switch |
 | [T-0420](tasks/T-0420-stall-the-track-at-random-end-to-end.md) | sim | ready |  | Stall the track at random in the end-to-end suite and say how often a job should send HOME |
-| [T-0421](tasks/T-0421-interrupt-a-list-with-two-cards-on-the-cup.md) | sim | ready |  | Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail |
+| [T-0421](tasks/T-0421-interrupt-a-list-with-two-cards-on-the-cup.md) | sim | done |  | Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail |
 | [T-0422](tasks/T-0422-bring-icd-02-to-the-drawn-cable-loops.md) | elec | ready |  | Bring the electrical interface and the cable lengths to the two cable loops as drawn |
 | [T-0423](tasks/T-0423-buy-cable-chains-that-open.md) | bom | ready |  | Put cable chains that open in the register, one for each loop, with the screws and ties that hold them |
 | [T-0424](tasks/T-0424-write-the-steps-that-lay-the-cable-chains.md) | docs | todo | waits on T-0422, T-0423 | Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them |
 | [T-0425](tasks/T-0425-check-an-extra-card-out-to-no-deck.md) | app | ready |  | Check a card nobody asked for out to no deck when a person takes it off the retrieved tray |
+| [T-0426](tasks/T-0426-refuse-card-jobs-on-a-wall-never-calibrated.md) | app | ready |  | Refuse card jobs on a real wall that was never calibrated |
+| [T-0427](tasks/T-0427-write-the-board-trays-screws-and-the-pi-cords-way-in.md) | docs | ready |  | Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide |
+| [T-0428](tasks/T-0428-write-chapter-17-the-trays-and-their-switches.md) | docs | ready |  | Write the guide's chapter 17: fit the three tray switches into the input/output bin, and the trays |
+| [T-0429](tasks/T-0429-write-the-step-that-installs-the-service.md) | docs | ready |  | Write the setup guide's step that installs the Card Catalog service, and open the chapter on the app |
+| [T-0430](tasks/T-0430-touch-again-when-recovery-cannot-tell-where-the-card-is.md) | app | ready |  | Touch a pocket again when the one touch that decides where a card is lies between two answers |
+| [T-0431](tasks/T-0431-say-when-to-feed-in-the-cards-off-a-doubted-tray.md) | app | todo | waits on T-0430 | Tell the person when to feed in the cards taken off a doubted retrieved tray |
+| [T-0436](tasks/T-0436-real-cards-in-the-playground.md) | demo | ready |  | Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser |
+| [T-0437](tasks/T-0437-start-the-playground-on-a-filled-machine.md) | demo | ready |  | Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens |
+| [T-0438](tasks/T-0438-paste-a-decklist-into-the-playgrounds-binder.md) | demo | todo | waits on T-0436 | Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns |
+| [T-0439](tasks/T-0439-keep-a-playground-session-across-a-reload.md) | demo | todo | waits on T-0437 | Keep a playground session across a reload |
+| [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
+| [T-0441](tasks/T-0441-serve-what-the-apps-screens-ask-for.md) | app | ready |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
 
 ## F2
 
