@@ -3,13 +3,13 @@ id: T-0390
 title: Calibrate the wall again when the firmware has counted a stall of the track motor
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0369]
 needs: none
 outputs: [software/service/, simulation/twin/, docs/interfaces/ICD-03-motion.md, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-data-model.md, lanes/app/findings/T-0390.md]
-claimed_by:
+claimed_by: R-20261224-1021-worker-T-0390
 ---
 
 ## Goal
