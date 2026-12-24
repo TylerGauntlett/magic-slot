@@ -2,9 +2,10 @@
 # CI's check of install.sh (T-0354; workflow service-install). Runs as root inside an arm64 container whose PID 1 is
 # systemd, after install.sh has run once as the user `pi`. The firmware install has not run there, so this shows that
 # the service comes up without Moonraker, Klipper, an index or guide pages. It checks, in order:
-#   1. what the first run left: Debian's packages and no pip, the camera's library on Pi OS (its names, and no camera there), the program, the unit switched off, and the script saying so
+#   1. what the first run left: Debian's packages and no pip, the camera's library on Pi OS (its names, and no camera there), the program, the pins' libraries, I2C on, the unit switched on
 #   2. a second run changes nothing; an edited program file and an edited unit are put back
-#   3. the unit as installed: refused with exit 2 (`--hardware pi`), and not started again
+#   3. the unit as installed runs the real machine's program (`--hardware pi`) with nothing connected: it answers and stays up. Then
+#      with the pins' library on its own stand-in pins: the trays read open. No Moonraker, so nothing moves (T-0395)
 #   4. on the simulated machine (a drop-in changes the command's --hardware and nothing else): GET /status on port 80, as
 #      `pi`, under the Pi's own names and no other; exit 1 (the port taken) is tried again; a stop ends it cleanly
 #   5. a changed program restarts a running service, an unchanged one does not; the catalog is left alone
@@ -32,6 +33,7 @@ state() { find "$APP" "$UNIT" -type f -not -path '*/__pycache__/*' -printf '%p %
 code() { curl -s -m 10 -o /dev/null -w '%{http_code}' "$@" || true; }                    # the HTTP status, 000 for no answer
 answers() { [ "$(code http://localhost/api/v1/status)" = 200 ]; }
 wait_for() { local n="$1"; shift; for _ in $(seq "$n"); do if "$@" > /dev/null 2>&1; then return 0; fi; sleep 1; done; return 1; }
+trays() { curl -s -m 10 http://localhost/api/v1/status | python3 -c 'import json,sys; print(*(t["state"] for t in json.load(sys.stdin)["trays"]))'; }
 finish() { [ "$bad" = 0 ] || { echo "== FAILED"; journalctl -u card-catalog --no-pager -n 60; exit 1; }; echo "== all passed"; exit 0; }
 idle() { grep -q '"state": *"idle"' <<< "$(curl -s -m 10 http://localhost/api/v1/status)"; }
 
@@ -44,7 +46,7 @@ if [ "${1:-}" = restarted ]; then
 fi
 
 echo "== 1. the first run"
-for p in python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng; do
+for p in python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero python3-lgpio; do
   check "$p from Debian" dpkg -s "$p"
 done
 if [ -f /etc/rpi-issue ]; then
@@ -64,11 +66,17 @@ fi
 [ ! -e "$H/.local/lib" ] && [ -z "$(find /usr/local/lib -name '*.dist-info' -print -quit)" ] && ok "nothing installed with pip" || fail "pip packages found"
 is "the program is" "$(stat -c %U "$APP/software/service/serve.py")" "$U"
 check "no test files installed" [ -z "$(find "$APP" -name 'test_*' -o -name conftest.py)" ]
-is "switched on" "$(systemctl is-enabled card-catalog || true)" disabled
-is "running" "$(systemctl is-active card-catalog || true)" inactive
+is "switched on" "$(systemctl is-enabled card-catalog || true)" enabled
+is "running" "$(systemctl is-active card-catalog || true)" active
+if [ -f /etc/rpi-issue ]; then
+  is "I2C, as raspi-config says it (0 is on)" "$(raspi-config nonint get_i2c)" 0
+  check "and in the Pi's own settings, for the next start" grep -q '^dtparam=i2c_arm=on' /boot/firmware/config.txt
+  is "its groups" "$(prop SupplementaryGroups)" "video gpio i2c"
+  grep -rhE 'gpiochip|i2c' /etc/udev/rules.d /usr/lib/udev/rules.d | grep GROUP || fail "no rule gives the pins and the bus to a group"
+fi
 [ ! -e "$H/card-catalog/index" ] && [ ! -e "$H/card-catalog/guide" ] && ok "no index and no guide pages fetched" || fail "it made an index or guide folder"
 is "runs as" "$(prop User)" "$U"
-is "in the camera's group" "$(prop SupplementaryGroups)" video
+case " $(prop SupplementaryGroups) " in *" video "*) ok "in the camera's group";; *) fail "groups: $(prop SupplementaryGroups)";; esac
 case " $(prop After) " in *" moonraker.service "*) ok "started after Moonraker";; *) fail "After: $(prop After)";; esac
 case " $(prop After) $(prop Wants) $(prop Requires) " in *network*online*) fail "waits for the network";; *) ok "does not wait for the network";; esac
 stop_s="$(cd "$APP/software/service" && PYTHONDONTWRITEBYTECODE=1 python3 -c 'import serve; print(int(serve.STOP_S))')"
@@ -76,27 +84,36 @@ unit_stop="$(sed -n 's/^TimeoutStopSec=//p' "$UNIT")"
 [ "$unit_stop" -ge $((stop_s + 10)) ] && ok "systemd waits $unit_stop s for a stop, the program takes up to $stop_s" || fail "TimeoutStopSec $unit_stop, STOP_S $stop_s"
 
 echo "== 2. again"
-before="$(state)"
+before="$(state)"; pid="$(prop MainPID)"
 run_install
 is "exit" "$rc" 0
+is "the same process" "$(prop MainPID)" "$pid"
 is "files written by a second run" "$(diff <(echo "$before") <(state) | wc -l)" 0
 said "system packages unchanged" && said "$APP unchanged" && said "$UNIT unchanged" && ok "it says all three are unchanged" || fail "not all said unchanged"
-said "NOT SWITCHED ON" && said "install:   - " && ok "it says the service is switched off, and what is missing" || fail "does not say it is switched off"
+said "done: http://" && ! said "NOT SWITCHED ON" && ok "it says where the app is" || fail "does not say where the app is"
 echo "# edited" >> "$APP/software/service/serve.py"; echo "# edited" >> "$UNIT"
 run_install
 if grep -q "# edited" "$APP/software/service/serve.py" "$UNIT"; then fail "an edited file was kept"; else ok "edited files put back"; fi
 is "folders left beside the program" "$(find "$H" -maxdepth 1 -name 'card-catalog-service.*' | wc -l)" 0
 
-echo "== 3. the real machine: refused, and not tried again"
-systemctl start card-catalog
+echo "== 3. the real machine's program"
+check "with nothing connected it answers GET /api/v1/status on port 80" wait_for 60 answers
+curl -s http://localhost/api/v1/status; echo
 sleep 15   # RestartSec is 10
-is "ended with" "$(prop ExecMainStatus)" 2
-is "state" "$(systemctl is-active card-catalog || true)" failed
+is "state" "$(systemctl is-active card-catalog || true)" active
 is "started again" "$(prop NRestarts)" 0
-systemctl reset-failed card-catalog
+is "a switch that cannot be read is not an open tray" "$(trays)" "holding empty empty"
+mkdir -p "$DROP"
+printf '[Service]\nEnvironment=GPIOZERO_PIN_FACTORY=mock\n' > "$DROP/pins.conf"
+systemctl daemon-reload; systemctl restart card-catalog
+check "with stand-in pins it answers" wait_for 60 answers
+is "all three switches open" "$(trays)" "open open open"
+systemctl stop card-catalog
+is "after a stop" "$(systemctl is-active card-catalog || true) $(prop ExecMainStatus)" "inactive 0"
+check "the pins' library left nothing in the program's or the user's folder" [ -z "$(find "$H" -name '.lgd*')" ]
+rm -f "$DROP/pins.conf" "$H"/card-catalog/catalog.db*
 
 echo "== 4. the simulated machine"
-mkdir -p "$DROP"
 printf '[Service]\nEnvironment=MAGIC_SLOT_HARDWARE=twin\n' > "$DROP/twin.conf"
 systemctl daemon-reload
 python3 -c 'import socket,time; s=socket.socket(); s.setsockopt(1,2,1); s.bind(("0.0.0.0",80)); s.listen(); time.sleep(600)' & taken=$!

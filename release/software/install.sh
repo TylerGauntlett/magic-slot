@@ -8,6 +8,7 @@
 #   - the libraries the service uses, from Debian's own packages, and the camera's from Raspberry Pi's (apt); never with pip
 #   - the service's program in ~/card-catalog-service
 #   - one systemd service, card-catalog, which runs as this user and answers on port 80
+#   - on Raspberry Pi OS it switches the header's I2C bus on, which the vacuum sensor is on (raspi-config)
 # It downloads neither the recognition index nor the guide pages: the firmware install put them in ~/card-catalog
 # (ICD-06 section 5). The catalog, also in ~/card-catalog, is never touched.
 #
@@ -32,7 +33,8 @@ UNIT=/etc/systemd/system/card-catalog.service
 FOLDERS=(software/service software/recognition simulation/twin simulation/camera)
 FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg)
 CAMERA=python3-picamera2   # the camera's library (T-0396): Raspberry Pi's own package, which Debian does not have
-PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng)
+PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng
+  python3-gpiozero python3-lgpio)   # the last two read the tray switches (T-0395); the vacuum sensor needs no library
 
 say() { printf '%s\n' "install: $*"; }
 die() { printf '%s\n' "install: FAIL: $*" >&2; exit 1; }
@@ -77,6 +79,19 @@ else
   fi
 fi
 
+# The vacuum sensor's bus (ICD-02 section 3) is off in a new Raspberry Pi OS. raspi-config says 0 for on.
+if command -v raspi-config > /dev/null; then
+  i2c() { sudo raspi-config nonint get_i2c 2> /dev/null || true; }
+  if [ "$(i2c)" = 0 ]; then
+    say "I2C unchanged: on"
+  else
+    sudo raspi-config nonint do_i2c 0 || true  # judged by what it then says of itself
+    [ "$(i2c)" = 0 ] || die "I2C could not be switched on; what raspi-config said is above. Switch it on with 'sudo raspi-config' (Interface Options, I2C) and run $0 again"
+    say "I2C switched on"
+  fi
+  [ -e /dev/i2c-1 ] || say "WARNING: /dev/i2c-1 is not there yet, so the vacuum sensor cannot be read. Restart the Pi"
+fi
+
 # 2. The program. Built whole beside the installed one, tried, and only then renamed into its place.
 if [ ! -d "$APP" ] && [ -d "$APP.old" ]; then mv -T "$APP.old" "$APP"; fi  # both left by a run that was cut off
 rm -rf "$APP.new" "$APP.old"
@@ -104,7 +119,9 @@ fi
 # 3. The systemd service.
 tmp="$(mktemp)"
 trap 'rm -rf "$APP.new" "$tmp"' EXIT
-sed -e "s|@USER@|$(id -un)|g" -e "s|@HOME@|$HOME|g" "$HERE/card-catalog.service" > "$tmp"
+groups=
+for g in video gpio i2c; do if getent group "$g" > /dev/null; then groups+="${groups:+ }$g"; fi; done
+sed -e "s|@USER@|$(id -un)|g" -e "s|@HOME@|$HOME|g" -e "s|@GROUPS@|$groups|g" "$HERE/card-catalog.service" > "$tmp"
 if [ -f "$UNIT" ] && cmp -s "$tmp" "$UNIT"; then
   say "$UNIT unchanged"
 else

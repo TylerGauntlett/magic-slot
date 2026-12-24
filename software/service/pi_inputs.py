@@ -82,8 +82,8 @@ def _close(devices: dict) -> None:
 
 
 class Trays:
-    def __init__(self, pins=TRAY_PINS, open_pins=_open_pins, clock=time.monotonic, start=True):
-        self.pins, self._open, self._clock = dict(pins), open_pins, clock
+    def __init__(self, pins=TRAY_PINS, open_pins=None, clock=time.monotonic, start=True):
+        self.pins, self._open, self._clock = dict(pins), open_pins or _open_pins, clock
         self._devices: dict | None = None
         self._lock = threading.Lock()                            # over everything below
         self._seated: dict[int, bool | None] = dict.fromkeys(self.pins)
@@ -185,8 +185,8 @@ class _Bus:
 
 
 class VacuumSensor:
-    def __init__(self, open_bus=_Bus, clock=time.monotonic, sleep=time.sleep):
-        self._open, self._clock, self._sleep = open_bus, clock, sleep
+    def __init__(self, open_bus=None, clock=time.monotonic, sleep=time.sleep):
+        self._open, self._clock, self._sleep = open_bus or _Bus, clock, sleep
         self._bus = None
         self._lock = threading.Lock()                            # one conversation at a time
 
@@ -263,7 +263,7 @@ class PiInputs:
         if self._air is None:
             raise InputFailed("the air's pressure has never been measured, so the vacuum cannot be told. Switch the machine's 24 V "
                               "supply off and on if this stays")
-        return self._sensor.kpa() - self._air < P.Params().vacuum_ok_below_kpa
+        return self._sensor.kpa() - self._air < P.Params.vacuum_ok_below_kpa
 
     @property
     def zeroed(self) -> bool:
