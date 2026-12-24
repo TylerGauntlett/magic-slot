@@ -505,7 +505,8 @@ TRAY_FREE = 60.0                     # each half reaches this far past the join,
 JUMPER = 140.0                       # a 150 mm socket jumper with one plug cut off (S-065)
 TRAY_C = [36.0 + 72.0 * i + 19.35 + 6.4 - 5.08 for i in range(3)]  # each switch's lug C: pocket column's centre, the case's end from it
                                      # (section_check.py sw_x0), half the case, one lug pitch: 56.7, 128.7, 200.7
-TRAY_LUG_Z, TRAY_HOLLOW_Z = 161.9, 175.0   # the lugs' height; the wires in the lintel's hollow, over its floor at z 170 (IO_SOLID_TO)
+TRAY_LUG_Z = 161.9                   # the lugs' height
+TRAY_HOLLOW_Z = 170.8                # the wires lie on the lintel hollow's floor, z 170 (section_check.py IO_SOLID_TO; T-0415), half a wire up; was 175
 
 
 def tray_runs(f):

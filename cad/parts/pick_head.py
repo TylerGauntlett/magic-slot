@@ -159,6 +159,12 @@ IDLER_RECESS = (TIP_IDLER[0] - _r, TIP_IDLER[1] + S.BEAM_BACK - CUP_Y_FRONT + _r
 WIRE_HOLE = (-12.0, 17.2, 4.6, 3.0)    # wire exit through the plate beside the switch's lugs, behind the carriage: x, y, long across x, wide. The cup
                                        # switch's two wires are 3.02 mm side by side (T-0400). The cage's rim, which stood under half of it, is open there
 WIRE_D = 1.51                          # mm over the insulation [verified: release/bom/bom.csv S-068]
+# The striker of the reach's home switch (T-0417; section_check.py block "T-0417", YH_*): a low wall on the plate's rear corner, tower side
+STRIKER_Z = (HEAD_DROP + S.YH_ST_Z[0], HEAD_DROP + S.YH_ST_Z[1])      # 40 to 41.6
+STRIKER = [(S.YH_ST_FLAT_X, S.YH_ST_FRONT), (S.YH_ST_FLAT_X, S.YH_ST_FLAT_Y), (S.YH_ST_LOW_X, S.YH_ST_BACK), (S.YH_ST_LOW_X, S.YH_ST_BACK - 0.45),
+           (S.YH_ST_INNER, S.YH_ST_BACK - 0.45 + S.YH_ST_INNER - S.YH_ST_LOW_X), (S.YH_ST_INNER, S.YH_ST_FRONT)]   # its flat, its 45 degree ramp, its inner side
+WIRE_WAY = (-HALF, -15.9, 9.4, 13.0)   # x, y (head frame): the cup switch's two wires go over the striker's front end and up past the beam's edge
+                                       # here, in front of the home switch's lever even with the head on its stop [assumed design value, T-0417]
 PLA_G_CM3 = 1.24                       # g/cm3 solid PLA [assumed]; a print with infill weighs less
 MU_RAMP = 0.3                          # PLA on the stainless lever [assumed]
 HARDWARE_G = 1.0 + 0.3 + 3 * 0.35 + 2 * 1.1 + 4 * 0.3   # switch, spring, 3 M2 + nuts, 2 M3 x 10 + nuts, 4 M2 x 5 into the carriage [assumed] g
@@ -350,7 +356,13 @@ def mount():
         m -= cyl_z(wx + dx, wy, ww / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
     m -= box(wx - (wl - ww) / 2, wx + (wl - ww) / 2, wy - ww / 2, wy + ww / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
     m -= box(IDLER_RECESS[0], h + 0.1, -h - 0.1, IDLER_RECESS[1], HEAD_DROP - IDLER_GAP, HEAD_DROP + 0.1)    # the tip idler's way (T-0408)
-    return m + belt_clamp()
+    return m + belt_clamp() + striker()
+
+
+def striker():
+    """What presses the reach's home switch (T-0417): the ramp pushes the lever's tip toward the tower as the head comes home, the flat holds it
+    there. Low, so that it passes under the switch's case."""
+    return extrude(Plane.XY.offset(STRIKER_Z[0] - 0.01) * Polygon(*STRIKER, align=None), STRIKER_Z[1] - STRIKER_Z[0] + 0.01, dir=(0, 0, 1))
 
 
 def belt_clamp():
