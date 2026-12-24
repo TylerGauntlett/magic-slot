@@ -39,7 +39,7 @@ log = logging.getLogger("card-catalog")
 
 KINDS = ("intake", "retrieve", "calibrate", "add_column", "check_columns", "empty_column")          # what `POST /jobs` starts today
 READS_CARDS = ("intake", "reverify")
-AT_REST = ("IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT")      # the states nothing moves in
+AT_REST = ("IDLE", "TRAY_OPEN", "TRAY_HELD", "JAMMED", "LOOSE", "COVER", "FAULT")      # the states nothing moves in
 STALLS = 3                 # [assumed] tries in a row that moved nothing and asked nobody, before a job gives up
 CHECK_STARTS = 3           # [assumed] times a re-verify may begin its emptying: each stop may leave one more pocket in doubt
 KEEP_FOR_RETURNS = retrieval.KEEP_FOR_RETURNS
@@ -210,7 +210,7 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
         return Refused("machine_fault", "The machine has stopped and needs a person first.", cause=m.fault or "stopped")
     if not started_up or state in ("BOOT", "RECOVER"):
         return Refused("busy", "The machine is starting up.", job=None)
-    if state in ("JAMMED", "LOOSE", "COVER"):
+    if state in ("JAMMED", "LOOSE", "COVER", "TRAY_HELD"):
         return Refused("needs_attention", "The machine is waiting for an answer.")
     if m.covers()["closed"] is False:
         return Refused("cover_open", "A cover, a column joint or the end cap is open.")

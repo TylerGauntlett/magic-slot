@@ -1,6 +1,8 @@
 """A doubted pocket checked by the machine, over HTTP (ICD-04 2b and 2d; T-0366): `jobs._reverify`, begun by the answer
 `reverify` to a `suspect_pocket` item. As in `test_attention.py`: through a socket, on the twin and the simulated camera, and the
 catalog is held to what the twin really has (`agrees`)."""
+import time
+
 import pytest
 
 import jobs
@@ -166,8 +168,12 @@ def test_a_doubted_tray_is_a_persons_to_look_at(running):
 # ---- stopped in the emptying: the cards set down so far are doubted, and the job goes on with the rest --------------------------------
 
 def prompted(r, going, kind):
-    waiting(r, going)
-    [item] = [i for i in listed(r) if i["kind"] == kind]
+    """The item the job waits for. Just after an answer the job still shows the wait that was answered, with no item: look again."""
+    end = time.monotonic() + 30
+    while waiting(r, going) and not (got := [i for i in listed(r) if i["kind"] == kind]):
+        assert time.monotonic() < end, r.thread.machine.trace[-5:]
+        time.sleep(0.02)
+    [item] = got
     assert item.get("job_id") == going
     return item
 

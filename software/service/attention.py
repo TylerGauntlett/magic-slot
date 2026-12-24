@@ -1,7 +1,7 @@
 """What the machine asks of a person, and the answers (ICD-04 section 2b; T-0359).
 
 **An item is not stored, it is read** (`items`): from the machine's own fields for what it waits in now (`Machine.prompt`:
-a jam, a loose card, a fault; the cover loop; the retrieved tray; a column going on or off), from the catalog for what lasts (a suspect
+a jam, a loose card, a tray pulled from under a held card, a fault; the cover loop; the retrieved tray; a column going on or off), from the catalog for what lasts (a suspect
 pocket, a missing column). So the list cannot disagree with the machine, and `/status` counts the same list. An item's id
 names that one occurrence: a page left open since the jam before cannot answer this one.
 
@@ -36,7 +36,7 @@ STEPS_OFF = ["cap", "lid", "frame", "bins", "base", "cap"]                      
 SENSORS = {"vacuum_ok": "vacuum", "tray_seated": "tray_switch"}                 # any other read of the Pi's own is the camera
 CHOICES = {"jam": ["pushed_in", "taken_out"], "loose_card": ["looked"], "fault": ["fault_cleared"],
            "cover_open": ["nothing_moved", "cards_touched"], "retrieved_tray_not_empty": ["took_all", "put_back"],
-           "reject_tray_not_empty": ["took_all", "put_back"], "add_column": [], "take_column_off": [],
+           "reject_tray_not_empty": ["took_all", "put_back"], "add_column": [], "take_column_off": [], "tray_open": [],
            "suspect_pocket": ["pocket_is_right", "reverify"]}
 
 
@@ -83,6 +83,8 @@ def _prompt(m: Machine, db, p: dict) -> dict:
     if p["kind"] == "fault":
         detail = {"cause": p["cause"], "card_held": _card_held(m, db),
                   "sensor": p["sensor"] and SENSORS.get(p["sensor"], "camera"), "message": p["message"]}
+    if p["kind"] == "tray_open":                                 # by the tray's name: no pocket and no cover to look under
+        detail = {"tray": dict(zip((m.input, m.output, m.reject), jobs.TRAY_NAMES))[p["over"]], "holding_card": True}
     return _item(p["kind"], p["key"], p["opened_at"], detail, p["job_id"], where)
 
 
@@ -189,7 +191,7 @@ def look(m: Machine, db, item_id: str, asked: dict, started_up: bool) -> dict:
     if choice == "took_all":
         if m.state == "FAULT":
             raise Refused("machine_fault", "The machine has stopped and needs a person first.", cause=m.fault)
-        if m.state in ("JAMMED", "LOOSE", "COVER"):
+        if m.state in ("JAMMED", "LOOSE", "COVER", "TRAY_HELD"):
             raise Refused("needs_attention", "Answer what the machine is waiting for first.")
         if m.parked:
             raise Refused("wall_changing", "Finish changing the wall first.")
