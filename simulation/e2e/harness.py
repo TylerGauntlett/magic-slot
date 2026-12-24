@@ -42,6 +42,7 @@ for sub in ("simulation/twin", "software/service", "software/planner_sim"):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import attention  # noqa: E402
 import catalog  # noqa: E402
 import jobs  # noqa: E402
 import params as P  # noqa: E402
@@ -184,6 +185,19 @@ class Person:
                 return
         raise RuntimeError(f"service still in {m.state} after ten prompts")
 
+    def look_at_the_retrieved_tray(self) -> None:
+        """Answers the `suspect_pocket` item of a doubted retrieved tray, whose only choice is "it is right" (ICD-04 2b): the
+        person compares the pile with the list on the screen, and says so only if it is."""
+        m = self.w.m
+        item = next((i for i in attention.items(m, m.db) if i["kind"] == "suspect_pocket" and i["where"]["pocket_id"] == m.output), None)
+        if item is None:
+            return
+        if m.output in self.w.verdict().wrong:
+            raise RuntimeError("the retrieved tray is not what the catalog says, and no answer of ICD-04 2b fits")
+        self._count("doubted tray")
+        with m.db:
+            attention.pocket_is_right(m.db, item)
+
     def fill_feed(self, printings: list[str]) -> None:
         """Pull the feed tray, set the cards on it (last one on top), push it shut, as the app guides."""
         m, twin = self.w.m, self.w.twin
@@ -272,7 +286,9 @@ class World:
         return filed
 
     def repair(self) -> None:
-        """The planner's repair job: re-verify every suspect pocket through the station (pickplace.reverify)."""
+        """The planner's repair job: re-verify every suspect pocket through the station (pickplace.reverify).
+        A doubted retrieved tray is the person's to look at (`Person.look_at_the_retrieved_tray`)."""
+        self.person.look_at_the_retrieved_tray()
         for _ in range(3 * len(self.storage)):
             todo = sorted(self.m.suspect - set(self.m.scratch) - self.m.trays)
             scratch_bad = sorted(set(self.m.scratch) & self.m.suspect)

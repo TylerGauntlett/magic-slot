@@ -197,6 +197,36 @@ def test_a_power_cut_in_a_list_ends_the_job_and_the_same_request_brings_the_rest
     the_same_request_brings_the_rest(world, deck, fell)
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="finding T-0389: a job after a restart takes a card nobody asked for as one that lay on the tray before")
+def test_power_cut_between_a_double_and_its_return_leaves_no_extra_card(columns):
+    """A delivery picks two cards; the service knows it (`_confirm_double`), and mains goes as it grips the second to take it back.
+    The next job counts what a job before it put on the tray as the person's own (`retrieval.begin`, `before`), so the pile ends one
+    card too many and the job says `delivered`. When lane app has mended it this test passes, which fails the run: take the mark off."""
+    world = filed_world(columns, 11, P.FaultRates(), cards=as_full_as_the_mvp(150, columns))
+    m = world.m
+    deck, real, doubled = a_deck(world, 11), m.transfer, []
+
+    def transfer(src, dst, *args, **kwargs):
+        under = world.twin.pockets[src].stack[-2:-1]
+        if dst == m.output and not doubled and under and under[0].printing not in deck:
+            world.twin.force_next("double")
+            doubled.append(under[0].printing)
+        return real(src, dst, *args, **kwargs)
+    m.transfer = transfer
+    cut_power_at(world, "gripped", lambda src, dst: src == m.output)
+    with pytest.raises(PowerCut) as cut:
+        world.ask(deck)
+    world.power_returns(cut.value.db)
+    world.person.attend()
+    if world.m.state != "IDLE" or not world.verdict().ok or on_the_tray(world)[doubled[0]] != 1:
+        raise RuntimeError("the scenario is not the one described")     # not the expected failure
+    answers = world.bring(deck)
+    if answers[-1]["stopped_because"] != "delivered" or world.verdict().wrong:
+        raise RuntimeError(f"another failure than the one described: {answers[-1]}")
+    exactly(world, deck)
+
+
 # ---- 4. double picks --------------------------------------------------------------------------------------------
 
 def test_a_double_pick_at_intake_is_sorted_out_on_the_spot(columns):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Simulated retrieval times beside what the planner models predicted (T-0045). Writes the Markdown in REPORT.md:
+"""Simulated retrieval times beside the estimate the app shows (T-0045, T-0389). Writes the Markdown in REPORT.md:
 
-    python3 simulation/e2e/report.py > simulation/e2e/REPORT.md        # about 10 s
+    python3 simulation/e2e/report.py > simulation/e2e/REPORT.md        # about half a minute
 
 Every figure is computed from `[assumed]` limits, waits and fault rates. None is measured: nothing has been built.
 """

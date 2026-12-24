@@ -11,8 +11,8 @@ how fast it is: every rate, limit and wait is `[assumed]` (`simulation/twin/para
 computed from them.
 
 ```
-python3 -m pytest simulation/e2e -q            # about 15 s; needs numpy, opencv, Pillow and tesseract for the camera scenario
-python3 simulation/e2e/report.py > simulation/e2e/REPORT.md    # about 6 s
+python3 -m pytest simulation/e2e -q            # about two minutes; needs numpy, opencv, Pillow and tesseract for the camera scenario
+python3 simulation/e2e/report.py > simulation/e2e/REPORT.md    # about half a minute
 ```
 
 CI runs it as `sim e2e` (`.github/workflows/sim-e2e.yml`, job and check-run `sim e2e`, no skips allowed, the report in
@@ -42,8 +42,8 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 
 | File | What |
 | --- | --- |
-| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `shutdown_in_transit`, `THRESHOLD_RATES` |
-| `predict.py` | `Snapshot`: what T-0019's ordering model and T-0062's priced clock predict for the same request on the same wall |
+| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `World.bring` (a list of cards through the service's own job runner, T-0389), `shutdown_in_transit`, `shut_down_on_the_way`, `cut_power_at`, `THRESHOLD_RATES` |
+| `predict.py` | `Snapshot`: the estimate the app shows, T-0062's plan for the same list on the same wall, and the price of the moves really made |
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
 | `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`; a cover opened: `E_COVER_OPEN`, T-0229); the carried-card travel rule, and a planner that breaks it failing `settled` |
@@ -52,7 +52,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `test_wall_changes.py` | T-0229: at four columns, a column added mid-collection and a middle column taken off and put back; every card still found, one retrieved from every column |
 | `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
-| `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with and without faults, beside the predictions |
+| `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with no faults, at the thresholds and at four times them, beside the estimate |
 | `stream.py` | `Recorder`: stands between `motion.Link` and the twin and writes every command as ICD-03 G-code (T-0175) |
 | `conftest.py` | The `columns` fixture; writes each test's command streams to `.streams/` |
 
@@ -68,9 +68,13 @@ takes a twin and reads the photo through `twin.visible_printing()`. So `World` w
 - `Person` clears a jam (pushes the card onto the stack), resolves a loose card (puts an uncatalogued one back on the
   feed pile, sets a catalogued one aside), clears a fault, loads the feed tray `FEED_BATCH` (50) cards at a time,
   and empties a tray. A person may look at the machine (twin ground truth); the service never does.
-- the planner is the simplest one: file to the trusted storage pocket with fewest cards, offer the next as the spare
-  for sorting out a double; retrieve with the service's reference job (dig to scratch, deliver, restore); repair
-  with the service's `reverify` on every suspect pocket.
+- filing is the simplest: to the trusted storage pocket with fewest cards, the next offered as the spare for sorting out a
+  double; repair is the service's `reverify` on every suspect pocket, and a person's look at a doubted retrieved tray;
+- **a list of cards goes through the service's own job** (T-0389): `World.ask` hands the request to `jobs.parse`, `jobs.resolve` and
+  `jobs.Jobs`, as `POST /jobs` does, and steps the runner on the test's thread, the person answering whatever it waits for;
+  `World.bring` asks again after a doubted pocket was checked. HTTP and the threads are `software/service`'s own tests'.
+  `World.retrieve` calls the reference `Machine.retrieve` (dig to scratch, deliver, restore) and stays for the one-card
+  scenarios, which hold a fault to one leg of a dig whose moves are known beforehand.
 
 When ADR-0008's adapters exist (`MoonrakerMotion`, `Picamera2Camera`), `World` is the one place to change.
 
@@ -87,13 +91,16 @@ equal the twin exactly with nothing suspect.
 | --- | --- | --- |
 | Intake 200 cards, seeds 1 to 5 | qa thresholds: missed 5 %, double 2 %, jam 0.05 % `[assumed: lanes/qa/thresholds.md]`; touch noise 0.030 mm `[assumed: TH-H2]` | Verdict; 200 cards accounted for; after repair the wall holds exactly the cards filed |
 | Retrieve one card | none; qa thresholds | The wanted card, alone, in the retrieved tray; faultless: moves equal T-0019's, time equals T-0062's for the same moves within 1 % |
-| Retrieve a 12-card list | none; qa thresholds | The tray holds the list; moves at least T-0019's (which groups a pocket's cards); catalog right |
+| A 12-card list through the job's planner | none; qa thresholds, seeds 1, 4, 9 | Exactly the list on the tray, scratch empty, the catalog equal to the twin; faultless: the estimate's moves, its seconds within 2 % |
+| The same with a firmware shutdown | in a dig, in a delivery | The job goes on by itself after the person's answers; once the fallen card is found and filed, the same request brings it, and only it |
+| The same with a power cut | in a dig, in a delivery; the card set down, or fallen in the corridor | The job is `restarted` and nothing moves by itself; the same request brings the rest |
+| The same with a double on the tray as the power goes | forced | **Expected to fail**: the extra card stays on the tray (finding T-0389, a task for lane `app`) |
 | Double pick, forced | at intake; on a dig, the deliver, a restore; inside a re-verify; at 20 % through filing 120 cards | Verdict, then exact after repair; the wanted card delivered |
 | Firmware shutdown mid-move | a carried move on a dig, the deliver, a restore; on the way to the station or to the pocket at intake | The held card falls in the corridor, `HOME` runs, the catalog lists it missing (or it goes back on the feed pile if never catalogued); exact after repair; the machine files again |
 | Camera in the loop | qa thresholds, 20 stand-in cards | Verdict (a confidently wrong identification would be undetected and fail it); rejected cards are the review queue |
 
 Every scenario takes the wall width as a parameter (`columns`) and runs at each of ADR-0027's 2, 3 and 4 columns
-(T-0177): 97 tests, 93 command streams. A stream's second line says its width (`; columns: 4`), and
+(T-0177). A stream's second line says its width (`; columns: 4`), and
 `simulation/klipper/replay.py` replays a 2- or 4-column stream with `machine.cfg`'s `cols` and track `position_max`
 set for that width and nothing else changed. Scenarios that need a pocket several cards deep file as many cards a
 storage pocket as on the MVP (`as_full_as_the_mvp`).
@@ -104,8 +111,8 @@ storage pocket as on the MVP (`as_full_as_the_mvp`).
 confirmed on a dig made it dig the wanted card itself and deliver the one under it, and one confirmed on the deliver
 left the card under it in the retrieved tray. At the qa threshold rates 5 of 10 twelve-card lists delivered a wrong
 or extra card (finding T-0045). The job now chooses every move from the catalog as it stands
-(`software/service/STATE_MACHINE.md`, section 8); the suite has no expected failures and `REPORT.md` shows 10 of 10
-delivered as asked (finding T-0174).
+(`software/service/STATE_MACHINE.md`, section 8); `REPORT.md` showed 10 of 10
+delivered as asked from then on (finding T-0174). Since T-0389 the lists go through `jobs._retrieve` instead.
 
 ## Does it catch a mismatch? (T-0176)
 
@@ -123,5 +130,4 @@ mouth, a double inside a re-verify). `COVERAGE.md` lists what each ICD gets from
   twin and Klipper the same lines instead (T-0367). Five refusals are sent by the harness
   through the service's link, not by the service: it never sends those wrong commands itself. The idle timeout,
   a blocked mouth and a failed cup switch have one forced scenario each (`test_paths.py`), not a rate.
-- The planner is a stand-in. Lane `app`'s real planner (copy choice, relocate digs, T-0062) is not written as a job
-  the service runs; `REPORT.md`'s "T-0019's plan" column prices what it would do.
+- A person answers at once and always truthfully; only the machine's time is counted.
