@@ -2573,7 +2573,8 @@ class Machine:
         dst_ok, before = dst not in self.suspect, self.expected(dst)
         result = self._cycle("intake", self.input, dst, job_id=job_id)
         if result["delta"] == 1 and result["dst"] == dst and dst_ok and alt is not None and alt not in self.suspect:
-            self._resolve_top(dst, alt, before, origin=None, depth=1, clear={dst, alt}, job_id=job_id)
+            if self._resolve_top(dst, alt, before, origin=None, depth=1, clear={dst, alt}, job_id=job_id) == 1:
+                self._none_followed(self.input)
         return result
 
     @passes_cancel_on
@@ -2730,6 +2731,13 @@ class Machine:
             self._mark(other, "height_mismatch", job_id)
         return 0
 
+    def _none_followed(self, src: int) -> None:
+        """No second card came off `src` after all: take back the card its stored height was lowered by at the place, or its
+        next touch would read a card high and put a good pocket in doubt (T-0403)."""
+        known = self.expected(src)
+        if known is not None:
+            self._set_height(src, known + T)
+
     @passes_cancel_on
     @a_job
     def reverify(self, pocket: int, hold: int | None = None, spare: int | None = None, restore: bool = True, job_id=None) -> int:
@@ -2788,6 +2796,8 @@ class Machine:
                 cards = self._resolve_top(hold, spare, before, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id)
                 if not cards:
                     raise Stop("suspect", hold)
+                if cards == 1:
+                    self._none_followed(pocket)
                 waits = True
                 return cards
             with self.db:

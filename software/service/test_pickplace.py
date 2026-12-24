@@ -324,6 +324,170 @@ def test_rule6_without_a_second_pocket_the_destination_stays_suspect():
     assert m.suspect == {A} and set(catalog.diff(twin, m.db)) == {A}
 
 
+def reads_high(twin, m, *pockets, cards=1):
+    """The next `cards` cards set down on each of `pockets` read a card too high, at both of their touches, with nothing wrong
+    with the stack (T-0403). Touches with an empty cup read true."""
+    real, left = m._read_touch, {p: 2 * cards for p in pockets}
+    def read(pocket):
+        measured = real(pocket)
+        if twin.held and left.get(pocket):
+            left[pocket] -= 1
+            return measured + T
+        return measured
+    m._read_touch = read
+
+
+def cards_known(m):
+    return m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0]
+
+
+def test_rule6_one_card_that_only_read_high_at_intake_moves_and_is_not_catalogued_twice():
+    twin, m = setup(["a", "b", "c", "d"])
+    m.intake(A)                                                   # d
+    reads_high(twin, m, A)
+    result = m.intake(A, alt=B)                                   # c alone, and A reads two cards higher
+    assert result["delta"] == 1 and twin.printings() == {INPUT: ["a", "b"], A: ["d"], B: ["c"]}
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and cards_known(m) == 2
+    assert m.db.execute("SELECT kind, from_pocket, to_pocket, reason FROM move_log ORDER BY seq DESC LIMIT 1").fetchone() \
+        == ("transfer", A, B, "resolve")
+    m.intake(A, alt=B); m.intake(B, alt=A)                        # neither pocket raises an alarm later
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and cards_known(m) == 4
+
+
+def test_rule6_one_card_that_reads_high_in_every_pocket_is_followed_and_then_doubted():
+    twin, m = setup(["a", "b"])
+    reads_high(twin, m, A, B)                                     # both the filing and the first sorting out
+    m.intake(A, alt=B)
+    assert twin.printings() == {INPUT: ["a"], A: ["b"]} and catalog.diff(twin, m.db) == {}
+    assert m.suspect == set() and cards_known(m) == 1
+    twin, m = setup(["a", "b"])
+    reads_high(twin, m, A, B, cards=2)                            # every time, to RESOLVE_DEPTH: both stay in doubt
+    m.intake(A, alt=B)
+    assert m.suspect == {A, B} and cards_known(m) == 1 and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("off", [T / 2, -2 * T / 3, 2 * T])
+def test_rule6_a_first_pocket_that_reads_neither_one_nor_two_leaves_both_in_doubt(off):
+    twin, m = setup(["a", "b", "c", "d", "e", "f"])
+    for _ in range(3):
+        m.intake(A)
+    reads_high(twin, m, A)
+    real = m._probe
+    m._probe = lambda pocket: real(pocket) + (off if pocket == A else 0)
+    m.intake(A, alt=B)
+    assert m.suspect == {A, B} and m.state == "IDLE"
+    m._probe = real
+    m.reverify(A); m.reverify(B)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_rule6_two_copies_of_one_card_that_came_together_are_two_cards():
+    """The camera sees the same card twice, and the height says two."""
+    twin, m = setup(["a", "b", "b", "d"])
+    m.intake(A)
+    twin.force_next("double")
+    m.intake(A, alt=B)
+    assert twin.printings() == {INPUT: ["a"], A: ["d", "b"], B: ["b"]}
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and cards_known(m) == 3
+
+
+def test_rule6_the_camera_must_agree_with_the_height():
+    twin, m = setup(["a", "b", "c", "d"])                         # one card by height, two different cards by the camera
+    m.intake(A)
+    reads_high(twin, m, A)
+    m.hook = lambda name: twin.held.__setitem__(0, twin.held[0].__class__(**{**vars(twin.held[0]), "printing": "x"})) \
+        if name == "at_station" and m.resolve_base is not None else None
+    m.intake(A, alt=B)
+    assert m.suspect == {A, B}
+    twin, m = setup(["a", "b", "c", "d"])                         # one card seen twice, in a pocket 0.13 mm short of proving a second:
+    m.intake(A)                                                   # what a height kept too low before the filing looks like
+    reads_high(twin, m, A)
+    real = m._probe
+    m._probe = lambda pocket: real(pocket) + (T - 0.13 if pocket == A else 0)
+    m.intake(A, alt=B)
+    assert m.suspect == {A, B}
+
+
+def test_rule6_two_that_stay_apart_are_not_chased_when_the_second_place_reads_high_too():
+    """c and b came together; c alone goes to B, which reads one high for no reason. b is still in A, so its row stays there."""
+    twin, m = setup(["a", "b", "c", "d"])
+    m.intake(A)
+    twin.force_next("double")
+    reads_high(twin, m, B)
+    m.intake(A, alt=B)
+    assert twin.printings() == {INPUT: ["a"], A: ["d", "b"], B: ["c"]}
+    assert catalog.diff(twin, m.db) == {} and m.suspect == {A, B}
+
+
+def test_rule6_one_card_the_camera_cannot_read_again_takes_its_row_to_the_reject_tray():
+    twin, m = setup(["a", "b"])
+    reads_high(twin, m, A)
+    real = twin.visible_printing
+    m.twin.visible_printing = lambda: None if m.resolve_base is not None else real()
+    m.intake(A, alt=B)
+    assert twin.printings() == {INPUT: ["a"], REJECT: ["b"]} and catalog.diff(twin, m.db) == {}
+    assert cards_known(m) == 1 and m.suspect == {A}
+
+
+def test_a_motion_error_in_the_touch_that_counts_the_cards_still_counts_them():
+    for double in (False, True):
+        twin, m = setup(["a", "b", "c", "d"])
+        m.intake(A)
+        twin.force_next("double") if double else reads_high(twin, m, A)
+        real, done = m._probe, []
+        def probe(pocket):
+            if not done:
+                done.append(pocket)
+                raise MotionError("E_HEAD_DOWN")
+            return real(pocket)
+        m._probe = probe
+        m.intake(A, alt=B)
+        assert done == [A] and ("RECOVER", "card_at_destination", "IDLE") in m.trace
+        assert catalog.diff(twin, m.db) == {} and m.suspect == set() and cards_known(m) == (3 if double else 2)
+
+
+@pytest.mark.parametrize("double", [False, True])
+@pytest.mark.parametrize("job", ["intake", "reverify"])
+@pytest.mark.parametrize("point", ["picked", "photographed", "set down", "touched", "written"])
+def test_a_power_cut_while_a_high_reading_is_sorted_out_is_never_silently_wrong(point, job, double):
+    """T-0403: before and after the touch that counts the cards, and after the catalog was written but the doubt not lifted."""
+    twin, m = setup(["a", "b", "c", "d"]) if job == "intake" else filed(["a", "b", "c", "d"])
+    if job == "intake":
+        m.intake(A)
+        first, second = A, B
+    else:
+        m._mark(A, "user")
+        first, second = S1, S2
+    twin.force_next("double") if double else reads_high(twin, m, first)
+    def cut(*args, **kwargs):
+        cut_power(twin)
+        raise PowerCut
+    if point in ("picked", "photographed"):
+        name = {"picked": "carrying"}.get(point, point)
+        m.hook = lambda at: cut() if at == name and m.resolve_base is not None else None
+    elif point == "set down":
+        real = m._probe
+        m._probe = lambda pocket: cut() if m.resolve_base is not None else real(pocket)
+    elif point == "touched":
+        m._one_or_two = cut
+    else:
+        m._verify = cut
+    with pytest.raises(PowerCut):
+        m.intake(A, alt=B) if job == "intake" else m.reverify(A)
+    m2 = Machine(twin, m.db)
+    if m2.state == "JAMMED":
+        at = m2._inflight()["at_pocket"]
+        twin.clear_jam(at, "top")
+        m2.jam_cleared("top")
+    elif m2.state == "LOOSE":                                     # it fell between pockets: nothing is catalogued for it
+        m2.loose_resolved()
+    assert m2.state == "IDLE"
+    assert set(catalog.diff(twin, m2.db)) <= m2.suspect and first in m2.suspect
+    for p in sorted(m2.suspect):
+        m2.reverify(p, hold=C, spare=LOW)
+    assert catalog.diff(twin, m2.db) == {} and m2.suspect == set()
+
+
 # ---- re-verify ---------------------------------------------------------------------------------------
 
 def test_reverify_corrects_a_pocket_and_clears_it():
@@ -368,6 +532,15 @@ def test_reverify_survives_a_double_pick_of_its_own():
     twin.force_next("double")
     assert m.reverify(A) == 4
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_reverify_of_one_card_that_only_read_high_finds_one_card():
+    twin, m = filed(["a", "b", "c", "d"])
+    m._mark(A, "user")
+    reads_high(twin, m, S1)
+    assert m.reverify(A) == 4                                     # not 5
+    assert sorted(twin.printings()[A]) == ["a", "b", "c", "d"] and catalog.diff(twin, m.db) == {}
+    assert m.suspect == set() and cards_known(m) == 4 and not m.db.execute("SELECT 1 FROM missing").fetchone()
 
 
 # ---- jams --------------------------------------------------------------------------------------------
