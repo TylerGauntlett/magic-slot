@@ -905,6 +905,8 @@ def tray_wire_cuts():
         x = cx + _switch_room()[0][0]
         cuts.append(prism_y([(x + 0.01, TW_RAMP_Z), (x + 0.01, section().win[1]), (x, section().win[1]), (x, z0 + 0.01),
                              (x - TW_RAMP_L, z0 + 0.01), (x - TW_RAMP_L, z0)], TW_RAMP_Y0, y1))
+        shaft = cx + section().sw_x0 + section().SW[0] / 2 - _switch_room()[1]    # the 0.4 mm of wall this would leave beside the lug shaft
+        cuts.append(box(x - 0.01, shaft + 0.01, section().pocket_y1 - 0.01, y1, TW_RAMP_Z, z0 + 0.01))
     return cuts
 
 
