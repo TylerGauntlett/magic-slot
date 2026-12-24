@@ -36,8 +36,8 @@ CHAINS = {
     "7x7": {"inside": 7.0, "h": 10.0, "w": 13.3, "r": 15.0, "pitch": 15.0, "bom": "S-083",
             "bought": {"h": 10.0, "w": 13.0, "pitch": 16.7},       # [verified: TME7 (R18 version); pitch IGUS7, 2026-12-24]
             "evidence": f"inside 7 x 7 mm, bend R15 [verified: {IGUS7}, 2026-12-24]; drawn 10 x 13.3 mm outside, another chain of that inside "
-                        f"[verified: {VXB7}, 2026-12-24], with a pitch of 15 mm [assumed]; the one bought is 10 x 13 mm outside [verified: "
-                        f"{TME7}, 2026-12-24, its R18 version] with a pitch of 16.7 mm [verified: {IGUS7}, 2026-12-24]; the links' outline [assumed]"},
+                        f"[verified: {VXB7}, 2026-12-24], with a pitch of 15 mm [assumed]; the one bought is 10 x 13 mm outside "
+                        f"[verified: {TME7}, 2026-12-24, its R18 version] with a pitch of 16.7 mm [verified: {IGUS7}, 2026-12-24]; the links' outline [assumed]"},
 }
 
 

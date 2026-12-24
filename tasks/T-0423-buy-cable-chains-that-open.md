@@ -3,7 +3,7 @@ id: T-0423
 title: Put cable chains that open in the register, one for each loop, with the screws and ties that hold them
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0406]
@@ -25,13 +25,13 @@ order buys chains the machine can be built with.
 
 ## Acceptance criteria
 
-- [ ] The track loop's row is a 10 × 10 mm chain whose links open, bend R18 or tighter down to the tube's own limit, at least 600 mm, with price, stock and date read on the seller's page.
-- [ ] A new row for the mast loop: 7 × 7 mm inside, R15, at least 225 mm, openable if one is on sale; if only a closed one is, the finding says how a plugged cable gets in.
-- [ ] Outside size and pitch of both are read where a page gives them and put in `drag_chain.py`; if a figure differs from the drawn one, the finding says whether the drawn slots, sole, foot and lane
+- [x] The track loop's row is a 10 × 10 mm chain whose links open, bend R18 or tighter down to the tube's own limit, at least 600 mm, with price, stock and date read on the seller's page.
+- [x] A new row for the mast loop: 7 × 7 mm inside, R15, at least 225 mm, openable if one is on sale; if only a closed one is, the finding says how a plugged cable gets in.
+- [x] Outside size and pitch of both are read where a page gives them and put in `drag_chain.py`; if a figure differs from the drawn one, the finding says whether the drawn slots, sole, foot and lane
       still take it, and what cad must change if not.
-- [ ] The counts of S-076, F-004, F-005, F-008 and F-009 include the loops (8 ties, 2 screws and 2 nuts of each size) and still fit the packs bought.
-- [ ] `w-loop-mast` names its row. The order page is generated again and nothing on it is shown as approved or as awaiting approval. `bom`, `demo` and `cad` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] The counts of S-076, F-004, F-005, F-008 and F-009 include the loops (8 ties, 2 screws and 2 nuts of each size) and still fit the packs bought.
+- [x] `w-loop-mast` names its row. The order page is generated again and nothing on it is shown as approved or as awaiting approval. `bom`, `demo` and `cad` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
