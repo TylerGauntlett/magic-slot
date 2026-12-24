@@ -227,12 +227,9 @@ def test_a_card_from_every_pocket_goes_by_way_of_scratch(columns, cut):
     the_same_request_brings_the_rest(world, deck, fell)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="finding T-0389: a job after a restart takes a card nobody asked for as one that lay on the tray before")
 def test_power_cut_between_a_double_and_its_return_leaves_no_extra_card(columns):
     """A delivery picks two cards; the service knows it (`_confirm_double`), and mains goes as it grips the second to take it back.
-    The next job counts what a job before it put on the tray as the person's own (`retrieval.begin`, `before`), so the pile ends one
-    card too many and the job says `delivered`. When lane app has mended it this test passes, which fails the run: take the mark off."""
+    The next request takes it back before it brings anything out (`retrieval._unasked`, T-0402; until then the pile ended one card too many)."""
     world = filed_world(columns, 11, P.FaultRates(), cards=as_full_as_the_mvp(150, columns))
     m = world.m
     deck, real, doubled = a_deck(world, 11), m.transfer, []
