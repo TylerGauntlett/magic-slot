@@ -1838,3 +1838,5 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1814** | Where the switch is set (T-0380) | Start of the bottom level (chapter 6, now 11), after the first bins | End of chapter 4 (now 5), with more room, but that chapter is at the 12-step limit | Move two steps |
 | **C-1815** | Where the switch is fitted (T-0380) | End of chapter 1, all five bases joined | Right after step 1.1, with the base loose in the hand | Renumber chapter 1 |
 | **C-1816** | How the setting is checked (T-0380) | Paper strips as go and no-go, no meter | A multimeter on the wires, or no check after tightening | One Check line |
+| **C-1817** | An emptied list while `build` still refuses the real machine (T-0387) | OP-10 stays not met | Trust the list alone | Remove one check of six lines |
+| **C-1818** | A rename of `MISSING_ON_A_PI` in the service (T-0387) | Turns `board` red at once | Show only as `not met` in the order point, which few read | Remove one line of the self-test |
