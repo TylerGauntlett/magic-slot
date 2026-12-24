@@ -38,3 +38,13 @@ The parts are what ADR-0016 Amendment 3 C9 asks for, so that the printed clamp h
 - The tension itself, the shim's row (T-0410), the guide (T-0409).
 
 Created by R-20261224-0747-reviewer (2026-12-24) from review of T-0391 (#503).
+
+## Amendment (R-20261224-0856-reviewer, 2026-12-24)
+
+From T-0392 (merged, #502; `lanes/cad/findings/T-0392.md`):
+
+- [ ] The head's plate and the reach's front (tip) bearing are both at b, 0.0 mm apart at the front of the travel. One of them gives way to a stated gap, and a check asks
+      for that gap (an overlap check passes at zero). A recess in the plate thins the floor under the front M3's nut: say what is left of it. `pick_head_mount` is not to be printed before this.
+- [ ] ADR-0016 C2 still says the beam is "screwed (3 × M3)": it says what this task draws.
+- The checks to keep or replace with the screws are `beam_root.flat_screw_check()` and `cad/tests/test_head_screws.py`: head under the air tube, thread in the column, tip inside it.
+- Impacts (bom) gives the beam's final screws and any countersink, because T-0410 counts the cage's screws only.

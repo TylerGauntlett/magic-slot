@@ -124,3 +124,10 @@ From T-0358 (#472; `lanes/mech/findings/T-0358.md`, "Does B-002 need to read it?
       root block has its washers (T-0365).
 - [ ] After (c), two quick readings: the coupler's length with calipers (within 0.1 mm of before), and the lift motor's shaft turned by hand with the power off (no grinding).
       Step 39 (c) loads both as a crash does.
+
+## Amendment (R-20261224-0856-reviewer, 2026-12-24)
+
+From T-0396 (merged, #506; `lanes/vision/findings/T-0396.md`):
+
+- [ ] B-001 gains a step: ten pictures through `pi_camera.Picamera2Camera` on the stand, not `rpicam-still`. It records each picture's time (against TH-R4), that red and blue are the right way
+      round, and the gain and colour temperature the camera reports. A dark or half-lit picture means `LIGHTS_S` (0.3 s) or `LENS_S` (0.5 s), both `[assumed]`, is too short.

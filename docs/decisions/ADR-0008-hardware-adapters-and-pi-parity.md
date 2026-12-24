@@ -79,12 +79,12 @@ class Identification(TypedDict):     # ICD-06 section 2, field for field
     confident: bool; confidence: float; reason: str; candidates: list[dict]; hash_distance: float; seconds: float
 
 class Vision(Protocol):
-    def identify(self) -> Identification: ...    # takes the picture itself; never raises (ICD-06: a camera
-                                                 # failure is outcome "none" with a reason)
+    def identify(self) -> Identification: ...    # takes the picture itself; a failed capture raises `recog.CaptureError`
+                                                 # and nothing else does (ICD-06 "When it fails"; corrected in review of T-0396)
 
 class Camera(Protocol):                          # the half of Vision that differs between hosts; as merged in
     def capture(self) -> "Frame": ...            # simulation/camera/camera.py (T-0042): Frame.image is H x W x 3 uint8 BGR, the
-                                                 # full sensor frame (ICD-06 §1); Frame.truth is for tests only. Real class: Picamera2Camera (lane vision; none exists yet)
+                                                 # full sensor frame (ICD-06 §1); Frame.truth is for tests only. Real class: Picamera2Camera (software/service/pi_camera.py, T-0396)
 
 class Inputs(Protocol):
     def trays_seated(self) -> bool: ...          # ICD-02: ONE line, the three tray switches in series (see §3)
@@ -196,7 +196,7 @@ checked first on the bench (B-001 for the camera; a Pi bring-up check, proposed 
 - `app` writes `software/service/hardware.py` (the ports, `build(kind)`, `OracleVision`, the twin adapters) and
   moves `pickplace.Machine` from `Machine(twin)` to `Machine(hw)`. The twin stays the default, so every existing test
   keeps working; `motion.Link` becomes the twin adapter's wrapper and `MoonrakerMotion` raises the same errors.
-- `vision` owns `Camera`, `Picamera2Camera` and the `identify` wrapper that never raises.
+- `vision` owns `Camera`, `Picamera2Camera` and the `identify` wrapper, which raises only for a failed capture (ICD-06).
 - `fw` keeps ICD-03 as the contract; the Moonraker client reads `_CC` and `toolhead` by the names in
   `machine.cfg`, so a renamed variable there is a breaking change for `app`.
 - `elec` decides whether the tray line stays one bit (the port follows it either way).

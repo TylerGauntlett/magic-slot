@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0262: a guide link that leads nowhere now fails `guide-pages` on the pull request, as does a step reference to a step that is not there, raw HTML, or a picture field naming a file that is not rendered without the marker. → see `lanes/demo/findings/T-0262.md`
 - from T-0266: the 0.15 mm feeler is on the order page's bench list only. → see `lanes/bom/findings/T-0266.md`
 - from T-0253: the assembly guide's step that sets the switch then the tab (ADR-0016 Amendment 4 D4) can name the part now: `bin_tower_stop`, two M3 × 8, loosen, lower onto the 1.0 mm feeler until the switch trips, tighten. → see `lanes/cad/findings/T-0253.md`
 - from T-0192: T-0172 can start. → see `lanes/cad/findings/T-0192.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0382: step 3.6 of the user manual can say what happens: push the emptied tray in, the machine looks for a few seconds, and the cards are known when they are fed in again; → see `lanes/app/findings/T-0382.md`
 - from T-0385: the assembly guide's chapters 1 to 20 are 2 to 21 (chapter 1 is new, 0 stays); T-0363: the user manual's line that a contact half's holding "is not drawn" is out of date (steps 1.10 to 1.12 apply); → see `lanes/docs/findings/T-0385.md`
 - from T-0391: chapter 12: 235 teeth, 470 mm; → see `lanes/mech/findings/T-0391.md`
+- from T-0392: `ASSEMBLY.md` as numbered today. → see `lanes/cad/findings/T-0392.md`

@@ -378,9 +378,8 @@ class TwinCamera(SyntheticCamera):
         return self.source(printing), {"printing": printing}
 
 
-# The real camera (Picamera2 on the Pi) is not here. A version written from memory and never run was deleted by
-# T-0157; ADR-0008 (T-0043) gives the real adapter, `Picamera2Camera`, to lane `vision`, to be written against the
-# Picamera2 manual and checked on B-001.
+# The real camera (Picamera2 on the Pi) is not here: ADR-0008's `Picamera2Camera` is software/service/pi_camera.py
+# (T-0396), and B-001 is still to check it on a real camera.
 
 
 # ---------------------------------------------------------------- a drop-in for the recognition scorers
