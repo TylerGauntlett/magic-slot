@@ -265,7 +265,7 @@ R = [
   "Adafruit 592 A to Micro-B 1 m $2.95, 'Out of stock' https://www.adafruit.com/products/592; L-com CSMUAMICB-05M 500 mm $21.63 at DigiKey (summary) https://www.digikey.com/en/products/detail/l-com/CSMUAMICB-05M/21289477"),
  ("F-006", "Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc plated, 100 pack ('often used in plastic'): screen frame to the tower, four (T-0144), board tray, the lift's stop (T-0253) and the two deck plates, six (T-0311)", 2, "8.15", "Zoro", "G714476198 (M3C08SDPHTFSZ-100)",
   "https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198", "stock not shown; 'Sold in multiples of 2 pks for $16.30'", "O-003", "yes",
-  "machine: screen frame (4), board tray (4 x M3 x 8 and the 2 drawn as M3 x 6, T-0183, T-0205), the lift's stop bin_tower_stop (2, T-0253), deck plates bin_deck_pi and bin_deck_board (6, T-0311)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
+  "machine: screen frame (4), board tray (6: the board on it 4, the tray to the floor 2, T-0183, T-0412), the lift's stop bin_tower_stop (2, T-0253), deck plates bin_deck_pi and bin_deck_board (6, T-0311)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
  # The machine's wiring (T-0204; ADR-0019 as revised by T-0194, ICD-02 section 8).
  ("S-060", "Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2 (W09: the regulator's output to the two strip clips, ADR-0019)", 3, "0.573", "Del City", "907061 (WAGO 221-413)",
   "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-3-conductor/", "'IN STOCK', '(1 MIN)' (price from a stored copy of unknown date, read 2026-12-10; stock also read through CI the same day)", "O-003", "yes",
@@ -826,7 +826,7 @@ SPARES = {
     "S-075": "a tool; none spare",
     "S-082": "a tool, sold in pairs: the second is the spare",
     "S-076": "pack of 100, 4 used",
-    "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (its two M3 x 6 take these M3 x 8, T-0205)",
+    "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412)",
 }
 
 # Lines to re-read at the order point for a reason other than age: stock, end-of-life, or a page CI cannot read.

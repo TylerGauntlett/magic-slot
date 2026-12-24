@@ -78,7 +78,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 12 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 11 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 11 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **80** | | |
+| **In all** | | **81** | | |
 
 The joint frame is two pieces, screwed together in chapter 18; chapters 19 and 20 handle it as one.
 
