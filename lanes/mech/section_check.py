@@ -3101,6 +3101,176 @@ print()
 for name, value, limit, verdict, note in rows[_rows_0374:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
+# ---- T-0391: the reach belt's tension, its clamp and the spacer under an idler (ADR-0016 Amendment 3, C9) -----------------
+# Frames as part 13. The loop's length is taken on the belt's pitch line (0.254 mm over the land between teeth), not on the
+# middle of a 1.38 mm ribbon as part 13 and beam_root.belt_length() do: that difference is half a tooth.
+_rows_0391 = len(rows)
+GT2_PLD, GT2_TOOTH = 0.254, 0.75   # mm [assumed: the GT2 profile's usual figures; no page read] pitch line over the land; tooth height
+BELT_M = 1.4 * BELT_W / 1000    # kg/m [verified: https://www.gates.com/content/dam/documents-library/operating-manuals/550c-sonic-tension-meter-manual.pdf, 2026-12-24:
+                                # 1.4 g/m per mm of width for a 2 mm GT3 belt]; that the belt bought weighs the same is [assumed]
+_mod = 18000 * 4.448            # N per inch of width, per unit of stretch, and two working limits for that inch: 2M PowerGrip GT2
+                                # [verified: https://fab.cba.mit.edu/classes/865.21/topics/mechanical_design/reference/BeltTensileProperties.pdf, 2026-12-24]
+bt_w = BELT_W / 25.4 * 0.82       # the same sheet: under 1/4 in, in proportion and 18 % less
+BELT_EA = (_mod * bt_w / 2, _mod * bt_w)     # N: that belt's figure, and half of it for a softer one [assumed]: 7.8 and 15.5 kN
+BELT_WORK_N = 111.0 * bt_w / 0.82          # 26 N working tension: the sheet scales it by width alone
+REACH_RUN = 0.49 / 0.67         # run current over rated [ICD-02, YM]
+SLACK_MAX = 0.2                 # mm [assumed limit] slack at the pulley while the motor stalls: about a quarter of a tooth's height
+SHAFT_N = ((0.0, 25.0), (5.0, 34.0), (10.0, 52.0))   # mm from the shaft's end, N: a 28 mm motor of another maker (Oriental Motor PKP22)
+                                # [verified: https://www.orientalmotor.com/products/pdfs/opmanuals/HM-7475E.pdf, 2026-12-24]; that ours takes as much is [assumed]
+BT_RANGE = (11.0, 16.0)         # N a strand, standing still [assumed design value]: what C9 asks the builder for
+BT_AIM = 12.5                   # N: the outer strand at about 110 Hz
+
+pull_n = R11_NM * REACH_RUN / (PULLEY_PITCH_R / 1000)               # 17.2: all the reach motor can pull before it slips
+r_teeth = IDL_OD / 2 + GT2_TOOTH + GT2_PLD                          # 6.004 pitch radius on an idler, teeth inward
+r_back = IDL_OD / 2 + BELT_T - GT2_TOOTH - GT2_PLD                  # 5.376 back inward
+
+
+def loop_mm(back=0.0):
+    """The loop's length on the pitch line with the beam `back` mm further back than drawn: straight runs and arcs."""
+    c = [((TIP[0], TIP[1] + back), 1, r_teeth), (C_IN, 1, r_teeth), ((mot_xc, mot_yc), 1, PULLEY_PITCH_R), (C_OUT, -1, r_back)]
+    total, head = 0.0, []
+    for i in range(4):                                              # +1: the wheel is on the right hand of the belt's way round
+        (a, sa, ra), (b_, sb, rb) = c[i], c[(i + 1) % 4]
+        dx, dy = b_[0] - a[0], b_[1] - a[1]
+        d = math.hypot(dx, dy)
+        h = math.atan2(dy, dx) + math.asin((sb * rb - sa * ra) / d)
+        head.append(h)
+        total += d * math.cos(math.atan2(dy, dx) - h)
+    for i in range(4):
+        _, s_, r_ = c[(i + 1) % 4]
+        total += r_ * ((s_ * (head[i] - head[(i + 1) % 4])) % (2 * math.pi))
+    return total
+
+
+loop0 = loop_mm()
+check("T-0391 loop on the pitch line over the middle of the ribbon (mm)", loop0 - 472.40, 0.0, loop0 - 472.40 > 0.5,
+      f"{loop0:.2f} mm, {loop0 / 2:.2f} teeth: not a whole number")
+# the tightest path and the longest: from the clamp to the pulley by the corner (short) or round the tip (long), cup at the rear
+bt_short = (C_IN[1] - (cup_y1 + 12.5)) + math.pi / 2 * r_teeth + (mot_xc - C_IN[0])
+long_share = 1 - bt_short / loop0                                      # the share of the motor's pull that the short side loses or gains
+low_n = [(pull_n * long_share * loop0 - SLACK_MAX * ea) / loop0 for ea in BELT_EA]
+check("T-0391 least tension: slack at a stall within 0.2 mm, softest belt (N a strand)", low_n[0], BT_RANGE[0], low_n[0] <= BT_RANGE[0],
+      f"the motor slips at {pull_n:.1f} N; {low_n[1]:.1f} with the stiffer belt; {pull_n * long_share:.1f} would leave no slack at all. Service needs {need_nm / (PULLEY_PITCH_R / 1000):.1f} N")
+# the most: pins in print, the motor's shaft, the beam, the mount, the belt
+PIN_IN = 7.5                    # mm a corner pin stands in its boss and block (beam_root.py CORNER_PIN_L 16, idler 8, spacer 0.5)
+_arm = (1.0 + BELT_W / 2) + IDL_WASHER                              # the belt's middle over the boss's top
+
+
+def pin_mpa(t):
+    p = math.sqrt(2) * t                                            # a quarter turn round a corner idler
+    return p / (IDL_BORE * PIN_IN) + 6 * p * (_arm + PIN_IN / 2) / (IDL_BORE * PIN_IN ** 2)
+
+
+check("T-0391 corner pins in the root block's print, at the most tension (MPa)", pin_mpa(BT_RANGE[1]), PRINT_MPA, pin_mpa(BT_RANGE[1]) <= PRINT_MPA,
+      f"a stiff pin in a bore {PIN_IN} deep, the belt {_arm} over it: the print allows {PRINT_MPA / pin_mpa(1.0):.1f} N a strand")
+from_end = R11_SHAFT + R11_FACE - (1.0 + BELT_W / 2)                # 4.0
+shaft_n = SHAFT_N[0][1] + (SHAFT_N[1][1] - SHAFT_N[0][1]) * from_end / 5.0
+check("T-0391 motor shaft: both strands' pull (N)", 2 * BT_RANGE[1], shaft_n, 2 * BT_RANGE[1] <= shaft_n,
+      f"{from_end:.0f} mm from the shaft's end, on another maker's 28 mm motor: {shaft_n / 2:.1f} N a strand. This one sets the most")
+bt_m = 2 * BT_RANGE[1] * (under_flat + FLAT_T / 2 - (1.0 + BELT_W / 2))
+belt_drop = bt_m * L_FREE ** 2 / (2 * EI_LO)
+check("T-0391 beam tip over the pocket walls, the belt's pull added (mm)", lc_tip - belt_drop, 0.5, lc_tip - belt_drop >= 0.5,
+      f"the belt pulls {under_flat + FLAT_T / 2 - (1.0 + BELT_W / 2):.1f} mm under the flat's middle and bends the tip {belt_drop:.2f} down, always the same: calibration has it")
+bt_k = BT_RANGE[1] / BELT_TENSION_N                                   # the T-0246 rows are linear in the tension, at 15 N
+check("T-0391 reach motor mount at the most tension: worst bending (MPa)", rec_mpa * bt_k, PRINT_MPA, rec_mpa * bt_k <= PRINT_MPA)
+check("T-0391 belt: the most tension against its working tension (N)", BT_RANGE[1], BELT_WORK_N, BT_RANGE[1] <= BELT_WORK_N,
+      f"at a stall the tight side sees {BT_AIM + pull_n * long_share:.0f} N for a moment; the belt breaks near 1,000")
+# tightening by whole teeth
+tooth_n = [2.0 / loop0 * ea for ea in BELT_EA]
+check("T-0391 one tooth more or less at the clamp (N a strand)", tooth_n[0], BT_RANGE[1] - BT_RANGE[0], tooth_n[0] > BT_RANGE[1] - BT_RANGE[0],
+      f"does NOT land in the range: {tooth_n[0]:.0f} to {tooth_n[1]:.0f} N a tooth. Reason the beam slides")
+as_guide = [(loop0 - 472.0) / 472.0 * ea for ea in BELT_EA]
+check("T-0391 236 teeth on the beam as drawn (N a strand)", as_guide[0], BT_RANGE[1], as_guide[0] > BT_RANGE[1],
+      f"too tight: {as_guide[0]:.0f} to {as_guide[1]:.0f} N; 237 teeth hang slack")
+# the beam slides on its three screws: 0 (as drawn) to BEAM_BACK further back
+BEAM_BACK = 1.1                 # mm [assumed design value]: the flat's three holes become slots 3.4 wide, 4.5 long
+BEAM_SLOT = (3.4, 3.4 + BEAM_BACK)
+LOOP_REST = 472.0               # mm: 236 pitches, the clamp's two ends in step with each other
+RAIL_ON_FLAT = 3.0              # mm [assumed design value] the rail's front end from the flat's (3.5 as drawn)
+bt_at = [(loop0 - LOOP_REST * (1 + t / ea)) / 2 for t in BT_RANGE for ea in BELT_EA]   # how far back the beam ends up
+check("T-0391 beam's slide: every belt lands at some whole tooth (mm)", BEAM_BACK, 1.0, BEAM_BACK >= 1.0, "a tooth is 2 mm of loop, 1 mm of beam")
+check("T-0391 beam's slide: left toward tighter with 236 teeth (mm)", min(bt_at), 0.2, min(bt_at) >= 0.2, "the belt round the tip may not stand further forward than drawn (2.12 behind the lintel)")
+check("T-0391 beam's slide: left toward looser with 236 teeth (mm)", BEAM_BACK - max(bt_at), 0.2, BEAM_BACK - max(bt_at) >= 0.2,
+      f"the beam stands {min(bt_at):.2f} to {max(bt_at):.2f} back; right back, the belt is {LOOP_REST - loop_mm(BEAM_BACK):.1f} mm loose, which lets the last bearings on")
+_rf = BEAM_TIP_Y + RAIL_ON_FLAT
+rail_over = min(car_y_front - (_rf + BEAM_BACK), _rf + RG_RAIL_L - (cup_y1 + RG_BLOCK_L / 2))
+check("T-0391 rail over the carriage's ends, beam anywhere in its slots (mm)", rail_over, 0.4, rail_over >= 0.4, "with the rail 3.0 from the flat's front end; 3.5 would leave none at the front")
+check("T-0391 beam's rear end in front of the lift plate (mm)", LIFT_PLATE_Y0 - (FLAT_Y1 + BEAM_BACK), GAP, LIFT_PLATE_Y0 - (FLAT_Y1 + BEAM_BACK) >= GAP)
+F6_IN = 5.6                     # mm F-006 in the print [derived: finding T-0375]
+F6_HOLD = math.pi * 2.75 * F6_IN * 0.5 * PRINT_MPA / 2              # N a screw goes on pulling: half the thread's cylinder in shear, at half PRINT_MPA [assumed]
+MU_CLAMP = 0.2                  # steel on PLA [assumed], as T-0357
+tip_stall = 2 * (BT_RANGE[1] + pull_n * (bt_short + cup_y1 - cup_y0) / loop0)       # the long way round tight, head in front
+bt_hold = 3 * F6_HOLD * 2 * MU_CLAMP                                   # beam on columns, heads on beam
+check("T-0391 three screws hold the beam against both strands (x)", bt_hold / (2 * BT_RANGE[1]), 2.0, bt_hold / (2 * BT_RANGE[1]) >= 2.0,
+      f"{bt_hold:.0f} N on friction, two faces; {tip_stall:.0f} N for a moment at a stall with the head in front (x{bt_hold / tip_stall:.1f})")
+# why not the motor
+check("T-0391 the motor instead, slid 0.5 mm each way: gap to the web and to the track motor (mm)", GAP - 0.5, GAP, GAP - 0.5 < GAP,
+      "does NOT keep the 2.0 mm it has on either side as the cart and lift pass. Reason the beam slides")
+# the clamp
+CL_SLOT_OLD, CL_LUG_X = 1.0, (4.6, 9.6)   # mm as drawn (cad/parts/pick_head.py CLAMP_SLOT, LUG_X)
+MU_RUBBER = 0.5                 # [assumed] neoprene on PLA
+J_ARM = 3.5                     # mm the belt's middle over the slot's floor
+_t = x_in - CL_SLOT_OLD / 2 - CL_LUG_X[0]  # 1.71 the thinner jaw
+squeeze = PRINT_MPA * 6.0 * _t ** 2 / 6 / J_ARM                     # what 6 mm of that jaw can go on pressing with
+grip = 2 * MU_RUBBER * squeeze
+check("T-0391 clamp as drawn: 6 mm of smooth slot holds (N an end)", grip, BT_RANGE[0], grip < BT_RANGE[0],
+      f"does NOT hold even the standing tension: the {_t:.2f} mm jaw gives way at {squeeze:.1f} N of squeeze. Reason for the ribs")
+bt_stall_n = BT_RANGE[1] + pull_n * long_share                         # 30 N, for a moment, on the end nearer the pulley
+CL_TEETH = 3                    # belt teeth an end lies in, ribs between them
+CL_Y = (5.5, 19.5)              # mm [assumed design value] the lug along y, head frame (was 7.0 to 19.0): 4.92 is the fitting's window, 19.5 the plate's end
+BELT_TEETH = 235                # what is cut: 470 mm; the loop is one pitch longer, across the post
+CL_FIRST = (LOOP_REST - 2 * (BELT_TEETH - 1)) / 2                   # 2.0: the first tooth's middle from the lug's middle, each way
+CL_POST = 1.6                   # mm [assumed design value] a post left solid between the ends, jaw to jaw, as high as they are
+CL_X = (6.05, 6.85, 7.6)        # mm [assumed design value] the smooth jaw's face, the ribs' tips, the grooves' floor; the lug stays x 4.6 to 9.6
+RUBBER_MPA = 3.0                # [assumed] shear a neoprene tooth takes for a moment; no page read gives a tooth's strength
+TOOTH_W = 1.3                   # mm [assumed] a GT2 tooth at its root
+FLANK = 0.47                    # [assumed] a tooth's flank pushes the jaws apart by this share of its pull (25 degrees)
+PRINT_MOMENT_MPA = 25.0         # [assumed] PLA for a moment, half its usual strength
+check("T-0391 clamp: the last tooth inside the lug (mm)", (CL_Y[1] - CL_Y[0]) / 2 - (CL_FIRST + 2 * (CL_TEETH - 1) + TOOTH_W / 2), 0.3,
+      (CL_Y[1] - CL_Y[0]) / 2 - (CL_FIRST + 2 * (CL_TEETH - 1) + TOOTH_W / 2) >= 0.3 - 1e-9)
+check("T-0391 clamp: the belt's cut end against the post (mm)", CL_FIRST - 1.0 - CL_POST / 2, 0.1, CL_FIRST - 1.0 - CL_POST / 2 >= 0.1)
+check("T-0391 clamp: ribs reach into the grooves between the teeth (mm)", CL_X[2] - CL_X[1], 0.7, CL_X[2] - CL_X[1] >= 0.7,
+      f"belt's back at x {TIP[0] - r_teeth - (r_back - IDL_OD / 2):.2f}, lands at {TIP[0] - r_teeth + GT2_PLD:.2f}, tips at {TIP[0] - r_teeth + GT2_PLD + GT2_TOOTH:.2f}")
+check("T-0391 clamp: three teeth against a stall (x)", CL_TEETH * RUBBER_MPA * TOOTH_W * BELT_W / bt_stall_n, 2.0, CL_TEETH * RUBBER_MPA * TOOTH_W * BELT_W / bt_stall_n >= 2.0,
+      f"{bt_stall_n:.0f} N for a moment, {bt_stall_n / CL_TEETH:.0f} a tooth; {BT_RANGE[1] / CL_TEETH:.1f} standing. A builder's test: 3 kg hung from each end")
+_free = (CL_Y[1] - CL_Y[0]) / 2 - CL_POST / 2
+_zz = (under_flat - 0.5 - 0.5) * (CL_X[0] - CL_LUG_X[0]) ** 2 / 6
+jaw_mpa = [FLANK * n * _free / 2 / _zz for n in (BT_RANGE[1], bt_stall_n)]
+check("T-0391 clamp: the thinner jaw held by the post alone, standing (MPa)", jaw_mpa[0], PRINT_MPA, jaw_mpa[0] <= PRINT_MPA, "the plate under it holds it too and is not counted")
+check("T-0391 clamp: the same at a stall (MPa)", jaw_mpa[1], PRINT_MOMENT_MPA, jaw_mpa[1] <= PRINT_MOMENT_MPA)
+lug_gap = cup_y0 + CL_Y[0] - (TIP[1] + BEAM_BACK + fl_r)
+check("T-0391 clamp behind the tip idler, head right in front, beam right back (mm)", lug_gap, GAP, lug_gap >= GAP)
+check("T-0391 clamp in front of the root's columns, head right at the back (mm)", ROOT_Y0 - (cup_y1 + CL_Y[1]), GAP, ROOT_Y0 - (cup_y1 + CL_Y[1]) >= GAP)
+# the spacer under an idler
+SHIM_OD, SHIM_ID, SHIM_T = 5.0, 3.0, 0.5   # mm a 3 x 5 x 0.5 stainless shim [verified: https://www.walmart.com/ip/Uxcell-M3-304-Stainless-Steel-Flat-Washers-3x5x0-5mm-Ultra-Thin-Flat-Spacers-for-Screw-Bolt-100-Pack/3011244236, 2026-12-24]
+RING_MAX = 5.1                  # mm the widest shoulder a sealed 623 may stand on, da max; its outer parts start there
+                                # [verified: SKF 623-2RS1, https://docs.rs-online.com/a656/A700000008960882.pdf, 2026-12-24]; that VXB's F623ZZ is alike is [assumed]
+check("T-0391 idler spacer: a 3 x 5 x 0.5 shim on the inner ring only (mm across)", SHIM_OD, RING_MAX, SHIM_OD <= RING_MAX, "NSK's 623ZZ sheet says 4.3, so look: it must not touch the shield")
+check("T-0391 idler spacer: an M3 washer (F-022) (mm across)", 7.0, RING_MAX, 7.0 > RING_MAX, "does NOT fit: it lies over the shield, which turns with the outer ring. A 3 x 6 shim does not either")
+check("T-0391 idler spacer: its thickness against the 0.5 mm drawn (mm)", SHIM_T, IDL_WASHER, abs(SHIM_T - IDL_WASHER) < 1e-9)
+# what the builder hears: the outer strand, from the tip idler to the outer corner, plucked sideways
+strand = C_OUT[1] - TIP[1] - sum(bt_at) / len(bt_at)
+
+
+def note_hz(t, m=BELT_M):
+    return math.sqrt(t / m) / (2 * strand / 1000)
+
+
+def note_n(f, m=BELT_M):
+    return (2 * strand / 1000 * f) ** 2 * m
+
+
+HZ_OK, HZ_AIM = (105.0, 120.0), 110.0
+check("T-0391 the note's low end, 105 Hz (N a strand)", note_n(HZ_OK[0]), BT_RANGE[0], note_n(HZ_OK[0]) >= BT_RANGE[0])
+check("T-0391 the note's high end, 120 Hz (N a strand)", note_n(HZ_OK[1]), BT_RANGE[1], note_n(HZ_OK[1]) <= BT_RANGE[1],
+      f"a belt 15 % lighter or heavier than assumed makes the range {note_n(HZ_OK[0], BELT_M * 0.85):.1f} to {note_n(HZ_OK[1], BELT_M * 1.15):.1f}")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0391:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"T-0391 the reach belt: {BT_RANGE[0]:.0f} to {BT_RANGE[1]:.0f} N a strand, aim {note_n(HZ_AIM):.1f}: {HZ_AIM:.0f} Hz on the {strand:.0f} mm outer strand ({note_hz(BT_RANGE[0]):.0f} to {note_hz(BT_RANGE[1]):.0f} Hz the limits); "
+      f"pull the beam forward with {2 * note_n(HZ_AIM):.0f} N, {2 * note_n(HZ_AIM) / 9.81:.1f} kg, and tighten its three screws")
+
 # ---- T-0358: a lift that meets a hard stop at speed, and what the motor's shaft and the coupler hold -----------------------
 # Three masses in a row, stepped through time: the turning parts (rotor, lift screw, coupler) as the mass they look like at the nut; the
 # carriage; the beam's end. Between them the lift's drive (screw, arm, shelf, motor; the coupler too when the screw is pulled up) and
