@@ -11,10 +11,10 @@ Columns: **Asked** is how often the list was asked for (again after a doubted po
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | none | one card | 3.2 | 3.2 | 3.2 | 38 s | 38 s | +0.5% | +5% | 38 s | 38 s | 0 of 10 | 10 of 10 |
 | none | 12-card list | 28.7 | 28.7 | 28.5 | 365 s | 365 s | -0.1% | +0% | 365 s | 360 s | 0 of 10 | 10 of 10 |
-| qa thresholds | one card | 3.2 | 3.2 | 3.2 | 38 s | 38 s | +1.6% | +18% | 38 s | 38 s | 0 of 10 | 10 of 10 |
-| qa thresholds | 12-card list | 29.4 | 29.1 | 29.1 | 385 s | 374 s | +3.2% | +15% | 376 s | 372 s | 0 of 10 | 10 of 10 |
-| 4 x thresholds | one card | 3.3 | 3.3 | 3.3 | 45 s | 40 s | +13.5% | +54% | 40 s | 41 s | 0 of 10 | 10 of 10 |
-| 4 x thresholds | 12-card list | 31.9 | 28.7 | 28.2 | 450 s | 367 s | +22.6% | +52% | 401 s | 360 s | 1 of 10 | 10 of 10 |
+| qa thresholds | one card | 3.5 | 3.2 | 3.2 | 43 s | 38 s | +15.5% | +79% | 41 s | 38 s | 0 of 10 | 10 of 10 |
+| qa thresholds | 12-card list | 30.2 | 28.6 | 28.4 | 393 s | 366 s | +7.5% | +22% | 380 s | 361 s | 0 of 10 | 10 of 10 |
+| 4 x thresholds | one card | 3.7 | 3.5 | 3.2 | 51 s | 40 s | +26.4% | +167% | 43 s | 39 s | 0 of 10 | 10 of 10 |
+| 4 x thresholds | 12-card list | 31.7 | 29.9 | 29.5 | 448 s | 380 s | +17.8% | +31% | 396 s | 370 s | 0 of 10 | 10 of 10 |
 
 ## Filing and faults per run
 
@@ -30,26 +30,26 @@ Columns: **Asked** is how often the list was asked for (again after a doubted po
 | none | 8 | 71.0 min | 21.3 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
 | none | 9 | 71.0 min | 21.3 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
 | none | 10 | 71.0 min | 21.3 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
-| qa thresholds | 1 | 72.0 min | 21.6 s | 6 | 1 | 17 | 0 | 0 | 0 | yes |
-| qa thresholds | 2 | 71.5 min | 21.5 s | 3 | 0 | 10 | 0 | 0 | 0 | yes |
-| qa thresholds | 3 | 71.5 min | 21.5 s | 5 | 0 | 9 | 0 | 0 | 0 | yes |
-| qa thresholds | 4 | 71.4 min | 21.4 s | 5 | 0 | 6 | 0 | 0 | 0 | yes |
-| qa thresholds | 5 | 71.6 min | 21.5 s | 4 | 0 | 10 | 1 | 1 | 0 | yes |
-| qa thresholds | 6 | 72.0 min | 21.6 s | 10 | 0 | 16 | 0 | 1 | 0 | yes |
-| qa thresholds | 7 | 71.6 min | 21.5 s | 5 | 0 | 9 | 0 | 0 | 0 | yes |
-| qa thresholds | 8 | 71.7 min | 21.5 s | 3 | 0 | 14 | 0 | 0 | 0 | yes |
-| qa thresholds | 9 | 72.3 min | 21.7 s | 4 | 0 | 20 | 0 | 0 | 0 | yes |
-| qa thresholds | 10 | 71.8 min | 21.5 s | 2 | 0 | 13 | 0 | 0 | 0 | yes |
-| 4 x thresholds | 1 | 74.6 min | 22.4 s | 10 | 0 | 57 | 0 | 0 | 1 | yes |
-| 4 x thresholds | 2 | 74.3 min | 22.3 s | 14 | 3 | 51 | 0 | 2 | 0 | yes |
-| 4 x thresholds | 3 | 72.9 min | 21.9 s | 16 | 3 | 43 | 0 | 3 | 1 | yes |
-| 4 x thresholds | 4 | 74.4 min | 22.3 s | 10 | 1 | 63 | 0 | 0 | 0 | yes |
-| 4 x thresholds | 5 | 74.7 min | 22.4 s | 12 | 4 | 64 | 2 | 5 | 1 | yes |
-| 4 x thresholds | 6 | 74.0 min | 22.2 s | 16 | 3 | 52 | 0 | 1 | 0 | yes |
-| 4 x thresholds | 7 | 74.1 min | 22.2 s | 8 | 3 | 58 | 0 | 4 | 0 | yes |
-| 4 x thresholds | 8 | 74.2 min | 22.2 s | 14 | 2 | 66 | 3 | 7 | 1 | yes |
-| 4 x thresholds | 9 | 75.2 min | 22.6 s | 20 | 3 | 66 | 0 | 1 | 0 | yes |
-| 4 x thresholds | 10 | 75.5 min | 22.7 s | 21 | 2 | 61 | 0 | 0 | 2 | yes |
+| qa thresholds | 1 | 72.0 min | 21.6 s | 2 | 1 | 16 | 0 | 0 | 0 | yes |
+| qa thresholds | 2 | 72.3 min | 21.7 s | 5 | 1 | 12 | 0 | 0 | 0 | yes |
+| qa thresholds | 3 | 72.3 min | 21.7 s | 5 | 1 | 16 | 0 | 1 | 0 | yes |
+| qa thresholds | 4 | 72.0 min | 21.6 s | 4 | 1 | 8 | 0 | 0 | 0 | yes |
+| qa thresholds | 5 | 71.7 min | 21.5 s | 3 | 0 | 12 | 0 | 0 | 0 | yes |
+| qa thresholds | 6 | 72.7 min | 21.8 s | 7 | 2 | 13 | 0 | 0 | 0 | yes |
+| qa thresholds | 7 | 72.2 min | 21.7 s | 4 | 2 | 17 | 0 | 0 | 0 | yes |
+| qa thresholds | 8 | 71.8 min | 21.6 s | 5 | 0 | 8 | 0 | 0 | 0 | yes |
+| qa thresholds | 9 | 72.3 min | 21.7 s | 4 | 1 | 14 | 0 | 0 | 0 | yes |
+| qa thresholds | 10 | 71.9 min | 21.6 s | 2 | 1 | 12 | 0 | 0 | 0 | yes |
+| 4 x thresholds | 1 | 76.6 min | 23.0 s | 18 | 4 | 68 | 0 | 1 | 0 | yes |
+| 4 x thresholds | 2 | 75.1 min | 22.5 s | 10 | 1 | 57 | 0 | 1 | 0 | yes |
+| 4 x thresholds | 3 | 75.3 min | 22.6 s | 17 | 1 | 59 | 0 | 3 | 0 | yes |
+| 4 x thresholds | 4 | 75.6 min | 22.7 s | 10 | 7 | 71 | 1 | 3 | 0 | yes |
+| 4 x thresholds | 5 | 74.3 min | 22.3 s | 9 | 0 | 52 | 2 | 3 | 1 | yes |
+| 4 x thresholds | 6 | 76.8 min | 23.1 s | 15 | 1 | 63 | 0 | 4 | 0 | yes |
+| 4 x thresholds | 7 | 74.6 min | 22.4 s | 14 | 5 | 55 | 0 | 3 | 1 | yes |
+| 4 x thresholds | 8 | 75.4 min | 22.6 s | 15 | 1 | 61 | 0 | 3 | 0 | yes |
+| 4 x thresholds | 9 | 76.2 min | 22.9 s | 15 | 3 | 75 | 2 | 4 | 0 | yes |
+| 4 x thresholds | 10 | 75.2 min | 22.6 s | 19 | 1 | 63 | 1 | 5 | 4 | yes |
 
 ## Every retrieval
 
@@ -75,43 +75,43 @@ Columns: **Asked** is how often the list was asked for (again after a doubted po
 | 12-card list | none | 9 | 12 | 1 | 24 | 24 | 24 | 336 s | 336 s | -0% | 336 s | 334 s | yes |
 | one card | none | 10 | 1 | 1 | 1 | 1 | 1 | 14 s | 15 s | -5% | 14 s | 14 s | yes |
 | 12-card list | none | 10 | 12 | 1 | 23 | 23 | 23 | 294 s | 295 s | -0% | 294 s | 294 s | yes |
-| one card | qa thresholds | 1 | 1 | 1 | 6 | 6 | 6 | 69 s | 68 s | +1% | 69 s | 69 s | yes |
-| 12-card list | qa thresholds | 1 | 12 | 1 | 34 | 31 | 31 | 460 s | 400 s | +15% | 432 s | 401 s | yes |
+| one card | qa thresholds | 1 | 1 | 1 | 6 | 6 | 6 | 77 s | 68 s | +13% | 69 s | 69 s | yes |
+| 12-card list | qa thresholds | 1 | 12 | 1 | 33 | 32 | 32 | 403 s | 383 s | +5% | 393 s | 384 s | yes |
 | one card | qa thresholds | 2 | 1 | 1 | 1 | 1 | 1 | 17 s | 16 s | +5% | 17 s | 19 s | yes |
-| 12-card list | qa thresholds | 2 | 12 | 1 | 23 | 23 | 23 | 324 s | 313 s | +4% | 312 s | 312 s | yes |
+| 12-card list | qa thresholds | 2 | 12 | 1 | 24 | 22 | 20 | 324 s | 291 s | +12% | 306 s | 248 s | yes |
 | one card | qa thresholds | 3 | 1 | 1 | 4 | 4 | 4 | 42 s | 43 s | -1% | 42 s | 42 s | yes |
-| 12-card list | qa thresholds | 3 | 12 | 1 | 32 | 32 | 32 | 408 s | 400 s | +2% | 399 s | 402 s | yes |
-| one card | qa thresholds | 4 | 1 | 1 | 5 | 5 | 5 | 49 s | 50 s | -1% | 49 s | 51 s | yes |
-| 12-card list | qa thresholds | 4 | 12 | 1 | 32 | 32 | 32 | 400 s | 396 s | +1% | 395 s | 395 s | yes |
-| one card | qa thresholds | 5 | 1 | 1 | 3 | 3 | 3 | 31 s | 31 s | -1% | 31 s | 31 s | yes |
+| 12-card list | qa thresholds | 3 | 12 | 1 | 32 | 31 | 31 | 412 s | 387 s | +6% | 396 s | 381 s | yes |
+| one card | qa thresholds | 4 | 1 | 1 | 8 | 5 | 5 | 88 s | 49 s | +79% | 77 s | 51 s | yes |
+| 12-card list | qa thresholds | 4 | 12 | 1 | 30 | 30 | 30 | 388 s | 389 s | -0% | 388 s | 388 s | yes |
+| one card | qa thresholds | 5 | 1 | 1 | 3 | 3 | 3 | 39 s | 31 s | +26% | 31 s | 31 s | yes |
 | 12-card list | qa thresholds | 5 | 12 | 1 | 29 | 29 | 29 | 358 s | 350 s | +2% | 349 s | 349 s | yes |
-| one card | qa thresholds | 6 | 1 | 1 | 2 | 2 | 2 | 34 s | 29 s | +18% | 30 s | 30 s | yes |
-| 12-card list | qa thresholds | 6 | 12 | 1 | 33 | 33 | 33 | 425 s | 422 s | +1% | 421 s | 407 s | yes |
+| one card | qa thresholds | 6 | 1 | 1 | 2 | 2 | 2 | 30 s | 29 s | +4% | 30 s | 30 s | yes |
+| 12-card list | qa thresholds | 6 | 12 | 1 | 37 | 31 | 31 | 478 s | 400 s | +20% | 455 s | 404 s | yes |
 | one card | qa thresholds | 7 | 1 | 1 | 6 | 6 | 6 | 66 s | 66 s | +0% | 66 s | 66 s | yes |
-| 12-card list | qa thresholds | 7 | 12 | 1 | 30 | 30 | 30 | 395 s | 395 s | -0% | 395 s | 395 s | yes |
+| 12-card list | qa thresholds | 7 | 12 | 1 | 36 | 30 | 30 | 478 s | 393 s | +22% | 447 s | 392 s | yes |
 | one card | qa thresholds | 8 | 1 | 1 | 1 | 1 | 1 | 20 s | 20 s | +2% | 20 s | 20 s | yes |
-| 12-card list | qa thresholds | 8 | 12 | 1 | 34 | 34 | 34 | 449 s | 432 s | +4% | 433 s | 433 s | yes |
+| 12-card list | qa thresholds | 8 | 12 | 1 | 34 | 34 | 34 | 441 s | 432 s | +2% | 433 s | 433 s | yes |
 | one card | qa thresholds | 9 | 1 | 1 | 3 | 3 | 3 | 39 s | 38 s | +3% | 39 s | 39 s | yes |
-| 12-card list | qa thresholds | 9 | 12 | 1 | 24 | 24 | 24 | 337 s | 334 s | +1% | 333 s | 333 s | yes |
+| 12-card list | qa thresholds | 9 | 12 | 1 | 23 | 24 | 24 | 336 s | 337 s | -0% | 324 s | 334 s | yes |
 | one card | qa thresholds | 10 | 1 | 1 | 1 | 1 | 1 | 14 s | 15 s | -5% | 14 s | 14 s | yes |
-| 12-card list | qa thresholds | 10 | 12 | 1 | 23 | 23 | 23 | 299 s | 295 s | +1% | 294 s | 294 s | yes |
-| one card | 4 x thresholds | 1 | 1 | 1 | 6 | 6 | 6 | 69 s | 68 s | +1% | 69 s | 69 s | yes |
-| 12-card list | 4 x thresholds | 1 | 12 | 2 | 39 | 31 | 31 | 581 s | 381 s | +52% | 493 s | 382 s | yes |
-| one card | 4 x thresholds | 2 | 1 | 1 | 1 | 1 | 1 | 17 s | 16 s | +5% | 17 s | 20 s | yes |
-| 12-card list | 4 x thresholds | 2 | 12 | 1 | 25 | 24 | 23 | 346 s | 311 s | +11% | 318 s | 282 s | yes |
-| one card | 4 x thresholds | 3 | 1 | 1 | 5 | 5 | 5 | 61 s | 53 s | +15% | 57 s | 57 s | yes |
-| 12-card list | 4 x thresholds | 3 | 12 | 1 | 36 | 29 | 29 | 468 s | 346 s | +35% | 409 s | 345 s | yes |
-| one card | 4 x thresholds | 4 | 1 | 1 | 5 | 5 | 5 | 58 s | 50 s | +16% | 49 s | 51 s | yes |
-| 12-card list | 4 x thresholds | 4 | 12 | 1 | 30 | 27 | 27 | 410 s | 340 s | +21% | 369 s | 339 s | yes |
-| one card | 4 x thresholds | 5 | 1 | 1 | 3 | 3 | 3 | 39 s | 38 s | +4% | 39 s | 39 s | yes |
-| 12-card list | 4 x thresholds | 5 | 12 | 1 | 33 | 28 | 26 | 416 s | 341 s | +22% | 377 s | 320 s | yes |
-| one card | 4 x thresholds | 6 | 1 | 1 | 3 | 2 | 2 | 45 s | 29 s | +54% | 39 s | 30 s | yes |
-| 12-card list | 4 x thresholds | 6 | 12 | 1 | 35 | 33 | 32 | 490 s | 429 s | +14% | 448 s | 410 s | yes |
-| one card | 4 x thresholds | 7 | 1 | 1 | 5 | 6 | 6 | 77 s | 66 s | +17% | 56 s | 66 s | yes |
-| 12-card list | 4 x thresholds | 7 | 12 | 1 | 28 | 30 | 30 | 405 s | 392 s | +3% | 371 s | 392 s | yes |
-| one card | 4 x thresholds | 8 | 1 | 1 | 1 | 1 | 1 | 15 s | 19 s | -22% | 15 s | 15 s | yes |
-| 12-card list | 4 x thresholds | 8 | 12 | 1 | 36 | 36 | 35 | 499 s | 453 s | +10% | 454 s | 445 s | yes |
-| one card | 4 x thresholds | 9 | 1 | 1 | 3 | 3 | 3 | 47 s | 38 s | +24% | 39 s | 39 s | yes |
-| 12-card list | 4 x thresholds | 9 | 12 | 1 | 27 | 24 | 24 | 437 s | 339 s | +29% | 382 s | 337 s | yes |
-| one card | 4 x thresholds | 10 | 1 | 1 | 1 | 1 | 1 | 21 s | 18 s | +17% | 21 s | 21 s | yes |
-| 12-card list | 4 x thresholds | 10 | 12 | 1 | 30 | 25 | 25 | 453 s | 341 s | +33% | 390 s | 345 s | yes |
+| 12-card list | qa thresholds | 10 | 12 | 1 | 24 | 23 | 23 | 313 s | 295 s | +6% | 307 s | 294 s | yes |
+| one card | 4 x thresholds | 1 | 1 | 1 | 5 | 6 | 6 | 63 s | 68 s | -8% | 58 s | 69 s | yes |
+| 12-card list | 4 x thresholds | 1 | 12 | 1 | 32 | 31 | 31 | 481 s | 396 s | +21% | 407 s | 397 s | yes |
+| one card | 4 x thresholds | 2 | 1 | 1 | 1 | 1 | 1 | 17 s | 16 s | +5% | 17 s | 19 s | yes |
+| 12-card list | 4 x thresholds | 2 | 12 | 1 | 25 | 22 | 22 | 331 s | 280 s | +18% | 305 s | 261 s | yes |
+| one card | 4 x thresholds | 3 | 1 | 1 | 4 | 4 | 4 | 56 s | 44 s | +26% | 43 s | 43 s | yes |
+| 12-card list | 4 x thresholds | 3 | 12 | 1 | 36 | 35 | 34 | 490 s | 427 s | +15% | 435 s | 396 s | yes |
+| one card | 4 x thresholds | 4 | 1 | 1 | 6 | 5 | 5 | 75 s | 49 s | +53% | 57 s | 51 s | yes |
+| 12-card list | 4 x thresholds | 4 | 12 | 1 | 34 | 30 | 30 | 510 s | 388 s | +31% | 421 s | 388 s | yes |
+| one card | 4 x thresholds | 5 | 1 | 1 | 3 | 3 | 3 | 39 s | 30 s | +31% | 35 s | 35 s | yes |
+| 12-card list | 4 x thresholds | 5 | 12 | 1 | 31 | 31 | 30 | 397 s | 379 s | +5% | 380 s | 369 s | yes |
+| one card | 4 x thresholds | 6 | 1 | 1 | 2 | 2 | 2 | 29 s | 29 s | +1% | 29 s | 29 s | yes |
+| 12-card list | 4 x thresholds | 6 | 12 | 1 | 34 | 35 | 34 | 473 s | 447 s | +6% | 436 s | 420 s | yes |
+| one card | 4 x thresholds | 7 | 1 | 1 | 5 | 6 | 6 | 63 s | 66 s | -5% | 58 s | 69 s | yes |
+| 12-card list | 4 x thresholds | 7 | 12 | 1 | 33 | 32 | 31 | 497 s | 419 s | +19% | 419 s | 400 s | yes |
+| one card | 4 x thresholds | 8 | 1 | 1 | 1 | 1 | 1 | 20 s | 20 s | +2% | 20 s | 20 s | yes |
+| 12-card list | 4 x thresholds | 8 | 12 | 1 | 34 | 33 | 33 | 474 s | 411 s | +15% | 423 s | 412 s | yes |
+| one card | 4 x thresholds | 9 | 1 | 1 | 6 | 3 | 3 | 102 s | 38 s | +167% | 70 s | 39 s | yes |
+| 12-card list | 4 x thresholds | 9 | 12 | 1 | 31 | 26 | 26 | 451 s | 356 s | +27% | 399 s | 356 s | yes |
+| one card | 4 x thresholds | 10 | 1 | 1 | 4 | 4 | 1 | 47 s | 44 s | +8% | 43 s | 12 s | yes |
+| 12-card list | 4 x thresholds | 10 | 12 | 1 | 27 | 24 | 24 | 376 s | 301 s | +25% | 334 s | 300 s | yes |
