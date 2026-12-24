@@ -36,3 +36,10 @@ ICD-03 section 6 (b) no longer says the calibration job runs with the pockets em
 - The service's calibration job; any new command, error name or limit.
 
 Created by R-20261224-0734-synthesizer (2026-12-24) from the review note of T-0370 (#484): the line stood in fw's inbox with no task, and ICD-03 is on G2's freeze list.
+
+## Amendment (R-20261224-1811-reviewer, 2026-12-24)
+
+From T-0395 (merged, #529; `lanes/app/findings/T-0395.md`, Impacts: fw):
+
+- [ ] ICD-03 section 2 has a row for `gcode_macro _CC` variable `grip`: 0 from the end of `RELEASE` to `GRIP`, 1 between. The service reads it to know that the pump is off before it measures the air
+      (`software/service/moonraker.py`, `_zero`). The row says what it reads after a firmware restart, and names the test that goes red on a rename. It must be in before the document is frozen.

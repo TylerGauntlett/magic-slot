@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0192: `bin_base` and `bin_base_board` did not change: prints made for B-006 stay current. → see `lanes/cad/findings/T-0192.md`
-- from T-0254: B-002's hinge question (`SW_HINGE_IN`, `SW_HINGE_UP`) now has a drawn value to confirm: 1.25 over the case's lever face, 1.16 in from its hinge end. → see `lanes/cad/findings/T-0254.md`
 - from T-0270: B-006 is not touched (no change to `bin_base` or `bin_base_board`); → see `lanes/cad/findings/T-0270.md`
 - from T-0171: B-006 could try the joint in this order, including the frame's snap coming off and going back on → see `lanes/demo/findings/T-0171.md`
 - from T-0274: B-001 has no row for this cable. → see `lanes/cad/findings/T-0274.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0408: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`): print both from one build after this merge. → see `lanes/cad/findings/T-0408.md`
 - from T-0412: B-006: `bin_base_board` changed (two floor holes moved, nothing Part A measures); → see `lanes/cad/findings/T-0412.md`
 - from T-0416: B-002's parts row names the `USB_PWR` jumper; → see `lanes/docs/findings/T-0416.md`
+- from T-0395: `MISSING_ON_A_PI` is empty, so OP-10 now rests on the three install workflows. → see `lanes/app/findings/T-0395.md`
+- from T-0409: T-0411's pull test can use step 12.3's way of hanging the weight (an eye folded in the belt, held by a small clamp); → see `lanes/docs/findings/T-0409.md`

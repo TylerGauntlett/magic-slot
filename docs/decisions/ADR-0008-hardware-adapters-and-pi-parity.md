@@ -142,6 +142,10 @@ and real recognition so the composed path is exercised too.
   switch per tray, each on its own input, GPIO 17, 27 and 22 for trays 10, 11 and 12, low = seated. So the port is
   `tray_seated(pocket_id)`, as the twin and the service have it, and not section 2's `trays_seated()`; a tray that opens
   loses its own stack height only.]*
+  *[2026-12-24, T-0395: written, `software/service/pi_inputs.py`. Three differences from the two items above. The bus is read through
+  `/dev/i2c-1` with no library, so `smbus2` is not needed. The switches are looked at 100 times a second instead of waited on for edges, and
+  `tray_pulls(pocket)` counts how often a tray came out, so a tray pulled and put back is not missed. "Held" is a pressure under the air's,
+  which is measured with the pump off before every `GRIP`, because the sensor is an absolute one. `InputError` is `InputFailed`.]*
 - **`Clock`.** `time.monotonic`, `time.sleep`, `datetime.now(timezone.utc)`.
 
 ### 4. Pi parity check in CI

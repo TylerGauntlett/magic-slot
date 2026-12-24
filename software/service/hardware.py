@@ -3,11 +3,10 @@
 `build(kind, folder)` returns the `Hardware` that `serve.py` gives the machine:
 
 - **`twin`**: the machine twin and the simulated station camera, for a laptop, CI and an agent session. No hardware.
-- **`pi`**: the real machine. **Refused today**, naming what is missing (`MISSING_ON_A_PI`). The motion client is written
-  and tried on the real Moonraker and Klipper (`moonraker.py`, T-0353): `MoonrakerMotion(inputs=…)`, whose wall is as wide as the
-  machine last counted (T-0407). The camera is written and tried on a stand-in for its
-  library (`pi_camera.py`, T-0396): `cam = pi_camera.Picamera2Camera()`, then `Hardware(camera=cam, camera_settings=cam.settings)`.
-  Nothing reads the Pi's inputs yet. The rest of the service is the same code on both.
+- **`pi`**: the real machine: the motion client, tried on the real Moonraker and Klipper (`moonraker.py`, T-0353), whose wall is as wide
+  as the machine last counted (T-0407); the Pi's own inputs (`pi_inputs.py`, T-0395) and the camera (`pi_camera.py`, T-0396), each tried
+  on stand-ins only. Building it touches nothing that moves and never fails for a part that is not there: the service starts, and the first
+  read of that part says what is wrong. The rest of the service is the same code on both.
 
 Everything a request thread may read here while a card moves is a *read*: `homed`, `state`, `cover_open`, `wall_columns`,
 `tray_seated`, `vacuum_ok` (a fault's `card_held`, `attention.py`) and `camera_settings()` (`api.py`). They are answered from any
@@ -27,9 +26,9 @@ from typing import Callable
 ROOT = Path(__file__).resolve().parents[2]
 WALL_FILE = ROOT / "docs" / "interfaces" / "ICD-01-wall.json"      # ICD-01 sections 2 and 3; the twin reads it too (T-0386)
 KINDS = ("twin", "pi")
-MISSING_ON_A_PI = (
-    "the Pi's own inputs (ADR-0008 `PiInputs`): the tray switches and the vacuum sensor",
-)
+# What the program still lacks to run a real machine, one plain text each. While it names anything, `release/software/install.sh` leaves the
+# service switched off and OP-10 is not met (`lanes/qa/release_checks.py` reads it from this source; T-0387).
+MISSING_ON_A_PI = ()
 SCALE = 0.3                                      # of the sensor's 4608 x 2592 px: 9.5 px/mm, as `test_pickplace.py` reads with
 STAND_INS = 8                                    # five calibrate the camera, three are left to file
 # The stand-in index's `bulk_file`: a date no release of the real index can have, so `version.index` cannot be mistaken for one.
@@ -37,7 +36,7 @@ STAND_IN_BULK = "stand-in-cards-20000101000000.json"
 
 
 class NotBuilt(RuntimeError):
-    """This hardware cannot be driven yet; the text says what is missing."""
+    """The service cannot run here as asked; the text says why."""
 
 
 @dataclass
@@ -49,6 +48,7 @@ class Hardware:
     # What the machine does between two reads of a firmware that is starting (`pickplace.Machine(pause=)`). The twin's restart charges
     # its own time, so it waits for nothing; a real one needs real seconds, or start-up would give up at once (T-0349).
     pause: Callable[[float], None] = time.sleep
+    close: Callable[[], None] = lambda: None     # lets go of all of it; called once nothing drives the machine any more
 
 
 @dataclass(frozen=True)
@@ -137,10 +137,23 @@ def build(kind: str, folder: Path, stand_in_cards: bool = False) -> Hardware:
     """`folder` is the service's data folder. `stand_in_cards` (twin only) puts `STAND_INS` drawn cards on the feed tray
     and, if the folder has no index, the index that reads them."""
     if kind == "pi":
-        raise NotBuilt("The service cannot run a real machine yet. Missing:\n- " + "\n- ".join(MISSING_ON_A_PI))
+        return _pi(Path(folder))
     if kind != "twin":
         raise ValueError(f"no hardware {kind!r}: one of {', '.join(KINDS)}")
     return _twin(Path(folder), stand_in_cards)
+
+
+def _pi(folder: Path) -> Hardware:
+    import moonraker  # noqa: PLC0415  it imports this module
+    import pi_camera  # noqa: PLC0415
+    import pi_inputs  # noqa: PLC0415
+    camera = pi_camera.Picamera2Camera()
+
+    def close() -> None:
+        link.close()                                             # and the pins and the bus
+        camera.close()
+    link = moonraker.MoonrakerMotion(inputs=pi_inputs.PiInputs(folder / "air.json"))
+    return Hardware(link, camera, camera.settings, close=close)
 
 
 def _twin(folder: Path, stand_in_cards: bool) -> Hardware:
