@@ -3,13 +3,13 @@ id: T-0392
 title: Give the pick head's third screw a length that reaches its nut, and the beam's three screws a head that clears the air tube
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0375]
 needs: none
 outputs: [cad/parts/pick_head.py, cad/parts/beam_root.py, lanes/cad/findings/T-0392.md]
-claimed_by:
+claimed_by: R-20261224-0638-worker-T-0392
 ---
 
 ## Goal

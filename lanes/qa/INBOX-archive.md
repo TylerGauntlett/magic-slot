@@ -154,3 +154,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0236: S-081 (grey filament) is one more row with a substitute; 'Not priced yet' stays at 3 → see `lanes/bom/findings/T-0236.md`
 - from T-0237: B-001 Part B (B5, TH-R4) should time `identify(..., station=)` with a calibration taken on the bench and record the calibration's place error (**T-0239**, amended); the CI figure, 0.41 s a card, is the runner's → see `lanes/vision/findings/T-0237.md`
 - from T-0275: the lift the cover loop sees is restated as 14 mm; TH-V2 (a) and (b), B-002 step 43 and its Record row follow (**T-0277**, amended) → see `lanes/elec/findings/T-0275.md`
+- from T-0276 (review): B-006 line 115's tag can be `[verified]`, the page does not say how to reach the deck's underside to paint it, and one line of finding T-0273 reads wrongly (**T-0278**, amended) → see `sync/runs/R-20261213-0755-synth.md`

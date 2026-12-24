@@ -35,3 +35,11 @@ A builder can put the reach belt on, tighten it and know that it is right. This 
 - Changing a part, a figure of C9 or the register.
 
 Created by R-20261224-0747-reviewer (2026-12-24) from review of T-0391 (#503).
+
+## Amendment (R-20261224-0856-reviewer, 2026-12-24)
+
+From T-0392 (merged, #502; `lanes/cad/findings/T-0392.md`):
+
+- [ ] The cage's screws are as drawn: 2 × M3 × 10 (F-003) and 1 × M2 × 10 (F-008), from below into the sunk holes; the M2 nut (F-009) goes in the small pocket at the left with the two
+      M3 nuts. The `OPEN` about the third screw goes, and the chapters' parts and tool lists follow (steps 12.1 and 12.9 when T-0392 was written).
+- The beam's holes and screws (steps 10.6 and 12.5) are as T-0408 leaves them, not as T-0392's finding lists them.
