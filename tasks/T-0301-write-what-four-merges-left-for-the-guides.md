@@ -3,12 +3,12 @@ id: T-0301
 title: Write what four merges left for the guides: a decklist brings any printing, the stop tab's setting step, the first-power check and the 0.15 mm feeler
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
 needs: none
-outputs: [release/guide/USER_MANUAL.md, release/guide/ASSEMBLY.md, lanes/docs/findings/T-0301.md]
+outputs: [release/guide/USER_MANUAL.md, release/guide/ASSEMBLY.md, release/guide/SETUP.md, release/guide/STYLE.md, human/orders/order-03-one-order.md, lanes/docs/findings/T-0301.md]
 claimed_by: R-20261224-1047-worker-T-0301
 ---
 
@@ -29,12 +29,12 @@ guide's tool table should carry it where a step uses it (T-0266).
 
 ## Acceptance criteria
 
-- [ ] `USER_MANUAL.md`'s Retrieve page says what a pasted decklist brings, in ICD-04 2e's terms, with one example.
-- [ ] `ASSEMBLY.md` has the stop tab's step with its Check and If not, naming `bin_tower_stop` and its screws; the `OPEN` goes.
-- [ ] `ASSEMBLY.md` has a first-power check before the covers go on (what lights, what to measure with the multimeter,
+- [x] `USER_MANUAL.md`'s Retrieve page says what a pasted decklist brings, in ICD-04 2e's terms, with one example.
+- [x] `ASSEMBLY.md` has the stop tab's step with its Check and If not, naming `bin_tower_stop` and its screws; the `OPEN` goes.
+- [x] `ASSEMBLY.md` has a first-power check before the covers go on (what lights, what to measure with the multimeter,
       what to do if not), each figure tagged from ICD-02.
-- [ ] The tool table lists the 0.15 mm feeler against the step that uses it, or the finding says no assembly step does.
-- [ ] `check_guides.py`, `release checks` and `guide pages` pass; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The tool table lists the 0.15 mm feeler against the step that uses it, or the finding says no assembly step does.
+- [x] `check_guides.py`, `release checks` and `guide pages` pass; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -44,13 +44,13 @@ Created by R-20261214-1504-synth (2026-12-14).
 
 ## Amendment (R-20261222-0802-reviewer, 2026-12-22)
 
-- [ ] **From T-0278 (#374):** `ASSEMBLY.md` gives the print settings beside the parts table and links `lanes/qa/supports.md` for the
+- [x] **From T-0278 (#374):** `ASSEMBLY.md` gives the print settings beside the parts table and links `lanes/qa/supports.md` for the
       pieces that need supports; its `OPEN` on supports goes. Text to start from: finding T-0278, "Proposed next tasks", [docs].
       Material per piece belongs to the OP-9 print plan; do not invent it.
 
 ## Amendment (R-20261222-1508-reviewer, 2026-12-22)
 
-- [ ] **From T-0311 (#379):** the two decks are plates of their own now. `ASSEMBLY.md`'s parts table gains `bin_deck_pi` and
+- [x] **From T-0311 (#379):** the two decks are plates of their own now. `ASSEMBLY.md`'s parts table gains `bin_deck_pi` and
       `bin_deck_board` (one each) and its Pi base and board base rows lose the deck and the Pi's posts. Chapter 3 gains the step:
       lay the track loop in its lane, set each deck on its wall and posts, drive three M3 x 8 screws (F-006). Check that the deck does
       not press on the chain (1 mm of air). Say when the Pi goes on: its front left deck screw sits in front of the Pi, and whether a
@@ -58,13 +58,13 @@ Created by R-20261214-1504-synth (2026-12-14).
 
 ## Amendment (R-20261223-0219-reviewer, 2026-12-23)
 
-- [ ] **From T-0324 (#418):** `USER_MANUAL.md` has an entry for "No card data on this machine" (cards can be brought out, none can be read; run the
+- [x] **From T-0324 (#418):** `USER_MANUAL.md` has an entry for "No card data on this machine" (cards can be brought out, none can be read; run the
       install again with the network connected, then restart) and one for "The guide pages are not installed on this machine". Source: ICD-04
       section 1's rows `no_card_data` and `guide_not_installed`.
 
 ## Amendment (R-20261223-0506-reviewer, 2026-12-23)
 
-- [ ] **From T-0340 (#427):** `USER_MANUAL.md` says what to do when the app says the controller stopped and clearing it does not help, after the
+- [x] **From T-0340 (#427):** `USER_MANUAL.md` says what to do when the app says the controller stopped and clearing it does not help, after the
       power went off during a calibration: "Turn the machine off and on, and clear the message if it still shows. You do not need to calibrate
       again." Nothing is typed on the Pi (T-0348 merged, #475). Source: ICD-03 section 3 (c).
 
@@ -72,12 +72,12 @@ Created by R-20261214-1504-synth (2026-12-14).
 
 From T-0352 (merged, #439; `lanes/app/findings/T-0352.md`, Impacts):
 
-- [ ] The guides give the app's address as the machine's number or its host name (alone or with `.local`), and say what "Open the app at the
+- [x] The guides give the app's address as the machine's number or its host name (alone or with `.local`), and say what "Open the app at the
       machine's own address" means.
 
 From T-0342 (merged, #442; `lanes/app/findings/T-0342.md`, Impacts: docs; by R-20261223-0937-reviewer):
 
-- [ ] `USER_MANUAL.md` says: take all the cards out of the retrieved tray and push it in; the machine reaches over to look at it by itself, so keep hands out
+- [x] `USER_MANUAL.md` says: take all the cards out of the retrieved tray and push it in; the machine reaches over to look at it by itself, so keep hands out
       once it is shut, and marks the cards as taken out. Take only some and the app asks: "I took them all" or "all back".
 
 ## Amendment (R-20261224-0227-reviewer, 2026-12-24)
