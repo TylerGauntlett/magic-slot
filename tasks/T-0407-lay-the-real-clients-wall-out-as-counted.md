@@ -3,7 +3,7 @@ id: T-0407
 title: Lay the real client's wall out again when the machine counts a width that is not three columns
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0386]
@@ -27,12 +27,12 @@ so it is always three columns wide. The 2 x 2 starter is the smallest machine a 
 
 ## Acceptance criteria
 
-- [ ] After the machine has counted its columns, the real client's `pockets`, `wall` and `layout` are those of `drawn_wall(columns)`, and nothing that read them earlier keeps the old ones.
-- [ ] A new catalog on a machine of two, three or four columns is made with the columns counted, and the first start reports no missing column.
-- [ ] A column added to an existing machine ends `ready` after its calibration, with an offset sent for each of its pockets, as on the twin itself.
-- [ ] Tests in CI show the three points above through `MoonrakerMotion`, not only through the twin, and fail on `main` as it was before this task.
-- [ ] A count outside two to four columns, or none yet, is an error that is told and never a wall of three assumed.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] After the machine has counted its columns, the real client's `pockets`, `wall` and `layout` are those of `drawn_wall(columns)`, and nothing that read them earlier keeps the old ones.
+- [x] A new catalog on a machine of two, three or four columns is made with the columns counted, and the first start reports no missing column.
+- [x] A column added to an existing machine ends `ready` after its calibration, with an offset sent for each of its pockets, as on the twin itself.
+- [x] Tests in CI show the three points above through `MoonrakerMotion`, not only through the twin, and fail on `main` as it was before this task.
+- [x] A count outside two to four columns, or none yet, is an error that is told and never a wall of three assumed.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

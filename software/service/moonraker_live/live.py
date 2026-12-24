@@ -161,15 +161,15 @@ def test_the_saved_calibration_reads_back_as_sent_and_after_a_restart(rig, link)
 
 def test_the_wall_is_counted_and_a_wall_with_no_striker_is_refused(rig, link):
     assert timed("MEASURE_WALL, three columns", link.measure_wall) == pytest.approx(654.0, abs=0.5)
-    assert link.wall_columns == 3
+    assert link.wall_columns == 3 == link.wall.columns and link.pockets == WALL.pockets
     striker, rig.board.striker = rig.board.striker, 10 ** 8
     try:
         t0 = time.monotonic()
         with pytest.raises(MotionError) as e:
             link.measure_wall()
         note(f"MEASURE_WALL, no striker at all: refused after {time.monotonic() - t0:.2f} s")
-        assert motion.classify(e.value) == "refused:E_WALL_COUNT"
-        assert link.wall_columns == 0
+        assert motion.classify(e.value) == "refused:E_WALL_COUNT" and e.value.code == "E_WALL_COUNT"
+        assert link.wall_columns == 0 and link.wall.columns == 2
     finally:
         rig.board.striker = striker
 
@@ -213,6 +213,7 @@ def test_the_firmware_s_errors_arrive_as_the_service_reads_them(rig, link, what,
     err = motion.HomeFailed(e.value) if what == "home switch dead" else e.value
     note(what, "->", motion.text(e.value).splitlines()[0])
     assert not isinstance(e.value, motion.LinkError) and motion.classify(err) == kind
+    assert e.value.code == (kind.split(":")[1] if ":" in kind else None), "a macro's name, and only that, is a code (T-0407)"
     assert link.state == motion.READY
     if what == "home switch dead":
         assert not link.homed

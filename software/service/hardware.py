@@ -4,7 +4,8 @@
 
 - **`twin`**: the machine twin and the simulated station camera, for a laptop, CI and an agent session. No hardware.
 - **`pi`**: the real machine. **Refused today**, naming what is missing (`MISSING_ON_A_PI`). The motion client is written
-  and tried on the real Moonraker and Klipper (`moonraker.py`, T-0353). The camera is written and tried on a stand-in for its
+  and tried on the real Moonraker and Klipper (`moonraker.py`, T-0353): `MoonrakerMotion(inputs=…)`, whose wall is as wide as the
+  machine last counted (T-0407). The camera is written and tried on a stand-in for its
   library (`pi_camera.py`, T-0396): `cam = pi_camera.Picamera2Camera()`, then `Hardware(camera=cam, camera_settings=cam.settings)`.
   Nothing reads the Pi's inputs yet. The rest of the service is the same code on both.
 

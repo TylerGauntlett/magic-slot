@@ -13,7 +13,8 @@ that waits on it, and the next request opens a new one.
 
 | What came back | Raised |
 | --- | --- |
-| Klipper's own error (HTTP code 400) | `KlipperError`, a `MotionError`, `.message` Klipper's text unchanged, for `motion.classify` |
+| An error with one of the macros' `E_` names in it (HTTP code 400; ICD-03 section 3 a) | `NamedRefusal`, a `MotionError`: `.code` the name, nothing moved |
+| Any other of Klipper's (400; section 3 b) | `KlipperError`, a `MotionError` with no `.code`: the head has moved. In both `.message` is Klipper's text unchanged, for `motion.classify` |
 | Moonraker has no Klipper (503; -32601 before its first): one of them is restarting | a status read answers what is true of a firmware that is not there (below); a command raises `KlipperGone`, a `MotionError`: Klipper is not running it, or not any more |
 | Nothing within `motion.timeout_s`, a closed or missing socket, a reply that is no reply, any other error of Moonraker's | `LinkError` |
 
@@ -46,6 +47,15 @@ STOP_RETRY_S = 0.1               # between two tries at an emergency stop that r
 # `printer.` method until it has first reached a Klipper since Moonraker itself started.
 NO_KLIPPER = (503, -32601)
 KLIPPER_SAID = 400               # Moonraker's code for an error Klipper answered with
+
+
+class NamedRefusal(MotionError):
+    """A command one of our macros refused by name. Klipper wraps it as it wraps its own errors, but it must not be taken for one:
+    the calibration skips a point that is out of reach (`E_BAD_PARAMETER`) and homes after a probe error (T-0407)."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(code, message)
+        self.message = message
 
 
 class KlipperGone(KlipperError):
@@ -218,7 +228,8 @@ class MoonrakerMotion:
             if err.code in NO_KLIPPER:
                 raise KlipperGone(err.message) from err
             if err.code == KLIPPER_SAID:
-                raise KlipperError(err.message) from err
+                name_ = motion.error_name(err.message)
+                raise (NamedRefusal(name_, err.message) if name_ else KlipperError(err.message)) from err
             raise motion.LinkError(name, err) from err
         except (OSError, ValueError) as err:                     # TimeoutError and ConnectionError are OSErrors
             raise motion.LinkError(name, err) from err
