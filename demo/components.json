@@ -2173,7 +2173,7 @@
    "category": "motion",
    "kind": "belt",
    "diameter_mm": 6,
-   "size_tag": "[assumed] GT2 6 mm; loop 472 mm on its centre line [derived: cad/parts/beam_root.py belt_length()]",
+   "size_tag": "[assumed] GT2 6 mm; loop 473 mm on its pitch line [derived: cad/parts/beam_root.py belt_length()]",
    "points_mm": [
     [
      -30.19,
