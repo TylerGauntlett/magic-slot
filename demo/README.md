@@ -4,6 +4,11 @@
 `cad/` built, and writes a single self-contained page, `demo/dist/index.html` (open it in a browser; it loads
 three.js from a CDN and nothing else: the meshes are inside the file, 0.47 MB in all).
 
+**The playground (ADR-0030).** `build.py` also writes `demo/dist/play/`: the same picture driven live by the service
+on the twin, running in the visitor's browser, with the app in a phone beside it and you as the person at the machine.
+[`play/README.md`](play/README.md) says what runs there and what is not real. A switch at the top right of each page
+leads to the other.
+
 **The picture is the design (T-0080, ADR-0017 decision 2.1).** Nothing about a part's shape, size or place is typed
 into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.json`) and meshes:
 

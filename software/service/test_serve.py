@@ -327,7 +327,8 @@ def test_the_guide_is_served_and_nothing_outside_it(running, tmp_path):
 
 def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     r = running()
-    served = {(m, route.path.removeprefix(api.BASE).replace(":path}", "}")) for route in r.service.app.routes for m in route.methods if m != "HEAD"}
+    served = {(m, route.path.removeprefix(api.BASE).replace(":path}", "}")) for route in r.service.app.routes for m in route.methods
+              if m != "HEAD" and route.path.startswith(api.BASE)}       # beside them, the app's own files (the next test)
     listed = {(m.upper(), path) for path, item in SPEC["paths"].items() for m in item if m in ("get", "post", "put", "delete", "patch")}
     assert served == {("GET", "/status"), ("GET", "/events"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("POST", "/jobs/estimate"), ("GET", "/jobs/{job_id}"),
                       ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop"), ("GET", "/attention"), ("POST", "/attention/{id}"),
@@ -339,6 +340,18 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
         assert codes & {"200", "201", "202"} and ("404" in codes or "{" not in path)
     code, _, body = r.get("/api/v1/nothing")
     assert code == 404 and json.loads(body)["error"] == "not_found"
+
+
+def test_the_app_is_served_at_the_machines_address(running):
+    """`software/app/web`: the page at `/`, its script and its stylesheet, and nothing else of that folder or any other."""
+    r = running()
+    code, headers, body = r.get("/")
+    assert code == 200 and b"<title>Card Catalog</title>" in body and b'src="app.js"' in body
+    assert r.get("/app.js")[0] == 200 and r.get("/app.css")[0] == 200
+    for path in ("/index.html", "/serve.py", "/..%2f..%2fservice%2fapi.py", "/app.js.map"):
+        code, _, body = r.get(path)
+        assert code == 404 and json.loads(body)["error"] == "not_found", path
+    assert json.loads(r.get("/api/v1/status")[2])["version"]["app"] == api.APP_VERSION != ""
 
 
 # ---- the catalog and the program ---------------------------------------------------------------------------------------

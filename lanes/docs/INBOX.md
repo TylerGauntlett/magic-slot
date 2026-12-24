@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0295: the setup step above; → see `lanes/app/findings/T-0295.md`
-- from T-0298: the manual's cover page can say what happens: the machine stops, keeps its card, asks "nothing moved" or "I touched cards", then checks every pocket that holds cards before it goes on. → see `lanes/app/findings/T-0298.md`
 - from T-0299: a guide edit reaches the Pi only through a new release and a new pin. → see `lanes/fw/findings/T-0299.md`
 - from T-0305: the assembly guide sets the switch before the cart goes into the bases, two M2 × 10 from behind, nuts in the web's grooves before the motor goes on; → see `lanes/cad/findings/T-0305.md`
 - from T-0308: T-0327 can be written. → see `lanes/cad/findings/T-0308.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0416: T-0414, T-0419, T-0424, T-0363: chapter 15's top segments are steps 15.9 and 15.10; → see `lanes/docs/findings/T-0416.md`
 - from T-0395: the install starts the service and may ask for one restart of the Pi (I2C). → see `lanes/app/findings/T-0395.md`
 - from T-0411: once B-002 step 47 is read, the guide's belt step takes the heard note, with 0.95 to 1.09 times it as the range; → see `lanes/qa/findings/T-0411.md`
+- from T-0415: chapter 15's `OPEN` before step 15.2 and chapter 17's can become steps: "How to thread it" above. → see `lanes/cad/findings/T-0415.md`
+- from T-0418: T-0419 has its steps above; → see `lanes/cad/findings/T-0418.md`
