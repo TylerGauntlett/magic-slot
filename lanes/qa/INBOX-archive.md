@@ -163,3 +163,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0248 and T-0257: B-002 should read the cart plate's thickness before drilling (**T-0288**, amended); `pytest lanes/docs` runs in no CI job (T-0292 says whether it should); B-001 part B loads the index from ICD-06 section 5's path → see `lanes/cad/findings/T-0248.md`
 - from T-0252: B-006 measures the step at a top-rail seam (≤ 0.2 mm [assumed]) as for the track rail. → see `lanes/cad/findings/T-0252.md`
 - from T-0266: T-0277 lists the same rows from the bench page's side. → see `lanes/bom/findings/T-0266.md`
+- from T-0253: B-005's two shelf coupons gain a 4.7 mm lead-in (35 mm³) under the floor's left edge at y 178 to 182; → see `lanes/cad/findings/T-0253.md`
