@@ -62,3 +62,52 @@ def test_the_z_home_cradle_is_on_the_root_block():
     lo, hi = out["z_home_slots_z_above_b_mm"]
     assert hi - lo == pytest.approx(2 * BR.HS_SLOT + BR.HS_SLOT_W)
     assert out["z_home_heads_to_flat_and_tube_mm"][1] >= BR.S.GAP - 1e-9
+
+
+# --- the tray switches' wires out of the input/output bin (T-0415) ---------------------------------------------------
+@pytest.fixture(scope="module")
+def io():
+    return B.build_shell(io=True)
+
+
+def test_the_tray_wires_have_a_way_out_of_the_bin(io):
+    """The left end and both webs are open in one line, and a filament with a pair taped to it goes from every window out."""
+    assert B.tray_wire_faults(io) == []
+    assert B.TW_END_Y[1] - B.TW_END_Y[0] >= 8.0 and B.TW_Z >= 6.0
+    assert B.TW_END_Y[1] < B.BEAM_TIP_Y                                              # nothing that moves comes further forward
+    assert min(B.fish_path(cx, B.FISH_D)[1] for cx in B.POCKET_X) >= 50.0            # the filament's bend: under 2 % strain
+
+
+@pytest.mark.parametrize("x0, x1, said", [(0.0, B.SIDE_T, "the left end is closed"), (71.0, 73.0, "the web at x 72 is closed"),
+                                         (143.0, 145.0, "the web at x 144 is closed"), (40.0, 55.15, "the filament from window A meets plastic")])
+def test_a_hole_that_closes_again_is_found(io, x0, x1, said):
+    shut = io + B.box(x0, x1, 0.0, 14.4, 58.0, 96.0)
+    assert any(f.startswith(said) for f in B.tray_wire_faults(shut)), said
+
+
+def test_no_tray_wire_can_reach_the_levers_room(io, S):
+    """The ramp opens the pocket's side only behind the lever: in front of it the wall is whole, and below it stops the case."""
+    d2f = B._d2f()
+    x = B.POCKET_X[0] + B._switch_room()[0][0]
+    front = B.box(x - 3.0, x, 0.0, B.TW_RAMP_Y0, *S.win)
+    below = B.box(x - 3.0, x, B.TW_RAMP_Y0, S.pocket_y1, S.win[0], B.TW_RAMP_Z)
+    for wall in (front, below):
+        assert B._common(wall, io) == pytest.approx(B._vol(wall), rel=1e-6)
+    case, _ = B.seated_switch(B.POCKET_X[0])
+    assert B._common(case, io) < 1e-6 and B._common(B.Pos(0, 0, 0.3) * case, io) > 2.0         # the ceiling left still holds it down
+    assert B.TW_RAMP_Y0 > S.case_y0 and B.TW_RAMP_Z - S.sw_z0 >= 2.0 and d2f.LENGTH == S.SW[0]
+
+
+def test_the_blueprint_draws_the_three_pairs_on_that_way(io):
+    paths = {e["id"]: e for e in json.loads((ROOT / "demo" / "components.json").read_text())["paths"]}
+    assert "w-trays" not in paths
+    from build123d import Align, Cylinder, Plane, Vector
+    for pocket, cx in zip(B.P.TRAY_POCKETS, B.POCKET_X):
+        e = paths[f"w-tray-{pocket}"]
+        assert set(e["connects_to"]) == {"pi", f"tray-switch-{pocket}"}
+        pts = [Vector(*p) - Vector(0, 0, B.H) for p in e["points_mm"] if p[2] > B.H + 1]     # the io bin stands on level 1
+        assert pts[0].X < 0 < pts[-1].X - cx and len(pts) >= 5
+        for p, q in zip(pts, pts[1:]):
+            rod = Plane(origin=p, z_dir=q - p) * Cylinder(e["diameter_mm"] / 2, (q - p).length, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            assert B._common(rod, io) < 1e-3, f"{e['id']} meets plastic between {p} and {q}"
+        assert all(p[1] + e["diameter_mm"] / 2 < B.BEAM_TIP_Y for p in e["points_mm"] if p[2] > 0)    # up the tower, clear of the lift
