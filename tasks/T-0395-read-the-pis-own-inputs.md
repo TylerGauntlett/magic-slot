@@ -3,13 +3,13 @@ id: T-0395
 title: Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0353, T-0387, T-0407]
 needs: none
 outputs: [software/service/hardware.py, software/service/pi_inputs.py, lanes/app/findings/T-0395.md]
-claimed_by:
+claimed_by: R-20261224-1615-worker-T-0395
 ---
 
 ## Goal
