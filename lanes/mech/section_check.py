@@ -3487,6 +3487,93 @@ if __name__ == "__main__":
     for name, value, limit, verdict, note in rows[_rows_0358:]:
         print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
+# ---- T-0417: the reach's home switch: where it stands, what presses it, what stops a head that runs on ----------------
+# On the root block, never on the beam: the beam slides under its screws when the belt is tightened (C9 item 2), the block does not, so the
+# zero stays where it was set. The D2F stands on edge beside the flat on the tower side, in front of the lift's home switch: hinge up, lever
+# toward the head. A low striker on the head's plate runs under the case and pushes the lever's tip SIDEWAYS up a 45 degree ramp onto a flat:
+# however far the head runs on, the lever goes no further than the flat. Frame: x from the mast, y in the bin frame, z from b; the
+# striker (YH_ST_*) in the head's own frame, from the cup.
+_rows_0417 = len(rows)
+YH_CUP = P.REAR_ROW_Y_BIN_MM + P.REACH_HOME_TO_REAR_ROW_MM            # 155.5: the cup at the reach's zero
+YH_LUG_Y = YH_CUP + CL_Y[1]                                          # 175.0: the belt clamp's rear face there, level with the plate's rear edge
+YH_GAUGE = 1.5                  # mm the switch's own 1.5 mm hex key, held between that face and the nose while the switch is set; so also the room past the trip
+YH_NOSE_Y = YH_LUG_Y + YH_GAUGE                                      # 176.5: the hard stop, a nose on the root's left column
+YH_NOSE_X = (2.2, 5.6)          # mm [assumed design value] beside the front nut's slot (to x 1.8), 0.5 short of the belt's back
+YH_NOSE_Z = (0.5, 8.3)          # mm [assumed design value] over the plate, under the flat
+YH_TRIP_X = -18.85              # mm [assumed design value] the lever's tip A at the trip
+YH_OVER = 0.28                  # mm [assumed design value] the striker's flat past the trip: about half of OT min
+YH_TOP_Z = 14.8                 # mm [assumed design value] the case's upper (hinge) end, inside the 15 mm band
+YH_CASE_Y = (168.7, 168.7 + SW[2])                                   # 168.7 to 174.5: in front of the web
+YH_WEB_Y = (YH_CASE_Y[1], YH_CASE_Y[1] + WEB_T)                      # to 177.5
+YH_SLOT = 1.8                   # mm the two holes are slotted this far either way along x, as the X home switch's
+YH_NUT_DEEP = 1.0               # mm the nuts sink into the web's back, so M2 x 10 reaches through them
+YH_ST_Z = (0.0, 1.6)            # mm [assumed design value] the striker on the head's plate
+YH_ST_BACK = 19.35              # mm the ramp's low end behind the cup; the plate ends at 19.5
+YH_ST_FRONT = 12.4              # mm [assumed design value] the flat's front end
+YH_ST_INNER = -15.0             # mm [assumed design value] the striker's inner side: the cup switch's wire hole starts at -14.3
+YH_PLAY_Z = 0.2                 # mm [assumed] M2 in 2.4 mm slots: the switch up or down
+YH_LOCAL = 0.05                 # mm [assumed] ramp against flat, two faces 1 mm apart in one print
+YH_YAW = 0.10                   # mm [assumed] the head to a side of where it was when the switch was set: carriage play, the beam squared again after tightening (C9)
+YH_PRINT = 0.2                  # mm [assumed] the nose, and the clamp's rear face, each
+
+YH_DATUM_X = YH_TRIP_X - SW_OP                                       # -25.65: the holes' line for a switch at the nominal OP
+YH_A_Z = YH_TOP_Z - SW_A                                             # 0.85: the lever's tip A
+YH_CASE_Z = (YH_TOP_Z - SW[0], YH_TOP_Z)                             # 2.0 to 14.8
+YH_HOLES_Z = (YH_TOP_Z - (SW[0] + 6.5) / 2, YH_TOP_Z - (SW[0] - 6.5) / 2)   # 5.15 and 11.65
+YH_LEVER_Y = (sum(YH_CASE_Y) / 2 - SW_LEVER_W / 2, sum(YH_CASE_Y) / 2 + SW_LEVER_W / 2)    # 170.1 to 173.1
+YH_ST_TRIP = YH_LEVER_Y[0] - YH_CUP                                  # 14.6: the ramp's point that is under the lever's front edge at the trip
+YH_ST_FLAT_X = YH_TRIP_X - YH_OVER                                   # -19.13
+YH_ST_FLAT_Y = YH_ST_TRIP - YH_OVER                                  # 14.32: where the ramp meets the flat, 45 degrees
+YH_ST_LOW_X = YH_TRIP_X + YH_ST_BACK - YH_ST_TRIP                    # -14.1: the ramp's low end
+
+yh_sec = re.search(r"^\[stepper_y\]\n(.*?)(?=^\[)", _ht.MACHINE_CFG.read_text(), re.M | re.S).group(1)
+yh_speed, yh_turn = (float(re.search(rf"^{key}:\s*([\d.]+)", yh_sec, re.M).group(1)) for key in ("homing_speed", "rotation_distance"))   # 40 mm/s, 32 mm [read from machine.cfg]
+yh_run = (yh_speed * (1 / (3200 / yh_turn * yh_speed) + (_ht.SAMPLES - 1) * _ht.SAMPLE_S + _ht.BOUNCE_S) + _ht.RANGES["rotor_steps"][1] * yh_turn / 200
+          + yh_speed / (2 * math.pi * _ht.RANGES["mode_hz"][0]))
+check("T-0417 reach home: the head's run past the trip on a lever pressed straight on, at the homing speed (mm)", yh_run, SW_OT, yh_run > SW_OT,
+      f"does NOT hold: {yh_speed:g} mm/s from machine.cfg, counted as for the X home. Reason the lever is pushed sideways, by a ramp that ends")
+yh_err = XH_SET_TOL + YH_LOCAL + YH_YAW
+check("T-0417 reach home: the lever pushed past its trip, at most, however far the head runs (mm)", YH_OVER + yh_err, SW_OT, YH_OVER + yh_err <= SW_OT,
+      f"{YH_OVER} and the setting {XH_SET_TOL}, the print {YH_LOCAL}, the head to a side {YH_YAW}")
+check("T-0417 reach home: the same at least: the switch trips on the ramp, before the flat (mm)", YH_OVER - yh_err, 0.0, YH_OVER - yh_err >= 0.02)
+check("T-0417 reach home: trip to the hard stop, against the head's run (mm)", YH_GAUGE, yh_run, YH_GAUGE >= yh_run + 0.2, "so homing never ends on the stop while the switch works")
+check("T-0417 reach home: at the hard stop the flat is still in front of the lever's front edge (mm)", YH_LEVER_Y[0] - (YH_CUP + YH_GAUGE + YH_ST_FRONT), 0.3,
+      YH_LEVER_Y[0] - (YH_CUP + YH_GAUGE + YH_ST_FRONT) >= 0.3)
+yh_rest = YH_DATUM_X + SW_OP_TOL + SW_FP                              # -14.15: A at rest, the switch with the least OP set in place, at the sheet's FP max.
+check("T-0417 reach home: the ramp's low end is past the lever's tip at rest, the worst switch the sheet allows (mm)", YH_ST_LOW_X - yh_rest, 0.0, YH_ST_LOW_X - yh_rest >= 0.0,
+      "or the striker would meet the lever's edge instead of its face")
+check("T-0417 reach home: slots take the operating point's spread (mm either way)", SW_OP_TOL + XH_SET_TOL + YH_PRINT, YH_SLOT, SW_OP_TOL + XH_SET_TOL + YH_PRINT <= YH_SLOT + 1e-9)
+check("T-0417 reach home: the striker passes under the case, the switch at its lowest (mm)", YH_CASE_Z[0] - YH_PLAY_Z - YH_ST_Z[1], 0.1, YH_CASE_Z[0] - YH_PLAY_Z - YH_ST_Z[1] >= 0.1)
+check("T-0417 reach home: the lever's tip over the head's plate, the switch at its lowest (mm)", YH_A_Z - YH_PLAY_Z, 0.5, YH_A_Z - YH_PLAY_Z >= 0.5)
+check("T-0417 reach home: and under the striker's top, the switch at its highest (mm)", YH_ST_Z[1] - (YH_A_Z + YH_PLAY_Z), 0.3, YH_ST_Z[1] - (YH_A_Z + YH_PLAY_Z) >= 0.3)
+yh_hinge_z = YH_TOP_Z - SW_HINGE_IN
+yh_at = lambda z: (YH_DATUM_X + SW_OP_TOL + SW_TOP + SW_HINGE_UP) + (SW_FP - SW_TOP - SW_HINGE_UP) * (yh_hinge_z - z) / SW_LEVER_L + SW_LEVER_T   # noqa: E731  the lever's face at z, at rest, worst switch
+check("T-0417 reach home: the lever at rest clear of the beam's edge, the worst switch (mm)", -FLAT_HALF - yh_at(under_flat), 0.15, -FLAT_HALF - yh_at(under_flat) >= 0.15, "the beam moves only along itself")
+yh_front = RAIL_X - RG_BLOCK_W / 2
+check("T-0417 reach home: the lever at rest beside the carriage (mm)", yh_front - yh_rest - SW_LEVER_T, 0.5, yh_front - yh_rest - SW_LEVER_T >= 0.5)
+check("T-0417 reach home: the web's nuts in front of the Z home lever's tip (mm)", ZH_A_Y - (YH_WEB_Y[1] - YH_NUT_DEEP + 1.6), 1.0, ZH_A_Y - (YH_WEB_Y[1] - YH_NUT_DEEP + 1.6) >= 1.0)
+yh_grip = SW[2] + WEB_T - YH_NUT_DEEP + 1.6
+check("T-0417 reach home: M2 x 10 past its nut (mm)", 10.0 - yh_grip, 0.3, 10.0 - yh_grip >= 0.3, "F-008 and F-009, as the other D2Fs")
+yh_side = SW_OF_MAX * math.tan(math.radians(45) + math.atan(0.3))
+yh_mpa = 6 * yh_side * SW_LEVER_L / (SW_LEVER_T * SW_LEVER_W ** 2)
+check("T-0417 reach home: the ramp's push across the lever: bending on edge at its hinge (MPa)", yh_mpa, 200.0, yh_mpa <= 200.0, f"{yh_side:.2f} N, friction 0.3 [assumed]; annealed stainless yields over 200 [assumed]")
+yh_stall = R11_NM / (PULLEY_PITCH_R / 1000.0)
+yh_nose_mm2 = (min(YH_NOSE_X[1], CL_LUG_X[1]) - max(YH_NOSE_X[0], CL_LUG_X[0])) * (YH_NOSE_Z[1] - YH_NOSE_Z[0])
+check("T-0417 hard stop: the reach motor's stall on the clamp's end (MPa)", yh_stall / yh_nose_mm2, PRINT_MPA, yh_stall / yh_nose_mm2 <= PRINT_MPA, f"{yh_stall:.0f} N at the full holding torque on {yh_nose_mm2:.1f} mm2")
+check("T-0417 hard stop: the nose beside the belt (mm)", x_in - BELT_T / 2 - YH_NOSE_X[1], 0.4, x_in - BELT_T / 2 - YH_NOSE_X[1] >= 0.4)
+yh_off_rail = (YH_CUP + YH_GAUGE + 2 * YH_PRINT + RG_BLOCK_L / 2) - (rail_y0 + 150.0)
+check("T-0417 hard stop: the carriage's rear end past the rail's, head on the stop, beam as drawn (mm)", yh_off_rail, 4.0, yh_off_rail <= 4.0,
+      "4: its plastic end cap; its balls stay on the rail [assumed: the steel body is about 9 shorter than the carriage]. Without the nose the clamp ran 5 mm on")
+yh_zero = XH_SET_TOL + 2 * YH_PRINT
+check("T-0417 reach home: the zero off its drawn place, as built (mm)", yh_zero, 1.0, yh_zero <= 1.0,
+      "a fixed offset, which calibration takes up [assumed limit]; tightening the belt adds nothing but the head's shift to a side")
+print()
+for name, value, limit, verdict, note in rows[_rows_0417:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"reach home switch: D2F on edge, hinge up, lever toward the head, its holes' line x {YH_DATUM_X:.2f} +-{YH_SLOT}, z b + {YH_HOLES_Z[0]:.2f} and {YH_HOLES_Z[1]:.2f}; case y {YH_CASE_Y[0]:.1f} to {YH_CASE_Y[1]:.1f}, "
+      f"z b + {YH_CASE_Z[0]:.1f} to {YH_CASE_Z[1]:.1f}; tip A b + {YH_A_Z:.2f}, trips at x {YH_TRIP_X}. Striker on the plate: flat x {YH_ST_FLAT_X:.2f}, ramp y cup + {YH_ST_FLAT_Y:.2f} to {YH_ST_BACK}, low end x {YH_ST_LOW_X:.2f}. "
+      f"Runs on {yh_run:.2f} at {yh_speed:g} mm/s; hard stop y {YH_NOSE_Y} against the clamp, {YH_GAUGE} past the trip")
+
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
 print("section check passed")

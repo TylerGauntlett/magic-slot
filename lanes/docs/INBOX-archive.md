@@ -123,3 +123,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0294: ICD-06 names you as a consumer; → see `lanes/vision/findings/T-0294.md`
 - from T-0295: the setup step above; → see `lanes/app/findings/T-0295.md`
 - from T-0298: the manual's cover page can say what happens: the machine stops, keeps its card, asks "nothing moved" or "I touched cards", then checks every pocket that holds cards before it goes on. → see `lanes/app/findings/T-0298.md`
+- from T-0299: a guide edit reaches the Pi only through a new release and a new pin. → see `lanes/fw/findings/T-0299.md`

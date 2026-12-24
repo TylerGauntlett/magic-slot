@@ -305,7 +305,10 @@ DRIVE = (5.0, 56.0, D + GAP, 217.0, 0.0, BAND)  # the drive at band height: belt
 ZH_EAR, ZH_CLR = 2.5, 0.1                                            # mm ear, clearances [assumed design values]
 ZH_HEAD = 2.0                                                        # mm M2 socket head, height [verified: https://accu-components.com/us/metric-cap-head-screws/3794-SSCF-M2-10-A2, 2026-12-24]
 ZHOME = (round(S.HS_X[0] - ZH_CLR - ZH_EAR - ZH_HEAD - ZH_CLR, 2), S.ROOT_COL_L[0], S.ROOT_Y0, D, 0.0, BAND)   # x -28.4 to -15.9
-BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE, "z home switch": ZHOME}
+# The reach's home switch on the root block, in front of that cradle (T-0417): its screws' heads in front, the web's nuts and screw ends behind;
+# on the tower side as far as the lugs of a switch at the end of its slots, with 1.7 mm for the two wires
+YHOME = (round(S.YH_DATUM_X - S.YH_SLOT - 1.5 - S.SW_LUG_L - 1.7, 2), -HEAD_HALF, S.YH_CASE_Y[0] - 2.1, S.ROOT_Y0, 0.0, BAND)   # x -31.55 to -20, y 166.6 to 180
+BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE, "z home switch": ZHOME, "y home switch": YHOME}
 HEAD_Y = (ROW_FRONT - OVER, ROW_REAR + OVER)                         # 38.5 to 155.5: where the cup centre can be
 CARD_Y = (ROW_FRONT - PLACE_ERR, ROW_REAR + OVER)                    # with a card held: not in front of the front row (see what-if 4)
 CARD_Y_ALONG = (ROW_REAR - PLACE_ERR, ROW_REAR + OVER)               # travel rule (ADR-0016 Amendment 1): with a card held, the
@@ -477,6 +480,7 @@ FLOORS = {            # the least clearance each envelope may have to anything p
     "beam root clamp": 1.0,   # the same, over the back edge of the pocket block
     "reach drive": 1.0,       # a band part: under the lid by the band's 1.9 less what the lid's bosses take (T-0168)
     "z home switch": 1.0,     # a band part: over the rear row's walls as the beam is (T-0182)
+    "y home switch": 1.0,     # the same, in front of it (T-0417)
     "loop arm, sole": 1.0,    # its ties past the track rail's saddles (T-0406)
 }
 FLOORS["track pinion"] = 0.25 * S.MODULE   # its tips over the rack's roots: the standard tip clearance (T-0190; 0.87 drawn)

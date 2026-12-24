@@ -1185,3 +1185,25 @@ steel flat with the tube loop on it, so the switch stands **beside** the flat:
 - `bom`: S-041 covers 38 magnets; S-016 stays at 2; S-015 stays at 10; **three M2 × 8 cup-point grub screws** (T-0228; T-0165 had M2 × 6), register row F-010.
 - `demo`: draw the lip, drop the six tray springs, and draw the three tray switches hidden in the lintel behind the lip
   (T-0165) *[2026-12-06, T-0094: was "move the three tray switches above the openings"]*.
+
+### D6. The reach's home switch, what presses it and the hard stop (2026-12-24, T-0417)
+
+Run: R-20261224-1906-worker-T-0417. Tier: incremental. Rows in `section_check.py` block "T-0417", drawn by `cad/parts/beam_root.py` `y_home_seat()` and `pick_head.py` `striker()`, checked on
+the solids by `y_home_check()`. ICD-02 had the switch "on the beam root clamp"; nothing drew it and nothing on the head reached it. Frame: x from the mast, y in the bin frame, z from b; nothing is measured.
+
+| Item | Decision | Tag |
+| --- | --- | --- |
+| Where it is fixed | On the **root block (P-028)**, not on the beam. The beam slides up to 1.1 mm when the belt is tightened (C9 item 2); the block, the switch and the stop do not, so the zero stays where it was set | [derived] |
+| Switch | S-015's D2F, on edge beside the flat on the tower side, in front of the lift's home switch: hinge up, lever toward the head, case **y 168.7 to 174.5, z b + 2.0 to b + 14.8**, its holes' line at **x −25.65, slots ±1.8 along x** (operating point ±1.5, setting 0.1, print 0.2). Two M2 × 10 (F-008) from the front into nuts (F-009) in grooves behind a 3 mm web | [assumed design value]; the switch [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-10] |
+| What presses it | A **striker on the pick head's plate** (P-003), 1.6 mm high on its rear corner, which passes under the case. Its 45° ramp pushes the lever's tip A (b + 0.85) toward the tower; the switch trips with the tip at x −18.85, the cup at **y 155.5**; **0.28 mm later the ramp ends in a flat** | [assumed design value] |
+| Overtravel | The lever goes **0.03 to 0.53 mm** past its trip, **however far the head runs on**, against 0.55 allowed. Pressed straight on it would not hold: at 40 mm/s the head runs 0.80 mm past the trip | [derived from assumed: setting 0.10, print 0.05, the head 0.10 to a side; run-on as for the X home, T-0373] |
+| Hard stop | The belt clamp's rear face (y 175.0 at zero) meets a **nose on the root's left column, y 176.5: 1.5 mm past the trip**, beside the belt, 7.5 mm² and 3 MPa at the reach motor's stall. Before it, a dead switch let the clamp run 5 mm on, the carriage 4.4 mm past its rail's end; now 1.3 mm at most | [derived from assumed] |
+| How it is set | On the bench, with block, beam, rail and head together; the belt need not be on. The beam's edge is first set level with the column (C9). Hold **the switch's own 1.5 mm hex key** upright between the clamp and the nose and push the head back onto it. Slide the switch toward the head **until it first clicks**, tighten both screws, take the key out. Push the head onto the stop: it stays pressed. Pull it 5 mm forward: it lets go. If the switch went too far, slide it well back and come again | [assumed], not tried |
+| Zero as built | Within 0.5 mm of the drawn place, a fixed offset which calibration takes up. Setting the beam square again after re-tightening may move the head 0.1 mm to a side, and the zero by as much, because the ramp is at 45° | [derived from assumed] |
+| Wires | `W11` leaves the lugs on the side away from the head (x −29.9 at the farthest) and goes back along the root block's tower side. **The cup switch's two wires go over the striker's front end and round the beam's edge 9.4 to 13.0 mm behind the cup's middle**; further back they would come under this lever at home | [assumed design value] |
+| Envelope | The band's box on that side grows to **x −31.6 over y 166.6 to 180** | `cad/parts/retriever_envelope.py` `YHOME` |
+
+*Not taken:* a lever pressed straight along the reach, in front of the left column. It needs 11 mm of depth where there are 5, takes the front screw's nut out of the column, and needs a seat that bends, as the X
+home's does. *Nor* a switch on the beam: each tightening of the belt would move the zero by up to 1.1 mm.
+
+*What would break it:* a D2F whose lever at rest stands higher than the sheet's 10 mm, or a head that shifts more than 0.12 mm to a side after the switch was set. Then set it again.
