@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0203: four M2.5 × 6 countersunk screws, two M3 countersunk screws and two M3 nuts for the reach motor mount, and one small bottle of bearing-mount retaining compound; the mount is one more printed piece (about 2 cm³, PETG) (T-0205 amended) → see `lanes/mech/findings/T-0203.md`
 - from T-0199: the `bom` workflow's reads were audited; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0228: the three tray-lip grub screws are M2 × 8, not M2 × 6 (T-0205, amended) → see `lanes/mech/findings/T-0228.md`
 - from T-0206: the guide's tools table gained a multimeter and feeler gauges; S-023's "cut by hand" contradicts the guide (T-0205, amended) → see `lanes/docs/findings/T-0206.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0301: `human/orders/order-03-one-order.md` was regenerated because it copies the guide's tool table. → see `lanes/docs/findings/T-0301.md`
 - from T-0406: S-039's chain is closed and dear; → see `lanes/cad/findings/T-0406.md`
 - from T-0408: beam: F-003 gains 2, F-005 gains 2, F-022 gains 2; → see `lanes/cad/findings/T-0408.md`
+- from T-0412: one more printed piece, `bin_cord_bung` (listed); → see `lanes/cad/findings/T-0412.md`

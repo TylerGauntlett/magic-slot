@@ -306,6 +306,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1907** | Where the shims come from (T-0410) | KB-3D, $5.89 and one more parcel (about $16 landed) | VXB's kit at $49.98, no new parcel | One row |
 | **C-1908** | Bought or printed (T-0410) | Bought | Three printed rings 0.5 mm thick, free and without a new seller, but thin and never tried under a bearing | One row out, one print in |
 | **C-1909** | A page that contradicts itself on size (T-0410) | Trust the title, the body and the reference; the row says to check the size in the cart | Leave the row out until the seller answers | One row |
+| **C-1910** | What holds the board tray (T-0412) | Two screws into the floor, which changes the board base | Posts up to the deck, leaving the base alone; the right-hand one would stand where the board's USB socket may be | Reprint the tray and the board base, or drill two holes |
+| **C-1911** | How the cord's slot closes (T-0412) | A new small printed bung, pushed in from outside | A bought rubber grommet, or an open slot with a baffle behind it | One small print; the slot stays |
+| **C-1912** | The plug's size is unknown (T-0412) | A slot with 1.3 mm to spare a side | Wait for a measurement | Reprint the tower base and the bung |
+| **C-1913** | Pi and sensor screws too long (T-0412) | Bosses 1 mm higher, same screws | Buy M2.5 × 5 screws | Reprint one deck |
 
 <!-- calls:previous -->
 The run before: C-1850 to C-1903, in [`human/calls/CALLS.md`](calls/CALLS.md).

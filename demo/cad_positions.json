@@ -953,10 +953,10 @@
   },
   "board_tray": {
    "box": [
-    302.0,
+    290.7,
     8.0,
     -67.0,
-    410.0,
+    417.0,
     82.0,
     -60.0
    ],
@@ -985,15 +985,15 @@
    "box": [
     45.462,
     73.5,
-    -38.0,
-    69.28,
+    -37.0,
+    69.205,
     153.5,
     20.23
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "the camera's own 200 mm flat cable (part of S-002), drawn along its route: out of the camera's socket, folded forward over bay 1's floor, down through the bin's slot in front of y 128, forward under the bin over the Pi, folded toward +x, down into the Pi's camera socket; 149 mm used, every bend 4 mm or more, two 45 degree folds pressed flat once at assembly (ADR-0013 Amendment 3, T-0274)",
+   "note": "the camera's own 200 mm flat cable (part of S-002), drawn along its route: out of the camera's socket, folded forward over bay 1's floor, down through the bin's slot in front of y 128, forward under the bin over the Pi, folded toward +x, down into the Pi's camera socket; 148 mm used, every bend 4 mm or more, two 45 degree folds pressed flat once at assembly (ADR-0013 Amendment 3, T-0274)",
    "part": "camera_cable",
    "pieces": [
     [
@@ -1072,41 +1072,41 @@
      64.7,
      73.5,
      -10.463,
-     65.126,
+     65.051,
      89.5,
      -10.154
     ],
     [
-     65.126,
+     65.051,
      73.5,
-     -15.502,
-     69.28,
+     -15.554,
+     69.205,
      89.5,
      -10.154
     ],
     [
-     64.02,
+     64.036,
      73.5,
-     -31.483,
-     69.105,
+     -30.461,
+     69.014,
      89.5,
-     -15.413
+     -15.462
     ],
     [
      63.846,
      73.5,
-     -32.586,
-     64.316,
+     -31.614,
+     64.331,
      89.5,
-     -31.394
+     -30.368
     ],
     [
      63.846,
      73.5,
-     -38.0,
+     -37.0,
      64.154,
      89.5,
-     -32.586
+     -31.614
     ]
    ]
   },
@@ -1336,6 +1336,21 @@
    "moves_with": null,
    "note": "",
    "part": "bin_clip"
+  },
+  "cord_bung": {
+   "box": [
+    -119.9,
+    42.5,
+    -51.5,
+    -115.4,
+    61.5,
+    -38.5
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_cord_bung"
   },
   "coupler": {
    "box": [
@@ -3841,6 +3856,7 @@
      "tower_lid",
      "tower0",
      "tower1",
+     "cord_bung",
      "tower_stop",
      "track_rail",
      "top_guide_rail",
@@ -3947,6 +3963,7 @@
      "bin_base_pi": 1,
      "bin_board_tray": 1,
      "bin_clip": 6,
+     "bin_cord_bung": 1,
      "bin_deck_board": 1,
      "bin_deck_pi": 1,
      "bin_frame": 2,
@@ -4022,7 +4039,7 @@
      "wall_end_lever": 1,
      "wall_end_switch": 1
     },
-    "printed_pieces": 61,
+    "printed_pieces": 62,
     "what": "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face",
     "x_mm": [
      -120.0,
