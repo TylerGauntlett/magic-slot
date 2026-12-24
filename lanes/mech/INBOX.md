@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0183: `base_layout.py` lines 70, 99, 102 are stale against the drawn bases (shelf from y 64, sensor on bosses, regulator at real size); T-0186 amended → see `lanes/cad/findings/T-0183.md`
 - from T-0189: (own lane, merged) review left a stale note at `section_check.py:972` and the old follower load (1.93 to 3.14 N) and "y 203" in ADR-0027, ADR-0016 and `RECORD.md`; T-0198 amended → see `lanes/mech/findings/T-0189.md`
 - from T-0194: check the pre-wired Omron D2HW-C211M against the D2F seats and the 0.75 N force at the cup, trays and home switches; if it fits, 16 soldered joints go (RK-31) (proposed) → see `lanes/elec/findings/T-0194.md`
 - from T-0198: (own lane, merged) review found three residuals: a load anywhere on the lid is about 3 % worse than at its middle (cad, T-0188); the tower standing low is not budgeted (up to 1.1 mm against `dz_max` 0.9) and the bin placement tolerance is not in ICD-01 section 6 (T-0247); `RECORD.md` lines 75 and 182 were stale (line 75 and the follower figure corrected by the synthesizer) → see `lanes/mech/findings/T-0198.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0406: `section_check.py` still has `LOOP_FIX_X` 425, `BEND_R["z"]` 20 and a 17 mm chain (17.2 to 17.4); → see `lanes/cad/findings/T-0406.md`
 - from T-0408: `section_check.py` block "T-0391" has the new screws in place of the F-006 rows, and `rail_y0` is 3.0 from the beam's front instead of the middle of the rail's spare → see `lanes/cad/findings/T-0408.md`
 - from T-0409: step 12.10 adds two things C9 does not say: roll the head to and fro between readings, so that both strands pull alike, and pull the scale by a strip of wood clamped across the beam's front end, in line with the belt → see `lanes/docs/findings/T-0409.md`
+- from T-0411: TH-P17 and TH-P18 are the evidence C9 items 3 and 5 wait for. → see `lanes/qa/findings/T-0411.md`

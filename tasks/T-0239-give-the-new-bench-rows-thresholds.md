@@ -158,3 +158,7 @@ From T-0395 (merged, #529; `lanes/app/findings/T-0395.md`, Impacts: qa; by R-202
 - [ ] B-002 no longer calls `adafruit_mprls` "the driver the machine will use": the machine has its own (`software/service/pi_inputs.py`, the method of the page's `vac.py`). Its driver check (B) goes, or reads with the
       machine's file instead, and each of the three tray switches is worked by hand through that file, the bounce recorded (3 looks, 30 ms `[assumed]`).
 - [ ] A `TH-` row for "a card is held": 10 kPa under the air as measured with the pump off (`params.vacuum_ok_below_kpa`, `[assumed]`), tied to B-002's readings with the cup open, blocked and holding a card.
+
+## Amendment (R-20261224-1915-reviewer, 2026-12-24)
+
+From T-0411 (merged, #532): B-002's supports note no longer has Tyler turn `pick_head_mount` over, so that half of the fourth criterion is done. What is left of it: B-003's three overhang readings.

@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
@@ -44,6 +44,10 @@ Delivered by O-003 (its bench subset, ⚑):
 | Power jack to screw terminals, 2.5 × 5.5 mm | S-033 | 2 | Takes the adapter's plug and gives two screw terminals. One spare |
 | Control board, SKR Mini E3 V3.0 | S-017 | 1 | **Not powered in stage 1.** Out of its bag only for step 36's calipers |
 | Digital calipers, 0.01 mm | S-034 | 1 | Optional line; any calipers reading 0.01 or 0.02 mm. Steps 18 (travel), 36 and the trip setting in G |
+| Reach belt, GT2, 6 mm wide, 5 m | S-070 | 1 | Steps 46 to 48. **Weigh it before cutting it.** The machine uses 0.47 m of it, the bench 0.64 m |
+| Cable ties, 4 in | S-076 | 4 | Steps 47 and 48: two at the foot of each test piece |
+| M3 × 10 socket screws; M3 thin nuts | F-003; F-005 | 2; 2 | The head's own: cage to mount plate, from below into the plate's two larger six-sided pockets |
+| M2 × 10 socket screws; M2 nuts | F-008; F-009 | 3; 3 | The head's own: two hold the switch, one is the third screw of cage to plate, into the small pocket at the left |
 | Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test only; the machine's joins use the same part |
 
 Already yours:
@@ -57,6 +61,9 @@ Already yours:
 | Kitchen scale reading to 1 g, ruler, phone camera, a desk lamp | |
 | A thermometer that reads a surface: a multimeter's thermocouple if yours has one, or a kitchen probe thermometer | Step 35. Not bought: the order page lists it under what you already own (T-0231) `[assumed owned]`. Note the room's temperature with the same thermometer |
 | A 1 litre bottle of water and a loop of string | Step 36's pull test (1 kg is about 10 N) |
+| Three 1 litre bottles of water, a carrier bag, string, a pencil, a tape measure, a fine marker | Steps 46 to 48: the bag with water in it is the weight. The kitchen scale weighs it; if yours stops short of 3 kg, weigh the bottles one by one and add up |
+| A length of wood about 45 × 45 mm or thicker and at least 300 mm long, two small clamps, two wood screws about 3 × 20 mm with a head no wider than 6 mm | Steps 47 and 48: it holds the test plate over the edge of a table `[assumed owned]` |
+| A tuner app on the phone, one that shows the note in Hz | Step 47 |
 | An M5 × 0.8 tap with a tap wrench | The head's two M5 ports are printed undersize (4.2 mm) and cut with the tap before the cup and fitting go in (finding T-0060). The tap is register row **S-075** (Drill America T/AT5X.8, a tool, `bench only`); the wrench is not bought: the assembly guide's tools already include a tap wrench for its M2 tap `[assumed: one small wrench takes M2 to M5]` |
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
@@ -65,13 +72,26 @@ Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_
 this page's and may change when `cad` issues its print plan. **Supports** (`lanes/qa/supports.md`, whose limits are
 `[assumed]`): turn them on in the slicer for `pick_head` (a thin flange between its walls, 9 mm up) and
 `pick_head_plunger` (the feet of its two post legs, 3.3 mm up, and two edges under its hub), and clear every scrap from the
-plunger's sliding faces before step 1. `pick_head_mount` needs them only as its file lies today, wide face up: **turn it
-over in the slicer so it stands on that face, and print it without** (`cad`'s T-0312 turns the file itself; if the
-wide face is already down when you open it, leave it). The three posts need none.
+plunger's sliding faces before step 1. `pick_head_mount` prints without supports, on its wide face, clamp up, as its file
+lies. The three posts need none.
+
+**Print `pick_head` and `pick_head_mount` from one build, made after T-0408** (merged 2026-12-24): the third cage screw's
+hole moved in both (T-0392), and the belt's clamp got its ribs (T-0408). Files: the repository on GitHub → **Actions** →
+**cad** → the newest green run on `main` → **Artifacts** → `print-files`. Write down which run they came from, and take both from it.
+**Print `pick_head_mount` twice**: one for the head, one to pull on in steps 47 and 48, which never goes into the machine.
+
+**Before you print `pick_head_mount`, look at the belt clamp in the slicer.** It is the pair of thin walls with a slot between them.
+Slice, open the preview and move the layer slider to about 6 mm up. On the slot's thicker side there must be **four small ribs, two on each
+side of the post** that closes the slot in the middle. They are 0.7 mm wide at the tip, less than two lines of a 0.4 mm nozzle, and a slicer
+may leave out what is too narrow for it. All four must be there, about 0.75 mm long, and the slot between post and end
+must be open. If a rib is missing or only a stub: under **Process → Quality** set **Wall generator** to **Arachne**, which prints lines of
+varying width `[verified: https://wiki.bambulab.com/en/software/bambu-studio/wall-generator, 2026-12-24]`, slice and look again. If
+they are still not there, print it anyway for stage 1 (the head does not need the clamp), leave out steps 47 and 48, and send a picture of the
+preview with the results: `cad` then draws wider ribs.
 
 | Item | ID | Notes |
 | --- | --- | --- |
-| Pick head: M5 cup mount on a sprung plunger, switch seat, tube and wire exit | P-003 | "Head geometry" below gives `cad` its numbers |
+| Pick head: M5 cup mount on a sprung plunger, switch seat, tube and wire exit | P-003 | "Head geometry" below gives `cad` its numbers. `pick_head_mount` twice, see above |
 | Peel-post inserts, 3 variants: post tips 1, 2 and 3 mm behind the relaxed cup lip, 30 mm apart | P-004 | Swap without tools |
 | Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top | P-005 | Print 2 |
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
@@ -159,7 +179,7 @@ check again.
 
 **H. Head**: cut the plunger's two M5 ports with the M5 tap (they are printed at 4.2 mm), blow the chips out of the
 2.5 mm passage, fit the spring (S-016) and the cup with its fitting (S-012) in the head, and the head on the handle
-(it can hang from the same three M3 screws the plate uses).
+(it can hang from the same three screws the plate uses: two F-003 with F-005 nuts, one F-008 with an F-009 nut).
 
 ## Stage 1: steps
 
@@ -239,8 +259,75 @@ Added by T-0234 (finding T-0228; ADR-0016 D4):
     with one sheet of paper (a step of about 0.1 mm `[assumed]`), and 100 more each way. Count any catch (the bar
     stops or jumps), any beep change (the switch tripped), and measure F again at the end.
 
-(Step 18 keeps its old number; steps 10 to 17, 19 to 34, 37 to 40, 43 and 44 belong to stage 2. Steps 35, 36, 41 and
-42 are stage 1's and are numbered after stage 2's so that nothing else moves.)
+Added by T-0411 (ADR-0016 Amendment 3 C9): the belt that moves the head in and out. Two things about it are guesses until these steps: what the belt weighs,
+which sets the note it is tuned to, and whether the printed clamp holds it. No motor and no power is needed, only the parts named above.
+
+46. **Weigh and measure the new belt.** Before anything is cut: take the whole belt out of its packing and any tie off it, and weigh it in grams
+    (W), three times, lifting it off between. Lay it flat and straight along a tape measure and read its length in metres, to the
+    centimetre (L). **w = W ÷ L**, in grams per metre. About 8.4 is expected, so about 42 g for 5 m `[assumed: ADR-0016 C9 item 5]`.
+    Now find the note for your belt. The table is for the 174 mm of belt that swing freely in the machine; with it the belt pulls 11 to
+    16 N `[derived: thresholds_calc.py section 15]`.
+
+    | w (g/m) | Lowest note (Hz) | **Aim (Hz)** | Highest note (Hz) |
+    | --- | --- | --- | --- |
+    | 6.5 | 119 | **125** | 136 |
+    | 7.0 | 115 | **121** | 132 |
+    | 7.5 | 111 | **116** | 127 |
+    | 8.0 | 107 | **113** | 123 |
+    | 8.4 | 105 | **110** | 120 |
+    | 9.0 | 101 | **106** | 116 |
+    | 9.5 | 99 | **103** | 113 |
+    | 10.0 | 96 | **101** | 110 |
+    | 10.5 | 94 | **98** | 107 |
+
+    Between two rows, or outside them: aim = 319 ÷ √w, lowest = 304 ÷ √w, highest = 348 ÷ √w.
+47. **Hear the note under a known pull.** This checks step 46 with your own belt.
+    - *The holder.* Clamp the wood on the table so that 100 mm of it stands out over the edge, with nothing under it down to the floor. On its
+      side, near the end, screw the **spare** `pick_head_mount` with two wood screws through its two larger screw holes, wide face to the wood,
+      clamp outward, **the edge with the belt clamp down** and level with the wood's lower edge. Drill small holes for the screws first. Turn
+      them only until the plate cannot turn: the print is thin under their heads.
+    - *The belt.* Cut two test pieces of 160 teeth (320 mm) from the belt's end, each cut in the middle of a groove. Hold one with its teeth
+      toward the ribs and press it into the slot's lower half from the front, down to the slot's floor, its end against the post in the
+      middle. Three teeth sit between the ribs. The slot is open to the front: press with the small flat screwdriver, not a blade.
+    - *The foot.* Lay the pencil across the belt's lower end, fold the belt up round it, teeth into teeth, and pull two cable ties tight round the
+      doubled part, one just above the pencil and one at its upper end. **From the clamp's lower edge to the upper tie the belt must be 174 mm long**,
+      ± 2 mm: shift the fold until it is. Snip off what is left over. Tie the bag to the pencil's two ends with the string.
+    - *The weight.* Fill the bag until it, the string and the pencil weigh **1.26 kg** together (±0.02). Lower it gently and let it
+      come to rest, hanging free of wood and table. That is a pull of 12.4 N, the pull the machine's belt should have.
+    - *Listen.* Pluck the belt in the middle of the 174 mm, sideways (along the wood, the way it bends easily), and hold the phone's
+      microphone a few centimetres from it. Read the note in Hz, five times; write down the middle one. A tuner sometimes shows twice the note:
+      if it reads near 220, halve it.
+
+    **It should be within 5 % of step 46's aim** (±6 Hz at 110). **Either way the note you heard is the better one, and it becomes the machine's:** aim
+    for it, and allow from 0.95 to 1.09 times it `[derived: thresholds_calc.py section 15]`. If it is more than 5 % off, first check the 174 mm, the 1.26 kg and
+    step 46's two readings, and listen again; if it stays off, write down both: `mech` looks at why, and the heard note still counts.
+48. **Hang 3 kg from each end of the clamp.** 3 kg is 29 N: twice what the belt pulls standing still, and what the motor asks for a moment when it stalls
+    (30 N) `[derived from assumed: ADR-0016 C9 item 3]`.
+    - *Mark.* With step 47's weight still hanging, draw a fine line across the belt exactly at the clamp's lower edge.
+    - *Load.* Put a cushion under the bag. Fill it to **3.0 kg** (weighed; 3.0 to 3.1), on a string that will carry it, and lower it slowly: do not
+      let it drop. Keep your feet and face away from under and in front of it. Leave it **10 minutes**.
+    - *Look*, with the weight still on, by the phone camera's zoom: the line, the belt's upper end at the post, the thin wall.
+    - *The other end.* Take the weight and the belt off, turn the plate round so its other end is down, and press the **second** test piece into the
+      other half, with a foot like the first one's. On this side the belt first runs 25 mm across the plate; measure and mark from the clamp's edge. Hang 1.26 kg, mark, then 3 kg for 10 minutes, as before. No listening here.
+    - *Afterwards* take the belt out and look at all four ribs, the post and both walls under the lamp.
+
+    **Pass, at both ends:** the line still touches the clamp's edge (it moved out less than about 0.3 mm, a fine marker's width); the belt still touches the
+    post and lies on the slot's floor; no rib is torn, bent over or white; the thin wall stands straight, with no crack or white line at its foot.
+
+    **If it fails**, do not put a belt in the machine with this clamp. Write down which end and what gave, and photograph it:
+
+    | What you see | What it means | What to do |
+    | --- | --- | --- |
+    | A rib was missing, stubby or loose before the test | The print, not the design | Print the plate again as "Printed" above says and repeat this step once |
+    | The belt jumped or crept, but the ribs are whole | It was not down on the floor, or the thin wall gave way | Press a fresh piece in fully and repeat once. The same again: `mech` stiffens the wall |
+    | Ribs torn off or bent over | 0.7 mm of print does not hold a tooth | Do not repeat. `mech` settles more teeth or a clamping piece, `cad` redraws |
+    | The thin wall or the post split along a layer | The layers did not bond, or the wall is too thin | Repeat once with a fresh print, 10 °C hotter. The same again: `mech` and `cad` as above |
+    | A test piece slipped at the pencil, or the plate moved on the wood | Not the clamp | Tighten it and start the 10 minutes again |
+
+    A fail holds up the reach only: stages 1 and 2 of this page go on, because neither moves the head by the belt.
+
+(Step 18 keeps its old number; steps 10 to 17, 19 to 34, 37 to 40, 43 to 45 belong to stage 2. Steps 35, 36, 41, 42 and
+46 to 48 are stage 1's and are numbered after stage 2's so that nothing else moves.)
 
 ## Stage 1: record
 
@@ -264,11 +351,17 @@ Added by T-0234 (finding T-0228; ADR-0016 D4):
 | — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
 | — | Step 41: for each of the ten switches, C, three readings of L, F (mm); OP = L − C + 5.0; which one is the home switch | the home switch's measured OP ≥ 6.0 mm, so L − C ≥ 1.0 (5.9 mm `[derived from verified: finding T-0228]` plus 0.1 for the measurement `[assumed: finding T-0255]`); the rest record only | |
 | — | Step 42: catches and trips in 500 + 500 passes over the seam, and 100 + 100 over the 0.1 mm step; F before and after (mm); the stacks' height used | no catch and no trip in any pass; F within 0.1 mm of step 41's `[assumed]` | |
+| — | Which `cad` run `pick_head` and `pick_head_mount` came from; the clamp's four ribs in the slicer's preview; wall generator used | all four ribs there, before printing | |
+| — | Step 46: the belt's weight W (g, three readings), length L (m), w = W ÷ L (g/m); aim, lowest and highest note from the table (Hz) | record only: 8.4 g/m expected `[assumed]`; `docs` puts the note for w in the guide | |
+| TH-P18 | Step 47: the note heard at 1.26 kg on 174 mm (Hz, five readings, the middle one) | within **5 %** of step 46's aim. In or out, the heard note is the one the machine is tuned to | |
+| TH-P17 | Step 48: 3 kg for 10 min at each end of the clamp: how far the line moved (mm); belt at the post and on the floor; ribs, post and thin wall afterwards | at both ends: moved **less than 0.3 mm** (the line still touches the edge); belt still at the post and on the floor; nothing torn, bent, white or cracked | |
 | — | Anything that did not fit or had to be improvised | record only | |
 
 What stage 1 decides: TH-P9 met → the head goes on the lift rig with that post and lip. Not met with any of the nine
 combinations → `mech` changes the head (cup, vacuum level, post shape) and stage 1 runs again. 0 doubles in 100 only
-shows a rate below 3 % `[derived: thresholds.md section 8]`: it is a go-ahead, not a result.
+shows a rate below 3 % `[derived: thresholds.md section 8]`: it is a go-ahead, not a result. TH-P17 met → the reach belt may be
+fitted with the clamp as printed; missed → the clamp is redrawn first. Ten minutes does not show what the print does under load for months:
+the guide has the builder listen to the belt again the next day.
 
 ## Head geometry (numbers for `cad`, set in T-0054, spring re-sourced in T-0022)
 

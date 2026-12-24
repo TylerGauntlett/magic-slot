@@ -3,6 +3,9 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0411, lane qa, 2026-12-24).** B-002 now also uses S-070, S-076, F-008 and F-009, so the bench subset is 54 lines,
+> $987.19, 25 sellers (was 50, $961.91, 24). Nothing bought changes and the order's totals stay. Finding `lanes/qa/findings/T-0411.md`.
+
 > **Status note (T-0410, 2026-12-24).** **The shims under the reach's idlers are in the register:** F-028, 3 × 5 × 0.5 mm, 50 for $5.89
 > at KB-3D, a new seller. The pick head's cage screws are counted as drawn, and the belt reads 470 mm. Register 103 rows; O-003 100
 > lines, 32 sellers, $1,504.86 (was $1,498.97); machine $1,291.57 for 88 rows; bench subset and add-on kit unchanged. No headline
@@ -243,7 +246,7 @@ this repository that itself carries a `[verified]` tag. A derived figure is only
 **Two "bench" figures.** `build_bom.py` prints "use 'bench only'" ($213.29 on 2026-12-23): every row whose `use` is
 bench only, alternates and optional lines included. The order page's "Bench only" line ($8.69) counts only the
 `bench only` lines that are not alternates, optional or if-not-owned, because the page gives those their own lines.
-The "bench subset" ($961.91, 50 lines) is a third thing: every line a bench page uses, machine lines included
+The "bench subset" ($987.19, 54 lines) is a third thing: every line a bench page uses, machine lines included
 (ADR-0023 decision 5). T-0236's finding quoted the first.
 
 | Claim | How it was shown |
