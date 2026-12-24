@@ -163,7 +163,7 @@ def reconcile(db, measured: int, travel: float | None = None, job_id=None) -> di
     the notice for the app (ICD-04 `wall`): `{"event": "same" | "more" | "fewer" | "first", "columns": measured,
     "added": [...], "returned": [...], "absent": [...], "ask_which": [...], "recalibrate": [pocket ids]}`.
 
-    - **first** start: every column the catalog's pocket rows name is logged `present` (calibrated at set-up), then
+    - **first** start: every column the catalog's pocket rows name is logged `present` (`ready`, calibrated or not: `never_calibrated`), then
       the count is compared as below. A catalog that has never moved a card is a new machine's: it was made before anything
       was counted, with the starter's rows (`moonraker.py`, T-0407), so it gets the rows of the columns counted beyond
       them, `present` like the others. None of them was added to a machine that ran without it.

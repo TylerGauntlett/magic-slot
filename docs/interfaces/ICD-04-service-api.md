@@ -72,7 +72,7 @@ Error = {error, message, detail?: {...}}
   | `reject_tray_full` | 409 | Intake or a re-verify asked for with the reject tray at its capacity | "Empty the reject tray" |
   | `retrieved_tray_full` | 409 | A retrieval asked for whose cards would not fit on the retrieved tray with what is already there; or `calibrate` `camera` while delivered cards lie on it | "Empty the retrieved tray first", or the estimate splits it |
   | `camera_uncalibrated` | 409 | A job that reads cards at the photo station (intake, a re-verify) asked for without a usable camera calibration: `camera.calibrated` is false (2a). Retrievals do not need one | "Calibrate the camera first", with why (`camera.why`) and the button that starts it |
-  | `wall_uncalibrated` | 409 | A job that moves cards (intake, a retrieval, "Empty a column", a re-verify) or `calibrate` `camera` asked for while the wall's calibration is lost and the service will not make it again by itself: `wall.calibration_lost.waits_for_person` is true (2a; T-0390) | "Calibrate the wall first", with what 2a says for the cause, and the button that starts `calibrate` `full` |
+  | `wall_uncalibrated` | 409 | A job that moves cards (intake, a retrieval, "Empty a column", a re-verify) or `calibrate` `camera` asked for while the wall's calibration is lost and the service will not make it again by itself: `wall.calibration_lost.waits_for_person` is true (2a; T-0390). Or on a machine whose wall was never calibrated as a whole (2a; T-0426) | "Calibrate the wall first", with what 2a says for the cause, or the `message` on a machine never calibrated, and the button that starts `calibrate` `full` |
   | `no_card_data` | 409 | The service has no card data (`card_data.loaded` false, 2a) and the request needs it: a job that reads cards (intake, a re-verify), or naming a card's printing. Asked before `camera_uncalibrated`. Retrievals do not need it (T-0324) | "No card data on this machine", with why (`card_data.why`): run the install again with the network connected, then restart |
   | `guide_not_installed` | 404 | `GET /guide/{path}` with no guide pages on the Pi (no `guide/index.html`) | "The guide pages are not installed on this machine", where the page would be |
   | `wrong_address` | 403 | Any request, so no endpoint lists it: it does not come from this machine's own page ("Whose requests" below; T-0352) | The app never gets it at an address it was opened from; a person who typed an unknown name sees "Open the app at the machine's own address" |
@@ -347,6 +347,10 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state: "ready" | "
     | --- | --- | --- | --- |
     | `track_stalled` | "The cart got stuck on its way, so the machine no longer knows exactly where its pockets are." | "It is measuring them again. This takes up to 20 minutes, and your cards stay where they are." | "Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall." |
     | `track_not_found` | "The cart could not find its home switch, so the machine no longer knows exactly where its pockets are." | the same | the same |
+  - **A machine that was never calibrated** (T-0426) has no `calibration_lost`: there was nothing to lose. Its columns are `ready`, and every job
+    that moves cards is refused `wall_uncalibrated` until each pocket of the `ready` columns has an offset on record (`dx` in `GET /calibration`'s
+    `pocket_cal`; ICD-05 3.11). The service does not begin that calibration by itself: a person empties the trays first and then starts it. The
+    app shows the refusal's `message`, which says so, with the button that starts `calibrate` `full`.
 - **`version`**: `service` and `app` are the release's version strings (`app` empty while the Pi has no web app); `index` is the card-data release the
   recogniser uses, `index-YYYYMMDD` (ICD-06 section 5, finding T-0108): worked out from the installed manifest each time
   the index is loaded, and the empty string with no card data or a manifest that names no date. Shown under Setup.
@@ -779,3 +783,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   field or code added.
 - 2026-12-24, T-0390: a stalled track motor. New: `Wall.calibration_lost`, code and job end `wall_uncalibrated`; the service starts a full
   `calibrate` by itself. No path, item or fault cause added.
+- 2026-12-24, T-0426: `wall_uncalibrated` is also the refusal of a machine whose wall was never calibrated (1, 2a). Text only: no path, field or
+  code added.

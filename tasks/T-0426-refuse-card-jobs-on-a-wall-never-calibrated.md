@@ -3,7 +3,7 @@ id: T-0426
 title: Refuse card jobs on a real wall that was never calibrated
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0407]
@@ -25,13 +25,13 @@ the app would file cards by the drawing's positions if the owner skipped step 7.
 
 ## Acceptance criteria
 
-- [ ] On a machine with no finished wall calibration on record, a job that moves cards is refused as `wall_uncalibrated`, at two, three and four columns, and the app says what to do;
+- [x] On a machine with no finished wall calibration on record, a job that moves cards is refused as `wall_uncalibrated`, at two, three and four columns, and the app says what to do;
       the calibration itself, and jobs that move no card, are not refused.
-- [ ] A calibration that finished lifts the refusal and a restart keeps it lifted; one that stopped half way does not lift it.
-- [ ] Tests in CI show both through `MoonrakerMotion` (`test_moonraker.py`, class `Real`). The twin's demo and `sim e2e` still start without a person's step, and the finding says how
+- [x] A calibration that finished lifts the refusal and a restart keeps it lifted; one that stopped half way does not lift it.
+- [x] Tests in CI show both through `MoonrakerMotion` (`test_moonraker.py`, class `Real`). The twin's demo and `sim e2e` still start without a person's step, and the finding says how
       they get their record.
-- [ ] The documents that describe the refusal (ICD-04, ICD-05, `STATE_MACHINE.md`) agree with the code; a change to an ICD is text for a state that has a name already, or the finding says why not.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The documents that describe the refusal (ICD-04, ICD-05, `STATE_MACHINE.md`) agree with the code; a change to an ICD is text for a state that has a name already, or the finding says why not.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
