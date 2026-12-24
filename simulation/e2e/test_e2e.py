@@ -4,7 +4,8 @@ Five scenarios, as the task and its amendments ask (lanes/sim/RECORD.md, finding
 
 1. **Intake 200 cards** through the feed tray and the photo station at the qa threshold fault rates.
 2. **Retrieve one card** to the retrieved tray.
-3. **Retrieve a decklist** (twelve printings, looked up in the catalog as the app would).
+3. **Bring out a list of twelve cards** as `POST /jobs` does (T-0389): the service's job runner and its planner, at the fault
+   rates of 1, with a firmware shutdown and with a power cut in a dig and in a delivery.
 4. **Recover from an injected double pick**: at intake, on a dig, on a restore, and during a re-verify.
 5. **A fault in the middle of a move**: the firmware shuts down with a card on the cup, the card falls away from any
    pocket, the service homes and the catalog is still right.
@@ -27,7 +28,8 @@ from collections import Counter
 import movetime as M
 import pytest
 
-from harness import P, THRESHOLD_RATES, World, printings_for, shutdown_in_transit
+from harness import (P, PowerCut, THRESHOLD_RATES, World, cut_power_at, jobs, printings_for, shut_down_on_the_way,
+                     shutdown_in_transit)
 from predict import Snapshot
 from report import storage_cards, uid_of
 
@@ -76,7 +78,8 @@ def test_intake_200_cards_at_the_threshold_rates(columns, seed):
 # ---- 2 and 3. retrieval -----------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("faults", ["none", "qa thresholds"])
-def test_retrieve_one_card(columns, faults, record_time):
+def test_retrieve_one_card(columns, faults):
+    """The reference job, `Machine.retrieve`: dig to scratch, deliver, restore (STATE_MACHINE.md section 8)."""
     rates = P.FaultRates() if faults == "none" else THRESHOLD_RATES
     world = filed_world(columns, 3, rates)
     world.repair()
@@ -89,41 +92,169 @@ def test_retrieve_one_card(columns, faults, record_time):
     out = world.twin.pockets[world.m.output].stack
     assert [c.printing for c in out] == [want] and out[0].uid == uid
     moves = len(snap.service_moves())
-    record_time(job="one card", faults=faults, seed=3, cards=1, moves=moves, t0019_moves=snap.t0019_moves([uid]),
-                sim_s=snap.simulated_seconds(), same_moves_s=snap.t0062_seconds_for_moves(),
-                plan_s=snap.t0062_seconds_for_plan([uid]), delivered=True)
     if faults == "none":
         assert moves == snap.t0019_moves([uid])                          # one card: the same dig as T-0019's restore
         assert snap.simulated_seconds() == pytest.approx(snap.t0062_seconds_for_moves(), rel=0.01)
     settled(world)
 
 
-@pytest.mark.parametrize("faults", ["none", "qa thresholds"])
-def test_retrieve_a_decklist(columns, faults, record_time):
-    rates = P.FaultRates() if faults == "none" else THRESHOLD_RATES
-    world = filed_world(columns, 4, rates)
+def a_deck(world: World, seed: int, n: int = 12) -> Counter:
+    """`n` cards drawn from what lies in storage, by name: {name: copies}. A name drawn twice asks for two copies."""
+    stored = sorted(p for pid, s in world.twin.printings().items() if pid in world.storage for p in s)
+    return Counter(random.Random(seed).sample(stored, n))
+
+
+def on_the_tray(world: World) -> Counter:
+    return Counter(c.printing for c in world.twin.pockets[world.m.output].stack)
+
+
+def exactly(world: World, deck: Counter) -> None:
+    """The acceptance criterion of T-0389: the wanted cards and no other on the retrieved tray, scratch empty, the catalog
+    equal to the twin with no pocket in doubt."""
+    assert on_the_tray(world) == deck
+    assert not any(world.twin.pockets[p].stack for p in world.m.scratch)
+    v = world.verdict()
+    assert not v.wrong and v.lost is None and not v.suspect, (v.wrong, v.lost, v.suspect)
+
+
+@pytest.mark.parametrize("faults, seed", [("none", 4), *(("qa thresholds", s) for s in (1, 4, 9))])
+def test_a_list_comes_out_through_the_jobs_own_planner(columns, faults, seed, record_time):
+    """`POST /jobs` `retrieve` (T-0360) as the machine runs it: `jobs._retrieve`, planned by `retrieval.next_move`."""
+    world = filed_world(columns, seed, P.FaultRates() if faults == "none" else THRESHOLD_RATES)
     world.repair()
-    db = world.m.db
-    printings = sorted({p for (p,) in db.execute(
-        "SELECT i.scryfall_id FROM placement p JOIN card_identity i ON i.card_id = p.card_id "
-        "JOIN pocket k ON k.pocket_id = p.pocket_id WHERE k.role = 'storage'")})
-    deck = random.Random(11).sample(printings, 12)
-    picks = [world.card_of(p) for p in deck]                             # the app resolves each line to a copy
-    places = [db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (c,)).fetchone() for c in picks]
-    uids = [uid_of(world, p, q) for p, q in places]
-    snap, doubles = Snapshot(world), world.events("double")
-    for card_id in picks:
-        world.retrieve(card_id)
-    delivered = Counter(c.printing for c in world.twin.pockets[world.m.output].stack) == Counter(deck)
-    record_time(job="12-card list", faults=faults, seed=4, cards=12, moves=len(snap.service_moves()),
-                t0019_moves=snap.t0019_moves(uids), sim_s=snap.simulated_seconds(),
-                same_moves_s=snap.t0062_seconds_for_moves(), plan_s=snap.t0062_seconds_for_plan(uids),
-                delivered=delivered)
-    settled(world)                                                      # the catalog is right, whatever was delivered
-    got = world.person.empty_tray(world.m.output)
-    assert Counter(got) == Counter(deck)                                # exactly the list, doubles or not (T-0174)
-    # T-0019 groups a pocket's cards; the job does not. A double carries two cards in one logged move (T-0346)
-    assert len(snap.service_moves()) + world.events("double") - doubles >= snap.t0019_moves(uids)
+    deck = a_deck(world, seed)
+    snap = Snapshot(world, deck)
+    answers = world.bring(deck)
+    assert (answers[-1]["state"], answers[-1]["stopped_because"]) == ("finished", "delivered")
+    exactly(world, deck)
+    record_time(**snap.row(job="12-card list", faults=faults, seed=seed, asked=len(answers), delivered=True))
+    if faults == "none":                                                # the estimate is the job, if nothing goes wrong
+        assert len(answers) == 1 and len(snap.service_moves()) == snap.told["moves"]
+        assert snap.simulated_seconds() == pytest.approx(snap.told["seconds"], rel=0.02)
+    settled(world)
+    assert Counter(world.person.empty_tray(world.m.output)) == deck
+    assert world.m.db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == 12
+
+
+LEGS = {"dig": lambda world: lambda src, dst: src in world.storage and dst != world.m.output,
+        "deliver": lambda world: lambda src, dst: dst == world.m.output}
+
+
+def ready_for_a_list(columns, seed) -> tuple[World, Counter]:
+    world = filed_world(columns, seed, cards=as_full_as_the_mvp(150, columns))
+    world.repair()
+    return world, a_deck(world, seed)
+
+
+def the_same_request_brings_the_rest(world: World, deck: Counter, fell: list) -> None:
+    """`fell`: the cards that dropped into the corridor. The person finds them and puts them on the feed tray; the catalog knows
+    each for the one it missed (ICD-05 3.5). Then the same list again."""
+    v = world.verdict()
+    assert v.ok, f"undetected: {sorted(v.undetected)} lost: {v.lost}"
+    world.repair()
+    assert world.twin.lost == fell
+    if fell:
+        world.twin.lost.clear()
+        world.file([c.printing for c in fell])
+        world.repair()
+    before = on_the_tray(world)
+    assert not before - deck                                            # nothing on the tray that nobody asked for
+    answers = world.bring(deck)
+    assert answers[-1]["stopped_because"] == "delivered"
+    assert answers[0]["total"] == sum((deck - before).values())         # only what was missing
+    exactly(world, deck)
+    settled(world)
+
+
+@pytest.mark.parametrize("leg", LEGS)
+def test_a_firmware_shutdown_in_a_list_costs_one_card_and_the_same_request_brings_it(columns, leg):
+    """The firmware shuts down with a card on its way; a person clears the fault and says the card fell. The job goes on by itself
+    to the end of the list."""
+    world, deck = ready_for_a_list(columns, 9)
+    shot = shut_down_on_the_way(world, LEGS[leg](world))
+    first = world.ask(deck)
+    assert world.events("shutdown") == 1 and world.events("firmware_restart") == 1
+    assert world.stops.get("fault") == 1 and world.person.asked.get("loose") == 1
+    assert first["state"] == "finished"
+    the_same_request_brings_the_rest(world, deck, shot["held"])
+
+
+@pytest.mark.parametrize("where", ["set down", "corridor"])
+@pytest.mark.parametrize("leg", LEGS)
+def test_a_power_cut_in_a_list_ends_the_job_and_the_same_request_brings_the_rest(columns, leg, where):
+    """Mains goes with the card just set down and not yet released, or on its way (it falls in the corridor). The service starts on
+    the catalog as the disk had it, closes the job (`restarted`), recovers, and moves nothing more by itself."""
+    world, deck = ready_for_a_list(columns, 10)
+    cut_power_at(world, "carrying" if where == "corridor" else "at_dst_down", LEGS[leg](world), fell=where == "corridor")
+    with pytest.raises(PowerCut) as cut:
+        world.ask(deck)
+    fell = list(world.twin.lost)
+    assert len(fell) == (1 if where == "corridor" else 0)
+    world.power_returns(cut.value.db)
+    world.person.attend()
+    job = jobs.get(world.m.db, world.m, "job-1")
+    assert (job["state"], job["stopped_because"]) == ("failed", "restarted")
+    the_same_request_brings_the_rest(world, deck, fell)
+
+
+@pytest.mark.parametrize("cut", [False, True], ids=["whole", "power cut"])
+def test_a_card_from_every_pocket_goes_by_way_of_scratch(columns, cut):
+    """The list wants the bottom card of every storage pocket, so there is no pocket without a wanted card to dig to and the planner
+    needs scratch, which a twelve-card list never does. With `cut`, mains goes as a card is on its way back from scratch."""
+    world = World(faults=THRESHOLD_RATES, seed=12, columns=columns)
+    world.file([f"only-{i:03d}" for i in range(3 * len(world.storage))])
+    world.repair()
+    deck = Counter(s[0] for pid, s in world.twin.printings().items() if pid in world.storage)
+    assert len(deck) == len(world.storage)
+    fell = []
+    if cut:
+        cut_power_at(world, "carrying", lambda src, dst: src in world.m.scratch, fell=True)
+        with pytest.raises(PowerCut) as stopped:
+            world.ask(deck)
+        fell = list(world.twin.lost)
+        world.power_returns(stopped.value.db)
+        world.person.attend()
+    else:
+        world.bring(deck)
+    used, = world.m.db.execute("SELECT COUNT(*) FROM move_log m JOIN pocket k ON k.pocket_id = m.to_pocket WHERE k.role = 'scratch' "
+                               "AND m.kind = 'transfer' AND m.job_id IS NOT NULL").fetchone()
+    assert used
+    if fell and fell[0].printing not in deck:                           # a card in the way: the list does not need it back
+        world.repair()
+        world.twin.lost.clear()
+        world.file([c.printing for c in fell])
+        fell = []
+    the_same_request_brings_the_rest(world, deck, fell)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="finding T-0389: a job after a restart takes a card nobody asked for as one that lay on the tray before")
+def test_power_cut_between_a_double_and_its_return_leaves_no_extra_card(columns):
+    """A delivery picks two cards; the service knows it (`_confirm_double`), and mains goes as it grips the second to take it back.
+    The next job counts what a job before it put on the tray as the person's own (`retrieval.begin`, `before`), so the pile ends one
+    card too many and the job says `delivered`. When lane app has mended it this test passes, which fails the run: take the mark off."""
+    world = filed_world(columns, 11, P.FaultRates(), cards=as_full_as_the_mvp(150, columns))
+    m = world.m
+    deck, real, doubled = a_deck(world, 11), m.transfer, []
+
+    def transfer(src, dst, *args, **kwargs):
+        under = world.twin.pockets[src].stack[-2:-1]
+        if dst == m.output and not doubled and under and under[0].printing not in deck:
+            world.twin.force_next("double")
+            doubled.append(under[0].printing)
+        return real(src, dst, *args, **kwargs)
+    m.transfer = transfer
+    cut_power_at(world, "gripped", lambda src, dst: src == m.output)
+    with pytest.raises(PowerCut) as cut:
+        world.ask(deck)
+    world.power_returns(cut.value.db)
+    world.person.attend()
+    if world.m.state != "IDLE" or not world.verdict().ok or on_the_tray(world)[doubled[0]] != 1:
+        raise RuntimeError("the scenario is not the one described")     # not the expected failure
+    answers = world.bring(deck)
+    if answers[-1]["stopped_because"] != "delivered" or world.verdict().wrong:
+        raise RuntimeError(f"another failure than the one described: {answers[-1]}")
+    exactly(world, deck)
 
 
 # ---- 4. double picks --------------------------------------------------------------------------------------------
