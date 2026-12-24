@@ -280,11 +280,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-1683** | What the check does with the X home switch and the screen cable's end, which it finds wrong but may not fix (T-0186) | Prints KNOWN and passes; the row turns to ok when the drawing changes | Fail, which stops every cad pull request until another lane acts | Delete the `accept=` argument on three rows |
-| **C-1684** | The floor budget row (limit 517 cm², could not fail) (T-0186) | Printed as a figure (261 cm²; ADR-0027 budgeted 270); the overlap checks decide | A tighter limit, which would be a number with no source | One line |
-| **C-1685** | Tray wires' way down (T-0186) | Tower base's right wall, over the side port, down between pin and port | Down the outer wall and along the lane with the X home pair (longer) | None; wires only |
-| **C-1686** | Room at the control board's far end (T-0186) | 6 mm in front of y 68; 2.5 mm beside the deck's post, which cad drew there | Move the deck's third post | Reprint base 2 and its deck |
-| **C-1687** | Room behind the stop button's knockout (T-0186) | 30 mm deep, 18 mm across | None kept until a button is chosen | None |
+| **C-1683 to C-1687** | Where the tower base's wires run, how much room they keep, and what the check does with what it finds wrong (T-0186) | See [`CALLS.md`](calls/CALLS.md) | – | Little, but moving the deck's post (C-1686) reprints a base and its deck |
 | **C-1688** | How a lid sensor's solder joints are insulated (T-0289) | Two turns of polyimide tape, so they lie flush in the 1.5 mm channel | Heat-shrink as before, with a deeper pocket cut in the strut: tougher, but it changes a printed part | One cut in `build_strut()` and one line in ICD-02 |
 | **C-1689** | Where the wire runs in a base (T-0289) | x0 + 210, 6 mm inside the base | On the seam like the frame's channels: straight, but between two bases' side walls | One constant; nothing is drawn yet |
 | **C-1690** | Slack in the strut's two wires (T-0289) | 30 mm each, counted in the cut length | None, relying on the 100 mm end allowance | One constant |
@@ -353,6 +349,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1830** to **C-1833** | An emptied reject tray: known cards count as checked out until fed in again, unread ones leave the catalog; if only some were taken it asks, and adding cards waits (T-0382) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1834** to **C-1840** | The cover sensors' wires in the assembly guide: made at the bench in a new chapter 1, so later chapters move up by one (T-0385) | See [`CALLS.md`](calls/CALLS.md) | – | Free until the first build; a script |
 | **C-1841 to C-1844** | How lists of cards are tried in the simulation: the service's own job runner, and one known fault kept as a test that must fail until it is mended (T-0389) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1845 to C-1846** | From 12 waiting review notes on, the synthesizer runs before any more reviews, so this page is kept short; reviews wait if it cannot run (T-0401) | See [`CALLS.md`](calls/CALLS.md) | – | One number |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).
