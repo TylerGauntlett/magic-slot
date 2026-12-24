@@ -67,10 +67,20 @@ def rules():
     # The cover loop: section 6's totals and W15's two wires
     rows, total = CR.cover_loop_summary(3)
     w15 = [mm for n, mm in rows if " W15 " in n]
-    harness = [mm for n, mm in rows if n.startswith("col0")]
+    harness_rows = [(n, mm) for n, mm in rows if n.startswith("col0")]
+    harness = [mm for _, mm in harness_rows]
     add("W15, section 8", "8", rf"^\| `W15 TH0-COVER` .*\(28 AWG, {NUM} and {NUM} mm cut\) \| {NUM} mm in two wires", *w15, sum(w15))
     add("cover loop's wire, section 6", "6", rf"\*\*{NUM} wires, {NUM} m for three columns; {NUM} m \(six wires\) per add-on; "
         rf"{NUM} m at four columns\*\*", len(rows), total / 1000, sum(harness) / 1000, CR.cover_loop_summary(4)[1] / 1000, dp=2)
+    add("BL and BR, section 6", "6", rf"\*\*BL \(left contact to the plug's lead\) {NUM} mm, BR \(right contact to it\) {NUM} mm\*\*",
+        *(mm for n, mm in harness_rows if CR.in_groove(n)))
+    add("BL and BR's way, section 6", "6", rf"BL has {NUM} mm left to go and BR {NUM} mm",
+        *(mm for n, mm in CR.cover_loop_runs(1.0, 1, None) if CR.in_groove(n)))
+    add("the lead's joints, section 6", "6", rf"joints fall {NUM} mm in front of a groove", CR.lead_joint(), dp=1)
+    tray = list(CR.tray_cuts().values())                      # T-0400: Pi to tower, then A, B, C
+    add("W21, section 8", "8", rf"^\| `W21 TRAY-A` .*\*\*{NUM} mm\*\*, to the lift tower; .*\*\*{NUM} mm\*\* \(section 7", tray[0], tray[1])
+    for label, mm in (("W22 TRAY-B", tray[2]), ("W23 TRAY-C", tray[3])):
+        add(f"{label}, section 8", "8", rf"^\| `{label}` .*same; {NUM} mm, then \*\*{NUM} mm\*\*", tray[0], mm)
     # The plug at the post's foot (T-0362): how many, how its cable is cut, the pocket it needs
     add("plugs, section 6", "6", rf"\*\*One plug a bin column: {NUM} in the MVP, {NUM} at four columns\.\*\*", CR.ncols_plugs(3), CR.ncols_plugs(4))
     add("plug's cable, section 6", "6", rf"Cut the {NUM} mm cable {NUM} mm from the socket: {NUM} mm stay on the plug",

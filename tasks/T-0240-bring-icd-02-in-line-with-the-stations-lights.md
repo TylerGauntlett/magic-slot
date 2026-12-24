@@ -67,3 +67,7 @@ Created by R-20261210-1539-synth (2026-12-10).
 From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
 
 - [ ] ICD-02 section 7 or `W06` says that the pump's two wires go either way round, by its maker (the page is in that finding's Evidence).
+
+From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
+
+- [ ] ADR-0019 decision 3's count of lever connectors (23 to 33) and decision 6 (bare lugs) follow ICD-02 section 8: 29 to 39, and every used lug taped.
