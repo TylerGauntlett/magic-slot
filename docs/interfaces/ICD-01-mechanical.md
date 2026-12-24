@@ -165,7 +165,9 @@ first wherever the cart is (the lever meets the floor of the bin above, or a lid
 
 - **Set-up, 0.18 mm** (fw assumed 0 to 0.2: confirmed): band 1.9 under the lid judged by a feeler stack 0.05; the 1.0
   mm feeler 0.02; slot screws as they tighten 0.10; 10 K on the lever's root 0.01, all `[assumed]`. Done **under
-  column 0's top-level lid, from the open side** (ADR-0016 Amendment 4 D4, T-0129).
+  column 0's top-level lid, from the open side** (ADR-0016 Amendment 4 D4, T-0129). The stack lies on the top of the switch's
+  printed ear, at the band's top (b + 15.0, T-0418). However high the ear prints, it is 0.9 mm under the lid at the trip, because the
+  switch is set from it; the next hard thing stands 0.62 lower, so the table's room holds for every print within that.
 - **Relief under a bin, 0.37 mm** replaces fw's assumed 0 to 0.3; fw's worst corner keeps 0.13 mm with it.
 - **None of the lift drive's terms in this section's tolerance applies at home**: the trip is where the lever meets
   the ceiling, wherever the screw is; zero spread, the offset's touch and the screw's expansion move travel heights
@@ -351,3 +353,5 @@ station's place (T-0088), the base's layout (drawn by T-0183), the covers (secti
 - 2026-12-24, T-0386 (app): sections 2 and 3 are also a data file, `ICD-01-wall.json`, which the twin and the service read. No figure changes.
 - 2026-12-24, T-0417: section 5 gains "Reach home": the switch, the ramp on the head that presses it and the hard stop, all on the root block; section 4's Y row says
   where zero trips. The travel (117 mm) and the zero (cup at Y_bin 155.5) are unchanged.
+- 2026-12-24, T-0418 (cad): section 4 names the face the setting feelers touch, the top of the Z home switch's ear at b + 15.0. The switch's
+  screws are turned round (heads toward the tower, ADR-0016 Amendment 4 D4). No figure of this document changes.

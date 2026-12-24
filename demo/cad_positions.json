@@ -719,7 +719,7 @@
   },
   "z home switch": {
    "box": [
-    -64.48,
+    -65.38,
     180.0,
     83.115,
     -52.9,
@@ -861,7 +861,7 @@
     45.615,
     -9.0,
     228.5,
-    97.915
+    98.115
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -869,7 +869,7 @@
     "X",
     "Z"
    ],
-   "note": "P-028 root block: two columns carry the flat in the band; its body stands in front of the lift plate, hooks over its top and goes down its face as a lip; bosses carry the corner idlers; an arm toward the tower carries the lift nut. Print on the cap side (the flat face at x 28 that the reach motor mount bolts to), the lift nut's arm pointing up, in PLA, with a brim: 95 mm tall on 5.6 cm2. The lip then bends along its layers, and the arm needs no support. Supports are needed at three places: under the outer column (12.5 mm up), under the inner column and the stop nose on its front (24 and 22 mm up) and under the Z home cradle's ear (52 mm up); the last two stand partly or wholly on the print, so allow that. Keep them out of the bores, the two grooves in the body's underside and the four nut slots: those print without. Keep the first layer's squash off the face on the plate, the mount must lie flat on it.",
+   "note": "P-028 root block: two columns carry the flat in the band; its body stands in front of the lift plate, hooks over its top and goes down its face as a lip; bosses carry the corner idlers; an arm toward the tower carries the lift nut. Print on the cap side (the flat face at x 28 that the reach motor mount bolts to), the lift nut's arm pointing up, in PLA, with a brim: 95 mm tall on 5.6 cm2. The lip then bends along its layers, and the arm needs no support. Supports are needed at three places: under the outer column (12.5 mm up), under the inner column and the stop nose on its front (24 and 22 mm up) and under the Z home cradle's ear (52 mm up); the last two stand partly or wholly on the print, so allow that. Keep them out of the bores, the two grooves in the body's underside and the four nut slots: those print without. Clear them out of the Z home nuts' two channels, under the ear. Keep the first layer's squash off the face on the plate, the mount must lie flat on it.",
    "part": "beam_root"
   },
   "bin00": {

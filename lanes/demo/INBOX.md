@@ -2,12 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0188: no drawn shape changed; the frames, narrower lids and rail pieces arrive with T-0251 and T-0252 → see `lanes/cad/findings/T-0188.md`
-- from the synthesizer (R-20261211-0624-synth): review of T-0152 (proposed): the magnet check only asserts each magnet moved, not that it stays inside its cover; show the cover sensors reading "off" once cad seats them; `lanes/demo/RECORD.md:29` frame count and session length are behind T-0245 (one more `measure_wall` frame) → see `sync/runs/R-20261211-0624-synth.md`
-- from T-0224: replayed paths gain a 1 mm corner on leftward arrivals; the collision sweep labels it → see `lanes/fw/findings/T-0224.md`
-- from T-0225: `collide.json` lacks `drawn_retriever` and `bought_obstacles` (T-0222); OP-6 stays not met while `ACCEPTED` is not empty → see `lanes/qa/findings/T-0225.md`
-- from T-0205, T-0231: `demo/components.json` gained 17 exclusions and two `bom_id`s (follower pin → F-016, reach belt → S-070); a new bought row must be drawn or excluded or `demo/build.py --check` fails → see `lanes/bom/findings/T-0205.md`
-- from T-0217: `demo/cad_positions.json` now lists four conflicts for the station that the collision sweep does not find (**T-0271**); the station's three entries come from cad; the strip leads are still concept boxes → see `lanes/cad/findings/T-0217.md`
 - from T-0191: positions resynced; `demo/components.json:52,81` and `demo/build.py:243,757` still say 6 mm and `endcap: 50` (**T-0271**) → see `lanes/cad/findings/T-0191.md`
 - from T-0230: `bin_base` could map to B-006 once it reports → see `lanes/qa/findings/T-0230.md`
 - from T-0269: bin 00's mesh changes (guide rib added, floor slot and groove gone); the camera cable is not a drawn instance until T-0274 → see `lanes/cad/findings/T-0269.md`
@@ -62,3 +56,9 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
 - from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`
 - from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
+- from T-0415: `w-trays` is three pairs now, on the route of T-0400 and T-0415; → see `lanes/cad/findings/T-0415.md`
+- from R-20261224-1913-human-assist: the playground (`demo/play`, ADR-0030) is this lane's: its page is `template.html` with frames pushed live, so a change to `render`, `go`, `target`, `drawStacks`, `screenState`, `show` or the globals `play.js` names must keep `demo/tests/test_play_in_browser.py` green; → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) adding and taking off a column in the playground (`Twin.add_column`, `remove_column`; the picture's grow act already draws it); → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) a power cut in the playground (`Twin.power_loss`, then `VM.boot()` again on the same twin and catalog: the service's recovery from its journal); → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) a session kept across a reload (the catalog file and the twin's piles in the browser's storage); → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) the machine's fault rates from `lanes/qa/thresholds.md` as a switch in the playground, once B-002 has measured them; → see `docs/decisions/ADR-0030-playground.md`

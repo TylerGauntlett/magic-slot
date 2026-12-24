@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0230: B-006 decides the latch draw-in, the leaf, the tooth form and the contact seat; a change to `bin_base` or `bin_base_board` before Tyler's result makes his two prints stale: say so in `human/REVIEW.md` through your finding → see `lanes/qa/findings/T-0230.md`
 - from T-0269 (review): merged partly met. The cable is clear of the cart and a test holds the floor closed behind y 128, but the cable is not a drawn body, the build-time check reads a polyline, and no bend limit is tagged → **T-0274** → see `lanes/cad/findings/T-0269.md`
 - from T-0269: the lens polariser's holder and the light strips' leads from the rails to `CAM_SLOT` are not drawn (proposed)
 - from T-0273: `bin_base_board` and `bin_base_pi` cannot print without supports as drawn (a 43 mm deck cantilever and the notch tops; `lanes/qa/overhang_scan.py`): chamfer or rib the deck, 45° notch tops (proposed; a redraw of `bin_base_board` makes Tyler's B-006 print stale: say so). T-0278 (qa) scans every piece first → see `lanes/qa/findings/T-0273.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0400: the input/output bin needs three holes for the trays' wires, 8 × 6 mm in one line above z 70: in its left end wall and in the webs at x 72 and 144, and a way to thread them (the hollow is closed on top) → see `lanes/elec/findings/T-0400.md`
 - from T-0301: the lift's home switch cannot be fitted or set as drawn (`beam_root.py`, `z_home_cradle`): the screw heads face the beam's edge 2 mm away. → see `lanes/docs/findings/T-0301.md`
 - from T-0416: T-0415's way of threading the wires is what the missing switch steps need; → see `lanes/docs/findings/T-0416.md`
+- from T-0411: ribs that no slicer setting prints, or that tear, mean a redrawn clamp. → see `lanes/qa/findings/T-0411.md`

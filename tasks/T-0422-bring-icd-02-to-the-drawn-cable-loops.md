@@ -39,3 +39,10 @@ lengths each cable is cut to and the drawing say one thing, before G2 freezes IC
 - Which chain is bought (T-0423); the guide's steps (T-0424); any change to a drawn part.
 
 Created by R-20261224-1219-reviewer (2026-12-24) from review of T-0406 (#511).
+
+## Amendment (R-20261224-1915-reviewer, 2026-12-24)
+
+From T-0415 (merged, #533; `lanes/cad/findings/T-0415.md`, Impacts: elec):
+
+- [ ] ICD-02 section 7, row "Tray switch wires", no longer says "Not drawn: the hollow is closed": the way out is drawn (10 × 8 mm in the bin's left end, 14.4 × 8 mm under both webs, from z 170 up, a ramp at each
+      switch window). `cable_runs.py` `TRAY_HOLLOW_Z` follows the hollow's floor, and the three cut lengths (400, 500, 650 mm) are confirmed or corrected.

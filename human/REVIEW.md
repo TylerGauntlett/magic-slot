@@ -94,9 +94,34 @@ Everything else is for you to look at when you like and override if you disagree
    motor has a place that fits, and everything the starter must hold is shown to fit in its bases (T-0089, merged;
    C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; **the track motor rides the cart on the rack (T-0190, merged)**; **the 82 mm end cap with the rack's last stub is drawn (T-0191, merged)**; **the whole assembly is drawn as a starter, an add-on column and the cap, held by a check (T-0251 to T-0253 and T-0192, merged)**; **the demo opens with a column joining and the machine counting it (T-0171, merged)**; **the order a column goes on is corrected and the joint frame is two prints, so every column goes on alike with one hex key (T-0310, T-0332, merged)**; **the user manual has the chapters (T-0172, merged)**. **A column added mid-collection and a middle column taken off and put back both run end to end in simulation (T-0229, merged).** **The machine detects the columns and uses them in simulation: firmware (T-0169), service (T-0170), the whole suite at two, three and four columns (T-0177); the count now survives every kind of controller restart (T-0235); what stands in the starter's bases is drawn (T-0183).**
 
+10. **Your request of 2026-12-24: a playground, to use the machine before building it.** Recorded and built by
+    human-assist R-20261224-1913 (ADR-0030). Your words:
+
+    > "Further improve the demo to offer as-close-as-possible experience to using thre final product. This could be an
+    > alternative, interactive mode (possibly selectable via a toggle in the top right?). if the complexity for such a
+    > runmode is too high, it could also be it's own playground sub app. When in this mode, you'd be able to use the
+    > system as you would in real life. This includes allowing you to select a subset of cards, add them to the feed
+    > input, start the storage/sorting, then use a fully working 1:1 interactive app (the same that a user would use in
+    > the final product from a remote source) to see the cards entered and return back specific selected cards. The goal
+    > is to have a fully virtualized env (beyond the existing integration demo env) provide a e2e experience of having
+    > and using such a machine with total flexibility offered by actually using such a system"
+
+    **What there is now:** https://tylergauntlett.github.io/magic-slot/play/ once this merges and `main` is published,
+    behind a Walk-through / Playground switch at the top right of the demo. The machine in it is the repository's
+    service on the twin, running in your browser; the app in the phone is new (`software/app/web`, from the wireframes)
+    and is the one the Pi now serves at its own address. First steps and what is not real: `demo/play/README.md`.
+
+    **Calls you can override** (all in ADR-0030): its own page, not a mode of the replay; the app polls once a second in
+    the playground and reads `/events` on the Pi; cards are stand-ins with the real names of the three decklists in the
+    repository, set `PLAY`; a new machine starts empty and uncalibrated, so the first job is "Calibrate the camera", as
+    it will be on yours. **Checked in CI, not from the session:** the page's download of Pyodide from its CDN. The session could not reach
+    it and ran the page against a local copy of the same release; the `demo` workflow's browser test then ran a whole
+    session against the CDN on pull request #539 and passed (run 51658755705).
+
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
+watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 10).** The page is published from
 `main` by the `demo` workflow. Its last finished run built and published the page at commit 13369cc (run 51591188842, 2026-12-24 about 13:06 UTC). **That is before the cable chains (T-0406) and the belt's clamp (T-0408) merged**; four runs after it were cancelled by the next merge, as they are, and the run at the newest commit (51608098359) was building when this was written. When it finishes the page shows both. This run could not open the page (the session's network refuses the address).
 
 **What changes on the page with these merges:** both cable chains, link by link, rolling as the cart and the
@@ -322,6 +347,22 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1923** | Where the column's nuts go in (T-0409) | Inside the beam's step, because the chapter is at its limit of 12 steps | A step of its own, with the lift nut's step moved to chapter 13 | Renumber chapter 13 |
 | **C-1924** | How the scale pulls the beam (T-0409) | A strip of wood clamped across the beam's front end, hooked above the bearings | The scale hooked to a clamp at the beam's corner, which would turn the beam | One sentence |
 | **C-1925** | Where the assumed tag stands (T-0409) | At the head of chapter 9, naming the belt's figures | In chapter 12, red until T-0394 | One line, once T-0394 merges |
+| **C-1926** | What pulls the belt (T-0411) | Bottles of water in a bag, weighed on the kitchen scale | A luggage scale, as the task says: one more thing to own, and hard to hold still while listening | One step's text |
+| **C-1927** | Which note wins if the two disagree (T-0411) | The heard one, because it is made by the wanted pull itself | The computed one | One sentence |
+| **C-1928** | The plate that is pulled (T-0411) | A second print of `pick_head_mount`, never built in | Test the machine's own plate, saving one small print | One line |
+| **C-1929** | How long 3 kg hangs (T-0411) | 10 minutes an end | Overnight, which would show creep but blocks the bench for two nights | One number |
+| **C-1930** | How far the belt may move (T-0411) | 0.3 mm, what the eye sees against a fine line | 0, as C9 says ("neither may move"), which nobody can read | One number |
+| **C-1931** | When (T-0411) | Stage 1, on the table, before the lift rig | Stage 2, on the rig, which does not use the belt | Moving three steps |
+| **C-1932** | How the wires are threaded (T-0415) | A 300 mm piece of the builder's own printer filament as a pull rod, along ramps drawn for it | A lid or slot over the hollow to lay the wires in by hand: easier, but one more part or a weaker shelf under the lid | Reprint one bin |
+| **C-1933** | How big the openings are (T-0415) | The webs open over the whole depth of the hollow, 8 mm high, and 10 × 8 mm at the end | 8 × 6 mm holes as asked: enough for the wires, but hard to find blind with a rod | Reprint one bin |
+| **C-1934** | Which side the screws' heads are on (T-0418) | Toward the tower, nuts in channels by the beam | A separate printed carrier with the switch on it, held by one bigger screw: easier to turn, one more piece to print and fit | Redraw the cradle, print P-028 again |
+| **C-1935** | What the feelers touch (T-0418) | The top of the switch's ear, raised to the band's top | The beam's screw heads, with a 2.5 mm stack: no print to trust, but two more feelers and a deeper reach | Lower the ear 1.7 mm, change one sentence |
+| **C-1936** | Room between the screw's end and the beam (T-0418) | 0.11 mm at the longest screw allowed, the ear 2.5 mm thick | A thicker ear: more room there, less thread in the nut | One constant (`ZH_EAR`) |
+| **C-1937** | The air tube 1.77 mm from a nut, under the 2.0 mm this project keeps between things that pass each other (T-0418) | Accepted: both ride the lift, and the tube only rolls along the beam | Move the switch 0.3 mm out, and the lift stop with it | One constant in mech's check, two prints |
+| **C-1938** | What a person does with a doubted retrieved tray that is not what the screen says (T-0421) | Takes everything off, says it is right, and feeds the cards in once no pocket is in doubt | Take off only the card that is not on the list: less work, but the tray's look (T-0342) then asks what was taken | `Person.look_at_the_retrieved_tray`, a few lines |
+| **C-1939** | Whether a card short in `missing` counts as silent (T-0421) | No, if it is still listed in a pocket that is in doubt | Yes, as for one card: then every pair that falls would be a fault, though the service has said which pocket to check | `nothing_silent`, one condition |
+| **C-1940** | How the rare misreading is tested (T-0421) | Two touches planted 0.08 mm off, everything else exact, so the test does not hang on a seed | Seed 3 and seed 9 as found: real noise, but the next added touch in the service moves them | One test each |
+| **C-1941** | The sweep (T-0421) | A script in the repo, run by hand | In CI: about 6 min for 540 cases, for a fault that shows once in thousands | A step in `sim-e2e.yml` |
 
 <!-- calls:previous -->
 The run before: C-1850 to C-1903, in [`human/calls/CALLS.md`](calls/CALLS.md).

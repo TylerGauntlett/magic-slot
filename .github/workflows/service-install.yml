@@ -6,10 +6,10 @@ name: service install
 # machines are made as fw-pi-install makes them (T-0213). The firmware install is not run: the service must come up without it.
 on:
   pull_request:
-    paths: ["docs/interfaces/ICD-01-wall.json", "release/software/**", "software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/camera.py", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-05-catalog-schema.md", "release/firmware/versions.env", ".github/workflows/service-install.yml"]
+    paths: ["docs/interfaces/ICD-01-wall.json", "release/software/**", "software/service/**", "software/app/web/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/camera.py", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-05-catalog-schema.md", "release/firmware/versions.env", ".github/workflows/service-install.yml"]
   push:
     branches: [main]
-    paths: ["docs/interfaces/ICD-01-wall.json", "release/software/**", "software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/camera.py", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-05-catalog-schema.md", "release/firmware/versions.env", ".github/workflows/service-install.yml"]
+    paths: ["docs/interfaces/ICD-01-wall.json", "release/software/**", "software/service/**", "software/app/web/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/camera.py", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-05-catalog-schema.md", "release/firmware/versions.env", ".github/workflows/service-install.yml"]
   workflow_dispatch:
 permissions:
   contents: read
