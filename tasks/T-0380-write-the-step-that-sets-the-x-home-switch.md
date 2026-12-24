@@ -3,7 +3,7 @@ id: T-0380
 title: Write the assembly guide's step that mounts and sets the X home switch with a Magic card
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0345, T-0379]

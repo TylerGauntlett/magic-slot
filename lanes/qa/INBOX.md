@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0234 (review): merged partly met. B-002 and `thresholds.md` say four parts have no register row that have one (F-010, S-042, S-077, S-075, S-079), step 44 does not say how the machine's own reeds and S-051 pairs are reused, the 1,000 presses sit in stage 2 → **T-0277** → see `lanes/qa/findings/T-0234.md`
 - from T-0234: a first-build step that lifts each real cover 10 mm and reads `cover` (proposed; F4, not a B-002 step) → see `lanes/qa/findings/T-0234.md`
 - from T-0269 (review): B-001 wants a row: the flat cable takes the drop, the 45° fold and the turn through the slot without creasing, and the tape holds (proposed; with T-0239) → see `lanes/cad/findings/T-0269.md`
 - from T-0236: S-081 (grey filament) is one more row with a substitute; 'Not priced yet' stays at 3 → see `lanes/bom/findings/T-0236.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0354: OP-10 in `lanes/qa/release_checks.py` now finds an install script, but reads only `fw-board` and `fw-pi-install`: **it can read "met" while the service is installed switched off**. → see `lanes/app/findings/T-0354.md`
 - from T-0360: the estimate's seconds are `card_move_s` with assumed speeds; → see `lanes/app/findings/T-0360.md`
 - from T-0365: `supports.md`'s `beam_root` row and note changed with the print's way up; → see `lanes/cad/findings/T-0365.md`
+- from T-0375: B-002 step 41's builder may keep the rig's head for the machine (step 8.8); → see `lanes/docs/findings/T-0375.md`

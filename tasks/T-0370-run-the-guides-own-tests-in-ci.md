@@ -3,13 +3,13 @@ id: T-0370
 title: Run the guides' own tests in CI, and write when a full calibration must be run again
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [.github/workflows/guide-pages.yml, release/guide/MANUAL.md, lanes/docs/findings/T-0370.md]
-claimed_by:
+outputs: [.github/workflows/guide-pages.yml, release/guide/USER_MANUAL.md, release/guide/SETUP.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, meta/PROTOCOL.md, lanes/docs/findings/T-0370.md]
+claimed_by: R-20261223-2302-worker-T-0370
 ---
 
 ## Goal
@@ -27,14 +27,14 @@ turns a check red. Four reviews found it failing on `main` with no workflow runn
 
 ## Acceptance criteria
 
-- [ ] `pytest lanes/docs` runs in a workflow on pull requests, with path filters that cover `release/guide/**`, `lanes/docs/**`, cad's manifest and the
+- [x] `pytest lanes/docs` runs in a workflow on pull requests, with path filters that cover `release/guide/**`, `lanes/docs/**`, cad's manifest and the
       register. Say in the finding why it is a job of an existing workflow or one of its own.
-- [ ] The test that fails on `main` today is either green because its rows have merged, or marked expected-to-fail **by task id** (T-0292, T-0301,
+- [x] The test that fails on `main` today is either green because its rows have merged, or marked expected-to-fail **by task id** (T-0292, T-0301,
       T-0345) so that it turns red again the day those rows are in and the mark is stale. Never skipped.
-- [ ] The workflow is named in `meta/PROTOCOL.md`'s list, as must-be-green or advisory, with the reason.
-- [ ] The manual says to run a full calibration after the suction cup is changed and after a catalog is restored from a backup, where a reader looks
+- [x] The workflow is named in `meta/PROTOCOL.md`'s list, as must-be-green or advisory, with the reason.
+- [x] The manual says to run a full calibration after the suction cup is changed and after a catalog is restored from a backup, where a reader looks
       for each. If the service should ask for it itself, that is a proposed task for `app`.
-- [ ] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

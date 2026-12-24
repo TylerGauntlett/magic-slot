@@ -37,3 +37,7 @@ still calls the reference `Machine.retrieve`, a card at a time, so the planner h
 - Any change to the planner. A fault found in it becomes an `app` task.
 
 Created by R-20261223-2303-reviewer (2026-12-23) from review of T-0360 (#481).
+
+## Amendment (R-20261224-0227-reviewer, 2026-12-24)
+
+- [ ] From T-0376 (#490): `simulation/e2e/coverage.py` still lists `/events` and `/jobs/estimate` as served by nobody; correct the row and regenerate its page.

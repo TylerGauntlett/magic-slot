@@ -1813,3 +1813,28 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1789** | What happens after a stall (T-0369) | The machine goes on working and only marks the calibration as in doubt | Refuse every move until it is calibrated: safer, but the service cannot recover from it today | One condition in `machine.cfg`, one error name in ICD-03 |
 | **C-1790** | Before the motors let go (T-0369) | The machine homes once more in its tower, a few seconds of movement ten minutes after the last job | Stay silent, and miss a stall late in a session | Delete one line |
 | **C-1791** | Whether a failed search for the X switch counts as a stall (T-0369) | Yes, also when the cause was a loose wire: one calibration too many (about 20 minutes) | Leave it to the service alone | Delete one condition |
+| **C-1792** | Who corrects the parts table when a piece changes (T-0370) | The pull request that changes the piece, whatever its lane; the check must be green | Leave it a warning, and docs catches up later, as until now | One bullet in PROTOCOL and one job |
+| **C-1793** | A guide that fails its own tests (T-0370) | Cannot be published as a guide release | Publish anyway if the pages build | One word in `guide-pages.yml` |
+| **C-1794** | Calibrating with cards stored (T-0370) | The manual says the cards stay in the pockets and only the trays are emptied | Empty the whole machine first, as the first calibration does | One sentence in the manual |
+| **C-1795** | When to calibrate after a restore (T-0370) | Always, before anything else | Only if the machine was calibrated since the backup was made, which the reader cannot easily tell | One table row and one paragraph |
+| **C-1796** | P-012 to P-026, reserved but never given out (T-0371) | Named in a note, no rows, so a document that uses one still fails | Give them rows now from a list of pieces that has since changed | Rows added when cad recounts |
+| **C-1797** | The freeze plan's old count (T-0371) | Kept, with today's state in a line below | Rewrite the numbers | A few lines |
+| **C-1798** | ADR-0008's one-bit tray line (T-0371) | Marked here, though the file is not in this task's outputs: row 5 could not be called closed beside a decision that contradicts it | Leave it to T-0220 | None |
+| **C-1799** | Where the new steps go (T-0375) | Seven short chapters in building order, later ones renumbered | Keep the numbers and let chapter 5 grow past the 12-step rule | Free until the first build; a script did it |
+| **C-1800** | How the beam's rail holes are placed (T-0375) | The bought rail is the drilling jig | A printed jig, or ten measured holes | One new print and one step |
+| **C-1801** | How the tip pin is held (T-0375) | A 3 mm hole and a drop of retaining compound | A 2.9 mm hole and a true press fit, as C6 says "pressed" | One drill bit and one step |
+| **C-1802** | Which screw holds the beam on the block (T-0375) | F-006, already bought for the frames | A countersunk screw, which would clear the air tube | One row and one step |
+| **C-1803** | How the belt is tightened (T-0375) | By the length clamped, with the last bearing pressed on against it | A tensioner, to be drawn | A part and two steps |
+| **C-1804** | Which end of the lift screw goes down (T-0375) | The seller's own end; the cut end is up in the air | The cut end down, which needs its thread cleaned | One sentence |
+| **C-1805** | The head's third screw (T-0375) | Left out, marked open | Name a longer screw nobody has listed | One step |
+| **C-1806** | How the service notices a change (T-0376) | It looks every half second while a page is open | The machine reports each change itself, which is faster but must be remembered at every new place | One module; the stream looks the same |
+| **C-1807** | What an event holds (T-0376) | The whole object, the newest only | Only what changed, with numbered events to catch up on | The app and section 2g |
+| **C-1808** | A page that comes back (T-0376) | Gets the whole picture again and forgets the old one | Gets the events it missed | The app and section 2g |
+| **C-1809** | A page can tell a dead machine (T-0376) | The state is sent again after 15 quiet seconds; 30 s of silence is "not answering" | Rely on the browser, which may take many minutes | One number |
+| **C-1810** | An open question whose details change (T-0376) | Sent again with the same id | Told only when it opens and closes, as the task's words could be read | One condition |
+| **C-1811** | A stop of the service with a page that does not read (T-0376) | Cut off after 5 s | Wait for it without end | One number |
+| **C-1812** | Where the setting's assumed figures are tagged (T-0380) | In chapter 2, under one tag with the wall-end switch's, so that the assumed count stays at its baseline | A tag in chapter 6 (now 11), where they are used, and the baseline raised to 17, which CI refuses | Two sentences and one number |
+| **C-1813** | The gauge for the home switch (T-0380) | A 10 mm strip cut from a card you can spare | A 0.30 mm feeler blade: no card is cut, one more tool to own | One tool row and two steps |
+| **C-1814** | Where the switch is set (T-0380) | Start of the bottom level (chapter 6, now 11), after the first bins | End of chapter 4 (now 5), with more room, but that chapter is at the 12-step limit | Move two steps |
+| **C-1815** | Where the switch is fitted (T-0380) | End of chapter 1, all five bases joined | Right after step 1.1, with the base loose in the hand | Renumber chapter 1 |
+| **C-1816** | How the setting is checked (T-0380) | Paper strips as go and no-go, no meter | A multimeter on the wires, or no check after tightening | One Check line |

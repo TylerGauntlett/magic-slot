@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0193: `simulation/twin/catalog.diff` compares best guesses only and should compare by `card_option` (proposed) → see `lanes/app/findings/T-0193.md`
 - from T-0195: (own lane, merged) left: the cover loop in the twin (`E_COVER_OPEN`), end-to-end scenarios for `triggered_prior` and `endstop_stuck` (both proposed); `E_REACH_LIMIT` and `E_COVER_OPEN` are Klipper-only tests → see `lanes/sim/findings/T-0195.md`
 - from T-0235: the twin lacks `wall_columns`; the service patches a stand-in onto `Twin` (T-0245) → see `lanes/app/findings/T-0235.md`
 - from T-0244: the macro model now reads switches through the wiring (high when pressed or the wire is broken); a twin fault "switch wire broken" (each of the five reads pressed at rest) is (proposed), low priority → see `lanes/fw/findings/T-0244.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0360: `POST /jobs` `retrieve` is no longer `Machine.retrieve` (`simulation/e2e/coverage.py` line 298 names it so); → see `lanes/app/findings/T-0360.md`
 - from T-0361: `demo/` and `simulation/e2e` need no change: no command was added, `PARK` is sent where "Add a column" sent it → see `lanes/app/findings/T-0361.md`
 - from T-0369: Klipper words a failed home `No trigger on stepper_z after full movement` [measured: same job, for X]; → see `lanes/fw/findings/T-0369.md`
+- from T-0376: `simulation/e2e/coverage.py` still lists `/events` (and `/jobs/estimate`) as served by nobody. → see `lanes/app/findings/T-0376.md`

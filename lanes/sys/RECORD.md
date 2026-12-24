@@ -142,7 +142,7 @@ panel) adds that and fails the build if a shared number has no single owner.
 | [ICD-03](../../docs/interfaces/ICD-03-motion.md) motion | The eleven commands the service may send, and the error names it gets back | `fw` | Run in real Klipper in CI; the twin has ten of the eleven and its tests read the names from the ICD (T-0104 closes the gap) |
 | [ICD-04](../../docs/interfaces/ICD-04-service-api.md) service API | What the web app asks the service | `app` | A first guess throughout; no decision behind it |
 | [ICD-05](../../docs/interfaces/ICD-05-catalog-schema.md) catalog | How cards, pockets and every move are recorded | `app` | The strongest: a test fails if the software and the document drift; amended for the state machine (T-0075) |
-| [ICD-06](../../docs/interfaces/ICD-06-vision.md) vision | What the photo station must provide; what an identification returns | `vision` | The three-way result is built (T-0073); its `candidates` shape differs from the code (conflict 18) |
+| [ICD-06](../../docs/interfaces/ICD-06-vision.md) vision | What the photo station must provide; what an identification returns | `vision` | The three-way result is built (T-0073); its `candidates` are bare ids, as the code returns them (conflict 18, closed) |
 
 **Which document wins a disagreement.** Highest first (written down as [ADR-0021](../../docs/decisions/ADR-0021-authority-order-and-freeze.md)):
 

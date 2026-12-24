@@ -220,7 +220,8 @@ def test_parts_table_agrees_with_the_drawn_wall():
     drawn = cg.drawn_counts()
     assert drawn.get("bin_keeper") == 12 and "bin_keeper_top" not in drawn  # top and back keepers are one piece
     assert "release_finger" not in drawn  # a placeholder, off the MVP: nobody prints it (T-0257)
-    assert cg.check_parts_table((cg.GUIDE / "ASSEMBLY.md").read_text(), drawn) == []
+    wrong = cg.check_parts_table((cg.GUIDE / "ASSEMBLY.md").read_text(), drawn)
+    assert wrong == [], "correct these rows of the parts table in release/guide/ASSEMBLY.md in this pull request (T-0370)"
 
 
 def test_parts_table_is_checked_both_ways():
