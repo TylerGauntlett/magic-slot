@@ -94,3 +94,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0138: OP-7 reads the task IDs in `human/REVIEW.md` section 0's O-n table; the synthesizer keeps that table current → see `lanes/qa/findings/T-0138.md`
 - from T-0181: ADR-0008's `Identification` and `Vision` lines are behind ICD-06 section 2 (proposed, small) → see `lanes/vision/findings/T-0181.md`
 - from T-0215: ADR-0023 needs OP-6's fields and OP-8's exempt rows (T-0220 amended) → see `lanes/qa/findings/T-0215.md`
+- from T-0145: the machine's outside at the tower is 268 deep with the screen frame, not the bins' 247 (T-0200) → see `lanes/demo/findings/T-0145.md`
