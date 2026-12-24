@@ -6178,6 +6178,18 @@ def test_stop_now_with_a_card_held_over_a_tray(tray_in):
     assert m._count(OUTPUT) == int(tray_in) and m._count(A) == 1
 
 
+def test_stop_now_with_a_tray_out_comes_back_to_the_open_tray():
+    twin, m = filed(["a", "b"])
+    twin.pull_tray(INPUT), m.tray_opened(INPUT)
+    m.stop()
+    assert m.trace[-1] == ("TRAY_OPEN", "stopped", "FAULT")
+    m.fault_cleared()
+    m._read_tray_switches()                                       # `serve.py` asks between two calls
+    assert m.state == "TRAY_OPEN" and m.wall_known
+    put_in(twin, m, INPUT)
+    assert m.state == "IDLE" and catalog.diff(twin, m.db) == {}
+
+
 def test_a_tray_switch_that_cannot_be_read_while_a_card_is_held_ends_in_fault_with_the_card_held():
     twin, m = filed(["a", "b"])
     pull_at(m, twin, "carrying")
