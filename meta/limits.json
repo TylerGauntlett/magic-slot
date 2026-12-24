@@ -5,5 +5,6 @@
   "split_after_orphans": 2,
   "park_after_min": 90,
   "park_after_merges": 2,
-  "synth_after_reviews": 4
+  "synth_after_reviews": 4,
+  "synth_first_at_reviews": 12
 }
