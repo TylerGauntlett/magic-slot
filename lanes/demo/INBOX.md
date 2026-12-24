@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0206: the guide's render list changed (A-1.1, A-1.2 new; A-1.4 gone; A-6.1's reason) (T-0218, amended) → see `lanes/docs/findings/T-0206.md`
 - from T-0228: draw the Z home lever pressed at travel height (in T-0254) → see `lanes/mech/findings/T-0228.md`
 - from T-0188: no drawn shape changed; the frames, narrower lids and rail pieces arrive with T-0251 and T-0252 → see `lanes/cad/findings/T-0188.md`
 - from the synthesizer (R-20261211-0624-synth): review of T-0152 (proposed): the magnet check only asserts each magnet moved, not that it stays inside its cover; show the cover sensors reading "off" once cad seats them; `lanes/demo/RECORD.md:29` frame count and session length are behind T-0245 (one more `measure_wall` frame) → see `sync/runs/R-20261211-0624-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0400: `w-trays` is drawn as one wire on GPIO 17 at y 100; → see `lanes/elec/findings/T-0400.md`
 - from T-0406: the page rolls any part that carries `loop`; → see `lanes/cad/findings/T-0406.md`
 - from T-0410: `demo/components.json` has an exclusion line for F-028, like the other fasteners; → see `lanes/bom/findings/T-0410.md`
+- from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`

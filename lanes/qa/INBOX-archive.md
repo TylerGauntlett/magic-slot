@@ -162,3 +162,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0260: TH-H5's give line is now ±0.6 holds, ±0.9 fails; `thresholds.md`:181 and B-002:686 quote the retired model (**T-0288**, amended) → see `lanes/fw/findings/T-0260.md`
 - from T-0248 and T-0257: B-002 should read the cart plate's thickness before drilling (**T-0288**, amended); `pytest lanes/docs` runs in no CI job (T-0292 says whether it should); B-001 part B loads the index from ICD-06 section 5's path → see `lanes/cad/findings/T-0248.md`
 - from T-0252: B-006 measures the step at a top-rail seam (≤ 0.2 mm [assumed]) as for the track rail. → see `lanes/cad/findings/T-0252.md`
+- from T-0266: T-0277 lists the same rows from the bench page's side. → see `lanes/bom/findings/T-0266.md`

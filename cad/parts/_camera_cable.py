@@ -38,7 +38,7 @@ FOLDS_MAX = 2                # 45 degree folds, pressed flat once at assembly an
                              # B-001. Folded flat cable is a stock form of 1 mm pitch cable ("can be folded into different shapes", 90 degrees
                              # among them [verified: https://gct.co/flat-flexible-cable, 2026-12-22])
 RUN_Z = -10.0                # mm the run under bin00: under its floor, over the Pi and its plugs [assumed design value]
-PI_CSI = (64.0, 81.5, -38.0) # the Pi's camera socket, where the cable leaves it [derived: lanes/elec/scripts/pi_reach.py (PI_HOLES, RP-008343)];
+PI_CSI = (64.0, 81.5, -37.0) # the Pi's camera socket, where the cable leaves it [derived: lanes/elec/scripts/pi_reach.py (PI_HOLES, RP-008343)];
                              # cad/tests/test_camera_cable.py holds it to that script
 PI_CORNER_X = 70.5           # mm where the run turns down: past the socket, so the bend clears the fold; it leans back 16 degrees [assumed design value]
 PI_STRAIGHT = 6.0            # mm straight above the socket [assumed design value]

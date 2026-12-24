@@ -22,6 +22,7 @@
     "bin_frame": "Joint frame at a column's right edge: post down the back, and the plate that holds the top rail (ADR-0027)",
     "bin_strut": "Joint frame's strut: from the post's plate to the bin fronts at lid height; two screws, lifts out to add a column (ADR-0027 Amendment 4)",
     "bin_window": "Bin window",
+    "bin_cord_bung": "Cord bung: closes the slot the Pi cord's plug goes in by, round the cord",
     "bin_reed_holder": "Reed clip: holds a back cover's reed sensor in the top guide rail's rear slot (ICD-02 section 6)",
     "bin_tray": "Pull-out tray (feed, retrieved, reject)",
     "bin_base": "Base module",

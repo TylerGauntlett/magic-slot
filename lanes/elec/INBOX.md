@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0108: ICD-06 section 1a allows at most 1 mm of anything but background at the card's edge; ADR-0013 Amendment 1 accepts 2.6 × 3.4 mm of pick head: T-0208 (vision, fable) settles it and may amend the ADR → see `lanes/vision/findings/T-0108.md`
 - from T-0088 (own lane, review): light evenness and strip length were not weighed (T-0208); the ADR's cost table calls the Pi board's footprint the shelf (wording, T-0179)
 - from T-0102 and T-0143: second source for the joint contacts; the converter's datasheet (T-0194's amendment)
 - from T-0134: the cable loops' feed and lead are demo's placement, concept; the track loop's points 2 to 3 must stay in `base_umbilical` or the box moves (T-0183 amended) → see `lanes/demo/findings/T-0134.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0399: ICD-02 section 7 should say that the pump's two wires go either way round, by its maker; → see `lanes/docs/findings/T-0399.md`
 - from T-0406: ICD-02 section 4: track loop fixed end x 415 (was 425), fixed run's middle y 94.2, moving run's y 144, chain's mouth at X +60 under the arm; → see `lanes/cad/findings/T-0406.md`
 - from T-0408: the air tube's bend must stay in front of y 180, where the beam's two screw heads stand between its legs `[assumed]`; → see `lanes/cad/findings/T-0408.md`
+- from T-0412: ICD-02 now has the plug's way in, the wider notch and the camera cable's new lengths → see `lanes/cad/findings/T-0412.md`

@@ -44,6 +44,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pi deck | `bin_deck_pi` | 1 | 4 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
 | Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with slots for straps and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
+| Cord bung | `bin_cord_bung` | 1 | 4 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 14 | Like a bin, with a narrow slot through the floor of one pocket |
 | Bin | `bin_shell` | 4 | 14, 15 | Six pockets, and a long window opening in its tall front wall |
 | Input/output bin | `bin_shell_io` | 1 | 15 | Like a bin, but its front has three openings for trays and no window |
@@ -79,7 +80,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 12 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 11 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 11 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **82** | | |
+| **In all** | | **83** | | |
 
 The joint frame is two pieces, screwed together in chapter 18; chapters 19 and 20 handle it as one.
 

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0286: the guide follows C7 item 7. → see `lanes/mech/findings/T-0286.md`
 - from T-0288: the parts table of `ASSEMBLY.md` lacks `bin_tower_stop`, and the test that says so runs in no workflow (T-0292). → see `lanes/qa/findings/T-0288.md`
 - from T-0311: `release/guide/ASSEMBLY.md` needs rows for `bin_deck_pi` and `bin_deck_board` (one each, chapter 3), and its Pi base and board base rows no longer have a deck or the Pi's posts. → see `lanes/cad/findings/T-0311.md`
 - from T-0294: ICD-06 names you as a consumer; → see `lanes/vision/findings/T-0294.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0408: T-0409. → see `lanes/cad/findings/T-0408.md`
 - from T-0407: nothing in the guides changes. → see `lanes/app/findings/T-0407.md`
 - from T-0410: the idlers' spacer is F-028 (steps 9.12, 10.10 and 12.8, and chapter 12's parts line); → see `lanes/bom/findings/T-0410.md`
+- from T-0412: guide step 4.4: "Do: lower the tray flat onto the floor in front of the low wall, then drive one M3 × 8 (F-006) down through the raised ring at each end of the board, until the head touches." Drop its warning and its `OPEN`; → see `lanes/cad/findings/T-0412.md`
