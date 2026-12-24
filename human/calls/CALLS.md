@@ -1817,3 +1817,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1793** | A guide that fails its own tests (T-0370) | Cannot be published as a guide release | Publish anyway if the pages build | One word in `guide-pages.yml` |
 | **C-1794** | Calibrating with cards stored (T-0370) | The manual says the cards stay in the pockets and only the trays are emptied | Empty the whole machine first, as the first calibration does | One sentence in the manual |
 | **C-1795** | When to calibrate after a restore (T-0370) | Always, before anything else | Only if the machine was calibrated since the backup was made, which the reader cannot easily tell | One table row and one paragraph |
+| **C-1796** | P-012 to P-026, reserved but never given out (T-0371) | Named in a note, no rows, so a document that uses one still fails | Give them rows now from a list of pieces that has since changed | Rows added when cad recounts |
+| **C-1797** | The freeze plan's old count (T-0371) | Kept, with today's state in a line below | Rewrite the numbers | A few lines |
+| **C-1798** | ADR-0008's one-bit tray line (T-0371) | Marked here, though the file is not in this task's outputs: row 5 could not be called closed beside a decision that contradicts it | Leave it to T-0220 | None |

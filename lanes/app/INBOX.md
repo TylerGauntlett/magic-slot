@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0170 (own lane, review): merged partly met; T-0226 ports the calibration job and closes three gaps (start-up count starts no check, the re-check list, `ask_which` across a restart). Reading the cover loop's edges, and the planner reading the wall from the catalog, are (proposed) → see `lanes/app/findings/T-0170.md`
 - from T-0177: pocket offsets carry the joints' errors, growing along the wall; a pocket's two X walls can be on different racks; `DeckWall(wall=…)` exists for other widths → see `lanes/sim/findings/T-0177.md`
 - from T-0223: after a firmware restart recovered mid-cycle the service does not count the wall again, so third and fourth column pockets are refused: T-0233, priority 1 → see `lanes/fw/findings/T-0223.md`
 - from T-0210: the calibration job's touch order is ICD-03 section 6 (b) steps 1 to 6; keep the cup's radius `r` in the record (T-0226) → see `lanes/fw/findings/T-0210.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0348: a variables file that Klipper refuses is gone after a new Klipper process, and `save_variables` then reads `{}`; → see `lanes/fw/findings/T-0348.md`
 - from T-0369: read `track_slips` from `save_variables` (ICD-03 sections 2 and 4) beside the saved offsets, keep the number with each full calibration, and when it has gone up treat every pocket's calibration as lost. → see `lanes/fw/findings/T-0369.md`
 - from T-0370: the manual promises nothing about backups; → see `lanes/docs/findings/T-0370.md`
+- from T-0371: `PiInputs` reads three tray pins, one answer per tray (ADR-0008 section 3 is marked); → see `lanes/sys/findings/T-0371.md`

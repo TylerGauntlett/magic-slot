@@ -3,13 +3,13 @@ id: T-0371
 title: Bring ADR-0012's part numbers up to the drawing, and close the freeze plan's rows that are already settled
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0012-f1-reconciliation.md, docs/interfaces/README.md, lanes/sys/findings/T-0371.md]
-claimed_by:
+claimed_by: R-20261223-2302-worker-T-0371
 ---
 
 ## Goal
@@ -27,13 +27,13 @@ name pieces by number. The freeze plan's index shows only rows that are still op
 
 ## Acceptance criteria
 
-- [ ] ADR-0012 section 7 lists P-027 to P-033 with the names `cad/parts` and the register use; a line of `release_checks.py` or its test fails when a
+- [x] ADR-0012 section 7 lists P-027 to P-033 with the names `cad/parts` and the register use; a line of `release_checks.py` or its test fails when a
       P- number in the register is not in the ADR (it does today for P-032: show it passing after).
-- [ ] Rows 8 and 18 of the freeze plan are closed with the section that settled each, or the finding says what is still open in them. Row 5 (the tray
+- [x] Rows 8 and 18 of the freeze plan are closed with the section that settled each, or the finding says what is still open in them. Row 5 (the tray
       switches) is read against ICD-02 section 3 and ADR-0008 section 3 (one bit for three trays, review note T-0341): closed, or one named task holds it.
-- [ ] ADR-0027's "hooks over" wording is corrected to the drawn tab, as a dated mark, not a rewrite.
-- [ ] `python3 meta/order_point.py` prints OP-1's open rows as the page now has them.
-- [ ] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] ADR-0027's "hooks over" wording is corrected to the drawn tab, as a dated mark, not a rewrite.
+- [x] `python3 meta/order_point.py` prints OP-1's open rows as the page now has them.
+- [x] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

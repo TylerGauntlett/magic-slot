@@ -95,3 +95,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0146: B-001 Part C uses `wireframes.html#boot` as the status page's stand-in; point step 13 at the real page when it exists (proposed) → see `lanes/qa/findings/T-0146.md`
 - from T-0161: TH-P15 (night-long pump hold) decides T-0149's call 1; a fail turns on the 30 min `hold_timeout` → see `lanes/qa/findings/T-0161.md`
 - from T-0169: `E_COVER_OPEN` and `E_WALL_COUNT` are in `motion.ERROR_NAMES`; `E_COVER_OPEN` means a person is at the machine, then `E_NOT_HOMED` until `HOME` → see `lanes/fw/findings/T-0169.md`
+- from T-0170 (own lane, review): merged partly met; T-0226 ports the calibration job and closes three gaps (start-up count starts no check, the re-check list, `ask_which` across a restart). Reading the cover loop's edges, and the planner reading the wall from the catalog, are (proposed) → see `lanes/app/findings/T-0170.md`
