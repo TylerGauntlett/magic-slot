@@ -55,12 +55,12 @@ PI_Z = -28.0                      # the board's top face (lanes/mech/base_layout
 #   Holes: "58" x "49", "3.5" in from the SD-card edge and the HDMI edge; corner radius 3.0 mm.
 DSI_ON_BOARD = (4.0, 28.0)        # was (3.5, 28.0) [assumed]
 CSI_ON_BOARD = (46.5, 11.5)       # was (45.0, 11.5) [assumed]
-# Where a flat cable leaves a socket (T-0272; was PI_Z, the board's top face, 10 mm too high): the Pi stands on 2 mm
-# standoffs on the deck (cad: DECK_TOP, PI_STANDOFF), so its underside is at z -45; PCB 1.5 mm [assumed: the drawing
+# Where a flat cable leaves a socket (T-0272; was PI_Z, the board's top face, 10 mm too high): the Pi stands on 3 mm (T-0412)
+# standoffs on the deck (cad: DECK_TOP, PI_STANDOFF), so its underside is at z -44; PCB 1.5 mm [assumed: the drawing
 # gives no thickness]; both sockets "Z=5.5" above the board [verified: RP-008343, as above].
 PCB_T = 1.5
 SOCKET_H = 5.5
-SOCKET_Z = cad_value("DECK_TOP") - P.ENCLOSURE_BASE_MM + cad_value("PI_STANDOFF")[1] + PCB_T + SOCKET_H   # -38.0 [derived]
+SOCKET_Z = cad_value("DECK_TOP") - P.ENCLOSURE_BASE_MM + cad_value("PI_STANDOFF")[1] + PCB_T + SOCKET_H   # -37.0 [derived]
 # The Pi's place, read from cad's seat (T-0272; was copied from T-0089): PI_HOLES are the Pi 4's 58 x 49 pattern,
 # 3.5 mm in from the SD-card end (low x, rotation 0) and from each long edge [verified: RP-008343, T-0159].
 _HX = sorted({x for x, _ in cad_value("PI_HOLES")})

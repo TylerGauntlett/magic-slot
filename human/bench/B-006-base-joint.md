@@ -100,7 +100,9 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
   (`bin_deck_board`), printed flat and screwed on later, and the top of the notch in each side wall rises at 45 degrees.
   **Leave support off.** It reads as the plain base above, with a wall 18 mm tall across its middle and three posts in
   front of it `[derived: python3 lanes/qa/overhang_scan.py bin_base_board, 2026-12-22]`. This request does not use the deck
-  plate: do not print it for Part A. A print file fetched before T-0311 merged still has the deck, and its rear pin
+  plate: do not print it for Part A. **T-0412 (2026-12-24) moved the two screw holes in this base's floor** (2.6 mm across, 2.5 deep, for the
+  control board's tray); nothing Part A measures changed. A board base printed before that still serves this request, and the machine too if
+  the two new holes are drilled by hand. A print file fetched before T-0311 merged still has the deck, and its rear pin
   and sockets sit elsewhere: fetch both files again, from the same `cad` run, so the two bases fit each other.
 - **The end cap base (Part B): nothing** (every other printed piece: `lanes/qa/supports.md`). The striker leaf stands straight up and the stop face is 0.5 mm proud;
   the rest is the same short ledges and bridges as inside the plain base.
