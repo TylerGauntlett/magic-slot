@@ -137,6 +137,11 @@ class Machine:
         # before the lever lets go. None: the lever is free, as it is at every other start here.
         self.z_lets_go_mm = None
         self.stalled_mm = 0.0                           # commanded X travel the cart did not make, held against the cap
+        # The track motor's own step count (T-0369): what [endstop_phase] reports where the X switch tripped. A cart that
+        # does not follow leaves the count off by what it lost (`err` when it homes). None: no TMC driver, so no count.
+        self.x_steps, self.count_offset_mm = None, 0.0
+        self.has_tmc = True
+        self.x_jammed = False                           # the cart is held fast: homing X never meets its switch
         self.feed = 0.0                                 # G1 F, mm/min: modal, as in Klipper
         self.accel = float(self.cfg["printer"]["max_accel"])
         # The service (T-0170) sends MEASURE_WALL after a HOME whenever the count is unknown (start-up, the cover loop
@@ -187,7 +192,9 @@ class Machine:
         return {
             "toolhead": {"position": dict(self.pos), "homed_axes": "".join(a for a in "xyz" if a in self.homed)},
             "gcode_macro _CC": dict(self.c),
+            "gcode_macro _TRACK": dict(self.vars["_TRACK"]),
             "save_variables": {"variables": dict(self.saved)},
+            "endstop_phase": {"last_home": {"stepper_x": {"mcu_position": self.x_steps}} if self.x_steps is not None else {}},
             "probe": {"last_probe_position": {"z": self.last_probe_z}},
             "configfile": {"settings": {"stepper_" + a: {"position_min": self.lim[a][0], "position_max": self.lim[a][1]}
                                         for a in "xyz"}},
@@ -311,6 +318,13 @@ class Machine:
             self.err["z"], self.pos["z"] = top, 0.0
         else:
             self.check_sideways("homing " + a)
+            if a == "x" and self.x_jammed:
+                self.homed = set()                      # a failed home switches the motors off (ICD-03 section 3 b)
+                raise Refused("No trigger on stepper_x after full movement")
+            if a == "x":
+                self.count_offset_mm -= self.err["x"]
+                if self.has_tmc:
+                    self.x_steps = 1000 + round(self.count_offset_mm * 3200 / float(self.cfg["stepper_x"]["rotation_distance"]))
             self.err[a], self.pos[a] = 0.0, 0.0
         self.homed.add(a)
 
@@ -574,7 +588,7 @@ def test_home_keeps_the_travel_rule_by_homing_the_reach_first():
         assert m.phys("y") > RULE_LINE and m.pins["pump"]
         if not order_ok:
             text = m.cfg["homing_override"]["gcode"]
-            swapped, n = re.subn(r"G28 Y(\s+)G28 X", r"G28 X\1G28 Y", text)
+            swapped, n = re.subn(r"G28 Y(\s+SET_GCODE_VARIABLE MACRO=_TRACK [^\n]*\s+)G28 X", r"G28 X\1G28 Y", text)
             assert n == 1, "homing_override no longer homes Y just before X: update this check"
             m.homing = m.env.from_string(swapped)
         try:
@@ -1268,6 +1282,119 @@ def test_the_idle_timeout_judges_up_by_the_level_offset():
     assert gcode.count("+ dz - 0.01") == 1, "the idle timeout's height test moved: update this check"
     cfg["idle_timeout"]["gcode"] = gcode.replace("+ dz - 0.01", "- 0.01")       # the same line without the offset
     assert not idle_parks_a_waiting_head_on_a_low_level(cfg), "the check cannot see an idle timeout without the offset"
+
+
+POLE_PAIR_MM = 62.61 * 4 / 200      # what a stalled motor loses, or a multiple: 4 full steps [derived]
+
+
+def slips(m):
+    return m.saved.get("track_slips", 0)
+
+
+def idle(m):
+    """600 s with no command."""
+    for sub in m.render(m.idle):
+        m.run(sub)
+
+
+def in_the_well_homed(**kw):
+    m = Machine(**kw)
+    m.send("HOME")
+    assert slips(m) == 0, "the first HOME after a start has nothing to compare with"
+    return m
+
+
+def test_a_track_stall_is_counted_at_the_next_home():
+    """A jammed cart loses whole pole pairs and nothing says so (T-0369, finding T-0336). The next HOME finds the motor's
+    step count off and `track_slips` goes up by one, once. A HOME after ordinary work, or with the switch tripping up
+    to 0.2 mm elsewhere, adds nothing."""
+    m = in_the_well_homed()
+    for lost in (0.0, 0.2, -0.2, 0.0):
+        m.send("GOTO_POCKET POCKET=33"); m.send("TOUCH"); m.send("LIFT"); m.send("PARK")
+        m.err["x"] = lost                                   # not a stall: under half a pole pair
+        m.send("HOME")
+        assert slips(m) == 0, lost
+    for n, pairs in enumerate((1, -1, 2, 40), 1):           # the cart behind or ahead of what the motor was told
+        m.err["x"] = -pairs * POLE_PAIR_MM
+        m.run("HOME")
+        assert slips(m) == n and any("track motor slipped" in i for i in m.info), pairs
+        m.run("HOME")
+        assert slips(m) == n, "a stall is counted once"
+
+
+def test_a_restart_and_a_controller_without_the_count_say_nothing():
+    m = in_the_well_homed()
+    for name, val in Machine().vars["_TRACK"].items():      # a restart: Klipper's variables and the board's count start again
+        m.vars["_TRACK"][name] = val
+    m.homed, m.count_offset_mm = set(), 77.0
+    m.send("HOME")
+    assert slips(m) == 0
+    m = Machine()
+    m.has_tmc = False                                       # mcu-linux.cfg: last_home has no stepper_x
+    m.send("HOME"); m.err["x"] = 5 * POLE_PAIR_MM; m.send("HOME")
+    assert slips(m) == 0 and m.vars["_TRACK"]["known"] == 0
+
+
+def test_the_idle_timeout_looks_for_a_stall_before_the_motors_let_go():
+    """With the motor off the cart may be moved by hand and the count proves nothing, so a stall not yet seen is looked
+    for first: HOME after PARK. After the motors have been off, a cart pushed along is no stall."""
+    def stalled_then_idle(cfg=None):
+        m = in_the_well_homed(cfg=cfg)
+        m.err["x"] = -POLE_PAIR_MM                          # lost on the way back to the well, unseen
+        idle(m)
+        assert m.homed == set() and m.pins["lights"] == 0.0
+        seen = slips(m)
+        m.err["x"] = 30.0                                   # pushed along the rail with the motors off
+        m.send("HOME")
+        assert slips(m) == seen, "a cart moved with the motors off is not a stall"
+        return seen
+    assert stalled_then_idle() == 1
+    cfg = parse_cfg(HERE / "config" / "machine.cfg")
+    gcode = cfg["idle_timeout"]["gcode"]
+    assert gcode.count("HOME\n") == 1
+    cfg["idle_timeout"]["gcode"] = gcode.replace("HOME\n", "")
+    assert stalled_then_idle(cfg) == 0, "the check cannot see an idle timeout that does not look"
+
+
+def test_a_home_that_never_found_the_x_switch_is_a_stall():
+    """A cart still jammed when HOME looks for the X switch: the motor is driven against it for the whole search and is
+    then off, so there is no count to compare. The next HOME that ends counts one, however many failed before it."""
+    m = in_the_well_homed()
+    m.x_jammed = True
+    for _ in range(3):
+        expect_refusal(m, "HOME", "No trigger on stepper_x")
+    idle(m)
+    assert slips(m) == 0 and m.homed == set()
+    m.x_jammed = False
+    m.send("HOME")
+    assert slips(m) == 1
+    m.send("HOME")
+    assert slips(m) == 1
+
+
+def test_a_column_change_longer_than_the_idle_timeout_ends_in_home_and_a_count():
+    """ADR-0027 section 6 (T-0369): parked, the end cap off, and the 600 s pass. The motors let go, nothing is refused by
+    the timeout itself (PARK would be, with the loop open), and once the loop is closed nothing moves until HOME, nor past
+    the starter until MEASURE_WALL. Without the timeout the same two are asked for: holding on would save nothing."""
+    for waits in (True, False):
+        m = wall_machine(2)
+        m.send("HOME"); m.send("MEASURE_WALL"); m.send("GOTO_POCKET POCKET=9"); m.send("PARK")
+        assert m.in_well() and m.phys("z") == -1.0
+        m.open_cover()
+        if waits:
+            idle(m)
+            assert m.homed == set(), "the motors are off"
+            m.err["z"] -= 141.0                             # the lift sank to the bottom of the empty well
+            idle(m)                                         # and firing again does nothing
+        expect_refusal(m, "HOME", "E_COVER_OPEN")
+        m.cover_open = False
+        m.striker += 216.0                                  # the new column
+        for cmd in ("PARK", "GOTO_POCKET POCKET=9", "MEASURE_WALL"):
+            expect_refusal(m, cmd, "E_NOT_HOMED")
+        m.send("HOME")
+        assert m.c["wall_columns"] == 0
+        m.send("MEASURE_WALL")
+        assert m.c["wall_columns"] == 3 and slips(m) == 0
 
 
 def test_set_level_offset_leaves_a_head_elsewhere_and_go_to_pocket_then_wants_a_lift():

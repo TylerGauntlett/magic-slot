@@ -303,10 +303,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1703** | "Which column did you take?" when a check cannot start (T-0359) | Refused, nothing written, asked again | Write the answer and leave the check for later | A few lines |
 | **C-1704** | The service's own check with a tray out (T-0359) | Waits until the tray is in, as a job a person asks for does | Runs at once, as before | One condition |
 | **C-1705** | When each strut goes on (T-0345) | On the bench, before its frame is pressed onto the rail: the wires' groove is on the strut's underside, so it can only be taped and checked with a straight edge while the frame is upside down; and the set then stands on posts and struts instead of leaning forward | After the rail is lowered, as when a column is added: each strut is steered alone, but it has to be wired hanging over the machine and small screws can fall in | Move three steps |
-| **C-1706** | Lid sensors while the rail is lowered (T-0345) | Stuck on top of the struts with tape, then moved to their pockets | Left hanging, easier to take off but easy to pinch | One step |
-| **C-1707** | How the lid sensors are held (T-0345) | One drop of the keepers' glue in each pocket | Laid in loose: easier to change a dead one, but the lid's magnet may pull it up | One step's text |
-| **C-1708** | Testing the sensors (T-0345) | Each frame with a multimeter and two spare magnets at the end of chapter 10 | Only once the machine is wired | Delete one paragraph |
-| **C-1709** | Chapter 10's room (T-0345) | The cover sensors take all 12 steps; the other wiring gets its own chapters | Split the sensors' work over chapters now | Renumbering, free until the first build |
+| **C-1706 to C-1709** | How the lid sensors are held and tested while the rail is lowered (T-0345) | See [`CALLS.md`](calls/CALLS.md) | – | A step or two of the guide |
 | **C-1710** | What presses the switch (T-0373) | The bought cart plate's own edge | A printed striker on the cart bridge, or the lever turned for a cam to ride over | Reprint the tower base; the cart is untouched |
 | **C-1711** | What takes up the cart's run after the trip (T-0373) | A bending printed stem with a nib that shields the lever | A bent leaf on the cart (one more part), or slower homing, which does not close the budget | Reprint the tower base |
 | **C-1712** | A hard stop at the home end (T-0373) | Added: a post in the same print, matching the one at the wall's far end | None: a switch that never trips ends with the lift motor on the tower's wall | Leave the post out of the drawing |
@@ -351,6 +348,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1774 to C-1780** | Bringing a list out: after a power cut ask again, a cancel tidies up first, delivered cards are not photographed (T-0360) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1781 to C-1783** | How the lift nut's arm and its washers are shown in the drawing (T-0365) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1784 to C-1787** | "Empty a column" waits until the column is off, finds out by touch which one went, and asks one question (T-0361) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines; text for the words |
+| **C-1788 to C-1791** | The motors let go ten minutes into a column change; a stalled track motor is counted, not refused (T-0369) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

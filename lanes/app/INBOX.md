@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0161: TH-P15 (night-long pump hold) decides T-0149's call 1; a fail turns on the 30 min `hold_timeout` → see `lanes/qa/findings/T-0161.md`
 - from T-0169: `E_COVER_OPEN` and `E_WALL_COUNT` are in `motion.ERROR_NAMES`; `E_COVER_OPEN` means a person is at the machine, then `E_NOT_HOMED` until `HOME` → see `lanes/fw/findings/T-0169.md`
 - from T-0170 (own lane, review): merged partly met; T-0226 ports the calibration job and closes three gaps (start-up count starts no check, the re-check list, `ask_which` across a restart). Reading the cover loop's edges, and the planner reading the wall from the catalog, are (proposed) → see `lanes/app/findings/T-0170.md`
 - from T-0177: pocket offsets carry the joints' errors, growing along the wall; a pocket's two X walls can be on different racks; `DeckWall(wall=…)` exists for other widths → see `lanes/sim/findings/T-0177.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0362: the cover prompt's other causes of an open loop gain one: a post's plug left apart → see `lanes/elec/findings/T-0362.md`
 - from T-0353: T-0354's service unit starts before Moonraker answers. → see `lanes/app/findings/T-0353.md`
 - from T-0348: a variables file that Klipper refuses is gone after a new Klipper process, and `save_variables` then reads `{}`; → see `lanes/fw/findings/T-0348.md`
+- from T-0369: read `track_slips` from `save_variables` (ICD-03 sections 2 and 4) beside the saved offsets, keep the number with each full calibration, and when it has gone up treat every pocket's calibration as lost. → see `lanes/fw/findings/T-0369.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0251: ASSEMBLY step 4 names the joint frame (`bin_frame`, P-031) and the starter's first-column covers; the frame's tabs go down the slots in the two top bins (proposed, with T-0257) → see `lanes/cad/findings/T-0251.md`
 - from T-0277: the cover-loop chapter says a reed that went through B-002 has a bench joint the 60 mm cut removes, and the S-051 halves come with bench tails to unsolder; a 0.15 mm feeler joins "Tools you must own" (proposed) → see `lanes/qa/findings/T-0277.md`
 - from T-0248: the flange goes on before the motor; the pinion's set screw is reached through a 3 mm notch; the mast is held by two M5 into T-nuts (**T-0292**, after T-0286) → see `lanes/cad/findings/T-0248.md`
 - from T-0257 (own lane, merged after review corrected the depth to 271 mm and the parts table to the drawn bridge and mount): tags, the C7 citation, the gauge and the heat gun (**T-0292**); chapter 10's steps (proposed); P-012 to P-026 not allocated (proposed) → see `lanes/docs/findings/T-0257.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0360: chapter 5 of the user manual can say: paste the list as the site gives it; → see `lanes/app/findings/T-0360.md`
 - from T-0365: T-0375: the guide's parts table, chapter 5's parts line and step 5.5 are already changed here. → see `lanes/cad/findings/T-0365.md`
 - from T-0361: for T-0363: step 14.1's check becomes "the retriever drives into the lift tower and stops, and the screen says that column can come off"; → see `lanes/app/findings/T-0361.md`
+- from T-0369: the manual's "ten minutes" line stays right as it is. → see `lanes/fw/findings/T-0369.md`

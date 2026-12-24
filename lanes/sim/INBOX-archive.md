@@ -101,3 +101,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0180: no twin change; `collide.py` sweeps the leaf, stop and switch once cad draws them → see `lanes/mech/findings/T-0180.md`
 - from T-0208: `simulation/camera/camera.py` is still the 110 mm ADR-0006 station; the decided one is 112.8 mm, strips ±29.9, crossed polarisers, card found by software from an empty-station picture (proposed; no longer waits on T-0208) → see `lanes/vision/findings/T-0208.md`
 - from T-0233: `simulation/klipper/replay.py` `KNOWN` was emptied by app (the task required it); `holds_the_starter` in `software/service/test_pickplace.py` stands in for the twin holding `goto_pocket` and `cal_touch` to the starter until `measure_wall` and forgetting on `power_loss` and `firmware_restart` (proposed) → see `lanes/app/findings/T-0233.md`
+- from T-0184: no twin change; the service's tests now use the twin's own `shutdown()`, `fail_next` and `state` → see `lanes/app/findings/T-0184.md`
