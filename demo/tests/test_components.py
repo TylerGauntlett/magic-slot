@@ -101,7 +101,7 @@ def test_the_full_build_of_the_task_is_present():
     assert "NEMA 11" in ids["reach-motor"]["name"] and "17HS15" in ids["track-motor"]["name"]
     # the rails and the mast name the bar they are cut from, the chains their chain, the switches their switch (T-0134)
     assert {ids[i]["bom_id"] for i in ("track-rail", "top-guide-rail", "mast-column")} == {"S-023"}
-    assert {ids[i]["bom_id"] for i in ("w-loop-track", "w-loop-mast")} == {"S-039"}
+    assert [ids[i]["bom_id"] for i in ("w-loop-track", "w-loop-mast")] == ["S-039", None]      # the mast's 7 x 7 chain has no row yet (T-0406)
     assert {ids[i]["bom_id"] for i in ids if i.endswith("-switch")} == {"S-015"}
     assert not [i for i in ids if i.startswith("tray-spring")]          # the tray pop is gone (T-0165): so are its springs
     assert ids["lift-motor"]["rides"] == "track" and ids["lift-nut"]["rides"] == "lift" and ids["cup"]["rides"] == "reach"
@@ -249,7 +249,7 @@ def test_a_stale_snapshot_of_cad_is_caught():
 def tagged(entry_id, tag):
     doc = copy.deepcopy(DOC)
     next(e for e in doc["components"] + doc["paths"] if e["id"] == entry_id)["size_tag"] = tag
-    return build.tag_problems(doc, today="2026-12-22")       # the newest page read in the inventory (T-0134; RP-008146, T-0274)
+    return build.tag_problems(doc, today="2026-12-24")       # the newest page read in the inventory (the cable chains, T-0406)
 
 
 def test_every_verified_tag_cites_a_page_and_a_date():
@@ -291,12 +291,12 @@ def test_a_loop_takes_its_place_from_cads_room_and_only_its_stated_stretch_must_
     problems, _ = build.place_from_cad(doc, CAD)
     assert problems == []
     runs = {e["id"]: e for e in doc["paths"]}
-    assert runs["w-loop-track"]["fidelity"] == "concept"            # cad's base_umbilical is a placeholder
-    assert runs["w-loop-mast"]["fidelity"] == "designed"            # cad's mast_umbilical is a drawn envelope
-    for rid, stretch in (("w-loop-track", [2, 3]), ("w-loop-mast", [0, 3]), ("w-loop-beam", [0, 2])):
+    assert runs["w-loop-track"]["fidelity"] == "designed"           # drawn link by link since T-0406
+    assert runs["w-loop-mast"]["fidelity"] == "designed"            # the same
+    for rid, stretch in (("w-loop-track", [3, 4]), ("w-loop-mast", [0, 1]), ("w-loop-beam", [0, 2])):
         assert runs[rid]["cad"]["points"] == stretch
     moved = copy.deepcopy(DOC)
-    next(e for e in moved["paths"] if e["id"] == "w-loop-mast")["points_mm"][1][1] = 200.0      # out of the room behind the screw
+    next(e for e in moved["paths"] if e["id"] == "w-loop-mast")["points_mm"][1][1] = 200.0      # out of the chain
     assert any("w-loop-mast: points" in p for p in build.place_from_cad(moved, CAD)[0])
     feed = copy.deepcopy(DOC)
     next(e for e in feed["paths"] if e["id"] == "w-loop-track")["points_mm"][0][1] = 50.0         # the feed may go anywhere

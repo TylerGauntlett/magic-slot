@@ -299,8 +299,10 @@ and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR
 | P-031 | Joint frame `bin_frame` (ADR-0027 section 2): one per bin column | `cad/parts/bin_shell.py` `build_frame()` (T-0251, T-0332) |
 | P-032 | The lift's stop `bin_tower_stop` (ADR-0016 Amendment 4 D4): tab, arm and slotted leg under the tower lid, one | `cad/parts/bin_shell.py` `build_tower_stop()` (T-0253) |
 | P-033 | The joint frame's strut `bin_strut` (ADR-0027 Amendment 4): one per bin column | `cad/parts/bin_shell.py` `build_strut()` (T-0332) |
+| P-034 | Loop arm: the track loop's moving end, on the cart | `cad/parts/loop_arm.py` (T-0406) |
+| P-035 | The mast loop's foot, over the track motor | `cad/parts/mast_loop_foot.py` (T-0406) |
 
-Next free: **P-034**.
+Next free: **P-036**.
 
 ## Free to change without re-approval
 

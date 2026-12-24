@@ -92,3 +92,28 @@ def test_the_tower_screen_follows_the_replay(built, open_page):
     assert first != last
     assert o.page.evaluate("screenState(F[F.length - 1]).st[0]") == "Done"
     assert o.errors == []
+
+
+def test_the_cable_chains_roll_with_the_machine(built, open_page):
+    """T-0406: at every pose each chain's fixed end stays where cad ties it and its moving end goes with what it is tied to."""
+    o = open_page(built)
+    rows = o.page.evaluate("""() => {
+      setShell('open'); const out = [];
+      for (const d of [[0, 0, 0], [649, 0, 100], [300, 0, -41]]) {
+        applyPose({ x: PARK.x + d[0], y: PARK.y, z: PARK.z + d[2] });
+        for (const m of insts.filter(m => m.userData.rig)) {
+          const L = m.userData.part.loop, links = loopLinks(L, { x: d[0], y: 0, z: d[2] }), g = m.geometry; g.computeBoundingBox();
+          const b = g.boundingBox.clone().translate(m.position), last = links[links.length - 1].o;
+          const f = RIDE_SHIFT(L.fixed_rides, { x: d[0], z: d[2] }), mv = RIDE_SHIFT(L.moving_rides, { x: d[0], z: d[2] });
+          out.push({ id: m.userData.inst.id, links: links.length,
+            fixed: links[0].o.map((v, i) => v - (L.fixed_mm[i] + f[i] - L.along[i] * L.pitch_mm / 2)),
+            moving: last.map((v, i) => v - (L.moving_mm[i] + mv[i] - L.along[i] * L.pitch_mm / 2)),
+            holds: b.containsPoint(v3(links[0].o)) && b.containsPoint(v3(last)) });
+        }
+      }
+      return out;
+    }""")
+    assert {(r["id"], r["links"]) for r in rows} == {("base_umbilical", 30), ("mast_umbilical", 15)} and len(rows) == 6
+    for r in rows:
+        assert max(abs(v) for v in r["fixed"] + r["moving"]) < 1e-6 and r["holds"], r
+    assert o.errors == []

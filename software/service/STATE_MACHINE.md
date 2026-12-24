@@ -108,20 +108,22 @@ Every job is a sequence of **card cycles**: take the top card of one pocket and 
 | `intake` | feed tray → pocket chosen after the photo | yes | `intake` (new card, or a returning one) |
 | `transfer` | pocket → pocket (dig, deliver, restore) | no | `transfer` |
 | `reverify` | suspect pocket → holding pocket | yes | `transfer` or `correction`, see section 6 |
-| `resolve` | the top card of a pocket that just read one card high → a different pocket | yes | as `intake` or `reverify`, whichever started it |
+| `resolve` | the top card of a pocket that just read one card high → a different pocket | yes | as `intake` or `reverify`, whichever started it; `transfer` of the card already logged, reason `resolve`, if there turns out to be only that one (rule 6) |
 
 The firmware commands per cycle, using the names of finding T-0015 and the twin (ICD-03 will fix them):
 
 ```
-GOTO_POCKET src · TOUCH · GRIP · LIFT · [GOTO_STATION · LIGHTS ON=1 · capture · LIGHTS ON=0] · GOTO_POCKET dst · TOUCH · RELEASE · LIFT
+GOTO_POCKET src · TOUCH · GRIP · LIFT · [GOTO_STATION · LIGHTS ON=1 · capture · LIGHTS ON=0] · GOTO_POCKET dst · TOUCH · RELEASE · LIFT · [GOTO_POCKET src · TOUCH · LIFT]
 ```
+
+The last bracket is a `resolve` only (T-0403): the pocket the card came from is touched before the catalog is written.
 
 All of them are ICD-03 section 1 commands. On the enclosed machine the camera reads a card only over the station
 with the lights on; skip either and every card reads "no match" and goes to the reject tray
 (`test_without_the_station_or_the_lights_every_card_goes_to_reject`).
 
 **When the catalog is written.** Exactly one transaction per cycle, after `RELEASE` and `LIFT` at the
-destination. It contains the `move_log` row, the `ident_log` row for a photographed card, the destination's new
+destination (for a `resolve`, after the touch that follows them). It contains the `move_log` row, the `ident_log` row for a photographed card, the destination's new
 height, and the deletion of the `service_inflight` row. Either all of it is on disk or none of it is. Nothing is
 written to `move_log` at the pick: until the place, the catalog still shows the card in its source pocket and the
 journal says it is in the air.
@@ -197,8 +199,8 @@ journal says it is in the air.
 | `STATION` | `motion_error` | `RECOVER` | `LIGHTS`, the vacuum read or the camera raised (T-0156; the camera's own failure is a `SensorError`) | Section 7; the lights are switched off first if they can be | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault` |
 | `STATION` | `vacuum_lost` | `LOOSE` | No vacuum at the station | Section 5, loose card | `test_a_card_dropped_on_the_way_to_the_photo_is_noticed_at_the_station` |
 | `STATION` | `nothing_picked` | `IDLE` | A pick from the feed tray at 0.65 mm above its kept floor or lower, no printing read, and no vacuum at the station: the feed tray is touched again and reads as high as before the pick, so nothing left it (vacuum with no card: the cup sealed on the bare floor, or its line is blocked; T-0346) | `RELEASE`; `GOTO_POCKET` the feed tray, `TOUCH`, `LIFT`; clear journal; **nothing is logged or marked**; job gets `input_empty` with the same `message`. One card lower instead: there was a card, and the row above applies | `test_vacuum_with_no_card_on_the_bare_tray_floor_ends_intake_and_logs_nothing`, `test_a_last_card_dropped_on_the_way_is_still_a_loose_card` |
-| `TO_DST` | `placed` | `IDLE` | Vacuum still present above the destination; touch is `match` | `RELEASE`; `LIFT`; write the cycle's transaction (section 3) | `test_retrieve_digs_delivers_and_restores` |
-| `TO_DST` | `placed_mismatch` | `IDLE` | Touch is `mismatch` | `RELEASE`; `LIFT`; mark the destination suspect (`height_mismatch`); if it read high, mark the source too (not the feed tray, and not a source just touched and found right: a tray's first touch, section 1) and lower the source's stored height by the extra cards; write the transaction. Then the job applies section 5 | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
+| `TO_DST` | `placed` | `IDLE` | Vacuum still present above the destination; touch is `match` | `RELEASE`; `LIFT`; a `resolve` touches its source again (rule 6); write the cycle's transaction (section 3) | `test_retrieve_digs_delivers_and_restores` |
+| `TO_DST` | `placed_mismatch` | `IDLE` | Touch is `mismatch` | `RELEASE`; `LIFT`; mark the destination suspect (`height_mismatch`); if it read high, mark the source too (not the feed tray, and not a source just touched and found right: a tray's first touch, section 1) and lower the source's stored height by the extra cards; a `resolve` touches its source again (rule 6); write the transaction. Then the job applies section 5 | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `TO_DST` | `vacuum_lost` | `LOOSE` | No vacuum above the destination, before lowering | Section 5, loose card | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
 | `TO_DST` | `nothing_picked` | `IDLE` | A pick from the feed tray at 0.65 mm above its kept floor or lower, no printing read, and no vacuum above the destination, or the cup has just been released there: the feed tray is touched again and reads as high as before the pick, so nothing left it (vacuum with no card: the cup sealed on the bare floor, or its line is blocked; T-0346) | `RELEASE`; `GOTO_POCKET` the feed tray, `TOUCH`, `LIFT`; clear journal; **nothing is logged or marked**; job gets `input_empty` with the same `message`. One card lower instead: there was a card, and the cycle goes on (`placed`, `placed_mismatch`, or `vacuum_lost`) | `test_vacuum_with_no_card_on_the_bare_tray_floor_ends_intake_and_logs_nothing`, `test_a_last_card_the_camera_cannot_read_still_goes_to_the_reject_tray` |
 | `TO_DST` | `touch_mouth_card_lost` | `JAMMED` | `mouth`, and the vacuum is gone: the pocket mouth stripped the card off | `RELEASE`; `LIFT`; mark the destination suspect (`jam`); journal `jammed`. **Nothing is logged**; job gets `jam` | `test_jam_waits_for_a_person_then_logs_the_move` |
@@ -276,7 +278,7 @@ section 3.6). These are all the ways a pocket becomes suspect and stops being su
 | 3 | A source that reads wrong is marked together with the pocket that received the last card taken from it, and is not picked from. For the feed tray, which has no catalog, only the receiver is marked | ICD-05 3.6 | `test_rule3_source_low_marks_the_source_and_the_last_receiver`, `test_rule3_feed_pile_low_marks_where_its_last_card_went`; reference: `test_source_height_finds_a_double_pick_one_visit_late` |
 | 4 | No job takes a card from, digs through, or files onto a suspect pocket | ICD-05 3.6 | `test_rule4_a_suspect_pocket_is_not_picked_from_or_filed_onto` |
 | 5 | If a person forces a move out of a suspect pocket without the camera, the destination becomes suspect (`spread`) | T-0041 (c) | `test_rule5_a_forced_move_out_of_a_suspect_pocket_spreads_the_doubt`; reference: `test_a_card_from_a_suspect_pocket_makes_its_destination_suspect` |
-| 6 | One card high at **intake** is sorted out on the spot through the camera (below) | new | `test_rule6_double_at_intake_is_sorted_out_on_the_spot`, `test_rule6_double_again_while_sorting_out_is_followed`, `test_rule6_without_a_second_pocket_the_destination_stays_suspect` |
+| 6 | One card high at **intake** or in a re-verify is sorted out on the spot through the camera, and the first pocket is touched again to tell two cards from one that only read high (below) | new; the second touch T-0403 | `test_rule6_one_card_that_only_read_high_at_intake_moves_and_is_not_catalogued_twice`, `test_rule6_double_at_intake_is_sorted_out_on_the_spot`, `test_rule6_double_again_while_sorting_out_is_followed`, `test_rule6_without_a_second_pocket_the_destination_stays_suspect` |
 | 7 | A pick that fails three times, a jam, an obstruction, and a fault that leaves heights unexplained each mark the pockets involved | T-0015 gap 5, ICD-05 3.6 | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket`, `test_jam_found_at_a_source_marks_it_and_moves_nothing`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
 | 8 | Only a re-verify (section 6), a confirmed double (rule 2, 6), a jam cleared as the person said, or a person's word clears a pocket | ICD-05 3.6 | `test_reverify_corrects_a_pocket_and_clears_it`, `test_jam_waits_for_a_person_then_logs_the_move` |
 | 9 | A re-verify that stops before its floor (a jam, a fault, a loose card, a cover, a tray pulled from under a held card, a cancel, a power cut) makes its hold and spare suspect where they hold a card (`reverify_stopped`), once the card in flight is dealt with: its cards were placed one reading at a time and settled nothing (section 6) | T-0291 | `test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold`, `test_a_reverify_stopped_before_its_floor_settles_nothing` |
@@ -293,11 +295,38 @@ The service writes one `correction` row for it. This rests on the same trust as 
 cards are identified at intake only). If Tyler would rather every double went through the camera, switch `CONFIRM`
 off and both pockets go to re-verify instead.
 
-**Rule 6, a double at intake.** The feed pile is not catalogued, so nothing can be inferred. The camera saw the
-lower card of the pair and the catalog has logged it; the upper card lies on top of it, unseen. The service picks
-that top card again, photographs it, and puts it on a **different** pocket that the planner offered. If that place
-reads right, both pockets are trusted again (`verified`, cause `resolved`). If the two cards come up together a
-second time, the catalog row follows them and the chase repeats from the other pocket, three times at most [assumed].
+**Rule 6, a double at intake.** The feed pile is not catalogued, so nothing can be inferred. If two cards came, the
+camera saw the lower one and the catalog has logged it; the upper card lies on top of it, unseen. The service picks
+that top card again, photographs it, and puts it on a **different** pocket that the planner offered. Then, before
+anything is written, it **touches the first pocket again** (T-0403), because the reading may have been wrong and the card
+just moved may be the one already logged. That touch is held against the pocket's height from before the filing:
+
+| First pocket, after its top card has left | Means | Catalog |
+| --- | --- | --- |
+| As high as before the filing | One card, or the pair came up together again | The logged card's row moves to the second pocket (`transfer`, `resolve`); no new card |
+| One card higher | Two cards: the logged one is still there | The card just moved is a new card (in a re-verify: matched as any reading) |
+| Anything else | Nobody knows | Written as if it were two cards (one row, if the second pocket read high too), and **both pockets are in doubt** |
+
+If the second pocket read right too, both are trusted again (`verified`, cause `resolved`). If it read one high and the
+first is as high as before, the chase repeats from the second pocket, three times at most [assumed]; if it read one high
+and the first still holds its card, both stay in doubt.
+
+The height from before the filing is itself one noisy touch, and one read too low is just how a single card comes to look
+like two, in this touch as well. So the camera is heard too: one card by height but two different cards by the camera is
+"anything else"; and if the camera saw what may be the same card twice, "one card higher" must be at least 0.205 mm
+(`COPY_MM`, 0.10 mm short of a card [assumed]) instead of 0.155. Without that, 7 pockets in 25,440 filings were still
+silently wrong at 0.05 mm of touch noise (finding T-0403). Tests: `test_rule6_the_camera_must_agree_with_the_height`,
+`test_rule6_two_copies_of_one_card_that_came_together_are_two_cards`,
+`test_rule6_a_first_pocket_that_reads_neither_one_nor_two_leaves_both_in_doubt`,
+`test_rule6_two_that_stay_apart_are_not_chased_when_the_second_place_reads_high_too`,
+`test_rule6_one_card_that_reads_high_in_every_pocket_is_followed_and_then_doubted`,
+`test_rule6_one_card_the_camera_cannot_read_again_takes_its_row_to_the_reject_tray`.
+
+A command refused in this touch goes through recovery, which touches the first pocket anyway and draws the same
+conclusion (`test_a_motion_error_in_the_touch_that_counts_the_cards_still_counts_them`). A **power cut** or a restart
+forgets the height from before the filing (it is kept in memory only): the card is logged as a new one where recovery
+finds it, the first pocket stays in doubt, and its re-verify finds what is there
+(`test_a_power_cut_while_a_high_reading_is_sorted_out_is_never_silently_wrong`).
 
 **Never put a card back onto the pocket it was just picked from.** If the pick was a double, the pocket ends at
 the expected height and nothing can ever show it. This is why rule 6 needs a second pocket and why a re-verify
@@ -336,7 +365,7 @@ planner should also keep one storage pocket empty, so that a suspect scratch poc
    4. otherwise a new card → `intake`, reason `found`.
 
    This places each card for the moment and settles nothing; step 4 decides (T-0280).
-3. If a place on the holding pocket reads one high, two cards came out together: sort it out as in rule 6, using the spare.
+3. If a place on the holding pocket reads one high, two cards came out together, or one that only read high: sort it out as in rule 6, using the spare. One card gives one reading (`test_reverify_of_one_card_that_only_read_high_finds_one_card`).
 4. At the floor, the readings are matched to the cards as a whole (below, "Matched as a whole at the floor"): cards
    that change readings move by `rematch` corrections, and an `exact` reading settles a `name_only` card only where the
    evidence decides it. Then every card the catalog still lists in the pocket gets a `correction` to outside (`missing`).
@@ -706,6 +735,10 @@ the enclosed layout, then re-verifies every suspect pocket. Averages over 20 see
 does at those rates, nothing about the real machine. [measured: T-0177 run, `python3 software/service/soak_report.py`;
 the first three tables re-run by T-0291 (run R-20261214-1504, 20 seeds), its rows above the *T-0280's code* rows]
 
+**T-0403** re-ran the first table only (run R-20261224-0856, 20 seeds). Its last row is new: with the second touch of rule 6
+no pocket ends wrong at 0.05 mm noise. At 0.00 to 0.03 mm nothing is wrong either, before or after; the counts of faults
+differ by the draw, because every added touch shifts the twin's random numbers.
+
 **T-0291 moves three things in the first three tables.** A re-verify that stops now doubts its hold (section 6 item
 5), and the soak's planner stand-in may re-verify onto any empty, trusted storage pocket, not only the scratch and
 reserve pockets. At 0.05 mm noise "suspect after" falls from 0.25 to 0.00 and "wrong after" from 0.35 to 0.25 (the
@@ -722,6 +755,7 @@ holds cards. The extra re-verifies read about 0.15 more cards `none` a run, each
 | 0.03 | 5.15 | 9.85 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
 | 0.05 | 4.70 | 9.75 | 2.45 | 3.95 | 0.25 | 0.00 | 0.25 |
 | *T-0280's code:* 0.05 | 4.65 | 9.70 | 2.45 | 3.95 | 0.25 | 0.25 | 0.35 |
+| *T-0403's code:* 0.05 | 4.60 | 9.25 | 2.25 | 3.60 | 0.00 | 0.00 | 0.00 |
 
 - Up to 0.03 mm the catalog ends exactly right in all 20 runs, and almost no pocket is ever suspect. The reference
   controller, which marks and carries on, ends the same job with 13.6 suspect pockets (finding T-0041).

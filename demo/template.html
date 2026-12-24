@@ -320,6 +320,57 @@ const exFor = (c, top = c[2], module = "") => new THREE.Vector3(c[0] < 0 ? -EXPL
   c[2] < 0 ? 0 : module === "lid" || top > H + 0.5 ? EXPLODE.lid : c[2] >= PZ ? EXPLODE.level : EXPLODE.level0, 0);
 const AXIS = Object.fromEntries(Object.entries(A.axes).map(([k, a]) => [k, a.direction]));
 const insts = [], instById = {};
+// ---- a cable chain rolls (T-0406): cad gives a chain's part a `loop`, the law its links follow; every link is moved by it, none is drawn here
+const RIDE_SHIFT = (a, d) => a === "track" ? [d.x, 0, 0] : a === "lift" ? [d.x, 0, d.z] : a === "reach" ? [d.x, d.y, d.z] : [0, 0, 0];
+const vdot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function loopEnds(L, d) {                       // both ends where the axes have carried them, and the straight run on the fixed side
+  const f = RIDE_SHIFT(L.fixed_rides, d), m = RIDE_SHIFT(L.moving_rides, d), fixed = L.fixed_mm.map((v, i) => v + f[i]);
+  const step = vdot(L.along, L.moving_mm.map((v, i) => v + m[i] - fixed[i]));
+  return { fixed, run: (L.flex_links * L.pitch_mm - Math.PI * L.r_mm + step) / 2 };
+}
+function loopPoint(L, at, s) {                  // [along, across] of the chain's middle line, s mm from the fixed pivot
+  const r = L.r_mm, t = (s - at.run) / r;
+  return t <= 0 ? [s, 0] : t < Math.PI ? [at.run + r * Math.sin(t), r - r * Math.cos(t)] : [at.run - (s - at.run - Math.PI * r), 2 * r];
+}
+const loopWorld = (L, at, [a, c]) => at.fixed.map((v, i) => v + a * L.along[i] + c * L.across[i]);
+function loopLinks(L, d) {                      // every link's middle and its three directions
+  const at = loopEnds(L, d), out = [];
+  for (let k = -1; k <= L.flex_links; k++) {
+    const p = loopPoint(L, at, k * L.pitch_mm), q = loopPoint(L, at, (k + 1) * L.pitch_mm), n = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / n, (q[1] - p[1]) / n];
+    const x = L.along.map((v, i) => t[0] * v + t[1] * L.across[i]), y = L.along.map((v, i) => -t[1] * v + t[0] * L.across[i]);
+    out.push({ o: loopWorld(L, at, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]), x, y, z: vcross(x, y) });
+  }
+  return out;
+}
+function loopRig(mesh, L, home) {               // which link each corner of the mesh belongs to, and where on it
+  const links = loopLinks(L, { x: 0, y: 0, z: 0 });
+  return [mesh.geometry, mesh.children[0].geometry].map(geo => {
+    const pos = geo.attributes.position, own = [];
+    for (let i = 0; i < pos.count; i++) {
+      const w = [pos.getX(i) + home[0], home[1] - pos.getZ(i), pos.getY(i) + home[2]];      // three's x, y, z back to the machine's
+      let best = null;
+      links.forEach((l, k) => {
+        const e = w.map((v, j) => v - l.o[j]), at = [vdot(e, l.x), vdot(e, l.y), vdot(e, l.z)];
+        const off = Math.max(Math.abs(at[0]) - L.link_mm[0] / 2, Math.abs(at[1]) - L.link_mm[1] / 2);
+        if (!best || off < best.off) best = { k, at, off };
+      });
+      own.push(best);
+    }
+    return { geo, own };
+  });
+}
+function rollLoop(m, d) {
+  const L = m.userData.part.loop, links = loopLinks(L, d), home = m.userData.inst.position_mm, f = RIDE_SHIFT(L.fixed_rides, d);
+  for (const { geo, own } of m.userData.rig) {
+    const pos = geo.attributes.position;
+    own.forEach((c, i) => {
+      const l = links[c.k], w = l.o.map((v, j) => v + c.at[0] * l.x[j] + c.at[1] * l.y[j] + c.at[2] * l.z[j] - home[j] - f[j]);
+      pos.setXYZ(i, w[0], w[2], -w[1]);
+    });
+    pos.needsUpdate = true; geo.computeBoundingSphere(); geo.computeBoundingBox();
+    if (geo.attributes.normal) geo.computeVertexNormals();
+  }
+}
 // a manifest placeholder for a bought part that components.json places from a retriever envelope is drawn by the component (T-0110)
 const HIDDEN = new Set(A.stated_twice.filter(t => t.drawn_by === "component").map(t => t.instance));
 for (const inst of A.instances) {
@@ -336,6 +387,7 @@ for (const inst of A.instances) {
   mesh.userData = { inst, part, ph, home: mesh.position.clone(), rides, hand, turn,
     shell: !ph && part.kind === "printed" && !moves.length, cover: A.covers.includes(inst.part),
     ex: rides.length ? new THREE.Vector3(0, EXPLODE.level0, 0) : exFor(c, inst.position_mm[2] + hi[2], inst.module) };
+  if (part.loop && !ph) mesh.userData.rig = loopRig(mesh, part.loop, inst.position_mm);
   M.add(mesh); insts.push(mesh); instById[inst.id] = mesh;
 }
 // ---- the covers coming off (ADR-0018, Tyler's O-1; T-0152). Each cover carries its way off in the manifest
@@ -671,11 +723,17 @@ for (const e of CP.components) {
 }
 // Wire, tube, belt, cord and chain runs. A run that rides an axis, or whose tail does, is rebuilt when the pose changes.
 const PATH_LOOK = { wire: [null, 0.9], tube: [0x9fd8ff, 0.75], belt: [0x1c1f24, 1], cord: [0x30343b, 1], chain: [0x6f7782, 0.55] };
-const rideShift = (a, d) => a === "track" ? [d.x, 0, 0] : a === "lift" ? [d.x, 0, d.z] : a === "reach" ? [d.x, d.y, d.z] : [0, 0, 0];
+const rideShift = RIDE_SHIFT;
+const loopIn = e => { const m = /^instance:(.+)$/.exec(e.cad && e.cad.ref || ""), i = m && A.instances.find(i => i.id === m[1]); return i && A.parts[i.part].loop; };
 function pathGeo(e, d) {
   const pts = e.points_mm.map((pt, i) => { const o = rideShift(e.tail && i >= e.tail.from ? e.tail.rides : e.rides, d); return v3(pt.map((v, k) => v + o[k])); });
+  const L = loopIn(e);                          // what runs inside a chain bends with it: the points between its two ends come from cad's law
+  if (L) {
+    const at = loopEnds(L, d), n = L.flex_links;
+    pts.splice(e.cad.points[0] + 1, 0, ...Array.from({ length: n + 1 }, (_, k) => v3(loopWorld(L, at, loopPoint(L, at, k * L.pitch_mm)))));
+  }
   const curve = new THREE.CatmullRomCurve3(pts, e.closed, "catmullrom", e.kind === "belt" ? 0 : 0.2);
-  return new THREE.TubeGeometry(curve, Math.max(12, e.points_mm.length * 10), Math.max(1.2, e.diameter_mm / 2), 6, e.closed);
+  return new THREE.TubeGeometry(curve, Math.max(12, pts.length * 10), Math.max(1.2, e.diameter_mm / 2), 6, e.closed);
 }
 for (const e of CP.paths) {
   const [c, o] = PATH_LOOK[e.kind];
@@ -864,7 +922,7 @@ function applyPose(p) {                         // every instance moves by the c
   }
   for (const m of pathMeshes) m.visible = catOn[m.userData.comp.category] && k < 0.02;          // runs span modules: hidden while apart
   const key = [c.x, c.y, c.z].map(v => v.toFixed(1)).join();
-  if (key !== lastPathPose) { lastPathPose = key; for (const m of pathMeshes) if (m.userData.moving) { m.geometry.dispose(); m.geometry = pathGeo(m.userData.comp, c); } }
+  if (key !== lastPathPose) { lastPathPose = key; for (const m of pathMeshes) if (m.userData.moving) { m.geometry.dispose(); m.geometry = pathGeo(m.userData.comp, c); } for (const m of insts) if (m.userData.rig) rollLoop(m, c); }
 }
 // Between levels the beam cannot pass through a bin floor and cannot retract (ADR-0016): run to the lift tower, ride the mast, run back.
 const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));

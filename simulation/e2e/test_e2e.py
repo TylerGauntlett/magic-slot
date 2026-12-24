@@ -136,8 +136,10 @@ def test_a_list_comes_out_through_the_jobs_own_planner(columns, faults, seed, re
     assert world.m.db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == 12
 
 
-LEGS = {"dig": lambda world: lambda src, dst: src in world.storage and dst != world.m.output,
-        "deliver": lambda world: lambda src, dst: dst == world.m.output}
+# One card on the cup: at the qa rates a move picks two now and then, and what an interruption does to a pair is another scenario
+# (T-0402). Which move does so changes with every touch the service adds (T-0403).
+LEGS = {"dig": lambda world: lambda src, dst: src in world.storage and dst != world.m.output and len(world.twin.held) == 1,
+        "deliver": lambda world: lambda src, dst: dst == world.m.output and len(world.twin.held) == 1}
 
 
 def ready_for_a_list(columns, seed) -> tuple[World, Counter]:
