@@ -3,7 +3,7 @@ id: T-0382
 title: Learn that the reject tray was emptied, and know a card from it when it is fed in again
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0351]

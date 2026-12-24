@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0256: the firmware README no longer says "either way"; T-0207's note on a re-run is closed → see `lanes/fw/findings/T-0256.md`
 - from T-0252: `release/guide/ASSEMBLY.md` line 47 and step at line 279 describe the top cap segment "with a socket at the back of its top edge": there is none. → see `lanes/cad/findings/T-0252.md`
 - from T-0261: the user manual's Retrieve page has to say that a pasted decklist brings any printing. → see `lanes/app/findings/T-0261.md`
 - from T-0262: a guide link that leads nowhere now fails `guide-pages` on the pull request, as does a step reference to a step that is not there, raw HTML, or a picture field naming a file that is not rendered without the marker. → see `lanes/demo/findings/T-0262.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0375: open tasks that name the guide's old chapters 6 to 13 mean 11 to 18: T-0301, T-0363, T-0378, T-0380, T-0385; → see `lanes/docs/findings/T-0375.md`
 - from T-0377: nothing to change: the user manual's "A tray was opened while the machine held a card over it" is now what the service does. → see `lanes/app/findings/T-0377.md`
 - from T-0378: assembly chapters 4 to 18 are now 6 to 20; → see `lanes/docs/findings/T-0378.md`
+- from T-0382: step 3.6 of the user manual can say what happens: push the emptied tray in, the machine looks for a few seconds, and the cards are known when they are fed in again; → see `lanes/app/findings/T-0382.md`
