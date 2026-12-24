@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+from pathlib import Path
 from concurrent.futures import TimeoutError as NotYet
 
 from starlette.applications import Starlette
@@ -51,7 +52,11 @@ from catalog_file import reading, writing
 
 BASE = "/api/v1"                                 # ICD-04 section 1
 VERSION = "0.1.0-draft"                          # ICD-04 `version.service`: `openapi.yaml`'s until there is a release; a test holds them equal
-APP_VERSION = ""                                 # `version.app`: there is no web app yet
+APP_VERSION = "0.1.0-draft"                      # `version.app`: `software/app/web` (the playground's app, 2026-12-24)
+# The web app's own three files, served at the machine's address beside the API. Small enough to be read whole, as the guide's are.
+APP_DIR = Path(__file__).resolve().parents[1] / "app" / "web"
+APP_FILES = {"": ("index.html", "text/html; charset=utf-8"), "app.js": ("app.js", "text/javascript; charset=utf-8"),
+             "app.css": ("app.css", "text/css; charset=utf-8")}
 SCREEN_DIM_AFTER_S = 300                         # [assumed, ADR-0025] ICD-04 `Settings`' default; nothing stores another yet
 HTTP_STATUS = {"invalid": 400, "not_found": 404, "guide_not_installed": 404, "wrong_address": 403,      # ICD-04 section 1's
                **dict.fromkeys(("busy", "tray_open", "cover_open", "needs_attention", "machine_fault", "wall_full",      # table
@@ -407,7 +412,20 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
             return error("not_found", "There is no such page in the guide.")
         return Response(body, media_type=media, headers={"Cache-Control": "no-cache"})       # new pages show at once
 
+    def get_app(request: Request) -> Response:
+        """`/`, `/app.js`, `/app.css`: the app (ICD-04 section 1: "served by the Raspberry Pi with the app")."""
+        found = APP_FILES.get(request.path_params.get("file", ""))
+        try:
+            body = (APP_DIR / found[0]).read_bytes() if found else None
+        except OSError:                                          # an install without the app's files
+            body = None
+        if body is None:
+            return error("not_found", "There is no such address.")
+        return Response(body, media_type=found[1], headers={"Cache-Control": "no-cache"})
+
     app = Starlette(routes=[
+        Route("/", get_app, methods=["GET"]),
+        Route("/{file}", get_app, methods=["GET"]),
         Route(f"{BASE}/status", get_status, methods=["GET"]),
         Route(f"{BASE}/events", get_events, methods=["GET"]),
         Route(f"{BASE}/guide/{{path:path}}", get_guide, methods=["GET"]),

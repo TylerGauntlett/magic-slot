@@ -3,13 +3,13 @@ id: T-0418
 title: Make the lift's home switch one a person can screw on and set
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0301, T-0408]
 needs: none
 outputs: [cad/parts/beam_root.py, docs/decisions/ADR-0016-bin-module-mechanics.md, docs/interfaces/ICD-01-mechanical.md, lanes/cad/findings/T-0418.md]
-claimed_by:
+claimed_by: R-20261224-1914-worker-T-0418
 ---
 
 ## Goal
@@ -26,12 +26,12 @@ bought M2 socket head (F-008) is 2 mm high: no key goes in. Without the switch t
 
 ## Acceptance criteria
 
-- [ ] Both screws are turned by a named tool with the lift standing where the setting is done; a check in `beam_root.py` or `section_check.py` fails when the tool's path is blocked.
-- [ ] The switch still slides ±1.5 mm and still trips 1.0 mm above travel height; the envelope on that side holds and `collide.py` adds no `ACCEPTED` line.
-- [ ] D4 says which hard face the 1.0 + 0.9 mm feelers touch while the lift is held under the first lid (the highest thing there today is the soft air tube), and how far that face is from the lid.
-- [ ] The finding says where the person stands and reaches from, step by step, so that `docs` can write it (T-0419).
-- [ ] The blueprint shows it (`demo/`); lock and positions files follow; `cad`, `demo` and `board` are green.
-- [ ] Finding written with evidence tags, Impacts (docs, bom if a screw or nut changes), Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Both screws are turned by a named tool with the lift standing where the setting is done; a check in `beam_root.py` or `section_check.py` fails when the tool's path is blocked.
+- [x] The switch still slides ±1.5 mm and still trips 1.0 mm above travel height; the envelope on that side holds and `collide.py` adds no `ACCEPTED` line.
+- [x] D4 says which hard face the 1.0 + 0.9 mm feelers touch while the lift is held under the first lid (the highest thing there today is the soft air tube), and how far that face is from the lid.
+- [x] The finding says where the person stands and reaches from, step by step, so that `docs` can write it (T-0419).
+- [x] The blueprint shows it (`demo/`); lock and positions files follow; `cad`, `demo` and `board` are green.
+- [x] Finding written with evidence tags, Impacts (docs, bom if a screw or nut changes), Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

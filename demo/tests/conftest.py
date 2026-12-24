@@ -32,7 +32,10 @@ def chromium():
     three = preview.find_three()
     need(three is not None, "no local three.js: npm ci --prefix demo (or set THREE_DIR)")
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        # DEMO_CHROME: a browser already on this computer, where Playwright's own cannot be downloaded (an agent session)
+        browser = p.chromium.launch(executable_path=os.environ.get("DEMO_CHROME") or None,
+                                    args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"]
+                                    + (["--no-sandbox"] if os.environ.get("DEMO_CHROME") else []))
         yield browser, three
         browser.close()
 

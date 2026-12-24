@@ -299,10 +299,12 @@ DRIVE = (5.0, 56.0, D + GAP, 217.0, 0.0, BAND)  # the drive at band height: belt
                                                 # edge (x 32.5) nothing stands in front of y 204, and a box to 56 in front of
                                                 # 194 would pass through the first bin's pockets as the lift changes level)
 # The Z home switch's cradle on the root block's left column (ADR-0020, placed by T-0165, drawn by T-0182): the switch
-# beside the flat at x -23.7 to -17.9, over the rear row (y 181 to 193.8), and the outboard ear its nuts sit on. In the band,
-# like the beam, so it passes over the pockets as the beam does; 7.5 mm wider than the beam on the tower side.
-ZH_EAR, ZH_NUT, ZH_CLR = 2.0, 1.6, 0.1                                # mm ear, M2 nut [assumed: pick_head.py M2_NUT_T], clearances
-ZHOME = (round(S.HS_X[0] - ZH_CLR - ZH_EAR - ZH_NUT - ZH_CLR, 2), S.ROOT_COL_L[0], S.ROOT_Y0, D, 0.0, BAND)   # x -27.5 to -15.9
+# beside the flat at x -23.7 to -17.9, over the rear row (y 181 to 193.8), and the outboard ear its screws' heads sit on (T-0418; the
+# nuts sat there until then, and the heads where no key reaches them). In the band, like the beam, so it passes over the pockets as the
+# beam does; 8.4 mm wider than the beam on the tower side.
+ZH_EAR, ZH_CLR = 2.5, 0.1                                            # mm ear, clearances [assumed design values]
+ZH_HEAD = 2.0                                                        # mm M2 socket head, height [verified: https://accu-components.com/us/metric-cap-head-screws/3794-SSCF-M2-10-A2, 2026-12-24]
+ZHOME = (round(S.HS_X[0] - ZH_CLR - ZH_EAR - ZH_HEAD - ZH_CLR, 2), S.ROOT_COL_L[0], S.ROOT_Y0, D, 0.0, BAND)   # x -28.4 to -15.9
 BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE, "z home switch": ZHOME}
 HEAD_Y = (ROW_FRONT - OVER, ROW_REAR + OVER)                         # 38.5 to 155.5: where the cup centre can be
 CARD_Y = (ROW_FRONT - PLACE_ERR, ROW_REAR + OVER)                    # with a card held: not in front of the front row (see what-if 4)

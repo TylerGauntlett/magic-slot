@@ -62,3 +62,8 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0412: the bung is drawn and named; → see `lanes/cad/findings/T-0412.md`
 - from T-0409: pictures to render: chapter 12's are renumbered as the table above says; → see `lanes/docs/findings/T-0409.md`
 - from T-0415: `w-trays` is three pairs now, on the route of T-0400 and T-0415; → see `lanes/cad/findings/T-0415.md`
+- from R-20261224-1913-human-assist: the playground (`demo/play`, ADR-0030) is this lane's: its page is `template.html` with frames pushed live, so a change to `render`, `go`, `target`, `drawStacks`, `screenState`, `show` or the globals `play.js` names must keep `demo/tests/test_play_in_browser.py` green; → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) adding and taking off a column in the playground (`Twin.add_column`, `remove_column`; the picture's grow act already draws it); → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) a power cut in the playground (`Twin.power_loss`, then `VM.boot()` again on the same twin and catalog: the service's recovery from its journal); → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) a session kept across a reload (the catalog file and the twin's piles in the browser's storage); → see `docs/decisions/ADR-0030-playground.md`
+- from R-20261224-1913-human-assist: (proposed) the machine's fault rates from `lanes/qa/thresholds.md` as a switch in the playground, once B-002 has measured them; → see `docs/decisions/ADR-0030-playground.md`
