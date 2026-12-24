@@ -367,28 +367,29 @@ Not bought in this order.
 **Tools the assembly guide asks for** (`release/guide/ASSEMBLY.md`, "Tools you must own"; read by this script, so the list follows the guide):
 
 - A Bambu Lab A1: Every printed piece
-- A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm: The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 1, 2, 7, 8, 9, 11, 15 and 17), and most likely the pulley's (chapter 6). 2 mm: parting two bases (chapter 1), the pinion's set screw (chapter 2), the coupler's screws (chapters 4 and 10), the reach motor's front screws (chapter 6). 2.5 mm: M3 screws and the M4 button heads (chapters 2, 4, 6, 9 and 10). 3 mm: the cart bridge's M5 button head (chapter 2) and the wheels' axle screws (chapters 2, 5, 6 and 10). 4 mm: the mast's M5 screws (chapter 4)
-- A small Phillips screwdriver: The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 6)
-- Open-ended spanners, 7, 8 and 10 mm: 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 5 and 10)
-- A small flat screwdriver: The power jacks' screw terminals; pressing the belt into its clamp (chapter 9)
-- A Torx screwdriver that fits the M3 × 8 thread-forming screws (F-006): The beam on the root block (chapter 9)
-- A soldering iron and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints: Parts' own lugs and leads, which have no plug: about 64 joints, all at the bench before the part goes into the machine, never inside it (the cover sensors' in chapter 15)
-- A multimeter: The check at the power jack, before the control board is connected: +24 V on the red wire; the pick head's switch (chapter 8); that each cover sensor closes (chapter 15); the home switch's click, if you cannot hear it (step 11.2)
+- A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm: The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2, 3, 10, 11, 12, 14, 18 and 20), and most likely the pulley's (chapter 9). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 13), the reach motor's front screws (chapter 9). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 9, 12 and 13). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 9 and 13). 4 mm: the mast's M5 screws (chapter 7)
+- A small Phillips screwdriver: The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 9)
+- Open-ended spanners, 7, 8 and 10 mm: 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 13)
+- A small flat screwdriver: The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 12)
+- A Torx screwdriver that fits the M3 × 8 thread-forming screws (F-006): The beam on the root block (chapter 12)
+- A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs: Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 18). The switches set the iron's limit
+- A multimeter: The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire (chapter 5); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2)
 - Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm: Setting the tray switches (0.15), the lift's home switch and its stop (1.0 + 0.9)
-- A wire stripper: Wire ends for the lever connectors; the cover sensors' 28 and 30 AWG wire (chapter 15)
-- Scissors: Cutting the reach belt (chapter 9); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapter 15); the tape and the two strips for the home switch (chapters 1 and 11)
-- A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list): Two holes in the bought lift plate (chapter 6)
-- An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 3.4 mm: The fourteen holes in the steel beam, ten of them tapped (chapter 7)
-- A small bench vice: Holding the lift motor's shaft while it is filed and cut (chapter 4); pressing the pin into the mast cap (chapter 10)
-- A centre punch, a small hammer, two small clamps and some scrap wood: Marking and drilling the beam (chapter 7); tapping the pins in (chapters 6 and 7)
-- An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap: The M5 threads in the pick head plunger's ports (chapter 8)
-- A fine-tooth hacksaw and a mitre box: Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 4)
-- A flat file: Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 2) and on the lift motor's (chapter 4)
-- Calipers with a depth rod (S-034, in the parts list): Setting the wall-end switch (steps 1.5, 2.7 and 2.8); the lift motor's shaft and coupler (chapter 4); the beam's holes and the pins (chapters 6 to 10)
+- A wire stripper: The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5 and 6); the cover sensors' 28 and 30 AWG wire (chapters 1 and 18)
+- Scissors: The wires (chapters 0, 5 and 6); cutting the reach belt (chapter 12); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 18); the tape and the two strips for the home switch (chapters 2 and 14)
+- A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list): Two holes in the bought lift plate (chapter 9)
+- An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 3.4 mm: The fourteen holes in the steel beam, ten of them tapped (chapter 10)
+- A small bench vice: Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 13)
+- A centre punch, a small hammer, two small clamps and some scrap wood: Marking and drilling the beam (chapter 10); tapping the pins in (chapters 9 and 10)
+- An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap: The M5 threads in the pick head plunger's ports (chapter 11)
+- A fine-tooth hacksaw and a mitre box: Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 7)
+- A flat file: Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 3) and on the lift motor's (chapter 7)
+- Calipers with a depth rod (S-034, in the parts list): Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 9 to 13)
 - Tin snips: Cutting the shim strip from the roll (S-071)
-- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 1.5 and 2.7); the sensors' wires (chapters 15 and 17); setting the rail keepers (chapter 16)
-- A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper: Setting the home switch in the lift tower base (steps 11.2 and 11.3). A whole card does not fit there
-- A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 17)
+- Two sewing needles: Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 18)
+- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 18 and 20); setting the rail keepers (chapter 19)
+- A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper: Setting the home switch in the lift tower base (steps 14.2 and 14.3). A whole card does not fit there
+- A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 20)
 
 A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a line of this order instead. Filament is under "Not priced yet" until a slicer gives its mass.
 

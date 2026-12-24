@@ -18,7 +18,8 @@ order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.
 2026-12-23: section 3.8; jobs, by T-0352, 2026-12-23: sections 1, 2, 3.13; a tray's touch with the card on the cup kept for
 recovery (`dst_h`), and a pile's height moved with its floor at a first calibration, by T-0347, 2026-12-23: sections 2, 3.6,
 3.8, 3.9, 3.11; what a retrieval keeps with its job (`service_job.detail`), and the deck of a delivered card, by T-0360, 2026-12-23: sections
-2, 3.5, 3.13). Frozen at G2. Owner: `app`.
+2, 3.5, 3.13; the reject tray's cards leaving the catalog when the service finds it empty, and `service_tray_look` by tray, by T-0382,
+2026-12-24: sections 1, 2, 3.5, 3.7, 3.8). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -48,7 +49,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
-| Retrieved tray to be looked at | `service_tray_look` | Service working state: at most one row, the tray was out with delivered cards on it (3.5, T-0342) |
+| Trays to be looked at | `service_tray_look` | Service working state: a row for the retrieved (T-0342) and the reject tray (T-0382) each, if it was out with catalogued cards on it (3.5) |
 | Job | `service_job` | One row per job a person started, running or ended (3.13, T-0352) |
 | Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
 
@@ -291,8 +292,8 @@ CREATE TABLE service_reverify (             -- at most one row: a re-verify that
   job_id     TEXT,
   ts         TEXT NOT NULL
 );
-CREATE TABLE service_tray_look (            -- at most one row: the retrieved tray was out with delivered cards on it (3.5, T-0342)
-  one        INTEGER PRIMARY KEY CHECK (one = 1),
+CREATE TABLE service_tray_look (            -- a row per tray that was out with catalogued cards on it (3.5): the retrieved (T-0342), the reject tray (T-0382)
+  pocket_id  INTEGER PRIMARY KEY,
   height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
   ts         TEXT NOT NULL
 );
@@ -548,6 +549,14 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
   again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
   `retrieved_tray_not_empty`) and keeps the row until it is settled.
+- **The reject tray is looked at in the same way (T-0382)**, with a row and a question of its own (`reject_tray_not_empty`). Found empty, every card on it
+  leaves the catalog in one transaction, top card first, reason `taken`, no `job_id` (the taking is no part of the intake that rejected it), by what is known of it:
+  - `exact` or `name_only`, or named by a person: a `checkout` row with no deck. Fed in again it is the oldest open checkout its reading allows
+    (3.4), so it takes up its row (`return`).
+  - `none`: a `remove` row, a write-off. Nothing is known by which a later reading could be matched to it, so the card fed in again is a new one, and
+    with the old row written off it is counted once. If a re-verify read a stored card as `none`, that card's own row is `missing` and is still
+    found by its printing.
+  A `card_id` written off is not used again. A cycle that ends on this tray during the question adds one card to the row's `height_mm`.
 - R5 tracks printing and count only, so two copies of the same printing are interchangeable. When a
   card comes in through intake and is identified, the service reuses an existing `card_id` for the `intake`
   row instead of creating a card. First match wins: the **oldest missing card of that printing** (3.7, reason
@@ -645,7 +654,7 @@ checked out. The `missing` view lists these cards with the pocket they were last
 - A missing card stops being missing in one of three ways:
   1. Its printing comes through the feed tray: intake reuses the oldest missing `card_id` of that printing (3.5).
   2. Its printing turns up in a re-verify: a `correction` from outside to the holding pocket, reason `found`.
-  3. A person writes it off: a `remove` row with both pockets NULL.
+  3. A person writes it off: a `remove` row with both pockets NULL. (A `remove` row from the reject tray is the service's own, 3.5.)
 - Copies of a printing are interchangeable (R5), so "the same card" means "a card of the same printing".
 - A missing card is not `placement`, so the planner never plans around it. Search shows it as missing (section 4).
   It is left out of the Moxfield export until it is found.
@@ -672,11 +681,11 @@ The earlier touch has to survive a restart, so it is stored here.
   - *A card taken off*: only for a plain transfer of a catalogued card. A re-verify or a double being sorted out compares
     as before.
 
-  On the retrieved tray the look of 3.5 comes first and takes the baseline, so there these rules meet only a tray that was
-  put back with nothing delivered on it.
+  The look of 3.5 comes first and takes the baseline, so these rules meet only a tray that was put back with no catalogued
+  card on it.
 
   What this cannot see: one card left on the tray, or taken from it, without the catalog being told (it is counted into the
-  baseline; on the retrieved tray a card taken is asked about, 3.5), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
+  baseline; a card taken is mostly asked about, 3.5), and two cards arriving on a tray that sits one card low (found at the source's next touch, 3.6). From the
   second touch on, a tray is compared touch against touch, to TH-H1.
 - **The feed tray: a grip says when it is empty, not its height** (T-0346). It moves at each load like the other two, and
   one card on a tray that sits low reads as its floor. So from **0.65 mm** under the floor kept to 0.65 mm over it (TH-Y3's

@@ -67,7 +67,8 @@ HOME_ENDINGS = ("local", "lan", "home", "internal", "home.arpa")
 # `WALL` (a count, a check or a calibration) with no job is start-up's, or follows the covers closing: `starting`.
 CYCLE = ("TO_SRC", "GRIP", "CARRY", "STATION", "TO_DST", "CONFIRM")
 STATES = {"BOOT": "starting", "RECOVER": "starting", "WALL": "starting", "IDLE": "idle", "TRAY_OPEN": "tray_open",
-          "JAMMED": "waiting_for_person", "LOOSE": "waiting_for_person", "COVER": "waiting_for_person", "FAULT": "fault",
+          "JAMMED": "waiting_for_person", "LOOSE": "waiting_for_person", "COVER": "waiting_for_person",
+          "TRAY_HELD": "waiting_for_person", "FAULT": "fault",
           **dict.fromkeys(CYCLE, "running")}
 UNDER_A_JOB = {"IDLE": "running", "WALL": "running"}
 
@@ -114,10 +115,10 @@ def status(machine, data: card_data.CardData, db, items: list | None = None) -> 
     job = jobs.open_job(db, machine)
     in_job = job is not None or machine._jobs > 0                # the second: a check the service started by itself
     shown = (UNDER_A_JOB if in_job else {}).get(state, STATES[state])
-    if state == "WALL" and machine.looking:                      # not start-up: the retrieved tray was just pushed in (T-0342)
+    if state == "WALL" and machine.looking is not None:          # not start-up: a tray was just pushed in (T-0342)
         shown = "running"
-    elif state == "IDLE" and (parked or machine.tray_item is not None and (not in_job or job is not None and job["kind"] == "retrieve")):
-        # another job goes on beside the tray's question; a retrieval waits for its answer (T-0360)
+    elif state == "IDLE" and (parked or (job is not None and jobs.waits_for_tray(machine, job["kind"]) if in_job else machine.tray_items)):
+        # another job goes on beside a tray's question; a retrieval, or an intake, waits for its answer (T-0360, T-0382)
         shown = "waiting_for_person"
     fault = machine.fault if state == "FAULT" else None          # `Machine._fault` writes the cause before the state
     suspect = _one(db, "SELECT COUNT(*) FROM pocket_state WHERE state = 'suspect'")

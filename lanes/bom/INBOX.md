@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0138: OP-8 reads met only when `build_bom.py --check` passes, "Not priced yet" is empty, every row has a substitute and no read is over 30 days old → see `lanes/qa/findings/T-0138.md`
-- from T-0215: OP-8 lists 28 bought parts that map to no register row → see `lanes/qa/findings/T-0215.md`
 - from T-0161 and T-0146: the bench subset (S-049, S-050 in; S-010 out; S-043, S-056; a thermometer, a USB-C meter, two polarisers) is T-0231 → see `lanes/qa/findings/T-0161.md`
 - from T-0182: grub screws, two M2 screws and nuts, `bin_plug` × 3 printed (T-0205 amended) → see `lanes/cad/findings/T-0182.md`
 - from T-0178: S-042 ten Littelfuse 59010 (about $96.29), S-041 38 to 46 of 50 (about 56 at four columns), S-051 3 to 4, 28 AWG wire, heat-shrink: T-0232 → see `lanes/elec/findings/T-0178.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0371: the register may name P-032 in F-006's row and P-027 to P-033 elsewhere without failing the release checks. → see `lanes/sys/findings/T-0371.md`
 - from T-0375: no row for the three idler spacers; → see `lanes/docs/findings/T-0375.md`
 - from T-0380: the order page's tool list is regenerated here. → see `lanes/docs/findings/T-0380.md`
+- from T-0378: polyimide tape gains a use in step 5.6 (S- not allocated); → see `lanes/docs/findings/T-0378.md`
+- from T-0385: T-0284's row for Molex 2181130204 gives steps 1.2 and 18.11 their ID; → see `lanes/docs/findings/T-0385.md`

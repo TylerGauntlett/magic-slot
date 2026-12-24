@@ -3,13 +3,13 @@ id: T-0377
 title: Ask about a tray that is pulled out while a card is held over it, in the machine and in the attention list
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0359]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0377.md]
-claimed_by:
+claimed_by: R-20261224-0318-worker-T-0377
 ---
 
 ## Goal

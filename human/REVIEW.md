@@ -294,14 +294,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1694** | The lip's left-hand M4 (T-0292) | Last, after the eccentric spacers are set, as T-0357 (#445, in review) corrects C7 item 8 | With the other one, as item 8 reads on `main` | Move one step |
 | **C-1695** | Evidence tags in the new chapters (T-0292) | One line a chapter that names the steps it covers | A tag on every figure, and a higher limit in the release check | Split the lines; raise one number |
 | **C-1696** | Parts table rows owned by T-0301 and T-0345 (T-0292) | Added now, so that the tests pass; their steps are left to those tasks | Leave the tests red | None |
-| **C-1697** | Checking a doubted pocket (`reverify`) (T-0359) | Its own task; not offered as an answer until it works | Build it here, with its stop and cancel rules undecided | None: T-0366 adds it |
-| **C-1698** | An answer sent just before Stop now (T-0359) | Void: the question is asked again after the stop is cleared | Remember it and act on it then | A few lines |
-| **C-1699** | A jam and its doubted pocket (T-0359) | One question, the jam; the pocket is asked about only if the check disagrees | Two questions side by side | One condition |
-| **C-1700** | Marking a pocket while the machine moves (T-0359) | Written at once by the request, beside the machine's own catalog connection | Wait for the machine, which can take minutes | One function |
-| **C-1701** | An answer that takes minutes (T-0359) | The app gets "accepted" after 2 s and watches the list | The request waits until it is done | One number |
-| **C-1702** | Where a loose card is looked for (T-0359) | Under the lid of the column it was going to | No column named | One line |
-| **C-1703** | "Which column did you take?" when a check cannot start (T-0359) | Refused, nothing written, asked again | Write the answer and leave the check for later | A few lines |
-| **C-1704** | The service's own check with a tray out (T-0359) | Waits until the tray is in, as a job a person asks for does | Runs at once, as before | One condition |
+| **C-1697** to **C-1704** | What the app's answers do: a doubt is written at once, a long answer is accepted after 2 s, a check waits while a tray is out (T-0359) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1705** | When each strut goes on (T-0345) | On the bench, before its frame is pressed onto the rail: the wires' groove is on the strut's underside, so it can only be taped and checked with a straight edge while the frame is upside down; and the set then stands on posts and struts instead of leaning forward | After the rail is lowered, as when a column is added: each strut is steered alone, but it has to be wired hanging over the machine and small screws can fall in | Move three steps |
 | **C-1706 to C-1709** | How the lid sensors are held and tested while the rail is lowered (T-0345) | See [`CALLS.md`](calls/CALLS.md) | – | A step or two of the guide |
 | **C-1710** | What presses the switch (T-0373) | The bought cart plate's own edge | A printed striker on the cart bridge, or the lever turned for a cam to ride over | Reprint the tower base; the cart is untouched |
@@ -354,6 +347,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1799 to C-1805** | How the beam, reach belt, pick head and lift screw go together by hand; the belt has no tensioner, the head's third screw is left out (T-0375) | See [`CALLS.md`](calls/CALLS.md) | – | A step or two of the guide |
 | **C-1806 to C-1811** | How an open page hears of changes: a look every half second, whole objects, the full picture on each connection (T-0376) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1812 to C-1816** | How the home switch at the left end is fitted and set: with a strip cut from a spare card, checked with paper (T-0380) | See [`CALLS.md`](calls/CALLS.md) | – | A few steps of the guide |
+| **C-1817 to C-1818** | How strictly the order point reads what the service still lacks (T-0387) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1819** to **C-1823** | A tray pulled out under a held card: the card goes down as soon as the tray is in, with no button, even if the job was cancelled (T-0377) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1824** to **C-1829** | Where the switches' soldering, the 24 V run and the lever joins stand in the assembly guide, and how the reader tells the wires apart with a meter (T-0378) | See [`CALLS.md`](calls/CALLS.md) | – | Free until the first build; a script |
+| **C-1830** to **C-1833** | An emptied reject tray: known cards count as checked out until fed in again, unread ones leave the catalog; if only some were taken it asks, and adding cards waits (T-0382) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1834** to **C-1840** | The cover sensors' wires in the assembly guide: made at the bench in a new chapter 1, so later chapters move up by one (T-0385) | See [`CALLS.md`](calls/CALLS.md) | – | Free until the first build; a script |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

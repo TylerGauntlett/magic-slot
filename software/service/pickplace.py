@@ -143,8 +143,8 @@ CREATE TABLE IF NOT EXISTS service_reverify (  -- at most one row: a re-verify t
   job_id     TEXT,
   ts         TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS service_tray_look (  -- at most one row: the retrieved tray was out with delivered cards on it (T-0342)
-  one        INTEGER PRIMARY KEY CHECK (one = 1),
+CREATE TABLE IF NOT EXISTS service_tray_look (  -- a row per tray that was out with catalogued cards on it: retrieved (T-0342), reject (T-0382)
+  pocket_id  INTEGER PRIMARY KEY,
   height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
   ts         TEXT NOT NULL
 );
@@ -197,7 +197,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS service_job_open ON service_job (ended_at IS N
 CREATE INDEX IF NOT EXISTS move_log_job ON move_log (job_id) WHERE job_id IS NOT NULL;
 """
 
-ASKS = {"JAMMED": "jam", "LOOSE": "loose_card", "FAULT": "fault"}       # the states that ask a person: ICD-04 2b's kinds
+ASKS = {"JAMMED": "jam", "LOOSE": "loose_card", "FAULT": "fault", "TRAY_HELD": "tray_open"}       # the states that ask a person: ICD-04 2b's kinds
 SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has taken in this process
 
 
@@ -234,6 +234,7 @@ class Stop(Exception):
     cover_open`; in `COVER` the job is paused until a person answers, `cover_answered`; section 12, T-0298).
     (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
     a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card.
+    `tray_held`: the tray the card on the cup is to be set down on is out; in `TRAY_HELD` until it is in (`tray_closed`, T-0377).
     `message`: words for the person when the kind alone claims too much (`FEED_EMPTY`, T-0346; ICD-04 2d)."""
 
     def __init__(self, kind: str, pocket: int | None = None, message: str | None = None):
@@ -318,6 +319,7 @@ class Machine:
         self.stops, self._stop_lock = 0, threading.Lock()        # how often it was pressed: an answer given before a press is void (T-0359)
         # What JAMMED, LOOSE or FAULT asks of a person, from entering it to leaving it, for `attention.py` (T-0359).
         self.prompt: dict | None = None
+        self.over_tray: dict | None = None                       # in TRAY_HELD: the cycle whose card is held over an open tray (T-0377)
         self.sensor: str | None = None                           # the read that ended in FAULT `sensor_failed`
         # Between state reads after a restart, start-up's included. The twin's restart charges its own time, so nothing by
         # default; on a real machine it must be `time.sleep`, or the service gives up at once (T-0349; T-0353 passes it).
@@ -354,10 +356,11 @@ class Machine:
         self.taking_off: int | None = None                       # the emptied column they were told to take off, until its job ends (T-0361)
         self.checks_ended = 0                                    # column checks that touched every pocket they had to (`jobs.py`)
         self.parked_at: str | None = None                        # since when, while `parked` (T-0359)
-        # The retrieved tray after it was out (T-0342). In memory only: a restart looks at the tray again (`service_tray_look`).
-        self.tray_item: dict | None = None                       # the open `retrieved_tray_not_empty` item (ICD-04 2b)
-        self.tray_checking: dict | None = None                   # that item while `took_all` is being checked: still open (T-0359)
-        self.looking = False                                     # `look_at_tray` is moving, for `/status`
+        # The retrieved and the reject tray after they were out (T-0342, T-0382), each by its pocket. In memory only: a restart
+        # looks at the tray again (`service_tray_look`).
+        self.tray_items: dict[int, dict] = {}                    # the open `retrieved_tray_not_empty`, `reject_tray_not_empty` items (ICD-04 2b)
+        self.tray_checking: dict[int, dict] = {}                 # such an item while `took_all` is being checked: still open (T-0359)
+        self.looking: int | None = None                          # the tray `look_at_tray` is moving at, for `/status`
         self.deck_of = lambda job_id, card_id: None              # the deck a delivered card is for: `jobs.deck_of` under a job runner
         # Called between two cards or two pockets of a long job with how far it is (`done`, `total`); the job runner
         # (`jobs.py`) puts its own here, which raises `Stop("cancelled")` when a person asked for that (ICD-04 `/cancel`).
@@ -384,12 +387,15 @@ class Machine:
         self.state = state
         if state not in ASKS:
             self.prompt = None
+        if state != "TRAY_HELD":
+            self.over_tray = None
 
     def _ask(self, state: str) -> dict:
         """The facts of a prompt as the machine stops for it (ICD-04 2b; T-0359). `key` names it: a jam or a loose card by the
-        cycle it happened in, which the journal keeps, so it is the same after a restart; a fault by the moment."""
+        cycle it happened in, which the journal keeps, so it is the same after a restart; a fault by the moment, and so a tray
+        a card is held over, because it may come out again under the same card (T-0377)."""
         j, at = self._inflight() or {}, now()
-        return {"kind": ASKS[state], "key": at if state == "FAULT" else j.get("ts", at), "opened_at": at,
+        return {"kind": ASKS[state], "key": at if state in ("FAULT", "TRAY_HELD") else j.get("ts", at), "opened_at": at,
                 "job_id": self._job_id or j.get("job_id"), "card": j.get("card_id"), "at_pocket": j.get("at_pocket"),
                 "over": j.get("dst") or j.get("src"), "cause": self.fault if state == "FAULT" else None,
                 "sensor": self.sensor if state == "FAULT" and self.fault == "sensor_failed" else None,
@@ -667,7 +673,7 @@ class Machine:
             return
         if self.state == "FAULT" and self.fault == "stopped":    # the cut command's own recovery came here already
             return
-        if self.state in ("BOOT", "IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "COVER", "FAULT"):   # BOOT: waiting for the loop
+        if self.state in ("BOOT", "IDLE", "TRAY_OPEN", "TRAY_HELD", "JAMMED", "LOOSE", "COVER", "FAULT"):   # BOOT: waiting for the loop
             self._fault("stopped")
 
     def _startup(self) -> None:
@@ -675,7 +681,8 @@ class Machine:
         (T-0141). A cycle the restart cannot finish stops in `JAMMED`, `LOOSE` or `FAULT`, as it would have running."""
         catalog.rebuild_placement(self.db)                       # ICD-05 3.3: the log wins
         wall.fill_columns(self.db, self.twin.pockets.values())  # ICD-05 3.2: rows written before T-0170 (nullable then) get their column
-        self._owe_look()
+        for pocket in (self.output, self.reject):
+            self._owe_look(pocket)
         for pocket in self.trays:                                # a tray may have been opened while we were off
             self._set_height(pocket, None)
         self._begin()
@@ -962,6 +969,8 @@ class Machine:
                 self._pause_for_cover("cover_opened_in_job")
             else:
                 self._go(self.state, "cover_opened")
+        elif self.state == "TRAY_HELD":                          # waiting with a card held: nothing is running to be refused
+            self._pause_for_cover("cover_opened_in_job" if self._jobs else "cover_opened", self.over_tray["choose_dst"])
         elif self.state not in ("BOOT", "COVER"):
             self.cover_event = True
 
@@ -1503,43 +1512,100 @@ class Machine:
 
     def tray_opened(self, pocket: int) -> None:
         self.trays_open.add(pocket)
-        if pocket == self.output:
-            self._owe_look()
+        if pocket != self.input:
+            self._owe_look(pocket)
         self._set_height(pocket, None)
         if self.state == "IDLE":
             self._go("TRAY_OPEN", "tray_open")
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def tray_closed(self, pocket: int) -> None:
+        """A tray is in. The one a card is held over (`TRAY_HELD`): the card is set down and its cycle finished, which may raise
+        `Stop` for a jam or a loose card as any cycle (T-0377)."""
         self.trays_open.discard(pocket)
-        if self.state == "TRAY_OPEN" and not self.trays_open:
+        if self.state == "TRAY_HELD":
+            if pocket == self.over_tray["dst"]:
+                self._tray_resume()
+        elif self.state == "TRAY_OPEN" and not self.trays_open:
             self._go("IDLE", "trays_seated")
             self.look_at_tray()
 
-    # ---- the retrieved tray after it was out (ICD-04 2b, ICD-05 3.5; STATE_MACHINE.md section 8; T-0342) --------------
+    def _tray_in(self, pocket: int) -> bool:
+        """The switch of the tray a held card is about to be lowered onto, read as a level in the middle of a cycle."""
+        if self.twin.tray_seated(pocket):
+            self.trays_open.discard(pocket)
+            return True
+        if pocket not in self.trays_open:
+            self.tray_opened(pocket)
+        return False
 
-    def _owe_look(self) -> None:
-        """The retrieved tray came out, or may have while the service was off: if the catalog has cards on it, one look is
-        owed before they are believed again. The height the pile had is kept from the first opening on, so a tray opened
-        twice before it is settled is still compared with what was delivered."""
-        self.tray_item = None                                    # what a person was asked about has changed: look again
-        if self._count(self.output):
-            with self.db:
-                self.db.execute("INSERT OR IGNORE INTO service_tray_look VALUES (1, (SELECT height_mm FROM "
-                                "service_pocket_height WHERE pocket_id = ?), ?)", (self.output, now()))
+    def _hold_over_tray(self, ctx: dict):
+        """The tray under the held card is out: no pile and no floor there. Nothing more is sent: the head is up, the pump on, the
+        journal says `carrying`. No time limit (the firmware keeps its motors on while the pump runs, ICD-03 section 4)."""
+        self.over_tray = ctx
+        self._go("TRAY_HELD", "tray_open_held")
+        raise Stop("tray_held", ctx["dst"])
 
-    def _tray_settled(self) -> None:
-        with self.db:
-            self.db.execute("DELETE FROM service_tray_look")
+    def _tray_resume(self) -> None:
+        """The tray is in again: from above it on, as if the cycle had never waited. A card that was lost meanwhile, a firmware that
+        restarted or a tray pulled again are met there as in any cycle."""
+        ctx = self.over_tray
+        self._go("TO_DST", "tray_seated")
+        self._or_recover(self._set_down, ctx)
+        if self.state == "IDLE" and not self.wall_known:         # as at start-up: the card had to be set down first
+            self.count_wall()
+        self.look_at_tray()                                      # owed if it was the retrieved one, with cards on it
+        if self.state == "IDLE" and self.trays_open:             # another tray came out meanwhile
+            self._go("TRAY_OPEN", "tray_open")
 
     @passes_cancel_on
-    def look_at_tray(self) -> None:
-        """What is left on the retrieved tray since it was out. Does nothing unless a look is owed, nothing runs, the tray is
+    def watch_held_tray(self) -> None:
+        """In `TRAY_HELD`: read the switches. No cycle will meet a switch that cannot be read, so that is a fault here."""
+        try:
+            self._read_tray_switches()
+        except motion.LinkError as err:
+            if self.state != "TRAY_HELD":                        # the card is down; the next cycle meets it
+                raise
+            self._no_answer(err)
+
+    # ---- the retrieved and the reject tray after they were out (ICD-04 2b, ICD-05 3.5; STATE_MACHINE.md section 8; T-0342, T-0382)
+
+    @property
+    def tray_item(self) -> dict | None:
+        """The open question about the retrieved tray."""
+        return self.tray_items.get(self.output)
+
+    def _owe_look(self, tray: int) -> None:
+        """The tray came out, or may have while the service was off: if the catalog has cards on it, one look is
+        owed before they are believed again. The height the pile had is kept from the first opening on, so a tray opened
+        twice before it is settled is still compared with what was put there."""
+        self.tray_items.pop(tray, None)                          # what a person was asked about has changed: look again
+        if self._count(tray):
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO service_tray_look VALUES (?1, (SELECT height_mm FROM "
+                                "service_pocket_height WHERE pocket_id = ?1), ?2)", (tray, now()))
+
+    def _look_owed(self, tray: int) -> bool:
+        return self.db.execute("SELECT 1 FROM service_tray_look WHERE pocket_id = ?", (tray,)).fetchone() is not None
+
+    def _tray_settled(self, tray: int) -> None:
+        with self.db:
+            self.db.execute("DELETE FROM service_tray_look WHERE pocket_id = ?", (tray,))
+
+    @passes_cancel_on
+    def look_at_tray(self, *trays: int) -> None:
+        """`_look` at each of `trays` (none given: the retrieved and the reject tray), as far as the machine stays in `IDLE`."""
+        for tray in trays or (self.output, self.reject):
+            self._look(tray)
+
+    def _look(self, tray: int) -> None:
+        """What is left on a tray since it was out. Does nothing unless a look is owed, nothing runs, the tray is
         in, the covers are on and the retriever is not parked for "Add a column" (a person is at the end cap). Three ends:
 
-        - *empty*: every delivered card becomes a `checkout` row, all in one transaction;
+        - *empty*: every card the catalog has there leaves it, all in one transaction (`_taken`);
         - *as it was*: nothing changes;
-        - *anything else*, a look that could not finish included: `tray_item`, a person is asked (`tray_answered`).
+        - *anything else*, a look that could not finish included: `tray_items`, a person is asked (`tray_answered`).
 
         A tray's floor may lie SEAT_MM off after a seating (ICD-05 3.8), more than a card is thick, so near the floor the
         height cannot tell an empty tray from a card or two: the cup tries to pick there. A card that comes up is set down
@@ -1547,23 +1613,23 @@ class Machine:
         recovery puts it back and writes nothing. A pile that reads lower than it was by more than a touch's scatter is
         asked about, though the tray may only sit lower: a needless question costs a tap, a card taken unseen a wrong
         catalog. One that reads higher lost nothing, up to the two seatings compared (twice SEAT_MM)."""
-        row = self.db.execute("SELECT height_mm FROM service_tray_look").fetchone()
-        if row is None or self.tray_item is not None or self.state != "IDLE" or self.cover_event or self.parked:
+        row = self.db.execute("SELECT height_mm FROM service_tray_look WHERE pocket_id = ?", (tray,)).fetchone()
+        if row is None or tray in self.tray_items or self.state != "IDLE" or self.cover_event or self.parked:
             return
-        cards = self._cards(self.output)
+        cards = self._cards(tray)
         if not cards:                                            # taken off the catalog some other way
-            self._tray_settled()
+            self._tray_settled(tray)
             return
         try:
-            if self.trays_open or not self.twin.tray_seated(self.output) or self._cover_reads_open():
+            if self.trays_open or not self.twin.tray_seated(tray) or self._cover_reads_open():
                 return                                           # still owed
         except motion.LinkError as err:
             self._no_answer(err)
             return
         self._go("WALL", "look_at_tray")
-        self.looking = True
+        self.looking = tray
         try:
-            measured, card = self._feel_tray()
+            measured, card = self._feel_tray(tray)
         except Stop:                                             # the card felt fell or jammed on its way back down: the state
             return                                               # says so, and the look is still owed
         except motion.HomeFailed:
@@ -1582,22 +1648,22 @@ class Machine:
                 return
             measured = card = None
         finally:
-            self.looking = False
+            self.looking = None
         if card is False:
-            self._check_out(cards)
+            self._taken(tray, cards)
             return
         had = len(cards) * T if row[0] is None else row[0]
         if measured is not None and (card and len(cards) == 1 or -MISMATCH_MM <= measured - had <= 2 * SEAT_MM):
-            self._tray_settled()
+            self._tray_settled(tray)
             return
         job = self.db.execute("SELECT job_id FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (cards[-1],)).fetchone()
-        self.tray_item = {"opened_at": now(), "job_id": job[0],
-                          "cards_estimate": None if measured is None else max(1, round(measured / T))}
+        self.tray_items[tray] = {"opened_at": now(), "job_id": job[0],
+                                 "cards_estimate": None if measured is None else max(1, round(measured / T))}
 
-    def _feel_tray(self) -> tuple[float | None, bool | None]:
-        """In `WALL`: touch the retrieved tray and, within SEAT_MM of its floor, try to pick. Ends in `IDLE`. Returns the
+    def _feel_tray(self, tray: int) -> tuple[float | None, bool | None]:
+        """In `WALL`: touch the tray and, within SEAT_MM of its floor, try to pick. Ends in `IDLE`. Returns the
         height (None: something stands in the mouth) and whether a card came up (None: too high to need trying)."""
-        t, tray = self.twin, self.output
+        t = self.twin
         self._ready()
         self._to_pocket(tray)
         for _ in range(PICK_ATTEMPTS):
@@ -1622,51 +1688,62 @@ class Machine:
         self._go("IDLE", "tray_empty")
         return measured, False
 
-    def _check_out(self, cards: list[int]) -> None:
-        """A person took every delivered card (ICD-05 3.5): one `checkout` row each, under the retrieval that brought it and
-        that retrieval's deck, all in one transaction with the end of the look, so a power cut leaves all or none."""
+    def _taken(self, tray: int, cards: list[int]) -> None:
+        """A person took every card off the tray (ICD-05 3.5), all in one transaction with the end of the look, so a power cut
+        leaves all or none. From the retrieved tray: one `checkout` row each, under the retrieval that brought it and that
+        retrieval's deck. From the reject tray, under no job: a card whose printing or name is known is checked out to nobody's
+        deck, so that intake knows it when it is fed in again (`_known`); one that was never read is written off (`remove`),
+        because no reading could ever be matched to it and the card fed in again is a new one (T-0382)."""
         with self.db:
             for card_id in reversed(cards):                       # from the top, as a card leaves a pile (ICD-05 3.3)
+                if tray == self.reject:
+                    known = self.db.execute("SELECT 1 FROM card_identity WHERE card_id = ? AND outcome != 'none'", (card_id,)).fetchone()
+                    self._move(card_id, "checkout" if known else "remove", tray, None, "taken")
+                    self.hook("checking_out")
+                    continue
                 job_id, = self.db.execute("SELECT job_id FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 1", (card_id,)).fetchone()
                 self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, reason, job_id, deck_id) "
-                                "VALUES (?, ?, 'checkout', ?, 'taken', ?, ?)", (now(), card_id, self.output, job_id, self.deck_of(job_id, card_id)))
+                                "VALUES (?, ?, 'checkout', ?, 'taken', ?, ?)", (now(), card_id, tray, job_id, self.deck_of(job_id, card_id)))
                 self.hook("checking_out")
-            self.db.execute("DELETE FROM service_tray_look")
+            self.db.execute("DELETE FROM service_tray_look WHERE pocket_id = ?", (tray,))
         catalog.rebuild_placement(self.db)
 
     @passes_cancel_on
-    def tray_answered(self, answer: str) -> bool:
-        """A person answers the `retrieved_tray_not_empty` item (ICD-04 2b). `put_back`: every delivered card is on the tray;
-        nothing moves, nothing changes. `took_all`: look again, since only an empty tray checks the cards out. Returns whether
-        the item is closed."""
+    def tray_answered(self, answer: str, tray: int | None = None) -> bool:
+        """A person answers the `retrieved_tray_not_empty` item, or with `tray` the reject tray's (ICD-04 2b). `put_back`: every
+        card is on the tray; nothing moves, nothing changes. `took_all`: look again, since only an empty tray lets the cards go
+        from the catalog. Returns whether the item is closed."""
+        tray = self.output if tray is None else tray
         if answer not in ("took_all", "put_back"):
             raise ValueError(f"no answer {answer!r}")
-        if self.tray_item is None:
+        if tray not in self.tray_items:
             raise Stop("busy")
         if answer == "put_back":
-            self.tray_item = None
-            self._tray_settled()
+            del self.tray_items[tray]
+            self._tray_settled(tray)
             return True
         if self.state != "IDLE":
             raise Stop("busy")
         self._need_cover_closed()
         self._trays_now()
         if self.state == "TRAY_OPEN":
-            raise Stop("tray_open", self.output)
-        since = (self.tray_item or {}).get("opened_at")
-        self.tray_checking, self.tray_item = self.tray_item, None
+            raise Stop("tray_open", tray)
+        asked = self.tray_items.get(tray)                        # none: the switches, just read, showed the tray out and in
+        if asked:
+            self.tray_checking[tray] = asked                     # first, so that a request meanwhile never finds neither
+            del self.tray_items[tray]
         try:
-            self.look_at_tray()
+            self.look_at_tray(tray)
         finally:
-            if self.tray_item is not None and since:             # the same question again
-                self.tray_item["opened_at"] = since
-            self.tray_checking = None
+            if tray in self.tray_items and asked:                # the same question again
+                self.tray_items[tray]["opened_at"] = asked["opened_at"]
+            self.tray_checking.pop(tray, None)
         if self.state != "IDLE":
-            raise Stop(self._stopped_kind(), self.output)
-        return self.tray_item is None
+            raise Stop(self._stopped_kind(), tray)
+        return tray not in self.tray_items
 
     def _trays_now(self) -> None:
-        """Waiting: read the tray switches, which may look at the retrieved tray. `Stop` if that ended with a person needed."""
+        """Waiting: read the tray switches, which may look at a tray. `Stop` if that ended with a person needed."""
         try:
             self._read_tray_switches()
         except motion.LinkError as err:                          # a switch read raised: no tray can be trusted (T-0156)
@@ -1674,13 +1751,19 @@ class Machine:
         if self.state not in ("IDLE", "TRAY_OPEN"):
             raise Stop(self._stopped_kind(), self.output)
 
-    def _need_tray_settled(self) -> None:
-        """Before a move to or from the retrieved tray: its look is done and no person is being asked about it."""
-        self.look_at_tray()
-        if self.state != "IDLE":
-            raise Stop(self._stopped_kind(), self.output)
-        if self.tray_item is not None:
-            raise Stop("tray_unsettled", self.output)
+    def _need_trays_settled(self, kind: str, src: int, dst: int | None) -> None:
+        """Before a cycle to or from the retrieved or the reject tray: its look is done and no person is being asked about it.
+        Two rules more for the reject tray (T-0382). Its look is done before any cycle, because any may end there. And no card
+        is taken from the feed tray while it is asked about: it may be one of those the person took, and the catalog would have
+        it twice."""
+        for tray in (self.output, self.reject):
+            if tray not in (src, dst, self.reject):
+                continue
+            self.look_at_tray(tray)
+            if self.state != "IDLE":
+                raise Stop(self._stopped_kind(), tray)
+            if tray in self.tray_items and (tray in (src, dst) or kind == "intake"):
+                raise Stop("tray_unsettled", tray)
 
     def _read_tray_switches(self) -> None:
         """Before every cycle, read the three seated switches as levels. The real service also gets the edges as
@@ -1691,6 +1774,8 @@ class Machine:
                 self.tray_opened(pocket)
             elif seated and pocket in self.trays_open:
                 self.tray_closed(pocket)
+        if self.state == "IDLE" and self.trays_open:             # it came out in a prompt or a fault, and is still out (T-0377)
+            self._go("TRAY_OPEN", "tray_open")
 
     # ---- one card cycle ----------------------------------------------------------------------------
 
@@ -1709,10 +1794,8 @@ class Machine:
                    force, snap=None) -> dict:
         if self.state in ("IDLE", "TRAY_OPEN"):
             self._trays_now()
-        if self.trays_open and self.state == "IDLE":
-            self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
-            raise Stop({"TRAY_OPEN": "tray_open", "COVER": "cover_open"}.get(self.state, "busy"))
+            raise Stop({"TRAY_OPEN": "tray_open", "TRAY_HELD": "tray_held", "COVER": "cover_open"}.get(self.state, "busy"))
         try:
             cover_open = self._cover_reads_open()
             self._count_kept()                                   # the firmware restarted while we waited (T-0235)
@@ -1733,8 +1816,7 @@ class Machine:
         self._cover_touches()                                    # still owed: a prompt or a fault came between (T-0298)
         if self.state != "IDLE":
             raise Stop(self._stopped_kind(), src)
-        if self.output in (src, dst):
-            self._need_tray_settled()
+        self._need_trays_settled(kind, src, dst)
         blocked = [p for p in (src, dst) if p is not None and p in self.unusable]
         if blocked:                                              # ICD-05 3.10: no cycle of any kind, forced or not
             self._go("IDLE", "refused_column")
@@ -1751,18 +1833,24 @@ class Machine:
         ctx = dict(kind=kind, card_id=card_id, src=src, dst=dst, origin=origin, reason=reason, job_id=job_id,
                    scryfall_id=None, confidence=None, candidates=None, choose_dst=choose_dst, force=force,
                    snap=snap)                                     # calibrate_camera: takes the picture; never in the journal
-        try:
+        def cycle(ctx):
             self._pick(ctx)
             return self._deliver(ctx)
+        resumed = self._or_recover(cycle, ctx)
+        if resumed is None:
+            raise Stop(self._stopped_kind(), src)
+        return resumed
+
+    def _or_recover(self, steps, ctx: dict) -> dict | None:
+        """`steps(ctx)`, the rest of a cycle; after a motion error what recovery made of it: its result, or None (the state says)."""
+        try:
+            return steps(ctx)
         except WallUncounted:                                     # a silent restart before the grip, and no usable count
             self._fault("wall_count")                             # (T-0242): nothing is in flight
-            raise Stop("fault", src)
+            return None
         except MotionError as err:
             self._go("RECOVER", "count_lost" if isinstance(err, CountLost) else "motion_error")
-            resumed = self._recover(choose_dst, err)
-            if resumed is None:
-                raise Stop(self._stopped_kind(), src)
-            return resumed
+            return self._recover(ctx["choose_dst"], err)
 
     def _stopped_kind(self) -> str:
         """Why a cycle did not finish, for `Stop`: `cover_open` in `COVER`, else `fault` (the state says what next)."""
@@ -1906,6 +1994,11 @@ class Machine:
             self._go("TO_DST", "pictured")
         else:
             self._go("TO_DST", "travel")
+        return self._set_down(ctx)
+
+    def _set_down(self, ctx: dict) -> dict:
+        """In TO_DST, from the travel to the destination on. Also where a card held over an open tray goes on (`_tray_resume`)."""
+        t, src, kind = self.twin, ctx["src"], ctx["kind"]
         blocked = 0
         while True:
             dst = ctx["dst"]
@@ -1920,11 +2013,19 @@ class Machine:
             if not t.vacuum_ok():
                 self._nothing_picked(ctx)
                 return self._loose(ctx, "vacuum_lost")
+            if dst in self.trays and not self._tray_in(dst):      # never lowered into an open tray (T-0377)
+                self._hold_over_tray(ctx)
             new_seat = self._new_seat(dst)
             found, measured, delta = self._touch(dst, carrying=1)
             if found != "mouth" and dst in self.trays:            # from here the card is on the tray, whatever stops: recovery
                 self._journal(dst_h=measured)                     # compares its touch with this one (ICD-05 3.6, T-0347)
             self.hook("at_dst_down")
+            if dst in self.trays and not self._tray_in(dst):      # pulled from under the card as it came down
+                if t.vacuum_ok():                                 # still on the cup: nothing was set down
+                    t.lift()
+                    self._journal(dst_h=None)
+                    self._hold_over_tray(ctx)
+                self.trays_open.discard(dst)                      # the card went with it: the next cycle's read finds the tray out
             if found != "mouth":
                 break
             if not t.vacuum_ok():                                 # the mouth stripped the card off the cup
@@ -1959,6 +2060,8 @@ class Machine:
         source_right = False
         if found == "mismatch" and new_seat:
             found, delta, source_right = self._settle_seat(src, dst, measured, delta)
+            if source_right and self._look_owed(dst):              # a person had the tray while the card was held
+                found = "match"                                   # over it: the look asks what they took, no doubt beside it (T-0377)
         if found == "mismatch":
             if not self._uncatalogued(ctx):                       # two calibration cards at once: nothing in the catalog is in doubt
                 self._mark(dst, "height_mismatch", ctx["job_id"])
@@ -2118,6 +2221,15 @@ class Machine:
             with self.db:
                 self.db.execute("ALTER TABLE service_job ADD COLUMN detail TEXT")
 
+        have = {r[1] for r in self.db.execute("PRAGMA table_info(service_tray_look)")}
+        if "pocket_id" not in have:                    # made before T-0382: its one row was the retrieved tray's
+            with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                rows = self.db.execute("SELECT pocket_id, height_mm, ts FROM service_tray_look, pocket WHERE role = 'output'").fetchall()
+                self.db.execute("DROP TABLE service_tray_look")
+                self.db.execute(re.search(r"CREATE TABLE IF NOT EXISTS service_tray_look .*?\n\);", SERVICE_DDL, re.S)[0])
+                self.db.executemany("INSERT INTO service_tray_look VALUES (?, ?, ?)", rows)
+
         self._migrate_check_log()
 
     def _migrate_check_log(self) -> None:
@@ -2233,6 +2345,8 @@ class Machine:
                 card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates)
             if measured is not None:
                 self.db.execute("INSERT OR REPLACE INTO service_pocket_height VALUES (?, ?, ?)", (dst, measured, now()))
+            if not self._uncatalogued(ctx):                       # a look still owed compares with the pile this card is on
+                self.db.execute("UPDATE service_tray_look SET height_mm = height_mm + ? WHERE pocket_id = ?", (T, dst))
             self.db.execute("DELETE FROM service_inflight")
         catalog.rebuild_placement(self.db)
         return card_id
@@ -2508,7 +2622,7 @@ class Machine:
         if self.state in ("IDLE", "TRAY_OPEN"):                   # before the first dig, not after it
             self._trays_now()
             if self.state == "IDLE":
-                self._need_tray_settled()
+                self._need_trays_settled("transfer", self.output, None)
         row = self.db.execute("SELECT pocket_id FROM placement WHERE card_id = ?", (card_id,)).fetchone()
         scratch, output = self.scratch[0], self.output
         taken = lambda: {c for c, in self.db.execute("SELECT card_id FROM checkout")}
@@ -2878,6 +2992,10 @@ class Machine:
             if src != self.input:                                 # the feed pile has no catalog to doubt, and nothing
                 self._mark(src, "fault", j["job_id"])             # would ever clear the mark (T-0174; rule 3 does the same)
         if dst is not None:
+            if dst in self.trays and not self._tray_in(dst):      # out: no pile to touch, and the bay's floor is no height
+                if j["dst_h"] is not None:                        # it was set down there, and went out with the tray (T-0377)
+                    self._mark(dst, "fault", j["job_id"])
+                return self._not_found(j)
             before, new_seat = self.expected(dst), self._new_seat(dst)
             at_dst = self._probe(dst)
             if at_dst > self._mouth(dst):
@@ -2902,9 +3020,13 @@ class Machine:
             self._set_height(dst, at_dst)
             if not near(at_dst, before):
                 self._mark(dst, "fault", j["job_id"])
+        return self._not_found(j)
+
+    def _not_found(self, j: dict) -> None:
+        """Recovery: the card is at neither end."""
         with self.db:
             if j["card_id"] is not None:
-                self._move(j["card_id"], "correction", src, None, "dropped", j["job_id"])
+                self._move(j["card_id"], "correction", j["src"], None, "dropped", j["job_id"])
             self.db.execute("UPDATE service_inflight SET phase = 'loose'")
         catalog.rebuild_placement(self.db)
         self._go("LOOSE", "card_not_found")
