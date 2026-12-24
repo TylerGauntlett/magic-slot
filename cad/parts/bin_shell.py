@@ -785,6 +785,8 @@ def build_shell(io=False, lead_ins=True):
             body -= _bay(cx)
             for cut in _io_seats(cx):
                 body -= cut
+        for cut in tray_wire_cuts():                                     # the tray switches' wires, out at the left end (T-0415)
+            body -= cut
     else:
         body -= extrude(Plane.XZ.offset(SHELL) * Pos(W / 2, WINDOW_Z) * SlotOverall(WINDOW_W, WINDOW_HT), -(PANE_T + 0.1))
         behind = extrude(Plane.XZ.offset(SHELL) * Pos(W / 2, WINDOW_Z) * SlotOverall(WINDOW_W - 2 * SLOT_EDGE, WINDOW_HT - 2 * SLOT_EDGE),
@@ -879,6 +881,73 @@ def _io_seats(cx):
     out.append(box(cx + px0, cx + px1, -SHELL - 0.01, S.pocket_y1, *S.win))
     xc = cx + S.sw_x0 + S.SW[0] / 2
     out.append(box(xc - shaft_x, xc + shaft_x, S.pocket_y1 - 0.01, S.shaft[0], S.shaft[1], S.IO_SOLID_TO + 0.01))
+    return out
+
+
+# The tray switches' wires (T-0415): from each switch's window left along the lintel's hollow and out at the bin's left end into the
+# lift tower. All in one line on the hollow's floor, so that a 1.75 mm filament pushed in at a window finds its own way.
+TW_Z = 8.0                    # mm the gaps in the webs and the hole in the end are high, from the hollow's floor (IO_SOLID_TO) [assumed design value]
+TW_END_Y = (4.4, LINTEL_Y - LINTEL_SKIN)      # 4.4 to 14.4: the hole in the left end, 10 wide; the webs' gaps are as wide as the hollow
+TW_RAMP_Y0 = 5.0              # mm the ramps start behind the switch's front face (4.55): no wire gets round into the lever's room
+TW_RAMP_Z = 61.5              # mm a ramp's foot at the window: 3.5 under the window's top; below it 2.7 of wall still stops the case
+TW_RAMP_L = 30.0              # mm from the window to the ramp's top at the hollow's floor: 16 degrees
+FISH_D, FISH_JOIN_D = 1.75, 3.0    # mm the filament; filament and two 1.51 mm wires lapped flat under tape [assumed]
+
+
+def tray_wire_cuts():
+    """The way of the three pairs through the input/output bin: a gap under each web on the lintel's floor, a hole in the
+    left end, and left of each switch window a ramp from the switch's pocket up to that floor. All open upward or bridged
+    over 14.4 mm at most, so nothing here asks for support. The right end stays closed."""
+    z0, y1 = section().IO_SOLID_TO, LINTEL_Y - LINTEL_SKIN
+    cuts = [box(-0.01, SIDE_T + 0.01, *TW_END_Y, z0, z0 + TW_Z)]
+    cuts += [box(x - LINTEL_WEB / 2 - 0.01, x + LINTEL_WEB / 2 + 0.01, 0, y1, z0, z0 + TW_Z) for x in (PX, 2 * PX)]
+    for cx in POCKET_X:
+        x = cx + _switch_room()[0][0]
+        cuts.append(prism_y([(x + 0.01, TW_RAMP_Z), (x + 0.01, section().win[1]), (x, section().win[1]), (x, z0 + 0.01),
+                             (x - TW_RAMP_L, z0 + 0.01), (x - TW_RAMP_L, z0)], TW_RAMP_Y0, y1))
+    return cuts
+
+
+def fish_path(cx, dia=FISH_JOIN_D):
+    """(points, bend radius) of the way of something `dia` thick (bin frame), from the switch window of the tray at cx to 12 mm
+    out of the left end: the widest arc in plan that passes the window's right edge at the bin's face and the ramp's front
+    edge, each with 0.3 mm to spare, and touches the hollow's rear wall; up the ramp; then level through the webs' gaps."""
+    (px0, px1), z0, room = _switch_room()[0], section().IO_SOLID_TO, dia / 2 + 0.3
+    x0, xw, rear = cx + px0, cx + px1 - room - 0.5, LINTEL_Y - LINTEL_SKIN - room
+    drop0, drop1 = rear - (TW_RAMP_Y0 + room), rear + SHELL             # how far in front of the rear wall it is at x0, at xw
+
+    def back(r, drop):                                                  # x from where an arc of radius r leaves the wall
+        return math.sqrt(r ** 2 - (r - drop) ** 2)
+    lo, hi = drop1, 1000.0
+    for _ in range(60):
+        r = (lo + hi) / 2
+        lo, hi = (r, hi) if back(r, drop1) - back(r, drop0) < xw - x0 else (lo, r)
+    a, foot, top = back(r, drop0), TW_RAMP_Z + room, z0 + room
+
+    def at(x):
+        d = max(0.0, x - (x0 - a))
+        z = foot + (x0 - x) * (z0 - TW_RAMP_Z) / TW_RAMP_L
+        return (x, rear - (r - math.sqrt(r ** 2 - d ** 2)), max(section().win[0] + room, min(top + 0.3, z)))
+    steps = max(8, round((xw + 12.0) / 3.0))
+    return [at(xw - (xw + 12.0) * i / steps) for i in range(steps + 1)], r
+
+
+def tray_wire_faults(io):
+    """What stops the trays' wires in this input/output bin: [] when the three holes are open in one line, and the filament
+    with the pair taped to it goes from every window to the left end without touching plastic (T-0415)."""
+    from build123d import Align, Cylinder, Vector
+    z0, out = section().IO_SOLID_TO, []
+    for name, a, b in (("the left end", 0.0, SIDE_T), ("the web at x 72", PX - 1, PX + 1), ("the web at x 144", 2 * PX - 1, 2 * PX + 1)):
+        if _common(box(a, b, TW_END_Y[0] + 0.01, TW_END_Y[1] - 0.01, z0 + 0.01, z0 + TW_Z - 0.01), io) > 1e-3:
+            out.append(f"{name} is closed")
+    for i, cx in enumerate(POCKET_X):
+        pts, _ = fish_path(cx)
+        for p, q in zip(pts, pts[1:]):
+            v = Vector(*q) - Vector(*p)
+            rod = Plane(origin=p, z_dir=v) * Cylinder(FISH_JOIN_D / 2, v.length, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            if _common(rod, io) > 1e-3:
+                out.append(f"the filament from window {'ABC'[i]} meets plastic at x {p[0]:.0f}, y {p[1]:.1f}, z {p[2]:.1f}")
+                break
     return out
 
 
@@ -2404,6 +2473,10 @@ def _tray_hold_checks(io, eps):
     # the wires' way: the lug shaft opens into the hollow of the lintel
     probe = box(cx + S.sw_x0 + 4.0, cx + S.sw_x0 + 8.0, S.shaft[0] - 1.0, S.shaft[0] - 0.5, S.shaft[1] + 0.5, S.IO_SOLID_TO + 5.0)
     assert _common(probe, io) < eps, "the lug shaft does not reach the lintel's hollow"
+    faults = tray_wire_faults(io)                                       # and from there out at the left end (T-0415)
+    assert not faults, "; ".join(faults)
+    assert TW_END_Y[1] < BEAM_TIP_Y, "the trays' wires leave the bin in the beam's way"
+    out.update(tray_wire_hole_mm=[round(TW_END_Y[1] - TW_END_Y[0], 2), TW_Z], tray_wire_fish_radius_mm=round(min(fish_path(c, FISH_D)[1] for c in POCKET_X), 1))
     out.update(tray_lip_mm=[round(-SHELL - S.FLANGE_T, 2), -SHELL, round(S.FLANGE_TOP, 2)], seated_switch_case_z_mm=[S.sw_z0, round(S.sw_z1, 2)],
                nose_point_to_lever_mm=round(gap, 3), lever_at_rest_to_plug_mm=round(rest_gap, 2), plug_mm=[round(v, 2) for v in (plug.bounding_box().size.X, plug.bounding_box().size.Y, plug.bounding_box().size.Z)],
                machine_depth_over_lips_mm=round(OUTSIDE[1] + S.FLANGE_T, 2))
