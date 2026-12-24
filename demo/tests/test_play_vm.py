@@ -179,6 +179,7 @@ def test_real_cards_are_read_from_scryfalls_pictures(tmp_path_factory, tmp_path)
     pictures a visitor's browser would load, and filed. Twelve small files are fetched, a tenth of a second apart, none kept.
     Each card must be named right; whether its printing is certain depends on its reprints, and the warning says how many were."""
     import time
+    import urllib.parse
     import urllib.request
     import warnings
     out, doc = real_cards(tmp_path_factory)
@@ -207,7 +208,7 @@ def test_real_cards_are_read_from_scryfalls_pictures(tmp_path_factory, tmp_path)
     st = s.job({"kind": "intake"})
     stored = {}
     for i in deck[:10]:
-        rows = s.ask("GET", "/cards?q=" + by_id[i]["name"].split(",")[0].split()[0])[1]["rows"]
+        rows = s.ask("GET", "/cards?q=" + urllib.parse.quote(by_id[i]["name"].split(",")[0].split()[0]))[1]["rows"]
         stored[by_id[i]["name"]] = any(r["name"] == by_id[i]["name"] for r in rows)
     warnings.warn(UserWarning(f"T-0436 real cards: stored {st['counts']['stored']} of 10, in Review {st['counts']['review']}, "
                               f"named right {sum(stored.values())} of 10, not found {[n for n, ok in stored.items() if not ok]}"))
