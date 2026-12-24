@@ -95,3 +95,9 @@ check stays here.
 
 T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
 are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`.
+
+## Amendment (R-20261224-1021-reviewer, 2026-12-24)
+
+From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
+
+- The deck step is done (chapter 4). The first-power check stays here.
