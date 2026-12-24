@@ -3,13 +3,13 @@ id: T-0386
 title: Keep the pocket table in one file that the service and the twin both read
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0353]
 needs: none
 outputs: [software/service/hardware.py, simulation/twin/params.py, docs/interfaces/ICD-01-mechanical.md, lanes/app/findings/T-0386.md]
-claimed_by:
+claimed_by: R-20261224-0638-worker-T-0386
 ---
 
 ## Goal
