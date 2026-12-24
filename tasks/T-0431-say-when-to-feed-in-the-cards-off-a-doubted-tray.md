@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: [T-0421, T-0430]
 needs: none
-outputs: [software/service/attention.py, software/service/test_attention.py, docs/interfaces/ICD-04-http-api.md, lanes/app/findings/T-0431.md]
+outputs: [software/service/attention.py, software/service/test_attention.py, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0431.md]
 claimed_by:
 ---
 
@@ -20,7 +20,7 @@ new one and the old copy is later listed missing: reported, but a card looks los
 ## Context
 
 - `lanes/sim/findings/T-0421.md`, "A pair on the cup" (last bullet: read from the code, not run) and Proposed next tasks
-- `software/service/attention.py`: the `suspect_pocket` item; `software/service/pickplace.py`: `_known`, `reverify_one`; ICD-04 section 2b
+- `software/service/attention.py`: the `suspect_pocket` item; the app that shows it is `software/app/web` (ADR-0030); `software/service/pickplace.py`: `_known`, `reverify_one`; ICD-04 section 2b
 - `simulation/e2e/harness.py` `Person.look_at_the_retrieved_tray`, `World.repair`: the scenario waits, which nothing tells a real person to do
 
 ## Acceptance criteria
