@@ -569,8 +569,8 @@ bushings has the same flaw as the PBC rail and stays a fallback only if the MGN7
 
 ### C2. The beam root (T-0068)
 
-The flat ends at the lift plate's front face (y 210). From y 180 back it is screwed (3 × M3) to a **printed root
-block** that stands in front of the plate, bolts to the plate's front face below the band, and reaches up into the
+The flat ends at the lift plate's front face (y 210). From y 180 back it is screwed (2 × M3 × 10 on washers into nuts in the left
+column, T-0408; was "3 × M3": C9 item 2) to a **printed root block** that stands in front of the plate, bolts to the plate's front face below the band, and reaches up into the
 band only in two columns, at **x −15.9 to 4.0 (y 180 to 210) and 9.5 to 15.5 (y 180 to 201)**, so the belt's
 strands (x 6.12 to 7.50 and 17.50 to 18.88) pass between and beside them with 2 mm each side, and the inner corner idler
 stands behind the right column (T-0164; was x −15.9 to 4.8 and 10.2 to 15.0, both to the plate). Over
@@ -1022,7 +1022,7 @@ rail piece over the screw, loosen the coupler's upper set screws, take out the f
 ### C9. The reach belt: how tight, how it is tightened, its clamp, the idlers' spacer (2026-12-24, T-0391)
 
 Run: R-20261224-0638-worker-T-0391. Tier: incremental. Rows in `section_check.py` block "T-0391", calls and sources in `lanes/mech/findings/T-0391.md`.
-Frames as C6. Nothing is measured and cad has not drawn it yet. Where C3 and C6 item 2 say 0.5 mm "spacer", a clamp or a tension, this holds.
+Frames as C6. Nothing is measured. **Drawn 2026-12-24 (T-0408)**, item 2's screws corrected there. Where C3 and C6 item 2 say 0.5 mm "spacer", a clamp or a tension, this holds.
 
 **1. How tight: 11 to 16 N a strand, standing still; aim for 12.4** (C3 assumed 15).
 
@@ -1035,15 +1035,20 @@ Frames as C6. Nothing is measured and cad has not drawn it yet. Where C3 and C6 
 
 At 16 N the motor mount bends 9.2 MPa (limit 10), and the belt, 5.7 mm under the flat, bends the beam's tip 0.14 mm down: 0.68 mm stay over the pocket walls (limit 0.5).
 
-**2. How it is tightened: the beam slides on its three screws.** One tooth at the clamp is 33 to 66 N a strand, so whole teeth cannot land in a range of 5 N. The loop as drawn is
+**2. How it is tightened: the beam slides under its screws' washers.** One tooth at the clamp is 33 to 66 N a strand, so whole teeth cannot land in a range of 5 N. The loop as drawn is
 **473.4 mm on the belt's pitch line**, not 472.4 (`beam_root.belt_length()` measures the middle of a 1.38 mm ribbon): 236 teeth on it would pull 23 to 45 N, and 237 hang slack.
 
 | Item | Value |
 | --- | --- |
-| Beam's three screw holes | **slots 3.4 wide, 4.5 long along y**, reaching 1.1 mm toward the beam's front from today's holes, so the beam slides from where it is drawn to **1.1 mm further back**. The root block does not change |
+| Beam's screws and holes (corrected 2026-12-24, T-0408) | **two M3 × 10 socket heads (F-003) on M3 washers (F-022), from above, into thin nuts (F-005) in slots of the left column**, at x −1.0, y 186 and 206. The beam has **two round holes, 4.5 mm**, their middles 0.55 mm in front of the screws: it slides from where it is drawn to **1.1 mm further back** with 0.2 mm to spare at each end |
 | Travel | 1 mm of beam is one tooth, so any belt lands at some whole tooth. With 236 pitches the beam ends 0.20 to 0.52 mm back. Right back the belt is 0.8 mm loose, and the last two bearings go on by hand |
 | Rail on the beam | its front end **3.0 mm** from the beam's (3.5 as drawn), so that the carriage keeps 0.5 mm of rail past each end wherever the beam stands |
-| Hold | three F-006, 4.5 times both strands' pull on friction, 3.1 times at a stall `[derived from assumed: friction 0.2]` |
+| Hold (corrected, T-0408) | **2.5 times** what both strands at 16 N ask of the worse screw, 1.7 times at a stall `[derived from assumed: friction 0.2, print 10 MPa]`. The strands pull 13.5 mm beside the screws' line, and that turn is counted; straight back alone it is 4.3 times |
+| Square (T-0408) | the holes do not set it: loose, the tip can stand 12 mm to a side. **Before the screws are tight the beam's long edge goes level with the left column's outer face**, over 30 mm: 0.1 mm there is about 0.6 mm at the tip `[derived]` |
+
+*Correction (2026-12-24, T-0408, R-20261224-1218-worker-T-0408).* This item asked for slots 3.4 × 4.5 and three F-006. The third screw, at x 12.5, stood under the air tube's right leg, which lies on the
+beam (T-0392); a countersunk screw clears the tube but centres itself in its hole, so the beam would not slide. No screw can stand on the right column, so it only carries the beam. Two F-006 alone hold 1.8 times, and
+their thread, cut in print, wears each time the belt is set. The heads end 0.6 mm under the band's top, 6 mm beside the tube `[derived]`; that the tube's bend stays in front of y 180 is `[assumed]`.
 
 *Not taken:* slots for the reach motor. It has 2.0 mm to the cart's web on one side and 2.0 to the track motor on the other, and needs 1.0 of travel.
 
@@ -1068,11 +1073,14 @@ tuner. That is 11.3 to 14.7 N for a belt of 8.4 g/m `[verified: https://www.gate
 same being `[assumed]`; 15 % either way makes it 9.6 to 16.9. Without a tuner: pull the loose beam forward with a luggage scale at **2.5 kg** and tighten. Before the belt goes on, **hang 3 kg from each clamped end**: neither may move.
 
 *Order.* Beam on its columns, right back, screws a turn loose; belt round the pulley and the rear and front bearings; the last two bearings pressed on; pull the beam straight forward until the note is right;
-tighten the three screws; listen again, and once more the next day.
+tighten the two screws, the beam's edge level with the column; listen again, and once more the next day.
 
 *What would break it.* A maker's sheet for the reach motor that allows less than 25 N at the belt: then aim for 105 Hz. A loop drawn more than 0.4 mm shorter than here: use one tooth fewer.
 
-*Asked of `cad`:* the slots, the rail's place, the clamp, `belt_length()` on the pitch line. *Of `bom`:* the shim. *Of `docs`:* chapter 12's order and the note.
+**6. The head passes 0.4 mm under the tip idler (2026-12-24, T-0408).** The idler's underside and the top of the head's plate both stood at b, 0.0 mm apart. The plate's front right corner is now 0.4 mm lower and the M3
+nut there is sunk as far; 0.8 mm of plate stays under the nut, squeezed between it and the cage. `beam_root.head_gap()` measures the gap, with the beam anywhere in its slide.
+
+*Asked of `cad`, drawn by T-0408:* the beam's holes, the rail's place, the clamp, `belt_length()` on the pitch line. *Of `bom`:* the shim. *Of `docs`:* chapter 12's order and the note.
 
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 
