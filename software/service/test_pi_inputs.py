@@ -256,11 +256,19 @@ def test_two_threads_do_not_mix_their_questions():
     assert max(most) == 1 and len(most) == 8
 
 
-def test_a_reading_that_never_ends_does_not_hold_the_others_for_ever(monkeypatch):
-    monkeypatch.setattr(pi_inputs, "LOCK_S", 0.05)
-    s, _ = sensor(answer(AIR))
-    with s._lock, pytest.raises(InputFailed, match="earlier question"):
+def test_a_read_that_never_ends_ends_here_and_nothing_piles_up_behind_it(monkeypatch):
+    monkeypatch.setattr(pi_inputs, "ANSWER_S", 0.1)
+    s, bus = sensor(answer(AIR))
+    back, real = threading.Event(), bus.read
+    bus.read = lambda n: (back.wait(5), real(n))[1]
+    with pytest.raises(InputFailed, match="no answer within"):
         s.kpa()
+    with pytest.raises(InputFailed, match="earlier question"):
+        s.kpa()
+    assert len(bus.written) == 1
+    back.set()
+    wait_for(lambda: not s._lock.locked())
+    assert s.kpa() == pytest.approx(AIR, abs=0.001)
 
 
 # ---- the two together: the air ------------------------------------------------------------------------------------------------

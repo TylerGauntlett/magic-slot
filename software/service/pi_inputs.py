@@ -49,7 +49,7 @@ ALWAYS_0 = 0x9A                        # its other four bits; a bus with nobody 
 COUNTS = (1677722, 15099494)           # 10 % and 90 % of 2^24: transfer function A (section 4.0)
 FULL_KPA = 25 * 6.894757               # 0 to 25 psi absolute (figure 2)
 TRIES = 3                              # [assumed] a disturbed reading is taken again
-LOCK_S = 5.0                           # [assumed] for another thread's reading to end; Linux gives up on a silent bus by itself
+ANSWER_S = 5.0                         # [assumed] for a whole reading, its tries included, whatever Linux does with a silent bus
 AIR_KPA = (50.0, 115.0)                # [assumed] what the air can be: 5,000 m up, and more than any weather at the sea
 KEEP_KPA = 0.3                         # [assumed] a smaller change of the air is not written to the memory card
 
@@ -162,7 +162,7 @@ class Trays:
 # ---- the vacuum sensor -----------------------------------------------------------------------------------------------------
 
 class _Bus:
-    """The sensor's address on the Pi's bus: Linux's `/dev/i2c-1` (docs.kernel.org/i2c/dev-interface.html)."""
+    """The sensor's address on the Pi's bus: Linux's `/dev/i2c-1` (https://docs.kernel.org/6.16/i2c/dev-interface.html, read 2026-12-24)."""
     I2C_SLAVE = 0x0703                                           # <linux/i2c-dev.h>; B-002's `vac.py` uses the same
 
     def __init__(self):
@@ -191,8 +191,24 @@ class VacuumSensor:
         self._lock = threading.Lock()                            # one conversation at a time
 
     def kpa(self) -> float:
-        """The absolute pressure in the line."""
-        if not self._lock.acquire(timeout=LOCK_S):
+        """The absolute pressure in the line, or `InputFailed` within ANSWER_S. The bus is read on a thread of its own, because nothing
+        else could end a read that Linux does not; until such a one comes back no other is begun."""
+        box: dict = {}
+
+        def work():
+            try:
+                box["kpa"] = self._ask()
+            except BaseException as err:  # noqa: BLE001  it has nowhere else to go on this thread
+                box["error"] = err
+        worker = threading.Thread(target=work, name="vacuum", daemon=True)
+        worker.start()
+        worker.join(ANSWER_S)
+        if "kpa" in box:
+            return box["kpa"]
+        raise box.get("error") or InputFailed(f"the vacuum sensor gave no answer within {ANSWER_S:g} s")
+
+    def _ask(self) -> float:
+        if not self._lock.acquire(timeout=ANSWER_S / 2):
             raise InputFailed("the vacuum sensor has not answered an earlier question")
         try:
             why = None
