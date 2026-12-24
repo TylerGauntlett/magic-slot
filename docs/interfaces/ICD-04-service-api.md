@@ -89,7 +89,7 @@ Error = {error, message, detail?: {...}}
   "Starting up". Inside a job, a cycle the model refuses with `Stop("busy")` is the job's own business (it waits and
   asks again, `STATE_MACHINE.md` section 8), not an error.
 - **Which open items refuse a job** (T-0352): `needs_attention` is for the prompts the machine itself waits in (`jam`,
-  `loose_card`, `cover_open`). An open `suspect_pocket` or `column_missing` refuses nothing: jobs work round both.
+  `loose_card`, `cover_open`, and `tray_open` with a card held). An open `suspect_pocket` or `column_missing` refuses nothing: jobs work round both.
   `busy` carries the running `Job` in `detail.job`, a check the service started by itself included (T-0359).
   A request the service cannot use at all is `invalid` before any of these.
 - **A retrieval waits until the retrieved tray is known** (T-0360), because what lies on it counts towards the list: `needs_attention` while a
@@ -370,7 +370,10 @@ fields of the table's last column; an item carries only its own kind's.
   re-verify. The item keeps its `id` while the job empties the pocket and closes when the pocket is verified, before its cards are put back.
 - **A doubted tray offers `pocket_is_right` only**, and no `reverify_seconds` (T-0366): a person sees the cards on a tray without the
   machine, the feed pile has no catalog, and a card the camera cannot read would go from the reject tray to the reject tray.
-- `tray_open` is not opened by the service yet (`STATE_MACHINE.md` section 4): with a card held the machine waits in `tray_open`.
+- **A card held over an open tray** (T-0377): `tray_open` takes no answer; the tray's switch closes it, and the card is then set down within
+  seconds. The job waits meanwhile. If the job is cancelled or the service restarts, the item stays (after a restart with a new `id`) and
+  the card still goes onto the tray. It is only for the tray the card is going to, so never for the feed tray.
+  Stop now drops the card: `fault` takes the item's place, and `loose_card` or `jam` follows `fault_cleared`.
 
 **Where to look.** `where` gives the pocket by ICD-01 section 2's integers (section 1): `column`, `k`, `level` (0
 bottom, 1 top), `row` (0 rear, 1 front). `cover` is the cover to lift, one lid and one back cover per bin column
@@ -385,7 +388,7 @@ for a person ("the lid over column 2, the middle one").
 | `jam` | `JAMMED`: a card lodged in a pocket mouth; the retriever parks in the tower and holds its motors (ADR-0018) | `pushed_in`, `taken_out` | Waits for the cover loop to close, then **one touch** to check (`STATE_MACHINE.md` section 5); if it disagrees the pocket stays suspect and the job carries on round it | `{card?}`: the `card_id` that jammed, if catalogued |
 | `loose_card` | `LOOSE`: the vacuum was lost where no pocket could catch the card; motors released; the card is now missing | `looked` | Waits for the cover loop to close, then `HOME`. **No touch checks this answer**: found or not changes nothing for the service (a found card comes back through the feed tray, ICD-05 3.7) | `{card?}`: the `card_id` that was carried, if catalogued |
 | `suspect_pocket` | A pocket became suspect (ICD-05 3.6) | `pocket_is_right`, and for a storage or scratch pocket `reverify` | `pocket_is_right` appends `verified` (cause `user`); `reverify` starts a `reverify` job (refused `busy` while a job runs: the item stays open) | `{cause, cards, reverify_seconds?}`; `cause` is `pocket_check_log.cause`: `height_mismatch`, `jam`, `obstructed`, `pick_failed`, `spread`, `fault`, `user`, `wall_changed`, `reverify_stopped`, each with a sentence for the screen |
-| `tray_open` | A tray opened **while a card is held over it** (`STATE_MACHINE.md` section 4, "Specified here but not in the model"). A tray out between cycles is `state: "tray_open"`, not an item | none: closing the tray answers it | Sets the card down once the tray is seated | `{tray, holding_card}`; `holding_card` is always true |
+| `tray_open` | A tray opened **while a card is held over it** (`STATE_MACHINE.md` section 4, `TRAY_HELD`), on its way there or above it. A tray out between cycles is `state: "tray_open"`, not an item | none: closing the tray answers it | Sets the card down once the tray is seated | `{tray, holding_card}`; `tray` is `retrieved` or `reject`; `holding_card` is always true. No `where` and no `cover` |
 | `retrieved_tray_not_empty` | The retrieved tray was opened and closed (or the service started) with delivered cards on it, and it is neither empty nor as it was: cards were partly taken (`Machine.look_at_tray`, T-0342). *Empty* is a touch within 0.55 mm of the floor **and** three tries to pick that bring no card up, because a tray's floor moves by more than a card at each seating (ICD-05 3.8); *as it was* is `STATE_MACHINE.md` section 8. An empty tray opens no item: its cards become `checkout` rows. A look that failed opens one too, without `cards_estimate` | `took_all`, `put_back` | `took_all`: touches again (the person was asked to take the rest); an empty tray makes every delivered card a `checkout` row (deck from the job), anything else keeps the item open. `put_back`: nothing moves or changes; the cards stay delivered. Opening the tray again closes the item, and closing it looks again. Until it closes, no card is moved to or from this tray; other moves go on | `{cards_estimate?, job_id?}` |
 | `cover_open` | The cover loop opened while a job runs, with no prompt asking for it (`STATE_MACHINE.md` section 12: not a jam, loose card or fault prompt, not "Add a column" or "Empty a column" once parked). Between jobs an opening opens no item (2a shows it) | `nothing_moved`, `cards_touched` | The job is paused where the firmware stopped it: a card on the cup stays held, pump on. The answer is taken only once the loop is closed (`409 cover_open` before). Then the service homes, counts, finishes the cycle in flight (section 7 of `STATE_MACHINE.md`) and **touches every storage pocket that holds cards** before the job's next cycle, because the loop cannot say which cover was lifted (2a) `[assumed: T-0219, T-0261]`; a pocket that disagrees twice becomes suspect (`height_mismatch`) and is offered for a re-verify. `cards_touched` also sends the app to the wall map (`GET /pockets`, Setup) so the person marks the pockets whose cards they moved (`POST /pockets/{pocket_id}/suspect`): a touch finds a card added or taken, not two cards swapped in place | `{opened_at}` |
 | `add_column` | An `add_column` job has parked the retriever (ADR-0027 section 3, steps 2 to 5) | none: the cover loop closing answers it | Counts, calibrates and touches the new column; closes the item; the job ends with `results: [{column, state}]` | `{steps}`: `["cap", "base", "bins", "frame", "lid", "cap"]`, words for each step in the guide |
@@ -597,7 +600,7 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
   `[assumed]`, and keeps trying. After an answer that is not `200` (`wrong_address`) it does not.
 - **A page that stops reading** (a phone asleep) holds up neither the machine nor another page. When it reads again it gets the newest of
   each object, not what lay between. Past 200 objects `[assumed]` its stream ends, and the next one begins with the opening picture.
-- **Not sent, because the service cannot produce it yet**: an `attention` item of kind `tray_open` (2b), and `job_progress` of a job of kind
+- **Not sent, because the service cannot produce it yet**: `job_progress` of a job of kind
   `resolve` (2d). `status` never carries a changed `screen_dim_after_s` until `PUT /settings` exists.
 
 ### 3. What the app must not assume
@@ -747,3 +750,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   and their buttons (2b). `empty_column` can end `calibration_stopped`, and its `message` is about the wall. No path, error or cause added.
 - 2026-12-24, T-0376: `GET /events` exists. New section 2g: when each event is sent, the opening picture with `status` last, an open item that
   changes is sent again, `status` as a heartbeat after 15 s, how the stream ends, and what is not sent yet. No path, field or code added.
+- 2026-12-24, T-0377: the service opens `tray_open` items: when, that no answer is taken, what a cancel, a restart and Stop now do to one (2b); an
+  open one refuses a job with `needs_attention`. No path, field or code added.
