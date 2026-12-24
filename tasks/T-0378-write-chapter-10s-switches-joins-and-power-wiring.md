@@ -3,7 +3,7 @@ id: T-0378
 title: Write the rest of chapter 10 of the assembly guide: the switches' wiring, the lever joins and the power run, in chapters of their own
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0345, T-0375]
