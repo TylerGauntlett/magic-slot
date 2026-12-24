@@ -3,7 +3,7 @@ id: T-0377
 title: Ask about a tray that is pulled out while a card is held over it, in the machine and in the attention list
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0359]
