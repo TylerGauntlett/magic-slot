@@ -145,8 +145,13 @@ def test_a_column_is_added_emptied_and_checked(running):
     there = r.do(lambda m: [p for p in storage(m.db) if p in wall.column_pockets(columns)])[:2]
     r.do(lambda m: [m.intake(there[0]), m.intake(there[1]), m.intake(there[1])])
     cards = r.do(lambda m: m._cards(there[1])[::-1] + m._cards(there[0])[::-1])
-    got = ended(r, start(r, kind="empty_column", column=columns))
-    assert (got["state"], got["done"], got["total"]) == ("finished", 3, 3) and "can come off" in got["message"]
+    emptying = start(r, kind="empty_column", column=columns)
+    waiting(r, emptying)                                          # empty and parked: the column can come off, and may stay on
+    ask(r, "POST", f"/jobs/{emptying}/cancel", want=202, headers={})
+    got = ended(r, emptying)
+    assert (got["state"], got["done"], got["total"]) == ("cancelled", 3, 3)
+    s = r.status()
+    assert s["wall"]["columns"] == columns + 1 and s["wall"]["counted"] and s["counts"]["attention"] == 0 and s["state"] == "idle"
     assert {x["card_id"] for x in got["results"]} == set(cards) and all(x["placed"] == "pocket" for x in got["results"])
     assert not {x["pocket_id"] for x in got["results"]} & set(wall.column_pockets(columns))
     assert ended(r, start(r, kind="check_columns"))["state"] == "finished"

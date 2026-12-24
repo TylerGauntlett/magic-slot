@@ -183,7 +183,7 @@ gains one printed **striker** on its base, which the cart's wall-end switch meet
 **Adding a column** (replaces "A bin sideways" in ADR-0016). **Steps 2 and 4 cannot be done with the parts as drawn: the order
 that can is Amendment 3 (T-0310), with Amendment 4's strut, and `demo/grow.json`.** The steps below are kept as first written.
 
-1. In the app: "Add a column". The retriever parks in the tower and the motors hold. Power stays on.
+1. In the app: "Add a column". The retriever parks in the tower; the motors hold it for ten minutes, then let go (Amendment 5; this said "hold"). Power stays on.
 2. *(Amendment 3: in one piece, to the right.)* Take off the cap: lid, two segments, base. The cover loop opens; nothing can move.
 3. Push the new base against the last one until the latch closes. Its track rail piece, already in its saddles,
    rides onto the wedge rib and springs against the rail before it. Its rack meets the rack before it.
@@ -431,7 +431,7 @@ frame, so the cap cannot come apart upward.
 
 **From two columns to three**
 
-1. In the app: "Add a column". The retriever parks and holds; the power stays on.
+1. In the app: "Add a column". The retriever parks, held for ten minutes and then not (Amendment 5; this said "and holds"); the power stays on.
 2. Slide the **whole end cap** off to the right, in one piece. The cover loop opens; nothing can move.
 3. Push the new base on from the right until the latch clicks.
 4. *(Amendment 4; was: lift the whole last frame off.)* Undo the two screws of the last joint frame's **strut** with a 1.5 mm hex
@@ -492,3 +492,25 @@ undone, no lid or back cover of a standing column comes off.
 
 **Revisit if:** B-006 shows a rail end pulled off the 0.25 mm barb, or a leg broken; the M2 thread strips in the 3 mm plate
 (then an M2 nut under it, or a longer lap over the rail).
+
+## Amendment 5 (T-0369, R-20261223-2043-worker-T-0369, 2026-12-23): the motors hold for ten minutes, and need not
+
+**Status:** Proposed (agent decision, ADR-0014). Incremental: words only; no part, order or width changes.
+
+**What was wrong.** Section 3 and Amendment 3 said the motors hold the retriever while a column goes on or comes off. The firmware
+lets every motor go after 600 s without a command (ICD-03 section 4), and a person can take longer.
+
+**Decision: keep the 600 s; `HOME` follows in any case.** The end cap coming off opens the cover loop, and from then on the firmware
+refuses every move until `HOME` and `MEASURE_WALL`, whether the motors held or not. So holding on would save nothing, and it would keep
+the track motor warm under printed plastic for as long as a person leaves the job.
+
+| When the motors let go, parked in the tower | What happens | Tag |
+| --- | --- | --- |
+| Lift | Probably stays: the unpowered motor resists 2.1 times what the carriage's weight can turn the screw with, no friction counted. If it does sink, it goes down at most 143 mm in the empty lift tower, under the tower's lid | [derived from assumed: 1.1 kg, resting torque 5 % of holding; `python3 lanes/fw/idle_hold.py`]; below 2.3 % it could sink. B-002 steps 19 and 20 measure it (TH-P11) |
+| Cart | Stays: it takes about 5 N by hand to start it, and by itself it rolls only on a slope over 6 degrees | [derived from assumed: 2.8 kg, 3 N of drag; same script] |
+| Head, along the beam | Stays: the beam is level and nothing pushes it. Wherever it stood, the lift tower is clear for it | [derived: ICD-01 section 5, a level change is made there with the reach anywhere] |
+| Anything in a person's way | No. The cart's far edge is 362 mm from the seam where a third column goes on, further for a fourth, and the lift tower's lid stays on | [derived: same script; Amendment 3's steps] |
+
+This is no new case: the same happens after every ten idle minutes and every power cut, and `HOME` is safe from any position (ADR-0020).
+
+**Revisit if:** B-002 shows the carriage sinking fast enough to be heard or to hurt something at the bottom (then ADR-0003's 2 mm screw).

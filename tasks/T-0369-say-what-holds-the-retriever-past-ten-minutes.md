@@ -3,13 +3,13 @@ id: T-0369
 title: Say what holds the retriever when a column change takes longer than ten minutes, and what a stalled track motor does to the calibration
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/machine.cfg, docs/decisions/ADR-0027-wall-grows-by-columns.md, lanes/fw/findings/T-0369.md]
-claimed_by:
+claimed_by: R-20261223-2043-worker-T-0369
 ---
 
 ## Goal

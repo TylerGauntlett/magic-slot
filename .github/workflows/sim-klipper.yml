@@ -2,11 +2,11 @@ name: sim-klipper
 # Runs the real Klipper against the sample machine config with no hardware (T-0040, ADR-0007).
 on:
   pull_request:
-    paths: ["simulation/klipper/**", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-02-electrical.md", "docs/interfaces/ICD-03-motion.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/twin.py", "simulation/twin/as_built.py", "cad/bought/**", "cad/requirements.txt", "lanes/cad/magnet_pull.py",
+    paths: ["simulation/klipper/**", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-02-electrical.md", "docs/interfaces/ICD-03-motion.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/twin.py", "simulation/twin/as_built.py", "cad/bought/**", "cad/requirements.txt", "lanes/cad/magnet_pull.py", "software/service/moonraker_live/**",
             ".github/workflows/sim-klipper.yml"]
   push:
     branches: [main]
-    paths: ["simulation/klipper/**", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-02-electrical.md", "docs/interfaces/ICD-03-motion.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/twin.py", "simulation/twin/as_built.py", "cad/bought/**", "cad/requirements.txt", "lanes/cad/magnet_pull.py",
+    paths: ["simulation/klipper/**", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-02-electrical.md", "docs/interfaces/ICD-03-motion.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/twin.py", "simulation/twin/as_built.py", "cad/bought/**", "cad/requirements.txt", "lanes/cad/magnet_pull.py", "software/service/moonraker_live/**",
             ".github/workflows/sim-klipper.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
@@ -15,12 +15,16 @@ jobs:
   batch:
     name: batch mode, no Docker
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25   # about 12 used since T-0369
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Klipper set up (the next step needs it; the whole of run.sh follows)
+        run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
+      - name: A stalled track motor and the idle timeout, on Klipper with a board that steps (T-0369)
+        run: python3 simulation/klipper/live_track.py simulation/klipper/.work
       - name: Sample config loads and the smoke G-code runs
         run: simulation/klipper/run.sh
       - name: The pin files against ICD-02 and Klipper's own config for the board (T-0099)

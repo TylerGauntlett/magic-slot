@@ -93,3 +93,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0181: the vision adapter catches `recog.CaptureError` and raises `SensorError("camera")` (ends in `FAULT`, `sensor_failed`); a `reason` starting `recognition failed:` is an ordinary `none`; counting them to spot a broken install is (proposed) → see `lanes/vision/findings/T-0181.md`
 - from T-0145: the Home on the demo's glass is drawn from the replay, not the app's code; if Home's layout changes, `screenState`/`drawScreens` in `demo/template.html` follow → see `lanes/demo/findings/T-0145.md`
 - from T-0146: B-001 Part C uses `wireframes.html#boot` as the status page's stand-in; point step 13 at the real page when it exists (proposed) → see `lanes/qa/findings/T-0146.md`
+- from T-0161: TH-P15 (night-long pump hold) decides T-0149's call 1; a fail turns on the 30 min `hold_timeout` → see `lanes/qa/findings/T-0161.md`
