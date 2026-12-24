@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0199: `sim twin`, `sim pi parity` and `sim e2e` now also run on ICD-04, ICD-06, ADR-0027, `lanes/qa/thresholds*`, `cad/parts/pick_head.py` and the klipper files listed; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0201: none to do: the twin works in mm and does not read the reach's step rate → see `lanes/fw/findings/T-0201.md`
 - from T-0188: the twin's lid figures are unchanged (5 mm, 275 mm tall) → see `lanes/cad/findings/T-0188.md`
 - from T-0228: the Z home lever is pressed at travel height and trips only on the tab; the twin models neither (no change asked) → see `lanes/mech/findings/T-0228.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0377: the twin leaves a card dropped above a tray that is out across that tray's mouth, though the tray is not there; → see `lanes/app/findings/T-0377.md`
 - from T-0382: `Person.empty_tray` on the reject tray now takes its cards off the catalog; → see `lanes/app/findings/T-0382.md`
 - from T-0386: the pocket table's numbers in `params.py` are read from `docs/interfaces/ICD-01-wall.json`. → see `lanes/app/findings/T-0386.md`
+- from T-0390: the twin has `stall_track`, `track_slips` and Klipper's names `stepper_x` and `stepper_z` in a failed `HOME`; → see `lanes/app/findings/T-0390.md`

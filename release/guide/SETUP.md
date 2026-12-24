@@ -1,11 +1,11 @@
 # Setup guide
 
-Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23). Chapters 1 to 4, 6 and 7 are written from the design; nothing has been followed on hardware. Chapters 5 and 8 wait on the app. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine that has never been switched on.
+Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24). Chapters 1 to 4, 6 and 7 are written from the design; nothing has been followed on hardware. Chapters 5 and 8 wait on the app. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has had power only for a test.
 
 ## Before you start
 <!-- source: STYLE.md; release/MANIFEST.md "How the pieces combine" steps 4-5; release/firmware/README.md -->
 
-This guide takes you from a closed machine that has never been switched on to a calibrated machine that has filed
+This guide takes you from a closed, newly built machine to a calibrated machine that has filed
 its first cards.
 
 **Directions.** *Front* is the side the trays slide out of. *Left* is the lift tower's end. *Top* is the lid. You
@@ -88,7 +88,7 @@ reads the card when it is switched on. You never build the firmware yourself; yo
 - **Warning:** Keep hands out of the machine: from here on it has power. The motors do not move by themselves, because the Pi is not running yet. Leave the plug in until step 1.6 is done: the board is writing its firmware.
 - **Do:** At the left end of the lift tower, push the 24 V adapter's plug into the jack and plug the adapter into the wall.
 - **Check:** Nothing moves, and nothing smells hot.
-- **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and do not plug it in again until you have found why. `OPEN`: what to look at first; the assembly guide's check before first power is not written yet → `docs`
+- **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and do not plug it in again until you have found why. The board alone passed its first power in chapter 8 of the assembly guide, so look first at what was connected after that: the motors, the pump, the valve and the lights.
 
 ### Step 1.6 · Wait one full minute while the board takes the firmware
 
@@ -353,7 +353,16 @@ has taken its firmware, and the check left open in chapter 1 is done.
 ## 5. Open the app
 <!-- source: lanes/app/RECORD.md decision 1 (web app served by the Pi on the home network, no install, no account) -->
 
-> OPEN: the address the phone opens, and the QR code on the machine's screen (More → Phone); no app is built yet → `app`
+The app is a web page that the machine itself serves. On a phone or laptop in the same home network, its address is the machine's
+name or its number:
+
+- `http://card-catalog.local`, the name from chapter 2, with or without `.local`. If you chose another name there, use that one.
+- The number your router gave the Pi, such as `http://192.168.1.20`. Your router's page lists it beside the name.
+
+Type nothing after it. If the page says "Open the app at the machine's own address", the name you typed is not one of the
+machine's: use its number. A router that calls the Pi `card-catalog-2` does that when two devices have the same name.
+
+> OPEN: the steps to open the app for the first time, and the QR code on the machine's screen (More → Phone); no app page is built yet → `app`
 
 ## 6. Check the card data
 <!-- source: lanes/vision/findings/T-0108.md (Impacts → docs: no user step on a Pi with internet); release/firmware/install.sh section 6 (only the pinned release's files are taken; a file in incoming/ with another checksum is left and named; the NOT DONE line names the release page); docs/interfaces/ICD-06-vision.md section 5; lanes/fw/findings/T-0256.md; lanes/vision/findings/T-0209.md (the release page); release/firmware/README.md step 4 (index in ~/card-catalog/index/, previous kept, exit 3, incoming/) -->

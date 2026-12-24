@@ -3,13 +3,13 @@ id: T-0390
 title: Calibrate the wall again when the firmware has counted a stall of the track motor
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0369]
 needs: none
 outputs: [software/service/, simulation/twin/, docs/interfaces/ICD-03-motion.md, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-data-model.md, lanes/app/findings/T-0390.md]
-claimed_by:
+claimed_by: R-20261224-1021-worker-T-0390
 ---
 
 ## Goal
@@ -26,15 +26,15 @@ T-0369 the firmware counts such stalls in `track_slips`; nothing reads the numbe
 
 ## Acceptance criteria
 
-- [ ] The number is kept with each full calibration. Higher than that at the next read: every pocket's calibration counts as lost. Lower or missing: the new number is
+- [x] The number is kept with each full calibration. Higher than that at the next read: every pocket's calibration counts as lost. Lower or missing: the new number is
       taken and nothing else follows. `null` (firmware in `error`) is "not known". Each has a test.
-- [ ] A `HOME` that failed with `No trigger on stepper_x` marks the calibration lost as well, also when the machine is switched off before the next `HOME`.
-- [ ] What the machine does then is decided and built: whether it calibrates by itself or asks, whether a running job stops, and what happens to a card on the cup.
+- [x] A `HOME` that failed with `No trigger on stepper_x` marks the calibration lost as well, also when the machine is switched off before the next `HOME`.
+- [x] What the machine does then is decided and built: whether it calibrates by itself or asks, whether a running job stops, and what happens to a card on the cup.
       A full calibration takes about 20 minutes `[derived from assumed]`. ICD-04 has the words the person sees.
-- [ ] The twin can lose steps on the track, holds `track_slips` as `machine.cfg` does, and words a failed home as Klipper does; a test on it jams the cart in a
+- [x] The twin can lose steps on the track, holds `track_slips` as `machine.cfg` does, and words a failed home as Klipper does; a test on it jams the cart in a
       job and ends with every pocket calibrated again and no card misplaced.
-- [ ] `service`, `sim twin`, `sim e2e` and `sim pi parity` pass; ICD-03's "The service does not read it yet" goes.
-- [ ] Finding written with evidence tags, Impacts (docs: what the guide says after a jam), Proposed next tasks and Judgment calls.
+- [x] `service`, `sim twin`, `sim e2e` and `sim pi parity` pass; ICD-03's "The service does not read it yet" goes.
+- [x] Finding written with evidence tags, Impacts (docs: what the guide says after a jam), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

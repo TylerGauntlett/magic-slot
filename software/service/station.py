@@ -33,6 +33,8 @@ from decklist import Names
 RETAKE = "retake the calibration"      # ICD-06 section 1a, `frame`: what a CaptureError says when the picture's size changed
 CAMERA_KEYS = ("px_per_mm", "exposure_us", "gain", "lens_position")     # what the service sets the camera to
 LEVEL_KEY = "level_offset_mm"          # the station's level's travel height offset, from ICD-05 3.11: moves the card in the picture
+LEVEL_SAME_MM = 0.15                   # [assumed: TH-H1, what a touch may scatter] T-0390: a level's height that moved less is the same height
+                                       # measured again, 0.14 % of the 110 mm to the lens; without this every calibration of the wall ended the camera's
 POSITION = 7                           # ICD-01 section 3: the photo station's grid position, on the top level
 WHY = ("not_taken", "unreadable", "picture_size", "settings")           # ICD-04 `CameraCalibration.why`
 
@@ -111,7 +113,7 @@ class Station:
         if row["stale"]:
             return {**out, "why": row["stale"]}
         then, now = json.loads(row["settings"]), self.settings(db)
-        changed = [k for k in now if then.get(k) is None or abs(then[k] - now[k]) > 1e-6]
+        changed = [k for k in now if then.get(k) is None or abs(then[k] - now[k]) > (LEVEL_SAME_MM if k == LEVEL_KEY else 1e-6)]
         if changed:
             return {**out, "why": "settings", "changed": changed}
         return {**out, "calibrated": True}
