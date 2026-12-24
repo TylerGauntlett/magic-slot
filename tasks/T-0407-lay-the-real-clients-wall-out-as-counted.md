@@ -3,7 +3,7 @@ id: T-0407
 title: Lay the real client's wall out again when the machine counts a width that is not three columns
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0386]
