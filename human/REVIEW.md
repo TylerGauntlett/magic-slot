@@ -303,6 +303,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1904** | What the client's wall is before a count (T-0407) | The two-column starter, as the firmware has it | An error on any read, which needs the machine's start-up and the new catalog rebuilt to do without pockets | Small: one property, but `Machine` and `open_catalog` must change with it |
 | **C-1905** | Columns three and four of a new machine at its first count (T-0407) | Set up with the machine: `ready`, like the first two and as three columns were before | `uncalibrated`, so the service calibrates them by itself at once, but not the first two | One line in `wall.reconcile` |
 | **C-1906** | A calibration asked for a pocket not on the wall (T-0407) | The job stops and names it | Skip it and measure the rest | One line |
+| **C-1907** | Where the shims come from (T-0410) | KB-3D, $5.89 and one more parcel (about $16 landed) | VXB's kit at $49.98, no new parcel | One row |
+| **C-1908** | Bought or printed (T-0410) | Bought | Three printed rings 0.5 mm thick, free and without a new seller, but thin and never tried under a bearing | One row out, one print in |
+| **C-1909** | A page that contradicts itself on size (T-0410) | Trust the title, the body and the reference; the row says to check the size in the cart | Leave the row out until the seller answers | One row |
 
 <!-- calls:previous -->
 The run before: C-1850 to C-1903, in [`human/calls/CALLS.md`](calls/CALLS.md).
