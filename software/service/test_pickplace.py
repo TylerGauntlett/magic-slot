@@ -6055,6 +6055,61 @@ def test_a_look_that_fails_checks_nothing_out(fails):
     assert m.state == "IDLE" and checked_out(m) == {"a", "b"} and catalog.diff(twin, m.db) == {}
 
 
+# ---- the reject tray after it was out (T-0382) -------------------------------------------------------------------------
+
+def rejected(names):
+    """A machine that has put `names` on the reject tray, last on top: "" is a card the camera could not read, any other was
+    read and set down there because its pocket was blocked twice."""
+    twin, m = setup(list(reversed(names)))
+    real = twin.visible_printing
+    twin.visible_printing = lambda: real() or None
+    real_mouth = m._mouth
+    for name in names:
+        m._mouth = (lambda pocket: -1.0 if pocket == A else real_mouth(pocket)) if name else real_mouth
+        assert m.intake(A, job_id="J1")["dst"] == REJECT
+        for p in m.suspect:                                       # the block is not what is under test
+            m._verify(p, "user")
+    m._mouth = real_mouth
+    twin.visible_printing = real
+    return twin, m
+
+
+def person_at_reject(twin, m, take=0, put=()):
+    twin.pull_tray(REJECT)
+    m.tray_opened(REJECT)
+    taken = [twin.pockets[REJECT].stack.pop() for _ in range(take)]
+    twin.pockets[REJECT].stack.extend(put)
+    assert twin.push_tray(REJECT)
+    m.tray_closed(REJECT)
+    return taken
+
+
+def feed_again(twin, m, cards):
+    twin.pull_tray(INPUT)
+    m.tray_opened(INPUT)
+    twin.load(INPUT, cards)
+    twin.push_tray(INPUT)
+    m.tray_closed(INPUT)
+
+
+def in_catalog(m):
+    """Cards the catalog believes exist: in the machine, out, or lost."""
+    return m.db.execute("SELECT (SELECT COUNT(*) FROM placement) + (SELECT COUNT(*) FROM checkout) + (SELECT COUNT(*) FROM missing)").fetchone()[0]
+
+
+@pytest.mark.parametrize("was", ("", "a"))
+def test_a_card_taken_off_the_reject_tray_and_fed_in_again_is_counted_once(was):
+    """Finding T-0351, played: before T-0382 it was two cards, one of them on the reject tray for good."""
+    twin, m = rejected([was])
+    old = m._top(REJECT)
+    person_at_reject(twin, m, take=1)
+    feed_again(twin, m, ["a"])
+    again = m.intake(B)["card_id"]
+    assert in_catalog(m) == 1 and catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert (again == old) == (was == "a")                         # never read: nothing says which card it was
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 0
+
+
 # ---- a catalog made before a check cause was added (ICD-05 3.6; T-0298) ----------------------------------------------
 
 def test_a_catalog_made_before_reverify_stopped_opens_keeps_its_log_and_can_be_marked():

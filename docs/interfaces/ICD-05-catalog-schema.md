@@ -291,8 +291,8 @@ CREATE TABLE service_reverify (             -- at most one row: a re-verify that
   job_id     TEXT,
   ts         TEXT NOT NULL
 );
-CREATE TABLE service_tray_look (            -- at most one row: the retrieved tray was out with delivered cards on it (3.5, T-0342)
-  one        INTEGER PRIMARY KEY CHECK (one = 1),
+CREATE TABLE service_tray_look (            -- a row per tray that was out with catalogued cards on it (3.5): the retrieved (T-0342), the reject tray (T-0382)
+  pocket_id  INTEGER PRIMARY KEY,
   height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
   ts         TEXT NOT NULL
 );

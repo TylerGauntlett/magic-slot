@@ -185,6 +185,20 @@ def _full(db, pocket: int) -> bool:
     return _in(db, pocket) >= db.execute("SELECT capacity FROM pocket WHERE pocket_id = ?", (pocket,)).fetchone()[0]
 
 
+def tray_asked(m: Machine, tray: int) -> bool:
+    """Whether a person is being asked what they took from this tray."""
+    return tray in m.tray_items or tray in m.tray_checking
+
+
+def waits_for_tray(m: Machine, kind: str) -> bool:
+    """Whether a running job of this kind waits for such an answer (`tray_unsettled`). The others go on beside the question."""
+    return (kind == "retrieve" and m.output in m.tray_items) or (kind == "intake" and m.reject in m.tray_items)
+
+
+def _look_owed(db, tray: int) -> bool:
+    return db.execute("SELECT 1 FROM service_tray_look WHERE pocket_id = ?", (tray,)).fetchone() is not None
+
+
 def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
     """Why this job cannot start now, or None. Reads only: any thread, with `db` a connection of its own. The order is
     ICD-04 section 1's."""
@@ -203,8 +217,9 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
     for name, pocket in zip(TRAY_NAMES, (m.input, m.output, m.reject)):
         if pocket in m.trays_open or not _seated(m, pocket):
             return Refused("tray_open", f"Shut the {name} tray.", tray=name)
-    if m.looking:                                                # T-0342: a few seconds after the retrieved tray is pushed in
-        return Refused("busy", "The machine is looking at the retrieved tray.", job=None)
+    looking = m.looking
+    if looking is not None:                                      # T-0342: a few seconds after the tray is pushed in
+        return Refused("busy", f"The machine is looking at the {'reject' if looking == m.reject else 'retrieved'} tray.", job=None)
     if m.parked or state == "WALL":
         return Refused("wall_changing", "The wall is being counted or checked.")
     if state != "IDLE":                                          # a cycle with no job: finishing one after a prompt
@@ -214,7 +229,13 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
             return Refused("wall_full", "No pocket can take a card.")
         if kind == "reverify" and holds(db, request["pocket"]) is None:
             return Refused("wall_full", NO_HOLDS)
-        if _full(db, m.reject):
+        full = _full(db, m.reject)
+        if kind == "intake" or full:                             # a card a person took off it may be on the feed tray (T-0382)
+            if tray_asked(m, m.reject):
+                return Refused("needs_attention", "Say first what was taken from the reject tray.")
+            if _look_owed(db, m.reject):
+                return Refused("busy", "The machine is about to look at the reject tray.", job=None)
+        if full:
             return Refused("reject_tray_full", "Empty the reject tray.")
         if m.station is not None:
             if m.station.index is None:
@@ -228,9 +249,9 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
         if room < cards:
             return Refused("wall_full", "The column's cards do not fit in the other columns.")
     elif kind == "retrieve":                                     # what lies on that tray counts towards the list, so it must be known
-        if m.tray_item is not None or m.tray_checking is not None:
+        if tray_asked(m, m.output):
             return Refused("needs_attention", "Say first what was taken from the retrieved tray.")
-        if db.execute("SELECT 1 FROM service_tray_look").fetchone():
+        if _look_owed(db, m.output):
             return Refused("busy", "The machine is about to look at the retrieved tray.", job=None)
         detail, bring = retrieval.begin(db, request["wanted"])
         if len(detail["before"]) + bring > db.execute("SELECT capacity FROM pocket WHERE pocket_id = ?", (m.output,)).fetchone()[0]:
@@ -263,12 +284,17 @@ def _tries():
         n = 0 if moved else n + 1
 
 
+def _reject_full(m: Machine) -> bool:
+    """Not while its look is owed: a person has it out, or had, and the next cycle finds what is left (T-0382)."""
+    return _full(m.db, m.reject) and (m.reject in m.tray_items or not m.look_owed(m.reject))
+
+
 def _intake(m: Machine, job_id: str, request: dict):
     stalled = _tries()
     next(stalled)
     while True:
         dst, alt = filing(m.db)
-        full = "wall_full" if dst is None else "reject_tray_full" if _full(m.db, m.reject) else None
+        full = "wall_full" if dst is None else "reject_tray_full" if _reject_full(m) else None
         if full:
             left = m.expected(m.input)
             if left is not None and left < P.CARD_THICKNESS_MM / 2:    # it filled with the last card
@@ -284,7 +310,7 @@ def _intake(m: Machine, job_id: str, request: dict):
                 return End("failed", stop.kind)
             if stop.kind == "column":
                 return End("failed", "column", m.wall_error)
-            if m.state == "IDLE" and stalled.send(False):        # the next pocket is chosen afresh; the feed tray is the same
+            if stop.kind != "tray_unsettled" and m.state == "IDLE" and stalled.send(False):   # that one waits for a person. Else the next pocket is chosen afresh; the feed tray is the same
                 return End("failed", "unavailable", "The machine could not take the next card from the feed "
                                                     "tray. Look at the pile and start again.")
         yield
@@ -463,7 +489,7 @@ def _reverify(m: Machine, job_id: str, request: dict):
                     return End("failed", "wall_full", NO_HOLDS)
                 if starts == CHECK_STARTS:
                     return End("failed", "unavailable", "The check was stopped too often. Look at the pocket, then ask again.")
-            if _full(m.db, m.reject):
+            if _reject_full(m):
                 return End("failed", "reject_tray_full")
             try:
                 if m.reads is None:
@@ -701,9 +727,10 @@ class Jobs:
         return self.job_id is not None and self._cancel == self.job_id
 
     def _waits(self) -> bool:
-        """For a person. A retrieval also waits while one is asked what they took from the retrieved tray (`tray_unsettled`)."""
+        """For a person. A retrieval also waits while one is asked what they took from the retrieved tray, an intake from the
+        reject tray (`tray_unsettled`)."""
         m = self.machine
-        return m.state != "IDLE" or m.parked or (self._request.get("kind") == "retrieve" and m.tray_item is not None)
+        return m.state != "IDLE" or m.parked or waits_for_tray(m, self._request.get("kind"))
 
     def ready(self) -> bool:
         """Whether `step` has something to do now."""

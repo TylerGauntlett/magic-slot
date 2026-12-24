@@ -35,7 +35,8 @@ STEPS = ["cap", "base", "bins", "frame", "lid", "cap"]                          
 STEPS_OFF = ["cap", "lid", "frame", "bins", "base", "cap"]                      # the same backward (its Amendment 3)
 SENSORS = {"vacuum_ok": "vacuum", "tray_seated": "tray_switch"}                 # any other read of the Pi's own is the camera
 CHOICES = {"jam": ["pushed_in", "taken_out"], "loose_card": ["looked"], "fault": ["fault_cleared"],
-           "cover_open": ["nothing_moved", "cards_touched"], "retrieved_tray_not_empty": ["took_all", "put_back"], "add_column": [], "take_column_off": [],
+           "cover_open": ["nothing_moved", "cards_touched"], "retrieved_tray_not_empty": ["took_all", "put_back"],
+           "reject_tray_not_empty": ["took_all", "put_back"], "add_column": [], "take_column_off": [],
            "suspect_pocket": ["pocket_is_right", "reverify"]}
 
 
@@ -113,12 +114,18 @@ def _suspects(db, but: int | None) -> list[dict]:
             for pocket, cause, seq, since, job_id, in_wall, cards in rows if pocket != but]
 
 
+def _asked(m: Machine) -> dict[str, int]:
+    """The kinds that ask what a person took from a tray, and the tray."""
+    return {"retrieved_tray_not_empty": m.output, "reject_tray_not_empty": m.reject}
+
+
 def items(m: Machine, db) -> list[dict]:
     """The open items, what the machine waits for first. `db` is the caller's own connection. Changes nothing.
 
     A pocket with a jam open is not listed as suspect beside it: it is one thing for a person to do, and the jam's answer
     settles the pocket or leaves it suspect, which is listed then."""
-    prompt, cover, tray, parked = m.prompt, m.cover_item, m.tray_item or m.tray_checking, m.parked_at if m.parked else None    # once each
+    prompt, cover, parked = m.prompt, m.cover_item, m.parked_at if m.parked else None    # once each
+    trays = [(kind, m.tray_items.get(p) or m.tray_checking.get(p)) for kind, p in _asked(m).items()]
     off = m.taking_off
     job = db.execute("SELECT job_id FROM service_job WHERE ended_at IS NULL").fetchone()
     job_id = job and job[0]
@@ -127,9 +134,9 @@ def items(m: Machine, db) -> list[dict]:
         out.append(_prompt(m, db, prompt))
     if cover:
         out.append(_item("cover_open", cover["asked_at"], cover["asked_at"], {"opened_at": cover["opened_at"]}, job_id))
-    if tray:
-        out.append(_item("retrieved_tray_not_empty", tray["opened_at"], tray["opened_at"],
-                         {"cards_estimate": tray["cards_estimate"], "job_id": tray["job_id"]}))
+    for kind, tray in trays:
+        if tray:
+            out.append(_item(kind, tray["opened_at"], tray["opened_at"], {"cards_estimate": tray["cards_estimate"], "job_id": tray["job_id"]}))
     if parked:
         out.append(_item("add_column", parked, parked, {"steps": STEPS}, job_id) if off is None else
                    _item("take_column_off", parked, parked, {"column": off, "steps": STEPS_OFF}, job_id))
@@ -172,7 +179,7 @@ def look(m: Machine, db, item_id: str, asked: dict, started_up: bool) -> dict:
         if why:
             raise why
         return item
-    if kind == "suspect_pocket" or (kind == "retrieved_tray_not_empty" and choice == "put_back"):
+    if kind == "suspect_pocket" or (kind in _asked(m) and choice == "put_back"):
         return item
     cause = item["detail"].get("cause")
     if m.stopping and kind != "column_missing" and cause != "stopped":          # pressed, and not settled into the fault yet
@@ -186,8 +193,9 @@ def look(m: Machine, db, item_id: str, asked: dict, started_up: bool) -> dict:
             raise Refused("needs_attention", "Answer what the machine is waiting for first.")
         if m.parked:
             raise Refused("wall_changing", "Finish changing the wall first.")
-        if not jobs._seated(m, m.output):
-            raise Refused("tray_open", "Shut the retrieved tray.", tray="retrieved")
+        if not jobs._seated(m, _asked(m)[kind]):
+            name = kind.partition("_")[0]
+            raise Refused("tray_open", f"Shut the {name} tray.", tray=name)
     if choice == "taken":                                        # a check of what shifted follows at once, or nothing is written
         why = jobs.refusal(m, db, {"kind": "check_columns"}, started_up)
         if why:
@@ -221,8 +229,8 @@ def carry_out(m: Machine, runner: jobs.Jobs, item_id: str, asked: dict, stops: i
             m.fault_cleared(stops)
         elif kind == "cover_open":
             m.cover_answered(choice)
-        elif kind == "retrieved_tray_not_empty":
-            m.tray_answered(choice)
+        elif kind in _asked(m):
+            m.tray_answered(choice, _asked(m)[kind])
         elif kind == "column_missing":
             if m.column_answer(choice, asked["column"], check=False) and choice == "taken":
                 runner.start({"kind": "check_columns"}, True)
