@@ -166,3 +166,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0253: B-005's two shelf coupons gain a 4.7 mm lead-in (35 mm³) under the floor's left edge at y 178 to 182; → see `lanes/cad/findings/T-0253.md`
 - from T-0192: `bin_base` and `bin_base_board` did not change: prints made for B-006 stay current. → see `lanes/cad/findings/T-0192.md`
 - from T-0254: B-002's hinge question (`SW_HINGE_IN`, `SW_HINGE_UP`) now has a drawn value to confirm: 1.25 over the case's lever face, 1.16 in from its hinge end. → see `lanes/cad/findings/T-0254.md`
+- from T-0270: B-006 is not touched (no change to `bin_base` or `bin_base_board`); → see `lanes/cad/findings/T-0270.md`
