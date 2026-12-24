@@ -61,3 +61,9 @@ Created by R-20261210-1539-synth (2026-12-10).
 
 - [ ] From T-0373 (#457): ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); the switch's case centre is now (−74.45, 181.1, 0.25). `X_HOME` in
       `lanes/elec/scripts/cable_runs.py` follows; the pair runs about 26 mm longer, inside its 1,450 mm cut (`lanes/mech/findings/T-0373.md`, Impacts: elec).
+
+## Amendment (R-20261224-1021-reviewer, 2026-12-24)
+
+From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
+
+- [ ] ICD-02 section 7 or `W06` says that the pump's two wires go either way round, by its maker (the page is in that finding's Evidence).

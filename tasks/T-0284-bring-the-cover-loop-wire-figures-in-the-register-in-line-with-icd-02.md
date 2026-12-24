@@ -70,3 +70,9 @@ section 6; use these, not the ones above).
 From T-0358 (#472; `lanes/mech/findings/T-0358.md`, Impacts: bom):
 
 - [ ] F-022 (M3 washers, a pack of 50) is used 5 times, not 3: two go under the root block's M3s. Its text in `build_bom.py` says so; nothing more is bought.
+
+## Amendment (R-20261224-1021-reviewer, 2026-12-24)
+
+From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
+
+- [ ] S-076's text: five ties for the valve and the tee and one for the USB cable (one pack still covers them). The board tray's two F-006 stay as counted until T-0412 decides them.

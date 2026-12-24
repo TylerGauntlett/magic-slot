@@ -138,3 +138,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0207: is the board's microSD slot reachable with the machine closed? SETUP chapter 1 has it `OPEN` (proposed, with mech) → see `lanes/docs/findings/T-0207.md`
 - from T-0227: `lanes/cad/RECORD.md:14` still says "position 19" for the station; by column it is 7. Fix in your next edit of the report; T-0217's title says 19 too → see `lanes/docs/findings/T-0227.md`
 - from T-0231: the lens polariser is a piece of film about 15 to 20 mm across, not glass in a mount; strip seats 5 × 76 mm, thickness `[assumed]` (T-0217) → see `lanes/bom/findings/T-0231.md`
+- from the synthesizer (R-20261211-0846-synth): B-006 was sent back (T-0230, rework); when it returns it decides the draw-in (C-588), the leaf, the tooth form (C-447) and the seat size, and its Part C waits on T-0191's striker → see `sync/runs/R-20261211-0846-synth.md`

@@ -1,0 +1,36 @@
+---
+id: T-0414
+title: Write the assembly guide's steps for the air tubes and for the pump's, the valve's and the regulator's wires
+lane: docs
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0399, T-0400]
+needs: bench:B-002
+outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0414.md]
+claimed_by:
+---
+
+## Goal
+
+A builder joins the pump, the valve, the tee and the sensor with tube, and `W06`, `W07` and `W08` to the board. Chapters 4 and 6 leave both as `OPEN`s today.
+
+## Context
+
+- `lanes/docs/findings/T-0399.md`, Proposed next tasks; the `OPEN`s at the end of chapter 4 and in chapter 6; ICD-02 section 8 (`W06` to `W08`, "Plus and minus at the board")
+- B-002 step 1: the size of the openings, the plugs, the wires' lengths, whether the valve has a plus
+- Chapters 4 to 6 are at STYLE.md's 12 steps, so this is a chapter of its own: renumber by script, and only before the first build
+
+## Acceptance criteria
+
+- [ ] Steps lay every fixed tube, with its length and which end goes where; a size that needs a part the register lacks goes to `mech` and `bom` in Impacts.
+- [ ] Steps join `W06` to `W08`, each with a check of plus and minus where it matters; the regulator goes back between its corners afterwards.
+- [ ] The two `OPEN`s are gone; `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- The tube and the wires in the cable chains.
+
+Created by R-20261224-1021-reviewer (2026-12-24) from review of T-0399 (#507).
