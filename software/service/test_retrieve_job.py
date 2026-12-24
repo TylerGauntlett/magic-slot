@@ -329,6 +329,106 @@ def test_a_double_on_any_move_still_ends_with_what_was_asked_for(running, n):
     agrees(r)
 
 
+# ---- a card nobody asked for, left by a job that ended first (T-0402) ----------------------------------------------------------------
+
+def left_with_an_extra_card(running, *names, asked, **request):
+    """`names` lie on a pocket. The first delivery from it takes two cards, and the retrieved tray comes into doubt at once, so the job
+    ends before the second is taken back. The person counts the tray and says it is right."""
+    r = idle(running)
+    ids = shelve(r, pockets(r)[0], *names)
+    m, seen = r.thread.machine, []
+    real = m.transfer
+
+    def transfer(src, dst, *args, **kw):
+        if dst != m.output or seen:
+            return real(src, dst, *args, **kw)
+        seen.append(1)
+        r.hw.motion.force_next("double")
+        try:
+            return real(src, dst, *args, **kw)
+        finally:
+            m._mark(m.output, "height_mismatch")
+    r.do(lambda m: setattr(m, "transfer", transfer))
+    ended(r, start(r, kind="retrieve", wanted=asked, **request))
+    assert len(tray(r)) == 2 and len(seen) == 1
+    closes(r, one(r, "suspect_pocket"), "pocket_is_right")
+    agrees(r)
+    return r, ids
+
+
+def as_estimated(r, wanted, **request):
+    told = estimate(r, wanted=wanted)
+    got = ended(r, start(r, kind="retrieve", wanted=wanted, **request))
+    assert (len(moves(r, got["job_id"])), got["total"]) == (told["moves"], told["cards"]) and scratch(r) == [0, 0]
+    assert [x["card_id"] for x in told["already_on_tray"]] == [x["card_id"] for x in got["results"] if x["outcome"] == "already_on_tray"]
+    agrees(r)
+    return got
+
+
+def test_an_extra_card_of_a_job_that_ended_is_taken_back_by_the_next(running):
+    """The wanted card lies on it: that one steps aside and comes back, and still goes out to the deck that asked for it."""
+    r, (_, extra, bolt) = left_with_an_extra_card(running, "x0", "x1", "Lightning Bolt", asked=want("Lightning Bolt"), deck_name="Burn")
+    assert tray(r) == [extra, bolt]
+    shock, = shelve(r, pockets(r)[1], "Shock")
+    got = as_estimated(r, want("Shock"), deck_name="Other")
+    assert [why for why, _, _ in moves(r, got["job_id"])] == ["dig", "restore", "deliver", "deliver"]
+    assert (got["stopped_because"], got["done"], outcomes(got)) == ("delivered", 1, {"delivered": 1}) and "message" not in got
+    assert sorted(tray(r)) == sorted([bolt, shock]) and got["results"][0]["card_id"] == shock
+    take(r)
+    assert {d["name"]: d["cards"] for d in ask(r, "GET", "/decks", schema="DeckList")["decks"]} == {"Burn": 1, "Other": 1}
+
+
+def test_the_same_request_takes_the_extra_card_back_and_brings_nothing(running):
+    r, (_, extra, bolt) = left_with_an_extra_card(running, "x0", "x1", "Lightning Bolt", asked=want("Lightning Bolt"))
+    got = as_estimated(r, want("Lightning Bolt"))
+    assert (got["stopped_because"], got["total"], outcomes(got)) == ("delivered", 0, {"already_on_tray": 1}) and tray(r) == [bolt]
+
+
+def test_an_extra_card_the_next_list_wants_stays_and_counts(running):
+    r, (shock, bolt) = left_with_an_extra_card(running, "Shock", "Lightning Bolt", asked=want("Lightning Bolt"))
+    got = as_estimated(r, want("Shock"))
+    assert moves(r, got["job_id"]) == [] and outcomes(got) == {"already_on_tray": 1} and tray(r) == [shock, bolt]
+    got = as_estimated(r, want("Fire // Ice"))                    # and from then on it is a card an earlier list wanted
+    assert moves(r, got["job_id"]) == [] and tray(r) == [shock, bolt]
+
+
+@pytest.mark.parametrize("then", ["Shock", "Lightning Bolt"])
+def test_of_two_copies_the_one_the_list_chose_stays(running, then):
+    """Also when the next list wants a copy: the one that has stepped aside is the one that counts."""
+    r, (extra, bolt) = left_with_an_extra_card(running, "Lightning Bolt/2", "Lightning Bolt", asked=want("Lightning Bolt"))
+    as_estimated(r, want(then))
+    assert tray(r) == [bolt]
+
+
+def test_a_second_card_the_list_was_still_short_of_is_no_extra_card(running):
+    """The job ended before it could plan again, so only the log and its list say so."""
+    r, ids = left_with_an_extra_card(running, "Lightning Bolt/2", "Lightning Bolt", asked=want("Lightning Bolt", count=2))
+
+    def as_a_power_cut_leaves_it(m):
+        m.db.execute("UPDATE service_job SET detail = json_set(detail, '$.chosen', json_array(?))", (ids[1],))
+        m.db.commit()
+    r.do(as_a_power_cut_leaves_it)
+    as_estimated(r, want("Shock"))
+    assert tray(r) == ids
+
+
+def test_a_card_an_earlier_list_wanted_stays_when_its_name_is_corrected(running):
+    r = idle(running)
+    bolt, = shelve(r, pockets(r)[0], "Lightning Bolt")
+    shelve(r, pockets(r)[1], "Shock")
+    ended(r, start(r, kind="retrieve", wanted=want("Lightning Bolt")))
+
+    def corrected(m):
+        m.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, confidence) VALUES ('t', ?, 'shock', 'user', 1)", (bolt,))
+        m.db.commit()
+    r.do(corrected)
+    assert retrieval_now(r, "Fire // Ice")["extra"] == [] and retrieval_now(r, "Fire // Ice")["before"] == [bolt]
+
+
+def retrieval_now(r, name):
+    return r.do(lambda m: retrieval.begin(m.db, want(name))[0])
+
+
 # ---- interruptions --------------------------------------------------------------------------------------------------------------------
 
 def in_scratch(running, where="carrying"):
@@ -495,6 +595,21 @@ def test_a_pocket_is_where_the_twin_has_it():
         for p in Twin(wall=P.Wall(columns)).pockets.values():
             x, y, _ = p.xyz
             assert retrieval.position(p.pocket_id) == (x, y, p.level)
+
+
+def test_an_extra_card_under_more_cards_than_scratch_takes_stays_and_the_plan_ends(tmp_path):
+    """Else those above it would go to scratch and come back for ever. With one card fewer it is dug out."""
+    db = catalog_file.open_catalog(tmp_path / "catalog.db", Twin().pockets.values())
+    room = 6                                                      # little is left, as when a cut dig's cards lie there
+    for above in (room, room + 1):
+        pic = retrieval.Picture(db)
+        pic.capacity.update(dict.fromkeys(pic.scratch, room // 2))
+        pile = pic.stacks[pic.output]
+        pile += range(above + 1)
+        pic.where = dict.fromkeys(pile, pic.output)
+        n, _ = retrieval.play(pic, set(), {0})
+        assert (n, sorted(pile)) == ((2 * room + 1, list(range(1, above + 1))) if above == room else (0, list(range(above + 1))))
+        assert not any(pic.stacks[p] for p in pic.scratch)
 
 
 def test_a_deck_from_a_full_wall(tmp_path, capsys):
