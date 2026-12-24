@@ -3,13 +3,13 @@ id: T-0418
 title: Make the lift's home switch one a person can screw on and set
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0301, T-0408]
 needs: none
 outputs: [cad/parts/beam_root.py, docs/decisions/ADR-0016-bin-module-mechanics.md, docs/interfaces/ICD-01-mechanical.md, lanes/cad/findings/T-0418.md]
-claimed_by:
+claimed_by: R-20261224-1914-worker-T-0418
 ---
 
 ## Goal
