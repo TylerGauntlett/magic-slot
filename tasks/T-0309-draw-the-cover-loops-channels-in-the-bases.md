@@ -68,3 +68,9 @@ the post's channel from its foot (finding T-0332, Impacts: elec).
       finger across its front and the lip behind; nothing stands in front of y 241 (the mast). The finding shows the 20 mm foot still stands
       and prints on its left face with 8 mm cut from it. The plug's mated size is `[assumed]` until T-0331's bench step reads it.
 - The 30 mm of slack of the out wire now lies folded in that pocket. Once drawn, `cable_runs.py` `PLUG_ROOM` reads its size from `bin_shell.py`.
+
+## Amendment (R-20261224-0525-reviewer, 2026-12-24)
+
+T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
+are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. Its `OPEN`s that wait for this task: after step 2.9 (the wires' way in
+the bases, W15 too), in chapter 19 (the pocket) and after step 20.11 (stowing the plug). The spare wire to take in: BL about 330 mm, BR about 280 (finding T-0385).

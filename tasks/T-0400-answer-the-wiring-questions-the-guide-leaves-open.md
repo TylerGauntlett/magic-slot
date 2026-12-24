@@ -36,3 +36,13 @@ The guide's chapters 0, 4 and 5 wire the machine but stop at a few questions onl
 - Editing the guide (`docs`); the cover loop's plugs (T-0362, T-0385); where the loose lever connectors lie (`cad`).
 
 Created by R-20261224-0412-reviewer (2026-12-24) from review of T-0378 (#493).
+
+## Amendment (R-20261224-0525-reviewer, 2026-12-24)
+
+T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
+are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. Chapters 4 and 5 named here are 5 and 6.
+
+From T-0385's finding ("Impacts", elec), one criterion more:
+
+- [ ] BL and BR (550 and 300 mm) are cut to the way that the plug's 325 mm lead leaves them, or kept with a stated reason, in `cable_runs.py` and ICD-02 section 6, before T-0309 sizes the
+      channels: as drawn about 330 and 280 mm lie spare in each base, near the cart's way. The eight 25 mm bridge wires on the contact halves are counted.

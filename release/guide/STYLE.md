@@ -15,7 +15,7 @@ What the reader is and is not asked to do:
 
 | Asked to | Not asked to | Source |
 | --- | --- | --- |
-| Solder parts' own lugs and leads at the bench, before the part goes into the machine: about 64 joints (eight switches, eight reeds, the joint contacts) | Solder inside the machine, solder any power connection or any join at the board or the Pi (those are plugs and lever connectors), or crimp | ADR-0019 section 6, which narrowed the elec report's no-solder promise (`lanes/elec/RECORD.md`, decision 3) |
+| Solder parts' own lugs and leads at the bench, before the part goes into the machine: about 76 joints (eight switches, eight reeds, three plugs, the joint contacts) | Solder inside the machine, solder any power connection or any join at the board or the Pi (those are plugs and lever connectors), or crimp | ADR-0019 section 6, which narrowed the elec report's no-solder promise (`lanes/elec/RECORD.md`, decision 3) |
 | Plug in two sealed power adapters | Wire mains | ADR-0005, `lanes/elec/RECORD.md` |
 | Copy one ready-made firmware file to a microSD card and run one script | Compile firmware or choose versions | `lanes/fw/RECORD.md`, decision 4 ("nobody compiles"; a setup step that asks the builder to compile is on its re-approval list) |
 | Drill fourteen holes in the steel beam and tap ten of them M2; drill and tap two M3 holes in the lift plate; tap the plunger's M5 ports | Drill the cart plate | ADR-0016 Amendment 3, finding T-0164, and C7 items 8 and 9; finding T-0205 (S-075) |
