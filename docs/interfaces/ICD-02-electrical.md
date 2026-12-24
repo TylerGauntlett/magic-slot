@@ -123,7 +123,7 @@ three, ADR-0027 section 4).
 | Lift motor Z (its connector on the front face, over the rack's curb `[assumed]`) | track loop | 1,134 mm | **1,300 mm** (was 1,200) |
 | Wall-end switch, behind the track motor | track loop | 1,079 mm | 1,250 mm |
 | Reach motor Y | track, mast | 1,491 mm | **1,650 mm** (was 1,600) |
-| Y home switch, where T-0417 seats it | track, mast | 1,728 mm | **1,950 mm** (was 1,550) |
+| Y home switch (in the seat T-0417 gives it) | track, mast | 1,728 mm | **1,950 mm** (was 1,550) |
 | Z home switch | track, mast | 1,702 mm | **1,900 mm** (was 1,600) |
 | Cup switch | track, mast, beam | 1,875 mm | **2,050 mm** (was 1,800) |
 

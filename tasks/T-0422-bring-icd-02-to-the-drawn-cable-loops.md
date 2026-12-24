@@ -3,7 +3,7 @@ id: T-0422
 title: Bring the electrical interface and the cable lengths to the two cable loops as drawn
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0406]
@@ -25,14 +25,14 @@ lengths each cable is cut to and the drawing say one thing, before G2 freezes IC
 
 ## Acceptance criteria
 
-- [ ] ICD-02's two loop rows give the drawn ends, lanes, radius and chain (track loop fixed at x 415; mast loop beside the reach motor, 7 × 7 mm, R15, 225 mm of chain); a dated note in ADR-0016 says
+- [x] ICD-02's two loop rows give the drawn ends, lanes, radius and chain (track loop fixed at x 415; mast loop beside the reach motor, 7 × 7 mm, R15, 225 mm of chain); a dated note in ADR-0016 says
       where the mast loop went and why.
-- [ ] `cable_runs.py` runs along the drawn loops, taking the points from cad where it can, and fails when cad moves them. Every cut length is worked out again; the cup switch's 1,800 mm and the
+- [x] `cable_runs.py` runs along the drawn loops, taking the points from cad where it can, and fails when cad moves them. Every cut length is worked out again; the cup switch's 1,800 mm and the
       Z home pair are named in the finding with their spare.
-- [ ] The cables' way from the loop arm to the mast loop's foot, behind the track motor, is stated with what holds them, or the finding says what cad must add.
-- [ ] The fill of the 7 × 7 mm chain is worked out with the outside of the wires in the register, not an assumed one; if it is too full, the finding says what leaves it.
-- [ ] A cut length that changed is given to `bom` and `docs` as an impact. `elec cables`, `demo` and `cad` pass.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] The cables' way from the loop arm to the mast loop's foot, behind the track motor, is stated with what holds them, or the finding says what cad must add.
+- [x] The fill of the 7 × 7 mm chain is worked out with the outside of the wires in the register, not an assumed one; if it is too full, the finding says what leaves it.
+- [x] A cut length that changed is given to `bom` and `docs` as an impact. `elec cables`, `demo` and `cad` pass.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
