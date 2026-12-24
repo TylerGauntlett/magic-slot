@@ -3,13 +3,13 @@ id: T-0399
 title: Write chapter 3 of the assembly guide: mount the control board, the Pi, the regulator, the pump and the valve in the bases
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0378]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0399.md]
-claimed_by:
+claimed_by: R-20261224-0734-worker-T-0399
 ---
 
 ## Goal
