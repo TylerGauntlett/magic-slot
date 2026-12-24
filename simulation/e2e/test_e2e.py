@@ -230,6 +230,59 @@ def test_a_power_cut_in_a_list_ends_the_job_and_the_same_request_brings_the_rest
     the_same_request_brings_the_rest(world, deck, fell)
 
 
+TOUCH_OFF_MM = 0.08         # 2.7 times the 0.030 mm of TH-H2, one touch one way and the next the other: 0.16 mm between two touches of a pile
+# (where the card is when mains goes, a `Machine.hook` name; does it fall in the corridor; which pocket is read off; which way first)
+MISREAD = {"corridor, source": ("carrying", True, "src", -1), "set down, source": ("at_dst_down", False, "src", -1),
+           "set down, destination": ("at_dst_down", False, "dst", +1), "fell back, source": ("gripped", False, "src", +1)}
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="T-0430 (app): recovery believes one touch, however near it is to the other answer")
+@pytest.mark.parametrize("what", MISREAD)
+def test_two_touches_a_little_off_do_not_hide_where_a_card_went(columns, what, monkeypatch):
+    """After a power cut the service finds the card by the height of its two pockets, each touched once and held against one touch from
+    before. Two touches 0.08 mm off in opposite ways put a pile 0.16 mm, half a card, from where it is, and nearer the wrong answer
+    than the right one by a hair: the catalog then has the card where it is not, with no pocket in doubt. Found by
+    `interrupt_sweep.py` at 3 columns, seed 3 (T-0421). Every other touch here is exact."""
+    point, fell, off, way = MISREAD[what]
+    world = World(faults=P.FaultRates(), seed=10, noise=0.0, columns=columns)
+    world.file(printings_for(as_full_as_the_mvp(150, columns), 10))
+    deck, transfer, read = a_deck(world, 10), world.m.transfer, type(world.m)._read_touch
+    at, planted = {}, []
+
+    def first_dig(src, dst, *args, **kwargs):
+        if not at and LEGS["dig"](world)(src, dst):
+            at.update(src=src, dst=dst)
+            if off == "dst":                                            # the touch that pocket's height was kept from
+                world.m._set_height(dst, world.m.expected(dst) + way * TOUCH_OFF_MM)
+                planted.append("before")
+        return transfer(src, dst, *args, **kwargs)
+
+    def read_touch(machine, pocket):
+        measured = read(machine, pocket)
+        if at and pocket == at[off]:
+            if off == "src" and not planted:
+                planted.append("before")
+                return measured + way * TOUCH_OFF_MM
+            if machine is not first and planted == ["before"]:
+                planted.append("after")
+                return measured - way * TOUCH_OFF_MM
+        return measured
+
+    first = world.m
+    first.transfer = first_dig
+    monkeypatch.setattr(type(first), "_read_touch", read_touch)
+    cut_power_at(world, point, LEGS["dig"](world), fell=fell)
+    with pytest.raises(PowerCut) as cut:
+        world.ask(deck)
+    on_the_floor = list(world.twin.lost)
+    world.power_returns(cut.value.db)
+    world.person.attend()
+    if planted != ["before", "after"] or len(on_the_floor) != fell:
+        raise RuntimeError(f"the scenario is not the one described: {planted}, {on_the_floor}")
+    nothing_silent(world)
+    the_same_request_brings_the_rest(world, deck, on_the_floor)
+
+
 @pytest.mark.parametrize("cut", [False, True], ids=["whole", "power cut"])
 def test_a_card_from_every_pocket_goes_by_way_of_scratch(columns, cut):
     """The list wants the bottom card of every storage pocket, so there is no pocket without a wanted card to dig to and the planner
