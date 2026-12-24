@@ -303,7 +303,10 @@ DRIVE = (5.0, 56.0, D + GAP, 217.0, 0.0, BAND)  # the drive at band height: belt
 # like the beam, so it passes over the pockets as the beam does; 7.5 mm wider than the beam on the tower side.
 ZH_EAR, ZH_NUT, ZH_CLR = 2.0, 1.6, 0.1                                # mm ear, M2 nut [assumed: pick_head.py M2_NUT_T], clearances
 ZHOME = (round(S.HS_X[0] - ZH_CLR - ZH_EAR - ZH_NUT - ZH_CLR, 2), S.ROOT_COL_L[0], S.ROOT_Y0, D, 0.0, BAND)   # x -27.5 to -15.9
-BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE, "z home switch": ZHOME}
+# The reach's home switch on the root block, in front of that cradle (T-0417): its screws' heads in front, the web's nuts and screw ends behind;
+# on the tower side as far as the lugs of a switch at the end of its slots, with 1.7 mm for the two wires
+YHOME = (round(S.YH_DATUM_X - S.YH_SLOT - 1.5 - S.SW_LUG_L - 1.7, 2), -HEAD_HALF, S.YH_CASE_Y[0] - 2.1, S.ROOT_Y0, 0.0, BAND)   # x -31.55 to -20, y 166.6 to 180
+BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE, "z home switch": ZHOME, "y home switch": YHOME}
 HEAD_Y = (ROW_FRONT - OVER, ROW_REAR + OVER)                         # 38.5 to 155.5: where the cup centre can be
 CARD_Y = (ROW_FRONT - PLACE_ERR, ROW_REAR + OVER)                    # with a card held: not in front of the front row (see what-if 4)
 CARD_Y_ALONG = (ROW_REAR - PLACE_ERR, ROW_REAR + OVER)               # travel rule (ADR-0016 Amendment 1): with a card held, the
