@@ -23,8 +23,7 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0407` [app] P2 — Lay the real client's wall out again when the machine counts a width that is not three columns
-- `T-0410` [bom] P2 — Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register
+- `T-0409` [docs] P2 — Rewrite the assembly guide's reach belt steps: 235 teeth, the clamp's test, the beam pulled forward to the note A2, and the idlers' shims
 - `T-0411` [qa] P2 — Write the bench rows that pull the reach belt's printed clamp and weigh the belt
 - `T-0412` [cad] P2 — Hold the control board's tray without a screw through the floor, and open the Pi cord's slot for its plug
 - `T-0415` [cad] P2 — Open the input/output bin's lintel for the tray switches' wires
@@ -34,6 +33,7 @@ Gates ticked: G0, G1
 - `T-0421` [sim] P2 — Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail
 - `T-0422` [elec] P2 — Bring the electrical interface and the cable lengths to the two cable loops as drawn
 - `T-0423` [bom] P2 — Put cable chains that open in the register, one for each loop, with the screws and ties that hold them
+- `T-0426` [app] P2 — Refuse card jobs on a real wall that was never calibrated
 - `T-0196` [sim] P3 — Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 - `T-0197` [cad] P3 — State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 - `T-0200` [sys] P3 — Correct the architecture's cost floor and close the two index rows T-0097 left open
@@ -465,7 +465,7 @@ Gates ticked: G0, G1
 | [T-0392](tasks/T-0392-give-the-pick-heads-third-screw-a-length-that-reaches-its-nut.md) | cad | done |  | Give the pick head's third screw a length that reaches its nut, and the beam's three screws a head that clears the air tube |
 | [T-0393](tasks/T-0393-hold-the-home-switch-strips-room-in-ci.md) | mech | ready |  | Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set |
 | [T-0394](tasks/T-0394-let-a-new-step-carry-an-honest-assumed-tag.md) | qa | ready |  | Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag |
-| [T-0395](tasks/T-0395-read-the-pis-own-inputs.md) | app | todo | waits on T-0407 | Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor |
+| [T-0395](tasks/T-0395-read-the-pis-own-inputs.md) | app | review |  | Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor |
 | [T-0396](tasks/T-0396-write-the-real-camera-adapter.md) | vision | done |  | Write the camera adapter that takes the station's photo on a Pi with Picamera2 |
 | [T-0397](tasks/T-0397-pull-a-tray-under-a-held-card-end-to-end.md) | sim | ready |  | Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out |
 | [T-0398](tasks/T-0398-recover-with-the-feed-tray-out.md) | app | ready |  | Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05 |
@@ -477,10 +477,10 @@ Gates ticked: G0, G1
 | [T-0404](tasks/T-0404-empty-a-doubted-retrieved-tray-and-cancel-lists-end-to-end.md) | sim | todo | waits on T-0397 | Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way |
 | [T-0405](tasks/T-0405-say-that-calibration-runs-with-cards-stored-in-icd-03.md) | fw | ready |  | Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs |
 | [T-0406](tasks/T-0406-draw-the-two-cable-chains-and-what-holds-their-ends.md) | cad | done |  | Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint |
-| [T-0407](tasks/T-0407-lay-the-real-clients-wall-out-as-counted.md) | app | ready |  | Lay the real client's wall out again when the machine counts a width that is not three columns |
+| [T-0407](tasks/T-0407-lay-the-real-clients-wall-out-as-counted.md) | app | done |  | Lay the real client's wall out again when the machine counts a width that is not three columns |
 | [T-0408](tasks/T-0408-draw-the-reach-belts-slots-ribbed-clamp-and-pitch-line.md) | cad | done |  | Draw how the reach belt is tightened and held: the beam's slots, the ribbed clamp and the loop on its pitch line |
-| [T-0409](tasks/T-0409-rewrite-the-reach-belts-steps-as-drawn.md) | docs | todo | waits on T-0410 | Rewrite the assembly guide's reach belt steps: 235 teeth, the clamp's test, the beam pulled forward to the note A2, and the idlers' shims |
-| [T-0410](tasks/T-0410-add-the-idlers-shim-to-the-register.md) | bom | ready |  | Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register |
+| [T-0409](tasks/T-0409-rewrite-the-reach-belts-steps-as-drawn.md) | docs | ready |  | Rewrite the assembly guide's reach belt steps: 235 teeth, the clamp's test, the beam pulled forward to the note A2, and the idlers' shims |
+| [T-0410](tasks/T-0410-add-the-idlers-shim-to-the-register.md) | bom | done |  | Add the 3 x 5 x 0.5 mm shim under the reach's idlers to the parts register |
 | [T-0411](tasks/T-0411-pull-the-belts-clamp-and-weigh-the-belt-on-the-bench.md) | qa | ready |  | Write the bench rows that pull the reach belt's printed clamp and weigh the belt |
 | [T-0412](tasks/T-0412-hold-the-board-tray-and-open-the-pi-cords-slot.md) | cad | ready |  | Hold the control board's tray without a screw through the floor, and open the Pi cord's slot for its plug |
 | [T-0413](tasks/T-0413-seat-the-pump-as-measured.md) | cad | todo | waits on T-0412 | Give the vacuum pump and the valve seats drawn for the measured parts |
@@ -496,6 +496,7 @@ Gates ticked: G0, G1
 | [T-0423](tasks/T-0423-buy-cable-chains-that-open.md) | bom | ready |  | Put cable chains that open in the register, one for each loop, with the screws and ties that hold them |
 | [T-0424](tasks/T-0424-write-the-steps-that-lay-the-cable-chains.md) | docs | todo | waits on T-0422, T-0423 | Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them |
 | [T-0425](tasks/T-0425-check-an-extra-card-out-to-no-deck.md) | app | ready |  | Check a card nobody asked for out to no deck when a person takes it off the retrieved tray |
+| [T-0426](tasks/T-0426-refuse-card-jobs-on-a-wall-never-calibrated.md) | app | ready |  | Refuse card jobs on a real wall that was never calibrated |
 
 ## F2
 
