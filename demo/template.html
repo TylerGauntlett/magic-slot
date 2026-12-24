@@ -20,6 +20,9 @@
   header .tabs { margin-left: auto; display: flex; gap: 4px; }
   header .tabs button { background: none; border: 1px solid var(--line); color: var(--dim); padding: 4px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px; }
   header .tabs button.on { color: var(--text); border-color: var(--accent); }
+  header .modes { display: flex; margin-left: 14px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  header .modes a { padding: 4px 11px; font-size: 12px; color: var(--dim); text-decoration: none; }
+  header .modes a.on { background: var(--accent); color: #101317; font-weight: 600; }
   aside { background: var(--panel); overflow: auto; padding: 14px 16px; }
   aside.left { border-right: 1px solid var(--line); }
   aside.right { border-left: 1px solid var(--line); }
@@ -101,7 +104,7 @@
   <header>
     <h1>Card Catalog — the whole process in 3D</h1>
     <span class="meta" id="meta"></span>
-    <div class="tabs"><button data-shell="closed">Closed</button><button data-shell="xray">X-ray</button><button data-shell="open">Shell off</button><button id="explodeBtn" style="margin-left:10px">Exploded</button><button id="coversBtn" style="margin-left:10px" title="Take each magnetic cover off and put it back, one at a time, by the way cad checks it comes off">Covers off</button><button id="fidBtn" style="margin-left:10px" title="Colour every part by how settled it is">Fidelity</button><button id="lanesBtn">Blueprint</button></div>
+    <div class="tabs"><button data-shell="closed">Closed</button><button data-shell="xray">X-ray</button><button data-shell="open">Shell off</button><button id="explodeBtn" style="margin-left:10px">Exploded</button><button id="coversBtn" style="margin-left:10px" title="Take each magnetic cover off and put it back, one at a time, by the way cad checks it comes off">Covers off</button><button id="fidBtn" style="margin-left:10px" title="Colour every part by how settled it is">Fidelity</button><button id="lanesBtn">Blueprint</button><span class="modes"><a class="on" href="./">Walk-through</a><a href="play/" title="Use the machine yourself: the service and the twin run in this page">Playground</a></span></div>
   </header>
 
   <aside class="left">
@@ -997,7 +1000,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => (growStep(F[idx]) ? 1400 + 1000 * growStep(F[idx]).moves.length : F[idx].op === "measure_wall" ? 3600 : ["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
+const stepMs = () => F[idx].ms != null ? F[idx].ms : (growStep(F[idx]) ? 1400 + 1000 * growStep(F[idx]).moves.length : F[idx].op === "measure_wall" ? 3600 : ["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();

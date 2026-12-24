@@ -19,6 +19,10 @@ datasheets (ADR-0026): the rails and the motors so far, with shafts that turn as
 - **Interactive 3D walk-through:** https://tylergauntlett.github.io/magic-slot/ (or `python3 demo/build.py`, then
   open `demo/dist/index.html`). It replays intake, a recovered fault, search and retrieval, with Closed / X-ray /
   Shell-off views.
+- **Playground: use the machine yourself.** https://tylergauntlett.github.io/magic-slot/play/ runs the service
+  (`software/service`) on the twin in your browser, with the app (`software/app/web`) in a phone beside the picture:
+  pick cards, feed them, file them, search, bring some back ([ADR-0030](docs/decisions/ADR-0030-playground.md),
+  [`demo/play`](demo/play/README.md)).
 - **The form** ([ADR-0015](docs/decisions/ADR-0015-enclosed-modular-bins.md)): closed, stackable bins shaped like
   large tissue boxes; the retriever's mast runs inside a corridor at the back of the bins and changes level in a slim
   lift tower at the left end ([ADR-0016](docs/decisions/ADR-0016-bin-module-mechanics.md)); the feed, retrieved and

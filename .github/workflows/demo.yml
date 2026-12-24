@@ -59,7 +59,11 @@ jobs:
         with:
           name: collide
           path: collide
+      - name: What the playground in demo/play runs on (the service's own libraries and the simulated camera's)
+        run: pip install -q -r demo/play/requirements.txt
       - name: Build and check the demo (fails without the parts, on a mesh that does not fill its stated box, or on part geometry typed into the page)
+        env:
+          PLAY_REQUIRED: "1"     # the playground is built here or the build fails; a session without its libraries builds the walk-through alone
         run: python3 demo/build.py --check --blueprint cad/out/blueprint --collide collide/collide.json
       - name: Browser and local three.js for the page tests (three@0.128.0 pinned in demo/package-lock.json)
         run: |
@@ -68,6 +72,7 @@ jobs:
       - name: Tests of the checks and of the page in a browser (no console error; one click identifies a part; T-0111)
         env:
           DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
+          PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page, with Pyodide from its CDN
         run: python3 -m pytest demo/tests -q
       - name: What the page was built from
         run: |

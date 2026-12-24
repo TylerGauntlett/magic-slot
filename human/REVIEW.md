@@ -94,9 +94,34 @@ Everything else is for you to look at when you like and override if you disagree
    motor has a place that fits, and everything the starter must hold is shown to fit in its bases (T-0089, merged;
    C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; **the track motor rides the cart on the rack (T-0190, merged)**; **the 82 mm end cap with the rack's last stub is drawn (T-0191, merged)**; **the whole assembly is drawn as a starter, an add-on column and the cap, held by a check (T-0251 to T-0253 and T-0192, merged)**; **the demo opens with a column joining and the machine counting it (T-0171, merged)**; **the order a column goes on is corrected and the joint frame is two prints, so every column goes on alike with one hex key (T-0310, T-0332, merged)**; **the user manual has the chapters (T-0172, merged)**. **A column added mid-collection and a middle column taken off and put back both run end to end in simulation (T-0229, merged).** **The machine detects the columns and uses them in simulation: firmware (T-0169), service (T-0170), the whole suite at two, three and four columns (T-0177); the count now survives every kind of controller restart (T-0235); what stands in the starter's bases is drawn (T-0183).**
 
+10. **Your request of 2026-12-24: a playground, to use the machine before building it.** Recorded and built by
+    human-assist R-20261224-1913 (ADR-0030). Your words:
+
+    > "Further improve the demo to offer as-close-as-possible experience to using thre final product. This could be an
+    > alternative, interactive mode (possibly selectable via a toggle in the top right?). if the complexity for such a
+    > runmode is too high, it could also be it's own playground sub app. When in this mode, you'd be able to use the
+    > system as you would in real life. This includes allowing you to select a subset of cards, add them to the feed
+    > input, start the storage/sorting, then use a fully working 1:1 interactive app (the same that a user would use in
+    > the final product from a remote source) to see the cards entered and return back specific selected cards. The goal
+    > is to have a fully virtualized env (beyond the existing integration demo env) provide a e2e experience of having
+    > and using such a machine with total flexibility offered by actually using such a system"
+
+    **What there is now:** https://tylergauntlett.github.io/magic-slot/play/ once this merges and `main` is published,
+    behind a Walk-through / Playground switch at the top right of the demo. The machine in it is the repository's
+    service on the twin, running in your browser; the app in the phone is new (`software/app/web`, from the wireframes)
+    and is the one the Pi now serves at its own address. First steps and what is not real: `demo/play/README.md`.
+
+    **Calls you can override** (all in ADR-0030): its own page, not a mode of the replay; the app polls once a second in
+    the playground and reads `/events` on the Pi; cards are stand-ins with the real names of the three decklists in the
+    repository, set `PLAY`; a new machine starts empty and uncalibrated, so the first job is "Calibrate the camera", as
+    it will be on yours. **Checked in CI, not from the session:** the page's download of Pyodide from its CDN. The session could not reach
+    it and ran the page against a local copy of the same release; the `demo` workflow's browser test then ran a whole
+    session against the CDN on pull request #539 and passed (run 51658755705).
+
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
+watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 10).** The page is published from
 `main` by the `demo` workflow. Its last finished run built and published the page at commit 13369cc (run 51591188842, 2026-12-24 about 13:06 UTC). **That is before the cable chains (T-0406) and the belt's clamp (T-0408) merged**; four runs after it were cancelled by the next merge, as they are, and the run at the newest commit (51608098359) was building when this was written. When it finishes the page shows both. This run could not open the page (the session's network refuses the address).
 
 **What changes on the page with these merges:** both cable chains, link by link, rolling as the cart and the

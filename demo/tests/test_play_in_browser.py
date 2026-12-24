@@ -1,0 +1,147 @@
+"""The playground in a browser (demo/play): the page, the service and the twin in a worker, and the app in its frame.
+
+One session, by the page's own buttons and the app's: cards picked, set on the feed tray, the camera calibrated, the cards filed,
+one searched for, brought out and taken. It needs what the other browser tests need (`conftest.py`), the playground built
+(`python3 demo/build.py` with `demo/play/requirements.txt` installed), and Pyodide: from its CDN, as a visitor's browser gets it, or
+from a folder named in PYODIDE_DIR (an unpacked Pyodide release with numpy and opencv-python) where the CDN cannot be reached.
+"""
+import functools
+import http.server
+import os
+import threading
+from pathlib import Path
+
+import pytest
+
+from conftest import need, preview
+
+DIST = Path(__file__).resolve().parents[1] / "dist"
+PYODIDE_DIR = os.environ.get("PYODIDE_DIR")
+LOAD_MS = 420_000          # Pyodide, numpy and OpenCV are about 27 MB from the CDN; a slow runner has taken minutes for less (T-0307)
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def translate_path(self, path):
+        if PYODIDE_DIR and path.startswith("/pyodide/"):
+            return os.path.join(PYODIDE_DIR, path.split("?")[0][len("/pyodide/"):])
+        return super().translate_path(path)
+
+
+@pytest.fixture(scope="module")
+def site():
+    need((DIST / "play" / "machine.zip").is_file(), "the playground is not built: pip install -r demo/play/requirements.txt && python3 demo/build.py")
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(DIST)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+
+
+@pytest.fixture
+def play(chromium, site):
+    browser, three = chromium
+    context = browser.new_context(viewport={"width": 1600, "height": 950})
+    for url, path in preview.local_routes(three):
+        context.route(url, preview.serve(path))
+    # The picture is not what is tested: without its draw loop the software renderer leaves the worker the processor.
+    context.add_init_script("window.requestAnimationFrame = () => 0;")
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(f"uncaught: {e}"))
+    page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
+
+    def opened(query=""):
+        page.goto(f"{site}/play/?speed=max{'&pyodide=/pyodide/' if PYODIDE_DIR else ''}{query}")
+        wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
+        assert page.evaluate("PLAY.dead") is None
+        return page, page.frame_locator("#phone"), errors
+
+    yield opened
+    context.close()
+
+
+def wait(page, what, timeout=30_000):
+    """`wait_for_function`, asked every 200 ms: its usual clock is the page's requestAnimationFrame, which `play` has stopped."""
+    try:
+        page.wait_for_function(what, timeout=timeout, polling=200)
+    except Exception as err:
+        seen = page.evaluate("JSON.stringify([PLAY.status && [PLAY.status.state, PLAY.status.job, PLAY.status.trays, PLAY.status.counts], PLAY.bench, PLAY.dead])")
+        raise AssertionError(f"never true: {what}\nthe page had: {seen[:1500]}") from err
+
+
+def at_rest(page, timeout=180_000):
+    wait(page, "PLAY.status && !PLAY.status.job && ['idle', 'tray_open'].includes(PLAY.status.state)", timeout=timeout)
+
+
+def tray(page, n, what):
+    page.locator(".tray").nth(n).get_by_role("button", name=what).click()
+    wait(page, f"PLAY.bench.trays[['feed', 'retrieved', 'reject'][{n}]].out === {'true' if what == 'Pull out' else 'false'}")
+
+
+def feed_hand(page, count, then):
+    tray(page, 0, "Pull out")
+    page.get_by_role("button", name=f"Set your {count} on it").click()
+    wait(page, f"PLAY.bench.trays.feed.cards.length === {then}")
+    tray(page, 0, "Push in")
+    wait(page, "PLAY.status && PLAY.status.trays[0].seated && PLAY.status.state === 'idle'")
+
+
+def run_session(page, app):
+    names = [page.locator("#binder .cardrow span").nth(i).text_content() for i in range(7)]
+    for i in range(7):
+        page.locator("#binder .cardrow").nth(i).click()
+    feed_hand(page, 7, 7)
+    app.locator('#tabs a[data-tab="add"]').click()
+    app.get_by_role("button", name="Calibrate the camera").click()
+    wait(page, "PLAY.status && PLAY.status.camera.calibrated", timeout=180_000)
+    at_rest(page)
+    assert page.evaluate("PLAY.bench.trays.retrieved.cards.length") == 5          # the five the camera saw come back
+    tray(page, 1, "Pull out")
+    page.get_by_role("button", name="Take the cards off").click()
+    tray(page, 1, "Push in")
+    page.get_by_role("button", name="Pick them up").click()
+    wait(page, "PLAY.status.trays[1].state === 'empty' && PLAY.status.state === 'idle'", timeout=120_000)      # the machine looked at the tray
+    feed_hand(page, 5, 7)                                  # onto the two the calibration left there
+    app.get_by_role("button", name="Start adding").click()
+    wait(page, "PLAY.status.counts.stored === 7", timeout=180_000)
+    at_rest(page)
+    app.locator('#tabs a[data-tab="search"]').click()
+    app.locator("#q").fill(names[2])
+    app.get_by_role("button", name="Add to pull list").first.click()
+    app.locator('#tabs a[data-tab="retrieve"]').click()
+    app.get_by_role("button", name="Start: bring out 1 card").click()
+    wait(page, "PLAY.status.trays[1].state === 'ready_to_empty' && !PLAY.status.job", timeout=180_000)
+    assert page.evaluate("PLAY.bench.trays.retrieved.cards.map(c => PLAY_CARDS.cards.find(x => x.id === c).name)") == [names[2]]
+    tray(page, 1, "Pull out")
+    page.get_by_role("button", name="Take the cards off").click()
+    tray(page, 1, "Push in")
+    wait(page, "PLAY.status.counts.checked_out === 1", timeout=120_000)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine]") == [6, 6]      # the catalog and the machine agree
+
+
+def test_a_whole_session_by_the_pages_own_buttons(play):
+    page, app, errors = play()
+    assert page.evaluate("PLAY.ready.jspi") is True          # Chromium can pause Python in mid-move: requests are answered there
+    run_session(page, app)
+    # Starlette's road for an address nobody serves loads more of its libraries than a job does: all of them must be in machine.zip
+    assert page.evaluate("cardCatalogBridge('/api/v1/nothing').then(async r => [r.status, (await r.json()).error])") == [404, "not_found"]
+    page.evaluate("loop(performance.now() + 1e6)")           # one picture of the end: the walk-through's code draws a live frame
+    assert errors == []
+
+
+def test_the_same_where_python_cannot_be_paused(play):
+    """A browser without JSPI: the time a turn took is waited for after it. Slower to hear of a press, the same machine."""
+    page, app, errors = play("&jspi=0")
+    assert page.evaluate("PLAY.ready.jspi") is False
+    run_session(page, app)
+    assert errors == []
+
+
+def test_the_walk_through_links_here_and_back(open_page, site):
+    o = open_page(DIST / "index.html")
+    assert o.page.locator(".modes a.on").text_content() == "Walk-through" and o.page.locator('.modes a[href="play/"]').count() == 1
+    html = (DIST / "play" / "index.html").read_text()
+    assert '<a href="../">Walk-through</a><a class="on" href="./"' in html and "play.js" in html
+    assert o.errors == []
