@@ -3,13 +3,13 @@ id: T-0426
 title: Refuse card jobs on a real wall that was never calibrated
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0407]
 needs: none
 outputs: [software/service/jobs.py, lanes/app/findings/T-0426.md]
-claimed_by:
+claimed_by: R-20261224-2053-worker-T-0426
 ---
 
 ## Goal
