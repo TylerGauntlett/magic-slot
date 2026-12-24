@@ -3,7 +3,7 @@ id: T-0385
 title: Bring the cover sensors' wires in the assembly guide to the plug at each post's foot
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0362]

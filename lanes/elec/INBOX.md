@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0097: eight untagged ICD-02 Tag cells (T-0179); RK-31 (no pre-wired switch sought) is yours (T-0194) → see `lanes/sys/findings/T-0097.md`
 - from review of T-0088 (#195, closed): **rework**, model fable: the 3 mm floor counted twice → see `tasks/T-0088-decide-the-photo-station-position.md`
 - from T-0099: ICD-02 section 2 should list dir, enable and UART pins per socket; the lift current is stated three ways (0.31, "per T-0052", 0.337); the Verification line is now `check_pins.py`; any ICD-02 edit re-runs the pin check (T-0179 amended) → see `lanes/fw/findings/T-0099.md`
 - from T-0122: the lift's `run_current` is whatever the pin file says (0.31, which Klipper sets as 0.306 A); top speed at that current is a bench question (T-0161 amended) → see `lanes/fw/findings/T-0122.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0358: current comes down only if (c) reads over 5.8 kg → see `lanes/mech/findings/T-0358.md`
 - from T-0379: the X home pair leaves the groove between the legs, goes out under the head at z −26 to −19 and up behind it at x −83.5 to the lugs at (−79, 181.1, 0.25) (`_xhome.py` `WIRE_PATH`): about 10 mm more than straight up. → see `lanes/cad/findings/T-0379.md`
 - from T-0378: five things the guide cannot say: whether the switches' bare lugs get a sleeve or tape (two that touch read "never pressed", the unsafe way); → see `lanes/docs/findings/T-0378.md`
+- from T-0385: BR (300 mm) and BL (550 mm) are cut at the worst factor plus 100 mm, but the plug's 325 mm lead already covers most of the way; → see `lanes/docs/findings/T-0385.md`
