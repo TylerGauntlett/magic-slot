@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0199: the `bom` workflow's reads were audited; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0228: the three tray-lip grub screws are M2 × 8, not M2 × 6 (T-0205, amended) → see `lanes/mech/findings/T-0228.md`
 - from T-0206: the guide's tools table gained a multimeter and feeler gauges; S-023's "cut by hand" contradicts the guide (T-0205, amended) → see `lanes/docs/findings/T-0206.md`
 - from the synthesizer (R-20261210-2348-synth): review of T-0204 left S-047 unread, three stale "Re-read before ordering" lines (S-051, S-024, S-020) and three-decimal unit prices shown to the cent (T-0205, amended) → see `sync/runs/R-20261210-2348-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0406: S-039's chain is closed and dear; → see `lanes/cad/findings/T-0406.md`
 - from T-0408: beam: F-003 gains 2, F-005 gains 2, F-022 gains 2; → see `lanes/cad/findings/T-0408.md`
 - from T-0412: one more printed piece, `bin_cord_bung` (listed); → see `lanes/cad/findings/T-0412.md`
+- from T-0409: still to count from T-0408: F-003, F-005 and F-022 gain two each for the beam, F-006 is not used on it, and the tools need a 4.5 mm metal bit. → see `lanes/docs/findings/T-0409.md`
