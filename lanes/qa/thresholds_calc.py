@@ -255,6 +255,37 @@ def stats_t0113() -> None:
         print(f"  (twin not importable here: {exc})")
 
 
+def belt_note(grams_per_m: float, newtons: float, free_mm: float = 174.0) -> float:
+    """Hz of a plucked strand: f = sqrt(T / m) / 2L, Gates' T = 4 m W S^2 f^2 turned round (ADR-0016 Amendment 3 C9 item 5)."""
+    return math.sqrt(newtons / (grams_per_m / 1000)) / (2 * free_mm / 1000)
+
+
+def stats_t0411() -> None:
+    """The reach belt's bench rows (T-0411; TH-P17, TH-P18; B-002 steps 46 to 48)."""
+    print("\n== 15. The reach belt: the note for the weight read (B-002 step 46), and what a known weight should sound ==")
+    lo, aim, hi = 105.0, 110.0, 120.0                       # Hz, C9's window for a belt of 8.4 g/m
+    k = [round(f * math.sqrt(8.4)) for f in (lo, aim, hi)]  # the page's three constants: Hz = k / sqrt(g per m)
+    print("  note in Hz = k / sqrt(g/m): k = %d least, %d aim, %d most" % tuple(k))
+    print("| g/m | least | aim | most | N a strand, least to most (11 to 16 asked) |")
+    print("| --- | --- | --- | --- | --- |")
+    for w in (6.5, 7.0, 7.5, 8.0, 8.4, 9.0, 9.5, 10.0, 10.5):
+        f = [round(x / math.sqrt(w)) for x in k]
+        t = [w / 1000 * (2 * 0.174 * x) ** 2 for x in f]
+        assert 11.0 <= t[0] and t[2] <= 16.0, (w, t)
+        print("| %.1f | %d | %d | %d | %.1f to %.1f |" % (w, *f, t[0], t[2]))
+    hung = 1.26 * 9.81
+    print("  1.26 kg is %.2f N: a strand of 174 mm under it sounds %.1f Hz at 8.4 g/m, the aim itself" % (hung, belt_note(8.4, hung)))
+    for name, mult in (("least", 0.95), ("most", 1.09)):
+        t = hung * mult ** 2
+        assert 11.0 <= t <= 16.0, (name, t)
+        print("  %s = %.2f x the note heard: %.1f N" % (name, mult, t))
+    print("  a note 5 %% off the table's is %.0f %% of pull or of weight; 2 mm of length is %.1f %% of note; 1 g on 5 m of belt is %.1f %%"
+          % ((1.05 ** 2 - 1) * 100, 2 / 174 * 100, 1 / 42 / 2 * 100))
+    # the hung weight as the strand's lower end: it moves by the strand's mass over its own, over pi^2
+    print("  the weight gives way under the strand: %.2f %% of note" % (8.4 * 0.174 / 1260 / math.pi ** 2 * 100))
+    print("  3 kg is %.1f N an end, against 16 standing and 30 for a moment at a stall (C9)" % (3 * 9.81))
+
+
 def twin_sweep(seeds: int = 20) -> None:
     """Run the twin's soak (300 cards in, 15 pulled) at the rates the thresholds allow."""
     root = Path(__file__).resolve().parents[2] / "simulation" / "twin"
@@ -300,5 +331,6 @@ if __name__ == "__main__":
     stats()
     stats_t0090()
     stats_t0113()
+    stats_t0411()
     if "--twin" in sys.argv:
         twin_sweep()
