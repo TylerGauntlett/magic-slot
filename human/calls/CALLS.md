@@ -1942,3 +1942,8 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1918** | A tray pulled and put back under a held card (T-0395) | The card waits until the tray is seen in again, about half a second, and the app may flash the prompt | Set it down at once on a pile that may have changed | A few lines |
 | **C-1919** | A sensor that fails before a grip (T-0395) | Stop, and grip nothing | Grip and find out afterwards | One line |
 | **C-1920** | The service after an install (T-0395) | On at once, and with the Pi from then on | Installed and switched off until a person starts it | One line in the install |
+| **C-1921** | Tuning before the pick head goes on (T-0409) | The belt is tuned with only the plate on the carriage, so a wrong tooth costs four small screws | After the head, as the old order had it | Two steps change places |
+| **C-1922** | How 3 kg hangs from a belt end (T-0409) | An eye folded in the belt, teeth into teeth, held by a small clamp; 3 litres of water | A weight clipped straight to the belt | One sentence |
+| **C-1923** | Where the column's nuts go in (T-0409) | Inside the beam's step, because the chapter is at its limit of 12 steps | A step of its own, with the lift nut's step moved to chapter 13 | Renumber chapter 13 |
+| **C-1924** | How the scale pulls the beam (T-0409) | A strip of wood clamped across the beam's front end, hooked above the bearings | The scale hooked to a clamp at the beam's corner, which would turn the beam | One sentence |
+| **C-1925** | Where the assumed tag stands (T-0409) | At the head of chapter 9, naming the belt's figures | In chapter 12, red until T-0394 | One line, once T-0394 merges |
