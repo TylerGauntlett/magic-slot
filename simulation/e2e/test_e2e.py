@@ -283,6 +283,35 @@ def test_two_touches_a_little_off_do_not_hide_where_a_card_went(columns, what, m
     the_same_request_brings_the_rest(world, deck, on_the_floor)
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="T-0430 (app): the check of a double at the source believes one touch, too")
+def test_two_touches_a_little_off_do_not_clear_the_pocket_a_pair_came_from(columns, monkeypatch):
+    """No interruption at all: a dig picks two, the place reads one high, and the service touches the source to ask whether the second
+    card came from there. The same two touches off, and it takes the answer for "no": the source is trusted again with a card in
+    the catalog that it no longer has, and the job goes on taking cards from it, each under the name of the one above. Found by
+    `interrupt_sweep.py --cards 2` at 2 columns, seed 9 (T-0421)."""
+    world = World(faults=P.FaultRates(), seed=10, noise=0.0, columns=columns)
+    world.file(printings_for(as_full_as_the_mvp(150, columns), 10))
+    m, read, planted = world.m, world.m._read_touch, []
+    made = pick_two_on(world, LEGS["dig"](world))
+
+    def read_touch(pocket):
+        off = 0.0
+        if made and pocket == made[0][0] and not planted:
+            planted.append("before")
+            off = -TOUCH_OFF_MM
+        elif planted == ["before"] and m.state == "CONFIRM":
+            planted.append("after")
+            off = TOUCH_OFF_MM
+        return read(pocket) + off
+
+    monkeypatch.setattr(m, "_read_touch", read_touch)
+    world.ask(a_deck(world, 10))
+    if planted != ["before", "after"] or world.events("double") != 1:
+        raise RuntimeError(f"the scenario is not the one described: {planted}")
+    nothing_silent(world)
+    settled(world)
+
+
 @pytest.mark.parametrize("cut", [False, True], ids=["whole", "power cut"])
 def test_a_card_from_every_pocket_goes_by_way_of_scratch(columns, cut):
     """The list wants the bottom card of every storage pocket, so there is no pocket without a wanted card to dig to and the planner
