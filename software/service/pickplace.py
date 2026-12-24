@@ -323,6 +323,7 @@ class Machine:
         self.input, self.output, self.reject = role("input")[0], role("output")[0], role("reject")[0]
         self.scratch = role("scratch")
         self.trays = {self.input, self.output, self.reject}      # ADR-0015 addendum 2: three front trays
+        self._pulls_seen: dict[int, int] = {}                    # tray -> how often it had come out when last asked (`_tray_now`)
         self.trays_open: set[int] = set()                        # trays whose seated switch reads open (ICD-02, read by the Pi)
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
@@ -1633,12 +1634,23 @@ class Machine:
 
     def _tray_in(self, pocket: int) -> bool:
         """The switch of the tray a held card is about to be lowered onto, read as a level in the middle of a cycle."""
-        if self.twin.tray_seated(pocket):
+        seated, pulled = self._tray_now(pocket)
+        if seated and not pulled:
             self.trays_open.discard(pocket)
             return True
         if pocket not in self.trays_open:
             self.tray_opened(pocket)
         return False
+
+    def _tray_now(self, pocket: int) -> tuple[bool, bool]:
+        """(its switch reads seated, it has come out since the machine last asked). A Pi counts the pulls itself (`pi_inputs.py`,
+        T-0395), so one between two reads is not missed; hardware without `tray_pulls`, the twin, has the first answer only."""
+        seated = self.twin.tray_seated(pocket)
+        count = getattr(self.twin, "tray_pulls", None)
+        pulls = count(pocket) if count else 0
+        pulled = pulls != self._pulls_seen.get(pocket, 0)
+        self._pulls_seen[pocket] = pulls
+        return seated, pulled
 
     def _hold_over_tray(self, ctx: dict):
         """The tray under the held card is out: no pile and no floor there. Nothing more is sent: the head is up, the pump on, the
@@ -1866,13 +1878,13 @@ class Machine:
                 raise Stop("tray_unsettled", tray)
 
     def _read_tray_switches(self) -> None:
-        """Before every cycle, read the three seated switches as levels. The real service also gets the edges as
-        events (`tray_opened`, `tray_closed`); a tray pulled and pushed back between two reads is seen only by those."""
+        """Before every cycle, read the three seated switches as levels. A tray pulled and pushed back between two reads
+        is opened and closed here, one after the other."""
         for pocket in sorted(self.trays):
-            seated = self.twin.tray_seated(pocket)
-            if not seated and pocket not in self.trays_open:
+            seated, pulled = self._tray_now(pocket)
+            if pocket not in self.trays_open and (pulled or not seated):
                 self.tray_opened(pocket)
-            elif seated and pocket in self.trays_open:
+            if seated and pocket in self.trays_open:
                 self.tray_closed(pocket)
         if self.state == "IDLE" and self.trays_open:             # it came out in a prompt or a fault, and is still out (T-0377)
             self._go("TRAY_OPEN", "tray_open")
@@ -2135,7 +2147,8 @@ class Machine:
                     t.lift()
                     self._journal(dst_h=None)
                     self._hold_over_tray(ctx)
-                self.trays_open.discard(dst)                      # the card went with it: the next cycle's read finds the tray out
+                self.trays_open.discard(dst)                      # the card went with it: the next cycle's read finds the tray out,
+                self._pulls_seen.pop(dst, None)                   # or back in and pulled since (T-0395)
             if found != "mouth":
                 break
             if not t.vacuum_ok():                                 # the mouth stripped the card off the cup

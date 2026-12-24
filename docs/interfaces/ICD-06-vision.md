@@ -268,10 +268,10 @@ The first four duties are built and a program runs them (T-0324, `software/servi
 install's own `finish_swap()` on the same leftovers and compare). The fifth is proposed (findings T-0258, T-0294 and
 T-0324), and the paths and rules here are what it builds to. `software/service/serve.py` (T-0341) starts the service,
 which loads the index before the machine moves and serves the guide pages and `/status` over HTTP; CI runs it on the
-machine twin and the simulated camera `[measured: software/service/test_serve.py]`. **On a Pi it is still refused**: the
-Pi's inputs are not written (`hardware.MISSING_ON_A_PI`; ADR-0008). The camera adapter is
-(`software/service/pi_camera.py`, T-0396), and no real camera has run it yet. The service's own install,
-`release/software/install.sh` (T-0354), therefore puts the service on the Pi switched off, and switches it on when that list is empty.
+machine twin and the simulated camera `[measured: software/service/test_serve.py]`. **On a Pi it runs the
+real machine** since T-0395 (`software/service/pi_inputs.py`; the camera's adapter is `software/service/pi_camera.py`,
+T-0396), tried on stand-ins only: no real camera, pin or sensor has been read yet. The service's own install,
+`release/software/install.sh` (T-0354), puts it on the Pi switched on.
 
 | Duty | Rule | State |
 | --- | --- | --- |
