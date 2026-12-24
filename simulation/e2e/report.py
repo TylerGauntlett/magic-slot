@@ -10,6 +10,8 @@ from __future__ import annotations
 import random
 import statistics
 import sys
+from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,15 +22,17 @@ from predict import Snapshot  # noqa: E402
 SEEDS = range(1, 11)
 CARDS = 200
 DECK = 12
+LEVELS = (("none", P.FaultRates()), ("qa thresholds", THRESHOLD_RATES),
+          ("4 x thresholds", replace(THRESHOLD_RATES, **{k: 4 * getattr(THRESHOLD_RATES, k) for k in ("missed", "double", "jam")})))
 
 
 def table(rows: list[dict]) -> str:
-    out = ["| Job | Faults | Seed | Cards | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan | Delivered as asked |",
-           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    out = ["| Job | Faults | Seed | Cards | Asked | Moves, run | Moves, estimate | Moves, T-0062 | Simulated | Estimate | Run over estimate | Same moves, priced | T-0062's plan | Delivered as asked |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in rows:
-        out.append(f"| {r['job']} | {r['faults']} | {r['seed']} | {r['cards']} | {r['moves']} | {r['t0019_moves']} | "
-                   f"{r['sim_s']:.0f} s | {r['same_moves_s']:.0f} s | {r['plan_s']:.0f} s | "
-                   f"{'yes' if r.get('delivered', True) else '**no**'} |")
+        out.append(f"| {r['job']} | {r['faults']} | {r['seed']} | {r['cards']} | {r['asked']} | {r['moves']} | {r['told_moves']} | {r['plan_moves']} | "
+                   f"{r['sim_s']:.0f} s | {r['told_s']:.0f} s | {r['sim_s'] / r['told_s'] - 1:+.0%} | {r['same_moves_s']:.0f} s | {r['plan_s']:.0f} s | "
+                   f"{'yes' if r['delivered'] else '**no**'} |")
     return "\n".join(out)
 
 
@@ -42,20 +46,17 @@ def uid_of(world: World, pocket: int, position: int) -> int:
     return world.twin.pockets[pocket].stack[position].uid
 
 
-def retrieve_and_time(world: World, picks: list[tuple[int, int, int]], job: str, faults: str, seed: int) -> dict:
-    """Retrieve `picks` one by one as the service's reference job does, and price the same request by the models."""
-    uids = [uid_of(world, p, q) for _, p, q in picks]
-    snap = Snapshot(world)
-    wanted = sorted(world.m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (c,)).fetchone()[0]
-                    for c, _, _ in picks)
-    before = len(world.twin.pockets[world.m.output].stack)
-    for card_id, _, _ in picks:
-        world.retrieve(card_id)
-    delivered = sorted(c.printing for c in world.twin.pockets[world.m.output].stack[before:])
-    return dict(job=job, faults=faults, seed=seed, cards=len(picks), moves=len(snap.service_moves()), t0019_moves=snap.t0019_moves(uids),
-                sim_s=snap.simulated_seconds(), same_moves_s=snap.t0062_seconds_for_moves(),
-                plan_s=snap.t0062_seconds_for_plan(uids), ok=world.verdict().ok,
-                delivered=delivered == wanted)
+def bring_and_time(world: World, n: int, rng: random.Random, job: str, faults: str, seed: int) -> dict:
+    """`n` stored cards asked for by name and brought out by the service's own job (`World.bring`), the retrieved tray emptied
+    afterwards. A list that needed a doubted pocket checked and a second request has both in its time."""
+    stored = sorted(p for pid, s in world.twin.printings().items() if pid in world.storage for p in s)
+    deck = Counter(rng.sample(stored, n))
+    snap = Snapshot(world, deck)
+    answers = world.bring(deck)
+    row = snap.row(job=job, faults=faults, seed=seed, asked=len(answers))
+    v = world.verdict()
+    clean = v.ok and not any(world.twin.pockets[p].stack for p in world.m.scratch)
+    return dict(row, ok=clean, delivered=Counter(world.person.empty_tray(world.m.output)) == deck)
 
 
 def run(seed: int, faults: P.FaultRates, name: str) -> tuple[list[dict], dict]:
@@ -65,47 +66,45 @@ def run(seed: int, faults: P.FaultRates, name: str) -> tuple[list[dict], dict]:
     doubles_filing = world.events("double")
     world.repair()
     rng = random.Random(seed)
-    cards = storage_cards(world)
-    one = retrieve_and_time(world, [rng.choice(cards)], "one card", name, seed)
-    cards = storage_cards(world)
-    deck = retrieve_and_time(world, rng.sample(cards, DECK), f"{DECK}-card list", name, seed)
-    v = world.verdict()
-    summary = dict(seed=seed, faults=name, filed_s=filed_s, ok=v.ok and one["ok"] and deck["ok"],
+    rows = [bring_and_time(world, n, rng, job, name, seed) for n, job in ((1, "one card"), (DECK, f"{DECK}-card list"))]
+    summary = dict(seed=seed, faults=name, filed_s=filed_s, ok=world.verdict().ok and all(r["ok"] for r in rows),
                    doubles=doubles_filing, pull_doubles=world.events("double") - doubles_filing, missed=world.events("missed"), jams=world.events("jam"),
                    stops=sum(world.stops.values()), repairs=len(world.repairs))
-    return [one, deck], summary
+    return rows, summary
 
 
 def main() -> None:
     rows, sums = [], []
-    for name, faults in (("none", P.FaultRates()), ("qa thresholds", THRESHOLD_RATES)):
+    for name, faults in LEVELS:
         for seed in SEEDS:
             r, s = run(seed, faults, name)
             rows += r
             sums.append(s)
-    print("# End-to-end run: retrieval times beside the planner's predictions\n")
-    print("Generated by `simulation/e2e/report.py`; do not edit by hand. Reading: `lanes/sim/findings/T-0045.md`.")
-    print(f"The real service (`software/service/pickplace.py`) on the twin's enclosed {P.BLOCKS_WIDE}-column wall: {CARDS} "
+    print("# End-to-end run: retrieval times beside the estimate\n")
+    print("Generated by `simulation/e2e/report.py`; do not edit by hand. Reading: `lanes/sim/findings/T-0389.md`.")
+    print(f"The real service on the twin's enclosed {P.BLOCKS_WIDE}-column wall: {CARDS} "
           f"cards filed through the feed tray and the photo station (balanced over the storage pockets), suspect pockets "
-          f"re-verified, then one card and then a {DECK}-card list pulled with the service's reference job (dig to a "
-          f"scratch pocket, deliver, restore). Touch noise {TOUCH_NOISE_MM} mm. Fault rates at the qa thresholds: "
-          f"missed {THRESHOLD_RATES.missed:.0%}, double {THRESHOLD_RATES.double:.0%}, jam {THRESHOLD_RATES.jam:.2%}. "
-          "**Every time here is computed from `[assumed]` limits, waits and rates**; the camera is the twin's oracle "
+          f"re-verified, then one card and then a list of {DECK} asked for by name and brought out by the service's own job (`jobs.py`, "
+          f"planned by `retrieval.py`). Touch noise {TOUCH_NOISE_MM} mm. Fault rates at the qa thresholds: "
+          f"missed {THRESHOLD_RATES.missed:.0%}, double {THRESHOLD_RATES.double:.0%}, jam {THRESHOLD_RATES.jam:.2%}; the last level is four times "
+          "that, past what the bench may show and still pass. "
+          "**Every time here is computed from `[assumed]` limits, waits and rates**, and a person answers at once; the camera is the twin's oracle "
           "(recognition is scored separately by the camera scenario).\n")
-    print("Columns: **Moves, T-0019** is `software/planner_sim/sim.py` planning the same request on the same wall "
-          "(restore dig; it takes every wanted card of a pocket in one dig). **T-0062, same moves** prices the moves "
-          "the service logged with `card_move_s` from where the head stood; **T-0062, T-0019's plan** prices T-0019's "
-          "plan the same way. Simulated minus same-moves is what the service adds per move (second touches, "
-          "confirmations, retries).\n")
+    print("Columns: **Asked** is how often the list was asked for (again after a doubted pocket was checked; the check is in the simulated time). "
+          "**Estimate** is what `POST /jobs/estimate` answers before the job. **Same moves, priced** prices "
+          "the moves the service logged with `card_move_s` from where the head stood; simulated minus that is what the service adds per move "
+          "(second touches, confirmations, retries), checks of doubted pockets included. **T-0062** is the planner study "
+          "(`software/planner_sim/decks.py`, relocate dig) on the same wall and list.\n")
     print("## Summary (means over seeds " + f"{SEEDS.start} to {SEEDS.stop - 1})\n")
-    print("| Faults | Job | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan | Run over plan | Delivered as asked |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
-    for name in ("none", "qa thresholds"):
+    print("| Faults | Job | Moves, run | Moves, estimate | Moves, T-0062 | Simulated | Estimate | Run over estimate | Worst run | Same moves, priced | T-0062's plan | Asked twice or more | Delivered as asked |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for name, _ in LEVELS:
         for job in ("one card", f"{DECK}-card list"):
             sel = [r for r in rows if r["faults"] == name and r["job"] == job]
             mean = lambda k: statistics.mean(r[k] for r in sel)  # noqa: E731
-            print(f"| {name} | {job} | {mean('moves'):.1f} | {mean('t0019_moves'):.1f} | {mean('sim_s'):.0f} s | "
-                  f"{mean('same_moves_s'):.0f} s | {mean('plan_s'):.0f} s | {mean('sim_s') / mean('plan_s') - 1:+.0%} | "
+            print(f"| {name} | {job} | {mean('moves'):.1f} | {mean('told_moves'):.1f} | {mean('plan_moves'):.1f} | {mean('sim_s'):.0f} s | "
+                  f"{mean('told_s'):.0f} s | {mean('sim_s') / mean('told_s') - 1:+.1%} | {max(r['sim_s'] / r['told_s'] for r in sel) - 1:+.0%} | "
+                  f"{mean('same_moves_s'):.0f} s | {mean('plan_s'):.0f} s | {sum(r['asked'] > 1 for r in sel)} of {len(sel)} | "
                   f"{sum(r['delivered'] for r in sel)} of {len(sel)} |")
     print("\n## Filing and faults per run\n")
     print("| Faults | Seed | Filing 200 | Per card | Doubles filing | Doubles repairing and pulling | First-try misses | Jams | Stops | Pockets re-verified | Catalog right |")
