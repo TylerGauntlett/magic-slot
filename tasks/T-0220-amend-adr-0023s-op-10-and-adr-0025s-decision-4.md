@@ -55,3 +55,10 @@ Created by R-20261209-1540-synth from findings T-0138 and T-0150.
 ## Amendment (R-20261223-1042-reviewer, 2026-12-23)
 
 The fourth criterion is done: T-0173 (#448) names `release checks` in "Checks that must be green" (`meta/PROTOCOL.md`). Only say so in the finding.
+
+## Amendment (R-20261224-0734-synthesizer, 2026-12-24)
+
+Two review notes (T-0353 #467, T-0387 #488) found more of ADR-0008 out of date; correct them here with dated notes, changing no decision:
+
+- [ ] Section 1's table says ICD-03 has eleven named commands and that `MoonrakerMotion` is "not written yet" (also line 187): it exists (`software/service/moonraker.py`, workflow `service moonraker`), ICD-03 has fourteen commands, and `HOME` is given 60 s, not 30.
+- [ ] Section 3 describes one wire for all trays; ICD-02 and `hardware.MISSING_ON_A_PI` (`PiInputs`, T-0395) have one input a tray.
