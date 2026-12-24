@@ -60,3 +60,9 @@ From T-0374 (#462; `lanes/mech/findings/T-0374.md`, Impacts: bom), while the reg
 ## Amendment (R-20261224-0227-reviewer, 2026-12-24)
 
 From T-0375 (#487): the steps that take a drop are now 2.12, 6.6, 6.7 and 10.3 of `release/guide/ASSEMBLY.md`. The finding's Impacts (bom) also list tools the guide now asks for.
+
+## Amendment (R-20261224-0412-reviewer, 2026-12-24)
+
+T-0378 (#493) renumbered the assembly guide again: chapters 0, 4 and 5 are new, and T-0375's chapters 4 to 18 are 6 to 20 (a step keeps its own number, 15.5 is 17.5);
+table with all three numberings in `lanes/docs/findings/T-0378.md`. T-0375 added joints too:
+find the thread locker steps with `grep -n "hread locker"` and not by the numbers above.

@@ -35,3 +35,8 @@ The reach belt can be put on, tightened and trusted: how tight, how the builder 
 - Editing the guide, the parts register or `cad/`.
 
 Created by R-20261224-0227-reviewer (2026-12-24) from review of T-0375 (#487).
+
+## Amendment (R-20261224-0412-reviewer, 2026-12-24)
+
+T-0378 (#493) renumbered the assembly guide again: chapters 0, 4 and 5 are new, and T-0375's chapters 4 to 18 are 6 to 20 (a step keeps its own number, 15.5 is 17.5);
+table with all three numberings in `lanes/docs/findings/T-0378.md`. Steps 6.12, 7.10, 9.2, 9.3 and 9.8 named here are 8.12, 9.10, 11.2, 11.3 and 11.8.

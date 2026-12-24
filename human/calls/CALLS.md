@@ -1845,3 +1845,9 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1821** | Cards taken from the retrieved tray while a card waited over it (T-0377) | One question, "what did you take?", after the card is down; the tray is not also marked doubtful | Mark the tray doubtful as well, as for any height off by whole cards | One condition in `_set_down` |
 | **C-1822** | A tray switch that cannot be read during the wait (T-0377) | A fault at once, card held | Keep trying silently | One method, `watch_held_tray` |
 | **C-1823** | The job is cancelled while the card waits (T-0377) | The card still goes onto that tray | Carry it back where it came from | A new recovery path; a card is never put back on the pocket it left (section 5) |
+| **C-1824** | Where the switches' soldering goes (T-0378) | A chapter 0 before everything, so chapters 1 to 3 keep their numbers | Make it chapter 1 and move all the others by one more | Free until the first build; a script |
+| **C-1825** | Where power and joins go (T-0378) | After chapter 3, while the bases are open, which renumbers 4 to 18 | At the end of the guide, where the bins already cover the bases | Free until the first build; a script |
+| **C-1826** | When 24 V is measured (T-0378) | With the wires already laid in the bases, board end free | On the bench first, which is roomier but does not test the run as laid | Move two steps |
+| **C-1827** | How the five-pin lead is told apart (T-0378) | A meter pattern the reader finds | By wire colour or a drawing, neither of which has been seen | One step |
+| **C-1828** | The unused 5 V wire (T-0378) | Cut, taped and folded back | Pull its contact out of the plug | One step |
+| **C-1829** | Colour of the switch wires (T-0378) | All black, told apart by labels, as bought | A second colour | One order row |
