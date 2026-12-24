@@ -12,8 +12,9 @@ column that "Add a column" is waiting for. It goes on when the machine is back i
 cancel (after the present card or pocket, at once if it waits; a retrieval first empties scratch, `TIDY`), or with the service
 (`close_left_open`).
 
-**The service starts one kind by itself**: `check_columns`, after a count that found a column to check with no job running
-(`_want_check`, T-0359). It is a job like any other: a row, an id, a cancel.
+**The service starts two kinds by itself**: `check_columns`, after a count that found a column to check with no job running
+(`_want_check`, T-0359), and a full `calibrate`, when the track motor has stalled and no job runs (T-0390; under a job the next
+card's cycle calibrates first). They are jobs like any other: a row, an id, a cancel.
 
 **What it did is read from the logs** (`results`), which hold the job's id in every row: a card that recovery finished after a
 jam or a power cut is counted like any other. `service_job` keeps only what no log has (for a retrieval in `detail`).
@@ -33,7 +34,7 @@ import params as P  # noqa: E402
 import retrieval
 import wall
 from decklist import COUNT_MAX, Names, Unreadable, key, read
-from pickplace import FEED_EMPTY, Machine, Stop, now
+from pickplace import CAL_TRIES, FEED_EMPTY, Machine, Stop, now
 
 log = logging.getLogger("card-catalog")
 
@@ -174,6 +175,14 @@ def holds(db, pocket: int) -> tuple[int, int] | None:
     return (free[0], free[1]) if len(free) == 2 else None
 
 
+STALLED_AGAIN = "The track motor has stalled. Look for what is in the cart's way, then calibrate the wall."
+
+
+def moves_cards(request: dict) -> bool:
+    """Whether the job places cards, so that it needs the wall's calibration (T-0390)."""
+    return request["kind"] in ("intake", "retrieve", "empty_column", "reverify") or request.get("what") == "camera"
+
+
 NO_HOLDS = "Checking a pocket needs two empty pockets that are not in doubt themselves, and there are not two."
 
 
@@ -224,6 +233,9 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
         return Refused("wall_changing", "The wall is being counted or checked.")
     if state != "IDLE":                                          # a cycle with no job: finishing one after a prompt
         return Refused("busy", "The machine is finishing a card.", job=None)
+    lost = m.calibration_lost(db)
+    if lost and lost["waits_for_person"] and moves_cards(request):
+        return Refused("wall_uncalibrated", "Calibrate the wall first.")
     if kind in READS_CARDS:
         if kind == "intake" and filing(db)[0] is None:
             return Refused("wall_full", "No pocket can take a card.")
@@ -662,18 +674,24 @@ class Jobs:
         return True
 
     def start_own(self) -> None:
-        """The check the service owes, if it can start now; else it stays owed (a tray is out, say)."""
-        if not self._check_wanted or self._run is not None:
+        """The check or the calibration the service owes, if it can start now; else it stays owed (a tray is out, say)."""
+        if self._run is not None or self.machine.state != "IDLE":
             return
-        if _uncalibrated(self.machine):
-            try:
-                self.start({"kind": "check_columns"}, True)
-            except Refused:
-                return
-        self._check_wanted = False
+        if self._check_wanted:
+            if _uncalibrated(self.machine):
+                try:
+                    self.start({"kind": "check_columns"}, True, own=True)
+                except Refused:
+                    return
+            self._check_wanted = False
+        lost = self.machine.calibration_lost()
+        if self._run is None and lost and not lost["waits_for_person"]:
+            with contextlib.suppress(Refused):
+                self.start({"kind": "calibrate", "what": "full"}, True, own=True)
+                self.machine.cal_tries += 1
 
-    def start(self, request: dict, started_up: bool) -> str:
-        """The row, committed, and the job, not yet begun. Raises `Refused`."""
+    def start(self, request: dict, started_up: bool, own: bool = False) -> str:
+        """The row, committed, and the job, not yet begun. Raises `Refused`. `own`: nobody asked for it."""
         m = self.machine
         why = refusal(m, m.db, request, started_up)
         if why:
@@ -690,6 +708,8 @@ class Jobs:
             job_id = f"job-{n}"
             m.db.execute("INSERT INTO service_job (seq, job_id, kind, request, state, started_at, total, detail) VALUES (?, ?, ?, ?, "
                          "'running', ?, ?, ?)", (n, job_id, request["kind"], json.dumps(request), now(), total, detail and json.dumps(detail)))
+        if not own:                                              # a person is here: the service may calibrate by itself again,
+            m.cal_tries = CAL_TRIES if request.get("what") == "full" else 0      # but not after the one they asked for
         self._kept, self._progress, self._request, self._tidying = ("running", None), None, request, False
         m._job_id = job_id                                       # what a count or a check between two steps is logged under
         self._run = self._whole(RUN[request["kind"]](m, job_id, request))
@@ -748,6 +768,11 @@ class Jobs:
                 self._run, self._tidying = self._whole(tidy(m, self.job_id, self._request)), True
         if self._waits():
             self._keep("waiting_for_person")
+            return
+        lost = m.calibration_lost()
+        if lost and lost["waits_for_person"] and moves_cards(self._request):
+            self._end(End("cancelled", "cancelled") if self._tidying else
+                      End("failed", "wall_uncalibrated", m.calibration_error or STALLED_AGAIN))
             return
         self._keep("running")
         try:
