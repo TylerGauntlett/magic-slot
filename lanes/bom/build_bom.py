@@ -24,7 +24,7 @@ DATE = "2026-12-04"
 # Rows read again, or first read, on a later day (T-0077, T-0086 and T-0136 on 2026-12-05; see lanes/bom/findings/T-0136.md;
 # T-0102 on 2026-12-09 through the bom-prices workflow, lanes/bom/findings/T-0102.md). A row added by T-0102 whose page
 # refuses the CI runner keeps the date of the finding that read it.
-READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022", "S-024", "S-025", "S-026", "S-039",
+READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022", "S-024", "S-025", "S-026",
                                      "F-001", "F-002", "F-003", "F-004", "F-005", "S-044", "S-048")}
 READ_ON.update({"S-047": "2026-12-11"})
 READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
@@ -61,6 +61,8 @@ READ_ON.update({"F-024": "2026-12-22"})
 READ_ON.update({i: "2026-12-23" for i in ("F-025", "F-026", "F-027", "S-082")})
 # T-0410: the shim under the reach's idlers (ADR-0016 Amendment 3 C9 item 4, lanes/bom/findings/T-0410.md).
 READ_ON["F-028"] = "2026-12-24"
+# T-0423: the two cable chains (lanes/bom/findings/T-0423.md).
+READ_ON.update({i: "2026-12-24" for i in ("S-039", "S-083")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -183,9 +185,13 @@ R = [
  ("S-026", "Stepper motor NEMA 17, StepperOnline 17HS19-2004S1 (59 Ncm, 2 A, 42 x 42 x 48 mm, 5 mm shaft, 1 m cable): the lift only (ADR-0016 Amendment 3 and ADR-0027 gave the reach and the track their own motors, S-048 and S-047)", 1, "13.09", "StepperOnline", "17HS19-2004S1",
   "https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html", "US warehouse 'In stock' 41, China 4699 (re-read by T-0136); price is $9.62 + $3.47 US-stock surcharge; the seller still sells S1, S2 is its separate full-D-cut listing", "O-003", "yes",
   "B-002 stage 2 (lift); machine lift (1)", "none read"),
- ("S-039", "Cable drag chain, 10 x 10 mm inside, 1 m, bend radius R18", 1, "49.93", "VXB", "",
-  "https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met", "add-to-cart shown; 5-10 business days to process (read by T-0077)", "O-003", "yes", "machine: track loop and mast loop",
-  "Fruugo 10x10 nylon 1 m $30.95 + $15.49 shipping, ships from China, no bend radius stated https://www.fruugo.us/1-meter-nylon-cable-drag-chain-10x10-flexible-carrier-for-smooth-cable-management-cnc-3d-printer/p-459337717"),
+ # T-0423: links that open, because a motor's cable goes in with its plug on; each loop has its own size (T-0406).
+ ("S-039", "Cable chain whose links open along the outer radius, igus E2.10.10.018.0: 10 x 10 mm inside, 15 x 17.4 mm outside, bend radius R18, pitch 20 mm; 1 m, 50 links (track loop: 30 links, 600 mm)", 1, "38.00", "igus", "E2.10.10.018.0",
+  "https://www.igus.com/product/series-E2-10", "'Generally ships within 2-3 weeks', no count shown; $0.76 a link, $38.00 for the page's default, which is 50 links [derived]; shipping not included; outside size from TME's page for the same part", "O-003", "yes", "machine: track loop",
+  "the same part, 1 m, at TME (Poland), $31.03 net, '4 in TME stock' (read 2026-12-24) https://www.tme.com/us/en-us/details/e2.10.10.018.0/cable-chains/igus/; its twin that opens along the inner radius, E2i.10.10.018.0, 1 m, $33.34, '7 in TME stock' https://www.tme.com/us/en-us/details/e2i.10.10.018.0/cable-chains/igus/"),
+ ("S-083", "Cable chain whose crossbars are split along the outer radius, igus E04.07.015.0: 7 x 7 mm inside, 10 x 13 mm outside, bend radius R15, pitch 16.7 mm, one cable up to 4.5 mm; 1 m, 60 links (mast loop: 13 links, 217 mm, with cad's foot moved for this pitch)", 1, "31.20", "igus", "E04.07.015.0",
+  "https://www.igus.com/product/series-E04", "'Generally ships within 2-3 weeks', no count shown (stored copy of 2026-12-24); $0.52 a link, $31.20 for the page's default, which is 60 links [derived]; shipping not included; outside size from TME's page for the R18 version", "O-003", "yes", "machine: mast loop",
+  "closed links, so wires go in one by one before their plugs are on: uxcell a16072900ux0336, 7 x 7 mm, 10 x 14 mm outside, R15, 1 m, $9.30, 'In stock, ready to ship', 'can not open', pitch not stated (read 2026-12-24) https://www.harfington.com/products/p-1094372"),
  ("F-001", "Drop-in tee nut M5 for 20-series V-slot, 25 pack", 1, "5.24", "Rat Rig (US store)", "HW1031NK",
   "https://us.ratrig.com/drop-in-tee-nuts.html", "In stock", "O-003", "yes", "B-002 stage 2; machine: the mast in the cart bridge's foot (2, T-0248)",
   "3D Printing USA 10-pack $3.99 (read 2026-12-05: 'Prices in USD'; stock unclear, 'Notify me when available' shown) https://3dprintingusa.com/products/m5-drop-in-t-nuts-for-v-slot-20-series-10-pack"),
@@ -199,11 +205,11 @@ R = [
   "Zoro Select M3 x 8 button head 18-8 50 pack $2.15, M51030.030.0008 (read 2026-12-05; for a motor flange of 4 mm or less) https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510300300008/i/G9681196"),
  ("F-004", "Socket head cap screw M3 x 0.5 x 16 mm, DIN 912, 18-8 stainless, 50 pack: through-bolts for printed parts into a captive nut (C-220), and the root block's two upper screws into the lift plate's own tapped holes (2, ADR-0016 C7 item 8)", 1, "3.39", "Zoro", "G5339582 (Zoro Select M51050.030.0016)",
   "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-16-mm-length-50-pk-m510500300016/i/G5339582/", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2 (P-008 to P-010); machine: track motor mount to the cart bridge's lug (2, T-0248), root block to the lift plate (2, T-0318)",
+  "B-002 stage 2 (P-008 to P-010); machine: track motor mount to the cart bridge's lug (2, T-0248), root block to the lift plate (2, T-0318), loop arm to the track motor mount (2, T-0406)",
   "Zoro Select M3 x 6 DIN 912 18-8 50 pack $1.39, M51050.030.0006 (read 2026-12-05; for thin clamps only) https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-6-mm-l-50-pk-m510500300006/i/G6209637/"),
  ("F-005", "Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across flats, 1.8 mm high, 100 pack: captive nuts in printed parts (C-220)", 1, "4.19", "Zoro", "G1843031 (Zoro Select M51090.030.0001)",
   "https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), cart bridge's lug (2)",
+  "B-002 stage 2 (P-008 to P-010); machine: pick head cage (2), cart bridge's lug (2), beam to the root block (2), loop arm (2, T-0406)",
   "Newport Fasteners M3 DIN 934 full nut, 2.4 mm high, A4, 100 pack $26.99, 104702-PR-100 (read 2026-12-05) https://www.zoro.com/newport-fasteners-hex-nut-m3-05-stainless-steel-not-graded-plain-240-mm-ht-100-pk-104702-pr-100/i/G206310320/"),
  # Machine parts decided after O-002 (T-0102).
  ("S-041", "Disc magnets 6 x 3 mm, N48, pack of 50 (ADR-0018 covers 32, ADR-0016 Amendment 4 trays 6, ADR-0005 Amendment 2 one sensing magnet per cover 8: 46 used at three columns; 56 at four, a second pack)", 1, "10.99", "Apex Magnets", "M6X3MMDI",
@@ -305,10 +311,10 @@ R = [
  ("F-007", "Socket head cap screw M2 x 0.4 x 5 mm, DIN 912, 316 stainless, 50 pack: reach rail to the beam (10) and pick head mount to the rail carriage (4), M2 x 5 by T-0202; the pad screw behind the top rail (1, T-0328); the joint frames' struts, two each (6, T-0332)", 1, "4.95", "Zoro", "G1075934 (Zoro Select M55050.020.0005)",
   "https://www.zoro.com/zoro-select-m2-040-socket-head-cap-screw-socket-plain-316-stainless-steel-5-mm-length-50-pk-m550500200005/i/G1075934", "no stock wording on the page", "O-003", "yes",
   "machine: reach rail (10), carriage (4), top rail's pad screw (1), three joint frames' struts (6)", "Foreverbolt FB3MSHCS245P50, M2 x 5 316, 50 pack $16.69 https://www.zoro.com/foreverbolt-m2-040-socket-head-cap-screw-socket-nl-19-316-stainless-steel-5-mm-length-50-pk-fb3mshcs245p50/i/G215821084/"),
- ("F-008", "Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 stainless, 50 pack: pick head switch (2), Z home cradle (2, drawn as button heads: T-0205 buys socket heads), pick head cage (1), the cart's wall-end switch (2, T-0305), the X home switch (2, T-0373)", 1, "4.29", "Zoro", "G5333447 (Zoro Select M51050.020.0010)",
+ ("F-008", "Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 stainless, 50 pack: pick head switch (2), Z home cradle (2, drawn as button heads: T-0205 buys socket heads), pick head cage (1), the cart's wall-end switch (2, T-0305), the X home switch (2, T-0373), the mast loop's foot (2, T-0406)", 1, "4.29", "Zoro", "G5333447 (Zoro Select M51050.020.0010)",
   "https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447", "no stock wording on the page", "O-003", "yes",
   "B-002 (the pick head, 3); machine: pick head (3), Z home cradle (2), wall-end switch (2), X home switch (2)", "Zoro Select M55050.020.0010, the same in 316, 50 pack $5.49 https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500200010/i/G0312042"),
- ("F-009", "Hex nut M2 x 0.4, A2 stainless, 1.6 mm high, 50 pack: pick head (3, T-0060), Z home cradle (2, T-0182), the wall-end switch (2, T-0305) and the X home switch (2, T-0373)", 1, "2.25", "Zoro", "G5327156 (Zoro Select M51080.020.0001)",
+ ("F-009", "Hex nut M2 x 0.4, A2 stainless, 1.6 mm high, 50 pack: pick head (3, T-0060), Z home cradle (2, T-0182), the wall-end switch (2, T-0305), the X home switch (2, T-0373) and the mast loop's foot (2, T-0406)", 1, "2.25", "Zoro", "G5327156 (Zoro Select M51080.020.0001)",
   "https://zoro.com/zoro-select-hex-nut-m2-040-a2-stainless-steel-not-graded-plain-160-mm-ht-50-pk-m510800200001/i/G5327156", "no stock wording on the page", "O-003", "yes",
   "B-002 (the pick head, 3); machine: pick head (3), Z home cradle (2), wall-end switch (2), X home switch (2)", "none read"),
  ("F-010", "Socket set screw M2 x 0.4 x 8 mm, cup point (ISO 4029 / DIN 916), 100 pack: the tray noses that press the hidden switches (M2 x 8, T-0228)", 1, "10.79", "Zoro", "G9977091 (Zoro Select M51260.020.0008)",
@@ -386,9 +392,9 @@ R = [
  ("S-082", "Hand tap M3 x 0.5, high speed steel, 3-flute taper (tap drill 2.5 mm), Drill America DWTT3X.5: cuts two threads in the bought 3 mm aluminium lift plate (ADR-0016 C7 item 8); a tool", 2, "5.35", "Zoro", "G1847687 (Drill America DWTT3X.5)",
   "https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/", "no stock wording on the page; 'Sold in multiples of 2 for $10.70'", "O-003", "if-not-owned",
   "tool: the lift plate's two M3 holes", "Drill America DWTCS3X.5P, a carbon steel plug tap, $2.15 but 'Sold in mult. of 5 for $10.75' (read on a listing, 2026-12-23) https://www.zoro.com/drill-america-m3-x-5-carbon-steel-3-flute-plug-tap-dwtcs3x5p/i/G922702782/"),
- ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
+ ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183), the wires at their connectors, and the four ends of the two cable chains, two loops each: a loop at the track chain is two ties hooked together (T-0406, T-0423)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
-  "B-002 (the belt's test pieces, 4); machine: valve and tee (4)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
+  "B-002 (the belt's test pieces, 4); machine: valve and tee (5), USB cable (1), wires at the lever connectors (10), cable chains' ends (12)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
  # The photo station's polarisers and B-001's power meter (T-0231; T-0208, T-0146).
  ("S-078", "Polarising film, two 3 x 3 in (76 mm) squares, United Scientific PLF030 (crossed polarisers, ADR-0013 Amendment 1: two 5 x 75 mm strips cut from one square for the strips' seats, a lens piece from the other; 'linear' not stated by the seller)", 1, "14.59", "Zoro", "G6394343 (MFR PLF030)",
   "https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/", "price read 2026-12-11; stock not shown on page; listed '$7.30/ea', pack of 2", "O-003", "yes",
@@ -763,12 +769,13 @@ SPARES = {
     "S-024": "2 used; none spare ($31.99, and read 'Unavailable')",
     "S-025": "1 used; **1 spare added by T-0120**: $4.95 in the Adafruit cart already; a flexible coupler is what a stalled lift cracks [assumed]",
     "S-026": "1 used; none spare ($13.09)",
-    "S-039": "1 m for two loops; spare length not known until cad routes them [assumed]",
+    "S-039": "50 links, 30 used at two, three and four columns: 20 over. The page sells by the link: 32 would be $24.32 if its $0.76 holds for a short piece",
+    "S-083": "60 links, 13 used: 47 over. The page sells by the link: 16 would be $8.32 if its $0.52 holds for a short piece",
     "F-001": "pack of 25, 2 drawn (the mast's, T-0248); B-002 stage 2 uses the rest as it needs",
     "F-002": "pack of 100; count from cad",
     "F-003": "pack of 50, 9 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4; the pick head's cage 2): 41 over for the bench and spare",
-    "F-004": "pack of 50, 4 used in the machine (the bridge's lug 2, the root block 2): 46 over for the bench and spare",
-    "F-005": "pack of 100, 4 used in the machine (pick head cage 2, the bridge's lug 2): 96 over for the bench and spare",
+    "F-004": "pack of 50, 6 used in the machine (the bridge's lug 2, the root block 2, the loop arm 2): 44 over for the bench and spare",
+    "F-005": "pack of 100, 8 used in the machine (pick head cage 2, the bridge's lug 2, the beam's rear screws 2, the loop arm 2): 92 over for the bench and spare",
     "S-041": "pack of 50, 46 used at three columns (32 in the eight covers' 16 pairs, 6 in the three trays' pairs, 8 sensing; T-0178): 4 spare. A fourth column adds 10 (its lid and back cover: 8 in four pairs, 2 sensing) for 56, more than a pack, so the add-on kit buys a second pack [derived: ADR-0018, ADR-0005 Amendment 2]",
     "S-042": "8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24)",
     "S-077": "27.4 m for 12.75 m at three columns: 14.6 m over, enough for a fifth column (19.45 m)",
@@ -804,8 +811,8 @@ SPARES = {
     "S-069": "800 labels, 46 used: the sheets are their own spare",
     "S-059": "1 used; none spare",
     "F-007": "pack of 50, 21 used (rail 10, carriage 4, the top rail's pad 1, the joint frames' struts 6): 29 spare; each added column takes 2",
-    "F-008": "pack of 50, 9 used: 41 spare",
-    "F-009": "pack of 50, 9 used: 41 spare",
+    "F-008": "pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare",
+    "F-009": "pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare",
     "F-010": "pack of 100, 3 used: the smallest pack read",
     "F-011": "pack of 100, 2 used",
     "F-012": "pack of 25, 6 used",
@@ -831,7 +838,7 @@ SPARES = {
     "S-074": "10 ml for three drops: its own spare",
     "S-075": "a tool; none spare",
     "S-082": "a tool, sold in pairs: the second is the spare",
-    "S-076": "pack of 100, 4 used in the machine, 4 on the bench",
+    "S-076": "pack of 100, 28 used in the machine (the guide's 16; the cable chains' ends 12, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78), 4 on the bench: 68 over",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412)",
 }
 
@@ -847,6 +854,8 @@ RECHECK = {
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
     "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-027, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-082)",
+    "S-039": "2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)",
+    "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "this exact page refuses both readers; its price and 'in stock' were read from the X1 page's same-series table (T-0205), whose warehouse is not named; the X1 showed US 'Backorder'",
     "S-058": "price per piece from a stored copy of unknown date; the copy said 'Call for Stock Availability', CI read 'IN STOCK'",
     "S-060": "price from a stored copy of unknown date",

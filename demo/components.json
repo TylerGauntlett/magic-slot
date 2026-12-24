@@ -3138,7 +3138,7 @@
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 10,
-   "size_tag": "[assumed] the tube and the 20 wires as one 10 mm bundle inside the chain; the chain is drawn by cad link by link: register row S-039, 10 x 10 mm inside, R18 [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-24]",
+   "size_tag": "[assumed] the tube and the 20 wires as one 10 mm bundle inside the chain; the chain is drawn by cad link by link: register row S-039, 10 x 10 mm inside, R18, links that open [verified: https://www.igus.com/product/series-E2-10, 2026-12-24]",
    "points_mm": [
     [
      400,
@@ -3231,13 +3231,13 @@
   },
   {
    "id": "w-loop-mast",
-   "bom_id": null,
+   "bom_id": "S-083",
    "name": "Mast loop: cable chain beside the reach motor",
    "lane": "elec",
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 6,
-   "size_tag": "[assumed] the tube and ten wires as one 6 mm bundle inside the chain; the chain is drawn by cad link by link: 7 x 7 mm inside, 10 x 13.3 mm outside, R15 [verified: https://vxb.com/products/drag-chain-cable-carrier-for-3d-printers-and-cnc-m, 2026-12-24]; no register row yet, proposed to bom by T-0406",
+   "size_tag": "[assumed] the tube and ten wires as one 6 mm bundle inside the chain; the chain is drawn by cad link by link: register row S-083, 7 x 7 mm inside, R15, pitch 16.7 mm [verified: https://www.igus.com/product/series-E04, 2026-12-24]; drawn with a pitch of 15 mm until cad moves its foot (T-0423)",
    "points_mm": [
     [
      64,

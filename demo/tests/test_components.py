@@ -101,7 +101,7 @@ def test_the_full_build_of_the_task_is_present():
     assert "NEMA 11" in ids["reach-motor"]["name"] and "17HS15" in ids["track-motor"]["name"]
     # the rails and the mast name the bar they are cut from, the chains their chain, the switches their switch (T-0134)
     assert {ids[i]["bom_id"] for i in ("track-rail", "top-guide-rail", "mast-column")} == {"S-023"}
-    assert [ids[i]["bom_id"] for i in ("w-loop-track", "w-loop-mast")] == ["S-039", None]      # the mast's 7 x 7 chain has no row yet (T-0406)
+    assert [ids[i]["bom_id"] for i in ("w-loop-track", "w-loop-mast")] == ["S-039", "S-083"]      # one row a size (T-0423)
     assert {ids[i]["bom_id"] for i in ids if i.endswith("-switch")} == {"S-015"}
     assert not [i for i in ids if i.startswith("tray-spring")]          # the tray pop is gone (T-0165): so are its springs
     assert ids["lift-motor"]["rides"] == "track" and ids["lift-nut"]["rides"] == "lift" and ids["cup"]["rides"] == "reach"
