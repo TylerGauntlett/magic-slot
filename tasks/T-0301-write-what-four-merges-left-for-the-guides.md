@@ -3,13 +3,13 @@ id: T-0301
 title: Write what four merges left for the guides: a decklist brings any printing, the stop tab's setting step, the first-power check and the 0.15 mm feeler
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/USER_MANUAL.md, release/guide/ASSEMBLY.md, lanes/docs/findings/T-0301.md]
-claimed_by:
+claimed_by: R-20261224-1047-worker-T-0301
 ---
 
 ## Goal
