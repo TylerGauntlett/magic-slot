@@ -504,6 +504,7 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 > **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
 > cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
+> **The reach belt's tension, clamp and spacer: C9 (2026-12-24, T-0391).**
 > **Lift nut chosen 2026-12-22 (T-0290), its arm settled 2026-12-23 (T-0357): see C8 after C7.** **Lift plate settled 2026-12-22 (T-0318): C7 item 8.**
 >
 > **Completed 2026-12-13 (T-0246): see C7 after C6** (the motor mount's joint and plate, the heads near edges, what
@@ -836,7 +837,7 @@ T-0060), which every as-drawn row uses; `pick_head.py` `verify()` asserts agains
    the **two flange screws from the cap side**. They go in before the motor, whose body will stand 2 mm in front of them.
 3. Bring the motor up under the plate, its shaft through the 8 mm hole. Drive the four face screws from above: socket heads
    in front, countersunk at the back.
-4. Then the pulley, then the belt.
+4. Then the pulley, then the belt. **How the belt goes on and is tightened: C9 (T-0391).**
 
 *The cart, on the bench, before it goes on the track:*
 
@@ -1017,6 +1018,61 @@ carriage up and down once, then tighten them from below with the lift high. *To 
 rail piece over the screw, loosen the coupler's upper set screws, take out the four screws, draw the lift screw up through the arm with the nut on it.
 
 *Asked of `cad`:* the nut's model and place (drawn, T-0322), then the arm as above. *Of `bom`:* Pololu 2688 in S-021's place.
+
+### C9. The reach belt: how tight, how it is tightened, its clamp, the idlers' spacer (2026-12-24, T-0391)
+
+Run: R-20261224-0638-worker-T-0391. Tier: incremental. Rows in `section_check.py` block "T-0391", calls and sources in `lanes/mech/findings/T-0391.md`.
+Frames as C6. Nothing is measured and cad has not drawn it yet. Where C3 and C6 item 2 say 0.5 mm "spacer", a clamp or a tension, this holds.
+
+**1. How tight: 11 to 16 N a strand, standing still; aim for 12.4** (C3 assumed 15).
+
+| Limit | N a strand | Tag |
+| --- | --- | --- |
+| Least: at a stall (the motor slips at 17.2 N) the slack side goes 0.2 mm loose, a quarter of a tooth's height | **10.8** with a soft belt, 7.5 with the stiffer | [derived from assumed: slack limit; belt half as stiff as Gates' sheet] |
+| Motor shaft, both strands 4 mm from its end | **16.1** | [derived from assumed]: 25 N at the shaft's end and 34 N at 5 mm are another maker's 28 mm motor [verified: https://www.orientalmotor.com/products/pdfs/opmanuals/HM-7475E.pdf, 2026-12-24] |
+| Corner pins in the root block's print, 10 MPa | 20.9 | [derived from assumed] |
+| Belt's working tension | 26 | [derived from verified: https://fab.cba.mit.edu/classes/865.21/topics/mechanical_design/reference/BeltTensileProperties.pdf, 2026-12-24], 2M PowerGrip GT2 |
+
+At 16 N the motor mount bends 9.2 MPa (limit 10), and the belt, 5.7 mm under the flat, bends the beam's tip 0.14 mm down: 0.68 mm stay over the pocket walls (limit 0.5).
+
+**2. How it is tightened: the beam slides on its three screws.** One tooth at the clamp is 33 to 66 N a strand, so whole teeth cannot land in a range of 5 N. The loop as drawn is
+**473.4 mm on the belt's pitch line**, not 472.4 (`beam_root.belt_length()` measures the middle of a 1.38 mm ribbon): 236 teeth on it would pull 23 to 45 N, and 237 hang slack.
+
+| Item | Value |
+| --- | --- |
+| Beam's three screw holes | **slots 3.4 wide, 4.5 long along y**, reaching 1.1 mm toward the beam's front from today's holes, so the beam slides from where it is drawn to **1.1 mm further back**. The root block does not change |
+| Travel | 1 mm of beam is one tooth, so any belt lands at some whole tooth. With 236 pitches the beam ends 0.20 to 0.52 mm back. Right back the belt is 0.8 mm loose, and the last two bearings go on by hand |
+| Rail on the beam | its front end **3.0 mm** from the beam's (3.5 as drawn), so that the carriage keeps 0.5 mm of rail past each end wherever the beam stands |
+| Hold | three F-006, 4.5 times both strands' pull on friction, 3.1 times at a stall `[derived from assumed: friction 0.2]` |
+
+*Not taken:* slots for the reach motor. It has 2.0 mm to the cart's web on one side and 2.0 to the track motor on the other, and needs 1.0 of travel.
+
+**3. The clamp gets ribs.** As drawn, 6 mm of smooth slot holds about **8 N** an end `[derived from assumed: friction 0.5]`: its 1.7 mm jaw gives way before it squeezes harder. That is less than the belt's
+standing tension; a stall asks 30 N for a moment. Same lug, x 4.6 to 9.6, same height, in `pick_head.py`'s frame:
+
+| Item | Value |
+| --- | --- |
+| Along y | **5.5 to 19.5** (was 7.0 to 19.0): 12.7 mm behind the tip idler, 5.0 in front of the root's columns |
+| Post | **1.6 mm solid between the two ends, jaw to jaw, full height** (y 11.7 to 13.3). It holds the thin jaw, and each belt end stops against it |
+| Smooth jaw | its face at x 6.05 |
+| Toothed jaw | grooves for three belt teeth an end, their middles **2, 4 and 6 mm from the post's middle**, floor at x 7.6; ribs between them to x 6.85, about 0.7 wide at the tip and 1.3 at the root |
+| Belt | **235 teeth, 470 mm**, cut in the middle of a groove at both ends; the post stands for the 236th pitch |
+| Holds | three teeth, 2.3 times a stall's 30 N `[derived from assumed: 3 MPa on a neoprene tooth]`; the thin jaw 8.9 MPa standing, 17 at a stall (limits 10 and 25), the plate under it not counted |
+
+**4. The spacer is a 3 × 5 × 0.5 mm stainless shim**, one under each idler, against the inner ring only. The widest shoulder a sealed 623 may stand on is 5.1 mm
+`[verified: https://docs.rs-online.com/a656/A700000008960882.pdf, 2026-12-24]` (SKF 623-2RS1; NSK's sheet for its 623ZZ says 4.3, so look at the fit). The outer ring's shoulder starts at 8.2 and the
+flange at 11.5. **Not an M3 washer (F-022):** 7 mm across, it lies over the shield, which turns with the outer ring; a 3 × 6 shim does too.
+
+**5. The check: a note.** Pluck the **outer strand**, the one the head is not clamped to, sideways in its middle. Its free length is 174 mm. **It should sound at 110 Hz, the note A2, and may be 105 to 120 Hz** on a phone's
+tuner. That is 11.3 to 14.7 N for a belt of 8.4 g/m `[verified: https://www.gates.com/content/dam/documents-library/operating-manuals/550c-sonic-tension-meter-manual.pdf, 2026-12-24, a GT3 belt]`, that ours weighs the
+same being `[assumed]`; 15 % either way makes it 9.6 to 16.9. Without a tuner: pull the loose beam forward with a luggage scale at **2.5 kg** and tighten. Before the belt goes on, **hang 3 kg from each clamped end**: neither may move.
+
+*Order.* Beam on its columns, right back, screws a turn loose; belt round the pulley and the rear and front bearings; the last two bearings pressed on; pull the beam straight forward until the note is right;
+tighten the three screws; listen again, and once more the next day.
+
+*What would break it.* A maker's sheet for the reach motor that allows less than 25 N at the belt: then aim for 105 Hz. A loop drawn more than 0.4 mm shorter than here: use one tooth fewer.
+
+*Asked of `cad`:* the slots, the rail's place, the clamp, `belt_length()` on the pitch line. *Of `bom`:* the shim. *Of `docs`:* chapter 12's order and the note.
 
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 

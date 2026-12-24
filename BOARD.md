@@ -23,18 +23,17 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0359` [app] P1 — Show and answer attention items over HTTP, so a job that waits for a person can go on
-- `T-0213` [fw] P2 — Run the install script inside the pinned Pi OS image and close the defects review found
-- `T-0289` [elec] P2 — Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report
-- `T-0349` [app] P2 — Recover from the firmware state error without silencing Moonraker, and show the person why it stopped
-- `T-0351` [app] P2 — Answer ICD-04's read-only catalog routes, so the app shell has cards, decks, review and pockets to show
-- `T-0354` [app] P2 — Write the service's install script and its systemd unit, tested on the Pi's system in CI
-- `T-0365` [cad] P2 — Draw the lift nut's arm on the root block and print the block cap side down
-- `T-0367` [sim] P2 — Refuse a reach past its limit in the twin as the firmware does, so gate G2's first criterion has no Klipper-only case
-- `T-0369` [fw] P2 — Say what holds the retriever when a column change takes longer than ten minutes, and what a stalled track motor does to the calibration
-- `T-0370` [docs] P2 — Run the guides' own tests in CI, and write when a full calibration must be run again
-- `T-0371` [sys] P2 — Bring ADR-0012's part numbers up to the drawing, and close the freeze plan's rows that are already settled
-- `T-0186` [mech] P3 — Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions
+- `T-0403` [app] P1 — Do not sort out a double at filing that was not one, so that a touch read one card high cannot put a card in the catalog twice
+- `T-0386` [app] P2 — Keep the pocket table in one file that the service and the twin both read
+- `T-0390` [app] P2 — Calibrate the wall again when the firmware has counted a stall of the track motor
+- `T-0391` [mech] P2 — Settle the reach belt's tension, its clamp's grip and the idlers' 0.5 mm spacer
+- `T-0392` [cad] P2 — Give the pick head's third screw a length that reaches its nut, and the beam's three screws a head that clears the air tube
+- `T-0395` [app] P2 — Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor
+- `T-0396` [vision] P2 — Write the camera adapter that takes the station's photo on a Pi with Picamera2
+- `T-0399` [docs] P2 — Write chapter 3 of the assembly guide: mount the control board, the Pi, the regulator, the pump and the valve in the bases
+- `T-0400` [elec] P2 — Answer the wiring questions the assembly guide leaves open: the switches' bare lugs, the fan leads' plus, the board's power marks and the tray joins
+- `T-0402` [app] P2 — Take an extra card off the retrieved tray in the next request, when a job before it put the card there
+- `T-0406` [cad] P2 — Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint
 - `T-0196` [sim] P3 — Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 - `T-0197` [cad] P3 — State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 - `T-0200` [sys] P3 — Correct the architecture's cost floor and close the two index rows T-0097 left open
@@ -62,13 +61,23 @@ Gates ticked: G0, G1
 - `T-0331` [qa] P3 — Add a bench step that tries the back reed's printed clip in a rail offcut
 - `T-0333` [cad] P3 — Give the rail snaps in the bases' saddles and the tower socket legs that can bend
 - `T-0334` [demo] P3 — Show the printed prop in the blueprint while a column's two bins go in
+- `T-0343` [fw] P3 — Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps
 - `T-0350` [bom] P3 — Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop
 - `T-0355` [qa] P3 — Read the setup guide cold, from the release folder only, and list every missing part, tool and step
 - `T-0356` [fw] P3 — Publish the board's firmware.bin as a pinned release file, and give the setup guide its address
-- `T-0358` [mech] P3 — Say what a lift that stalls at speed adds to the static push, against the same limits
+- `T-0363` [docs] P3 — Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off
 - `T-0364` [app] P3 — Check a jam cleared on a tray that was put back, and name the tray a loose card was going to
 - `T-0368` [sim] P3 — Give the as-built wall a tray seat error in Z, and say whether a calibration check judges its last reading
 - `T-0372` [mech] P3 — Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth
+- `T-0381` [sim] P3 — Give the twin the firmware state error and a lost USB cable, so the service's recovery needs no stand-in
+- `T-0383` [app] P3 — Keep why a card was not read, and send search and review in pages a phone can take
+- `T-0384` [app] P3 — Bring home the cards a cancelled or restarted job left in a scratch pocket
+- `T-0388` [app] P3 — Answer under the name the network gave the machine, when it had to add a number to it
+- `T-0393` [mech] P3 — Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set
+- `T-0394` [qa] P3 — Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag
+- `T-0397` [sim] P3 — Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out
+- `T-0398` [app] P3 — Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05
+- `T-0405` [fw] P3 — Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs
 
 ## F0
 
@@ -245,7 +254,7 @@ Gates ticked: G0, G1
 | [T-0183](tasks/T-0183-draw-what-stands-in-the-bases.md) | cad | done |  | Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot |
 | [T-0184](tasks/T-0184-recover-from-a-real-firmware-shutdown.md) | app | done |  | Recover from a real firmware shutdown: restart before homing, and test it with the twin's own shutdown instead of a patched one |
 | [T-0185](tasks/T-0185-score-1500-photos-on-the-full-index.md) | vision | done |  | Score at least 1,500 photos against the stored full index without a new image pass, and make the index workflow safe to start |
-| [T-0186](tasks/T-0186-tie-the-base-layout-to-the-section-check.md) | mech | ready |  | Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions |
+| [T-0186](tasks/T-0186-tie-the-base-layout-to-the-section-check.md) | mech | done |  | Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions |
 | [T-0187](tasks/T-0187-draw-the-base-joint.md) | cad | done |  | Draw the base joint: pins, latch, cable lane, seam saddle and contact seat, and the track rail as pieces |
 | [T-0188](tasks/T-0188-draw-the-joint-frame-lids-covers-and-top-rail-pieces.md) | cad | done |  | Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness |
 | [T-0189](tasks/T-0189-put-the-rack-backlash-into-icd-01-and-the-section-check.md) | mech | done |  | Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62 |
@@ -272,7 +281,7 @@ Gates ticked: G0, G1
 | [T-0210](tasks/T-0210-revise-wall-calibration-for-the-walls-the-head-can-reach.md) | fw | done |  | Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset |
 | [T-0211](tasks/T-0211-let-pick-and-the-workflow-pass-over-a-stale-worker-claim.md) | qa | done |  | Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock |
 | [T-0212](tasks/T-0212-put-the-guide-pages-and-the-index-on-the-pi.md) | fw | done |  | Have the install put the recognition index and the guide pages on the Pi |
-| [T-0213](tasks/T-0213-run-the-install-in-the-pi-os-image-and-close-its-review-defects.md) | fw | ready |  | Run the install script inside the pinned Pi OS image and close the defects review found |
+| [T-0213](tasks/T-0213-run-the-install-in-the-pi-os-image-and-close-its-review-defects.md) | fw | done |  | Run the install script inside the pinned Pi OS image and close the defects review found |
 | [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | ready |  | Bring the one order under 15 sellers without a dearer parts list |
 | [T-0215](tasks/T-0215-make-the-order-point-script-fail-closed.md) | qa | done |  | Make the order-point script fail closed, and prove its dispatch path on main |
 | [T-0216](tasks/T-0216-put-the-calibration-commands-in-the-end-to-end-replay.md) | sim | done |  | Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper |
@@ -348,10 +357,10 @@ Gates ticked: G0, G1
 | [T-0286](tasks/T-0286-correct-c7s-assembly-order-and-check-the-nut-slot.md) | mech | done |  | Correct C7's assembly order, check the nut slot's front wall and the web's sweep, and name the bridge's stall case |
 | [T-0287](tasks/T-0287-pin-the-hinge-sweep-and-recheck-the-shelf-joint-with-the-hook-slots.md) | mech | done |  | Pin the hinge sweep, re-check the shelf joint with the hook slots, and bring ICD-01's lid row to the drawn lids |
 | [T-0288](tasks/T-0288-bring-b-002-and-the-thresholds-to-three-merges.md) | qa | done |  | Bring the pick-rig bench page and the thresholds to three merges: the cover loop's 14 mm, the 12 mm/s home ceiling and the bought cart plate |
-| [T-0289](tasks/T-0289-make-the-post-wire-count-reproduce-and-hold-the-channel-sizes.md) | elec | ready |  | Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report |
+| [T-0289](tasks/T-0289-make-the-post-wire-count-reproduce-and-hold-the-channel-sizes.md) | elec | done |  | Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report |
 | [T-0290](tasks/T-0290-fit-the-lift-nut-in-its-room-along-the-screw.md) | mech | done |  | Fit the lift's T8 nut in the room the drawn retriever leaves along the screw, and clear the accepted lift-nut conflict |
 | [T-0291](tasks/T-0291-settle-nothing-wrongly-when-a-re-verify-stops.md) | app | done |  | Settle nothing wrongly when a re-verify stops: the card in flight after a jam or a restart, and tests that hold the floor match |
-| [T-0292](tasks/T-0292-write-the-cart-bridge-mast-and-reach-motor-mount-steps.md) | docs | todo | waits on T-0365 | Write the assembly guide's steps for the cart bridge, the mast and the reach motor mount as drawn, and close what review left in its tags |
+| [T-0292](tasks/T-0292-write-the-cart-bridge-mast-and-reach-motor-mount-steps.md) | docs | done |  | Write the assembly guide's steps for the cart bridge, the mast and the reach motor mount as drawn, and close what review left in its tags |
 | [T-0293](tasks/T-0293-close-what-review-left-in-icd-03-section-6.md) | fw | done |  | Close what review left in ICD-03 section 6: the last column's +X wall, Restore, the times, and a check that holds its figures to the code |
 | [T-0294](tasks/T-0294-make-icd-06-section-5-true-of-what-is-built-and-hold-it-with-a-test.md) | vision | done |  | Make ICD-06 section 5 true of what is built, say how the installed release is known, and hold its paths and pins with a test |
 | [T-0295](tasks/T-0295-take-store-and-retake-the-station-calibration.md) | app | done |  | Take, store and retake vision's station calibration in the service, and refuse to file at the station without one |
@@ -368,7 +377,7 @@ Gates ticked: G0, G1
 | [T-0306](tasks/T-0306-resume-a-stopped-re-verify-onto-its-own-hold.md) | app | ready |  | Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle |
 | [T-0307](tasks/T-0307-give-cad-build-the-time-it-takes-and-say-why-it-slowed.md) | qa | done |  | Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red |
 | [T-0308](tasks/T-0308-draw-the-back-reeds-printed-holder.md) | cad | done |  | Draw the printed holder that keeps each back cover's reed in the top rail's rear slot |
-| [T-0309](tasks/T-0309-draw-the-cover-loops-channels-in-the-bases.md) | cad | todo | waits on T-0289, T-0362 | Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post |
+| [T-0309](tasks/T-0309-draw-the-cover-loops-channels-in-the-bases.md) | cad | todo | needs bench:B-006 | Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post |
 | [T-0310](tasks/T-0310-settle-the-order-a-column-goes-on-in-adr-0027.md) | cad | done |  | Settle the order a column goes on, where ADR-0027 section 3 and the drawing disagree |
 | [T-0311](tasks/T-0311-free-the-deck-bases-and-the-screen-frame-of-supports.md) | cad | done |  | Redraw the two deck bases, the joint wall's notch and the screen frame's top bar so they print without supports |
 | [T-0312](tasks/T-0312-fix-three-print-files-and-add-an-overhang-coupon.md) | cad | done |  | Fix the print files B-001 and B-002 print first, and add a coupon that settles the overhang limits |
@@ -402,35 +411,70 @@ Gates ticked: G0, G1
 | [T-0340](tasks/T-0340-read-the-saved-calibration-through-a-real-moonraker.md) | fw | done |  | Read the firmware's saved calibration through a real Moonraker, and say what a damaged variables file does |
 | [T-0341](tasks/T-0341-start-the-service-and-serve-its-first-routes.md) | app | done |  | Give the service a program that starts it and an HTTP server with its first routes, status and the guide pages |
 | [T-0342](tasks/T-0342-check-delivered-cards-out-when-the-retrieved-tray-is-emptied.md) | app | done |  | Check delivered cards out of the catalog when the retrieved tray is emptied |
-| [T-0343](tasks/T-0343-one-lock-for-the-install-and-the-services-swap.md) | fw | todo | waits on T-0213 | Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps |
+| [T-0343](tasks/T-0343-one-lock-for-the-install-and-the-services-swap.md) | fw | ready |  | Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps |
 | [T-0344](tasks/T-0344-bring-b-002-step-45-to-the-bridges-grip-as-settled.md) | qa | done |  | Bring B-002 step 45 to the cart bridge's grip as settled, and add a reading of the lift's stall push |
-| [T-0345](tasks/T-0345-write-the-lid-sensors-steps-and-the-cover-loops-bench-soldering.md) | docs | todo | waits on T-0289 | Write the lid sensors' steps and the cover loop's bench soldering in the assembly guide |
+| [T-0345](tasks/T-0345-write-the-lid-sensors-steps-and-the-cover-loops-bench-soldering.md) | docs | done |  | Write the lid sensors' steps and the cover loop's bench soldering in the assembly guide |
 | [T-0346](tasks/T-0346-end-intake-by-trying-to-pick-not-by-the-feed-trays-floor.md) | app | done |  | End intake by trying to pick the last card, not by the feed tray's floor alone |
 | [T-0347](tasks/T-0347-check-a-cut-just-after-a-card-lands-on-a-reseated-tray.md) | app | done |  | Check a power cut just after a card lands on a tray that was put back, and a first calibration with cards already stored |
-| [T-0348](tasks/T-0348-move-a-damaged-variables-file-aside-before-klipper-starts.md) | fw | todo | waits on T-0213 | Move a damaged variables file aside before Klipper starts, so off and on is the whole repair |
-| [T-0349](tasks/T-0349-recover-from-the-state-error-without-silencing-moonraker.md) | app | ready |  | Recover from the firmware state error without silencing Moonraker, and show the person why it stopped |
+| [T-0348](tasks/T-0348-move-a-damaged-variables-file-aside-before-klipper-starts.md) | fw | done |  | Move a damaged variables file aside before Klipper starts, so off and on is the whole repair |
+| [T-0349](tasks/T-0349-recover-from-the-state-error-without-silencing-moonraker.md) | app | done |  | Recover from the firmware state error without silencing Moonraker, and show the person why it stopped |
 | [T-0350](tasks/T-0350-give-thread-locker-a-row.md) | bom | ready |  | Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop |
-| [T-0351](tasks/T-0351-answer-the-read-only-catalog-routes.md) | app | ready |  | Answer ICD-04's read-only catalog routes, so the app shell has cards, decks, review and pockets to show |
+| [T-0351](tasks/T-0351-answer-the-read-only-catalog-routes.md) | app | done |  | Answer ICD-04's read-only catalog routes, so the app shell has cards, decks, review and pockets to show |
 | [T-0352](tasks/T-0352-run-jobs-over-http.md) | app | done |  | Run jobs over HTTP: start, watch, cancel and Stop now, for intake, calibration and the wall |
-| [T-0353](tasks/T-0353-drive-the-firmware-through-moonraker.md) | app | todo | waits on T-0349 | Write the motion client that drives the real firmware through Moonraker, tested against Klipper's simulated board |
-| [T-0354](tasks/T-0354-install-the-service-on-the-pi.md) | app | ready |  | Write the service's install script and its systemd unit, tested on the Pi's system in CI |
+| [T-0353](tasks/T-0353-drive-the-firmware-through-moonraker.md) | app | done |  | Write the motion client that drives the real firmware through Moonraker, tested against Klipper's simulated board |
+| [T-0354](tasks/T-0354-install-the-service-on-the-pi.md) | app | done |  | Write the service's install script and its systemd unit, tested on the Pi's system in CI |
 | [T-0355](tasks/T-0355-read-the-setup-guide-cold.md) | qa | ready |  | Read the setup guide cold, from the release folder only, and list every missing part, tool and step |
 | [T-0356](tasks/T-0356-publish-the-board-firmware-as-a-release.md) | fw | ready |  | Publish the board's firmware.bin as a pinned release file, and give the setup guide its address |
 | [T-0357](tasks/T-0357-settle-how-the-lift-nut-arm-is-fixed.md) | mech | done |  | Settle how the lift nut's arm is fixed to the lift plate, so that it can be drawn |
-| [T-0358](tasks/T-0358-say-what-a-lift-stall-at-speed-adds.md) | mech | ready |  | Say what a lift that stalls at speed adds to the static push, against the same limits |
-| [T-0359](tasks/T-0359-answer-attention-items-over-http.md) | app | ready |  | Show and answer attention items over HTTP, so a job that waits for a person can go on |
-| [T-0360](tasks/T-0360-bring-cards-out-over-http.md) | app | todo | waits on T-0359 | Bring cards out over HTTP: the retrieve job, its estimate and the decklist reader |
-| [T-0361](tasks/T-0361-park-the-retriever-after-a-column-is-emptied.md) | app | todo | waits on T-0359 | End "Empty a column" with the retriever parked and holding, and ask the person to take the column off |
-| [T-0362](tasks/T-0362-decide-how-a-columns-sensor-wires-join-its-contacts.md) | elec | todo | waits on T-0289 | Decide how an added column's sensor wires join the joint contacts in its base, with the base going on first and the post last |
-| [T-0363](tasks/T-0363-write-how-a-column-is-made-up-on-the-table.md) | docs | todo | waits on T-0345, T-0361, T-0362 | Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off |
+| [T-0358](tasks/T-0358-say-what-a-lift-stall-at-speed-adds.md) | mech | done |  | Say what a lift that stalls at speed adds to the static push, against the same limits |
+| [T-0359](tasks/T-0359-answer-attention-items-over-http.md) | app | done |  | Show and answer attention items over HTTP, so a job that waits for a person can go on |
+| [T-0360](tasks/T-0360-bring-cards-out-over-http.md) | app | done |  | Bring cards out over HTTP: the retrieve job, its estimate and the decklist reader |
+| [T-0361](tasks/T-0361-park-the-retriever-after-a-column-is-emptied.md) | app | done |  | End "Empty a column" with the retriever parked and holding, and ask the person to take the column off |
+| [T-0362](tasks/T-0362-decide-how-a-columns-sensor-wires-join-its-contacts.md) | elec | done |  | Decide how an added column's sensor wires join the joint contacts in its base, with the base going on first and the post last |
+| [T-0363](tasks/T-0363-write-how-a-column-is-made-up-on-the-table.md) | docs | ready |  | Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off |
 | [T-0364](tasks/T-0364-check-a-jam-cleared-on-a-tray-that-was-put-back.md) | app | ready |  | Check a jam cleared on a tray that was put back, and name the tray a loose card was going to |
-| [T-0365](tasks/T-0365-draw-the-lift-nuts-arm-on-the-root-block.md) | cad | ready |  | Draw the lift nut's arm on the root block and print the block cap side down |
-| [T-0367](tasks/T-0367-refuse-a-reach-past-its-limit-in-the-twin.md) | sim | ready |  | Refuse a reach past its limit in the twin as the firmware does, so gate G2's first criterion has no Klipper-only case |
+| [T-0365](tasks/T-0365-draw-the-lift-nuts-arm-on-the-root-block.md) | cad | done |  | Draw the lift nut's arm on the root block and print the block cap side down |
+| [T-0366](tasks/T-0366-check-a-doubted-pocket-over-http.md) | app | done |  | Check a doubted pocket over HTTP: the re-verify job, offered as an answer to a suspect pocket |
+| [T-0367](tasks/T-0367-refuse-a-reach-past-its-limit-in-the-twin.md) | sim | done |  | Refuse a reach past its limit in the twin as the firmware does, so gate G2's first criterion has no Klipper-only case |
 | [T-0368](tasks/T-0368-give-the-as-built-wall-a-tray-seat-error-in-z.md) | sim | ready |  | Give the as-built wall a tray seat error in Z, and say whether a calibration check judges its last reading |
-| [T-0369](tasks/T-0369-say-what-holds-the-retriever-past-ten-minutes.md) | fw | ready |  | Say what holds the retriever when a column change takes longer than ten minutes, and what a stalled track motor does to the calibration |
-| [T-0370](tasks/T-0370-run-the-guides-own-tests-in-ci.md) | docs | ready |  | Run the guides' own tests in CI, and write when a full calibration must be run again |
-| [T-0371](tasks/T-0371-bring-adr-0012s-part-numbers-up-to-the-drawing.md) | sys | ready |  | Bring ADR-0012's part numbers up to the drawing, and close the freeze plan's rows that are already settled |
+| [T-0369](tasks/T-0369-say-what-holds-the-retriever-past-ten-minutes.md) | fw | done |  | Say what holds the retriever when a column change takes longer than ten minutes, and what a stalled track motor does to the calibration |
+| [T-0370](tasks/T-0370-run-the-guides-own-tests-in-ci.md) | docs | done |  | Run the guides' own tests in CI, and write when a full calibration must be run again |
+| [T-0371](tasks/T-0371-bring-adr-0012s-part-numbers-up-to-the-drawing.md) | sys | done |  | Bring ADR-0012's part numbers up to the drawing, and close the freeze plan's rows that are already settled |
 | [T-0372](tasks/T-0372-read-the-lifts-current-from-the-pin-file.md) | mech | ready |  | Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth |
+| [T-0373](tasks/T-0373-give-the-x-home-switch-a-place-a-seat-and-a-striker.md) | mech | done |  | Give the X home switch a place, a seat and something on the cart that presses it |
+| [T-0374](tasks/T-0374-settle-the-lift-couplers-height-over-the-motors-ring.md) | mech | done |  | Settle the lift coupler's height over the motor's raised ring, and correct two lines of the carriage's assembly order |
+| [T-0375](tasks/T-0375-write-chapter-5s-remaining-steps.md) | docs | done |  | Write chapter 5's remaining steps: the beam, reach rail, belt and pick head, then the lift nut, the screw and the mast cap |
+| [T-0376](tasks/T-0376-send-events-to-the-app.md) | app | done |  | Send the app what changes over `GET /events`, so that no page has to ask again and again |
+| [T-0377](tasks/T-0377-ask-about-a-tray-pulled-under-a-held-card.md) | app | done |  | Ask about a tray that is pulled out while a card is held over it, in the machine and in the attention list |
+| [T-0378](tasks/T-0378-write-chapter-10s-switches-joins-and-power-wiring.md) | docs | done |  | Write the rest of chapter 10 of the assembly guide: the switches' wiring, the lever joins and the power run, in chapters of their own |
+| [T-0379](tasks/T-0379-draw-the-x-home-switchs-stem-and-the-stop-post.md) | cad | done |  | Draw the X home switch's bending stem, web and nib, and the stop post, in the tower base |
+| [T-0380](tasks/T-0380-write-the-step-that-sets-the-x-home-switch.md) | docs | done |  | Write the assembly guide's step that mounts and sets the X home switch with a Magic card |
+| [T-0381](tasks/T-0381-give-the-twin-the-state-error-and-a-lost-usb-cable.md) | sim | ready |  | Give the twin the firmware state error and a lost USB cable, so the service's recovery needs no stand-in |
+| [T-0382](tasks/T-0382-learn-that-the-reject-tray-was-emptied.md) | app | done |  | Learn that the reject tray was emptied, and know a card from it when it is fed in again |
+| [T-0383](tasks/T-0383-keep-why-a-card-was-not-read-and-page-the-long-lists.md) | app | ready |  | Keep why a card was not read, and send search and review in pages a phone can take |
+| [T-0384](tasks/T-0384-bring-home-the-cards-left-in-a-scratch-pocket.md) | app | ready |  | Bring home the cards a cancelled or restarted job left in a scratch pocket |
+| [T-0385](tasks/T-0385-bring-the-cover-sensors-wires-in-the-guide-to-the-plug-at-the-posts-foot.md) | docs | done |  | Bring the cover sensors' wires in the assembly guide to the plug at each post's foot |
+| [T-0386](tasks/T-0386-keep-the-pocket-table-in-one-file.md) | app | ready |  | Keep the pocket table in one file that the service and the twin both read |
+| [T-0387](tasks/T-0387-make-op-10-read-the-services-install.md) | qa | done |  | Make OP-10 read the service's own install, so the order point cannot pass with the service switched off |
+| [T-0388](tasks/T-0388-answer-under-the-name-the-network-gave.md) | app | ready |  | Answer under the name the network gave the machine, when it had to add a number to it |
+| [T-0389](tasks/T-0389-drive-retrieve-jobs-in-the-end-to-end-suite.md) | sim | done |  | Bring lists of cards out through the service's planner in the end-to-end suite |
+| [T-0390](tasks/T-0390-calibrate-again-after-a-track-motor-stall.md) | app | ready |  | Calibrate the wall again when the firmware has counted a stall of the track motor |
+| [T-0391](tasks/T-0391-settle-the-reach-belts-tension-clamp-and-idler-spacer.md) | mech | ready |  | Settle the reach belt's tension, its clamp's grip and the idlers' 0.5 mm spacer |
+| [T-0392](tasks/T-0392-give-the-pick-heads-third-screw-a-length-that-reaches-its-nut.md) | cad | ready |  | Give the pick head's third screw a length that reaches its nut, and the beam's three screws a head that clears the air tube |
+| [T-0393](tasks/T-0393-hold-the-home-switch-strips-room-in-ci.md) | mech | ready |  | Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set |
+| [T-0394](tasks/T-0394-let-a-new-step-carry-an-honest-assumed-tag.md) | qa | ready |  | Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag |
+| [T-0395](tasks/T-0395-read-the-pis-own-inputs.md) | app | ready |  | Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor |
+| [T-0396](tasks/T-0396-write-the-real-camera-adapter.md) | vision | ready |  | Write the camera adapter that takes the station's photo on a Pi with Picamera2 |
+| [T-0397](tasks/T-0397-pull-a-tray-under-a-held-card-end-to-end.md) | sim | ready |  | Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out |
+| [T-0398](tasks/T-0398-recover-with-the-feed-tray-out.md) | app | ready |  | Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05 |
+| [T-0399](tasks/T-0399-write-chapter-3-mounting-the-electronics.md) | docs | ready |  | Write chapter 3 of the assembly guide: mount the control board, the Pi, the regulator, the pump and the valve in the bases |
+| [T-0400](tasks/T-0400-answer-the-wiring-questions-the-guide-leaves-open.md) | elec | ready |  | Answer the wiring questions the assembly guide leaves open: the switches' bare lugs, the fan leads' plus, the board's power marks and the tray joins |
+| [T-0401](tasks/T-0401-let-the-synthesizer-run-when-reviews-never-stop.md) | sys | done |  | Let the synthesizer run when pull requests never stop waiting for review, and count every pointer row when the calls are rolled |
+| [T-0402](tasks/T-0402-take-an-extra-card-off-the-tray-in-the-next-request.md) | app | ready |  | Take an extra card off the retrieved tray in the next request, when a job before it put the card there |
+| [T-0403](tasks/T-0403-do-not-sort-out-a-double-at-filing-that-was-not-one.md) | app | ready |  | Do not sort out a double at filing that was not one, so that a touch read one card high cannot put a card in the catalog twice |
+| [T-0404](tasks/T-0404-empty-a-doubted-retrieved-tray-and-cancel-lists-end-to-end.md) | sim | todo | waits on T-0397, T-0402 | Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way |
+| [T-0405](tasks/T-0405-say-that-calibration-runs-with-cards-stored-in-icd-03.md) | fw | ready |  | Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs |
+| [T-0406](tasks/T-0406-draw-the-two-cable-chains-and-what-holds-their-ends.md) | cad | ready |  | Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint |
 
 ## F2
 

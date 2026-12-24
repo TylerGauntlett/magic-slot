@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0215: ADR-0023 needs OP-6's fields and OP-8's exempt rows (T-0220 amended) → see `lanes/qa/findings/T-0215.md`
 - from T-0145: the machine's outside at the tower is 268 deep with the screen frame, not the bins' 247 (T-0200) → see `lanes/demo/findings/T-0145.md`
 - from T-0182: 251 mm over the tray lips is now drawn and checked in `bin_shell.verify()`; 254 to a post → see `lanes/cad/findings/T-0182.md`
 - from T-0177: one numbering now, by column (trays 10, 11, 12; station 7); live documents with old ids are T-0227 (docs) → see `lanes/sim/findings/T-0177.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0376: ICD-04, on the G2 list, has section 2g; → see `lanes/app/findings/T-0376.md`
 - from T-0387: the order point runs ten workflows; → see `lanes/qa/findings/T-0387.md`
 - from T-0382: ICD-04 gained the item kind `reject_tray_not_empty` and ICD-05 a changed key in `service_tray_look`, both before the freeze. → see `lanes/app/findings/T-0382.md`
+- from T-0401: a reviewer told `left to the synthesizer` takes no lock, chains and stops; → see `lanes/sys/findings/T-0401.md`
