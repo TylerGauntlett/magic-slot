@@ -33,3 +33,9 @@ A reader mounts the X home switch and sets it, so the first homing move stops wh
 - The switch's wiring (T-0378)
 
 Created by R-20261223-1511-reviewer (2026-12-23) from review of T-0373 (#457).
+
+## Amendment (R-20261223-2022-reviewer, 2026-12-23)
+
+- [ ] From T-0379 (#468), as drawn: the nuts sit in a groove in the web's back and need no spanner; the screws are tightened from the front with a
+      1.5 mm hex driver; the pair comes up between the stem's legs, out under the head and up behind it to the lugs (`cad/parts/_xhome.py` `WIRE_PATH`),
+      so it is laid before the switch is set. The two screws go in before the tower segment, or through its open top. The finding's "Impacts", `docs`.

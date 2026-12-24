@@ -870,12 +870,12 @@ in one column are 7.2, for the eccentrics. As drawn, the block's plate bolt at (
 | Block's body | y 196 to **214.5**; its hook over the plate's top edge ends at y **217.0** |
 | Lip | **x −27 to 28, y 210.0 to 214.5, b − 37.5 to b − 10**; 2.0 mm behind the cart's web |
 | Lower fixing | **2 × M4 × 10 button heads (ISO 7380) in the plate's own 5.1 mm holes, (±19.85, b − 32.75)**, heads sunk 2.2 in the lip, M4 nuts behind the plate |
-| Upper fixing | **2 × M3 × 16 (F-004) into holes drilled 2.5 and tapped in the plate, (±10, b − 15.5)**, counterbores 5.5 deep from y 196 |
+| Upper fixing | **2 × M3 × 16 (F-004) into holes drilled 2.5 and tapped in the plate, (±10, b − 15.5)**, an M3 washer (F-022) under each head (T-0358), counterbores 7.5 across and 6.0 deep from y 196 |
 | Axle heads | two pockets, 11 across and 2.0 deep, in the seat at (±19.85, b − 22.75). The **eccentric spacers go on the tower side**; a key way for a 3 mm key runs to that upper axle down the block's side |
 | Cart bridge's foot | top at **z −35.7** (was −35.2): the plate is 0.5 taller than the 65 mm assumed. The mast is still held over 28.3 mm |
 | M4 heads' way in (T-0338) | their 8 mm bores run on to y 196 as grooves in the body's underside, up to b − 28.75: a head's top is at b − 28.95, over that underside |
 | Reach motor mount's notch (T-0338) | its inner edge, x 32.5, steps back to x 33.75 over y 213.5 to 218.5, round the plate's corner at x 32.75 |
-| Nut arm | one print with this block: **C8, "The arm"** (T-0357). Until cad draws it, the envelope still says y 210 to 228.5 |
+| Nut arm | one print with this block: **C8, "The arm"** (T-0357, drawn by T-0365) |
 
 *Loads.* Pushed up at the front row, the block's foot is pulled off the plate. The lift's set current, 0.31 A, gives at most 51 N at the
 cup `[derived from assumed: screw efficiency 0.4]` (item 9; this said 59): the plate bends **117 MPa against 145**, the M4 heads press 6.4 MPa and the lip bends 7.7 (limit 10).
@@ -985,10 +985,10 @@ the cut shaft does not hold.** A shaft end bored into the lift screw needs a lat
 *What the shaft and the coupler carry, and a stall at speed (2026-12-23, T-0358; rows in block "T-0358", `lanes/mech/findings/T-0358.md`).* The coupler and its set
 screws hold a lift stall (246 N against 40 steady, about 92 at a slip) `[derived from assumed]`. The one-piece motor cures only a coupler that slips or stays stretched:
 its shaft is given the same 10 N along the axis as an ordinary NEMA 17's, and the lift rests about 11.7 N on it. **C7 item 8's two M3s get an M3 washer each**
-(F-022, 7 mm), in counterbores 7.5 mm across and 6.0 deep: without them a head caught while rising at 50 mm/s reaches their seats' limit. T-0365 draws it.
+(F-022, 7 mm), in counterbores 7.5 mm across and 6.0 deep: without them a head caught while rising at 50 mm/s reaches their seats' limit. Drawn by T-0365, washers included.
 
 **The arm (2026-12-23, T-0357): one print with the root block.** Run: R-20261223-0918-worker-T-0357. Rows in block "T-0357", calls in
-`lanes/mech/findings/T-0357.md`. Not drawn yet. It needs no new screw: C7 item 8's two M3 and two M4 hold it.
+`lanes/mech/findings/T-0357.md`. **Drawn 2026-12-23 (T-0365)**, `cad/parts/beam_root.py` `nut_arm()`. It needs no new screw: C7 item 8's two M3 and two M4 hold it.
 
 | Item | Value (x from the mast, z from b) |
 | --- | --- |
@@ -1002,14 +1002,14 @@ its shaft is given the same 10 N along the axis as an ordinary NEMA 17's, and th
 
 *Loads* (MPa; full current in brackets; print limit 10). Worst section, bending with twist, a stall either way: **2.8 (9.7), in the arm at x −47 since T-0374** (12 mm tall it was 2.1 (7.1), in the root at x −20).
 The nut pushes 55.65 mm beside the cup, so the block wants to turn on the plate in its plane. Friction holds that 2.3 times over in service and 1.15 times at
-a stall at the set current `[derived from assumed: friction 0.2]`. At the full current it lets go and an M3's shank stops it (5.7), after the cup has shifted 0.24 mm at most:
+a stall at the set current `[derived from assumed: friction 0.2]`. At the full current it lets go and an M3's shank stops it (5.9 with T-0358's deeper counterbore; was 5.7), after the cup has shifted 0.24 mm at most:
 calibrate again after such a jam.
 
 *Its own print does not work.* It would hang on the plate's free holes under the lip and could only rise through the 5.5 × 4.5 mm between the lip and the
 plate's edge: 45 MPa at the set current. Cutting the lip away for it leaves the block one M4 on that side, 12.7 MPa under its head.
 
 **Print the block with its arm on the cap side, the face at x 28, with a brim.** The lip then bends along its layers, not across them (7.8 MPa), and
-the arm is pulled across them at only 2.8 (limit 5). The arm asks for no support that way: 340 mm² in three places, 5 cm³, all under the columns and cradle, as without it. Standing on the
+the arm is pulled across them at only 2.8 (limit 5). The arm asks for no support that way: 340 mm² in three places, 5 cm³, all under the columns and cradle, as without it (the drawn part, T-0365: 342 mm²; `lanes/qa/supports.md`). Standing on the
 lip's foot it would be 1,270 mm² and 20 cm³. It stands 94.7 mm tall on about 560 mm². Keep the first layer's squash off that face: the reach motor mount bolts to it.
 
 *Order.* The nut goes on the arm on the bench, four screws a turn loose (0.2 mm of play each way). Run it onto the lift screw, wind the

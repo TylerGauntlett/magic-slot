@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0191: B-006 should check the cap's 57 × 2 mm leaf prints straight and survives (**T-0273**) → see `lanes/cad/findings/T-0191.md`
-- from T-0230 (review): B-006 merged with the strap lengthened to 1.5 m; five small defects in **T-0273 (priority 1)**; its T-0164 and T-0165 asks into B-002 (with T-0234 or T-0239) → see `lanes/qa/findings/T-0230.md`
-- from T-0232: OP-8's mapping can use S-042, S-077, S-080; three lines unpriced → see `lanes/bom/findings/T-0232.md`
-- from T-0265: a bin re-seated less than 0.15 mm off keeps its old floor `[assumed]` (TH-H1) → see `lanes/app/findings/T-0265.md`
 - from T-0234 (review): merged partly met. B-002 and `thresholds.md` say four parts have no register row that have one (F-010, S-042, S-077, S-075, S-079), step 44 does not say how the machine's own reeds and S-051 pairs are reused, the 1,000 presses sit in stage 2 → **T-0277** → see `lanes/qa/findings/T-0234.md`
 - from T-0234: a first-build step that lifts each real cover 10 mm and reads `cover` (proposed; F4, not a B-002 step) → see `lanes/qa/findings/T-0234.md`
 - from T-0269 (review): B-001 wants a row: the flat cable takes the drop, the 45° fold and the turn through the slot without creasing, and the tape holds (proposed; with T-0239) → see `lanes/cad/findings/T-0269.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: B-002 step 39 (c) and TH-H8: 5.8 kg instead of 6.1, a second line at 5.2 (over it `f_z` comes down), and the two readings above → see `lanes/mech/findings/T-0358.md`
+- from T-0379: `lanes/qa/supports.md` is rewritten for `bin_tower_base`. → see `lanes/cad/findings/T-0379.md`
+- from T-0354: OP-10 in `lanes/qa/release_checks.py` now finds an install script, but reads only `fw-board` and `fw-pi-install`: **it can read "met" while the service is installed switched off**. → see `lanes/app/findings/T-0354.md`
+- from T-0360: the estimate's seconds are `card_move_s` with assumed speeds; → see `lanes/app/findings/T-0360.md`
+- from T-0365: `supports.md`'s `beam_root` row and note changed with the print's way up; → see `lanes/cad/findings/T-0365.md`

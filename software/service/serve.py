@@ -6,7 +6,9 @@
 It starts, in this order: the catalog database, the card data (`card_data.CardData`), the camera's station
 (`station.Station`), the machine (`pickplace.Machine`) and the guide pages (`card_data.Guide`); then it listens. The
 machine's start-up moves (it homes and counts the wall: up to 80 s of counting alone, STATE_MACHINE.md section 4), so the
-server listens as soon as the machine exists and answers `starting` until it is done.
+server listens as soon as the machine exists and answers `starting` until it is done. When the Pi is switched on Moonraker starts
+at the same time, so before the first move the machine waits, still `starting`, until Moonraker answers, at most FIRMWARE_WAIT_S
+(T-0354). `release/software/install.sh` puts this program on a Pi, with its systemd unit.
 
 `--hardware pi` is refused until the parts `hardware.MISSING_ON_A_PI` lists are written. Nothing is downloaded, at start
 or later. Everything the service keeps is in one folder (`--folder`, on a Pi `~/card-catalog`).
@@ -25,6 +27,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 from concurrent.futures import Future
 from pathlib import Path
 
@@ -42,9 +45,15 @@ from pickplace import Machine
 
 HOST, PORT = "0.0.0.0", 8080                     # [assumed] every address of the Pi on the home network (ICD-04: no accounts, never outside it)
 WATCH_S = 0.5                                    # [assumed] how often the switches are read while nothing runs
+FIRMWARE_WAIT_S = 120.0                          # [assumed] how long start-up waits for Moonraker's first answer; then it is `link_lost`
+FIRMWARE_POLL_S = 1.0                            # [assumed] between two tries
 STOP_S = 10.0                                    # [assumed] what a stop gives the cycle in flight to end; the journal has it if not
 
 log = logging.getLogger("card-catalog")
+
+
+class _Closed(Exception):
+    """The service was asked to stop before the machine's first move."""
 
 
 class MachineThread(threading.Thread):
@@ -60,12 +69,32 @@ class MachineThread(threading.Thread):
         self.announced, self.started_up = threading.Event(), threading.Event()
         self._calls: queue.Queue = queue.Queue()
         self._cover_open = False                                 # as last seen by `_watch`
+        self._closing = threading.Event()
         self.jobs = jobs.Jobs()
 
     def _announce(self, machine: Machine) -> None:
         self.jobs.attach(machine)                                # the last run's open job is closed before recovery begins
         self.machine = machine
         self.announced.set()
+        self._wait_for_firmware(machine)
+
+    def _wait_for_firmware(self, machine: Machine) -> None:
+        """Until the firmware's state can be read, whatever it is: a Klipper that is still starting is `Machine._restart`'s to
+        wait for. If that takes longer than FIRMWARE_WAIT_S, or Stop now is pressed, start-up goes on and says what it meets."""
+        until, said = time.monotonic() + FIRMWARE_WAIT_S, False
+        while not machine.stopping:
+            try:
+                machine.twin.state
+                return
+            except motion.LinkError as err:
+                if time.monotonic() >= until:
+                    log.warning("Moonraker has not answered for %.0f s", FIRMWARE_WAIT_S)
+                    return
+                if not said:
+                    log.info("waiting for Moonraker: %s", err)
+                    said = True
+            if self._closing.wait(FIRMWARE_POLL_S):
+                raise _Closed
 
     def run(self) -> None:
         try:
@@ -90,6 +119,8 @@ class MachineThread(threading.Thread):
                         future.set_exception(err)
                         if isinstance(err, attention.Broken):    # an answer cut in mid-move: only a restart is safe
                             raise
+        except _Closed:
+            pass
         except BaseException as err:  # noqa: BLE001  said here and by the exit status: without this thread there is no machine
             self.error = err
             log.critical("the machine's thread ended", exc_info=err)
@@ -124,6 +155,7 @@ class MachineThread(threading.Thread):
     def close(self, timeout: float = STOP_S) -> bool:
         """Let what runs end, then the thread. False if it did not in time: the next start finishes the cycle from the
         journal (STATE_MACHINE.md section 7), as after a power cut."""
+        self._closing.set()
         self._calls.put(None)
         if self.is_alive():
             self.join(timeout)

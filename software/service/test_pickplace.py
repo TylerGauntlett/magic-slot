@@ -2515,7 +2515,12 @@ def test_a_column_emptied_by_the_service_comes_off_with_nothing_in_it():
     m.intake(far), m.intake(far), m.intake(near)
     assert m.empty_column(2) == 3 and catalog.diff(twin, m.db) == {}
     assert all(not m._count(p) for p in wall.column_pockets(2))
-    _, notice = change_wall(twin, m, twin.remove_column)
+    assert twin.x_mm > 0.0                                        # where the last card went: the cart may reach into the column beside it
+    m.take_column_off(2)
+    assert twin.x_mm == 0.0 and m.parked and m.taking_off == 2 and m.state == "IDLE"
+    m.cover_opened()
+    twin.remove_column()
+    notice = m.cover_closed()
     assert notice["absent"] == [2] and m.wall_status()["not_connected"] == 0
     twin2, m2, w2, _ = by_column(3, ["a"])
     m2.intake(w2.pocket_id(8, 0, 1))
@@ -5727,7 +5732,8 @@ def test_an_emptied_retrieved_tray_lets_the_camera_be_calibrated(cards_on_camera
 def test_an_emptied_retrieved_tray_checks_every_delivered_card_out(n):
     names = [f"c{i}" for i in range(n)]
     twin, m = delivered(names)
-    m.deck_of = {"J1": m.db.execute("INSERT INTO deck (name) VALUES ('Burn')").lastrowid}.get
+    burn = m.db.execute("INSERT INTO deck (name) VALUES ('Burn')").lastrowid
+    m.deck_of = lambda job_id, card_id: burn if job_id == "J1" else None
     m.db.commit()
     log = record(twin, ["goto_pocket", "grip"])
     person_at_tray(twin, m, take=n)

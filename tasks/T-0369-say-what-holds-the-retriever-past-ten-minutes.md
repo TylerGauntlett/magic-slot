@@ -3,7 +3,7 @@ id: T-0369
 title: Say what holds the retriever when a column change takes longer than ten minutes, and what a stalled track motor does to the calibration
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

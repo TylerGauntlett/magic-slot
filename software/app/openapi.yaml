@@ -565,7 +565,7 @@ components:
         kind:
           type: string
           enum: [jam, loose_card, suspect_pocket, tray_open, retrieved_tray_not_empty, cover_open, add_column,
-                 column_missing, fault]
+                 take_column_off, column_missing, fault]
         opened_at: {type: string, format: date-time}
         closed_at: {type: string, format: date-time}
         job_id: {type: string}
@@ -611,6 +611,7 @@ components:
         steps:
           type: array
           items: {type: string, enum: [cap, base, bins, frame, lid]}
+        column: {type: integer, description: "take_column_off: the emptied column, from 0 at the tower"}
         absent:
           type: array
           items: {type: integer}

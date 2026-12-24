@@ -303,27 +303,19 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1703** | "Which column did you take?" when a check cannot start (T-0359) | Refused, nothing written, asked again | Write the answer and leave the check for later | A few lines |
 | **C-1704** | The service's own check with a tray out (T-0359) | Waits until the tray is in, as a job a person asks for does | Runs at once, as before | One condition |
 | **C-1705** | When each strut goes on (T-0345) | On the bench, before its frame is pressed onto the rail: the wires' groove is on the strut's underside, so it can only be taped and checked with a straight edge while the frame is upside down; and the set then stands on posts and struts instead of leaning forward | After the rail is lowered, as when a column is added: each strut is steered alone, but it has to be wired hanging over the machine and small screws can fall in | Move three steps |
-| **C-1706** | Lid sensors while the rail is lowered (T-0345) | Stuck on top of the struts with tape, then moved to their pockets | Left hanging, easier to take off but easy to pinch | One step |
-| **C-1707** | How the lid sensors are held (T-0345) | One drop of the keepers' glue in each pocket | Laid in loose: easier to change a dead one, but the lid's magnet may pull it up | One step's text |
-| **C-1708** | Testing the sensors (T-0345) | Each frame with a multimeter and two spare magnets at the end of chapter 10 | Only once the machine is wired | Delete one paragraph |
-| **C-1709** | Chapter 10's room (T-0345) | The cover sensors take all 12 steps; the other wiring gets its own chapters | Split the sensors' work over chapters now | Renumbering, free until the first build |
+| **C-1706 to C-1709** | How the lid sensors are held and tested while the rail is lowered (T-0345) | See [`CALLS.md`](calls/CALLS.md) | – | A step or two of the guide |
 | **C-1710** | What presses the switch (T-0373) | The bought cart plate's own edge | A printed striker on the cart bridge, or the lever turned for a cam to ride over | Reprint the tower base; the cart is untouched |
 | **C-1711** | What takes up the cart's run after the trip (T-0373) | A bending printed stem with a nib that shields the lever | A bent leaf on the cart (one more part), or slower homing, which does not close the budget | Reprint the tower base |
 | **C-1712** | A hard stop at the home end (T-0373) | Added: a post in the same print, matching the one at the wall's far end | None: a switch that never trips ends with the lift motor on the tower's wall | Leave the post out of the drawing |
 | **C-1713** | The gauge for setting it (T-0373) | A Magic card (0.305 mm) | A 0.30 mm feeler blade | None |
 | **C-1714** | Where the switch reaches above the base (T-0373) | 6.65 mm up into the open tower | Hinge down, which puts the hinge in the rear wheel's way; laid flat, where a straight edge meets the hinge before the tip on a low switch | Reprint the tower base |
-| **C-1715** | Choosing the restart from Klipper's message as well as its state (T-0349) | Four phrases, quoted in ICD-03; an unknown message gets `restart` in `error` and `firmware_restart` in `shutdown` | State only: a board that had shut down would need a second answer from the person | Delete two branches of `next_restart` |
-| **C-1716** | Clearing the fault with the cable still out (T-0349) | Waits the 90 s Klipper takes, then shows its reason | Give up after 30 s as before, with "Printer is not ready" as the reason | `RESTART_POLLS` |
-| **C-1717** | Where the reason goes (T-0349) | A new field `Status.fault_message`, Klipper's words unchanged, also used for `wall_count` | The service's own sentence for each known message | One function; the app's text for the cause stays above it |
-| **C-1718** | Limit for a read or an endpoint (T-0349) | 10 s | 30 s, as for a command | One constant and one ICD row |
-| **C-1719** | The CI probe (T-0349) | Temporary, removed; its results are in ICD-03 with job ids | A permanent workflow in this lane | Restore it from this pull request's commits |
+| **C-1715 to C-1719** | Which restart clears a Klipper fault, how long it waits, and where its reason shows (T-0349) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1720** | Where names come from (T-0351) | The recognition index already on the Pi (name, set, number) | Load Scryfall's whole card file (420 MB), which also has release dates and Oracle ids | A loader; the rows are overwritten |
 | **C-1721** | What a search matches (T-0351) | Any part of the name, ignoring capitals, accents and curly quotes; alphabetical | Best match first, or whole words | A few lines |
 | **C-1722** | Several copies of one printing, one of them a guess (T-0351) | The whole row says "one of N printings", so it never claims too much | Two rows for one printing | The query and the app's row |
 | **C-1723** | Cards in a column still being checked (T-0351) | Counted as "not connected", as the retrieval estimate does | Counted as available | One word in the query |
 | **C-1724** | A deck with every card back (T-0351) | Leaves the list, and opening it says it is no longer there | Listed with 0 cards | One query |
-| **C-1725** | Review's number when only a part is shown (T-0351) | Always the whole queue | The number shown | One line |
-| **C-1726** | An old calibration failure (T-0351) | Shown until the same sort of calibration (wall or camera) succeeds | Any success clears it | One line |
+| **C-1725, C-1726** | Review's number, and how long an old calibration failure shows (T-0351) | See [`CALLS.md`](calls/CALLS.md) | – | One line |
 | **C-1727** | A check stopped by a jam, a cover or a fault (T-0366) | Goes on by itself with the rest of the pocket; the cards already set down become a second doubted pocket | Ends, and the person asks again | A few lines |
 | **C-1728** | How often one check may start over (T-0366) | Three times, then it gives up | Until no empty pocket is left | One number |
 | **C-1729** | A doubted tray (T-0366) | Only "it is right" is offered: the person can see the cards | The machine checks the retrieved tray too | One condition, and a test with that tray |
@@ -331,8 +323,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1731** | Cards of a doubted scratch pocket (T-0366) | Go to the storage pocket each came from | Back into the scratch pocket | One function |
 | **C-1732, C-1733** | Cancelling a check, and its progress bar (T-0366) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-1734** | How the shaft and the lift screw fit in one 25 mm coupler (T-0374) | Cut the lift motor's shaft to 15.5 mm by hand | A motor with its lead screw in one piece (no coupler, no cut), not priced | Another motor and nut, new places for both; before the order nothing is lost |
-| **C-1735** | Where the 2 mm for the ring come from (T-0374) | The nut's arm, 10 mm thick over the coupler | A shorter coupler, or the motor lower in the base | One figure: the arm is not drawn yet |
-| **C-1736** | How far the coupler stands off the ring (T-0374) | One Magic card, 0.3 mm, as the gauge | 0.5 mm, which leaves exactly the 2.0 mm limit | One figure |
+| **C-1735, C-1736** | Where the lift coupler stands, and its gauge: one Magic card (T-0374) | See [`CALLS.md`](calls/CALLS.md) | – | One figure |
 | **C-1737** | What carries the lift's weight (T-0374) | The lift screw stands on the shaft's end | The coupler carries it, and gives like a spring | One step in the guide |
 | **C-1738** | The flange's Phillips screws (T-0374) | Kept, with the driver held by its bare shank | Socket countersunk M2.5 × 10 with a 1.5 mm key | One line of the register |
 | **C-1740** | Another Debian or a 32-bit system (T-0213) | The install refuses before changing anything | Warn and go on (it would fail at the Python packages) | Remove one check, and pin files for the other Python |
@@ -351,6 +342,13 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1756** | Whether to buy a motor with its lead screw in one piece (T-0358) | No: it takes no more along its shaft | Buy it, and save the cut and the coupler | Another motor and nut, new places for both |
 | **C-1757** | What B-002 reads (T-0358) | The slow stall, with a lower limit | A stall at speed on a load cell | One step and a sensor to buy |
 | **C-1758 to C-1760** | How the simulator is asked for a move no command asks for, and who corrects ICD-03's text (T-0367) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1761 to C-1764** | How the X home switch's nuts, wires and fillets are drawn, and how the sweep takes a contact on purpose (T-0379) | See [`CALLS.md`](calls/CALLS.md) | – | Reprint the tower base (before it is printed: nothing) |
+| **C-1765 to C-1767** | A calibration file damaged by a power cut: every one kept, and only the Pi's log says so (T-0348) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1768 to C-1773** | The service's install: port 80, off until it can run the machine, five restarts at most (T-0354) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1774 to C-1780** | Bringing a list out: after a power cut ask again, a cancel tidies up first, delivered cards are not photographed (T-0360) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1781 to C-1783** | How the lift nut's arm and its washers are shown in the drawing (T-0365) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-1784 to C-1787** | "Empty a column" waits until the column is off, finds out by touch which one went, and asks one question (T-0361) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines; text for the words |
+| **C-1788 to C-1791** | The motors let go ten minutes into a column change; a stalled track motor is counted, not refused (T-0369) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 
 <!-- calls:previous -->
 The run before: C-1468 to C-1682, in [`human/calls/CALLS.md`](calls/CALLS.md).

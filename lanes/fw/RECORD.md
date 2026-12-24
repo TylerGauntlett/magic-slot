@@ -189,7 +189,7 @@ and a wrong one is rejected [measured: this session, `release/firmware/build.sh`
 `release/firmware/install.sh` (T-0158): CI (`fw-pi-install`) runs it twice with systemd, on arm64 Debian 13 and on the
 files of the pinned Pi OS image (T-0213), the
 second run changes nothing, and `HOME` plus `smoke.gcode` go through Moonraker to a simulated board built from the
-real board's command set. Moonraker listens on the Pi's own address only; the service installs after it, by its own
+real board's command set. A calibration file cut short by a power loss is moved aside before Klipper starts (T-0348). Moonraker listens on the Pi's own address only; the service installs after it, by its own
 script. OP-10's "runs on a clean Pi OS image" is met in a
 container of that image's files; the Pi's own kernel and first start are not run.
 
