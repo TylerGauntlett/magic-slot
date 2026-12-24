@@ -3,7 +3,7 @@ id: T-0400
 title: Answer the wiring questions the assembly guide leaves open: the switches' bare lugs, the fan leads' plus, the board's power marks and the tray joins
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0378]
