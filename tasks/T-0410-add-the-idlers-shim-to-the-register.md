@@ -34,3 +34,10 @@ The order holds the three shims that stand under the reach belt's idlers, so nob
 - The recount of the head's and the beam's screws (T-0392, T-0408).
 
 Created by R-20261224-0747-reviewer (2026-12-24) from review of T-0391 (#503).
+
+## Amendment (R-20261224-0856-reviewer, 2026-12-24)
+
+From T-0392 (merged, #502; `lanes/cad/findings/T-0392.md`):
+
+- [ ] The cage's screws are counted as drawn: F-003 gains 2, F-004 loses 2, F-008 keeps its 1 and loses the words "drawn as M2 x 12". This recount is now in scope.
+- The beam's screws (F-006 or F-017) and a countersink stay out: T-0408 decides them.

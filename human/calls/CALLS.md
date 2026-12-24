@@ -1880,3 +1880,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1856** | The most tension allowed (T-0391) | 16 N, from another maker's motor of the same size | 10 N, from a stricter maker, which would let the belt go slack at a stall | One figure and the note |
 | **C-1857** | The spacer (T-0391) | A bought shim, 100 for $9.49 when three are needed | Three printed rings 0.5 mm thick | One row |
 | **C-1858** | Slack allowed while the motor stalls (T-0391) | 0.2 mm | None: 14 N at least, which leaves 2 N of range | One figure |
+| **C-1859** | How the cage's third screw reaches its nut (T-0392) | A counterbore in the cage, for the M2 × 10 already bought | An M2 × 14 or × 16 under the lip, a new pack for one screw | One constant and a print of the cage |
+| **C-1860** | The cage's two M3 (T-0392) | M3 × 10 in counterbores, because M3 × 16 hit the front bearing | Cut the M3 × 16 short by hand | One constant and a print of the cage |
+| **C-1861** | The beam's screws (T-0392) | M2.5 × 10 countersunk, already bought for the motor mount | An M3 countersunk screw, as ADR-0016 says M3: a new pack | One pack, three constants, a print of the root block and a larger hole in the beam |
+| **C-1862** | How many of the three are countersunk (T-0392) | All three, so the tube may cross any of them and there is one screw to pick | Only the one under the tube | Free until the beam is drilled |
