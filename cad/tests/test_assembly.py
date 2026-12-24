@@ -28,18 +28,20 @@ def test_no_two_static_instances_interfere(built):
 
 
 def test_an_interference_is_reported(built):
-    """Move the track loop's box (a placeholder) into the bases' floor: the check must name the pair. (It used the track
+    """Move the track loop into the bases' floor: the check must name the pair. (It used the track
     motor's placeholder until T-0190 put the motor on the cart.)"""
     _, manifest, solids = built
     broken = copy.deepcopy(manifest)
     loop = next(i for i in broken["instances"] if i["id"] == "base_umbilical")
+    at = loop["position_mm"]
     loop["position_mm"] = [50.0, 20.0, -70.0]
+    solids = dict(solids)
+    from build123d import Pos
+    solids["@base_umbilical"] = Pos(*[q - p for q, p in zip(loop["position_mm"], at)]) * solids["@base_umbilical"]
     pairs = [(a, b) for a, b, _ in assembly.interferences(broken, solids)]
     assert ("base0", "base_umbilical") in pairs and all("base_umbilical" in p for p in pairs)
     lid = next(i for i in broken["instances"] if i["id"] == "lid1")      # and a designed part against a designed part
     lid["position_mm"][2] -= 2.0
-    solids = dict(solids)
-    from build123d import Pos
     solids["@lid1"] = Pos(0, 0, -2.0) * solids["@lid1"]
     assert any("lid1" in (a, b) and "base_umbilical" not in (a, b) for a, b, _ in assembly.interferences(broken, solids))
 
@@ -141,10 +143,11 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     inst = {i["id"]: i for i in manifest["instances"]}
     rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
     drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
-    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 48   # 24 + the track drive (T-0190); the drop bracket
+    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 65   # 24 + the track drive (T-0190); the drop bracket
     # became the bridge's seven pieces and the reach motor mount two (T-0248); the wall-end web's two, switch and lever (T-0305); the root
     # block's hook and lip (T-0338); the bridge's tongue became its pads, stem and haunch, and three boxes hold the heads on the cart plate (T-0319)
-                                                                # the lift nut's arm is part of the root block: one box became four (T-0365)
+                                                                # the lift nut's arm is part of the root block: one box became four (T-0365);
+                                                                # the mast loop's bend in seven steps, its foot, the loop arm's six and the mounts' post and tongue (T-0406)
     for piece in assembly.BRIDGE:                                # the bridge and the mount are drawn parts, in the manifest
         assert inst[piece]['part'] == piece and manifest['parts'][piece]['fidelity'] == 'designed'
     for env, group, bx in drawn:

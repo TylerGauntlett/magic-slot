@@ -29,7 +29,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Box, Cylinder, Pos, Rot
+from build123d import Align, Box, Cylinder, Pos, RegularPolygon, Rot, extrude
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):
@@ -79,6 +79,7 @@ WE_X = S.WE_RD_DATUM_X                # 93.7: the holes' line, nominal
 WE_HOLE_Z = [S.WE_TOP_Z - d2f.LENGTH / 2 + s * d2f.HOLE_PITCH / 2 for s in (-1, 1)]   # -11.65, -5.15: hinge up, holes centred on the case
 M2_CLEAR, M2_NUT_AF, M2_NUT_T = 2.4, 4.0, 1.6   # mm [assumed] standard sizes, as pick_head.py
 M2_HEAD = (3.8, 2.0)                  # mm ISO 4762 M2 head, across and high [assumed]
+LA_NUT_H = 2.6                        # mm deep the pockets for the loop arm's two thin M3 nuts (F-005, 1.8 high) [assumed design value]
 WE_SCREW_L = 10.0                     # mm M2 x 10 (F-008), its head on the case's rear face, its nut (F-009) in the web's groove
 WE_GROOVE = (1.0, M2_NUT_AF + 0.2)    # mm [assumed design value] deep and high: holds each nut from turning behind the motor; 2 mm of web is left
 # Setting it: with the cart in the wall the screws' heads stand 3.1 mm in front of the rear wall and no key gets in, and a
@@ -96,6 +97,10 @@ def wall_end_web():
     w = B.box(x0, x1, y0, y1, z0, z1) + B.box(x0, R.WE_HEAD_X1, y0, y1, R.WE_HEAD_Z0, z1)
     w += B.box(x0, x1, MOT_Y[1] - 1.0, y1, z0, FACE_Z)                         # the foot, as thick as the plate
     w += B.box(x0, R.WE_RIB[0], y1 - 0.01, R.WE_RIB[1], z0, R.WE_RIB[2])       # the rib, under the case
+    w += B.box(x0, x1, y0, y1, z1 - 0.01, R.MF_Z1)                             # its post: the mast loop's foot is screwed to it (T-0406)
+    import mast_loop_foot as MF
+    for x, z in MF.SCREWS:
+        w -= Pos(x, y0 - 1, z) * Rot(-90, 0, 0) * Cylinder(M2_CLEAR / 2, y1 - y0 + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
     for z in WE_HOLE_Z:
         for dx in (-S.WE_RD_SLOT, S.WE_RD_SLOT):
             w -= Pos(WE_X + dx, y0 - 1, z) * Rot(-90, 0, 0) * Cylinder(M2_CLEAR / 2, y1 - y0 + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -126,6 +131,9 @@ def mount():
             at = (AXIS_X + sx * M.HOLE_PITCH / 2, AXIS_Y + sy * M.HOLE_PITCH / 2)
             m -= Pos(*at, PLATE_Z0 - 1) * Cylinder(M3_CLEAR / 2, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
             m -= Pos(*at, PLATE_Z0 - 1) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H + 1, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    for x, y in R.LA_SCREWS:                                                   # the loop arm's two M3, nuts up into the arm's underside (T-0406)
+        m -= Pos(x, y, PLATE_Z0 - 1) * Cylinder(M3_CLEAR / 2, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        m -= Pos(x, y, PLATE_Z0 - 1) * extrude(RegularPolygon((S.M3_NUT_AF + 0.2) / math.sqrt(3), 6), LA_NUT_H + 1)
     return m + wall_end_web()
 
 
@@ -305,7 +313,7 @@ def check():
     assert B._common(Pos(0, 0, 0.05) * m, body) > eps, "the motor's face does not sit on the plate"
     # 2. inside the envelopes retriever_envelope.py sweeps
     env = {n: B.box(*bx) for n, bx in R.CART.items()}
-    assert B._vol(m - env["track motor mount"] - env["wall-end web"] - env["wall-end web, head"]) < eps, "the mount is outside its envelopes"
+    assert B._vol(m - env["track motor mount"] - env["wall-end web"] - env["wall-end web, head"] - env["wall-end web, post"]) < eps, "the mount is outside its envelopes"
     for n, s in zip(("wall-end switch", "wall-end lever"), wall_end_switch()):
         assert B._vol(s - env[n]) < eps, f"the {n} is outside its envelope"
         assert B._common(s, m) < eps and B._common(s, body) < eps, f"the {n} meets the mount or the motor"

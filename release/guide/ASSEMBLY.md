@@ -42,7 +42,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Base | `bin_base` | 1 | 1, 2 | Like the Pi base, with a flat floor: no low wall, no collars |
 | End cap base | `bin_cap_base` | 1 | 1, 2 | The narrowest tub, two holes in its left wall |
 | Pi deck | `bin_deck_pi` | 1 | 4 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
-| Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with slots for straps; screwed onto the low wall in the board base |
+| Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with slots for straps and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
 | Cord bung | `bin_cord_bung` | 1 | 4 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 14 | Like a bin, with a narrow slot through the floor of one pocket |
@@ -70,15 +70,17 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | First back cover | `bin_back_first` | 1 | 20 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
 | Back cover | `bin_back` | 2 | 20 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 | Track motor mount | `track_motor_mount` | 1 | 3, 7 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch |
+| Loop arm (P-034) | `loop_arm` | 1 | none yet | A bent arm, 86 mm long and 17 mm wide; it stands on the track motor mount and reaches over the track rail to pull the cable chain along |
+| Mast loop foot (P-035) | `mast_loop_foot` | 1 | none yet | A small angle, 30 mm tall, with four notches and windows for cable ties |
 | Cart bridge | `cart_bridge` | 1 | 3, 7 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
 | Mast cap | `mast_cap` | 1 | 13 | A small cap pressed onto the top of the mast, with a pin for a roller |
 | Beam root block | `beam_root` | 1 | 9 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, and an arm with a round hole for the lift nut |
-| Reach motor mount | `reach_motor_mount` | 1 | 9 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block |
+| Reach motor mount | `reach_motor_mount` | 1 | 9 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block and a thin tongue for a cable chain |
 | Pick head cage (P-003) | `pick_head` | 1 | 11 | A small open cage that hangs under the beam |
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 12 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 11 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 11 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **81** | | |
+| **In all** | | **83** | | |
 
 The joint frame is two pieces, screwed together in chapter 18; chapters 19 and 20 handle it as one.
 

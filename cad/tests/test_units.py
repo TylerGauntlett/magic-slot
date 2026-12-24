@@ -77,8 +77,8 @@ def test_the_grouping_passes_every_check(built):
 def test_a_part_outside_its_unit_is_reported(built):
     manifest, solids = built
     broken = copy.deepcopy(manifest)
-    loop = next(i for i in broken["instances"] if i["id"] == "base_umbilical")     # the cable loop: fixed at x 425, in the starter
-    loop["position_mm"][0] += 10.0                                                  # 3 mm into the add-on... inside the 12 mm reach
+    loop = next(i for i in broken["instances"] if i["id"] == "base_umbilical")     # the cable loop: fixed at x 415, in the starter
+    loop["position_mm"][0] += 20.0                                                  # 3 mm into the add-on... inside the 12 mm reach
     assert not [e for e in assembly.unit_errors(broken, solids) if e.startswith("base_umbilical")]
     loop["position_mm"][0] += 20.0
     assert [e for e in assembly.unit_errors(broken, solids) if e.startswith("base_umbilical (starter) spans")]

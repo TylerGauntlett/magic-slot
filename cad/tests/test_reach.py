@@ -171,13 +171,13 @@ def test_the_lift_clears_the_cart_at_the_lowest_pick():
 
 def too_near(cart=None):
     """(lift envelope, cart envelope, mm) for every pair closer than the passing gap at the lowest pick: the cart's plate, its
-    screws' heads and the bridge's pieces."""
+    screws' heads, the bridge's pieces, and since T-0406 the cable loops with what holds them on the cart."""
     cart = R.CART if cart is None else cart
     near = []
     for ln, lb in R.LIFT.items():
         ls = R.solid(_lifted(lb, R.B_MIN))
         for cn, cb in cart.items():
-            if cn.startswith("cart "):
+            if cn.startswith(("cart ", "loop arm", "mast loop foot", "mast umbilical", "wall-end web, post")):
                 d = ls.distance_to(R.solid(cb))
                 if d < R.GAP - 0.01:
                     near.append((ln, cn, round(d, 2)))

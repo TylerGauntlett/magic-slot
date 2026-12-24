@@ -183,12 +183,7 @@ def _placeholders(B, P):
         # name, kind, module, moves, box, note
         # the track motor rides the cart (ADR-0027 Amendment 1): drawn by parts/track_motor_mount.py with the retriever (T-0190)
         # the track belt and its idler went with ADR-0027 (a printed rack and a bought pinion): removed by T-0151
-        # ADR-0027 section 4 (T-0183): the track loop lies flat on the starter's floor between its two lanes, fixed run
-        # y 85 to 100, moving run y 138 to 153, 17 mm high; from the bend's outside at home (x -70.4, base_layout.py) to the
-        # fixed end at x 425. Under the decks; through the notches in the starter's facing side walls. At three and four
-        # columns the moving run also slides along the add-on bases' lane y 138 to 153, which is the open trough.
-        ("base_umbilical", "bought", "base", None, (-70.4, B.LOOP_LANES_Y[0], -B.BASE_H + B.SHELL, 425.0, 153.0, -B.BASE_H + B.LOOP_TOP - 1.0),
-         "rolling loop of tube and cables, flat on the starter's floor under the decks (ADR-0027 section 4): its room"),
+        # the track loop is drawn link by link since T-0406: _loops() below
     ]
     parts, instances = {}, []
     for name, kind, module, moves, b, note in rows:
@@ -243,7 +238,12 @@ RETRIEVER = {
     "coupler": ("coupler", "bought", "flexible coupler, motor shaft to lift screw"),
     "lift screw": ("lift_screw", "bought", "T8 leadscrew beside the mast, level with its top"),
     "mast": ("mast", "bought", "one-piece 2020 column standing on the cart; its top runs under the top guide rail"),
-    "mast umbilical": ("mast_umbilical", "bought", "cable chain loop behind the screw: tube and cables up the mast"),
+    # the mast loop (T-0406): drawn link by link by _loops(); these boxes are the room it needs over the lift's whole travel
+    "mast umbilical": (None, None, None), **{f"mast umbilical, bend {k}": (None, None, None) for k in range(1, 8)},
+    # what holds the two loops' ends (T-0406): the loop arm and the mast loop's foot are LOOPS below; the post is the track motor
+    # mount's, the tongue the reach motor mount's
+    **{f"loop arm, {k}": (None, None, None) for k in ("foot", "nuts", "post", "beam", "leg", "sole")}, "wall-end web, post": (None, None, None),
+    "mast loop foot, flange": (None, None, None), "mast loop foot, plate": (None, None, None), "reach motor mount, tongue": (None, None, None),
     "lift plate": ("lift_carriage", "bought", "the kit's 65.5 x 65.5 x 3 gantry plate on its V-wheels, 1.5 mm in front of the mast (ADR-0016 C7 item 8)"),
     "lift wheels, left": ("lift_wheels_left", "bought", "V-wheels on the mast's left face"),
     "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),
@@ -322,7 +322,14 @@ BRIDGE = {
                     "by a rib (three M3), and the track motor mount's arm on a lug"),
     "reach_motor_mount": ("reach_motor_mount", "printed", "lift", "P-029 reach motor mount: a 4.5 mm plate on the NEMA 11's face "
                           "(pilot in a blind recess, four M2.5) and a flange screwed along x to the root block's side face by two "
-                          "M2.5 into nuts in the block"),
+                          "M2.5 into nuts in the block; the mast loop's moving end is tied to a tongue on its cap side (T-0406)"),
+}
+# The cable loops (T-0406): what holds their ends on the cart, printed. The chains themselves are placed by _loops().
+LOOPS = {
+    "loop_arm": ("P-034 loop arm: on the track motor mount's arm (two M3 x 16 into nuts in its underside), up in front of the corridor, "
+                 "over the track rail and down to a sole the track loop's moving end is tied under"),
+    "mast_loop_foot": ("P-035 mast loop's foot: an angle on the wall-end web's post (two M2 x 10), its plate between the mast loop's legs; "
+                       "the fixed end is tied to it over the track motor"),
 }
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
@@ -372,6 +379,49 @@ def _screen():
             parts[name]["note"] += f"; {SF.cable_length():.0f} mm of route with the bends, {SF.CABLE_LIMIT - SF.cable_length():.0f} mm folded in the tower base"
         instances.append({"id": piece, "part": name, "module": "tower", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None})
+    return parts, instances, solids
+
+
+def _loops(P):
+    """(parts, instances, solids) of the two cable chains and the two prints that hold them (T-0406), at the reference pose.
+
+    A chain changes its shape as the machine moves, which no other part does. Its part carries `loop` (the law the page rolls
+    the links by) and `room_mm`, the boxes it stays inside over every move, which the collision sweep takes instead of the
+    links' boxes at this one pose. The track loop's instance stands (`moves_with` null): only its moving end rides the cart."""
+    import _loops as L
+    import loop_arm
+    import mast_loop_foot
+    import retriever_envelope as R
+    from bought import _model, drag_chain as DC
+    from build123d import Pos
+    x, b = R.X_WELL, R.b_travel(0)
+    parts, instances, solids = {}, [], {}
+    tr, ma = L.track(x), L.mast(x, b)
+    at = lambda bx: [_r(v) for v in (bx[0], bx[2], bx[4], bx[1], bx[3], bx[5])]   # noqa: E731
+    rooms = {"base_umbilical": [at(bx) for bx in L.track_room(P.BLOCKS_WIDE)],
+             "mast_umbilical": [at(R._shift(bx, x)) for n, bx in R.CART.items() if n.startswith("mast umbilical")]}
+    rows = (("base_umbilical", tr, "track", "base", None, L.data(tr, None, "track"),
+             "track loop: 30 links, 600 mm of the 10 x 10 mm cable chain flat on the starter's floor (ADR-0027 section 4); fixed end tied up "
+             "under the board's deck, moving end under the loop arm on the cart"),
+            ("mast_umbilical", ma, "mast", "retriever", RIDES["cart"], L.data(ma, "track", "lift"),
+             "mast loop: 15 links, 225 mm of a 7 x 7 mm cable chain standing over the track motor, bend up; foot tied to the mast loop's "
+             "foot, moving end to the reach motor mount. The 10 x 10 chain does not fit where ICD-02 has this loop (T-0406)"))
+    for iid, lp, what, module, moves, data, note in rows:
+        c, placed = DC.CHAINS[lp["size"]], L.solid(lp)
+        lo = _bbox(placed)[0]
+        solids[iid], solids["@" + iid] = Pos(-lo[0], -lo[1], -lo[2]) * placed, placed
+        parts[iid] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{iid}.glb", "print_file": None,
+                      "source": "cad/parts/_loops.py", "bbox_mm": _bbox(solids[iid]), "note": note, "loop": data, "room_mm": rooms[iid],
+                      "model": _model(f"Cable drag chain, {lp['size'].replace('x', ' x ')} mm inside, bend R{c['r']:g}", "drag_chain", c["bom"], c["evidence"],
+                                      (c["pitch"], c["h"], c["w"]), DC.COLOUR)}
+        instances.append({"id": iid, "part": iid, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": moves})
+    for piece, mod in (("loop_arm", loop_arm), ("mast_loop_foot", mast_loop_foot)):
+        placed = mod.in_place(x)[piece]
+        lo = _bbox(placed)[0]
+        solids[piece] = Pos(-lo[0], -lo[1], -lo[2]) * placed
+        parts[piece] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{piece}.glb", "print_file": f"{piece}.stl",
+                        "source": f"cad/parts/{piece}.py", "bbox_mm": _bbox(solids[piece]), "note": LOOPS[piece] + ". " + mod.PRINT_NOTE}
+        instances.append({"id": piece, "part": piece, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": RIDES["cart"]})
     return parts, instances, solids
 
 
@@ -790,6 +840,10 @@ def build():
     parts.update(r_parts)
     instances.extend(r_instances)
     solids.update(r_solids)
+    l_parts, l_instances, l_solids = _loops(P)
+    parts.update(l_parts)
+    instances.extend(l_instances)
+    solids.update(l_solids)
     ph_parts, ph_instances, pose = _placeholders(B, P)
     parts.update(ph_parts)
     instances.extend(ph_instances)

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0099: ICD-02 section 2 should list dir, enable and UART pins per socket; the lift current is stated three ways (0.31, "per T-0052", 0.337); the Verification line is now `check_pins.py`; any ICD-02 edit re-runs the pin check (T-0179 amended) → see `lanes/fw/findings/T-0099.md`
 - from T-0122: the lift's `run_current` is whatever the pin file says (0.31, which Klipper sets as 0.306 A); top speed at that current is a bench question (T-0161 amended) → see `lanes/fw/findings/T-0122.md`
 - from T-0108: ICD-06 section 1a allows at most 1 mm of anything but background at the card's edge; ADR-0013 Amendment 1 accepts 2.6 × 3.4 mm of pick head: T-0208 (vision, fable) settles it and may amend the ADR → see `lanes/vision/findings/T-0108.md`
 - from T-0088 (own lane, review): light evenness and strip length were not weighed (T-0208); the ADR's cost table calls the Pi board's footprint the shelf (wording, T-0179)
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0378: five things the guide cannot say: whether the switches' bare lugs get a sleeve or tape (two that touch read "never pressed", the unsafe way); → see `lanes/docs/findings/T-0378.md`
 - from T-0385: BR (300 mm) and BL (550 mm) are cut at the worst factor plus 100 mm, but the plug's 325 mm lead already covers most of the way; → see `lanes/docs/findings/T-0385.md`
 - from T-0399: ICD-02 section 7 should say that the pump's two wires go either way round, by its maker; → see `lanes/docs/findings/T-0399.md`
+- from T-0406: ICD-02 section 4: track loop fixed end x 415 (was 425), fixed run's middle y 94.2, moving run's y 144, chain's mouth at X +60 under the arm; → see `lanes/cad/findings/T-0406.md`

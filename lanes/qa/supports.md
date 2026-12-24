@@ -60,7 +60,9 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_tray` | 69.7 × 162.6 × 63.8 | yes | 32 | 4 | 3 | — | — | no supports |
 | `bin_window` | 171.6 × 29.6 × 1.5 | yes | 0 | — | — | — | — | no supports |
 | `cart_bridge` | 123.3 × 62.0 × 72.0 | yes | 2,100 | 40 | 2 | 1,400 | 66 | **supports here** |
+| `loop_arm` | 47.6 × 85.8 × 17.0 | yes | 59 | 2 | — | — | — | no supports |
 | `mast_cap` | 16.0 × 25.8 × 20.0 | yes | 160 | 4 | 5 | 48 | < 1 | **supports here** |
+| `mast_loop_foot` | 9.5 × 24.8 × 30.0 | yes | 29 | 2 | 1 | — | — | no supports |
 | `peel_post_1` | 6.0 × 6.0 × 14.0 | yes | 12 | — | 1 | — | — | no supports |
 | `peel_post_2` | 6.0 × 6.0 × 13.0 | yes | 12 | — | 1 | — | — | no supports |
 | `peel_post_3` | 6.0 × 6.0 × 12.0 | yes | 12 | — | 1 | — | — | no supports |
@@ -71,12 +73,12 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `pick_head_mount` | 39.0 × 39.0 × 11.0 | yes | 66 | 5 | — | — | — | no supports |
 | `pick_head_plunger` | 38.2 × 21.7 × 29.3 | yes | 470 | 4 | 1 | 110 | < 1 | **supports here** |
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
-| `reach_motor_mount` | 36.2 × 29.7 × 22.5 | yes | 42 | 4 | 1 | — | — | no supports |
+| `reach_motor_mount` | 38.0 × 29.7 × 22.5 | yes | 58 | 4 | 1 | — | — | no supports |
 | `sample_tray` (toolchain sample) | 70.0 × 95.0 × 30.0 | yes | 0 | — | — | — | — | no supports |
 | `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 790 | 26 | 6 | — | — | no supports |
-| `track_motor_mount` | 74.5 × 51.6 × 48.0 | yes | 190 | 8 | 3 | — | — | no supports |
+| `track_motor_mount` | 74.5 × 51.6 × 62.0 | yes | 240 | 8 | 3 | — | — | no supports |
 
-49 pieces: 42 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
+51 pieces: 44 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
 
 ## Where the supports go
 
@@ -105,4 +107,4 @@ Left bare on purpose, although past the one-sided limit:
 With a 10 mm bridge and a 2 mm one-sided reach in place of 60 and 6:
 
 - would then need supports: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_cap_base`, `bin_shell`, `bin_shell_cam`, `bin_tower`, `bin_tower_base`, `bin_tray`, `photo_station`, `screen_frame`.
-- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `peel_post_1`, `peel_post_2`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.
+- still none: `bin_back`, `bin_back_first`, `bin_board_tray`, `bin_cap`, `bin_cap_lid`, `bin_cap_top`, `bin_clip`, `bin_cord_bung`, `bin_deck_board`, `bin_deck_pi`, `bin_frame`, `bin_keeper`, `bin_lid`, `bin_lid_first`, `bin_plug`, `bin_prop`, `bin_reed_holder`, `bin_strut`, `bin_tower_lid`, `bin_tower_stop`, `bin_window`, `loop_arm`, `mast_loop_foot`, `peel_post_1`, `peel_post_2`, `peel_post_3`, `photo_station_frame`, `photo_station_frame_wide`, `pick_head_mount`, `pocket_study`, `reach_motor_mount`, `sample_tray`, `track_motor_mount`.
