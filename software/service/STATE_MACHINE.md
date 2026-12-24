@@ -1103,7 +1103,7 @@ read, set down on the retrieved tray. Then `recog.calibrate` and the store.
 - **What ends it without a calibration**: the feed tray runs out, `recog` refuses the pictures (no card found, or one far
   from the others), or a setting changed meanwhile. The state is `IDLE`, `calibration_error` says why, and the earlier
   calibration stays in use (`test_a_camera_calibration_that_does_not_finish_keeps_the_earlier_one_and_says_why`).
-- **What ends a calibration**: a change of `px_per_mm`, exposure, gain, focus or level 1's travel height; a damaged file; a
+- **What ends a calibration**: a change of `px_per_mm`, exposure, gain, focus or level 1's travel height by more than 0.15 mm (section 15); a damaged file; a
   picture of another size. The service cannot see the station reprinted or the camera knocked: the person retakes it.
 - **Not checked**: the station's own X and Y offset (ICD-05 3.11, position 7) also moves the card in the picture, and
   ICD-06's `settings` have no key for it (proposed to `vision`, finding T-0295).
