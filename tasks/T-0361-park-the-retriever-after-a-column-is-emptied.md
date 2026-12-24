@@ -3,7 +3,7 @@ id: T-0361
 title: End "Empty a column" with the retriever parked and holding, and ask the person to take the column off
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0359]
