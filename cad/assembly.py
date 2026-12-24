@@ -257,6 +257,7 @@ RETRIEVER = {
     "beam root block, arm": (None, None, None), "beam root block, neck": (None, None, None),     # the lift nut's arm, one print with the block (T-0365)
     "beam root block, neck's back": (None, None, None), "beam root block, root": (None, None, None),
     "z home switch": (None, None, None),     # the Z home switch's cradle, drawn on the root block (T-0182); the switch is demo's
+    "y home switch": (None, None, None),     # the reach's home switch on its seat on the same block (T-0417); the switch is demo's
     # the track drive riding the cart (ADR-0027 Amendment 1, T-0190): the motor is dressed as bought by cad/bought; the
     # pinion and the printed mount are drawn by parts/track_motor_mount.py (TRACK below) and get no box of their own
     "track motor": ("track_motor", "bought", "17HS15-1504S1 riding the cart, shaft down, under the rear pocket row beyond the reach motor; "

@@ -430,11 +430,11 @@ def y_home_check(seat=None, head=None, switch=y_home_switch):
     corner = {d: head(zero + d) & near for d in (-20.0, -5.0, -0.1, 0.1, S.YH_GAUGE / 2, S.YH_GAUGE)}
     meets = lambda a, b: B._common(a, b) > eps   # noqa: E731
     push = lambda d, tip: meets(switch(0.0, tip)[1], corner[d])   # noqa: E731  would a lever with its tip there stand in the head?
-    # the lever's lower half is what the striker may meet; `d2f.lever()` is LEVER_T thick outward of A
-    assert push(0.1, d2f.OP + d2f.LEVER_T), "the reach's home switch is not pressed with the head home"
+    # the lever's outer face is what the striker meets, as the ceiling meets the Z home lever's: it stands LEVER_T over the line `tip` places
+    assert push(0.1, d2f.OP - d2f.LEVER_T), "the reach's home switch is not pressed with the head home"
     assert not push(-0.1, d2f.OP - d2f.LEVER_T), "the reach's home switch trips before the head is home"
     trip = {d: push(d, d2f.OP - d2f.LEVER_T) for d in corner}
-    assert trip[0.1] and trip[S.YH_GAUGE] and not trip[-5.0] and not trip[-20.0], f"the reach's home switch is not pressed at home and only there: {trip}"
+    assert all(trip[d] == (d > 0) for d in corner), f"the reach's home switch is not pressed at home and only there: {trip}"
     for d in corner:
         assert not push(d, d2f.OP - d2f.LEVER_T - d2f.OT_MIN), f"the head {d:g} mm past the reach's zero presses its switch past its overtravel"
     # nothing but the lever's face and the striker ever meet, the switch anywhere in its slots, the lever at rest while the head is away

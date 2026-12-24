@@ -478,6 +478,7 @@ FLOORS = {            # the least clearance each envelope may have to anything p
     "beam root clamp": 1.0,   # the same, over the back edge of the pocket block
     "reach drive": 1.0,       # a band part: under the lid by the band's 1.9 less what the lid's bosses take (T-0168)
     "z home switch": 1.0,     # a band part: over the rear row's walls as the beam is (T-0182)
+    "y home switch": 1.0,     # the same, in front of it (T-0417)
     "loop arm, sole": 1.0,    # its ties past the track rail's saddles (T-0406)
 }
 FLOORS["track pinion"] = 0.25 * S.MODULE   # its tips over the rack's roots: the standard tip clearance (T-0190; 0.87 drawn)
