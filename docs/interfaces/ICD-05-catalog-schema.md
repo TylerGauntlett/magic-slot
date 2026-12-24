@@ -20,7 +20,8 @@ recovery (`dst_h`), and a pile's height moved with its floor at a first calibrat
 3.8, 3.9, 3.11; what a retrieval keeps with its job (`service_job.detail`), and the deck of a delivered card, by T-0360, 2026-12-23: sections
 2, 3.5, 3.13; the reject tray's cards leaving the catalog when the service finds it empty, and `service_tray_look` by tray, by T-0382,
 2026-12-24: sections 1, 2, 3.5, 3.7, 3.8; whether the wall's calibration still stands after a stalled track motor (`service_track_cal`), by T-0390,
-2026-12-24: sections 1, 2, 3.11, 3.12; the cards a retrieval chose and the extra ones it found, kept with its job, by T-0402, 2026-12-24: sections 3.5, 3.13). Frozen at G2. Owner: `app`.
+2026-12-24: sections 1, 2, 3.11, 3.12; the cards a retrieval chose and the extra ones it found, kept with its job, by T-0402, 2026-12-24: sections 3.5, 3.13;
+a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -756,7 +757,7 @@ catalog (`software/service/wall.py`, `reconcile`). What it learns is appended to
 
 | `column_log.event` | Written when | `column_state.state` | Its pockets (`pocket_state.state`) |
 | --- | --- | --- | --- |
-| `present` | The first count: every column the `pocket` rows name, taken as calibrated at set-up | `ready` | `ok` / `suspect` |
+| `present` | The first count: every column the `pocket` rows name, taken as calibrated at set-up. In a catalog that has never moved a card, also every column counted beyond them, whose twelve rows are inserted: a real machine's new catalog is made before its first count, with the starter's two columns (T-0407) | `ready` | `ok` / `suspect` |
 | `added` | The count rose. A new column: its twelve `pocket` rows are inserted (`storage`, capacity 100 `[assumed]`). A column put back: its rows and cards were kept | `uncalibrated` | `uncalibrated` |
 | `calibrated` | The service calibrated the column and touched each of its pockets (`Machine.check_columns`) | `ready` | `ok`, or `suspect` (`wall_changed`) where the touch disagreed |
 | `absent` | The count fell. The last columns are taken as the ones removed | `absent` | `absent` |

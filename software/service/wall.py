@@ -118,6 +118,13 @@ def numbered_by_column(db) -> bool:
     return all(c is not None and (pid - 1) // POSITIONS_PER_COLUMN == c for pid, c in rows)
 
 
+def _add_rows(db, column: int) -> None:
+    """The `pocket` rows of a column that has none: twelve storage pockets (the reserved ones are all in column 0)."""
+    db.executemany("INSERT OR IGNORE INTO pocket (pocket_id, label, role, capacity, column_no) VALUES (?, ?, 'storage', ?, ?)",
+                   [(pocket_id(column, k, r, lv), f"L{lv}-R{r}-C{column * POCKET_COLS + k}", POCKET_CAPACITY, column)
+                    for lv in range(LEVELS) for r in range(ROWS) for k in range(POCKET_COLS)])
+
+
 def _log(db, column: int, event: str, travel=None, job_id=None) -> None:
     db.execute("INSERT INTO column_log (ts, column_no, event, travel_mm, job_id) VALUES (?, ?, ?, ?, ?)",
                (now(), column, event, travel, job_id))
@@ -148,7 +155,9 @@ def reconcile(db, measured: int, travel: float | None = None, job_id=None) -> di
     "added": [...], "returned": [...], "absent": [...], "ask_which": [...], "recalibrate": [pocket ids]}`.
 
     - **first** start: every column the catalog's pocket rows name is logged `present` (calibrated at set-up), then
-      the count is compared as below.
+      the count is compared as below. A catalog that has never moved a card is a new machine's: it was made before anything
+      was counted, with the starter's rows (`moonraker.py`, T-0407), so it gets the rows of the columns counted beyond
+      them, `present` like the others. None of them was added to a machine that ran without it.
     - **same**: carries on.
     - **more**: each position beyond the present ones is either an `absent` column put back (`returned`: its cards
       are expected) or a new one (`added`: pocket rows written, bare floors expected). Both are `uncalibrated`
@@ -164,6 +173,11 @@ def reconcile(db, measured: int, travel: float | None = None, job_id=None) -> di
         if first:
             for (c,) in db.execute("SELECT DISTINCT column_no FROM pocket ORDER BY column_no").fetchall():
                 _log(db, c, "present", travel, job_id)
+            if numbered_by_column(db) and not db.execute("SELECT 1 FROM move_log").fetchone():
+                rows = db.execute("SELECT MAX(column_no) FROM pocket").fetchone()[0]
+                for c in range(rows + 1, measured):
+                    _add_rows(db, c)
+                    _log(db, c, "present", travel, job_id)
         st = states(db)
         present = [c for c, s in st.items() if s in ("ready", "uncalibrated")]
         have = len(present)
@@ -182,10 +196,7 @@ def reconcile(db, measured: int, travel: float | None = None, job_id=None) -> di
                 if st.get(c) == "absent":
                     notice["returned"].append(c)
                 else:                                      # never seen, or gone for good: a new, empty column
-                    db.executemany("INSERT OR IGNORE INTO pocket (pocket_id, label, role, capacity, column_no) "
-                                   "VALUES (?, ?, 'storage', ?, ?)",
-                                   [(pocket_id(c, k, r, lv), f"L{lv}-R{r}-C{c * POCKET_COLS + k}", POCKET_CAPACITY, c)
-                                    for lv in range(LEVELS) for r in range(ROWS) for k in range(POCKET_COLS)])
+                    _add_rows(db, c)
                     notice["added"].append(c)
                 _log(db, c, "added", travel, job_id)
                 _forget_heights(db, column_pockets(c))
