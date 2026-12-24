@@ -1,0 +1,35 @@
+---
+id: T-0432
+title: Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
+lane: demo
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0430]
+needs: none
+outputs: [demo/play/play.js, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0432.md]
+claimed_by:
+---
+
+## Goal
+
+A visitor pastes a decklist (Moxfield's export, or plain lines) beside "Cards to pick from" and gets those cards in hand, as many as the list says.
+
+## Context
+
+- `software/service/decklist.py`: the service's own reader of pasted lists; the page should not grow a second one (ask the worker's Python, or say in the finding why not)
+- `demo/play/play.js` (`cardsBox`, `hand`); T-0430 gives the names to match against
+
+## Acceptance criteria
+
+- [ ] A pasted list puts its cards in the hand; lines that name no card in the binder are listed, not dropped silently.
+- [ ] The browser test pastes one of `software/planner_sim/decks/*.txt` and finds 100 cards in the hand.
+- [ ] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- Reading a deck from Moxfield's site (ADR-0011 is not in the MVP).
+
+Created by R-20261224-1913-human-assist (2026-12-24) on Tyler's word in chat ("create these"), after ADR-0030 (#539).
