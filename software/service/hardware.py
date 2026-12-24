@@ -108,12 +108,14 @@ class DrawnWall:
     layout: Reserved
 
 
-def drawn_wall(columns: int | None = None) -> DrawnWall:
-    """The wall for a machine that is not the twin, from ICD-01's own data file; left out, `columns` is the MVP's three.
+def drawn_wall(columns: int) -> DrawnWall:
+    """The wall of `columns` columns for a machine that is not the twin, from ICD-01's own data file. There is no width to fall back on:
+    none counted (None, or the firmware's 0) is a `ValueError`, as is one no machine has (T-0407).
     `test_drawn_wall.py` holds it to the twin's wall at every width, and shows that nothing of `simulation/` is loaded."""
     t = json.loads(WALL_FILE.read_text())
     least, most = t["columns"]["starter"], t["columns"]["most"]
-    columns = t["columns"]["mvp"] if columns is None else columns
+    if not columns:
+        raise ValueError("the wall has not been counted: its width is not known")
     if not least <= columns <= most:
         raise ValueError(f"a wall has {least} to {most} columns (ADR-0027), not {columns}")
     grid = Grid(columns, t["pockets_per_bin"]["across"], t["pockets_per_bin"]["deep"], t["levels"])

@@ -147,8 +147,10 @@ class Job(C.Job):
         homed and counted the wall. Raises `CalibrationStopped` naming a pocket (step 5) or a reason; any refusal or
         Klipper error that is not a probe error is raised as it is (`MotionError`), for the state machine's recovery."""
         t = self.t
-        known = set(t.pockets)
-        self.subset = None if pockets is None else {p for p in pockets if p in known}
+        self.subset = None if pockets is None else set(pockets)
+        unknown = sorted((self.subset or set()) - set(t.pockets))
+        if unknown:                                             # never dropped unsaid: their column would stay uncalibrated (T-0407)
+            raise CalibrationStopped(unknown[0], f"it is not on the wall as it was counted, {t.wall.columns} columns")
         bins = self.bins()
         ids = [p for b in bins.values() for p in b]
         if not ids:

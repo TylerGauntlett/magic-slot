@@ -1,6 +1,6 @@
 """The motion client that drives the real firmware (ADR-0008 `MoonrakerMotion`; ICD-03 sections 1 to 3; T-0353).
 
-`MoonrakerMotion(socket_path, table, inputs)` has the commands, status reads and endpoints of ICD-03 under the names the
+`MoonrakerMotion(socket_path, inputs)` has the commands, status reads and endpoints of ICD-03 under the names the
 twin gives them (`motion.LINKED`), so `pickplace.Machine` drives either. It speaks JSON-RPC over Moonraker's Unix socket, each
 message ended by ETX (0x03).
 
@@ -19,6 +19,10 @@ that waits on it, and the next request opens a new one.
 
 With no Klipper `state` reads `startup`, `homed` and `cover_open` read False, `wall_columns` 0, the saved calibration None. The
 state machine reads `state` beside each of them.
+
+**The wall is as wide as the machine last counted** (T-0407). `pockets`, `wall` and `layout` are `hardware.drawn_wall(columns)` of the
+last `MEASURE_WALL`. Before the first count, and after one that failed, they are the two-column starter's: what every machine has, and
+all that the firmware lets the head go to until it has counted (ICD-03 section 1). A travel that is no count of columns is an error.
 """
 from __future__ import annotations
 
@@ -30,7 +34,9 @@ import threading
 import time
 from pathlib import Path
 
+import hardware
 import motion
+import wall
 from twin import KlipperError, MotionError
 
 SOCKET = Path("~/printer_data/comms/moonraker.sock")   # where Moonraker's data folder (install.sh) has it
@@ -176,18 +182,31 @@ def _number(value: float) -> str:
 
 class MoonrakerMotion:
     """The real `Motion` port, and with `inputs` (ADR-0008 `PiInputs`: `vacuum_ok()`, `tray_seated(pocket)`) all that
-    `pickplace.Machine` reads. `table` is the wall as drawn: `pockets`, `wall` and `layout` (`hardware.drawn_wall`)."""
+    `pickplace.Machine` reads."""
 
-    def __init__(self, path=SOCKET, table=None, inputs=None, timeout_s=motion.timeout_s):
+    def __init__(self, path=SOCKET, inputs=None, timeout_s=motion.timeout_s):
         self.moonraker = Connection(path)
         self.timeout_s = timeout_s
-        if table is not None:
-            self.pockets, self.wall, self.layout = table.pockets, table.wall, table.layout
+        self._drawn = hardware.drawn_wall(wall.COLUMNS_MIN)      # replaced whole by a count: no reader sees half of one
         if inputs is not None:                                   # the Pi's own wires: never through Moonraker, so a command
             self.vacuum_ok, self.tray_seated = inputs.vacuum_ok, inputs.tray_seated   # that runs holds neither back
 
     def close(self) -> None:
         self.moonraker.close()
+
+    # ---- the wall as drawn, at the width last counted ---------------------------------------------
+
+    @property
+    def pockets(self) -> dict:
+        return self._drawn.pockets
+
+    @property
+    def wall(self) -> hardware.Grid:
+        return self._drawn.wall
+
+    @property
+    def layout(self) -> hardware.Reserved:
+        return self._drawn.layout
 
     # ---- asking ----------------------------------------------------------------------------------
 
@@ -262,9 +281,17 @@ class MoonrakerMotion:
         return self._measured("cal_touch", "touch_z")
 
     def measure_wall(self) -> float:
-        """Returns the travel to the striker, mm (`wall.columns_from_travel`)."""
+        """Returns the travel to the striker, mm, and lays the wall out at the width it means (`wall.columns_from_travel`). A travel
+        that means none is a `MotionError` in plain words, as the firmware's own `E_WALL_COUNT` is."""
+        self._drawn = hardware.drawn_wall(wall.COLUMNS_MIN)      # the firmware forgets its count too when it begins one
         self._run("measure_wall", "MEASURE_WALL")
-        return self._measured("measure_wall", "wall_travel")
+        travel = self._measured("measure_wall", "wall_travel")
+        try:
+            columns = wall.columns_from_travel(travel)
+        except wall.WallError as err:
+            raise MotionError(None, str(err)) from err
+        self._drawn = hardware.drawn_wall(columns)
+        return travel
 
     def _measured(self, name: str, variable: str) -> float:
         """What a command has just measured, from the macros' own variables."""

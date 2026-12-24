@@ -23,7 +23,7 @@ from pickplace import Machine  # noqa: E402
 from rig import FLOOR_MM, LIGHTS, PER_MM, PUMP, VALVE, Rig, until  # noqa: E402
 from twin import MotionError  # noqa: E402
 
-WALL = hardware.drawn_wall()
+WALL = hardware.drawn_wall(3)       # as wide as the rig's striker stands for
 TOP = next(p for p in WALL.pockets.values() if p.role == "storage" and p.level == 1 and p.column == 1)
 LOW = next(p for p in WALL.pockets.values() if p.role == "storage" and p.level == 0 and p.column == 1)
 FAR = next(p for p in reversed(WALL.pockets.values()) if p.role == "storage" and p.level == 1 and p.col == 8)
@@ -51,7 +51,7 @@ def timed(what: str, command):
 
 
 def client(rig: Rig, **kw) -> moonraker.MoonrakerMotion:
-    return moonraker.MoonrakerMotion(rig.api, WALL, Wires(), **kw)
+    return moonraker.MoonrakerMotion(rig.api, Wires(), **kw)
 
 
 @pytest.fixture(scope="module")

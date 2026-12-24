@@ -92,7 +92,7 @@ for f in "${FILES[@]}"; do mkdir -p "$APP.new/${f%/*}"; install -m 0644 "$ROOT/$
 if [ -d "$APP" ] && diff -rq -x __pycache__ -x "$OWED" "$APP.new" "$APP" > /dev/null; then
   say "$APP unchanged"
 else
-  (cd "$APP.new/software/service" && PYTHONDONTWRITEBYTECODE=1 python3 -c 'import serve, hardware, station; hardware.drawn_wall(); station._recog()') ||
+  (cd "$APP.new/software/service" && PYTHONDONTWRITEBYTECODE=1 python3 -c 'import serve, hardware, station; hardware.drawn_wall(2); station._recog()') ||
     die "the program does not load with this Pi's libraries; what Python said is above. The installed one, if any, was left as it was"
   : > "$APP.new/$OWED"
   if [ -d "$APP" ]; then mv -T "$APP" "$APP.old"; fi

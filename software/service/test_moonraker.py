@@ -266,7 +266,7 @@ def test_the_machine_starts_on_the_drawn_wall_and_waits_for_a_firmware_that_star
     class Wires:
         vacuum_ok = staticmethod(lambda: False)
         tray_seated = staticmethod(lambda pocket: True)
-    link = moonraker.MoonrakerMotion(stand.path, hardware.drawn_wall(), Wires)
+    link = moonraker.MoonrakerMotion(stand.path, Wires)
     state, pauses, homed = ["startup"], [], [""]
 
     def pause(seconds):
@@ -296,7 +296,7 @@ class Rig:
     def __init__(self, tmp_path):
         self.path, self.homed = tmp_path / "late.sock", ""
         wires = type("Wires", (), {"vacuum_ok": staticmethod(lambda: False), "tray_seated": staticmethod(lambda pocket: True)})
-        self.link = moonraker.MoonrakerMotion(self.path, hardware.drawn_wall(), wires)
+        self.link = moonraker.MoonrakerMotion(self.path, wires)
         self.service = serve.Service(hardware.Hardware(self.link, None, dict), tmp_path / "data")
         self.thread, self.machine = self.service.machine_thread, self.service.machine_thread.machine
 
