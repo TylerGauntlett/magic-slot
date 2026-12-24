@@ -3,13 +3,13 @@ id: T-0411
 title: Write the bench rows that pull the reach belt's printed clamp and weigh the belt
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0408]
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0411.md]
-claimed_by:
+claimed_by: R-20261224-1703-worker-T-0411
 ---
 
 ## Goal
