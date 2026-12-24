@@ -108,8 +108,8 @@ went out.
 
 - **Screen:** Add cards
 - **Picture:** none needed
-- **Do:** Pull out the reject tray, the right-hand one of the three, take every card out of it, and push the tray fully in again. The machine looks at the tray for a few seconds.
-- **Check:** The reject tray is empty and shut, and the machine asks nothing. Straighten those cards and add them with your next stack.
+- **Do:** Pull out the reject tray, the right-hand one of the three, empty it, and push it fully in again.
+- **Check:** The reject tray is empty and shut. The machine looks at it for a few seconds and asks nothing. Straighten those cards and add them with your next stack.
 - **If not:** If the machine says cards are still in the reject tray, take all of them, or put back any you took, and press the button that says which. If the same card is rejected twice, `OPEN`: what to do with a card the machine cannot name → `app`, `vision`
 
 **Chapter check.** The counts on the Done screen add up to the number of cards you put on the feed tray, and the
