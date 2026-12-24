@@ -3,7 +3,7 @@ id: T-0409
 title: Rewrite the assembly guide's reach belt steps: 235 teeth, the clamp's test, the beam pulled forward to the note A2, and the idlers' shims
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0408, T-0410]
