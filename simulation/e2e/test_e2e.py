@@ -236,7 +236,6 @@ MISREAD = {"corridor, source": ("carrying", True, "src", -1), "set down, source"
            "set down, destination": ("at_dst_down", False, "dst", +1), "fell back, source": ("gripped", False, "src", +1)}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="T-0430 (app): recovery believes one touch, however near it is to the other answer")
 @pytest.mark.parametrize("what", MISREAD)
 def test_two_touches_a_little_off_do_not_hide_where_a_card_went(columns, what, monkeypatch):
     """After a power cut the service finds the card by the height of its two pockets, each touched once and held against one touch from
@@ -283,7 +282,6 @@ def test_two_touches_a_little_off_do_not_hide_where_a_card_went(columns, what, m
     the_same_request_brings_the_rest(world, deck, on_the_floor)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="T-0430 (app): the check of a double at the source believes one touch, too")
 def test_two_touches_a_little_off_do_not_clear_the_pocket_a_pair_came_from(columns, monkeypatch):
     """No interruption at all: a dig picks two, the place reads one high, and the service touches the source to ask whether the second
     card came from there. The same two touches off, and it takes the answer for "no": the source is trusted again with a card in
