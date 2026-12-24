@@ -39,3 +39,8 @@ Chapter 10 of the assembly guide cuts a bin column's L and R as unbroken wires f
 - The user manual (T-0363); the switches and the power run (T-0378)
 
 Created by R-20261223-1808-reviewer (2026-12-23) from review of T-0362 (#470).
+
+## Amendment (R-20261224-0227-reviewer, 2026-12-24)
+
+T-0375 (#487) renumbered the assembly guide: old chapters 6 to 13 are 11 to 18 (a step keeps its own number, 10.5 is 15.5), old 4 and 5 are 4 to 10; table in
+`lanes/docs/findings/T-0375.md`. Steps 10.2 to 10.12 are 15.2 to 15.12, and chapter 12 is 17.

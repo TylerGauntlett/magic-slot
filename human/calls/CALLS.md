@@ -1820,3 +1820,10 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1796** | P-012 to P-026, reserved but never given out (T-0371) | Named in a note, no rows, so a document that uses one still fails | Give them rows now from a list of pieces that has since changed | Rows added when cad recounts |
 | **C-1797** | The freeze plan's old count (T-0371) | Kept, with today's state in a line below | Rewrite the numbers | A few lines |
 | **C-1798** | ADR-0008's one-bit tray line (T-0371) | Marked here, though the file is not in this task's outputs: row 5 could not be called closed beside a decision that contradicts it | Leave it to T-0220 | None |
+| **C-1799** | Where the new steps go (T-0375) | Seven short chapters in building order, later ones renumbered | Keep the numbers and let chapter 5 grow past the 12-step rule | Free until the first build; a script did it |
+| **C-1800** | How the beam's rail holes are placed (T-0375) | The bought rail is the drilling jig | A printed jig, or ten measured holes | One new print and one step |
+| **C-1801** | How the tip pin is held (T-0375) | A 3 mm hole and a drop of retaining compound | A 2.9 mm hole and a true press fit, as C6 says "pressed" | One drill bit and one step |
+| **C-1802** | Which screw holds the beam on the block (T-0375) | F-006, already bought for the frames | A countersunk screw, which would clear the air tube | One row and one step |
+| **C-1803** | How the belt is tightened (T-0375) | By the length clamped, with the last bearing pressed on against it | A tensioner, to be drawn | A part and two steps |
+| **C-1804** | Which end of the lift screw goes down (T-0375) | The seller's own end; the cut end is up in the air | The cut end down, which needs its thread cleaned | One sentence |
+| **C-1805** | The head's third screw (T-0375) | Left out, marked open | Name a longer screw nobody has listed | One step |

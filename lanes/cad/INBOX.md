@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0205: check that F-008's M2 × 10 socket heads fit the Z home cradle and the cage; M3 × 6 is bought as M3 × 8 and M3 × 8 as M3 × 10; set the manifest's `bom_id`s for the new rows; count `bin_plug` × 3 in the print set; the pulley's flange stays `[assumed]`; the feet are 8 × 4 mm in a collar drawn for 10 × 5 (C-1083) (proposed) → see `lanes/bom/findings/T-0205.md`
 - from T-0207: is the board's microSD slot reachable with the machine closed? SETUP chapter 1 has it `OPEN` (proposed, with mech) → see `lanes/docs/findings/T-0207.md`
 - from T-0227: `lanes/cad/RECORD.md:14` still says "position 19" for the station; by column it is 7. Fix in your next edit of the report; T-0217's title says 19 too → see `lanes/docs/findings/T-0227.md`
 - from T-0231: the lens polariser is a piece of film about 15 to 20 mm across, not glass in a mount; strip seats 5 × 76 mm, thickness `[assumed]` (T-0217) → see `lanes/bom/findings/T-0231.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0358: T-0365 draws the root block's two M3 counterbores 7.5 mm across and 6.0 deep (`PLATE_BOLT_CB` is 6.2 × 5.5), with an M3 washer under each head. → see `lanes/mech/findings/T-0358.md`
 - from T-0370: a pull request that adds, removes or recounts a printed piece now turns `guide pages` red until its row in `release/guide/ASSEMBLY.md`'s parts table (and "In all") is right; → see `lanes/docs/findings/T-0370.md`
 - from T-0371: whoever gives out a `P-` ID adds its row to ADR-0012 section 7 in the same pull request; → see `lanes/sys/findings/T-0371.md`
+- from T-0375: the pick head cage's third screw needs about 14 mm or a counterbore; → see `lanes/docs/findings/T-0375.md`
