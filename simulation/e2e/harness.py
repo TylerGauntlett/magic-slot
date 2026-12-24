@@ -237,7 +237,9 @@ class World:
         self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=self.wall,
                          build=build, build_seed=build_seed)
         self.twin.wall_closed = end_cap                     # False: a person has the end cap off as the service starts (T-0195)
-        self.eye = None
+        if build is None:                                   # built as drawn: the saved file of a machine calibrated at set-up, every
+            self.twin.offsets.update(dict.fromkeys([*self.twin.pockets, self.twin.layout.station[0]], (0.0, 0.0)))     # offset 0. The
+        self.eye = None                                     # service moves no card for a list before that (T-0426); Klipper has 0 for none
         if camera is not None:
             self.eye = CameraEye(self.twin, camera, camera_level, seed=seed)
             self.twin.visible_printing = self.eye

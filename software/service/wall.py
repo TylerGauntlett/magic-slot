@@ -99,6 +99,15 @@ def to_recalibrate(db) -> list[int]:
 
 # ---- what the catalog knows ------------------------------------------------------------------------------------------
 
+def never_calibrated(db) -> bool:
+    """Whether a pocket of a `ready` column has no offset on record (ICD-05 3.11; T-0426). A new machine's columns are `ready` at the
+    first count (`reconcile`) with none, and only a calibration that finished gives them one: `Machine._keep` writes a job's pockets
+    together, after the last was sent. A column added later has its own before it is `ready`. A record the catalog lost is taken back
+    from the firmware's saved file before the count (`Machine._restore_calibration`)."""
+    return db.execute("SELECT 1 FROM pocket k JOIN column_state s ON s.column_no = k.column_no AND s.state = 'ready' "
+                      "LEFT JOIN service_pocket_cal c ON c.pocket_id = k.pocket_id WHERE c.dx IS NULL LIMIT 1").fetchone() is not None
+
+
 def fill_columns(db, pockets) -> None:
     """Write `pocket.column_no` for rows set up before T-0170 (NULL), from ICD-01's address of each pocket
     (`pockets`: the configured positions, each with `pocket_id` and `column`). ICD-05 makes the column `NOT NULL`
