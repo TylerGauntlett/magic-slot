@@ -21,7 +21,8 @@ recovery (`dst_h`), and a pile's height moved with its floor at a first calibrat
 2, 3.5, 3.13; the reject tray's cards leaving the catalog when the service finds it empty, and `service_tray_look` by tray, by T-0382,
 2026-12-24: sections 1, 2, 3.5, 3.7, 3.8; whether the wall's calibration still stands after a stalled track motor (`service_track_cal`), by T-0390,
 2026-12-24: sections 1, 2, 3.11, 3.12; the cards a retrieval chose and the extra ones it found, kept with its job, by T-0402, 2026-12-24: sections 3.5, 3.13;
-a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10). Frozen at G2. Owner: `app`.
+a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10;
+how near a height a touch after a fault must be, and touched again when it is not, by T-0430, 2026-12-24: section 3.6). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -428,7 +429,7 @@ writes exactly these, each identified by `reason`:
 
 | `reason` | from → to | When the service writes it |
 | --- | --- | --- |
-| `double` | pocket → pocket, with `to_position` | A transfer landed one card high and one touch of the source confirmed that the next card came too. The second card is inserted just under the moved one |
+| `double` | pocket → pocket, with `to_position` | A transfer landed one card high and the source, touched again, confirmed that the next card came too. The second card is inserted just under the moved one |
 | `dropped` | pocket → outside | The vacuum was lost away from any pocket the service can check, or recovery found the card at neither end |
 | `removed_by_hand` | pocket → outside | A person cleared a jam by taking the card out |
 | `missing` | pocket → outside | A re-verify reached the floor and the catalog still listed this card in the pocket |
@@ -611,7 +612,9 @@ half a card, owned by `qa` and re-set from B-004's measured thickness, not part 
 **After a fault.** A firmware fault or power loss with a card on the cup does **not** by itself make any pocket
 suspect. (The first draft of this section marked both pockets after every fault; a suspect pocket costs a re-verify of about
 19 to 31 minutes for 60 cards [assumed speeds, STATE_MACHINE.md section 6], and two touches settle most cases.) The service homes and
-touches the two pockets named in `service_inflight` with an empty cup:
+touches the two pockets named in `service_inflight` with an empty cup. A single touch counts as one of the heights below only
+within half of TH-H1 of it; otherwise it is made twice more, and the mean must lie within 0.12 mm, or it is "anything else"
+(T-0430, `STATE_MACHINE.md` section 5; the touch behind `double_confirmed` and `height_ok` follows the same rule):
 
 | Touch | Reading | Conclusion | Written |
 | --- | --- | --- | --- |
@@ -628,10 +631,10 @@ touches the two pockets named in `service_inflight` with an empty cup:
 every tray's height (3.8), so the reading alone cannot tell the card from the seat. The in-flight row holds `dst_h`, the
 touch made with the card on the cup just before the release (3.9), and that decides:
 
-- `dst_h` present and the tray within TH-H1 of it: the card was set down, whether its identity is known or not (an unread card
+- `dst_h` present and the tray at that height: the card was set down, whether its identity is known or not (an unread card
   on its way to the reject tray gets the row it would have had). The tray is marked `fault` as well if the source is not
   exactly one card lower, or if the reading is further from the catalog's count than a first touch may be (3.8).
-- `dst_h` present and the tray not within TH-H1 of it: the last two rows of the table. One card lower: someone took it off.
+- `dst_h` present and the tray not at that height: the last two rows of the table. One card lower: someone took it off.
 - `dst_h` absent and the tray has no stored height: the card never got there; the last two rows of the table, even if the tray
   happens to read one card higher. With a stored height (no restart since its last touch), the table as it stands.
 
