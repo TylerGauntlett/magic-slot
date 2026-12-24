@@ -3,7 +3,7 @@ id: T-0392
 title: Give the pick head's third screw a length that reaches its nut, and the beam's three screws a head that clears the air tube
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0375]
