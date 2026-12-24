@@ -3,13 +3,13 @@ id: T-0423
 title: Put cable chains that open in the register, one for each loop, with the screws and ties that hold them
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0406]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/, human/orders/order-03-one-order.md, cad/bought/drag_chain.py, demo/components.json, lanes/bom/findings/T-0423.md]
-claimed_by:
+claimed_by: R-20261224-2012-worker-T-0423
 ---
 
 ## Goal
