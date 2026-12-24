@@ -24,11 +24,11 @@ The switch that tells the machine where the reach's zero is has a place, a seat 
 
 ## Acceptance criteria
 
-- [ ] The switch's place, its trip point against the reach's zero and its overtravel are stated with tolerances, and still hold wherever the beam stands after tightening.
-- [ ] The seat is drawn in a print that exists, with fixings from the register; the lugs have room for two turns of tape and the wires a way to the chain.
-- [ ] A check fails if the switch is not pressed at home, is pressed past its limit, or meets the head, the belt or the shell elsewhere in the travel.
-- [ ] The blueprint shows it in place; ICD-01 and ICD-02 agree; `cad`, `demo`, `sim twin` and `board` are green.
-- [ ] Finding written with evidence tags, Impacts (elec, fw, docs, bom), Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The switch's place, its trip point against the reach's zero and its overtravel are stated with tolerances, and still hold wherever the beam stands after tightening.
+- [x] The seat is drawn in a print that exists, with fixings from the register; the lugs have room for two turns of tape and the wires a way to the chain.
+- [x] A check fails if the switch is not pressed at home, is pressed past its limit, or meets the head, the belt or the shell elsewhere in the travel.
+- [x] The blueprint shows it in place; ICD-01 and ICD-02 agree; `cad`, `demo`, `sim twin` and `board` are green.
+- [x] Finding written with evidence tags, Impacts (elec, fw, docs, bom), Proposed next tasks and Judgment calls (do not number calls yourself).
 
 If it is too much for one session, place it here and leave the drawing as a `cad` task.
 

@@ -26,7 +26,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 
 | Piece | Size, mm | Within 250 mm | Faces past 45°, mm² | Relies on: bridge, mm | Relies on: one-sided, mm | Needs support, mm² | Air under that, cm³ | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `beam_root` | 50.8 × 48.5 × 94.7 | yes | 1,300 | 8 | 5 | 340 | 5 | **supports here** |
+| `beam_root` | 52.3 × 54.0 × 94.7 | yes | 1,400 | 8 | 5 | 320 | 6 | **supports here** |
 | `bin_back` | 195.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_back_first` | 205.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_base` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
@@ -90,7 +90,7 @@ needs them too.
 
 | Piece | Verdict | Unsupported: x, y, z in mm (area) | What it is |
 | --- | --- | --- | --- |
-| `beam_root` | supports here | x 12 to 21, y -24 to 10, z 24.0 (180 mm²); x 12 to 21, y -24 to -3, z 12.5 (130 mm²); x 22 to 25, y -24 to -10, z 51.8 (34 mm²) | printed on its cap side, the lift nut's arm up, with a brim: the two columns' cap-side faces and the ear of the Z home cradle. The supports under the inner column and the ear stand on the print itself. Nothing to support under the arm, in the bores or in the two grooves where the M4 heads go in |
+| `beam_root` | supports here | x 11 to 20, y -15 to 13, z 24.0 (120 mm²); x 11 to 20, y -21 to -1, z 12.5 (130 mm²); x 22 to 25, y -21 to -7, z 51.8 (34 mm²); x 12 to 20, y -25 to -21, z 22.4 (27 mm²) | printed on its cap side, the lift nut's arm up, with a brim: the two columns' cap-side faces and the ear of the Z home cradle. The supports under the inner column and the ear stand on the print itself. Nothing to support under the arm, in the bores or in the two grooves where the M4 heads go in |
 | `bin_shell_io` | supports here | x 10 to 62, y 0 to 1, z 40.8 (40 mm²); x 154 to 206, y 0 to 1, z 40.8 (40 mm²); x 82 to 134, y 0 to 1, z 40.8 (40 mm²) | the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit |
 | `bin_tower_top` | supports here | x 24 to 43, y 217 to 235, z 78.0 (250 mm²) | the inner corner of the top rail's socket, outside its gusset, over the open well |
 | `cart_bridge` | supports here | x 0 to 42, y 19 to 62, z 48.0 (1,300 mm²); x 71 to 83, y 9 to 15, z 28.3 (77 mm²); x 71 to 83, y 0 to 4, z 35.0 (37 mm²) | the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem |
