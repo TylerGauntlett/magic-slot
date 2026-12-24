@@ -3,13 +3,13 @@ id: T-0422
 title: Bring the electrical interface and the cable lengths to the two cable loops as drawn
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0406]
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, docs/decisions/, lanes/elec/, lanes/elec/findings/T-0422.md]
-claimed_by:
+claimed_by: R-20261224-2011-worker-T-0422
 ---
 
 ## Goal
