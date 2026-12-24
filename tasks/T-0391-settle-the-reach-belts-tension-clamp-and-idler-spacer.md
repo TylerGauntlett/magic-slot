@@ -3,13 +3,13 @@ id: T-0391
 title: Settle the reach belt's tension, its clamp's grip and the idlers' 0.5 mm spacer
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0375]
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/findings/T-0391.md]
-claimed_by:
+claimed_by: R-20261224-0638-worker-T-0391
 ---
 
 ## Goal
@@ -23,12 +23,12 @@ The reach belt can be put on, tightened and trusted: how tight, how the builder 
 
 ## Acceptance criteria
 
-- [ ] The tension needed for the reach motor's pull without a skipped tooth, and the most the pins, columns and motor bearing take, each with its evidence tag.
-- [ ] Whether tightening by the clamped length, one 2 mm tooth at a time, can land between the two; if not, the smallest change that can (cad draws it in a task of its own).
-- [ ] Whether 6 mm of smooth 1.0 mm slot holds each belt end against that pull; if not, a clamp that does, within the head's envelope.
-- [ ] A spacer that exists: its size against the bearing's outer ring and flange, with a looked-up part for `bom`, or a printed one.
-- [ ] One check a builder can do by hand or eye for the tension, ready for the guide.
-- [ ] ADR-0016 amended; finding with Impacts (docs, bom, cad), Proposed next tasks and Judgment calls.
+- [x] The tension needed for the reach motor's pull without a skipped tooth, and the most the pins, columns and motor bearing take, each with its evidence tag.
+- [x] Whether tightening by the clamped length, one 2 mm tooth at a time, can land between the two; if not, the smallest change that can (cad draws it in a task of its own).
+- [x] Whether 6 mm of smooth 1.0 mm slot holds each belt end against that pull; if not, a clamp that does, within the head's envelope.
+- [x] A spacer that exists: its size against the bearing's outer ring and flange, with a looked-up part for `bom`, or a printed one.
+- [x] One check a builder can do by hand or eye for the tension, ready for the guide.
+- [x] ADR-0016 amended; finding with Impacts (docs, bom, cad), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
