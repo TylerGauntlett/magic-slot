@@ -3,13 +3,13 @@ id: T-0412
 title: Hold the control board's tray without a screw through the floor, and open the Pi cord's slot for its plug
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0399]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/tests/, lanes/cad/findings/T-0412.md]
-claimed_by:
+claimed_by: R-20261224-1242-worker-T-0412
 ---
 
 ## Goal
