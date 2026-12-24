@@ -3,13 +3,13 @@ id: T-0387
 title: Make OP-10 read the service's own install, so the order point cannot pass with the service switched off
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0354]
 needs: none
 outputs: [lanes/qa/release_checks.py, meta/order_point.py, .github/workflows/order-point.yml, lanes/qa/findings/T-0387.md]
-claimed_by:
+claimed_by: R-20261224-0127-worker-T-0387
 ---
 
 ## Goal
