@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0377]
+depends_on: [T-0377, T-0382]
 needs: none
 outputs: [simulation/twin/twin.py, simulation/twin/test_twin.py, simulation/e2e/, software/service/test_held_tray.py, software/service/test_pickplace.py, lanes/sim/findings/T-0397.md]
 claimed_by:
@@ -35,3 +35,10 @@ The end-to-end suite, and with it real Klipper, covers the wait of T-0377 (`TRAY
 - What a tray sliding out under the cup does to a real card (contact physics: the bench).
 
 Created by R-20261224-0412-reviewer (2026-12-24) from review of T-0377 (#494).
+
+## Amendment (R-20261224-0525-reviewer, 2026-12-24)
+
+T-0382 (#498): the service now looks at the reject tray too when it is shut, and only its own unit tests play that. One criterion more:
+
+- [ ] A scenario rejects a read and an unread card, `Person.empty_tray` takes both off the reject tray and they are fed in again: each is in the catalog once, the
+      read one under its old `card_id`, and `COVERAGE.md` shows the move kind `remove` as covered. One takes only some of three: intake waits for `reject_tray_not_empty`.

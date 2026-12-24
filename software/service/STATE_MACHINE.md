@@ -156,7 +156,7 @@ journal says it is in the air.
 | `BOOT` | `journal_found` | `RECOVER` | Service start, a cycle is recorded | Go to section 7 | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `HOME` first if the firmware is not homed (idle release) or a probe error is pending; `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty`, `test_a_job_after_an_idle_park_sends_home_first` |
 | `IDLE` | `count_wall` | `WALL` | The cover loop closed (`cover_closed`), a job starts with the wall not counted since the loop opened, a restart, or a fault, or the app asks | `HOME` if not homed or after the loop closed; `MEASURE_WALL` | `test_start_up_counts_the_columns_and_carries_on_when_they_match`, `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back` |
-| `IDLE` | `look_at_tray` | `WALL` | A look at the retrieved tray is owed (`service_tray_look`: it was out, or the service was off, with delivered cards on it), it is in again, the covers are on and the retriever is not parked for a change of the wall: as it closes, between two calls of the service, and before any move to or from it (T-0342) | `HOME` if needed; `GOTO_POCKET`, `TOUCH`; within 0.55 mm of the floor `GRIP`, `LIFT` | `test_an_emptied_retrieved_tray_checks_every_delivered_card_out`, `test_a_look_waits_for_the_covers_and_comes_after_them` |
+| `IDLE` | `look_at_tray` | `WALL` | A look at the retrieved or the reject tray is owed (`service_tray_look`: it was out, or the service was off, with catalogued cards on it), it is in again, the covers are on and the retriever is not parked for a change of the wall: as it closes, between two calls of the service, and before any move to or from it (T-0342); the reject tray's before any cycle (T-0382) | `HOME` if needed; `GOTO_POCKET`, `TOUCH`; within 0.55 mm of the floor `GRIP`, `LIFT` | `test_an_emptied_retrieved_tray_checks_every_delivered_card_out`, `test_a_look_waits_for_the_covers_and_comes_after_them` |
 | `IDLE` | `add_column` | `WALL` | A person asks to add a column | `HOME` if needed; `PARK` | `test_adding_a_column_keeps_every_filed_card_at_its_id` |
 | `IDLE` | `take_column_off` | `WALL` | "Empty a column" has nothing left to move: the column can come off once nothing reaches into it (T-0361) | `HOME` if needed; `PARK` | `test_a_column_emptied_by_the_service_comes_off_with_nothing_in_it` |
 | `IDLE` | `check_columns` | `WALL` | After any count that finds a column `uncalibrated` (added, put back, or a check cut short): the start-up count, a job's first cycle, the cover loop closing, `fault_cleared`; after a person answers which column was taken; or the app asks (T-0226) | The calibration job (`calibration.py`) on the uncalibrated columns' pockets and the third pocket column before each (ADR-0027 Amendment 1), both read from the catalog each time (`wall.to_recalibrate`); `GOTO_POCKET`, `TOUCH`, `LIFT` on each pocket to check | `test_adding_a_column_keeps_every_filed_card_at_its_id`, `test_until_a_new_column_is_checked_nothing_is_filed_there`, `test_a_column_found_at_start_up_is_checked_by_itself`, `test_a_column_found_at_a_jobs_first_cycle_is_checked_before_the_cycle`, `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated` |
@@ -567,7 +567,7 @@ homing sequence, not this state machine.
 | `no_card_data` | Refused: the service has no recognition index; nothing moved | End the job; say there is no card data, with why (section 14). A re-verify the service would start by itself waits until there is |
 | `camera_uncalibrated` | Refused: the camera has no usable station calibration; nothing moved | End the job; ask for "Calibrate the camera" (section 13) |
 | `tray_not_empty` | "Calibrate the camera" refused: delivered cards lie on the retrieved tray | Ask the person to empty it |
-| `tray_unsettled` | Refused: a person took part of what lay on the retrieved tray and is being asked about it; nothing moved. Only moves to or from that tray, and a `retrieve` before its first dig | Pause the job until the `retrieved_tray_not_empty` item closes (`tray_answered`) |
+| `tray_unsettled` | Refused: a person took part of what lay on the retrieved or the reject tray and is being asked about it; nothing moved. Only moves to or from that tray, a `retrieve` before its first dig (retrieved), an `intake` (reject) | Pause the job until the `retrieved_tray_not_empty` or `reject_tray_not_empty` item closes (`tray_answered`) |
 | `fault` | Recovery ran and could not finish the cycle | Read the state: `IDLE` → re-plan; `FAULT` → pause and ask a person to look at the machine, naming the cause (`switch_failed`, `home_failed`, `recovery_failed`, `link_lost`, `sensor_failed`, `cancelled`; `fault_cleared` when done; after `cancelled` nothing physical went wrong and the app may call it itself); otherwise as `jam`/`loose` |
 
 The planner must also: offer a second pocket with every intake (rule 6); keep the two scratch pockets and one
@@ -640,7 +640,20 @@ delivered. They may also empty it while a retrieval runs: those cards were deliv
 scratch back, also when it is run again after the open tray stopped it
 (`test_a_tray_emptied_in_the_middle_of_a_retrieval_still_gets_its_scratch_cards_home`).
 
-**The reject tray** has no such look: its cards wait for the review queue, and its first touch follows ICD-05 3.8.
+**The reject tray (T-0382)** gets the same look, for the same reasons, with a row, an item (`reject_tray_not_empty`) and an answer
+(`tray_answered(…, tray)`) of its own. Three things differ:
+
+- **Empty** splits the cards by what is known of them (`Machine._taken`, ICD-05 3.5): a card with a printing or a name is checked out to no deck, so
+  that intake finds its row again; one never read is written off (`remove`), because the card fed in again can only be a new one.
+- **Its look comes before every cycle**, not only those to and from it: any card may end there (`unidentified`, `divert_to_reject`).
+- **While the question is open only a cycle from the feed tray, or one planned to or from the reject tray, is refused** (`tray_unsettled`): the next
+  card on the feed tray may be one the person took. A re-verify and other moves go on; a card that ends on the pile is counted into the height the next look compares with.
+
+The limits are the retrieved tray's, and here they count a card twice: one card taken from a pile of three or more, on a tray that now sits half a
+card or more higher, looks untouched (about one seating in three with TH-Y3's ± 0.5 mm evenly spread, for two cards one in seven, for
+three one in 36 `[derived from assumed: lanes/app/findings/T-0382.md]`). A tray emptied altogether is always found empty
+(`test_an_emptied_reject_tray_is_found_empty_wherever_it_sits`, `test_a_partly_emptied_reject_tray_asks_and_only_intake_waits`,
+`test_an_emptied_reject_tray_leaves_the_catalog_and_every_card_comes_back_once`).
 
 **A re-verify as a job** (`jobs._reverify`, T-0366), begun by the answer to a doubted pocket. `Machine.reverify` does a re-verify in one piece;
 the runner asks for the same a card at a time (`reverify_begin`, `reverify_one`, `reverify_give_up`), so that a cancel, a tray and a cover are

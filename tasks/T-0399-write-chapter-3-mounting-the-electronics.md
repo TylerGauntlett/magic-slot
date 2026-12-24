@@ -36,3 +36,9 @@ A reader puts the electronics into the open bases. Chapter 3 is one `OPEN`, yet 
 - The first-power check (T-0301); the cable chains and the wires in them.
 
 Created by R-20261224-0412-reviewer (2026-12-24) from review of T-0378 (#493).
+
+## Amendment (R-20261224-0525-reviewer, 2026-12-24)
+
+T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
+are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. **"Chapter 3" in this task is chapter 4**, and
+chapters 4 and 5 are 5 and 6. The board base now also holds the loose wires W15 left and W15 right (chapter 1's table, step 2.9): say where they lie while the board goes in.

@@ -95,33 +95,33 @@ def test_good_links_are_pointed_at_the_site(release, tmp_path):
 
 def test_a_missing_picture_fails_the_build(release, tmp_path):
     p = release / "guide" / "ASSEMBLY.md"
-    p.write_text(p.read_text().replace("`img/A-1.1.png`, not rendered yet", "`img/A-1.1.png`", 1))
-    with pytest.raises(bg.BuildError, match="missing picture img/A-1.1.png"):
+    p.write_text(p.read_text().replace("`img/A-2.1.png`, not rendered yet", "`img/A-2.1.png`", 1))
+    with pytest.raises(bg.BuildError, match="missing picture img/A-2.1.png"):
         run(release, tmp_path)
 
 
 def test_a_rendered_picture_goes_under_its_step(release, tmp_path):
     img = tmp_path / "img"
     img.mkdir()
-    png(img / "A-1.1.png")
+    png(img / "A-2.1.png")
     written = run(release, tmp_path, img=img)
-    assert "img/A-1.1.png" in written
+    assert "img/A-2.1.png" in written
     page = (tmp_path / "site" / "assembly.html").read_text()
-    head = page.index('id="step-1-1"')
-    assert page.index('<img src="img/A-1.1.png"', head) < page.index("<ul>", head)
+    head = page.index('id="step-2-1"')
+    assert page.index('<img src="img/A-2.1.png"', head) < page.index("<ul>", head)
 
 
 def test_a_picture_of_the_wrong_size_fails(release, tmp_path):
     img = tmp_path / "img"
     img.mkdir()
-    png(img / "A-1.1.png", 600, 450)
+    png(img / "A-2.1.png", 600, 450)
     with pytest.raises(bg.BuildError, match="600 x 450 px"):
         run(release, tmp_path, img=img)
 
 
 @pytest.mark.parametrize("text, why", [
     ("<b>bold</b>", "raw HTML"),
-    ("![a](img/A-1.1.png)", "an image in the Markdown"),
+    ("![a](img/A-2.1.png)", "an image in the Markdown"),
 ])
 def test_html_and_images_in_the_markdown_fail(release, tmp_path, text, why):
     plant(release, "USER_MANUAL.md", "\n\n", text + "\n\n")

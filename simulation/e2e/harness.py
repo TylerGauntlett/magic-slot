@@ -11,6 +11,9 @@ ADR-0008's ports exist only on paper (finding T-0043): `pickplace.Machine` takes
 * With `camera=True`, the twin's `visible_printing` is replaced by `CameraEye`: the station camera photographs the
   card the twin really holds, recognition reads the picture, and only a confident answer is passed on. The service
   sends anything else to the reject tray, as it does for an unidentified card.
+* `World.bring` asks for a list of cards as `POST /jobs` does (T-0389): the request goes through `jobs.parse` and
+  `jobs.resolve`, and the service's own job runner (`jobs.Jobs`) takes it step by step with its planner (`retrieval.py`),
+  on the test's thread instead of the machine's, without HTTP. `World.retrieve` is the reference for one card.
 * `Person` is what the app's prompts ask of a human: clear a jam, look for a loose card, say a fault is fixed, load
   the feed tray. A person may look at the machine (twin ground truth); the service never does.
 
@@ -26,7 +29,9 @@ Every number this file computes is computed from `[assumed]` twin, camera and fa
 """
 from __future__ import annotations
 
+import json
 import random
+import sqlite3
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,9 +42,12 @@ for sub in ("simulation/twin", "software/service", "software/planner_sim"):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import attention  # noqa: E402
 import catalog  # noqa: E402
+import jobs  # noqa: E402
 import params as P  # noqa: E402
 import pickplace  # noqa: E402
+import retrieval  # noqa: E402
 from pickplace import Machine, Stop  # noqa: E402
 from stream import Recorder  # noqa: E402
 from twin import MotionError, Twin  # noqa: E402
@@ -170,9 +178,25 @@ class Person:
                     twin.push_tray(t)
                     m.tray_closed(t)
                 self._count("tray")
+            elif m.tray_item is not None:                         # "what did you take?": nobody took anything
+                self._count("tray question")
+                m.tray_answered("put_back")
             else:
                 return
         raise RuntimeError(f"service still in {m.state} after ten prompts")
+
+    def look_at_the_retrieved_tray(self) -> None:
+        """Answers the `suspect_pocket` item of a doubted retrieved tray, whose only choice is "it is right" (ICD-04 2b): the
+        person compares the pile with the list on the screen, and says so only if it is."""
+        m = self.w.m
+        item = next((i for i in attention.items(m, m.db) if i["kind"] == "suspect_pocket" and i["where"]["pocket_id"] == m.output), None)
+        if item is None:
+            return
+        if m.output in self.w.verdict().wrong:
+            raise RuntimeError("the retrieved tray is not what the catalog says: a person would empty it first, which no scenario does yet")
+        self._count("doubted tray")
+        with m.db:
+            attention.pocket_is_right(m.db, item)
 
     def fill_feed(self, printings: list[str]) -> None:
         """Pull the feed tray, set the cards on it (last one on top), push it shut, as the app guides."""
@@ -186,8 +210,8 @@ class Person:
         self._count("feed")
 
     def empty_tray(self, tray: int) -> list[str]:
-        """Take the cards off a tray (retrieved or reject). Returns their printings. The service checks the
-        retrieved ones out when the tray is back (`Machine.look_at_tray`, T-0342)."""
+        """Take the cards off a tray (retrieved or reject). Returns their printings. The service looks
+        when the tray is back and takes them off the catalog (`Machine.look_at_tray`, T-0342, T-0382)."""
         m, twin = self.w.m, self.w.twin
         twin.pull_tray(tray)
         m.tray_opened(tray)
@@ -220,6 +244,7 @@ class World:
         self.stream = Recorder(self.twin)                   # every command the service sends, as G-code (T-0175), headed by the width
         STREAMS.append(self.stream)
         self.m = Machine(self.stream)
+        self.jobs: jobs.Jobs | None = None                  # the service's job runner, from the first `ask` on (T-0389)
         self.person = Person(self)
         self.rng = random.Random(seed)
         self.storage = sorted(p.pocket_id for p in self.twin.pockets.values() if p.role == "storage")
@@ -261,7 +286,9 @@ class World:
         return filed
 
     def repair(self) -> None:
-        """The planner's repair job: re-verify every suspect pocket through the station (pickplace.reverify)."""
+        """The planner's repair job: re-verify every suspect pocket through the station (pickplace.reverify).
+        A doubted retrieved tray is the person's to look at (`Person.look_at_the_retrieved_tray`)."""
+        self.person.look_at_the_retrieved_tray()
         for _ in range(3 * len(self.storage)):
             todo = sorted(self.m.suspect - set(self.m.scratch) - self.m.trays)
             scratch_bad = sorted(set(self.m.scratch) & self.m.suspect)
@@ -311,6 +338,53 @@ class World:
                     self.repair()
         raise RuntimeError(f"card {card_id} not retrieved")
 
+    # ---- a list of cards, as the app asks for it (T-0389) --------------------------------------------------------
+
+    def estimate(self, deck) -> dict:
+        """What `POST /jobs/estimate` answers for `deck` ({name: count}); moves nothing."""
+        return retrieval.estimate(self.m.db, self._request(deck)["wanted"], check_s_per_card=0.0)
+
+    def _request(self, deck) -> dict:
+        body = json.dumps({"kind": "retrieve", "wanted": [{"name": n, "count": c} for n, c in sorted(deck.items())]})
+        return jobs.resolve(jobs.parse(body.encode()), self.m.db, self.m.station)
+
+    def ask(self, deck) -> dict:
+        """One `retrieve` job from start to end, the person answering what it stops for. Returns the job as `GET /jobs/{id}`
+        gives it. What `serve.MachineThread` does between two steps and matters here is done here: the look a retrieved tray
+        is owed. `PowerCut` goes through to the test."""
+        if self.jobs is None:
+            self.jobs = jobs.Jobs()
+            self.jobs.attach(self.m)
+        self.m.look_at_tray()
+        self.person.attend()
+        job_id = self.jobs.start(self._request(deck), True)
+        for _ in range(10_000):
+            if self.jobs.job_id is None:
+                return jobs.get(self.m.db, self.m, job_id)
+            if self.m.state != "IDLE" or self.m.tray_item is not None:
+                kind = self.m.state.lower() if self.m.state != "IDLE" else "tray_unsettled"
+                self.stops[kind] = self.stops.get(kind, 0) + 1
+                self.person.attend()
+            self.jobs.step()
+        raise RuntimeError(f"{job_id} never ended")
+
+    def bring(self, deck) -> list[dict]:
+        """`deck` brought out as a person would have it: ask; if some cards could not come and pockets are in doubt, have those
+        checked and ask for the same list again. Returns every job's answer; the last is `delivered`, or nothing is left to
+        check."""
+        answers = []
+        for _ in range(5):
+            answers.append(self.ask(deck))
+            if answers[-1]["stopped_because"] == "delivered" or not self.m.suspect:
+                return answers
+            self.repair()
+        raise RuntimeError(f"asked five times: {answers[-1]}")
+
+    def power_returns(self, db) -> None:
+        """The Pi starts again on the disk as `PowerCut` found it: a new service, whose runner closes the open job first."""
+        self.jobs = jobs.Jobs()
+        self.m = Machine(self.stream, db, announce=self.jobs.attach)
+
     # ---- the wall grows or shrinks while the collection is in it (ADR-0027 section 3; T-0229) ----------------
 
     def change_wall(self, act):
@@ -319,6 +393,7 @@ class World:
         (`add_column`, `remove_column`), puts the cap back (the loop closes), and the service homes, counts, and checks
         any column added or put back (`cover_closed`). Returns what `act` returned and the count's notice. The cover
         loop's edges are in the stream as `_SIM_BUTTON` lines, so Klipper's own press_gcode runs in the replay."""
+        assert self.jobs is None, "under a job runner the column check is a job of its own (`Jobs.start_own`), which this does not run"
         self.m.add_column()
         self.m.cover_opened()
         out = act()
@@ -396,5 +471,52 @@ def shutdown_in_transit(world: World, after_moves: int = 0, command: str = "goto
     return state
 
 
-__all__ = ["World", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
+class PowerCut(BaseException):
+    """Mains went. `db`: the catalog as the disk had it at that moment. Not an `Exception`, so that no handler of the service
+    runs on after it."""
+
+    def __init__(self, db):
+        super().__init__("power cut")
+        self.db = db
+
+
+def cut_power_at(world: World, point: str, leg, fell: bool = False) -> None:
+    """Mains goes the first time the machine is at `point` (a `Machine.hook` name) of a move for which `leg(src, dst)` holds.
+    The held card falls where the head is, or with `fell` in the corridor, in no pocket (the head was travelling). What the old
+    service still writes while it unwinds goes to its own database, not to the copy."""
+    m, twin = world.m, world.twin
+
+    def hook(name):
+        if name != point or not leg(*(m._inflight()[k] for k in ("src", "dst"))):
+            return
+        m.hook = lambda _: None
+        assert not m.db.in_transaction
+        disk = sqlite3.connect(":memory:")
+        m.db.backup(disk)
+        disk.execute("PRAGMA foreign_keys = ON")
+        if fell:
+            twin.at = None
+        twin.power_loss()
+        raise PowerCut(disk)
+    m.hook = hook
+
+
+def shut_down_on_the_way(world: World, leg) -> dict:
+    """The firmware shuts down for real (`Twin.shutdown`, ICD-03 section 3 c) in the first carried move for which `leg(src, dst)`
+    holds: the card falls in the corridor, and every command is refused until a person clears the fault and the service
+    restarts the firmware. Returns a dict with the `held` cards once it fired."""
+    twin, real, shot = world.twin, world.twin.goto_pocket, {}
+
+    def goto_pocket(pocket, *args):
+        j = world.m._inflight()
+        if twin.held and not shot and pocket == j["dst"] and leg(j["src"], j["dst"]):
+            shot["held"] = list(twin.held)
+            twin.shutdown(mid_travel=True)
+        return real(pocket, *args)
+
+    twin.goto_pocket = goto_pocket
+    return shot
+
+
+__all__ = ["World", "PowerCut", "cut_power_at", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
            "printings_for", "shutdown_in_transit", "supported_columns", "pickplace", "STREAMS"]
