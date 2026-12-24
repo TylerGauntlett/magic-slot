@@ -82,6 +82,8 @@ FLAT_HEAD_D, FLAT_HEAD_H, FLAT_HEAD_CONE = 4.7, 1.5, 5.5   # mm the 90 degree he
                                                   # its sharp edge [derived: 2.5 + 2 x 1.5]; ISO 7046 cuts that edge off at 4.7
 FLAT_SINK = 0.25                                  # mm the heads' tops under the flat's top, where the tube lies [assumed design value]
 FLAT_CSK_D = FLAT_HEAD_CONE + 2 * FLAT_SINK       # 6.0: the 90 degree countersink across, at the flat's top [derived]
+FLAT_HOLE = 3.0                                   # mm through the flat, the tip pin's own bit: 0.25 of play a side. A head that uses all of it climbs its
+                                                  # cone by as much and ends flush with the flat, never over it [assumed design value]
 FLAT_PILOT = 2.1                                  # mm in the columns: the M2.5 cuts its own thread (tap drill 2.05) [assumed design value]
 FLAT_PILOT_Z0 = 0.0                               # the pilots go down to the columns' undersides, b: no screw meets a hole's bottom
 # The reach motor mount's flange (P-029, parts/reach_motor_mount.py): 2 x M2.5 x 10 ISO 7046 along -x through it into this
@@ -127,7 +129,7 @@ def flat():
     f = box(-FLAT_W / 2, FLAT_W / 2, *FLAT_Y, UNDER_FLAT, UNDER_FLAT + FLAT_T)
     f -= Pos(*TIP, UNDER_FLAT - 0.01) * Cylinder(PIN_D / 2, FLAT_T + 0.02, align=_C)
     for x, y in FLAT_SCREWS:
-        f -= Pos(x, y, UNDER_FLAT - 0.01) * Cylinder(S.M25_CLEAR / 2, FLAT_T + 0.02, align=_C)
+        f -= Pos(x, y, UNDER_FLAT - 0.01) * Cylinder(FLAT_HOLE / 2, FLAT_T + 0.02, align=_C)
         f -= Pos(x, y, UNDER_FLAT + FLAT_T - FLAT_CSK_D / 2) * Cone(0.0, FLAT_CSK_D / 2, FLAT_CSK_D / 2, align=_C)
     for y in rail_holes():
         f -= Pos(RAIL_X, y, UNDER_FLAT - 0.01) * Cylinder(1.6 / 2, FLAT_T + 0.02, align=_C)   # M2 tapping drill [assumed]
@@ -492,6 +494,7 @@ def check(eps=0.01):
         assert B._common(sc, fl) < eps, f"the flat screw at ({x:g}, {y:g}) does not fit its hole and countersink"
         assert B._common(Pos(0, 0, -0.05) * sc, fl) > eps, f"the flat screw at ({x:g}, {y:g}) has no seat"
         assert all(B._common(sc, leg) < eps for leg in tube_legs()), f"the flat screw at ({x:g}, {y:g}) stands in the air tube"
+        assert (FLAT_HOLE - FLAT_SCREW_D) / 2 <= FLAT_SINK + 1e-9, "a screw set against its hole's side could lift its head into the tube"
         assert abs(x) + FLAT_CSK_D / 2 <= FLAT_W / 2, f"the countersink at ({x:g}, {y:g}) breaks the flat's edge"
     # 6. pins: the tip's ends inside the idler and the flat; the corner's 8 mm in its boss
     assert TIP_PIN_L <= UNDER_FLAT + FLAT_T - IDL_Z0 and TIP_PIN_L >= UNDER_FLAT + 0.5 - IDL_Z0, "the tip pin does not sit in the flat"
