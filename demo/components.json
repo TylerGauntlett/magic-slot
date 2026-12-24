@@ -3565,6 +3565,10 @@
    "reason": "fastener: M5 nuts are not drawn one by one (T-0337 added the row)"
   },
   {
+   "bom_id": "F-028",
+   "reason": "fastener: the shims under the reach's idlers are not drawn one by one (T-0410 added the row)"
+  },
+  {
    "bom_id": "S-082",
    "reason": "tool: M3 tap (T-0337 added the row)"
   },
