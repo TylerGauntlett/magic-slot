@@ -3,7 +3,7 @@ id: T-0402
 title: Take an extra card off the retrieved tray in the next request, when a job before it put the card there
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0389]

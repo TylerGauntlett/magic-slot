@@ -333,6 +333,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1891** | How the chains' ends are held (T-0406) | Two cable ties each, because no seller gives the end pieces' holes | Screws into the end pieces, once a chain is in hand | Four holes in four prints |
 | **C-1892** | What pulls the track chain (T-0406) | A separate arm (P-034) screwed onto the track motor mount, printed flat without supports | One piece with the mount, which would need supports | Redraw both |
 | **C-1893** | Track chain's fixed end (T-0406) | 10 mm further in, tied up under the board's deck | ICD-02's x 425 with a new hole through base 2's wall | A slot in one base and four in the deck |
+| **C-1894** | What happens to an extra card left on the retrieved tray (T-0402) | The next retrieval takes it back to storage by itself, before anything else | Name it to the person and let them take it out | `retrieval.begin` and `_start`: leave `extra` empty and add a message; an hour |
+| **C-1895** | When it is taken back (T-0402) | Only when a person asks for the next retrieval: nothing moves by itself after a power cut (as decided in T-0360) | At the next start, or before any job | A job of the service's own, as the column check has |
+| **C-1896** | An extra card under cards that belong there (T-0402) | Those step aside to scratch and come back, however many, if scratch has room for them; else the card stays and the job says so | Leave it as soon as more than a few lie on it, to save time | One number in `retrieval.next_move` |
+| **C-1897** | An extra card the new list wants (T-0402) | It stays and counts as already on the tray | Take it back and bring another copy | None worth making |
 
 <!-- calls:previous -->
 The run before: C-1683 to C-1849, in [`human/calls/CALLS.md`](calls/CALLS.md).
