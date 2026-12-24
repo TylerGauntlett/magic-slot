@@ -6224,6 +6224,8 @@ def test_a_card_diverted_to_the_reject_tray_during_the_question_is_counted_into_
     assert m.transfer(B, C)["dst"] == REJECT
     m._mouth = real
     assert REJECT in m.tray_items and m._count(REJECT) == 5 and REJECT not in m.suspect
+    person_at_reject(twin, m)                                     # the tray out and in again, nothing put back: four lie there, of five
+    assert m.tray_items[REJECT]["cards_estimate"] == 4
     twin.pockets[REJECT].stack.insert(3, top)                     # the person puts theirs back
     person_at_reject(twin, m)                                     # by opening the tray again, not by answering
     assert not m.tray_items and owed(m) == 0 and m._count(REJECT) == 5 and agree(twin, m)

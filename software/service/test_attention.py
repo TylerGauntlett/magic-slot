@@ -339,6 +339,28 @@ def test_an_intake_waits_for_the_answer_about_the_reject_tray_and_goes_on(runnin
     agrees(r)
 
 
+def test_a_full_reject_tray_pulled_out_during_an_intake_does_not_end_it(running):
+    """It may come back empty, and does: nobody is asked, and the intake goes on to the end of the feed tray."""
+    r = ready(running)
+    pocket, reject = r.do(lambda m: storage(m.db))[0], r.thread.machine.reject
+    for _ in range(2):
+        r.do(lambda m: (m.intake(pocket), m.transfer(pocket, reject, "reject")))
+
+    def out():
+        r.thread.machine.db.execute("UPDATE pocket SET capacity = 2 WHERE role = 'reject'")
+        r.thread.machine.db.commit()
+        r.hw.motion.trays[reject] = P.TRAY_SEAT_TOLERANCE_MM + 5
+        r.hw.motion.pockets[reject].stack.clear()
+    at(r, "carrying", out)
+    going = start(r, kind="intake")
+    r.until(lambda s: s["state"] == "tray_open")
+    r.hw.motion.trays[reject] = 0.0
+    got = ended(r, going)
+    assert (got["state"], got["stopped_because"], got["done"]) == ("finished", "input_empty", 1) and listed(r) == []
+    assert r.status()["counts"]["checked_out"] == 2
+    agrees(r)
+
+
 def test_a_column_added_and_the_check_of_it_have_their_item_and_their_job(running):
     r = ready(running)
     columns = r.status()["wall"]["columns"]

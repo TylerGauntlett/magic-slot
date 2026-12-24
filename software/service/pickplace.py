@@ -1525,9 +1525,6 @@ class Machine:
         """The open question about the retrieved tray."""
         return self.tray_items.get(self.output)
 
-    def look_owed(self, tray: int) -> bool:
-        return self.db.execute("SELECT 1 FROM service_tray_look WHERE pocket_id = ?", (tray,)).fetchone() is not None
-
     def _owe_look(self, tray: int) -> None:
         """The tray came out, or may have while the service was off: if the catalog has cards on it, one look is
         owed before they are believed again. The height the pile had is kept from the first opening on, so a tray opened

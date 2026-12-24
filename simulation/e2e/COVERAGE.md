@@ -120,7 +120,7 @@ What the service wrote, read from each scenario's own catalog after it ran.
 | Move kind `intake` | yes | `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[2col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[3col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[4col]` and 141 more |
 | Move kind `transfer` | yes | `test_a_double_pick_during_a_retrieval_is_recovered[2col-deliver]`, `test_a_double_pick_during_a_retrieval_is_recovered[2col-dig]`, `test_a_double_pick_during_a_retrieval_is_recovered[2col-restore]` and 56 more |
 | Move kind `checkout` | yes | `test_retrieve_a_decklist[2col-none]`, `test_retrieve_a_decklist[2col-qa thresholds]`, `test_retrieve_a_decklist[3col-none]` and 3 more |
-| Move kind `remove` | **no** | a write-off a person makes in the app; no service function |
+| Move kind `remove` | **no** | the service writes one for a card it never read, once the reject tray was emptied (T-0382); unit tests only: `software/service/test_pickplace.py` |
 | Move kind `correction` | yes | `test_a_double_pick_during_a_retrieval_is_recovered[2col-deliver]`, `test_a_double_pick_during_a_retrieval_is_recovered[2col-dig]`, `test_a_double_pick_during_a_retrieval_is_recovered[2col-restore]` and 36 more |
 | Correction reason `double` | yes | `test_a_double_pick_during_a_retrieval_is_recovered[2col-deliver]`, `test_a_double_pick_during_a_retrieval_is_recovered[2col-dig]`, `test_a_double_pick_during_a_retrieval_is_recovered[2col-restore]` and 16 more |
 | Correction reason `dropped` | yes | `test_firmware_shutdown_mid_move_during_a_retrieval[2col-deliver]`, `test_firmware_shutdown_mid_move_during_a_retrieval[2col-dig]`, `test_firmware_shutdown_mid_move_during_a_retrieval[2col-restore]` and 6 more |

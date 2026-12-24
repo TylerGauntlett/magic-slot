@@ -629,14 +629,13 @@ scratch back, also when it is run again after the open tray stopped it
 (`test_a_tray_emptied_in_the_middle_of_a_retrieval_still_gets_its_scratch_cards_home`).
 
 **The reject tray (T-0382)** gets the same look, for the same reasons, with a row, an item (`reject_tray_not_empty`) and an answer
-(`tray_answered(…, tray)`) of its own. Four things differ:
+(`tray_answered(…, tray)`) of its own. Three things differ:
 
 - **Empty** splits the cards by what is known of them (`Machine._taken`, ICD-05 3.5): a card with a printing or a name is checked out to no deck, so
   that intake finds its row again; one never read is written off (`remove`), because the card fed in again can only be a new one.
 - **Its look comes before every cycle**, not only those to and from it: any card may end there (`unidentified`, `divert_to_reject`).
 - **While the question is open only a cycle from the feed tray, or one planned to or from the reject tray, is refused** (`tray_unsettled`): the next
   card on the feed tray may be one the person took. A re-verify and other moves go on; a card that ends on the pile is counted into the height the next look compares with.
-- **It is full only when its look is not owed** (`jobs._reject_full`): a tray that is out may come back empty.
 
 The limits are the retrieved tray's, and here they count a card twice: one card taken from a pile of three or more, on a tray that now sits half a
 card or more higher, looks untouched (about one seating in three with TH-Y3's ± 0.5 mm evenly spread, for two cards one in seven, for

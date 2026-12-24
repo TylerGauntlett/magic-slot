@@ -186,8 +186,8 @@ class Person:
         self._count("feed")
 
     def empty_tray(self, tray: int) -> list[str]:
-        """Take the cards off a tray (retrieved or reject). Returns their printings. The service checks the
-        retrieved ones out when the tray is back (`Machine.look_at_tray`, T-0342)."""
+        """Take the cards off a tray (retrieved or reject). Returns their printings. The service looks
+        when the tray is back and takes them off the catalog (`Machine.look_at_tray`, T-0342, T-0382)."""
         m, twin = self.w.m, self.w.twin
         twin.pull_tray(tray)
         m.tray_opened(tray)

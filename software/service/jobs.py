@@ -284,17 +284,12 @@ def _tries():
         n = 0 if moved else n + 1
 
 
-def _reject_full(m: Machine) -> bool:
-    """Not while its look is owed: a person has it out, or had, and the next cycle finds what is left (T-0382)."""
-    return _full(m.db, m.reject) and (m.reject in m.tray_items or not m.look_owed(m.reject))
-
-
 def _intake(m: Machine, job_id: str, request: dict):
     stalled = _tries()
     next(stalled)
     while True:
         dst, alt = filing(m.db)
-        full = "wall_full" if dst is None else "reject_tray_full" if _reject_full(m) else None
+        full = "wall_full" if dst is None else "reject_tray_full" if _full(m.db, m.reject) else None
         if full:
             left = m.expected(m.input)
             if left is not None and left < P.CARD_THICKNESS_MM / 2:    # it filled with the last card
@@ -489,7 +484,7 @@ def _reverify(m: Machine, job_id: str, request: dict):
                     return End("failed", "wall_full", NO_HOLDS)
                 if starts == CHECK_STARTS:
                     return End("failed", "unavailable", "The check was stopped too often. Look at the pocket, then ask again.")
-            if _reject_full(m):
+            if _full(m.db, m.reject):
                 return End("failed", "reject_tray_full")
             try:
                 if m.reads is None:
