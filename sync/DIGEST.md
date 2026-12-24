@@ -36,7 +36,7 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
 in F1 tasks; do not re-phase or re-create it. **OP-10: `MISSING_ON_A_PI` is empty (T-0395); the line now rests on the three
 install workflows at the commit.**
 
-## Tyler's input (verbatim in `human/REVIEW.md` section 0, items 8 to 10)
+## Tyler's input (verbatim in `human/REVIEW.md` section 0, items 9 to 11)
 
 | | What he asked | Left to do |
 | --- | --- | --- |
