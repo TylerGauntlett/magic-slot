@@ -5,7 +5,7 @@
 #   release/software/install.sh
 #
 # It installs, and changes nothing else:
-#   - the libraries the service uses, from Debian's own packages, and the camera's from Raspberry Pi's (apt); never with pip
+#   - the libraries the service uses, from Debian's own packages, the camera's and the pins' from Raspberry Pi's (apt); never with pip
 #   - the service's program in ~/card-catalog-service
 #   - one systemd service, card-catalog, which runs as this user and answers on port 80
 #   - on Raspberry Pi OS it switches the header's I2C bus on, which the vacuum sensor is on (raspi-config)
@@ -32,9 +32,10 @@ UNIT=/etc/systemd/system/card-catalog.service
 # numbers and the calibration's geometry from it, and "--hardware twin" runs the whole service without a machine.
 FOLDERS=(software/service software/recognition simulation/twin simulation/camera)
 FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg)
-CAMERA=python3-picamera2   # the camera's library (T-0396): Raspberry Pi's own package, which Debian does not have
-PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng
-  python3-gpiozero python3-lgpio)   # the last two read the tray switches (T-0395); the vacuum sensor needs no library
+# Raspberry Pi's own packages, which Debian does not have: the camera's library (T-0396), and what gpiozero reads the tray switches with
+# (T-0395). The vacuum sensor needs no library.
+PI_PKGS=(python3-picamera2 python3-lgpio)
+PKGS=(python3 python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero)
 
 say() { printf '%s\n' "install: $*"; }
 die() { printf '%s\n' "install: FAIL: $*" >&2; exit 1; }
@@ -58,12 +59,12 @@ fi
 case "$HOME" in *[!A-Za-z0-9/._-]*) die "the home folder's name '$HOME' has a character this script will not write into a unit";; esac
 say "on $PRETTY_NAME ($(uname -m)), user $(id -un)"
 
-# 1. Libraries, from Debian (ADR-0008 section 4): its security team patches them, with the rest of the Pi. The camera's comes from
-#    Raspberry Pi's archive, which every Raspberry Pi OS image is set up for; Lite does not have it installed.
+# 1. Libraries, from Debian (ADR-0008 section 4): its security team patches them, with the rest of the Pi. The camera's and the pins' come from
+#    Raspberry Pi's archive, which every Raspberry Pi OS image is set up for; Lite does not have the camera's installed.
 if [ -f /etc/rpi-issue ]; then
-  PKGS+=("$CAMERA")
+  PKGS+=("${PI_PKGS[@]}")
 else
-  say "WARNING: this is not Raspberry Pi OS, so the camera's library ($CAMERA) is not installed and no picture can be taken"
+  say "WARNING: this is not Raspberry Pi OS, so ${PI_PKGS[*]} are not installed: no picture can be taken and no tray switch read"
 fi
 missing=()
 for p in "${PKGS[@]}"; do
@@ -140,6 +141,7 @@ else
   fi
   if systemctl is-active --quiet card-catalog; then
     if [ -e "$APP/$OWED" ]; then
+      sudo systemctl reset-failed card-catalog 2> /dev/null || true  # nor may the unit's limit of starts, which counts this one too
       sudo systemctl restart card-catalog; say "card-catalog restarted"
     else
       say "card-catalog unchanged, left running"

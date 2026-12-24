@@ -46,11 +46,11 @@ if [ "${1:-}" = restarted ]; then
 fi
 
 echo "== 1. the first run"
-for p in python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero python3-lgpio; do
+for p in python3-numpy python3-opencv python3-pil python3-starlette python3-uvicorn tesseract-ocr tesseract-ocr-eng python3-gpiozero; do
   check "$p from Debian" dpkg -s "$p"
 done
 if [ -f /etc/rpi-issue ]; then
-  check "python3-picamera2 from Raspberry Pi" dpkg -s python3-picamera2
+  for p in python3-picamera2 python3-lgpio; do check "$p from Raspberry Pi" dpkg -s "$p"; done
   dpkg-query -W python3-picamera2 python3-libcamera
   # The real library, and no camera on this machine: every name the adapter uses is there, and a picture ends with a reason, in time.
   in_app() { (cd "$APP/software/service" && sudo -u "$U" -H PYTHONDONTWRITEBYTECODE=1 timeout 60 python3 "$@" 2>&1); }
@@ -72,7 +72,8 @@ if [ -f /etc/rpi-issue ]; then
   is "I2C, as raspi-config says it (0 is on)" "$(raspi-config nonint get_i2c)" 0
   check "and in the Pi's own settings, for the next start" grep -q '^dtparam=i2c_arm=on' /boot/firmware/config.txt
   is "its groups" "$(prop SupplementaryGroups)" "video gpio i2c"
-  grep -rhE 'gpiochip|i2c' /etc/udev/rules.d /usr/lib/udev/rules.d | grep GROUP || fail "no rule gives the pins and the bus to a group"
+  for g in gpio i2c; do check "a rule gives devices to the group $g" grep -rhE "GROUP=\"$g\"" /etc/udev/rules.d /usr/lib/udev/rules.d; done
+  grep -rhE 'GROUP="(gpio|i2c)"' /etc/udev/rules.d /usr/lib/udev/rules.d || true
 fi
 [ ! -e "$H/card-catalog/index" ] && [ ! -e "$H/card-catalog/guide" ] && ok "no index and no guide pages fetched" || fail "it made an index or guide folder"
 is "runs as" "$(prop User)" "$U"
@@ -138,6 +139,7 @@ systemctl stop card-catalog
 is "after a stop" "$(systemctl is-active card-catalog || true) $(prop ExecMainStatus)" "inactive 0"
 
 echo "== 5. a running service"
+systemctl reset-failed card-catalog   # this test starts it more often than the unit's limit
 systemctl start card-catalog
 wait_for 60 answers || fail "no answer"
 pid="$(prop MainPID)"
