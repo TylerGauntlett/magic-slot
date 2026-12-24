@@ -152,3 +152,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0234: a first-build step that lifts each real cover 10 mm and reads `cover` (proposed; F4, not a B-002 step) → see `lanes/qa/findings/T-0234.md`
 - from T-0269 (review): B-001 wants a row: the flat cable takes the drop, the 45° fold and the turn through the slot without creasing, and the tape holds (proposed; with T-0239) → see `lanes/cad/findings/T-0269.md`
 - from T-0236: S-081 (grey filament) is one more row with a substitute; 'Not priced yet' stays at 3 → see `lanes/bom/findings/T-0236.md`
+- from T-0237: B-001 Part B (B5, TH-R4) should time `identify(..., station=)` with a calibration taken on the bench and record the calibration's place error (**T-0239**, amended); the CI figure, 0.41 s a card, is the runner's → see `lanes/vision/findings/T-0237.md`
+- from T-0275: the lift the cover loop sees is restated as 14 mm; TH-V2 (a) and (b), B-002 step 43 and its Record row follow (**T-0277**, amended) → see `lanes/elec/findings/T-0275.md`
