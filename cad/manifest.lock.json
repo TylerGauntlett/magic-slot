@@ -433,12 +433,12 @@
   },
   "retriever_envelope": {
     "size_mm": [
-      132.65,
+      140.65,
       220.88,
       90.5
     ],
-    "stl_sha256": "de0746c78125f23ba847b463c98f47d1a9a5a925ef46b921b570a4c5210505c7",
-    "volume_mm3": 367379.15
+    "stl_sha256": "28dbc4303348fa843b28ff8cb0b21fd2900dee7f2475e349cc62b9c55d7188c2",
+    "volume_mm3": 367621.7
   },
   "sample_tray": {
     "size_mm": [
