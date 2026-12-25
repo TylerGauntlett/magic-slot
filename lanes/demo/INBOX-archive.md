@@ -102,3 +102,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0258: T-0262's guide pages follow the archive rules of ICD-06 section 5 → see `lanes/vision/findings/T-0258.md`
 - from T-0252: `demo/cad_sync.py` `GUIDED` names `top_guide_rail_2` to `_4`. → see `lanes/cad/findings/T-0252.md`
 - from T-0253: the stop is on the page (labelled, hidden with the shell); → see `lanes/cad/findings/T-0253.md`
+- from T-0192: T-0171 can start. → see `lanes/cad/findings/T-0192.md`

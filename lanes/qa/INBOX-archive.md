@@ -178,3 +178,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0312: B-003 steps 23 to 25 settle `BRIDGE_MM` (reading + 0.5), `REACH_MM` (reading + 0.25) and `LIMIT_DEG` (the reading); → see `lanes/cad/findings/T-0312.md`
 - from T-0295: B-001 Part B can take its bench calibration through the same code (`station.Station.keep`), and should watch memory while six full pictures are held → see `lanes/app/findings/T-0295.md`
 - from T-0296: B-006 step 4.5 tries the tilted way only. → see `lanes/docs/findings/T-0296.md`
+- from T-0297: B-002 step 41 could read the D2F's hinge with the calipers (drawn 1.25 mm over the lever face, 1.16 in from the case's end; → see `lanes/mech/findings/T-0297.md`

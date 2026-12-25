@@ -352,6 +352,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2007** | When the track chain goes in (T-0424) | After the lift is on the mast, filled on top of the rail and pushed under the decks from the lift tower's end | Before the deck closes, as the task says: easy to lay, but then eight wires must be pulled through it lengthwise round its bend | Two chapters' steps reordered |
+| **C-2008** | Where the steps stand (T-0424) | Two chapters of their own, so nine chapters change number | Spread over chapters 13 and 16: no renumbering, but over the limit of 12 steps | A renumbering by script |
+| **C-2009** | When the lift's and the track motor's cables are plugged in (T-0424) | On the bench in chapter 7, coiled on the loop arm | In the wall, where the lift motor's socket is hard to reach | Two steps moved |
+| **C-2010** | The coil of spare motor cable (T-0424) | On the board deck's right end | In the empty third base, where the cart's chain runs behind it | One sentence |
 
 <!-- calls:previous -->
 The run before: C-1952 to C-2006, in [`human/calls/CALLS.md`](calls/CALLS.md).
