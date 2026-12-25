@@ -3,7 +3,7 @@ id: T-0436
 title: Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: []

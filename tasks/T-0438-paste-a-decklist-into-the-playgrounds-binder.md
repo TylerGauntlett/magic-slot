@@ -19,7 +19,7 @@ A visitor pastes a decklist (Moxfield's export, or plain lines) beside "Cards to
 ## Context
 
 - `software/service/decklist.py`: the service's own reader of pasted lists; the page should not grow a second one (ask the worker's Python, or say in the finding why not)
-- `demo/play/play.js` (`cardsBox`, `hand`); T-0436 gives the names to match against
+- `demo/play/play.js` (`cardsBox`, `hand`); T-0436 gives the names to match against. Since T-0436 a name has several printings, each with set and number (`CARDS.cards`): a line that names a set and number picks that printing, any other the one the binder leads with. The browser tests' whole sessions run on stand-ins (`playground.restock`)
 
 ## Acceptance criteria
 
