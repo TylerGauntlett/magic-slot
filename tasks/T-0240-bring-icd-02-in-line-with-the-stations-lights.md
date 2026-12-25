@@ -3,13 +3,13 @@ id: T-0240
 title: Bring the electrical interface in line with the photo station's lights and close what review left in T-0179
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, docs/decisions/, lanes/elec/, lanes/elec/findings/T-0240.md]
-claimed_by:
+claimed_by: R-20261225-1719-worker-T-0240
 ---
 
 ## Goal
