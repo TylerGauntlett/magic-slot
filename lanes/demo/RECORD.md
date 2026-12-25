@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-0748-synthesizer, 2026-12-25).** Merged: T-0436, T-0437. **Headline decision 6 (the playground) amended by ADR-0030 Amendment 1: its cards are real printings** of the three decklists, cut from the published recognition index (pinned by sha256); each picture is loaded by the visitor's browser from Scryfall, none is in the repository or `demo/dist`; the page carries Wizards' Fan Content notice and a Scryfall credit (C-1971 to C-1980). The playground asks which machine to switch on: new, 800 cards or 2,000 (`demo/play/filled.py`, `VM.saved`, `VM.restore`; C-2001 to C-2004); a filled machine has nothing in Review. `demo.yml`'s `build` may take 35 min. The two tests that load Scryfall's pictures skip when it does not answer (C-1977). Ready: T-0438 (also holds the playground's confirm in its browser test), T-0439, T-0440, T-0444, T-0218, T-0222, T-0303, T-0334.
+
 > **Status note (R-20261224-2343-synthesizer, 2026-12-24, late).** Merged for this lane by a human-assist session, not a worker: ADR-0030 (#539) and its follow-ups as tasks (#544). **Headline decision 6 added: the playground** (Tyler's request of 2026-12-24, his words in `human/REVIEW.md` section 0 item 10). T-0436 (real cards, P1, in progress #549), T-0437 to T-0440 and T-0444 (the drawn cables through four pieces, from T-0422) are its tasks. The walk-through follows cad: the reach's and the lift's home switches, the opened lintel and three tray wire pairs, the board tray's screws and the cord bung are on the page built at 888c2b1a.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make

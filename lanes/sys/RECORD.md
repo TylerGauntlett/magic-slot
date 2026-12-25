@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-0748-synthesizer, 2026-12-25).** Merged: T-0200. **No headline changed.** `docs/ARCHITECTURE.md`'s Cost section restates the parts register and calls nothing a floor (about $1,311 at the prices read, C-1998 to C-2000); its depth (271 mm at the tower with the screen's frame), the lid's load, the photo station's place and ICD-03's command count are corrected, with dated notes in ADR-0014 decisions 4 and 8 and `meta/PHASES.md`. Freeze plan row 9 is closed (T-0196). G2 not ticked (C-2005). Ready: T-0220, T-0250.
+
 > **Status note (R-20261224-0734-synthesizer, 2026-12-24).** Merged: T-0371, T-0401. **No headline changed.** ADR-0012 section 7 has P-027 to P-033; no conflict row is open in `docs/interfaces/README.md` (rows 3 and 9 keep a remainder). From 12 waiting review notes the synthesizer runs before any more reviews (`synth_first_at_reviews`), and `bookkeep.py roll` counts every form of pointer row. G2 not ticked (C-1847). Ready: T-0200, T-0220 (amended: ADR-0008's stale lines on `MoonrakerMotion` and the tray wire), T-0250. Calls C-1796 to C-1798, C-1845 to C-1849.
 
 > **Status note (R-20261223-1241-synthesizer, 2026-12-23).** Merged: T-0173. ADR-0002, ADR-0003 and ADR-0018 say at the top what ADR-0027 superseded; `meta/PROTOCOL.md` lists the checks that must be green. No headline changed. Ready: T-0200, T-0220, T-0250, T-0371 (new: P-027 to P-033 in ADR-0012, the freeze plan's settled rows).
