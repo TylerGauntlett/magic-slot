@@ -3,7 +3,7 @@ id: T-0200
 title: Correct the architecture's cost floor and close the two index rows T-0097 left open
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
