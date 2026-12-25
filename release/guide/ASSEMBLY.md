@@ -44,7 +44,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pi deck | `bin_deck_pi` | 1 | 4 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
 | Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with slots for straps and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
-| Cord bung | `bin_cord_bung` | 1 | 4 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
+| Cord bung | `bin_cord_bung` | 1 | 8 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 14 | Like a bin, with a narrow slot through the floor of one pocket |
 | Bin | `bin_shell` | 4 | 14, 16 | Six pockets, and a long window opening in its tall front wall |
 | Input/output bin | `bin_shell_io` | 1 | 15, 16 | Like a bin, but its front has three openings for trays and no window |
@@ -125,7 +125,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 9) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 13) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 12) | ADR-0019; finding T-0168 |
-| Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 50 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, the decks (chapter 4), the lift stop (chapters 16 and 21; in chapter 21 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0399 |
+| Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 16 and 21; in chapter 21 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 18). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
 | A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 15 and 16); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2) | ADR-0019 decision 8; finding T-0060 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 15). 1.0 mm: the lift stop (chapter 21). 1.0 and 0.9 mm together: the lift's home switch (chapter 21, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
@@ -759,21 +759,22 @@ switch clicks when you press its lever. The cart: four free wheels, and the brid
 pads against the plate's edge as in step 3.11, tighten it and calibrate the machine again.
 
 ## 4. Inside the base: control board, Pi, pump and valve
-<!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399; cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, SENSOR_C, REG_BODY, TRAY_SCREWS, PUMP_FEET, STRAPS; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
+<!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399, T-0412 (the tray's screws, the straps' grooves, the higher bosses), T-0427; cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, PI_STANDOFF, SENSOR_C, REG_BODY, TRAY_SCREWS, TRAY_BOSS, PUMP_FEET, STRAPS, STRAP_GROOVE; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
 
 Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum sensor
-with its cable, 1 regulator, 1 USB cable, 10 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 6 cable ties.
+with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 6 cable ties.
 Tools: two Torx screwdrivers, scissors.
 
 Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
 tee; the **Pi base** the Pi, the vacuum sensor and the lights' regulator. A **deck** is a thin plate that lies on the low wall
 across the base. Under it, between that wall and the back, the cable chain of the cart will run. **Nothing may lie on the floor under a deck.**
 
-The deck screws sit deep in the base, 47 mm below its rim `[derived from CAD: DECK_TOP and BASE_H in cad/parts/bin_shell.py]`. You need a
-screwdriver with a bare shaft of at least 50 mm. So the decks go in first, while nothing tall stands in front of their screws.
+The screws sit deep in the bases: the decks' 47 mm below the rim, the board tray's two 59 mm
+`[derived from CAD: BASE_H, DECK_TOP, SHELL and TRAY_BOSS in cad/parts/bin_shell.py]`. You need a screwdriver with a bare shaft of at
+least 65 mm. The decks go in first, while nothing tall stands in front of their screws.
 
 Touch something metal that is earthed, such as a radiator, before you pick up a bare circuit board, and hold the board by its edges.
-Nothing is plugged into the wall in this chapter.
+Nothing is plugged into the wall in this chapter. The Pi's power cord comes in later, in steps 8.10 to 8.12.
 
 > OPEN: the cable chain belongs on the floor under both decks, and no step lays it yet. When its steps exist, they come before steps 4.3 and 4.8. As drawn, the space under the decks is open toward the back and 1 mm higher than the chain, so it may also slide in from behind later; nobody has tried → `cad`, `docs` (proposed in finding T-0378)
 
@@ -791,11 +792,11 @@ Nothing is plugged into the wall in this chapter.
 
 - **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-007), 1 × push-in tee (S-014), 5 × cable tie (S-076)
 - **Tools:** scissors
-- **Picture:** required (the deck from above: three small cells at the left, the valve in the middle, the tee at the right, each tie through two slots) — `img/A-4.2.png`, not rendered yet
-- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The valve goes between the left pair of slots, the tee between the right pair. One tie is too short: hook three end to end for the valve, two for the tee.
-- **Do:** Through each pair of slots, pass its chain of ties under the deck, close it over the part and pull tight.
-- **Check:** Valve and tee do not slide. Under the deck lies only flat strap, at the rear end of the slots, and no tie's head. All openings for tubes are free.
-- **If not:** If a head is underneath, pull the strap on through the slot until the head is above. If the chain is too short, hook in one more tie. `OPEN`: what to do if your valve does not fit between the slots, whose places are drawn for a guessed size → `cad` (B-002 measures the valve)
+- **Picture:** required (the deck from above: three small cells at the left, the valve in the middle, the tee at the right, each tie through two slots; from below: the strap in the groove between the slots' rear ends) — `img/A-4.2.png`, not rendered yet
+- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The valve goes between the left pair of slots, the tee between the right pair. Under the deck a shallow groove joins the rear ends of each pair: the strap lies in it. One tie is too short: hook three end to end for the valve, two for the tee.
+- **Do:** Through each pair of slots, pass its chain of ties along the groove under the deck, close it over the part and pull tight.
+- **Check:** Valve and tee do not slide. Under the deck both straps lie in their grooves: a finger drawn along the underside meets nothing that stands out. All openings for tubes are free.
+- **If not:** If a strap stands out, slide it to the rear end of its slots, where the groove is, and pull again. If a tie's head is underneath, pull the strap on through the slot until the head is above. If the chain is too short, hook in one more tie. `OPEN`: what to do if your valve does not fit between the slots, whose places are drawn for a guessed size → `cad` (B-002 measures the valve)
 
 ### Step 4.3 · Screw the board deck into the board base
 
@@ -807,16 +808,16 @@ Nothing is plugged into the wall in this chapter.
 - **Check:** The deck lies flat on the low wall and does not rock. From behind you see an empty space under its whole length.
 - **If not:** If it rocks, look for a wire or a string of plastic on the wall and the posts. A screw that turns without getting tight has stripped its post: stop there and leave it out. `OPEN`: the repair of a stripped post → `cad`
 
-### Step 4.4 · Set the board tray into the board base
+### Step 4.4 · Screw the board tray to the floor of the board base
 
-- **Parts:** none
-- **Tools:** none
-- **Picture:** required (from above: the tray at the right, its two empty screw holes toward the back, a finger's width free to the front wall) — `img/A-4.4.png`, not rendered yet
-- **Way round:** The edge with the screw terminals and the row of sockets faces front, the power terminal is at the left. The tray's two empty holes are toward the back.
-- **Warning:** Do not put M3 × 8 screws into those two holes. They are 8 mm long, the tray and the floor together only 5 mm: the tips would come out under the machine.
-- **Do:** At the right-hand end of the board base, lower the tray flat onto the floor in front of the low wall.
-- **Check:** The two holes stand over the two small holes in the floor. A narrow lane stays free along the front wall, for the 24 V wires.
-- **If not:** If it does not go down, something lies under it, or it touches the deck's post at its right: move it a little to the left. `OPEN`: what holds the tray down; the two screws it is drawn with are too long as well → `cad` (proposed in finding T-0399)
+- **Parts:** 2 × thread-forming screw M3 × 8 (F-006)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (from above: the tray at the right, a screw in the raised ring beside each end of the board, a finger's width free to the front wall) — `img/A-4.4.png`, not rendered yet
+- **Way round:** First lower the tray flat onto the floor at the right-hand end of the base, in front of the low wall. The edge with the screw terminals and the row of sockets faces front, the power terminal is at the left. The tray has a raised ring beside each end of the board: the left one toward the back, the right one near the front wall. Each stands over a small hole in the floor.
+- **Warning:** Stop as soon as a head touches its ring. The thread is cut in the thin floor and strips if you turn on.
+- **Do:** In front of the low wall, drive one screw down through each of the tray's two raised rings into the floor.
+- **Check:** The tray does not move when you push it, and both heads touch their rings. A narrow lane stays free along the front wall, for the 24 V wires.
+- **If not:** If the tray does not lie flat, something is under it, or it touches the deck's post at its right: move it a little to the left. If a screw finds no hole, move the tray until you see the hole through the ring. A screw that turns without getting tight has stripped its hole: as in step 4.3.
 
 ### Step 4.5 · Press the pump onto its four feet
 
@@ -833,10 +834,10 @@ Nothing is plugged into the wall in this chapter.
 - **Parts:** 1 × Pi deck (`bin_deck_pi`, P- not allocated), 4 × thread-cutting screw M2.5 × 6 (F-012)
 - **Tools:** Torx screwdriver that fits the screws
 - **Picture:** required (the Pi deck from above: the four small bosses at the left, two more at the right) — `img/A-4.6.png`, not rendered yet
-- **Way round:** On the bench, ribs up, the screw holes toward you. The Pi's four bosses are at the left. The screw tips come out underneath: hold the deck so that the boss you work on is just past the table's edge.
-- **Do:** Into each of the Pi's four bosses, drive a screw all the way in and take it out again.
-- **Check:** By hand you feel the thread: each screw goes in again with little force. Keep the four for step 4.10.
-- **If not:** If a boss splits, print the deck again. Do not leave this step out: once the deck is in the base, its rear edge hangs free and bends if you push hard on a screw.
+- **Way round:** On the bench, ribs up, the screw holes toward you. The Pi's four bosses are at the left. Later the Pi's board lies between each head and its boss, so the screws never go in deeper than this step takes them.
+- **Do:** Into each of the Pi's four bosses, drive a screw until the Pi's board would just fit under its head, and take it out again.
+- **Check:** By hand you feel the thread: each screw goes in again with little force. The underside of the deck is smooth. Keep the four for step 4.10.
+- **If not:** If a tip came out underneath, you went too deep: scrape off the ridge it leaves, or it rubs on the cable chain. If a boss splits, print the deck again. Do not leave this step out: once the deck is in the base, its rear edge hangs free and bends if you push hard on a screw.
 
 ### Step 4.7 · Screw the vacuum sensor to the Pi deck
 
@@ -844,7 +845,7 @@ Nothing is plugged into the wall in this chapter.
 - **Tools:** Torx screwdriver that fits the screws
 - **Picture:** required (the sensor on its two bosses, one socket to the left, the tube's port up) — `img/A-4.7.png`, not rendered yet
 - **Way round:** The two bosses at the right of the deck stand corner to corner. The sensor's port points up, and one of its two white sockets faces left, toward the Pi's place. The two other holes of the sensor stay empty.
-- **Do:** Over the edge of the bench, drive the two screws through the sensor's corners into the two bosses.
+- **Do:** On the bench, drive the two screws through the sensor's corners into the two bosses.
 - **Check:** The sensor sits level on both bosses and does not turn.
 - **If not:** If only one hole meets a boss, turn the sensor by a quarter turn or a half turn. If no way fits, stop there: `OPEN`: the places of the sensor's holes are guessed → `elec` (B-002 stage 1 looks at the sensor)
 
@@ -901,8 +902,6 @@ Nothing is plugged into the wall in this chapter.
 - **If not:** If the small plug does not go in, turn it over: it fits one way only. Do not force it. If you cannot find `SW_USB`, look at the drawing that came with your board.
 
 > OPEN: the tubes from the pump to the valve, the tee and the sensor. The sizes of the pump's and the valve's openings are not known, so which tube fits which, and what joins them, is not decided → `mech`, `docs` (B-002 step 1 measures them; proposed in finding T-0399)
-
-> OPEN: the Pi's power cord comes in beside the 24 V jack, and the slot drawn for it looks smaller than the cord's plug → `cad` (proposed in finding T-0399)
 
 **Chapter check.** Look into the two bases from above. Pi base: the regulator in front, the Pi behind it at the left, the sensor at
 the right. Board base: the pump at the left, the board at the right, valve and tee behind them. A lane along both front walls is
@@ -1323,11 +1322,11 @@ The figures of steps 7.4 to 7.6 are design values that nobody has tried yet
 **Chapter check.** Hold the cart by the bridge and turn the coupler by hand: it turns without touching anything. Nothing on
 the cart moves when you shake it lightly.
 
-## 8. Cart: onto its rail and into the bases; first power
-<!-- source: ADR-0016 Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0187; the first power: ICD-02 sections 1 and 8 (W01, W07, W08, W16), ADR-0019 decision 8, finding T-0301 -->
+## 8. Cart: onto its rail and into the bases; first power; the Pi's cord
+<!-- source: ADR-0016 Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0187; the first power: ICD-02 sections 1 and 8 (W01, W07, W08, W16), ADR-0019 decision 8, finding T-0301; the Pi's cord: ICD-02 section 7 ("Pi's USB-C cord", wire notches), findings T-0412, T-0427, cad/parts/bin_shell.py GROMMET, PLUG_NOTCH, build_cord_bung -->
 
 Parts for this chapter: the cart from chapter 7, 2 track rail pieces (543 and 216 mm of S-023), the 24 V adapter with
-its mains cord from chapter 5. Tools: hex key 3 mm, spanners 8 and 10 mm, multimeter.
+its mains cord from chapter 5, 1 USB-C power supply for the Pi, 1 cord bung. Tools: hex key 3 mm, spanners 8 and 10 mm, multimeter.
 
 ### Step 8.1 · Slide the cart onto the long track rail piece
 
@@ -1425,11 +1424,45 @@ fuse and two wires can be the cause. The Pi stays without its own supply.
 - **Check:** The red light goes out, and the meter on the two screws falls to 0 within a few moments.
 - **If not:** If some volts stay, the plug is still in the jack.
 
+**Now the Pi's power cord comes in,** in steps 8.10 to 8.12: from outside through the lift tower base's outer wall, and through the
+notch to the Pi. **The supply itself stays out of the wall socket** until the setup guide asks for it: the Pi has no card yet.
+
+### Step 8.10 · Push the Pi's plug in through the lift tower base's outer wall
+
+- **Parts:** 1 × USB-C power supply for the Pi (S-029)
+- **Tools:** none
+- **Picture:** required (the slot beside the jack; the cord behind the fuse holder, through the notch over the wires, into the Pi base) — `img/A-8.10.png`, not rendered yet
+- **Way round:** The slot is in the outer wall, just behind the jack's round hole, wider than high. Hold the plug flat. Inside, the cord goes behind the fuse holder to the notch between the lift tower base and the Pi base. Wires lie in that notch already: press them flat on its floor, side by side, and the plug passes over them.
+- **Do:** From outside, push the plug through the slot, and from inside lead it through the notch into the Pi base.
+- **Check:** The plug lies in the Pi base, in front of the Pi's left end. No wire in the notch moved with it.
+- **If not:** If it sticks in the notch, two wires lie across each other. If they will not lie flat, pull the three tray pairs back into the Pi base, pass the plug, and lay them again over the cord as in step 6.10. If the plug does not go into the slot, do not force it: `OPEN`: the slot is drawn for a guessed size of plug → `cad` (B-002 stage 1 is to measure plug and cord)
+
+### Step 8.11 · Plug the cord into the Pi
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the Pi's front edge: the plug in the socket nearest its left end, the regulator to the right) — `img/A-8.11.png`, not rendered yet
+- **Way round:** The power socket is on the Pi's front edge, the one nearest its left end. The two next to it are narrower: they are for screens. The plug fits either way up.
+- **Do:** At the Pi's front edge, push the plug into the leftmost socket, with a finger behind the Pi to hold it.
+- **Check:** The plug sits up to its collar and does not wobble. No light is on at the Pi. The cord lies in the front half of both bases, clear of the cart and of the channel its cable chain will run in.
+- **If not:** If a light is on, the supply is in the wall socket: pull it out. If the cord is pulled tight, feed a little more in from outside.
+
+### Step 8.12 · Press the bung into the slot round the cord
+
+- **Parts:** 1 × cord bung (`bin_cord_bung`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (from outside: the bung over the cord, its half-round notch down, the thin flange toward you) — `img/A-8.12.png`, not rendered yet
+- **Way round:** From outside, the two sprung arms toward the wall, the half-round notch down. Lay the cord into the round dip in the slot's lower edge first; the bung's notch goes over it.
+- **Do:** Over the cord, press the bung into the slot until it clicks.
+- **Check:** The flange is flush with the wall, and no light comes through round the cord. The cord is not pinched, and the plug still sits in the Pi.
+- **If not:** If it does not go in, the cord is not in its dip, or a string of plastic is in the slot. `OPEN`: what to do if it does not hold: nobody has printed it, and how hard it snaps is a guess → `cad` (proposed in finding T-0427)
+
 **Chapter check.** With one hand low on the mast, roll the cart slowly from the lift tower to the last bin base and back.
 It crosses both rail pieces without a bump, the pinion turns all the way, and nothing touches. Stop before the end cap.
 Leave the cart in the lift tower base: from here on the bins go in beside it. Roll it in gently, and never push it hard to the
 left: the home switch's thin legs stand there behind the rail, and in front of the rail the **stop post**, a thick block. The post
-is there to catch the cart if the switch fails. It is not a place to push the cart against. The adapter is unplugged and put away.
+is there to catch the cart if the switch fails. It is not a place to push the cart against. The adapter is unplugged and put
+away. The Pi's supply lies on the table at the left of the wall, not plugged in, and nothing pulls at its cord.
 
 ## 9. Lift carriage: root block and reach motor
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C6 item 2 (the idlers on their pins); C9 item 4 (the shim rings); findings T-0318, T-0338, T-0248, T-0365, T-0358, T-0374, T-0410; pieces beam_root, reach_motor_mount -->
