@@ -61,3 +61,8 @@ nut-pololu https://www.pololu.com/product/2688 (?i)(\$\s?\d|stock|backorder|pric
 # T-0410 (2026-12-24): the reach idlers' shim, F-028, and the kit that is its substitute. Both URLs came from a search result this run.
 shim-kb3d https://kb-3d.com/store/inserts-fasteners-adhesives/3009-3x5x05mm-shim-ring-washer-pack-of-50-din988-1635423113345.html (?i)(\$\s?\d|stock|I\.D|O\.D|stainless|items)
 shim-vxb https://vxb.com/products/shim-washers-stainless-steel-3x5-precision-spacer (?i)(\$\s?\d|stock|sold out|3x5|pieces)
+# T-0423 (2026-12-24): the two cable chains, S-039 and S-083, and their substitutes. Every URL came from a search result this run.
+chain-e2-igus https://www.igus.com/product/series-E2-10 (?i)(USD|pitch|openable|ships within|links per m)
+chain-e04-igus https://www.igus.com/product/series-E04 (?i)(USD|pitch|openable|ships within|links per m)
+chain-e2-tme https://www.tme.com/us/en-us/details/e2.10.10.018.0/cable-chains/igus/ (?i)(USD|stock|external|openable|length)
+chain-7x7-harfington https://www.harfington.com/products/p-1094372 (?i)(\$\s?\d|stock|can not open|external|size)

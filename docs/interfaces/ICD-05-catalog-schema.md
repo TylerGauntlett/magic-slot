@@ -22,7 +22,8 @@ recovery (`dst_h`), and a pile's height moved with its floor at a first calibrat
 2026-12-24: sections 1, 2, 3.5, 3.7, 3.8; whether the wall's calibration still stands after a stalled track motor (`service_track_cal`), by T-0390,
 2026-12-24: sections 1, 2, 3.11, 3.12; the cards a retrieval chose and the extra ones it found, kept with its job, by T-0402, 2026-12-24: sections 3.5, 3.13;
 a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10;
-how near a height a touch after a fault must be, and touched again when it is not, by T-0430, 2026-12-24: section 3.6). Frozen at G2. Owner: `app`.
+how near a height a touch after a fault must be, and touched again when it is not, by T-0430, 2026-12-24: section 3.6;
+what counts as never calibrated, by T-0426, 2026-12-24: sections 3.10, 3.11). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -760,7 +761,7 @@ catalog (`software/service/wall.py`, `reconcile`). What it learns is appended to
 
 | `column_log.event` | Written when | `column_state.state` | Its pockets (`pocket_state.state`) |
 | --- | --- | --- | --- |
-| `present` | The first count: every column the `pocket` rows name, taken as calibrated at set-up. In a catalog that has never moved a card, also every column counted beyond them, whose twelve rows are inserted: a real machine's new catalog is made before its first count, with the starter's two columns (T-0407) | `ready` | `ok` / `suspect` |
+| `present` | The first count: every column the `pocket` rows name, calibrated or not (3.11, "Whether there is one"). In a catalog that has never moved a card, also every column counted beyond them, whose twelve rows are inserted: a real machine's new catalog is made before its first count, with the starter's two columns (T-0407) | `ready` | `ok` / `suspect` |
 | `added` | The count rose. A new column: its twelve `pocket` rows are inserted (`storage`, capacity 100 `[assumed]`). A column put back: its rows and cards were kept | `uncalibrated` | `uncalibrated` |
 | `calibrated` | The service calibrated the column and touched each of its pockets (`Machine.check_columns`) | `ready` | `ok`, or `suspect` (`wall_changed`) where the touch disagreed |
 | `absent` | The count fell. The last columns are taken as the ones removed | `absent` | `absent` |
@@ -838,6 +839,11 @@ partial calibration can build on it and the firmware's values are sent again if 
   taken either: it is the bay under a tray left open. The feed pile is not in the catalog, so rule 1 always counts the feed
   tray as empty and its upper bound alone keeps cards on it from being taken for its floor. This floor is what a tray's
   first touch after a seating is compared with (3.8); a seating does not change it.
+- **Whether there is one** (T-0426; `wall.never_calibrated`). The wall counts as never calibrated while a pocket of a `ready` column has no `dx` in
+  `service_pocket_cal`, and then no job that moves cards starts (ICD-04 `wall_uncalibrated`). A job's rows are written together, after its last
+  `SET_POCKET_OFFSET`, so one that stopped leaves none; the offsets it had already sent are taken from the firmware at the next start, and the pockets
+  it did not reach still have none. One bin's calibration, or a new column's, does not make up for the others. A lost catalog gets every `dx` back
+  from the firmware, and with them the wall counts as calibrated.
 - **Whether it still stands** (T-0390; `Machine._read_slips`). A jam that stalls the track motor may turn the cart bridge, up to 0.8 mm at the
   front row `[derived from assumed: finding T-0336]`, and no height shows it (ICD-03 section 4). After every `HOME` the service compares
   `track_slips` with `slips`. **Higher**: `lost_at` and `cause` `track_stalled` are written. **Lower, or no number kept yet**: `slips` becomes the new one and
