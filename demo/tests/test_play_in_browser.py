@@ -7,7 +7,6 @@ from a folder named in PYODIDE_DIR (an unpacked Pyodide release with numpy and o
 """
 import functools
 import http.server
-import json
 import os
 import shutil
 import sys
@@ -49,13 +48,14 @@ def built():
 
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
-    """The playground as built, with one small filled machine in the place of the published ones."""
+    """The playground as built, with stand-in cards whatever it was built with (T-0436): the whole sessions below need every card
+    read exactly and must not hang on a third party's file host."""
     built()
     sys.path.insert(0, str(DIST.parent / "play"))
     import playground
     folder = tmp_path_factory.mktemp("site")
     shutil.copytree(DIST / "play", folder / "play")
-    playground.offer(folder / "play", json.loads((folder / "play" / "cards.json").read_text()), SMALL)
+    playground.restock(folder / "play", "stand-in", SMALL)
     server = serve(folder)
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
@@ -83,7 +83,11 @@ def play(chromium, site):
     page.on("pageerror", lambda e: errors.append(f"uncaught: {e}"))
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
 
+    requests = []
+    context.on("request", lambda r: requests.append(r.url))
+
     def opened(query="&start=new", at=None, choose=None):
+        page.requests = requests
         page.goto(f"{at or site}/play/?speed=max{'&pyodide=/pyodide/' if PYODIDE_DIR else ''}{query}")
         if choose:
             page.locator(f'#choice button[data-start="{choose}"]').click()
@@ -172,12 +176,11 @@ def test_the_same_where_python_cannot_be_paused(play):
     assert errors == []
 
 
-@pytest.mark.parametrize("query", ["", "&jspi=0"])
-def test_a_filled_machine_is_chosen_and_works(play, query):
+def test_a_filled_machine_is_chosen_and_works(play):
     """T-0437: the page asks which machine to switch on. A filled one starts with its catalog, its calibration and its cards where they
     lie, brings a card out by the app's own buttons, and reads a pocket again: cards this visitor never held, whose pictures the
-    camera's call fetches itself, with JSPI and without."""
-    page, app, errors = play(query, choose="small")
+    camera's call fetches itself."""
+    page, app, errors = play("", choose="small")
     assert page.evaluate("PLAY.start") == "small" and page.locator("#choice").count() == 0
     at_rest(page)
     assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [60, 60, True]
@@ -205,13 +208,14 @@ def test_a_filled_machine_is_chosen_and_works(play, query):
 
 
 def test_the_published_filled_machines_start(play, real_site):
-    """The largest of them on the page exactly as built: `?start=` answers the question, and the service and the twin agree on it."""
-    page, app, errors = play("&start=2000", real_site)
+    """The largest of them on the page exactly as built: `?start=` answers the question, and the service and the twin agree on it.
+    Where Python cannot be paused, too."""
+    page, app, errors = play("&start=2000&jspi=0", real_site)
     assert page.evaluate("PLAY_MACHINES.map(m => m.key)") == ["800", "2000"] and page.evaluate("PLAY.start") == "2000"
     at_rest(page)
     assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [2000, 2000, True]
     page.evaluate("loop(performance.now() + 1e6)")           # its piles are drawn by the walk-through's code
-    assert errors == []
+    assert [e for e in errors if e.startswith("uncaught")] == []      # a thumbnail Scryfall did not send is not this page's error
 
 
 def test_the_walk_through_links_here_and_back(open_page, site):
@@ -220,3 +224,44 @@ def test_the_walk_through_links_here_and_back(open_page, site):
     html = (DIST / "play" / "index.html").read_text()
     assert '<a href="../">Walk-through</a><a class="on" href="./"' in html and "play.js" in html
     assert o.errors == []
+
+
+def test_real_cards_their_pictures_come_from_scryfall_and_the_camera_reads_them(play, real_site):
+    """T-0436, on the page as published, where it was built with real printings and this browser can reach Scryfall (CI; no agent
+    session). Six cards picked: their pictures are fetched from Scryfall's file host by the worker, cross-origin, and the camera
+    is calibrated on them and files them, so their pixels were read. Nothing is asked of the page's own host for a picture."""
+    page, app, errors = play("&start=new", real_site)
+    if page.evaluate("PLAY_CARDS.source") != "scryfall":
+        need(os.environ.get("PLAY_REAL_REQUIRED") != "1", "PLAY_REAL_REQUIRED=1 and the page was built with stand-in cards")
+        pytest.skip("the page was built with stand-in cards: " + page.evaluate("PLAY_CARDS.why"))
+    first = page.evaluate("(c => PLAY_CARDS.pictures.normal.replace('{id}', c.id).replace('{a}', c.id[0]).replace('{b}', c.id[1]))(PLAY_CARDS.cards[0])")
+    assert first.startswith("https://cards.scryfall.io/normal/front/")
+    if not page.evaluate("url => fetch(url).then(r => r.ok, () => false)", first):
+        need(os.environ.get("PLAY_SCRYFALL_REQUIRED") != "1", "PLAY_SCRYFALL_REQUIRED=1 and Scryfall's file host did not answer")
+        pytest.skip("Scryfall's file host cannot be reached from this browser")
+    assert "CLB" in page.locator("#binder .cardrow i").first.text_content() or "SCD" in page.locator("#binder .cardrow i").first.text_content()
+    assert "unofficial Fan Content permitted under the Fan Content Policy" in page.locator("p.note.legal").text_content()
+    for i in range(6):
+        page.locator("#binder .cardrow").nth(i).click()
+    picked = page.evaluate("PLAY.hand.slice()")
+    feed_hand(page, 6, 6)
+    app.locator('#tabs a[data-tab="add"]').click()
+    app.get_by_role("button", name="Calibrate the camera").click()
+    wait(page, "PLAY.status && PLAY.status.camera.calibrated", timeout=180_000)
+    at_rest(page)
+    assert page.evaluate("PLAY.bench.trays.retrieved.cards.length") == 5
+    tray(page, 1, "Pull out")
+    page.get_by_role("button", name="Take the cards off").click()
+    tray(page, 1, "Push in")
+    page.get_by_role("button", name="Pick them up").click()
+    wait(page, "PLAY.status.trays[1].state === 'empty' && PLAY.status.state === 'idle'", timeout=120_000)
+    feed_hand(page, 5, 6)
+    app.get_by_role("button", name="Start adding").click()
+    wait(page, "PLAY.status.counts.stored >= 5", timeout=180_000)      # real pictures under a simulated camera: one of six may be refused
+    at_rest(page)
+    counts = page.evaluate("PLAY.status.counts")
+    print(f"T-0436 real cards in the browser: {counts}")
+    fetched = [u for u in page.requests if u.startswith("https://cards.scryfall.io/normal/")]
+    assert not [u for u in page.requests if "/play/cards/" in u]       # no picture of a real card is served beside the page
+    assert not fetched or {u.split("/")[-1].split(".")[0] for u in fetched} >= set(picked)      # where the browser reports a worker's requests at all
+    assert [e for e in errors if e.startswith("uncaught")] == []

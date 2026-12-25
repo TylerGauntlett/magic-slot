@@ -1275,7 +1275,9 @@ def main() -> int:
                 play_problems.append(why)
         else:
             built, play_problems = play.build(out / "play", dict(data, frames=lean_frames(frames)), (ROOT / "demo" / "template.html").read_text())
-            print(f"playground: {built['cards']} stand-in cards and {built['decks']} decks ({built['picture_bytes'] / 1e6:.1f} MB of pictures), "
+            what = (f"{built['cards']} real printings of {built['names']} cards (Scryfall's data; no picture stored)" if built["source"] == "scryfall" else
+                    f"{built['cards']} STAND-IN cards, not real printings ({built['why']}; {built['picture_bytes'] / 1e6:.1f} MB of drawn pictures)")
+            print(f"playground: {what} and {built['decks']} decks, "
                   f"machine.zip {built['machine_bytes'] / 1e6:.2f} MB ({built['files']} of the repository's files; "
                   f"{', '.join(f'{k} {v}' for k, v in built['libraries'].items())}), page {built['page_bytes'] / 1e6:.2f} MB; wrote {out / 'play' / 'index.html'}")
             print("filled machines: " + "; ".join(f"{m['title']}, {m['bytes'] / 1e6:.2f} MB, filed in {m['seconds']} s ({m['machine_hours']} h of the "

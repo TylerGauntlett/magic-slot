@@ -186,17 +186,31 @@
   const binder = $("div", { id: "binder" });
   const badges = {};
   let binderFor = null;
+  // The binder. With nothing typed: one row a name, the printing a decklist uses (else the name's first), and how many printings
+  // the name has. With something typed: every printing of every name it matches, or whose "set number" starts with it ("clb 8").
+  const REAL = CARDS.source === "scryfall", BINDER_MAX = 300;
+  const thumb = c => CARDS.pictures.small.replace("{id}", c.id).replace("{a}", c.id[0]).replace("{b}", c.id[1]);
+  const line = c => `${c.set.toUpperCase()} ${c.number}`;
+  const printings = new Map();
+  for (const c of CARDS.cards) { if (!printings.has(c.name)) printings.set(c.name, []); printings.get(c.name).push(c); }
+  const inDecks = new Set(CARDS.decks.flatMap(d => d.cards.map(([, id]) => id)));
+  const lead = [...printings.values()].map(all => all.find(c => inDecks.has(c.id)) || all[0]);
   function drawBinder() {                                        // the list is rebuilt only for a new search: it keeps its place otherwise
     const f = filter.trim().toLowerCase(), inHand = count(hand);
     if (binderFor !== f) {
       binderFor = f;
-      binder.replaceChildren(...CARDS.cards.filter(c => !f || c.name.toLowerCase().includes(f)).map(c =>
-        $("button", { class: "cardrow", title: "Add one to your hand", onclick: () => { hand.push(c.id); drawBench(); } },
-          $("img", { loading: "lazy", src: `cards/${c.id}.jpg`, alt: "", width: 22, height: 31 }), $("span", {}, c.name), badges[c.id] = $("b", {}))));
+      for (const id of Object.keys(badges)) delete badges[id];
+      const found = f ? CARDS.cards.filter(c => c.name.toLowerCase().includes(f) || line(c).toLowerCase().startsWith(f)) : lead;
+      const more = found.length - BINDER_MAX;
+      binder.replaceChildren(...found.slice(0, BINDER_MAX).map(c => { const n = printings.get(c.name).length; return (
+        $("button", { class: "cardrow", title: `Add one to your hand: ${c.name}, ${line(c)}`, onclick: () => { hand.push(c.id); drawBench(); } },
+          $("img", { loading: "lazy", src: thumb(c), alt: "", width: 22, height: 31 }), $("span", {}, c.name),
+          $("i", {}, line(c) + (!f && n > 1 ? ` · 1 of ${n}` : "")), badges[c.id] = $("b", {}))); }),
+        more > 0 ? $("p", { class: "note" }, `…and ${more} more printings: type more of the name.`) : null);
     }
-    for (const c of CARDS.cards) if (badges[c.id]) badges[c.id].textContent = inHand.get(c.id) ? "× " + inHand.get(c.id) : "";
+    for (const id of Object.keys(badges)) badges[id].textContent = inHand.get(id) ? "× " + inHand.get(id) : "";
   }
-  const filterBox = $("input", { type: "search", placeholder: `Find among ${CARDS.cards.length} cards`, oninput: e => { filter = e.target.value; drawBinder(); } });
+  const filterBox = $("input", { type: "search", placeholder: `Find among ${CARDS.cards.length} printings of ${printings.size} cards`, oninput: e => { filter = e.target.value; drawBinder(); } });
   let setting = false;                                           // cards are on their way down: the tray is not pushed under them
   async function tray(name, act) {
     if (setting) return;
@@ -245,7 +259,15 @@
     $("div", { class: "decks" }, CARDS.decks.map(d => $("button", { title: d.about, onclick: () => { for (const [n, id] of d.cards) for (let k = 0; k < n; k++) hand.push(id); drawBench(); } },
       `${d.title} (${d.cards.reduce((n, c) => n + c[0], 0)})`))),
     filterBox, binder,
-    $("p", { class: "note" }, "Stand-in cards: the names are the three decklists in ", $("code", {}, "software/planner_sim/decks"), "; the pictures are drawn and the set “PLAY” is not a real one. The camera reads them from their pixels, as it will real cards."));
+    REAL ? [
+      $("p", { class: "note" }, `Real printings: every printing of the three decklists' ${printings.size} names in Scryfall's card data (${CARDS.bulk_file}), basic lands from the decks' own sets only. `,
+        "Type a name to see its other printings. Your browser loads a card's picture from Scryfall when you pick it; none is kept with this page. ",
+        "The camera here reads the picture but not the small print of the collector line, so a card whose reprints share its art is filed by name and listed in the app's Review; one with art of its own is read exactly."),
+      $("p", { class: "note legal" }, "Card Catalog's playground is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. ",
+        "Card data and pictures: ", $("a", { href: "https://scryfall.com/", target: "_blank", rel: "noopener" }, "Scryfall"), ", which is not affiliated with this page and has not endorsed it.")]
+    : $("p", { class: "note" }, "Stand-in cards: the names are the three decklists in ", $("code", {}, "software/planner_sim/decks"), "; the pictures are drawn and the sets “PLAY” and “PLAY2” are not real ones. ",
+        "Eight names have a second printing with the same art: the camera cannot tell the two apart, files the card by name and lists it in the app's Review. ",
+        CARDS.why ? `Real printings were not built in: ${CARDS.why}.` : ""));
   const again = key => { const q = new URLSearchParams(location.search); q.set("start", key); return "?" + q; };
   function moreBox() {
     const jams = Object.keys(B.jams);

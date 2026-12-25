@@ -40,7 +40,8 @@ and the twin's commands are what the walk-through draws. One thing did not exist
 6. **Cards are stand-ins with real names.** The 216 names of the three decklists in `software/planner_sim/decks`
    (each `[verified]` there), drawn by `synth.py`, in a set called `PLAY` that is not a set. The camera reads them from
    their pixels. Real printings need Scryfall's bulk file and its pictures, which no agent session can reach and the
-   project may not publish.
+   project may not publish. **Superseded by Amendment 1 (T-0436): the cards are real printings and their pictures are
+   loaded from Scryfall by the visitor's browser.**
 
 ## Consequences
 
@@ -58,5 +59,33 @@ and the twin's commands are what the walk-through draws. One thing did not exist
 
 ## Not decided here
 
-Adding and removing a column, a power cut, real card data, keeping a session across a reload, and the real fault
+Adding and removing a column, a power cut, real card data (now Amendment 1), keeping a session across a reload, and the real fault
 rates once B-002 measures them: each is a task for the demo or app lane (`lanes/demo/INBOX.md`, `lanes/app/INBOX.md`).
+
+## Amendment 1 (T-0436, R-20261224-2343-worker-T-0436, 2026-12-24): real printings; Scryfall's pictures, loaded by the visitor
+
+Tyler, 2026-12-24: "Consider things like adding real cards, using real artwork". Decision 6 is replaced by this.
+
+1. **The cards are real printings.** Every printing of the decklists' 216 names that the published recognition index holds
+   (release `index-20261204`: every English paper printing in Scryfall's Default Cards of 2026-12-04), with its set and
+   collector number: 2,970 printings. The four basic lands, about 770 printings each, keep only those in the decks' own sets
+   (`clb`, `scd`). A deck button picks each card in the deck's own printing.
+2. **The index is the Pi's, cut down.** `demo/play/cards.py` copies those printings' rows, records and hashes, out of the
+   release, which `software/recognition/full_index.py` built in CI from the bulk file. The demo build asks Scryfall nothing
+   and hashes nothing again. The release is pinned by its sha256; moving to a newer one is three lines.
+3. **No picture is stored or served by this project.** `cards.json` carries the address pattern of Scryfall's file host;
+   the visitor's browser fetches a card's "normal" picture from `cards.scryfall.io` when the card is picked, and the
+   simulated camera photographs those pixels. The binder's thumbnails are Scryfall's "small" pictures, whole and undistorted.
+   `demo/build.py --check` fails if a picture file lies beside a page of real cards. What Scryfall and Wizards ask, and the
+   evidence that the file host answers a cross-origin read, are quoted in `lanes/demo/findings/T-0436.md`.
+4. **The page carries the two notices**: Wizards' Fan Content Policy text, word for word, and a credit to Scryfall that
+   claims no endorsement.
+5. **Review has cards in it.** The twin's camera reads no collector line, so same-art reprints are filed `name_only` and
+   listed in Review (`test_play_vm.py` holds one). The "Consequences" line "every card is read exactly" no longer holds.
+6. **Without the published index the build falls back to stand-ins and says so**; CI requires real printings
+   (`PLAY_REAL_REQUIRED=1` in `demo.yml`). The stand-ins gain eight same-art second printings, so the fallback and the tests
+   exercise Review too.
+
+Consequence: the playground now needs a third party at run time (Scryfall's file host, besides Pyodide's CDN). If Scryfall
+changes its address pattern or its cross-origin header, cards cannot be set on a tray until `PICTURES` in `cards.py` follows;
+`test_play_in_browser.py`'s real-card test is what notices. To go back to drawn cards: `PLAY_CARDS=stand-in` in `demo.yml`.

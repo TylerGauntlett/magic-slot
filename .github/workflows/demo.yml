@@ -43,7 +43,7 @@ jobs:
     # The collision sweep only marks the tightest move on the page; a failed sweep is the collide job's red, not this one's.
     if: ${{ !cancelled() && needs.cad.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20     # was 10: a slow browser download (8.4 min, usually 0.5) had it cancelled at the limit on 2026-12-22, run 50987239653 (T-0307)
+    timeout-minutes: 35     # 20 was not enough once the filled machines were built and tested here: cancelled in the tests, run 51708749655 (T-0437). Was 10: a slow browser download (8.4 min, usually 0.5) had it cancelled at the limit on 2026-12-22, run 50987239653 (T-0307)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
@@ -67,6 +67,7 @@ jobs:
       - name: Build and check the demo (fails without the parts, on a mesh that does not fill its stated box, or on part geometry typed into the page)
         env:
           PLAY_REQUIRED: "1"     # the playground is built here or the build fails; a session without its libraries builds the walk-through alone
+          PLAY_REAL_REQUIRED: "1"     # and with real printings (T-0436): the published index must be fetched, or the page would show stand-ins
         run: python3 demo/build.py --check --blueprint cad/out/blueprint --collide collide/collide.json
       - name: Browser and local three.js for the page tests (three@0.128.0 pinned in demo/package-lock.json)
         run: |
@@ -76,7 +77,8 @@ jobs:
         env:
           DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
           PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page, with Pyodide from its CDN
-        run: python3 -m pytest demo/tests -q
+          PLAY_REAL_REQUIRED: "1"        # the real-printing tests run; the two that load Scryfall's pictures skip only if Scryfall does not answer
+        run: python3 -m pytest demo/tests -q --durations=15
       - name: What the page was built from
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
