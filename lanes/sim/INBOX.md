@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0224: `travel_path`, `travel_segments`, `travel_s` take `over=`; `Twin` gains `x_dir`, `arrive_over_mm`, `backlash_lag_mm()`; a monkeypatch of `travel_path` must accept `**kw`. Follow-ups: T-0263 (fw), T-0264 (sim) → see `lanes/fw/findings/T-0224.md`
 - from T-0245: any bare `Twin` driven past pocket column 5 must `home()` then `measure_wall()`; T-0229 is workable now → see `lanes/sim/findings/T-0245.md`
 - from the synthesizer (R-20261211-0846-synth): **`sim e2e` is red on `main`** (T-0264, now priority 1, amended); `simulation/twin/README.md:44` and `lanes/sim/RECORD.md:23` carry by-row statements (T-0264, amended) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0226: the service subclasses `simulation/twin/calibrate.Job`: renaming its methods breaks the service; `calibrate.py:395` imports `SWEEPS` from its test file (T-0264, amended); `test_wall_calibration.py` could drive `Machine.calibrate_wall()` (proposed; levels-first is T-0210's proposal already) → see `lanes/app/findings/T-0226.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0395: `sim pi parity` does not install `python3-gpiozero`, so one test is skipped there; → see `lanes/app/findings/T-0395.md`
 - from T-0426: `World` now starts with an offset of 0 for every pocket in `twin.offsets`, unless it is built off its drawing (`build=`). → see `lanes/app/findings/T-0426.md`
 - from T-0430: `sim e2e` has no expected failure left; → see `lanes/app/findings/T-0430.md`
+- from T-0441: the end-to-end suite can drive a review and a correction over HTTP now (ICD-04, Verification). → see `lanes/app/findings/T-0441.md`

@@ -102,11 +102,13 @@ WHEEL_T = 10.2        # mm V-wheel thickness [assumed, not looked up]
 CAP_HALF = 8.0        # mm half of the mast cap and its follower along the wall (ADR-0016 Amendment 2, B5: x X +/- 8)
 # The cable loops' ends on the cart and the lift (T-0406; the loops: _loops.py; x from the mast). All [assumed design value]:
 LOOP_ARM_X = (43.0, 60.0)      # the loop arm (P-034, loop_arm.py) along the wall: clear of the cart plate and wheels (32.75) and the track motor (64.7)
-LOOP_LANE_Y = 144.0            # the track loop's moving run: 2.2 mm in front of the rail's saddles (y 153)
+LOOP_MOUTH_X = 61.0            # the track loop's moving mouth, 1 mm past the arm: with the lane's shift it keeps the bend at home 1 mm off the X home stop post's foot (T-0445)
+LOOP_LANE_Y = 143.4            # the track loop's moving run: 2.1 mm in front of the rail's saddles (y 153), 1.0 with a tie round the chain (T-0445; was 144)
 ML_X, ML_Y = (71.0, 101.0), 209.0   # the mast loop's legs (moving, fixed) and its plane: beside the reach motor, over the track motor
-ML_H, ML_W, ML_PITCH, ML_FLEX = 10.0, 13.3, 15.0, 13   # the 7 x 7 chain's outside, pitch and links between its ends: held to drag_chain.py by verify()
-ML_FOOT_Z, ML_LIFT_Z = 29.0, -15.0   # the two pivots the end links stop at: absolute, and from b. Under each, 15 mm of end link, then room for
-                               # the tube (R10) to turn: 17 mm over the track motor, 14.8 with the lift at its lowest
+ML_H, ML_W, ML_PITCH, ML_FLEX = 10.0, 13.0, 16.7, 11   # the 7 x 7 chain's outside, pitch and links between its ends: held to drag_chain.py by verify()
+ML_FOOT_Z, ML_LIFT_Z = 36.0, -15.0   # the two pivots the end links stop at: absolute, and from b. Under each, 16.7 mm of end link, then room for
+                               # the tube (R10) to turn: 22 mm over the track motor, 13.1 with the lift at its lowest. The fixed one may stand from z 32.7 (the
+                               # chain is too short with the lift on its home switch) to 40.3 (the bend's room, ML_ROUND, is as near the end cap's gusset as it may be, 0.2): T-0445 took about the middle
 ML_OVER = 1.2                  # the lift's home switch stops it this far over travel height (collide.py LIFT_TRIP 1.199)
 PULLEY_D, SHAFT_D = 2 * S.PULLEY_FLANGE_R, 5.0   # mm the 16-tooth pulley's flange (13, section_check.py [assumed]); NEMA 17 shaft [assumed]
 FINGER = (34.0, 4.0)  # mm tray release finger: off the cup centre along the wall (ADR-0016), and its width [assumed]
@@ -207,7 +209,7 @@ MEETS_LEAF = ("wall-end switch", "wall-end lever")   # they meet the cap's strik
 LA_FOOT_T = 6.5                # mm [assumed design value] the foot: M3 x 16 (F-004) through it and the mount's 8 mm arm into nuts in the arm's underside
 LA_COL_Y, LA_BEAM_Z = (183.0, 191.0), (-9.0, -2.0)   # mm the post; the beam, 2 over the track rail and 2 under the bins' floor
 LA_LEG_Y = (LOOP_LANE_Y - 3.0, LOOP_LANE_Y + 3.0)
-LA_SOLE_Y, LA_SOLE_Z = (LOOP_LANE_Y - 6.75, LOOP_LANE_Y + 6.75), (-49.6, -44.6)   # as wide as the chain is high; 0.2 over the lying chain
+LA_SOLE_Y, LA_SOLE_Z = (LOOP_LANE_Y - 7.5, LOOP_LANE_Y + 7.5), (-49.4, -44.4)   # as wide as the chain is high; 0.2 over the lying chain (T-0445)
 LA_FOOT_Y1 = 223.0
 LA_SCREWS = ((55.0, 205.0), (55.0, 217.0))   # mm x, y of its two M3
 TIE = 1.1                      # mm a 3/32 in cable tie's thickness (S-076) [assumed]

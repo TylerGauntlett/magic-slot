@@ -151,6 +151,21 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/SearchResult"}
         "400": {$ref: "#/components/responses/Error"}
+  /printings:
+    get:
+      operationId: findPrintings
+      summary: Printings in the card data, owned or not, by name, set and number
+      x-errors: [invalid, no_card_data]
+      parameters:
+        - {name: q, in: query, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        "200":
+          description: The first 50, and how many there are
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PrintingList"}
+        "400": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
   /printings/{scryfall_id}/copies:
     parameters:
       - {name: scryfall_id, in: path, required: true, schema: {type: string}}
@@ -789,6 +804,14 @@ components:
         name: {type: string}
         set: {type: string}
         collector_number: {type: string}
+    PrintingList:
+      type: object
+      required: [count, rows]
+      properties:
+        count: {type: integer}
+        rows:
+          type: array
+          items: {$ref: "#/components/schemas/Printing"}
     IdentityRequest:
       type: object
       required: [scryfall_id]

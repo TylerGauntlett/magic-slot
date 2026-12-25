@@ -3349,14 +3349,14 @@
      -58.4
     ],
     [
-     414,
+     415,
      94.2,
-     -58.4
+     -58.3
     ],
     [
-     23,
-     144,
-     -58.4
+     24,
+     143.4,
+     -58.3
     ],
     [
      27,
@@ -3386,7 +3386,7 @@
     [
      64,
      209,
-     15
+     20
     ]
    ],
    "closed": false,
@@ -3412,7 +3412,7 @@
    "fidelity": "designed",
    "source": "cad/parts/_loops.py",
    "replaced_by": "T-0309 (the feed's way through the bases)",
-   "note": "Points 3 to 4 are the chain's two mouths; between them the bundle bends with cad's links (base_umbilical, T-0406): fixed end at x 415, tied up under the board's deck, moving end under the loop arm on the cart. Points 0 to 3 are the feed from the board, 4 to 10 the way up past the track motor's rear to the mast loop's foot.",
+   "note": "Points 3 to 4 are the chain's two mouths; between them the bundle bends with cad's links (base_umbilical, T-0406): fixed end at x 416, tied up under the board's deck, moving end under the loop arm on the cart. Points 0 to 3 are the feed from the board, 4 to 10 the way up past the track motor's rear to the mast loop's foot.",
    "cad": {
     "ref": "instance:base_umbilical",
     "points": [
@@ -3430,17 +3430,17 @@
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 6,
-   "size_tag": "[assumed] the tube and ten wires as one 6 mm bundle inside the chain; the chain is drawn by cad link by link: register row S-083, 7 x 7 mm inside, R15, pitch 16.7 mm [verified: https://www.igus.com/product/series-E04, 2026-12-24]; drawn with a pitch of 15 mm until cad moves its foot (T-0423)",
+   "size_tag": "[assumed] the tube and ten wires as one 6 mm bundle inside the chain; the chain is drawn by cad link by link: register row S-083, 7 x 7 mm inside, R15, pitch 16.7 mm [verified: https://www.igus.com/product/series-E04, 2026-12-24]",
    "points_mm": [
     [
      64,
      209,
-     15
+     20
     ],
     [
      34,
      209,
-     53.1
+     51.4
     ],
     [
      34,

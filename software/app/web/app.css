@@ -51,3 +51,6 @@ textarea { min-height: 150px; resize: vertical; font-family: ui-monospace, SFMon
 .wall div.suspect { border: 2px solid var(--bad); color: var(--bad); } .wall div.absent { opacity: .3; } .wall div.sel { outline: 2px solid var(--acc); }
 #toast { position: fixed; left: 12px; right: 12px; bottom: 64px; background: var(--ink); color: var(--scr); padding: 10px 14px; border-radius: 10px; font-size: 14px; z-index: 5; }
 .center { text-align: center; padding: 40px 16px; color: var(--mute); } .center b { color: var(--ink); display: block; font-size: 17px; margin-bottom: 6px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; } .choices small { font-weight: 400; }
+#fixq { margin-bottom: 10px; }
+.foot { position: sticky; bottom: -16px; background: var(--scr); padding: 4px 0 12px; }
