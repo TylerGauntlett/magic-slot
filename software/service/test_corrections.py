@@ -89,7 +89,7 @@ def test_a_correction_is_taken_in_the_middle_of_a_cards_move(running):
         assert time.monotonic() - t0 < 5
         held.go()
         got = ended(r, job)
-    assert got["state"] == "finished"
+    assert got["state"] == "finished" and {x["scryfall_id"] for x in got["results"]} <= {a["guess"]}
     assert rows(r, SAYS, a["card_id"])[-1][:2] == (a["candidates"][1], "user")
     held_by = dict(rows(r, "SELECT pocket_id, COUNT(*) FROM placement GROUP BY pocket_id"))
     assert held_by == {p: len(x.stack) for p, x in twin.pockets.items() if x.stack} and sum(held_by.values()) == 3

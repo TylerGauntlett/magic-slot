@@ -967,7 +967,8 @@ was found; the column names above are [assumed]. Third-party descriptions disagr
 [verified: https://scrytics.com/blog/mtg-collection-import-export, 2026-12-01]; a converter script
 targets a different header through Moxfield's deckstats import option
 [verified: https://gist.github.com/Mikulas/e25265acd261662e7e0ec1b308e8c85f, 2026-12-01]). The exporter
-task must copy the header from a real Moxfield export file. That is a formatting step on top of this
+(`software/service/export.py`, T-0441) writes the columns ICD-04 2.1 lists, groups `name_only` cards by name alone, and is to be
+held to a real Moxfield export file once there is one. That is a formatting step on top of this
 query and does not change the schema. Cards with no identity are left out of the export and stay in the review queue.
 Missing cards (3.7) are left out too, until they are found.
 
