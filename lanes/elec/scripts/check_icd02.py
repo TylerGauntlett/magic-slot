@@ -58,6 +58,9 @@ def rules():
     add("mast loop, section 4", "4", rf"^\| Mast loop, .*fixed end at X \+{NUM}, y {NUM}, z {NUM}\b.*moving end at X \+{NUM}, b − {NUM}\b"
         rf".*\| {NUM} mm of 7 × 7 mm chain, R {NUM};", *CR.MAST_FIXED, CR.MAST_MOVING[0], -CR.MAST_MOVING[2], CR.MAST_CHAIN, CR.MAST_R, dp=1)
     add("beam loop, section 4", "4", rf"^\| Beam loop, R {NUM} .*\| {NUM} mm of cable", CR.BEAM_R, dict(CR.runs(1.3)[-1][1])["beam loop"], dp=1)
+    add("air tube, section 4", "4", rf"^\| Vacuum tube, tee to cup .*\| {NUM} mm at ×1\.3, {NUM} mm to cut", *CR.tube_cut())
+    add("X home switch's lugs, section 2", "2", rf"^\| X home switch .*its lugs at \(X −{NUM}, Y {NUM}, Z {NUM}\)",
+        -CR.X_HOME[0], CR.X_HOME[1], CR.X_HOME[2], dp=2)
     for label, wire in (("W03 XM", "track motor X"), ("W04 ZAM", "lift motor Z"), ("W05 YM", "reach motor Y")):
         add(f"{label} needs, section 4", "4", rf"^\| `{label}` \|[^|]*\| {NUM} mm", cut[wire][1])
         add(f"{label} needs, section 8", "8", rf"^\| `{label}` \|[^|]*\|[^|]*\|[^|]*\| {NUM} (?:mm )?of", cut[wire][1])

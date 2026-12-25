@@ -99,3 +99,10 @@ From T-0409 (merged, #531; `lanes/docs/findings/T-0409.md`, Impacts: bom; by R-2
 From T-0450 (#578; `lanes/docs/findings/T-0450.md`): the guide's steps use 49 cable ties (S-076), not the 28 the register's row and `SPARES` in `build_bom.py` give. With 8 on the bench (T-0239), 43 of the pack's 100 are over.
 
 - [ ] S-076's use and `SPARES` text give the guide's count, taken again from the **Parts** lines of `release/guide/ASSEMBLY.md`.
+
+## Amendment (R-20261225-1946-reviewer, 2026-12-25)
+
+From T-0240 (#585; `lanes/elec/findings/T-0240.md`, Impacts: bom; ICD-02 section 8's table "What three bought parts must be"):
+
+- [ ] S-059's text names the jumper as the board prints it, `SW_USB` (was `USB_PWR`). S-061's: leads of 4 inches each by the maker's family page, 75 mm needed.
+- [ ] S-068's text: 26 strands or more, one colour, 23.7 m in all (still nine pieces). Look for a strand count on its page; if there is none, the row says to count on arrival.
