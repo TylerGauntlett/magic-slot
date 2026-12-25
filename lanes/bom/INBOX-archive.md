@@ -100,3 +100,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0236 (review): merged; S-081 has no line in `price_urls.txt`; 'Bench only' has two definitions; next free ID S-082 (LANE and RECORD corrected by the synthesizer) → T-0266 (amended)
 - from T-0234 (review): B-002 uses S-042, S-041 and S-051 (name it in `used_in`, bench-subset mark) and a 0.15 mm feeler belongs in the owned tools → T-0266 (amended)
 - from T-0236: U.S. Plastic is a new one-line seller (the 31st): weigh it against the Zoro substitute at $31.69 in T-0214 → see `lanes/bom/findings/T-0236.md`
+- from T-0243: S-077's text, `build_bom.py` lines 353, 435, 657 and the order page's line 211 say 12.75 / 16.1 / 3.35 m for the cover-loop wire; ICD-02 now says 12.90 / 16.3 / 3.40 m; nothing is bought differently (**T-0284**) → see `lanes/elec/findings/T-0243.md`

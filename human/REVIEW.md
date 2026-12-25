@@ -366,10 +366,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2018** | Another grey for the photo station (T-0214) | Creality matte grey at Zoro, $31.69, no parcel | PolyTerra Fossil Gray at U.S. Plastic, $21.94 plus a parcel | One row; B-001 A9 checks either |
 | **C-2019** | Which seller for the screen (T-0214) | Adafruit, $58.00, 30 in stock | SparkFun, $53.95, whose page says both "In stock" and "Backorder" | One row, $4 less |
 | **C-2020** | Stop at 27 sellers (T-0214) | Only moves that change no number other lanes checked | N52 magnets, or dropping optional comparison parts | A row each, and a re-run of the cover checks |
-| **C-2021** | The light strips' noted conflict (T-0218) | Removed: the 29.9 mm place is decided, and unmeasured glare is a bench question (B-001), not two parts in conflict | Keep a line about glare in the Conflicts list | One entry in `demo/components.json` |
-| **C-2022** | The Z home lever on the page (T-0218) | At cad's riding angle, 5.6°, in every frame | Fully pressed in every frame, as the task's words can be read, which would draw a tripped switch | One number |
-| **C-2023** | A red and black pair drawn as one run (T-0218) | Named by its red row (S-066), the black row excluded with that reason | Draw two runs side by side | Two more runs with their own points |
-| **C-2024** | `retriever_envelope` in the page's list of pieces that are not the machine's (T-0218) | Kept, explained and tested | Remove it, and the page calls it a missing part | One word |
+| **C-2021 to C-2024** | how the page draws the lever, the wires and the light strips (T-0218) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2025** | Where the lift's cables rise (T-0443) | In front of the mast chain, between it and the bins (8 mm deep) | Behind the mount as written, lying low, then through a hole in the reach motor mount: the plate carries the motor, and the tube would be threaded | Two prints (P-028, P-029) and one table |
 | **C-2026** | What holds the cables (T-0443) | Ordinary small cable ties round slots and tabs of the prints | Printed snap clips: no tie to cut when a wire is changed, but five shapes nobody has tested | The same five prints |
 | **C-2027** | How the slot by the track motor got wider (T-0443) | A narrower post (14 mm, not 17) and the arm printed on its other side | The motor's cables outside the arm on the tower side, where the chain's mouth faces away | One print |
@@ -383,12 +380,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2035** | A part drawn by the blueprint but not by cad counts for OP-8 (T-0220) | Yes; whether its place is designed is OP-3's question | Only cad's manifest counts | One condition; the cup, pump, Pi and board would then have to be placed by cad first |
 | **C-2036** | OP-10's image (T-0220) | The image's files in a container, as CI runs it; a real Pi's first boot is a bench step after the order | Boot the image under `systemd-nspawn`, as first proposed | One workflow step |
 | **C-2037** | ICD-04's rows 2 and 7 (T-0220) | Closed: the names are settled, only routes are missing | Open until every path has a route | One note in the freeze plan |
-| **C-2038** | What the camera job does when the card pictures are not in GitHub's cache (T-0221) | Goes red and says to re-run it | Download the pictures itself, or a shared download job first; no re-run needed, but a second route to Scryfall to keep right | About 25 lines of one workflow |
-| **C-2039** | Which wrong answers turn the job red (T-0221) | Any, at every level, harsh and the tilt sweep included, and wrong card names as well as wrong printings | Only at expected conditions, where `thresholds.md` sets its CI mark | One condition in `camera_faults` |
-| **C-2040** | A run that is certain of nothing (T-0221) | Red: 0 wrong out of 0 certain shows nothing | Green | Two lines |
-| **C-2041** | A part inside another's box that hits the same thing (T-0222) | It is named on the outer box's row; one `ACCEPTED` entry covers the row | Its own row and its own `ACCEPTED` entry | A few lines in `check()`; most parts are in both cad and the page, so entries would double |
-| **C-2042** | The tray release's press (T-0222) | Not swept on its own; a test holds the firmware's numbers inside the swept plunge | Keep sweeping it until the firmware drops the command | About ten lines |
-| **C-2043** | The page's own fixed parts as bought parts (T-0222) | All of them count in `bought_obstacles` | Count only those with a register row | One line; the count only has to be above 0 |
+| **C-2038 to C-2040** | what turns the station camera's scoring job red (T-0221) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
+| **C-2041 to C-2043** | how the collision sweep counts and names parts that touch (T-0222) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines |
 | **C-2044** | How a replaced picture is recognised (T-0238) | The number at the end of Scryfall's address, checked on 200 kept faces a run | Keep every face's address in a third release file, as ICD-06's plan implied | One more asset and a comparison in `split`; the index format does not change |
 | **C-2045** | When it runs (T-0238) | The 5th of the month, 04:23 UTC | Weekly, or after each set's release | One cron line |
 | **C-2046** | What a surprise does (T-0238) | Stops red: over 10,000 faces to hash, over 1 % gone, over 2 % not fetched, over 1 % of the check changed | Carry on and let the photo gate judge | Constants at the top of `index_refresh.py`. Every picture carries a date after 2026-07-13, so Scryfall seems to have re-dated them all at once then; if it does so again, a person starts `rebuild-full` |
@@ -396,6 +389,12 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2048** | Publishing (T-0238) | The schedule publishes by itself past both gates; a hand start publishes only when asked | A person confirms each release | One condition in the `release` job. A bad release reaches no machine by itself: the install takes its pin |
 | **C-2049** | Full rebuilds (T-0238) | Also need the audit gate to be published | Photo gate only, as before | One condition |
 | **C-2050** | No release to measure (T-0238) | The measuring job goes red | Fall back to the old artifact, now without a checksum | Restore from git; the artifact expires 2027-03-04 |
+| **C-2051** | The floor's heat mark over the track motor (T-0239) | A rise of 15 °C over the room, so 50 °C in the hottest room allowed for | `elec`'s 45 °C on the thermometer, which a cool bench would pass while a hot room failed | One row |
+| **C-2052** | How long a restart may take (T-0239) | 30 s, though the service waits 120: Tyler stands there meanwhile | The service's own 120 s as the mark | One row |
+| **C-2053** | When the lift motor's shaft and the screw are cut (T-0239) | After the rig, so that the motor can still go back to its seller | Before it, so that the rig tests the cut shaft in the coupler | One sentence; one cut |
+| **C-2054** | Stop now with a card held (T-0239) | The same call by hand on the rig, the app's button on the first build | Block the row until a whole machine stands | One step |
+| **C-2055** | Filing 30.4 min against Tyler's 30 (T-0239) | Say it is missed by half a minute and leave his number | Round it to 30 and call it met | One sentence |
+| **C-2056** | The mast loop and the track motor on the bench (T-0239) | Four more machine lines marked for the bench subset, $78 if it is ever ordered alone | Leave both tests to the first build | `used_in` of four rows |
 
 <!-- calls:previous -->
 The run before: C-1952 to C-2006, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -96,3 +96,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0210 (own lane): merged. (proposed) model the DZ limits in `calibration_sim.py` (the "wall tops sd 0.8" row is inert); stale "(proposed)" on `SET_LEVEL_OFFSET` in ICD-03 section 6 (a) row d → see `lanes/fw/findings/T-0210.md`
 - from T-0179: add `hold_current: 0.4` to `[tmc2209 stepper_x]` (elec's call, reverses T-0169's; ICD-02 line 38 already states it and the pin file does not) and correct the lift comment from 0.337 to 0.306 A: added to T-0201 → see `lanes/elec/findings/T-0179.md`
 - from T-0208: no lowering step at the station; the empty-station picture is `GOTO_STATION` with no card → see `lanes/vision/findings/T-0208.md`
+- from T-0233: none to do: the service now relies on ICD-03 section 1 as T-0223 wrote it; all 93 streams replay through Klipper, `KNOWN` is empty → see `lanes/app/findings/T-0233.md`

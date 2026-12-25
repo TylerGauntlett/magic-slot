@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0169: wall-end switch normally closed so a broken wire reads pressed (T-0194 amended); track current 0.8 A and the motor's name in ICD-02 section 8 (T-0179 amended) → see `lanes/fw/findings/T-0169.md`
 - from T-0178 (own lane): merged partly (release distance unpublished, `[assumed]` from the 59020). Follow-ups for T-0179: ICD-02 line 166 says three mated joints (four); the SparkFun $3.50 in ADR-0005 lines 225 to 226 has no evidence tag; `cover_sensor.py` cites a different datasheet copy than the finding and is not run in CI; the "$19 saved by buying eight" ignores the price break (about $8) → see `lanes/elec/findings/T-0178.md`
 - from T-0180: the wall-end switch's wires follow the track motor's leads; normally-closed wiring is still wanted (T-0194) → see `lanes/mech/findings/T-0180.md`
 - from T-0179: (own lane, merged) left: `ICD-02:113` says the connector is on the body's top end where the finding and ADR say front face; `ICD-02:174` X 32.5 against the script's 32; `ADR-0005:111` still budgets motors at 1.0 A (T-0240) → see `lanes/elec/findings/T-0179.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0197: the comment above `DISPLAY_Z` in `pi_reach.py` gives the drawn route as 377 mm; → see `lanes/cad/findings/T-0197.md`
 - from T-0424: ICD-02 section 7's guide steps for the tray wires are now 16.4, 18.4, 18.7 and 18.10 (T-0240); → see `lanes/docs/findings/T-0424.md`
 - from T-0443: `cable_runs.py` and `check_icd02.py` edited here (`LIFT_WAY`, `TO_HOMES`, `TO_REACH_MOTOR`, `lift_way_problems()`); → see `lanes/cad/findings/T-0443.md`
+- from T-0239: TH-E4 is a rise of 15 °C over the room, not 45 °C; → see `lanes/qa/findings/T-0239.md`

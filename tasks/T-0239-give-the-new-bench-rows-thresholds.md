@@ -3,7 +3,7 @@ id: T-0239
 title: Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

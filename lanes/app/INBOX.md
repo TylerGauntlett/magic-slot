@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0229: `catalog.new_db` writes `pocket.column_no`, so ICD-05 3.2 can say `NOT NULL`; the count is 18 to 80 s; the service should read the cover loop itself (**T-0268** takes the first two) → see `lanes/sim/findings/T-0229.md`
 - from T-0265 (review): the floor's deadband reference creeps (**T-0268**); `CHECK_TRIES` 2 is invisible to the app (with T-0261); write `service_pocket_cal` offsets as each is accepted (proposed) → see `lanes/app/findings/T-0265.md`
 - from T-0264: `MotionError.detail` is new; `E_HEAD_DOWN`, `E_NOT_AT_POCKET` and some `E_UNKNOWN_POCKET` now arrive with no explanatory text (the service matches codes; `pytest software` 328) → see `lanes/sim/findings/T-0264.md`
 - from T-0237: the service must take the station calibration (one empty picture, three or more with a card), store it, compare its `settings` before use, retake it when they change, and pass it to `recog.Vision(..., station=)`; without one `identify` falls back to `locate` and at the station almost nothing comes back confident (0 of 40 in CI), so the service must not file at the station without a calibration; a `CaptureError` saying "retake the calibration" is a `sensor_failed` fault; a setup-screen step "Calibrate the camera" (proposed; app has four ready) → see `lanes/vision/findings/T-0237.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0448: the unit has `ConditionPathExists=~/card-catalog/motors-checked`; → see `lanes/fw/findings/T-0448.md`
 - from T-0220: ICD-04 has no open row in the freeze plan; → see `lanes/sys/findings/T-0220.md`
 - from T-0238: "Check for an update" (not built) must refuse an index whose `audit.renumbered_sets` names a set the installed `recog.RENUMBERED_SETS` lacks, or `exact` could be wrong for that set (ICD-06 section 5). → see `lanes/vision/findings/T-0238.md`
+- from T-0239: TH-P19 sets where the 10 kPa line goes, TH-E3 how long the screen should say a restart takes, step 50 `STEADY`, step 51 whether an emptied tray can be told from a card → see `lanes/qa/findings/T-0239.md`
