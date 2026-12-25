@@ -3,7 +3,7 @@ id: T-0222
 title: Prove the collision sweep leaves no moving part out, name the lift motor's conflict, and write the counts OP-6 reads
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
