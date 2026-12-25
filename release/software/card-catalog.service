@@ -7,6 +7,10 @@ Description=Card Catalog service: the machine, its catalog and the app's address
 # (serve.py FIRMWARE_WAIT_S). It does not wait for the network: the machine must start with the Wi-Fi down.
 After=klipper.service moonraker.service
 Wants=klipper.service moonraker.service
+# Not before a person has seen every switch read and every motor turn the right way: the service's first command is HOME (T-0448).
+# release/firmware/check-motors.py writes the file, and takes it away while the check is made again. Without it a start is
+# skipped, also at power-on, and systemctl status says "condition".
+ConditionPathExists=@HOME@/card-catalog/motors-checked
 # A machine that fails, starts and homes again for ever helps nobody: after 5 starts within 30 minutes it stays off
 # until the Pi is switched off and on, or `sudo systemctl reset-failed card-catalog` (a choice, finding T-0354).
 StartLimitIntervalSec=1800
