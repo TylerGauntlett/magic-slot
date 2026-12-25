@@ -3,13 +3,13 @@ id: T-0197
 title: State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/retriever_envelope.py, cad/parts/screen_frame.py, cad/bought/touch_display2.py, demo/tests/test_assembly_page.py, demo/cad_positions.json, cad/manifest.lock.json, lanes/cad/findings/T-0197.md]
-claimed_by:
+claimed_by: R-20261225-0338-worker-T-0197
 ---
 
 ## Goal
