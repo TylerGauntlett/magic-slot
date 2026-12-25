@@ -89,3 +89,8 @@ pla-printedsolid https://www.printedsolid.com/products/matteforge-advanced-matte
 ship-west3d https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages (?i)(free shipping|shipping over|orders over)
 valve-mouser https://www.mouser.com/ProductDetail/DFRobot/DFR0866?qs=7D1LtPJG0i2ZE1p1nuYT5w%3D%3D (?i)(\$\s?\d|in stock)
 reed-mouser https://www.mouser.com/ProductDetail/Littelfuse/59010-1-T-02-F?qs=X8LBAgEWIKJvCbd2R6hN2A%3D%3D (?i)(\$\s?\d|in stock)
+belt-west3d https://west3d.com/products/gates-gt2-epdm-high-temperature-open-belt-ll-2gt-6-6mm-wide (?i)(\$\s?\d|in stock|per foot|per meter|sold by|increment|red note)
+tnut-kb3d https://kb-3d.com/store/extrusion-framing/252-t-nut-drop-inroll-in-20-series-6mm-slot-width-m5-threads-1657989339400.html (?i)(\$0|items|in stock|out of stock|free with|v-slot|slot)
+pla-west3d-grey https://west3d.com/products/polymaker-polyterra-pla-3d-printer-filament-1kg-1-75mm (?i)fossil
+xh5-digikey https://www.digikey.com/en/products/detail/adafruit-industries-llc/4875/13922049 (?i)(\$\s?\d|stock)
+shelf-west3d https://west3d.com/collections/vendors?q=gates (?i)LL-2GT-6
