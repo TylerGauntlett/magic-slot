@@ -3,7 +3,7 @@ id: T-0446
 title: Keep a person's correction when the camera misreads the same card again
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0441]
@@ -24,11 +24,11 @@ A card a person corrected stays that card, under the person's answer, when a poc
 
 ## Acceptance criteria
 
-- [ ] A test corrects a filed card to another name, has the camera misread it as before, and checks its pocket: same `card_id`, still the person's printing, nothing `missing`, no new card. The same for a card that was out and comes back through the feed tray.
-- [ ] A real second copy of the misread printing, fed in while the corrected card is in the machine, is a new card; the finding says which cases stay ambiguous and what the service does then.
-- [ ] A card confirmed on Review (same name, another printing) is kept the same way when the camera again names its old best guess.
-- [ ] ICD-05 3.4 and `STATE_MACHINE.md` say how a reading is matched to a corrected card; the workflow `service` and `sim e2e` pass.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A test corrects a filed card to another name, has the camera misread it as before, and checks its pocket: same `card_id`, still the person's printing, nothing `missing`, no new card. The same for a card that was out and comes back through the feed tray.
+- [x] A real second copy of the misread printing, fed in while the corrected card is in the machine, is a new card; the finding says which cases stay ambiguous and what the service does then.
+- [x] A card confirmed on Review (same name, another printing) is kept the same way when the camera again names its old best guess.
+- [x] ICD-05 3.4 and `STATE_MACHINE.md` say how a reading is matched to a corrected card; the workflow `service` and `sim e2e` pass.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

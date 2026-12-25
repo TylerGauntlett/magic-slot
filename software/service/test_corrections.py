@@ -222,7 +222,7 @@ def test_a_file_is_called_after_its_deck_in_plain_letters(running, name, called)
 # The machine alone, on the twin: `true` is what lies in a pocket, `scripted` what the camera says of it, best guess first.
 
 import catalog  # noqa: E402
-from pickplace import Machine  # noqa: E402
+from pickplace import Machine, T  # noqa: E402
 from test_pickplace import A, B, C, INPUT, identity, scripted, setup  # noqa: E402
 
 
@@ -271,7 +271,7 @@ def cards_in(m):
 
 
 # how the camera took the card, what the person said, how the camera takes it the next time
-AGAIN = [(["x"], "p", ["x"]), (["x"], "p", ["x", "y"]), (["x", "y"], "p", ["x", "y"]), (["x", "y"], "p", ["x"]), (["x", "y"], "p", ["y", "x"]),
+AGAIN = [(["x"], "p", ["x"]), (["x"], "p", ["x", "y"]), (["x", "y"], "p", ["x", "y"]), (["x", "y"], "p", ["x"]), (["x", "y"], "p", ["y", "x"]), (["x", "y"], "p", ["y", "z"]),
          (["x", "x2"], "x2", ["x"]), (["x", "x2"], "x2", ["x", "x2"]), (["x", "x2"], "x3", ["x", "x2"]), (["x", "x2"], "x3", ["x"])]
 
 
@@ -387,3 +387,47 @@ def test_a_card_named_by_a_person_during_the_check_is_kept():
     assert m.reverify_one() == 0
     assert identity(m, card)[0] == "p" and identity(m, other)[0] == "r" and count(m, "card") == 2 and count(m, "missing") == 0
     assert Machine(twin, m.db).state == "IDLE"
+
+
+def test_a_card_named_twice_and_one_made_in_the_check_keep_the_persons_last_answer():
+    """Named again to a printing no reading ever gave, and the check's own new card named before the floor: both answers stand."""
+    twin, m, (card,) = fed(["p"], [["x"]])
+    say(m, card, "p")
+    twin.load(A, ["x"])
+    m._mark(A, "user")
+    scripted(twin, [["x"], ["p"]])
+    m.reverify_begin(A, *m.scratch[:2])
+    m.reverify_one(), m.reverify_one()
+    say(m, 2, "r")                                                # the `p` made card 2, for the stray took card 1
+    assert m.reverify_one() == 0 and identity(m, 2)[0] == "r" and identity(m, card)[0] == "p" and count(m, "card") == 2
+    twin, m, (card,) = fed(["p"], [["x"]])
+    say(m, card, "p")
+    m._mark(A, "user")
+    scripted(twin, [["p"]])
+    m.reverify_begin(A, *m.scratch[:2])
+    m.reverify_one()
+    say(m, card, "r")
+    assert m.reverify_one() == 0 and identity(m, card)[0] == "r" and count(m, "card") == 1 and count(m, "missing") == 0
+
+
+def test_a_lost_corrected_card_comes_after_every_other_card_a_reading_can_be():
+    twin, m, (card,) = fed(["p"], [["x", "y"]])
+    say(m, card, "p")
+    unsure = feed(twin, m, "x", ["z", "x"])                       # `name_only`, `z` first, truly `x`
+    out(twin, m, card, "correction")
+    check(twin, m, [["x"]], B)
+    assert identity(m, unsure)[:2] == ("x", "exact") and [c for c, in m.db.execute("SELECT card_id FROM missing")] == [card]
+    twin.load(C, ["y"])                                           # `y` was only a candidate: a sure one is another card
+    check(twin, m, [["y"]], C)
+    assert [c for c, in m.db.execute("SELECT card_id FROM missing")] == [card] and count(m, "card") == 3
+
+
+def test_a_pair_is_told_apart_by_what_the_camera_said_not_by_an_answer_given_since():
+    """A pocket read one card high, and before the card is seen again a person corrects it (`_one_or_two`). The same reading twice may
+    be one card seen twice, whatever the person said."""
+    _, m, (card,) = fed(["p"], [["x"]])
+    ctx = {"src": A, "scryfall_id": "x", "candidates": None}
+    m.resolve_base = 0.0
+    before = [m._one_or_two(ctx, high * T) for high in (0.0, 0.6, 1.0)]
+    say(m, card, "p")
+    assert [m._one_or_two(ctx, high * T) for high in (0.0, 0.6, 1.0)] == before == [1, None, 2]
