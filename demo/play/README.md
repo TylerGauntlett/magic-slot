@@ -35,7 +35,8 @@ mid-job, a lid lifted, a pick that misses or takes two cards ("More you can do")
   camera from Scryfall's own pictures. What the camera here does not do is read the small print: the twin's hardware has no
   OCR (`hardware.build("twin")`: `use_ocr=False`; Tesseract is not in Pyodide). So a card whose reprints share its art is
   filed by name (`name_only`) with those printings as candidates and listed in the app's Review; a card with art of its own
-  is read exactly. A Pi reads the line and settles most of these itself.
+  is read exactly. About three cards in four of a deck have such a look-alike printing `[computed: the index's hashes;
+  lanes/demo/findings/T-0436.md]`. A Pi reads the line and settles most of these itself.
 - **The pictures are Scryfall's, not ours.** None is in this repository or in `demo/dist`; `demo/build.py --check` fails
   if one is. A browser that cannot reach `cards.scryfall.io` can pick cards but not set them on a tray: the page says why.
 - **A build without the published index** (no network to github.com, or `PLAY_CARDS=stand-in`) uses 224 stand-ins and says

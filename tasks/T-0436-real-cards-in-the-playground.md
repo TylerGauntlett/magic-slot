@@ -3,7 +3,7 @@ id: T-0436
 title: Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: fable
 depends_on: []
@@ -25,13 +25,13 @@ The playground's cards are real printings: real names, sets and collector number
 
 ## Acceptance criteria
 
-- [ ] Before anything is built: the finding quotes, with `[verified: <url>, <date>]`, what Scryfall's API and image guidelines and Wizards' Fan Content Policy say about showing card images on a free page, and whether Scryfall's image host answers a cross-origin read (the camera needs the pixels, not only an `<img>`). Reach the pages by search.
-- [ ] No card picture is stored in this repository or in `demo/dist`: the page loads each from its source as the card is picked. If the guidelines do not plainly allow that, or the pixels cannot be read, the pictures stay drawn, the data still becomes real, and `human/REVIEW.md` says what was found.
-- [ ] The binder lists real printings (set and collector number shown), built in CI from the bulk file; the index the service loads is built from the same printings by the recognition's own code. A session with no network to Scryfall still builds, on the stand-ins, and says so.
-- [ ] A card with more than one printing in the index is filed `name_only` when the camera cannot tell them apart, and shows in the app's Review: a test in `test_play_vm.py` or the browser test holds one such card.
-- [ ] `demo/play/README.md` and ADR-0030 (an amendment) say what is real now.
-- [ ] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Before anything is built: the finding quotes, with `[verified: <url>, <date>]`, what Scryfall's API and image guidelines and Wizards' Fan Content Policy say about showing card images on a free page, and whether Scryfall's image host answers a cross-origin read (the camera needs the pixels, not only an `<img>`). Reach the pages by search.
+- [x] No card picture is stored in this repository or in `demo/dist`: the page loads each from its source as the card is picked. If the guidelines do not plainly allow that, or the pixels cannot be read, the pictures stay drawn, the data still becomes real, and `human/REVIEW.md` says what was found.
+- [x] The binder lists real printings (set and collector number shown), built in CI from the bulk file; the index the service loads is built from the same printings by the recognition's own code. A session with no network to Scryfall still builds, on the stand-ins, and says so.
+- [x] A card with more than one printing in the index is filed `name_only` when the camera cannot tell them apart, and shows in the app's Review: a test in `test_play_vm.py` or the browser test holds one such card.
+- [x] `demo/play/README.md` and ADR-0030 (an amendment) say what is real now.
+- [x] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
