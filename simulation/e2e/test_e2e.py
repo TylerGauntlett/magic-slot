@@ -236,13 +236,12 @@ MISREAD = {"corridor, source": ("carrying", True, "src", -1), "set down, source"
            "set down, destination": ("at_dst_down", False, "dst", +1), "fell back, source": ("gripped", False, "src", +1)}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="T-0430 (app): recovery believes one touch, however near it is to the other answer")
 @pytest.mark.parametrize("what", MISREAD)
 def test_two_touches_a_little_off_do_not_hide_where_a_card_went(columns, what, monkeypatch):
-    """After a power cut the service finds the card by the height of its two pockets, each touched once and held against one touch from
+    """After a power cut the service finds the card by the height of its two pockets, held against one touch from
     before. Two touches 0.08 mm off in opposite ways put a pile 0.16 mm, half a card, from where it is, and nearer the wrong answer
-    than the right one by a hair: the catalog then has the card where it is not, with no pocket in doubt. Found by
-    `interrupt_sweep.py` at 3 columns, seed 3 (T-0421). Every other touch here is exact."""
+    than the right one by a hair: believed after one touch, that left the catalog with the card where it is not and no pocket in doubt.
+    Found by `interrupt_sweep.py` at 3 columns, seed 3 (T-0421); such a reading is touched again since T-0430. Every other touch here is exact."""
     point, fell, off, way = MISREAD[what]
     world = World(faults=P.FaultRates(), seed=10, noise=0.0, columns=columns)
     world.file(printings_for(as_full_as_the_mvp(150, columns), 10))
@@ -283,11 +282,10 @@ def test_two_touches_a_little_off_do_not_hide_where_a_card_went(columns, what, m
     the_same_request_brings_the_rest(world, deck, on_the_floor)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="T-0430 (app): the check of a double at the source believes one touch, too")
 def test_two_touches_a_little_off_do_not_clear_the_pocket_a_pair_came_from(columns, monkeypatch):
     """No interruption at all: a dig picks two, the place reads one high, and the service touches the source to ask whether the second
-    card came from there. The same two touches off, and it takes the answer for "no": the source is trusted again with a card in
-    the catalog that it no longer has, and the job goes on taking cards from it, each under the name of the one above. Found by
+    card came from there. The same two touches off, and it took the answer for "no": the source was trusted again with a card in
+    the catalog that it no longer had, and the job went on taking cards from it, each under the name of the one above (T-0430). Found by
     `interrupt_sweep.py --cards 2` at 2 columns, seed 9 (T-0421)."""
     world = World(faults=P.FaultRates(), seed=10, noise=0.0, columns=columns)
     world.file(printings_for(as_full_as_the_mvp(150, columns), 10))
