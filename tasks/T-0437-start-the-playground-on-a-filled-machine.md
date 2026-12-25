@@ -3,7 +3,7 @@ id: T-0437
 title: Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -26,7 +26,7 @@ The page can open on a machine that already holds a collection, so that pulling 
 - [x] `demo/build.py` writes one or more starting states: the catalog file, the camera's calibration and each pocket's pile, made by running the service's own jobs on the twin at build time (no row written by hand). The finding says how long the build takes and what the files weigh.
 - [x] The page offers "a new machine" and each starting state; a chosen one is loaded into the browser's Python before the service starts, and the service starts on it as after a restart. `/status` and the twin agree on every pocket's count (a test).
 - [x] A deck pulled from the filled machine in a test is delivered whole.
-- [ ] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
+- [x] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
 - [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
