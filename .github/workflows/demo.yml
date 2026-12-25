@@ -67,6 +67,7 @@ jobs:
       - name: Build and check the demo (fails without the parts, on a mesh that does not fill its stated box, or on part geometry typed into the page)
         env:
           PLAY_REQUIRED: "1"     # the playground is built here or the build fails; a session without its libraries builds the walk-through alone
+          PLAY_REAL_REQUIRED: "1"     # and with real printings (T-0436): the published index must be fetched, or the page would show stand-ins
         run: python3 demo/build.py --check --blueprint cad/out/blueprint --collide collide/collide.json
       - name: Browser and local three.js for the page tests (three@0.128.0 pinned in demo/package-lock.json)
         run: |
@@ -76,6 +77,7 @@ jobs:
         env:
           DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
           PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page, with Pyodide from its CDN
+          PLAY_REAL_REQUIRED: "1"        # the real-printing tests run; the two that load Scryfall's pictures skip only if Scryfall does not answer
         run: python3 -m pytest demo/tests -q
       - name: What the page was built from
         run: |
