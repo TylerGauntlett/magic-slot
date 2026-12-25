@@ -432,14 +432,16 @@ class World:
         `MEASURE_WALL`, `CAL_TOUCH`, `PARK`, `SET_LEVEL_OFFSET` and `SET_POCKET_OFFSET`. Returns its `Record`; raises
         `CalibrationStopped` as step 5 says. Every command goes into the scenario's stream and through Klipper.
 
-        The floors it touched go into the service's floor table (ICD-03 section 2; section 6 a, row e), as the service's
-        job will store them: without them the service reads a bin built 0.8 mm high as a card on its floor. A floor
-        past CAL_TOUCH's bound (None) keeps the drawing's."""
+        The floors go into the service's floor table (ICD-03 section 2; section 6 a, row e) by the service's own rule
+        (`Machine.floor_from`, ICD-05 3.11): without them the service reads a bin built 0.8 mm high as a card on its floor.
+        A floor past CAL_TOUCH's bound (None) is the land less the drawn depth. Until T-0196 this kept the drawing's floor
+        for it, 1.7 mm off, unseen while the only such bin held nothing but scratch pockets."""
         import calibrate  # noqa: PLC0415  (simulation/twin is on the path)
         rec = calibrate.Job(self.m.twin).run()
-        for pocket, z in rec.floors.items():
-            if z is not None:
-                self.m.floors.set(pocket, z)
+        for pocket, touched in rec.floors.items():
+            floor, _ = self.m.floor_from(pocket, rec.tops.get(pocket), touched)
+            if floor is not None:
+                self.m.floors.set(pocket, floor)
         return rec
 
     # ---- judging ---------------------------------------------------------------------------------------

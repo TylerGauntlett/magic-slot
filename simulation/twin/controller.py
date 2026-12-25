@@ -77,7 +77,7 @@ class Controller:
         return row[0]
 
     def retrieve(self, card_id: int) -> int:
-        """Deliver one card to the output pocket: dig the cards above it onto a scratch pocket, deliver,
+        """Deliver one card to the output pocket: dig the cards above it onto the scratch pocket of their own level, deliver,
         then put them back in their original order (the `restore` strategy of software/planner_sim).
         Returns the number of card moves."""
         row = self.db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (card_id,)).fetchone()
@@ -85,7 +85,8 @@ class Controller:
             raise Fault("empty", 0, f"card {card_id} is not in the machine")
         src, position = row
         above = self.db.execute("SELECT COUNT(*) FROM placement WHERE pocket_id = ? AND position > ?", (src, position)).fetchone()[0]
-        scratch = self.scratch[0]
+        level = lambda p: self.twin.pockets[p].level
+        scratch = min(self.scratch, key=lambda p: (level(p) != level(src), p))
         for _ in range(above):
             self.transfer(src, scratch, reason="dig")
         self.transfer(src, self.output, reason="deliver")

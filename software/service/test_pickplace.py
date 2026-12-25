@@ -26,7 +26,7 @@ from pickplace import Machine, Stop, T
 from twin import EMERGENCY_STOP, HOME_NO_TRIGGER, HOME_NO_TRIGGER_X, LOST_COMMS, NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
 
 A, B, C = 19, 20, 21             # storage pockets on the top level, beside the trays and the station: no level change
-INPUT, OUTPUT, REJECT, S1, S2 = 10, 11, 12, 8, 9      # feed, retrieved and reject trays; scratch (ICD-01 section 3)
+INPUT, OUTPUT, REJECT, S1, S2 = 10, 11, 12, 2, 8      # feed, retrieved and reject trays; scratch, one a level (ICD-01 section 3)
 LOW = 15                         # a storage pocket on the bottom level: every visit goes through the well
 
 
@@ -1630,7 +1630,7 @@ def test_a_feed_tray_whose_switch_lies_reads_below_its_floor_and_ends_intake():
     assert twin.printings()[INPUT] == ["a"] and catalog.diff(twin, m.db) == {}
 
 
-# ---- the mouth threshold, across the open tray floor (ICD-01 6.0 mm against finding T-0065's 1.8 mm) ----------
+# ---- the mouth threshold, at the tray floor as drawn (1.8 mm, ICD-01) and at the 6.0 mm ICD-01 had before T-0094 ----
 
 @pytest.mark.parametrize("rise", [1.8, 6.0])
 def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_too(rise, monkeypatch):

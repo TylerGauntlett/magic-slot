@@ -96,7 +96,7 @@ never touched.
 | --- | --- | --- |
 | Input/output bin | The top-left bin | [assumed] twin `ENCLOSED_ROLES` |
 | Feed, retrieved, reject trays | 10, 11, 12 (top level, front row, pocket columns 0 to 2) | [assumed] same; ids [derived] from section 2 |
-| Scratch | 8, 9 (top level, rear row, middle and right: what the twin and the service use until T-0196 moves them). **Decided: one per level, 2 (bottom, rear row, middle) and 8 (top, rear row, middle)**; 9 becomes storage | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin's `ENCLOSED_ROLES` follows in lane `sim` |
+| Scratch | **2, 8** (one per level, each in the rear row, middle: 2 on the bottom level, 8 on the top) | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin and the service read them from `ICD-01-wall.json` (T-0196) |
 | Photo station | **7**, the camera in bay **1** under it (7: column 0, level 1, rear row, left, in the input/output bin, with pocket walls and no floor; the card is photographed **held at travel height** over it; the camera looks up from the bottom-level pocket below) | [decided: ADR-0013 Amendment 1, T-0088]; the twin's `STATION_POCKETS` (README, conflict 4) |
 | Storage | 29 at the MVP (36 − 5 − 2); in general 12 N − 7: 17, 29, 41 pockets at 2, 3, 4 columns | [derived] |
 | Well (level change, park, home) | In the lift tower, X_bin −37 | [assumed] ADR-0016 |
@@ -288,10 +288,9 @@ today `[derived: lanes/mech/cover_check.py, on the drawn covers]` unless tagged 
 
 ## Open in this draft
 
-The twin still uses scratch pockets 8 and 9 (T-0196); the
-figure other documents still quote for the load on a lid (T-0247; the lid is 5 mm, T-0188); the bin
+The figure other documents still quote for the load on a lid (T-0247; the lid is 5 mm, T-0188); the bin
 placement tolerance the joints give (proposed by fw, T-0210; T-0247). Closed since the first draft: the top guide rail's play at the tower (a set screw, T-0328), Z home (ADR-0020), its
-ceiling (T-0198) and its lever against the ceiling (T-0228, T-0255), the wall-end leaf for the read lever (T-0255), scratch pockets (one per level, T-0094), depth, tray floor and lift tolerance (T-0094), the photo
+ceiling (T-0198) and its lever against the ceiling (T-0228, T-0255), the wall-end leaf for the read lever (T-0255), scratch pockets (one per level, T-0094; moved in the twin by T-0196), depth, tray floor and lift tolerance (T-0094), the photo
 station's place (T-0088), the base's layout (drawn by T-0183), the covers (section 7, T-0198). Each is in
 [`README.md`](README.md).
 
