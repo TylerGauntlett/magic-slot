@@ -24,6 +24,8 @@ of them: that is `RESULTS.md`. Photographs from the machine's own camera are ben
 | `RESULTS-full-index.md` | The full index's build, name collisions, memory and search (T-0074) |
 | `RESULTS-full-index-photos.md` | 1,500 test photos against the release `index-20261204`, with TH-R1a and TH-R1b's CI marks (T-0185) |
 | `RESULTS-camera.md` | The real sample photographed by the station camera model (`simulation/camera`) and by `synth.photograph`, per level, plus a tilt sweep (T-0160). Copied from the `station-camera` job's step summary; computed on [assumed] degradation |
+| `test_real_eval_camera.py` | The `camera` command on stand-ins: every row of its report shows its own condition's numbers, and `--check` fails when it should (T-0160, T-0221) |
+| `test_vision_real_workflow.py` | Runs the shell text of `vision-real.yml`'s two scoring steps: a crash, a failed check or a cache miss is red (T-0221) |
 | `test_recog.py` | 17 tests |
 
 Needs Python 3 with `numpy`, `opencv-python` and `Pillow`, and the `tesseract` program with English data
@@ -58,7 +60,7 @@ python3 software/recognition/real_eval.py sample --out DATA      # 1 API request
 python3 software/recognition/real_eval.py fetch  --data DATA      # images of the sample; skips files already there
 python3 software/recognition/real_eval.py annotate --data DATA --out LINES   # promo fields for the sample + a census of every printing
 python3 software/recognition/real_eval.py eval   --data DATA --extra LINES   # prints RESULTS.md
-python3 software/recognition/real_eval.py camera --data DATA --extra LINES   # prints RESULTS-camera.md, about 10 min on 4 cores
+python3 software/recognition/real_eval.py camera --data DATA --extra LINES   # prints RESULTS-camera.md, about 10 min on 4 cores; --check (as CI runs it) exits 1 if a certain answer is wrong or nothing was scored
 ```
 
 The full-size index is the `vision index` workflow's (`full_index.py`). Started by hand it does nothing to
