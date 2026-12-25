@@ -75,7 +75,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Cart bridge | `cart_bridge` | 1 | 3, 7 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
 | Mast cap | `mast_cap` | 1 | 13 | A small cap pressed onto the top of the mast, with a pin for a roller |
 | Beam root block | `beam_root` | 1 | 9 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, an arm with a round hole for the lift nut, and a small post with a window for a cable tie |
-| Reach motor mount | `reach_motor_mount` | 1 | 9 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
+| Reach motor mount | `reach_motor_mount` | 1 | 9 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block, a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
 | Pick head cage (P-003) | `pick_head` | 1 | 11 | A small open cage that hangs under the beam |
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 12 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 11 | A short tube with two legs; the cup screws into it |
@@ -2412,7 +2412,7 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 - **Way round:** About 900 mm of `W03`, 700 mm of `W04` and 350 mm of `W05` are over. Make one flat coil as long as a hand. Lay it on top of the board deck, at its right end.
 - **Do:** Coil the spare length of the three motor cables together, and tie the coil once.
 - **Check:** The coil lies below the bases' rim and does not cover the control board or the pump. Nothing hangs behind the deck or lies in the lane along the front walls.
-- **If not:** If the coil does not stay there: `OPEN`: no place is drawn for it → T-0455
+- **If not:** If the coil does not stay there: `OPEN`: no place is drawn for it → T-0456
 
 ### Step 15.11 · Run the cart from one end to the other by hand
 
