@@ -72,6 +72,22 @@ def ready(running, folder=None, calibrated=True, **kw):
     return r
 
 
+def test_over_http_a_new_machine_says_what_to_do_first_and_the_twin_s_demo_needs_nothing(running, tmp_path):
+    """The twin starts as a machine calibrated at set-up (`hardware._twin`); without that record it is a new one (T-0426)."""
+    r = running(tmp_path / "new", cards=True, before=lambda hw: hw.motion.offsets.clear())
+    r.until(lambda s: s["state"] == "idle")
+    assert "calibration_lost" not in r.status()["wall"]
+    got = ask(r, "POST", "/jobs", {"kind": "intake"}, want=409)
+    assert (got["error"], got["message"]) == ("wall_uncalibrated", jobs.NEVER_CALIBRATED)
+    refused(r, "wall_uncalibrated", kind="calibrate", what="camera")          # the wall's comes first, as in the setup guide
+    assert ended(r, start(r, kind="calibrate", what="full"))["state"] == "finished"
+    refused(r, "camera_uncalibrated", kind="intake")
+    assert ended(r, start(r, kind="calibrate", what="camera"))["state"] == "finished"
+    r = running(tmp_path / "demo", cards=True)
+    r.until(lambda s: s["state"] == "idle")
+    assert ended(r, start(r, kind="calibrate", what="camera"))["state"] == "finished"
+
+
 def empty(r):
     out = r.hw.motion.pockets[r.thread.machine.output]
     r.do(lambda m: (m.tray_opened(m.output), out.stack.clear(), m.tray_closed(m.output)))
@@ -295,7 +311,7 @@ def test_a_cancel_ends_a_calibration_at_the_next_pocket_and_add_a_column_at_once
     ask(r, "POST", f"/jobs/{going}/cancel", want=202, headers={})
     go.set()
     got = ended(r, going)
-    assert got["state"] == "cancelled" and got["done"] < got["total"] and not r.hw.motion.offsets
+    assert got["state"] == "cancelled" and got["done"] < got["total"] and set(r.hw.motion.offsets.values()) == {(0.0, 0.0)}      # as it started
     adding = start(r, kind="add_column")
     waiting(r, adding)
     ask(r, "POST", f"/jobs/{adding}/cancel", want=202, headers={})

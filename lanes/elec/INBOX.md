@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0150: ICD-04's `covers.closed` reads the cover loop, which also opens for a column joint, the end cap or a broken wire (ICD-02 section 6); T-0219 words the prompt
 - from T-0160: the modelled glare costs 9 points of confident readings at harsh (31 % with, 40 % without, same poses, `[computed from assumed]`): supports ADR-0013 Amendment 1's polarisers; nothing to change → see `lanes/vision/findings/T-0160.md`
 - from T-0135: fixed wire and tube runs are not yet obstacles in the collision sweep (lines with no thickness or route); (proposed, demo) sweep them once T-0179 and T-0194 place them → see `lanes/demo/findings/T-0135.md`
 - from T-0161: the fuse soak is not on the B-002 rig, proposed for the first build; TH0's pull-up and the output polarity are measured in stage 2 → see `lanes/qa/findings/T-0161.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0416: ICD-02 section 8 (`W16`) and ADR-0019 say `USB_PWR`; → see `lanes/docs/findings/T-0416.md`
 - from T-0415: ICD-02 section 7, row "Tray switch wires": "Not drawn: the hollow is closed …" is no longer true. → see `lanes/cad/findings/T-0415.md`
 - from T-0417: T-0422: `W11` ends at the lugs, x −28.0 (−29.9 at most), y 171.6, b + 3.3 and b + 13.5 `[derived from CAD]`. → see `lanes/mech/findings/T-0417.md`
+- from T-0423: the mast chain is 13 links, 217 mm, not 225; → see `lanes/bom/findings/T-0423.md`

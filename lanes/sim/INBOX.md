@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0216: `.github/workflows/sim-e2e.yml` gained two cad paths (the trigger-path check asked for them) → see `lanes/sim/findings/T-0216.md`
 - from T-0190: `track_pinion` is in `RUNS_ON` for the three bases; `ACCEPTED` holds five lines (lift-nut → T-0248; four `cap_base` → T-0191) → see `lanes/cad/findings/T-0190.md`
 - from T-0224: `travel_path`, `travel_segments`, `travel_s` take `over=`; `Twin` gains `x_dir`, `arrive_over_mm`, `backlash_lag_mm()`; a monkeypatch of `travel_path` must accept `**kw`. Follow-ups: T-0263 (fw), T-0264 (sim) → see `lanes/fw/findings/T-0224.md`
 - from T-0245: any bare `Twin` driven past pocket column 5 must `home()` then `measure_wall()`; T-0229 is workable now → see `lanes/sim/findings/T-0245.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0406: `collide.py` sweeps a part that carries `room_mm` as that room, because a chain's shape changes with the pose → see `lanes/cad/findings/T-0406.md`
 - from T-0402: the end-to-end suite has no expected failure left; → see `lanes/app/findings/T-0402.md`
 - from T-0395: `sim pi parity` does not install `python3-gpiozero`, so one test is skipped there; → see `lanes/app/findings/T-0395.md`
+- from T-0426: `World` now starts with an offset of 0 for every pocket in `twin.offsets`, unless it is built off its drawing (`build=`). → see `lanes/app/findings/T-0426.md`

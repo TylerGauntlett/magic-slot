@@ -80,7 +80,7 @@ From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
 From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
 
 - [ ] The loop's wire moves again: **10.75 m at three columns plus 0.2 m of bridges, 2.65 m an added column, 13.40 m at four** (ICD-02 section 6; use these, not the ones above).
-- [ ] S-068: eight pieces, was seven. S-058: forty lever connectors, was thirty (29 are always used). Prices read again on the day; both change the total, so the finding quotes `--changes` and names the rows.
+- [ ] S-068: **nine** pieces (T-0422: the eleven pairs take 23.9 m; eight was T-0400's count), was seven. S-058: forty lever connectors, was thirty (29 are always used). Prices read again on the day; both change the total, so the finding quotes `--changes` and names the rows.
 - [ ] The polyimide tape gets its row: it now also covers the switches' 16 lugs. T-0400 names two sellers.
 
 ## Amendment (R-20261224-1112-reviewer, 2026-12-24)
