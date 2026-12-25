@@ -48,9 +48,9 @@ rest on three numbers that are yours to override: the catalog may be silently wr
 machine may need you once in 2,000 moves, and "overnight" means 10 hours. The honest limit, and the thing to look at
 first, is in decision 1: **no bench test in the plan can prove those two rates**, so the bench only gives permission
 to build, and the real proof is the first 3,000 moves of the finished machine, audited by hand (decision 3, G4).
-The second thing worth your eye: **on the twin's clock the machine as configured does not meet your two times**
-(filing 100 cards takes 32 to 48 minutes; a card move 21 s). The marks stay as you set them; the design has to move,
-and the two-speed touch already in the firmware does most of it (decision 1, "Time").
+The second thing worth your eye: **on the twin's clock a first deck pull fits the night, and filing sits on your line**
+(100 cards in 25 minutes to the top level, 30.4 to both, 34 to the bottom; a card move 10 s). The marks stay as you set them
+(decision 1, "Time").
 
 ## Headline decisions
 
@@ -114,14 +114,12 @@ sections 4 to 8):
 | TH-J1a to c | Does the printed shelf carry a full upper bin | back edge drops under 0.30 mm, under 0.50 mm after a week; rear row moves under 0.10 mm from empty to full |
 | TH-V1 | The magnetic covers | a magnet pair holds at least 0.5 N; a lid lifts off with at most 15 N; nothing moves when the machine is carried tipped 15° |
 
-**Time.** Your two numbers stay the pass (TH-T1, TH-T5), and the twin now times every move from its distance and
-the firmware's limits (finding T-0082). With the limits as typed into the configuration, filing 100 cards takes 32
-to 48 minutes and a first deck pull is far over a night, because the cup creeps 41 mm onto an emptying stack at
-5 mm/s. **With the two-speed touch (T-0109) filing takes 23 minutes to the top level and 29 minutes to both levels
-of a wall 85 % full; a move averages about 12 s; a first deck pull fits the night** if the service plans with
-app's relocate order or a scratch pocket sits on each level. It is still over into an empty wall (31 min) or to the
-bottom level only (32 min). All of this is `[derived from assumed]` limits (`simulation/twin/TIMES.md`,
-`thresholds.md` section 3); B-002 stage 2 now measures the lift's speed, the touch speed and the vacuum time that
+**Time.** Your two numbers stay the pass (TH-T1, TH-T5), and the twin times every move from its distance and
+the firmware's limits (finding T-0082). With the two-speed touch and a scratch pocket on each level, both built, filing 100
+cards takes 25 minutes to the top level and 30.4 to both levels of a wall 85 % full; a move averages 10 s; a first deck pull
+fits the night, 6.4 hours with 20 % added for recovered faults. Filing is still over into an empty wall (33 min) or to the
+bottom level only (34 min). All of this is `[derived from assumed]` limits (`simulation/twin/TIMES.md`,
+`thresholds.md` section 3; brought up to date by T-0239); B-002 stage 2 measures the lift's speed, the touch speed and the vacuum time that
 decide it, and the first build the track's.
 
 **Corrected since the last version of this report.** T-0090 split TH-R1 and TH-R2, moved the tray to ADR-0016's
