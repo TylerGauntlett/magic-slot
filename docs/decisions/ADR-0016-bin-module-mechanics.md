@@ -31,7 +31,7 @@ the mast column to 236 mm, and replaces the "Not verified" section with looked-u
 
 **Note 2026-12-24 (T-0422): where the mast's cables loop.** Not behind the lift screw. That room is 10 mm front to back (y 230 to 240),
 and the narrowest chain found is 13.3 mm across, the 10 × 10 mm one 17.2; a loose bundle there would hang next to a turning screw.
-T-0406 drew the loop as a second, smaller chain (7 × 7 mm inside, 225 mm, R 15) that stands over the track motor beside the reach motor: its
+T-0406 drew the loop as a second, smaller chain (7 × 7 mm inside, 217 mm, R 15) that stands over the track motor beside the reach motor: its
 fixed end on the mast loop's foot (P-035, on the cart), its moving end on the reach motor mount's tongue. A 10 × 10 mm chain does not fit there either: its
 loop needs 49.5 mm along the wall and there are 42.8. The tube is rated for 10 mm (Amendment 2, "The tube rule"), so R 15 gives it ×1.5
 where the 20 mm loop gave ×2; the track loop is drawn at R 24.9, not 40, ×2.5. Ends, lengths and what goes in: ICD-02 section 4.
@@ -109,7 +109,7 @@ The bin cannot give more: 250 − 194 = 56 mm is all the printer leaves behind t
 | Lift motor (in the base trough) and reach motor (riding the lift carriage), upright, **beside** the mast along X | 196.5 | 238.8 | 42.3 mm flange [assumed, NEMA 17]; 48 mm long [verified, ADR-0005] |
 | T8 screw, above the lift motor | 214.5 | 222.5 | 8 mm [verified by name, ADR-0003] |
 | Top guide rail under the lid | 219 | 239 | as the mast |
-| Mast umbilical loop, over the track motor beside the reach motor *[2026-12-24, T-0422: was "behind the screw", 230 to 240, a 10 mm chain of 20 mm radius]* | 202.4 | 215.7 | 7 × 7 mm chain, 13.3 mm across, 15 mm radius, X +66 to +106 from the mast [derived from CAD: T-0406] |
+| Mast umbilical loop, over the track motor beside the reach motor *[2026-12-24, T-0422: was "behind the screw", 230 to 240, a 10 mm chain of 20 mm radius]* | 202.5 | 215.5 | 7 × 7 mm chain, 13 mm across *[T-0445: as bought]*, 15 mm radius, X +66 to +106 from the mast [derived from CAD: T-0406] |
 
 A motor fills the corridor from front to back, so the riding parts sit **in a row along the wall**: lift motor and
 screw, mast, reach motor. From the mast centre that row reaches 32.5 (half a 65 mm plate) + 2 + 42.3 = **76.8 mm

@@ -192,7 +192,7 @@ def test_the_loop_notch_rises_at_45_degrees_and_clears_the_pin(pieces):
 
 
 def test_the_loop_room_and_the_bases_share_no_volume(pieces, decks):
-    room = B.box(-75.4, 425.0, B.LOOP_LANES_Y[0], 153.0, B.SHELL - B.BASE_H, B.LOOP_TOP - 0.8 - B.BASE_H)     # the chain lies inside it: test_loops.py
+    room = B.box(-75.4, 425.0, B.LOOP_LANES_Y[0], 153.0, B.SHELL - B.BASE_H, B.LOOP_TOP - 0.6 - B.BASE_H)     # the chain lies inside it: test_loops.py
     for which in pieces:
         ox, oz = OFFSET[which]
         for what in (pieces, decks):

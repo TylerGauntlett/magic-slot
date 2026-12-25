@@ -79,7 +79,8 @@ def test_the_chain_as_registered_does_not_fit_the_place_icd02_gave_the_mast_loop
 def test_the_drawn_deck_lets_the_ties_round_the_chain():
     h, y = DC.CHAINS["10x10"]["h"], B.LOOP_FIX_Y
     (a0, a1), (b0, b1) = B.LOOP_TIE_Y
-    assert a1 <= y - h / 2 and a1 - a0 >= R.TIE and b0 >= y + h / 2 and b1 - b0 >= R.TIE
+    # in front the whole slot is clear of the chain; the rear one starts under it (T-0445: 15 mm high, was 13.5) and must leave a tie's thickness behind it
+    assert a1 <= y - h / 2 and a1 - a0 >= R.TIE and b1 - (y + h / 2) >= R.TIE + 0.5
     deck, under = B.build_deck("board"), B.DECK_TOP - B.DECK_T
     for x0, x1 in B.LOOP_TIES:
         assert B.LOOP_FIX_X - DC.CHAINS["10x10"]["pitch"] <= x0 and x1 <= B.LOOP_FIX_X, "a tie is not on the end link"
@@ -88,7 +89,19 @@ def test_the_drawn_deck_lets_the_ties_round_the_chain():
         assert B._vol(deck & B.box(x0 - B.W, x1 - B.W, a0, b1, B.DECK_TOP + 0.01, B.DECK_TOP + 3)) < 1e-6, "something stands in a tie's way"
 
 
+def test_the_loops_keep_their_air_where_the_bought_chains_took_it():
+    """T-0445: 1.5 mm more height and links 16.7 mm long; what the two loops' ends were moved for."""
+    import _xhome
+    bend = L.track_room(R.NX_BINS)[0][0]                                # the bend's outside at homing's farthest
+    assert bend - _xhome.POST_STEP[0] >= 0.95, "the track loop's bend comes to the X home stop post's foot"
+    tie = R.LOOP_LANE_Y + DC.CHAINS["10x10"]["h"] / 2 + R.TIE
+    assert R.B.TRACK_Y - tie > 0 and R.CART["loop arm, sole"][3] == pytest.approx(tie), "the sole's envelope is not the tie round the chain"
+    assert R.LA_SOLE_Z[0] - (L.FLOOR + DC.CHAINS["10x10"]["w"]) == pytest.approx(0.2)
+    left = L.check()["mast_loop_run_left_mm"]["lift on its home switch"]
+    assert left >= 1.5, "the mast loop is short with the lift on its home switch"      # and test_reach / verify() hold the bend off the end cap
+
+
 def test_what_holds_the_ends_passes_its_checks():
     assert loop_arm.check()["sway_at_the_sole_mm"] < 1.0
     assert mast_loop_foot.check()["to_the_motor_mm"] >= R.GAP - 1e-6
-    assert L.check()["length_mm"] == {"track": 600.0, "mast": 225.0}
+    assert L.check()["length_mm"] == {"track": 600.0, "mast": 217.1}

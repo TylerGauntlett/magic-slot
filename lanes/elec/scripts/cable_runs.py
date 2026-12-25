@@ -75,15 +75,15 @@ BOARD = (356.0, 45.1, -50.0)         # T-0089 (lanes/mech/findings/T-0089.md): b
                                      # (360, 41, -54), which entered the wire lane and stood 3 mm over the floor
 # --- the two chains, as cad draws them (T-0406; cad/parts/_loops.py). dx is from the mast's X, `b` the lift's height ----
 C10, C7 = cad_chain("10x10"), cad_chain("7x7")
-TRACK_Z = -P.ENCLOSURE_BASE_MM + P.ENCLOSURE_SHELL_MM + C10["w"] / 2        # -58.4: the chain lies on the floor, pins upright
-TRACK_FIXED = (cad_value("LOOP_FIX_X"), cad_value("LOOP_FIX_Y"), TRACK_Z)   # (415, 94.2): its mouth, facing the cap, under the board's deck
-TRACK_MOVING = (cad_value("LOOP_ARM_X", RETRIEVER)[1], cad_value("LOOP_LANE_Y", RETRIEVER), TRACK_Z)     # (60, 144): its mouth, facing the cap
+TRACK_Z = -P.ENCLOSURE_BASE_MM + P.ENCLOSURE_SHELL_MM + C10["w"] / 2        # -58.3: the chain lies on the floor, pins upright
+TRACK_FIXED = (cad_value("LOOP_FIX_X"), cad_value("LOOP_FIX_Y"), TRACK_Z)   # (416, 94.2): its mouth, facing the cap, under the board's deck
+TRACK_MOVING = (cad_value("LOOP_MOUTH_X", RETRIEVER), cad_value("LOOP_LANE_Y", RETRIEVER), TRACK_Z)     # (61, 143.4): its mouth, facing the cap
 TRACK_CHAIN = (cad_value("TRACK_FLEX", LOOPS) + 2) * C10["pitch"]           # 600; serves 2, 3 and 4 columns
-TRACK_R = (TRACK_MOVING[1] - TRACK_FIXED[1]) / 2                            # 24.9
+TRACK_R = (TRACK_MOVING[1] - TRACK_FIXED[1]) / 2                            # 24.6
 ML_X, ML_Y, ML_PITCH = (cad_value(n, RETRIEVER) for n in ("ML_X", "ML_Y", "ML_PITCH"))
-MAST_FIXED = (ML_X[1], ML_Y, cad_value("ML_FOOT_Z", RETRIEVER) - ML_PITCH)      # (101, 209, 14): on its foot, mouth down, over the track motor
-MAST_MOVING = (ML_X[0], ML_Y, cad_value("ML_LIFT_Z", RETRIEVER) - ML_PITCH)     # (71, 209, b - 30): on the reach motor mount's tongue, mouth down
-MAST_CHAIN = (cad_value("ML_FLEX", RETRIEVER) + 2) * ML_PITCH                   # 225
+MAST_FIXED = (ML_X[1], ML_Y, cad_value("ML_FOOT_Z", RETRIEVER) - ML_PITCH)      # (101, 209, 19.3): on its foot, mouth down, over the track motor
+MAST_MOVING = (ML_X[0], ML_Y, cad_value("ML_LIFT_Z", RETRIEVER) - ML_PITCH)     # (71, 209, b - 31.7): on the reach motor mount's tongue, mouth down
+MAST_CHAIN = (cad_value("ML_FLEX", RETRIEVER) + 2) * ML_PITCH                   # 217.1
 MAST_R = (ML_X[1] - ML_X[0]) / 2                                                # 15
 
 # --- the cables' way on the cart, from the track loop's mouth to the mast loop's (T-0422) [derived from CAD; no part holds it past the
@@ -93,7 +93,8 @@ SLOT_X = 62.35                # the 4.7 mm between the loop arm's post (x 60) an
 BEHIND_RAIL_Y = 178.75        # between the rail's back (y 175) and the track motor's front (y 182.47)
 UNDER_LIFT_Z = -28.5          # over the loop arm's foot and its screws (-32.5), under the reach motor at the lift's lowest (-21.2)
 BEHIND_MOTOR_Y = 235.0        # behind the track motor (224.8) and the web's nuts (231.7), in front of the back covers (241)
-WAY = [TRACK_MOVING, (70.0, TRACK_MOVING[1], TRACK_Z), (70.0, TRACK_MOVING[1], OVER_RAIL_Z), (70.0, BEHIND_RAIL_Y, OVER_RAIL_Z),
+UP_X = TRACK_MOVING[0] + 10.0 # 71: the tube turns up on its 10 mm from the chain's mouth
+WAY = [TRACK_MOVING, (UP_X, TRACK_MOVING[1], TRACK_Z), (UP_X, TRACK_MOVING[1], OVER_RAIL_Z), (UP_X, BEHIND_RAIL_Y, OVER_RAIL_Z),
        (SLOT_X, BEHIND_RAIL_Y, OVER_RAIL_Z), (SLOT_X, BEHIND_RAIL_Y, UNDER_LIFT_Z), (SLOT_X, BEHIND_MOTOR_Y, UNDER_LIFT_Z),
        (83.35, BEHIND_MOTOR_Y, UNDER_LIFT_Z), (83.35, BEHIND_MOTOR_Y, 4.0), (MAST_FIXED[0], BEHIND_MOTOR_Y, 4.0),
        (MAST_FIXED[0], ML_Y, 4.0), MAST_FIXED]

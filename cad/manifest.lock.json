@@ -307,12 +307,12 @@
   },
   "loop_arm": {
     "size_mm": [
-      47.6,
-      85.75,
+      47.4,
+      87.1,
       17.0
     ],
-    "stl_sha256": "b8e4eeb891287d096da7019c1fcee801d1ed31113cb050fbeec2c4977107aa18",
-    "volume_mm3": 18557.87
+    "stl_sha256": "6a320458736286f7a1d349ba2c7c56123acb1b4f07b7982d805b764b886276b6",
+    "volume_mm3": 18736.37
   },
   "mast_cap": {
     "size_mm": [
@@ -326,11 +326,11 @@
   "mast_loop_foot": {
     "size_mm": [
       9.5,
-      24.75,
-      30.0
+      24.6,
+      37.0
     ],
-    "stl_sha256": "3b4831fc828de2ea5974d076d886dfe98f25313f8feff2466c957544a5471a86",
-    "volume_mm3": 2399.86
+    "stl_sha256": "b7fe5e87909165430093716f93c7083e76737cebabe114ab3f6b766e2017ec3f",
+    "volume_mm3": 2902.96
   },
   "peel_post_1": {
     "size_mm": [
@@ -426,10 +426,10 @@
     "size_mm": [
       38.0,
       29.7,
-      22.5
+      24.2
     ],
-    "stl_sha256": "3e56187adc3b31fdd9bcba51d34920815d986fa9e5e22012507cffc7e052730e",
-    "volume_mm3": 5001.49
+    "stl_sha256": "6c97083b76df94b69158129dee4b1dd15782f981937361837b5f0a39ea70a821",
+    "volume_mm3": 5032.46
   },
   "retriever_envelope": {
     "size_mm": [
@@ -437,8 +437,8 @@
       220.88,
       90.5
     ],
-    "stl_sha256": "c99efec224b7b2fc46f6ae6eb3c8e2d6715ee4a4ac9ef6e9ed13caccc331a176",
-    "volume_mm3": 367348.18
+    "stl_sha256": "de0746c78125f23ba847b463c98f47d1a9a5a925ef46b921b570a4c5210505c7",
+    "volume_mm3": 367379.15
   },
   "sample_tray": {
     "size_mm": [
