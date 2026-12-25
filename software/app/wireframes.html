@@ -209,7 +209,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <h3>Two ways to stop</h3>
   <ul>
   <li><b>Stop after this card</b> (<code>POST /jobs/{id}/cancel</code>): the card in the air is set down and a dig in progress is finished or undone. The everyday stop.</li>
-  <li><b>Stop now</b> (<code>POST /stop</code>, the firmware's stop): everything off at once, pump included, so a card being carried drops and becomes a loose-card prompt. It needs a 1 s press-and-hold <span class="tag">[assumed: T-0150; ICD-04 <code>POST /stop</code>]</span> so a brush of the panel cannot trigger it. On the phone it sits in the ⋯ menu; on the machine it is always on Home.</li>
+  <li><b>Stop now</b> (<code>POST /stop</code>, the firmware's stop): everything off at once, pump included, so a card being carried drops and becomes a loose-card prompt. It needs a press-and-hold so a brush of the panel cannot trigger it; how long is ICD-04's to say (<code>POST /stop</code>), and the button's label repeats it. On the phone it sits in the ⋯ menu; on the machine it is always on Home.</li>
   <li>Neither is a hardware emergency stop and no screen calls it one <span class="tag">[ADR-0025 decision 4]</span>.</li>
   </ul></div>
 </div>
@@ -234,7 +234,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">Machine · finished</div><div class="frame">
     <div class="bar">Add cards <span class="st">Done</span></div>
     <div class="scr">
-      <div class="box g"><span class="big">e.g. 81 cards filed</span><br><span class="small">the feed tray is empty · took 32 min</span></div>
+      <div class="box g"><span class="big">e.g. 81 cards filed</span><br><span class="small">took 32 min</span></div>
+      <div class="small">The feed tray looks empty. If a card is still lying on it, the machine could not pick it up: straighten it or feed it later, and start again.</div>
       <div class="box"><div class="li"><span>Identified exactly</span><b>e.g. 39</b></div>
       <div class="li"><span>Filed, printing to pick (Review)</span><b>e.g. 40</b></div>
       <div class="li"><span>In the reject tray</span><b>e.g. 2</b></div></div>
@@ -248,6 +249,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="notes">
   <ul>
   <li><b>The summary</b> counts the job's <code>results</code> (ICD-04 section 2d): "identified exactly" and "printing to pick" by <code>outcome</code> (ICD-06's own <code>exact</code> and <code>name_only</code>), "in the reject tray" by <code>placed: "reject_tray"</code>. That is nearly always a card read as <code>none</code>, but a card that was read and whose pocket's mouth was blocked twice goes there too, so the line does not say "not read".</li>
+  <li><b>"The feed tray looks empty…"</b> is the job's <code>message</code>, printed as it comes (ICD-04 section 2d, <code>input_empty</code>). The machine cannot tell a card it failed to pick up from an empty tray (T-0346), so the screen never says that the tray <i>is</i> empty.</li>
   <li><b>Start</b> is <code>POST /jobs {kind:"intake"}</code>. It is greyed with "Shut the … tray" while any tray is out (refused with <code>tray_open</code>, ICD-04), and while another job runs ("One job at a time: retrieving 4 cards").</li>
   <li><b>100 cards in about 39 min</b> at 23.2 s a card <span class="tag">[derived from assumed speeds, finding T-0123]</span>, against Tyler's "about half an hour" (Q-008). The figure is the service's, not the app's.</li>
   <li><b>"About 50 left"</b> is the job's <code>feed_estimate</code> (ICD-04 section 2d): the feed pile's touched height ÷ 0.305 mm a card <span class="tag">[verified: https://mtg.wiki/page/Card, 2026-12-01, via params.py]</span>; it is shown as "about".</li>
@@ -255,6 +257,28 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <li>The machine screen shows the same three steps; it is where this job is most often started, with the stack in hand.</li>
   <li>A card that comes back from a deck is matched to the copy checked out; one that was <i>missing</i> is matched to its old row (ICD-05 3.5, 3.7). The summary lists "returned" separately when there are any.</li>
   </ul></div>
+</div>
+
+<div class="row">
+  <div class="dev phone"><div class="cap">Phone · the camera is not calibrated</div><div class="frame">
+    <div class="bar">Add cards <span class="st w">Can't start</span></div>
+    <div class="scr">
+      <div class="box w"><b>Calibrate the camera first.</b><br>The camera's settings have changed since it was calibrated (e.g. exposure).</div>
+      <div class="small">The machine cannot read cards until this is done. It takes five cards, and they come back on the retrieved tray. Bringing cards out still works.</div>
+      <span class="btn">Calibrate the camera</span>
+      <span class="btn d">Start adding</span>
+    </div>
+    <div class="tabs"><span>Home</span><span class="on">Add</span><span>Search</span><span>Retrieve</span><span>More</span></div>
+  </div></div>
+  <div class="notes">
+  <p style="margin-top:0">Shown while <code>/status</code> <code>camera.calibrated</code> is false; a start that races it is refused with <code>camera_uncalibrated</code>. The second line follows <code>camera.why</code> (ICD-04 section 2.1). The button is the same for every reason and opens "Calibrate the camera" (section 8).</p>
+  <table class="k">
+  <tr><th><code>camera.why</code></th><th>What the screen says</th></tr>
+  <tr><td><code>not_taken</code></td><td>The camera has not been calibrated yet.</td></tr>
+  <tr><td><code>unreadable</code></td><td>The camera's calibration file is missing or damaged.</td></tr>
+  <tr><td><code>picture_size</code></td><td>The camera's pictures have changed size since it was calibrated.</td></tr>
+  <tr><td><code>settings</code></td><td>The camera's settings have changed since it was calibrated, with what changed from <code>camera.changed</code>: <code>px_per_mm</code> "picture scale", <code>exposure_us</code> "exposure", <code>gain</code> "brightness", <code>lens_position</code> "focus". For <code>level_offset_mm</code> alone: "The height of the photo station was measured again since the camera was calibrated", which is what the first calibration of the wall does.</td></tr>
+  </table></div>
 </div>
 
 <!-- ================================================================================= SEARCH -->
@@ -518,7 +542,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <li>A jam and a loose card open as a full-screen prompt (below) on every screen at once, the machine's included. A suspect pocket waits in the list: the planner already works round it.</li>
   <li>"Disagreed by more than 0.15 mm" is TH-H1 <span class="tag">[assumed, lanes/qa/thresholds.md]</span>; the screen says it in words, the number is in the detail view.</li>
   <li>"Check it" starts a <code>reverify</code>; its time is the service's estimate (about 19 min for 60 cards at 12 s a move <span class="tag">[derived from assumed speeds, STATE_MACHINE.md section 6]</span>, longer at today's 21 s a move).</li>
-  <li><code>fault</code> is the state machine's <code>FAULT</code>: the answer is <code>fault_cleared</code>. The prompt names the cause (<code>detail.cause</code>, ICD-04 section 2c): this frame is <code>home_failed</code>; <code>switch_failed</code> and <code>link_lost</code> are drawn under "More states".</li>
+  <li><code>fault</code> is the state machine's <code>FAULT</code>: the answer is <code>fault_cleared</code>. The prompt names the cause (<code>detail.cause</code>, ICD-04 section 2c): this frame is <code>home_failed</code>; <code>switch_failed</code>, <code>link_lost</code> and <code>recovery_failed</code> are drawn under "More states".</li>
   </ul></div>
 </div>
 
@@ -534,8 +558,9 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
         <span class="btn s" style="margin-top:6px">One deck… </span>
         <div class="small" style="margin-top:4px">Cards with an unreviewed printing are exported by name only (e.g. 212). Import the file on moxfield.com yourself; the machine never logs in.</div></div>
       <div class="box"><b>Setup</b>
-        <div class="li tap"><span>Calibrate columns and levels</span><span>›</span></div>
-        <div class="li tap"><span>Camera focus</span><span>›</span></div>
+        <div class="li tap"><span>Calibrate the whole wall</span><span>›</span></div>
+        <div class="li tap"><span>Calibrate one bin</span><span>›</span></div>
+        <div class="li tap"><span>Calibrate the camera</span><span>e.g. 12 Dec ✓ ›</span></div>
         <div class="li tap"><span>Wall map and pockets</span><span>›</span></div>
         <div class="li tap"><span>Machine screen: dim after</span><b>5 min</b></div>
         <div class="li"><span>Software version</span><span class="small">e.g. 0.1.0 · card data e.g. 2026-12</span></div></div>
@@ -556,10 +581,44 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="notes">
   <ul>
   <li>Export: <code>GET /export/moxfield.csv</code>, <code>/export/decklist.txt</code>, optional <code>?deck_id=</code>; any known header variant accepted (call C-06, ADR-0011).</li>
-  <li>Calibration is <code>POST /jobs {kind:"calibrate", what}</code>. ICD-04 today names <code>columns | levels | camera_focus</code>; finding T-0098 proposes <code>full | bin | verify | restore | camera_focus</code>. The screen shows one button per kind the service lists, so it follows whichever ICD-04 ends up with. Calibration runs on the phone or the machine, with a cover-on check first.</li>
+  <li>Calibration is <code>POST /jobs {kind:"calibrate", what}</code>, and <code>what</code> is <code>full | bin | camera</code> (ICD-04 section 2.1): the whole wall, one bin, or the camera, one line each. It runs from the phone or the machine, with every cover on and every tray shut.</li>
   <li>The dim time is the one machine-screen setting: <code>PUT /settings {screen_dim_after_s}</code>, read back in <code>/status</code>. The version line is <code>/status</code> <code>version</code> (service, app, card data).</li>
   </ul></div>
 </div>
+
+<h3>Calibrate the camera</h3>
+<div class="steps">
+  <div class="dev panel"><div class="cap">Machine · Calibrate the camera, before starting</div><div class="frame">
+    <div class="bar">Calibrate the camera</div>
+    <div class="scr">
+      <div class="box"><b>1</b> Take every card off the retrieved tray <span class="small">(the middle one)</span> and push it in.</div>
+      <div class="box"><b>2</b> Put <b>five or more different cards</b> on the feed tray <span class="small">(the left one)</span>, the way its label shows, and push it in.</div>
+      <div class="box g">Feed tray: <b>shut</b> ✓ · Retrieved: shut, empty ✓ · Reject: shut ✓</div>
+      <span class="btn">Calibrate the camera</span>
+      <div class="small">Calibrate the wall first if you have not: doing that afterwards can undo this. Last done: e.g. never.</div>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+  <div class="dev panel"><div class="cap">Machine · Calibrate the camera, running</div><div class="frame">
+    <div class="bar">Calibrate the camera <span class="st">Running</span></div>
+    <div class="scr">
+      <div class="box"><span class="big">e.g. 3 of 5 pictures</span><br><span class="small">The machine holds each card over the camera, then sets it down on the retrieved tray.</span></div>
+      <span class="btn s">Stop after this card</span>
+      <div class="small">These cards are not filed.</div>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+  <div class="dev phone"><div class="cap">Phone · it ended: done, or not</div><div class="frame">
+    <div class="bar">Calibrate the camera <span class="st">Done</span></div>
+    <div class="scr">
+      <div class="box g"><b>The camera is calibrated.</b><br><span class="small">Take the five cards off the retrieved tray. To file them, put them on the feed tray and add them.</span></div>
+      <span class="btn">Add cards</span>
+      <div class="box b" style="margin-top:14px"><b>The camera was not calibrated.</b><br>The feed tray ran out after 3 of 5 cards: put 5 or more on it and start again.</div>
+      <div class="small">An earlier calibration that still worked is kept.</div>
+      <span class="btn s">Try again</span>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+</div>
+<div class="notes"><ul>
+<li><code>POST /jobs {kind:"calibrate", what:"camera"}</code> (ICD-04 section 2.1). Greyed, with the reason, while a tray is out (<code>tray_open</code>), a cover is off (<code>cover_open</code>), another job runs (<code>busy</code>), delivered cards lie on the retrieved tray (<code>retrieved_tray_full</code>) or the wall is not calibrated (<code>wall_uncalibrated</code>).</li>
+<li>Progress is the job's <code>done</code> of <code>total</code>: pictures taken, of five. <code>results</code> stays empty, since no card is catalogued.</li>
+<li>It ends <code>finished</code> with <code>camera.calibrated</code> true, or <code>failed</code> with <code>calibration_stopped</code> and the job's <code>message</code>, printed as it comes: the tray ran out, a picture showed no card or one far from the others, or a setting changed meanwhile. The last frame draws both endings; a screen shows one.</li>
+</ul></div>
 
 <!-- ================================================================================= JAM -->
 <h2 id="jam">Prompt: a card is stuck (jam)</h2>
@@ -737,17 +796,27 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Needs attention <span class="st w">1</span></div>
     <div class="scr">
       <div class="box b"><b>The machine's controller is not answering.</b><br>Nothing will move. Whether the last move finished is not known.</div>
-      <div class="box">Check the USB cable between the Pi and the controller board in the base, and that the machine's power switch is on.</div>
+      <div class="box">Check the USB cable between the Pi and the controller board in the base, and that the 24 V plug is in at the left end of the lift tower.</div>
       <span class="btn">It's answering again: carry on</span>
       <div class="small">The machine finds home and finishes the move it was making from its record. A held card stays held until then.</div>
+    </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
+  <div class="dev panel"><div class="cap">Machine · fault: it could not finish the move</div><div class="frame">
+    <div class="bar">Needs attention <span class="st w">1</span></div>
+    <div class="scr">
+      <div class="box b"><b>The machine stopped itself</b><br>It tried to finish a move three times and could not.</div>
+      <div class="box">Lift the tower's lid and look for a card, a loose part or a cable in the way. Put the lid back.</div>
+      <span class="btn">I've looked: try again</span>
+      <div class="box w"><b>If this comes back:</b> press and hold <b>Stop now</b>, then carry on from there. That restarts the controller. A card on the cup drops, and the machine looks for it.</div>
+      <div class="small">Still the same? Turn the machine off and on. User guide: "The machine stopped itself".</div>
     </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
 </div>
 <div class="notes"><ul>
 <li><b>After Stop now</b>: <code>POST /stop</code> leaves <code>state: "fault"</code>, cause <code>stopped</code>, beside a <code>loose_card</code> item if a card was carried; the job ends <code>failed</code>, <code>stopped_because: "stopped"</code> (ICD-04 sections 2c, 2d). The firmware needs a restart after its stop (ICD-03 section 3 c): the service does it on "Carry on" (T-0184 makes the service handle a firmware shutdown).</li>
 <li><b>Ended jobs</b>: Home keeps the last job's card (<code>last_job</code>, <code>GET /jobs/{id}</code>) until another starts. <code>cancelled</code> reads "stopped", <code>failed</code> reads "ended early" with the <code>stopped_because</code> sentence: <code>wall_full</code>, <code>reject_tray_full</code>, <code>retrieved_tray_full</code>, <code>stopped</code>, <code>fault</code>; <code>unavailable</code> ends <code>finished</code> with a list.</li>
 <li><b>Full</b>: <code>trays[].full</code> greys Start with the reason before anyone presses it; a start that races it gets <code>409 reject_tray_full</code> or <code>wall_full</code>. The wall's capacity by column is T-0170's.</li>
-<li><b>Faults</b> are worded from <code>detail.cause</code>, one frame per cause in the shell (ICD-04 section 2c): <code>home_failed</code> (under Needs attention), <code>switch_failed</code> and <code>link_lost</code> here; <code>recovery_failed</code>, <code>sensor_failed</code> (names the sensor) and <code>stopped</code> follow the same pattern; <code>cancelled</code> is answered by the app itself and never shown.</li>
-<li><b>Left to the app-shell task, not drawn:</b> <code>invalid</code> (the message under the field, nothing moved) and <code>not_found</code> (a toast, "That card or prompt is no longer there", then the list reloaded) as inline errors on every form; <code>busy</code> already shows as the greyed Start; <code>recovery_failed</code> and <code>sensor_failed</code> frames.</li>
+<li><b>Faults</b> are worded from <code>detail.cause</code>, one frame per cause in the shell (ICD-04 section 2c): <code>home_failed</code> (under Needs attention), <code>switch_failed</code>, <code>link_lost</code> and <code>recovery_failed</code> here; <code>sensor_failed</code> (names the sensor) and <code>stopped</code> follow the same pattern; <code>cancelled</code> is answered by the app itself and never shown.</li>
+<li><b>Left to the app-shell task, not drawn:</b> <code>invalid</code> (the message under the field, nothing moved) and <code>not_found</code> (a toast, "That card or prompt is no longer there", then the list reloaded) as inline errors on every form; <code>busy</code> already shows as the greyed Start; the <code>sensor_failed</code> frame.</li>
+<li><b>A <code>recovery_failed</code> that comes back</b>: answering sends no restart, because the controller reads as ready; Stop now does (T-0302, ICD-04 section 2c). The text is always there, since the app does not count how often a fault came.</li>
 </ul></div>
 
 <!-- ================================================================================= MAP -->
