@@ -70,8 +70,10 @@ is not compared.
 
 4. **What it shows and does in the MVP: everything the app does, because it is the app.**
    - It opens on **Home**: what the machine is doing, how full it is, a Stop button, and any "needs attention"
-     prompt. That is the printer-screen job.
-   - **Search and browse the catalog** with an on-screen keyboard (in Raspberry Pi OS).
+     prompt. That is the printer-screen job. *[2026-12-25, T-0220: the one Stop button is two, last item below.]*
+   - **Search and browse the catalog** with the app's own on-screen keyboard: letters and the marks card names use, keys
+     8.3 × 5.2 mm `[derived: 48 × 30 CSS px at 62.1 mm ÷ 720 px, finding T-0150]`. *[2026-12-25, T-0220: was "in Raspberry Pi OS"; the wireframes
+     chose the page's own (T-0076, T-0150). It is drawn in `software/app/wireframes.html` and not in the app yet.]*
    - **It can start an intake and a retrieval, and answer a jam prompt.** You are standing at the machine with the
      stack in your hand or your fingers in a tray: that is where those buttons belong. The service already allows
      one job at a time whoever asks (ICD-04 section 1), so a phone and the screen cannot start two.
@@ -80,8 +82,10 @@ is not compared.
      screen). Nothing is removed from the phone app; R4 stands as written.
    - The backlight dims after five minutes without a touch and wakes on touch or when the machine needs a person
      `[assumed]`; `app` sets the time.
-   - The Stop button on the screen is the same software stop the app has. It is not a hardware emergency stop and
-     the guides must not call it one.
+   - **Two stops, the same two the app has on a phone** *[2026-12-25, T-0220: was one Stop button; T-0150]*. **Stop after this card** cancels the
+     job once the card in hand is put down: the everyday stop. **Stop now** is the firmware's stop: everything off at once, the pump
+     too, so a carried card drops. It needs a press held for 1 s `[assumed]`, so that a brush of the hand does not drop a card.
+     **Neither is a hardware stop**, and the guides must not call either an emergency stop: what cuts the motors' power is the 24 V plug.
 5. **Where it sits: on the front of the lift tower, upright (portrait), in a printed frame standing proud of the
    face.** The tower is the 120 mm module at the left end; the trays are in the bin beside it, so the screen is next
    to where the hands are, at about eye-down height on a desk. The frame stands proud (about 18 mm, `[assumed]`)
