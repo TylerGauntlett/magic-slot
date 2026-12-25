@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0330: T-0292 takes the switch's setting from ICD-01 section 6's hard stop row: two differences, each of two rod readings from one rule, D − 2.5, read again with the screws tight, within ±0.05. → see `lanes/mech/findings/T-0330.md`
 - from T-0336: no hole is drilled or countersunk in the cart plate, so ASSEMBLY.md's 3.2 mm drill and countersink row goes (the lift plate still needs its two tapped holes). → see `lanes/mech/findings/T-0336.md`
 - from T-0332: T-0172 follows the new order: two screws out, strut out, bins, strut and screws back, then the new post with its rail piece, then its strut. → see `lanes/cad/findings/T-0332.md`
 - from T-0340: the manual needs a line for a controller that will not start after power was lost during a calibration (below). → see `lanes/fw/findings/T-0340.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0436: `demo/play/README.md` is the only guide to the playground; → see `lanes/demo/findings/T-0436.md`
 - from T-0441: the manual's three `OPEN`s on correcting a card, on Review and on exporting (`USER_MANUAL.md`) can be written. → see `lanes/app/findings/T-0441.md`
 - from T-0445: T-0424: `W11` is cut to 1,900 mm, not 1,950, so T-0422's cutting plan leaves 50 mm more on those two pieces; → see `lanes/cad/findings/T-0445.md`
+- from T-0424: T-0363, T-0414, T-0419: chapters 14 to 22 are 16 to 24 (a step keeps its own number: 21.1 is 23.1, 16.5 is 18.5). → see `lanes/docs/findings/T-0424.md`

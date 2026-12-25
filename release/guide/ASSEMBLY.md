@@ -2165,7 +2165,7 @@ bin stands on the bases.
 
 > OPEN: what holds the cables between the two chains and on the lift. Three stretches are free but held by nothing as drawn: in the slot beside the loop arm, over the arm's foot under the reach motor, and behind the track motor. So are the wires from the small chain round the reach motor to the beam. **Do not run the lift with its motor until they are tied down: at its lowest the reach motor comes down 5 mm over them** → T-0443
 
-> OPEN: the steps that fit the switches of `W11` and `W12`. Until then the two switches hang at the beam's rear end, each on 400 mm of its pair → `docs` (T-0419 for the lift's; the reach's proposed in finding T-0424)
+> OPEN: the steps that fit the switches of `W11` and `W12`. Until then the two switches hang at the beam's rear end, each on 400 mm of its pair → `docs` (T-0419 for the lift's, T-0442 for the reach's)
 
 ### Step 14.1 · Take the two chains down to 30 and 13 links
 
