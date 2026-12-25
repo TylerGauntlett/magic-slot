@@ -3,7 +3,7 @@ id: T-0250
 title: Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
