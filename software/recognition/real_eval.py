@@ -9,7 +9,8 @@
   real_eval.py eval   --data DIR     build the index, score degraded copies, print the results as markdown
   real_eval.py camera --data DIR     the same cards photographed by the station camera model (simulation/camera,
                                      T-0042) and by synth.photograph at clean / expected / harsh, plus a tilt sweep
-                                     (T-0160); degraded photos exist only in memory
+                                     (T-0160); degraded photos exist only in memory. With --check, exit 1
+                                     when a certain answer is wrong or nothing was scored (T-0221)
 
 Agent sessions cannot reach Scryfall; a CI runner can (`.github/workflows/vision-real.yml`).
 
@@ -769,6 +770,34 @@ def cmd_camera(a):
     print(camera_report(tall, groups, make, ident, wrong, dict(
         rows=len(rows), missing=missing, n=len(main_cards), n_sweep=len(sweep_cards), workers=workers,
         wall=wall, t_index=t_index, scale=a.scale, bulk_file=stats.get("bulk_file"))))
+    if a.check:
+        faults = camera_faults(tall, bool(a.n_sweep))
+        if faults:
+            sys.stdout.flush()
+            sys.exit("\n".join("::error::" + f for f in faults))
+
+
+def camera_faults(tall, sweep=True):
+    """Why the camera run must not be green (T-0221); an empty list when it may be. The rule is TH-R1a and TH-R1b at
+    every level: nothing reported as certain is wrong. A run that scored nothing, or was certain of nothing, shows
+    0 wrong as well, so those are faults too."""
+    faults = []
+    want = [(s, level) for level in LEVEL_NAMES for s in SOURCES] + [(NO_GLARE, level) for level in NO_GLARE_LEVELS]
+    want += [("tilt", t) for t in TILT_SWEEP] if sweep else []
+    for k in want:
+        t = tall.get(k)
+        label = f"{k[0]} {k[1]}"
+        if not t or not t.n:
+            faults.append(f"{label}: no photo was scored")
+            continue
+        if t.conf_wrong:
+            faults.append(f"{label}: {t.conf_wrong} of {t.n} photos confident and wrong (TH-R1b), "
+                          f"{t.conf_wrong_name} of them the wrong card name (TH-R1a)")
+        if t.named_wrong:
+            faults.append(f"{label}: {t.named_wrong} of {t.n} photos with a wrong card name reported as certain (TH-R1a)")
+    if not faults and not any(tall[k].conf for k in want):
+        faults.append("no photo at any level was reported confident, so 0 confident and wrong shows nothing")
+    return faults
 
 
 def camera_report(tall, groups, make, ident, wrong, info):
@@ -823,9 +852,13 @@ def camera_report(tall, groups, make, ident, wrong, info):
             out(f"| {level} | {SOURCES.get(source, source)} | {t.n} | {pct(t.name, t.n)} | {pct(t.exact, t.n)} | "
                 f"{pct(t.conf, t.n)} | {t.conf_wrong} | {t.conf_wrong_name} | {t.none} | "
                 f"{statistics.mean(make[k]):.2f} | {statistics.mean(ident[k]):.2f} |")
+    named = [t for k, t in tall.items() if k[0] != "tilt"]
+    out(f"\nA wrong card name reported as certain, whether or not the printing was (TH-R1a): "
+        f"{sum(t.named_wrong for t in named)} of {sum(t.named for t in named):,} names reported certain in these rows.")
     out(f"\n\"{NO_GLARE}\" is the station camera with the same seed, so the same pose, and its glare lobe set to 0: the "
         "nearest this model comes to ADR-0013 Amendment 1's crossed polarisers. It keeps ADR-0006's strip places and "
-        "light, and does not model the light the polarisers absorb.\n")
+        "light, and does not model the light the polarisers absorb. That glare would cost more with the amended "
+        "station's strips, whose mirror image falls on a flat card, is an inference: no run has drawn them (T-0221).\n")
     out("\"Name right\" and \"exact printing right\" count the best guess whether or not it was reported confident. "
         "\"Confident and wrong printing\" is what would corrupt the catalog (TH-R1a, TH-R1b). Times are per photo in "
         f"one of {info['workers']} worker processes on a CI runner, not a Raspberry Pi.\n")
@@ -841,7 +874,9 @@ def camera_report(tall, groups, make, ident, wrong, info):
             if t:
                 out(f"| {tilt:g}° | {t.n} | {pct(t.name, t.n)} | {pct(t.exact, t.n)} | {pct(t.conf, t.n)} | "
                     f"{t.conf_wrong} | {t.none} |")
-        out("")
+        out(f"\nRead the trend, not the steps: at {info['n_sweep']:,} photos a point a rate near 40 % carries about "
+            f"±{196 * (0.24 / max(1, info['n_sweep'])) ** 0.5:.0f} points of sampling noise (95 %, binomial). That "
+            "tilt matters more than light is an inference: no run has varied the two over comparable ranges (T-0221).\n")
 
     if groups:
         out("## Station camera, by kind of card\n")
@@ -877,6 +912,8 @@ def main():
     c.add_argument("--n", type=int, default=300, help="cards per level, each photographed by both models")
     c.add_argument("--n-sweep", type=int, default=100, help="cards per tilt point (0 skips the sweep)")
     c.add_argument("--scale", type=float, default=CAMERA_SCALE); c.add_argument("--workers", type=int, default=0)
+    c.add_argument("--check", action="store_true",
+                   help="after the report, exit 1 if a certain answer was wrong or nothing was scored")
     c.set_defaults(fn=cmd_camera)
     a = ap.parse_args()
     a.fn(a)

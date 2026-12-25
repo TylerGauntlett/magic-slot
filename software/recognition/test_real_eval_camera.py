@@ -81,3 +81,171 @@ def test_camera_command_end_to_end(fake_data):
     for tilt in real_eval.TILT_SWEEP:
         assert f"| {tilt:g}° | 2 |" in md
     assert "## Confident and wrong:" in md
+
+
+# ---------------------------------------------------------------- the report's rows (T-0221)
+#
+# The test above shows that every row is printed; these show that each row holds its own condition's numbers. The two
+# photo models are replaced where real_eval calls them by a recorder that keeps the degradation it was handed, and
+# the pipeline by one whose answers depend on that degradation: every condition gets its own count of confident and
+# of wrong answers, so a row fed by another condition's photos, or a wrong answer that is not counted, shows.
+
+N = 12
+
+
+def _conditions():
+    """{table row: (photo model, degradation it must be given)}, in a fixed order."""
+    lv = real_eval._station().LEVELS
+    cam, syn, off = real_eval.SOURCES["camera"], real_eval.SOURCES["synth"], real_eval.NO_GLARE
+    rows = {}
+    for level in ("clean", "expected", "harsh"):
+        rows[f"{level} | {cam}"] = ("camera", lv[level])
+        rows[f"{level} | {syn}"] = ("synth", level)
+    for level in ("expected", "harsh"):
+        rows[f"{level} | {off}"] = ("camera", lv[level].replace(glare=0.0))
+    for tilt in (0, 2, 4, 6):
+        rows[f"{tilt}°"] = ("camera", lv["expected"].replace(tilt_deg=float(tilt)))
+    return rows
+
+
+def _plan(k):
+    """(wrong and confident, of those the wrong name, confident) for condition k: a different pair for every k."""
+    return 1 + k % 3, k % 2, 2 + k % 3 + k // 3
+
+
+@pytest.fixture
+def scripted(tmp_path, monkeypatch):
+    """A sample of N flat grey "cards" (the grey says which card), and the recorder. Returns (data dir, run, seen)."""
+    for size in ("normal", "large"):
+        (tmp_path / size).mkdir()
+    sample = []
+    for i in range(N):
+        r = dict(id=f"id{i}", name=f"Name {i // 2}", set=f"s{i}", collector_number=str(i), stratum=("random", "basic land")[i % 2],
+                 faces=[{"normal": "x", "large": "x"}])
+        for size, wh in (("normal", (recog.CANON_W, recog.CANON_H)), ("large", (672, 936))):
+            cv2.imwrite(str(tmp_path / size / f"id{i}.jpg"), np.full((wh[1], wh[0], 3), 10 + 20 * i, np.uint8))
+        sample.append(r)
+    (tmp_path / "sample.json").write_text(json.dumps(sample))
+    (tmp_path / "stats.json").write_text("{}")
+    conditions = list(_conditions().values())
+    assert len({repr(c) for c in conditions}) == len(conditions) == 12
+    seen = {}                                          # (condition, card) -> the photo's first random draw
+    behave = {"plan": _plan}
+
+    def shoot(model, img, deg, rng):
+        c = (model, deg)
+        assert c in conditions, f"photographed under conditions no row asks for: {c}"
+        k, i = conditions.index(c), int(round((float(img.mean()) - 10) / 20))
+        assert (k, i) not in seen, "the same card photographed twice under one condition"
+        seen[k, i] = float(rng.random())
+        return k, i
+
+    monkeypatch.setattr(real_eval._station(), "photograph", lambda img, deg, rng, **kw: (shoot("camera", img, deg, rng), None))
+    monkeypatch.setattr(synth, "photograph", lambda img, level, rng, **kw: shoot("synth", img, level, rng))
+    monkeypatch.setattr(recog.Index, "measure", lambda self, photo, **kw: photo)
+
+    def decide(self, ev, rule=None):
+        k, i = ev
+        wrong, wrong_name, conf = behave["plan"](k)
+        j = (i + 2) % N if i < wrong_name else i ^ 1 if i < wrong else i       # i ^ 1 is the same name's other printing
+        return recog.Result(card_id=f"id{j}", name=f"Name {j // 2}", confident=i < conf, name_confident=i < conf,
+                            distance=100 * k + i, reason="scripted")
+
+    monkeypatch.setattr(recog.Index, "decide", decide)
+
+    def run(capsys, *flags):
+        monkeypatch.setattr(sys, "argv", ["real_eval.py", "camera", "--data", str(tmp_path), "--n", str(N),
+                                          "--n-sweep", str(N), "--workers", "1", *flags])
+        code = None
+        try:
+            real_eval.main()
+        except SystemExit as e:
+            code = e.code
+        return code, capsys.readouterr().out
+
+    return run, seen, behave
+
+
+def _cells(md, row):
+    line, = [x for x in md.splitlines() if x.startswith(f"| {row} |")]
+    return [c.strip() for c in line.strip("|").split("|")][row.count("|") + 1:]
+
+
+def _share(n, of=N):
+    return f"{100 * n / of:.1f} %"
+
+
+def test_every_row_reports_the_photos_of_its_own_condition(scripted, capsys):
+    run, seen, _ = scripted
+    code, md = run(capsys)
+    assert code is None                                # report only, without --check
+    assert len(seen) == 12 * N                         # every card once under every condition
+    total = 0
+    for k, row in enumerate(_conditions()):
+        wrong, wrong_name, conf = _plan(k)
+        total += wrong
+        cells = _cells(md, row)
+        assert cells[:5] == [str(N), _share(N - wrong_name), _share(N - wrong), _share(conf), str(wrong)], row
+        if "°" not in row:
+            assert cells[5] == str(wrong_name), row
+        # every wrong answer is listed, with the printing it was and the one it was taken for
+        for i in range(wrong):
+            j = (i + 2) % N if i < wrong_name else i ^ 1
+            assert (f"| Name {i // 2} (s{i} {i}) | Name {j // 2} (s{j} {j}) | {100 * k + i} | scripted |") in md, (row, i)
+    assert f"## Confident and wrong: {total}\n" in md
+    # by kind of card: the station camera's own rows only
+    for level in ("clean", "expected", "harsh"):
+        k = list(_conditions()).index(f"{level} | {real_eval.SOURCES['camera']}")
+        wrong, _, conf = _plan(k)
+        for s, group in enumerate(("random", "basic land")):
+            cells = _cells(md, f"{level} | stratum: {group}")
+            assert cells[0] == str(N // 2)
+            assert cells[3:] == [_share(len(range(s, conf, 2)), N // 2), str(len(range(s, wrong, 2)))], (level, group)
+
+
+def test_glare_off_uses_the_same_pose_as_glare_on(scripted, capsys):
+    run, seen, _ = scripted
+    run(capsys)
+    rows = list(_conditions())
+    for level in ("expected", "harsh"):
+        on, off = rows.index(f"{level} | {real_eval.SOURCES['camera']}"), rows.index(f"{level} | {real_eval.NO_GLARE}")
+        assert [seen[on, i] for i in range(N)] == [seen[off, i] for i in range(N)]
+    assert len({seen[0, i] for i in range(N)}) == N
+
+
+def test_check_passes_when_nothing_certain_is_wrong(scripted, capsys):
+    run, _, behave = scripted
+    behave["plan"] = lambda k: (0, 0, 5)
+    code, md = run(capsys, "--check")
+    assert code is None
+    assert "## Confident and wrong: 0\n\nNone." in md
+
+
+@pytest.mark.parametrize("bad", range(12))
+def test_check_fails_on_one_wrong_answer_under_any_condition(scripted, capsys, bad):
+    run, _, behave = scripted
+    behave["plan"] = lambda k: (int(k == bad), 0, 5)
+    code, md = run(capsys, "--check")
+    assert isinstance(code, str) and code.startswith("::error::") and "1 of 12 photos confident and wrong" in code
+    assert code.count("::error::") == 1
+    assert "## Confident and wrong: 1\n" in md         # the report is printed before the check fails
+
+
+def _tallies(**kw):
+    t = {}
+    for key in ([(s, lv) for lv in real_eval.LEVEL_NAMES for s in real_eval.SOURCES]
+                + [(real_eval.NO_GLARE, lv) for lv in real_eval.NO_GLARE_LEVELS] + [("tilt", x) for x in real_eval.TILT_SWEEP]):
+        t[key] = real_eval.Tally()
+        t[key].__dict__.update({"n": 5, "conf": 2, **kw})
+    return t
+
+
+def test_check_fails_when_nothing_was_scored_or_nothing_was_certain():
+    assert real_eval.camera_faults(_tallies()) == []
+    assert len(real_eval.camera_faults({})) == 12 and len(real_eval.camera_faults({}, sweep=False)) == 8
+    assert "no photo was scored" in real_eval.camera_faults(_tallies(n=0))[0]
+    assert "reported confident" in real_eval.camera_faults(_tallies(conf=0))[0]
+
+
+def test_check_fails_on_a_wrong_name_reported_certain_with_the_printing_open():
+    assert "wrong card name reported as certain" in real_eval.camera_faults(_tallies(named_wrong=1))[0]
