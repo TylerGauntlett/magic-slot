@@ -111,8 +111,8 @@ def test_the_reasons_are_the_documented_ones_and_the_service_reads_what_the_inst
 
 
 def test_the_publish_jobs_tag_rule_is_the_services():
-    workflow = (ROOT / ".github/workflows/vision-index.yml").read_text()
-    rule = re.search(r're\.search\(r"([^"]+)", stats\["bulk_file"\]\)', workflow)[1]
+    source = (ROOT / "software/recognition/index_refresh.py").read_text()          # vision-index.yml's gate job runs it
+    rule = re.search(r're\.search\(r"([^"]+)", bulk_file', source)[1]
     assert f're.search(r"{rule}"' in Path(card_data.__file__).read_text()
     assert card_data.release_tag(BULK) == "index-20261204" and card_data.release_tag(None) == ""
 

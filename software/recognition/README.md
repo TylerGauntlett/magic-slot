@@ -21,6 +21,7 @@ of them: that is `RESULTS.md`. Photographs from the machine's own camera are ben
 | `RESULTS.md` | Results on real card images, copied from the linked CI run |
 | `RESULTS-synthetic.md` | Results on stand-in cards (T-0017) |
 | `full_index.py` | The full-size index of every printing (T-0074) and the photo score against a stored one (T-0185). Run by `.github/workflows/vision-index.yml` |
+| `index_refresh.py` | The monthly refresh of the published index, its photo gate and audit gate, and the release's `index.json` (T-0238). Run by the same workflow |
 | `RESULTS-full-index.md` | The full index's build, name collisions, memory and search (T-0074) |
 | `RESULTS-full-index-photos.md` | 1,500 test photos against the release `index-20261204`, with TH-R1a and TH-R1b's CI marks (T-0185) |
 | `RESULTS-camera.md` | The real sample photographed by the station camera model (`simulation/camera`) and by `synth.photograph`, per level, plus a tilt sweep (T-0160). Copied from the `station-camera` job's step summary; computed on [assumed] degradation |
@@ -66,8 +67,14 @@ python3 software/recognition/real_eval.py camera --data DATA --extra LINES   # p
 The full-size index is the `vision index` workflow's (`full_index.py`). Started by hand it does nothing to
 Scryfall unless told to: `action` = `measure` (the default) checks the newest `index-*` release against its
 `index.json` sha256 and measures memory and search; `score` also scores test photos (`photos`, default 1,500) and is
-red unless TH-R1a and TH-R1b's CI marks are met; only `rebuild-smoke` and `rebuild-full` hash Scryfall's images, and
-only `rebuild-full` with `publish` = true, past the photo gate, makes a release. A pull request only measures.
+red unless TH-R1a and TH-R1b's CI marks are met; `refresh` hashes only what is new since the last release;
+`rebuild-smoke` and `rebuild-full` hash Scryfall's images afresh. **Once a month the schedule runs `refresh` and
+releases the result** past the photo gate and the audit gate; by hand, `refresh` and `rebuild-full` release only with
+`publish` = true, on `main`, past the same gates. A pull request only measures.
+
+When the monthly run is red, its summary says why. "Sets missing from recog.RENUMBERED_SETS": add them to that list in
+`recog.py`, merge, and start `refresh` again with `publish` = true. "Faces to hash, over 10,000" or "hash differently
+now": look at what Scryfall changed, then `rebuild-full`. Until then the last release stays in use.
 
 The rules of Scryfall that these commands follow are quoted at the top of `real_eval.py`. In short: image
 addresses come from the bulk file, not from the card API; files come from `*.scryfall.io`; everything is cached;
