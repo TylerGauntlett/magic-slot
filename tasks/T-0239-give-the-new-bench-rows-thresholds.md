@@ -3,13 +3,13 @@ id: T-0239
 title: Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-001-recognition-bench.md, human/bench/B-002-pick-rig.md, human/bench/B-005-shelf-joint.md, lanes/qa/thresholds.md, simulation/e2e/, lanes/qa/findings/T-0239.md]
-claimed_by:
+claimed_by: R-20261225-1409-worker-T-0239
 ---
 
 ## Goal
