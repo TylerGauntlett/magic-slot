@@ -29,6 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
 
 import calibration  # noqa: E402  (ICD-03 section 6: the calibration job, T-0226)
+import catalog_file  # noqa: E402
 import catalog  # noqa: E402  (ICD-05 schema and replay, executed from the ICD's own text)
 import motion  # noqa: E402  (ICD-03 sections 2 and 3: error names, Klipper's messages, the floor table)
 import params as P  # noqa: E402
@@ -2335,12 +2336,7 @@ class Machine:
         if not about:
             self.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')", (printing,) * 3)
             return
-        name, code, number = about
-        self.db.execute("INSERT INTO printing VALUES (?, ?, ?, ?, '', ?, '', '', '') ON CONFLICT (scryfall_id) DO UPDATE SET name = excluded.name, "
-                        "set_code = excluded.set_code, collector_number = excluded.collector_number, set_name = excluded.set_name, "
-                        "oracle_id = excluded.oracle_id, lang = excluded.lang, layout = excluded.layout, released_at = excluded.released_at "
-                        "WHERE (name, set_code, collector_number) IS NOT (excluded.name, excluded.set_code, excluded.collector_number)",
-                        (printing, f"name:{name}", name, code, number))
+        catalog_file.printing_row(self.db, printing, about)
 
     def _name_printings(self) -> None:
         """At start: every printing the catalog names, as the card data in use has it. Catalogs made before T-0351 hold ids for
