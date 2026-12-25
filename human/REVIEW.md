@@ -341,6 +341,12 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2067** | What to do when a level needs more than +0.9 mm of offset (T-0247) | Leave `dz_max` at 0.9 and take the rest from the room under a held card (0.07 mm left at worst) | Raise `dz_max` (at most 0.07 of room), or make 2.0 mm of card clearance 2.5, which moves the level pitch | One constant for the first; a new bin height for the second |
 | **C-2068** | Which lift error that sum uses (T-0247) | The drive's own terms added up (0.37 mm) | The whole ±0.5 mm allowed, which misses by 0.06 | One word in `lift_tolerance.py`; the row would then fail |
 | **C-2069** | A bin whose pockets end past 3.0 mm in the worst case (T-0247) | Accept that the calibration stops and names it; reseat the bin | Tighter tongues, or a pair at the rear to hold the turn | A cad change to every bin and base |
+| **C-2070** | Does `board` keep installing PyYAML from PyPI? (T-0250) | Keep it: `demo` also needs PyPI on every pull request, so a PyPI outage stops merges either way | A hand-written reader of the workflow files | Replace one function, `load()` |
+| **C-2071** | Which checks to recommend as required on `main` (T-0250) | `board` and `release checks` first, `demo` last, no path-filtered one | Make every check start on every pull request and require them all: hours of runs for each one | A repository setting (Tyler's) |
+| **C-2072** | F-strings outside a glob (T-0250) | Leave them unseen and say so; the four there are were read by hand | Read `{…}` as "anything": 24 reports for one real gap, each needing an exception | A few lines in `_chain()` |
+| **C-2073** | What counts as human input (T-0250) | Every commit to `human/` but the three kinds of agent merge | Hide all merged pull requests, as before | One pattern in `bookkeep.py` |
+| **C-2074** | A row number written on a part but outside its `model` block (T-0452) | Does not count, as the amendment says; cad moves it (five parts have one, some with a remark in it) | Accept it too, which would close S-042 today | One condition in `manifest_rows` |
+| **C-2075** | A broken `demo/components.json` when cad's manifest was not given either (T-0452) | OP-8 says not met | Leave it at "by hand" until the manifest is there | One line |
 
 <!-- calls:previous -->
 The run before: C-2007 to C-2061, in [`human/calls/CALLS.md`](calls/CALLS.md).

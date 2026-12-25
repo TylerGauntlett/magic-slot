@@ -159,9 +159,45 @@ def not_priced():
     return [r.strip("|").split("|")[0].strip() for r in rows]
 
 
-def manifest_rows(asm, rows):
-    """ADR-0023 OP-8's two mappings: (bought parts whose model names no register row, machine rows no instance names).
-    None when the manifest cannot be read for it."""
+COMPONENTS = "demo/components.json"
+# ADR-0023 Amendment 1, OP-8: the first words that exempt a register row from being drawn. The colon is part of the word,
+# and no other reason exempts ("small part:", "thin film:" and "drawn by cad, not here" do not).
+EXEMPT = ("fastener:", "consumable:", "wire:", "cable:", "small wiring part:")
+
+
+def blueprint_rows(text=None):
+    """(rows drawn, rows exempt, problem) from demo/components.json, by ADR-0023 Amendment 1 (T-0452).
+
+    Drawn: a component or a run (`paths`) names the row. Exempt: its `excluded` reason begins with a word of EXEMPT; a
+    row excluded twice needs both reasons to. Fails closed: a file that cannot be read, or is not in the known form,
+    is a problem and accounts for no row at all."""
+    none = frozenset(), frozenset()
+    if text is None:
+        try:
+            text = (ROOT / COMPONENTS).read_text()
+        except (OSError, ValueError):
+            return *none, f"{COMPONENTS} cannot be read, so no row counts as drawn there or exempt"
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return *none, f"{COMPONENTS} is not JSON, so no row counts as drawn there or exempt"
+    lists = [doc.get(k) for k in ("components", "paths", "excluded")] if isinstance(doc, dict) else [None]
+    if not all(isinstance(v, list) and v and all(isinstance(e, dict) for e in v) for v in lists):
+        return *none, (f"{COMPONENTS} has no filled components, paths and excluded lists (renamed?), so no row counts as "
+                       "drawn there or exempt")
+    components, paths, excluded = lists
+    drawn = {e["bom_id"] for e in components + paths if isinstance(e.get("bom_id"), str)}
+    exempt, refused = set(), set()
+    for e in excluded:
+        if isinstance(e.get("bom_id"), str):
+            (exempt if str(e.get("reason")).startswith(EXEMPT) else refused).add(e["bom_id"])
+    return frozenset(drawn), frozenset(exempt - refused), None
+
+
+def manifest_rows(asm, rows, accounted=frozenset()):
+    """ADR-0023 OP-8's two mappings: (bought parts whose model names no register row, machine rows left over).
+    A machine row is left over when no bought part's model names it and it is not in `accounted`, the rows that
+    `blueprint_rows` reads as drawn or exempt. The first list knows no exemption. None when the manifest cannot be read."""
     try:
         parts = asm["parts"]
         bought = {i["part"] for i in asm["instances"] if parts[i["part"]]["kind"] == "bought"}
@@ -171,8 +207,8 @@ def manifest_rows(asm, rows):
         return None
     named = {(parts[b].get("model") or {}).get("bom_id") for b in bought} - {None, ""}
     no_row = sorted(b for b in bought if (parts[b].get("model") or {}).get("bom_id") not in {r["id"] for r in rows})
-    no_inst = sorted(r["id"] for r in rows if r.get("use") == "machine" and r["id"] not in named)
-    return no_row, no_inst
+    left = sorted(r["id"] for r in rows if r.get("use") == "machine" and r["id"] not in named | accounted)
+    return no_row, left
 
 
 def _read_date(s):
@@ -251,7 +287,8 @@ def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., b
 
     # OP-8 (T-0120's amendment, T-0215): build_bom.py --check passes, "Not priced yet" is empty, no price older than
     # 30 days, every row has a substitute; and ADR-0023's two mappings, which need cad's manifest: every bought
-    # instance maps to a row and every machine row to an instance. Without the manifest the line is at best by hand.
+    # instance maps to a row, and every machine row is drawn by cad, drawn by the blueprint or exempt (Amendment 1,
+    # T-0452). Without the manifest the line is at best by hand.
     rows = list(csv.DictReader((ROOT / "release" / "bom" / "bom.csv").open()))
     cutoff = today - timedelta(days=30)
     old = [r["id"] for r in rows if not _read_date(r.get("date_verified")) or _read_date(r["date_verified"]) < cutoff]
@@ -274,27 +311,32 @@ def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., b
                    f"({', '.join(old[:5])}{' …' if len(old) > 5 else ''})")
     if nosub:
         why.append(f"{len(nosub)} rows with no substitute ({', '.join(nosub[:5])}{' …' if len(nosub) > 5 else ''})")
-    maps = manifest_rows(asm, rows) if asm is not None else None
+    drawn, exempt, problem = blueprint_rows()
+    if problem:
+        why.append(problem)
+    maps = manifest_rows(asm, rows, drawn | exempt) if asm is not None else None
     if asm is not None and maps is None:
         why.append("cad's manifest cannot be read for bought parts, so neither mapping is checked")
     elif maps:
-        no_row, no_inst = maps
+        no_row, left = maps
         if no_row:
             why.append(f"{len(no_row)} bought parts in the manifest map to no row ({', '.join(no_row[:5])}"
                        f"{' …' if len(no_row) > 5 else ''})")
-        if no_inst:
-            why.append(f"{len(no_inst)} machine rows map to no manifest instance ({', '.join(no_inst[:5])}"
-                       f"{' …' if len(no_inst) > 5 else ''})")
+        if left:            # every one by name: this is the list of what is still to draw (T-0452)
+            why.append(f"{len(left)} machine rows are neither drawn (cad's manifest, {COMPONENTS}) nor exempt "
+                       f"({', '.join(left)})")
     oldest = min((r["date_verified"] for r in rows if _read_date(r.get("date_verified"))), default=None)
     if why:
         out.append(("OP-8", NOT, "; ".join(why)))
     elif asm is None:
+        rest = sorted(r["id"] for r in rows if r.get("use") == "machine" and r["id"] not in drawn | exempt)
         out.append(("OP-8", HAND, f"{len(rows)} rows, register matches, nothing unpriced; NOT checked without cad's "
-                                  "manifest (--assembly): every bought instance maps to a row, every machine row to "
-                                  "an instance"))
+                                  "manifest (--assembly): every bought instance maps to a row, and cad draws the "
+                                  f"{len(rest)} machine rows the blueprint neither draws nor exempts"
+                                  f"{' (' + ', '.join(rest) + ')' if rest else ''}"))
     else:
-        out.append(("OP-8", MET, f"{len(rows)} rows, register matches, nothing unpriced, manifest and rows map both "
-                                 f"ways; oldest price {oldest}, stale after {_read_date(oldest) + timedelta(days=30)}"))
+        out.append(("OP-8", MET, f"{len(rows)} rows, register matches, nothing unpriced, every bought part has its row and "
+                                 f"every machine row is drawn or exempt; oldest price {oldest}, stale after {_read_date(oldest) + timedelta(days=30)}"))
 
     # OP-9: the print plan names every P- ID once; release/print/ holds print files.
     plan = ROOT / "release" / "print" / "print-plan.md"
@@ -485,6 +527,8 @@ def self_test():
               "simulation/klipper/config", "docs/interfaces"):
         if (real / d).exists() and not (tmp / d).exists():
             shutil.copytree(real / d, tmp / d)
+    (tmp / "demo").mkdir()
+    shutil.copy(real / COMPONENTS, tmp / COMPONENTS)
     ROOT = tmp
     try:
         base_a, base_u = len(assumed_values()), len(unknown_ids()[0])
@@ -519,9 +563,63 @@ def self_test():
         assert op["OP-8"][0] == HAND and "NOT checked without" in op["OP-8"][1], op["OP-8"]
         asm = {"instances": [{"part": "m"}], "parts": {"m": {"kind": "bought", "model": {"bom_id": "S-77777"}}}}
         op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], asm=asm, bom_check=0))
-        assert op["OP-8"][0] == NOT and "map to no row" in op["OP-8"][1] and "machine rows map to no" in op["OP-8"][1], op["OP-8"]
+        assert op["OP-8"][0] == NOT and "map to no row" in op["OP-8"][1], op["OP-8"]
         op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], asm={"instances": [], "parts": {}}, bom_check=0))
         assert op["OP-8"][0] == NOT and "cannot be read" in op["OP-8"][1], op["OP-8"]
+        # T-0452 OP-8, ADR-0023 Amendment 1: the real file is in the form the check reads, then the three ways one by one
+        assert blueprint_rows()[2] is None and blueprint_rows()[0] and blueprint_rows()[1], blueprint_rows()
+        parts_list = tmp / COMPONENTS
+
+        def op8(reason="fastener: x", asm=..., rows=("S-701", "S-702", "S-703", "S-704"), extra=(), text=None):
+            """Four machine rows: S-701 drawn by cad, S-702 a component, S-703 a run, S-704 excluded for `reason`."""
+            with bom.open("w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=["id", "use", "date_verified", "substitute"])
+                w.writeheader()
+                w.writerows({"id": i, "use": "bench" if i == "S-799" else "machine", "date_verified": "2026-12-09",
+                             "substitute": "any"} for i in rows)
+            parts_list.write_text(text if text is not None else json.dumps(
+                {"components": [{"bom_id": "S-702"}, {"bom_id": None}], "paths": [{"bom_id": "S-703"}],
+                 "excluded": [{"bom_id": "S-704", "reason": reason}, *extra]}))
+            asm = {"instances": [{"part": "m"}], "parts": {"m": {"kind": "bought", "model": {"bom_id": "S-701"}}}} if asm is ... else asm
+            return next((st, w) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], asm=asm, bom_check=0)
+                        if k == "OP-8")
+        for word in EXEMPT:
+            assert op8(word + " x")[0] == MET, (word, op8(word + " x"))
+        # each way alone: take it away and exactly that row is left, by name
+        other = {"instances": [{"part": "m"}], "parts": {"m": {"kind": "bought", "model": {"bom_id": "S-702"}}}}
+        assert op8(asm=other)[0] == NOT and "1 machine rows are neither" in op8(asm=other)[1] and "(S-701)" in op8(asm=other)[1], op8(asm=other)
+        doc = {"components": [{"bom_id": "S-702"}], "paths": [{"bom_id": "S-703"}], "excluded": [{"bom_id": "S-704", "reason": "wire: x"}]}
+        assert op8(text=json.dumps(doc))[0] == MET
+        for key, row in (("components", "S-702"), ("paths", "S-703"), ("excluded", "S-704")):
+            st, w = op8(text=json.dumps({**doc, key: [{"bom_id": "S-1"}]}))
+            assert st == NOT and f"({row})" in w, (key, w)
+        # every other reason leaves the row, the real ones of the amendment first; so does a second, refused reason
+        for reason in ("small part: a magnet", "thin film: over the lens", "drawn by cad, not here: the reeds", "tool: a tap",
+                       "a fastener: x", "fastener x", "Fastener: x", "small part: a fastener: x", "", None, ["fastener:"]):
+            assert op8(reason)[0] == NOT and "(S-704)" in op8(reason)[1], (reason, op8(reason))
+        assert op8(extra=({"bom_id": "S-704", "reason": "small part: x"},))[0] == NOT
+        many = [f"S-{n}" for n in range(710, 722)]        # all the rows left are listed, not the first five; a bench row never is
+        w = op8(rows=["S-701", *many, "S-799"])[1]
+        assert ", ".join(many) in w and "12 machine rows" in w and "S-799" not in w, w
+        assert op8(asm=None)[0] == HAND and "(S-701)" in op8(asm=None)[1], op8(asm=None)     # only the manifest shows that one
+        # the other direction has no exemption: a bought instance whose row is excluded but not in the register, or none
+        for model in ({"bom_id": "F-777"}, {}, None):
+            st, w = op8(asm={"instances": [{"part": "m"}, {"part": "n"}], "parts": {
+                "m": {"kind": "bought", "model": {"bom_id": "S-701"}}, "n": {"kind": "bought", "model": model}}},
+                extra=({"bom_id": "F-777", "reason": "fastener: x"},))
+            assert st == NOT and "1 bought parts in the manifest map to no row (n)" in w, (model, w)
+        # demo/components.json missing, unreadable or in another form: not met, with the manifest or without, nothing exempt
+        for text in ("", "{", "[]", "{}", json.dumps({**doc, "excluded": {}}), json.dumps({**doc, "paths": []}),
+                     json.dumps({"parts": doc["components"], "paths": doc["paths"], "excluded": doc["excluded"]}),
+                     json.dumps({**doc, "components": ["S-702"]})):
+            st, w = op8(text=text)
+            assert st == NOT and COMPONENTS in w and "S-702, S-703, S-704" in w, (text, w)
+            assert op8(text=text, asm=None)[0] == NOT, text
+        parts_list.unlink()
+        assert blueprint_rows()[2] and "cannot be read" in blueprint_rows()[2], blueprint_rows()
+        for a in (asm, None):
+            op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], asm=a, bom_check=0))
+            assert op["OP-8"][0] == NOT and "cannot be read" in op["OP-8"][1], op["OP-8"]
         # T-0387 OP-10: first the real file is in the form the check reads (a rename there must be made here too)
         assert missing_on_a_pi((real / HARDWARE).read_text())[1] is None, missing_on_a_pi((real / HARDWARE).read_text())
         hw = tmp / HARDWARE
