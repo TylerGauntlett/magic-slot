@@ -215,7 +215,7 @@ journal says it is in the air.
 | `TRAY_HELD` | `tray_seated` | `TO_DST` | That tray's switch reads closed. Another tray does not matter: it stops the next cycle | The cycle goes on from above the tray: the switch and the vacuum are read again, then `TOUCH`. Afterwards the wall is counted if it was not (after a restart), and the look at the retrieved tray is made if one is owed (section 8) | `test_a_tray_pulled_under_a_held_card_holds_it_until_the_tray_is_in`, `test_another_tray_pulled_meanwhile_does_not_hold_the_card_and_stops_the_next_cycle` |
 | `TRAY_HELD` | `sensor_failed` | `FAULT` | A tray switch cannot be read while the service waits for it: no cycle would meet it | As `RECOVER`'s: the card stays held. `fault_cleared` comes back here if the tray is still out | `test_a_tray_switch_that_cannot_be_read_while_a_card_is_held_ends_in_fault_with_the_card_held` |
 | `TRAY_HELD` | `stopped` | `FAULT` | Stop now | As `IDLE`'s `stopped`. The card drops; `fault_cleared` looks for it (section 7), without touching a tray that is still out | `test_stop_now_with_a_card_held_over_a_tray` |
-| `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
+| `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH` (twice more if it lies between the two answers, section 5), `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_denies_double` | `IDLE` | The source reads exactly one card lower | Append `verified` (`height_ok`) for the source; the destination stays suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
 | `CONFIRM` | `source_unclear` | `IDLE` | Anything else | Both stay suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
@@ -294,6 +294,16 @@ separate touches say the same thing, and the catalog knows which card was second
 The service writes one `correction` row for it. This rests on the same trust as every dig (judgment call C-07:
 cards are identified at intake only). If Tyler would rather every double went through the camera, switch `CONFIRM`
 off and both pockets go to re-verify instead.
+
+**A touch that decides where a card is must be clear** (T-0430). Rule 2's touch of the source and recovery's touches (section
+7) ask which of two heights a pocket has, one card apart. A single touch is believed only within 0.075 mm (`CLEAR_MM`, half
+of TH-H1) of one of them. Any other is made twice more where the head stands, and the mean of the three is believed within
+0.12 mm (`SETTLED_MM`). If that is not near either, nobody knows: rule 2 leaves both pockets in doubt and recovery marks the
+pocket. Before this one touch was believed within 0.15 mm, half a card, so two touches 0.08 mm off in opposite ways hid where
+a card was with no pocket in doubt (finding T-0421). The limits are derived in finding T-0430. A height check in ordinary
+work still counts a mismatch from 0.15 mm (section 1). Tests: `test_the_check_of_a_double_touches_again_between_two_answers`,
+`test_a_motion_error_in_the_added_touch_of_a_doubles_check_leaves_both_in_doubt`; end to end
+the 15 cases of two touches a little off in `simulation/e2e/test_e2e.py` (T-0421).
 
 **Rule 6, a double at intake.** The feed pile is not catalogued, so nothing can be inferred. If two cards came, the
 camera saw the lower one and the catalog has logged it; the upper card lies on top of it, unseen. The service picks
@@ -553,6 +563,9 @@ firmware forgets its position. What the service knows is the journal row.
    Steps 1 and 2 send only `HOME`; the next move to a pocket beyond the starter (`_to_pocket`, T-0242) reads the
    firmware's count and counts first if it is 0.
 
+A reading in the table is one of the heights it is held against by the rule of section 5: clearly so in one touch, or by the
+mean of three; what is still between them is "anything else" (T-0430). A motion error in an added touch starts recovery again.
+
 | Touch | Reading | Conclusion | Catalog |
 | --- | --- | --- | --- |
 | Source | `mouth` | Fell back and lodged | `JAMMED` at the source; pushing it in logs nothing (it never left) |
@@ -561,7 +574,7 @@ firmware forgets its position. What the service knows is the journal row.
 | Source | anything else | Unexplained | Mark the source suspect (`fault`); go on |
 | Destination | `mouth` | Lodged there | `JAMMED` with the move pending, as any jam |
 | Destination, a pocket, or a tray whose height is still stored | one card higher, identity known | It was set down before the cut | The cycle's transaction, as if nothing had happened |
-| Destination, a tray touched with the card (`dst_h`) | within 0.15 mm of that touch | It was set down, read or not | The cycle's transaction; the tray also suspect (`fault`) if the source is not exactly one card lower or the tray is further off than a first touch may be |
+| Destination, a tray touched with the card (`dst_h`) | the height of that touch | It was set down, read or not | The cycle's transaction; the tray also suspect (`fault`) if the source is not exactly one card lower or the tray is further off than a first touch may be |
 | Destination, a tray with neither | anything below `mouth` | The card never got there: a tray may sit a card's thickness off, so its height proves nothing | Loose card; the tray suspect (`fault`) unless it reads unchanged |
 | Destination, a tray that is out | not touched: there is no pile, and the bay's floor is no height (T-0377) | Not there | Loose card; the tray suspect (`fault`) only if the card had been set down on it (`dst_h`), because it then went out with the tray |
 | Destination | unchanged | Not there | Loose card |
@@ -573,6 +586,12 @@ after a power cut a tray is judged by `dst_h` alone (T-0347; `test_a_cut_after_a
 `test_a_card_that_never_reached_a_tray_put_back_off_is_not_logged_there`).
 
 ICD-05 section 3.6 carries the same table (T-0075; its first draft marked both pockets suspect after any fault).
+A tray with neither is touched once: its height answers nothing. Tests of the added touches:
+`test_a_recovery_touch_between_two_answers_is_repeated_and_then_doubted`,
+`test_a_motion_error_in_the_added_touch_of_recovery_starts_recovery_again`,
+`test_a_tray_that_is_a_new_seat_and_was_never_lowered_onto_is_touched_once`,
+`test_a_tray_the_card_was_set_down_on_is_touched_again_against_that_touch`.
+
 Two touches settle most cases, and a suspect pocket costs a re-verify. The pockets are marked only when a height is unexplained.
 `test_power_loss_at_any_point_ends_consistent_after_the_prompts` cuts the power (the twin's `power_loss`) at six
 points of a transfer, with the card falling where the head is or between pockets, and checks that the catalog
