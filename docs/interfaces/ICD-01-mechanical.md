@@ -1,6 +1,6 @@
 # ICD-01: Mechanical — frames, pocket grid, envelopes
 
-Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, by T-0328, 2026-12-23, and by T-0386, 2026-12-24; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
+Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, by T-0328, 2026-12-23, by T-0386, 2026-12-24, and by T-0196, 2026-12-25; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
 
 Drafted by `sys` from ADR-0003, ADR-0012, ADR-0013, ADR-0015, ADR-0016 and findings T-0057 and T-0064. Nothing here
 is measured on hardware. Where those documents disagree, this draft picks one value and
@@ -354,3 +354,5 @@ station's place (T-0088), the base's layout (drawn by T-0183), the covers (secti
   where zero trips. The travel (117 mm) and the zero (cup at Y_bin 155.5) are unchanged.
 - 2026-12-24, T-0418 (cad): section 4 names the face the setting feelers touch, the top of the Z home switch's ear at b + 15.0. The switch's
   screws are turned round (heads toward the tower, ADR-0016 Amendment 4 D4). No figure of this document changes.
+- 2026-12-25, T-0196 (sim): section 3's scratch row states one pair, 2 and 8, as decided by T-0094, and `ICD-01-wall.json` says the same, so
+  the twin and the service use it. Pocket 9 is storage; the storage counts (17, 29, 41) do not change.

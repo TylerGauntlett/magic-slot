@@ -67,6 +67,12 @@ def cut_at(m, twin, point, where="here"):
 
 # ---- normal cycles ---------------------------------------------------------------------------------
 
+def test_the_ids_above_are_the_machine_s_own():
+    _, m = setup([])
+    assert (m.input, m.output, m.trays, m.scratch) == (INPUT, OUTPUT, {INPUT, OUTPUT, REJECT}, [S1, S2])
+    assert m.db.execute("SELECT COUNT(*) FROM pocket WHERE role = 'storage'").fetchone() == (29,)      # ICD-01 section 3, the MVP
+
+
 def test_intake_ends_when_the_feed_pile_is_empty():
     twin, m = setup(["a", "b", "c"])
     with pytest.raises(Stop) as stop:
@@ -1415,7 +1421,7 @@ def test_a_dig_from_the_bottom_level_goes_through_the_well():
     target = m.db.execute("SELECT card_id FROM card_identity WHERE scryfall_id = 'b'").fetchone()[0]
     assert m.retrieve(target) == 3
     assert twin.printings() == {LOW: ["c", "a"], OUTPUT: ["b"]} and catalog.diff(twin, m.db) == {}
-    assert twin.well_trips - trips >= 4                           # each of the three moves crosses levels; the count is geometry
+    assert twin.well_trips - trips == 2                           # to the tray and back: the dig stays on its level (T-0196); geometry
 
 
 # ---- the transitions T-0063 made reachable ----------------------------------------------------------------
