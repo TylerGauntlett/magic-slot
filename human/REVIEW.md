@@ -358,6 +358,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1960** | When the cord is plugged into the Pi (T-0427) | At once, with the supply out of the wall socket | Leave the plug loose in the base until setup: the bins then stand over it | One step moved |
 | **C-1961** | The screwdriver for the tray (T-0427) | A bare shaft of 65 mm, one tool for all M3 × 8 | Two screwdrivers, or screw the tray in from an angle | One row and one line |
 | **C-1962** | How deep the Pi's threads are cut on the bench (T-0427) | Until the Pi's board would just fit under the head | All the way in over the table's edge, and scrape the deck after | One step's text |
+| **C-1963** | Where the tray chapter stands (T-0428) | Chapter 15, before the bin goes onto the wall; two chapters change number | Leave it at 17 and send the reader there and back from step 16.2: no renumbering, but out of order | A renumbering by script |
+| **C-1964** | How the switch is held (T-0428) | By its close fit, glued only if it slides forward by itself | A drop of glue, as T-0182 suggests: firmer, but a faulty switch means a new bin | One line in step 15.7 |
+| **C-1965** | Which tray goes where (T-0428) | Each tray belongs to one opening, by a letter on its magnet, which stays visible on the lip | A letter hidden inside the tray: neater, but the user cannot tell the trays apart when all three are out | One step's text |
+| **C-1966** | When the trays go into the wall (T-0428) | Straight after the clips, while the meter still reaches the wires | At the very end: less in the way, but only a click to go by | One step moved |
 
 <!-- calls:previous -->
 The run before: C-1904 to C-1951, in [`human/calls/CALLS.md`](calls/CALLS.md).

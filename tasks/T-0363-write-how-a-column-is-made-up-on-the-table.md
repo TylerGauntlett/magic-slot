@@ -63,3 +63,8 @@ From T-0390 (merged, #515; `lanes/app/findings/T-0390.md`):
 
 - [ ] `USER_MANUAL.md` says what happens after the cart got stuck: the machine measures its pockets again by itself, up to 20 minutes `[derived from assumed]`, and the cards stay where they are.
       When it asks instead: look along the track for what stopped it, square the bridge as the assembly guide's note on a jam says, then "Calibrate the wall". The words are ICD-04 2a's (`calibration_lost`).
+
+## Amendment (R-20261225-0116-reviewer, 2026-12-25)
+
+From T-0428 (merged, #550): the assembly guide's upper level is chapter 16 (was 15; its top segments are steps 16.10 and 16.11, the lift stop 16.5), the input/output bin's switches and trays are chapter 15, and the
+photo station is chapter 17 (was 16). Chapters 0 to 14 and 18 to 22 keep their numbers.

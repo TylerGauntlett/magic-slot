@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0320: the M3 × 12 into the tongue is now a socket head with a 2.5 mm key; → see `lanes/bom/findings/T-0320.md`
 - from T-0323: the guide's step for changing the suction cup should say to run a full calibration after it. → see `lanes/app/findings/T-0323.md`
 - from T-0324: the user manual has no entry for "No card data on this machine" (run the install again with the network connected, then restart) or for guide pages that are not installed. → see `lanes/app/findings/T-0324.md`
 - from T-0328: the assembly guide needs the setting step above between 11.8 and 11.9, the screw started before 11.7, and 1.5 mm named in the hex key row. → see `lanes/cad/findings/T-0328.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0423: T-0424 can be written: open the chain's outer side, lay the cables in with their plugs on; → see `lanes/bom/findings/T-0423.md`
 - from T-0426: `SETUP.md` step 7.2 stands. → see `lanes/app/findings/T-0426.md`
 - from T-0427: chapter 8 is now at 12 steps. → see `lanes/docs/findings/T-0427.md`
+- from T-0428: T-0414, T-0419, T-0424, T-0363: the upper level is chapter 16, its top segments steps 16.10 and 16.11, the lift stop 16.5; → see `lanes/docs/findings/T-0428.md`
