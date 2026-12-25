@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0339: TH-Y3 (±0.5 mm) now sets a number in the service, 0.55 mm. → see `lanes/app/findings/T-0339.md`
 - from T-0346: B-002 needs a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times. → see `lanes/app/findings/T-0346.md`
 - from T-0352: Stop now with a command in flight is shown on the twin only; → see `lanes/app/findings/T-0352.md`
 - from T-0319: `cart_bridge` needs supports at three places; → see `lanes/cad/findings/T-0319.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0240: B-002 stage 1 could count the strands of S-068 and try the motor cable's six-pin end in a motor → see `lanes/elec/findings/T-0240.md`
 - from T-0247: TH-P16 passes a card hanging up to 1.5 mm; → see `lanes/mech/findings/T-0247.md`
 - from T-0250: a new workflow with a `pull_request` trigger must be named in `meta/PROTOCOL.md`'s table "Checks that must be green" in the same pull request, or `board` fails → see `lanes/sys/findings/T-0250.md`
+- from T-0284: B-002 step 43's text says the machine uses about 13.0 m of S-077; → see `lanes/bom/findings/T-0284.md`

@@ -3,7 +3,7 @@ id: T-0284
 title: Bring the cover-loop wire's lengths in the parts register and the order page in line with ICD-02
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
