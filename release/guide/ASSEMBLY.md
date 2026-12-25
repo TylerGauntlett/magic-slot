@@ -2247,7 +2247,7 @@ the cables go this way:
 - **Way round:** The post stands between the belt's two strands, right of the beam, and holds the open tie of step 12.5. From the tab, the tube and the wires go left and up over the belt's front strand onto the post: side by side, the wires two high beside the tube, no higher than the tube. The tube and `W13` go on onto the beam and forward to the head in a loose bow. Set the bow with the head at the front end of the beam before you pull.
 - **Do:** On top of the post, close the tie over the tube and the wires and pull it tight.
 - **Check:** The tie's head sits beside the cables, above the belt, not on top of them. Nothing touches the belt when you push the head to the back and to the front, and nothing pulls tight. Cut the tail off.
-- **If not:** If the bow pulls tight, cut the tie and give it more from the chain. A new tie goes through the post's window from the front, with the belt pressed aside by a fingertip. If the cables lie on the belt, they hang between tab and post: pull them straight.
+- **If not:** If the bow pulls tight, cut this tie and the one at the tab, and give it more from the chain. A new tie goes through the post's window from the front, with the belt pressed aside by a fingertip. If the cables lie on the belt, they hang between tab and post: pull them straight.
 
 ### Step 14.8 · Tie the home switches' four wires to the root block's corner
 
@@ -2432,7 +2432,7 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 - **Way round:** Turn the coupler between two fingers, as in step 13.6. Do it with the head at the front, and once more with the head at the back.
 - **Do:** With the coupler, turn the lift down to its lowest and up to its top, and watch the small chain.
 - **Check:** At the bottom: the tube under the tongue bends round and stays clear of the track motor's top, and the reach motor stops clear above the cables on the loop arm's foot. At the top: the arch still stands, with about 2 mm of straight chain at each end. At both: no tie has slid, no wire is tight at the beam's rear end, and neither the arch nor the cables in front of it rub on anything.
-- **If not:** If the reach motor touches a cable, turn the lift up at once and do step 14.11 again. If the arch pulls straight before the top, count the links: there must be 13. If it leans or rubs, do step 14.9 again. If a wire is tight at the beam, push more of it back through the chain.
+- **If not:** If the reach motor touches a cable, turn the lift up at once and do step 14.11 again. If the arch pulls straight before the top, count the links: there must be 13. If it leans or rubs, do step 14.9 again. If a wire is tight at the beam, cut the ties at the tab and the post, push more of it back through the chain, and do steps 14.6 and 14.7 again.
 
 **Chapter check.** Look at all four ends of the two chains: each has two ties, and none slides. In the large chain no crossbar stands open.
 From above you see the large chain as one flat loop: along the front of the rail, round in the lift tower base, and under both decks. No cable lies
