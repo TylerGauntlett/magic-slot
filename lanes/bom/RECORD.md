@@ -253,14 +253,14 @@ this repository that itself carries a `[verified]` tag. A derived figure is only
 **Two "bench" figures.** `build_bom.py` prints "use 'bench only'" ($213.29 on 2026-12-23): every row whose `use` is
 bench only, alternates and optional lines included. The order page's "Bench only" line ($8.69) counts only the
 `bench only` lines that are not alternates, optional or if-not-owned, because the page gives those their own lines.
-The "bench subset" ($987.19, 54 lines) is a third thing: every line a bench page uses, machine lines included
+The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench page uses, machine lines included
 (ADR-0023 decision 5). T-0236's finding quoted the first.
 
 | Claim | How it was shown |
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,291.57, the one order $1,504.86 (needed $1,346.60), bench subset $961.91 (50 lines), add-on column $62.96 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0410 on 2026-12-24 |
+| The totals: machine $1,292.72, the one order $1,501.41 (needed $1,347.75), bench subset $1,003.91 (54 lines), add-on column $62.96 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0214 on 2026-12-25 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $250 | `[assumed]`; seven sellers' free-shipping lines were read (T-0214), the rest appear only in the cart |

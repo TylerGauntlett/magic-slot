@@ -118,3 +118,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0199: `cad` now runs when `lanes/mech/base_layout.py` changes → see `lanes/sys/findings/T-0199.md`
 - from T-0188: the lid is 5 mm and carries 0.45 kg; `lift_tolerance.py:157` (`TOP_LOAD_KG = 2.0`), ICD-01 lines 190 and 283 and `RECORD.md:183,264` still say 2 kg (T-0247, amended) → see `lanes/cad/findings/T-0188.md`
 - from T-0228: review left the ride margin without the ceiling's variation, a stale `LEVER_Y`, an inconsistent `[assumed]` hinge, the wall-end leaf at 1.26 N against 1.02, and stale lines in ADR-0016 and ICD-01 (T-0255) → see `lanes/mech/findings/T-0228.md`
+- from T-0206: the assembly guide carries the stop tab and home switch setting as `OPEN` lines, not steps, until drawn (T-0253, T-0254) → see `lanes/docs/findings/T-0206.md`
