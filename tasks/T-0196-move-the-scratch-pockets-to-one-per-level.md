@@ -3,7 +3,7 @@ id: T-0196
 title: Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0177]
@@ -25,10 +25,10 @@ The twin, ICD-01 and the service's tests name the same two scratch pockets: by c
 
 ## Acceptance criteria
 
-- [ ] `ENCLOSED_ROLES`, ICD-01 section 3 and `software/service/test_pickplace.py` agree on the scratch pockets; storage counts 17 / 29 / 41 are unchanged and asserted
-- [ ] The two stale tray-floor comments are corrected
+- [x] `ENCLOSED_ROLES`, ICD-01 section 3 and `software/service/test_pickplace.py` agree on the scratch pockets; storage counts 17 / 29 / 41 are unchanged and asserted
+- [x] The two stale tray-floor comments are corrected
 - [ ] `pytest simulation/twin`, `pytest software` and the end-to-end suite pass; `sim e2e` is green on the pull request
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

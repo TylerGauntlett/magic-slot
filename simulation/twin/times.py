@@ -244,7 +244,7 @@ def main() -> None:
     old = P.Wall(P.MVP_WALL.columns, "row")
     f0, d0 = intake(per, wall=old), deck_pull(per, seed=0, wall=old)
     out(f"\nThe three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along "
-        f"the wall, and the same two jobs read {clock(f0['s'])} for the filing and {clock(d0['s'])} with {d0['well_trips']} level "
+        f"the wall, and the same two jobs, with these scratch pockets, would read {clock(f0['s'])} for the filing and {clock(d0['s'])} with {d0['well_trips']} level "
         f"changes for the deck pull ({d0['moves']} moves), against {clock(f['s'])}, {clock(d['s'])} and {d['well_trips']} "
         f"({d['moves']} moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and "
         f"the cards are loaded in id order, so the work is done in another order. That difference is the planner's "
