@@ -1,5 +1,5 @@
 """ICD-04 over HTTP: the routes the service answers today: `/status` and `/guide/{path}` (T-0341), `/jobs…` and `/stop`
-(T-0352), `/jobs/estimate` (T-0360), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), what only reads the catalog (`catalog_read.py`, T-0351), and
+(T-0352), `/jobs/estimate` (T-0360), corrections and exports (T-0441), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), what only reads the catalog (`catalog_read.py`, T-0351), and
 `/events` (`events.py`, T-0376).
 
 **Threads.** The machine works on a thread of its own (`serve.MachineThread`), because one of its commands can take
@@ -12,7 +12,8 @@ runs there. A request never waits for the machine and never uses its database co
   client owes for that).
 
 A request that must *do* something gives it to the machine's thread (`MachineThread.call`), except Stop now, which is made
-to cut in (`MachineThread.stop_now`), and what a person says about one pocket, which the request writes itself (`attention.py`).
+to cut in (`MachineThread.stop_now`), and what a person says
+about one pocket or about what a card is, which the request writes itself (`attention.py`, `corrections.py`).
 `/events` holds no thread of the pool: its pages are the event loop's, and one thread reads for all of them (`events.py`).
 
 **Whose requests** (`OwnPages`, ICD-04 section 1). There is no password, so the service answers only a browser that has *this
@@ -43,7 +44,9 @@ from starlette.routing import Route
 import attention
 import card_data
 import catalog_read
+import corrections
 import events
+import export
 import jobs
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
@@ -368,6 +371,35 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         with reading(catalog_path) as db:
             return JSONResponse(attention.pocket_row(db, int(pocket)), headers=FRESH)
 
+    async def post_identity(request: Request) -> Response:
+        def handle(body):
+            printing, station = corrections.parse_identity(body), machine_thread.machine.station
+            corrections.need_card_data(station)
+            with writing(catalog_path) as db:
+                said = corrections.correct(db, station, request.path_params["card_id"], printing)
+            return JSONResponse(said, headers=FRESH)             # committed by now
+        return await posted(request, handle)
+
+    async def post_review(request: Request) -> Response:
+        def handle(body):
+            answers, station = corrections.parse_answers(body), machine_thread.machine.station
+            corrections.need_card_data(station)
+            with writing(catalog_path) as db:
+                left = corrections.confirm(db, station, answers)
+            return JSONResponse(left, headers=FRESH)
+        return await posted(request, handle)
+
+    def get_printings(request: Request) -> Response:
+        return JSONResponse(corrections.find_printings(machine_thread.machine.station, request.query_params.getlist("q")), headers=FRESH)
+
+    def exported(written, ending: str, media: str):
+        """A route that answers with a file, which a browser saves under the name it is given here."""
+        def handler(request: Request) -> Response:
+            with reading(catalog_path) as db:
+                rows, called = export.owned(db, request.query_params.getlist("deck_id"))
+            return Response(written(rows), media_type=media, headers={**FRESH, "Content-Disposition": f'attachment; filename="{called}{ending}"'})
+        return answered(handler)
+
     def reads(answer):
         """A route that only reads the catalog: `answer(db, request)`, from a connection of this request's own (T-0351)."""
         def handler(request: Request) -> Response:
@@ -437,6 +469,11 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         Route(f"{BASE}/attention", answered(list_attention), methods=["GET"]),
         Route(f"{BASE}/attention/{{id}}", post_answer, methods=["POST"]),
         Route(f"{BASE}/pockets/{{pocket_id}}/suspect", answered(doubt_pocket), methods=["POST"]),
+        Route(f"{BASE}/cards/{{card_id}}/identity", post_identity, methods=["POST"]),
+        Route(f"{BASE}/review", post_review, methods=["POST"]),
+        Route(f"{BASE}/printings", answered(get_printings), methods=["GET"]),
+        Route(f"{BASE}/export/moxfield.csv", exported(export.moxfield, ".csv", "text/csv"), methods=["GET"]),
+        Route(f"{BASE}/export/decklist.txt", exported(export.decklist, ".txt", "text/plain"), methods=["GET"]),
         Route(f"{BASE}/stop", stop, methods=["POST"]),
         *(Route(BASE + path, reads(answer), methods=["GET"]) for path, answer in catalog_routes.items()),
     ], exception_handlers={404: _unknown}, middleware=[Middleware(OwnPages, names=own_names(names))])
