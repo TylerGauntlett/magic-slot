@@ -97,3 +97,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0145: the machine's outside at the tower is 268 deep with the screen frame, not the bins' 247 (T-0200) → see `lanes/demo/findings/T-0145.md`
 - from T-0182: 251 mm over the tray lips is now drawn and checked in `bin_shell.verify()`; 254 to a post → see `lanes/cad/findings/T-0182.md`
 - from T-0177: one numbering now, by column (trays 10, 11, 12; station 7); live documents with old ids are T-0227 (docs) → see `lanes/sim/findings/T-0177.md`
+- from T-0148: (proposed) pin actions by commit in the workflows that hold write tokens (`run-lock`, `lock-sweep`, `order-point`, `branch-cleanup`, `vision-index`), then the rest → see `lanes/demo/findings/T-0148.md`
