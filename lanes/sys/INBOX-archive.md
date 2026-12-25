@@ -102,3 +102,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0178: ICD-02 section 6 is ready to freeze once the seats are drawn → see `lanes/elec/findings/T-0178.md`
 - from T-0208: README conflict rows 4 and 8 can close; vision marks ICD-06 "ready to freeze" while "How the card is found" is not in the code (T-0237) → see `lanes/vision/findings/T-0208.md`
 - from T-0185: `vision-index.yml` and `demo-datasheets.yml` use `@vN` action tags; the index's publish job holds a job-wide write token (with the pin-by-commit proposal already here) → see `lanes/vision/findings/T-0185.md`
+- from T-0151: `branch-cleanup.yml` gained thirteen `datasheets/<run>` names; `datasheets/latest` stays, force-pushed by `demo-datasheets.yml`'s publish job → see `lanes/demo/findings/T-0151.md`
