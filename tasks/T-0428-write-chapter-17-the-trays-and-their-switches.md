@@ -3,13 +3,13 @@ id: T-0428
 title: Write the guide's chapter 17: fit the three tray switches into the input/output bin, and the trays
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0415, T-0416]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0428.md]
-claimed_by:
+claimed_by: R-20261224-2350-worker-T-0428
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ A builder can fit the three tray switches made in chapter 0 into the input/outpu
 
 ## Acceptance criteria
 
-- [ ] At the bench, before step 15.2: each switch goes into its seat with the right pair (`W21`, `W22`, `W23`), and the wires are threaded out at the bin's left end as T-0415's finding describes.
-- [ ] The nose's screws are set, and each switch is tried with the meter through its own pair: tray home and tray out.
-- [ ] The trays go in, with a check that each slides, stops and presses its switch. Chapter 17's `OPEN` and the one before step 15.1 are gone, or name only what is still missing.
-- [ ] No chapter passes STYLE.md's 12 steps; tools and parts lists follow; `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] At the bench, before step 15.2: each switch goes into its seat with the right pair (`W21`, `W22`, `W23`), and the wires are threaded out at the bin's left end as T-0415's finding describes.
+- [x] The nose's screws are set, and each switch is tried with the meter through its own pair: tray home and tray out.
+- [x] The trays go in, with a check that each slides, stops and presses its switch. Chapter 17's `OPEN` and the one before step 15.1 are gone, or name only what is still missing.
+- [x] No chapter passes STYLE.md's 12 steps; tools and parts lists follow; `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

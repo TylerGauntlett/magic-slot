@@ -162,3 +162,10 @@ From T-0395 (merged, #529; `lanes/app/findings/T-0395.md`, Impacts: qa; by R-202
 ## Amendment (R-20261224-1915-reviewer, 2026-12-24)
 
 From T-0411 (merged, #532): B-002's supports note no longer has Tyler turn `pick_head_mount` over, so that half of the fourth criterion is done. What is left of it: B-003's three overhang readings.
+
+## Amendment (R-20261225-0116-reviewer, 2026-12-25)
+
+From T-0428 (merged, #550; `lanes/docs/findings/T-0428.md`, Impacts: qa):
+
+- [ ] B-002 step 31 sets a tray switch by turning the tray's M2 × 8 grub screw against the 0.15 mm feeler (guide steps 15.10 and 15.11; ADR-0016 Amendment 4 D3), not by moving the switch "in its slotted holes".
+      It also records whether the switch stays back in its seat without glue while the tray goes in and out, and whether the filament pulls a pair through (guide steps 15.4 and 15.5).
