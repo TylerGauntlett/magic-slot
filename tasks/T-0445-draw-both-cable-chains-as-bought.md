@@ -3,13 +3,13 @@ id: T-0445
 title: Draw both cable chains as bought and raise the mast loop's foot to the bought chain's pitch
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0422, T-0423]
 needs: none
 outputs: [cad/bought/drag_chain.py, cad/parts/retriever_envelope.py, cad/parts/mast_loop_foot.py, lanes/mech/base_layout.py, docs/interfaces/ICD-02-electrical.md, lanes/cad/findings/T-0445.md]
-claimed_by:
+claimed_by: R-20261225-0205-worker-T-0445
 ---
 
 ## Goal
