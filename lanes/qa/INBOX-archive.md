@@ -184,3 +184,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0308: `supports.md` regenerated (47 pieces, 40 without supports). → see `lanes/cad/findings/T-0308.md`
 - from T-0310: B-006 step 4.5 could also undo the frame's snap once and press it back, and look for white or cracked legs; → see `lanes/cad/findings/T-0310.md`
 - from T-0318: B-002 step 45 (a) passes only at 22.45 to 23.5 mm, and 20.0 is now expected: it will say "do not drill", which is right until the tongue is settled. → see `lanes/mech/findings/T-0318.md`
+- from T-0320: B-002's parts table still says "Anti-backlash nut" at S-021 (line 309) and it is now the plain Pololu 2688; → see `lanes/bom/findings/T-0320.md`
