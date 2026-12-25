@@ -172,3 +172,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0282: T-0239's B-001 Part B row says "three or more with a card": five or more. → see `lanes/vision/findings/T-0282.md`
 - from T-0283: ICD-02 section 6's lift is 15 mm (T-0288 takes it, as its Context says). → see `lanes/elec/findings/T-0283.md`
 - from T-0286: B-002 stage 2 runs the lift on a rig. → see `lanes/mech/findings/T-0286.md`
+- from T-0311: `overhang_scan.py` lost four `REDRAW` notes and its page now carries the support recipe B-006 used to hold. → see `lanes/cad/findings/T-0311.md`
+- from T-0287: **the answer on the leaf (T-0276's question): "4.2 mm short of the cap's wall" is taken at the lever's tip A, 51.05 mm over the floor; at the free end it is 3.6 mm** (B-006 already says both). B-002 step 42 and B-005: T-0239, amended → see `lanes/mech/findings/T-0287.md`

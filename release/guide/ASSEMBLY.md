@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, 2026-12-24). Chapters 1, 2, 14, 15 and 18 to 21 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 13 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. On 2026-12-24 the chapters were numbered anew three times; the last time chapter 1 came in, and what was 1 to 20 is now 2 to 21. Since then chapter 21 (the lift's stop) came in, and the last check is chapter 22. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, 2026-12-24). Chapters 1, 2, 14 to 16 and 18 to 21 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 13 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. On 2026-12-24 the chapters were numbered anew three times; the last time chapter 1 came in, and what was 1 to 20 is now 2 to 21. Since then chapter 21 (the lift's stop) came in, the last check is chapter 22, and the trays, which were to be chapter 17, are chapter 15, done before the upper level: that is now chapter 16 and the photo station chapter 17. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -44,20 +44,20 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pi deck | `bin_deck_pi` | 1 | 4 | A flat plate, 186 by 64 mm, with standoffs for the Pi; screwed onto the low wall in the Pi base |
 | Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with slots for straps and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
-| Cord bung | `bin_cord_bung` | 1 | 4 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
+| Cord bung | `bin_cord_bung` | 1 | 8 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 14 | Like a bin, with a narrow slot through the floor of one pocket |
-| Bin | `bin_shell` | 4 | 14, 15 | Six pockets, and a long window opening in its tall front wall |
-| Input/output bin | `bin_shell_io` | 1 | 15 | Like a bin, but its front has three openings for trays and no window |
+| Bin | `bin_shell` | 4 | 14, 16 | Six pockets, and a long window opening in its tall front wall |
+| Input/output bin | `bin_shell_io` | 1 | 15, 16 | Like a bin, but its front has three openings for trays and no window |
 | Lift tower segment | `bin_tower` | 1 | 14 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 14 | Three walls in a U, no floor |
-| Top lift tower segment | `bin_tower_top` | 1 | 15 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
-| Lift stop (P-032) | `bin_tower_stop` | 1 | 15, 21 | A thin plate, about 50 by 34 mm, with a short leg that has two upright slots; screwed into the top lift tower segment, where it stops the lift |
-| Top end cap segment | `bin_cap_top` | 1 | 15 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
-| Assembly prop (P-011) | `bin_prop` | 1 | 15 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
-| Clip | `bin_clip` | 9 | 15 | A tiny tapered bow-tie the size of a fingertip |
+| Top lift tower segment | `bin_tower_top` | 1 | 16 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
+| Lift stop (P-032) | `bin_tower_stop` | 1 | 16, 21 | A thin plate, about 50 by 34 mm, with a short leg that has two upright slots; screwed into the top lift tower segment, where it stops the lift |
+| Top end cap segment | `bin_cap_top` | 1 | 16 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
+| Assembly prop (P-011) | `bin_prop` | 1 | 16 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
+| Clip | `bin_clip` | 9 | 16 | A tiny tapered bow-tie the size of a fingertip |
 | Screen frame | `screen_frame` | 1 | not written | A frame for the 5-inch screen, screwed to the front of the lift tower segment |
-| Tray | `bin_tray` | 3 | 17 | A shallow open drawer with a lip at the front to pull it by |
-| Window plug | `bin_plug` | 3 | 17 | A small plug with a hole through it that closes the window behind each tray switch in the input/output bin's front |
+| Tray | `bin_tray` | 3 | 15, 16 | A shallow open drawer with a lip at the front to pull it by |
+| Window plug | `bin_plug` | 3 | 15 | A small plug, 14 by 6 mm, with a hole through it: it closes the window in the input/output bin's front through which a tray switch went in |
 | Window pane | `bin_window` | 5 | 19 | A thin strip with round ends |
 | Rail keeper | `bin_keeper` | 12 | 19 | A small block with a round hole for a magnet |
 | Reed clip | `bin_reed_holder` | 3 | 19 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
@@ -121,16 +121,16 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2, 3, 10, 11, 12, 14, 18 and 20), and most likely the pulley's (chapter 9). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 13), the reach motor's front screws (chapter 9). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 9, 12 and 13). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 9 and 13). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
+| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 15). 1.5 mm: M2 screws (chapters 2, 3, 10, 11, 12, 14, 18 and 20), and most likely the pulley's (chapter 9). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 13), the reach motor's front screws (chapter 9). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 9, 12 and 13). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 9 and 13). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 9) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 13) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 12) | ADR-0019; finding T-0168 |
-| Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 50 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, the decks (chapter 4), the lift stop (chapters 15 and 21; in chapter 21 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0399 |
+| Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 16 and 21; in chapter 21 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 18). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
-| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2) | ADR-0019 decision 8; finding T-0060 |
-| Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 17, not written yet). 1.0 mm: the lift stop (chapter 21). 1.0 and 0.9 mm together: the lift's home switch (chapter 21, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
+| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 15 and 16); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2) | ADR-0019 decision 8; finding T-0060 |
+| Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 15). 1.0 mm: the lift stop (chapter 21). 1.0 and 0.9 mm together: the lift's home switch (chapter 21, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
 | A wire stripper | The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6 and 15); the cover sensors' 28 and 30 AWG wire (chapters 1 and 18) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | The wires (chapters 0, 5 and 6); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6 and 15); cutting the reach belt (chapter 12); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 18); the tape and the two strips for the home switch (chapters 2 and 14); the tape on the trays' wires (chapters 6 and 15) | ADR-0019 section 4 |
+| Scissors | The wires (chapters 0, 5 and 6); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6 and 16); cutting the reach belt (chapter 12); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 18); the tape and the two strips for the home switch (chapters 2 and 14); the filament for the trays' wires (chapter 15) and the tape on them (chapters 6, 15 and 16) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 9) | ADR-0016 Amendment 3 C7 item 8 |
 | An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm | The thirteen holes in the steel beam, ten of them tapped (chapter 10) | ADR-0016 Amendment 3, findings T-0164, T-0168, T-0408 |
 | A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 13) | ADR-0016 Amendment 3 C8 (T-0374) |
@@ -143,8 +143,9 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 9 to 13) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 18) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 18 and 20); the room in front of the trays' wires (chapter 15); setting the rail keepers (chapter 19); the reach belt and the beam (chapter 12) | findings T-0147, T-0205, T-0330 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 18 and 20); the filament (chapter 15); the room in front of the trays' wires (chapter 16); setting the rail keepers (chapter 19); the reach belt and the beam (chapter 12) | findings T-0147, T-0205, T-0330 |
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 14.2 and 14.3). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
+| A piece of printer filament, 1.75 mm thick and 300 mm long, cut from any spool | Pulling the tray switches' wires through the input/output bin (chapter 15) | finding T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 20) | finding T-0328 |
 
 ### Cut the bought metal
@@ -203,7 +204,7 @@ lever is pressed); the same letters stand on the case
   switch. A broken wire then looks like a missing tray, and the machine leaves that tray alone.
 
 Cut the wires to these lengths, two of each. All of it is black: the label tells the wires apart. The trays' wires come in two halves,
-because the Pi and the trays' switches are never within reach together: you join the halves in the lift tower, in chapter 15.
+because the Pi and the trays' switches are never within reach together: you join the halves in the lift tower, in chapter 16.
 
 | Label | Switch | Lugs | Length of each wire |
 | --- | --- | --- | --- |
@@ -231,8 +232,8 @@ The wire comes as pieces of 3 m, and you need eight. Cut them so, and each leave
 | 7 | 1450 + 1450 mm |
 | 8 | 600 + 600 + 600 + 600 mm |
 
-The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 14.4, 15.7, 18.4, 18.5, 18.6, 18.9, 18.10 and 18.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
-`[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD]`.
+The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 14.4, 15.4, 15.5, 15.6, 15.7, 15.11, 16.8, 18.4, 18.5, 18.6, 18.9, 18.10 and 18.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
+`[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]`.
 
 ### Step 0.1 · Cut the twenty-two switch wires
 
@@ -296,14 +297,14 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Check:** No bare metal shows at a wrapped lug, and the empty lug carries no solder. With the meter on the free ends, each switch still does what step 0.4 or step 0.5 says.
 - **If not:** Peel the tape off and wrap again. Do not add a third turn: the lift's switch and the trays' switches have hardly any room for it `[derived: finding T-0400]`. Take solder off the empty lug with the iron.
 
-### Step 0.7 · Stick a label on both ends of every pair
+### Step 0.7 · Stick the labels on the pairs
 
 - **Parts:** wire labels (S-069)
 - **Tools:** none
 - **Picture:** none needed
-- **Way round:** One label round both wires of a pair, about 50 mm from the switch, and one near the free ends. The three pairs of 600 mm get one near each end. Print or write the text from the table above.
-- **Do:** At both ends of each pair, wrap the pair's label round its two wires.
-- **Check:** Eleven pairs, twenty-two labels. The length of each pair fits its label.
+- **Way round:** One label round both wires of a pair, about 50 mm from the switch, and one near the free ends. The three tray switches get only the one near the switch: their free ends are pulled through a narrow way in chapter 15 and get theirs after it. The three pairs of 600 mm get one near each end. Print or write the text from the table above.
+- **Do:** At both ends of each pair but the three tray switches', wrap the pair's label round its two wires.
+- **Check:** Eleven pairs, nineteen labels: the three tray switches have one each. The length of each pair fits its label.
 - **If not:** If you are not sure which pair is which, measure it: only the three pairs of 600 mm are equally long, and those may be swapped.
 
 **Chapter check.** Test all eight once more from the free ends. The five switches W10 to W14 beep until you press them. The three
@@ -758,21 +759,22 @@ switch clicks when you press its lever. The cart: four free wheels, and the brid
 pads against the plate's edge as in step 3.11, tighten it and calibrate the machine again.
 
 ## 4. Inside the base: control board, Pi, pump and valve
-<!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399; cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, SENSOR_C, REG_BODY, TRAY_SCREWS, PUMP_FEET, STRAPS; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
+<!-- source: ICD-02 sections 7 and 8 (W16, W20); lanes/mech/base_layout.py (T-0089); findings T-0183, T-0311 (the two decks), T-0399, T-0412 (the tray's screws, the straps' grooves, the higher bosses), T-0427; cad/parts/bin_shell.py "what stands in the bases": DECK_POSTS, DECK_RIBS, PI_HOLES, PI_STANDOFF, SENSOR_C, REG_BODY, TRAY_SCREWS, TRAY_BOSS, PUMP_FEET, STRAPS, STRAP_GROOVE; pieces bin_deck_pi, bin_deck_board, bin_board_tray -->
 
 Parts for this chapter: 1 control board, 1 board tray, 1 board deck, 1 valve, 1 pump, 1 tee, 1 Pi deck, 1 Raspberry Pi, 1 vacuum sensor
-with its cable, 1 regulator, 1 USB cable, 10 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 6 cable ties.
+with its cable, 1 regulator, 1 USB cable, 12 screws M3 × 8, 6 screws M2.5 × 6, 4 rubber feet, 6 cable ties.
 Tools: two Torx screwdrivers, scissors.
 
 Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
 tee; the **Pi base** the Pi, the vacuum sensor and the lights' regulator. A **deck** is a thin plate that lies on the low wall
 across the base. Under it, between that wall and the back, the cable chain of the cart will run. **Nothing may lie on the floor under a deck.**
 
-The deck screws sit deep in the base, 47 mm below its rim `[derived from CAD: DECK_TOP and BASE_H in cad/parts/bin_shell.py]`. You need a
-screwdriver with a bare shaft of at least 50 mm. So the decks go in first, while nothing tall stands in front of their screws.
+The screws sit deep in the bases: the decks' 47 mm below the rim, the board tray's two 59 mm
+`[derived from CAD: BASE_H, DECK_TOP, SHELL and TRAY_BOSS in cad/parts/bin_shell.py]`. You need a screwdriver with a bare shaft of at
+least 65 mm. The decks go in first, while nothing tall stands in front of their screws.
 
 Touch something metal that is earthed, such as a radiator, before you pick up a bare circuit board, and hold the board by its edges.
-Nothing is plugged into the wall in this chapter.
+Nothing is plugged into the wall in this chapter. The Pi's power cord comes in later, in steps 8.10 to 8.12.
 
 > OPEN: the cable chain belongs on the floor under both decks, and no step lays it yet. When its steps exist, they come before steps 4.3 and 4.8. As drawn, the space under the decks is open toward the back and 1 mm higher than the chain, so it may also slide in from behind later; nobody has tried → `cad`, `docs` (proposed in finding T-0378)
 
@@ -790,11 +792,11 @@ Nothing is plugged into the wall in this chapter.
 
 - **Parts:** 1 × board deck (`bin_deck_board`, P- not allocated), 1 × valve (S-007), 1 × push-in tee (S-014), 5 × cable tie (S-076)
 - **Tools:** scissors
-- **Picture:** required (the deck from above: three small cells at the left, the valve in the middle, the tee at the right, each tie through two slots) — `img/A-4.2.png`, not rendered yet
-- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The valve goes between the left pair of slots, the tee between the right pair. One tie is too short: hook three end to end for the valve, two for the tee.
-- **Do:** Through each pair of slots, pass its chain of ties under the deck, close it over the part and pull tight.
-- **Check:** Valve and tee do not slide. Under the deck lies only flat strap, at the rear end of the slots, and no tie's head. All openings for tubes are free.
-- **If not:** If a head is underneath, pull the strap on through the slot until the head is above. If the chain is too short, hook in one more tie. `OPEN`: what to do if your valve does not fit between the slots, whose places are drawn for a guessed size → `cad` (B-002 measures the valve)
+- **Picture:** required (the deck from above: three small cells at the left, the valve in the middle, the tee at the right, each tie through two slots; from below: the strap in the groove between the slots' rear ends) — `img/A-4.2.png`, not rendered yet
+- **Way round:** Ribs up, the row of three cells at the left, the three screw holes toward you. The valve goes between the left pair of slots, the tee between the right pair. Under the deck a shallow groove joins the rear ends of each pair: the strap lies in it. One tie is too short: hook three end to end for the valve, two for the tee.
+- **Do:** Through each pair of slots, pass its chain of ties along the groove under the deck, close it over the part and pull tight.
+- **Check:** Valve and tee do not slide. Under the deck both straps lie in their grooves: a finger drawn along the underside meets nothing that stands out. All openings for tubes are free.
+- **If not:** If a strap stands out, slide it to the rear end of its slots, where the groove is, and pull again. If a tie's head is underneath, pull the strap on through the slot until the head is above. If the chain is too short, hook in one more tie. `OPEN`: what to do if your valve does not fit between the slots, whose places are drawn for a guessed size → `cad` (B-002 measures the valve)
 
 ### Step 4.3 · Screw the board deck into the board base
 
@@ -806,16 +808,16 @@ Nothing is plugged into the wall in this chapter.
 - **Check:** The deck lies flat on the low wall and does not rock. From behind you see an empty space under its whole length.
 - **If not:** If it rocks, look for a wire or a string of plastic on the wall and the posts. A screw that turns without getting tight has stripped its post: stop there and leave it out. `OPEN`: the repair of a stripped post → `cad`
 
-### Step 4.4 · Set the board tray into the board base
+### Step 4.4 · Screw the board tray to the floor of the board base
 
-- **Parts:** none
-- **Tools:** none
-- **Picture:** required (from above: the tray at the right, its two empty screw holes toward the back, a finger's width free to the front wall) — `img/A-4.4.png`, not rendered yet
-- **Way round:** The edge with the screw terminals and the row of sockets faces front, the power terminal is at the left. The tray's two empty holes are toward the back.
-- **Warning:** Do not put M3 × 8 screws into those two holes. They are 8 mm long, the tray and the floor together only 5 mm: the tips would come out under the machine.
-- **Do:** At the right-hand end of the board base, lower the tray flat onto the floor in front of the low wall.
-- **Check:** The two holes stand over the two small holes in the floor. A narrow lane stays free along the front wall, for the 24 V wires.
-- **If not:** If it does not go down, something lies under it, or it touches the deck's post at its right: move it a little to the left. `OPEN`: what holds the tray down; the two screws it is drawn with are too long as well → `cad` (proposed in finding T-0399)
+- **Parts:** 2 × thread-forming screw M3 × 8 (F-006)
+- **Tools:** Torx screwdriver that fits the screws
+- **Picture:** required (from above: the tray at the right, a screw in the raised ring beside each end of the board, a finger's width free to the front wall) — `img/A-4.4.png`, not rendered yet
+- **Way round:** First lower the tray flat onto the floor at the right-hand end of the base, in front of the low wall. The edge with the screw terminals and the row of sockets faces front, the power terminal is at the left. The tray has a raised ring beside each end of the board: the left one toward the back, the right one near the front wall. Each stands over a small hole in the floor.
+- **Warning:** Stop as soon as a head touches its ring. The thread is cut in the thin floor and strips if you turn on.
+- **Do:** In front of the low wall, drive one screw down through each of the tray's two raised rings into the floor.
+- **Check:** The tray does not move when you push it, and both heads touch their rings. A narrow lane stays free along the front wall, for the 24 V wires.
+- **If not:** If the tray does not lie flat, something is under it, or it touches the deck's post at its right: move it a little to the left. If a screw finds no hole, move the tray until you see the hole through the ring. A screw that turns without getting tight has stripped its hole: as in step 4.3.
 
 ### Step 4.5 · Press the pump onto its four feet
 
@@ -832,10 +834,10 @@ Nothing is plugged into the wall in this chapter.
 - **Parts:** 1 × Pi deck (`bin_deck_pi`, P- not allocated), 4 × thread-cutting screw M2.5 × 6 (F-012)
 - **Tools:** Torx screwdriver that fits the screws
 - **Picture:** required (the Pi deck from above: the four small bosses at the left, two more at the right) — `img/A-4.6.png`, not rendered yet
-- **Way round:** On the bench, ribs up, the screw holes toward you. The Pi's four bosses are at the left. The screw tips come out underneath: hold the deck so that the boss you work on is just past the table's edge.
-- **Do:** Into each of the Pi's four bosses, drive a screw all the way in and take it out again.
-- **Check:** By hand you feel the thread: each screw goes in again with little force. Keep the four for step 4.10.
-- **If not:** If a boss splits, print the deck again. Do not leave this step out: once the deck is in the base, its rear edge hangs free and bends if you push hard on a screw.
+- **Way round:** On the bench, ribs up, the screw holes toward you. The Pi's four bosses are at the left. Later the Pi's board lies between each head and its boss, so the screws never go in deeper than this step takes them.
+- **Do:** Into each of the Pi's four bosses, drive a screw until the Pi's board would just fit under its head, and take it out again.
+- **Check:** By hand you feel the thread: each screw goes in again with little force. The underside of the deck is smooth. Keep the four for step 4.10.
+- **If not:** If a tip came out underneath, you went too deep: scrape off the ridge it leaves, or it rubs on the cable chain. If a boss splits, print the deck again. Do not leave this step out: once the deck is in the base, its rear edge hangs free and bends if you push hard on a screw.
 
 ### Step 4.7 · Screw the vacuum sensor to the Pi deck
 
@@ -843,7 +845,7 @@ Nothing is plugged into the wall in this chapter.
 - **Tools:** Torx screwdriver that fits the screws
 - **Picture:** required (the sensor on its two bosses, one socket to the left, the tube's port up) — `img/A-4.7.png`, not rendered yet
 - **Way round:** The two bosses at the right of the deck stand corner to corner. The sensor's port points up, and one of its two white sockets faces left, toward the Pi's place. The two other holes of the sensor stay empty.
-- **Do:** Over the edge of the bench, drive the two screws through the sensor's corners into the two bosses.
+- **Do:** On the bench, drive the two screws through the sensor's corners into the two bosses.
 - **Check:** The sensor sits level on both bosses and does not turn.
 - **If not:** If only one hole meets a boss, turn the sensor by a quarter turn or a half turn. If no way fits, stop there: `OPEN`: the places of the sensor's holes are guessed → `elec` (B-002 stage 1 looks at the sensor)
 
@@ -900,8 +902,6 @@ Nothing is plugged into the wall in this chapter.
 - **If not:** If the small plug does not go in, turn it over: it fits one way only. Do not force it. If you cannot find `SW_USB`, look at the drawing that came with your board.
 
 > OPEN: the tubes from the pump to the valve, the tee and the sensor. The sizes of the pump's and the valve's openings are not known, so which tube fits which, and what joins them, is not decided → `mech`, `docs` (B-002 step 1 measures them; proposed in finding T-0399)
-
-> OPEN: the Pi's power cord comes in beside the 24 V jack, and the slot drawn for it looks smaller than the cord's plug → `cad` (proposed in finding T-0399)
 
 **Chapter check.** Look into the two bases from above. Pi base: the regulator in front, the Pi behind it at the left, the sensor at
 the right. Board base: the pump at the left, the board at the right, valve and tee behind them. A lane along both front walls is
@@ -1073,7 +1073,7 @@ bins stand on the bases, your hand does not get in.
 | `W22 TRAY-B` | Pi, pins 13 and 20 | 2 jumpers | the retrieved tray's lower half | 2 | step 6.11 |
 | `W23 TRAY-C` | Pi, pins 15 and 25 | 2 jumpers | the reject tray's lower half | 2 | step 6.11 |
 
-With the one of step 5.4 that makes 23 connectors for two wires, and six more join the trays' halves in chapter 15: 29 in all
+With the one of step 5.4 that makes 23 connectors for two wires, and six more join the trays' halves in chapter 16: 29 in all
 `[derived: ICD-02 section 8, "Lever connectors"]`. Two others, for three wires (S-060), join the regulator to the two light strips (`W09`), with the photo station. Where a wire comes from a switch, either wire goes on
 either side: a switch has no plus and minus.
 
@@ -1322,11 +1322,11 @@ The figures of steps 7.4 to 7.6 are design values that nobody has tried yet
 **Chapter check.** Hold the cart by the bridge and turn the coupler by hand: it turns without touching anything. Nothing on
 the cart moves when you shake it lightly.
 
-## 8. Cart: onto its rail and into the bases; first power
-<!-- source: ADR-0016 Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0187; the first power: ICD-02 sections 1 and 8 (W01, W07, W08, W16), ADR-0019 decision 8, finding T-0301 -->
+## 8. Cart: onto its rail and into the bases; first power; the Pi's cord
+<!-- source: ADR-0016 Amendment 2 B3 steps 1 and 2 (rail and cart lowered together), ADR-0027 section 2 (the rail in pieces); findings T-0286, T-0187; the first power: ICD-02 sections 1 and 8 (W01, W07, W08, W16), ADR-0019 decision 8, finding T-0301; the Pi's cord: ICD-02 section 7 ("Pi's USB-C cord", wire notches), findings T-0412, T-0427, cad/parts/bin_shell.py GROMMET, PLUG_NOTCH, build_cord_bung -->
 
 Parts for this chapter: the cart from chapter 7, 2 track rail pieces (543 and 216 mm of S-023), the 24 V adapter with
-its mains cord from chapter 5. Tools: hex key 3 mm, spanners 8 and 10 mm, multimeter.
+its mains cord from chapter 5, 1 USB-C power supply for the Pi, 1 cord bung. Tools: hex key 3 mm, spanners 8 and 10 mm, multimeter.
 
 ### Step 8.1 · Slide the cart onto the long track rail piece
 
@@ -1424,11 +1424,45 @@ fuse and two wires can be the cause. The Pi stays without its own supply.
 - **Check:** The red light goes out, and the meter on the two screws falls to 0 within a few moments.
 - **If not:** If some volts stay, the plug is still in the jack.
 
+**Now the Pi's power cord comes in,** in steps 8.10 to 8.12: from outside through the lift tower base's outer wall, and through the
+notch to the Pi. **The supply itself stays out of the wall socket** until the setup guide asks for it: the Pi has no card yet.
+
+### Step 8.10 · Push the Pi's plug in through the lift tower base's outer wall
+
+- **Parts:** 1 × USB-C power supply for the Pi (S-029)
+- **Tools:** none
+- **Picture:** required (the slot beside the jack; the cord behind the fuse holder, through the notch over the wires, into the Pi base) — `img/A-8.10.png`, not rendered yet
+- **Way round:** The slot is in the outer wall, just behind the jack's round hole, wider than high. Hold the plug flat. Inside, the cord goes behind the fuse holder to the notch between the lift tower base and the Pi base. Wires lie in that notch already: press them flat on its floor, side by side, and the plug passes over them.
+- **Do:** From outside, push the plug through the slot, and from inside lead it through the notch into the Pi base.
+- **Check:** The plug lies in the Pi base, in front of the Pi's left end. No wire in the notch moved with it.
+- **If not:** If it sticks in the notch, two wires lie across each other. If they will not lie flat, pull the three tray pairs back into the Pi base, pass the plug, and lay them again over the cord as in step 6.10. If the plug does not go into the slot, do not force it: `OPEN`: the slot is drawn for a guessed size of plug → `cad` (B-002 stage 1 is to measure plug and cord)
+
+### Step 8.11 · Plug the cord into the Pi
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the Pi's front edge: the plug in the socket nearest its left end, the regulator to the right) — `img/A-8.11.png`, not rendered yet
+- **Way round:** The power socket is on the Pi's front edge, the one nearest its left end. The two next to it are narrower: they are for screens. The plug fits either way up.
+- **Do:** At the Pi's front edge, push the plug into the leftmost socket, with a finger behind the Pi to hold it.
+- **Check:** The plug sits up to its collar and does not wobble. No light is on at the Pi. The cord lies in the front half of both bases, clear of the cart and of the channel its cable chain will run in.
+- **If not:** If a light is on, the supply is in the wall socket: pull it out. If the cord is pulled tight, feed a little more in from outside.
+
+### Step 8.12 · Press the bung into the slot round the cord
+
+- **Parts:** 1 × cord bung (`bin_cord_bung`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (from outside: the bung over the cord, its half-round notch down, the thin flange toward you) — `img/A-8.12.png`, not rendered yet
+- **Way round:** From outside, the two sprung arms toward the wall, the half-round notch down. Lay the cord into the round dip in the slot's lower edge first; the bung's notch goes over it.
+- **Do:** Over the cord, press the bung into the slot until it clicks.
+- **Check:** The flange is flush with the wall, and no light comes through round the cord. The cord is not pinched, and the plug still sits in the Pi.
+- **If not:** If it does not go in, the cord is not in its dip, or a string of plastic is in the slot. `OPEN`: what to do if it does not hold: nobody has printed it, and how hard it snaps is a guess → `cad` (proposed in finding T-0427)
+
 **Chapter check.** With one hand low on the mast, roll the cart slowly from the lift tower to the last bin base and back.
 It crosses both rail pieces without a bump, the pinion turns all the way, and nothing touches. Stop before the end cap.
 Leave the cart in the lift tower base: from here on the bins go in beside it. Roll it in gently, and never push it hard to the
 left: the home switch's thin legs stand there behind the rail, and in front of the rail the **stop post**, a thick block. The post
-is there to catch the cart if the switch fails. It is not a place to push the cart against. The adapter is unplugged and put away.
+is there to catch the cart if the switch fails. It is not a place to push the cart against. The adapter is unplugged and put
+away. The Pi's supply lies on the table at the left of the wall, not plugged in, and nothing pulls at its cord.
 
 ## 9. Lift carriage: root block and reach motor
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C6 item 2 (the idlers on their pins); C9 item 4 (the shim rings); findings T-0318, T-0338, T-0248, T-0365, T-0358, T-0374, T-0410; pieces beam_root, reach_motor_mount -->
@@ -2082,7 +2116,7 @@ back of the beam. Nothing touches, the belt stays in its channels, and the beari
 Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment. Tools: 1.5 mm
 hex key, card strip, paper strip.
 
-Keep the input/output bin, the one with three tray openings, for chapter 15. It can only go on the top level.
+Keep the input/output bin, the one with three tray openings, for chapters 15 and 16. It can only go on the top level.
 
 ### Step 14.1 · Set a bin on the Pi base, the board base and the base
 
@@ -2152,50 +2186,196 @@ start of chapter 3.
 **Chapter check.** From the front you see one flat face from the lift tower to the end cap, with three windows.
 From above, the space behind the bins is open from one end wall to the other, and the back is open.
 
-## 15. Upper level: bins, clips and top segments
-<!-- source: T-0067: "upper bins, three clips each"; ADR-0016 Amendment 1, A2 ("Standing before it is fastened": the prop) and Amendment 2, B3 step 3; the input/output bin goes on the top level; the trays' wires: ICD-02 section 7 ("Tray switch wires"), finding T-0400 -->
+## 15. Input/output bin: tray switches and trays, at the bench
+<!-- source: ADR-0016 Amendment 4 (D2 the magnet pair, D3 the seated switch); findings T-0182 (seat, plug), T-0228 (M2 × 8, 0.15 mm feeler), T-0415 (the wires' way), T-0428; cad/parts/bin_shell.py _io_seats, build_plug, build_tray, tray_wire_cuts; ICD-02 section 8 (W21 to W23) -->
 
-Parts for this chapter: 1 input/output bin, 2 bins, 9 clips, 1 assembly prop, 1 lift stop, 2 screws M3 × 8, 6 lever connectors,
-2 cable ties, polyimide tape, 1 top lift tower segment, 1 top end cap segment. Tools: Torx screwdriver that fits the screws, wire
-stripper, scissors, steel ruler.
+Parts for this chapter: 1 input/output bin, 3 trays, 3 window plugs, 6 disc magnets, 3 grub screws M2 × 8, glue, wire labels, polyimide
+tape, and the 3 tray switches with their wires from chapter 0. Tools: fine marker, 300 mm of printer filament, steel ruler, scissors, wire
+stripper, 0.9 mm hex key, 0.15 and 0.9 mm feeler gauges, multimeter.
+
+Do this chapter on the table, before the input/output bin goes onto the wall: later nobody reaches the switches' wires. Behind each
+tray's lip sits a switch that tells the machine whether the tray is home. From left to right, as you look at the bin's front:
+
+| Tray | Letter | Switch and wires |
+| --- | --- | --- |
+| Feed tray, left | A | `W21 TRAY-A` |
+| Retrieved tray, middle | B | `W22 TRAY-B` |
+| Reject tray, right | C | `W23 TRAY-C` |
+
+Above each tray opening the bin's front has a round hole, for a magnet, and above it to the right a small oblong **window**. The switch goes in through
+the window. Behind the windows a hollow runs along the whole bin and ends in a hole in the bin's left end: that is the wires' way.
+Nobody has printed this bin or tried these steps yet.
+
+### Step 15.1 · Glue a magnet into each of the three round holes in the bin's front
+
+- **Parts:** 1 × input/output bin (`bin_shell_io`, P- not allocated), 3 × disc magnet 6 × 3 mm (S-041), instant adhesive gel (S-073)
+- **Tools:** none
+- **Picture:** required (the bin on its back, a round hole above the middle of each tray opening, the window to its right) — `img/A-15.1.png`, not rendered yet
+- **Way round:** Lay the bin on its back, tray openings up. Either face of a magnet may point up here. A small drop at the bottom of the hole is enough.
+- **Warning:** Keep the magnets apart from each other and from children: they jump together, pinch, and are dangerous if swallowed. Keep the gel off your skin.
+- **Do:** Into each of the three round holes, press a magnet onto a small drop of glue.
+- **Check:** No magnet stands proud of the bin's front. Once the glue has set, a steel hex key held to a magnet does not pull it out.
+- **If not:** If one stands proud, press it down before the glue sets. Wipe off glue on the bin's front, or the tray will not sit flat. If a magnet comes out, scrape the old glue off and glue it again.
+
+### Step 15.2 · Mark three more magnets on the bin's magnets
+
+- **Parts:** 3 × disc magnet 6 × 3 mm (S-041)
+- **Tools:** fine marker
+- **Picture:** none needed
+- **Way round:** Wait until the glue has set. Two magnets pull each other only one way round, and this step finds it. A is the left hole, B the middle, C the right.
+- **Do:** Let a magnet snap onto each magnet in the bin, and write its hole's letter on the face that looks at you.
+- **Check:** The three loose magnets carry A, B and C, each on the face away from the bin.
+- **If not:** If you took one off before you wrote on it, let it snap on again: it always lands the right way round.
+
+### Step 15.3 · Glue the marked magnets into the trays' lips
+
+- **Parts:** 3 × tray (`bin_tray`, P- not allocated), instant adhesive gel (S-073)
+- **Tools:** none
+- **Picture:** required (a tray from the front: the round hole in the middle of its lip, the magnet in it with its letter showing; the small hole near the lip's upper right corner empty) — `img/A-15.3.png`, not rendered yet
+- **Way round:** The hole opens on the lip's front, the side you pull at. The letter looks out at you. Slide a magnet off the bin sideways. From now on this letter is the tray's name.
+- **Do:** Into the round hole in each tray's lip, press a marked magnet onto a small drop of glue, its letter outward.
+- **Check:** You can read the letter from the front. Hold the back of the lip near the bin's magnet for the same letter: it is pulled, not pushed away.
+- **If not:** If it is pushed away, the magnet is the wrong way round. Before the glue sets, draw it out with another magnet, and press it in with its other face outward.
+
+### Step 15.4 · Push the filament from a switch window to the bin's left end
+
+- **Parts:** none
+- **Tools:** 300 mm of 1.75 mm printer filament, scissors, steel ruler
+- **Picture:** required (the bin on its back, cut open: the filament in at the right-hand window, along the hollow, out at the hole in the left end) — `img/A-15.4.png`, not rendered yet
+- **Way round:** The bin lies on its back. Start with the right-hand window: its wires pass the two others. Cut the filament to 300 mm, straighten it by hand and round off the end that goes first, so that it does not catch.
+- **Do:** In the right half of the window, push the filament in, pointing left and down, until it shows at the bin's left end.
+- **Check:** You can grip the filament at the left end, and at least 20 mm of its tail still stands out of the window.
+- **If not:** If it stops, pull it back a little, turn it between your fingers and push again. If it never comes out, shine a light into the hole at the left end and look for strings of plastic.
+
+### Step 15.5 · Pull the switch's wires through with the filament
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** scissors
+- **Picture:** required (the lap at the window: two wires flat beside the filament's tail, one turn of tape, 15 mm long) — `img/A-15.5.png`, not rendered yet
+- **Way round:** `W23` goes through the right-hand window, `W22` through the middle one, `W21` through the left one. Lay the free ends of the pair's two wires flat beside the filament's tail, 15 mm of overlap, and wrap one turn of tape round all three. A thicker lap gets stuck.
+- **Do:** At the bin's left end, pull the filament out until the wires follow and the switch hangs close to its window.
+- **Check:** Both wires come out at the left end. The label near the switch names this window's pair.
+- **If not:** If it sticks, do not pull harder: push back at the window, and wrap the lap thinner. If the tape lets go, pull the wires back out and do step 15.4 again.
+
+### Step 15.6 · Strip the pair's free ends and label them
+
+- **Parts:** wire labels (S-069)
+- **Tools:** wire stripper
+- **Picture:** none needed
+- **Way round:** Take the tape and the filament off first. Read the text from the label near the switch. The new label goes about 30 mm from the ends.
+- **Do:** Strip 11 mm off both free ends and wrap the pair's label round the two wires.
+- **Check:** With the meter on the two ends, it is silent, and beeps while you press the lever. The labels at both ends of the pair say the same.
+- **If not:** If the labels differ, follow the pair back to its switch and correct the new one. If the meter stays silent, a wire has come off its lug: pull the pair back out and do step 0.5 again.
+
+Do steps 15.4 to 15.6 twice more for the middle window with `W22` and the left window with `W21`.
+
+### Step 15.7 · Push each switch into its window
+
+- **Parts:** none
+- **Tools:** multimeter
+- **Picture:** required (a window from the front: the switch going in with its lugs first, the lever toward you, its hinge at the left) — `img/A-15.7.png`, not rendered yet
+- **Way round:** Lugs first, lever toward you, the lever's hinge at your left. Look into the window first: no wire of another pair may cross it. If one does, pull that pair tight at the left end. While the switch goes in, take up its own wires there too.
+- **Warning:** Push on the switch's case, not on its lever: a bent lever cannot be set.
+- **Do:** Into each window, push its switch until the case stops against the back.
+- **Check:** The whole lever lies below the bin's front. Press it with the marker's cap: it clicks, and the meter on that pair beeps.
+- **If not:** If the case stands higher at one end or stops early, a wire lies under it: draw the switch out, pull its wires tight and push again. If the lever's hinge is at the right, turn the switch round. If the case slides forward by itself, put one small drop of glue (S-073) on the case's right end, low down, clear of the lever.
+
+### Step 15.8 · Press a window plug into each window
+
+- **Parts:** 3 × window plug (`bin_plug`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (the plug in its window, the hole nearer the right-hand end, the lever visible through it) — `img/A-15.8.png`, not rendered yet
+- **Way round:** The plug's hole is nearer one end. That end goes to the right.
+- **Do:** Into each of the three windows, press a plug until it is level with the bin's front.
+- **Check:** No plug stands proud. Through its hole you see the lever, and it does not touch the plug.
+- **If not:** If a plug is tight, scrape its edges a little. If it falls out, put a small drop of glue (S-073) on its short right-hand edge only, so that none runs to the switch.
+
+### Step 15.9 · Tape the three pairs together at the bin's left end
+
+- **Parts:** polyimide tape (S- not allocated)
+- **Tools:** scissors
+- **Picture:** none needed
+- **Way round:** Close to the hole, two turns round all six wires. The wires may lie loose in the hollow, not stretched.
+- **Do:** Where the wires leave the bin, wrap tape round all three pairs together.
+- **Check:** Pull lightly at the free ends: the wires do not slide over each other. The tape does not go back into the hole.
+- **If not:** If a pair slides alone, take the tape off, wipe the wires and wrap again.
+
+### Step 15.10 · Turn a grub screw into each tray's lip
+
+- **Parts:** 3 × grub screw M2 × 8 (F-010)
+- **Tools:** 0.9 mm hex key
+- **Picture:** required (a tray from the side: the screw in the small hole at the lip's upper right, its point level with the end of the short round boss behind the lip) — `img/A-15.10.png`, not rendered yet
+- **Way round:** From the lip's front, point first, the end with the hexagon toward you. The hole goes through the lip and through the short round boss behind it. The screw cuts its own thread: keep it straight, and go back half a turn when it gets stiff.
+- **Do:** Into the small hole at the upper right of each tray's lip, turn a grub screw until its point is level with the boss's end.
+- **Check:** About 1 mm of the screw still stands out of the lip's front `[derived from CAD: the hole is 7 mm long, build_tray() in cad/parts/bin_shell.py; the screw 8 mm]`. The point does not stand out of the boss.
+- **If not:** If the screw will not start, cut the thread with the M2 tap first. If it turns without any force, its thread is stripped: print the tray again.
+
+### Step 15.11 · Set each grub screw with the 0.15 mm feeler
+
+- **Parts:** none
+- **Tools:** 0.9 mm hex key, 0.15 mm feeler gauge, multimeter
+- **Picture:** required (the bin standing upright, tray shut; the blade behind the lip from above, between the magnet and the screw; the key in the screw) — `img/A-15.11.png`, not rendered yet
+- **Way round:** Stand the bin upright and slide tray A into the left opening, B into the middle, C into the right. Tape the meter's tips to the two ends of that tray's pair. From above, slide the blade down between the lip and the bin's front, between magnet and screw. Press the lip against it with a finger, beside the screw.
+- **Do:** With the lip pressed onto the blade, turn the grub screw slowly clockwise and stop at the first beep.
+- **Check:** The meter is silent before and beeps after, usually within six to ten turns. Take the blade out and let the tray close: it still beeps.
+- **If not:** If you turned too far or are not sure, turn back until it is silent and come again. If it never beeps, look through the plug's hole: the screw's point must meet the lever. If it beeps from the start, turn the screw back out, and see whether two bare ends touch.
+
+### Step 15.12 · Check each tray with the meter, home and out
+
+- **Parts:** none
+- **Tools:** multimeter, 0.9 mm feeler gauge
+- **Picture:** none needed
+- **Way round:** One tray at a time, the meter on the pair with its letter. All three trays are in.
+- **Do:** Pull each tray out by its lip as far as a finger's length, and push it back until the magnet takes it.
+- **Check:** Home it beeps, out it is silent. With the 0.9 mm blade held between lip and bin it is silent too. Each tray slides freely, is drawn in over the last bit, and stops with its lip flat on the bin's front.
+- **If not:** If it still beeps with the 0.9 mm blade in, or is silent at home, do step 15.11 again. If the lip stands off, look for glue behind it. If a different pair answers, two switches or labels are swapped: the pair a tray answers on is its own, so correct the labels.
+
+**Chapter check.** Three pairs come out of the bin's left end, `W21`, `W22` and `W23`, bare at their ends. Each beeps with its own tray home and is
+silent with that tray out, whatever the two others do. Now take the three trays out and lay them aside until step 16.6: the bin is
+easier to lift without them, and the clips under it go in from the front.
+
+## 16. Upper level: bins, clips and top segments
+<!-- source: T-0067: "upper bins, three clips each"; ADR-0016 Amendment 1, A2 ("Standing before it is fastened": the prop) and Amendment 2, B3 step 3; the input/output bin goes on the top level; the trays' wires: ICD-02 section 7 ("Tray switch wires"), findings T-0400, T-0428; the trays go in once the clips are in, and before their wires are joined, while the meter still reaches them -->
+
+Parts for this chapter: the input/output bin and the three trays from chapter 15, 2 bins, 9 clips, 1 assembly prop, 1 lift stop,
+2 screws M3 × 8, 6 lever connectors, 2 cable ties, polyimide tape, 1 top lift tower segment, 1 top end cap segment.
+Tools: Torx screwdriver that fits the screws, multimeter, scissors, steel ruler.
 
 An upper bin stands only on a strip along the front of the bin below. Until its three clips are in, the prop holds
 it level. The back of the machine stays open in this chapter: the prop comes out that way.
 
-> OPEN: before step 15.2, at the bench, the three tray switches of chapter 0 go into the input/output bin with their wires `W21` to `W23`, which come out at the bin's left end. As drawn the bin has no way out for them: the hollow over the tray openings is closed at that end and by two webs. Do not print this bin before that is mended → T-0415 (the way out), `docs` (the steps that fit the switches, proposed in finding T-0416)
-
-### Step 15.1 · Stand the prop across the left-hand bin's rear pockets
+### Step 16.1 · Stand the prop across the left-hand bin's rear pockets
 
 - **Parts:** 1 × assembly prop (`bin_prop`, P-011)
 - **Tools:** none
-- **Picture:** required (where the prop stands; which way up) — `img/A-15.1.png`, not rendered yet
+- **Picture:** required (where the prop stands; which way up) — `img/A-16.1.png`, not rendered yet
 - **Way round:** Wide foot down, running left to right, the tall web upright.
 - **Do:** On the bin next to the lift tower, stand the prop on the walls of the rear row of pockets, in the middle.
 - **Check:** The prop stands by itself and does not rock. Its foot rests on pocket walls, not down inside a pocket.
 - **If not:** Move it along until the foot spans the walls between two pockets.
 
-### Step 15.2 · Set the input/output bin on the prop and the bin below
+### Step 16.2 · Set the input/output bin on the prop and the bin below
 
-- **Parts:** 1 × input/output bin (`bin_shell_io`, P- not allocated)
+- **Parts:** 1 × input/output bin with its switches in (`bin_shell_io`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-15.2.png`, not rendered yet
-- **Way round:** Tray openings to the front. The three tray pairs hang out at its left end: lay them over into the lift tower, so that none lies under the bin.
-- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 15.3 is done.
+- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-16.2.png`, not rendered yet
+- **Way round:** Tray openings to the front, the trays out. The three tray pairs hang out at its left end: lay them over into the lift tower, so that none lies under the bin.
+- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 16.3 is done.
 - **Do:** On the bin with the prop, lower the input/output bin so the grooves under its front wall drop over the two tongues below.
 - **Check:** The two front faces are flush, the upper bin does not slide left or right, and it rests on the prop without rocking.
 - **If not:** Lift it and set it down again until the grooves find the tongues.
 
-### Step 15.3 · Push three clips into the joint under the new bin
+### Step 16.3 · Push three clips into the joint under the new bin
 
 - **Parts:** 3 × clip (`bin_clip`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-15.3.png`, not rendered yet
+- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-16.3.png`, not rendered yet
 - **Way round:** Narrow end first.
 - **Do:** Where the new bin meets the bin below, push a clip by thumb into each of the three front slots until it stops.
 - **Check:** Each clip stops a little inside the front face `[assumed: about 1 mm; no clip has been printed]`.
 - **If not:** A clip that stops proud of the face is in narrow end last. Pull it out with a fingernail and turn it round.
 
-### Step 15.4 · Pull the prop out through the back
+### Step 16.4 · Pull the prop out through the back
 
 - **Parts:** none
 - **Tools:** none
@@ -2204,29 +2384,39 @@ it level. The back of the machine stays open in this chapter: the prop comes out
 - **Check:** The upper bin stays level with nothing under its back. Press down on its back edge: the front does not lift.
 - **If not:** `OPEN`: whether the clipped joint carries a full bin is not known → B-005 (T-0095)
 
-Do steps 15.1 to 15.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
+Do steps 16.1 to 16.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
 
-### Step 15.5 · Screw the lift stop loosely into the top lift tower segment
+### Step 16.5 · Screw the lift stop loosely into the top lift tower segment
 
 - **Parts:** 1 × lift stop (`bin_tower_stop`, P-032), 2 × thread-forming screw M3 × 8 (F-006)
 - **Tools:** Torx screwdriver that fits the screws
-- **Picture:** required (the segment on the table seen from its open side: the stop's leg in front of the socket, its plate level with the top edge, its narrow tab toward the bins) — `img/A-15.5.png`, not rendered yet
+- **Picture:** required (the segment on the table seen from its open side: the stop's leg in front of the socket, its plate level with the top edge, its narrow tab toward the bins) — `img/A-16.5.png`, not rendered yet
 - **Way round:** Do it on the table. Plate on top, leg down, the leg's two slots over the two small holes in the front of the socket. The narrow tab points to the open side and to the front.
 - **Do:** From the segment's front, drive the two screws through the slots into the holes until they just touch the leg.
 - **Check:** The stop slides about 1.5 mm up and down when you push it, and stays where you leave it. Leave it pushed fully up: its plate then lies level on the segment's top edge `[derived from CAD: build_tower_stop() and stop_travel() in cad/parts/bin_shell.py]`.
 - **If not:** If it drops by itself, turn both screws a little further. If the plate stands well over the edge or below it, the piece is the wrong way up.
 
-### Step 15.6 · Join the two halves of the three tray pairs
+### Step 16.6 · Slide the three trays into the input/output bin
+
+- **Parts:** 3 × tray from chapter 15 (`bin_tray`, P- not allocated)
+- **Tools:** multimeter
+- **Picture:** required (the input/output bin on the wall from the front: trays A, B and C from left to right, one of them half in) — `img/A-16.6.png`, not rendered yet
+- **Way round:** Lip to the front, the letter on its magnet toward you: A left, B in the middle, C right. Do it now: the wires' free ends still hang in the open in the lift tower, where the meter reaches them.
+- **Do:** Into each opening, slide the tray with its letter straight back until the magnet pulls it shut.
+- **Check:** Each tray slides without scraping and stops with its lip flat on the bin's face. With the meter on the pair of the same letter, it beeps while the tray is shut and is silent while the tray is pulled out a little.
+- **If not:** If a tray jams or its lip stands off, look for a string of plastic on its runners. If it stays silent, see that the letters match, and do step 15.11 again for that tray. If it beeps with the tray out, look for two bare ends that touch.
+
+### Step 16.7 · Join the two halves of the three tray pairs
 
 - **Parts:** 6 × lever connector for two wires (S-058)
-- **Tools:** wire stripper
-- **Picture:** required (from the front left, over the lift tower segment's top edge: six wires from below and six from the input/output bin meet in six connectors, in the open) — `img/A-15.6.png`, not rendered yet
-- **Way round:** Do it now: the top segment closes this place. Six wires come up from below and six out of the input/output bin. Strip 11 mm at the bin's six; the others are bare since step 6.10. Two connectors a pair, label to label. Within a pair, either wire goes to either.
+- **Tools:** none
+- **Picture:** required (from the front left, over the lift tower segment's top edge: six wires from below and six from the input/output bin meet in six connectors, in the open) — `img/A-16.7.png`, not rendered yet
+- **Way round:** Do it now: the top segment closes this place. Six wires come up from below and six out of the input/output bin. All twelve ends are bare: the lower six since step 6.10, the bin's six since step 15.6. Two connectors a pair, label to label. Within a pair, either wire goes to either.
 - **Do:** Into each of the six connectors, push one wire from below and one from the bin with the same label, and press both levers down.
 - **Check:** Read the two labels at each connector aloud: they are the same. Through the clear case both wires reach the end of their holes, and a firm pull brings none out.
 - **If not:** If a wire comes out, look at the bare length against the gauge on the connector's side and push it in again. If a pair from the bin does not reach, pull lightly at the bin's end for more wire.
 
-### Step 15.7 · Tie the trays' wires on both sides of the six connectors
+### Step 16.8 · Tie the trays' wires on both sides of the six connectors
 
 - **Parts:** 2 × cable tie (S-076)
 - **Tools:** scissors
@@ -2236,28 +2426,28 @@ Do steps 15.1 to 15.4 twice more for the two other bins, each on a lower bin tha
 - **Check:** Pull at either bundle: its tie moves, and the wires in the connectors do not.
 - **If not:** If a wire slides through its tie, pull the tie one notch tighter.
 
-### Step 15.8 · Tape the six connectors into the lift tower's front corner
+### Step 16.9 · Tape the six connectors into the lift tower's front corner
 
 - **Parts:** polyimide tape (S- not allocated)
 - **Tools:** scissors, steel ruler
-- **Picture:** required (from above into the lift tower segment: the connectors flat against the front wall, in the corner next to the bins; the tongues on the top edge free) — `img/A-15.8.png`, not rendered yet
+- **Picture:** required (from above into the lift tower segment: the connectors flat against the front wall, in the corner next to the bins; the tongues on the top edge free) — `img/A-16.9.png`, not rendered yet
 - **Way round:** Inside the lift tower segment, at its front wall, in the corner next to the bins, a little below the top edge. Lay the connectors flat, one above the other, and the spare wire below them.
 - **Warning:** The lift runs through this tower. A wire that hangs back into its way is caught and torn off.
 - **Do:** Against the inside of the lift tower segment's front wall, stick the connectors and the spare wire down with two strips of tape.
 - **Check:** Nothing stands more than 15 mm back from the front wall's inner face `[derived from CAD: BEAM_TIP_Y in cad/parts/bin_shell.py, where the first moving part comes to 18.5 mm]`. No wire lies on the segment's top edge.
 - **If not:** If the bundle is too thick, spread the connectors further apart along the wall. If the tape lets go, wipe the wall and use a longer strip.
 
-### Step 15.9 · Stand the top lift tower segment on the lift tower segment
+### Step 16.10 · Stand the top lift tower segment on the lift tower segment
 
 - **Parts:** 1 × top lift tower segment (`bin_tower_top`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-15.9.png`, not rendered yet
+- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-16.10.png`, not rendered yet
 - **Way round:** Open side toward the bins, grooved edge down, the socket at the back of the top edge. Lead the sensor with the wires T up through the inside, as in step 14.4.
 - **Do:** On top of the lift tower segment, stand the top segment so its grooves drop over the tongues.
 - **Check:** The two segments make one flat outer wall. At the back of the top edge, a socket stands open toward the sky.
 - **If not:** If there is no socket on top, you are holding the end cap's top segment or the piece is upside down.
 
-### Step 15.10 · Stand the top end cap segment on the end cap segment
+### Step 16.11 · Stand the top end cap segment on the end cap segment
 
 - **Parts:** 1 × top end cap segment (`bin_cap_top`, P- not allocated)
 - **Tools:** none
@@ -2268,17 +2458,12 @@ Do steps 15.1 to 15.4 twice more for the two other bins, each on a lower bin tha
 - **If not:** Turn it over, as in step 14.4.
 
 **Chapter check.** The front and both ends are closed to the full height; the back and the top are open. No upper
-bin moves when you press down on its back edge. One socket stands open toward the sky, at the back of the lift tower.
+bin moves when you press down on its back edge. All three trays are shut, their lips flat on the bin. One socket stands open toward the sky, at the back of the lift tower.
 
-## 16. Photo station: camera and lights
+## 17. Photo station: camera and lights
 <!-- source: ADR-0013, docs/ARCHITECTURE.md section 3. Position decided (7 over 1 by column), heights not (T-0088) -->
 
 > OPEN: the heights are not settled and nothing is drawn → T-0088, T-0061
-
-## 17. Trays and tray switches
-<!-- source: ADR-0016 Amendment 4 (magnet pair, 4 mm lip, no pop); docs/ARCHITECTURE.md (three trays, seated switches) -->
-
-> OPEN: the tray seat is drawn since T-0182, and no step fits the trays or their switches yet. The switches go in first, before step 15.2, and their wires are joined in steps 15.6 to 15.8 → `docs` (proposed in finding T-0416)
 
 ## 18. Cover sensors and their wires
 <!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23); the cover sensors: ICD-02 section 6 ("Reed leads and their joints", "Order at a joint frame"), lanes/elec/scripts/cable_runs.py, findings T-0289, T-0332; pieces bin_frame, bin_strut -->
@@ -2702,7 +2887,7 @@ same place. Tip any back cover open and closed: the rail and the lids do not mov
 Parts for this chapter: none. Tools: feeler gauge 1.0 mm, Torx screwdriver shorter than 200 mm that fits the M3 × 8 screws.
 
 The lift finds its zero by going up until the lever of its home switch meets something and the switch clicks. Over the bins that is a
-lid; in the lift tower it is the **lift stop** from step 15.5. Both have to stop it at the same height, so the switch is set under the
+lid; in the lift tower it is the **lift stop** from step 16.5. Both have to stop it at the same height, so the switch is set under the
 first lid, and the stop is set to the switch.
 
 > OPEN: fitting and setting the lift's home switch, which comes before step 21.1. As drawn it cannot be done: its two screws have their heads toward the beam's edge, 2 mm away, where no hex key goes in. Also open: what the 1.0 + 0.9 mm feelers touch on top of the beam while the lift is held 1.9 mm under the first lid → `cad` (proposed in finding T-0301)
@@ -2767,7 +2952,7 @@ back in.
 
 The board had its first power in chapter 8, without a motor, the pump, the valve or the lights.
 
-> OPEN: written last, from the chapter checks, with step 8.6's measurement once more when everything is connected → `docs` (once chapters 16 and 17 and the cable chains are written)
+> OPEN: written last, from the chapter checks, with step 8.6's measurement once more when everything is connected → `docs` (once chapter 17 and the cable chains are written)
 
 ## Growing the machine
 <!-- source: requirement R10; ADR-0027 (the wall grows one 1 × 2 column at a time) and its Amendment 1 -->
