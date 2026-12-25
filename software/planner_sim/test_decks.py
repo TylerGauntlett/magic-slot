@@ -79,9 +79,9 @@ def test_station_checks_photograph_every_delivered_card_and_cost_time(names):
 
 def test_one_scratch_pocket_per_level_cuts_level_changes_on_a_restore_dig(names):
     deck = DECKS["first_flight"]
-    today = D.pull(D.make_wall(names, "returns", D.ROLES_TODAY), deck, "best", "restore")
+    on_top = D.pull(D.make_wall(names, "returns", D.ROLES_SCRATCH_ON_TOP), deck, "best", "restore")
     each = D.pull(D.make_wall(names, "returns", D.ROLES_SCRATCH_EACH_LEVEL), deck, "best", "restore")
-    assert each["level_changes"] * 5 < today["level_changes"]
+    assert each["level_changes"] * 5 < on_top["level_changes"]
 
 
 def test_a_move_costs_what_the_twin_says(names):

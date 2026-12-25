@@ -70,8 +70,8 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | First back cover | `bin_back_first` | 1 | 20 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
 | Back cover | `bin_back` | 2 | 20 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 | Track motor mount | `track_motor_mount` | 1 | 3, 7 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch |
-| Loop arm (P-034) | `loop_arm` | 1 | none yet | A bent arm, 86 mm long and 17 mm wide; it stands on the track motor mount and reaches over the track rail to pull the cable chain along |
-| Mast loop foot (P-035) | `mast_loop_foot` | 1 | none yet | A small angle, 30 mm tall, with four notches and windows for cable ties |
+| Loop arm (P-034) | `loop_arm` | 1 | none yet | A bent arm, 87 mm long and 17 mm wide; it stands on the track motor mount and reaches over the track rail to pull the cable chain along |
+| Mast loop foot (P-035) | `mast_loop_foot` | 1 | none yet | A small angle, 37 mm tall, with four notches and windows for cable ties |
 | Cart bridge | `cart_bridge` | 1 | 3, 7 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
 | Mast cap | `mast_cap` | 1 | 13 | A small cap pressed onto the top of the mast, with a pin for a roller |
 | Beam root block | `beam_root` | 1 | 9 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, and an arm with a round hole for the lift nut |
@@ -776,7 +776,7 @@ least 65 mm. The decks go in first, while nothing tall stands in front of their 
 Touch something metal that is earthed, such as a radiator, before you pick up a bare circuit board, and hold the board by its edges.
 Nothing is plugged into the wall in this chapter. The Pi's power cord comes in later, in steps 8.10 to 8.12.
 
-> OPEN: the cable chain belongs on the floor under both decks, and no step lays it yet. When its steps exist, they come before steps 4.3 and 4.8. As drawn, the space under the decks is open toward the back and 1 mm higher than the chain, so it may also slide in from behind later; nobody has tried → `cad`, `docs` (proposed in finding T-0378)
+> OPEN: the cable chain belongs on the floor under both decks, and no step lays it yet. When its steps exist, they come before steps 4.3 and 4.8. As drawn, the space under the decks is open toward the back and 0.6 mm higher than the chain, so it may also slide in from behind later; nobody has tried → `cad`, `docs` (proposed in finding T-0378)
 
 ### Step 4.1 · Screw the control board to its tray
 
