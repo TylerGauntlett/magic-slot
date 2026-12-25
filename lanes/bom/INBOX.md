@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0246: C7's screws replace C6's: flange 2 × M2.5 × 10 ISO 7046 + nuts, motor face 2 × M2.5 × 6 ISO 4762 + 2 × M2.5 × 6 ISO 7046, bridge 2 × M3 × 12 ISO 10642 + nuts, lift motor 4 × M3 × 10 ISO 4762 (**T-0285**) → see `lanes/mech/findings/T-0246.md`
 - from T-0251: `bin_frame` (P-031), `bin_lid_first`, `bin_back_first` are drawn; `build_bom.py:447` says "not drawn yet"; the narrower lid took the add-on kit's printed share from 1,715 to 1,677 cm³ ($54.07 → $53.71) (**T-0266**, amended) → see `lanes/cad/findings/T-0251.md`
 - from T-0272 (review): that S-002 ships with its 200 mm cable is not verified by lookup (**T-0266**, amended); from T-0277: F-010 joins the bench subset (**T-0266**, amended) → see `lanes/elec/findings/T-0272.md`, `lanes/qa/findings/T-0277.md`
 - from T-0248: C7 as drawn adds 2 × M5 × 20, 2 M5 T-nuts, 2 × M3 × 16, 2 M3 nuts and drops the end-bore M5 (**T-0285**, amended) → see `lanes/cad/findings/T-0248.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0443: S-076: eight more ties in the machine, one each (each loop is 45 mm round or less, a tie closes round 65): 36 by the register's count, 49 by the guide's in T-0424, of 100. → see `lanes/cad/findings/T-0443.md`
 - from T-0220: F-002 (M5 x 12, 100 pack) is a machine row that no guide names, so check that it is still used → see `lanes/sys/findings/T-0220.md`
 - from T-0239: `used_in` and three lines of `BENCH_MENTIONED` changed here (above). → see `lanes/qa/findings/T-0239.md`
+- from T-0450: S-076: 49 ties by the guide's steps; → see `lanes/docs/findings/T-0450.md`

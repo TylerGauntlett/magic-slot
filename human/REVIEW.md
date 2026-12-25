@@ -395,6 +395,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2054** | Stop now with a card held (T-0239) | The same call by hand on the rig, the app's button on the first build | Block the row until a whole machine stands | One step |
 | **C-2055** | Filing 30.4 min against Tyler's 30 (T-0239) | Say it is missed by half a minute and leave his number | Round it to 30 and call it met | One sentence |
 | **C-2056** | The mast loop and the track motor on the bench (T-0239) | Four more machine lines marked for the bench subset, $78 if it is ever ordered alone | Leave both tests to the first build | `used_in` of four rows |
+| **C-2057 to C-2059** | where the guide's new cable steps stand, and how the ties and the home switches wait until then (T-0450) | See [`CALLS.md`](calls/CALLS.md) | – | Steps moved |
 
 <!-- calls:previous -->
 The run before: C-1952 to C-2006, in [`human/calls/CALLS.md`](calls/CALLS.md).

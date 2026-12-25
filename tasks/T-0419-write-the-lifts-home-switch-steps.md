@@ -46,3 +46,8 @@ photo station is chapter 17 (was 16). Chapters 0 to 14 and 18 to 22 keep their n
 From T-0424 (merged, #566): the assembly guide has two new chapters, 14 (cable chains) and 15 (the cables at the board, the run by hand), so its chapters 14 to 22 are now 16 to 24; a step keeps its own number
 (21.1 is 23.1, 16.5 is 18.5). Chapters 0 to 13 stand. This comes on top of every assembly guide number written above. Table: `lanes/docs/findings/T-0424.md`.
 Since step 14.4 this switch hangs at the beam's rear end on 400 mm of its pair, already led through both chains: say how it is fitted from there, or move its fitting before chapter 14, and close its part of chapter 14's `OPEN`.
+
+## Amendment (R-20261225-1719-reviewer, 2026-12-25)
+
+From T-0450 (#578; `lanes/docs/findings/T-0450.md`): in chapter 14, steps 14.6 to 14.8, 14.10 and 14.11 are new, old 14.6 and 14.7 are 14.9 and 14.12, old 14.8 to 14.12 are 15.1 to 15.5, and old 15.1 to 15.7
+are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (step 14.8), its pair tied at the root block's corner with about 120 mm or more to spare. Both chapters are at the limit of 12 steps.
