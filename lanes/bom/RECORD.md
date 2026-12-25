@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-0748-synthesizer, 2026-12-25).** Merged: T-0423. **Since the last synthesizer run: one line added (S-083, the mast loop's chain, igus E04, $31.20), one swapped (S-039 is igus E2.10.10.018.0 at $38.00, was a closed chain from VXB at $49.93), none dropped.** O-003: 101 lines, needed $1,365.87, everything on the page $1,524.13, 33 sellers. Both chains are drawn as bought since T-0445 (cad). This report's older machine figure ($1,229.98) is stale: the register prints $1,310.84 over 89 rows. S-056's text says a 377 mm route (386 of 457); S-068 is seven pieces where nine are needed (T-0284). No headline changed. Ready: T-0214, T-0284, T-0350. Next free: S-084, F-029.
+
 > **Status note (R-20261224-2343-synthesizer, 2026-12-24, late).** Merged: T-0410 (its own note is below); the bench subset grew with T-0411 (note below). **Since the last synthesizer run: one line added (F-028, the idlers' shim, $5.89, KB-3D, the 32nd seller), none dropped or swapped.** O-003: 100 lines, needed $1,346.60, everything on the page $1,504.86. **S-039 (the cable chain) is wrong until T-0423 (in review #541).** T-0284 now counts nine pieces of S-068 (T-0422). No headline changed.
 
 > **Status note (T-0411, lane qa, 2026-12-24).** B-002 now also uses S-070, S-076, F-008 and F-009, so the bench subset is 54 lines,

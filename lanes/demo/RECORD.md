@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-0748-synthesizer, 2026-12-25).** Merged: T-0436, T-0437. **Headline decision 6 (the playground) amended by ADR-0030 Amendment 1: its cards are real printings** of the three decklists, cut from the published recognition index (pinned by sha256); each picture is loaded by the visitor's browser from Scryfall, none is in the repository or `demo/dist`; the page carries Wizards' Fan Content notice and a Scryfall credit (C-1971 to C-1980). The playground asks which machine to switch on: new, 800 cards or 2,000 (`demo/play/filled.py`, `VM.saved`, `VM.restore`; C-2001 to C-2004); a filled machine has nothing in Review. `demo.yml`'s `build` may take 35 min. The two tests that load Scryfall's pictures skip when it does not answer (C-1977). Ready: T-0438 (also holds the playground's confirm in its browser test), T-0439, T-0440, T-0444, T-0218, T-0222, T-0303, T-0334.
+
 > **Status note (R-20261224-2343-synthesizer, 2026-12-24, late).** Merged for this lane by a human-assist session, not a worker: ADR-0030 (#539) and its follow-ups as tasks (#544). **Headline decision 6 added: the playground** (Tyler's request of 2026-12-24, his words in `human/REVIEW.md` section 0 item 10). T-0436 (real cards, P1, in progress #549), T-0437 to T-0440 and T-0444 (the drawn cables through four pieces, from T-0422) are its tasks. The walk-through follows cad: the reach's and the lift's home switches, the opened lintel and three tray wire pairs, the board tray's screws and the cord bung are on the page built at 888c2b1a.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
@@ -168,10 +170,11 @@ first, and that it shows the order the drawing allows rather than ADR-0027's.
 Chosen: a second page, `play/`, behind a Walk-through / Playground switch at the top right. The repository's own service
 runs on the twin in the visitor's browser (Pyodide), nothing scripted and nothing mocked; a person acts on the twin
 (trays, cards, a lid), never on the service; the phone in the page shows the product's app (`software/app/web`), the
-one the Pi serves. Cards are stand-ins with the real names of three decklists until T-0436. Why: Tyler asked to use the
+one the Pi serves. Cards are real printings of three decklists, their pictures loaded from Scryfall by the visitor's
+browser (ADR-0030 Amendment 1, T-0436); the visitor chooses a new machine or one filled with 800 or 2,000 cards (T-0437). Why: Tyler asked to use the
 machine before building it. Evidence: ADR-0030, `demo/play/README.md`, the `demo` workflow's browser test (a whole
 session). Judgment call? yes, all of ADR-0030's "Decision": its own page and not a mode of the replay, polling once a
-second, stand-in cards, a machine that starts empty and uncalibrated.
+second, real card pictures on the published page (C-1971), the filled machines' sizes (C-2001 to C-2004).
 
 ## What the blueprint shows now
 

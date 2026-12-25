@@ -22,11 +22,14 @@ What differs from `serve.py`, all of it here:
 from __future__ import annotations
 
 import asyncio
+import io
 import json
 import logging
 import shutil
+import sqlite3
 import sys
 import tempfile
+import zipfile
 from concurrent.futures import TimeoutError as NotYet
 from pathlib import Path
 from urllib.parse import unquote
@@ -42,6 +45,7 @@ TRAYS = {"feed": "input", "retrieved": "output", "reject": "reject"}        # IC
 PERSON_OPS = {"pull": "pull", "push": "close", "put": "load", "take": "take", "open_cover": "cover_off", "close_cover": "cover_on",
               "clear_jam": "jam_cleared", "next": "arranged", "power_cut": "power_cut"}
 FAULTS = ("missed", "double", "jam", "blocked", "unseated")            # what `person("next", fault=…)` may ask of the twin
+SAVED_FORMAT = 1                                                      # of `VM.saved`'s file
 HOST = "localhost"                                                    # a name `api.own_names` knows: the page is the machine's own
 
 
@@ -125,6 +129,59 @@ class VM:
         self.twin = None
         self.app = None
         self.silent = False                                      # no frames and no waiting: a start that is not watched
+        self._found: dict | None = None                          # `restore`: what the machine to be switched on already holds
+
+    # ---- a machine that is not new (T-0437) ----------------------------------------------------------------------------------
+
+    def saved(self) -> bytes:
+        """What this machine would still have after its plug was pulled, as one file for `restore`: the catalog, the camera's
+        calibration beside it, every card where it lies, and the firmware's saved variables. Only of a machine at rest."""
+        t = self.twin
+        if self._in_turn or t.held or t.lost or any(p.lodged for p in t.pockets.values()) or any(t.trays.values()) or self.jobs.ready():
+            raise RuntimeError("the machine is not at rest: a card is on its way, a tray is out or a job is running")
+        found = {"format": SAVED_FORMAT, "columns": t.wall.columns, "piles": {str(k): v for k, v in t.printings().items()},
+                 "variables": {"offsets": {str(k): v for k, v in t.offsets.items()}, "level_dz": {str(k): v for k, v in t.level_dz.items()},
+                               "track_slips": t.track_slips}}
+        with tempfile.TemporaryDirectory() as tmp:
+            whole = Path(tmp) / self.catalog_path.name           # one file, whatever its write-ahead log still held
+            db = sqlite3.connect(self.catalog_path)
+            try:
+                db.execute("VACUUM INTO ?", (str(whole),))
+            finally:
+                db.close()
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                z.writestr("machine.json", json.dumps(found, separators=(",", ":")))
+                for path in [whole, *sorted(self.folder.glob("station-*.npz"))]:
+                    z.write(path, f"data/{path.name}")
+        return buf.getvalue()
+
+    def restore(self, data: bytes) -> None:
+        """Before the first `boot`: the machine that will be switched on is the one `saved` wrote, not a new one. The service then
+        starts on it as after a restart: it finds its catalog and calibration, homes and counts."""
+        if self.twin is not None or (self.folder / "catalog.db").exists():
+            raise RuntimeError("a machine is already here")
+        self.folder.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            found = json.loads(z.read("machine.json"))
+            if found["format"] != SAVED_FORMAT:
+                raise RuntimeError(f"a saved machine of format {found['format']}, not {SAVED_FORMAT}")
+            for name in z.namelist():
+                if name.startswith("data/"):
+                    (self.folder / Path(name).name).write_bytes(z.read(name))
+        self._found = found
+
+    def _lay(self, t) -> None:
+        """The cards and the firmware's variables of the machine found, on a twin that has just been made."""
+        found, self._found = self._found, None
+        if found["columns"] != t.wall.columns:
+            raise RuntimeError(f"a saved machine of {found['columns']} columns, and the twin is made with {t.wall.columns}")
+        for pocket, cards in found["piles"].items():
+            t.load(int(pocket), cards)
+        kept = found["variables"]
+        t.offsets.update({int(k): tuple(v) for k, v in kept["offsets"].items()})
+        t.level_dz.update({int(k): v for k, v in kept["level_dz"].items()})
+        t.track_slips = kept["track_slips"]
 
     # ---- start, as `serve.Service` -------------------------------------------------------------------------------------------
 
@@ -146,6 +203,8 @@ class VM:
         hw.camera.source = self.master                           # the twin's camera photographs the playground's cards
         if self.twin is None:
             self.twin = hw.motion
+            if self._found:
+                self._lay(self.twin)
             self._watch_twin()
         else:                                                    # after a power cut: the same machine, the service new
             hw.motion = hw.camera.twin = self.twin
@@ -180,7 +239,12 @@ class VM:
         import cv2  # noqa: PLC0415
         import numpy as np  # noqa: PLC0415
         if card not in self._masters:
-            self._masters[card] = cv2.imdecode(np.frombuffer(self._picture(card), np.uint8), cv2.IMREAD_COLOR)
+            try:
+                picture = self._picture(card)
+            except OSError as err:                               # a filled machine's card, met before its picture was fetched (T-0437)
+                import recog  # noqa: PLC0415
+                raise recog.CaptureError(f"no picture of card {card}: {err}") from err
+            self._masters[card] = cv2.imdecode(np.frombuffer(picture, np.uint8), cv2.IMREAD_COLOR)
         return self._masters[card]
 
     # ---- the machine's thread, one turn at a time ----------------------------------------------------------------------------
