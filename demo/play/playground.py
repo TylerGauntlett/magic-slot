@@ -21,6 +21,7 @@ NEEDS = ("numpy", "cv2", "PIL", "starlette")
 MODES = '<span class="modes"><a class="on" href="./">Walk-through</a><a href="play/"'
 MODES_PLAY = '<span class="modes"><a href="../">Walk-through</a><a class="on" href="./"'
 MACHINE_MAX_BYTES = 1_500_000          # machine.zip: the service, the twin and Starlette are about 0.6 MB; three times that is a mistake
+FILLED_MAX_BYTES = 2_000_000           # one filled machine: about 0.5 MB, two thirds of it the camera's calibration
 CARDS_MAX_BYTES = 20_000_000           # every stand-in's drawn picture together (served one by one, as they are picked)
 PLAY_PAGE_MAX_BYTES = 3_500_000        # the playground's page: the walk-through's 3.0 MB budget less its replay, plus the list of printings (0.33 MB for 2,970)
 PICTURE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
@@ -47,6 +48,23 @@ def first_frame(cards: Path) -> dict:
         shutil.rmtree(folder, ignore_errors=True)
 
 
+MACHINES = ("window.PLAY_MACHINES = ", ";</script>")
+
+
+def offer(play: Path, doc: dict, states=None) -> list[dict]:
+    """Fill the machines the page at `play` offers (`filled.py`) with the cards of `doc` (its `cards.json`), and name them in the page.
+    `states` other than `filled.STATES` are a test's."""
+    sys.path.insert(0, str(HERE))
+    import filled  # noqa: PLC0415
+    made = filled.build(play, doc, filled.STATES if states is None else states)
+    html = (play / "index.html").read_text()
+    start = html.index(MACHINES[0]) + len(MACHINES[0])
+    end = html.index(MACHINES[1], start)
+    shown = [{k: m[k] for k in ("key", "title", "about")} for m in made]
+    (play / "index.html").write_text(html[:start] + json.dumps(shown, separators=(",", ":")) + html[end:])
+    return made
+
+
 def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
     """Writes `out`; returns (what was built, problems `--check` fails on)."""
     sys.path.insert(0, str(HERE))
@@ -65,10 +83,12 @@ def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
         problems.append("demo/template.html has lost the marks the playground is built on (the mode links, the data, </body>)")
     page = dict(data, frames=[first_frame(out)], live=True)
     extra = ('<link rel="stylesheet" href="play.css">\n<script>window.PLAY_CARDS = ' + json.dumps(doc, separators=(",", ":"))
-             + ';</script>\n<script src="play.js"></script>\n</body>')
+             + ';</script>\n<script>' + MACHINES[0] + "[]" + MACHINES[1] + '\n<script src="play.js"></script>\n</body>')
     html = (template.replace("/*__DATA__*/null", json.dumps(page, separators=(",", ":"))).replace(MODES, MODES_PLAY)
             .replace("</body>", extra))
     (out / "index.html").write_text(html)
+    filled = offer(out, doc)
+    problems += [f"{m['title']}: the filled machine is {m['bytes']} bytes, over {FILLED_MAX_BYTES}" for m in filled if m["bytes"] > FILLED_MAX_BYTES]
     drawn = sorted((out / "cards").glob("*")) if (out / "cards").is_dir() else []
     pictures = sum(p.stat().st_size for p in drawn)
     if len(machine) > MACHINE_MAX_BYTES:
@@ -89,14 +109,15 @@ def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
         problems.append(f"the playground's page is {len(html)} bytes, over {PLAY_PAGE_MAX_BYTES}")
     if os.environ.get("PLAY_REAL_REQUIRED") == "1" and doc["source"] != "scryfall":
         problems.append(f"PLAY_REAL_REQUIRED=1 and the cards are stand-ins: {doc['why']}")
-    return {"cards": len(doc["cards"]), "source": doc["source"], "why": doc["why"], "names": len({c["name"] for c in doc["cards"]}), "decks": len(doc["decks"]), "machine_bytes": len(machine), "picture_bytes": pictures,
+    return {"filled": filled, "cards": len(doc["cards"]), "source": doc["source"], "why": doc["why"], "names": len({c["name"] for c in doc["cards"]}), "decks": len(doc["decks"]), "machine_bytes": len(machine), "picture_bytes": pictures,
             "files": len(bundle.files()), "libraries": bundle.versions(), "page_bytes": len(html)}, problems
 
 
-def restock(play: Path, source: str) -> dict:
+def restock(play: Path, source: str, states=()) -> dict:
     """Give a playground already built at `play` its other cards ("stand-in" or "scryfall"): the index, `cards.json`, the drawn
     pictures or none, and the list the page carries. The browser tests run their whole sessions on stand-ins this way, so they
-    ask Scryfall for nothing and do not fail when it cannot be reached."""
+    ask Scryfall for nothing and do not fail when it cannot be reached. The filled machines hold the cards they were filled with, so
+    they are made again: `states`, as in `offer`."""
     sys.path.insert(0, str(HERE))
     import cards  # noqa: PLC0415
     doc = cards.build(play, source)
@@ -104,4 +125,5 @@ def restock(play: Path, source: str) -> dict:
     start = html.index("window.PLAY_CARDS = ") + len("window.PLAY_CARDS = ")
     end = html.index(";</script>", start)
     (play / "index.html").write_text(html[:start] + json.dumps(doc, separators=(",", ":")) + html[end:])
+    offer(play, doc, states)
     return doc
