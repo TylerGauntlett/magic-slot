@@ -3,6 +3,12 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0284, 2026-12-25).** **Two lines added:** S-084, the plug lead at each joint frame's foot (Molex 2181130204, four at $3.18, DigiKey), and
+> S-085, polyimide tape ($4.95, Adafruit). Two counts grew: S-058 forty lever connectors (was 30), S-068 nine wires of 3 m (was 7). O-003:
+> $1,526.61 for 103 lines (was $1,501.41 for 101), needed $1,372.95, still 27 sellers; machine $1,317.92 for 91 rows; bench subset 58 lines,
+> $1,089.62; one more column $65.90, or $99.12 alone. The cover loop's wire, the ties (49 used) and the beam's screws are counted as the
+> guide and ICD-02 have them. No headline changed. Finding `lanes/bom/findings/T-0284.md`.
+
 > **Status note (R-20261225-1850-synthesizer, 2026-12-25, evening).** Merged: T-0214. **No headline changed.** The one order has 27 sellers (was 33); needed lines $1,347.75, everything on the page $1,501.41 for 101 lines, shipping about $250 `[assumed: $10 a paid parcel]` (C-2015 to C-2020). The bench subset is 58 lines, $1,082.09 (T-0239). The guide uses 49 cable ties where the register says 28 (in T-0284; the pack of 100 serves). F-002 is named by no guide (inbox). Proposed for elec and now a task: the cover sums for an N52 magnet (T-0459), which would let S-041 move and drop a parcel. Ready: T-0284, T-0350.
 
 > **Status note (T-0214, 2026-12-25).** **Eight lines moved to a seller already in the order, so it has 27 sellers, not 33**, and costs
@@ -98,9 +104,9 @@ The bom lane decides what is bought, from whom, and what it costs. It keeps one 
 (`lanes/bom/build_bom.py`, which writes `release/bom/bom.csv`) in which every price was read on the seller's page on
 a stated date, and each row says whether it is for the machine, a bench test only, or already yours. From the
 register it generates **the one order you place, once, at the order point**: every bought part of the machine and of
-the bench tests, by seller (decision 1). **The finished machine's parts total is $1,292.72** from read prices, with 3
+the bench tests, by seller (decision 1). **The finished machine's parts total is $1,317.92** from read prices, with 3
 decided lines still unpriced and named (decision 3): past this report's re-approval line of about $600. **One more
-column (O-5) costs about $54 in parts at the one order's prices, or about $96 bought on its own later** (decision 3). The one thing
+column (O-5) costs about $66 in parts at the one order's prices, or about $99 bought on its own later** (decision 3). The one thing
 to look at first is decision 3: the machine will cost several times the original spec's $110–160 guess.
 
 ## Headline decisions
@@ -173,15 +179,15 @@ that is what you read at the bench; T-0066 corrects the ADR.
 **Chosen:** one machine total, computed by the register from read prices and bought quantities, with every decided
 part that has no read price named beside it rather than estimated (T-0102).
 
-**The machine total is $1,285.68** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
-2026-12-23, from rows verified on 2026-12-04 to 2026-12-23]`. **That is past this report's own re-approval line of
+**The machine total is $1,317.92** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
+2026-12-25, from rows verified on 2026-12-04 to 2026-12-25]`. **That is past this report's own re-approval line of
 about $600**, before the 3 unpriced lines below are added.
 
 | Block | Amount | Tag |
 | --- | --- | --- |
-| **Machine total**: 88 rows whose `use` is machine, the cord (if not owned) among them | **$1,291.57** | `[derived from verified rows]` |
-| Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap, the M3 tap (if not owned), the USB-C meter | $213.29 | same: this is `build_bom.py`'s "use 'bench only'" figure, every row whose `use` is bench only; the order page's "Bench only" line ($8.69, one line) leaves out the alternates and the optional lines, which it counts in their own lines (T-0266) |
-| **The one order (O-003)**: both of the above | **$1,504.86** over 100 lines | same |
+| **Machine total**: 91 rows whose `use` is machine, the cord (if not owned) among them | **$1,317.92** | `[derived from verified rows]` |
+| Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, the bench wire, calipers, the M5 tap, the M3 tap (if not owned), the USB-C meter | $208.69 | same: this is `build_bom.py`'s "use 'bench only'" figure, every row whose `use` is bench only; the order page's "Bench only" line ($8.69, one line) leaves out the alternates and the optional lines, which it counts in their own lines (T-0266) |
+| **The one order (O-003)**: both of the above | **$1,526.61** over 103 lines | same |
 | Owned, not in any total: Pi 4, card, supply | $103.45 if bought | you own a 4 GB Pi 4 |
 | **Not priced (3 lines, named by the script and on the order page)**: the cord grommet (waits on cad's hole shape); PLA and PETG filament | — | PLA is $16.99 to $22.99 a kg `[verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09]` and the mass needs a slicer; PETG's price did not read (finding T-0205) |
 
@@ -229,7 +235,7 @@ the table below).
 - Buying in more than one planned order, or asking you to order before the order point (ADR-0023). A supplement after
   a failed bench test is the exception the ADR names.
 - A needed line that cannot be bought by a hobbyist with a card (trade-only, quotation-only, minimum quantities).
-- The accounted-for machine cost passing about **$600** in parts `[assumed threshold]`. **It has** ($1,292.72): this
+- The accounted-for machine cost passing about **$600** in parts `[assumed threshold]`. **It has** ($1,317.92): this
   report says so at the top, and nothing waits on it.
 
 ## Supporting ADRs and findings
@@ -265,7 +271,7 @@ The "bench subset" ($1,003.91, 54 lines) is a third thing: every line a bench pa
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,292.72, the one order $1,501.41 (needed $1,347.75), bench subset $1,003.91 (54 lines), add-on column $62.96 / $95.94 | `python3 lanes/bom/build_bom.py`, run by T-0214 on 2026-12-25 |
+| The totals: machine $1,317.92, the one order $1,526.61 (needed $1,372.95), bench subset $1,089.62 (58 lines), add-on column $65.90 / $99.12 | `python3 lanes/bom/build_bom.py`, run by T-0284 on 2026-12-25 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $250 | `[assumed]`; seven sellers' free-shipping lines were read (T-0214), the rest appear only in the cart |
