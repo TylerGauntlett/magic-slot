@@ -347,21 +347,12 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-1952** | Which mast chain (T-0423) | One that opens, $31.20 | A closed one at $9.30, its wires threaded before their plugs go on | One register row; the closed one's pitch is not stated, so the foot waits for it |
-| **C-1953** | How much chain to price (T-0423) | 1 m of each, the totals the pages show | 32 and 16 links, about $33 together, if the price a link holds for short pieces | None: decided in the cart |
-| **C-1954** | Where from (T-0423) | igus's US shop for both, one parcel, 2 to 3 weeks | TME in Poland for the track chain, $6.97 less, in stock, a parcel of its own | One register row |
-| **C-1955** | Chain sizes in cad (T-0423) | The bought figures stand beside the drawn ones; the drawing follows in a cad task | Redraw here, across cad's and mech's files | none |
+| **C-1952 to C-1955** | The mast's cable chain: which one, how much of it, and from where (T-0423) | See [`CALLS.md`](calls/CALLS.md) | – | One order line |
 | **C-1956** | What a new machine does before its first calibration (T-0426) | Refuse, and say what to do | Start the calibration by itself, as after a stalled motor; but the trays must be empty and only a person knows that | Small: one condition in `Jobs.start_own` |
 | **C-1957** | What counts as calibrated (T-0426) | Every pocket of the columns in use has an offset, however it came: one whole run, bin by bin, or taken back from the firmware after the catalog was lost | A mark that only a whole run sets, which needs a new column in ICD-05 and 9 to 20 minutes of calibration after a lost catalog | Small: one column and one condition |
 | **C-1958** | What the simulated machine starts as (T-0426) | Calibrated, so the demo files cards at once | A new machine, so that the demo shows the first calibration too | Two lines |
-| **C-1959** | Where the Pi's cord comes in (T-0427) | At the end of chapter 8, after the board's first power, so no step is renumbered and the first power is sure to come with the Pi off | After step 5.8, with fewer wires in the notch: easier for the plug, but the chapter must be split and every later one renumbered | Three steps moved by script, best with T-0414 |
-| **C-1960** | When the cord is plugged into the Pi (T-0427) | At once, with the supply out of the wall socket | Leave the plug loose in the base until setup: the bins then stand over it | One step moved |
-| **C-1961** | The screwdriver for the tray (T-0427) | A bare shaft of 65 mm, one tool for all M3 × 8 | Two screwdrivers, or screw the tray in from an angle | One row and one line |
-| **C-1962** | How deep the Pi's threads are cut on the bench (T-0427) | Until the Pi's board would just fit under the head | All the way in over the table's edge, and scrape the deck after | One step's text |
-| **C-1963** | Where the tray chapter stands (T-0428) | Chapter 15, before the bin goes onto the wall; two chapters change number | Leave it at 17 and send the reader there and back from step 16.2: no renumbering, but out of order | A renumbering by script |
-| **C-1964** | How the switch is held (T-0428) | By its close fit, glued only if it slides forward by itself | A drop of glue, as T-0182 suggests: firmer, but a faulty switch means a new bin | One line in step 15.7 |
-| **C-1965** | Which tray goes where (T-0428) | Each tray belongs to one opening, by a letter on its magnet, which stays visible on the lip | A letter hidden inside the tray: neater, but the user cannot tell the trays apart when all three are out | One step's text |
-| **C-1966** | When the trays go into the wall (T-0428) | Straight after the clips, while the meter still reaches the wires | At the very end: less in the way, but only a click to go by | One step moved |
+| **C-1959 to C-1962** | How the Raspberry Pi's tray and cord go in (T-0427) | See [`CALLS.md`](calls/CALLS.md) | – | A guide step each |
+| **C-1963 to C-1966** | How the three trays and their switches go in (T-0428) | See [`CALLS.md`](calls/CALLS.md) | – | A guide step each |
 | **C-1967** | How near one touch must be to be believed when it decides where a card is (T-0430) | A quarter card, 0.075 mm: about 1 decision in 13 takes two more touches | 0.10 mm: 1 in 55 is repeated, and 0.050 mm of noise is silently wrong twice as often | `CLEAR_MM`, one number |
 | **C-1968** | When three touches still do not settle it (T-0430) | Within 0.12 mm of a height by their mean, else the pocket waits for a re-verify | 0.15 mm: hardly ever a needless re-verify, but wrong 3.5 times as often at 0.050 mm | `SETTLED_MM`, one number |
 | **C-1969** | How the touch is repeated (T-0430) | Two more plain touches where the head stands, and the mean of all three | `TOUCH SAMPLES=3`, which the firmware refuses when the touches spread over 0.15 mm, so a noisy pocket would end in a fault | `_probe_between`, a few lines |
@@ -376,6 +367,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1978** | When the published index cannot be fetched in CI (T-0436) | The `demo` check fails (`PLAY_REAL_REQUIRED=1`) | Publish the page with stand-ins, which says so | Remove two lines of `demo.yml` |
 | **C-1979** | The stand-ins (T-0436) | Eight names get a second printing with the same art, so the fallback and the tests have reprints | Leave the stand-ins without reprints and test Review only on real cards | Set `REPRINTS = 0`; one test goes |
 | **C-1980** | Files outside the task's `outputs` (T-0436) | Edited `demo/play/playground.py`, `play.css`, `README.md`, `demo/build.py` (its one print line), `test_play_in_browser.py`, ADR-0030 and two `env` lines of `.github/workflows/demo.yml`; did not edit `human/REVIEW.md` (the guidelines allow the pictures, and these calls reach it by `bookkeep.py`) | Propose the workflow lines instead of making them | Revert the two lines; T-0303 also edits `demo.yml` and must merge `main` first |
+| **C-1981** | Where the service is installed (T-0429) | Right after the first install (step 3.6), as the task says, with a warning that the motors turn | After chapter 4, once the board's version has been checked; a wrong version makes the firmware refuse to move, so little is gained | One step moved |
+| **C-1982** | The Pi's restart for the vacuum sensor (T-0429) | In step 3.6's "If not", only if the script asks | A step of its own that everybody does, which costs every builder five minutes and one more move | One step |
+| **C-1983** | How the app is opened first (T-0429) | Type the address; the Pi's number from `hostname -I` if the name is not found | Look the number up on the router's page only | One sentence |
+| **C-1984** | Remedy for libraries that do not load (T-0429) | Update the Pi's system, and run the install again; not tried | Write the card again | One table cell |
 
 <!-- calls:previous -->
 The run before: C-1904 to C-1951, in [`human/calls/CALLS.md`](calls/CALLS.md).

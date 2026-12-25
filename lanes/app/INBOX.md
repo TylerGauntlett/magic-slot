@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0188: the app's wording for what may stand on the machine is "about 450 g" → see `lanes/cad/findings/T-0188.md`
 - from T-0216: `Job.run` sends `MEASURE_WALL`; store touched floors; a rule for `None` floors (T-0226, amended) → see `lanes/sim/findings/T-0216.md`
 - from the synthesizer (R-20261211-0624-synth): review of T-0219 → T-0261 (decklist parsing, photo lifetime, the cover loop's row, every vocabulary in the contract test). Proposed and not tasks: the service half of the contract test; the four ICD-04 names the service lacks; the app shell against a fake server from `openapi.yaml`. From T-0245: `test_pickplace.py:2065` cites the deleted `motion._twin_wall_columns`; `holds_the_starter` and `counted_before_beyond` are redundant → see `lanes/app/findings/T-0219.md`, `lanes/sim/findings/T-0245.md`
 - from T-0224: no command or error name changes; `CAL_TOUCH` beyond the wall answers `E_UNKNOWN_POCKET beyond …` → see `lanes/fw/findings/T-0224.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from R-20261224-1913-human-assist: (proposed) the machine screen's layout (`?screen=machine`): the page keyboard, the QR code to the phone and the wall map on Home are in the wireframes and not in the app; → see `docs/decisions/ADR-0030-playground.md`
 - from T-0421: T-0430 (P2) mends the service's one-touch decisions and takes the marks off 15 strict expected failures, which turn `sim e2e` red once they pass → see `lanes/sim/findings/T-0421.md`
 - from T-0436: the playground's Review is no longer empty (about three cards in four of a deck have a look-alike printing and are filed `name_only` there `[computed]`), so the app's Review screen and the routes it still lacks (confirm, corrections) are n… → see `lanes/demo/findings/T-0436.md`
+- from T-0429: a changed `FAIL:`, `WARNING:` or `NOT SWITCHED ON` line in `release/software/install.sh` turns `guide pages` red until the guide's row is right. → see `lanes/docs/findings/T-0429.md`
