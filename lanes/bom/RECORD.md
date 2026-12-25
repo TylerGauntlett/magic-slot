@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261224-2343-synthesizer, 2026-12-24, late).** Merged: T-0410 (its own note is below); the bench subset grew with T-0411 (note below). **Since the last synthesizer run: one line added (F-028, the idlers' shim, $5.89, KB-3D, the 32nd seller), none dropped or swapped.** O-003: 100 lines, needed $1,346.60, everything on the page $1,504.86. **S-039 (the cable chain) is wrong until T-0423 (in review #541).** T-0284 now counts nine pieces of S-068 (T-0422). No headline changed.
+
 > **Status note (T-0411, lane qa, 2026-12-24).** B-002 now also uses S-070, S-076, F-008 and F-009, so the bench subset is 54 lines,
 > $987.19, 25 sellers (was 50, $961.91, 24). Nothing bought changes and the order's totals stay. Finding `lanes/qa/findings/T-0411.md`.
 

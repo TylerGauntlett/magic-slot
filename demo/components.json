@@ -677,11 +677,11 @@
      0.5
     ],
     "offset_mm": [
-     0.89,
+     1.34,
      0.4,
      3.35
     ],
-    "tag": "[assumed] in the middle of its slots in the root block's cradle, where cad/parts/beam_root.py z_home_switch() puts it (case x -23.7 to -17.9 from the mast, y 181 to 193.8, b + 7.6 to 14.1; T-0338)."
+    "tag": "[assumed] in the middle of its slots in the root block's cradle, where cad/parts/beam_root.py z_home_switch() puts it (case x -23.7 to -17.9 from the mast, y 181 to 193.8, b + 7.6 to 14.1; T-0338, T-0418)."
    },
    "model": "d2f_01fl",
    "moved_by": {
@@ -1113,7 +1113,7 @@
   {
    "id": "y-home-switch",
    "bom_id": "S-015",
-   "name": "Y home switch, at the corridor end of the beam",
+   "name": "Reach home switch, beside the beam at its corridor end",
    "lane": "elec",
    "category": "switches",
    "shape": "box",
@@ -1126,24 +1126,29 @@
    "position_mm": null,
    "rotation_deg": [
     0,
-    0,
+    90,
     0
    ],
    "connects_to": [
     "w-loop-mast"
    ],
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0071, T-0068",
-   "note": "ICD-02: Y-STOP. No BOM row.",
+   "source": "lanes/mech/findings/T-0417.md",
+   "replaced_by": null,
+   "note": "ICD-02: Y-STOP. On edge on the root block, hinge up, lever toward the head, in front of the lift's home switch. A low ramp on the pick head's plate pushes the lever's tip aside as the head comes home (T-0417); 1.5 mm further the belt clamp meets a stop on the same block.",
    "outside": false,
    "cad": {
-    "ref": "envelope:beam root clamp",
+    "ref": "envelope:y home switch",
     "at": [
-     0.15,
+     0.5,
      0.5,
      0.5
     ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "offset_mm": [
+     1.875,
+     -1.7,
+     0.9
+    ],
+    "tag": "[assumed] in the middle of its slots on the root block's seat, where cad/parts/beam_root.py y_home_switch() puts it (case x -27.15 to -20.65 from the mast, y 168.7 to 174.5, b + 2.0 to 14.8; T-0417)."
    },
    "model": "d2f_01fl",
    "moved_by": {

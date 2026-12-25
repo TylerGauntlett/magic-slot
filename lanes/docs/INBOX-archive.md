@@ -122,3 +122,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0311: `release/guide/ASSEMBLY.md` needs rows for `bin_deck_pi` and `bin_deck_board` (one each, chapter 3), and its Pi base and board base rows no longer have a deck or the Pi's posts. → see `lanes/cad/findings/T-0311.md`
 - from T-0294: ICD-06 names you as a consumer; → see `lanes/vision/findings/T-0294.md`
 - from T-0295: the setup step above; → see `lanes/app/findings/T-0295.md`
+- from T-0298: the manual's cover page can say what happens: the machine stops, keeps its card, asks "nothing moved" or "I touched cards", then checks every pocket that holds cards before it goes on. → see `lanes/app/findings/T-0298.md`
+- from T-0299: a guide edit reaches the Pi only through a new release and a new pin. → see `lanes/fw/findings/T-0299.md`
+- from T-0305: the assembly guide sets the switch before the cart goes into the bases, two M2 × 10 from behind, nuts in the web's grooves before the motor goes on; → see `lanes/cad/findings/T-0305.md`

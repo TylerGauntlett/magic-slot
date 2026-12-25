@@ -103,7 +103,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   can trip a pin (move the pair). `SWEEPS` moved to `simulation/twin/sweeps.py`. `test_icd.py` reads ICD-01 and
   ICD-03: change document and twin together. `ENCLOSURE_ENDCAP_MM` 50 is behind the drawn 82 (sim, proposed, after
   mech).
-- **BOM register: 102 rows** (T-0236: S-081; T-0285, T-0320, T-0337: F-017 to F-027, S-082, F-013 retired; S-021 is Pololu 2688). A new bought row needs `order: O-003`, a `SPARES` entry in
+- **BOM register: 103 rows (F-028, T-0410; was 102)** (T-0236: S-081; T-0285, T-0320, T-0337: F-017 to F-027, S-082, F-013 retired; S-021 is Pololu 2688). A new bought row needs `order: O-003`, a `SPARES` entry in
   `build_bom.py` and a drawn part or an exclusion in `demo/components.json`, **and a line in
   `lanes/bom/price_urls.txt`**; then `python3 lanes/bom/build_bom.py` regenerates the order page (`--check` in the
   `bom` workflow fails on drift). O-003: 88 lines, 31 sellers, $1,306.95 needed, $141.70 optional, $1,454.51 all
@@ -153,3 +153,13 @@ Figures live in the files named here; read the file, do not copy from this page.
   section 15, ICD-05 3.11, T-0390); one card or two (section 5 rule 6, T-0403); an unasked card on the retrieved tray (section 8, T-0402);
   `sim e2e` 187 of 187 with no expected failure. **Camera on a Pi:** `software/service/pi_camera.py` (T-0396); `MISSING_ON_A_PI` names the
   Pi's inputs only. **Guide:** `ASSEMBLY.md` chapters 0 to 22; chapter 4 mounts the electronics, 21 sets the lift stop (T-0399, T-0301).
+- **Settled by the 12 merges of 2026-12-24, night (detail in each lane's newest RECORD status note):** **the playground** (ADR-0030):
+  `demo/play/`, the service on the twin in the browser, the app `software/app/web` served by the service at `/`. **Home switches:** ADR-0016
+  Amendment 4 D4 (lift, T-0418: `z_home_screw_check()`, `_zhome_line.setting_room()`) and D6 (reach, T-0417: on P-028, a ramp on P-003, a
+  hard stop; `y_home_check()`, `test_reach_home.py`); ICD-01 sections 4 and 5. **Bases and bin:** the board tray on two M3 x 8 from above,
+  `bin_cord_bung`, `bin_shell.screw_faults()` (T-0412); the lintel open for the tray wires, `tray_wire_cuts()` (T-0415). **Cables:** ICD-02
+  section 4 as drawn, `cable_runs.py` reads cad and `way_problems()`, `chain_fill.py`; `W11` to `W13` longer, S-068 nine pieces (T-0422);
+  what holds the cables is T-0443. **Service:** `pi_inputs.py`, `MISSING_ON_A_PI` empty, `--hardware pi` starts, `air.json` (T-0395); the
+  real client's wall from every `MEASURE_WALL`, `wall.reconcile`, `NamedRefusal` (T-0407). **`sim e2e`:** interruptions with two cards on the
+  cup; 15 strict expected failures until T-0430; `interrupt_sweep.py` by hand (T-0421). **Guide:** chapters 9, 10, 12 (belt, T-0409), steps
+  0.6, 5.12, 15.6 to 15.8 (wiring, T-0416); 83 printed pieces. **Bench:** B-002 steps 46 to 48, TH-P17, TH-P18 (T-0411). **Register:** F-028.

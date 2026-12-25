@@ -67,3 +67,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0108: ICD-06 section 1a allows at most 1 mm of anything but background at the card's edge; ADR-0013 Amendment 1 accepts 2.6 × 3.4 mm of pick head: T-0208 (vision, fable) settles it and may amend the ADR → see `lanes/vision/findings/T-0108.md`
 - from T-0088 (own lane, review): light evenness and strip length were not weighed (T-0208); the ADR's cost table calls the Pi board's footprint the shelf (wording, T-0179)
 - from T-0102 and T-0143: second source for the joint contacts; the converter's datasheet (T-0194's amendment)
+- from T-0134: the cable loops' feed and lead are demo's placement, concept; the track loop's points 2 to 3 must stay in `base_umbilical` or the box moves (T-0183 amended) → see `lanes/demo/findings/T-0134.md`

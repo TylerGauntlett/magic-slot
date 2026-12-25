@@ -30,7 +30,10 @@ env:
 concurrency:
   # The event is in the group so a scheduled prune never cancels a push to main's run (or the other way round).
   group: demo-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A push to main is never cancelled by the next one: with a merge every half hour and a run of forty minutes the page was
+  # not published for hours (2026-12-24: runs 51668855296 and 51670593055, both cancelled in `build`). The run in flight
+  # finishes and publishes; of the pushes that arrive meanwhile GitHub keeps the newest waiting and starts it after.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 jobs:
   cad:
     if: github.event_name != 'schedule'

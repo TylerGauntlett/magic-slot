@@ -52,6 +52,12 @@ def rules():
                       ("Wall-end switch", "wall-end switch"), ("Reach motor Y ", "reach motor Y"),
                       ("Y home switch ", "Y home switch"), ("Z home switch ", "Z home switch"), ("Cup switch ", "cup switch")):
         add(f"{wire}, section 4", "4", rf"^\| {row}[^|]*\|[^|]*\| {NUM} mm \| \**{NUM} mm", *cut[wire])
+    # Section 4, the two chains' rows: ends, lanes, radius and length as cad draws them (T-0422)
+    add("track loop, section 4", "4", rf"^\| Track loop, .*fixed end at x {NUM}, y {NUM}\b.*moving end at X \+{NUM} from the mast, y {NUM}\b"
+        rf".*\| {NUM} mm of 10 × 10 mm chain, R {NUM} as drawn", *CR.TRACK_FIXED[:2], *CR.TRACK_MOVING[:2], CR.TRACK_CHAIN, CR.TRACK_R, dp=1)
+    add("mast loop, section 4", "4", rf"^\| Mast loop, .*fixed end at X \+{NUM}, y {NUM}, z {NUM}\b.*moving end at X \+{NUM}, b − {NUM}\b"
+        rf".*\| {NUM} mm of 7 × 7 mm chain, R {NUM};", *CR.MAST_FIXED, CR.MAST_MOVING[0], -CR.MAST_MOVING[2], CR.MAST_CHAIN, CR.MAST_R, dp=1)
+    add("beam loop, section 4", "4", rf"^\| Beam loop, R {NUM} .*\| {NUM} mm of cable", CR.BEAM_R, dict(CR.runs(1.3)[-1][1])["beam loop"], dp=1)
     for label, wire in (("W03 XM", "track motor X"), ("W04 ZAM", "lift motor Z"), ("W05 YM", "reach motor Y")):
         add(f"{label} needs, section 4", "4", rf"^\| `{label}` \|[^|]*\| {NUM} mm", cut[wire][1])
         add(f"{label} needs, section 8", "8", rf"^\| `{label}` \|[^|]*\|[^|]*\|[^|]*\| {NUM} (?:mm )?of", cut[wire][1])
@@ -175,6 +181,20 @@ def self_test_channels(text):
     return tried
 
 
+def self_test_way():
+    """Move one face of each part the cables pass (k: which of x0, y0, z0, x1, y1, z1) a few mm into their way and require the check
+    to name that part. Returns how many were tried."""
+    tried = 0
+    for name, k, mm in (("loop arm, post", 3, 3.0), ("track motor", 0, -3.0), ("track rail", 5, 5.0), ("reach motor", 2, -8.0),
+                        ("wall-end web", 0, -3.0), ("wall-end web, post", 4, 3.0)):
+        boxes = CR.cart_boxes()
+        boxes[name][k] += mm
+        if not any(p.endswith("cad's " + name) for p in CR.way_problems(boxes=boxes)):
+            raise SystemExit(f"check_icd02 --self-test: {name} moved {mm:+} mm into the cables' way went unnoticed")
+        tried += 1
+    return tried
+
+
 def main(argv):
     text = ICD.read_text()
     todo = rules()
@@ -182,6 +202,7 @@ def main(argv):
     for p in pending:
         print("pending: " + p)
     problems += CR.channel_problems(text)      # section 6's channel table against the routes and cad's widths (T-0289)
+    problems += CR.way_problems()              # the cables' way on the cart is clear of what cad draws (T-0422)
     problems += CR.plug_problems()             # a plug left apart, or half in, must read as an open loop (T-0362)
     if problems:
         print("ICD-02 and elec's scripts differ:\n  " + "\n  ".join(problems))
@@ -191,6 +212,7 @@ def main(argv):
     if "--self-test" in argv:
         print(f"check_icd02 --self-test: {self_test(text, todo)} figures changed one at a time, every one caught")
         print(f"check_icd02 --self-test: {self_test_channels(text)} changes to the cover loop's channels, every one caught")
+        print(f"check_icd02 --self-test: {self_test_way()} parts put in the cables' way on the cart, every one caught")
     return 0
 
 
