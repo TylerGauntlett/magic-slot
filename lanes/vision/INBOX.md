@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0080: the camera is a bought part in `components.json` and no longer a row of the panel's part table → see `lanes/demo/findings/T-0080.md`
 - from T-0125: recognition shares the Pi with a full-screen browser; B-001 measures it (T-0146) → see `lanes/sys/findings/T-0125.md`
 - from T-0042: a synthetic camera exists (`simulation/camera`); `synth_compatible_photograph` drops into `real_eval.py` (T-0160, after T-0157 fixes a mirrored light map) → see `lanes/sim/findings/T-0042.md`
 - from T-0142: the camera's 150 mm cable sets where the Pi can sit; re-run `pi_reach.py` if the station moves (T-0088 amended) → see `lanes/elec/findings/T-0142.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0390: the camera's calibration outlives a wall calibration that finds the station's level within 0.15 mm of where it was → see `lanes/app/findings/T-0390.md`
 - from T-0436: the demo build reads the release `index-20261204` by its sha256 (`demo/play/cards.py`); → see `lanes/demo/findings/T-0436.md`
 - from T-0214: the station's grey is now Creality's matte grey, level unknown as before; → see `lanes/bom/findings/T-0214.md`
+- from T-0448: `~/card-catalog/` holds two more names, `motors-checked` and `motors-check/`, which ICD-06 section 5's table "Folders on the Pi" does not list. → see `lanes/fw/findings/T-0448.md`
