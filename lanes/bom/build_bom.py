@@ -63,6 +63,10 @@ READ_ON.update({i: "2026-12-23" for i in ("F-025", "F-026", "F-027", "S-082")})
 READ_ON["F-028"] = "2026-12-24"
 # T-0423: the two cable chains (lanes/bom/findings/T-0423.md).
 READ_ON.update({i: "2026-12-24" for i in ("S-039", "S-083")})
+# T-0214: eight lines moved to a seller already in the order (lanes/bom/findings/T-0214.md). S-081's Zoro page
+# was read by T-0236 on 2026-12-11.
+READ_ON.update({i: "2026-12-25" for i in ("F-001", "S-009", "S-043", "S-053", "S-057", "S-070", "S-079")})
+READ_ON["S-081"] = "2026-12-11"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -151,13 +155,14 @@ R = [
   "any desktop-PC or monitor power cord"),
  ("S-033", "DC power jack 2.5 x 5.5 mm to screw terminals", 2, "0.77", "Parts Express", "335-373",
   "https://parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373", "785 in stock", "O-003", "yes", "B-002",
-  "Velleman CD018-1 at Jameco 2227233 (price not read)"),
+  "Velleman CD018-1, $1.49 plus a 20 % tariff at Jameco 2227233, 232 in stock (read 2026-12-25): 'Max. current: 4 Amps' and a right-angle body, so not a drop-in for the wall that grips this one https://www.jameco.com/z/CD018-1-Velleman-2-5mm-x-5-5mm-Female-DC-Plug-to-Screw-Terminal-Single-_2227233.html"),
  ("S-006", "Comparison cup, 16 mm bellows, silicone, M5: SMC ZPT16BS-B5 (C-03)", 1, "14.36", "SMC Pneumatics", "ZPT16BS-B5",
   "https://www.smcpneumatics.com/ZPT16BS-B5.html", "86 available to ship", "O-003", "optional", "B-002 step 16", "none"),
  ("S-008", "Comparison pump, 4.5 V, ZR370-02PM (C-03)", 1, "7.95", "Adafruit", "4699",
   "https://www.adafruit.com/product/4699", "in stock", "O-003", "optional", "B-002 step 16", "none"),
- ("S-009", "Comparison valve, 6 V 3-way, DFRobot DFR0866 (C-03)", 1, "4.00", "DFRobot", "DFR0866",
-  "https://www.dfrobot.com/product-2373.html", "in stock (page metadata only)", "O-003", "optional", "B-002 step 16", "none"),
+ ("S-009", "Comparison valve, 6 V 3-way, DFRobot DFR0866 (C-03)", 1, "4.00", "Mouser", "426-DFR0866",
+  "https://www.mouser.com/ProductDetail/DFRobot/DFR0866?qs=7D1LtPJG0i2ZE1p1nuYT5w%3D%3D", "129 in stock, 'Can Ship Immediately'; 'A tariff of 30% may be applied if shipping to the United States' (at most $1.20)", "O-003", "optional", "B-002 step 16",
+  "the maker's shop, $4.00 (the row until T-0214, read 2026-12-04) https://www.dfrobot.com/product-2373.html; RobotShop RB-Dfr-1079 $5.11, tariffs included, 'In stock, 6 units' (read 2026-12-25) https://www.robotshop.com/products/dfrobot-6v-2-position-3-way-air-valve-arduino"),
  ("S-034", "Digital calipers 150 mm, 0.01 mm resolution (C-08)", 1, "19.95", "SparkFun", "TOL-10997",
   "https://www.sparkfun.com/6-digital-calipers.html", "page shows both in stock and backorder", "O-003", "optional", "B-003; B-004; B-002", "any 150 mm calipers reading 0.01 or 0.02 mm"),
  ("S-035", "Hook-up wire, 22 AWG stranded, six 25 ft spools (bench wiring only: the machine uses no 22 AWG since T-0194)", 1, "25.95", "SparkFun", "PRT-11375",
@@ -192,9 +197,9 @@ R = [
  ("S-083", "Cable chain whose crossbars are split along the outer radius, igus E04.07.015.0: 7 x 7 mm inside, 10 x 13 mm outside, bend radius R15, pitch 16.7 mm, one cable up to 4.5 mm; 1 m, 60 links (mast loop: 13 links, 217 mm)", 1, "31.20", "igus", "E04.07.015.0",
   "https://www.igus.com/product/series-E04", "'Generally ships within 2-3 weeks', 'InStock' in the page's data, no count shown (read through CI too); $0.52 a link, $31.20 for the page's default, which is 60 links [derived]; shipping not included; outside size from igus's 2025 catalogue", "O-003", "yes", "machine: mast loop",
   "closed links, so wires go in one by one before their plugs are on: uxcell a16072900ux0336, 7 x 7 mm, 10 x 14 mm outside, R15, 1 m, $9.30, 'In stock, ready to ship', 'can not open', pitch not stated (read 2026-12-24) https://www.harfington.com/products/p-1094372"),
- ("F-001", "Drop-in tee nut M5 for 20-series V-slot, 25 pack", 1, "5.24", "Rat Rig (US store)", "HW1031NK",
-  "https://us.ratrig.com/drop-in-tee-nuts.html", "In stock", "O-003", "yes", "B-002 stage 2; machine: the mast in the cart bridge's foot (2, T-0248)",
-  "3D Printing USA 10-pack $3.99 (read 2026-12-05: 'Prices in USD'; stock unclear, 'Notify me when available' shown) https://3dprintingusa.com/products/m5-drop-in-t-nuts-for-v-slot-20-series-10-pack"),
+ ("F-001", "Drop-in tee nut M5 for 20-series extrusion with a 6 mm slot, spring ball, sold singly", 25, "0.17", "KB-3D", "2020M5RI",
+  "https://kb-3d.com/store/extrusion-framing/252-t-nut-drop-inroll-in-20-series-6mm-slot-width-m5-threads-1657989339400.html", "'In stock 2988 Items' (read through CI 2026-12-25); 'Fits any 20mm aluminum extrusion with 6mm slot widths', V-slot not named: try one in the rail first", "O-003", "yes", "B-002 stage 2; machine: the mast in the cart bridge's foot (2, T-0248)",
+  "Rat Rig HW1031NK, made for V-slot, 25 pack $5.24, in stock (the row until T-0214, read 2026-12-05) https://us.ratrig.com/drop-in-tee-nuts.html; 3D Printing USA 10-pack $3.99 (read 2026-12-05: 'Prices in USD'; stock unclear, 'Notify me when available' shown) https://3dprintingusa.com/products/m5-drop-in-t-nuts-for-v-slot-20-series-10-pack"),
  ("F-002", "Socket head cap screw M5 x 0.8 x 12 mm, low profile, black oxide, 100 pack", 1, "8.39", "Zoro", "G2997644 (Zoro Select M07080.050.0012)",
   "https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-low-profile-black-oxide-steel-12-mm-length-100-pk-m070800500012/i/G2997644/", "stock not shown on page", "O-003", "yes",
   "B-002 stage 2; machine: printed parts to tee nuts (lengths from cad)",
@@ -244,9 +249,9 @@ R = [
  ("S-052", "GT2 pulley, 16 teeth, 5 mm bore, for 6 mm belt (reach drive, ADR-0016 Amendment 3)", 1, "1.95", "ZYLtech", "",
   "https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/", "'In Stock' (read through CI by T-0102; the runner got a script challenge on 2026-12-11); the listing's flange and hub sizes are not read, and cad's model (cad/bought/gt2_16t.py) takes its overall 15 x 11 x 11 mm from Solarbotics 14400, the substitute (T-0205)", "O-003", "yes",
   "machine: reach motor", "BC Robotics ROB-070 CAD 2.00, In Stock, ships from Canada https://bc-robotics.com/shop/gt2-timing-pulley-16-tooth/; Solarbotics 14400, the part cad draws: 16T GT2, 5 mm bore, 7 mm tooth width, two M3 set screws, '1.5 x 1.1 x 1.1 cm', CAD 8.39, 'In stock (can be backordered)' (read 2026-12-11) https://www.solarbotics.com/product/14400/"),
- ("S-053", "Flanged ball bearing F623ZZ, 3 x 10 x 4 mm, pack of 10 (reach idlers: six used, two per idler, T-0164)", 1, "39.99", "VXB", "VXB07Z3CHXT5",
-  "https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro", "InStock in the page data; the page also prints a $80.00 'sale price' beside 'Regular price $39.99' (read through CI by T-0102)", "O-003", "yes",
-  "machine: reach idlers", "EZO F623 at Zoro (Zoro refuses the CI runner; price not read) https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110"),
+ ("S-053", "Flanged ball bearing F623-2RS, 3 x 10 x 4 mm, sold singly (reach idlers: six used, two per idler, T-0164; rubber seals where the F623ZZ drawn has metal shields, same size, T-0214)", 8, "0.79", "West3D", "RAI0581",
+  "https://west3d.com/products/f623-2rs-flange-ball-bearing", "'InStock' in the page data (read through CI 2026-12-25); the page gives 3, 10 and 4 mm and not the flange: caliper it against the 11.5 x 1.0 mm drawn", "O-003", "yes",
+  "machine: reach idlers", "VXB F623ZZ, pack of 10, $39.99 (the row until T-0214, read 2026-12-09) https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro; KB-3D F623-2RS $1.09 each, in stock (read through CI 2026-12-25) https://kb-3d.com/store/magnets-bearings/168-3x10x4-flanged-metric-ball-bearing-f623-2rs-6440891415288.html; EZO F623 at Zoro (Zoro refuses the CI runner; price not read) https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110"),
  ("S-054", "Ball bearing MR52ZZ, 2 x 5 x 2.5 mm (top-rail roller, ADR-0016 Amendment 2: two)", 2, "9.99", "VXB", "MR52ZZ-1",
   "https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded", "InStock in the page data (read through CI by T-0102); sold one per SKU MR52ZZ-1 [assumed from the SKU]", "O-003", "yes",
   "machine: top-rail roller", "none read"),
@@ -254,16 +259,16 @@ R = [
   "https://www.pololu.com/product/1164", "page shows 'backorders allowed', stock not shown (read through CI by T-0102)", "O-003", "yes",
   "B-002 stage 2 (setup M: the valve to FAN0, the regulator to FAN1); machine: board end of switch and fan leads", "Adafruit 4872 2-pin cable matching pair $0.95, In stock (read through CI by T-0102) https://www.adafruit.com/product/4872"),
  # The machine's screen and its wiring (T-0143; ADR-0025, T-0142, T-0052, T-0144).
- ("S-043", "Raspberry Pi Touch Display 2, 5-inch portrait, 720 x 1280, capacitive touch, SC1975 (ADR-0025); box: 'Two ribbon cables, GPIO power cable, eight M2.5 mounting screws'", 1, "54.95", "PiShop.us", "1534-2 (SC1975)",
-  "https://www.pishop.us/product/RPi-Display2-5", "IN STOCK; maker's list price $40 (raspberrypi.com). Tyler owns a 4 GB Pi 4, so ADR-0025's 4 GB fallback is moot for his build; a builder with no Pi buys the 4 GB (S-001's substitute)", "O-003", "yes",
+ ("S-043", "Raspberry Pi Touch Display 2, 5-inch portrait, 720 x 1280, capacitive touch, SC1975 (ADR-0025); box: 'Two ribbon cables, GPIO power cable, eight M2.5 mounting screws'", 1, "58.00", "Adafruit", "6408 (SC1975)",
+  "https://www.adafruit.com/product/6408", "'30 in stock' (read through CI 2026-12-25); maker's list price $40 (raspberrypi.com). Tyler owns a 4 GB Pi 4, so ADR-0025's 4 GB fallback is moot for his build; a builder with no Pi buys the 4 GB (S-001's substitute)", "O-003", "yes",
   "B-001 Part C steps 17-20 (T-0146); machine: screen on the tower front (T-0144 frame)",
-  "same panel at SparkFun LCD-29427 $53.95 (stock read only from a page summary: 'Only 4 left') https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html; other maker: Waveshare 5inch DSI LCD, 800 x 480 capacitive, driver-free on Pi 4, DSI cable 12 cm in box, $39.99 (stock not shown; outline not stated) https://www.waveshare.com/product/raspberry-pi/displays/5inch-dsi-lcd.htm"),
+  "PiShop.us 1534-2, $54.95, 'IN STOCK' (the row until T-0214, read 2026-12-09) https://www.pishop.us/product/RPi-Display2-5; SparkFun LCD-29427 $53.95, whose page says both 'In stock' and 'Backorder' (read 2026-12-25) https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html; other maker: Waveshare 5inch DSI LCD, 800 x 480 capacitive, driver-free on Pi 4, DSI cable 12 cm in box, $39.99 (stock not shown; outline not stated) https://www.waveshare.com/product/raspberry-pi/displays/5inch-dsi-lcd.htm"),
  ("S-056", "Flex cable for Raspberry Pi camera or display, 18 in / 457 mm x 16 mm (T-0142: the boxed cable is for a Pi on the screen's back; the route is 377 mm, T-0144)", 2, "2.50", "Adafruit", "1730",
   "https://www.adafruit.com/products/1730", "In stock; 'Order now to ship today'", "O-003", "yes", "B-001 Part C steps 18-19 (T-0146); machine: screen to the Pi's DSI socket",
   "Adafruit 1731, 610 mm, $2.95 https://www.adafruit.com/products/1731 (price read 2026-12-05 by T-0142)"),
- ("S-057", "DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5: 9-36 V in, 5 V 3 A, 15 W, DIN-rail case, 4000 V isolation (lights' regulator on FAN1, ADR-0012, T-0052)", 1, "26.27", "TRC Electronics", "DDR-15G-5",
-  "https://www.trcelectronics.com/products/mean-well-ddr-15g-5", "304 in stock, ready to ship; currency not printed (US seller); screw terminals, AWG 18 to 14 (Mean Well manual, ADR-0019)", "O-003", "yes", "machine: 5 V for the light strip",
-  "potted 5 V modules with flying leads were all unsuitable on 2026-12-09: Envistia F35J5A4L-ADJ 8-35 V adjustable $9.39 'Sold out'; Super Bright LEDs LVC-12V5 $6.99 but 8-22 V in; DFRobot DFR0884 $8.50 at DigiKey, 24 V maximum (no margin, T-0052), figures from a page summary"),
+ ("S-057", "DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5: 9-36 V in, 5 V 3 A, 15 W, DIN-rail case, 4000 V isolation (lights' regulator on FAN1, ADR-0012, T-0052)", 1, "20.50", "Jameco", "2275871 (DDR-15G-5)",
+  "https://www.jameco.com/z/DDR-15G-5-MEAN-WELL-15W-DIN-Rail-Type-DC-DC-Converter-9-to-36VDC-Input-5V-3A-Output_2275871.html", "'263 ship on Jan. 4': not on the shelf on 2026-12-25; screw terminals, AWG 18 to 14 (Mean Well manual, ADR-0019)", "O-003", "yes", "machine: 5 V for the light strip",
+  "Mouser 709-DDR-15G-5, a seller already in the order: $20.10, 3,393 in stock, 'A tariff of 30% may be applied', but only a stored copy of 2026-10-26 could be read (2026-12-25) https://www.mouser.com/en/ProductDetail/MEAN-WELL/DDR-15G-5?qs=r5DSvlrkXmJh7kL7WR1h5g%3D%3D; TRC Electronics $26.27, 304 in stock (the row until T-0214, read 2026-12-09) https://www.trcelectronics.com/products/mean-well-ddr-15g-5; potted 5 V modules with flying leads were all unsuitable on 2026-12-09: Envistia F35J5A4L-ADJ 8-35 V adjustable $9.39 'Sold out'; Super Bright LEDs LVC-12V5 $6.99 but 8-22 V in; DFRobot DFR0884 $8.50 at DigiKey, 24 V maximum (no margin, T-0052), figures from a page summary"),
  ("S-058", "Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 4 mm2 (no-solder joins, ADR-0019 section 3: 23 always, 33 at most)", 30, "0.463", "Del City", "907051 (WAGO 221-412)",
   "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-2-conductor/", "'IN STOCK' through CI on 2026-12-10; price per piece, '(1 MIN)', from a stored copy of unknown date read the same day (T-0204); the stored copy said 'Call for Stock Availability'", "O-003", "yes",
   "B-002 step 36 (the pull test); machine: every no-solder join but the lights' (ADR-0019 section 3)",
@@ -371,9 +376,9 @@ R = [
  ("F-016", "Dowel pin 2 x 10 mm, stainless (grade A1 on the page), 10 pack: the top-rail roller's axle, DIN 6325 drawn (ADR-0016 Amendment 2, T-0147)", 1, "2.75", "Zoro", "G3414148 (Zoro Select M51580.020.0010)",
   "https://zoro.com/zoro-select-pin-stainless-steel-a2-2mm-dia-pk10-m515800200010/i/G3414148", "no stock wording on the page; the slug says A2, the page's grade A1", "O-003", "yes",
   "machine: top-rail roller (1)", "Zoro Select M39078.020.0010, hardened steel, 25 pack $4.95 https://www.zoro.com/i/G3423631/"),
- ("S-070", "GT2 timing belt, 2 mm pitch, 6 mm wide, 5 m cut length, neoprene with fibreglass cords, goBILDA 3426-0006-0005: the reach's open loop, 470 mm, 235 teeth (T-0168; ADR-0016 Amendment 3 C9)", 1, "14.99", "ServoCity", "3426-0006-0005",
-  "https://www.servocity.com/2mm-pitch-gt2-timing-belt-6mm-width-5-meter-cut-length/", "'InStock' in the page data (read through CI 2026-12-11)", "O-003", "yes",
-  "B-002 (the belt weighed and heard, its clamp pulled: steps 46 to 48); machine: reach belt", "GT2 6 mm belt by the metre at 3D Printing Canada, CAD 4.95 a metre, ships from Canada https://3dprintingcanada.com/products/gt2-6mm-timing-belt-1-metre; Adafruit 1184 is 'No longer stocked' (T-0204)"),
+ ("S-070", "GT2 timing belt, 2 mm pitch, 6 mm wide, Gates LL-2GT-6 RF (reinforced), sold per 100 mm and cut to the length ordered, so 50 make 5 m: the reach's open loop, 470 mm, 235 teeth (T-0168; ADR-0016 Amendment 3 C9)", 50, "0.49", "West3D", "GAT0072",
+  "https://west3d.com/products/gates-gt2-open-belt-ll-2gt-6-6mm-wide-voron-v0-v1-v2-switchwire", "'InStock' in the page data, 7,885 units on the shop's belt page (read through CI 2026-12-25); 'quantity of 10 = 1000mm'; a cut belt cannot be returned", "O-003", "yes",
+  "B-002 (the belt weighed and heard, its clamp pulled: steps 46 to 48); machine: reach belt", "goBILDA 3426-0006-0005, 5 m, $14.99 at ServoCity (the row until T-0214, read 2026-12-11) https://www.servocity.com/2mm-pitch-gt2-timing-belt-6mm-width-5-meter-cut-length/; GT2 6 mm belt by the metre at 3D Printing Canada, CAD 4.95 a metre, ships from Canada https://3dprintingcanada.com/products/gt2-6mm-timing-belt-1-metre; Adafruit 1184 is 'No longer stocked' (T-0204)"),
  ("S-071", "Shim stock, 0.020 in (0.51 mm) cold-rolled low-carbon steel, full hard, 6 x 100 in roll, Precision Brand 16590: the strip under the reach rail, about 150 x 7 mm, the rail's width (ADR-0016 Amendment 3; cad/parts/beam_root.py)", 1, "12.15", "Zoro", "G2764221 (Precision Brand 16590)",
   "https://www.zoro.com/precision-brand-shim-stock-roll-cold-low-steel-00200-in-16590/i/G2764221/", "no stock wording on the page", "O-003", "yes",
   "machine: reach rail shim", "Precision Brand 16585, the same 0.020 in, two 6 x 25 in pieces, $13.19 https://zoro.com/precision-brand-shim-stock-cold-low-stl-00200-in-pk2-16585/i/G3104997"),
@@ -400,9 +405,9 @@ R = [
   "https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/", "price read 2026-12-11; stock not shown on page; listed '$7.30/ea', pack of 2", "O-003", "yes",
   "B-001 Part A (steps 7, 7b, 7d); machine: photo station, over both strips and the lens",
   "Edmund Optics 29-494, 100 x 100 mm linear polarising film XP42-40, 0.40 mm, crossed transmission < 0.004 %, $47.75, '2 In Stock' (read 2026-12-11 through a page summary) https://www.edmundoptics.com/p/100-x-100mm-linear-polarizing-film-xp42-40/52988/"),
- ("S-079", "USB-C inline power meter with OLED, Adafruit 6271 Mini OLED USB C Power Analyzer: volts, amps, watts, mAh, and records the maximum current (4-30 V, 0-12 A)", 1, "19.55", "Jameco", "2884231 (Adafruit 6271)",
-  "https://www.jameco.com/z/6271-Adafruit-Industries-Mini-OLED-USB-C-Power-Analyzer_2884231.html", "'338 ship on Dec. 28' (read 2026-12-11; not in stock that day); peak-current record and ranges read on Core Electronics' page for the same product", "O-003", "optional",
-  "B-001 Part C step 20 (the Pi's peak 5 V current)", "any USB-C inline meter that records peak current; without one B-001 step 20 records only get_throttled"),
+ ("S-079", "USB-C inline power meter with OLED, Adafruit 6271 Mini OLED USB C Power Analyzer: volts, amps, watts, mAh, and records the maximum current (4-30 V, 0-12 A)", 1, "14.95", "Adafruit", "6271",
+  "https://www.adafruit.com/product/6271", "'In stock' (read through CI and in a session 2026-12-25); peak-current record and ranges read on Core Electronics' page for the same product", "O-003", "optional",
+  "B-001 Part C step 20 (the Pi's peak 5 V current)", "the same meter at Jameco 2884231, $19.55 (the row until T-0214, read 2026-12-11) https://www.jameco.com/z/6271-Adafruit-Industries-Mini-OLED-USB-C-Power-Analyzer_2884231.html; any USB-C inline meter that records peak current; without one B-001 step 20 records only get_throttled"),
  # The cover loop (ADR-0005 Amendment 2, ICD-02 section 6; T-0232).
  ("S-042", "Cover reed sensor, Littelfuse 59010-1-T-02-F: 3 x 9 mm over-moulded reed, normally open, class T (10-15 AT), 300 mm of 30 AWG PTFE leads, untinned (ADR-0005 Amendment 2: one per cover, 2N + 2 = 8 in the MVP, two spare)", 10, "9.629", "DigiKey", "59010-1-T-02-F-ND",
   "https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229",
@@ -415,10 +420,10 @@ R = [
   "https://www.adafruit.com/products/344", "'65 in stock' (read through CI 2026-12-11)", "O-003", "yes",
   "machine: cover loop splices", "Adafruit 4559, 280 pre-cut 45 mm pieces, 2 to 12 mm, $9.95, 'In stock' (read through CI 2026-12-11) https://www.adafruit.com/product/4559"),
  # The photo station's matte mid-grey (ICD-06 section 1a; T-0208, T-0236).
- ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard spool, Polymaker PolyTerra Fossil Gray (U.S. Plastic 86929): the one grey of ICD-06 section 1a, every printed surface round the card in the picture (all grey prints, solid, are about 687 cm3, 851 g)", 1, "21.94", "U.S. Plastic", "86929 (PolyTerra Fossil Gray, 1.75 mm)",
-  "https://www.usplastic.com/catalog/item.aspx?itemid=151741", "'In Stock', price 21.94 in the page data, 'schema.org/InStock' (re-read through CI 2026-12-13, T-0266); 'Sold in full 1kg spools only'; price shown as '21.94/1kg Spool' with no currency sign on a US seller's page; 'Matte finish' (read 2026-12-11)", "O-003", "yes",
+ ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, Creality CR-PLA Matte Grey: the one grey of ICD-06 section 1a, every printed surface round the card in the picture (all grey prints, solid, are about 687 cm3, 851 g)", 1, "31.69", "Zoro", "G306598512 (Creality CR-PLA Matte Grey)",
+  "https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512", "no stock wording; read 2026-12-11 by T-0236; its grey level is not published, as the last spool's was not: B-001 A9 checks it", "O-003", "yes",
   "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: position 7's walls (bin_shell_cam, or a liner, T-0217) and the pick head's faces in the window",
-  "Creality CR-PLA Matte Grey, 1.75 mm, 1 kg, at Zoro G306598512, $31.69, no stock wording (read 2026-12-11), a seller already in the cart https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512; Bambu Lab PLA Matte Nardo Gray refill (no spool: needs a reusable spool on the A1), A01-D0-1.75-1000-SPLFREE, GigaParts $15.99 'VIP Price' with an 'After Mail-In Rebate' note, 'In stock' (read 2026-12-11) https://www.gigaparts.com/bambu-lab-pla-matte-nardo-gray-3d-printer-filament-1-75mm-1kg-refill-a01-d0-1-75-1000-splfree.html"),
+  "Polymaker PolyTerra Fossil Gray, 1 kg cardboard spool, $21.94 at U.S. Plastic 86929, 'In Stock' (the row until T-0214, read 2026-12-13) https://www.usplastic.com/catalog/item.aspx?itemid=151741; Bambu Lab PLA Matte Nardo Gray refill (no spool: needs a reusable spool on the A1), A01-D0-1.75-1000-SPLFREE, GigaParts $15.99 'VIP Price' with an 'After Mail-In Rebate' note, 'In stock' (read 2026-12-11) https://www.gigaparts.com/bambu-lab-pla-matte-nardo-gray-3d-printer-filament-1-75mm-1kg-refill-a01-d0-1-75-1000-splfree.html"),
 ]
 
 # Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
@@ -716,10 +721,16 @@ STALE_DAYS = 30                                  # ADR-0023 decision 3, OP-8; re
 CHEAP_SPARE = D("5.00")                          # one spare is added for a bench-touched line at or under this unit
                                                  # price when its seller is already in the cart [assumed: T-0120, C-T0120-3]
 PARCEL = D("10.00")                              # shipping allowance per paid parcel [assumed: T-0022]
-# Free-shipping thresholds that could be read (finding T-0022). Other sellers show a rate only in the cart.
+# Free-shipping thresholds that could be read (T-0022; all read again or first read by T-0214 on 2026-12-25). igus, Opulo
+# and the rest show a rate only in the cart.
 FREE_SHIP = {
-    "Zoro": (D("50"), "[verified: zoro.com product pages, 2026-12-04] (after sign-in)"),
-    "SparkFun": (D("100"), "[verified: https://www.sparkfun.com/shipping-policy, 2026-12-04] (contiguous US)"),
+    "Zoro": (D("50"), "[verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in)"),
+    "SparkFun": (D("100"), "[verified: https://www.sparkfun.com/shipping-policy, 2026-12-25] (contiguous US, logged in)"),
+    "Printed Solid": (D("50"), "[verified: https://www.printedsolid.com/, 2026-12-25] (contiguous US; whether 1.5 m bars count is not said)"),
+    "RobotShop": (D("100"), "[verified: https://www.robotshop.com/policies/shipping-policy, 2026-12-25] (contiguous US)"),
+    "Pololu": (D("100"), "[verified: https://www.pololu.com/ordering, 2026-12-25] (Pololu-branded items)"),
+    "West3D": (D("150"), "[verified: https://west3d.com/policies/shipping-policy, 2026-12-25] (continental US, most items)"),
+    "KB-3D": (D("150"), "[verified: https://kb-3d.com/store/12-magnets-bearings, 2026-12-25] (contiguous US)"),
 }
 
 # Cheap alternates the bench exists to choose between (ADR-0023 decision 7.4): kept in the one order so a bench result
@@ -771,7 +782,7 @@ SPARES = {
     "S-026": "1 used; none spare ($13.09)",
     "S-039": "50 links, 30 used at two, three and four columns: 20 over. The page sells by the link: 32 would be $24.32 if its $0.76 holds for a short piece",
     "S-083": "60 links, 13 used: 47 over. The page sells by the link: 16 would be $8.32 if its $0.52 holds for a short piece",
-    "F-001": "pack of 25, 2 drawn (the mast's, T-0248); B-002 stage 2 uses the rest as it needs",
+    "F-001": "25 bought, 2 drawn (the mast's, T-0248); B-002 stage 2 uses the rest as it needs",
     "F-002": "pack of 100; count from cad",
     "F-003": "pack of 50, 9 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4; the pick head's cage 2): 41 over for the bench and spare",
     "F-004": "pack of 50, 6 used in the machine (the bridge's lug 2, the root block 2, the loop arm 2): 44 over for the bench and spare",
@@ -789,15 +800,15 @@ SPARES = {
     "S-050": "1 used (B-002 stage 1, then the machine); **1 spare added by T-0231**: $1.95, now bench-touched, SparkFun already in the cart",
     "S-051": "4 pairs used (N + 1, ICD-02); none spare, and the seller showed 2 in stock",
     "S-052": "1 used; none spare (machine only)",
-    "S-053": "pack of 10, 6 used: 4 spare",
+    "S-053": "6 used; 2 spare, one idler's pair: $0.79 each",
     "S-054": "2 used; none spare ($9.99 each)",
     "S-055": "6 used; none spare (machine only)",
-    "S-043": "1 used (B-001 Part C, then the machine); none spare ($54.95)",
+    "S-043": "1 used (B-001 Part C, then the machine); none spare ($58.00)",
     "S-056": "1 used (B-001 Part C, then the machine); **1 spare added by T-0231**: $2.50, a flex cable now bench-touched, Adafruit already in the cart",
     "S-078": "two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare",
     "S-079": "1 used; none spare (a tool)",
     "S-081": "one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare",
-    "S-057": "1 used; none spare ($26.27)",
+    "S-057": "1 used; none spare ($20.50)",
     "S-058": "23 always used, 33 at most (both motor leads fixed and the pump's leads short, ADR-0019): 7 spare at 23",
     "S-060": "2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already",
     "S-061": "1 used; none spare ($1.29)",
@@ -831,7 +842,7 @@ SPARES = {
     "F-014": "pack of 10, 1 used: the smallest pack read",
     "F-015": "pack of 10, 2 used",
     "F-016": "pack of 10, 1 used",
-    "S-070": "5 m, 0.47 m used in the machine and 0.64 m on the bench: the roll is its own spare",
+    "S-070": "5 m, 0.47 m used in the machine and 0.64 m on the bench: the rest is spare",
     "S-071": "a 6 x 100 in roll for one 150 x 7 mm strip: its own spare",
     "S-072": "4 used; **1 spare pack added by T-0205**: $0.95 in the Adafruit cart already",
     "S-073": "two tubes for about 50 small joints: one is spare",
@@ -853,7 +864,7 @@ RECHECK = {
     "S-034": "the page showed both 'In stock' and 'Backorder'",
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-027, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-082)",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-027, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082)",
     "S-039": "2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)",
     "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "this exact page refuses both readers; its price and 'in stock' were read from the X1 page's same-series table (T-0205), whose warehouse is not named; the X1 showed US 'Backorder'",
@@ -863,8 +874,9 @@ RECHECK = {
     "S-064": "a marketplace seller with no stock wording; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)",
     "S-066": "the seller showed 4 units; 2 are needed",
     "S-069": "label size is not printed on the listing; a stored copy of unknown date",
-    "S-079": "'338 ship on Dec. 28' on 2026-12-11: not in stock that day",
-    "S-081": "U.S. Plastic is a seller with this one line: if T-0214 consolidates sellers, Zoro's Creality matte grey (the substitute, $31.69) keeps it in the Zoro cart",
+    "S-057": "'263 ship on Jan. 4' on 2026-12-25; one line at this seller: if Mouser's page can be read by then (about $20.10, a stored copy of 2026-10-26), move it to the Mouser cart and save the parcel",
+    "S-053": "the page does not give the flange: 11.5 x 1.0 mm is drawn",
+    "F-001": "V-slot is not named on the page: if one does not seat in the rail, buy Rat Rig's (the substitute)",
     "S-078": "no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it",
 }
 
@@ -876,6 +888,8 @@ SESSION_ONLY = {
     "RobotShop": "answers the CI runner with a script challenge",
     "StepperOnline": "answers the CI runner with a script challenge",
     "Newegg (TongHeQiaoShop)": "refuses the CI runner",
+    "Mouser": "answers the CI runner with 'Access to this page has been denied'",
+    "Jameco": "answers the CI runner with a script challenge",
     "OpenBuilds": "its hosts do not resolve from the CI runner",
 }
 
