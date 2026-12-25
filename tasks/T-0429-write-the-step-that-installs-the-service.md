@@ -3,13 +3,13 @@ id: T-0429
 title: Write the setup guide's step that installs the Card Catalog service, and open the chapter on the app
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0395]
 needs: none
 outputs: [release/guide/SETUP.md, lanes/docs/findings/T-0429.md]
-claimed_by:
+claimed_by: R-20261225-0150-worker-T-0429
 ---
 
 ## Goal
