@@ -25,6 +25,7 @@ A visitor pastes a decklist (Moxfield's export, or plain lines) beside "Cards to
 
 - [ ] A pasted list puts its cards in the hand; lines that name no card in the binder are listed, not dropped silently.
 - [ ] The browser test pastes one of `software/planner_sim/decks/*.txt` and finds 100 cards in the hand.
+- [ ] The browser test also confirms one card on the app's Review screen, in the playground (the stand-ins hold eight names printed twice, set `PLAY2`; T-0441 tested it only against `serve.py`, in `software/app/test_app_in_browser.py`, whose steps can be copied).
 - [ ] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
 - [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
