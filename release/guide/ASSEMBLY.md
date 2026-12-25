@@ -776,7 +776,7 @@ least 65 mm. The decks go in first, while nothing tall stands in front of their 
 Touch something metal that is earthed, such as a radiator, before you pick up a bare circuit board, and hold the board by its edges.
 Nothing is plugged into the wall in this chapter. The Pi's power cord comes in later, in steps 8.10 to 8.12.
 
-> OPEN: the cable chain belongs on the floor under both decks, and no step lays it yet. When its steps exist, they come before steps 4.3 and 4.8. As drawn, the space under the decks is open toward the back and 1 mm higher than the chain, so it may also slide in from behind later; nobody has tried → `cad`, `docs` (proposed in finding T-0378)
+> OPEN: the cable chain belongs on the floor under both decks, and no step lays it yet. When its steps exist, they come before steps 4.3 and 4.8. As drawn, the space under the decks is open toward the back and 0.6 mm higher than the chain, so it may also slide in from behind later; nobody has tried → `cad`, `docs` (proposed in finding T-0378)
 
 ### Step 4.1 · Screw the control board to its tray
 

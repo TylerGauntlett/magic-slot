@@ -57,3 +57,5 @@ From T-0255 (merged, #329): `cover_check.py:92` asks 0.45 ≥ 0.85 × the lift's
 
 - [ ] **From T-0406 (#511):** ICD-01 section 5's reach toward the cap above Z −2 is no longer 64.2 mm: 66.0 on the lift (the reach motor mount's tongue) and 106.0 on the cart (the mast loop). ICD-01
       section 6 names the loop arm (P-034) and the mast loop's foot (P-035) as what the cart carries. See `lanes/cad/findings/T-0406.md`, Impacts: mech.
+- [ ] **From T-0445 (#557):** ICD-01 section 6's cable loop row follows `cad/parts/_loops.py`: fixed end X_bin 416 (it says 425), the chain's top at Z_bin −49.6 (−50), the runs, the radius and the
+      moving end as drawn there. See `lanes/cad/findings/T-0445.md`, Impacts: mech.

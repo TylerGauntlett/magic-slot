@@ -3,7 +3,7 @@ id: T-0445
 title: Draw both cable chains as bought and raise the mast loop's foot to the bought chain's pitch
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0422, T-0423]

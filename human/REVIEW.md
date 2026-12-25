@@ -376,6 +376,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1987** | Condition and language in the Moxfield CSV (T-0441) | Near Mint and English on every row, and the app says so | Leave the columns out, though the rules we found call them required | Two words in `export.py` |
 | **C-1988** | What "the whole collection" holds (T-0441) | Cards in the machine and cards out in decks | Only what is in the machine | One condition in `export.py` |
 | **C-1989** | Where a card of unsure printing goes in the files (T-0441) | In a row of its own, by name alone | Under the best guess, which would state a guess as a fact | One query |
+| **C-1990** | Which mast chain (T-0445) | Keep the 7 × 7 mm one, though its bundle has 5 % play where the maker asks for 10 | Another maker's wider chain, or the Z home switch's ground wire taken out for 10 % | Leaving a wire out costs nothing; another chain means its register row and P-029 and P-035 redrawn |
+| **C-1991** | How to give the higher track chain its air (T-0445) | Move its lane 0.6 mm and its two mouths 1 mm; no print but the loop arm changes | Lower the row's limits, or cut back the stop post's foot in the tower base | Three constants |
+| **C-1992** | How much air under the deck (T-0445) | 0.6 mm, the row lowered to 0.5 | Raise the decks 0.4 mm, and with them everything that stands on them | One constant and both decks' neighbours |
 
 <!-- calls:previous -->
 The run before: C-1904 to C-1951, in [`human/calls/CALLS.md`](calls/CALLS.md).
