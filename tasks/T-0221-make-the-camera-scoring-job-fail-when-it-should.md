@@ -3,7 +3,7 @@ id: T-0221
 title: Make the station-camera scoring job fail when it should, and test the levels, overrides and wrong-count it reports
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
