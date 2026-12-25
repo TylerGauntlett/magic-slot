@@ -3,13 +3,13 @@ id: T-0200
 title: Correct the architecture's cost floor and close the two index rows T-0097 left open
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/ARCHITECTURE.md, docs/risks.md, docs/interfaces/README.md, lanes/sys/findings/T-0200.md]
-claimed_by:
+claimed_by: R-20261225-0427-worker-T-0200
 ---
 
 ## Goal
