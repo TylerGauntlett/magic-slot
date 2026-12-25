@@ -749,7 +749,7 @@ def verify():
     right_lift = max(bx[1] for bx in LIFT.values())
     # ADR-0016 Amendment 3 C7 (T-0246): the reach motor mount's plate runs 1.5 mm past the motor, to x 64.2; ICD-01 section 5
     # still states C5's 62.7 above z -2 (finding T-0248 asks sys to restate it)
-    assert abs(right_lift - LIFT["reach motor mount, tongue"][1]) < 1e-6 and right_lift < right, "the lift's right overhang is not the reach motor mount's tongue (T-0406: 66)"
+    assert abs(right_lift - LIFT["reach motor mount, tab"][1]) < 1e-6 and right_lift < right, "the lift's right overhang is not the reach motor mount's cable tab (T-0443: 74; the cables on it go to 92)"
     tower_need = -(X_WELL + left) + GAP + SHELL
     cap_need = X_LAST + right - NX_BINS * B.W + GAP + SHELL
     assert tower_need <= B.TOWER + 1e-6, "the tower is too narrow for the retriever"
@@ -757,7 +757,7 @@ def verify():
     # the stop 2.5 mm past the trip, 0.5 mm to the cap's inner wall); the cap drawn now is checked in 4f.
     assert S.cap_need_0027 <= S.CAP_W_0027 + 1e-6, "ADR-0027's end cap is too narrow for the track drive"
     out["overhang_mm"] = {"left, in the base (lift motor)": round(-left, 2), "left, above the base (nut arm)": round(-left_above_base, 2),
-                          "right, in the base (track motor, ADR-0027)": round(right, 2), "right, on the lift (reach motor mount's tongue, T-0406)": round(right_lift, 2)}
+                          "right, in the base (track motor, ADR-0027)": round(right, 2), "right, on the lift (reach motor mount's cable tab, T-0443)": round(right_lift, 2)}
     out["tower_width_mm"] = {"drawn": B.TOWER, "needed": round(tower_need, 1), "spare": round(B.TOWER - tower_need, 1)}
     out["cap_width_mm"] = {"drawn": B.CAP, "needed at the last column": round(cap_need, 1),
                            "ADR-0027 (to the hard stop)": S.CAP_W_0027, "needed to the hard stop": round(S.cap_need_0027, 1)}

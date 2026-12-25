@@ -5,8 +5,8 @@
       54.0,
       94.65
     ],
-    "stl_sha256": "d0e4f0bce2f965f47c8b6bbf31b79de1787b47ecbd710604a13bec6c343fb593",
-    "volume_mm3": 46404.18
+    "stl_sha256": "4443d4bd67449371d4b966d842a2dfb6bb3d6b6270b06902ce313966700575fb",
+    "volume_mm3": 46696.58
   },
   "bin_back": {
     "size_mm": [
@@ -311,8 +311,8 @@
       87.1,
       17.0
     ],
-    "stl_sha256": "6a320458736286f7a1d349ba2c7c56123acb1b4f07b7982d805b764b886276b6",
-    "volume_mm3": 18736.37
+    "stl_sha256": "9b042e90a76b303f470a05a37f2a8c2f4e3f9524ae20533fda7b51e8bc591b6e",
+    "volume_mm3": 17212.37
   },
   "mast_cap": {
     "size_mm": [
@@ -329,8 +329,8 @@
       24.6,
       37.0
     ],
-    "stl_sha256": "b7fe5e87909165430093716f93c7083e76737cebabe114ab3f6b766e2017ec3f",
-    "volume_mm3": 2902.96
+    "stl_sha256": "820339903253c91a23d570b9f83d9aede782f74198afdae36f26f9e72d92fe94",
+    "volume_mm3": 2875.96
   },
   "peel_post_1": {
     "size_mm": [
@@ -424,12 +424,12 @@
   },
   "reach_motor_mount": {
     "size_mm": [
-      38.0,
+      46.0,
       29.7,
       24.2
     ],
-    "stl_sha256": "6c97083b76df94b69158129dee4b1dd15782f981937361837b5f0a39ea70a821",
-    "volume_mm3": 5032.46
+    "stl_sha256": "d855fe6c6ead49bdc7f339026ed2faad2de2c98c2c1f41f4de339a6105f7538c",
+    "volume_mm3": 5242.61
   },
   "retriever_envelope": {
     "size_mm": [
@@ -464,7 +464,7 @@
       51.6318,
       62.0
     ],
-    "stl_sha256": "744c38011c2057c1a9bc4d836f56558d387aad93ef211d7be4e1dfa2c40c8d58",
-    "volume_mm3": 19013.11
+    "stl_sha256": "f229aac069c6b06b5524d7ccca9816569d0e4ea1d67318081cdf7d23939cc929",
+    "volume_mm3": 19833.45
   }
 }
