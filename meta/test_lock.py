@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Tests for lock.py: stale locks (T-0078, T-0107, T-0211), orphans and resuming (ADR-0028), the review cap, run ids, model tiers, and
-bookkeep.py's pointer rows (T-0401). No network: GitHub is faked.
+bookkeep.py's pointer rows (T-0401) and the previous synthesizer's merge (T-0250). No network: GitHub is faked.
 
 Run: python3 meta/test_lock.py
 """
 import contextlib
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -449,6 +450,90 @@ class PointerRows(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 bookkeep.fold(*args)
         self.assertEqual(self.review.read_text(), before)
+
+
+class PreviousSynthesizer(unittest.TestCase):
+    """T-0250: `since` and `human-input` on a run's own branch and in the shallow clone a session starts from."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp, self.origin = Path(tmp.name), Path(tmp.name) / "origin"
+        self.git(self.tmp, "init", "-q", "-b", "main", str(self.origin))
+
+    def git(self, where, *args):
+        me = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
+        return subprocess.run(["git", *me, "-C", str(where), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, where, subject, file="notes.md"):
+        path = where / file
+        path.parent.mkdir(exist_ok=True)
+        with path.open("a") as f:
+            f.write(subject + "\n")
+        self.git(where, "add", "-A")
+        self.git(where, "commit", "-q", "-m", subject)
+        return self.git(where, "rev-parse", "HEAD")
+
+    def history(self, after=5):
+        self.commit(self.origin, "Synthesizer run R-1 (#1)")
+        self.merge = self.commit(self.origin, "Synthesizer run R-2 (#2)")
+        self.tyler = self.commit(self.origin, "Update REVIEW.md", "human/REVIEW.md")
+        for n in range(after):
+            self.commit(self.origin, f"T-000{n}: work (#{n + 3})", "human/REVIEW.md")
+
+    def clone(self, *how):
+        there = self.tmp / "clone"
+        self.git(self.tmp, "clone", "-q", *how, self.origin.as_uri(), str(there))
+        self.git(there, "checkout", "-q", "-b", "synth/R-3")
+        self.commit(there, "Synthesizer run R-3")                      # the run's own claim commit
+        p = mock.patch.object(bookkeep, "ROOT", there)
+        p.start()
+        self.addCleanup(p.stop)
+        return there
+
+    def human_input(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            bookkeep.human_input(False)
+        return out.getvalue()
+
+    def check(self):
+        self.assertTrue(self.merge.startswith(bookkeep.since()) and bookkeep.since())
+        self.assertIn("Update REVIEW.md", self.human_input())
+        self.assertNotIn("T-000", self.human_input())
+
+    def test_a_runs_own_claim_commit_is_not_the_previous_run(self):
+        self.history()
+        self.clone()
+        self.check()
+
+    def test_a_shallow_clone_is_deepened(self):
+        self.history()
+        for depth in ("1", "3", "6"):                                  # 6: Tyler's commit is the last one held
+            with self.subTest(depth):
+                there = self.clone("--depth", depth)
+                self.check()
+                subprocess.run(["rm", "-rf", str(there)], check=True)
+
+    def test_a_shallow_clone_that_reaches_the_merge_fetches_nothing(self):
+        self.history()
+        there = self.clone("--depth", "7")
+        self.git(there, "remote", "remove", "origin")
+        self.check()
+
+    def test_no_history_and_no_way_to_fetch_it_stops(self):
+        self.history()
+        there = self.clone("--depth", "2")
+        self.git(there, "remote", "set-url", "origin", (self.tmp / "gone").as_uri())
+        for ask in (bookkeep.since, self.human_input):
+            with self.assertRaisesRegex(SystemExit, "fetch"):
+                ask()
+
+    def test_a_whole_history_without_one_says_so(self):
+        self.commit(self.origin, "Update REVIEW.md", "human/REVIEW.md")
+        self.clone()
+        self.assertEqual(bookkeep.since(), "")
+        self.assertIn("Update REVIEW.md", self.human_input())
 
 
 if __name__ == "__main__":
