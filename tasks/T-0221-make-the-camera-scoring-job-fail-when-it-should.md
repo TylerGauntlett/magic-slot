@@ -3,13 +3,13 @@ id: T-0221
 title: Make the station-camera scoring job fail when it should, and test the levels, overrides and wrong-count it reports
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/recognition/, .github/workflows/vision-real.yml, lanes/vision/findings/T-0221.md]
-claimed_by:
+claimed_by: R-20261225-1216-worker-T-0221
 ---
 
 ## Goal
