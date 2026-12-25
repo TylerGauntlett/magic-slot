@@ -112,3 +112,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0228: the Z home lever is pressed at travel height and trips only on the tab; the twin models neither (no change asked) → see `lanes/mech/findings/T-0228.md`
 - from the synthesizer (R-20261210-2348-synth): review of T-0216 left the station's bar unpinned, the failing side of `LIMITS` loose and the bar blind to a skipped `set_pocket_offset` (T-0259); proposed and not tasks: a random "No trigger" during calibration, `E_HEAD_DOWN` after `TRAY_RELEASE` + `SET_LEVEL_OFFSET`, level offsets from land touches → see `lanes/sim/findings/T-0216.md`
 - from T-0216: `.github/workflows/sim-e2e.yml` gained two cad paths (the trigger-path check asked for them) → see `lanes/sim/findings/T-0216.md`
+- from T-0190: `track_pinion` is in `RUNS_ON` for the three bases; `ACCEPTED` holds five lines (lift-nut → T-0248; four `cap_base` → T-0191) → see `lanes/cad/findings/T-0190.md`
