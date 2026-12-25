@@ -3,7 +3,7 @@ id: T-0218
 title: Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

@@ -97,3 +97,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0217: four M2 screws for the camera have no register row; the polariser holder is a print still to come (with T-0236 or T-0266) → see `lanes/cad/findings/T-0217.md`
 - from T-0191: the 82 mm cap adds about 103 cm³ of PLA to the print count → see `lanes/cad/findings/T-0191.md`
 - from T-0232 (review): heat-shrink is S-080, next free S-081; the kit's S-042 line and the day-old US price are in T-0266 (amended) → see `lanes/bom/findings/T-0232.md`
+- from T-0236 (review): merged; S-081 has no line in `price_urls.txt`; 'Bench only' has two definitions; next free ID S-082 (LANE and RECORD corrected by the synthesizer) → T-0266 (amended)
