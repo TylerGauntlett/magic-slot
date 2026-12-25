@@ -362,6 +362,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1964** | How the switch is held (T-0428) | By its close fit, glued only if it slides forward by itself | A drop of glue, as T-0182 suggests: firmer, but a faulty switch means a new bin | One line in step 15.7 |
 | **C-1965** | Which tray goes where (T-0428) | Each tray belongs to one opening, by a letter on its magnet, which stays visible on the lip | A letter hidden inside the tray: neater, but the user cannot tell the trays apart when all three are out | One step's text |
 | **C-1966** | When the trays go into the wall (T-0428) | Straight after the clips, while the meter still reaches the wires | At the very end: less in the way, but only a click to go by | One step moved |
+| **C-1967** | How near one touch must be to be believed when it decides where a card is (T-0430) | A quarter card, 0.075 mm: about 1 decision in 13 takes two more touches | 0.10 mm: 1 in 55 is repeated, and 0.050 mm of noise is silently wrong twice as often | `CLEAR_MM`, one number |
+| **C-1968** | When three touches still do not settle it (T-0430) | Within 0.12 mm of a height by their mean, else the pocket waits for a re-verify | 0.15 mm: hardly ever a needless re-verify, but wrong 3.5 times as often at 0.050 mm | `SETTLED_MM`, one number |
+| **C-1969** | How the touch is repeated (T-0430) | Two more plain touches where the head stands, and the mean of all three | `TOUCH SAMPLES=3`, which the firmware refuses when the touches spread over 0.15 mm, so a noisy pocket would end in a fault | `_probe_between`, a few lines |
+| **C-1970** | A source nobody can read, with the card not at the destination either (T-0430) | The card is listed missing and a person is asked to look for it, as for any unexplained height, though it may lie in the doubted pocket | Believe the nearer height and keep the card in the catalog there, in doubt | `_recover_steps`, one branch |
 
 <!-- calls:previous -->
 The run before: C-1904 to C-1951, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -3,7 +3,7 @@ id: T-0430
 title: Touch a pocket again when the one touch that decides where a card is lies between two answers
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0421]
