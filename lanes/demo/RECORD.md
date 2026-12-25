@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261224-2343-synthesizer, 2026-12-24, late).** Merged for this lane by a human-assist session, not a worker: ADR-0030 (#539) and its follow-ups as tasks (#544). **Headline decision 6 added: the playground** (Tyler's request of 2026-12-24, his words in `human/REVIEW.md` section 0 item 10). T-0436 (real cards, P1, in progress #549), T-0437 to T-0440 and T-0444 (the drawn cables through four pieces, from T-0422) are its tasks. The walk-through follows cad: the reach's and the lift's home switches, the opened lintel and three tray wire pairs, the board tray's screws and the cord bung are on the page built at 888c2b1a.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
@@ -160,6 +162,16 @@ show a step that passes one part through another; where a latch, leaf or snap be
 2026-12-05 (O-5), and ADR-0027 is not done as a headline until the blueprint shows it. Evidence: finding T-0171,
 `simulation/blueprint/test_join_check.py`, `demo/tests/test_grow_in_browser.py`. Judgment call? yes: that it comes
 first, and that it shows the order the drawing allows rather than ADR-0027's.
+
+### 6. The playground: the machine can be used in the browser (ADR-0030; Tyler's request of 2026-12-24)
+
+Chosen: a second page, `play/`, behind a Walk-through / Playground switch at the top right. The repository's own service
+runs on the twin in the visitor's browser (Pyodide), nothing scripted and nothing mocked; a person acts on the twin
+(trays, cards, a lid), never on the service; the phone in the page shows the product's app (`software/app/web`), the
+one the Pi serves. Cards are stand-ins with the real names of three decklists until T-0436. Why: Tyler asked to use the
+machine before building it. Evidence: ADR-0030, `demo/play/README.md`, the `demo` workflow's browser test (a whole
+session). Judgment call? yes, all of ADR-0030's "Decision": its own page and not a mode of the replay, polling once a
+second, stand-in cards, a machine that starts empty and uncalibrated.
 
 ## What the blueprint shows now
 

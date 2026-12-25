@@ -24,8 +24,6 @@ Gates ticked: G0, G1
 ## Ready
 
 - `T-0436` [demo] P1 — Real cards in the playground: Scryfall's data for the binder and the index, and its pictures loaded by the visitor's browser
-- `T-0417` [mech] P2 — Place the reach's home switch and draw its seat
-- `T-0422` [elec] P2 — Bring the electrical interface and the cable lengths to the two cable loops as drawn
 - `T-0423` [bom] P2 — Put cable chains that open in the register, one for each loop, with the screws and ties that hold them
 - `T-0426` [app] P2 — Refuse card jobs on a real wall that was never calibrated
 - `T-0427` [docs] P2 — Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide
@@ -34,6 +32,7 @@ Gates ticked: G0, G1
 - `T-0430` [app] P2 — Touch a pocket again when the one touch that decides where a card is lies between two answers
 - `T-0437` [demo] P2 — Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens
 - `T-0441` [app] P2 — Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports
+- `T-0443` [cad] P2 — Hold the cables and the tube between and after the two cable chains
 - `T-0196` [sim] P3 — Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 - `T-0197` [cad] P3 — State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 - `T-0200` [sys] P3 — Correct the architecture's cost floor and close the two index rows T-0097 left open
@@ -82,6 +81,8 @@ Gates ticked: G0, G1
 - `T-0420` [sim] P3 — Stall the track at random in the end-to-end suite and say how often a job should send HOME
 - `T-0425` [app] P3 — Check a card nobody asked for out to no deck when a person takes it off the retrieved tray
 - `T-0440` [demo] P3 — More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
+- `T-0442` [docs] P3 — Write the steps that fit and set the reach's home switch
+- `T-0444` [demo] P3 — Lead the drawn cables along the way over the cart that is free
 
 ## F0
 
@@ -489,14 +490,14 @@ Gates ticked: G0, G1
 | [T-0414](tasks/T-0414-write-the-tubes-and-join-the-pump-valve-and-regulator.md) | docs | todo | needs bench:B-002 | Write the assembly guide's steps for the air tubes and for the pump's, the valve's and the regulator's wires |
 | [T-0415](tasks/T-0415-open-the-input-output-bin-for-the-trays-wires.md) | cad | done |  | Open the input/output bin's lintel for the tray switches' wires |
 | [T-0416](tasks/T-0416-close-the-guides-wiring-openings.md) | docs | done |  | Close the assembly guide's wiring openings: taped lugs, the power terminal's screws, the fan leads' plus, the tray joins and the loop's new lengths |
-| [T-0417](tasks/T-0417-place-the-reachs-home-switch.md) | mech | ready |  | Place the reach's home switch and draw its seat |
+| [T-0417](tasks/T-0417-place-the-reachs-home-switch.md) | mech | done |  | Place the reach's home switch and draw its seat |
 | [T-0418](tasks/T-0418-make-the-lifts-home-switch-reachable.md) | cad | done |  | Make the lift's home switch one a person can screw on and set |
 | [T-0419](tasks/T-0419-write-the-lifts-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the lift's home switch |
 | [T-0420](tasks/T-0420-stall-the-track-at-random-end-to-end.md) | sim | ready |  | Stall the track at random in the end-to-end suite and say how often a job should send HOME |
 | [T-0421](tasks/T-0421-interrupt-a-list-with-two-cards-on-the-cup.md) | sim | done |  | Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail |
-| [T-0422](tasks/T-0422-bring-icd-02-to-the-drawn-cable-loops.md) | elec | ready |  | Bring the electrical interface and the cable lengths to the two cable loops as drawn |
+| [T-0422](tasks/T-0422-bring-icd-02-to-the-drawn-cable-loops.md) | elec | done |  | Bring the electrical interface and the cable lengths to the two cable loops as drawn |
 | [T-0423](tasks/T-0423-buy-cable-chains-that-open.md) | bom | ready |  | Put cable chains that open in the register, one for each loop, with the screws and ties that hold them |
-| [T-0424](tasks/T-0424-write-the-steps-that-lay-the-cable-chains.md) | docs | todo | waits on T-0422, T-0423 | Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them |
+| [T-0424](tasks/T-0424-write-the-steps-that-lay-the-cable-chains.md) | docs | todo | waits on T-0423 | Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them |
 | [T-0425](tasks/T-0425-check-an-extra-card-out-to-no-deck.md) | app | ready |  | Check a card nobody asked for out to no deck when a person takes it off the retrieved tray |
 | [T-0426](tasks/T-0426-refuse-card-jobs-on-a-wall-never-calibrated.md) | app | ready |  | Refuse card jobs on a real wall that was never calibrated |
 | [T-0427](tasks/T-0427-write-the-board-trays-screws-and-the-pi-cords-way-in.md) | docs | ready |  | Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide |
@@ -510,6 +511,9 @@ Gates ticked: G0, G1
 | [T-0439](tasks/T-0439-keep-a-playground-session-across-a-reload.md) | demo | todo | waits on T-0437 | Keep a playground session across a reload |
 | [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
 | [T-0441](tasks/T-0441-serve-what-the-apps-screens-ask-for.md) | app | ready |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
+| [T-0442](tasks/T-0442-write-the-reachs-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the reach's home switch |
+| [T-0443](tasks/T-0443-hold-the-cables-on-the-cart-and-the-lift.md) | cad | ready |  | Hold the cables and the tube between and after the two cable chains |
+| [T-0444](tasks/T-0444-lead-the-drawn-cables-along-the-free-way.md) | demo | ready |  | Lead the drawn cables along the way over the cart that is free |
 
 ## F2
 
