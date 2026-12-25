@@ -3,13 +3,13 @@ id: T-0238
 title: Refresh the recognition index on a schedule behind the photo gate and the audit gate
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/vision-index.yml, software/recognition/, docs/interfaces/ICD-06-vision.md, lanes/vision/findings/T-0238.md]
-claimed_by:
+claimed_by: R-20261225-1354-worker-T-0238
 ---
 
 ## Goal
