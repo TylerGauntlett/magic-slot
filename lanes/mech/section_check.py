@@ -15,7 +15,9 @@ front face is at -3, pockets end at 194, the back panel's inner face is at 241 a
 Z up from the underside of the bottom bins (the top of the base module).
 """
 import ast
+import contextlib
 import importlib.util
+import io
 import math
 import re
 import sys
@@ -2582,6 +2584,18 @@ floor_least = min((c[3] for c in floor_leads), default=0.0) if {(c[0], c[1]) for
 check("T-0297 Z home line, a bin floor's shallower edge as drawn (mm)", floor_least, ZH_FAR_NEED, floor_least >= ZH_FAR_NEED,
       "both edges alike: the lever risen into the deeper side of a seam would meet the shallower side's face. 0 means an edge has none")
 check("T-0297 Z home line, every other edge as drawn (lids, struts, the tower lid) (mm)", CR["ZH_LEAD"], zh_step, CR["ZH_LEAD"] >= zh_step)
+# T-0247: at the tower's seam nothing ties the two stacks, so the step is larger than zh_step. Decided 2.5 mm; drawn 1.0 until cad's task.
+_bp_spec = importlib.util.spec_from_file_location("mech_bin_placement", Path(__file__).resolve().parent / "bin_placement.py")
+BP = importlib.util.module_from_spec(_bp_spec)      # by path: cad loads this file from its own folder
+_bp_spec.loader.exec_module(BP)
+seam_step = max(sum(v for _, v, _ in terms) for terms in LT.seam_steps().values())
+check("T-0247 tower's seam, lead-in as drawn against the most the two lids can differ (mm)", CR["ZH_LEAD"], seam_step, CR["ZH_LEAD"] < seam_step,
+      f"does NOT hold as drawn: {LT.ZH_LEAD_TOWER} mm is decided for the first column's lid at x 0 and the tower lid (ICD-01 section 5). cad draws it, then this row goes")
+check("T-0247 tower's seam, lead-in as decided (mm)", LT.ZH_LEAD_TOWER, seam_step, LT.ZH_LEAD_TOWER >= seam_step and LT.LEVER_W == SW_LEVER_W and LT.ZH_LEAD_DRAWN == ZH_LEAD)
+with contextlib.redirect_stdout(io.StringIO()):
+    low_ok, place_rc = LT.tower_low_report(), BP.main([])
+check("T-0247 tower low: every row of lift_tolerance.py's TOWER LOW", float(low_ok), 1.0, low_ok, "python3 lanes/mech/lift_tolerance.py")
+check("T-0247 bin placement: inside 3.0 mm at a pocket, and as ICD-01 section 6 states it", float(place_rc == 0), 1.0, place_rc == 0, "python3 lanes/mech/bin_placement.py")
 _icd = (Path(__file__).resolve().parents[2] / "docs" / "interfaces" / "ICD-01-mechanical.md").read_text(encoding="utf-8")
 _said = re.search(r"both its edges lead in \*\*([0-9.]+) mm\*\*", _icd)
 icd_far = float(_said.group(1)) if _said else 99.0
