@@ -3,7 +3,7 @@ id: T-0443
 title: Hold the cables and the tube between and after the two cable chains
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0422, T-0445]
