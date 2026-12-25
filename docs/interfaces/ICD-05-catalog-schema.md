@@ -23,7 +23,8 @@ recovery (`dst_h`), and a pile's height moved with its floor at a first calibrat
 2026-12-24: sections 1, 2, 3.11, 3.12; the cards a retrieval chose and the extra ones it found, kept with its job, by T-0402, 2026-12-24: sections 3.5, 3.13;
 a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10;
 how near a height a touch after a fault must be, and touched again when it is not, by T-0430, 2026-12-24: section 3.6;
-what counts as never calibrated, by T-0426, 2026-12-24: sections 3.10, 3.11). Frozen at G2. Owner: `app`.
+what counts as never calibrated, by T-0426, 2026-12-24: sections 3.10, 3.11;
+a corrected card found by what the camera said of it before, by T-0446, 2026-12-25: sections 3.3, 3.4, 3.5). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -436,7 +437,7 @@ writes exactly these, each identified by `reason`:
 | `missing` | pocket → outside | A re-verify reached the floor and the catalog still listed this card in the pocket |
 | `reverify` | pocket → pocket | A re-verify photographed a card the catalog has in this pocket, but not on top |
 | `found` | outside → pocket, or pocket → pocket | A re-verify photographed a card that the catalog has as missing, or in another suspect pocket |
-| `rematch` | pocket → pocket with `to_position`, or outside → pocket | At a re-verify's floor its readings are matched to the pocket's cards as a whole (3.4, T-0280): a card the card-by-card match put under the wrong reading moves to the place where its reading's card lies. The card it displaces, read as no card at all, goes outside with reason `missing` |
+| `rematch` | pocket → pocket with `to_position`, or outside → pocket | At a re-verify's floor its readings are matched to the pocket's cards as a whole (3.4, T-0280): a card the card-by-card match put under the wrong reading moves to the place where its reading's card lies. The card it displaces, read as no card at all, goes outside with reason `missing`. With kind `remove` (pocket → outside): a card this job itself had made for that reading, which never was one (3.4, T-0446) |
 | `column_shift` | pocket → pocket, pocket → outside, outside → pocket | A person said a middle column was the one taken off: every card to its right moves one column (12 ids) down, keeping its stack position, and the taken column's cards go to the absent position at the end, by way of outside (3.10) |
 | `column_gone` | pocket → outside | A person confirmed an absent column will not come back: its cards become `missing` (3.7, 3.10) |
 
@@ -514,6 +515,19 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   reading that matches a `name_only` card settles it**: a `source = 'vision'` row with `printing_sure = 1` for the
   printing read, and the card leaves `review_queue` (T-0193). An `exact` reading outside a `name_only` card's
   candidates does not match it.
+- **A card a person corrected is also what the camera said of it before (T-0446).** The camera may misread the same card the same way
+  again, so a card with a `user` row also matches by its *old readings*: the `vision` rows before its last `user` row, `scryfall_id` and
+  `ident_candidate`. The match changes nothing about its identity: no row is appended, and the person's answer stands.
+  - In the pocket being re-verified any old reading counts, and the corrected card comes right after an `exact` card of the printing
+    read (for a `name_only` reading: after every card of the pocket that matches by `card_option`), before missing cards.
+  - Anywhere else (missing cards, other suspect pockets, open checkouts) it comes after every other catalogued card, through all steps.
+    There an `exact` reading counts only against what an old reading named *first*: a sure reading of a printing that was merely among
+    the candidates is better evidence of another card.
+  - A card that is in the machine is not looked for at intake, so a real copy of the misread printing fed in meanwhile is a new card.
+  - An `exact` reading does not settle a `name_only` card that is out of the machine while a corrected card that is out too was named
+    as that printing first: either may be the one read.
+  - What stays ambiguous: with the corrected card itself missing or checked out, a real card of the misread printing, not catalogued
+    or not out, is taken for it. The catalog then holds one card fewer than the person has until the corrected card itself comes in again.
 - **An `exact` reading goes to an `exact` card of that printing first (T-0241).** A settle is for good, and a
   `name_only` card whose best guess is the printing read scores 0 just as an `exact` card of it does. So an `exact`
   reading is matched in two passes: first against only the cards whose `card_identity` is `exact` with that
@@ -540,7 +554,10 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   a crossed pair from a swapped one, and where a card of the pocket was not read the places are shifted, so neither
   is evidence. Then only an `exact` card, a lost card or no other possible match decides. Cards not settled stay in
   `review_queue`, right by their candidates. A reading that took a card from another suspect pocket, or made a new card,
-  keeps it.
+  keeps it. **Where a reading could be a corrected card's old misreading (T-0446), the readings that made a new card take part too, with
+  their new cards**, at a cost above all others: a stray may have taken the corrected card first, and that card's own reading made a new
+  one. A new card given to another reading takes that reading's identity (a further `vision` row); one that no reading needs leaves by a
+  `remove` row, reason `rematch`. A new card a person has named meanwhile stays as it is.
 - **A re-verify that stops before its floor settles nothing (T-0291).** A jam, a fault, a loose card or a power cut
   stops it with its cards placed one reading at a time on the hold (and the spare), and the card in flight is logged
   the same way after `jam_cleared` or a restart. None of them is settled, and since that placement can be wrong (the
@@ -571,7 +588,8 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
 - R5 tracks printing and count only, so two copies of the same printing are interchangeable. When a
   card comes in through intake and is identified, the service reuses an existing `card_id` for the `intake`
   row instead of creating a card. First match wins: the **oldest missing card of that printing** (3.7, reason
-  `found`), then the **oldest open checkout of that printing** (reason `return`). If neither exists, it is a new card.
+  `found`), then the **oldest open checkout of that printing** (reason `return`), then the same two among cards a person corrected,
+  by what the camera said of them before (3.4, T-0446). If none exists, it is a new card.
   Missing comes first because a card the machine lost is the likeliest thing to turn up in the feed tray next.
 - A deck's contents are the `checkout` view filtered by `deck_id`. No separate table is needed.
 

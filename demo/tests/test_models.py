@@ -48,6 +48,8 @@ def test_seven_switches_and_two_springs_name_a_model_and_pass():
     (lambda e: e.update(moved_by={"by": "op", "op": "wiggle", "tag": "[assumed]"}), "which is not a twin command"),
     (lambda e: e.update(moved_by={"by": "slide", "tag": "[assumed]"}), "names no tray"),
     (lambda e: e.update(moved_by={"by": "down"}), "evidence tag"),
+    (lambda e: e.update(moved_by={"by": "held", "tag": "[assumed]"}), "a held lever states its angle"),
+    (lambda e: e.update(moved_by={"by": "held", "deg": 30, "tag": "[assumed]"}), "a held lever states its angle"),
 ])
 def test_a_wrong_switch_entry_fails(change, says):
     c = comps()
@@ -108,7 +110,10 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
     out = str(json.loads((tmp_path / "trace.json").read_text())["stats"]["output"])
     at_touch, at_travel, at_home, at_end = state(touch), state(travel), state(home), state(last)
     assert at_touch["cup-switch"] == pytest.approx(pressed, abs=0.01) and at_travel["cup-switch"] == pytest.approx(free, abs=0.01)
-    for s in ("x-home-switch", "y-home-switch", "z-home-switch"):
+    # the lift's home switch rides the ceiling: one angle, partly pressed, in every frame (T-0218)
+    held = next(e["moved_by"]["deg"] for e in comps()["components"] if e["id"] == "z-home-switch")
+    assert pressed < held < free and all(s["z-home-switch"] == pytest.approx(held, abs=0.01) for s in (at_touch, at_travel, at_home, at_end))
+    for s in ("x-home-switch", "y-home-switch"):
         assert at_home[s] == pytest.approx(pressed, abs=0.01) and at_travel[s] == pytest.approx(free, abs=0.01), s
     # the output tray is out at the end: its switch is released, the others stay pressed; and it is home in a travel frame
     assert at_end[f"tray-switch-{out}"] == pytest.approx(free, abs=0.01)

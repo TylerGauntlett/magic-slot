@@ -1,0 +1,42 @@
+---
+id: T-0449
+title: Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
+lane: docs
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0441]
+needs: none
+outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0449.md]
+claimed_by:
+---
+
+## Goal
+
+The user manual describes Review, corrections and exports as the app does them since T-0441, and names no screen the app does not have.
+
+## Context
+
+- `lanes/app/findings/T-0441.md` and the review note of #556: the app confirms reviews, corrects any card to any printing (`GET /printings?q=`) and saves the collection or one deck as a Moxfield CSV or a plain list. Review ticks nothing by itself (C-1985); condition and language are Near Mint and English on every row (C-1987); "the whole collection" is cards in the machine and out in decks (C-1988)
+- `release/guide/USER_MANUAL.md` has `OPEN` marks at correcting a card (about line 128), the Review screen (about line 209) and exporting; chapters 10, 12 and 13 name an "Export and setup" screen the app does not have (review note of #553). The app is `software/app/web/app.js`; read its screen names there
+- T-0446 (app, in review #562) keeps a correction when the camera misreads the card again: write the behaviour as merged on `main` when you start, and say so in the finding
+- That Moxfield takes the CSV is `[assumed]`; say it with its tag
+
+## Acceptance criteria
+
+- [ ] The three `OPEN` marks are replaced by steps in the manual's own form (Screen, Do, See, If not), each word quoted from the app as it is on `main`
+- [ ] Every "Screen:" line of the manual names a screen `app.js` has; a test in `lanes/docs` holds the manual's screen names to the app's, so a renamed screen turns `guide pages` red
+- [ ] What the app does not serve yet (writing a card off, photos in Review, the screen's dim time) keeps an `OPEN` mark that names its lane
+- [ ] `guide pages` green on the pull request; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+
+## Out of scope
+
+- The assembly and setup guides
+- Chapter 8 of the setup guide (the first filing), proposed in `lanes/docs/findings/T-0429.md`
+
+Created by R-20261225-0748-synthesizer (2026-12-25), from the review notes of T-0429 and T-0441.
+
+## Amendment (R-20261225-0842-reviewer, 2026-12-25)
+
+T-0446 is merged (#562): a corrected card stays corrected when its pocket is checked or it comes back, unless the camera makes a mistake it had not made on that card before; then it is listed as missing and a new card stands in its place.
