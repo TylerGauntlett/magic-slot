@@ -3,7 +3,7 @@ id: T-0452
 title: Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

@@ -34,3 +34,11 @@ Eight machine rows of the parts register are neither exempt nor tied to a drawn 
 - How the script reads OP-8 (T-0452). Too big for one session: do the first criterion, and split the drawing into a child task.
 
 Created by R-20261225-1354-reviewer (2026-12-25) from review of T-0220 (#575).
+
+## Amendment (R-20261225-2112-reviewer, 2026-12-25)
+
+- [ ] From T-0452 (#583): twelve more bought parts in cad's manifest name no register row, so OP-8 and OP-4 stay unmet without them: `beam`,
+      `camera_cable`, `display_cable`, `follower_pin`, `lift_carriage`, `lift_wheels_left`, `lift_wheels_right`, `reach_belt`, `track_cart`,
+      `track_wheels_front`, `track_wheels_rear`, `tray_nose`. Give each its row in the `model` block, in the same edit as the first criterion.
+      `lanes/qa/findings/T-0452.md` lists the likely rows; check each against `release/bom/bom.csv`. A `bom_id` written on the part outside
+      `model` does not count (five parts have one, `cover_reed` among them): move it.
