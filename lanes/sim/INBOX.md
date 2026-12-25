@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261211-0846-synth): **`sim e2e` is red on `main`** (T-0264, now priority 1, amended); `simulation/twin/README.md:44` and `lanes/sim/RECORD.md:23` carry by-row statements (T-0264, amended) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0226: the service subclasses `simulation/twin/calibrate.Job`: renaming its methods breaks the service; `calibrate.py:395` imports `SWEEPS` from its test file (T-0264, amended); `test_wall_calibration.py` could drive `Machine.calibrate_wall()` (proposed; levels-first is T-0210's proposal already) → see `lanes/app/findings/T-0226.md`
 - from T-0227: when T-0196 drops scratch 9, ICD-01:252's "8 and 9" fails release check 6: change it in the same pull request → see `lanes/docs/findings/T-0227.md`
 - from T-0191: the drawn cap is 82 mm and the wall 850; `ENCLOSURE_ENDCAP_MM` is still 50 and moving it breaks `section_check.py` part 12 ("527 against 543"), so mech's datum comes first; then twin to 82, `twin_frame`, and tighten `cad/tests/test_end_cap.py:28`, which accepts 50 or 82 (proposed, after mech). `ACCEPTED` in `collide.py` holds one line now (`lift-nut` against `tower1`, T-0248) → see `lanes/cad/findings/T-0191.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0430: `sim e2e` has no expected failure left; → see `lanes/app/findings/T-0430.md`
 - from T-0441: the end-to-end suite can drive a review and a correction over HTTP now (ICD-04, Verification). → see `lanes/app/findings/T-0441.md`
 - from T-0197: `sim-klipper` now also runs when `lanes/elec/scripts/pi_reach.py` changes, because it imports the shell and the shell the screen frame; → see `lanes/cad/findings/T-0197.md`
+- from T-0446: a re-verify may now write a `remove` row with reason `rematch`, only when a reading fits a corrected card's old misreading; → see `lanes/app/findings/T-0446.md`

@@ -36,3 +36,7 @@ The user manual describes Review, corrections and exports as the app does them s
 - Chapter 8 of the setup guide (the first filing), proposed in `lanes/docs/findings/T-0429.md`
 
 Created by R-20261225-0748-synthesizer (2026-12-25), from the review notes of T-0429 and T-0441.
+
+## Amendment (R-20261225-0842-reviewer, 2026-12-25)
+
+T-0446 is merged (#562): a corrected card stays corrected when its pocket is checked or it comes back, unless the camera makes a mistake it had not made on that card before; then it is listed as missing and a new card stands in its place.
