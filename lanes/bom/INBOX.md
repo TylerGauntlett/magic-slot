@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0191: the 82 mm cap adds about 103 cm³ of PLA to the print count → see `lanes/cad/findings/T-0191.md`
 - from T-0232 (review): heat-shrink is S-080, next free S-081; the kit's S-042 line and the day-old US price are in T-0266 (amended) → see `lanes/bom/findings/T-0232.md`
 - from T-0236 (review): merged; S-081 has no line in `price_urls.txt`; 'Bench only' has two definitions; next free ID S-082 (LANE and RECORD corrected by the synthesizer) → T-0266 (amended)
 - from T-0234 (review): B-002 uses S-042, S-041 and S-051 (name it in `used_in`, bench-subset mark) and a 0.15 mm feeler belongs in the owned tools → T-0266 (amended)
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0423: F-003 is short by the beam's two rear screws (guide step 12.6): 11 used, not 9; → see `lanes/bom/findings/T-0423.md`
 - from T-0445: S-083's outside size now comes from igus's catalogue for its own radius, not from the R18 version's page; → see `lanes/cad/findings/T-0445.md`
 - from T-0197: S-056's description says "the route is 377 mm, T-0144"; → see `lanes/cad/findings/T-0197.md`
+- from T-0200: `lanes/bom/RECORD.md` gives the machine as $1,229.98 in its summary and under "What would need re-approval"; → see `lanes/sys/findings/T-0200.md`
