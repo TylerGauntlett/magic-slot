@@ -3,13 +3,13 @@ id: T-0446
 title: Keep a person's correction when the camera misreads the same card again
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0441]
 needs: none
 outputs: [docs/interfaces/ICD-05-catalog-schema.md, software/service/pickplace.py, software/service/test_corrections.py, lanes/app/findings/T-0446.md]
-claimed_by:
+claimed_by: R-20261225-0348-worker-T-0446
 ---
 
 ## Goal
