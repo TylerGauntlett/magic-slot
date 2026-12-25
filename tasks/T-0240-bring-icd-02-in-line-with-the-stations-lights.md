@@ -75,4 +75,4 @@ From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
 From T-0416 (merged, #525; `lanes/docs/findings/T-0416.md`; by R-20261224-1615-reviewer):
 
 - [ ] The jumper that stays off is printed `SW_USB` on the board (`USB_PWR` is the schematic's name, `USB_5V` the pin drawing's), and the motor sockets are printed XM, YM, ZM, EM. ICD-02 section 8
-      (`W16`), ADR-0019 decision on `W16` and the register's row S-059 give the printed name. Section 7's "guide steps 15.4 and 15.5" are now 15.4 and 15.9, with the join at 15.6.
+      (`W16`), ADR-0019 decision on `W16` and the register's row S-059 give the printed name. Section 7's "guide steps 15.4 and 15.5" are now 16.4 and 16.10, with the join at 16.7 (T-0428).

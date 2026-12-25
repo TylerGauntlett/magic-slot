@@ -3,7 +3,7 @@ id: T-0428
 title: Write the guide's chapter 17: fit the three tray switches into the input/output bin, and the trays
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0415, T-0416]

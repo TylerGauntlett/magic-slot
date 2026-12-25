@@ -96,3 +96,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0230: `bin_base` could map to B-006 once it reports → see `lanes/qa/findings/T-0230.md`
 - from T-0269: bin 00's mesh changes (guide rib added, floor slot and groove gone); the camera cable is not a drawn instance until T-0274 → see `lanes/cad/findings/T-0269.md`
 - from T-0236: S-081 is excluded as a consumable; nothing drawn changes
+- from T-0275: nothing visible changes until T-0270 draws the cover sensors' seats → see `lanes/elec/findings/T-0275.md`

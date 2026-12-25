@@ -35,3 +35,8 @@ A builder fits the lift's home switch and sets it before the lift stop is set to
 - The tray switches' setting (chapter 17). Any change to a part.
 
 Created by R-20261224-1112-reviewer (2026-12-24) from review of T-0301 (#517).
+
+## Amendment (R-20261225-0116-reviewer, 2026-12-25)
+
+From T-0428 (merged, #550): the assembly guide's upper level is chapter 16 (was 15; its top segments are steps 16.10 and 16.11, the lift stop 16.5), the input/output bin's switches and trays are chapter 15, and the
+photo station is chapter 17 (was 16). Chapters 0 to 14 and 18 to 22 keep their numbers.
