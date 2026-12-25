@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0290: TH-H7's reason names the anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
 - from T-0312: B-003 steps 23 to 25 settle `BRIDGE_MM` (reading + 0.5), `REACH_MM` (reading + 0.25) and `LIMIT_DEG` (the reading); → see `lanes/cad/findings/T-0312.md`
 - from T-0295: B-001 Part B can take its bench calibration through the same code (`station.Station.keep`), and should watch memory while six full pictures are held → see `lanes/app/findings/T-0295.md`
 - from T-0296: B-006 step 4.5 tries the tilted way only. → see `lanes/docs/findings/T-0296.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0422: B-002's lift rig: use the pairs' new lengths, and look at whether five per cent of play is enough for the ten wires and the tube in the 7 × 7 mm chain → see `lanes/elec/findings/T-0422.md`
 - from T-0427: B-002 stage 1 does not yet ask for the Pi supply's plug and cord; → see `lanes/docs/findings/T-0427.md`
 - from T-0428: B-002 step 31 still moves the switch "in its slotted holes"; → see `lanes/docs/findings/T-0428.md`
+- from T-0430: `CLEAR_MM` is half of TH-H1 and follows it by itself when B-004 resets it; → see `lanes/app/findings/T-0430.md`

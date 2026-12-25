@@ -40,6 +40,9 @@ from twin import MotionError  # noqa: E402
 T = P.CARD_THICKNESS_MM
 MISMATCH_MM = 0.15             # [assumed: lanes/qa/thresholds.md TH-H1] a height difference beyond this is a mismatch.
                                # ICD-05 section 3.6 states the same number; test_icd05.py holds the two equal
+CLEAR_MM = MISMATCH_MM / 2     # [derived: finding T-0430, from TH-H1] a single touch that decides where a card is answers only this
+                               # near one of the heights it may find, a quarter card; anything else is touched twice more
+SETTLED_MM = 0.12              # [derived: finding T-0430, from TH-H2's 0.030 mm] and the mean of the three only this near; else nobody knows
 COPY_MM = 0.10                 # [assumed] T-0403: how much less than a card higher a pocket may read and still prove a second copy of the same card
 SEAT_MM = 0.55                 # how far a tray's first touch after it was put back may be off: TH-Y3's 0.5 mm [assumed:
                                # lanes/qa/thresholds.md] and 0.05 for the touches' own scatter; two cards are 0.61.
@@ -533,6 +536,26 @@ class Machine:
         measured = self._read_touch(pocket)
         self.twin.lift()
         return measured
+
+    def _probe_between(self, pocket: int, *heights: float) -> tuple[float, int | None]:
+        """A probe that decides where a card is (T-0430): the height, and which of `heights` it is. One touch answers within
+        CLEAR_MM of one. Else the pocket is touched twice more where the head stands, and the mean of the three answers within
+        SETTLED_MM. Else None: nobody knows, and the caller puts the pocket in doubt. A reading in the mouth is returned as it is,
+        with None. Nothing is written here, so a motion error in any of the touches starts recovery again as in any probe."""
+        def nearest(measured: float, within: float) -> int | None:
+            off, i = min((abs(measured - h), i) for i, h in enumerate(heights))
+            return i if off <= within else None
+        self._ready()
+        self._to_pocket(pocket)
+        touches = [self._read_touch(pocket)]
+        which = nearest(touches[0], CLEAR_MM)
+        while which is None and touches[-1] <= self._mouth(pocket) and len(touches) < 3:
+            touches.append(self._read_touch(pocket))
+        self.twin.lift()
+        if touches[-1] > self._mouth(pocket):
+            return touches[-1], None
+        measured = sum(touches) / len(touches)
+        return measured, nearest(measured, SETTLED_MM) if which is None else which
 
     # ---- homing -----------------------------------------------------------------------------------
 
@@ -2727,11 +2750,12 @@ class Machine:
     def _confirm_double(self, src: int, dst: int, card_id: int, job_id=None) -> None:
         """A transfer between two trusted pockets landed one card high. If the source now reads one card lower
         than a single pick explains, two independent touches agree that the next card came too: write that into
-        the catalog and trust both pockets again. Otherwise leave the doubt where the touches put it."""
+        the catalog and trust both pockets again. Otherwise leave the doubt where the touches put it. A touch of the source
+        that lies between the two answers is repeated (`_probe_between`)."""
         self._go("CONFIRM", "one_high_after_transfer")
         want = self.expected(src)                                 # already lowered for the suspected second card
         try:
-            at_src = self._probe(src)
+            at_src, lost = self._probe_between(src, want, want + T)
         except WallUncounted:                                     # a silent restart, and then no usable count (T-0242)
             self._fault("wall_count")
             return
@@ -2741,7 +2765,7 @@ class Machine:
             return
         self._set_height(src, at_src if at_src <= self._mouth(src) else None)
         second = self._top(src)
-        if abs(at_src - want) <= MISMATCH_MM and second is not None:
+        if lost == 0 and second is not None:
             with self.db:                                         # the second card lies under the one that was moved
                 position = self.db.execute("SELECT position FROM placement WHERE card_id = ?", (card_id,)).fetchone()[0]
                 self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
@@ -2750,7 +2774,7 @@ class Machine:
             self._verify(src, "double_confirmed")
             self._verify(dst, "double_confirmed")
             self._go("IDLE", "source_confirms_double")
-        elif abs(at_src - (want + T)) <= MISMATCH_MM:             # the source lost exactly the one card: the surprise is the destination's
+        elif lost == 1:                                           # the source lost exactly the one card: the surprise is the destination's
             self._verify(src, "height_ok")
             self._go("IDLE", "source_denies_double")
         else:
@@ -3151,46 +3175,44 @@ class Machine:
         t.release()                                               # pump and valve are off anyway; make the outputs agree
         self._home()
         self._wall_before_move([src, dst])                        # the touches below may be beyond the starter (T-0233)
-        near = lambda a, b: b is not None and abs(a - b) <= MISMATCH_MM
-        at_src = self._probe(src)
+        at_src, left = self._probe_between(src, h0, h0 - T)       # 0: as before the pick; 1: one card lower; None: nobody knows
         if at_src > self._mouth(src):                                  # it fell back onto its own pocket and lodged
             self._mark(src, "jam", j["job_id"])
             self._journal(phase="jammed", at_pocket=src)
             self._go("JAMMED", "card_in_source_mouth")
             return None
-        if near(at_src, h0):                                      # never left, or dropped back flat
+        if left == 0:                                             # never left, or dropped back flat
             self._set_height(src, at_src)
             self._clear_journal()
             self._go("IDLE", "card_at_source")
             return None
-        if near(at_src, h0 - T):
-            self._set_height(src, at_src)
-        else:
-            self._set_height(src, at_src)
-            if src != self.input:                                 # the feed pile has no catalog to doubt, and nothing
-                self._mark(src, "fault", j["job_id"])             # would ever clear the mark (T-0174; rule 3 does the same)
+        self._set_height(src, at_src)
+        if left is None and src != self.input:                    # the feed pile has no catalog to doubt, and nothing
+            self._mark(src, "fault", j["job_id"])                 # would ever clear the mark (T-0174; rule 3 does the same)
         if dst is not None:
             if dst in self.trays and not self._tray_in(dst):      # out: no pile to touch, and the bay's floor is no height
                 if j["dst_h"] is not None:                        # it was set down there, and went out with the tray (T-0377)
                     self._mark(dst, "fault", j["job_id"])
                 return self._not_found(j)
             before, new_seat = self.expected(dst), self._new_seat(dst)
-            at_dst = self._probe(dst)
+            # A tray may sit a card's thickness off where the catalog's count puts it, and a restart forgets every tray's
+            # height, so a tray that is a new seat proves nothing by itself: the touch that set the card down does (T-0347).
+            set_down = dst in self.trays and j["dst_h"] is not None
+            if set_down:
+                at_dst, came = self._probe_between(dst, j["dst_h"] - T, j["dst_h"])
+            elif new_seat:                                        # never lowered onto: the touch is the new baseline, no answer
+                at_dst = self._probe(dst)
+                came = 0 if abs(at_dst - before) <= MISMATCH_MM else None
+            else:
+                at_dst, came = self._probe_between(dst, before, before + T)
             if at_dst > self._mouth(dst):
                 self._mark(dst, "jam", j["job_id"])
                 self._journal(phase="jammed", at_pocket=dst)
                 self._go("JAMMED", "card_in_destination_mouth")
                 return None
-            # A tray may sit a card's thickness off where the catalog's count puts it, and a restart forgets every tray's
-            # height, so a tray that is a new seat proves nothing by itself: the touch that set the card down does (T-0347).
-            set_down = dst in self.trays and j["dst_h"] is not None
-            if set_down:
-                there = near(at_dst, j["dst_h"])
-            else:
-                there = not new_seat and near(at_dst, before + T) and (j["kind"] == "transfer" or j["scryfall_id"] is not None)
-            if there:
+            if came == 1 and (set_down or j["kind"] == "transfer" or j["scryfall_id"] is not None):
                 off = abs(at_dst - before - T) > (SEAT_MM if new_seat else MISMATCH_MM)
-                if set_down and not self._uncatalogued(ctx) and (off or not near(at_src, h0 - T)):
+                if set_down and not self._uncatalogued(ctx) and (off or left is None):
                     self._mark(dst, "fault", j["job_id"])         # more than the one card came, or was there: its re-verify tells
                 if j["kind"] == "resolve" and self.resolve_base is not None:   # an error in this process, not a restart
                     ctx["cards"] = self._one_or_two(ctx, at_src)
@@ -3198,7 +3220,7 @@ class Machine:
                 self._go("IDLE", "card_at_destination")
                 return dict(card_id=card_id, dst=dst, printing=j["scryfall_id"], delta=0, cards=ctx.get("cards"))
             self._set_height(dst, at_dst)
-            if not near(at_dst, before):
+            if came != 0 or (set_down and abs(at_dst - before) > MISMATCH_MM):
                 self._mark(dst, "fault", j["job_id"])
         return self._not_found(j)
 

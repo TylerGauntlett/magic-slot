@@ -32,7 +32,7 @@ import build as demo_build  # noqa: E402
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("play")
-    return out, play_cards.build(out)
+    return out, play_cards.build(out, "stand-in")       # drawn cards: these tests need no network and no picture of a real card
 
 
 def finish(request):
@@ -46,9 +46,9 @@ def finish(request):
 
 
 class Session:
-    def __init__(self, folder, cards):
+    def __init__(self, folder, cards, picture=None):
         self.frames, self.paced = [], []
-        self.vm = V.VM(folder, cards, emit=self.frames.append, pace=self.paced.append)
+        self.vm = V.VM(folder, cards, emit=self.frames.append, pace=self.paced.append, picture=picture)
         self.vm.boot()
 
     def ask(self, method, path, body=None):
@@ -91,11 +91,128 @@ def session(built, tmp_path):
 def test_cards_are_the_decklists_and_every_one_is_drawn(built):
     out, doc = built
     names = {c["name"] for c in doc["cards"]}
-    assert len(names) == len(doc["cards"]) == 216
+    assert len(names) == 216 and len(doc["cards"]) == 216 + play_cards.REPRINTS
+    assert [c["set"] for c in doc["cards"]] == [play_cards.SET] * 216 + [play_cards.SET_2] * play_cards.REPRINTS
     for deck in doc["decks"]:
         assert sum(n for n, _ in deck["cards"]) == 100                           # the three lists are 100 cards each
     assert {p.stem for p in (out / "cards").glob("*.jpg")} == {c["id"] for c in doc["cards"]}
-    assert play_cards.SET not in ("m19", "clb", "cmr") and len(play_cards.SET) == 4      # no card can be taken for a real printing
+    assert doc["source"] == "stand-in" and doc["why"]
+    for code in (play_cards.SET, play_cards.SET_2):                              # no card can be taken for a real printing
+        assert code not in ("m19", "clb", "cmr", "scd") and code.startswith("play")
+
+
+def calibrated(s, ids):
+    """Feed `ids` (five or more), calibrate the camera on them, and hand them back: they are on the feed tray again."""
+    s.feed(ids)
+    assert s.job({"kind": "calibrate", "what": "camera"})["camera"]["calibrated"]
+    s.empty("retrieved")
+    s.settle()
+    table = list(s.vm.bench()["table"])
+    s.vm.person("clear_table")
+    s.feed(table)
+
+
+def test_a_reprint_the_camera_cannot_tell_apart_is_filed_by_name_and_listed_in_review(session, built):
+    """T-0436. Two printings of one name with the same art: the hash names the card, nothing read here says which printing
+    (the twin's camera reads no collector line), so the card is filed `name_only` with both as candidates and Review lists it.
+    A card with one printing, in the same job, is read exactly."""
+    s, cards = session, built[1]["cards"]
+    twice = cards[216]                                                            # the first second printing, set PLAY2
+    first = next(c for c in cards[:216] if c["name"] == twice["name"])
+    assert first["id"] != twice["id"] and (first["set"], twice["set"]) == (play_cards.SET, play_cards.SET_2)
+    calibrated(s, [c["id"] for c in cards[:5]])
+    s.feed([twice["id"]])
+    st = s.job({"kind": "intake"})
+    assert (st["counts"]["stored"], st["counts"]["review"]) == (6, 1)
+    status, review = s.ask("GET", "/review")
+    assert status == 200, review
+    listed = json.dumps(review)
+    assert twice["name"] in listed and first["id"] in listed and twice["id"] in listed, review
+    assert sum(listed.count(c["id"]) for c in cards[:5]) == 0                      # the five with one printing each are not in it
+    rows = s.ask("GET", "/cards?q=" + twice["name"].split()[0])[1]["rows"]
+    assert any(r["name"] == twice["name"] for r in rows)                           # filed and found under its name all the same
+
+
+def real_cards(tmp_path_factory):
+    out = tmp_path_factory.mktemp("real")
+    try:
+        return out, play_cards.build(out, "scryfall")
+    except OSError as err:
+        if os.environ.get("PLAY_REAL_REQUIRED") == "1":
+            raise
+        pytest.skip(f"no network to the published index: {err}")
+
+
+def test_real_printings_come_from_the_published_index_and_no_picture_is_stored(tmp_path_factory):
+    """T-0436. The binder's cards are rows of the release index (set and collector number as Scryfall has them), the service's
+    index holds exactly those printings with the release's own hashes, and nothing but the two index files and `cards.json` is
+    written: no picture."""
+    out, doc = real_cards(tmp_path_factory)
+    sys.path.insert(0, str(ROOT / "software" / "recognition"))
+    import numpy as np
+    import recog
+    assert sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()) == ["cards.json", "index/index.json", "index/index.npz"]
+    assert doc["source"] == "scryfall" and doc["bulk_file"].startswith("default-cards-")
+    assert all(v.startswith("https://cards.scryfall.io/") for v in doc["pictures"].values())
+    names = {c["name"] for c in doc["cards"]}
+    assert len(names) == 216 and len(doc["cards"]) > 2000                         # reprints: about fourteen printings a name
+    ids = {c["id"] for c in doc["cards"]}
+    assert len(ids) == len(doc["cards"])
+    for deck in doc["decks"]:
+        assert sum(n for n, _ in deck["cards"]) == 100 and {i for _, i in deck["cards"]} <= ids
+        by_id = {c["id"]: c for c in doc["cards"]}
+        assert sum(by_id[i]["set"] == deck["set"] for _, i in deck["cards"]) == len(deck["cards"])      # each deck in its own printing
+    small = recog.Index.load(out / "index" / "index.npz")
+    whole = recog.Index.load(play_cards.release_index())
+    assert {r["id"] for r in small.records} == ids
+    for i in (0, len(small.records) // 2, len(small.records) - 1):                # the hashes are the release's, not made again
+        r = small.records[i]
+        j = next(k for k in whole.by_name[r["name"]] if whole.records[k]["id"] == r["id"] and whole.records[k].get("face") == r.get("face"))
+        assert whole.records[j] == r and np.array_equal(whole.hashes[j], small.hashes[i])
+    about = json.loads((out / "index" / "index.json").read_text())
+    assert about["bulk_file"] == doc["bulk_file"] and about["printings"] == len(ids)
+    assert max(sum(1 for c in doc["cards"] if c["name"] == n) for n in ("Forest", "Island", "Mountain", "Plains")) < 60     # lands: the decks' sets only
+
+
+def test_real_cards_are_read_from_scryfalls_pictures(tmp_path_factory, tmp_path):
+    """T-0436, where Scryfall can be reached (CI; no agent session): ten real cards photographed by the twin's camera from the
+    pictures a visitor's browser would load, and filed. Twelve small files are fetched, a tenth of a second apart, none kept.
+    Each card must be named right; whether its printing is certain depends on its reprints, and the warning says how many were."""
+    import time
+    import urllib.parse
+    import urllib.request
+    import warnings
+    out, doc = real_cards(tmp_path_factory)
+    fetched = {}
+
+    def picture(card):
+        if card not in fetched:
+            url = doc["pictures"]["normal"].replace("{id}", card).replace("{a}", card[0]).replace("{b}", card[1])
+            time.sleep(0.1)
+            ask = urllib.request.Request(url, headers={"User-Agent": "magic-slot-demo-test/0.1 (https://github.com/TylerGauntlett/magic-slot; task T-0436)"})
+            with urllib.request.urlopen(ask, timeout=30) as r:
+                fetched[card] = r.read()
+        return fetched[card]
+
+    deck = [i for _, i in doc["decks"][0]["cards"]]
+    try:
+        picture(deck[0])
+    except OSError as err:
+        if os.environ.get("PLAY_SCRYFALL_REQUIRED") == "1":
+            raise
+        pytest.skip(f"Scryfall's file host cannot be reached from here: {err}")
+    s = Session(tmp_path / "data", out, picture=picture)
+    by_id = {c["id"]: c for c in doc["cards"]}
+    calibrated(s, deck[:5])
+    s.feed(deck[5:10])
+    st = s.job({"kind": "intake"})
+    stored = {}
+    for i in deck[:10]:
+        rows = s.ask("GET", "/cards?q=" + urllib.parse.quote(by_id[i]["name"].split(",")[0].split()[0]))[1]["rows"]
+        stored[by_id[i]["name"]] = any(r["name"] == by_id[i]["name"] for r in rows)
+    warnings.warn(UserWarning(f"T-0436 real cards: stored {st['counts']['stored']} of 10, in Review {st['counts']['review']}, "
+                              f"named right {sum(stored.values())} of 10, not found {[n for n, ok in stored.items() if not ok]}"))
+    assert sum(stored.values()) >= 9 and st["counts"]["stored"] >= 9, (st["counts"], stored)
 
 
 def test_the_whole_way_round(session, built):
