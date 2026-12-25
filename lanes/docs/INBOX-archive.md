@@ -139,3 +139,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0337: the guide's tools table needs a 2.5 mm bit, an M3 tap (S-082) and a 3 mm hex key, and loses the 3.2 mm bit and countersink row. → see `lanes/bom/findings/T-0337.md`
 - from T-0341: the address a person types is `http://<pi>:8080/…` until an install script puts it on port 80; → see `lanes/app/findings/T-0341.md`
 - from T-0338: the guide's reach steps follow C7 item 8's order; → see `lanes/cad/findings/T-0338.md`
+- from T-0344: the rear edge of the cart plate is the one beside the row of five equal 5.1 mm holes; → see `lanes/qa/findings/T-0344.md`

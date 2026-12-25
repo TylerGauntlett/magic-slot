@@ -3,7 +3,7 @@ id: T-0240
 title: Bring the electrical interface in line with the photo station's lights and close what review left in T-0179
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

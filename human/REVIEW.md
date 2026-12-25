@@ -333,6 +333,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2062** | How much slack the X home pair's drawn part gets (T-0240) | A third of the routing spread, as the drawn ways over the cart have: the pair is pressed into a groove, so it cannot wander; the cut stays 1,450 mm | The whole spread, which asks for 1,500 mm: two of those use up a 3 m piece with nothing to spare | One line in `cable_runs.py`, two rows of the guide |
+| **C-2063** | The length of the air tube (T-0240) | 2.0 m, from the way as drawn (1,950 mm) | ADR-0027's 2,022 mm, from before the loops were drawn | None: the roll is 100 ft |
+| **C-2064** | What the moving signal wire must be (T-0240) | Strands of 0.1 mm or thinner, a limit I set from the strain at the tightest loop | Only "high-flex", which nobody can check | A sentence in ICD-02 |
+| **C-2065** | The lift motor's socket name (T-0240) | Keep the label `W04 ZAM` and say beside it that the board prints `ZM` | Rename the label everywhere to `ZM`: clearer, but it touches the guide, the setup guide, the firmware's check and two scripts | A search and replace across five files |
 
 <!-- calls:previous -->
 The run before: C-2007 to C-2061, in [`human/calls/CALLS.md`](calls/CALLS.md).

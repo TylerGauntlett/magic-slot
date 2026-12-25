@@ -121,3 +121,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0206: the assembly guide carries the stop tab and home switch setting as `OPEN` lines, not steps, until drawn (T-0253, T-0254) → see `lanes/docs/findings/T-0206.md`
 - from T-0190: the track mesh's contact ratio is 1.16 at the nominal axis and 0.82 at the far centre tolerance (teeth hand over with a gap); only the nominal is asserted. (proposed) bring it over 1.0 across the tolerance, then gate it in `track_motor_mount.py`. Also `section_check.py:707` says the mount is z −46 to −42; drawn −50 to −42 → see `lanes/cad/findings/T-0190.md`
 - from T-0202: six lift-against-cart pairs interfere at the lowest pick, the drop bracket included (T-0248, amended); the reach pulley's flange may be 15 mm, not 13 → see `lanes/cad/findings/T-0202.md`
+- from T-0224: placing along the wall is 0.24 mm one-sided, not 0.94; backlash now matters only to calibration → see `lanes/fw/findings/T-0224.md`
