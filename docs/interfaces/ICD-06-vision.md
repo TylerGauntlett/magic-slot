@@ -244,7 +244,8 @@ them is root's. "Install's name" is the variable in `install.sh`.
 **Names the install keeps for itself** in `~/card-catalog/`: `.index.new`, `.index.ready`, `.index.old`, `.guide.new`,
 `.guide.ready`, `.guide.old`, and `.staging-index` and `.staging-guide` (an earlier version's, deleted at every run).
 Whatever another program leaves under one of these is deleted, or taken for a swap to finish, by the next run of the
-install. Any other name there is the service's to use (ICD-04 puts `photos/` there); the install does not touch it.
+install. Any other name there is the service's to use (ICD-04 puts `photos/` there); the install does not touch it. Two such names
+are the setup check's, not the service's: `motors-checked` and `motors-check/`, written by `release/firmware/check-motors.py` (T-0448).
 [measured: `install.sh` steps 6 and 7; both tables and this list held by `test_icd06.py`]
 
 #### How the install ends
@@ -363,3 +364,4 @@ T-0396), tried on stand-ins only: no real camera, pin or sensor has been read ye
 - 2026-12-24, T-0396 (`vision`): the camera adapter for the Pi exists (`software/service/pi_camera.py`). It gives section 1's
   picture and fails by rule 2 of "When it fails". It also keeps the white balance fixed, at the strips' 4000 K where the
   camera allows it, so that a card's colours do not shift the next picture's. No rule, field or name changed.
+- 2026-12-25, T-0448 (`fw`, added in review): "Folders on the Pi" names the two entries the setup check of the motors writes. No rule or path changed.

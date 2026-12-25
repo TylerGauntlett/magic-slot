@@ -185,12 +185,20 @@ def self_test_way():
     """Move one face of each part the cables pass (k: which of x0, y0, z0, x1, y1, z1) a few mm into their way and require the check
     to name that part. Returns how many were tried."""
     tried = 0
-    for name, k, mm in (("loop arm, post", 3, 3.0), ("track motor", 0, -3.0), ("track rail", 5, 5.0), ("reach motor", 2, -8.0),
-                        ("wall-end web", 0, -3.0), ("wall-end web, post", 4, 3.0)):
+    for name, k, mm in (("loop arm, post", 3, 3.0), ("track motor", 0, -3.0), ("track rail", 5, 5.0), ("reach motor", 2, -11.0),
+                        ("wall-end web, tab", 4, 4.0), ("wall-end web, post", 4, 3.0)):
         boxes = CR.cart_boxes()
         boxes[name][k] += mm
         if not any(p.endswith("cad's " + name) for p in CR.way_problems(boxes=boxes)):
             raise SystemExit(f"check_icd02 --self-test: {name} moved {mm:+} mm into the cables' way went unnoticed")
+        tried += 1
+    # on the lift (T-0443): the way as it was drawn until then, up behind the reach motor mount, and one through each other kind of thing
+    x, y, z = CR.MAST_MOVING
+    for name, way in (("top guide rail", [(x, 229.5, -42.0), (x, 229.5, 13.0)]), ("mast chain", [(x + 17.5, y, -42.0), (x + 17.5, y, 0.0)]),
+                      ("track motor", [(x, y, -58.0), (x, 226.0, -58.0)]), ("bins", [(80.0, 190.0, -10.0), (80.0, 199.0, -10.0)]),
+                      ("reach motor mount", [(50.0, 200.0, -8.0), (60.0, 200.0, -8.0)])):
+        if not any(p.endswith(("cad's " + name)) for p in CR.lift_way_problems({"wrong": way})):
+            raise SystemExit(f"check_icd02 --self-test: a way on the lift through the {name} went unnoticed")
         tried += 1
     return tried
 
@@ -203,6 +211,7 @@ def main(argv):
         print("pending: " + p)
     problems += CR.channel_problems(text)      # section 6's channel table against the routes and cad's widths (T-0289)
     problems += CR.way_problems()              # the cables' way on the cart is clear of what cad draws (T-0422)
+    problems += CR.home_wire_problems() + CR.lift_way_problems()   # and on the lift, at every height (T-0443)
     problems += CR.plug_problems()             # a plug left apart, or half in, must read as an open loop (T-0362)
     if problems:
         print("ICD-02 and elec's scripts differ:\n  " + "\n  ".join(problems))

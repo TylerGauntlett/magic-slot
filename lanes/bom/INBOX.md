@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0234 (review): B-002 uses S-042, S-041 and S-051 (name it in `used_in`, bench-subset mark) and a 0.15 mm feeler belongs in the owned tools → T-0266 (amended)
 - from T-0236: U.S. Plastic is a new one-line seller (the 31st): weigh it against the Zoro substitute at $31.69 in T-0214 → see `lanes/bom/findings/T-0236.md`
 - from T-0243: S-077's text, `build_bom.py` lines 353, 435, 657 and the order page's line 211 say 12.75 / 16.1 / 3.35 m for the cover-loop wire; ICD-02 now says 12.90 / 16.3 / 3.40 m; nothing is bought differently (**T-0284**) → see `lanes/elec/findings/T-0243.md`
 - from T-0246: C7's screws replace C6's: flange 2 × M2.5 × 10 ISO 7046 + nuts, motor face 2 × M2.5 × 6 ISO 4762 + 2 × M2.5 × 6 ISO 7046, bridge 2 × M3 × 12 ISO 10642 + nuts, lift motor 4 × M3 × 10 ISO 4762 (**T-0285**) → see `lanes/mech/findings/T-0246.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0200: `lanes/bom/RECORD.md` gives the machine as $1,229.98 in its summary and under "What would need re-approval"; → see `lanes/sys/findings/T-0200.md`
 - from T-0424: S-076: 41 ties in the machine (4 more at the loop arm, 9 at the board), of 100. → see `lanes/docs/findings/T-0424.md`
 - from T-0218: S-050, S-059 and S-066 are drawn now, so their exclusion lines are gone; → see `lanes/demo/findings/T-0218.md`
+- from T-0443: S-076: eight more ties in the machine, one each (each loop is 45 mm round or less, a tie closes round 65): 36 by the register's count, 49 by the guide's in T-0424, of 100. → see `lanes/cad/findings/T-0443.md`

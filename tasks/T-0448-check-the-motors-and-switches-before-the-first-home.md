@@ -3,13 +3,13 @@ id: T-0448
 title: Check each motor's direction and each home switch by hand before a new machine's first HOME
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/, release/software/install.sh, release/guide/SETUP.md, lanes/fw/findings/T-0448.md]
-claimed_by:
+claimed_by: R-20261225-0841-worker-T-0448
 ---
 
 ## Goal

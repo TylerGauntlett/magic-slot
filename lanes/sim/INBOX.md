@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0226: the service subclasses `simulation/twin/calibrate.Job`: renaming its methods breaks the service; `calibrate.py:395` imports `SWEEPS` from its test file (T-0264, amended); `test_wall_calibration.py` could drive `Machine.calibrate_wall()` (proposed; levels-first is T-0210's proposal already) → see `lanes/app/findings/T-0226.md`
 - from T-0227: when T-0196 drops scratch 9, ICD-01:252's "8 and 9" fails release check 6: change it in the same pull request → see `lanes/docs/findings/T-0227.md`
 - from T-0191: the drawn cap is 82 mm and the wall 850; `ENCLOSURE_ENDCAP_MM` is still 50 and moving it breaks `section_check.py` part 12 ("527 against 543"), so mech's datum comes first; then twin to 82, `twin_frame`, and tighten `cad/tests/test_end_cap.py:28`, which accepts 50 or 82 (proposed, after mech). `ACCEPTED` in `collide.py` holds one line now (`lift-nut` against `tower1`, T-0248) → see `lanes/cad/findings/T-0191.md`
 - from T-0229 (review): `replay.py:271` allows 0.21 s on the clock at four columns against an observed 0.05 ms, and a stream with no `_SIM_CLOCK` pair passes as "none compared"; a `during=` left pending when `MEASURE_WALL` is refused fires on a later call; `twin.py:298` records `self.at` after clearing it; `params.WALL_SEARCH_MARGIN_MM` is unused; `simulation/e2e/REPORT.md` is from 9 December (proposed: one tidy-up task). A stuck switch and a stalled cart in the twin (proposed, low) → see `lanes/sim/findings/T-0229.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0441: the end-to-end suite can drive a review and a correction over HTTP now (ICD-04, Verification). → see `lanes/app/findings/T-0441.md`
 - from T-0197: `sim-klipper` now also runs when `lanes/elec/scripts/pi_reach.py` changes, because it imports the shell and the shell the screen frame; → see `lanes/cad/findings/T-0197.md`
 - from T-0446: a re-verify may now write a `remove` row with reason `rematch`, only when a reading fits a corrected card's old misreading; → see `lanes/app/findings/T-0446.md`
+- from T-0448: the twin does not have `CHECK_MOTOR`, on purpose: the service never sends it. → see `lanes/fw/findings/T-0448.md`
