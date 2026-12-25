@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0180: the wall-end switch's wires follow the track motor's leads; normally-closed wiring is still wanted (T-0194) → see `lanes/mech/findings/T-0180.md`
 - from T-0179: (own lane, merged) left: `ICD-02:113` says the connector is on the body's top end where the finding and ADR say front face; `ICD-02:174` X 32.5 against the script's 32; `ADR-0005:111` still budgets motors at 1.0 A (T-0240) → see `lanes/elec/findings/T-0179.md`
 - from T-0208: ADR-0013 is not amended; the station's lights are 1.2 W and 0.24 A, so ICD-02 line 39 (1.6 W) and W09 line 234 (0.32 A) are stale; the field in ADR-0013 Amendment 1 line 182 (146.6 × 84.1 mm) does not fit 30.7 px/mm, which gives 150.0 × 84.4 (T-0240) → see `lanes/vision/findings/T-0208.md`
 - from T-0151: the Z home lever has 1.9 mm over the case against a 0.3 to 3.3 mm band: about 4 mm or a top-only seat (T-0228, mech) → see `lanes/demo/findings/T-0151.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0443: `cable_runs.py` and `check_icd02.py` edited here (`LIFT_WAY`, `TO_HOMES`, `TO_REACH_MOTOR`, `lift_way_problems()`); → see `lanes/cad/findings/T-0443.md`
 - from T-0239: TH-E4 is a rise of 15 °C over the room, not 45 °C; → see `lanes/qa/findings/T-0239.md`
 - from T-0450: ICD-02 section 4's "one tie" round the arm's beam and leg is two hooked together at step 14.12, not 14.7 (T-0240) → see `lanes/docs/findings/T-0450.md`
+- from T-0250: an edit to `cable_runs.py` now starts `cad` (about 20 min) besides `elec cables` → see `lanes/sys/findings/T-0250.md`
