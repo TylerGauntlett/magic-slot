@@ -801,6 +801,10 @@ function conflictsOf(id) {
     .concat(CP.known_conflicts.filter(c => c.parts.includes(id)).map(c => c.what))
     .concat(CP.cad_conflicts.filter(c => c.moving === id).map(c => `Runs into <b>${c.standing}</b> (collision sweep, ${c.task}): ${c.what}`));
 }
+// Which way a shaft turns, in words (T-0218): the manifest's stated sense, for travel along the axis' own direction
+const TOWARD = [["left", "right"], ["toward the front", "toward the back"], ["down", "up"]];
+const wayOf = a => { const d = A.axes[a].direction, k = d.findIndex(v => v); return TOWARD[k][d[k] > 0 ? 1 : 0]; };
+const directionOf = t => t.sense ? [["Direction", `${esc(t.sense.positive_travel)} seen from ${esc(t.sense.seen_from)}, while the ${esc(A.axes[t.with].what.split(":")[0])} moves ${wayOf(t.with)}`]] : [];
 const warn = t => `<div class="ev" style="color:var(--warn);margin-top:6px">⚠ ${t}</div>`;
 const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("")}</div>`;
 const twiceText = t => t.drawn_by === "manifest" ? `The same bought part as <b>${t.component}</b> in <code>demo/components.json</code>, which takes its place from here (T-0110)`
@@ -817,7 +821,7 @@ function show(obj) {
       ["Connects to", e.connects_to.join(", ") || "—"]].concat(e.carries && e.carries.length ? [["Carries", e.carries.join(", ")]] : []).concat(e.replaced_by ? [["Decided by", e.replaced_by]] : []);
     const lm = u.model, mb = e.moved_by;
     if (lm) rows.push(["Shape", `${esc(lm.name)}, from the maker's figures (<code>${esc(lm.file)}</code>)`], ["Place", "not designed yet: this lane's concept place in <code>demo/components.json</code>"]);
-    if (mb) rows.push(["Moves when", u.lever ? `pressed while ${mb.by === "op" ? "the " + esc(mb.op.toUpperCase()) + " command runs" : mb.by === "down" ? "the cup is on a stack" : "tray " + esc(mb.tray) + " is home"}`
+    if (mb) rows.push(["Moves when", mb.by === "held" ? `not on this page: its lever is drawn at ${mb.deg}° in every frame` : u.lever ? `pressed while ${mb.by === "op" ? "the " + esc(mb.op.toUpperCase()) + " command runs" : mb.by === "down" ? "the cup is on a stack" : "tray " + esc(mb.tray) + " is home"}`
       : `${mb.by === "down" ? `${mb.mm} mm shorter while the cup is on a stack` : `longer as tray ${esc(mb.tray)} slides out, up to its free length`}`]);
     partEl.innerHTML = `<b>${e.name}</b><span class="fid ${e.fidelity}">${e.fidelity}</span><div class="note"><code>${e.id}</code> · bought part, ${lm ? "drawn as it really is (ADR-0026)" : "drawn as its envelope"}</div>` +
       kv(rows) + `<div class="note">${e.size_tag}</div>` + (lm ? `<div class="note" style="margin-top:6px">${esc(lm.evidence)}</div>` : "") + (mb ? `<div class="note" style="margin-top:6px">${esc(mb.tag)}</div>` : "") + (e.note ? `<div class="note" style="margin-top:6px">${e.note}</div>` : "") + conflictsOf(e.id).map(warn).join("");
@@ -830,11 +834,12 @@ function show(obj) {
       .concat(boms.length ? [["BOM id", boms.map(c => `${c.bom_id} <span class="note">(${BOM_TEXT[c.bom]})</span>`).join(", ")]] : model ? [["BOM id", esc(model.bom_id)]] : [])
       .concat(model ? [["Shape", `${esc(model.name)}, from the maker's figures`], ["Place", u.part.fidelity === "designed" ? "seat drawn and checked in cad/" : "not designed yet: the room ADR-0016 gives it"]] : [])
       .concat(i.comes_off ? [["Comes off", `${coverWhat(obj)}; ${coverHeld(obj)}`]] : [])
-      .concat(i.turns ? [["Turns", `once for every ${i.turns.mm_per_turn} mm of ${esc(A.axes[i.turns.with].what.split(":")[0])} travel`]] : [])
+      .concat(i.turns ? [["Turns", `once for every ${i.turns.mm_per_turn} mm of ${esc(A.axes[i.turns.with].what.split(":")[0])} travel`]].concat(directionOf(i.turns)) : [])
       .concat([["Proven when", p.bench ? `${p.bench} passes (now: ${esc(p.bench_status || "not requested")})` : "no bench request tests it yet"]]);
     partEl.innerHTML = `<b>${esc(p.label)}</b><span class="fid ${u.ph ? "" : "designed"}">${u.ph ? "not designed yet" : p.level}</span>` +
       `<div class="note"><code>${esc(i.id)}</code> · part <code>${esc(i.part)}</code> · ${u.ph ? "a box from the manifest, not a part" : model ? "a bought part, drawn as it really is (ADR-0026)" : "drawn from cad's mesh"}</div>` + kv(rows) +
       (model ? `<div class="note" style="margin-top:6px">${esc(model.evidence)}</div>` : "") +
+      (i.turns && i.turns.sense ? `<div class="note" style="margin-top:6px">Direction: ${esc(i.turns.sense.tag)}</div>` : "") +
       (u.part.note ? `<div class="note" style="margin-top:6px">${esc(u.part.note)}</div>` : "") +
       (u.ph ? `<div class="note" style="margin-top:6px">Nobody has drawn this part. The box is the room ADR-0016 gives it; it turns into the real outline when cad draws it and registers it in the manifest.</div>` : "") +
       twins.map(t => warn(twiceText(t))).join("");
@@ -914,8 +919,8 @@ function applyPose(p) {                         // every instance moves by the c
     if (!mb) continue;                          // ADR-0026 decision 5: a part moves only by a state the twin's frame carries
     const slide = mb.by === "slide" && trays[mb.tray] ? trays[mb.tray].slide : 0;
     if (u.lever) {                              // a switch: lever pressed while the twin reads it closed
-      const on = mb.by === "down" ? !!fr.down : mb.by === "slide" ? slide < 0.5 : fr.op === mb.op, l = u.lever.userData;
-      u.lever.quaternion.setFromAxisAngle(l.axis, (on ? l.pressed : l.free) * Math.PI / 180);
+      const l = u.lever.userData, on = mb.by === "down" ? !!fr.down : mb.by === "slide" ? slide < 0.5 : fr.op === mb.op;
+      u.lever.quaternion.setFromAxisAngle(l.axis, (mb.by === "held" ? mb.deg : on ? l.pressed : l.free) * Math.PI / 180);
     }
     if (u.spring) {                             // a spring: shorter by the plunger's travel, longer with the tray, never past solid or free
       const s = u.spring, len = Math.max(s.solid, Math.min(s.free, mb.by === "down" ? s.drawn - (fr.down ? mb.mm : 0) : s.drawn + slide));
@@ -954,7 +959,7 @@ const phasesEl = document.getElementById("phases");
 phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
 phasesEl.onclick = e => { const el = e.target.closest(".phase"); if (!el) return; const i = F.findIndex(f => f.phase === el.dataset.k); if (i >= 0) go(i, true); };
 const OPS = { ...Object.fromEntries(GROW.map(s => [s.op, `you: ${s.title.toLowerCase()}`])), measure_wall: "run to the end cap and count the columns", goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
-  home: "home all axes", park: "park", goto_station: "travel to the photo station", lights: "station lights", photo: "photograph at the station", load: "stack set on the open feed tray", close: "you push the tray shut", tray_release: "press the tray's latch release; springs pop it open", pull: "you pull the tray out", search: "catalog query" };
+  home: "home all axes", park: "park", goto_station: "travel to the photo station", lights: "station lights", photo: "photograph at the station", load: "stack set on the open feed tray", close: "you push the tray shut", pull: "you pull the tray out", search: "catalog query" };
 
 function render(i) {
   const fr = F[i];
@@ -1000,7 +1005,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => F[idx].ms != null ? F[idx].ms : (growStep(F[idx]) ? 1400 + 1000 * growStep(F[idx]).moves.length : F[idx].op === "measure_wall" ? 3600 : ["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
+const stepMs = () => F[idx].ms != null ? F[idx].ms : (growStep(F[idx]) ? 1400 + 1000 * growStep(F[idx]).moves.length : F[idx].op === "measure_wall" ? 3600 : ["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();

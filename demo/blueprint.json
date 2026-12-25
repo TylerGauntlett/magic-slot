@@ -24,10 +24,21 @@
     "bin_window": "Bin window",
     "bin_cord_bung": "Cord bung: closes the slot the Pi cord's plug goes in by, round the cord",
     "bin_reed_holder": "Reed clip: holds a back cover's reed sensor in the top guide rail's rear slot (ICD-02 section 6)",
+    "bin_shell_cam": "Camera bin: a storage bin with a slot in one floor for the camera's cable",
+    "bin_plug": "Window plug: closes the window in the input/output bin's front a tray switch goes in by",
     "bin_tray": "Pull-out tray (feed, retrieved, reject)",
     "bin_base": "Base module",
+    "bin_base_pi": "Pi base: the base that holds the Raspberry Pi, the sensor and the lights' regulator",
+    "bin_base_board": "Board base: the base that holds the control board, the pump and the valve",
+    "bin_board_tray": "Board tray: carries the control board in the board base (PETG)",
+    "bin_deck_pi": "Pi deck: the plate over the Pi base's low wall, with the Pi's standoffs",
+    "bin_deck_board": "Board deck: the plate over the board base's low wall, for the pump and the valve",
+    "bin_keeper_top": "Rail keeper with a lid's magnet: snaps into the top guide rail",
+    "bin_keeper_back": "Rail keeper with a back cover's magnet: snaps into the top guide rail",
     "bin_tower": "Lift tower segment (left end)",
+    "bin_tower_top": "Top lift tower segment, with the socket for the top guide rail's end",
     "bin_cap": "End cap segment (right end)",
+    "bin_cap_top": "Top end cap segment (right end), under the end cap's lid",
     "bin_tower_base": "Lift tower base segment",
     "bin_tower_lid": "Lift tower lid segment",
     "bin_tower_stop": "The lift's stop under the tower lid: the tab the Z home switch's lever meets in the well, on a slotted arm (ADR-0016 Amendment 4 D4)",
@@ -87,5 +98,6 @@
     "display_cable": ["display-cable"],
     "camera_cable": ["camera-cable"]
   },
+  "not_machine_parts_about": "Pieces in cad's geometry lock that are not pieces of the machine, so the page does not call them missing: the bench coupon of a pocket, the scanning tray, the retriever's room (one solid of every envelope, which cad checks the drawn parts against and nobody prints), and the photo station's three study layouts. A piece the manifest draws may not be listed.",
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope", "photo_station", "photo_station_frame", "photo_station_frame_wide"]
 }
