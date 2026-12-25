@@ -12,16 +12,13 @@ drawn joint gives instead:
 
 The tongues are at the front and the rear row is 147 mm behind them: the turn, not the shift, is what moves the rear row.
 
-Worst case and root-sum-square; then walls drawn at random from the same terms, calibrated by the twin's job. Nothing is
-measured: B-003 measures the fit, B-006 g and s; the joined bin itself is first seen by the first calibration's offsets.
+Worst case and root-sum-square. Nothing is measured: B-003 measures the fit, B-006 g and s; the joined bin itself is first seen by
+the first calibration's offsets. `bin_placement_walls.py` draws walls at random from the same terms and calibrates them.
 
-    python3 lanes/mech/bin_placement.py [--walls 200]     (exit 1 if a bin alone can put a pocket past the 3.0 mm, if the ICD's row
-                                                          differs, or if more than 2 % of random three-column walls stop)
+    python3 lanes/mech/bin_placement.py     (exit 1 if a bin alone can put a pocket past the 3.0 mm, or if the ICD's row differs)
 """
-import argparse
 import ast
 import math
-import random
 import re
 import sys
 from pathlib import Path
@@ -98,41 +95,6 @@ def height(level):
     return one, 2 * one + FOOT_Z
 
 
-def random_walls(walls, columns, tooth=TOOTH_S):
-    """Walls drawn at random (every term uniform within its range), calibrated by the twin's job: how many stop, the worst pocket."""
-    import calibrate as C
-    import sweeps
-    import twin as T
-    from dataclasses import replace
-    stops, worst = 0, []
-    for seed in range(walls):
-        t = T.Twin(layout=P.ENCLOSED_LAYOUT, wall=P.Wall(columns), build=replace(sweeps.BASE, shift_mm=0.0, turn_deg=0.0), build_seed=seed,
-                   params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.030, place_error_mm=0.0, seed=seed))
-        r = random.Random(10_000 + seed)
-        u = lambda terms: sum(r.uniform(-v, v) for _, v, *_ in terms)       # noqa: E731
-        zero = (u(ALSO_X), u(ALSO_Y))
-        at = {}
-        for c in range(columns):
-            x = y = th = 0.0
-            for lv in range(P.BLOCKS_HIGH):
-                x, y, th = x + u(STEP[lv]["x"]), y + u(STEP[lv]["y"]), th + math.radians(u(STEP[lv]["turn"]))
-                at[(c, lv)] = (x, y, th)
-        for pid, (mx, my) in list(t.misplaced.items()):
-            col, row, lv = t.wall.position(pid)
-            x, y, th = at[(col // P.POCKET_COLS_PER_BLOCK, lv)]
-            # motion y runs from the rear row to the front one: the turn's y part changes sign, which a symmetric draw does not see
-            arm = ROWS_Y[1 - row] - TONGUE_Y
-            t.misplaced[pid] = (mx + zero[0] + x + th * arm, my + zero[1] + y + th * COLS_X[col % P.POCKET_COLS_PER_BLOCK])
-        t.seams_mm = [r.uniform(-tooth, tooth) for _ in range(columns)]
-        try:
-            C.calibrate(t)
-        except C.CalibrationStopped:
-            stops += 1
-            continue
-        worst.append(max(v for p, v in C.errors(t).items() if p != t.layout.station[0]))
-    return stops, max(worst, default=float("nan"))
-
-
 def icd_row(rows):
     """The figures ICD-01 states, against these."""
     line = next((ln for ln in ICD.read_text().splitlines() if ln.startswith("| Bin placement")), "")
@@ -141,10 +103,7 @@ def icd_row(rows):
     return [w for w in want if w not in line]
 
 
-def main(argv=None):
-    a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    a.add_argument("--walls", type=int, default=0, help="also calibrate this many random walls a width")
-    o = a.parse_args(argv)
+def main():
     ok = True
     print(f"A bin on its tongues: +-{TURN:.2f} deg ({FIT} mm a side over {SPAN:.0f} mm); every term [assumed] unless derived from the drawing")
     rows = {}
@@ -168,13 +127,6 @@ def main(argv=None):
             r = rss([rows[1][5]] + [0.35, 0.30, 0.30] + [s] * n)
             print(f"  {n} columns, tooth spacing {s:.2f} a joint: x {x:.2f} worst case, {r:.2f} root-sum-square"
                   + ("" if x <= MAX_OFFSET else f"  (over {MAX_OFFSET:g} worst case: the calibration then stops and names the pocket)"))
-    if o.walls:
-        for n in (2, 3, 4):
-            for s in (TOOTH_S, 0.45):
-                stops, worst = random_walls(o.walls, n, s)
-                print(f"  {o.walls} random walls, {n} columns, tooth spacing within {s:.2f}: {stops} stop; worst pocket after calibration {worst:.2f} mm")
-                if n == 3 and s == TOOTH_S:
-                    ok &= stops <= 0.02 * o.walls
     missing = icd_row(rows)
     print(f"ICD-01 section 6, row 'Bin placement': {'agrees' if not missing else 'does not state ' + ', '.join(missing)}")
     return 0 if ok and not missing else 1

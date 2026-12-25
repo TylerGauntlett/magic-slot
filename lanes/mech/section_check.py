@@ -2593,7 +2593,7 @@ check("T-0247 tower's seam, lead-in as drawn against the most the two lids can d
       f"does NOT hold as drawn: {LT.ZH_LEAD_TOWER} mm is decided for the first column's lid at x 0 and the tower lid (ICD-01 section 5). cad draws it, then this row goes")
 check("T-0247 tower's seam, lead-in as decided (mm)", LT.ZH_LEAD_TOWER, seam_step, LT.ZH_LEAD_TOWER >= seam_step and LT.LEVER_W == SW_LEVER_W and LT.ZH_LEAD_DRAWN == ZH_LEAD)
 with contextlib.redirect_stdout(io.StringIO()):
-    low_ok, place_rc = LT.tower_low_report(), BP.main([])
+    low_ok, place_rc = LT.tower_low_report(), BP.main()
 check("T-0247 tower low: every row of lift_tolerance.py's TOWER LOW", float(low_ok), 1.0, low_ok, "python3 lanes/mech/lift_tolerance.py")
 check("T-0247 bin placement: inside 3.0 mm at a pocket, and as ICD-01 section 6 states it", float(place_rc == 0), 1.0, place_rc == 0, "python3 lanes/mech/bin_placement.py")
 _icd = (Path(__file__).resolve().parents[2] / "docs" / "interfaces" / "ICD-01-mechanical.md").read_text(encoding="utf-8")
