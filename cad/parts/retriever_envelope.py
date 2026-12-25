@@ -16,7 +16,7 @@ Frame: the bin frame of `bin_shell.py` and ICD-01 (x along the wall, 0 at the fi
 back, 0 at the front of the pocket block; z up, 0 at the underside of the bottom bins).
 
 The lift position is named `b`: the height of the underside of the beam band. The relaxed cup lip is
-`HEAD_DROP` below it. On level n the retriever travels at b = n * 100 + 83.1 and reaches down to b = n * 100 + 41.8.
+`HEAD_DROP` below it. On level n the retriever travels at b = n * 100 + 83.1 (the lip at `TRAVEL_LIP`) and reaches down to b = n * 100 + 41.8.
 
 What the geometry says that ADR-0016 did not (lanes/cad/findings/T-0068.md):
 
@@ -67,6 +67,8 @@ H, WALL_H, FLOOR = B.H, B.WALL_H, B.FLOOR                    # 100 level pitch, 
 D, Y_BACK, SHELL = B.D, B.Y_BACK, B.SHELL                    # 194 back of the pockets, 241 inner face of the back panel, 3
 CARD_W, CARD_L, CARD_T = S.CARD_W, S.CARD_L, B.CARD_T        # 63.5 x 88.9 design card [assumed, ADR-0012]; 0.305 [verified, params.py]
 CARD_GAP = P.CARD_CLEARANCE_MM                               # 2.0 under a travelling card [assumed]
+TRAVEL_LIP = round(P.POCKET_WALL_TOP_MM + CARD_GAP + P.CARD_THICKNESS_MM, 1)   # 43.1: the cup lip over a level's underside when travelling, from the
+                                                             # twin's numbers and to ICD-01 section 5's 0.1 mm, not from the drawn wall (40.81, T-0197) [derived]
 HEAD_DROP, BAND = P.HEAD_DROP_MM, P.BEAM_BAND_MM             # 40 cup lip below the beam, 15 beam band [assumed] ADR-0016
 HEAD_HALF = B.HEAD_HALF                                      # 20: half the head, across and along the beam [assumed] finding T-0067
 BEAM_TIP_Y = B.BEAM_TIP_Y                                    # 18.5: nothing of beam or head comes further forward [derived] T-0067
@@ -132,7 +134,7 @@ CART_Z = S.CART_PLATE_Z                                              # -9.5 to -
 
 def b_travel(level):
     """Lift position (underside of the beam band) for travelling on a level with a card held."""
-    return level * H + WALL_H + CARD_GAP + CARD_T + HEAD_DROP
+    return level * H + TRAVEL_LIP + HEAD_DROP
 
 
 def b_down(surface_z):
@@ -400,6 +402,8 @@ def sweeps(card):
 
     Supersets on purpose, so that one box stands for many positions:
       * cart parts: from homing's farthest (3 mm past the well) to the hard stop (7.5 mm past the last column);
+      * what rides the lift (lift parts, beam, head, held card) along the wall: from homing's farthest too, because it is on
+        the cart when the cart homes (T-0319, T-0197);
       * lift parts in the corridor: every column and the well, over the whole lift travel at once;
       * beam and its root: along the whole wall, from 1 mm over a level's pocket walls to its travel height;
       * head over the pockets: along the whole wall at each level's travel height;
@@ -410,17 +414,17 @@ def sweeps(card):
     for n, bx in CART.items():
         out.append((n, CART_WHERE, _span(bx, X_HOME, X_STOP)))
     for n, bx in LIFT.items():
-        out.append((n, "track travel, any lift height", _span(bx, X_WELL, X_LAST, B_MIN, B_MAX)))
+        out.append((n, "track travel, any lift height", _span(bx, X_HOME, X_LAST, B_MIN, B_MAX)))
     cy0, cy1 = CARD_Y if card else HEAD_Y
     for lv in range(NZ):
         bt = b_travel(lv)
         where = f"track travel, level {lv}"
         for n, bx in BAND_PARTS.items():      # the band comes down to 1 mm over the walls at any pocket of the level
-            out.append((n, where, _span(bx, X_WELL, X_LAST, lv * H + B_MIN, bt)))
-        out.append(("head", where, _span(head_box(*HEAD_Y, bt - HEAD_DROP, bt), X_WELL, X_LAST)))
+            out.append((n, where, _span(bx, X_HOME, X_LAST, lv * H + B_MIN, bt)))
+        out.append(("head", where, _span(head_box(*HEAD_Y, bt - HEAD_DROP, bt), X_HOME, X_LAST)))
         if card:
             out.append(("held card", where + ", over the rear row",
-                        _span(card_box(*CARD_Y_ALONG, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), X_WELL - PLACE_ERR, X_LAST + PLACE_ERR)))
+                        _span(card_box(*CARD_Y_ALONG, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), X_HOME, X_LAST + PLACE_ERR)))
             for col, x in enumerate(COL_X):
                 out.append(("held card", f"along the beam at column {col}, level {lv}",
                             _shift(card_box(cy0, cy1, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP, PLACE_ERR), x)))
@@ -475,7 +479,7 @@ SEAM_GAP_LIMIT = 1.0      # mm gap along the wall at a seam [derived] ADR-0027 s
 NEAR = 8.0            # mm: clearances are measured to every piece whose bounding box comes this close
 REST = 1.0            # mm: going down into a pocket, the clearance of head and card (not the overlap check) is measured from
                       # this far above the floor they come to rest on, to what stands beside them: resting there is the purpose
-ROUND = 0.02          # mm: the twin rounds the wall top to 40.8; the drawn wall is 40.81
+ROUND = 0.02          # mm: the travel lip is stated to 0.1 mm (TRAVEL_LIP); from the drawn wall (40.81) and card (0.305) it would be 43.115
 FLOORS = {            # the least clearance each envelope may have to anything printed or bought, by design
     "held card": 0.15,        # inside a pocket: 0.7 a side, 0.2 past the separator lip (finding T-0057). Guided, so contact is the lead-in's job
     "beam band": 1.0,         # over the pocket walls with the cup on the last card (ADR-0016 headroom table)
@@ -718,7 +722,7 @@ def verify():
                                                                      # can come, in the face and the lintel's switch pocket (T-0182)
     tray_top = max(B._bb(s & behind_face)[5] for s in trays)
     out["tray_top_under_travelling_card_mm"] = round(card_z0 - tray_top, 2)
-    assert card_z0 - tray_top >= CARD_GAP - (B.FACE_TOP - WALL_H) - 1e-6, "a shut tray stands closer to a travelling card than its face allows"
+    assert card_z0 - tray_top >= CARD_GAP - (B.FACE_TOP - WALL_H) - ROUND, "a shut tray stands closer to a travelling card than its face allows"
     rear_wall_y = B.POCKET_Y[0] + B.POCKET_L / 2
     for _, c, _, i, _ in tp:
         cx = c * B.W + B.POCKET_X[i]

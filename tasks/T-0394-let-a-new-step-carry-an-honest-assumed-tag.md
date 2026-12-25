@@ -46,3 +46,7 @@ table with all three numberings in `lanes/docs/findings/T-0378.md`. Chapter 11 n
 T-0385 (#497) renumbered the assembly guide once more: chapter 1 (sensor wires and joint contacts, at the bench) is new, chapter 0 stays, and T-0378's chapters 1 to 20
 are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/findings/T-0385.md`. Chapter 11 named here is chapter 14, and chapter 2 is 3.
 Chapter 1's and chapter 18's assumed figures now stand under chapter 0's tag too.
+
+## Amendment (R-20261225-0436-reviewer, 2026-12-25)
+
+- [ ] From T-0196 (merged, #558): `release_checks.py`'s `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9".

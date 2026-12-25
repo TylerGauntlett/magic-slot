@@ -87,7 +87,7 @@ class Cad:
 
 
 B = Cad(ROOT / "cad" / "parts" / "bin_shell.py", {"P": P, "_rack": SimpleNamespace(S=S), "_S": S})
-SF = Cad(ROOT / "cad" / "parts" / "screen_frame.py", {"P": P})
+SF = Cad(ROOT / "cad" / "parts" / "screen_frame.py", {"P": P, "PR": R})
 CC = Cad(ROOT / "cad" / "parts" / "_camera_cable.py", {})
 PH_W = Cad(ROOT / "cad" / "parts" / "photo_station.py", {}).CABLE_W
 COMPONENTS = {c["id"]: c for c in json.loads((ROOT / "demo" / "components.json").read_text())["components"]}
@@ -276,7 +276,7 @@ SCREEN_CABLE = {"screen cable, down the tower front": (sx0, sx1, SF.LANE_Y, SF.L
                 "screen cable, back across the tower base": (sx0, sx1, SF.LANE_Y, SF.PORT_RUN_Y + 2 * _cw, *run),
                 "screen cable, through the port": (sx0, px + _cw, SF.PORT_RUN_Y, SF.PORT_RUN_Y + 2 * _cw, *run),
                 "screen cable, back over the Pi": (px - _cw, px + _cw, SF.PORT_RUN_Y, py + SF.CABLE_T, *run),
-                "screen cable, its 80 mm of slack folded": (sx0, sx1, 10.0, 50.0, run[0] - 10.0, run[0])}   # two 40 mm folds [assumed]
+                "screen cable, its 71 mm of slack folded": (sx0, sx1, 10.0, 50.0, run[0] - 10.0, run[0])}   # two 40 mm folds [assumed]
 cs = B.CAM_SLOT
 CAMERA_CABLE = {"camera cable and light leads, slot to the run under bin00": (cs[0], cs[1], cs[2], cs[3], CC.RUN_Z, TOP_Z),
                 "camera cable, forward and across over the Pi": (cs[0], CC.PI_CORNER_X, CC.PI_CSI[1] - PH_W / 2, cs[3], CC.RUN_Z, TOP_Z)}
@@ -386,8 +386,7 @@ off = math.dist((px, py), R.connector(R.PI_AT, 0, R.DSI_ON_BOARD))
 check("screen cable: cad's Pi socket against the maker's drawing, in plan (mm off)", off, 1.0, off <= 1.0,
       f"cad ({px:.0f}, {py:.0f}), drawing {R.connector(R.PI_AT, 0, R.DSI_ON_BOARD)}")
 off = abs(SF.PI_SOCKET[2] - R.SOCKET_Z)
-check("screen cable: the same socket in height (mm off)", off, 1.0, off <= 1.0, f"cad z {SF.PI_SOCKET[2]:.0f} is the USB stacks' top, the socket's is {R.SOCKET_Z:.0f}: the cable is drawn {off:.0f} short, inside its slack",
-      accept="cad's screen_frame.py PI_SOCKET")
+check("screen cable: the same socket in height (mm off)", off, 1.0, off <= 1.0, f"cad z {SF.PI_SOCKET[2]:.0f}, read from pi_reach.py (T-0197)")
 
 # 5. the X home switch on its bending stem, and the stop post (section_check.py block "T-0373" sizes them; cad draws them next)
 EN = Cad(ROOT / "cad" / "parts" / "retriever_envelope.py", {"P": P, "B": B, "S": S})      # what rides, as boxes from the mast

@@ -69,7 +69,7 @@ PI_AT = (_HX[0] - 3.5 + BOARD[0] / 2, (_HY[0] + _HY[-1]) / 2)    # (60, 98), rot
 
 # Display FFC socket on the back of the panel: panel centred on the tower front (X -60), its back about 2 mm in
 # front of the face (frame proud 18 mm, panel 16 mm deep) [assumed]; socket height swept. T-0144 (in review when
-# T-0159 ran) draws the socket at (-60, -18, 70) and the whole route: 377 mm, longer than any routing factor here
+# T-0159 ran) draws the socket at (-60, -18, 70) and the whole route: 386 mm (T-0197; 377 then), longer than any routing factor here
 # gives, because it must go round the well inside the tower. The 457 mm cable still reaches.
 DISPLAY_X, DISPLAY_Y = -60.0, -5.0
 DISPLAY_Z = (50.0, 85.0, 120.0)
