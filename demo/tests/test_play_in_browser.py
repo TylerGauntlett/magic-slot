@@ -52,8 +52,10 @@ def play(chromium, site):
     page.on("pageerror", lambda e: errors.append(f"uncaught: {e}"))
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
 
-    def opened(query=""):
+    def opened(query="&start=new", choose=None):
         page.goto(f"{site}/play/?speed=max{'&pyodide=/pyodide/' if PYODIDE_DIR else ''}{query}")
+        if choose:
+            page.locator(f'#choice button[data-start="{choose}"]').click()
         wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
         assert page.evaluate("PLAY.dead") is None
         return page, page.frame_locator("#phone"), errors
@@ -133,9 +135,41 @@ def test_a_whole_session_by_the_pages_own_buttons(play):
 
 def test_the_same_where_python_cannot_be_paused(play):
     """A browser without JSPI: the time a turn took is waited for after it. Slower to hear of a press, the same machine."""
-    page, app, errors = play("&jspi=0")
+    page, app, errors = play("&start=new&jspi=0")
     assert page.evaluate("PLAY.ready.jspi") is False
     run_session(page, app)
+    assert errors == []
+
+
+@pytest.mark.parametrize("query", ["", "&jspi=0"])
+def test_a_filled_machine_is_chosen_and_works(play, query):
+    """T-0437: the page asks which machine to switch on. A filled one starts with its catalog, its calibration and its cards where they
+    lie, brings a card out by the app's own buttons, and reads a pocket again: cards this visitor never held, whose pictures the
+    camera's call fetches itself, with JSPI and without."""
+    page, app, errors = play(query, choose="800")
+    assert page.evaluate("[PLAY.start, PLAY_MACHINES.map(m => m.key)]") == ["800", ["800", "2000"]] and page.locator("#choice").count() == 0
+    at_rest(page)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [800, 800, True]
+    name = page.locator("#binder .cardrow span").first.text_content()
+    app.locator('#tabs a[data-tab="search"]').click()
+    app.locator("#q").fill(name)
+    app.get_by_role("button", name="Add to pull list").first.click()
+    app.locator('#tabs a[data-tab="retrieve"]').click()
+    app.get_by_role("button", name="Start: bring out 1 card").click()
+    wait(page, "PLAY.status.trays[1].state === 'ready_to_empty' && !PLAY.status.job", timeout=180_000)
+    assert page.evaluate("PLAY.bench.trays.retrieved.cards.map(c => PLAY_CARDS.cards.find(x => x.id === c).name)") == [name]
+    tray(page, 1, "Pull out")
+    page.get_by_role("button", name="Take the cards off").click()
+    tray(page, 1, "Push in")
+    wait(page, "PLAY.status.counts.checked_out === 1", timeout=120_000)
+    at_rest(page)
+    post = """([path, body]) => cardCatalogBridge('/api/v1' + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+              .then(r => r.status)"""
+    assert page.evaluate(post, ["/pockets/5/suspect", {}]) == 200
+    item = page.evaluate("cardCatalogBridge('/api/v1/attention').then(r => r.json()).then(a => a.items.find(i => i.kind === 'suspect_pocket').id)")
+    assert page.evaluate(post, [f"/attention/{item}", {"choice": "reverify"}]) in (201, 202)
+    wait(page, "PLAY.status.pockets.suspect === 0 && !PLAY.status.job && PLAY.status.state === 'idle'", timeout=300_000)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.counts.attention]") == [799, 799, 0]
     assert errors == []
 
 

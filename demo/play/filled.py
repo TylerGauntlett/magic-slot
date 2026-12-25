@@ -11,7 +11,7 @@ Two things differ from a session in the page, both for the build's time:
 - **The pictures are drawn** (`synth.py`), one for every printing used, and read with an index made of them. The build asks nobody
   for a card's real picture, and every card is read exactly, so none of them is in Review.
 - **One photograph a printing.** A second copy of a card is read from the record of the first one's photograph; the job around it
-  (the carry, the station, the lights, the rows) is the same. Photographing every copy gives the same collection at ten times the time.
+  (the carry, the station, the lights, the rows) is the same. Photographing every copy gives the same collection at nine times the time.
 
     python3 demo/play/filled.py OUT        # OUT is a folder `cards.py` wrote; OUT/filled/<key>.zip
 """
@@ -176,7 +176,7 @@ def build(out: Path, doc: dict, states=STATES) -> list[dict]:
     made = []
     records: dict = {}                                           # photographs carry over: the same drawn cards, one camera
     with tempfile.TemporaryDirectory(prefix="card-catalog-filled-") as tmp:
-        todo = [(s, printings(doc, names(s["total"]))) for s in states]
+        todo = [(s, s.get("ids") or printings(doc, names(s["total"]))) for s in states]     # `ids`: a test's few cards
         drawn(doc, {i for _, ids in todo for i in ids}, bulk, Path(tmp) / "cards")
         for s, ids in todo:
             began = time.monotonic()

@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,7 @@ if play_build.missing():
     pytest.skip(f"the playground needs {play_build.missing()}", allow_module_level=True)
 
 import bundle  # noqa: E402
+import filled as play_filled  # noqa: E402
 import cards as play_cards  # noqa: E402
 import vm as V  # noqa: E402
 
@@ -46,10 +48,22 @@ def finish(request):
 
 
 class Session:
-    def __init__(self, folder, cards):
+    def __init__(self, folder, cards, saved=None):
         self.frames, self.paced = [], []
         self.vm = V.VM(folder, cards, emit=self.frames.append, pace=self.paced.append)
+        if saved:
+            self.vm.restore(saved)
         self.vm.boot()
+
+    def agrees(self):
+        """The service's count of every pocket is the number of cards the twin has lying in it (its sum in `/status` too)."""
+        lying = {p.pocket_id: len(p.stack) for p in self.vm.twin.pockets.values()}
+        assert {r["pocket_id"]: r["count"] for r in self.ask("GET", "/pockets")[1]["items"]} == lying
+        status, wall = self.ask("GET", "/status")[1], self.vm.twin.pockets.values()
+        assert {c["column"]: c["cards"] for c in status["wall"]["column_states"]} == {
+            n: sum(len(p.stack) for p in wall if p.column == n and p.role == "storage") for n in range(self.vm.twin.wall.columns)}
+        assert status["counts"]["stored"] == self.vm.bench()["in_machine"]
+        return status
 
     def ask(self, method, path, body=None):
         status, _, answer = finish(self.vm.http(method, "/api/v1" + path, json.dumps(body).encode() if body is not None else b"",
@@ -238,6 +252,74 @@ def test_a_card_dropped_by_stop_now_can_be_found(session, built):
     assert s.ask("POST", f"/attention/{loose['id']}", {"choice": "looked"})[0] == 202
     st = s.settle()
     assert st["state"] == "idle" and len(s.vm.bench()["table"]) == 1 and not s.vm.bench()["loose"]
+
+
+@pytest.fixture(scope="module")
+def machines(built):
+    """The filled machines the page offers, made as `demo/build.py` makes them, and what making them returned."""
+    out, doc = built
+    made = play_filled.build(out, doc)
+    print("T-0437 filled machines:", made)
+    return {m["key"]: (m, (out / "filled" / f"{m['key']}.zip").read_bytes()) for m in made}
+
+
+def deck_of(doc, n):
+    return Counter({card: count for count, card in doc["decks"][n]["cards"]})
+
+
+@pytest.mark.parametrize("key", [s["key"] for s in play_filled.STATES])
+def test_a_filled_machine_starts_as_after_a_restart_and_gives_a_whole_deck(built, machines, tmp_path, key):
+    made, data = machines[key]
+    s = Session(tmp_path / "data", built[0], data)
+    status = s.settle()
+    assert status["state"] == "idle" and status["camera"]["calibrated"] and status["counts"] == {
+        "stored": made["cards"], "checked_out": 0, "missing": 0, "review": 0, "attention": 0}
+    s.agrees()
+    assert {f["op"] for f in s.frames} == {"home", "measure_wall"}       # no card moved, none was touched: it only homed and counted
+    lying = Counter(c for cards in s.vm.twin.printings().values() for c in cards)
+    assert all(not deck_of(built[1], n) - lying for n in range(3))       # each of the three decks is in it, whole
+    want, table = deck_of(built[1], 0), len(s.frames)
+    st = s.job({"kind": "retrieve", "wanted": [{"scryfall_id": c, "count": n} for c, n in want.items()], "deck_name": "First"})
+    assert Counter(s.vm.bench()["trays"]["retrieved"]["cards"]) == want and sum(want.values()) == 100
+    assert sum(f["op"] == "lift" for f in s.frames[table:]) > 200        # and most of its cards lay under others: it dug
+    s.agrees()
+    s.empty("retrieved")
+    st = s.settle()
+    assert (st["counts"]["stored"], st["counts"]["checked_out"], st["counts"]["attention"]) == (made["cards"] - 100, 100, 0)
+    s.agrees()
+
+
+def test_a_filled_machines_pocket_is_read_again_from_the_pages_own_cards(built, machines, tmp_path):
+    """The build filed drawn pictures of its own; the page's camera photographs the page's. Checking a pocket reads every card in it
+    from those, asked for at the moment the camera needs them, and finds what the catalog has."""
+    s = Session(tmp_path / "data", built[0], machines["800"][1])
+    asked, read = [], s.vm._picture
+    s.vm._picture = lambda card: (asked.append(card), read(card))[1]
+    s.settle()
+    before = s.vm.twin.printings()
+    assert s.ask("POST", "/pockets/5/suspect", {})[0] == 200
+    item = next(i for i in s.ask("GET", "/attention")[1]["items"] if i["kind"] == "suspect_pocket")
+    assert s.ask("POST", f"/attention/{item['id']}", {"choice": "reverify"})[0] in (201, 202)
+    st = s.settle()
+    assert set(asked) == set(before[5]) and s.vm.twin.printings()[5] == before[5]
+    assert st["pockets"]["suspect"] == 0 and st["counts"]["attention"] == 0
+    s.agrees()
+
+
+def test_only_a_machine_at_rest_is_saved_and_only_a_new_one_restored(built, session, tmp_path):
+    s, ids = session, [c["id"] for c in built[1]["cards"][:5]]
+    s.vm.person("pull", tray="feed")
+    with pytest.raises(RuntimeError):
+        s.vm.saved()                                                   # a tray is out
+    s.vm.person("put", tray="feed", cards=ids)
+    s.vm.person("push", tray="feed")
+    s.settle()
+    data = s.vm.saved()
+    with pytest.raises(RuntimeError):
+        s.vm.restore(data)                                             # a machine is already here
+    again = Session(tmp_path / "again", built[0], data)
+    assert again.vm.bench()["trays"]["feed"]["cards"] == ids           # what lay on a tray lies there still
+    again.job({"kind": "calibrate", "what": "camera"})
 
 
 def test_the_bundle_holds_what_the_machine_loads(session, built):
