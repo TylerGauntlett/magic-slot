@@ -3,13 +3,13 @@ id: T-0443
 title: Hold the cables and the tube between and after the two cable chains
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0422, T-0445]
 needs: none
 outputs: [cad/parts/loop_arm.py, cad/parts/mast_loop_foot.py, cad/parts/reach_motor_mount.py, cad/parts/beam_root.py, docs/interfaces/ICD-02-electrical.md, lanes/cad/findings/T-0443.md]
-claimed_by:
+claimed_by: R-20261225-0748-worker-T-0443
 ---
 
 ## Goal
