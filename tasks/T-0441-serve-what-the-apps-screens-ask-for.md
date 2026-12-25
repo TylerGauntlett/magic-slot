@@ -3,13 +3,13 @@ id: T-0441
 title: Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/api.py, software/app/web/app.js, software/service/test_serve.py, lanes/app/findings/T-0441.md]
-claimed_by:
+claimed_by: R-20261225-0150-worker-T-0441
 ---
 
 ## Goal
