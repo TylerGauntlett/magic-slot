@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0179: add `hold_current: 0.4` to `[tmc2209 stepper_x]` (elec's call, reverses T-0169's; ICD-02 line 38 already states it and the pin file does not) and correct the lift comment from 0.337 to 0.306 A: added to T-0201 → see `lanes/elec/findings/T-0179.md`
 - from T-0208: no lowering step at the station; the empty-station picture is `GOTO_STATION` with no card → see `lanes/vision/findings/T-0208.md`
 - from T-0233: none to do: the service now relies on ICD-03 section 1 as T-0223 wrote it; all 93 streams replay through Klipper, `KNOWN` is empty → see `lanes/app/findings/T-0233.md`
 - from T-0194: ICD-02 section 2 wires five switches normally closed and reads them `^PIN`; `machine.cfg` still has `^!` on all five and the probe comment is backwards (T-0244, priority 1); never give `lights` `pwm: True` → see `lanes/elec/findings/T-0194.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0390: nothing changes. → see `lanes/app/findings/T-0390.md`
 - from T-0395: the service now reads `_CC.grip` (0 from the end of `RELEASE` to `GRIP`). → see `lanes/app/findings/T-0395.md`
 - from T-0417: nothing to change. → see `lanes/mech/findings/T-0417.md`
+- from T-0429: the first `HOME` of a new machine runs at the end of an install script, before anyone has checked which way a motor turns or that each home switch reads. → see `lanes/docs/findings/T-0429.md`

@@ -175,3 +175,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0311: `overhang_scan.py` lost four `REDRAW` notes and its page now carries the support recipe B-006 used to hold. → see `lanes/cad/findings/T-0311.md`
 - from T-0287: **the answer on the leaf (T-0276's question): "4.2 mm short of the cap's wall" is taken at the lever's tip A, 51.05 mm over the floor; at the free end it is 3.6 mm** (B-006 already says both). B-002 step 42 and B-005: T-0239, amended → see `lanes/mech/findings/T-0287.md`
 - from T-0290: TH-H7's reason names the anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
+- from T-0312: B-003 steps 23 to 25 settle `BRIDGE_MM` (reading + 0.5), `REACH_MM` (reading + 0.25) and `LIMIT_DEG` (the reading); → see `lanes/cad/findings/T-0312.md`
