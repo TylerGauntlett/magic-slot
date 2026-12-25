@@ -131,9 +131,8 @@ with every pocket full (ADR-0027).
 **Travel height, stated once.** On level `n` (0 at the bottom) a carrying head travels with its **cup lip 43.1 mm
 above that level's bin underside**: wall top 40.8 + card clearance 2.0 + one card 0.3 `[derived from assumed: section
 2, ADR-0016]`. The underside of the beam band is then at `b = 100 n + 83.1` (lip + head 40.0), its top at
-`100 n + 98.1`, 1.9 mm under the bin above. Every other statement reads this one: the twin's 43.1 and the cad
-envelope's 43.115 (it adds the card as 0.305 and the wall as 40.81) differ by 0.015 mm, which is rounding, not
-geometry; `cad/parts/retriever_envelope.py` should take the twin's constants (proposed to `cad`). ADR-0016's headroom
+`100 n + 98.1`, 1.9 mm under the bin above. Every other statement reads this one: the twin's 43.1 and,
+since T-0197, `TRAVEL_LIP` in `cad/parts/retriever_envelope.py`, worked out from the twin's constants to 0.1 mm. ADR-0016's headroom
 table (cup lip 43.1 above the underside, 40.1 above an empty floor) and the twin's lift reach of 41.3 are the same geometry: 40.1 is
 lip to an empty floor, 41.3 is lift travel to a tripped touch on one card (40.1 − 0.3 + 1.5), so they differ by 1.2 mm
 by definition (finding T-0079's "1.2 mm difference" is settled as no difference).

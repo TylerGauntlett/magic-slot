@@ -1773,7 +1773,7 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://www.adafruit.com/products/1731, 2026-12-05] 16 mm wide (via T-0142); 457 mm long (register S-056, Adafruit 1730); route 377 mm with the bends [derived from assumed] (cad/parts/screen_frame.py cable_length())",
+   "size_tag": "[verified: https://www.adafruit.com/products/1731, 2026-12-05] 16 mm wide (via T-0142); 457 mm long (register S-056, Adafruit 1730); route 386 mm with the bends [derived from assumed] (cad/parts/screen_frame.py cable_length())",
    "position_mm": null,
    "rotation_deg": [
     0,
