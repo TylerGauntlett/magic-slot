@@ -115,35 +115,52 @@ three, ADR-0027 section 4).
 | Vacuum tube, pump to cup (S-011) | — | 2.0 m, 4 mm OD | [assumed] ADR-0002 |
 
 **Wire lengths, board to part** [derived: `python3 lanes/elec/scripts/cable_runs.py`, routing factor swept 1.15 to
-1.45 on the free runs and a third of that spread on the way over the cart, whose corners are given below; plus 100 mm for ends]:
+1.45 on the free runs and a third of that spread on the ways over the cart and the lift, whose corners are given below; plus 100 mm for ends]:
 
 | Wire | Through | At ×1.3 | Buy or cut |
 | --- | --- | --- | --- |
 | Track motor X (17HS15-1504S1, its connector on the front face, toward the arm `[assumed]`) | track loop | 953 mm | **1,100 mm** (was 1,150) |
 | Lift motor Z (its connector on the front face, over the rack's curb `[assumed]`) | track loop | 1,136 mm | **1,300 mm** (was 1,200) |
-| Wall-end switch, behind the track motor | track loop | 1,081 mm | 1,250 mm |
-| Reach motor Y | track, mast | 1,489 mm | **1,650 mm** (was 1,600) |
-| Y home switch (in the seat T-0417 gives it) | track, mast | 1,727 mm | **1,900 mm** (was 1,550; 1,950 until T-0445) |
-| Z home switch | track, mast | 1,700 mm | **1,900 mm** (was 1,600) |
-| Cup switch | track, mast, beam | 1,874 mm | **2,050 mm** (was 1,800) |
+| Wall-end switch, behind the track motor | track loop | 1,096 mm | 1,250 mm |
+| Reach motor Y | track, mast | 1,498 mm | **1,650 mm** (was 1,600) |
+| Y home switch (in the seat T-0417 gives it) | track, mast | 1,731 mm | **1,900 mm** (was 1,550; 1,950 until T-0445) |
+| Z home switch | track, mast | 1,702 mm | **1,900 mm** (was 1,600) |
+| Cup switch | track, mast, beam | 1,870 mm | **2,050 mm** (was 1,800) |
 
 What rides the lift grew most: the mast loop itself takes 76 mm less, but its foot stands on the far side of the track motor, and
-from its moving end the wires go round behind the reach motor to the beam's root, which the old figures took as 50 to 100 mm.
+from its moving end the wires go round in front of the chain and over the belt to the beam's root, which the old figures took as 50 to 100 mm.
 
-**The way over the cart, from the loop arm to the mast loop's foot (T-0422)** [derived from CAD: `WAY` in `cable_runs.py`; CI fails
-when a part cad draws comes into it]. X from the mast; the tube's middle, with 2 mm round it:
+**The way over the cart, from the loop arm to the mast loop's foot (T-0422; tied down all the way since T-0443)** [derived from CAD:
+`WAY` in `cable_runs.py`; CI fails when a part cad draws comes into it]. X from the mast; the tube's middle, with 2 mm round it. Every
+tie is an S-076; each goes round the cables from above or behind, so no plug is threaded through anything:
 
 | Stretch | Where | What holds it |
 | --- | --- | --- |
-| Up beside the loop arm | from the chain's mouth, round a 10 mm bend, up at X +71 to z −5.5 | one cable tie (S-076) round the arm's leg |
+| Up beside the loop arm | from the chain's mouth, round a 10 mm bend, up at X +71 to z −5.5 | one tie round the arm's leg |
 | Over the track rail | z −5.5, between the rail (−11) and the bins' floor (0), beside the arm's beam. **Laid flat, two wires high at most** | one tie round the arm's beam, its head at the side: 0.9 mm is left above and below |
-| Down and through the slot | down at y 178.75 between rail and track motor to z −28.5, then back between the arm's post (X +60) and the track motor (X +64.7): 4.7 mm wide. **The tube on top, the wires under it three abreast** | nothing yet: a tie round the post does not go into the slot |
-| Under the reach motor | over the arm's foot, z −28.5; the reach motor comes down to 5.3 mm over the tube at the lift's lowest | **nothing yet: the only place where a loose cable meets the lift** |
-| Behind the track motor | y 235, up at X +83.35 to z 4, over the wall-end switch to X +101, forward and up into the foot's mouth | nothing yet |
+| Down and through the slot | down at y 178.75 between rail and track motor to z −33, then back between the arm's post (X +57) and the track motor (X +64.7): 7.7 mm wide, enough for a tie round the bundle. **The tube on top, the wires under it** | the next row's first tie, 4 mm behind the post |
+| Under the reach motor | beside the arm's foot, on the track motor mount's arm, the tube at z −33; the reach motor comes down to 9.8 mm over it at the lift's lowest | two ties, at y 196.5 and 211, each down a slot in the arm's foot (P-034) and out through a groove under its edge |
+| Behind the track motor | y 235, up at X +81 to z 4, over the wall-end switch to X +101, forward and up into the foot's mouth | two ties, at z −23.5 and −10.5, round the tab on the wall-end web (track motor mount): the bundle ends 5 mm from the switch's lugs. Then one at y 219 round the plate of the mast loop's foot (P-035) |
 
 The track motor's lead leaves this way in front of its motor; the lift motor's goes down with the rest, then toward the tower along
-y 180.3, z −40, under the cart's rear wheels; the wall-end pair leaves it behind the track motor. **Cad must add what holds the last
-three stretches** (finding T-0422): until it is drawn they are a way that is free, not a way that is held.
+y 180.3, z −40, under the cart's rear wheels; the wall-end pair leaves it behind the track motor, between the tab's two ties.
+
+**The way on the lift, from the mast loop's mouth to the beam (T-0443)** [derived from CAD: `LIFT_WAY`, `TO_HOMES`; CI holds it, at every
+height of the lift, to the bins, the top guide rail, the mast chain, the cart and the lift's own parts, and `beam_root.cable_check()` to the
+drive and the switches]. Heights from `b`. **The cables rise in front of the mast chain, not behind the reach motor mount**: there the top
+guide rail (y 219 to 239, from z 180) stands in the way once the lift is high.
+
+| Stretch | Where | What holds it |
+| --- | --- | --- |
+| Out of the chain and up | from the mouth (X +71, y 209) round the tube's 10 mm, toward the cap and the front, up at X +88.5, y 198.75 to b − 4 | the chain's own ties and the next row's |
+| Over the reach motor mount | toward the tower at y 198.75, on the mount's tab and plate, over its two front screws' heads | one tie at X +69.5 round the mount's tab (P-029), flush in its nicks |
+| Over the belt | rising from X +45 to b + 11.5, y 210, over the belt's front strand; **tube and wires side by side, 4 mm high** | one tie round the top of the post between the belt's strands on the root block (P-028), X +24.75; it ends at b + 14.6, the beam band at b + 15 |
+| Tube and cup switch pair | onto the beam's flat at X +10.5, into the beam loop | — |
+| Y and Z home pairs | behind the flat's end (y 212.8), over the left column, down to the block's top and forward at X −18.2 | one tie through the slanted slot in the block's corner, X −18, y 205.5 |
+| Y home pair, on | round the back of the lift switch's cradle and forward along the foot of its ear, X −28, b + 0.5 to b + 3.5: 2.9 mm under the key that turns that switch's screws | — : 40 mm to its lugs |
+
+The reach motor's own lead goes back under the chain's tongue and behind its motor (y 229.5), over the track motor; it is 80 mm long
+there and tied to nothing but the chain [plug's place assumed].
 
 **What goes into the 7 × 7 mm chain** [derived: `lanes/elec/scripts/chain_fill.py`]: the tube (4 mm, S-011) and ten wires at S-068's
 1.51 mm fill 62 % of it and go in with 5 % round each; a maker of such chains asks for 10 % round a cable [verified:
@@ -523,3 +540,6 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
 - 2026-12-24, T-0422's amendment (review R-20261224-2209): section 7: the tray wires' way through the input/output bin is drawn (T-0415), on the hollow's floor: `W23`'s half is cut to 600 mm (was 650); 400 and 500 stand.
 - 2026-12-25, T-0445: section 4: both chains drawn as bought. Track loop: fixed mouth x 416 (was 415), moving mouth X +61, y 143.4 (was +60, 144).
   Mast loop: 217.1 mm (was 225), fixed mouth z 19.3 (was 14), moving mouth b − 31.7 (was b − 30). `W11` is cut to 1,900 mm (was 1,950); every other cut stands.
+- 2026-12-25, T-0443 (cad): section 4: what holds the cables on the cart and on the lift is drawn, eight more cable ties; the slot beside the loop arm
+  is 7.7 mm (was 4.7); the way on the lift is written down for the first time and goes in front of the mast chain, because behind the reach motor
+  mount, where it was taken to go, the top guide rail is in the way. Lengths at ×1.3 move by 15 mm at most; every cut stands.

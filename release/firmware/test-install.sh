@@ -12,6 +12,9 @@
 #      cut short at five places and filled with zero bytes, what Klipper does at start-up, and which restart brings it back;
 #      (T-0348) a new Klipper process moves a file aside that Klipper would refuse, leaves any other as it is, and starts
 #      whatever happens to that check; the check reads the file as the installed Klipper does (test-check-variables.py)
+#   4c. (T-0448) the check of the motors before the first HOME: check-motors.py runs CHECK_MOTOR through Moonraker, a motor said to
+#      turn the wrong way runs with its direction reversed after the restart it asks for and after install.sh has run again, and
+#      a machine is not counted as checked before every part has passed
 #   5. Moonraker listens on the Pi's own address only, and its update manager is absent; the README's clone works
 #   6. the recognition index (T-0212, T-0256): the pinned pair in ~/card-catalog/index; a wrong checksum (either file)
 #      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
@@ -376,6 +379,30 @@ cat /root/variables.good > "$VARS"; restarted fw_restart
 saved_is "a copy of the good file put back: all of it is there again" "$WANT"
 cat /root/variables.orig > "$VARS"; restarted fw_restart
 [ "$st" = ready ] || fail "not ready with the first file put back: $st"
+
+echo "== 4c. the check of the motors and switches before the first HOME (T-0448)"
+python3 "$REPO/release/firmware/test-check-motors.py" && ok "check-motors.py against its stand-in" || fail "check-motors.py against its stand-in (above)"
+dir_pin() { curl -fsS "$API/printer/objects/query?configfile=settings" | jq_py "d['result']['status']['configfile']['settings']['stepper_$1']['dir_pin']"; }
+check_motors() {  # check_motors PART KEYS: as pi, with those keys typed; sets out and rc
+  if out="$(as_pi "printf '$2' | magic-slot/release/firmware/check-motors.py $1" 2>&1)"; then rc=0; else rc=$?; fi
+  echo "$out" | sed 's/^/    | /'
+}
+wait_for 60 ready || fail "not ready"
+is_now="$(dir_pin x)"
+# The simulated board's switches always read open, so the part that waits for a person's hand is the stand-in's; here it counts as passed.
+as_pi "mkdir -p card-catalog/motors-check && touch card-catalog/motors-check/switches"
+check_motors reach '\n1\n'
+[ "$rc" = 0 ] && said "PASSED: reach" && ok "CHECK_MOTOR runs on the board's drivers, through Moonraker" || fail "reach: exit $rc"
+code="$(send PARK)"
+[ "$code" = 400 ] && grep -q E_NOT_HOMED /tmp/reply.json && ok "after it the machine counts as not homed" || fail "PARK after CHECK_MOTOR: HTTP $code"
+check_motors track '\n2\n'
+[ "$rc" = 1 ] && [ "$(dir_pin x)" = "!$is_now" ] && [ "$(dir_pin y)" = Y_DIR ] && ok "a motor that turned the wrong way: Klipper runs with $(dir_pin x)" || fail "exit $rc, dir_pin '$(dir_pin x)', was '$is_now'"
+run_install
+[ -f "$DATA/config/card-catalog-direction-x.cfg" ] && [ "$(dir_pin x)" = "!$is_now" ] && ok "install.sh leaves the direction alone" || fail "the direction is gone after install.sh"
+check_motors start '\n'
+[ "$rc" = 1 ] && said "track, lift" && [ ! -e "$CC/motors-checked" ] && ok "not counted as checked with two parts to go" || fail "start: exit $rc"
+rm -rf "$DATA/config/card-catalog-direction-x.cfg" "$CC/motors-check"
+send FIRMWARE_RESTART > /dev/null; wait_for 60 ready || fail "not ready after FIRMWARE_RESTART"
 
 echo "== 5. Moonraker's reach"
 listen="$(ss -ltnH 'sport = :7125' | awk '{print $4}' | sort -u | tr '\n' ' ')"

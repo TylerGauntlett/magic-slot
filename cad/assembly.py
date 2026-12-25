@@ -242,8 +242,8 @@ RETRIEVER = {
     "mast umbilical": (None, None, None), **{f"mast umbilical, bend {k}": (None, None, None) for k in range(1, 8)},
     # what holds the two loops' ends (T-0406): the loop arm and the mast loop's foot are LOOPS below; the post is the track motor
     # mount's, the tongue the reach motor mount's
-    **{f"loop arm, {k}": (None, None, None) for k in ("foot", "nuts", "post", "beam", "leg", "sole")}, "wall-end web, post": (None, None, None),
-    "mast loop foot, flange": (None, None, None), "mast loop foot, plate": (None, None, None), "reach motor mount, tongue": (None, None, None),
+    **{f"loop arm, {k}": (None, None, None) for k in ("foot", "nuts", "post", "beam", "leg", "sole")}, "wall-end web, post": (None, None, None), "wall-end web, tab": (None, None, None),
+    "mast loop foot, flange": (None, None, None), "mast loop foot, plate": (None, None, None), "reach motor mount, tongue": (None, None, None), "reach motor mount, tab": (None, None, None),
     "lift plate": ("lift_carriage", "bought", "the kit's 65.5 x 65.5 x 3 gantry plate on its V-wheels, 1.5 mm in front of the mast (ADR-0016 C7 item 8)"),
     "lift wheels, left": ("lift_wheels_left", "bought", "V-wheels on the mast's left face"),
     "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),

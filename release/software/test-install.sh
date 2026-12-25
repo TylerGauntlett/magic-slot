@@ -3,6 +3,8 @@
 # systemd, after install.sh has run once as the user `pi`. The firmware install has not run there, so this shows that
 # the service comes up without Moonraker, Klipper, an index or guide pages. It checks, in order:
 #   1. what the first run left: Debian's packages and no pip, the camera's library on Pi OS (its names, and no camera there), the program, the pins' libraries, I2C on, the unit switched on
+#   1b. (T-0448) no person has checked the motors: the service is not started, by the install or by systemctl, so nothing sends HOME;
+#      once ~/card-catalog/motors-checked is there the same install starts it. Section 6 takes the file away again
 #   2. a second run changes nothing; an edited program file and an edited unit are put back
 #   3. the unit as installed runs the real machine's program (`--hardware pi`) with nothing connected: it answers and stays up. Then
 #      with the pins' library on its own stand-in pins: the trays read open. No Moonraker, so nothing moves (T-0395)
@@ -67,7 +69,7 @@ fi
 is "the program is" "$(stat -c %U "$APP/software/service/serve.py")" "$U"
 check "no test files installed" [ -z "$(find "$APP" -name 'test_*' -o -name conftest.py)" ]
 is "switched on" "$(systemctl is-enabled card-catalog || true)" enabled
-is "running" "$(systemctl is-active card-catalog || true)" active
+is "not started: nobody has checked the motors" "$(systemctl is-active card-catalog || true)" inactive
 if [ -f /etc/rpi-issue ]; then
   is "I2C, as raspi-config says it (0 is on)" "$(raspi-config nonint get_i2c)" 0
   check "and in the Pi's own settings, for the next start" grep -q '^dtparam=i2c_arm=on' /boot/firmware/config.txt
@@ -83,6 +85,22 @@ case " $(prop After) $(prop Wants) $(prop Requires) " in *network*online*) fail 
 stop_s="$(cd "$APP/software/service" && PYTHONDONTWRITEBYTECODE=1 python3 -c 'import serve; print(int(serve.STOP_S))')"
 unit_stop="$(sed -n 's/^TimeoutStopSec=//p' "$UNIT")"
 [ "$unit_stop" -ge $((stop_s + 10)) ] && ok "systemd waits $unit_stop s for a stop, the program takes up to $stop_s" || fail "TimeoutStopSec $unit_stop, STOP_S $stop_s"
+
+echo "== 1b. no HOME before a person has checked the motors and switches"
+CHECKED="$H/card-catalog/motors-checked"
+started() { prop ExecMainStartTimestampMonotonic; }
+systemctl start card-catalog
+is "started by hand: the condition holds it, state" "$(systemctl is-active card-catalog || true) $(prop ConditionResult)" "inactive no"
+run_install
+is "exit" "$rc" 0
+said "done: the service waits, and no motor turns, until the motors and switches are checked: $H/magic-slot/release/firmware/check-motors.py switches" && ! said "card-catalog started" && ok "it says what the service waits for" || fail "does not say what it waits for"
+is "its program was never run" "$(started)" 0
+grep -q 'CHECKED = DATA / "motors-checked"' "$H/magic-slot/release/firmware/check-motors.py" && grep -qx "ConditionPathExists=$CHECKED" "$UNIT" && ok "the check writes the file the unit waits for" || fail "the check and the unit name different files"
+sudo -u "$U" mkdir -p "$H/card-catalog"; sudo -u "$U" touch "$CHECKED"
+run_install
+is "exit" "$rc" 0
+said "card-catalog started" && said "done: http://" && ok "checked: the install starts it" || fail "not started once checked"
+is "running" "$(systemctl is-active card-catalog || true)" active
 
 echo "== 2. again"
 before="$(state)"; pid="$(prop MainPID)"
@@ -171,5 +189,12 @@ rm -rf /etc/apt; mv /etc/apt.away /etc/apt
 rm -rf "$H/newer"
 run_install   # puts the package and this version's program back
 is "and once apt works again, exit" "$rc" 0
+rm "$CHECKED"   # as check-motors.py does when a part of the check is made again
+run_install
+said "card-catalog stopped" && said "done: the service waits" && [ "$(systemctl is-active card-catalog || true)" = inactive ] && ok "no longer checked: the install stops it" || fail "still running without the check"
+sudo -u "$U" touch "$CHECKED"
+systemctl reset-failed card-catalog 2> /dev/null || true
+run_install
+is "checked again: running" "$(systemctl is-active card-catalog || true)" active
 systemctl enable --quiet card-catalog   # for "restarted"
 finish
