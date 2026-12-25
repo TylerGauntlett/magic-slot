@@ -81,7 +81,7 @@ GST90A datasheet, Context]`. Put together (**corrected by T-0194**; T-0087 said 
 
 | Circuit | Size | Carries | Tag |
 | --- | --- | --- | --- |
-| Every 24 V run this design cuts: jack → fuse → board `POWER IN`; E0 → pump; the FAN0 and FAN1 extensions to the valve and the regulator | **18 AWG**, red (+) and black (−) | 1.9 A in all; 0.08 to 0.50 A per branch; at most 5.6 A in a fault (decision 1) | 18 AWG is rated 7 A in Mean Well's own table ("AWG 18 ... 0.8 mm² ... 7A") [verified: https://www.meanwell.com/Upload/PDF/DDR%20DIN%20rail%20power%20supply.pdf, stored copy, its date not recorded, read 2026-12-10]; it is above the adapter's 5.6 A |
+| Every 24 V run this design cuts: jack → fuse → board `POWER IN`; E0 → pump; the FAN0 and FAN1 extensions to the valve and the regulator | **18 AWG**, red (+) and black (−) | 1.9 A in all; 0.06 to 0.50 A per branch; at most 5.6 A in a fault (decision 1) | 18 AWG is rated 7 A in Mean Well's own table ("AWG 18 ... 0.8 mm² ... 7A") [verified: https://www.meanwell.com/Upload/PDF/DDR%20DIN%20rail%20power%20supply.pdf, stored copy, its date not recorded, read 2026-12-10]; it is above the adapter's 5.6 A |
 | The regulator's 5 V output to the two 221-413s | **18 AWG** | 0.24 A (T-0208's lights); at most 3 A, the regulator's rating | same; the regulator's own limit caps it |
 | Switches, cover loop's run to the board, tray switches, every signal pair, fixed or moving | **24 AWG stranded, high-flex (silicone or PVC fine-strand)** | under 1 mA (decision 9) | 24 AWG is the thinnest a lever connector takes (decision 3) |
 | Motors | **the bought cable's own wire**, not cut | 0.31 to 0.8 A RMS per phase | gauge not stated by sellers `[assumed]` 22–26 AWG; the drivers limit current |
@@ -91,7 +91,7 @@ GST90A datasheet, Context]`. Put together (**corrected by T-0194**; T-0087 said 
 
 | Lead | Gauge | Limited by |
 | --- | --- | --- |
-| The 2-pin XH pigtails on FAN0 and FAN1 (valve, regulator), 150 mm | **26 AWG** [verified: Pololu 1164, "two 26AWG stranded conductors", https://pololu.com/product/1164, read 2026-12-10] | the fan output's 1 A [verified in finding T-0052]; normal 0.21 A and 0.08 A. A fault above 1 A on a fan output is a failure of the board's output transistor, which the 26 AWG lead outlasts `[assumed]` |
+| The 2-pin XH pigtails on FAN0 and FAN1 (valve, regulator), 150 mm | **26 AWG** [verified: Pololu 1164, "two 26AWG stranded conductors", https://pololu.com/product/1164, read 2026-12-10] | the fan output's 1 A [verified in finding T-0052]; normal 0.21 A and 0.06 A. A fault above 1 A on a fan output is a failure of the board's output transistor, which the 26 AWG lead outlasts `[assumed]` |
 | The strip's clip leads (S-030), 15 cm | not stated `[assumed]` 24–28 AWG | the regulator, 3 A, on the 5 V side only |
 | Motor cables | not stated `[assumed]` | the drivers |
 | The cover loop's 28 AWG (T-0178) | 28 AWG | 3.3 V through the pull-up, under 1 mA; no power |
@@ -122,7 +122,7 @@ power run.
   its cable chain**, cable-tied to that body within 30 mm on each side `[assumed]`. **No lever connector rides inside
   a cable chain** or in a wire's free span. So the fallback joins for a motor whose lead is fixed (four 221-412s on the
   cart for the track motor, on the lift carriage for the NEMA 11) are allowed, clamped this way.
-- **How many** (counted by T-0194 from ICD-02 section 8; T-0087 said "about 15"):
+- **How many** (counted by T-0194 from ICD-02 section 8, and again by T-0240 after T-0400; T-0087 said "about 15"):
 
   | Lead | 221-412 | 221-413 | When |
   | --- | --- | --- | --- |
@@ -134,16 +134,17 @@ power run.
   | `W13` + `W14` the 5-pin pigtail's four used wires to the cup and wall-end pairs | 4 | | always |
   | `W15` TH0 pigtail to the cover loop | 2 | | always (wire T-0178's) |
   | `W21` to `W23` socket jumpers at the Pi to the tray pairs | 6 | | always |
-  | **Always** | **23** | **2** | |
+  | `W21` to `W23` the two halves of each tray pair, in the lift tower (T-0400) | 6 | | always |
+  | **Always** | **29** | **2** | |
   | `W06` pump's own leads, if short | 2 | | if the pump's leads do not reach E0 |
   | `W03` track motor, if its lead is fixed | 4 | | if no 6-pin socket on the body |
   | `W05` reach motor, if its lead is fixed | 4 | | same |
-  | **At most** | **33** | **2** | |
+  | **At most** | **39** | **2** | |
 
-  Buy **three 10-packs of 221-412 (30)** and **one 221-413 pack**; if both motors turn out to have fixed leads and the
-  pump's leads are short, a fourth pack. Spares at 23: seven.
-- **Motors**: a bought cable, XH2.54 4-pin at the board to 6-pin at the motor, 2 m, so every motor (1,150 to
-  1,600 mm needed, ICD-02 section 4) is reached with one cable and the slack is coiled at the board end. The class
+  Buy **forty 221-412** and **one 221-413 pack**: eleven spare at 29, one at 39. (Thirty and seven spare until T-0400 added
+  the six in the lift tower.)
+- **Motors**: a bought cable, XH2.54 4-pin at the board to 6-pin at the motor, 2 m, so every motor (1,100 to
+  1,650 mm needed, ICD-02 section 4) is reached with one cable and the slack is coiled at the board end. The class
   exists ("Nema 17 stepper motor 6-pin connector to XH2.54 4-pin connector", "Approximately 2 meter long"
   [verified: https://partsbuilt.com/cable-stepper-motor-ph-to-xh2-54-4-pin-2-meter-clearance, 2026-12-06, out of
   stock]; the listing `bom` found next returned 404, T-0102); **no stocked listing is named yet** (`bom`). That both
@@ -154,7 +155,8 @@ power run.
   as the switches (four wires), joined at both clamped ends by 221-412s as above.
 - **USB**: Pi USB-A to the board's Micro-B, **0.8 m** data cable (S-059, SparkFun CAB-15428 [verified: register row
   S-059, read by T-0143, 2026-12-09]; T-0052 had 0.5 m and the register bought what was in stock); the extra 0.3 m is
-  coiled in base 1. The board's `USB_PWR` jumper stays off (T-0052).
+  coiled in base 1. The board's jumper printed `SW_USB` stays off (T-0052; `USB_PWR` is the
+  schematic's name for it, finding T-0416).
 
 ### 4. The three doubtful parts
 
@@ -193,6 +195,9 @@ https://www.digikey.hk/htmldatasheets/production/883792/0/0/1/d2hw-c222mr.html, 
 2026-12-10; D2F-01FL "0.25 N {25 gf}" from the D2F data sheet above]. Three times the force matters at the cup (a
 card is pressed by it) and at the trays' grub-screw nose, and the seats cad has drawn are D2F seats; so **the D2F
 stays and its wires are soldered** until a `mech` task checks the D2HW against the seats and the forces.
+
+**Every used lug is taped, none left bare and none sleeved** (T-0400): two turns of polyimide tape a joint, the room and the reason in
+ICD-02 section 8.
 
 **Decided: the promise is narrowed.** The builder solders:
 
@@ -286,11 +291,10 @@ invert`; homing waits for `triggered ^ invert` with `triggered=True` [verified: 
 | Cover loop | `^PA0` (unchanged) | open = a cover off, a joint apart, or a broken wire | closed = all on |
 | Trays (Pi) | the Pi's pull-up; the contact that is **closed while the tray is home** (its normally-open contact, since the seated tray presses the lever; ICD-02 section 3) | high = tray out, or a broken wire: the safe reading, the tray is not used | low = seated |
 
-**`machine.cfg` today has `^!` on X, Y, Z, cup and wall end** (`endstop_pin: ^!X_STOP`, `pin: ^!CUP_SWITCH`, `pin:
-^!WALL_END`), which with normally-closed wiring would read every switch as pressed at rest, and every broken wire as
-"not pressed" (its own comment on the probe says the opposite of what `^!` does). That file is `fw`'s; the change is
-five `!`s, proposed to `fw` (T-0223 holds the firmware side safe meanwhile). ICD-02 section 2 states the polarity per
-input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is unaffected.
+**Until T-0244 (2026-12-10) `machine.cfg` had `^!` on X, Y, Z, cup and wall end** (`endstop_pin: ^!X_STOP`, `pin: ^!CUP_SWITCH`, `pin:
+^!WALL_END`), which with normally-closed wiring would have read every switch as pressed at rest, and every broken wire as
+"not pressed" (its own comment on the probe said the opposite of what `^!` does). `fw` took the five `!`s out. ICD-02 section 2 states the polarity per
+input, and `check_pins.py` fails CI when the two part.
 
 ## Consequences
 
@@ -298,9 +302,9 @@ input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is 
   firmware read from it.
 - `bom`: Littelfuse 0287004.U (ATO 4 A 32 V) ×3, Del City 78325 holder; **18 AWG red and black, about 3 m each**
   (replaces 18 AWG 1 m each and 22 AWG 2 m) `[derived from assumed: 0.95 m supply (1.05 m since T-0243: still inside 3 m), pump, valve and regulator runs in
-  bases 1 and 2]`; WAGO 221-412 **×30** (three 10-packs; S-058 is one pack today) and 221-413 ×2; pre-crimped XH
+  bases 1 and 2]`; WAGO 221-412 **×40** (was 30, T-0400) and 221-413 ×2; pre-crimped XH
   pigtails (2-pin ×6, S-055; 5-pin ×1, not found); six female-socket jumper wires; three 2 m motor cables (no stocked
-  listing yet); 24 AWG high-flex (about 20 m in two colours); wrap labels. A second seller for the joint contacts
+  listing yet); 24 AWG high-flex (23.7 m in one colour, ICD-02 section 8; was "about 20 m in two colours"); wrap labels. A second seller for the joint contacts
   (S-051): **Core Electronics** (AUD 13.95 ex GST, "We can dispatch 2 today, and up to 2 more in 8–12 days") and
   **The Pi Hut** (GBP 7.70) [verified:
   https://core-electronics.com.au/diy-magnetic-connector-straight-6-contact-pins-22mm-pitch.html (read as a stored
@@ -311,7 +315,7 @@ input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is 
   on its side is 90 × 54.5, 17.5 tall) in base 1, a place for the lever connectors at the track loop's fixed end and
   clamp points either side of any join on the cart or lift carriage, the 16 mm knockout. The sensor must sit within
   150 mm of the Pi's header (its cable length).
-- `fw`: five pins lose their `!` (decision 11); `lights` stays on/off (decision 10).
+- `fw`: five pins lost their `!` (decision 11, T-0244); `lights` stays on/off (decision 10).
 - `qa`: B-002 stage 1 adds: look at the board's connectors and confirm XH 2.54 before cutting anything; a pull test on
   one folded join; 1,000 presses of a D2F on a board input (decision 9); the meter check of decision 8. The fuse soak
   (all motors moving and the pump on, no blow in 10 min `[assumed]`) goes to the first build (T-0161).
@@ -336,6 +340,9 @@ input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is 
 - 2026-12-22, T-0283: decision 6 quotes the elec report's re-approval line as T-0243 rewrote it. No decision changes.
 - 2026-12-23, T-0362: decision 6's table follows ICD-02 section 6 (lid reeds' leads 60 mm and taped, back reeds' 40 mm and sleeved)
   and counts the plug at each post's foot: about 76 joints, was 64. The rule stands: nothing is soldered inside the machine.
+- 2026-12-25, T-0240: decision 3 counts 29 to 39 lever connectors (was 23 to 33: six join the tray pairs in the lift tower, T-0400) and gives the
+  USB jumper its printed name; decision 6 says every used lug is taped; decision 11's `^!` is past; the lights' branch is 0.06 A; the signal wire is one
+  colour. No decision changes.
 
 ## Alternatives not taken
 

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0194: ICD-02 section 2 wires five switches normally closed and reads them `^PIN`; `machine.cfg` still has `^!` on all five and the probe comment is backwards (T-0244, priority 1); never give `lights` `pwm: True` → see `lanes/elec/findings/T-0194.md`
 - from T-0195: a macro refusal that changes name or order, or a typo inside a macro body, now turns `sim e2e` red → see `lanes/sim/findings/T-0195.md`
 - from T-0235: the service relies on `_CC.wall_columns` reading 0 after any restart; one assert of that after `FIRMWARE_RESTART` is (proposed) → see `lanes/app/findings/T-0235.md`
 - from T-0198: mech's relief under a bin is 0.37 mm, not the 0.3 `home_overtravel.py` assumed: `max_speed()` falls from 18.66 to 12.57 mm/s (review), so ICD-03 lines 205 and 422 ("at most 18 mm/s") are out of date; the configured 10 mm/s still holds (T-0249) → see `lanes/mech/findings/T-0198.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0429: the first `HOME` of a new machine runs at the end of an install script, before anyone has checked which way a motor turns or that each home switch reads. → see `lanes/docs/findings/T-0429.md`
 - from T-0238: from 2027-01-05 there may be a newer `index-*` release each month; → see `lanes/vision/findings/T-0238.md`
 - from T-0239: `rig.cfg` must allow `SET_IDLE_TIMEOUT` and name the output `lights` (steps 53, setup M). → see `lanes/qa/findings/T-0239.md`
+- from T-0240: `release/firmware/check-motors.py` and `SETUP.md` name the lift's socket `ZAM`; → see `lanes/elec/findings/T-0240.md`
