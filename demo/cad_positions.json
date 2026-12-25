@@ -324,7 +324,7 @@
   "loop arm, beam": {
    "box": [
     6.0,
-    141.0,
+    140.4,
     -9.0,
     23.0,
     191.0,
@@ -346,10 +346,10 @@
   "loop arm, leg": {
    "box": [
     6.0,
-    141.0,
-    -44.6,
+    140.4,
+    -44.4,
     23.0,
-    147.0,
+    146.4,
     -2.0
    ],
    "rides": "track"
@@ -379,11 +379,11 @@
   "loop arm, sole": {
    "box": [
     6.0,
-    136.15,
-    -49.6,
+    134.8,
+    -49.4,
     23.0,
-    151.85,
-    -43.5
+    152.0,
+    -43.3
    ],
    "rides": "track"
   },
@@ -423,99 +423,99 @@
   "mast loop foot, plate": {
    "box": [
     56.0,
-    202.35,
+    202.5,
     -1.0,
     59.0,
     227.1,
-    29.0
+    36.0
    ],
    "rides": "track"
   },
   "mast umbilical": {
    "box": [
     29.0,
-    202.35,
-    11.805,
+    202.5,
+    10.105,
     69.0,
-    215.65,
-    179.088
+    215.5,
+    176.938
    ],
    "rides": "track"
   },
   "mast umbilical, bend 1": {
    "box": [
     29.921,
-    202.35,
-    179.088,
+    202.5,
+    176.938,
     68.079,
-    215.65,
-    181.088
+    215.5,
+    178.938
    ],
    "rides": "track"
   },
   "mast umbilical, bend 2": {
    "box": [
     30.67,
-    202.35,
-    181.088,
+    202.5,
+    178.938,
     67.33,
-    215.65,
-    183.088
+    215.5,
+    180.938
    ],
    "rides": "track"
   },
   "mast umbilical, bend 3": {
    "box": [
     31.679,
-    202.35,
-    183.088,
+    202.5,
+    180.938,
     66.321,
-    215.65,
-    185.088
+    215.5,
+    182.938
    ],
    "rides": "track"
   },
   "mast umbilical, bend 4": {
    "box": [
     33.0,
-    202.35,
-    185.088,
+    202.5,
+    182.938,
     65.0,
-    215.65,
-    187.088
+    215.5,
+    184.938
    ],
    "rides": "track"
   },
   "mast umbilical, bend 5": {
    "box": [
     34.717,
-    202.35,
-    187.088,
+    202.5,
+    184.938,
     63.283,
-    215.65,
-    189.088
+    215.5,
+    186.938
    ],
    "rides": "track"
   },
   "mast umbilical, bend 6": {
    "box": [
     37.0,
-    202.35,
-    189.088,
+    202.5,
+    186.938,
     61.0,
-    215.65,
-    191.088
+    215.5,
+    188.938
    ],
    "rides": "track"
   },
   "mast umbilical, bend 7": {
    "box": [
     40.282,
-    202.35,
-    191.088,
+    202.5,
+    188.938,
     57.718,
-    215.65,
-    193.088
+    215.5,
+    190.938
    ],
    "rides": "track"
   },
@@ -566,10 +566,10 @@
   "reach motor mount, tongue": {
    "box": [
     27.0,
-    202.35,
-    53.1,
+    202.5,
+    51.4,
     29.0,
-    215.65,
+    215.5,
     75.6
    ],
    "rides": "lift"
@@ -823,12 +823,12 @@
   },
   "base_umbilical": {
    "box": [
-    -72.942,
-    87.45,
+    -72.833,
+    86.7,
     -67.0,
-    414.4,
-    150.75,
-    -49.8
+    415.4,
+    150.9,
+    -49.6
    ],
    "fidelity": "designed",
    "kind": "bought",
@@ -1942,8 +1942,8 @@
   "loop_arm": {
    "box": [
     6.0,
-    137.25,
-    -49.6,
+    135.9,
+    -49.4,
     23.0,
     223.0,
     -2.0
@@ -2593,11 +2593,11 @@
   "mast_loop_foot": {
    "box": [
     50.5,
-    202.35,
+    202.5,
     -1.0,
     60.0,
     227.1,
-    29.0
+    36.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -2610,18 +2610,18 @@
   "mast_umbilical": {
    "box": [
     29.0,
-    202.35,
-    14.45,
+    202.5,
+    19.801,
     69.0,
-    215.65,
-    141.928
+    215.5,
+    138.397
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": [
     "X"
    ],
-   "note": "mast loop: 15 links, 225 mm of a 7 x 7 mm cable chain standing over the track motor, bend up; foot tied to the mast loop's foot, moving end to the reach motor mount. The 10 x 10 chain does not fit where ICD-02 has this loop (T-0406)",
+   "note": "mast loop: 13 links, 217 mm of a 7 x 7 mm cable chain standing over the track motor, bend up; foot tied to the mast loop's foot, moving end to the reach motor mount. The 10 x 10 chain does not fit where ICD-02 has this loop (T-0406)",
    "part": "mast_umbilical"
   },
   "pane00": {
@@ -2960,7 +2960,7 @@
    "box": [
     -9.0,
     196.0,
-    53.1,
+    51.4,
     29.0,
     225.7,
     75.6
