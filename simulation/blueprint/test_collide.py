@@ -268,7 +268,7 @@ def _not_moved_whole():
         if not e.get("rides"):
             continue
         group = C.GROUP_OF_RIDES[e["rides"]]
-        mine = [b.box for b in C.moving() if b.group == group and any(x.ident == e["id"] for x in (b, *b.holds))]
+        mine = [b.box for b in C.moving() if b.group == group and any(x.ident == e["id"] for x in (b, *b.holds) if x.source == "components")]
         x0, x1, y0, y1, z0, z1 = C._comp_box(e)
         pts = [(x0 + (x1 - x0) * i, y0 + (y1 - y0) * j, z0 + (z1 - z0) * k) for i in (0.01, 0.5, 0.99) for j in (0.01, 0.5, 0.99) for k in (0.01, 0.5, 0.99)]
         if not all(any(all(b[2 * k] - 1e-3 <= q[k] <= b[2 * k + 1] + 1e-3 for k in range(3)) for b in mine) for q in pts):
@@ -291,7 +291,7 @@ def test_a_moving_part_left_out_is_named(ident, monkeypatch):
     every moving component, and no test failed."""
     from dataclasses import replace
     without = [replace(b, holds=tuple(h for h in b.holds if h.ident != ident)) for b in C.moving() if b.ident != ident]
-    assert ident in C.moved_idents()
+    assert ident in C.moved_idents("manifest") | C.moved_idents("components")
     monkeypatch.setattr(C, "_MOVING", without)
     assert ident in C.unaccounted()
     assert C.failed(C.Result())
@@ -310,19 +310,19 @@ def test_every_component_and_every_instance_is_swept_or_named_with_its_reason():
     moved, or stands on its own, or is one of cad's instances that stands; anything else needs its reason in NOT_SWEPT."""
     raw = json.loads((C.ROOT / "demo/components.json").read_text())["components"]
     how = C.how_swept()
-    assert {e["id"] for e in raw} | {i["id"] for i in C.cad()[0]["instances"]} == set(how)
+    assert {("components", e["id"]) for e in raw} | {("manifest", i["id"]) for i in C.cad()[0]["instances"]} == set(how)
     assert C.unaccounted() == []
-    assert {k for k, v in how.items() if v.startswith("not swept")} == set(C.NOT_SWEPT) and all(len(w) > 20 for w in C.NOT_SWEPT.values())
+    assert {k for (_, k), v in how.items() if v.startswith("not swept")} == set(C.NOT_SWEPT) and all(len(w) > 20 for w in C.NOT_SWEPT.values())
     ids = {o[0] for o in C.obstacles()}
     for e in raw:
         if e["position_mm"] is None or e.get("cad"):
-            kind, _, other = how[e["id"]].partition(" as ")
-            assert (kind == "moves" and e["id"] in set.union(*RIDERS.values())) or (kind == "stands" and (other or e["id"]) in ids), (e["id"], how[e["id"]])
+            kind, _, other = how["components", e["id"]].partition(" as ")
+            assert (kind == "moves" and e["id"] in set.union(*RIDERS.values())) or (kind == "stands" and (other or e["id"]) in ids), (e["id"], how["components", e["id"]])
 
 
 def test_a_standing_component_or_a_reason_that_is_lost_is_named(monkeypatch):
     monkeypatch.setattr(C, "_OBST", [o for o in C.obstacles() if o[0] not in ("tray-switch-11", "camera", "pump")])
-    assert {"tray-switch-11", "camera", "pump"} <= set(C.unaccounted())     # the camera twice over: cad's instance and the component on it
+    assert set(C.unaccounted()) == {"tray-switch-11", "camera", "pump"}
     monkeypatch.setattr(C, "NOT_SWEPT", {"cup": "a reason that is not true"})
     left = C.unaccounted()
     assert "prop" in left and "release_finger" in left and any(k.startswith("cup (") for k in left)

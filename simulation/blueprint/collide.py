@@ -442,9 +442,10 @@ def body_ident(name: str) -> str:
     return name.split(" (", 1)[0].split(" [", 1)[0]
 
 
-def moved_idents() -> set[str]:
-    """Every manifest instance and component the sweep moves, those inside another's box included."""
-    return {x.ident for b in moving() for x in (b, *b.holds)}
+def moved_idents(source: str) -> set[str]:
+    """What the sweep moves, those inside another's box included: cad's instances ("manifest") or the "components". Asked for one
+    source at a time, because an id can be in both (`beam`)."""
+    return {x.ident for b in moving() for x in (b, *b.holds) if x.source == source}
 
 
 def in_its_instance(e: dict) -> bool:
@@ -457,41 +458,39 @@ def in_its_instance(e: dict) -> bool:
     return _inside(_comp_box(e), tuple(assembly._instance_box(cad()[0], inst)[k] for k in (0, 3, 1, 4, 2, 5)), TOL_IN_MM)
 
 
-def how_swept() -> dict[str, str | None]:
-    """Every component of demo/components.json and every instance of cad's manifest -> how the sweep has it: "moves", "stands",
-    "stands as <cad's instance>", "not swept: <why>", or None if nothing has it (T-0222)."""
-    moved, stands = moved_idents(), {o[0] for o in obstacles()}
+def how_swept() -> dict[tuple[str, str], str | None]:
+    """("manifest", instance id) and ("components", component id) -> how the sweep has it: "moves", "stands", "stands as <cad's
+    instance>", "not swept: <why>", or None if nothing has it (T-0222)."""
+    stands = {(o[1] == "components.json", o[0]) for o in obstacles()}
     out = {}
     for i in cad()[0]["instances"]:
-        out[i["id"]] = "moves" if i["id"] in moved else "stands" if i["id"] in stands else None
+        out["manifest", i["id"]] = "moves" if i["id"] in moved_idents("manifest") else "stands" if (False, i["id"]) in stands else None
     for e in placed_components()["components"]:
         ref = (e.get("cad") or {}).get("ref", "").removeprefix("instance:")
-        if e.get("rides"):                            # on its own name, whatever cad draws there: its box may not be cad's
-            out[e["id"]] = "moves" if e["id"] in moved else None
-        elif e["id"] in stands:
-            out[e["id"]] = "stands"
+        if e.get("rides"):                            # by its own name, whatever cad draws there: its box may not be cad's
+            how = "moves" if e["id"] in moved_idents("components") else None
+        elif (True, e["id"]) in stands:
+            how = "stands"
         else:
-            out[e["id"]] = f"stands as {ref}" if ref in stands and in_its_instance(e) else None
-    for k, why in NOT_SWEPT.items():
-        if out.get(k, "") is None:
-            out[k] = f"not swept: {why}"
-    return out
+            how = f"stands as {ref}" if (False, ref) in stands and in_its_instance(e) else None
+        out["components", e["id"]] = how
+    return {k: f"not swept: {NOT_SWEPT[k[1]]}" if v is None and k[1] in NOT_SWEPT else v for k, v in out.items()}
 
 
 def unaccounted() -> list[str]:
     """What the sweep has left out without a reason, and any reason in NOT_SWEPT that no longer holds."""
     how = how_swept()
-    return sorted([k for k, v in how.items() if v is None]
-                  + [f"{k} (named in NOT_SWEPT, but {how.get(k) or 'gone'})" for k in NOT_SWEPT if not (how.get(k) or "").startswith("not swept")])
+    used = {k[1] for k, v in how.items() if (v or "").startswith("not swept")}
+    return sorted({k[1] for k, v in how.items() if v is None} | {f"{k} (named in NOT_SWEPT, but it is swept or gone)" for k in NOT_SWEPT if k not in used})
 
 
 def undrawn() -> list[str]:
     """Moving bodies that are not a drawn part or a bought model: an instance cad has only a box or a placeholder for, or a
     component whose place cad has not drawn yet. OP-6 asks for none (ADR-0023; `drawn_retriever` in collide.json)."""
     manifest, solids = cad()
-    out = [i["id"] for i in manifest["instances"] if i["id"] in moved_idents()
+    out = [i["id"] for i in manifest["instances"] if i["id"] in moved_idents("manifest")
            and (manifest["parts"][i["part"]]["fidelity"] != "designed" or not ("@" + i["id"] in solids or i["part"] in solids))]
-    return sorted(out + [e["id"] for e in placed_components()["components"] if e["id"] in moved_idents() and e["fidelity"] != "designed"])
+    return sorted(out + [e["id"] for e in placed_components()["components"] if e["id"] in moved_idents("components") and e["fidelity"] != "designed"])
 
 
 def bought_obstacles() -> list[str]:
@@ -802,7 +801,7 @@ def op6(res: Result) -> str:
 
 def counts() -> dict:
     """What was moved and what stood, for collide.json and the report."""
-    return {"moving_boxes": len(moving()), "moving_parts": len(moved_idents()),
+    return {"moving_boxes": len(moving()), "moving_instances": len(moved_idents("manifest")), "moving_components": len(moved_idents("components")),
             "moving_boxes_from_manifest": sum(bd.source == "manifest" for bd in moving()),
             "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "accepted_exceptions": len(ACCEPTED)}
 
@@ -810,7 +809,7 @@ def counts() -> dict:
 def report(res: Result, full: bool = True) -> list[str]:
     c = counts()
     lines = [f"Collision sweep (T-0081, T-0135): {res.segments} moves, {c['moving_boxes']} moving boxes ({c['moving_boxes_from_manifest']} from cad's "
-             f"manifest, {c['moving_boxes'] - c['moving_boxes_from_manifest']} from demo/components.json) for {c['moving_parts']} parts, and a held card, "
+             f"manifest, {c['moving_boxes'] - c['moving_boxes_from_manifest']} from demo/components.json) that hold {c['moving_instances']} instances of cad's and {c['moving_components']} bought parts the page places, and a held card, "
              f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
              op6(res), ""]
     if full and unaccounted():
