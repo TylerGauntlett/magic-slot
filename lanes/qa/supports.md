@@ -26,7 +26,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 
 | Piece | Size, mm | Within 250 mm | Faces past 45°, mm² | Relies on: bridge, mm | Relies on: one-sided, mm | Needs support, mm² | Air under that, cm³ | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `beam_root` | 52.5 × 54.0 × 94.7 | yes | 1,400 | 8 | 5 | 340 | 7 | **supports here** |
+| `beam_root` | 52.5 × 54.0 × 94.7 | yes | 1,500 | 8 | 5 | 340 | 6 | **supports here** |
 | `bin_back` | 195.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_back_first` | 205.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_base` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
@@ -60,9 +60,9 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_tray` | 69.7 × 162.6 × 63.8 | yes | 32 | 4 | 3 | — | — | no supports |
 | `bin_window` | 171.6 × 29.6 × 1.5 | yes | 0 | — | — | — | — | no supports |
 | `cart_bridge` | 123.3 × 62.0 × 72.0 | yes | 2,100 | 40 | 2 | 1,400 | 66 | **supports here** |
-| `loop_arm` | 47.4 × 87.1 × 17.0 | yes | 59 | 2 | — | — | — | no supports |
+| `loop_arm` | 47.4 × 87.1 × 17.0 | yes | 86 | 3 | — | — | — | no supports |
 | `mast_cap` | 16.0 × 25.8 × 20.0 | yes | 160 | 4 | 5 | 48 | < 1 | **supports here** |
-| `mast_loop_foot` | 9.5 × 24.6 × 37.0 | yes | 29 | 2 | 1 | — | — | no supports |
+| `mast_loop_foot` | 9.5 × 24.6 × 37.0 | yes | 47 | 3 | 1 | — | — | no supports |
 | `peel_post_1` | 6.0 × 6.0 × 14.0 | yes | 12 | — | 1 | — | — | no supports |
 | `peel_post_2` | 6.0 × 6.0 × 13.0 | yes | 12 | — | 1 | — | — | no supports |
 | `peel_post_3` | 6.0 × 6.0 × 12.0 | yes | 12 | — | 1 | — | — | no supports |
@@ -73,10 +73,10 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `pick_head_mount` | 39.0 × 39.0 × 11.0 | yes | 64 | 6 | 1 | — | — | no supports |
 | `pick_head_plunger` | 38.2 × 21.7 × 29.3 | yes | 470 | 4 | 1 | 110 | < 1 | **supports here** |
 | `pocket_study` (bench study) | 144.0 × 194.0 × 40.8 | yes | 40 | — | 1 | — | — | no supports |
-| `reach_motor_mount` | 38.0 × 29.7 × 24.2 | yes | 58 | 4 | 1 | — | — | no supports |
+| `reach_motor_mount` | 46.0 × 29.7 × 24.2 | yes | 58 | 4 | 1 | — | — | no supports |
 | `sample_tray` (toolchain sample) | 70.0 × 95.0 × 30.0 | yes | 0 | — | — | — | — | no supports |
 | `screen_frame` | 117.1 × 21.0 × 149.1 | yes | 790 | 26 | 6 | — | — | no supports |
-| `track_motor_mount` | 74.5 × 51.6 × 62.0 | yes | 240 | 8 | 3 | — | — | no supports |
+| `track_motor_mount` | 74.5 × 51.6 × 62.0 | yes | 250 | 8 | 3 | — | — | no supports |
 
 51 pieces: 44 need no supports, 7 need them where the next table says, 0 should be redrawn or turned over first. Left out: `retriever_envelope` (the boxes the moving parts must stay inside, never printed).
 

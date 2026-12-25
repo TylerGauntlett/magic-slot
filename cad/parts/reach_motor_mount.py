@@ -12,6 +12,8 @@ underside of the beam band). It rides the lift.
   tongue   x 64.0 to 66.0, y 202.5 to 215.5, b - 31.7 up to the plate's top: the mast loop's moving end link is tied to it by two
            cable ties in its nicks (T-0406); 1.3 mm beside the motor, so a tie passes behind it. A 5 mm
            hole below the ties lets the driver through to the flange's rear screw
+  tab      x 64.2 to 74, y 196.0 to 201.5, as thick as the plate, in front of the chain: the tube and the six wires that go on to the beam's root
+           lie on it and on the plate, one cable tie round tab and cables, flush in its two nicks (T-0443)
   flange   x 28.0 to 32.5, y 196.0 to 209.5, b - 30 up to the plate's top, against the root block's side face (x 28):
            2 x M2.5 x 10 ISO 7046 countersunk along -x at y 199.5 and 206.0, b - 25.5, into nuts in slots from the root
            block's underside (beam_root.py). The root block is not extended (C6's lap is gone)
@@ -55,6 +57,7 @@ FRONT_Y = min(y for _, y in FACE_HOLES)                            # 198.6: the 
 SHCS_K = S.HEAD_M25_SHCS                                           # 2.5 mm ISO 4762 M2.5 head height [verified, section_check.py]
 TIE_W, TIE_NICK, TIE_DZ = 3.0, 1.0, (9.3, 13.1)                    # mm a tie's nick along z, its depth, and the two ties' heights over the tongue's end [assumed design value]
 DRIVER_D = 5.0                                                     # mm the hole in the tongue a No. 1 driver reaches the flange's rear screw through [assumed]
+TAB_TIE_X, TAB_NICK = (68.0, 71.0), 1.2                            # mm the cables' tie round the tab: along x, and the nicks' depth, a tie's 1.1 and a little [assumed design value]
 CSK_ANGLE = 90.0                                                   # degrees ISO 7046 [assumed: the standard's nominal]
 
 PRINT_NOTE = ("Print upside down on the plate's top face (b - 7.5), the flange standing up from it; the pilot recess opens "
@@ -82,6 +85,10 @@ def mount():
     for dz in TIE_DZ:                                                                    # nicks in its two edges keep the ties from sliding
         for ya, yb in ((ty0 - 0.01, ty0 + TIE_NICK), (ty1 - TIE_NICK, ty1 + 0.01)):
             m -= B.box(tx0 - 0.01, tx1 + 0.01, ya, yb, tz0 + dz, tz0 + dz + TIE_W)
+    cx0, cx1, cy0, cy1, _, _ = R.LIFT["reach motor mount, tab"]
+    m += B.box(cx0 - 0.5, cx1, cy0, cy1, Z_FACE, Z_TOP)                                  # the cables' tab, nicked front and back (T-0443)
+    for ya, yb in ((cy0 - 0.01, cy0 + TAB_NICK), (cy1 - TAB_NICK, cy1 + 0.01)):
+        m -= B.box(*TAB_TIE_X, ya, yb, Z_FACE - 0.01, Z_TOP + 0.01)
     m -= Pos(tx0 - 1.0, FL_Y[1], FL_Z) * (Rot(0, 90, 0) * Cylinder(DRIVER_D / 2, tx1 - tx0 + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
     m -= B.box(X_FACE - 1.0, S.MOUNT_NOTCH[0], *S.MOUNT_NOTCH[1:], Z_FACE - 0.01, Z_TOP + 0.01)   # round the lift plate's corner
     m -= Pos(*MOT, Z_FACE - 0.01) * Cylinder(REC_D / 2, REC_H + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -105,7 +112,7 @@ def check(eps=1e-3):
     import beam_root as BR
     out = {}
     m = mount()
-    env = R.solid(R.LIFT["reach motor mount"]) + R.solid(R.LIFT["reach motor mount, flange"]) + R.solid(R.LIFT["reach motor mount, tongue"])
+    env = R.solid(R.LIFT["reach motor mount"]) + R.solid(R.LIFT["reach motor mount, flange"]) + R.solid(R.LIFT["reach motor mount, tongue"]) + R.solid(R.LIFT["reach motor mount, tab"])
     assert B._vol(m - env) < eps, "the mount stands outside its envelopes"
     blk = BR.root_block()
     at = Pos(*MOT, Z_FACE)

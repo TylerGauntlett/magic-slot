@@ -105,3 +105,32 @@ def test_what_holds_the_ends_passes_its_checks():
     assert loop_arm.check()["sway_at_the_sole_mm"] < 1.0
     assert mast_loop_foot.check()["to_the_motor_mm"] >= R.GAP - 1e-6
     assert L.check()["length_mm"] == {"track": 600.0, "mast": 217.1}
+
+
+def test_the_cables_that_ride_the_lift_meet_no_wall(wall):
+    """T-0443: the riser in front of the mast loop's chain and the stretch over the tab, a bundle 7 mm along the wall, at every height from homing's
+    farthest to the hard stop. Past the reach motor mount nothing of the lift had gone this near the end cap before."""
+    import reach_motor_mount as RM
+    x, y = R.ML_X[0] + 17.5, sum(R.CT_Y) / 2                                 # as lanes/elec/scripts/cable_runs.py RISER_X, IN_FRONT_Y
+    b0, b1 = R.B_MIN, R.B_MAX + R.ML_OVER
+    riser = B.box(R.X_HOME + x - 3.5, R.X_STOP + x + 3.5, y - 3.0, y + 3.0, b0 - 44.0, b1 - 1.0)
+    over = B.box(R.X_HOME + R.S.MOUNT_X1, R.X_STOP + x, y - 3.0, y + 3.0, b0 + R.S.mount_top, b1 + 2.0)
+    near = {}
+    for tag, _, s in wall:
+        for body in (riser, over):
+            assert B._common(body, s) < 1e-3, f"the lift's cables meet {tag}"
+            near[tag] = min(near.get(tag, 1e9), body.distance_to(s))
+    assert min(near.values()) >= 1.0, sorted(near.items(), key=lambda kv: kv[1])[:3]
+    chain = [R.solid(bx) for n, bx in R.CART.items() if n.startswith("mast umbilical")]
+    assert min(B.box(x - 3.5, x + 3.5, y - 3.0, y + 3.0, b0 - 44.0, b1).distance_to(c) for c in chain) >= 0.5
+    # the tab carries them: the tie goes round it, flush in front, where the bins' backs pass
+    tab = RM.mount() & B.box(RM.TAB_TIE_X[0], RM.TAB_TIE_X[1], 190, 202, -20, 0)
+    bb = tab.bounding_box()
+    assert bb.min.Y - R.TIE >= R.CT_Y[0] and bb.max.Y + R.TIE <= R.CT_Y[1]
+
+
+def test_something_in_the_cables_way_on_the_root_block_is_found():
+    import beam_root as BR
+    assert BR.cable_check()["cables_over_belt"] >= 1.5
+    with pytest.raises(AssertionError, match="a screw stands in the way"):
+        BR.cable_check(more={"a screw": BR.box(26.0, 28.0, 209.0, 211.0, 9.0, 12.0)})

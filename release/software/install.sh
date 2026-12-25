@@ -14,6 +14,9 @@
 #
 # The service is started, and starts with the Pi, only once its program can run the real machine. Until then
 # (software/service/hardware.py, MISSING_ON_A_PI) it is installed switched off, and the last lines say so.
+# Nor does it start before a person has checked the motors and the home switches: its first command is HOME, which trusts both
+# (T-0448). release/firmware/check-motors.py writes ~/card-catalog/motors-checked, the unit waits for that file, and the
+# last line here says so.
 #
 # Running it twice is harmless: what is in place says "unchanged", and the service restarts only when its program or
 # its unit changed. Interrupted at any point, run it again.
@@ -25,6 +28,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 APP="$HOME/card-catalog-service"
 DATA="$HOME/card-catalog"
+CHECKED="$DATA/motors-checked"  # the name is also in card-catalog.service and in check-motors.py
 UNIT=/etc/systemd/system/card-catalog.service
 # What the program is made of, at the places it has in this repository: the files find each other by them. Of each
 # folder its Python files, without the tests; the three documents hold the pocket table, the catalog's schema and the
@@ -141,13 +145,15 @@ else
     sudo systemctl enable --quiet card-catalog; say "card-catalog enabled: it starts with the Pi"
   fi
   if systemctl is-active --quiet card-catalog; then
-    if [ -e "$APP/$OWED" ]; then
+    if [ ! -f "$CHECKED" ]; then
+      sudo systemctl stop card-catalog; say "card-catalog stopped"
+    elif [ -e "$APP/$OWED" ]; then
       sudo systemctl reset-failed card-catalog 2> /dev/null || true  # nor may the unit's limit of starts, which counts this one too
       sudo systemctl restart card-catalog; say "card-catalog restarted"
     else
       say "card-catalog unchanged, left running"
     fi
-  elif [ -z "$lacking" ]; then
+  elif [ -z "$lacking" ] && [ -f "$CHECKED" ]; then
     sudo systemctl reset-failed card-catalog 2> /dev/null || true  # an earlier failure must not hold this start back
     sudo systemctl start card-catalog; say "card-catalog started"
   fi
@@ -163,6 +169,8 @@ if [ -n "$lacking" ]; then
   say "NOT SWITCHED ON: this release's program cannot run the real machine yet. It is installed, and nothing starts it. Missing:"
   while IFS= read -r line; do say "  - $line"; done <<< "$lacking"
   say "To see it on a simulated machine: python3 $APP/software/service/serve.py --hardware twin, then http://$(hostname).local:8080/api/v1/status"
+elif [ ! -f "$CHECKED" ]; then
+  say "done: the service waits, and no motor turns, until the motors and switches are checked: $ROOT/release/firmware/check-motors.py switches"
 else
   say "done: http://$(hostname).local"
 fi

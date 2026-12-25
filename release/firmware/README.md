@@ -89,8 +89,12 @@ machine by copying a file someone else built.
    nothing needed is left, and named. Until the index is there the machine cannot identify cards. The script needs
    `github.com` and `pypi.org` for a first install; once Klipper and Moonraker are in, either one missing only skips
    what needs it.
-5. **Check.** `HOME` from the app. The host and the board must report the same Klipper version
+5. **Check.** The host and the board must report the same Klipper version
    (`v0.14.0-0-gc9559fa`); a mismatch means step 2 was skipped.
+   Then the motors and switches, before anything sends `HOME`: `release/firmware/check-motors.py` with the words `switches`, `track`,
+   `reach`, `lift` and `start`, in that order (setup guide, steps 4.7 to 4.12). A person sees each switch read and each axis move
+   5 mm the right way; a motor that turns the other way is turned round in `~/printer_data/config/card-catalog-direction-<axis>.cfg`,
+   which the install never touches. Only the last word lets the Card Catalog service start.
 
 ## Files
 
@@ -99,9 +103,10 @@ machine by copying a file someone else built.
 | `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, the firmware's SHA256, the index release and its two SHA256s, the guide release and its SHA256 |
 | `skr-mini-e3-v3.config` | Klipper's build options for the board (six lines; `make olddefconfig` fills in the rest) |
 | `install.sh` | Step 4 on the Pi: Klipper, Moonraker, the machine config and both services (T-0158), the index and the guide pages (T-0212), every version from `versions.env` |
+| `check-motors.py` | Step 5's check of every switch and motor by a person, before the machine's first `HOME` (T-0448); `test-check-motors.py` runs it against a stand-in Moonraker |
 | `pip-constraints-klipper.txt`, `pip-constraints-moonraker.txt`, `pip-build-tools.txt` | The exact Python packages in each environment, with the SHA256 of the file the Pi takes, and the pip and setuptools both use; `install.sh` installs nothing else |
 | `pin-hashes.py` | Writes those SHA256s from PyPI after a version in the three files is changed |
-| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice with systemd, on arm64 Debian 13 and on the files of the pinned Pi OS image, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; the index (wrong checksum of either file and format refused, a pin change keeping the old one, a newer index kept, a run killed at each point of the swap), the guide pages (the pinned release file for file, a wrong checksum refused, a new pin, no pin) and unsafe archives (also with the bad entry among 6,000), what makes the install stop (an edited clone, a program that fails, another Debian), and runs with no network, one after a restart without it |
+| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice with systemd, on arm64 Debian 13 and on the files of the pinned Pi OS image, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; `check-motors.py` against it; the index (wrong checksum of either file and format refused, a pin change keeping the old one, a newer index kept, a run killed at each point of the swap), the guide pages (the pinned release file for file, a wrong checksum refused, a new pin, no pin) and unsafe archives (also with the bad entry among 6,000), what makes the install stop (an edited clone, a program that fails, another Debian), and runs with no network, one after a restart without it |
 | `build.sh` | Builds `firmware.bin`, fails unless its SHA256 is `FIRMWARE_SHA256`, then loads the real board's pin file and `machine.cfg` against the board's own data dictionary and runs `smoke.gcode` in batch mode; a wrong pin name must be rejected |
 
 `firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. The file
