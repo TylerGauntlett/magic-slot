@@ -176,7 +176,7 @@ def build(out: Path, doc: dict, states=STATES) -> list[dict]:
     made = []
     records: dict = {}                                           # photographs carry over: the same drawn cards, one camera
     with tempfile.TemporaryDirectory(prefix="card-catalog-filled-") as tmp:
-        todo = [(s, s.get("ids") or printings(doc, names(s["total"]))) for s in states]     # `ids`: a test's few cards
+        todo = [(s, s["ids"](doc) if "ids" in s else printings(doc, names(s["total"]))) for s in states]     # `ids`: a test's few cards
         drawn(doc, {i for _, ids in todo for i in ids}, bulk, Path(tmp) / "cards")
         for s, ids in todo:
             began = time.monotonic()

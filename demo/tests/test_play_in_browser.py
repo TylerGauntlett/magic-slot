@@ -7,7 +7,10 @@ from a folder named in PYODIDE_DIR (an unpacked Pyodide release with numpy and o
 """
 import functools
 import http.server
+import json
 import os
+import shutil
+import sys
 import threading
 from pathlib import Path
 
@@ -20,6 +23,10 @@ PYODIDE_DIR = os.environ.get("PYODIDE_DIR")
 LOAD_MS = 420_000          # Pyodide, numpy and OpenCV are about 27 MB from the CDN; a slow runner has taken minutes for less (T-0307)
 
 
+# A filled machine for the whole sessions, made in seconds: 60 cards, two in most pockets (T-0437). The published ones are only started.
+SMALL = [{"key": "small", "title": "60 cards", "about": "For the tests.", "ids": lambda doc: [c["id"] for c in doc["cards"][:60]]}]
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -30,11 +37,35 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
 
-@pytest.fixture(scope="module")
-def site():
-    need((DIST / "play" / "machine.zip").is_file(), "the playground is not built: pip install -r demo/play/requirements.txt && python3 demo/build.py")
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(DIST)))
+def serve(folder):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def built():
+    need((DIST / "play" / "machine.zip").is_file(), "the playground is not built: pip install -r demo/play/requirements.txt && python3 demo/build.py")
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    """The playground as built, with one small filled machine in the place of the published ones."""
+    built()
+    sys.path.insert(0, str(DIST.parent / "play"))
+    import playground
+    folder = tmp_path_factory.mktemp("site")
+    shutil.copytree(DIST / "play", folder / "play")
+    playground.offer(folder / "play", json.loads((folder / "play" / "cards.json").read_text()), SMALL)
+    server = serve(folder)
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+
+
+@pytest.fixture(scope="module")
+def real_site():
+    """The playground exactly as built and published."""
+    built()
+    server = serve(DIST)
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
 
@@ -52,8 +83,8 @@ def play(chromium, site):
     page.on("pageerror", lambda e: errors.append(f"uncaught: {e}"))
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
 
-    def opened(query="&start=new", choose=None):
-        page.goto(f"{site}/play/?speed=max{'&pyodide=/pyodide/' if PYODIDE_DIR else ''}{query}")
+    def opened(query="&start=new", at=None, choose=None):
+        page.goto(f"{at or site}/play/?speed=max{'&pyodide=/pyodide/' if PYODIDE_DIR else ''}{query}")
         if choose:
             page.locator(f'#choice button[data-start="{choose}"]').click()
         wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
@@ -146,10 +177,10 @@ def test_a_filled_machine_is_chosen_and_works(play, query):
     """T-0437: the page asks which machine to switch on. A filled one starts with its catalog, its calibration and its cards where they
     lie, brings a card out by the app's own buttons, and reads a pocket again: cards this visitor never held, whose pictures the
     camera's call fetches itself, with JSPI and without."""
-    page, app, errors = play(query, choose="800")
-    assert page.evaluate("[PLAY.start, PLAY_MACHINES.map(m => m.key)]") == ["800", ["800", "2000"]] and page.locator("#choice").count() == 0
+    page, app, errors = play(query, choose="small")
+    assert page.evaluate("PLAY.start") == "small" and page.locator("#choice").count() == 0
     at_rest(page)
-    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [800, 800, True]
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [60, 60, True]
     name = page.locator("#binder .cardrow span").first.text_content()
     app.locator('#tabs a[data-tab="search"]').click()
     app.locator("#q").fill(name)
@@ -169,7 +200,17 @@ def test_a_filled_machine_is_chosen_and_works(play, query):
     item = page.evaluate("cardCatalogBridge('/api/v1/attention').then(r => r.json()).then(a => a.items.find(i => i.kind === 'suspect_pocket').id)")
     assert page.evaluate(post, [f"/attention/{item}", {"choice": "reverify"}]) in (201, 202)
     wait(page, "PLAY.status.pockets.suspect === 0 && !PLAY.status.job && PLAY.status.state === 'idle'", timeout=300_000)
-    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.counts.attention]") == [799, 799, 0]
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.counts.attention]") == [59, 59, 0]
+    assert errors == []
+
+
+def test_the_published_filled_machines_start(play, real_site):
+    """The largest of them on the page exactly as built: `?start=` answers the question, and the service and the twin agree on it."""
+    page, app, errors = play("&start=2000", real_site)
+    assert page.evaluate("PLAY_MACHINES.map(m => m.key)") == ["800", "2000"] and page.evaluate("PLAY.start") == "2000"
+    at_rest(page)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [2000, 2000, True]
+    page.evaluate("loop(performance.now() + 1e6)")           # its piles are drawn by the walk-through's code
     assert errors == []
 
 

@@ -270,7 +270,7 @@ def deck_of(doc, n):
 @pytest.mark.parametrize("key", [s["key"] for s in play_filled.STATES])
 def test_a_filled_machine_starts_as_after_a_restart_and_gives_a_whole_deck(built, machines, tmp_path, key):
     made, data = machines[key]
-    s = Session(tmp_path / "data", built[0], data)
+    s = Session(tmp_path / "data", built[0], saved=data)
     status = s.settle()
     assert status["state"] == "idle" and status["camera"]["calibrated"] and status["counts"] == {
         "stored": made["cards"], "checked_out": 0, "missing": 0, "review": 0, "attention": 0}
@@ -292,7 +292,7 @@ def test_a_filled_machine_starts_as_after_a_restart_and_gives_a_whole_deck(built
 def test_a_filled_machines_pocket_is_read_again_from_the_pages_own_cards(built, machines, tmp_path):
     """The build filed drawn pictures of its own; the page's camera photographs the page's. Checking a pocket reads every card in it
     from those, asked for at the moment the camera needs them, and finds what the catalog has."""
-    s = Session(tmp_path / "data", built[0], machines["800"][1])
+    s = Session(tmp_path / "data", built[0], saved=machines["800"][1])
     asked, read = [], s.vm._picture
     s.vm._picture = lambda card: (asked.append(card), read(card))[1]
     s.settle()
@@ -317,7 +317,7 @@ def test_only_a_machine_at_rest_is_saved_and_only_a_new_one_restored(built, sess
     data = s.vm.saved()
     with pytest.raises(RuntimeError):
         s.vm.restore(data)                                             # a machine is already here
-    again = Session(tmp_path / "again", built[0], data)
+    again = Session(tmp_path / "again", built[0], saved=data)
     assert again.vm.bench()["trays"]["feed"]["cards"] == ids           # what lay on a tray lies there still
     again.job({"kind": "calibrate", "what": "camera"})
 

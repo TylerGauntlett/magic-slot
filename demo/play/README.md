@@ -15,6 +15,21 @@ push it in, and work the app, and the machine does what its software decides (AD
 | You | Trays, cards, a lid, a stuck or dropped card; arranging what goes wrong next | `vm.py` `person()`: the twin's `pull_tray`, `push_tray`, `load`, `open_cover`, `clear_jam`, `force_next` |
 | The cards | 216 stand-ins: real names, drawn pictures, a set called `PLAY` | `cards.py`, from `software/planner_sim/decks` |
 
+## Which machine
+
+The page asks when it opens, while Python loads; `?start=new`, `?start=800` or `?start=2000` answers beforehand, and "More you can
+do" has the links to switch to another.
+
+- **A new machine**: empty, its camera not calibrated. "A first session" below starts here.
+- **800 cards**, **2,000 cards** (T-0437): a wall that already holds a collection, so that pulling a deck means digging. Every card of
+  the three decklists is in both; the camera is calibrated. Go straight to step 4.
+
+`filled.py` makes the filled ones when the page is built, by the service's own jobs on the twin: the tray loaded by the hundred and
+"Start adding", 11 hours of the machine's time for 2,000 cards. `filled/<key>.zip` is what the plug would leave (`VM.saved`): the
+catalog file, the camera's calibration, the cards in the pockets and the firmware's saved variables. The page puts it back
+(`VM.restore`) before the service starts, which then starts as after a restart. A build reads one photograph a printing, from pictures
+it draws itself, so every card in a filled machine is read exactly.
+
 ## A first session
 
 1. Pick five or more cards, pull the feed tray out, set them on it, push it in.
@@ -55,12 +70,13 @@ and read from pixels.
     python3 demo/build.py                           # writes demo/dist/play/ beside the walk-through
     python3 -m http.server -d demo/dist 8000        # then http://localhost:8000/play/  (a worker cannot start from a file)
 
+    python3 demo/play/filled.py demo/dist/play      # the filled machines alone (about 90 s; demo/build.py makes them too)
     python3 demo/play/vm.py demo/dist/play          # a short session with no browser, printed
     python3 -m pytest demo/tests/test_play_vm.py demo/tests/test_play_in_browser.py -q
 
 Without those libraries `demo/build.py` builds the walk-through alone and says so; CI sets `PLAY_REQUIRED=1`, which
 fails instead. The browser test loads Pyodide from its CDN as a visitor does, or from `PYODIDE_DIR` (an unpacked
-Pyodide release) where the CDN cannot be reached. `?speed=`, `?pyodide=<folder>` and `?jspi=0` are the page's
+Pyodide release) where the CDN cannot be reached. `?start=`, `?speed=`, `?pyodide=<folder>` and `?jspi=0` are the page's
 switches (`play.js`, `worker.mjs`).
 
 **If the service changes.** The playground runs whatever `software/service` is at the commit built. It must keep
