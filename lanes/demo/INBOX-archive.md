@@ -105,3 +105,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0192: T-0171 can start. → see `lanes/cad/findings/T-0192.md`
 - from T-0254: the Z home switch is placed by `demo/components.json` on the lift plate's envelope, not from cad's cradle, and its lever is pressed only in the HOME frame. → see `lanes/cad/findings/T-0254.md`
 - from T-0270: S-042 is drawn now (cad's `cover_reed`, eight instances, from the manifest); → see `lanes/cad/findings/T-0270.md`
+- from T-0274: the hand-placed wire `w-csi` is replaced by cad's `camera_cable`; → see `lanes/cad/findings/T-0274.md`

@@ -91,7 +91,7 @@ flowchart LR
   UI <-->|ICD-04| SVC
   SVC --- REC
   CAM -->|ICD-06| REC
-  SVC -->|ICD-03, eleven commands| KL
+  SVC -->|ICD-03, named commands| KL
   KL -->|USB| BRD
   BRD -->|ICD-02| RET
   BRD --> VAC
@@ -143,7 +143,7 @@ panel) adds that and fails the build if a shared number has no single owner.
 | --- | --- | --- | --- |
 | [ICD-01](../../docs/interfaces/ICD-01-mechanical.md) mechanical | Where things are: pocket grid and numbering, axis travel, the space each part must stay inside | `mech` | A script re-derives it (`lanes/mech/section_check.py`) and the twin's tests read it; three of its numbers differ from the drawing (conflicts 15 to 17, T-0094) |
 | [ICD-02](../../docs/interfaces/ICD-02-electrical.md) electrical | Which supply, socket and pin each motor, output and switch uses | `elec` | Restates ADRs; nothing has exercised it |
-| [ICD-03](../../docs/interfaces/ICD-03-motion.md) motion | The eleven commands the service may send, and the error names it gets back | `fw` | Run in real Klipper in CI; the twin has ten of the eleven and its tests read the names from the ICD (T-0104 closes the gap) |
+| [ICD-03](../../docs/interfaces/ICD-03-motion.md) motion | The fourteen commands the service may send, and the error names it gets back | `fw` | Run in real Klipper in CI; the twin has all fourteen and its tests read the names from the ICD |
 | [ICD-04](../../docs/interfaces/ICD-04-service-api.md) service API | What the web app asks the service | `app` | A first guess throughout; no decision behind it |
 | [ICD-05](../../docs/interfaces/ICD-05-catalog-schema.md) catalog | How cards, pockets and every move are recorded | `app` | The strongest: a test fails if the software and the document drift; amended for the state machine (T-0075) |
 | [ICD-06](../../docs/interfaces/ICD-06-vision.md) vision | What the photo station must provide; what an identification returns | `vision` | The three-way result is built (T-0073); its `candidates` are bare ids, as the code returns them (conflict 18, closed) |
