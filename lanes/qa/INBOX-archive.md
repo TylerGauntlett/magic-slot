@@ -186,3 +186,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0318: B-002 step 45 (a) passes only at 22.45 to 23.5 mm, and 20.0 is now expected: it will say "do not drill", which is right until the tongue is settled. → see `lanes/mech/findings/T-0318.md`
 - from T-0320: B-002's parts table still says "Anti-backlash nut" at S-021 (line 309) and it is now the plain Pololu 2688; → see `lanes/bom/findings/T-0320.md`
 - from T-0328: nothing measures the setting; → see `lanes/cad/findings/T-0328.md`
+- from T-0330: B-006 steps 3.6 and 3.9 and the cap row are reworded; → see `lanes/mech/findings/T-0330.md`
+- from T-0336: B-002 step 45 no longer guards a drilling. → see `lanes/mech/findings/T-0336.md`

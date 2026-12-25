@@ -11,6 +11,9 @@ a trip happens (under a bin above, under a lid on the top level, and in the well
 stop distance past the trip taken from fw's budget (`lanes/fw/home_overtravel.py`, T-0129: one set of figures for
 both lanes), and the top level's travel height under a lid that carries a load (ADR-0018 Amendment 1).
 
+T-0247 adds the tower's stack standing lower than column 0's: what the lift's lower zero does on HOME's way into the well and
+to every travel height.
+
 Nothing here is measured. Every term is [assumed] or carried from the document named beside it. Run:
     python3 lanes/mech/lift_tolerance.py         (exit 1 if a budget does not close)
 """
@@ -96,6 +99,8 @@ def main() -> int:
     print()
     ok &= home_report()
     print()
+    ok &= tower_low_report()
+    print()
     lid_report()
     return 0 if ok else 1
 
@@ -155,7 +160,8 @@ LID_T_DRAWN = 5.0                    # mm [measured in CAD: bin_shell.LID_T, fin
 E_LONG = 1500.0                      # MPa, PLA at half its short-term 3,000 for creep [assumed] bin_shell E_PLA / 2
 PLA_DENSITY = 1.24                   # g/cm3 [assumed] bin_shell PLA_G_CM3
 LEDGE_TOL = 0.2                      # mm a rail seat may print low [assumed] bin_shell LEDGE_TOL (B-003)
-TOP_LOAD_KG = 2.0                    # "anywhere on top, left for months" [derived from assumed: ADR-0018 Amendment 1]
+TOP_LOAD_KG = 0.45                   # "anywhere on top, left for months" [derived from assumed: ADR-0018 Amendment 2, cover_check.py LOAD_LIMIT_KG];
+                                     # was 2.0, Amendment 1's, which counted neither the lift's error nor home (T-0247)
 LEVER_Y = 179.85                     # mm, the lever's tip A, where it meets a lid (hinge at y 193.8, A 13.95 in front of it) [derived:
                                      # section_check.py ZH_A_Y, T-0228]; was 181, the case's front (T-0255)
 DRIVE_Y = 196.0                      # front of the reach drive's box under the corridor (retriever_envelope DRIVE)
@@ -219,8 +225,8 @@ STACK_RSS = math.sqrt(2 * sum(v * v * n for _, v, n in STACK) + STACK_SHELF ** 2
 # set at assembly against column 0: with the lift held at the switch's set-up height under column 0's lid, the cart is
 # moved into the well, the same 1.0 mm feeler laid on the lever's tip, and the tab lowered from its top onto it until
 # the switch trips (from the open side again). The tab then stands where column 0's lid stood over the lever, wherever
-# the two stacks ended up; a tower that stands LOW leaves the tab at its top, lower than column 0's lid, which costs
-# nothing.
+# the two stacks ended up; a tower that stands LOW leaves the tab at its top, lower than column 0's lid. That costs no
+# room at the trip; what it does cost (the way into the well, the travel heights) is budgeted in tower_low_report() (T-0247).
 TAB_SET = [
     ("tab's slot screws shifting it as they are tightened", 0.10, "[assumed]"),
     ("the 1.0 mm feeler's own error, a second time", 0.02, "[assumed] a stock feeler blade"),
@@ -312,6 +318,109 @@ def home_report():
         print(f"  {v:5.3f}  {name}  {tag}")
     o, _ = _home_line("tab slotted and set against column 0 (DECIDED, T-0198), nothing on top", well_column0(LID_T_DRAWN, 0.0))
     ok &= o
+    return ok
+
+
+# ================================================================================================================
+# T-0247: the tower's stack standing LOWER than column 0's
+# ================================================================================================================
+# The tab is then at the top of its slots, in the tower's own ceiling plane, and the lift's zero (the trip on the tab) is
+# lower than column 0's lid would give by the stacks' difference. Three things follow, none of them at the trip itself:
+#   the way in     HOME trips under column 0's lid, steps down 1.0 mm and drives into the well: the lever goes from that lid to
+#                  the tower's lid and the tab, which stand lower. It must find a lead-in there and stay inside its overtravel.
+#   travel height  every level's travel height hangs from the zero, so every level needs a POSITIVE offset to clear its wall
+#                  tops as drawn; SET_LEVEL_OFFSET takes at most dz_max, and the calibration clips to it without a word
+#                  (software/service/calibration.py). What is over it comes off the room under a carried card.
+#   PARK           at dz_max the lift stands 0.1 mm under the trip in the well.
+# Heights are taken with the wall on a flat shelf: a shelf that is not flat moves whole bases and is not in STACK_SHELF.
+ZH_LEAD_TOWER = 2.5                  # mm [assumed design value, T-0247] the 45 degree lead-in on the two edges that meet at the tower's
+                                     # seam over the Z home line: the first column's lid at x_bin 0 and the tower lid. Drawn: 1.0 (ZH_LEAD)
+ZH_LEAD_DRAWN = 1.0                  # mm [derived: section_check.py ZH_LEAD, cad/parts/bin_shell.py build_lid()]
+FULL_STEP = H.FULL_STEP_MM            # 0.04 mm [derived: machine.cfg]
+LEVER_W = 3.0                        # mm the lever along x [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-10, via section_check.py SW_LEVER_W]
+SEAM_GAP = 0.3                       # mm between the two lids: drawn touching, a base gap at most TH-J2c's mark [assumed] B-006
+LID_LOCAL = [("a lid's seat", 0.10, "[assumed]"), ("a lid not flat at the lever's line", 0.10, "[assumed] printed face")]
+HEAD_Z = 0.002 * 40.0                # mm the cup's lip under the beam, 0.2 % of 40.0 (TH-C1) [assumed]
+
+
+def seam_steps():
+    """The most the ceiling can step at the tower's seam: {direction: terms}. Worst case, STACK_WC as T-0198 has it. It is an
+    upper bound: the rear edge of column 0's lid lies on the rail, whose tower end is on the tower, so part of a low tower
+    is shared by that lid."""
+    per_kg, own = lid_sag(LID_T_DRAWN)
+    both = [(f"{n}, column 0's", v, t) for n, v, t in LID_LOCAL] + [(f"{n}, the tower's", v, t) for n, v, t in LID_LOCAL]
+    return {
+        "into the well, tower low": [("the stacks' difference", STACK_WC, "[derived from assumed] STACK, B-003")] + both,
+        "out of the well, tower high": [("the stacks' difference", STACK_WC, "[derived from assumed] STACK, B-003")] + both + [
+            ("column 0's lid: its rail seat printed low, half of it", LEDGE_TOL / 2, "[assumed] LEDGE_TOL"),
+            (f"column 0's lid tilted front to back, at y {LEVER_Y:.0f}", 0.10 * (LEVER_Y - LID_Y0) / LID_SPAN, "[derived from assumed]"),
+            (f"column 0's lid, its own weight at y {LEVER_Y:.0f}", even_ratio(LEVER_Y) * own, "[derived from assumed]"),
+            (f"{TOP_LOAD_KG:g} kg on its middle, at y {LEVER_Y:.0f}", point_ratio(LEVER_Y) * TOP_LOAD_KG * per_kg, "[derived from assumed]"),
+        ],
+    }
+
+
+# What the top level's offset has to make up when everything stands the wrong way.
+NEED_DZ = [
+    ("the tower's stack lower than column 0's", STACK_WC, "[derived from assumed] STACK, B-003"),
+    ("the tab at its slots' top, printed low", 0.10, "[assumed]"),
+    ("the switch set to trip early (the set-up's terms, the other way)", sum(v for _, v, _ in SET_UP), "[assumed] SET_UP"),
+    ("the cup's lip under the beam, the head printed tall", HEAD_Z, "[assumed] TH-C1"),
+]
+
+
+def tower_low_report():
+    """Every row must hold with the tower STACK_WC lower than column 0. Returns True if all do."""
+    ok = True
+
+    def row(label, value, limit, good, note=""):
+        nonlocal ok
+        ok &= good
+        print(f"  {label}: {value:.3f} against {limit:.3f}  {'ok' if good else 'FAIL'}{'; ' + note if note else ''}")
+
+    print(f"TOWER LOW (T-0247): the tower's stack up to {STACK_WC:.2f} mm lower than column 0's worst case, {STACK_RSS:.2f} "
+          "root-sum-square [derived from assumed]; the tab at the top of its slots")
+    print("  the trip itself: the lever meets the tab and the band is under the tower lid, as in 3. above; column 0's lid is further away: nothing is lost")
+    steps = {}
+    for way, terms in seam_steps().items():
+        steps[way] = sum(v for _, v, _ in terms)
+        print(f"  the ceiling's step, {way}: {steps[way]:.3f} worst case, "
+              f"{math.sqrt(STACK_RSS ** 2 + sum(v * v for _, v, _ in terms[1:])):.2f} root-sum-square")
+        for name, v, tag in terms:
+            print(f"    {v:5.3f}  {name}  {tag}")
+    most = max(steps.values())
+    print(f"  the lead-in as drawn, {ZH_LEAD_DRAWN:g} mm, does NOT take them: past {ZH_LEAD_DRAWN:g} the lever's side meets a face. "
+          f"DECIDED: {ZH_LEAD_TOWER:g} mm on both edges at this seam (cad draws it)")
+    row("lead-in at the tower's seam: the largest step (mm)", most, ZH_LEAD_TOWER, most <= ZH_LEAD_TOWER)
+    row("lead-in and gap at that seam, no wider than the lever, or it rises into them (mm)", ZH_LEAD_TOWER + SEAM_GAP, LEVER_W,
+        ZH_LEAD_TOWER + SEAM_GAP <= LEVER_W)
+    low = steps["into the well, tower low"]
+    past = low - 1.0 + FULL_STEP / 2
+    row("HOME's way in, 1.0 mm under the first trip: the lever pressed past its trip (mm), against its overtravel", past, H.OT_MIN, past <= H.OT_MIN,
+        "the second G28 Z then starts pressed, backs off 2 mm and homes on its second approach (section_check.py, T-0255)")
+    row("  and released by that retract: mm below the trip, against MD", 2.0 - past, H.MD_MAX, 2.0 - past >= H.MD_MAX)
+    room = GAP_AT_TRIP - sum(v for _, v, _ in SET_UP) + 1.0 - low - 0.05
+    row("HOME's way in: the band under the tower lid (mm), beam rolled 0.05", room, 0.0, room >= 0.0)
+
+    need = sum(v for _, v, _ in NEED_DZ)
+    rss = math.sqrt(STACK_RSS ** 2 + NEED_DZ[1][1] ** 2 + sum(v * v for _, v, _ in SET_UP) + HEAD_Z ** 2)
+    dz_max = P.LEVEL_DZ_MAX_MM
+    short = max(0.0, need - dz_max)
+    drive = sum(v for _, v, _ in DRIVE)
+    print(f"  the offset the top level needs: {need:.3f} worst case, {rss:.2f} root-sum-square; dz_max {dz_max:g} (machine.cfg _CC) leaves {short:.3f} unmade")
+    for name, v, tag in NEED_DZ:
+        print(f"    {v:5.3f}  {name}  {tag}")
+    left = P.CARD_CLEARANCE_MM - CARD_CURL_NEEDED_MM - drive - short
+    row("a carried card over the wall tops, less its curl, the drive's own terms and what dz_max leaves (mm)", left, 0.0, left >= 0.0,
+        f"with the whole +-{LIFT_TOL_MM:g} in place of the drive's {drive:.3f} it is {left + drive - LIFT_TOL_MM:+.3f}")
+    print(f"    breaks: the tower more than {STACK_WC + left:.2f} mm lower; or a held card hanging more than {CARD_CURL_NEEDED_MM + left:.2f} mm "
+          "below the lip in that worst case")
+    first = P.CARD_CLEARANCE_MM + P.CARD_THICKNESS_MM - drive - need
+    row("before the first calibration (offset 0, no card): the cup's lip over the wall tops (mm)", first, 0.0, first >= 0.0)
+    park = GAP_AT_TRIP - sum(v for _, v, _ in SET_UP) - sum(v for _, v, _ in well_tower_lid()) + (1.0 - dz_max) - LIFT_TOL_MM
+    row("PARK at dz_max: the band under the tower lid (mm)", park, 0.0, park >= 0.0, f"so dz_max may grow by {park:.2f} at most: it is not the way out")
+    pressed = LIFT_TOL_MM - (1.0 - dz_max)
+    row("PARK at dz_max: the lever pressed past its trip (mm), against its overtravel", pressed, H.OT_MIN, pressed <= H.OT_MIN)
     return ok
 
 

@@ -333,6 +333,14 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2062** | How much slack the X home pair's drawn part gets (T-0240) | A third of the routing spread, as the drawn ways over the cart have: the pair is pressed into a groove, so it cannot wander; the cut stays 1,450 mm | The whole spread, which asks for 1,500 mm: two of those use up a 3 m piece with nothing to spare | One line in `cable_runs.py`, two rows of the guide |
+| **C-2063** | The length of the air tube (T-0240) | 2.0 m, from the way as drawn (1,950 mm) | ADR-0027's 2,022 mm, from before the loops were drawn | None: the roll is 100 ft |
+| **C-2064** | What the moving signal wire must be (T-0240) | Strands of 0.1 mm or thinner, a limit I set from the strain at the tightest loop | Only "high-flex", which nobody can check | A sentence in ICD-02 |
+| **C-2065** | The lift motor's socket name (T-0240) | Keep the label `W04 ZAM` and say beside it that the board prints `ZM` | Rename the label everywhere to `ZM`: clearer, but it touches the guide, the setup guide, the firmware's check and two scripts | A search and replace across five files |
+| **C-2066** | How the home lever gets past a tower lid that stands lower or higher than the first lid (T-0247) | Deeper lead-ins (2.5 mm) on those two edges | Tie the tower's top to column 0, or shim the tower at assembly | Two edges in cad; nothing is printed yet |
+| **C-2067** | What to do when a level needs more than +0.9 mm of offset (T-0247) | Leave `dz_max` at 0.9 and take the rest from the room under a held card (0.07 mm left at worst) | Raise `dz_max` (at most 0.07 of room), or make 2.0 mm of card clearance 2.5, which moves the level pitch | One constant for the first; a new bin height for the second |
+| **C-2068** | Which lift error that sum uses (T-0247) | The drive's own terms added up (0.37 mm) | The whole ±0.5 mm allowed, which misses by 0.06 | One word in `lift_tolerance.py`; the row would then fail |
+| **C-2069** | A bin whose pockets end past 3.0 mm in the worst case (T-0247) | Accept that the calibration stops and names it; reseat the bin | Tighter tongues, or a pair at the rear to hold the turn | A cad change to every bin and base |
 
 <!-- calls:previous -->
 The run before: C-2007 to C-2061, in [`human/calls/CALLS.md`](calls/CALLS.md).

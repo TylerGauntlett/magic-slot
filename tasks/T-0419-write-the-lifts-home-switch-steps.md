@@ -51,3 +51,12 @@ Since step 14.4 this switch hangs at the beam's rear end on 400 mm of its pair, 
 
 From T-0450 (#578; `lanes/docs/findings/T-0450.md`): in chapter 14, steps 14.6 to 14.8, 14.10 and 14.11 are new, old 14.6 and 14.7 are 14.9 and 14.12, old 14.8 to 14.12 are 15.1 to 15.5, and old 15.1 to 15.7
 are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (step 14.8), its pair tied at the root block's corner with about 120 mm or more to spare. Both chapters are at the limit of 12 steps.
+
+## Amendment (R-20261225-1946-reviewer, 2026-12-25)
+
+- [ ] From T-0240 (#585; `lanes/elec/findings/T-0240.md`): the board prints `ZM` beside the lift motor's socket, not `ZAM`. The cable's label stays `W04 ZAM`; the text that sends the builder to the socket says that
+      it is the one printed `ZM`: chapter 15's step that plugs in the motors (its Picture and Way round lines), `release/guide/SETUP.md` and the socket name that `release/firmware/check-motors.py` prints.
+
+- [ ] From T-0247 (#586; `lanes/mech/findings/T-0247.md`, "What was wrong elsewhere"; ICD-01 sections 4 and 5): chapter 23 rolls the cart in **with the tower's lid on**, and the lid comes off after that (steps 23.1
+      and 23.2 change places). Step 23.3's "If not" is wrong for a tower that stands lower than the first column: a click with the stop fully up means just that, so the stop stays at its top and is tightened there.
+      A click while the cart rolls in means the tower stands about 1 mm low: reseat its pieces. T-0460 draws the deeper lead-ins this move needs.

@@ -44,6 +44,7 @@ BEAM_ROOT = ROOT / "cad" / "parts" / "beam_root.py"
 LOOPS = ROOT / "cad" / "parts" / "_loops.py"
 DRAG_CHAIN = ROOT / "cad" / "bought" / "drag_chain.py"
 POSITIONS = ROOT / "demo" / "cad_positions.json"      # cad's boxes, written by demo/cad_sync.py; `demo` in CI fails while it is stale
+XHOME_PART = ROOT / "cad" / "parts" / "_xhome.py"
 ICD = ROOT / "docs" / "interfaces" / "ICD-02-electrical.md"
 
 
@@ -59,6 +60,16 @@ def cad_value(name, path=BIN_SHELL):
                     if isinstance(one, ast.Name) and one.id == name:
                         return ast.literal_eval(value)
     raise KeyError(f"{name} is not a literal constant in {path}")
+
+
+def cad_path(name, path, **known):
+    """A list of points in a cad part's source whose coordinates are numbers or names of another file (`S.XH_Y`), given in `known`."""
+    def number(node):
+        return known[node.attr] if isinstance(node, ast.Attribute) else ast.literal_eval(node)
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            return [tuple(number(c) for c in point.elts) for point in node.value.elts]
+    raise KeyError(f"{name} is not a list of points in {path}")
 
 
 def cad_chain(size):
@@ -144,6 +155,11 @@ BEAM_ROOT_Y = 200.0      # beam root clamp y 194-210 (ADR-0016 table)
 CUP_Y_MIN = 155.5 - 117.0  # reference pose cup Y 155.5 at the home end; reach travel 117 mm (twin TRAVEL_Y_MM)
 BEAM_R = 12.5            # T-0165 (lanes/mech/findings/T-0165.md): the beam tube loop is R 12.5 (ADR-0016 had 15)
 
+# --- the air tube (T-0240): from the tee on base 2's deck, whose way out is to the right, down through the deck's end into the track loop -----
+TEE_Z = -42.0            # the tee's middle over the deck [assumed: T-0089 (lanes/mech/findings/T-0089.md)]
+(_, _tee_x1), _tee_y = cad_value("STRAPS")[1]        # its seat, right end and front to back
+TEE_OUT = (_tee_x1, sum(_tee_y) / 2, TEE_Z)          # (391, 105, -42)
+
 ROUTE_FACTORS = (1.15, 1.3, 1.45)    # routed / straight-line (manhattan) for the free runs; loops are exact
 END_ALLOWANCE = 100.0                # per wire: 50 mm at each end for the connector, a strain relief and a drip bend
 CLAMP = 20.0                         # cable held straight at each end of a chain
@@ -181,6 +197,19 @@ def runs(f):
         ("Z home switch", up + [("mast loop to switch", then(TO_HOMES + [Z_HOME], f))]),
         ("cup switch", up + [root, ("beam loop", beam)]),
     ]
+
+
+def tube_run(f):
+    """The one piece of air tube that moves, tee to cup: the cup switch's way, but it starts at the tee and not at the board. It goes through the
+    same two chains, which are as long at 2, 3 and 4 columns, so one length serves every wall."""
+    turn = TRACK_FIXED[0] + 10.0                     # 10 mm past the mouth, where the tube turns
+    feed = _path([TEE_OUT, (turn, *TEE_OUT[1:]), (turn, *TRACK_FIXED[1:]), TRACK_FIXED], f)
+    return feed + sum(mm for name, mm in dict(runs(f))["cup switch"] if name != "board to track loop")
+
+
+def tube_cut():
+    """(mm at factor 1.3, mm to cut)."""
+    return tube_run(1.3), to_cut(max(tube_run(f) for f in ROUTE_FACTORS))
 
 
 def cart_boxes():
@@ -485,11 +514,13 @@ JACK_TERM = (_jx1 - P.ENCLOSURE_TOWER_MM, JACK[1], JACK[2])  # its screw termina
 _fx0, _fx1, _fy0, _fy1 = cad_value("FUSE")[:4]
 FUSE_IN = (_fx0 - P.ENCLOSURE_TOWER_MM, (_fy0 + _fy1) / 2, LANE_Z)   # the fuse holder in its cradle, x -65 to -25
 FUSE_OUT = (_fx1 - P.ENCLOSURE_TOWER_MM, FUSE_IN[1], LANE_Z)
-X_HOME = (cad_value("XHOME_SWITCH_X"), 186.0, -20.0)    # ICD-02 sec. 2, T-0110: the X home switch (components.json)
 _gx0, _gx1, _gd, _gy = cad_value("XHOME")               # tower-base frame: the groove in the floor and its far end
 X_CHANNEL_X = (_gx0 + _gx1) / 2 - P.ENCLOSURE_TOWER_MM  # -115.5, along the outer wall
 X_CHANNEL_Z = FLOOR_TOP - _gd / 2                       # -68: in the floor, 1 mm of floor under it (was -65.5, a rib)
 X_CHANNEL_END = _gy                                     # 185.5: across to the switch at y 184 to 187
+X_HOME_WAY = cad_path("WIRE_PATH", XHOME_PART, XH_Y=X_CHANNEL_END)[::-1]    # the X home switch's lugs, (-79, 181.1, 0.25), round
+                                     # the back of the stem's head and down between its legs to the groove, as cad draws it (T-0379; read since T-0240)
+X_HOME = X_HOME_WAY[0]               # was (-77.5, 186, -20), T-0110's place, straight down
 
 
 def _through_notches(x_from, x_to):
@@ -505,13 +536,15 @@ def _through_notches(x_from, x_to):
 def fixed_runs(f):
     """(name, mm) for the fixed board-to-part wires on the base floor, at routing factor f."""
     up = (BOARD[0], LANE_Y, LANE_Z)
-    x_home = ([X_HOME, (X_HOME[0], X_CHANNEL_END, X_CHANNEL_Z), (X_CHANNEL_X, X_CHANNEL_END, X_CHANNEL_Z),
-               (X_CHANNEL_X, LANE_Y, X_CHANNEL_Z), (X_CHANNEL_X, LANE_Y, LANE_Z)]
-              + _through_notches(X_CHANNEL_X, BOARD[0]) + [up, BOARD])
+    # From the lugs to the groove's front end cad draws the way, and the pair is pressed into the groove: `drawn()`, as on the cart. Only the
+    # rest, loose along the lane and through the notches, takes the whole factor (T-0240).
+    groove = [(X_CHANNEL_X, X_CHANNEL_END, X_CHANNEL_Z), (X_CHANNEL_X, LANE_Y, X_CHANNEL_Z)]
+    x_home = (drawn(X_HOME_WAY + [(X_HOME_WAY[-1][0], X_CHANNEL_END, X_CHANNEL_Z)] + groove, f)
+              + _path([groove[-1], (X_CHANNEL_X, LANE_Y, LANE_Z)] + _through_notches(X_CHANNEL_X, BOARD[0]) + [up, BOARD], f))
     jack = ([JACK, JACK_TERM, FUSE_IN, FUSE_OUT, (-JOG, FUSE_IN[1], LANE_Z), (-JOG, NOTCH_Y, LANE_Z),
              (JOG, NOTCH_Y, LANE_Z), (JOG, LANE_Y, LANE_Z)]
             + _through_notches(JOG + 1, BOARD[0]) + [up, BOARD])
-    return [("X home pair (W10)", _path(x_home, f)), ("24 V pair (W01)", _path(jack, f))]
+    return [("X home pair (W10)", x_home), ("24 V pair (W01)", _path(jack, f))]
 
 
 def to_cut(worst_mm):
@@ -616,6 +649,9 @@ def main():
         vals = [fixed_runs(f)[i][1] for f in ROUTE_FACTORS]
         buy = to_cut(max(vals))
         print(f"  {name:18s}" + "".join(f"  {v:6.0f}" for v in vals) + f"  {buy:6d} mm")
+    print()
+    at13, cut = tube_cut()
+    print(f"Air tube, tee to cup, one piece (T-0240): {at13:.0f} mm at x1.3, {cut} mm to cut (worst + 100 mm, to 50 mm up), at 2, 3 and 4 columns")
     print()
     print("Tray switches (T-0400), single 24 AWG wires, two of each, cut at the worst factor + 100 mm, to 50 mm up:")
     for (name, at13), cut in zip(tray_runs(1.3), tray_cuts().values()):
