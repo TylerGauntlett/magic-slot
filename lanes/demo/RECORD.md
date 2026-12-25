@@ -170,10 +170,11 @@ first, and that it shows the order the drawing allows rather than ADR-0027's.
 Chosen: a second page, `play/`, behind a Walk-through / Playground switch at the top right. The repository's own service
 runs on the twin in the visitor's browser (Pyodide), nothing scripted and nothing mocked; a person acts on the twin
 (trays, cards, a lid), never on the service; the phone in the page shows the product's app (`software/app/web`), the
-one the Pi serves. Cards are stand-ins with the real names of three decklists until T-0436. Why: Tyler asked to use the
+one the Pi serves. Cards are real printings of three decklists, their pictures loaded from Scryfall by the visitor's
+browser (ADR-0030 Amendment 1, T-0436); the visitor chooses a new machine or one filled with 800 or 2,000 cards (T-0437). Why: Tyler asked to use the
 machine before building it. Evidence: ADR-0030, `demo/play/README.md`, the `demo` workflow's browser test (a whole
 session). Judgment call? yes, all of ADR-0030's "Decision": its own page and not a mode of the replay, polling once a
-second, stand-in cards, a machine that starts empty and uncalibrated.
+second, real card pictures on the published page (C-1971), the filled machines' sizes (C-2001 to C-2004).
 
 ## What the blueprint shows now
 
