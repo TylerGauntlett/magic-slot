@@ -163,3 +163,11 @@ Figures live in the files named here; read the file, do not copy from this page.
   real client's wall from every `MEASURE_WALL`, `wall.reconcile`, `NamedRefusal` (T-0407). **`sim e2e`:** interruptions with two cards on the
   cup; 15 strict expected failures until T-0430; `interrupt_sweep.py` by hand (T-0421). **Guide:** chapters 9, 10, 12 (belt, T-0409), steps
   0.6, 5.12, 15.6 to 15.8 (wiring, T-0416); 83 printed pieces. **Bench:** B-002 steps 46 to 48, TH-P17, TH-P18 (T-0411). **Register:** F-028.
+- **Settled by the 13 merges of 2026-12-25, morning (detail in each lane's newest RECORD status note):** **scratch pockets** 2 and 8, one a
+  level (T-0196; ICD-01 section 3, `ICD-01-wall.json`). **Travel lip** stated once, `TRAVEL_LIP` in `retriever_envelope.py` (T-0197). **Cable
+  chains as bought:** S-039 igus E2.10.10.018.0, S-083 igus E04 7 x 7 mm, `CHAINS` in `cad/bought/drag_chain.py`, P-035 taller, `W11` 1,900 mm
+  (T-0423, T-0445). **Service:** `wall_uncalibrated` before a first whole calibration (T-0426); `_probe_between` (T-0430); `corrections.py`,
+  `export.py`, `GET /printings?q=`, the `app` browser job (T-0441). **Playground:** real printings from the pinned index, pictures from
+  Scryfall in the visitor's browser (ADR-0030 Amendment 1, T-0436); filled machines, `VM.saved` and `VM.restore` (T-0437). **Guides:**
+  assembly chapter 15 is the input/output bin's bench chapter, the upper level 16, the photo station 17 (T-0428); steps 8.10 to 8.12 the
+  Pi's cord (T-0427); `SETUP.md` step 3.6 installs the service (T-0429). **Architecture:** cost and depth restated (T-0200).
