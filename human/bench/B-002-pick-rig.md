@@ -49,8 +49,8 @@ Delivered by O-003 (its bench subset, ⚑):
 | M3 × 10 socket screws; M3 thin nuts | F-003; F-005 | 2; 2 | The head's own: cage to mount plate, from below into the plate's two larger six-sided pockets |
 | M2 × 10 socket screws; M2 nuts | F-008; F-009 | 3; 3 | The head's own: two hold the switch, one is the third screw of cage to plate, into the small pocket at the left |
 | Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test only; the machine's joins use the same part |
-| Thread-forming screws M3 × 8; thread-cutting screws M2.5 × 6 | F-006; F-012 | 4; 2 | Step 36 (g): tried in the board's and the sensor's holes, not driven into anything |
-| Reach idler bearing, F623 | S-053 | 1 | Step 36 (i): its flange, by the calipers |
+| Thread-forming screws M3 × 8; thread-cutting screws M2.5 × 6 | F-006; F-012 | 4; 2 | Step 36 (g): tried in the board's and the sensor's holes, not driven into anything. Machine lines, not in the bench subset: skip (g) if only the subset was ordered |
+| Reach idler bearing, F623 | S-053 | 1 | Step 36 (i): its flange, by the calipers. As above |
 
 Already yours:
 
@@ -363,8 +363,8 @@ Added by T-0239: two things to read before anything big is printed or cut.
     this rig decides whether the lift is right. On the rig the coupler stands higher: push the shaft 12 to 13 mm into it, stand the lift screw on the shaft's end, and tighten the
     screws. P-010's motor mount must leave that room.
 50. **The machine's own inputs: the tray switches and the sensor** (finding T-0395). Take three more switches from the S-015 pack, sorted in step 41, and solder two wires to each: lugs **C** and **NO**, so that it
-    is closed while its lever is pressed, as when a tray is home. With the Pi off, connect one to each tray's pins on the header (ICD-02 section 3): tray 10 to pins **11 and 9**,
-    tray 11 to **13 and 20**, tray 12 to **15 and 25**. The sensor stays as in A. Start the Pi. In the repository's folder, save this as `trays.py`:
+    is closed while its lever is pressed, as when a tray is home. With the Pi off, connect one switch to each tray's pins on the header (ICD-02 section 3): pins **11 and 9** are tray 10's,
+    pins **13 and 20** tray 11's, pins **15 and 25** tray 12's. The sensor stays as in A. Start the Pi. In the repository's folder, save this as `trays.py`:
 
     ```python
     import sys, time
@@ -1026,7 +1026,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
     - *The chain in your hand* (S-083), before anything goes in, by the calipers: a link's outside, height × width (10 × 13 mm expected), and ten links' length ÷ 10, the pitch (16.7 expected). Take it down to 13 links; from the pin of
       one end link to the pin of the other, laid straight: **180.5 to 188 mm** `[derived from CAD: finding T-0445, 183.7 drawn and the room its foot has either way]`. Shorter, and it is pulled tight with the lift up; longer, and its bend meets the end cap.
     - *Fill it.* One wire of the motor cable S-064 (the reach motor's) by the calipers: **1.45 mm or less** leaves the ten per cent of play its maker asks for, 1.51 only five `[derived: ICD-02 section 4]`. Press the tube S-011 first, then the cable's four wires and three pairs
-      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 14.4). Use the machine's lengths: motor cable as bought, two pairs of 1,900 mm, one of 2,050. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
+      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 14.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,050 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
     - *Tie it.* The reach motor mount (P-029) on the carriage, its tongue down; the foot (P-035) on the base, its plate **30 mm** from the tongue, on the side away from the column, front to back in line with it. With the lift at its lowest the tongue's lower end is
       about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 14.5 and 14.6. Lead the cables up **in front of** the chain to the carriage, not behind the mount.
     - *Run it.* The lift by hand first, end to end. Then the full stroke at 10 mm/s five times, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes with the stops).
