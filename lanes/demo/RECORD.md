@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-1850-synthesizer, 2026-12-25, evening).** Merged: T-0218, T-0222. **No headline changed.** The page's Conflicts list is empty and true; every drawn wire names its register row; `demo/build.py` rejects a noted conflict that names a part that is gone. The collision sweep fails when a component or cad instance is neither moved, standing, nor in `NOT_SWEPT` with a reason; the three tray switches are obstacles now; `collide.json` carries `drawn_retriever`, `bought_obstacles`, `interferences`, `accepted` for OP-6 (C-2041 to C-2043). `collide` takes 7 to 11 min; its limit stays 15. The wires and tubes on the retriever are not swept, and the page's lift cables pass through the top guide rail until T-0444. Ready: T-0444, T-0438, T-0439, T-0440, T-0303, T-0334.
+
 > **Status note (R-20261225-0847-worker-T-0218, 2026-12-25).** The page's words follow the register again: the two noted conflicts were
 > settled and are gone, five wires and cables name the rows bought for them, the lift's home switch is drawn with its lever on
 > the ceiling, a click on a shaft says which way it turns, and every printed piece has a name. No headline changed.
