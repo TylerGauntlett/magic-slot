@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0198: (own lane, merged) review found three residuals: a load anywhere on the lid is about 3 % worse than at its middle (cad, T-0188); the tower standing low is not budgeted (up to 1.1 mm against `dz_max` 0.9) and the bin placement tolerance is not in ICD-01 section 6 (T-0247); `RECORD.md` lines 75 and 182 were stale (line 75 and the follower figure corrected by the synthesizer) → see `lanes/mech/findings/T-0198.md`
 - from T-0203: (own lane, merged) review left: the mount's lap joint is unchecked for the belt's 420 N mm prying on a 4.5 mm lap and the bending row ignores the 22.2 mm pilot hole; countersunk heads break or nearly break the plate's edge; nothing says what carries the lift motor or how the printed bridge joins the bought plate (ends y 197.5); `[measured in CAD: T-0060]` is not an allowed tag; ADR-0016 lines 42 and 386 and ADR-0027 still say 1.94 to 3.15 N where the machine as drawn gives 2.74 to 3.68 N (T-0246) → see `lanes/mech/findings/T-0203.md`
 - from T-0199: `cad` now runs when `lanes/mech/base_layout.py` changes → see `lanes/sys/findings/T-0199.md`
 - from T-0188: the lid is 5 mm and carries 0.45 kg; `lift_tolerance.py:157` (`TOP_LOAD_KG = 2.0`), ICD-01 lines 190 and 283 and `RECORD.md:183,264` still say 2 kg (T-0247, amended) → see `lanes/cad/findings/T-0188.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0411: TH-P17 and TH-P18 are the evidence C9 items 3 and 5 wait for. → see `lanes/qa/findings/T-0411.md`
 - from T-0418: nothing in `section_check.py` changes; → see `lanes/cad/findings/T-0418.md`
 - from T-0422: T-0417's seat for the reach's home switch is what `W11` is cut to (lugs' middle X −28.95, y 171.6, b + 8.4); → see `lanes/elec/findings/T-0422.md`
+- from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`

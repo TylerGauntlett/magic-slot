@@ -3,7 +3,7 @@ id: T-0423
 title: Put cable chains that open in the register, one for each loop, with the screws and ties that hold them
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0406]

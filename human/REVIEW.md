@@ -347,6 +347,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1952** | Which mast chain (T-0423) | One that opens, $31.20 | A closed one at $9.30, its wires threaded before their plugs go on | One register row; the closed one's pitch is not stated, so the foot waits for it |
+| **C-1953** | How much chain to price (T-0423) | 1 m of each, the totals the pages show | 32 and 16 links, about $33 together, if the price a link holds for short pieces | None: decided in the cart |
+| **C-1954** | Where from (T-0423) | igus's US shop for both, one parcel, 2 to 3 weeks | TME in Poland for the track chain, $6.97 less, in stock, a parcel of its own | One register row |
+| **C-1955** | Chain sizes in cad (T-0423) | The bought figures stand beside the drawn ones; the drawing follows in a cad task | Redraw here, across cad's and mech's files | none |
 
 <!-- calls:previous -->
 The run before: C-1904 to C-1951, in [`human/calls/CALLS.md`](calls/CALLS.md).
