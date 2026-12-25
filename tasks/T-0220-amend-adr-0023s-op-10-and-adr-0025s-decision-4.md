@@ -3,7 +3,7 @@ id: T-0220
 title: Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

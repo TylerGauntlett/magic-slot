@@ -379,6 +379,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2031** | A motor that turns the wrong way (T-0448) | The script turns it round in a small file of its own, and the reader looks again | The reader edits a line of `machine.cfg`, which the next install would overwrite | Delete the file, edit the line |
 | **C-2032** | The check is by a person's word (T-0448) | The reader types what was seen; nothing measures it | An encoder or a second switch on each axis | Parts and wiring |
 | **C-2033** | A part of the check done again (T-0448) | Stops the service and counts the machine as unchecked until all is confirmed again | Keep the old confirmation | A few lines |
+| **C-2034** | Which bought parts need not be drawn before the order (T-0220) | Screws, consumables and wire, by the reason already written for each in the blueprint's list; magnets, film, feet and contacts must be drawn | Draw every screw; or exempt anything small | One table in ADR-0023 and one filter in the script |
+| **C-2035** | A part drawn by the blueprint but not by cad counts for OP-8 (T-0220) | Yes; whether its place is designed is OP-3's question | Only cad's manifest counts | One condition; the cup, pump, Pi and board would then have to be placed by cad first |
+| **C-2036** | OP-10's image (T-0220) | The image's files in a container, as CI runs it; a real Pi's first boot is a bench step after the order | Boot the image under `systemd-nspawn`, as first proposed | One workflow step |
+| **C-2037** | ICD-04's rows 2 and 7 (T-0220) | Closed: the names are settled, only routes are missing | Open until every path has a route | One note in the freeze plan |
 
 <!-- calls:previous -->
 The run before: C-1952 to C-2006, in [`human/calls/CALLS.md`](calls/CALLS.md).
