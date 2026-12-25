@@ -14,6 +14,7 @@ import pytest
 import api
 import catalog_file
 import hardware
+import jobs
 import motion
 import moonraker
 import serve
@@ -556,3 +557,100 @@ def test_a_calibration_of_a_pocket_the_wall_does_not_have_says_so(real):
     m = r.start()
     assert m.calibrate_wall([13, 25]) is None
     assert "pocket 25" in m.calibration_error and "2 columns" in m.calibration_error
+
+
+# ---- a wall that was never calibrated (T-0426) ------------------------------------------------------------------------------------
+
+MOVES_CARDS = ({"kind": "intake"}, {"kind": "retrieve", "wanted": []}, {"kind": "empty_column", "column": 2}, {"kind": "reverify", "pocket": 13},
+               {"kind": "calibrate", "what": "camera"})
+
+
+def why_not(m, request):
+    return jobs.refusal(m, m.db, request, True)
+
+
+def refused_all(m):
+    got = [why_not(m, request) for request in MOVES_CARDS]
+    return all(why and (why.code, str(why)) == ("wall_uncalibrated", jobs.NEVER_CALIBRATED) for why in got)
+
+
+def run_job(m, **request):
+    """One job from its request to its end, as `serve.MachineThread` runs it."""
+    runner = jobs.Jobs()
+    runner.attach(m)
+    job_id = runner.start(request, True)
+    for _ in range(1000):
+        if runner.job_id is None:
+            return jobs.get(m.db, m, job_id)
+        runner.step()
+    raise AssertionError(jobs.get(m.db, m, job_id))
+
+
+@pytest.mark.parametrize("columns", (2, 3, 4))
+def test_a_new_machine_moves_no_card_until_its_wall_is_calibrated(real, columns):
+    r = real(columns)
+    m = r.start()
+    r.twin.load(m.input, ["a"])
+    assert set(wall.states(m.db).values()) == {"ready"} and refused_all(m)
+    with pytest.raises(jobs.Refused, match="Calibrate the wall"):
+        run_job(m, kind="intake")
+    assert len(r.twin.pockets[m.input].stack) == 1
+    for request in ({"kind": "calibrate", "what": "full"}, {"kind": "calibrate", "what": "bin", "column": 1, "level": 0},
+                    {"kind": "check_columns"}, {"kind": "add_column"}):
+        assert why_not(m, request) is None, request
+    m = r.start()                                                # a restart is no calibration
+    assert refused_all(m)
+    assert run_job(m, kind="calibrate", what="bin", column=1, level=0)["state"] == "finished" and refused_all(m)    # nor is one bin
+    r.twin.pockets[m.input].stack.clear()                        # as the setup guide says before step 7.2
+    assert run_job(m, kind="calibrate", what="full")["state"] == "finished"
+    for _ in range(2):                                           # and a restart keeps it
+        assert not wall.never_calibrated(m.db) and why_not(m, {"kind": "intake"}) is None
+        m = r.start()
+    r.twin.load(m.input, ["a"])
+    got = run_job(m, kind="intake")
+    assert (got["state"], got["done"]) == ("finished", 1)
+
+
+def test_a_column_added_to_a_wall_never_calibrated_does_not_make_up_for_the_others(real):
+    r = real(2)
+    m = r.start()
+    r.change(r.twin.add_column)
+    assert wall.states(m.db)[2] == "ready" and set(wall.column_pockets(2)) <= set(m.calibration_record()["offsets"]) and refused_all(m)
+    assert run_job(m, kind="calibrate", what="full")["state"] == "finished" and why_not(m, {"kind": "intake"}) is None
+    r.change(r.twin.add_column)                                  # a calibrated machine that grows goes on
+    assert run_job(m, kind="check_columns")["state"] == "finished"
+    assert wall.states(m.db)[3] == "ready" and why_not(m, {"kind": "intake"}) is None
+
+
+@pytest.mark.parametrize("command, after", [("CAL_TOUCH", 40), ("SET_POCKET_OFFSET", 0), ("SET_POCKET_OFFSET", 10)])
+def test_a_calibration_that_stopped_half_way_leaves_the_refusal(real, command, after):
+    """While it measures, before the first offset is sent, and with some of them in the firmware: a restart takes those into the record."""
+    r = real(3)
+    m = r.start()
+    answer, seen = r.stand.reply, []
+
+    def fails(method, params):
+        if params and params.get("script", "").startswith(command):
+            seen.append(params["script"])
+            if len(seen) > after:
+                return Refuse(400, "Error evaluating 'gcode_macro X:gcode': gcode.CommandError: E_BAD_PARAMETER\n")
+        return answer(method, params)
+    r.stand.reply = fails
+    got = run_job(m, kind="calibrate", what="full")
+    assert (got["state"], got["stopped_because"]) == ("failed", "calibration_stopped") and refused_all(m)
+    r.stand.reply = answer
+    m = r.start()
+    assert len(r.twin.offsets) == (after if command == "SET_POCKET_OFFSET" else 0) and refused_all(m)
+    assert set(m.calibration_record()["offsets"]) == set(r.twin.offsets)
+    assert run_job(m, kind="calibrate", what="full")["state"] == "finished" and why_not(m, {"kind": "intake"}) is None
+
+
+def test_a_machine_whose_catalog_was_lost_takes_its_calibration_from_the_firmware(real):
+    r = real(2)
+    m = r.start()
+    assert run_job(m, kind="calibrate", what="full")["state"] == "finished"
+    r.stop()
+    r.link = None
+    r.path.unlink()
+    m = r.start()
+    assert why_not(m, {"kind": "intake"}) is None and set(m.calibration_record()["offsets"]) == set(r.twin.offsets)

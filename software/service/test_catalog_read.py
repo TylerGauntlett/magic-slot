@@ -86,7 +86,7 @@ def by(rows, key):
 
 
 def test_an_empty_catalog(running):
-    r = running()
+    r = running(before=lambda hw: hw.motion.offsets.clear())          # and a machine that was never calibrated (T-0426)
     r.until(lambda s: s["state"] == "idle")
     got = {path: ask(r, "GET", path, schema=schema) for path, schema in SCHEMAS.items()}
     assert got["/cards?q=a"] == {"rows": []} and got["/decks"] == {"decks": [], "missing_cards": [], "printing_list": []}

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0310: T-0172 follows ADR-0027 Amendment 3: say the prop, "hold the rail's end while you lift the frame off", "leave the lids on", and "squeeze frame and rail together" on the way back. → see `lanes/cad/findings/T-0310.md`
 - from T-0318: the guide follows C7 item 8's order. → see `lanes/mech/findings/T-0318.md`
 - from T-0320: the M3 × 12 into the tongue is now a socket head with a 2.5 mm key; → see `lanes/bom/findings/T-0320.md`
 - from T-0323: the guide's step for changing the suction cup should say to run a full calibration after it. → see `lanes/app/findings/T-0323.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0417: a step in chapter 12, after the beam's edge is level with the column: fit the switch with 2 × F-008 from the front and 2 × F-009 in the grooves behind; → see `lanes/mech/findings/T-0417.md`
 - from T-0422: chapter 0's two tables: `W11` 1,950 mm, `W12` 1,900, `W13` 2,050 (`W14` stays 1,250); → see `lanes/elec/findings/T-0422.md`
 - from T-0423: T-0424 can be written: open the chain's outer side, lay the cables in with their plugs on; → see `lanes/bom/findings/T-0423.md`
+- from T-0426: `SETUP.md` step 7.2 stands. → see `lanes/app/findings/T-0426.md`

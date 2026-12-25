@@ -126,3 +126,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0299: a guide edit reaches the Pi only through a new release and a new pin. → see `lanes/fw/findings/T-0299.md`
 - from T-0305: the assembly guide sets the switch before the cart goes into the bases, two M2 × 10 from behind, nuts in the web's grooves before the motor goes on; → see `lanes/cad/findings/T-0305.md`
 - from T-0308: T-0327 can be written. → see `lanes/cad/findings/T-0308.md`
+- from T-0310: T-0172 follows ADR-0027 Amendment 3: say the prop, "hold the rail's end while you lift the frame off", "leave the lids on", and "squeeze frame and rail together" on the way back. → see `lanes/cad/findings/T-0310.md`
