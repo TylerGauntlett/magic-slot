@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0273: `bin_base_board` and `bin_base_pi` cannot print without supports as drawn (a 43 mm deck cantilever and the notch tops; `lanes/qa/overhang_scan.py`): chamfer or rib the deck, 45° notch tops (proposed; a redraw of `bin_base_board` makes Tyler's B-006 print stale: say so). T-0278 (qa) scans every piece first → see `lanes/qa/findings/T-0273.md`
 - from T-0234: B-002 step 42's ride strip has no drawing or P- number (proposed) → see `lanes/qa/findings/T-0234.md`
 - from T-0236: every grey surface prints from S-081; the slicer run for the rest of the PLA leaves the grey parts out → see `lanes/bom/findings/T-0236.md`
 - from the synthesizer (R-20261213-0606-synth): T-0270 now waits on T-0275 (elec), which may move the cover sensor's magnet
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0411: ribs that no slicer setting prints, or that tear, mean a redrawn clamp. → see `lanes/qa/findings/T-0411.md`
 - from T-0417: T-0418 redraws the lift's home switch right behind this seat: the web, its nuts and screw ends reach y 178.7 at x −30 to −20, the foot fills y 177.5 to 180.5 at x −21.3 to −15.9 up to b + 8.3. → see `lanes/mech/findings/T-0417.md`
 - from T-0422: the holders and the slot listed above (1 to 3); → see `lanes/elec/findings/T-0422.md`
+- from T-0423: `CHAINS` in `cad/bought/drag_chain.py` now carries `bought` sizes beside the drawn ones. → see `lanes/bom/findings/T-0423.md`
