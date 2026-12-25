@@ -3,13 +3,13 @@ id: T-0452
 title: Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/qa/release_checks.py, meta/order_point.py, lanes/qa/findings/T-0452.md]
-claimed_by:
+claimed_by: R-20261225-1718-worker-T-0452
 ---
 
 ## Goal
