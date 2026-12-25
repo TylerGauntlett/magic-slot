@@ -3,7 +3,7 @@ id: T-0441
 title: Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,10 +24,10 @@ The app (`software/app/web`, ADR-0030) says "not in the service yet" on Review, 
 
 ## Acceptance criteria
 
-- [ ] Each route this task builds answers as ICD-04 says, with tests in `software/service`; the app's screen for it works against it and loses its "not yet" line. A route left to another task keeps the line, naming nothing the visitor cannot use.
-- [ ] The playground's browser test confirms one review or corrects one card through the app, if T-0436 has given it a card to review; else a test on `serve.py --hardware twin --stand-in-cards`, whose stand-ins have reprints.
-- [ ] `pytest software` and the `service` workflow pass; ICD-04 and `openapi.yaml` change together if they change.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Each route this task builds answers as ICD-04 says, with tests in `software/service`; the app's screen for it works against it and loses its "not yet" line. A route left to another task keeps the line, naming nothing the visitor cannot use.
+- [x] The playground's browser test confirms one review or corrects one card through the app, if T-0436 has given it a card to review; else a test on `serve.py --hardware twin --stand-in-cards`, whose stand-ins have reprints.
+- [x] `pytest software` and the `service` workflow pass; ICD-04 and `openapi.yaml` change together if they change.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
