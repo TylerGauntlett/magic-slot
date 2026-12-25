@@ -204,6 +204,10 @@ CART.update({
     "wall-end lever":       (WE_LEVER_X0, WE_FREE_X1, S.WE_Y - S.SW_LEVER_W / 2, S.WE_Y + S.SW_LEVER_W / 2,
                              S.WE_TOP_Z - S.SW_HINGE_IN - S.SW_LEVER_L, S.WE_TOP_Z - S.SW_HINGE_IN + S.SW_LEVER_T),
 })
+# The tab on that web the cables behind the track motor are tied to (T-0443): the web goes on toward the tower, its lower edge rising at 45 degrees
+# from `WT_Z0` at the web, so it prints bare. All [assumed design value].
+WT_X0, WT_Z0, WT_Z1 = 76.5, -38.0, -6.0
+CART["wall-end web, tab"] = (WT_X0, WE_X0, *WE_WEB_Y, WT_Z0, WT_Z1)
 MEETS_LEAF = ("wall-end switch", "wall-end lever")   # they meet the cap's striker by design, past the last column only: 4f
 
 # The two cable loops on the cart (T-0406). The loop arm (P-034): a foot on the track motor mount's arm, a post up in front of the
@@ -213,13 +217,14 @@ LA_COL_Y, LA_BEAM_Z = (183.0, 191.0), (-9.0, -2.0)   # mm the post; the beam, 2 
 LA_LEG_Y = (LOOP_LANE_Y - 3.0, LOOP_LANE_Y + 3.0)
 LA_SOLE_Y, LA_SOLE_Z = (LOOP_LANE_Y - 7.5, LOOP_LANE_Y + 7.5), (-49.4, -44.4)   # as wide as the chain is high; 0.2 over the lying chain (T-0445)
 LA_FOOT_Y1 = 223.0
-LA_SCREWS = ((55.0, 205.0), (55.0, 217.0))   # mm x, y of its two M3
+LA_X1 = 57.0                   # mm [assumed design value] post and foot end here, 3 short of the beam: 7.7 mm to the track motor, for the cables with a tie round them (T-0443)
+LA_SCREWS = ((53.0, 205.0), (53.0, 217.0))   # mm x, y of its two M3 (x 55 until T-0443)
 TIE = 1.1                      # mm a 3/32 in cable tie's thickness (S-076) [assumed]
 _FZ = S.TM_FACE_Z              # -42: the mount's arm's top
 CART.update({
-    "loop arm, foot":       (*LOOP_ARM_X, LA_COL_Y[0], LA_FOOT_Y1, _FZ, _FZ + LA_FOOT_T + 3.0),     # with its screws' heads
+    "loop arm, foot":       (LOOP_ARM_X[0], LA_X1, LA_COL_Y[0], LA_FOOT_Y1, _FZ, _FZ + LA_FOOT_T + 3.0),     # with its screws' heads
     "loop arm, nuts":       (LA_SCREWS[0][0] - 3.5, LA_SCREWS[0][0] + 3.5, LA_SCREWS[0][1] - 3.5, LA_SCREWS[1][1] + 3.5, _FZ - 10.0, _FZ - TM_MOUNT_DEPTH),
-    "loop arm, post":       (*LOOP_ARM_X, *LA_COL_Y, _FZ, LA_BEAM_Z[1]),
+    "loop arm, post":       (LOOP_ARM_X[0], LA_X1, *LA_COL_Y, _FZ, LA_BEAM_Z[1]),
     "loop arm, beam":       (*LOOP_ARM_X, LA_LEG_Y[0], LA_COL_Y[1], *LA_BEAM_Z),
     "loop arm, leg":        (*LOOP_ARM_X, *LA_LEG_Y, LA_SOLE_Z[1], LA_BEAM_Z[1]),
     "loop arm, sole":       (*LOOP_ARM_X, LA_SOLE_Y[0] - TIE, LA_SOLE_Y[1] + TIE, LA_SOLE_Z[0], LA_SOLE_Z[1] + TIE),   # with the ties round it
@@ -257,6 +262,7 @@ FOLLOWER = {
 # drawn by T-0168 (parts/beam_root.py, which checks its pieces inside these boxes): a NEMA 11, shaft up, beside the
 # plate on the cap side; its pulley in the band; a printed root block in front of the plate that hooks over its top.
 R11 = (S.mot_xc, S.mot_yc, S.R11_SQ, S.R11_LEN, S.R11_FACE)          # NEMA 11 axis x, y; flange; body; face below b
+CT_X1, CT_Y = 74.0, (196.0, 201.5)   # mm [assumed design value] the reach motor mount's cable tab (T-0443): as far front as the lift may stand, 1.0 in front of the chain
 PLATE_TOP = -10.0     # mm the lift plate's top below b (Amendment 3, C2: at most b - 2; T-0168 puts it level with the wheels)
 LIFT = {
     "lift plate":           (-LIFT_SIDE / 2, LIFT_SIDE / 2, *PLATE_Y, PLATE_TOP - LIFT_SIDE, PLATE_TOP),   # the bought plate, its top at b - 10
@@ -269,6 +275,8 @@ LIFT = {
     "reach motor mount, flange": (S.MOUNT_LAP[0], S.MOUNT_LAP[1], S.MOUNT_LAP[2], S.MOUNT_LAP[3], S.FLANGE_Z0, S.mount_top),
     # the mast loop's moving end is tied to a tongue hanging from the plate's edge (T-0406)
     "reach motor mount, tongue": (ML_X[0] - ML_H / 2 - 2.0, ML_X[0] - ML_H / 2, ML_Y - ML_W / 2, ML_Y + ML_W / 2, ML_LIFT_Z - ML_PITCH, S.mount_top),
+    # the tab the cables that ride the lift are tied to, in front of the chain (T-0443)
+    "reach motor mount, tab": (S.MOUNT_X1, CT_X1, *CT_Y, S.R11_FACE, S.mount_top),
     "reach pulley":         (R11[0] - S.PULLEY_FLANGE_R, R11[0] + S.PULLEY_FLANGE_R, R11[1] - S.PULLEY_FLANGE_R, R11[1] + S.PULLEY_FLANGE_R,
                              R11[4], 1.0 + S.BELT_W + 1.0),          # shaft, hub and pulley, from the motor's face to b + 8
     # the root block below b (parts/beam_root.py): the body behind y 196 (Amendment 3, C2) back to its seat on the plate, the hook
@@ -289,6 +297,7 @@ OPEN_GAPS = {}
 ACCEPTED_GAPS = {("lift plate", "cart bridge, shelf"): 1.75,   # C7 item 8 accepts it: 0.25 less than beside a 65 mm plate, both hang on the one bridge
                  **{("reach motor mount", n): 1.8 for n in ("mast umbilical",)},   # the loop's near leg rides the lift itself (T-0406)
                  ("reach motor mount, tongue", "mast umbilical"): 0.0,    # it is tied to it
+                 ("reach motor mount, tab", "mast umbilical"): 1.0,       # beside the same leg (T-0443)
                  ("reach motor", "cart plate"): 1.75}          # the same 0.25, the cart's plate this time (T-0319): the lift stands on that plate
 # The beam over the pockets and its root (z from b). Both stay inside a level's headroom except in the well: the root
 # clamp starts at the plane of the bins' backs, so it passes 1 mm over the pocket block like the beam does.

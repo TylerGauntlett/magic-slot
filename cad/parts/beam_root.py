@@ -119,6 +119,13 @@ NUT_SCREWS = S.na_screws          # 4 x M3 x 10 up into the nut's flange, at 45 
 NUT_HOLE_D, NUT_CB = S.NUT_HOLE, (S.NA_CB_D, S.NUT_CB)              # 10.6 through; their counterbores 6.2 x 3.5 from below
 SHAFT_TOP = MOT_FACE + 20.0   # b + 8: the NEMA 11's 20 mm shaft [verified via nema11.py]
 
+# What the cables that ride the lift are tied to (T-0443), all [assumed design value]: a post between the belt's two strands, and a slot through the
+# block's top corner on the tower side. The post carries the tube and six wires over the belt, before the beam's flat; the four wires of the two home
+# switches go on behind the flat's end and over the left column to the corner.
+CP_X, CP_Y, CP_TOP = (21.5, 28.0), (207.2, 213.0), 9.5               # 1.5 mm to each strand; its top 2.5 over the belt: a 4 mm tube and a tie on it end at b + 14.6
+CP_TIE_X, CP_WINDOW_Z, CP_GROOVE = (23.3, 26.3), (3.5, 5.5), 1.2     # the tie: through the window, up the grooves in the post's two sides
+CC_Y, CC_TOP_X, CC_SIDE_Z, CC_W = (204.0, 207.0), -17.0, -7.0, 1.8   # the corner slot, straight from the top (its middle at x -17) to the side face at x -20 (b - 7)
+
 _C = (Align.CENTER, Align.CENTER, Align.MIN)
 
 
@@ -218,6 +225,8 @@ def root_block():
     for cx, cy in (C_OUT, C_IN):                                                         # bosses under the corner idlers
         blk += Pos(cx, cy, ROOT_TOP) * Cylinder(BOSS_R, IDL_Z0 - WASHER - ROOT_TOP, align=_C)
         blk -= Pos(cx, cy, IDL_Z0 - CORNER_PIN_L / 2) * Cylinder(PIN_D / 2, CORNER_PIN_L / 2 + 0.01, align=_C)
+    blk += cable_post()
+    blk -= corner_slot(1.0) & box(ROOT_X[0] - 1.0, COL_L[0], *CC_Y, ROOT_Z0, ROOT_TOP + 1.0)
     for (x, y), slot in zip(FLAT_SCREWS, flat_nut_slots()):
         blk -= Pos(x, y, FLAT_BORE_Z0) * Cylinder(M3_CLEAR / 2, UNDER_FLAT - FLAT_BORE_Z0 + 0.01, align=_C)
         blk -= slot
@@ -238,6 +247,37 @@ def root_block():
         blk -= Pos(ROOT_X[1] + 0.01, y, FL_Z) * (Rot(0, -90, 0) * Cylinder(S.M25_CLEAR / 2, ROOT_X[1] - FL_TIP_X + 1.0, align=_C))
         blk -= box(NUT_X[0], NUT_X[1], y - NUT_SLOT_W / 2, y + NUT_SLOT_W / 2, ROOT_Z0 - 0.01, NUT_SLOT_TOP)
     return blk
+
+
+def cable_post():
+    """The post between the belt's strands, windowed and grooved for one cable tie (T-0443)."""
+    p = box(*CP_X, *CP_Y, ROOT_TOP - 0.01, CP_TOP) - box(*CP_TIE_X, CP_Y[0] - 0.01, CP_Y[1] + 0.01, *CP_WINDOW_Z)
+    for ya, yb in ((CP_Y[0] - 0.01, CP_Y[0] + CP_GROOVE), (CP_Y[1] - CP_GROOVE, CP_Y[1] + 0.01)):
+        p -= box(*CP_TIE_X, ya, yb, CP_WINDOW_Z[0], CP_TOP + 0.01)
+    return p
+
+
+def corner_slot(far=6.0):
+    """The slanted slot through the top corner at x -20, `far` mm out of the block at both ends (T-0443)."""
+    (x0, z0), (x1, z1) = (CC_TOP_X, ROOT_TOP), (ROOT_X[0], CC_SIDE_Z)
+    n = math.hypot(x1 - x0, z1 - z0)
+    ux, uz = (x1 - x0) / n, (z1 - z0) / n
+    px, pz = -uz * CC_W / 2, ux * CC_W / 2
+    a, b = (x0 - ux * far, z0 - uz * far), (x1 + ux * far, z1 + uz * far)
+    pts = [(a[0] + px, a[1] + pz), (b[0] + px, b[1] + pz), (b[0] - px, b[1] - pz), (a[0] - px, a[1] - pz)]
+    return extrude(Plane.XZ.offset(-CC_Y[0]) * Polygon(*pts, align=None), CC_Y[1] - CC_Y[0], dir=(0, 1, 0))
+
+
+def cables():
+    """What lies on the two holders, as boxes: the tube and six wires with their tie on the post and over the belt (8.5 wide, two wires or one tube high),
+    the four wires of the home switches behind the flat, down the column's side and forward past the corner, and the reach switch's pair on along
+    the ear's foot. Where a hand should lay them; nothing but the two ties holds them there."""
+    y = sum(CP_Y) / 2
+    return {"tube and wires on the post": box(19.0, 42.0, y - 4.3, y + 4.3, CP_TOP, CP_TOP + 5.1),
+            "wires behind the flat": box(-20.0, 19.0, FLAT_Y[1] + BEAM_BACK + 0.1, PLATE_Y[0] + 1.9, UNDER_FLAT, UNDER_FLAT + 3.1),
+            "wires on the corner": box(-20.0, -16.4, 195.0, PLATE_Y[0], ROOT_TOP, ROOT_TOP + 3.1),
+            "reach switch's pair": box(-29.9, HS_EAR_X[0], 181.2, 195.0, 0.5, 3.6),
+            "that pair, on its way there": box(-29.9, -16.4, 194.2, 196.5, 0.5, 3.6)}
 
 
 def flat_nut_slots():
