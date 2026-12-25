@@ -3,13 +3,13 @@ id: T-0240
 title: Bring the electrical interface in line with the photo station's lights and close what review left in T-0179
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, docs/decisions/, lanes/elec/, lanes/elec/findings/T-0240.md]
-claimed_by:
+claimed_by: R-20261225-1719-worker-T-0240
 ---
 
 ## Goal
@@ -25,12 +25,12 @@ T-0208 (merged) set the station's lights at two 75 mm strips, 1.2 W and 0.24 A; 
 
 ## Acceptance criteria
 
-- [ ] ICD-02's light power and W09's current follow the strips as specified, and the 5 V or 24 V budget is re-added with the new figure
-- [ ] The four review points are closed (the S1's own datasheet read through CI if the page still refuses a session; otherwise the tag says which part's table it is)
-- [ ] ADR-0013 Amendment 1's field figure is corrected by a dated note, or the finding says why 146.6 × 84.1 stands
-- [ ] `lanes/elec/scripts/cable_runs.py`, `simulation/klipper/check_pins.py` and `python3 lanes/mech/base_layout.py` pass; ICD-02's change log has a line
-- [ ] Every number that matters carries an evidence tag in one of the allowed forms
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] ICD-02's light power and W09's current follow the strips as specified, and the 5 V or 24 V budget is re-added with the new figure
+- [x] The four review points are closed (the S1's own datasheet read through CI if the page still refuses a session; otherwise the tag says which part's table it is)
+- [x] ADR-0013 Amendment 1's field figure is corrected by a dated note, or the finding says why 146.6 × 84.1 stands
+- [x] `lanes/elec/scripts/cable_runs.py`, `simulation/klipper/check_pins.py` and `python3 lanes/mech/base_layout.py` pass; ICD-02's change log has a line
+- [x] Every number that matters carries an evidence tag in one of the allowed forms
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
@@ -54,31 +54,31 @@ Created by R-20261210-1539-synth (2026-12-10).
 
 ## Amendment (R-20261223-1042-reviewer, 2026-12-23)
 
-- [ ] From T-0173 (#448): ICD-02's tube row says 2.0 m, from ADR-0002. A starter is cut for four columns from the first day, 2,022 mm by ADR-0027
+- [x] From T-0173 (#448): ICD-02's tube row says 2.0 m, from ADR-0002. A starter is cut for four columns from the first day, 2,022 mm by ADR-0027
       section 4. State the length as routed, or that figure with its tag; the roll (S-011, 100 ft) covers either.
 
 ## Amendment (R-20261223-1511-reviewer, 2026-12-23)
 
-- [ ] From T-0373 (#457): ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); the switch's case centre is now (−74.45, 181.1, 0.25). `X_HOME` in
+- [x] From T-0373 (#457): ICD-02 section 2's X home row reads (X −77.5, Y 186, Z −20); the switch's case centre is now (−74.45, 181.1, 0.25). `X_HOME` in
       `lanes/elec/scripts/cable_runs.py` follows; the pair runs about 26 mm longer, inside its 1,450 mm cut (`lanes/mech/findings/T-0373.md`, Impacts: elec).
 
 ## Amendment (R-20261224-1021-reviewer, 2026-12-24)
 
 From T-0399 (merged, #507; `lanes/docs/findings/T-0399.md`):
 
-- [ ] ICD-02 section 7 or `W06` says that the pump's two wires go either way round, by its maker (the page is in that finding's Evidence).
+- [x] ICD-02 section 7 or `W06` says that the pump's two wires go either way round, by its maker (the page is in that finding's Evidence).
 
 From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
 
-- [ ] ADR-0019 decision 3's count of lever connectors (23 to 33) and decision 6 (bare lugs) follow ICD-02 section 8: 29 to 39, and every used lug taped.
+- [x] ADR-0019 decision 3's count of lever connectors (23 to 33) and decision 6 (bare lugs) follow ICD-02 section 8: 29 to 39, and every used lug taped.
 
 From T-0416 (merged, #525; `lanes/docs/findings/T-0416.md`; by R-20261224-1615-reviewer):
 
-- [ ] The jumper that stays off is printed `SW_USB` on the board (`USB_PWR` is the schematic's name, `USB_5V` the pin drawing's), and the motor sockets are printed XM, YM, ZM, EM. ICD-02 section 8
+- [x] The jumper that stays off is printed `SW_USB` on the board (`USB_PWR` is the schematic's name, `USB_5V` the pin drawing's), and the motor sockets are printed XM, YM, ZM, EM. ICD-02 section 8
       (`W16`), ADR-0019 decision on `W16` and the register's row S-059 give the printed name. Section 7's "guide steps 15.4 and 15.5" are now 16.4 and 16.10, with the join at 16.7 (T-0428).
 
 ## Amendment (R-20261225-0842-reviewer, 2026-12-25)
 
 From T-0424 (merged, #566): the assembly guide has two new chapters, 14 (cable chains) and 15 (the cables at the board, the run by hand), so its chapters 14 to 22 are now 16 to 24; a step keeps its own number
 (21.1 is 23.1, 16.5 is 18.5). Chapters 0 to 13 stand. This comes on top of every assembly guide number written above. Table: `lanes/docs/findings/T-0424.md`.
-ICD-02 section 7's guide steps for the tray wires are 16.4, 18.4, 18.7 and 18.10; section 4's one tie round the loop arm's beam and leg is two hooked together (step 14.7).
+ICD-02 section 7's guide steps for the tray wires are 16.4, 18.4, 18.7 and 18.10; section 4's one tie round the loop arm's beam and leg is two hooked together (step 14.12, T-0450).

@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0328: nothing measures the setting; → see `lanes/cad/findings/T-0328.md`
-- from T-0330: B-006 steps 3.6 and 3.9 and the cap row are reworded; → see `lanes/mech/findings/T-0330.md`
-- from T-0336: B-002 step 45 no longer guards a drilling. → see `lanes/mech/findings/T-0336.md`
 - from T-0332: B-006 step 4.5 speaks of one frame: its strut goes on after the rail piece, and the "tab to rib" length now spans two prints and their joint. → see `lanes/cad/findings/T-0332.md`
 - from T-0339: TH-Y3 (±0.5 mm) now sets a number in the service, 0.55 mm. → see `lanes/app/findings/T-0339.md`
 - from T-0346: B-002 needs a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times. → see `lanes/app/findings/T-0346.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0220: `manifest_rows` in `lanes/qa/release_checks.py` should read OP-8 as ADR-0023 Amendment 1 has it (drawn by cad, drawn in `demo/components.json`, or excluded there with one of five first words). → see `lanes/sys/findings/T-0220.md`
 - from T-0221: TH-R1a and TH-R1b are now enforced on the station-camera photos in CI, at every level, not only reported. → see `lanes/vision/findings/T-0221.md`
 - from T-0222: OP-6's four fields are in `collide.json` under the names `meta/order_point.py` asks for; → see `lanes/demo/findings/T-0222.md`
+- from T-0450: B-002's lift rig could try steps 14.6 to 14.8: whether a tie closes round tube and wires beside the belt → see `lanes/docs/findings/T-0450.md`
+- from T-0240: B-002 stage 1 could count the strands of S-068 and try the motor cable's six-pin end in a motor → see `lanes/elec/findings/T-0240.md`
+- from T-0247: TH-P16 passes a card hanging up to 1.5 mm; → see `lanes/mech/findings/T-0247.md`

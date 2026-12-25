@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0341: the address a person types is `http://<pi>:8080/…` until an install script puts it on port 80; → see `lanes/app/findings/T-0341.md`
-- from T-0338: the guide's reach steps follow C7 item 8's order; → see `lanes/cad/findings/T-0338.md`
-- from T-0344: the rear edge of the cart plate is the one beside the row of five equal 5.1 mm holes; → see `lanes/qa/findings/T-0344.md`
-- from T-0352: the address in the guide must be the machine's number or its host name (with `.local`); → see `lanes/app/findings/T-0352.md`
 - from T-0319: the chapter on the cart (T-0292) can be written from C7 item 7; → see `lanes/cad/findings/T-0319.md`
 - from T-0342: the user manual can say: take all the cards and push the tray in, and they are checked out; → see `lanes/app/findings/T-0342.md`
 - from T-0357: the parts table loses the lift nut arm as a piece of its own; → see `lanes/mech/findings/T-0357.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0443: T-0424's guide (chapter 14) must change in two places. → see `lanes/cad/findings/T-0443.md`
 - from T-0448: `SETUP.md` steps 4.7 to 4.12 are new and the first motion is step 4.9, not 3.6; → see `lanes/fw/findings/T-0448.md`
 - from T-0238: GitHub switches the monthly refresh off after 60 days without activity in the repository, which will happen once the project is finished → see `lanes/vision/findings/T-0238.md`
+- from T-0239: B-002 step 31 says whether a switch stays back without the drop of glue (guide step 17.7), B-006 step 4.5 whether a rail carried by both pieces holds (steps 21.6, 22.2) → see `lanes/qa/findings/T-0239.md`
+- from T-0450: T-0419, T-0442: both switches wait taped on top of the beam (step 14.8), their pairs already tied at the root block's corner with about 120 mm or more to spare. → see `lanes/docs/findings/T-0450.md`
+- from T-0240: step 14.3's 2 m of tube is right. → see `lanes/elec/findings/T-0240.md`
+- from T-0247: chapter 23: roll the cart in with the tower's lid on, then lift the lid; → see `lanes/mech/findings/T-0247.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0208: README conflict rows 4 and 8 can close; vision marks ICD-06 "ready to freeze" while "How the card is found" is not in the code (T-0237) → see `lanes/vision/findings/T-0208.md`
 - from T-0185: `vision-index.yml` and `demo-datasheets.yml` use `@vN` action tags; the index's publish job holds a job-wide write token (with the pin-by-commit proposal already here) → see `lanes/vision/findings/T-0185.md`
 - from T-0151: `branch-cleanup.yml` gained thirteen `datasheets/<run>` names; `datasheets/latest` stays, force-pushed by `demo-datasheets.yml`'s publish job → see `lanes/demo/findings/T-0151.md`
 - from T-0193: ICD-05's freeze row for T-0193 can close → see `lanes/app/findings/T-0193.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0430: G2's first criterion no longer has expected failures against it; → see `lanes/app/findings/T-0430.md`
 - from T-0436: the published page now shows Wizards' card images under the Fan Content Policy and loads them from Scryfall at run time; → see `lanes/demo/findings/T-0436.md`
 - from T-0221: a red "recognition on real cards through the station camera" whose message is "Nothing was scored" is a cache miss, not a fault of the pull request: once the real-images job has finished, `rerun-failed-jobs`. → see `lanes/vision/findings/T-0221.md`
+- from T-0247: `.github/workflows/cad.yml` and `sim-klipper.yml` start on `lanes/mech/bin_placement.py` too, because `section_check.py` now runs it → see `lanes/mech/findings/T-0247.md`

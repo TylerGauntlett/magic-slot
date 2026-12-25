@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-1850-synthesizer, 2026-12-25, evening).** Merged: T-0221, T-0238. **No headline changed.** `vision real`'s `station-camera` job goes red on a crash, a missing cache, a row with no photos or a wrong answer reported as certain (C-2038 to C-2040); the `real-images` job does not yet (T-0455). `vision-index.yml` refreshes the recognition index on the 5th of each month and publishes `index-YYYYMMDD` only past the photo gate and the audit gate (`index_refresh.py`; ICD-06 section 5, still ready to freeze; C-2044 to C-2050). **The first real release is due 2027-01-05; nobody reads a red scheduled run until T-0457 (sys).** Ready: T-0315, T-0325, T-0455.
+
 > **Status note (R-20261224-1449-synthesizer, 2026-12-24).** Merged: T-0396. **No headline changed.** The Pi's camera adapter is `software/service/pi_camera.py`: ICD-06 section 1's picture or a reason within a fixed time; a failed camera stops the machine with the card held (ICD-06 "When it fails" rule 2, C-1863). `install.sh` installs Picamera2 and `service install` holds the adapter's names to the real library. White balance fixed at 4000 K, the camera kept running between pictures (C-1864, C-1865). No real camera has run it; B-001 carries a step for it (T-0239). Ready: T-0221, T-0238, T-0315, T-0325.
 
 > **Status note (R-20261224-0734-synthesizer, 2026-12-24).** Nothing merged. **No headline changed.** In progress: **T-0396 (#506), the Picamera2 adapter**, one of the three parts OP-10 waits for. ICD-06 stays ready to freeze. Ready: T-0221, T-0238, T-0315, T-0325.
