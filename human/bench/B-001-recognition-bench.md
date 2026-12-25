@@ -1,6 +1,6 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234; marks for A9 to A11, step 7e (the machine's own camera program), Part B through a station calibration and step 21 (the camera's cable) by T-0239 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-003 (its bench subset, marked ⚑ in
 `human/orders/order-03-one-order.md`), on the three printed pieces of the stand and on the polarising film S-078 (both polarisers are cut from its
@@ -68,6 +68,11 @@ raspberrypi.com), choose "Raspberry Pi 4", "Raspberry Pi OS (64-bit)" and the ca
 the Pi, connect a screen and keyboard (or use SSH if you set it in the Imager), power it from the kit's supply and
 let it finish its first start.
 
+Steps 7e and 10 to 12 run the machine's own programs. Put a copy of this repository on the Pi, open a terminal in its folder for every
+command of this page, and install what the programs use: `sudo apt install python3-picamera2 python3-opencv python3-numpy tesseract-ocr`
+`[derived: the package list of release/software/install.sh]`. Do not run that install script itself for this page: it starts the machine's
+service, which would hold the camera.
+
 ### Power the strips
 
 Cut two 75 mm and two 100 mm pieces from the roll at marked lines and clip an S-030 lead on each of the pair in
@@ -122,6 +127,33 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
    7d. **The glare with the polarisers crossed and not.** Put the foil card in place (or your shiniest card) and
    take `crossed.jpg`. Turn the lens polariser a quarter turn, take `parallel.jpg`, then turn it back until the
    reflection is darkest again.
+   7e. **Ten pictures through the machine's own camera program.** `rpicam-still` is not what the machine uses. Save this as `shots.py` in the
+   repository's folder:
+
+   ```python
+   import sys, time
+   sys.path.insert(0, "software/service")
+   import cv2, pi_camera
+   how, exposure, gain, lens, *names = sys.argv[1:]
+   cam = pi_camera.Picamera2Camera({"exposure_us": float(exposure), "gain": float(gain), "lens_position": float(lens)})
+   for name in names:
+       if how == "ask":
+           input(f"{name}: ready? Enter ")
+       t = time.monotonic()
+       picture = cam.capture().image
+       t = time.monotonic() - t
+       seen = cam._cam.capture_metadata()
+       cv2.imwrite(f"{name}.jpg", picture)
+       print(f"{name}.jpg {t:.2f} s, gain {seen['AnalogueGain']:.2f}, {seen.get('ColourTemperature')} K, {seen['ExposureTime']} us")
+   ```
+
+   Then `python3 shots.py go <ExposureTime> <AnalogueGain> <best> s1 s2 s3 s4 s5 s6 s7 s8 s9 s10`, with the two figures from `film.json` and
+   step 5's best lens position, and an ordinary card in place. It prints each picture's time, and the gain, colour temperature and
+   exposure the camera says it used. Look at the ten files: is each one as sharp and as light as `film.jpg`? Then swap in a card with a lot of **red** and one with a lot of
+   **blue** (`python3 shots.py ask … red blue` waits for Enter before each): are the colours right, or changed over? The first time includes
+   opening the camera; TH-R4 is read on the other nine.
+   A first picture that is **blurred** means the program does not wait long enough for the lens (`LENS_S`, 0.5 s `[assumed]`). The strips are always on
+   here, so this step cannot show whether it waits long enough for the **lights** (`LIGHTS_S`, 0.3 s `[assumed]`): B-002 setup M does, if the strips hang on its board.
 8. **The fallback arrangement** (ADR-0006). Take the two 75 mm strips out of the seats and lay the two 100 mm strips
    on the ledges, 60 mm either side and 40 mm under the card, with the diffuser and no film; lens polariser off.
    Swap `photo_station_frame` for `photo_station_frame_wide`. Same camera. Repeat steps 3 to 7.
@@ -140,11 +172,34 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
      List or a Mystery Booster with its original printing, then anything else unusual (split, double-faced,
      full-art, non-English). Write down how many of the ten are twins. If you own none, say so: the twin mark
      below is then not tested, and that is worth knowing.
-10. With the better camera setup from Part A, photograph each card once, placed roughly centred by hand without
-    care for exact straightness. Name the files so you can match them to your list.
+10. With the better camera setup from Part A, **first the station's calibration**: the machine finds a card by comparing the picture with one of
+    the empty station, so it needs one empty picture and five with a card (ICD-06 section 1a). Do not touch the stand, the strips or the cover between
+    these pictures and the last of the hundred; if you do, take the six again.
+    `python3 shots.py ask <ExposureTime> <AnalogueGain> <best> empty cal1 cal2 cal3 cal4 cal5`: nothing in the stand for `empty`, then any
+    card, picked up and laid down afresh for each of the five.
+    Then the 100 cards, in your list's order: `mkdir -p photos` and `python3 shots.py ask <ExposureTime> <AnalogueGain> <best> photos/c{001..100}`.
+    Lay each card by eye with about the same gap on either side: the machine holds it within 1.45 mm of the middle and 2° of straight
+    `[assumed: ICD-06 section 1]`.
 11. Download the card index: the file `index.npz` from the release `index-20261204` on this repository's GitHub
-    page (Releases), about 10.9 MB; its SHA256 begins `a6be2089` and ends `45fe39` (finding T-0209). On the Pi, run
-    `python3 software/recognition/cli.py identify --index index.npz <photos>/*.jpg > out.jsonl`.
+    page (Releases), about 10.9 MB; its SHA256 begins `a6be2089` and ends `45fe39` (finding T-0209). On the Pi, save this
+    as `ident.py` in the repository's folder:
+
+    ```python
+    import json, sys
+    sys.path.insert(0, "software/recognition")
+    import cv2, recog
+    index, px, photos = recog.Index.load(sys.argv[1]), float(sys.argv[2]), sys.argv[3:]
+    cal = recog.calibrate(cv2.imread("empty.jpg"), [cv2.imread(f"cal{i}.jpg") for i in range(1, 6)], px)
+    x, y = (cal.place.mean(axis=0) + cal.window[:2]) / px
+    h, w = cal.frame
+    print(f"place off by {x - w / px / 2:+.2f} mm along, {y - h / px / 2:+.2f} mm across", file=sys.stderr)
+    for p in photos:
+        print(json.dumps({"photo": p, **index.identify(cv2.imread(p), station=cal).record()}), flush=True)
+    ```
+
+    and run `python3 ident.py index.npz <pixels per mm> photos/c*.jpg > out.jsonl`, the pixels per mm from A2 (pixels per 10 mm at the centre ÷ 10; 30.7
+    expected `[derived: ICD-06 section 1]`). It makes the calibration, prints how far the card's calibrated place is from the
+    drawn one (the middle of the picture), then identifies each photo as the machine does. If it stops with "take the pictures again", do step 10's six again.
     Each line gives `outcome` (`exact`: sure of the printing; `name_only`: sure of the name, offers a list of
     printings in `candidates`; `none`: not sure of anything), the name, set, collector number and `seconds`.
 12. Compare each line with your list from step 9. For each card note: the outcome; whether the name is right;
@@ -207,27 +262,41 @@ cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on heade
     again. Note the meter's highest current and its reading while idle at the desktop with the screen lit. Then
     `vcgencmd get_throttled`. If you have no meter, note only `get_throttled`; the current stays open.
 
+Last, when nothing on this page needs the camera any more, because it folds the machine's own cable for good:
+
+21. **The camera's cable, folded as in the machine** (ADR-0013 Amendment 3). Pi off and unplugged. The cable is the 200 mm one that came with S-002. It
+    is flat, so it turns a corner only by a 45° fold; the machine has two. Every other bend is a curve of 4 mm radius or more. Fold on the
+    table: the first fold begins **3 mm** out of the camera's socket (never closer: the end is stiff) and turns the cable a quarter turn; the second is about
+    **90 mm** further on, middle to middle `[derived: ADR-0013 Amendment 3's lengths]`, and turns it a quarter turn again. Press each fold flat **once**, with a
+    fingertip. Do not open one again. Plug in both ends and **write down which way the bare contacts face at each**: expected toward the camera's own board there, and toward the
+    HDMI sockets at the Pi `[verified: the guides named in ADR-0013 Amendment 3; that this Pi 4 is the same is assumed]`. Start the Pi. `rpicam-hello --list-cameras` must name the
+    camera. Then `rpicam-vid -t 600000 -n -o /dev/null`: ten minutes, to the end, with no error. At 5 minutes move the cable's loose middle gently
+    with a finger, not the folds. If it fails, try the cable of S-003 without folds: if that works, the folds broke the first one.
+
 ## Record
 
 | ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
 | TH-R5 | A1. Field seen, long way × short way, mm (from the ruler pictures), each arrangement (and the wide camera if 8b was run) | at least 100 × 75 mm | |
 | TH-R5 | A2. Detail: pixels between two ruler marks 10 mm apart, at the centre and near a corner, each arrangement | at least 250 pixels per 10 mm at the centre; corner at least 80 % of centre | |
-| TH-R5 | A3. Sharpest lens position, each arrangement, and whether the collector line (bottom-left small print) is readable by eye at 100 % zoom | readable centre-placed and 5 mm off-centre | |
+| TH-R5 | A3. Sharpest lens position, each arrangement, and whether the collector line (bottom-left small print) is readable by eye at 100 % zoom | readable centre-placed and **1.45 mm** off centre, which is as far as the machine lets a card hang (ICD-06 section 1); 5 mm, as this row used to ask, is behind the pocket's wall | |
 | TH-R5 | A4. Range of lens positions over which the collector line stays readable | at least ±0.5 around the best value | |
 | TH-R5 | A5. Glare: for each of the five cards, is any part washed out to white? Where? | none on ordinary, dark and worn cards; note foil and curled separately | |
 | TH-R5 | A6. Evenness: is one side or the corners visibly darker? | no visible band or dark corner | |
-| TH-R4 | A7. Seconds per picture, mean of ten | ≤ 2 s | |
+| TH-R4 | A7. Seconds per picture: `rpicam-still` (step 7) and the machine's program (step 7e, pictures 2 to 10), means | step 7e ≤ 2 s; step 7 record only | |
 | — | A8. Step 7b: `ExposureTime` (µs) and `AnalogueGain` with both films and without them | record only: what crossed polarisers cost in light, which `vision` sets the station's fixed exposure from (ADR-0013 Amendment 1) | |
-| — | A9. The walls (step 7c). In `walls_card.jpg`: is the frame's grey wall in view on all four sides of the card, and is it darker than the card's border, about the same, or lighter? Attach `walls_card.jpg`, `walls_off.jpg` and `empty.jpg` | record only. `vision` reads the wall's grey level from the files: required 30 to 200 of 255, expected about 60 to 86 where a card's white reads 230 `[assumed: ICD-06 section 1a]` | |
-| — | A10. The gap (step 7c). In `walls_card.jpg`: the width in mm of the strip between the card's edge and the wall, at the middle of each of the four sides (pixels there ÷ A2's pixels per mm). In `walls_off.jpg`: is every edge of the card still in view, apart from the corner tabs? | expected 2.6 mm at the long sides and 3.4 mm at the short ends, each within 0.5 mm `[derived: ICD-06 section 1a]`; every edge in view | |
-| — | A11. The polarisers (step 7d). In `crossed.jpg` and in `parallel.jpg`: is there a bright stripe along the card (a strip's mirror image), and how far is it from the card's long centre line, in mm? | none in `crossed.jpg`; in `parallel.jpg` expected about 15 mm either side of the centre line `[derived: ADR-0013 Amendment 1]`; foil: record what you see | |
+| TH-R7 | A9. The walls (step 7c). In `walls_card.jpg`: is the frame's grey wall in view on all four sides of the card, and is it darker than the card's border, about the same, or lighter? Attach `walls_card.jpg`, `walls_off.jpg` and `empty.jpg` | the walls' median grey **30 to 200 of 255** `[assumed: ICD-06 section 1a]`; `vision` reads it from the files. About 60 to 86 expected where a card's white reads 230; what you see by eye is record only | |
+| TH-R8 | A10. The gap (step 7c). In `walls_card.jpg`: the width in mm of the strip between the card's edge and the wall, at the middle of each of the four sides (pixels there ÷ A2's pixels per mm). In `walls_off.jpg`: is every edge of the card still in view, apart from the corner tabs? | **2.6 ± 0.5 mm** at the long sides and **3.4 ± 0.5 mm** at the short ends `[derived: ICD-06 section 1a; the ± assumed]`; every edge in view | |
+| TH-R9 | A11. The polarisers (step 7d). In `crossed.jpg` and in `parallel.jpg`: is there a bright stripe along the card (a strip's mirror image), and how far is it from the card's long centre line, in mm? | none in `crossed.jpg`; in `parallel.jpg` expected about 15 mm either side of the centre line `[derived: ADR-0013 Amendment 1]`; foil: record what you see | |
+| TH-R11 | A12. Step 7e, the machine's camera program: pictures taken, of ten; sharp and light as `film.jpg`; red and blue; gain, colour temperature and exposure it printed | ten of ten; all sharp and evenly lit; red is red and blue is blue; the printed figures record only | |
+| TH-R10 | A13. Step 21, the folded cable: camera found; minutes of video; which way the contacts face at the camera and at the Pi | found, and **10 minutes** without an error; the contacts record only (expected: toward the camera's board; toward the HDMI sockets) | |
 | TH-R1a | B. Cards given the **wrong name** with outcome `exact` or `name_only` | 0 of 100 | |
 | TH-R1b | B. Cards with outcome `exact` and the **wrong printing**; the same count among the twins of step 9 | 0 of 100; 0 among the twins | |
 | TH-R2a | B. Cards with outcome `none`; the same count among the 40 ordinary recent cards | ≤ 10 of 100; ≤ 2 of 40 | |
 | TH-R2b | B. Cards with outcome `name_only`; the same count among the 40 ordinary recent cards; times the true printing was not in the list | record only of 100; ≤ 25 of 40; never | |
 | TH-R3 | B. Cards with the name right and the printing either right or in the list offered; the same among the 40 ordinary recent cards | ≥ 90 of 100; ≥ 38 of 40 | |
-| TH-R4 | B. Seconds per card for recognition on the Pi 4, mean and slowest | mean ≤ 3 s; slowest ≤ 6 s | |
+| — | B. The calibration (step 11): the place's distance from the middle of the picture, along and across (mm); times the six pictures were taken again | record only: `cad` and `vision` compare it with the drawn place | |
+| TH-R4 | B. Seconds per card for recognition on the Pi 4, through the calibration (`ident.py`), mean and slowest | mean ≤ 3 s; slowest ≤ 6 s | |
 | TH-R6 | Step 15, full 4 GB, browser open: seconds per card, mean and slowest; lowest free memory (`MemAvailable` in `mem4.log`, MB); swap used (`SwapFree` before minus its lowest, MB); browser page still there | mean ≤ 3 s; slowest ≤ 6 s; record the rest | |
 | TH-R6 | Step 16, as a 2 GB Pi (`total_mem=2048`), browser open: the same four readings, and any line from the `oom` search | mean ≤ 3 s; slowest ≤ 6 s; lowest free memory **at least 300 MB with Klipper running, 450 MB without it**; no process killed; page still there | |
 | — | Steps 15 and 16: does every line of `out_screen4.jsonl` and `out_screen2.jsonl` give the same outcome and card as `out.jsonl`? | record only (the browser must change only the time) | |
