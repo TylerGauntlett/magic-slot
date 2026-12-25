@@ -3,7 +3,7 @@ id: T-0197
 title: State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0188: the lid is 5 mm and carries 0.45 kg; `lift_tolerance.py:157` (`TOP_LOAD_KG = 2.0`), ICD-01 lines 190 and 283 and `RECORD.md:183,264` still say 2 kg (T-0247, amended) → see `lanes/cad/findings/T-0188.md`
 - from T-0228: review left the ride margin without the ceiling's variation, a stale `LEVER_Y`, an inconsistent `[assumed]` hinge, the wall-end leaf at 1.26 N against 1.02, and stale lines in ADR-0016 and ICD-01 (T-0255) → see `lanes/mech/findings/T-0228.md`
 - from T-0206: the assembly guide carries the stop tab and home switch setting as `OPEN` lines, not steps, until drawn (T-0253, T-0254) → see `lanes/docs/findings/T-0206.md`
 - from T-0190: the track mesh's contact ratio is 1.16 at the nominal axis and 0.82 at the far centre tolerance (teeth hand over with a gap); only the nominal is asserted. (proposed) bring it over 1.0 across the tolerance, then gate it in `track_motor_mount.py`. Also `section_check.py:707` says the mount is z −46 to −42; drawn −50 to −42 → see `lanes/cad/findings/T-0190.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`
 - from T-0445: `CHAIN_H` in `base_layout.py` is 17.4 and held to cad's chain; → see `lanes/cad/findings/T-0445.md`
 - from T-0196: ICD-01's list before "ready to freeze" has only T-0247 left → see `lanes/sim/findings/T-0196.md`
+- from T-0197: ICD-01 section 5, "Travel height, stated once", still says cad's envelope has 43.115 and should take the twin's constants: it does now (one sentence to cut, with T-0247, which edits ICD-01). → see `lanes/cad/findings/T-0197.md`
