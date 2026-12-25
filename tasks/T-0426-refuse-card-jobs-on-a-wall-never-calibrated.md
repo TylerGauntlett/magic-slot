@@ -3,7 +3,7 @@ id: T-0426
 title: Refuse card jobs on a real wall that was never calibrated
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0407]
