@@ -41,7 +41,7 @@ class Stand:
         if path == "/printer/query_endstops/status":
             if self.hand:
                 self.down = self.hand.pop(0)
-            return {k: "TRIGGERED" if n in self.down else "open" for n, k in (("track", "x"), ("reach", "y"), ("lift", "z"))}
+            return {k: "TRIGGERED" if n in self.down else "open" for n, k in (("track", "stepper_x"), ("reach", "stepper_y"), ("lift", "stepper_z"))}
         if path == "/printer/objects/query?gcode_button wall_end":
             return {"status": {"gcode_button wall_end": {"state": "PRESSED" if "wall end" in self.down else "RELEASED"}}}
         if path == "/printer/objects/query?gcode_button cover_loop":

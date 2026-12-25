@@ -3,7 +3,7 @@ id: T-0448
 title: Check each motor's direction and each home switch by hand before a new machine's first HOME
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []

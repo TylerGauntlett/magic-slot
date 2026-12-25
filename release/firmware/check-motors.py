@@ -39,13 +39,13 @@ POLL_S = 0.2
 
 # name: (what it is, Klipper's name for it, how to press it, how to let go of it, its label and its socket on the control board)
 SWITCHES = {
-    "track": ("the track's home switch", "x", "Slide the mast gently into the lift tower until this line changes",
+    "track": ("the track's home switch", "stepper_x", "Slide the mast gently into the lift tower until this line changes",
               "Slide the mast out of the lift tower, behind the first bins", "W10 XSTOP", "X-STOP"),
-    "reach": ("the reach's home switch", "y", "Slide the pick head along the beam toward you until this line changes",
+    "reach": ("the reach's home switch", "stepper_y", "Slide the pick head along the beam toward you until this line changes",
               "Slide the pick head about 20 mm away from you again", "W11 YSTOP", "Y-STOP"),
     "wall end": ("the wall-end switch", None, "On the cart's end cap side, press the switch's lever with a fingertip",
                  "Let go of the lever", "W14 PROBE-END", "Z-probe"),
-    "lift": ("the lift's home switch", "z", "Slide the mast into the lift tower again. Turn the lift's coupler slowly so that the lift rises, "
+    "lift": ("the lift's home switch", "stepper_z", "Slide the mast into the lift tower again. Turn the lift's coupler slowly so that the lift rises, "
              "and stop as soon as this line changes", "Turn the coupler slowly back, and stop as soon as this line changes", "W12 ZSTOP", "Z-STOP"),
 }
 # part: (axis, what moves, the right way, the wrong way, the motor's label and socket, where to put it before)
