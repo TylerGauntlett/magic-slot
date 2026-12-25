@@ -223,11 +223,11 @@ def stats_t0113() -> None:
           f"{0.10 + 0.30 + 0.35 + 0.25:.2f} N")
 
     print("\n== 14. TH-T1, TH-T3, TH-T5 on the twin's clock (T-0113; simulation/twin/TIMES.md, assumed limits) ==")
-    for what, h, moves in (("today, seed 0", 22.0, 3818), ("today, seed 1", 21.0, 3578), ("today, seed 2", 19.4, 3304),
-                           ("two-speed touch, seed 0", 12.7, 3818), ("two-speed touch, seed 1", 12.2, 3578),
-                           ("two-speed touch, seed 2", 11.3, 3304), ("two-speed + scratch per level, seed 0", 8.6, 3818)):
+    for what, h, moves in (("seed 0", 10.6, 3818), ("seed 1", 9.8, 3578), ("seed 2", 9.2, 3304), ("mean of the three", 9.9, 3567),
+                           ("seed 0, both scratch pockets on the top level (before T-0196)", 14.9, 3818)):
         print(f"  restore-order pull, {what}: {h} h / {moves} moves = {h * 3600 / moves:4.1f} s a move")
-    for s in (21.0, 12.2, 8.1):
+    print(f"  restore order with 20 % recovery: {9.9 * 1.2:.1f} h")
+    for s in (10.0,):
         print(f"  {DECK_MOVES} moves (app's relocate policy, T-0019) at {s} s: {DECK_MOVES * s / 3600:4.1f} h; "
               f"with 20 % recovery {DECK_MOVES * s * 1.2 / 3600:4.1f} h")
     try:
@@ -242,14 +242,10 @@ def stats_t0113() -> None:
         def pos(q):
             return (P.WELL_TO_FIRST_COLUMN_MM + q.col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + q.row * P.PITCH_Y_MM, q.level)
 
-        def touch2(d):                                     # T-0109's two-speed touch: fast to 3.0 mm above, then slow
-            return M.move_s(dz=max(d - 3.0, 0.0)) + min(d, 3.0) / M.LIMITS.touch_speed
         worst = max(((M.card_move_s(pos(a), pos(b), P.CARD_THICKNESS_MM, 0.0, start=pos(s)), a, b, s)
                      for s in st for a in st for b in st if a is not b), key=lambda r: r[0])
-        d1, d2 = M.drop_mm(P.CARD_THICKNESS_MM), M.drop_mm(P.CARD_THICKNESS_MM)
-        fast = worst[0] - M.touch_s(d1) - M.touch_s(d2) + touch2(d1) + touch2(d2)
         print(f"  slowest card move on the wall (one card off an almost empty pocket onto an empty one, from a third pocket):"
-              f" {worst[0]:.1f} s today; {fast:.1f} s with the two-speed touch (pockets {worst[3].pocket_id} -> "
+              f" {worst[0]:.1f} s (pockets {worst[3].pocket_id} -> "
               f"{worst[1].pocket_id} -> {worst[2].pocket_id})")
     except Exception as exc:                               # the statistics above do not need the twin
         print(f"  (twin not importable here: {exc})")

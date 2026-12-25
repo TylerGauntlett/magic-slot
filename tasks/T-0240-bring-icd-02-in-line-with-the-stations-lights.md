@@ -81,4 +81,4 @@ From T-0416 (merged, #525; `lanes/docs/findings/T-0416.md`; by R-20261224-1615-r
 
 From T-0424 (merged, #566): the assembly guide has two new chapters, 14 (cable chains) and 15 (the cables at the board, the run by hand), so its chapters 14 to 22 are now 16 to 24; a step keeps its own number
 (21.1 is 23.1, 16.5 is 18.5). Chapters 0 to 13 stand. This comes on top of every assembly guide number written above. Table: `lanes/docs/findings/T-0424.md`.
-ICD-02 section 7's guide steps for the tray wires are 16.4, 18.4, 18.7 and 18.10; section 4's one tie round the loop arm's beam and leg is two hooked together (step 14.7).
+ICD-02 section 7's guide steps for the tray wires are 16.4, 18.4, 18.7 and 18.10; section 4's one tie round the loop arm's beam and leg is two hooked together (step 14.12, T-0450).
