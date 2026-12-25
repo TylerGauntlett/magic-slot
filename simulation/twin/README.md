@@ -44,7 +44,7 @@ row 0 is the rear row).
 | Positions | What |
 | --- | --- |
 | 10, 11, 12 | Feed, retrieved and reject trays |
-| 8, 9 | Scratch pockets |
+| 2, 8 | Scratch pockets, one on each level |
 | 7, over 1 | The photo station, with the camera bay under it. Not pockets: they hold no card, the catalog has no row for them, and `goto_pocket(7)` and `goto_pocket(1)` are `E_UNKNOWN_POCKET`, as in machine.cfg (T-0313) |
 | the other 29 | Storage. 34 pockets in all |
 
@@ -57,8 +57,8 @@ refuses a layout with no photo station, and a list of pockets given without the 
 grid positions). **Pockets are numbered by column, as ICD-01 section 2 numbers them:**
 `12 × column + 6 × level + 3 × row + k + 1`, so a pocket keeps its id when a column is added. `Twin()` with no wall is
 the MVP, three columns (`P.MVP_WALL`). `machine.cfg`'s lookup and the service's fixtures use the same ids. A layout is
-written in these ids; every kept position is in column 0, so at every width the trays are 10, 11, 12, scratch 8, 9
-(ICD-01 section 3 has decided 2 and 8: T-0196) and the station 7 over 1. `P.Wall(n, "row")` still builds the
+written in these ids; every kept position is in column 0, so at every width the trays are 10, 11, 12, scratch 2, 8
+and the station 7 over 1. `P.Wall(n, "row")` still builds the
 row-by-row numbering the MVP had before T-0177; only `test_wall_width.py` uses it, to show what it cost.
 
 | Wall | Positions | Storage (enclosed) | Track travel to the last column | Travel to the striker |

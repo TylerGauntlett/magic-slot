@@ -169,3 +169,8 @@ From T-0428 (merged, #550; `lanes/docs/findings/T-0428.md`, Impacts: qa):
 
 - [ ] B-002 step 31 sets a tray switch by turning the tray's M2 × 8 grub screw against the 0.15 mm feeler (guide steps 15.10 and 15.11; ADR-0016 Amendment 4 D3), not by moving the switch "in its slotted holes".
       It also records whether the switch stays back in its seat without glue while the tray goes in and out, and whether the filament pulls a pair through (guide steps 15.4 and 15.5).
+
+## Amendment (R-20261225-0436-reviewer, 2026-12-25)
+
+- [ ] From T-0196 (merged, #558; `lanes/sim/findings/T-0196.md`): the machine has a scratch pocket on each level. `thresholds.md` section 3's deck-pull row and TH-T5 still treat that as a what-if beside the old layout:
+      restate them on the machine as it is, from `simulation/twin/TIMES.md`.
