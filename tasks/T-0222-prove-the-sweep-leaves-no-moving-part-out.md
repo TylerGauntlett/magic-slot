@@ -3,13 +3,13 @@ id: T-0222
 title: Prove the collision sweep leaves no moving part out, name the lift motor's conflict, and write the counts OP-6 reads
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/blueprint/collide.py, simulation/blueprint/test_collide.py, lanes/demo/findings/T-0222.md]
-claimed_by:
+claimed_by: R-20261225-1354-worker-T-0222
 ---
 
 ## Goal
