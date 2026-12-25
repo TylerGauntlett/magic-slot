@@ -521,6 +521,12 @@ class PreviousSynthesizer(unittest.TestCase):
         self.git(there, "remote", "remove", "origin")
         self.check()
 
+    def test_a_pull_request_that_is_no_agents_is_human_input(self):
+        self.history()
+        self.commit(self.origin, "ADR-0030: the playground (human-assist) (#99)", "human/REVIEW.md")
+        self.clone()
+        self.assertIn("(human-assist) (#99)", self.human_input())
+
     def test_no_history_and_no_way_to_fetch_it_stops(self):
         self.history()
         there = self.clone("--depth", "2")

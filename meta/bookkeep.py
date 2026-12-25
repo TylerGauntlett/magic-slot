@@ -18,7 +18,7 @@ idempotent: running it twice for the same task changes nothing the second time.
   bookkeep.py trim                 keep each lane INBOX.md to its newest entries (route does this as it goes)
   bookkeep.py roll                 synthesizer, once a run: the "new" calls become "the run before" (one line)
   bookkeep.py since                the previous synthesizer's merge commit on main (deepens a shallow clone to find it)
-  bookkeep.py human-input [--diff] commits to human/ since then that are not agent merges (Tyler's edits)
+  bookkeep.py human-input [--diff] commits to human/ since then that are not agent merges (Tyler's edits, human-assist)
   bookkeep.py pending              review notes in sync/reviews/ waiting for the synthesizer
   bookkeep.py sizes                the files every session reads, against their limits
 """
@@ -282,8 +282,8 @@ def human_input(show_diff):
     found = []
     for line in git("log", "--format=%h %s", rng, "--", "human/").splitlines():
         h, _, subj = line.partition(" ")
-        if re.search(r"\(#\d+\)$", subj):
-            continue  # a merged pull request: agent work, not Tyler's edit
+        if re.match(r"(T-\d{4}\b|Reviewer run |Synthesizer run ).*\(#\d+\)$", subj):
+            continue  # an agent's merged pull request; one titled otherwise is Tyler's or a human-assist session's
         found.append(line)
         print(line)
         if show_diff:

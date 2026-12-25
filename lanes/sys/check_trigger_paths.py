@@ -99,10 +99,13 @@ DIRS = {str(Path(f).parent) for f in FILES} | {str(p) for f in FILES for p in Pa
 
 
 def glob_rx(pattern: str) -> re.Pattern:
-    """GitHub's `paths` syntax: `**` crosses folders, `*` and `?` do not."""
+    """GitHub's `paths` syntax: `**` crosses folders, `*` does not; `**/x` is also x itself, with no folder before it."""
     out, i = "", 0
     while i < len(pattern):
-        if pattern.startswith("**", i):
+        if pattern.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+        elif pattern.startswith("**", i):
             out += ".*"
             i += 2
         elif pattern[i] == "*":
@@ -708,6 +711,9 @@ def self_test() -> int:
     assert unlisted(wfs, protocol.replace("| Every pull request | `board`, ", "| Every pull request | "))[0].startswith("board.yml")
     assert unlisted(wfs, "no table here"), "a protocol without the table must fail"
     print("ok: a workflow missing from the protocol's table of checks fails")
+
+    assert matches("README.md", ["**/README.md"]) and matches("a/b.md", ["a/**/*.md"]) and not matches("a/b/c", ["a/*"])
+    assert check({"w.yml": {"on": {"pull_request": {"paths": ["**", "a?.md"]}}, "jobs": {}}}), "an unreadable pattern must fail"
 
     real = ROOT, FILES, DIRS
     try:

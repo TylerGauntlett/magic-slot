@@ -3,12 +3,12 @@ id: T-0250
 title: Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required
 lane: sys
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
 needs: none
-outputs: [lanes/sys/check_trigger_paths.py, lanes/sys/findings/T-0250.md, .github/workflows/board.yml]
+outputs: [lanes/sys/check_trigger_paths.py, lanes/sys/findings/T-0250.md, lanes/sys/findings/T-0199.md, .github/workflows/board.yml, .github/workflows/bom.yml, .github/workflows/cad.yml, meta/bookkeep.py, meta/test_lock.py, meta/PROTOCOL.md]
 claimed_by: R-20261225-1724-worker-T-0250
 ---
 
@@ -25,10 +25,10 @@ A green `board` check means what T-0199's finding says it means, within limits t
 
 ## Acceptance criteria
 
-- [ ] The checker catches dotted and relative imports, `working-directory:`, a `cd` on an earlier line of the same `run:` block, `.iterdir()` and `paths-ignore`; its self-test has a case for each and all pass.
-- [ ] What it still cannot see (variables, f-strings, `python3 -c`, anything else found) is listed in the script's docstring and the finding; T-0199's finding's closing claim is corrected by a dated note.
-- [ ] The finding has a table: each workflow that can run on a pull request, whether its check is required on `main`, and for each that is not, the reason or a recommendation for Tyler (listed for `human/REVIEW.md`).
-- [ ] `python3 lanes/sys/check_trigger_paths.py` passes on `main`'s workflows; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The checker catches dotted and relative imports, `working-directory:`, a `cd` on an earlier line of the same `run:` block, `.iterdir()` and `paths-ignore`; its self-test has a case for each and all pass.
+- [x] What it still cannot see (variables, f-strings, `python3 -c`, anything else found) is listed in the script's docstring and the finding; T-0199's finding's closing claim is corrected by a dated note.
+- [x] The finding has a table: each workflow that can run on a pull request, whether its check is required on `main`, and for each that is not, the reason or a recommendation for Tyler (listed for `human/REVIEW.md`).
+- [x] `python3 lanes/sys/check_trigger_paths.py` passes on `main`'s workflows; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -44,7 +44,7 @@ Created by R-20261210-2205-synth (2026-12-10).
 
 ## Amendment (R-20261223-1042-reviewer, 2026-12-23)
 
-- [ ] From T-0173 (#448): `board` fails when a workflow with a `pull_request` trigger is not named in "Checks that must be green"
+- [x] From T-0173 (#448): `board` fails when a workflow with a `pull_request` trigger is not named in "Checks that must be green"
       (`meta/PROTOCOL.md`); a test shows it. The finding's required-check table starts from that section.
 
 Amended by R-20261223-1241-synthesizer (2026-12-23): `bookkeep.py since` and `human-input --diff` also fail on a shallow clone (the previous synthesizer's merge is outside it, so `since` falls back to the run's own claim commit and says "no human input"). Make them deepen the clone or stop with a message; a wrong "none" must not be possible.
