@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0342: the user manual can say: take all the cards and push the tray in, and they are checked out; → see `lanes/app/findings/T-0342.md`
 - from T-0357: the parts table loses the lift nut arm as a piece of its own; → see `lanes/mech/findings/T-0357.md`
 - from T-0289: T-0345: lid reeds' leads 60 mm, back reeds' 40; → see `lanes/elec/findings/T-0289.md`
 - from T-0359: the manual's "Needs attention" chapter must not promise "check this pocket" before T-0366; → see `lanes/app/findings/T-0359.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0240: step 14.3's 2 m of tube is right. → see `lanes/elec/findings/T-0240.md`
 - from T-0247: chapter 23: roll the cart in with the tower's lid on, then lift the lid; → see `lanes/mech/findings/T-0247.md`
 - from T-0284: `release/guide/ASSEMBLY.md` can name both parts: the plug lead is S-084 (chapter 1's table, steps 1.2 and 20.11), the polyimide tape is S-085 (every "polyimide tape (S- not allocated)") → see `lanes/bom/findings/T-0284.md`
+- from T-0300: the wording for the `OPEN`s that wait on T-0300 is in this finding's table; → see `lanes/elec/findings/T-0300.md`
