@@ -1,6 +1,6 @@
 # ICD-02: Electrical — supplies, channels, signals, cables
 
-Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; switch polarity, fuse curve and wire sizes revised by T-0194, 2026-12-10; section 7 pointed at the drawn bases by T-0243, 2026-12-13; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
+Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; switch polarity, fuse curve and wire sizes revised by T-0194, 2026-12-10; section 7 pointed at the drawn bases by T-0243, 2026-12-13; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2). **Draft, ready to freeze** (T-0300, 2026-12-25: every frozen-type row of finding T-0154 is closed; what "Open in this draft" lists is values and drawings, no name, pin or frame) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
 
 Drafted by `sys` from ADR-0005, ADR-0012, ADR-0013 and ADR-0016. Nothing here has been wired. `elec` owns this file
 from here on. Part IDs follow ADR-0012.
