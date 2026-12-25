@@ -290,8 +290,8 @@ def op5(path=None):
 
 
 # OP-6 reads these fields of the sweep's own output, `collide.json` (the `collide` artifact of demo's run at the
-# commit), never the sweep's source (T-0215). Proposed to demo/sim in lanes/qa/findings/T-0215.md: until the sweep
-# writes them, OP-6 is `not met`.
+# commit), never the sweep's source (T-0215). They are the four of ADR-0023 Amendment 1; the sweep writes them all since
+# T-0222. One that is missing is `not met`.
 COLLIDE_FIELDS = {
     "drawn_retriever": "true when every moving body is a drawn part or bought model, none an envelope box",
     "bought_obstacles": "how many bought parts stand as obstacles (must be more than 0)",
@@ -330,8 +330,8 @@ def op6(runs, collide=None):
     why = []
     missing = [k for k in COLLIDE_FIELDS if k not in collide]
     if missing:
-        why.append(f"collide.json has no {', '.join(missing)} (fields proposed by T-0215: the sweep does not say "
-                   "what it moved or what stood)")
+        why.append(f"collide.json has no {', '.join(missing)} (ADR-0023 Amendment 1: a missing field is "
+                   "not met)")
     if "drawn_retriever" in collide and collide["drawn_retriever"] is not True:
         why.append("the sweep moved envelope boxes, not the retriever's drawn parts (drawn_retriever is "
                    f"{collide['drawn_retriever']!r})")
