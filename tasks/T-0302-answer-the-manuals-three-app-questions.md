@@ -3,13 +3,13 @@ id: T-0302
 title: Answer the manual's three app questions: Stop now's hold time, the restart for a recurring recovery_failed, and the link_lost wording
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/app/wireframes.html, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0302.md]
-claimed_by:
+claimed_by: R-20261225-2123-worker-T-0302
 ---
 
 ## Goal
