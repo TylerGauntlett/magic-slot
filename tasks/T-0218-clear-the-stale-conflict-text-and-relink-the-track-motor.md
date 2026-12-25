@@ -3,7 +3,7 @@ id: T-0218
 title: Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
@@ -23,14 +23,14 @@ Review of T-0134 (#236) found words on the page that its own changes made false.
 
 ## Acceptance criteria
 
-- [ ] `demo/components.json` `known_conflicts[3]` no longer names the deleted `tray-spring-28-1` or says "8 springs… 7 switches (2 in S-015)… motors, rails… no BOM row"
-- [ ] `w-track-motor` is `bom_id` S-047 and cites S-047's page; `track-motor`'s size tag and model are the 39 mm 17HS15-1504S1 with `[verified: <url>, <date>]`, or the known conflict stays and says exactly what differs
-- [ ] The notes on `y-home-switch` and `tray-switch-*` no longer say "No BOM row"
-- [ ] The click card shows each shaft's stated direction of rotation, or the finding says why not
-- [ ] A page test fails if a `known_conflicts` entry names a component that does not exist
-- [ ] `demo/build.py --check` and the page tests with a browser pass
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `demo/components.json` `known_conflicts[3]` no longer names the deleted `tray-spring-28-1` or says "8 springs… 7 switches (2 in S-015)… motors, rails… no BOM row"
+- [x] `w-track-motor` is `bom_id` S-047 and cites S-047's page; `track-motor`'s size tag and model are the 39 mm 17HS15-1504S1 with `[verified: <url>, <date>]`, or the known conflict stays and says exactly what differs
+- [x] The notes on `y-home-switch` and `tray-switch-*` no longer say "No BOM row"
+- [x] The click card shows each shaft's stated direction of rotation, or the finding says why not
+- [x] A page test fails if a `known_conflicts` entry names a component that does not exist
+- [x] `demo/build.py --check` and the page tests with a browser pass
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
@@ -60,4 +60,4 @@ Created by R-20261209-1540-synth from the review of T-0134 (#236).
 ## Amended by R-20261214-1535-reviewer (2026-12-14)
 
 - From T-0254 (merged, #359; the part of its criterion 2 it could not reach): place the Z home switch from cad's cradle, `beam_root.z_home_switch()` (case b + 7.6 to 14.1, hinge at the rear, y 193.8; A at y 179.85), and draw its lever **pressed in every frame**, since it rides the ceiling at travel height (T-0228). This needs a `moved_by` that is always on, or none with the pressed angle. Also correct the tray switches' notes: the lever stands free at rest and never rests on the plug → `lanes/cad/findings/T-0254.md`, Impacts: demo.
-- [ ] The page's Z home switch sits where `beam_root.z_home_switch()` puts it, lever pressed in every frame; the tray switches' notes say the lever is free at rest
+- [x] The page's Z home switch sits where `beam_root.z_home_switch()` puts it, lever pressed in every frame; the tray switches' notes say the lever is free at rest

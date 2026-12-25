@@ -46,6 +46,20 @@ def test_the_manifest_loads_clean_and_every_mesh_fills_its_stated_box():
     assert all(p["mesh_data"] is None for p in doc["parts"].values() if p["fidelity"] == "placeholder" and not p.get("model"))
 
 
+def test_every_printed_piece_has_a_name_and_the_lock_s_other_pieces_are_named():
+    """T-0218. A printed piece without a label is shown by its file name or by a note to the printer; a piece of cad's lock
+    the manifest does not draw is named in `not_machine_parts` (the retriever's room among them: cad checks the drawn parts
+    against it, nobody prints it), and nothing the manifest draws may hide there."""
+    cfg = json.loads((build.ROOT / "demo" / "blueprint.json").read_text())
+    parts = json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())["parts"]
+    unnamed = [n for n, p in parts.items() if p["kind"] == "printed" and n not in cfg["part_labels"] and not p["note"]]
+    assert unnamed == []
+    lock = json.loads((build.ROOT / "cad" / "manifest.lock.json").read_text())
+    lock = lock.get("parts", lock)
+    drawn = {Path(p["print_file"]).stem for p in parts.values() if p.get("print_file")}
+    assert set(cfg["not_machine_parts"]) == set(lock) - drawn
+
+
 def changed(tmp_path, edit):
     """A copy of the blueprint folder whose manifest `edit` has changed."""
     folder = tmp_path / "blueprint"
@@ -234,6 +248,13 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
             return [Math.abs(m.quaternion.dot(want)), c.x - body.x, c.z - body.z, s]; }})()""")
         assert got[0] == pytest.approx(1.0, abs=1e-6) and abs(got[1]) < 0.3 and abs(got[2]) < 0.3, inst["id"]   # still on its motor's axis
         assert abs(got[3]) > 1.0, inst["id"]                                  # its axis has moved in this frame: X, Y and Z alike
+    # and a click says which way, in words that hold for the way the axis is drawn, with the statement's own tag (T-0218)
+    way = {"X": "right", "Y": "toward the front", "Z": "up"}
+    for inst in shafts:
+        t = inst["turns"]
+        card = page.evaluate(f"(() => {{ show(instById['{inst['id']}']); const c = document.getElementById('part').textContent; show(null); return c; }})()")
+        assert f"{t['sense']['positive_travel']} seen from {t['sense']['seen_from']}, while the " in card and f" moves {way[t['with']]}" in card, (inst["id"], card)
+        assert t["sense"]["tag"] in card, inst["id"]
     # the tray the twin ejected is out by the twin's distance, along the manifest's tray axis
     out = page.evaluate("""(() => { go(F.length - 1, true); applyPose(to); const t = trays[DATA.stats.output]; return t.mesh.position.z - t.mesh.userData.home.z; })()""")
     assert out == pytest.approx(build.P.TRAY_EJECT_MM)
