@@ -216,3 +216,174 @@ def test_a_file_is_called_after_its_deck_in_plain_letters(running, name, called)
     assert got.getheader("content-disposition") == f'attachment; filename="{called or f"deck-{deck}"}.csv"' and got.getheader("x") is None
     assert next(csv.DictReader(io.StringIO(body, newline="")))["Name"] == 'Wear, "Tear"'
     c.close()
+
+
+# ---- a corrected card read again (ICD-05 3.4, T-0446) --------------------------------------------------------------------
+# The machine alone, on the twin: `true` is what lies in a pocket, `scripted` what the camera says of it, best guess first.
+
+import catalog  # noqa: E402
+from pickplace import Machine  # noqa: E402
+from test_pickplace import A, B, C, INPUT, identity, scripted, setup  # noqa: E402
+
+
+def say(m, card, printing):
+    with m.db:
+        m._printing_row(printing)
+        m.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, printing_sure) VALUES ('t', ?, ?, 'user', 1)", (card, printing))
+
+
+def fed(true, reads, pocket=A):
+    """Cards fed in one by one, first one at the bottom of `pocket`, each read as `reads` has it."""
+    twin, m = setup(list(reversed(true)))
+    scripted(twin, reads)
+    return twin, m, [m.intake(pocket)["card_id"] for _ in true]
+
+
+def out(twin, m, card, kind="checkout"):
+    """`card`, on top of its pocket, leaves: lent to a deck or, as a `correction`, lost."""
+    pocket, = m.db.execute("SELECT pocket_id FROM placement WHERE card_id = ?", (card,)).fetchone()
+    assert m._top(pocket) == card
+    with m.db:
+        m._move(card, kind, pocket, None, "taken" if kind == "checkout" else "dropped")
+    catalog.rebuild_placement(m.db)
+    return twin.pockets[pocket].stack.pop().printing
+
+
+def feed(twin, m, true, read, pocket=B):
+    twin.load(INPUT, [true])
+    scripted(twin, [read])
+    return m.intake(pocket)["card_id"]
+
+
+def check(twin, m, reads, pocket=A):
+    m._mark(pocket, "user")
+    scripted(twin, reads)
+    assert m.reverify(pocket) == len(reads)
+
+
+def count(m, table):
+    return m.db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+
+def cards_in(m):
+    """Cards of the catalog that were not removed."""
+    return m.db.execute("SELECT COUNT(*) FROM card WHERE card_id NOT IN (SELECT card_id FROM move_log WHERE kind = 'remove')").fetchone()[0]
+
+
+# how the camera took the card, what the person said, how the camera takes it the next time
+AGAIN = [(["x"], "p", ["x"]), (["x"], "p", ["x", "y"]), (["x", "y"], "p", ["x", "y"]), (["x", "y"], "p", ["x"]), (["x", "y"], "p", ["y", "x"]),
+         (["x", "x2"], "x2", ["x"]), (["x", "x2"], "x2", ["x", "x2"]), (["x", "x2"], "x3", ["x", "x2"]), (["x", "x2"], "x3", ["x"])]
+
+
+@pytest.mark.parametrize("first, said, again", AGAIN)
+def test_a_corrected_card_misread_as_before_stays_that_card(first, said, again):
+    """In its pocket's check, twice over, and fed in again after it was lent and after it was lost."""
+    twin, m, (card,) = fed([said], [first])
+    say(m, card, said)
+    kept = lambda: identity(m, card)[:2] == (said, "exact") and count(m, "card") == 1 and count(m, "missing") == count(m, "checkout") == 0 \
+        and catalog.diff(twin, m.db) == {} and count(m, "review_queue") == 0
+    for _ in range(2):
+        check(twin, m, [again])
+        assert kept()
+    for kind, pocket in (("checkout", B), ("correction", C)):
+        assert feed(twin, m, out(twin, m, card, kind), again, pocket) == card
+        assert kept() and m.db.execute("SELECT source FROM ident_log ORDER BY seq DESC").fetchone()[0] == "user"
+
+
+@pytest.mark.parametrize("read", [["x"], ["x", "y"]])
+def test_a_real_copy_of_the_misread_printing_is_a_new_card_while_the_corrected_one_is_in_the_machine(read):
+    twin, m, (card,) = fed(["p"], [["x"]])
+    say(m, card, "p")
+    new = feed(twin, m, "x", read)
+    assert new != card and count(m, "card") == 2 and identity(m, new)[0] == "x" and identity(m, card)[:2] == ("p", "exact")
+    # both lent: the real `x` is asked for first, whichever was lent first, and the corrected card is found by what is left
+    out(twin, m, card), out(twin, m, new)
+    assert feed(twin, m, "x", read) == new and feed(twin, m, "p", ["x"], C) == card
+    assert count(m, "card") == 2 and count(m, "checkout") == 0 and identity(m, card)[:2] == ("p", "exact")
+
+
+def test_a_sure_reading_of_a_printing_that_was_only_a_candidate_is_another_card():
+    """A person confirmed the best guess `x` of `x`, `y`, and the card is lent. An exact `y` fed in is a new card; in the card's own
+    pocket the same reading is the confirmed card."""
+    twin, m, (card,) = fed(["x"], [["x", "y"]])
+    say(m, card, "x")
+    check(twin, m, [["y"]])
+    assert count(m, "card") == 1 and count(m, "missing") == 0 and identity(m, card)[:2] == ("x", "exact")
+    out(twin, m, card)
+    new = feed(twin, m, "y", ["y"])
+    assert new != card and count(m, "checkout") == 1 and identity(m, new)[:2] == ("y", "exact")
+
+
+def test_a_corrected_card_in_the_checked_pocket_comes_before_a_lost_card_of_the_printing_read():
+    twin, m, (card, lost) = fed(["p", "x"], [["x"], ["x"]])
+    say(m, card, "p")
+    out(twin, m, lost, "correction")
+    check(twin, m, [["x"]])
+    assert [c for c, in m.db.execute("SELECT card_id FROM missing")] == [lost] and catalog.diff(twin, m.db) == {} and count(m, "card") == 2
+
+
+@pytest.mark.parametrize("reads", [[["x"], ["x"]], [["x"], ["x", "y"]], [["x", "y"], ["x"]]])
+@pytest.mark.parametrize("bottom", [0, 1])
+def test_a_corrected_card_beside_a_real_copy_keeps_its_place(reads, bottom):
+    """`p`, misread as `x`, and a real `x` in one pocket: the stack's order says which is which."""
+    twin, m, cards = fed([["p", "x"], ["x", "p"]][bottom], [["x"], ["x"]])
+    say(m, cards[bottom], "p")
+    check(twin, m, reads)
+    assert catalog.diff(twin, m.db) == {} and count(m, "card") == 2 and count(m, "missing") == 0
+
+
+@pytest.mark.parametrize("stray", [["x"], ["x", "y"]])
+def test_a_stray_read_as_the_old_misreading_does_not_take_the_corrected_cards_place(stray):
+    """A real `x` nobody cataloged lies on the corrected card, which is read right this time. Card by card the stray takes the
+    corrected card and the `p` makes a new one; the floor gives each its own."""
+    twin, m, (card,) = fed(["p"], [["x"]])
+    say(m, card, "p")
+    twin.load(A, ["x"])
+    check(twin, m, [stray, ["p"]])
+    assert catalog.diff(twin, m.db) == {} and count(m, "card") == 2 and count(m, "missing") == 0
+    new = 3 - card
+    assert identity(m, card)[:2] == ("p", "exact") and identity(m, new)[:2] == ("x", "exact" if len(stray) == 1 else "name_only")
+
+
+def test_a_card_made_for_a_reading_that_was_another_cards_is_removed():
+    """The corrected card's reading `x`, `z` takes the `name_only` card under it, whose own `y` then makes a new card. At the floor
+    each has its card, and the new one was never a card."""
+    twin, m, (under, card) = fed(["y", "p"], [["x", "y"], ["x"]])
+    say(m, card, "p")
+    check(twin, m, [["x", "z"], ["y"]])
+    assert cards_in(m) == 2 and count(m, "missing") == 0 and catalog.replay(m.db)[A] == [under, card]
+    assert m.db.execute("SELECT kind, reason FROM move_log WHERE card_id NOT IN (?, ?) ORDER BY seq DESC", (under, card)).fetchone() == ("remove", "rematch")
+    assert identity(m, card)[:2] == ("p", "exact") and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("both", ["fed", "found"])
+def test_an_unsettled_card_is_not_settled_by_a_reading_that_may_be_a_corrected_cards(both):
+    """A `name_only` `x` or `y` and a corrected card once read `x` are both lost, and an exact `x` turns up. It is taken for the first,
+    which stays on Review; without the corrected card it would be settled."""
+    for corrected in (True, False):
+        twin, m, (unsure, card) = fed(["y", "p"], [["x", "y"], ["x"]])
+        say(m, card, "p")
+        gone = out(twin, m, card, "correction") if corrected else None
+        if not corrected:
+            m.retrieve(card)
+        true = out(twin, m, unsure, "correction")
+        if both == "fed":
+            assert feed(twin, m, gone or true, ["x"]) == unsure
+        else:
+            twin.load(B, [gone or true])
+            check(twin, m, [["x"]], B)
+        assert identity(m, unsure)[1] == ("name_only" if corrected else "exact")
+        assert count(m, "card") == 2
+
+
+def test_a_card_named_by_a_person_during_the_check_is_kept():
+    """The answer arrives between the card's photo and the floor (`corrections.py` waits for no job)."""
+    twin, m, (card, other) = fed(["p", "q"], [["x"], ["q"]])
+    m._mark(A, "user")
+    scripted(twin, [["q"], ["x"]])
+    m.reverify_begin(A, *m.scratch[:2])
+    assert m.reverify_one() == m.reverify_one() == 1
+    say(m, card, "p"), say(m, other, "r")
+    assert m.reverify_one() == 0
+    assert identity(m, card)[0] == "p" and identity(m, other)[0] == "r" and count(m, "card") == 2 and count(m, "missing") == 0
+    assert Machine(twin, m.db).state == "IDLE"

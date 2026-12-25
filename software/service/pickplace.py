@@ -68,6 +68,15 @@ PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the ref
 RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
 
 
+# What the camera said of a card before a person said which card it is (ICD-05 3.4, T-0446), in the columns of `card_option`.
+# MISNAMED is what it named first; MISREAD adds every other printing it took the card for. Only a card a person answered for has rows.
+_SAID = ("i.source = 'vision' AND i.scryfall_id IS NOT NULL AND i.seq < "
+         "(SELECT MAX(u.seq) FROM ident_log u WHERE u.card_id = i.card_id AND u.source = 'user')")
+MISNAMED = f"(SELECT i.card_id, i.scryfall_id, 0 AS rank FROM ident_log i WHERE {_SAID})"
+MISREAD = (f"(SELECT i.card_id, i.scryfall_id, 0 AS rank FROM ident_log i WHERE {_SAID} UNION ALL "
+           f"SELECT i.card_id, c.scryfall_id, c.rank FROM ident_log i JOIN ident_candidate c ON c.ident_seq = i.seq WHERE {_SAID})")
+
+
 def assign(cost: list[list]) -> list[int]:
     """Minimum-cost assignment of every row to a different column (rows <= columns); `None` is forbidden. Returns the
     column of each row. The Hungarian method with potentials, O(rows^2 x columns): a pocket holds at most 100 cards
@@ -2276,7 +2285,9 @@ class Machine:
         tell apart must read nearly the whole card higher (COPY_MM), since one card seen twice looks the same."""
         above = at_src - self.resolve_base
         read = ctx["scryfall_id"] and self._options(ctx["scryfall_id"], ctx.get("candidates"))
-        first = {o for (o,) in self.db.execute("SELECT scryfall_id FROM card_option WHERE card_id = ?", (self._top(ctx["src"]),))}
+        top = self._top(ctx["src"])                              # a person may have corrected it since its photo (T-0446)
+        first = {o for (o,) in self.db.execute("SELECT scryfall_id FROM card_option WHERE card_id = ? UNION "
+                                               f"SELECT scryfall_id FROM {MISREAD} WHERE card_id = ?", (top, top))}
         alike = not read or not first.isdisjoint(read)
         if abs(above) <= MISMATCH_MM:
             return 1 if alike else None
@@ -2454,14 +2465,16 @@ class Machine:
         reading settles nothing and has one pass."""
         return (printing, None) if candidates is None and printing is not None else (None,)
 
-    def _match(self, ids: list[str], rows_sql: str, params: tuple, order: str, sure: str | None = None):
+    def _match(self, ids: list[str], rows_sql: str, params: tuple, order: str, sure: str | None = None,
+               of: str = "card_option"):
         """The best catalogued card a reading allowing `ids` (best first) can be, among `rows_sql`'s rows (a SELECT with
         a `card_id` column). A card may be any of its `card_option` printings (ICD-05 3.4, T-0193: a `name_only` card is
         any of its candidates, not only its best guess). Lowest score first, the score being the smallest sum of the two
         ranks over the printings they share, then `order` (the rule's own preference). With `sure`, only cards whose
-        identity is `exact` as that printing count (`_passes`, T-0241). Returns the row or None."""
+        identity is `exact` as that printing count (`_passes`, T-0241). With `of` MISREAD or MISNAMED a card a person corrected
+        is instead what the camera took it for before (T-0446). Returns the row or None."""
         reading = ",".join("(?, ?)" for _ in ids)
-        score = (f"(SELECT MIN(o.rank + r.column2) FROM card_option o JOIN (VALUES {reading}) r ON r.column1 = o.scryfall_id "
+        score = (f"(SELECT MIN(o.rank + r.column2) FROM {of} o JOIN (VALUES {reading}) r ON r.column1 = o.scryfall_id "
                  "WHERE o.card_id = x.card_id)")
         flat = tuple(v for rank, i in enumerate(ids) for v in (i, rank))
         only = ("AND card_id IN (SELECT card_id FROM card_identity WHERE outcome = 'exact' AND scryfall_id = ?) "
@@ -2470,23 +2483,44 @@ class Machine:
                                f"WHERE score IS NOT NULL {only}ORDER BY score, {order} LIMIT 1",
                                flat + tuple(params) + ((sure,) if sure is not None else ())).fetchone()
 
-    def _missing(self, printing, candidates=None, sure=None) -> int | None:
+    @staticmethod
+    def _said_before(candidates) -> str:
+        """Outside its own pocket, what makes a reading a corrected card's old misreading (ICD-05 3.4, T-0446): an unsure
+        reading, any printing it was taken for; an `exact` one, only a printing the camera named first. A sure reading of a
+        printing that was merely among the candidates is better evidence of another card."""
+        return MISREAD if candidates else MISNAMED
+
+    def _missing(self, printing, candidates=None, sure=None, of="card_option") -> int | None:
         """A catalogued card this reading can be (`_match`) that the machine lost track of (ICD-05 `missing`: last
         move a correction to outside); the oldest of the best-scored."""
-        row = self._match(self._options(printing, candidates), "SELECT card_id, lost_seq FROM missing", (), "lost_seq", sure)
+        row = self._match(self._options(printing, candidates), "SELECT card_id, lost_seq FROM missing", (), "lost_seq", sure, of)
         return row and row[0]
 
     def _known(self, printing, candidates) -> tuple:
         """Intake (ICD-05 3.5, 3.7): the card a reading is, if catalogued and out of the wall: a missing card, then the
-        oldest open checkout, in `_passes` order. Returns (card_id, reason) or (None, None)."""
-        for sure in self._passes(printing, candidates):
-            card_id = self._missing(printing, candidates, sure)
+        oldest open checkout, in `_passes` order; when none is, the same two among the cards a person corrected, by what
+        the camera said of them before (T-0446). Returns (card_id, reason) or (None, None)."""
+        for sure, of in [*((s, "card_option") for s in self._passes(printing, candidates)), (None, self._said_before(candidates))]:
+            card_id = self._missing(printing, candidates, sure, of)
             if card_id is not None:
                 return card_id, "found"
-            row = self._match(self._options(printing, candidates), "SELECT card_id, out_seq FROM checkout", (), "out_seq", sure)
+            row = self._match(self._options(printing, candidates), "SELECT card_id, out_seq FROM checkout", (), "out_seq", sure, of)
             if row:
                 return row[0], "return"
         return None, None
+
+    def _ident_known(self, card_id, printing, confidence) -> None:
+        """Intake: an `exact` reading of a card already catalogued is logged, except where its row would undo a person's
+        answer (the card was found by its old misreading), or would settle a `name_only` card for good while a corrected card
+        that is out too was read as that printing before, and so may be the one fed in (ICD-05 3.4, T-0446)."""
+        own, outcome = self.db.execute("SELECT scryfall_id, outcome FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()
+        if outcome == "name_only":
+            out = "SELECT card_id FROM missing UNION SELECT card_id FROM checkout"
+            if self._match([printing], out, (), "card_id", of=MISNAMED):
+                return
+        elif own != printing:
+            return
+        self._ident(card_id, printing, confidence)
 
     def _settle(self, card_id, printing, confidence, candidates) -> None:
         """An `exact` reading of a card already catalogued: a `name_only` card is settled by it (ICD-05 3.4, T-0193);
@@ -2520,7 +2554,7 @@ class Machine:
                     card_id = self._new_card(printing, ctx["confidence"], candidates)
                     how = ctx["reason"] or ("file" if printing else "reject")
                 elif candidates is None:                          # a name_only reading never downgrades a catalogued identity
-                    self._ident(card_id, printing, ctx["confidence"])
+                    self._ident_known(card_id, printing, ctx["confidence"])
                 self._move(card_id, "intake", None, dst, how, job)
             else:
                 card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates)
@@ -2540,7 +2574,7 @@ class Machine:
         ids = self._options(printing, candidates)
         card_id, step = self._pick_found(origin, printing, dst, ids, candidates, confidence, job)
         if self.reads is not None:
-            self.reads.append(dict(card=card_id, step=step, ids=ids, printing=printing, confidence=confidence,
+            self.reads.append(dict(card=card_id, step=step, ids=ids, printing=printing, confidence=confidence, candidates=candidates,
                                    exact=candidates is None and printing is not None))
         # Outside a live re-verify (the card in flight logged after a jam, a fault or a restart stopped the job) the reading
         # is placed card by card and settles nothing: only the floor's match may settle (T-0291). The pocket it lands on is
@@ -2548,15 +2582,20 @@ class Machine:
         return card_id
 
     def _pick_found(self, origin, printing, dst, ids, candidates, confidence, job) -> tuple:
-        """`_log_found`'s rule, step by step; writes the move. Returns (card_id, step): pocket, missing, suspect, new."""
-        for sure in self._passes(printing, candidates):           # an exact reading: exact cards of it first (T-0241)
-            believed = self._match(ids, "SELECT card_id, position FROM placement WHERE pocket_id = ?", (origin,),
-                                   "position DESC", sure)
+        """`_log_found`'s rule, step by step; writes the move. Returns (card_id, step): pocket, missing, suspect, new.
+        A card a person corrected is also what the camera said of it before (T-0446): in this pocket right after the first
+        pass's cards, because it is expected here; anywhere else after every other card."""
+        here = "SELECT card_id, position FROM placement WHERE pocket_id = ?"
+        passes = [(sure, "card_option") for sure in self._passes(printing, candidates)] + [(None, self._said_before(candidates))]
+        for n, (sure, of) in enumerate(passes):                   # an exact reading: exact cards of it first (T-0241)
+            believed = self._match(ids, here, (origin,), "position DESC", sure, of)
+            if not believed and n == 0:
+                believed = self._match(ids, here, (origin,), "position DESC", of=MISREAD)
             if believed:                                          # 1. the catalog already had it in this pocket
                 on_top = believed[0] == self._top(origin)
                 self._move(believed[0], "transfer" if on_top else "correction", origin, dst, "reverify", job)
                 return believed[0], "pocket"
-            card_id = self._missing(printing, candidates, sure)   # 2. a card the machine had lost
+            card_id = self._missing(printing, candidates, sure, of)   # 2. a card the machine had lost
             if card_id is not None:
                 self._move(card_id, "correction", None, dst, "found", job)
                 return card_id, "missing"
@@ -2564,7 +2603,7 @@ class Machine:
             if suspects:                                          # 3. believed to be in another doubtful pocket
                 marks = ",".join("?" * len(suspects))
                 row = self._match(ids, f"SELECT card_id, pocket_id FROM placement WHERE pocket_id IN ({marks})", tuple(suspects),
-                                  "pocket_id", sure)
+                                  "pocket_id", sure, of)
                 if row:
                     self._move(row[0], "correction", row[1], dst, "found", job)
                     return row[0], "suspect"
@@ -2577,8 +2616,10 @@ class Machine:
     # stack term is the squared distance between the card's place counted from the top when the job began and the
     # reading's (the camera reads top first), so a match that keeps the order wins even when a stray or a lost card
     # shifts every place below it. A score is at most twice the longest candidate list (under 100); a place under 100
-    # (ICD-05 3.2), its square under 10,000.
-    PASS_COST, LOST_COST, PLACE_COST = 10 ** 12, 10 ** 9, 100
+    # (ICD-05 3.2), its square under 10,000. A corrected card read as it was misread before (T-0446) costs a little in its
+    # own pocket, less than any lost card, and more than every other catalogued card when it is lost itself; a card this job
+    # made costs most of all. Each is over 100 times the one below, so 100 readings of one never outweigh one of the next.
+    NEW_COST, FAR_COST, PASS_COST, LOST_COST, MISREAD_COST, PLACE_COST = 10 ** 21, 10 ** 18, 10 ** 15, 10 ** 12, 10 ** 9, 100
 
     def _rematch(self, start: list[int], job) -> None:
         """The floor of a re-verify (T-0280; ICD-05 3.4; STATE_MACHINE.md section 6). One by one, a `name_only` reading
@@ -2588,38 +2629,65 @@ class Machine:
         began) or from `missing` is matched again, by one minimum-cost assignment, against all of those cards. A card
         that ends up under another reading moves to where that reading's card lies (`rematch` corrections); a card no
         reading takes goes outside (`missing`), as the floor would make it. Then an exact reading on a `name_only` card
-        settles it where `_decided` says the evidence decides it. A reading that took a card from another suspect pocket,
-        or made a new card, keeps it."""
+        settles it where `_decided` says the evidence decides it. A reading that took a card from another suspect pocket
+        keeps it, and so does one that made a new card, unless a reading could be a corrected card's old misreading (T-0446):
+        then another card's reading may have taken that card first, and the corrected card's own reading made a new one. So
+        there the new cards take part too: one given to another reading takes that reading's identity, and one no reading
+        needs was never a card and is removed."""
         for k, r in enumerate(self.reads):
             r["place"] = k                                        # read k-th from the top of the pocket
-        reads = [r for r in self.reads if r["step"] in ("pocket", "missing")]
         where = {c: (p, i) for c, p, i in self.db.execute("SELECT card_id, pocket_id, position FROM placement")}
-        reads = [r for r in reads if r["card"] in where]          # a card a later step moved out of the machine stays as it is
-        if not reads:
+        every = [r for r in self.reads if r["step"] != "suspect" and r["card"] in where]   # one a later step moved out stays as it is
+        reads = [r for r in every if r["step"] != "new"]
+        if not every:
             return
         # Every missing card a reading could be takes part, not only those the readings took card by card: a lost
         # `name_only` card whose partner was lost too must not be settled because its partner was not offered (T-0291).
-        printings = {p for r in reads for p in r["ids"]}
-        missing = [c for (c,) in self.db.execute(
-            "SELECT DISTINCT m.card_id FROM missing m JOIN card_option o ON o.card_id = m.card_id "
-            f"WHERE o.scryfall_id IN ({','.join('?' * len(printings))}) ORDER BY m.lost_seq", tuple(printings))]
+        def could_be(reads, of):
+            printings = {p for r in reads for p in r["ids"]}
+            return [c for (c,) in self.db.execute(
+                f"SELECT DISTINCT m.card_id FROM missing m JOIN {of} o ON o.card_id = m.card_id "
+                f"WHERE o.scryfall_id IN ({','.join('?' * len(printings))}) ORDER BY m.lost_seq", tuple(printings))]
+        def ranks(cards, of):
+            out: dict[int, dict[str, int]] = {c: {} for c in cards}
+            for c, printing, rank in self.db.execute(
+                    f"SELECT card_id, scryfall_id, rank FROM {of} WHERE card_id IN ({','.join('?' * len(cards))})", tuple(cards)):
+                out[c][printing] = min(rank, out[c].get(printing, rank))
+            return out
+        old = ranks([*start, *could_be(every, MISREAD)], MISREAD)   # corrected cards by what the camera said of them (T-0446)
+        said = set().union(*(o.keys() for o in old.values()))
+        new = set()
+        if any(p in said for r in every for p in r["ids"]):
+            answered = {c for c, in self.db.execute("SELECT card_id FROM ident_log WHERE source = 'user'")}
+            reads = [r for r in every if r["step"] != "new" or r["card"] not in answered]   # a person named that one already
+            new = {r["card"] for r in reads if r["step"] == "new"}
+        if not reads:
+            return
+        missing = could_be(reads, "card_option") + [c for c in old if c not in start]
         pool = list(dict.fromkeys([*start, *(r["card"] for r in reads), *missing]))
         lost = {r["card"] for r in reads if r["step"] == "missing"} | set(missing)
-        options: dict[int, dict[str, int]] = {c: {} for c in pool}
-        marks = ",".join("?" * len(pool))
-        for c, printing, rank in self.db.execute(f"SELECT card_id, scryfall_id, rank FROM card_option WHERE card_id IN ({marks})", pool):
-            options[c][printing] = rank
+        options = ranks(pool, "card_option")
         ident = {c: (pr, out) for c, pr, out in self.db.execute(
-            f"SELECT card_id, scryfall_id, outcome FROM card_identity WHERE card_id IN ({marks})", pool)}
+            f"SELECT card_id, scryfall_id, outcome FROM card_identity WHERE card_id IN ({','.join('?' * len(pool))})", pool)}
         depth = {c: len(start) - 1 - i for i, c in enumerate(start)}  # 0 = the top card when the job began
+        def misread(r, c):
+            """The scores of `r` being corrected card `c`, misread as before (`_said_before` for a lost one)."""
+            return [old[c][p] + rank for rank, p in enumerate(r["ids"])
+                    if p in old.get(c, ()) and not (c in lost and r["exact"] and old[c][p])]
         def cost(r, c, places=True):
-            shared = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]]
+            if c in new:
+                return self.NEW_COST
+            shared, sure, extra = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]], False, 0
+            if shared:
+                sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
+                extra = 0 if sure or not r["exact"] else self.PASS_COST
+            else:                                                 # its own card always can be: a person may have named it since
+                shared = misread(r, c) or ([0] if c == r["card"] else [])
+                extra = self.FAR_COST if c in lost else self.MISREAD_COST
             if not shared:
                 return None
-            sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
             place = (depth[c] - r["place"]) ** 2 if c in depth and places else 0
-            return ((0 if sure or not r["exact"] else self.PASS_COST) + (self.LOST_COST if c in lost else 0)
-                    + self.PLACE_COST * place + min(shared))
+            return extra + (self.LOST_COST if c in lost else 0) + self.PLACE_COST * place + min(shared)
         table = [[cost(r, c) for c in pool] for r in reads]
         bare = [[cost(r, c, places=False) for c in pool] for r in reads]   # the same without the stack's order (T-0291)
         # Ties keep the one-by-one choice: each reading's own card a hair cheaper.
@@ -2630,17 +2698,23 @@ class Machine:
         pick = assign(weights)
         moves = {r["card"]: pool[j] for r, j in zip(reads, pick)}
         if any(a != b for a, b in moves.items()):
-            self._reseat({where[old]: new for old, new in moves.items()}, set(moves) - set(moves.values()), job)
+            self._reseat({where[a]: b for a, b in moves.items()}, set(moves) - set(moves.values()), job, new)
         # The stack's order is evidence for a settle only when every card the pocket held at the start was read: a card
         # taken away unseen shifts every place above it (T-0291).
         whole = set(start) <= {pool[j] for j in pick}
         for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what the evidence decides (section 6)
-            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, i, j, whole):
+            if pool[j] in new:
+                if pool[j] != r["card"]:                          # made for another reading: it is what this one says
+                    self._ident(pool[j], r["printing"], r["confidence"], r["candidates"])
+            elif r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, i, j, whole):
+                if pool[j] in lost and any(misread(r, c) for c in lost):   # a lost corrected card may be the one read (T-0446)
+                    continue
                 self._settle(pool[j], r["printing"], r["confidence"], None)
 
-    def _reseat(self, want: dict, out: set, job) -> None:
+    def _reseat(self, want: dict, out: set, job, made: set = frozenset()) -> None:
         """Write the `rematch` corrections that put card `want[(pocket, position)]` at each of those places, every other
-        card staying where it is, and the cards in `out` outside (`missing`). Each pocket is filled from the bottom: when
+        card staying where it is, and the cards in `out` outside (`missing`; one of `made`, the job's own new cards, was never a
+        card: `remove`). Each pocket is filled from the bottom: when
         place i is written, places below it already hold their final cards, so taking a card from higher up, or from
         another pocket, never disturbs them (ICD-05 3.3's replay inserts at `to_position`)."""
         stacks: dict[int, list[int]] = {}
@@ -2660,7 +2734,7 @@ class Machine:
                 self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
                                 "VALUES (?, ?, 'correction', ?, ?, ?, 'rematch', ?)", (now(), card, src, q, i, job))
         for c in sorted(out):                                     # read as some other card: it is not here
-            self._move(c, "correction", at(c), None, "missing", job)
+            self._move(c, *(("remove", at(c), None, "rematch") if c in made else ("correction", at(c), None, "missing")), job)
 
     def _decided(self, table: list[list], bare: list[list], i: int, j: int, whole: bool) -> bool:
         """May reading `i`, matched to `name_only` card `j`, settle it (T-0280, T-0291)? `table` holds the costs with the
