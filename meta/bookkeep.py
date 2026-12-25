@@ -17,8 +17,8 @@ idempotent: running it twice for the same task changes nothing the second time.
                                    `synthesizer` work in place of the task id)
   bookkeep.py trim                 keep each lane INBOX.md to its newest entries (route does this as it goes)
   bookkeep.py roll                 synthesizer, once a run: the "new" calls become "the run before" (one line)
-  bookkeep.py since                the previous synthesizer's merge commit on main
-  bookkeep.py human-input [--diff] commits to human/ since then that are not agent merges (Tyler's edits)
+  bookkeep.py since                the previous synthesizer's merge commit on main (deepens a shallow clone to find it)
+  bookkeep.py human-input [--diff] commits to human/ since then that are not agent merges (Tyler's edits, human-assist)
   bookkeep.py pending              review notes in sync/reviews/ waiting for the synthesizer
   bookkeep.py sizes                the files every session reads, against their limits
 """
@@ -236,11 +236,44 @@ def roll():
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout.strip()
+    """What git prints. A git that fails stops the run: an empty answer would read as "nothing found"."""
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"bookkeep: git {' '.join(args[:2])} failed: {r.stderr.strip() or r.returncode}")
+    return r.stdout.strip()
+
+
+def _merged_synthesizer():
+    """The newest merged synthesizer run HEAD holds: its squash commit's subject ends `(#N)`. A run's own claim
+    commit also starts `Synthesizer run`, without that ending."""
+    for line in git("log", "--format=%h %s", "HEAD").splitlines():
+        h, _, subj = line.partition(" ")
+        if re.match(r"Synthesizer run .*\(#\d+\)$", subj):
+            return h
+    return ""
+
+
+def _cut_short(base):
+    """True when this clone lacks commits that `base..HEAD` should hold. A shallow clone stops at the commits listed
+    in .git/shallow; when all of those are `base` or older, nothing newer is missing."""
+    if git("rev-parse", "--is-shallow-repository") != "true":
+        return False
+    if not base:
+        return True
+    edge = set(Path(ROOT, git("rev-parse", "--git-path", "shallow")).read_text().split())
+    return bool(edge & set(git("rev-list", f"{base}..HEAD").split()))
 
 
 def since():
-    return git("log", "--format=%h", "-1", "--grep=^Synthesizer run", "HEAD")
+    """The previous synthesizer's merge commit, "" when the whole history holds none. Sessions start from a shallow
+    clone, so fetch more history until the answer is certain, and stop with a message if that fails."""
+    depth = 100
+    while _cut_short(base := _merged_synthesizer()):
+        if depth > 1_000_000:
+            sys.exit("bookkeep: this clone stays shallow however much is fetched; run it in a full clone")
+        git("fetch", "--quiet", f"--deepen={depth}", "origin")
+        depth *= 4
+    return base
 
 
 def human_input(show_diff):
@@ -249,8 +282,8 @@ def human_input(show_diff):
     found = []
     for line in git("log", "--format=%h %s", rng, "--", "human/").splitlines():
         h, _, subj = line.partition(" ")
-        if re.search(r"\(#\d+\)$", subj):
-            continue  # a merged pull request: agent work, not Tyler's edit
+        if re.match(r"(T-\d{4}\b|Reviewer run |Synthesizer run ).*\(#\d+\)$", subj):
+            continue  # an agent's merged pull request; one titled otherwise is Tyler's or a human-assist session's
         found.append(line)
         print(line)
         if show_diff:

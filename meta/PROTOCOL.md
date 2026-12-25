@@ -243,11 +243,12 @@ pull request repeat (`sim twin`, `sim camera` and `service` all show as `test`):
 - `skipped` is fine. `cancelled` is not green: re-run it (`rerun-failed-jobs`).
 - `vision real` red with "Nothing was scored" is a cache miss, not the pull request's fault: when its `real-images` job has finished, re-run it (T-0221).
 - A path-filtered workflow that did not start is not needed: `board` fails when a filter misses a file its tests read
-  (`lanes/sys/check_trigger_paths.py`; its blind spots are T-0250's). A pull request with a merge conflict starts none.
+  (`lanes/sys/check_trigger_paths.py`; what it cannot see is in its docstring). A pull request with a merge conflict starts none.
 - `guide pages` has two jobs, both must be green: the pages' build, and `guides' own tests` (`pytest lanes/docs`, T-0370).
   A pull request that adds, removes or recounts a printed piece corrects that piece's row (and "In all") in
   `release/guide/ASSEMBLY.md`'s parts table itself, whatever its lane; the steps stay with `docs`.
-- A new workflow must be green until it is listed here as advisory.
+- A new workflow must be green until it is listed here as advisory. `board` fails while a workflow that pull requests
+  start is missing from this table: the pull request that adds the workflow adds its name.
 
 ## Synthesizer session
 
