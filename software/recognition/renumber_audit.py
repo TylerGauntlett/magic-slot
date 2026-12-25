@@ -9,6 +9,7 @@ for them in two stages:
 
   renumber_audit.py fields --out DIR       Default Cards -> DIR/fields.json: per-set statistics from Scryfall
                                            fields alone, the candidate sets, and which cards of them to read
+  renumber_audit.py key    --data DIR      prints key=<the audit's AUDIT_KEY>, named after its Default Cards file
   renumber_audit.py ocr    --data DIR      read the printed collector line of those cards from Scryfall's scans
                                            (in memory, nothing kept) -> DIR/ocr.json
   renumber_audit.py report --data DIR [--check]   per-set verdicts as markdown; with --check, exit 1 if a set
@@ -186,21 +187,37 @@ def run_url():
     return f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
 
 
-def cmd_fields(a):
-    import real_eval
-    out = pathlib.Path(a.out)
+def audit_key(bulk_file):
+    """The AUDIT_KEY of an audit read from this Default Cards file (ICD-06 section 5)."""
+    return "renumber-audit-" + bulk_file.split(".")[0]
+
+
+def write_fields(cards, bulk_file, bulk_updated_at, out):
+    """Stage 1 on the population `cards` (card_fields records): writes OUT/fields.json, returns its `info`."""
+    out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    entry, uri, bulk, _ = real_eval.download_bulk(a.tmp)
-    cards = [c for c in (card_fields(x) for x in recog.read_bulk(str(bulk))) if c]
-    bulk.unlink()
     sources = find_sources(cards)
     stats = set_stats(cards, sources)
     plan, why = choose_reads(cards, sources, stats, random.Random(SEED))
-    info = {"bulk_file": uri.rsplit("/", 1)[-1], "bulk_updated_at": entry.get("updated_at"), "printings": len(cards),
+    info = {"bulk_file": bulk_file, "bulk_updated_at": bulk_updated_at, "printings": len(cards),
             "sets": len(stats), "with_source": len(sources), "candidates": sum(s["candidate"] for s in stats.values()),
             "read_sets": len(why), "read_cards": len(plan), "built_by_run": run_url()}
     (out / "fields.json").write_text(json.dumps({"info": info, "sets": stats, "why": why, "plan": plan}))
     print(json.dumps(info, indent=1))
+    return info
+
+
+def cmd_fields(a):
+    import real_eval
+    entry, uri, bulk, _ = real_eval.download_bulk(a.tmp)
+    cards = [c for c in (card_fields(x) for x in recog.read_bulk(str(bulk))) if c]
+    bulk.unlink()
+    write_fields(cards, uri.rsplit("/", 1)[-1], entry.get("updated_at"), a.out)
+
+
+def cmd_key(a):
+    info = json.loads((pathlib.Path(a.data) / "fields.json").read_text())["info"]
+    print(f"key={audit_key(info['bulk_file'])}")
 
 
 def fetch(session, url):
@@ -326,7 +343,8 @@ def cmd_report(a):
     for r in [r for r in reads if r.get("kind") == "source"][:60]:
         p(f"| `{r['set']}` | {r['number']} | {r['source']} | `{r['text']}` |")
     (data / "verdicts.json").write_text(json.dumps({"renumbered": renum, "unconfirmed": unconf, "missing": missing, "contradicted": contradicted,
-                                                    "verdicts": v}, indent=1))
+                                                    "bulk_file": info["bulk_file"], "listed": sorted(listed), "cards": len(reads),
+                                                    "fetched": sum(r["fetched"] for r in reads), "verdicts": v}, indent=1))
     if a.check and missing:
         print(f"\nFAIL: renumbered or unconfirmed modern-frame sets missing from recog.RENUMBERED_SETS: {missing}", file=sys.stderr)
         sys.exit(1)
@@ -336,6 +354,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     x = sub.add_parser("fields"); x.add_argument("--out", required=True); x.add_argument("--tmp", default="/tmp"); x.set_defaults(fn=cmd_fields)
+    x = sub.add_parser("key"); x.add_argument("--data", required=True); x.set_defaults(fn=cmd_key)
     x = sub.add_parser("ocr"); x.add_argument("--data", required=True); x.set_defaults(fn=cmd_ocr)
     x = sub.add_parser("report"); x.add_argument("--data", required=True); x.add_argument("--check", action="store_true"); x.set_defaults(fn=cmd_report)
     a = ap.parse_args()

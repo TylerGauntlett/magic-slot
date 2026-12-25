@@ -9,34 +9,45 @@ name: vision index
 #   - every image is hashed in memory and dropped: none is written to disk, uploaded, cached or committed
 #   - the 100,000-image pass happened once (run 47404038115, 2026-12-04) and is published as the release
 #     index-20261204 (ICD-06 section 5, T-0108, T-0209). Nothing here starts another unless a rebuild is chosen
-#     by name (T-0185). What a run does is the `action` input:
+#     by name (T-0185).
+#   - ONCE A MONTH the schedule runs `refresh` and publishes (T-0238): one copy of Default Cards is compared with the
+#     newest release, only new faces and replaced pictures are hashed, the renumbered-set audit is read again under a
+#     key named after that file, 1,500 photos are scored, and index-YYYYMMDD is released only past the photo gate AND
+#     the audit gate. Anything else leaves the last release as it is and the run red
+#   - What a run started by hand does is the `action` input:
 #       measure        (default; also every pull request) fetch the newest index-* release, check it against its
 #                      manifest's sha256, measure memory and search, and time a card at the station (ICD-06
 #                      section 1a, T-0237: stand-in cards added to the full index). No request to Scryfall at all
 #       score          the same release, plus PHOTOS test photos (default 1,500): one "large" JPG per photo and one
 #                      copy of Default Cards for the addresses. Reports TH-R1a and TH-R1b's CI marks; no index pass
+#       refresh        what the schedule does; without publish = true it stops after the gates (a dry run)
 #       rebuild-smoke  hash a SMOKE_FACES sample (3,000 images) and score photos against it. Never published
 #       rebuild-full   hash every printing if no index is cached under INDEX_KEY (about 100,000 images, about an
-#                      hour), then score photos. Published only with publish = true AND no test photo confident
-#                      and wrong (ICD-06 section 5's photo gate); an existing tag is never replaced or deleted
+#                      hour), then score photos. With publish = true it also runs the audit, and is released past
+#                      the same two gates
+#   - a release is made from `main` only; an existing tag is never replaced or deleted
+#   - the write token exists in one job of one step (`release`), which installs nothing and checks nothing out;
+#     every action is pinned by commit (T-0238; test_index_workflow.py holds both)
 #   - a pull request never downloads from Scryfall
 on:
   pull_request:
-    paths: ["software/recognition/full_index.py", "software/recognition/recog.py", "software/recognition/real_eval.py", "software/recognition/synth.py", "simulation/camera/camera.py",
+    paths: ["software/recognition/full_index.py", "software/recognition/index_refresh.py", "software/recognition/renumber_audit.py", "software/recognition/recog.py", "software/recognition/real_eval.py", "software/recognition/synth.py", "simulation/camera/camera.py",
             ".github/workflows/vision-index.yml"]
+  schedule:
+    - cron: "23 4 5 * *"              # the 5th of every month, 04:23 UTC; GitHub runs a schedule from `main` only
   workflow_dispatch:
     inputs:
       action:
-        description: "measure: the stored index only (no Scryfall). score: + test photos. rebuild-*: a new pass over Scryfall's images"
+        description: "measure: the stored index only (no Scryfall). score: + test photos. refresh: the monthly refresh. rebuild-*: a new pass over Scryfall's images"
         type: choice
-        options: [measure, score, rebuild-smoke, rebuild-full]
+        options: [measure, score, refresh, rebuild-smoke, rebuild-full]
         default: measure
       photos:
-        description: "Test photos to score (score, rebuild-*)"
+        description: "Test photos to score (score, refresh, rebuild-*)"
         type: number
         default: 1500
       publish:
-        description: "rebuild-full only: publish the build as release index-YYYYMMDD if no test photo is confident and wrong"
+        description: "refresh and rebuild-full, on main only: release index-YYYYMMDD if the photo gate and the audit gate pass"
         type: boolean
         default: false
 permissions:
@@ -48,8 +59,6 @@ env:
   INDEX_KEY: scryfall-full-index-v1
   SHARDS: 4
   SMOKE_FACES: 3000
-  INDEX_FROM_RUN: "47404038115"     # the run that built the full index (T-0074); its `vision-index` artifact is reused
-  AUDIT_KEY: renumber-audit-v1      # must equal vision-real.yml's: the renumbered-set audit an index is checked under (T-0101)
   DATA: ${{ github.workspace }}/index-data
 jobs:
   remeasure:
@@ -57,59 +66,38 @@ jobs:
     if: github.event_name == 'pull_request' || inputs.action == 'measure'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions:
-      contents: read
-      actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.13"
       - name: Install Python packages (no token in this step)
         run: pip install -q numpy opencv-python-headless Pillow
       - name: Fetch the newest index release (ICD-06 section 5)
         id: rel
-        continue-on-error: true           # no release yet: fall back to the artifact
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
                   --jq '[.[] | select(.tag_name | startswith("index-"))] | sort_by(.tag_name) | last | .tag_name // empty')
-          test -n "$tag"
+          test -n "$tag" || { echo "::error::no index-* release to measure"; exit 1; }
           gh release download "$tag" -R "$GITHUB_REPOSITORY" -p index.npz -p index.json -D "$DATA"
           echo "from=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_OUTPUT"
       - name: Check the release's index.npz against the sha256 in its index.json
-        if: steps.rel.outcome == 'success'
         run: python3 software/recognition/full_index.py verify --index "$DATA/index.npz" --manifest "$DATA/index.json"
-      - name: Otherwise fetch the index the full pass built
-        id: dl
-        if: steps.rel.outcome != 'success'
-        continue-on-error: true           # artifacts expire; then there is nothing to measure, which is not a failure of the change
-        uses: actions/download-artifact@v4
-        with:
-          name: vision-index
-          run-id: ${{ env.INDEX_FROM_RUN }}
-          github-token: ${{ github.token }}
-          path: ${{ env.DATA }}
-      - name: Say so if there is no index to measure
-        if: steps.rel.outcome != 'success' && steps.dl.outcome != 'success'
-        run: echo "::warning::No index-* release and the index artifact of run $INDEX_FROM_RUN is gone; re-build with workflow_dispatch (action = rebuild-full)."
       - name: Measure memory and search
-        if: steps.rel.outcome == 'success' || steps.dl.outcome == 'success'
         working-directory: software/recognition
         env:
-          BUILT_BY: ${{ steps.rel.outputs.from || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, env.INDEX_FROM_RUN) }}
+          BUILT_BY: ${{ steps.rel.outputs.from }}
         run: |
           python3 full_index.py memory --index "$DATA/index.npz" --built-by "$BUILT_BY" | tee "$RUNNER_TEMP/memory.md"
           cat "$RUNNER_TEMP/memory.md" >> "$GITHUB_STEP_SUMMARY"
-          cat "$DATA/index.json" 2>/dev/null || cat "$DATA/build.json"
+          cat "$DATA/index.json"
       - name: Install tesseract (a package mirror that is down does not fail the job)
-        if: steps.rel.outcome == 'success' || steps.dl.outcome == 'success'
         continue-on-error: true           # the next step then times the card without OCR and says so
         timeout-minutes: 5
         run: sudo apt-get update -q || true; sudo apt-get install -y -q tesseract-ocr
       - name: Time a card at the station against the full index (ICD-06 section 1a; red over the time limit or on a wrong confident answer)
-        if: steps.rel.outcome == 'success' || steps.dl.outcome == 'success'
         working-directory: software/recognition
         run: |
           ocr=""
@@ -127,8 +115,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.13"
       - name: Install tesseract and Python packages (no token in this step)
@@ -156,13 +144,90 @@ jobs:
             --photos "$PHOTOS" --tmp "$RUNNER_TEMP" --summary "$GITHUB_WORKSPACE/score.json" | tee "$GITHUB_WORKSPACE/results-score.md"
           cat "$GITHUB_WORKSPACE/results-score.md" >> "$GITHUB_STEP_SUMMARY"
           python3 -c "import json,sys; m=json.load(open('$GITHUB_WORKSPACE/score.json'))['marks']; print(m); sys.exit(0 if all(m.values()) else 1)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with:
           name: vision-index-score
           path: |
             results-score.md
             score.json
+  refresh-plan:
+    name: compare Default Cards with the last release
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.action == 'refresh')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      newer: ${{ steps.plan.outputs.newer }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - name: Install Python packages (no token in this step)
+        run: pip install -q numpy opencv-python-headless Pillow requests
+      - name: Fetch the newest index release (ICD-06 section 5)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+                  --jq '[.[] | select(.tag_name | startswith("index-"))] | sort_by(.tag_name) | last | .tag_name // empty')
+          test -n "$tag" || { echo "::error::no index-* release to refresh; use action = rebuild-full"; exit 1; }
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p index.npz -p index.json -D "$RUNNER_TEMP/base"
+      - name: Which faces are new or have a new picture (checks the release's sha256 first; one request to Scryfall's API)
+        id: plan
+        run: |
+          python3 software/recognition/index_refresh.py plan --base-index "$RUNNER_TEMP/base/index.npz" \
+            --base-manifest "$RUNNER_TEMP/base/index.json" --hash-version "${INDEX_KEY##*-v}" --out "$DATA" --tmp "$RUNNER_TEMP"
+      - name: Hand the plan to the next jobs (card fields and image addresses, the last index, no images)
+        if: steps.plan.outputs.newer == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: refresh-plan
+          path: ${{ env.DATA }}
+          retention-days: 5
+  refresh-build:
+    name: hash what is new, score the photos
+    needs: refresh-plan
+    if: needs.refresh-plan.outputs.newer == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - name: Install tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+          pip install -q numpy opencv-python-headless Pillow requests
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: refresh-plan
+          path: ${{ env.DATA }}
+      - name: Hash the new faces, keep the rest, hash a sample of the kept ones again
+        run: |
+          set -o pipefail
+          python3 software/recognition/index_refresh.py build --data "$DATA" | tee results-index.md
+          cat results-index.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Score the test photos (the gate judges the figures)
+        env:
+          PHOTOS: ${{ inputs.photos || 1500 }}
+        run: |
+          set -o pipefail
+          python3 software/recognition/full_index.py score --index "$DATA/index.npz" --plan "$DATA" --photos "$PHOTOS" \
+            --built-by "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --summary score.json | tee results-score.md
+          cat results-score.md >> "$GITHUB_STEP_SUMMARY"
+          cat results-score.md >> results-index.md
+          cp "$DATA/index.npz" "$DATA/build.json" "$DATA/plan-stats.json" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: vision-index
+          path: |
+            results-index.md
+            score.json
+            index.npz
+            build.json
+            plan-stats.json
   plan:
     name: list every printing
     if: github.event_name == 'workflow_dispatch' && (inputs.action == 'rebuild-smoke' || inputs.action == 'rebuild-full')
@@ -172,7 +237,7 @@ jobs:
       hit: ${{ steps.full.outputs.cache-hit == 'true' || steps.cache.outputs.cache-hit == 'true' }}
       key: ${{ steps.full.outputs.cache-hit == 'true' && env.INDEX_KEY || steps.key.outputs.key }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - id: key
         name: Full pass or smoke sample
         run: |
@@ -183,7 +248,7 @@ jobs:
           fi
       - id: full
         name: Is the full index already built? (it is used whenever it exists)
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ${{ env.DATA }}
           key: ${{ env.INDEX_KEY }}
@@ -191,12 +256,12 @@ jobs:
       - id: cache
         name: Otherwise, is this run's index already built?
         if: steps.full.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ${{ env.DATA }}
           key: ${{ steps.key.outputs.key }}
           lookup-only: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         if: steps.full.outputs.cache-hit != 'true' && steps.cache.outputs.cache-hit != 'true'
         with:
           python-version: "3.13"
@@ -207,7 +272,7 @@ jobs:
           python3 software/recognition/full_index.py plan --out "$DATA" --tmp "$RUNNER_TEMP" --limit "${{ steps.key.outputs.limit }}"
       - name: Hand the list to the build jobs (card fields and image addresses, no images)
         if: steps.full.outputs.cache-hit != 'true' && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: plan
           path: ${{ env.DATA }}
@@ -223,11 +288,11 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.13"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:
           name: plan
           path: ${{ env.DATA }}
@@ -235,7 +300,7 @@ jobs:
         run: |
           pip install -q numpy opencv-python-headless Pillow requests
           python3 software/recognition/full_index.py build --data "$DATA" --shard ${{ matrix.shard }} --of "$SHARDS"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: shard-${{ matrix.shard }}
           path: ${{ env.DATA }}/shards
@@ -247,8 +312,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.13"
       - name: Install tesseract and Python packages
@@ -257,14 +322,14 @@ jobs:
           pip install -q numpy opencv-python-headless Pillow requests
       - name: Restore the cached index
         if: needs.plan.outputs.hit == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ${{ env.DATA }}
           key: ${{ needs.plan.outputs.key }}
           fail-on-cache-miss: true
       - name: Fetch the list and the shards
         if: needs.plan.outputs.hit != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:
           path: ${{ runner.temp }}/parts
       - name: Join the shards (fails if a record lacks the printing-rule fields)
@@ -274,7 +339,7 @@ jobs:
           python3 software/recognition/full_index.py merge --data "$DATA" --shards "$RUNNER_TEMP/parts"
       - name: Cache the index (hashes and card fields; no images)
         if: needs.plan.outputs.hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ${{ env.DATA }}
           key: ${{ needs.plan.outputs.key }}
@@ -286,7 +351,7 @@ jobs:
           python3 software/recognition/full_index.py report --data "$DATA" --photos "$PHOTOS" --summary score.json | tee results-index.md
           cat results-index.md >> "$GITHUB_STEP_SUMMARY"
           cp "$DATA/index.npz" "$DATA/build.json" "$DATA/plan-stats.json" .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: vision-index
           path: |
@@ -295,106 +360,135 @@ jobs:
             index.npz
             build.json
             plan-stats.json
-  publish:
-    name: publish the index as a release
-    # Only this run's full build, only when asked (publish = true), and only past the photo gate. Never a smoke
-    # sample. (T-0209's publish_only path made index-20261204 from run 47404038115's artifact; it is gone: T-0185.)
-    needs: [plan, report]
+  audit:
+    name: renumbered-set audit
+    # ICD-06 section 5's audit, read again from the printed lines (T-0101). A refresh reads the cards its own plan
+    # chose; a full build that is to be published has no such plan and takes a fresh copy of Default Cards.
+    needs: [refresh-plan, plan]
     if: >-
-      always() && github.event_name == 'workflow_dispatch' && inputs.action == 'rebuild-full' && inputs.publish &&
-      needs.report.result == 'success'
+      always() && (needs.refresh-plan.outputs.newer == 'true' ||
+      (needs.plan.result == 'success' && inputs.action == 'rebuild-full' && inputs.publish))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      AUDIT: ${{ github.workspace }}/index-data/audit
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - name: Install tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+          pip install -q numpy opencv-python-headless Pillow requests
+      - name: The refresh's own candidates
+        if: needs.refresh-plan.outputs.newer == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: refresh-plan
+          path: ${{ env.DATA }}
+      - name: Or candidates from a fresh Default Cards (full build)
+        if: needs.refresh-plan.outputs.newer != 'true'
+        run: python3 software/recognition/renumber_audit.py fields --out "$AUDIT" --tmp "$RUNNER_TEMP"
+      - name: This audit's AUDIT_KEY, named after its Default Cards file
+        id: key
+        run: python3 software/recognition/renumber_audit.py key --data "$AUDIT" >> "$GITHUB_OUTPUT"
+      - name: Restore the reads, if this file was read before by the same code and list
+        id: reads
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ${{ env.AUDIT }}/ocr.json
+          key: ${{ steps.key.outputs.key }}-${{ hashFiles('software/recognition/recog.py', 'software/recognition/renumber_audit.py') }}
+      - name: Read the printed line of the chosen cards
+        if: steps.reads.outputs.cache-hit != 'true'
+        run: python3 software/recognition/renumber_audit.py ocr --data "$AUDIT"
+      - name: Save the reads to the cache
+        if: steps.reads.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ${{ env.AUDIT }}/ocr.json
+          key: ${{ steps.key.outputs.key }}-${{ hashFiles('software/recognition/recog.py', 'software/recognition/renumber_audit.py') }}
+      - name: Verdicts (red if a renumbered set is missing from RENUMBERED_SETS)
+        run: |
+          set -o pipefail
+          python3 software/recognition/renumber_audit.py report --data "$AUDIT" --check | tee results-audit.md
+          cat results-audit.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: index-audit
+          path: |
+            results-audit.md
+            ${{ env.AUDIT }}/verdicts.json
+  gate:
+    name: photo gate and audit gate
+    # This run's refresh or full build, never a smoke sample. Runs on a dry run too, and says what would be released.
+    needs: [refresh-build, report, audit]
+    if: >-
+      always() && needs.audit.result == 'success' &&
+      (needs.refresh-build.result == 'success' || needs.report.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.gate.outputs.tag }}
+      sha: ${{ steps.gate.outputs.sha }}
+    env:
+      PUB: ${{ github.workspace }}/publish
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - name: Install Python packages
+        run: pip install -q numpy==2.2.6 opencv-python-headless Pillow
+      - name: Fetch this run's index
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: vision-index
+          path: ${{ env.PUB }}
+      - name: Fetch this run's audit
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: index-audit
+          path: ${{ runner.temp }}/audit
+      - name: "Photo gate and audit gate (ICD-06 section 5; TH-R1a, TH-R1b, T-0101); then index.json and the notes"
+        id: gate
+        run: |
+          find "$RUNNER_TEMP/audit" -name verdicts.json -exec cp {} "$PUB/" \;
+          set -o pipefail
+          python3 software/recognition/index_refresh.py gate --dir "$PUB" --hash-version "${INDEX_KEY##*-v}" | tee "$RUNNER_TEMP/gate.md"
+          cat "$RUNNER_TEMP/gate.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Hand the release's files on
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: index-release
+          path: |
+            ${{ env.PUB }}/index.npz
+            ${{ env.PUB }}/index.json
+            ${{ env.PUB }}/notes.md
+          retention-days: 5
+  release:
+    name: publish the index as a release
+    # The only job with a write token, and its one step: nothing is installed or checked out beside it.
+    needs: gate
+    if: >-
+      always() && needs.gate.result == 'success' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || inputs.publish)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write                   # create the release; nothing else in this workflow can write
       actions: read                     # download this run's artifact
-    env:
-      PUB: ${{ github.workspace }}/publish
     steps:
-      - name: Fetch this run's index
-        uses: actions/download-artifact@v4
-        with:
-          name: vision-index
-          path: ${{ env.PUB }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: "Photo gate (ICD-06 section 5; TH-R1a and TH-R1b): no test photo confident and wrong"
-        working-directory: ${{ env.PUB }}
-        run: |
-          python3 - <<'PY'
-          import json
-          s = json.load(open("score.json"))
-          print(json.dumps(s, indent=1))
-          if s["scored"] < 1500 or s["confident_wrong_printing"] or s["confident_wrong_name"] or s["name_certain_wrong"]:
-              raise SystemExit("photo gate not passed: not publishing")
-          PY
-      - name: Write the manifest index.json and the release notes (ICD-06 section 5's fields)
-        id: man
-        working-directory: ${{ env.PUB }}
-        env:
-          SOURCE_RUN: ${{ format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
-          INDEX_KEY: ${{ env.INDEX_KEY }}
-        run: |
-          pip install -q numpy==2.2.6      # pinned; and no token is in this step's environment
-          python3 - <<'PY'
-          import hashlib, json, os, re
-          import numpy as np
-          stats = json.load(open("plan-stats.json"))
-          build = json.load(open("build.json"))
-          score = json.load(open("score.json"))
-          if stats.get("limit"):
-              raise SystemExit(f"plan-stats.json says limit={stats['limit']}: a smoke sample is never published")
-          m = re.search(r"-(\d{8})\d{6}\.", stats["bulk_file"])   # default-cards-YYYYMMDDhhmmss.jsonl.gz
-          if not m:
-              raise SystemExit(f"no date in the Default Cards file name {stats['bulk_file']!r}")
-          tag = "index-" + m.group(1)
-          z = np.load("index.npz", allow_pickle=False)
-          records = json.loads(str(z["records"]))
-          faces, hashes = len(records), z["hashes"]
-          if hashes.shape[0] != faces:
-              raise SystemExit(f"{hashes.shape[0]} hashes for {faces} records")
-          if faces != build["hashed"]:
-              raise SystemExit(f"index holds {faces} faces; build.json says {build['hashed']} were hashed")
-          printings = len({r["id"] for r in records})
-          names = len({r["name"] for r in records})
-          sha = hashlib.sha256(open("index.npz", "rb").read()).hexdigest()
-          hv = re.search(r"-v(\d+)$", os.environ["INDEX_KEY"])
-          manifest = {
-              "format": 1,                                   # recog.Index.save today: one JSON string of records
-              "hash_version": int(hv.group(1)) if hv else None,   # INDEX_KEY's -vN, bumped on a change to recog.hash_card
-              "bulk_file": stats["bulk_file"], "bulk_updated_at": stats.get("bulk_updated_at"),
-              "faces": faces, "printings": printings, "names": names,
-              "eligible_faces": stats.get("eligible_faces"), "failed_faces": build.get("failed"),
-              "sha256": sha, "bytes": os.path.getsize("index.npz"),
-              "audit": {"key": os.environ["AUDIT_KEY"],
-                        "result": "not re-run by the publish job; vision-real.yml audits recog.RENUMBERED_SETS under this key"},
-              "photos": {k: score[k] for k in ("scored", "confident_wrong_printing", "confident_wrong_name", "review")},
-              "built_by_run": build.get("built_by_run") or os.environ["SOURCE_RUN"], "built_on": build.get("built_on"),
-              "published_by_run": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
-              "base_release": None,                          # a full build; a monthly refresh names the release it built on
-          }
-          json.dump(manifest, open("index.json", "w"), indent=1)
-          open("notes.md", "w").write(
-              f"Recognition index built from Scryfall's `{stats['bulk_file']}` (Default Cards, updated {stats.get('bulk_updated_at')}).\n\n"
-              f"- **{printings:,} printings** ({faces:,} faces, {names:,} names) of English paper cards; "
-              f"{build.get('failed', 0)} of {stats.get('eligible_faces')} eligible faces could not be fetched\n"
-              f"- `index.npz` sha256 `{sha}` ({os.path.getsize('index.npz'):,} bytes); format {manifest['format']}, hash version {manifest['hash_version']}\n"
-              f"- Built by {manifest['built_by_run']}; published by {manifest['published_by_run']}\n"
-              f"- No images and no rules text: 256-bit hashes, Scryfall ids and the fields that tell printings apart (ICD-06 section 5)\n\n"
-              "The install fetches the newest release it can read and checks `sha256` against `index.json`. Previous releases are kept.\n")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
-              o.write(f"tag={tag}\nsha={sha}\n")
-          print(json.dumps(manifest, indent=1))
-          PY
-          cat notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Create the release (an existing tag is left alone; nothing is deleted)
-        working-directory: ${{ env.PUB }}
         env:
           GH_TOKEN: ${{ github.token }}   # the write token exists in this step only
-          TAG: ${{ steps.man.outputs.tag }}
-          SHA: ${{ steps.man.outputs.sha }}
+          TAG: ${{ needs.gate.outputs.tag }}
+          SHA: ${{ needs.gate.outputs.sha }}
         run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n index-release -D "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          echo "$SHA  index.npz" | sha256sum -c -
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null; then
             echo "::notice::Release $TAG exists; it is not replaced. A new index needs a newer Default Cards file."
             exit 0

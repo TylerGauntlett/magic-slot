@@ -80,6 +80,20 @@ def missing_line_fields(records):
 
 # ---------------------------------------------------------------- plan
 
+def plan_faces(cards):
+    """Every face of the slimmed Default Cards records, in id order, with the fields an index record carries and the
+    face's image addresses; and the counts. Exits if a face lacks a field the printing rule needs."""
+    cards.sort(key=lambda c: c["id"])
+    n_print = collections.Counter(c["name"] for c in cards)
+    faces = [{**{k: c[k] for k in KEEP}, "face": i, "normal": f["normal"], "large": f["large"],
+              "printings_of_name": n_print[c["name"]]} for c in cards for i, f in enumerate(c["faces"])]
+    bad = missing_line_fields(faces)
+    if bad:
+        sys.exit(f"{len(bad)} records lack the fields the printing rule needs {recog.LINE_FIELDS}; first: {bad[:5]}")
+    return faces, {"eligible_printings": len(cards), "eligible_names": len(n_print), "eligible_faces": len(faces),
+                   "max_printings_of_one_name": max(n_print.values(), default=0)}
+
+
 def cmd_plan(a):
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -91,21 +105,13 @@ def cmd_plan(a):
         if c:
             cards.append(c)
     bulk.unlink()
-    cards.sort(key=lambda c: c["id"])
-    n_print = collections.Counter(c["name"] for c in cards)
-    faces = [{**{k: c[k] for k in KEEP}, "face": i, "normal": f["normal"], "large": f["large"],
-              "printings_of_name": n_print[c["name"]]} for c in cards for i, f in enumerate(c["faces"])]
-    bad = missing_line_fields(faces)
-    if bad:
-        sys.exit(f"{len(bad)} records lack the fields the printing rule needs {recog.LINE_FIELDS}; first: {bad[:5]}")
+    faces, stats = plan_faces(cards)
     full = len(faces)
     if a.limit and a.limit < full:                      # a smoke run: a seeded random sample of faces
         pick = np.random.default_rng(SEED).permutation(full)[:a.limit]
         faces = [faces[i] for i in sorted(pick)]
-    stats = {"bulk_file": uri.rsplit("/", 1)[-1], "bulk_updated_at": entry.get("updated_at"), "objects": total,
-             "eligible_printings": len(cards), "eligible_names": len(n_print), "eligible_faces": full,
-             "planned_faces": len(faces), "limit": a.limit or 0, "max_printings_of_one_name": max(n_print.values()),
-             "bulk_download_seconds": round(t_dl, 1)}
+    stats = {"bulk_file": uri.rsplit("/", 1)[-1], "bulk_updated_at": entry.get("updated_at"), "objects": total, **stats,
+             "planned_faces": len(faces), "limit": a.limit or 0, "bulk_download_seconds": round(t_dl, 1)}
     with gzip.open(out / "plan.json.gz", "wt") as f:
         json.dump(faces, f)
     (out / "plan-stats.json").write_text(json.dumps(stats, indent=1))
@@ -499,6 +505,7 @@ def cmd_report(a):
     if a.photos:
         out("\n## Review rate against the full index\n")
         summary = score_photos(index, lambda j: faces[rows[j]], a.photos, tag, out)
+        summary["index_sha256"] = sha256_of(data / "index.npz")
         if a.summary:
             pathlib.Path(a.summary).write_text(json.dumps(summary, indent=1))
 
@@ -642,11 +649,19 @@ def cmd_score(a):
     bad = missing_line_fields(index.records)
     if bad:
         sys.exit(f"{len(bad)} index records lack {recog.LINE_FIELDS}")
-    entry, uri, bulk, t_dl = real_eval.download_bulk(a.tmp)     # the one api.scryfall.com request
-    cards = [c for c in (real_eval.slim(x) for x in recog.read_bulk(str(bulk))) if c]
-    bulk.unlink()
-    large_of = addresses(cards)
-    del cards
+    if a.plan:                                              # the refresh: its plan already holds every address
+        stats = json.loads((pathlib.Path(a.plan) / "plan-stats.json").read_text())
+        man = man or stats
+        address_file, updated, t_dl = stats["bulk_file"], stats["bulk_updated_at"], stats["bulk_download_seconds"]
+        large_of = {(f["id"], f["face"]): f["large"] for f in load_plan(a.plan)}
+    else:
+        entry, uri, bulk, t_dl = real_eval.download_bulk(a.tmp)     # the one api.scryfall.com request
+        address_file, updated = uri.rsplit("/", 1)[-1], entry.get("updated_at")
+        cards = [c for c in (real_eval.slim(x) for x in recog.read_bulk(str(bulk))) if c]
+        bulk.unlink()
+        large_of = addresses(cards)
+        del cards
+    sha = sha256_of(a.index)
     ids = {r["id"] for r in index.records}
     no_addr = sum(1 for r in index.records if (r["id"], r.get("face", 0)) not in large_of)
     url = run_url()
@@ -657,13 +672,14 @@ def cmd_score(a):
     out(f"Run: {url or 'local run, not CI'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`. Every figure is from that run: {tag}.\n")
     out("**No new image pass.** The index is the stored one, checked against its manifest; nothing was hashed again. "
         "The only images fetched are the test photos' own \"large\" JPGs, one per photo, each made into a photo in memory "
-        "and dropped. Their addresses come from one fresh copy of Default Cards (one request to `api.scryfall.com`, "
-        "the bulk-data listing), because the index holds no addresses.\n")
+        "and dropped. Their addresses come from " + ("the Default Cards file the index was planned from" if a.plan else
+        "one fresh copy of Default Cards (one request to `api.scryfall.com`, the bulk-data listing)")
+        + ", because the index holds no addresses.\n")
     out("| | | Tag |\n| --- | --- | --- |")
     out(f"| Index | {a.built_by or a.index}: {len(index.records):,} faces of {len(ids):,} printings; "
-        f"built from `{man.get('bulk_file', 'unknown')}`; sha256 `{man.get('sha256', 'not checked')}` "
-        f"{'matches its manifest' if man else '(no manifest given)'} | {tag} |")
-    out(f"| Addresses | `{uri.rsplit('/', 1)[-1]}` (updated {entry.get('updated_at')}), downloaded in {t_dl:.1f} s; "
+        f"built from `{man.get('bulk_file', 'unknown')}`; sha256 `{sha}` "
+        f"{'matches its manifest' if a.manifest else '(no manifest given)'} | {tag} |")
+    out(f"| Addresses | `{address_file}` (updated {updated}), downloaded in {t_dl:.1f} s; "
         f"{no_addr:,} index faces have no address in it (printing dropped or re-imaged since the index was built) | {tag} |\n")
     out("## Review rate against the full index\n")
     summary = score_photos(index, truth_rows(index.records, large_of), a.photos, tag, out)
@@ -675,7 +691,7 @@ def cmd_score(a):
     out(f"| TH-R1b wrong printing reported as `exact`, on the full-size index | 0 in at least {a.need:,} | "
         f"{summary['confident_wrong_printing']} in {summary['scored']:,} | **{'met' if marks['TH-R1b'] else 'not met'}** | {tag} |")
     out("\nThe photos are degraded Scryfall scans, not photographs of cards: B-001 keeps its own marks.")
-    summary.update({"marks": marks, "need": a.need, "index_sha256": man.get("sha256"), "address_file": uri.rsplit("/", 1)[-1],
+    summary.update({"marks": marks, "need": a.need, "index_sha256": sha, "address_file": address_file,
                     "index_faces_without_address": no_addr, "run": url})
     if a.summary:
         pathlib.Path(a.summary).write_text(json.dumps(summary, indent=1))
@@ -696,6 +712,7 @@ def main(argv=None):
     v = sub.add_parser("verify"); v.add_argument("--index", required=True); v.add_argument("--manifest", required=True); v.set_defaults(fn=cmd_verify)
     c = sub.add_parser("score"); c.add_argument("--index", required=True); c.add_argument("--manifest", default="")
     c.add_argument("--photos", type=int, default=1500); c.add_argument("--need", type=int, default=1500)
+    c.add_argument("--plan", default="", help="read the addresses from this plan instead of Default Cards")
     c.add_argument("--tmp", default="/tmp"); c.add_argument("--built-by", default=""); c.add_argument("--summary", default="")
     c.set_defaults(fn=cmd_score)
     a = ap.parse_args(argv)
