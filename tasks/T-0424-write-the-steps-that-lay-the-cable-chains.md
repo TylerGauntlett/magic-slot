@@ -3,7 +3,7 @@ id: T-0424
 title: Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0406, T-0422, T-0423, T-0445]
