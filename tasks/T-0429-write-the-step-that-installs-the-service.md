@@ -3,7 +3,7 @@ id: T-0429
 title: Write the setup guide's step that installs the Card Catalog service, and open the chapter on the app
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0395]
