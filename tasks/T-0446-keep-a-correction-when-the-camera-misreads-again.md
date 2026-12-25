@@ -3,7 +3,7 @@ id: T-0446
 title: Keep a person's correction when the camera misreads the same card again
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0441]
