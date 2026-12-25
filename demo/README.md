@@ -44,9 +44,9 @@ twin's, or if `template.html` builds a solid from typed numbers or looks a part 
 
 The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. **Nothing in the replay
 is drawn without the twin doing it** (ADR-0017 decision 2.4, T-0063): a frame is a twin command (`goto_station`,
-`lights`, `tray_release` and the rest), the camera's reading, a person's action that the twin models (stack loaded,
-tray pushed shut, tray pulled out, a step of `grow.json` while the cover loop is open), or the catalog search. `build.py --check` fails on any other frame. The retriever
-popping the retrieved tray is a twin command but mechanically unproven until the bench measures it.
+`lights`, `touch` and the rest), the camera's reading, a person's action that the twin models (stack loaded,
+tray pushed shut, tray pulled out, a step of `grow.json` while the cover loop is open), or the catalog search. `build.py --check` fails on any other frame. The
+retrieved tray is pulled out by its lip, by a person; the retriever does not pop it any more (T-0182).
 
 The first act, **Add a column** (T-0171, ADR-0027, Tyler's O-5): the replay opens on the 2 × 2 starter, which homes and
 counts itself; a person takes the end cap off, pushes a 1 × 2 column on and puts the cap back; the machine homes, runs to
@@ -116,17 +116,16 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   type dimensions into the template. Card stacks are drawn 4× thicker.
 - **CI.** `.github/workflows/demo.yml` calls the `cad` workflow, downloads its `blueprint` artifact and runs `build.py --check` and `pytest demo/tests` on every pull request (the session must end with the
   catalog matching the machine, the fault recovered, both cards delivered, a stop over the station before every
-  photo, one `tray_release`, and no frame that is not the twin's). The tests include the page in headless Chromium
+  photo, one tray pulled out by a person, and no frame that is not the twin's). The tests include the page in headless Chromium
   (T-0111): it must start with no console error, uncaught exception or failed request, a real click on a bought
   part and on a printed piece must fill the Part panel with that part, and the Session panel must show where the
   machine time goes. The job installs Chromium and the pinned three.js (`npm ci --prefix demo`) and sets
   `DEMO_BROWSER_REQUIRED=1`, so a missing browser fails rather than skips. It publishes the page to
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
 - **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
-- **Not shown yet** (each is a task): the retriever as designed parts (it is hatched boxes until cad registers its
-  parts in the manifest, T-0112), mounts and brackets for the bought parts
-  (cad), fasteners, connectors and wire gauges (T-0087), cable loops as rolling loops rather than lines, belts and
-  screw turning.
+- **Not shown yet**: fasteners, connectors, and the two wires of a pair one by one (a pair is one round run); the belt
+  does not run with its pulley. A lever that rides something (the lift's home switch) is drawn at one angle in every
+  frame (`moved_by` `held`), cad's angle, copied into `cad_positions.json` by `cad_sync.py`.
 - **Collisions (T-0081).** The `collide` job in `demo.yml` runs `simulation/blueprint/collide.py`: the retriever's
   envelopes from `cad/parts/retriever_envelope.py` are swept through every motion command of this session (each frame
   carries the twin's `pose`) and through every move between the two levels, every plunge to a floor, every tray press

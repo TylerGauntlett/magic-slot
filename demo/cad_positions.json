@@ -730,6 +730,20 @@
   }
  },
  "frame": "bin frame of ICD-01 as drawn: x along the wall from the left edge of the first storage bin, y from the front of the pocket block toward the back (front face at y = -3), z up from the underside of the bottom bins",
+ "held_levers": {
+  "z-home-switch": {
+   "case": [
+    -60.675,
+    181.0,
+    90.7,
+    -54.875,
+    193.8,
+    97.2
+   ],
+   "lever_deg": 5.6,
+   "source": "cad/parts/beam_root.py z_home_switch()"
+  }
+ },
  "instances": {
   "back0": {
    "box": [

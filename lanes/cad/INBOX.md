@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0275: the lids' sensing magnets move (bin lid pocket centred x0 + 179, y 8, 3.9 mm deep; tower and cap lids 3.0 mm in from the reed) and the stated lift is 14 mm; draw the seats as named constants `cover_sensor.py` can read (**T-0270**, amended and now ready); CI's `cad` workflow now runs `cover_sensor.py --test`, so a seat change that breaks the model fails `cad / build` → see `lanes/elec/findings/T-0275.md`
 - from T-0276: unchanged from T-0273: `bin_base_board` and `bin_base_pi` need painted supports until the deck and notch tops are redrawn (proposed, after T-0278) → see `lanes/qa/findings/T-0276.md`
 - from T-0246: the reach motor mount and the cart bridge are decided as ADR-0016 C7, not C6: one-print mount with a flange on the root block's side, two holes and two nut slots in `beam_root.py`, one-print bridge with web to z +8, shelf and rib; `pick_head.py` asserts against `HEAD_DRAWN_KG` (**T-0248**, amended, ready now) → see `lanes/mech/findings/T-0246.md`
 - from T-0255: the wall-end leaf is 1.8 mm with its face at `LEAF_U` 69.5, the web's slots ±3.2 about X +93.7; `cad/bought/d2f.py` `HINGE_UP` 0.5 contradicts the datasheet (**T-0254**, amended) → see `lanes/mech/findings/T-0255.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0445: T-0443 draws its holders from here: the mast foot's mouth is at z 19.3, the loop arm's chain mouth at X +61 → see `lanes/cad/findings/T-0445.md`
 - from T-0200: the comment beside `OUTSIDE` in `cad/parts/bin_shell.py` (line 296) still says 818 x 247 x 275; → see `lanes/sys/findings/T-0200.md`
 - from T-0424: T-0443: the cables are laid in from above while the bins are off, so what holds them must take a bundle from above or behind, without threading a plug. → see `lanes/docs/findings/T-0424.md`
+- from T-0218: `demo/cad_sync.py` now also copies the lift's home switch from `beam_root.z_home_switch()`. → see `lanes/demo/findings/T-0218.md`

@@ -111,7 +111,7 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] 42 x 42 mm frame, 48 mm body, 5 mm shaft 24 mm long (shaft not in the envelope); 42.3 flange [assumed]",
+   "size_tag": "[verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05] 42 x 42 x 39 mm, 5 mm shaft 24 mm long (shaft not in the envelope); 42.3 flange [assumed]; drawn from the model cad/bought/nema17_39.py",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -665,9 +665,9 @@
     "w-loop-track",
     "lift-plate"
    ],
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0072 (ADR-0020, lift homing), T-0068",
-   "note": "ADR-0020: on its side in the cradle on the root block, beside the beam's flat, lever up, hinge at the rear; it trips on the bin above, the lid or the top of the tower. Body inside the 15 mm beam band; the lever stands in the 1.9 mm above it.",
+   "source": "cad/parts/beam_root.py z_home_switch() (T-0254)",
+   "replaced_by": null,
+   "note": "ADR-0020: on its side in the cradle on the root block, beside the beam's flat, lever up, hinge at the rear. HOME trips it on the bin above, the lid or the tower's stop. At travel height the lever rides that ceiling, pushed part of the way down and not tripped (T-0228); the page draws it so in every frame.",
    "outside": false,
    "cad": {
     "ref": "envelope:z home switch",
@@ -677,7 +677,7 @@
      0.5
     ],
     "offset_mm": [
-     1.34,
+     1.365,
      0.4,
      3.35
     ],
@@ -685,9 +685,9 @@
    },
    "model": "d2f_01fl",
    "moved_by": {
-    "by": "op",
-    "op": "home",
-    "tag": "[assumed] the frames carry no switch state (sim N8): the lever is drawn pressed in the HOME frame only, where homing ends with the carriage on the switch"
+    "by": "held",
+    "deg": 5.6,
+    "tag": "[assumed] one angle in every frame, cad's for the lever on the ceiling at travel height (cad/parts/beam_root.py z_home_switch(), copied by demo/cad_sync.py). The real lever stands up to its rest angle while the lift is down on a stack or in the tower between stops, and is pressed further for the moment HOME trips it; the frames carry no switch state (sim N8)"
    }
   },
   {
@@ -1027,7 +1027,7 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110, 2026-12-05] 3 x 10 x 4 mm, flange 11.5 x 1.0, two make 8 mm; drawn from cad/bought/f623zz.py. Two more turn the belt at the root (cad draws them); that page is another seller's F623ZZ than register row S-053's (vxb), of the same 3 x 10 x 4 size",
+   "size_tag": "[verified: https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110, 2026-12-05] 3 x 10 x 4 mm, flange 11.5 x 1.0, two make 8 mm; drawn from cad/bought/f623zz.py. Two more turn the belt at the root (cad draws them); register row S-053 is West3D's F623-2RS, rubber seals for metal shields, of the same 3 x 10 x 4 size (T-0214)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1407,7 +1407,7 @@
    ],
    "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
    "replaced_by": null,
-   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever.",
+   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever; with the tray out the lever stands free, clear of the plug, and rests on nothing (T-0228, T-0254).",
    "outside": false,
    "model": "d2f_01fl",
    "moved_by": {
@@ -1456,7 +1456,7 @@
    ],
    "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
    "replaced_by": null,
-   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever.",
+   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever; with the tray out the lever stands free, clear of the plug, and rests on nothing (T-0228, T-0254).",
    "outside": false,
    "model": "d2f_01fl",
    "moved_by": {
@@ -1505,7 +1505,7 @@
    ],
    "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
    "replaced_by": null,
-   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever.",
+   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever; with the tray out the lever stands free, clear of the plug, and rests on nothing (T-0228, T-0254).",
    "outside": false,
    "model": "d2f_01fl",
    "moved_by": {
@@ -2339,13 +2339,13 @@
   },
   {
    "id": "w-24v",
-   "bom_id": "S-035",
+   "bom_id": "S-066",
    "name": "24 V from the jack to the control board",
    "lane": "elec",
    "category": "power",
    "kind": "wire",
    "diameter_mm": 3,
-   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "size_tag": "[assumed] a red (register S-066) and a black (S-067) 18 AWG silicone wire (ICD-02 section 8, ADR-0019 decision 2), drawn as one round run",
    "points_mm": [
     [
      -79,
@@ -2419,7 +2419,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "Jack, fuse in its cradle beside it, then along the floor wire lane (y 0 to 6) and through the 10 x 6 mm notches in the joint walls to the board's POWER terminals (T-0183)."
+   "note": "W01. Jack, fuse in its cradle beside it, then along the floor wire lane (y 0 to 6) and through the 10 x 6 mm notches in the joint walls to the board's POWER terminals (T-0183)."
   },
   {
    "id": "w-pi-power",
@@ -2497,13 +2497,13 @@
   },
   {
    "id": "w-usb",
-   "bom_id": null,
+   "bom_id": "S-059",
    "name": "USB cable, Pi to the control board (Klipper serial)",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
    "diameter_mm": 4,
-   "size_tag": "[assumed] USB-A to micro-USB, short",
+   "size_tag": "[assumed] USB-A to Micro-B, 4 mm jacket; the cable is 0.8 m long (register S-059)",
    "points_mm": [
     [
      102.5,
@@ -2541,18 +2541,18 @@
    "carries": [],
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0087",
-   "note": "From the Pi's USB end through the side-wall port between base 1 and base 2, over the deck wall, to the board."
+   "replaced_by": null,
+   "note": "W16. From the Pi's USB end through the side-wall port between base 1 and base 2, over the deck wall, to the board. The rest of the 0.8 m lies coiled in base 1 and is not drawn."
   },
   {
    "id": "w-i2c",
-   "bom_id": "S-035",
-   "name": "Vacuum sensor's four I2C wires to the Pi",
+   "bom_id": "S-050",
+   "name": "Vacuum sensor's four-wire cable to the Pi",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
    "diameter_mm": 3,
-   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "size_tag": "[assumed] four thin wires in one 3 mm bundle; the cable is 150 mm long (register S-050)",
    "points_mm": [
     [
      155,
@@ -2580,18 +2580,18 @@
    "carries": [],
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0087",
-   "note": ""
+   "replaced_by": null,
+   "note": "W20: a bought cable, a Qwiic plug at the sensor and four single sockets on the Pi's header pins 1, 3, 5 and 14 (ICD-02 section 8, ADR-0019)."
   },
   {
    "id": "w-lights",
-   "bom_id": "S-035",
+   "bom_id": "S-066",
    "name": "Lights: board FAN1 to the regulator, then up to the two strips",
    "lane": "elec",
    "category": "light/camera",
    "kind": "wire",
    "diameter_mm": 3,
-   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "size_tag": "[assumed] a red (register S-066) and a black (S-067) 18 AWG silicone wire (ICD-02 section 8, ADR-0019 decision 2), drawn as one round run",
    "points_mm": [
     [
      310,
@@ -2666,8 +2666,8 @@
    "carries": [],
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0052, T-0087",
-   "note": "Board's FAN1 pigtail through the side-wall port to the regulator, then up over the Pi and through the slot in bay 1's floor to the strips (T-0183)."
+   "replaced_by": null,
+   "note": "W08 (24 V to the regulator) and W09 (its 5 V to the strips' clips). Board's FAN1 pigtail through the side-wall port to the regulator, then up over the Pi and through the slot in bay 1's floor to the strips (T-0183)."
   },
   {
    "id": "w-pump",
@@ -2798,13 +2798,13 @@
   },
   {
    "id": "w-x-home",
-   "bom_id": "S-035",
+   "bom_id": "S-068",
    "name": "X home switch pair",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
    "diameter_mm": 2,
-   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
    "points_mm": [
     [
      310,
@@ -2908,7 +2908,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "Along the floor wire lane and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch's stem, under everything the cart sweeps (T-0183), up between the stem's legs and round behind its head to the lugs (T-0373; cad/parts/_xhome.py WIRE_PATH, T-0379)."
+   "note": "W10. Along the floor wire lane and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch's stem, under everything the cart sweeps (T-0183), up between the stem's legs and round behind its head to the lugs (T-0373; cad/parts/_xhome.py WIRE_PATH, T-0379)."
   },
   {
    "id": "w-tray-10",
@@ -3578,26 +3578,7 @@
    "source": "docs/decisions/ADR-0025-screen-on-the-machine.md"
   }
  ],
- "known_conflicts": [
-  {
-   "parts": [
-    "light-strip-1",
-    "light-strip-2"
-   ],
-   "owner": "vision, elec",
-   "task": "T-0088",
-   "what": "ADR-0006 asks for the two light strips 60 mm either side of the card's centre (about 130 mm of width). The station is one pocket, 72 mm wide between walls. The strips are drawn 31 mm either side; glare at that spacing is unmeasured (B-001)."
-  },
-  {
-   "parts": [
-    "tray-spring-28-1",
-    "plunger-spring-1"
-   ],
-   "owner": "bom",
-   "task": "T-0086, T-0102",
-   "what": "Quantities: the machine as drawn uses 8 springs S-016 (bom.csv: 2), 2 gantry kits S-024 (1) and 7 switches (2 in S-015). Motors, rails, belts, pulleys, idlers, cable chain, the lights regulator, the USB cable and the beam have no BOM row at all."
-  }
- ],
+ "known_conflicts": [],
  "excluded": [
   {
    "bom_id": "S-003",
@@ -3648,12 +3629,12 @@
    "reason": "fastener: M3 nuts are not drawn one by one"
   },
   {
-   "bom_id": "S-041",
-   "reason": "small part: the 6 x 3 mm magnets in the covers and trays are not drawn one by one (T-0102 added the row)"
+   "bom_id": "S-035",
+   "reason": "bench wiring only: the machine uses no 22 AWG since T-0194"
   },
   {
-   "bom_id": "S-050",
-   "reason": "small part: the sensor's 150 mm Qwiic cable is not drawn"
+   "bom_id": "S-041",
+   "reason": "small part: the 6 x 3 mm magnets in the covers and trays are not drawn one by one (T-0102 added the row)"
   },
   {
    "bom_id": "S-051",
@@ -3666,10 +3647,6 @@
   {
    "bom_id": "S-058",
    "reason": "small wiring part: lever connectors inside the base, not drawn"
-  },
-  {
-   "bom_id": "S-059",
-   "reason": "cable: USB lead from the Pi to the control board inside the base, not drawn"
   },
   {
    "bom_id": "F-006",
@@ -3704,12 +3681,8 @@
    "reason": "small wiring part: socket jumpers at the Pi, not drawn (T-0204 added the row)"
   },
   {
-   "bom_id": "S-066",
-   "reason": "wire: 18 AWG red runs, not drawn one by one (T-0204 added the row)"
-  },
-  {
    "bom_id": "S-067",
-   "reason": "wire: 18 AWG black runs, not drawn one by one (T-0204 added the row)"
+   "reason": "wire: 18 AWG black, the minus of every 18 AWG run; drawn with its red wire (S-066) as one run"
   },
   {
    "bom_id": "S-069",
