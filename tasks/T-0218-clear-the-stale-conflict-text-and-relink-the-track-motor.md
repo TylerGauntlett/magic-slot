@@ -3,13 +3,13 @@ id: T-0218
 title: Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [demo/components.json, demo/blueprint.json, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0218.md]
-claimed_by:
+claimed_by: R-20261225-0847-worker-T-0218
 ---
 
 ## Goal
