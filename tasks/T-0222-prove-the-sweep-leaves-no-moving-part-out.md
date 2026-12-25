@@ -8,7 +8,7 @@ priority: 3
 model: opus
 depends_on: []
 needs: none
-outputs: [simulation/blueprint/collide.py, simulation/blueprint/test_collide.py, lanes/demo/findings/T-0222.md]
+outputs: [simulation/blueprint/collide.py, simulation/blueprint/test_collide.py, demo/components.json, lanes/demo/findings/T-0222.md]
 claimed_by: R-20261225-1354-worker-T-0222
 ---
 
@@ -41,3 +41,11 @@ T-0135 (#239, merged) sweeps the retriever's drawn parts and its bought parts ag
 - Sweeping the wire and tube runs (proposed, after T-0179 and T-0194)
 
 Created by R-20261209-1642-synth from the review of T-0135 (#239).
+
+## Amendment (R-20261225-1354-reviewer, 2026-12-25)
+
+From T-0220 (#575), ADR-0023 Amendment 1:
+
+- [x] `collide.json` carries `drawn_retriever` (true only when every moving body is a drawn part or a bought part's model) and `bought_obstacles`
+      (a number), by exactly those names, beside `interferences` and `accepted`: OP-6 reads the four.
+- [x] In `demo/components.json` the `excluded` reasons of S-055 and S-076 begin `small wiring part:` and `consumable:`. A reason's first word now decides OP-8.
