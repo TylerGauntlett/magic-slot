@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the homing speed ceiling added by T-0234; register rows named, the reuse of the cover parts and the place of the press count settled by T-0277; the cover loop's marks for a 15 mm lift at each cover's own place, the 12 mm/s ceiling, step 41's 6.0 floor, step 45 (the cart plate) and the head's supports by T-0288; step 45 brought to the bridge's settled grip (nothing is drilled) and step 39 (c), the lift's push at a stall, by T-0344; steps 46 to 48 (the reach belt's weight, note and clamp), the head's own screws and the look at the clamp's ribs in the slicer by T-0411; the lift's limit at 5.8 kg, the bought lift parts read before the root block is printed (49), the machine's own sensor file and the tray switches (50), the bare tray floor (51), the restart's time (52), the floor over the track motor (53), the mast loop (54) and a stop with a card held (55) by T-0239 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
@@ -38,17 +38,19 @@ Delivered by O-003 (its bench subset, ⚑):
 | Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit |
 | Push-in tee for 4 mm tube (SMC KQ2T04-00A) | S-014 | 1 | The splitter, if the pump and valve ports take the 4 mm tube |
 | Barbed tee assortment (Motormite 47328) | S-031 | 1 | The splitter, if the ports need soft tube instead |
-| Contact switch, Omron D2F-01FL-D, solder lugs | S-015 | 2 | One for the head now; one for the lift's home switch in stage 2. Step 41 first sorts the whole pack of ten by where each one trips, and the stage 2 home switch is the one it picks |
+| Contact switch, Omron D2F-01FL-D, solder lugs | S-015 | 2 (and 3 for step 50) | One for the head now; one for the lift's home switch in stage 2. Step 41 first sorts the whole pack of ten by where each one trips, and the stage 2 home switch is the one it picks |
 | Plunger spring, Lee Spring CI 010D 13 S316 (3.05 mm across, 38.1 mm long, 0.07 N/mm) | S-016 | 2 | One spare |
 | 24 V desktop power adapter, Mean Well GST90A24-P1M | S-018 | 1 | Needs a mains cord: a desktop-PC cord, or S-032 if it was ordered |
 | Power jack to screw terminals, 2.5 × 5.5 mm | S-033 | 2 | Takes the adapter's plug and gives two screw terminals. One spare |
-| Control board, SKR Mini E3 V3.0 | S-017 | 1 | **Not powered in stage 1.** Out of its bag only for step 36's calipers |
-| Digital calipers, 0.01 mm | S-034 | 1 | Optional line; any calipers reading 0.01 or 0.02 mm. Steps 18 (travel), 36 and the trip setting in G |
+| Control board, SKR Mini E3 V3.0 | S-017 | 1 | **Not powered in stage 1.** Out of its bag only for step 36's calipers and meter |
+| Digital calipers, 0.01 mm | S-034 | 1 | Optional line; any calipers reading 0.01 or 0.02 mm. Steps 18 (travel), 36, 41, 49 and the trip setting in G |
 | Reach belt, GT2, 6 mm wide, 5 m | S-070 | 1 | Steps 46 to 48. **Weigh it before cutting it.** The machine uses 0.47 m of it, the bench 0.64 m |
 | Cable ties, 4 in | S-076 | 4 | Steps 47 and 48: two at the foot of each test piece |
 | M3 × 10 socket screws; M3 thin nuts | F-003; F-005 | 2; 2 | The head's own: cage to mount plate, from below into the plate's two larger six-sided pockets |
 | M2 × 10 socket screws; M2 nuts | F-008; F-009 | 3; 3 | The head's own: two hold the switch, one is the third screw of cage to plate, into the small pocket at the left |
 | Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test only; the machine's joins use the same part |
+| Thread-forming screws M3 × 8; thread-cutting screws M2.5 × 6 | F-006; F-012 | 4; 2 | Step 36 (g): tried in the board's and the sensor's holes, not driven into anything |
+| Reach idler bearing, F623 | S-053 | 1 | Step 36 (i): its flange, by the calipers |
 
 Already yours:
 
@@ -59,7 +61,7 @@ Already yours:
 | Multimeter with a current range and a continuity beep | |
 | Soldering iron and solder | For the switch's lugs and perhaps the sensor's header `[assumed owned]`. If you have none, say so in Results: nothing else in stage 1 needs it |
 | Kitchen scale reading to 1 g, ruler, phone camera, a desk lamp | |
-| A thermometer that reads a surface: a multimeter's thermocouple if yours has one, or a kitchen probe thermometer | Step 35. Not bought: the order page lists it under what you already own (T-0231) `[assumed owned]`. Note the room's temperature with the same thermometer |
+| A thermometer that reads a surface: a multimeter's thermocouple if yours has one, or a kitchen probe thermometer | Steps 35 and 53. Not bought: the order page lists it under what you already own (T-0231) `[assumed owned]`. Note the room's temperature with the same thermometer |
 | A 1 litre bottle of water and a loop of string | Step 36's pull test (1 kg is about 10 N) |
 | Three 1 litre bottles of water, a carrier bag, string, a pencil, a tape measure, a fine marker | Steps 46 to 48: the bag with water in it is the weight. The kitchen scale weighs it; if yours stops short of 3 kg, weigh the bottles one by one and add up |
 | A length of wood about 45 × 45 mm or thicker and at least 300 mm long, two small clamps, two wood screws about 3 × 20 mm with a head no wider than 6 mm | Steps 47 and 48: it holds the test plate over the edge of a table `[assumed owned]` |
@@ -107,7 +109,7 @@ The card in the CanaKit kit comes with NOOBS, which installs an old system. Repl
 card in the kit's reader, run **Raspberry Pi Imager** (from raspberrypi.com), choose "Raspberry Pi 4", "Raspberry Pi
 OS (64-bit)" and the card, and write it. Put the card in the Pi, connect a screen and keyboard (or use SSH if you set
 it in the Imager), power it from the kit's supply and let it finish its first start. Then in a terminal:
-`sudo raspi-config nonint do_i2c 0` and restart.
+`sudo raspi-config nonint do_i2c 0` and restart. Put a copy of this repository on the Pi: check B and step 50 run the machine's own files from its folder.
 
 ### Wire and plumb it
 
@@ -135,12 +137,9 @@ formula in the script is wrong for this sensor `[assumed: written from the senso
 function, not checked on hardware]`: write down what it reads and carry on, because every pass mark below is a
 difference between two readings.
 
-Then check the sensor with the driver the machine will use: `pip install --break-system-packages
-adafruit-circuitpython-mprls` and run `python3 -c "import board, adafruit_mprls; print(adafruit_mprls.MPRLS(board.I2C(),
-psi_min=0, psi_max=25).pressure)"`. It prints hectopascals `[assumed: the driver's documented unit]`: divide by 10
-for kPa. It should agree with `vac.py` within
-about 1 kPa. Whether Adafruit's driver reads the SparkFun board unchanged is `[assumed: same chip and address]`
-(finding T-0087); write down what it printed, or the error.
+The machine reads this sensor with its own file, `software/service/pi_inputs.py`, by the same method as `vac.py`; it uses no Adafruit driver
+`[verified in repo: T-0395]`. Check that file too: step 50's `inputs.py`, with no tray switch connected yet. Pump off and cup open, press
+Enter: it should print within about 0.5 kPa of 0 `[assumed]`, "no card", and all three trays "out". Write down what it printed, or the error.
 
 ```python
 import fcntl, os, time
@@ -184,12 +183,17 @@ check again.
 ## Stage 1: steps
 
 1. Before plumbing, measure and write down the outside diameter of each port on the pump and the valve, the kind of
-   plug on the harness and the wire colours.
+   plug on the harness and the wire colours. Also:
+   - **The pump's underside**: is it flat, round, or ribbed? Its length and width, and a photo from below with the ruler beside it. The machine stands
+     it on four rubber feet, and its maker hangs it in rubber bands `[verified: finding T-0399]`; `cad` draws the seat from this.
+   - **The valve's wires**: is one marked + (red, a stripe, a sign)? The maker says of the pump's two that the way round does not matter, and nothing of the valve's `[verified: finding T-0399]`.
+   - **How long** the pump's and the valve's wires are, from the body to the plug (mm).
 2. Wire and plumb as in A to H above.
 3. With the multimeter in series, measure the current of the pump alone, then of the valve alone, at 24 V.
 4. Pump on. Find out which valve state grips: block the cup with a fingertip and watch `vac.py` with the valve
    wire off and then on +. Write down which state gives the lower reading ("grip") and which lets it rise ("vent").
-   Record three readings: cup open, cup blocked, and (in step 6) a card on the cup. Then the **leak-down**: cup
+   Record three readings of each: **pump off** (the air), then gripping with the cup open, with the cup blocked, and (in step 6) with a card on the cup.
+   Subtract each from the pump-off reading: the machine calls a card "held" when the line is more than 10 kPa under it (TH-P19). Then the **leak-down**: cup
    blocked and gripping, switch the pump off (unplug its + wire) and read `vac.py` at once, after 10 s and after
    60 s. Write down which tube runs from the splitter to the cup (S-011 polyurethane, or S-013 silicone where a
    sleeve was needed), its length, and whether any length flattened while gripping. No tube in the register states
@@ -231,6 +235,18 @@ check again.
     `[verified]` tag on each): the reach rail's (S-045) counterbore depth at one of its screw holes, by the depth
     rod, and the usable thread depth of one of its carriage's four tapped holes (screw in an M2 screw until it stops
     by hand and measure how far it went in).
+    (e) **How thick the control board is**, at an edge clear of parts, three places. 1.6 mm is drawn, `[assumed]`. **Under 1.0 mm its four screws come out
+    through the tray and press on the base's floor** (finding T-0412): `cad` then changes the tray.
+    (f) **The board's power marks**, adapter unplugged. What is printed at the big screw terminal and at the two fan sockets? Expected: only `POWER` at the terminal,
+    no + and no −; `+ FAN0 −` and `+ FAN1 −` at the sockets `[verified: ICD-02 section 8, from the maker's drawing]`. Then the check that tells plus from minus: nothing plugged into
+    `X-STOP`, the meter on its beep, one tip in `X-STOP`'s **left** contact. Touch the other to each screw of `POWER`. **The front screw, nearest the board's corner, must beep (minus);
+    the rear one must not (plus).** A short chirp that stops is the board charging and counts as silence. Anything else: write it down, and do not wire `POWER` in setup J until `elec` has answered.
+    (g) **Do the machine's screws pass?** An F-006 through each of the board's four outer holes, and an F-012 through two opposite corner holes of the sensor
+    (S-049): by hand, not forced. Does the head cover a part or a solder joint?
+    (h) **The Pi supply's plug and cord**: the USB-C plug's body, width × thickness at its thickest and its length (12.4 × 6.5 mm drawn), and the cord's diameter (4 mm drawn), all
+    `[assumed]`. They size the slot in `bin_tower_base` (15 × 9 mm) and its bung `bin_cord_bung`: over 14 × 8, or a cord over 4.5 or under 3.5, and `cad` redraws both before that base is printed `[assumed: half a millimetre a side to pass]`.
+    (i) **One idler bearing** (S-053): the flange's diameter and thickness (11.5 × 1.0 mm drawn; its page does not give them).
+    (j) **A tee nut in the rail.** Drop one F-001 into a slot of the S-023 bar, slide it, and pull it tight with an M5 screw (F-002): does it go in from the front, turn, and hold? Try this before the column is built.
 
 Added by T-0234 (finding T-0228; ADR-0016 D4):
 
@@ -247,17 +263,26 @@ Added by T-0234 (finding T-0228; ADR-0016 D4):
     same datasheet, in finding T-0228]`), so OP ≥ 6.0 means L − C ≥ 1.0 mm. Fit the switch with the **highest** OP as
     the lift's home switch in stage 2. If none reaches 6.0 mm, fit the highest anyway (the rig's flat stop has room for it), write it down in Results, and stop before
     any bin is printed for the wall: `mech` and `fw` then choose between another switch and a lower band.
-42. **The home lever rides a seam** (finding T-0228). On the machine, the home switch's lever is pressed up against
-    the bins' undersides at travel height, up to 3.1 mm `[derived from verified: finding T-0228]`, never as far as its trip, and drags along them as the cart
-    moves, across the seam between two bins. The maker gives the lever's figures for a push along its normal
+    (d) On the switch chosen, **where the lever hinges**, record only: from the case's lever face up to the hinge's middle, and from the case's end in to it.
+    1.25 and 1.16 mm are drawn, `[assumed]`. Under **0.64 mm** up, the tray switches' seat no longer works (ADR-0016 Amendment 4; finding T-0297): tell `mech` before `bin_shell_io` is printed.
+42. **The home lever rides a seam** (findings T-0228, T-0287). On the machine, the home switch's lever is pressed up against
+    the bins' undersides at travel height and drags along them as the cart moves, across the seam between two bins. Usually it stays short of its trip. **Under a
+    loaded lid it may be pressed past it, by 0.55 mm at most**, which is all the maker promises the lever takes; the design's margin inside that is 0.003 mm on `[assumed]`
+    terms (ICD-01 section 4), and nothing else tests it. The maker gives the lever's figures for a push along its normal
     direction only, so a sideways ride is for the bench. Take the switch step 41 chose. Stand it on the table, lever
     up, between two stacks of cards; lay the ride strip's two bars end to end across the stacks, lead-ins facing each
-    other with a 1 mm gap, over the lever. Adjust the stacks until the bars press the lever to **1.0 mm short of its
-    trip**: the stacks' height over the table is L + 1.0 from step 41, measured with the calipers (if F − L is under
-    1.0 mm, use F − 0.2 and write that down). Meter on continuity. Slide the bars
-    by hand along the stacks so the lever crosses the seam, 500 times one way and 500 the other. Then raise one bar
-    with one sheet of paper (a step of about 0.1 mm `[assumed]`), and 100 more each way. Count any catch (the bar
-    stops or jumps), any beep change (the switch tripped), and measure F again at the end.
+    other with a 1 mm gap, over the lever. Meter on continuity. Two rides:
+    - **(a) Short of the trip.** Adjust the stacks until the bars press the lever to **1.0 mm short of its
+      trip**: the stacks' height over the table is L + 1.0 from step 41, measured with the calipers (if F − L is under
+      1.0 mm, use F − 0.2 and write that down). The meter beeps. Slide the bars
+      by hand along the stacks so the lever crosses the seam, 500 times one way and 500 the other. Then raise one bar
+      with one sheet of paper (a step of about 0.1 mm `[assumed]`), and 100 more each way. Count any catch (the bar
+      stops or jumps) and any break in the beep (the switch tripped).
+    - **(b) Past the trip.** Lower the stacks to **L − 0.5** (0.45 to 0.55 under L, never more: past that the lever may bottom, and this is the switch the lift
+      will use). The meter is now **silent**, and must stay silent: a held trip that beeps, even once, has let go. 500 times one way and 500 the other, both bars level, no paper.
+      Count catches and beeps.
+
+    Measure F and L again at the end.
 
 Added by T-0411 (ADR-0016 Amendment 3 C9): the belt that moves the head in and out. Two things about it are guesses until these steps: what the belt weighs,
 which sets the note it is tuned to, and whether the printed clamp holds it. No motor and no power is needed, only the parts named above.
@@ -326,41 +351,106 @@ which sets the note it is tuned to, and whether the printed clamp holds it. No m
 
     A fail holds up the reach only: stages 1 and 2 of this page go on, because neither moves the head by the belt.
 
-(Step 18 keeps its old number; steps 10 to 17, 19 to 34, 37 to 40, 43 to 45 belong to stage 2. Steps 35, 36, 41, 42 and
-46 to 48 are stage 1's and are numbered after stage 2's so that nothing else moves.)
+Added by T-0239: two things to read before anything big is printed or cut.
+
+49. **The lift's bought parts, with the calipers.** They need no power. **Do this before the beam root block (P-028) is printed**: the arm that holds the lift nut is one print with
+    it, so a nut that does not fit costs the whole block (ADR-0016 Amendment 3 C8).
+    (a) **The nut** (S-021). The flange: diameter and thickness. The barrel: its diameter, and how far it stands out on **each side** of the flange. The four holes: threaded M3? How far apart, across?
+    (b) **The motor** (S-026): how high the raised ring round its shaft stands over the face, and how long the shaft is from the face.
+    (c) **The coupler** (S-025): its length, and from each end to the middle of the nearest set screw. Are there two set screws at each end?
+
+    **Do not cut the motor's shaft or the lift screw for this rig.** The machine needs both cut (shaft to 15.5 mm, screw to 175 mm), but a cut motor cannot go back to its seller, and
+    this rig decides whether the lift is right. On the rig the coupler stands higher: push the shaft 12 to 13 mm into it, stand the lift screw on the shaft's end, and tighten the
+    screws. P-010's motor mount must leave that room.
+50. **The machine's own inputs: the tray switches and the sensor** (finding T-0395). Take three more switches from the S-015 pack, sorted in step 41, and solder two wires to each: lugs **C** and **NO**, so that it
+    is closed while its lever is pressed, as when a tray is home. With the Pi off, connect one to each tray's pins on the header (ICD-02 section 3): tray 10 to pins **11 and 9**,
+    tray 11 to **13 and 20**, tray 12 to **15 and 25**. The sensor stays as in A. Start the Pi. In the repository's folder, save this as `trays.py`:
+
+    ```python
+    import sys, time
+    sys.path.insert(0, "software/service")
+    from gpiozero import InputDevice
+    import pi_inputs
+    pins = {tray: InputDevice(gpio, pull_up=True) for tray, gpio in pi_inputs.TRAY_PINS.items()}
+    was = {tray: pin.value for tray, pin in pins.items()}
+    print("work a switch; Ctrl+C ends")
+    while True:
+        for tray, pin in pins.items():
+            if pin.value == was[tray]:
+                continue
+            start = last = time.perf_counter()
+            now, changes = pin.value, 1
+            while time.perf_counter() - last < 0.05:
+                if pin.value != now:
+                    now, changes, last = pin.value, changes + 1, time.perf_counter()
+            print(f"tray {tray}: {'home' if now else 'out'}, {changes} changes in {(last - start) * 1000:.1f} ms")
+            was[tray] = now
+    ```
+
+    `python3 trays.py`: press and let go each lever by hand 20 times, as slowly and as briskly as a tray would. Each line is one change, with how often the contact bounced and for how long.
+    Then save this as `inputs.py`, which asks the machine's own code:
+
+    ```python
+    import sys, time
+    sys.path.insert(0, "software/service")
+    import pi_inputs
+    i = pi_inputs.PiInputs()
+    input("pump off, cup open: Enter ")
+    i.zero()
+    while True:
+        trays = " ".join(f"{t}:{'home' if i.tray_seated(t) else 'out '} {i.tray_pulls(t):3d}" for t in (10, 11, 12))
+        print(f"{i._sensor.kpa() - i._air:+6.1f} kPa  {'HELD' if i.vacuum_ok() else 'no card'}   {trays}", flush=True)
+        time.sleep(0.2)
+    ```
+
+    `python3 inputs.py`, pump off and cup open: Enter. For each tray, press the lever, wait a second, let go, **20 times**. The number beside the tray must have gone up by exactly 20: that count is
+    how the service knows that a tray was pulled while it was busy. Then pull one of its wires off: the tray must read "out". Last, the pump on in "grip" and a card on the cup: "HELD"; let it go: "no card".
+
+(Step 18 keeps its old number; steps 10 to 17, 19 to 34, 37 to 40, 43 to 45 and 51 to 55 belong to stage 2. Steps 35, 36, 41, 42 and
+46 to 50 are stage 1's and are numbered after stage 2's so that nothing else moves.)
 
 ## Stage 1: record
 
 | ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
-| — | Pump and valve port outside diameters (mm); harness plug; wire colours | record only | |
+| — | Pump and valve port outside diameters (mm); harness plug; wire colours; the pump's underside (shape, size, photo); a plus on the valve's wires?; length of both pairs of wires (mm) | record only: `cad` draws the pump's seat, `elec` settles the valve's plus and the two leads `W06`, `W07` | |
 | — | Pump current; valve current at 24 V (mA) | record only (sizes the supply) | |
 | — | Which valve state grips | record only | |
 | — | `vac.py` in open air (kPa) | record only; 95 to 103 expected | |
-| — | Sensor reading: cup open / cup blocked / card on cup (kPa) | card-on reading clearly apart from the open-cup reading | |
+| TH-P19 | Sensor reading, pump off; then how far under it: cup open / cup blocked / card on cup (kPa, three each) | cup open **at most 5 kPa** under the pump-off reading; blocked and card-on **at least 20 kPa** under it, every reading. A miss: `app` moves the machine's 10 kPa line to midway between the two; under 10 kPa apart, `mech` looks at the head | |
 | — | Leak-down (step 4): reading at pump-off, after 10 s, after 60 s (kPa); which tube, how long; any tube flattened | record only | |
 | TH-P9 | Singles / doubles / no pick / dropped / did not release, out of 100, for each post and lip combination tried | at least one combination with 0 doubles and 0 drops | |
 | TH-P8 | Card condition after the runs: creases, edge damage, cup or post marks (step 9) | none visible on the 10 most-handled cards beside 10 untouched | |
 | TH-P10 | Scale reading when the switch trips, and at full plunger travel (g, three each) | 30 to 80 g at the trip; at most 150 g at full travel | |
 | — | Switch trip setting (G): plunger travel when the switch trips, by the depth rod (mm) | 0.5 to 1.5 mm, aim 1.0 (finding T-0060) | |
-| — | The driver check (B): what `adafruit_mprls` printed, against `vac.py` (kPa) | record only: within about 1 kPa, or the error | |
+| — | The machine's own sensor file (B): what `inputs.py` printed with the pump off (kPa) | record only: within about 0.5 kPa of 0 expected, or the error | |
 | TH-P15 | Step 35: pump case (and valve case, if powered) temperature at 0, 15, 30 min and every 30 min to 4 h; room temperature; `vac.py`; pump current at 0 and 4 h; after ≥ 10 h: card held, pump running, reading | at 4 h case ≤ 50 °C and rising ≤ 2 °C over the last hour; after 10 h card held, pump running, reading within 5 kPa of the 4 h reading | |
 | — | Step 36 (a): five hole diameters and centres (mm) | record only: `cad` and `mech` set the standoffs from them (M3 `[assumed]`) | |
 | — | Step 36 (b): socket kind, photographed | record only: the pigtails S-055 fit, or what does | |
 | — | Step 36 (c): folded thin wire in a WAGO 221 under 10 N, three times | holds every time (ADR-0019 section 3 `[assumed adequate]`) | |
 | — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
+| — | Step 36 (e): the control board's thickness, three places (mm) | **1.0 mm or more** (1.6 drawn `[assumed]`); under it `cad` changes the board tray (finding T-0412) | |
+| — | Step 36 (f): what is printed at `POWER`, `FAN0` and `FAN1`; which screw of `POWER` beeps against `X-STOP`'s left contact | the **front** screw beeps, the **rear** one does not (ICD-02 section 8); the printing is record only | |
+| — | Step 36 (g): F-006 through the board's four outer holes, F-012 through two of the sensor's; what a head covers | record only: they pass by hand, or `elec` and `bom` choose another screw | |
+| — | Step 36 (h): the Pi supply's plug, width × thickness × length, and its cord's diameter (mm) | record only: 12.4 × 6.5 and 4 drawn `[assumed]`; over 14 × 8, or a cord outside 3.5 to 4.5, and `cad` redraws the slot and the bung before `bin_tower_base` is printed | |
+| — | Step 36 (i): an S-053 flange, diameter and thickness (mm); (j): an F-001 nut in the bar's slot | record only: 11.5 × 1.0 drawn; the nut goes in from the front and holds, or `bom`'s second source is ordered | |
 | — | Step 41: for each of the ten switches, C, three readings of L, F (mm); OP = L − C + 5.0; which one is the home switch | the home switch's measured OP ≥ 6.0 mm, so L − C ≥ 1.0 (5.9 mm `[derived from verified: finding T-0228]` plus 0.1 for the measurement `[assumed: finding T-0255]`); the rest record only | |
-| — | Step 42: catches and trips in 500 + 500 passes over the seam, and 100 + 100 over the 0.1 mm step; F before and after (mm); the stacks' height used | no catch and no trip in any pass; F within 0.1 mm of step 41's `[assumed]` | |
+| — | Step 41 (d): the lever's hinge on the chosen switch, up from the case's lever face and in from its end (mm) | record only: 1.25 and 1.16 drawn `[assumed]`; under 0.64 up, `mech` before `bin_shell_io` is printed | |
+| — | Step 42 (a), 1.0 mm short of the trip: catches and breaks in the beep in 500 + 500 passes over the seam, and 100 + 100 over the 0.1 mm step; the stacks' height used | no catch, and it beeps all the way `[assumed]` | |
+| — | Step 42 (b), 0.5 mm past the trip: catches and beeps in 500 + 500 passes; the stacks' height; F and L before and after both rides (mm) | no catch, and **silent all the way** (a beep is a held trip that let go); F and L within 0.1 mm of step 41's `[assumed]`. A miss: `mech` and `fw`, before any bin is printed for the wall (ICD-01 section 4) | |
 | — | Which `cad` run `pick_head` and `pick_head_mount` came from; the clamp's four ribs in the slicer's preview; wall generator used | all four ribs there, before printing | |
 | — | Step 46: the belt's weight W (g, three readings), length L (m), w = W ÷ L (g/m); aim, lowest and highest note from the table (Hz) | record only: 8.4 g/m expected `[assumed]`; `docs` puts the note for w in the guide | |
 | TH-P18 | Step 47: the note heard at 1.26 kg on 174 mm (Hz, five readings, the middle one) | within **5 %** of step 46's aim. In or out, the heard note is the one the machine is tuned to | |
 | TH-P17 | Step 48: 3 kg for 10 min at each end of the clamp: how far the line moved (mm); belt at the post and on the floor; ribs, post and thin wall afterwards | at both ends: moved **less than 0.3 mm** (the line still touches the edge); belt still at the post and on the floor; nothing torn, bent, white or cracked | |
+| — | Step 49 (a): the nut's flange, diameter and thickness; barrel's diameter; how far it stands out on each side of the flange; holes (mm) | thread M3, holes 16 mm apart across; the **long side at most 10.2 mm** beyond the flange, its barrel **at most 10.4 mm** across; the flange **at most 4.0 mm** thick; flange and short side together **at most 9.7 mm** `[derived from assumed: ADR-0016 Amendment 3 C8; 10.4 is its 10.6 hole less 0.2 assumed]`. Flange diameter 22 expected, record only. **Outside any of them: do not print P-028.** `mech` settles whether the arm is redrawn round this nut or the nut is changed | |
+| — | Step 49 (b): the motor's ring over its face; its shaft's length; (c): the coupler's length, its set screws' distance from the ends (mm) | ring **at most 2.2 mm** (2.0 drawn); ring + coupler **at most 27.2 mm** (25.0 drawn), which with the 0.3 mm card is C8's 27.5 `[derived from assumed]`. Set screws 3.5 from the ends and shaft 24, record only. Over: `mech`, before P-028 is printed | |
+| — | Step 50: longest bounce of each switch, of 40 changes (ms); the count after 20 pulls; the wire pulled off; HELD and no card | the count goes up by **exactly 20** on each tray; "out" with the wire off; HELD and no card right. Bounce: **under 20 ms** (the service wants three looks alike, 10 ms apart `[assumed]`); over it `app` raises `STEADY` | |
 | — | Anything that did not fit or had to be improvised | record only | |
 
 What stage 1 decides: TH-P9 met → the head goes on the lift rig with that post and lip. Not met with any of the nine
 combinations → `mech` changes the head (cup, vacuum level, post shape) and stage 1 runs again. 0 doubles in 100 only
 shows a rate below 3 % `[derived: thresholds.md section 8]`: it is a go-ahead, not a result. TH-P17 met → the reach belt may be
-fitted with the clamp as printed; missed → the clamp is redrawn first. Ten minutes does not show what the print does under load for months:
+fitted with the clamp as printed; missed → the clamp is redrawn first. Step 49 inside its limits → the beam root block (P-028) may be printed; outside → it waits. Ten minutes does not show what the print does under load for months:
 the guide has the builder listen to the belt again the next day.
 
 ## Head geometry (numbers for `cad`, set in T-0054, spring re-sourced in T-0022)
@@ -398,13 +488,13 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 
 | Item | ID | Notes |
 | --- | --- | --- |
-| T8 lead screw, 8 mm lead (4-start), 200 mm, no nut | S-020 | The machine's screw (trimmed to 182 mm for the machine, ADR-0016); the rig may use it untrimmed |
-| Anti-backlash nut for the lead screw | S-021 | |
+| T8 lead screw, 8 mm lead (4-start), 200 mm, no nut | S-020 | The machine's screw (trimmed to 175 mm for the machine, ADR-0016 Amendment 3 C8); the rig uses it untrimmed (step 49) |
+| Lift nut: a plain brass flange nut, M3 threads in its flange (Pololu 2688) | S-021 | **Not an anti-backlash nut** (too long to fit, ADR-0016 Amendment 3 C8). Step 49 reads it with the calipers, step 37 its play |
 | T8 lead screw, 2 mm lead, 400 mm, with nut | S-022 | The fallback if step 19 or 20 fails. Optional line. What it needs is under "Travel" below |
 | 2020 V-slot, 1.5 m bar; the column is the machine's 240 mm mast, cut from bar 1 | S-023 | Cut by hand (C-127; whether the guides allow a saw is T-0115's). The second bar's offcut gives a taller column with no purchase |
 | V-slot gantry kit, 20 mm: plate and wheels (the lift carriage) | S-024 | Read "Unavailable" at its seller on 2026-12-04 and 2026-12-05; the register names a substitute (C-145) |
 | Flexible coupler, 5 mm to 8 mm | S-025 | |
-| Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece here; the machine uses three |
+| Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece, for the rig and then the machine, whose lift is its only motor of this kind. Its shaft is not cut before the rig (step 49) |
 | Drop-in tee nuts M5, 25 pack | F-001 | |
 | M5 × 12 low-profile screws, 100 pack | F-002 | |
 | M3 × 10 socket screws, 50 pack | F-003 | Four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
@@ -414,6 +504,8 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 | USB cable, A to Micro-B | S-059 | The Pi to the board. The board's USB power jumper (printed `SW_USB`, `USB_PWR` in the schematic) stays off (ADR-0005): the board's logic runs from 24 V |
 | microSD card | S-028 | The machine's Pi card. Used first, empty and FAT32, to flash the board (setup J), then written with the Pi's system (setup K). The register has no second card for the board alone (finding T-0117) |
 | Pigtails, 2-pin JST XH-style | S-055 | The valve to FAN0 and the regulator to FAN1, after setup M; the pump goes to HE0's screw terminal |
+| Track motor, StepperOnline 17HS15-1504S1 | S-047 | Step 53 only: it stands still and gets warm |
+| Motor cable; small cable chain; switch wire, 24 AWG | S-064; S-083; S-068 | Step 54, the mast loop. The machine's own: 13 links of the chain, one motor cable, three pairs cut to the machine's lengths. Cable ties: S-076, already in stage 1's table |
 | Contact switches: a third S-015 piece | S-015 | For setup P (the wall-end input). The pack has ten |
 | Home switch: a second S-015 piece | S-015 | **On top of the carriage, lever up**, meeting a fixed printed stop at the top of the column (ADR-0020). Not at the bottom, as this page used to say |
 | Comparison cup, pump and valve (optional, step 16) | S-006, S-008, S-009 | The pump and valve need a 5 to 6 V source, not chosen (T-0052) |
@@ -435,6 +527,8 @@ the machine's whole stroke and every step fits:
 | 29, 29b, 34 | The home switch at the top; full-stroke moves | Yes: 150 mm against the machine's 144.3 |
 | 37 | Mid travel, ±5 mm | Yes |
 | 38 | 30 mm above the shuttle's plate, as step 21 | Yes, if P-010 stands the shuttle inside the stroke |
+| 51 | As 23 to 25, then up to travel height | Yes, as 23 to 25 |
+| 54 | The full stroke, slowly, then at speed | Yes: 150 mm against the machine's 141 to 144 |
 | 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34; (c) a few mm, low, then 20 mm up | Yes. (c): the scale, board and block stand on the base; pack them until the carriage meets the block 5 to 50 mm above its lowest position |
 
 **If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 240 mm column. Let it
@@ -453,10 +547,18 @@ by side, slides by hand between two stops, and takes snap-in spacers that shift 
 and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057); motor mount, nut mount, top bush, a stop for
 the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
 bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets, from the S-041 pack) and seated switch (an S-015)
-pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; was M2 × 6, finding T-0228; register row
+in its window, pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; register row
 **F-010**, a pack of 100 of which the machine uses 3) (`cad/parts/bin_tray.py`, `bin_shell_io.py`). A 0.15 mm
 feeler blade for step 31
-(not bought; the assembly guide's tool list names 0.25, 0.9 and 1.0 mm, finding T-0234 asks for 0.15 to be added).
+(not bought; on the assembly guide's tool list), and 300 mm of 1.75 mm filament. Print one bay of `bin_shell_io` from a build after T-0415 (its wires' way
+and the switch's window changed), and one `bin_tray`: the machine's three trays are one print, so this one stands for the feed, retrieved and reject trays.
+
+For step 53: **SJ-02 of B-005** (`shelf_upper`), if that test is done with: its floor is a bin's own printed floor. Without it, any flat PLA print 3 mm thick and at least 80 × 80 mm.
+Cardboard and tape for a box, two books or blocks, and stage 1's thermometer (no register row: already yours).
+
+For step 54 (the mast loop): the mast loop's foot, **P-035** (`mast_loop_foot`), and the reach motor mount, **P-029** (`reach_motor_mount`), whose tongue holds the chain's other end. Both from one
+`print-files` of the newest green **cad** run, made after T-0445 (merged 2026-12-25). Still to be drawn for the rig: something on the carriage bracket (P-008) that holds P-029, and a place on the base (P-010) for P-035;
+until then clamp or tape them where the step says.
 
 For steps 43 and 44 (the cover loop, ICD-02 section 6): the machine's **eight cover reeds**, Littelfuse
 59010-1-T-02-F (chosen by T-0178; register row **S-042**, ten on the order, eight in the MVP), each with its 300 mm leads; **eight
@@ -498,7 +600,7 @@ the card out. The bootloader renames the file it flashed
 **K. The Pi's system.** Write the Raspberry Pi OS Lite image named in `versions.env` onto S-028 with Raspberry Pi
 Imager, setting a user name, Wi-Fi and SSH in its settings (`release/firmware/README.md` step 1). Boot the Pi from it
 and put a copy of this repository on it. The sensor stays on pins 1, 3, 5 and 14 as in stage 1; `vac.py` and the
-driver check (B) run here too, after `sudo raspi-config nonint do_i2c 0`.
+machine's sensor file (B) run here too, after `sudo raspi-config nonint do_i2c 0`.
 
 **L. Install, with the flashed board plugged in** (finding T-0158). Board to Pi by S-059; 24 V on. Run
 `release/firmware/install.sh` as the user you set in K. It must print a line beginning
@@ -517,6 +619,28 @@ reading with the output off, then after `SET_PIN PIN=<name> VALUE=1`, then `SET_
 (+ is fixed at 24 V); (ii) about 0 V off and 24 V on (the board switches the − lead). Only then connect the pump to
 HE0, the valve to FAN0 and (if B-001's strips are on the bench) the regulator to FAN1, + to +. The light strip never
 goes on a fan output directly (finding T-0052).
+If the strips hang on FAN1 through the regulator and B-001's stand and camera are beside them, one more look: does the machine's camera program wait long enough
+for the lights (`LIGHTS_S`, 0.3 s `[assumed]`)? With an ordinary card in the stand, save this as `lit.py` in the repository's folder and run
+`python3 lit.py <ExposureTime> <AnalogueGain> <best>` (B-001's figures). `lit0.jpg` to `lit4.jpg` must be as light as `lit_steady.jpg`, over the whole card:
+
+```python
+import sys, time, urllib.request
+sys.path.insert(0, "software/service")
+import cv2, pi_camera
+exposure, gain, lens = map(float, sys.argv[1:])
+cam = pi_camera.Picamera2Camera({"exposure_us": exposure, "gain": gain, "lens_position": lens})
+def lights(value):
+    url = f"http://127.0.0.1:7125/printer/gcode/script?script=SET_PIN%20PIN=lights%20VALUE={value}"
+    urllib.request.urlopen(urllib.request.Request(url, method="POST")).read()
+cam.capture()
+for n in range(5):
+    lights(0)
+    time.sleep(3)
+    lights(1)
+    cv2.imwrite(f"lit{n}.jpg", cam.capture().image)
+time.sleep(3)
+cv2.imwrite("lit_steady.jpg", cam.capture().image)
+```
 
 **N. Motor direction** (finding T-0099). Carriage at mid travel, motor on. `FORCE_MOVE STEPPER=stepper_z DISTANCE=5
 VELOCITY=5`: the carriage must go **up** (Klipper's Z is 0 at the top and negative below, ICD-03 section 5). If it goes
@@ -668,13 +792,17 @@ Added by T-0090:
     Klipper report ready by itself, and does `HOME` run? (b) Everything off; 24 V first, then the Pi: the same two
     questions. (c) Pi on, 24 V off, USB cable connected, 5 minutes: do the pump, valve or motor do anything, and is
     any part of the board warm to the touch? (d) 24 V on, Pi off: do the outputs stay off?
-31. **Tray play and switch.** With the tray seated, push its front left and right and measure the movement. Then
-    pull it out slowly and note, with the depth rod, how far out it is when the seated switch changes. First set
-    the switch (ADR-0016 Amendment 4, D3; finding T-0228): slide a **0.15 mm** feeler between the lip and the bin
-    face, move the switch in its slotted holes until it just opens, tighten, remove the feeler. Not 0.25 mm: at the
+31. **Tray play and switch.** First fit the switch the way the assembly guide does (steps 17.4 to 17.8 and 17.10 of its chapter "Input/output bin: tray switches and trays"; ADR-0016 Amendment 4, D3), because the machine's trays rest on it:
+    push the filament in at the window until it shows at the bin's end, tape the switch's two wires to its tail and pull them through. **Did the filament find its way, and did
+    it pull the pair through** without the tape letting go? The switch then sits in its window by its fit alone: **no glue here**. Set it by the **tray's grub screw**, not by moving
+    the switch, which has no slots: slide a **0.15 mm** feeler down between the lip and the bin
+    face, press the lip onto it beside the screw, turn the screw slowly in from the tray's front with a 0.9 mm hex key and stop at the first beep; take the feeler out: it must still beep. Not 0.25 mm: at the
     switch's worst movement differential that leaves it closed until the tray is 0.53 mm out, past TH-Y4's 0.5
     `[derived from verified: finding T-0228]`. With no 0.15 mm blade, use one sheet of printer paper (about 0.1 mm)
     and write down that you did.
+    Then, with the tray seated, push its front left and right and measure the movement. Pull
+    it out slowly and note, with the depth rod, how far out it is when the switch changes. Last, pull the tray right out and push it home **50 times**: is the switch's case
+    still against the back of its window, or has it crept forward? Read the change once more. (The guide has a drop of glue for a case that slides; this says whether every machine needs it.)
 32. **Picking from a tray.** 100 pick-and-place cycles with the tray as the source pocket, opening and shutting the
     tray by hand every 10 cycles. Tally as in step 7, and count by hand as in step 13.
 
@@ -740,11 +868,16 @@ Added by T-0161:
       find what moved (nut, bracket, plate) before you go on.
     - *Three times.* The push is **twice the highest reading**, the 1.1 kg included. Write down all three, in kg.
 
-    **6.1 kg (60 N) or less**: the lift's current may stay. **More**: the current comes down before the machine is built. `elec`
-    works out the new one and `fw` sets it: new current = 0.306 A × (6.1 − 1.1) ÷ (reading − 1.1), then the next of the driver's steps below (they are 0.031 A apart).
-    Example: 6.5 kg gives 0.283, so 0.275 A. If that is under twice what (a) found, the lift is asked for more than the plates can take:
+    **5.2 kg (51 N) or less**: the lift stays as it is. **Over 5.2, up to 5.8 kg (57 N)**: the current may stay, and `fw` brings the lift's travel speed down from
+    50 to 30 mm/s (`_CC.f_z` 3000 to 1800), because a stop at full speed adds to the push (finding T-0358). **Over 5.8**: the current comes down before the machine is built. `elec`
+    works out the new one and `fw` sets it: new current = 0.306 A × (5.8 − 1.1) ÷ (reading − 1.1), then the next of the driver's steps below (they are 0.031 A apart).
+    Example: 6.5 kg gives 0.266, so 0.245 A. If that is under twice what (a) found, the lift is asked for more than the plates can take:
     write it down, and `elec` and `mech` settle it (a thicker plate, or less weight). If (a) asks for **more** than 0.31 A, `fw` checks it the same
     way first: the motor's part grows in step with the current.
+
+    *Afterwards, two quick looks*, because a stall loads the motor's shaft and the coupler the way a crash does. Power off, adapter unplugged. The coupler's length with the calipers: within **0.1 mm** of step 49's
+    (longer: loosen its two upper set screws, let the lift screw down onto the shaft, tighten, read again). And turn the lift screw by hand
+    through a few turns: it must run smoothly, with **no grinding or catching** at the motor.
 
 Added by T-0146:
 
@@ -835,10 +968,74 @@ Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-
     (d) **On the bar.** Fit the four wheels as the kit's maker says, plain spacers in the rear row, and put the plate on a piece of the S-023
     bar. Read the clear gap between the two rear wheels: **16.1 mm** expected. Then the gap between the bar's top face and the plate's
     underside: the kit's 6 mm spacers should give 1.5 mm `[derived from verified and assumed: finding T-0286]`.
+    Last, with the bar lying flat on the table (it is what the rail stands on): the height from the table up to the **underside** and up to the **top** of the plate's **left edge** (the edge toward the lift tower, with the rear edge away from you),
+    at its middle, with the wheels run down without play. **21.5 and 24.5 mm** expected `[derived from assumed: 20 mm of bar, 1.5 of gap, 3.0 of plate]`. On the machine that edge is what presses the cart's home switch, and the lever is
+    only 0.3 mm of height away from missing it or rubbing (finding T-0373).
 
     *If there is no hole in the middle of the rear row:* measure and photograph the rest first. Then, if the place midway between the two rear wheel holes and 12.9 mm
     in from the rear edge is at least 6.8 mm from the edge of every other hole or slot, drill **one 5.1 mm hole** there, not
     countersunk, and deburr it. If something is nearer, do not drill; the photo goes to `mech`.
+
+Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no lift, so they can run early.
+
+51. **Does the cup take hold of a bare tray?** (findings T-0346, T-0342, T-0382.) At the end of a load the machine cannot tell the last card from the tray's floor by height, so it tries to pick: vacuum after the lift means a card. That works only if
+    the cup finds **no** hold on the printed floor. Tray home and **empty**. Touch its floor, valve to "grip", wait 1 s, lift to travel height as in a pick, wait 1 s, read `vac.py`; then vent. **20 times**, at five places round the middle, four each.
+    Each time: how far under the pump-off reading is it after the lift? Did the tray lift, shift or click against its magnet? The three trays are the same print, so this one answers for the feed, the retrieved and the reject tray.
+52. **How long the controller takes to come back** (TH-E3; finding T-0184). After a fault or Stop now the service restarts the board's firmware and waits for it, and you stand there meanwhile. In the repository's folder or anywhere on the Pi, save this as `restart.py`:
+
+    ```python
+    import json, sys, time, urllib.request
+    def ask(path, post=False):
+        try:
+            with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:7125" + path, method="POST" if post else "GET"), timeout=5) as r:
+                return json.load(r)["result"]
+        except OSError:
+            return {}
+    def state():
+        return ask("/printer/info").get("state", "no answer")
+    for n in range(10):
+        if "stop" in sys.argv:
+            ask("/printer/emergency_stop", post=True)
+            time.sleep(3)
+        before, t, left = state(), time.monotonic(), None
+        ask("/printer/firmware_restart", post=True)
+        while time.monotonic() - t < 180:
+            now = state()
+            if left is None and now != before:
+                left = time.monotonic() - t
+            if now == "ready" and left is not None:
+                break
+            time.sleep(0.1)
+        print(f"{n + 1}: {before} -> {now}, old word gone after {left or 0:.1f} s, ready after {time.monotonic() - t:.1f} s", flush=True)
+        time.sleep(5)
+    ```
+
+    `python3 restart.py` restarts a healthy board ten times; then `python3 restart.py stop` stops it first each time, as Stop now does. Nothing should move; keep clear of the lift all the same, because its motor lets go (step 19).
+    Write down the slowest "old word gone" and the slowest "ready" of each ten. A line that ends in anything but `ready`: copy it, and `curl -s http://127.0.0.1:7125/printer/info`.
+53. **How warm the track motor makes a bin's floor** (TH-E4; finding T-0179). In the machine this motor stands 3 mm under the bottom bins' printed floor and holds the cart with 0.4 A through every pick and place, for hours.
+    - *Set up.* 24 V **off**, adapter unplugged. Lower the lift to its lowest position by hand and unplug its motor from `ZAM`; plug the track motor (S-047) in there. Never plug a motor in or out with the power on. Stand
+      the motor on two books, shaft down in the gap between them, its flat back up. Lay five cards (1.5 mm) along each of two opposite edges of its back, and five more on each: **3 mm**. Tape the thermometer's tip to the **underside** of SJ-02's
+      floor, where the middle of the motor will be, and lay SJ-02 on the cards, pockets up. A probe too thick for the gap goes on top, inside the pocket: write that down. Tape a cardboard box round the motor,
+      closed on all four sides, about 20 mm off it, up to SJ-02's underside: in the machine the air there hardly moves.
+    - *Hold.* Power on. In the console: `SET_IDLE_TIMEOUT TIMEOUT=14400` (else the motors let go after 10 minutes), `SET_TMC_CURRENT STEPPER=stepper_z CURRENT=0.4 HOLDCURRENT=0.4` (it answers with about 0.398),
+      `SET_STEPPER_ENABLE STEPPER=stepper_z ENABLE=1`. The shaft must now resist your fingers.
+    - *Read* the floor and the room, with the same thermometer, at the start and at 10, 20 and **30 minutes**. If the floor rose more than 1 °C in the last ten, go on, every 10 minutes, until it does not, two hours at most.
+      Then once, quickly, the motor's own case. **Stop at once** if the floor passes 50 °C or anything smells.
+    - *Put back.* `M84`, power off, adapter unplugged, the lift's motor back in `ZAM`, power on, `FIRMWARE_RESTART` (it also puts the lift's own current and the idle time back).
+54. **The mast loop** (findings T-0406, T-0422, T-0445). The lift's cables and the air tube hang in a small chain that stands free, as a narrow arch, beside the lift: the only part of the wiring that nothing guides.
+    - *The chain in your hand* (S-083), before anything goes in, by the calipers: a link's outside, height × width (10 × 13 mm expected), and ten links' length ÷ 10, the pitch (16.7 expected). Take it down to 13 links; from the pin of
+      one end link to the pin of the other, laid straight: **180.5 to 188 mm** `[derived from CAD: finding T-0445, 183.7 drawn and the room its foot has either way]`. Shorter, and it is pulled tight with the lift up; longer, and its bend meets the end cap.
+    - *Fill it.* One wire of the motor cable S-064 (the reach motor's) by the calipers: **1.45 mm or less** leaves the ten per cent of play its maker asks for, 1.51 only five `[derived: ICD-02 section 4]`. Press the tube S-011 first, then the cable's four wires and three pairs
+      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 14.4). Use the machine's lengths: motor cable as bought, two pairs of 1,900 mm, one of 2,050. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
+    - *Tie it.* The reach motor mount (P-029) on the carriage, its tongue down; the foot (P-035) on the base, its plate **30 mm** from the tongue, on the side away from the column, front to back in line with it. With the lift at its lowest the tongue's lower end is
+      about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 14.5 and 14.6. Lead the cables up **in front of** the chain to the carriage, not behind the mount.
+    - *Run it.* The lift by hand first, end to end. Then the full stroke at 10 mm/s five times, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes with the stops).
+      Watch the first ten and the last ten; film one. Does the arch stand upright through the stroke, or lean, and to which side? What does it touch: the carriage, the lift screw, the column, itself? Do the ties hold, or has an end link slid or turned? Is the tube
+      kinked anywhere? Does step 4's cup-blocked reading still come up at the top and at the bottom?
+55. **Stop with a card in the air** (finding T-0352). Pick a card and start a slow move up (`G1 Z… F300`). While it moves, from another terminal: `curl -s -X POST http://127.0.0.1:7125/printer/emergency_stop`, which is what the app's **Stop now** sends. **The motor and the
+    pump must stop at once and the card must fall.** Three times; restart with `FIRMWARE_RESTART` and `HOME` after each. The rig has no track and no reach, so the machine's service cannot home it and the app's own button cannot be tried here.
+    **On the first build, a later visit:** the same with the app. File a few cards, hold Stop now for a second while the head carries one along the track: track, lift, reach and pump stop at once, the card falls, and the app says so. Then answer its questions:
+    does it restart, home, and count the card as missing? Do it with the lids on, once, over the bottom level and once over the top.
 
 ## Stage 2: record
 
@@ -871,7 +1068,8 @@ Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-
 | TH-Y7 | Step 24: pull-out force at the lip (g) at 0, 50, 100 cards; pulls itself home from 2 mm, out of 10 | **pass mark being restated by `qa` for ADR-0016 Amendment 4** (proposed: 200 to 1,000 g; 10 of 10). The old marks (release under 150 g, pop at least 10 mm, 20 of 20 by the head) no longer apply | |
 | TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
 | TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
-| TH-Y4 | Step 31: how far out the tray is when the switch changes (mm); the feeler it was set with | changes before 0.5 mm, set with the 0.15 mm feeler | |
+| TH-Y4 | Step 31: how far out the tray is when the switch changes (mm), before and after the 50 pulls; the feeler it was set with | changes before 0.5 mm both times, set with the 0.15 mm feeler | |
+| — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 17.7) the rule, and a filament that sticks goes to `cad` | |
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
@@ -879,10 +1077,12 @@ Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-
 | TH-P16 | Step 38: lip-plane reading; each card's largest hang below it, ten flat and ten curled (mm) | ≤ 1.5 mm every card; 1.0 mm is the design figure, noted | |
 | — | Step 39 (a): lowest clean lifting current at 1.1 kg, as Klipper printed it (A) | record only: `fw` sets `run_current` to twice it | |
 | — | Step 39 (b): 50 mm/s and 300 mm/s² clean at 0.306 A? at 0.337 A? | record only: decides the lift's current with (a) (`fw` T-0201) | |
-| TH-H8 | Step 39 (c): twice the scale's highest reading at a stall, 0.31 A, three times (kg); the fixed surface's average before and after (mm) | **≤ 6.1 kg (60 N)** every time; about 5.2 expected. At 60 N the root block's M3 seats reach the print's limit, at 63 the lift plate yields, at 141 the cart plate `[derived from assumed: section_check.py blocks "T-0318" and "T-0336"]`. Over 6.1: the lift's current comes down (`elec`, `fw`), as step 39 (c) says. Averages within 0.06 mm | |
+| TH-H8 | Step 39 (c): twice the scale's highest reading at a stall, 0.31 A, three times (kg); the fixed surface's average before and after (mm) | **≤ 5.8 kg (57 N)** every time; about 5.2 expected. At 63 N the lift plate yields, at 141 the cart plate; a stop at homing or touch speed adds 2 to 4 N `[derived from assumed: section_check.py blocks "T-0318", "T-0336" and "T-0358"]`. Over 5.8: the lift's current comes down (`elec`, `fw`), as step 39 (c) says. **5.2 to 5.8: passes, and `fw` sets `_CC.f_z` to 1800.** Averages within 0.06 mm | |
+| — | After step 39 (c): the coupler's length against step 49's (mm); the lift screw turned by hand, power off | within 0.1 mm; smooth, no grinding `[assumed]`. A miss: `mech` (ADR-0016 Amendment 3 C8, "What the shaft and the coupler carry") | |
 | — | Setup J: the meter at the free ends before the board (V, sign); what the card holds after flashing | **+24 V on red** before the ends go into the board (ADR-0019 decision 8); the card record only | |
 | — | Setup L: the `board:` line `install.sh` printed; `software_version`; `mcu_version` | both versions `v0.14.0-0-gc9559fa`; the board line names `usb-Klipper_stm32g0b1xx_` | |
 | — | Setup M: for HE0, FAN0, FAN1: + to supply − (off / on); across the contacts (off / on) (V) | + about 24 V in both states; across about 0 V off and 24 V on | |
+| TH-R11 | Setup M, if the strips are on the board: `lit0.jpg` to `lit4.jpg` against `lit_steady.jpg` | as light, over the whole card, all five; darker: `vision` raises `LIGHTS_S` | |
 | — | Setup N: which way the carriage went; whether `Z_DIR` was inverted | record only | |
 | — | Setup O: `cover` open and joined, ten each; volts open; current closed; pull-up (V, mA, kΩ) | open and joined read differently ten times of ten; the pull-up is record only | |
 | — | Setup P (a): `wall_end` lever free and held, ten each; plug pulled | `RELEASED` free and `PRESSED` held, ten times of ten; `PRESSED` with the plug pulled (finding T-0244) | |
@@ -896,6 +1096,14 @@ Added by T-0288, rewritten by T-0344 (ADR-0016 Amendment 3 C7 item 9; finding T-
 | — | Step 45 (b): cart plate's thickness, three places; its side, both ways (mm) | thickness **2.9 to 3.05 mm**: the bridge's slot is 3.1 (`GR_SLOT`; 2.9 `[assumed]`). Outside: `mech` sets `GR_SLOT` to the reading + 0.1 and re-runs block "T-0336" (the plate bends as 1 ÷ thickness²); `cad` redraws. Side **65.0 to 66.0 mm** (rows "pads on the straight of the plate's edge" and, for the same plate on the lift, "T-0318 shelf to the plate's edge"). Under 65.0: `cad` moves the pads (`GR_PADS`) in; over 66.0: `mech` | |
 | — | Step 45 (c): does an M5 pass the middle hole; its diameter; rear edge to its centre (mm); photo | **an M5 drops through, diameter ≤ 6.5 mm** (row "screw's head on the plate round its 5.1 hole"), **12.75 to 13.05 mm** from the edge: the screw's play in its two holes is 0.15 (`GR_SCREW`, `GR_EDGE`, `GR_HOLE`). Another distance, 12.65 on a plate 65.0 wide for one: `cad` moves the bridge's pads (`GR_EDGE`) by the difference; under 12.65 the ledge moves too (`LEDGE_Y0`, row "ledge over the plate's edge"). A wider hole: check it is the rear row; if it is, `mech`. No hole: one is drilled as step 45 says; write down where it ended up | |
 | — | Step 45 (d): gap from the bar's top face to the cart plate's underside (mm) | record only: 1.5 mm expected. Any other figure goes to `mech`, who moves `KIT_PLATE_Z` and re-runs rows "stem over the rail's saddles" (nothing to spare) and "screw's head under the bins"; `cad` redraws | |
+| — | Step 45 (d): the cart plate's left edge over the table the bar lies on, underside and top (mm) | **21.2 to 21.8 and 24.2 to 24.8 mm**, that is within ±0.3 of where it is drawn `[derived from assumed: XH_PLATE_Z_TOL in lanes/mech/section_check.py, finding T-0373]`. Outside: the cart's home switch may miss the plate or rub on it; `mech` moves the switch's height and `cad` redraws `bin_tower_base` before it is printed | |
+| — | Step 51: pressure under the pump-off reading after the lift from a bare tray floor, 20 times (kPa); tray lifted, shifted or clicked, of 20 | record only. **Under 10 kPa and the tray still, 20 of 20**, is what the service assumes `[assumed]`. A hold that lasts costs one more trip a load at the feed tray; at the retrieved tray an emptied tray would be asked about each time and its cards never checked out, and at the reject tray intake would wait. Then: `app`, or `cad` gives the tray's floor a rib the cup cannot seal on | |
+| TH-E3 | Step 52: slowest "ready" and slowest "old word gone" of ten restarts, and of ten after a stop (s) | ready **≤ 30 s** every time (the service gives up at 120); old word gone **≤ 5 s** | |
+| TH-E4 | Step 53: floor over the motor, and room, at 0, 10, 20 and 30 min and until it settles (°C); the motor's case; where the probe sat | the floor **at most 15 °C over the room** at 30 min and once settled. Over: `elec` lowers the hold current or `cad` prints that bin's floor in PETG | |
+| — | Step 54: the chain's outside, pitch and 13 links pin to pin; the reach cable's wire (mm); did tube and ten wires go in, and slide | pin to pin **180.5 to 188 mm**, or `cad` moves the foot (P-035); the wire over 1.45 mm: `elec` leaves out the one wire ICD-02 section 4 names; the rest record only | |
+| — | Step 54: the arch after 500 strokes: leans or stands; what it touched; ties and end links; tube; blocked-cup reading at the top and at the bottom | record only: a lean, a rub or a slid link goes to `cad` before P-029 and P-035 are printed for the machine | |
+| — | Step 55: motor, pump and card at a stop with a card held, three times | motor and pump stop at once and the card falls, 3 of 3 (ICD-03 section 3 (c)) | |
+| — | Step 55, **first build, a later visit**: the app's Stop now with a card held, top and bottom level | record only, and not needed for this request's status: until then it is shown on the twin and on Klipper's simulated board only (T-0352, T-0353) | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |

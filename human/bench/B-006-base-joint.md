@@ -446,7 +446,7 @@ Parts for this chapter: the first build, nothing more. Tools: calipers S-034, ki
 - **Tools:** calipers S-034
 - **Picture:** none needed
 - **Do:** At the second column, lower the top rail's add-on piece onto its frame left end first and tilted, until it lies level and the frame's snap has clicked into both pieces' slots. Then pull each of the two rail ends down, away from the lids, with a finger.
-- **Check:** It seats with no tool, and the step at that seam, read across the two pieces' undersides (where the mast cap's roller runs) with the depth rod as in step 3.4, is **≤ 0.20 mm** `[assumed: ADR-0027, T-0252]`. Both ends stay up under the lids when pulled: the one snap on the frame's rib straddles the seam and holds both (finding T-0252). Also record the first joint frame's print shrink: its tab-to-rib length is drawn 214.6 mm, and 0.5 mm short or long (0.23 %) is what the fit allows `[assumed: finding T-0252]`. Pass mark: **TH-J2i** for the step; the snap and the frame: record only.
+- **Check:** It seats with no tool, and the step at that seam, read across the two pieces' undersides (where the mast cap's roller runs) with the depth rod as in step 3.4, is **≤ 0.20 mm** `[assumed: ADR-0027, T-0252]`. Both ends stay up under the lids when pulled: the one snap on the frame's rib straddles the seam and holds both (finding T-0252). Also record the first joint frame's print shrink: its tab-to-rib length is drawn 214.6 mm, and 0.5 mm short or long (0.23 %) is what the fit allows `[assumed: finding T-0252]`. Then **carry the joint once as the guide has you carry it**: on a table edge, join two rail pieces by one frame's snap alone, lift them by both pieces, one hand on each, walk a step, and set them down again, three times. Did the joint open, or the two ends slide apart? The guide's steps "Press the short rail piece up into the second frame" and "Lower the rail and its three frames onto the wall" (21.6 and 22.2) rest on it holding `[assumed]`. Pass mark: **TH-J2i** for the step; the snap and the frame: record only.
 - **If not:** Record what it met on the way down (finding T-0166).
 
 **Chapter check.** A wall of the built width that counts itself the same five times running and after 1,000 passes,
@@ -486,6 +486,7 @@ this request (`thresholds.md` section 9).
 | After 1,000 passes (4.4) | **TH-J2l (b)**: no error, within 0.5 mm, no wear | |
 | Top rail piece on tilted; the step at its seam (4.5) | **TH-J2i: ≤ 0.20 mm** | |
 | Both rail ends held up by the frame's snap when pulled (4.5) | record only | |
+| Two rail pieces on one snap, lifted by both and set down, three times: did the joint open, and how far (4.5) | record only: if it opens, `docs` has the rail joined on the wall instead | |
 | First joint frame, tab to rib, drawn 214.6 mm (4.5) | record only (within 0.5 mm assumed) | |
 
 Why these lines:
