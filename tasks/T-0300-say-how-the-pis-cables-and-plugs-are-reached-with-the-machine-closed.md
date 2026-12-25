@@ -3,13 +3,13 @@ id: T-0300
 title: Say how the Pi–board USB cable, the Pi's sensor plugs and the microSD slot are reached with the machine closed, and whether the board's light can be seen
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0300.md]
-claimed_by:
+claimed_by: R-20261225-2111-worker-T-0300
 ---
 
 ## Goal
