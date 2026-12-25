@@ -17,8 +17,8 @@ from controller import Controller
 
 P_ROOT = Path(__file__).resolve().parents[2]
 WIDTHS = (2, 3, 4)
-KEPT_BY_COLUMN = (1, 7, 8, 9, 10, 11, 12)      # station bay, station, two scratch, three trays: ICD-01 section 3, all in column 0
-KEPT_ALONG_THE_WALL = (1, 19, 20, 21, 28, 29, 30)   # the same positions as the MVP numbered them row by row before T-0177
+KEPT_BY_COLUMN = (1, 2, 7, 8, 10, 11, 12)      # station bay, scratch, station, scratch, three trays: ICD-01 section 3, all in column 0
+KEPT_ALONG_THE_WALL = (1, 2, 19, 20, 28, 29, 30)   # the same positions as the MVP numbered them row by row before T-0177
 STORAGE = {2: 17, 3: 29, 4: 41}                # ADR-0027 section 7
 
 

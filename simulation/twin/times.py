@@ -48,11 +48,11 @@ class TimedTwin(Twin):
         return out
 
 
-# What-if for the deck pull: today both scratch pockets (8, 9) are on the top level, so every card parked out of a
-# bottom-level pocket crosses the well twice. Here one of them is pocket 2, on the bottom level. Still 29 storage pockets.
-SCRATCH_EACH_LEVEL = P.Layout("enclosed, one scratch pocket on each level",
-                              {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 8: "scratch", 2: "scratch"},
-                              P.STATION_POCKETS, P.TRAY_POCKETS)
+# For the record: both scratch pockets on the top level (8, 9), as they were before T-0196, so that every card parked out
+# of a bottom-level pocket crosses the well twice. The machine has one on each level (2, 8). 29 storage pockets either way.
+SCRATCH_ON_TOP = P.Layout("enclosed, both scratch pockets on the top level",
+                          {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 8: "scratch", 9: "scratch"},
+                          P.STATION_POCKETS, P.TRAY_POCKETS)
 
 
 def machine(per_pocket: int, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT, wall: P.Wall = P.MVP_WALL,
@@ -206,15 +206,15 @@ def main() -> None:
         "| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | All touches at 5 mm/s (before T-0137) |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
     pulls = [deck_pull(per, seed=seed) for seed in range(3)]
-    rows = [("both on the top level (today)", seed, r) for seed, r in enumerate(pulls)]
-    rows.append(("what-if: one on each level", 0, deck_pull(per, seed=0, layout=SCRATCH_EACH_LEVEL)))
+    rows = [("one on each level (2, 8)", seed, r) for seed, r in enumerate(pulls)]
+    rows.append(("both on the top level (8, 9), before T-0196", 0, deck_pull(per, seed=0, layout=SCRATCH_ON_TOP)))
     for label, seed, r in rows:
         slow = r["s"] + r["find_saves_s"]
         out(f"| {label} | {seed} | {r['moves']} | {clock(r['s'])} | {r['s'] / r['moves']:.1f} s | {'within' if r['s'] <= OVERNIGHT_S else '**over**'} | "
             f"{r['well_trips']} | {split(r)} | {clock(slow)}{'' if slow <= OVERNIGHT_S else ' (**over**)'} |\n")
     mean = sum(r["s"] for r in pulls) / len(pulls)
     moves = sum(r["moves"] for r in pulls) / len(pulls)
-    out(f"\nMean of the three with today's scratch pockets: {moves:.0f} moves in {clock(mean)}, {mean / moves:.1f} s a move. "
+    out(f"\nMean of the three with one scratch pocket on each level: {moves:.0f} moves in {clock(mean)}, {mean / moves:.1f} s a move. "
         f"The flat figure this replaces was 12 s a move: {clock(moves * 12)}.\n")
 
     out(f"\nEvery `TOUCH` from travel height finds the surface at {M.LIMITS.touch_fast:g} mm/s with the switch live, rises "
@@ -224,7 +224,7 @@ def main() -> None:
 
     out(f"\n## At each width of the wall (ADR-0027: a 2 x 2 starter plus up to two 1 x 2 columns)\n\n"
         f"The same two jobs at each width (pockets numbered by column, ICD-01 section 2), each {FILL:.0%} full ({per} a pocket), filing onto both "
-        "levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, "
+        "levels and the deck pulled with one scratch pocket on each level, seed 0. Every kept position (trays, scratch, "
         "station) is in column 0 at every width, so a wider wall only adds storage further from the tower. "
         "`MEASURE_WALL` is the count after start-up and after the cover loop closes, as machine.cfg's stepped search runs it with "
         "the drawn 0.45 mm backlash: runs between 20 mm windows, 0.5 mm steps, each move and each 20 ms settle restarted after "
@@ -244,7 +244,7 @@ def main() -> None:
     old = P.Wall(P.MVP_WALL.columns, "row")
     f0, d0 = intake(per, wall=old), deck_pull(per, seed=0, wall=old)
     out(f"\nThe three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along "
-        f"the wall, and the same two jobs read {clock(f0['s'])} for the filing and {clock(d0['s'])} with {d0['well_trips']} level "
+        f"the wall, and the same two jobs, with these scratch pockets, would read {clock(f0['s'])} for the filing and {clock(d0['s'])} with {d0['well_trips']} level "
         f"changes for the deck pull ({d0['moves']} moves), against {clock(f['s'])}, {clock(d['s'])} and {d['well_trips']} "
         f"({d['moves']} moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and "
         f"the cards are loaded in id order, so the work is done in another order. That difference is the planner's "

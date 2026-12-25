@@ -32,7 +32,7 @@ POCKET_WALL_TOP_MM = _table["pocket"]["wall_top"]  # [measured: finding T-0057, 
 POCKET_MOUTH_MM = round(POCKET_WALL_TOP_MM - POCKET_FLOOR_MM, 1)   # 37.8 [derived] finding T-0057: wall top above an empty storage-pocket
                                                          # floor; where the switch trips on a card lodged in the mouth (was 56.5, ADR-0003)
 TRAY_FLOOR_RISE_MM = _table["pocket"]["tray_floor_rise"]  # [assumed] finding T-0065 (the drawn tray): a tray's pile sits this much above a storage pocket's
-                               # floor. ICD-01 section 2 says 6.0 (3 + 4 runner + 2 tray = 9.0 above the underside): open, see finding T-0063
+                               # floor. ICD-01 section 2 says the same since T-0094: 1.8, 4.8 above the bin's underside (3.0 + 0.2 + 1.6)
 POCKET_CAPACITY = _table["pocket"]["capacity"]  # [assumed] ICD-05 section 3.2 planning value
 # The lead-in at every pocket's mouth (finding T-0057; ICD-03 section 6 b). Used by as_built.py and CAL_TOUCH (T-0131)
 POCKET_HALF_INSIDE_MM = {"x": 32.45, "y": 45.15}   # [derived] finding T-0057: the pocket's inside below the lead-in, 64.9 x 90.3, halved
@@ -51,10 +51,10 @@ REACH_HOME_TO_REAR_ROW_MM = _table["first_pocket"]["motion_frame"]["y"]  # [deri
 ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 inside, 247 outside as drawn with the 3 mm front face (cad, T-0067) <= 250 (A1)
 ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply; ADR-0016 puts the track (X rail, cart) in it
-ENCLOSED_ROLES = {i: role for role, ids in _table["roles"].items() for i in ids}        # [assumed] top level, under the lid. How many of
+ENCLOSED_ROLES = {i: role for role, ids in _table["roles"].items() for i in ids}        # [assumed] top level under the lid, but scratch 2. How many of
                                # each: ICD-05 section 3.2 (one input, one output, one reject, two scratch). Ids by column
-                               # (ICD-01 section 2, T-0177): all in column 0, so the same at 2, 3 and 4 columns. ICD-01 section 3 now puts the
-                               # scratch pockets at 2 and 8, one per level: that move is T-0196, not made here
+                               # (ICD-01 section 2, T-0177): all in column 0, so the same at 2, 3 and 4 columns. The scratch pockets are 2 and 8,
+                               # one on each level (decided by T-0094, moved here by T-0196; were 8 and 9)
 STATION_POCKETS = (_table["station"]["photo"], _table["station"]["camera_bay"])  # [assumed] ADR-0013 in this layout: open floor behind the feed (7), camera bay below (1)
 TRAY_POCKETS = tuple(_table["trays"])  # [assumed] ADR-0015 addendum 2: feed, retrieved and reject piles sit on pull-out front trays
 

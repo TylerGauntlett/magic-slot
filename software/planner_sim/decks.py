@@ -42,9 +42,10 @@ DECKS = Path(__file__).resolve().parent / "decks"
 FILL_LINE = 90          # [assumed] cards a top-level pocket takes before filing spills to the bottom level
 RETURN_POCKETS = 2      # [assumed] T-0019: pockets kept for returned decks
 
-# The one-scratch-pocket-per-level roles the twin's TIMES.md tries as a what-if (simulation/twin/times.py)
-ROLES_TODAY = dict(P.ENCLOSED_ROLES)
-ROLES_SCRATCH_EACH_LEVEL = {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 8: "scratch", 2: "scratch"}
+# One scratch pocket on each level (2, 8) is the machine since T-0196; both on the top level (8, 9) is what it had before,
+# kept so that DECKS.md's comparison can still be run
+ROLES_SCRATCH_EACH_LEVEL = dict(P.ENCLOSED_ROLES)
+ROLES_SCRATCH_ON_TOP = {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 8: "scratch", 9: "scratch"}
 
 # A realistic collection [assumed]: no measured collection was available to this task. Copies per name, by the share
 # of names: most cards are single, a sizeable minority come as playsets; basic lands in bulk.
@@ -115,7 +116,7 @@ class DeckWall:
     """The enclosed wall as stacks at places, with a head and a clock: the MVP, or `wall` (2 to 4 columns, T-0177)."""
 
     def __init__(self, roles: dict[int, str] | None = None, depth: int = P.POCKET_CAPACITY, wall: P.Wall | None = None):
-        layout = P.Layout("planner", roles or ROLES_TODAY, P.STATION_POCKETS, P.TRAY_POCKETS)
+        layout = P.Layout("planner", roles or ROLES_SCRATCH_EACH_LEVEL, P.STATION_POCKETS, P.TRAY_POCKETS)
         wall = wall or P.MVP_WALL
         self.depth = depth
         self.spots: dict[int, Spot] = {}
