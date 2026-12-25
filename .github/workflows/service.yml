@@ -28,3 +28,18 @@ jobs:
       - run: pip install pytest pyyaml jsonschema numpy opencv-python-headless Pillow gpiozero==2.0.1 -r software/service/requirements.txt
       - run: python3 -m pytest software/service -q
       - run: python3 -m pytest software/app -q
+  # The app itself in a browser, against the service on the twin (T-0441). A job of its own: `test` is near its time limit.
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-dejavu-core   # the stand-in cards' text (synth.py)
+      - run: pip install pytest pyyaml jsonschema numpy opencv-python-headless Pillow playwright==1.65.3 -r software/service/requirements.txt
+      - run: python3 -m playwright install --with-deps chromium
+      - run: python3 -m pytest software/app/test_app_in_browser.py -q
+        env:
+          APP_BROWSER_REQUIRED: "1"     # a missing browser fails here instead of skipping

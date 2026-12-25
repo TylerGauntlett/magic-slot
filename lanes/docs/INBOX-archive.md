@@ -130,3 +130,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0318: the guide follows C7 item 8's order. → see `lanes/mech/findings/T-0318.md`
 - from T-0320: the M3 × 12 into the tongue is now a socket head with a 2.5 mm key; → see `lanes/bom/findings/T-0320.md`
 - from T-0323: the guide's step for changing the suction cup should say to run a full calibration after it. → see `lanes/app/findings/T-0323.md`
+- from T-0324: the user manual has no entry for "No card data on this machine" (run the install again with the network connected, then restart) or for guide pages that are not installed. → see `lanes/app/findings/T-0324.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0295: B-001 Part B can take its bench calibration through the same code (`station.Station.keep`), and should watch memory while six full pictures are held → see `lanes/app/findings/T-0295.md`
 - from T-0296: B-006 step 4.5 tries the tilted way only. → see `lanes/docs/findings/T-0296.md`
 - from T-0297: B-002 step 41 could read the D2F's hinge with the calipers (drawn 1.25 mm over the lever face, 1.16 in from the case's end; → see `lanes/mech/findings/T-0297.md`
 - from T-0304: `collide`'s test step is about 90 s longer; → see `lanes/sim/findings/T-0304.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0428: B-002 step 31 still moves the switch "in its slotted holes"; → see `lanes/docs/findings/T-0428.md`
 - from T-0430: `CLEAR_MM` is half of TH-H1 and follows it by itself when B-004 resets it; → see `lanes/app/findings/T-0430.md`
 - from T-0429: T-0355 reads a guide with two new steps in chapter 5, and steps 3.6 and 6.5. → see `lanes/docs/findings/T-0429.md`
+- from T-0441: the workflow `service` has a second job, `app`, which must be green too. → see `lanes/app/findings/T-0441.md`

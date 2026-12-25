@@ -55,7 +55,7 @@ def reading(path: Path):
 def writing(path: Path):
     """A second writer, for what a person says about the catalog while the machine's thread is in a move that may last
     minutes (T-0359): one short transaction, committed at the end. Only for appending rows to a log that the machine reads
-    afresh before each cycle (`pocket_check_log`): never a move, never a card's place. The two writers take turns: each
+    afresh (`pocket_check_log`; `ident_log`, T-0441): never a move, never a card's place. The two writers take turns: each
     waits for the other's transaction (sqlite3's own 5 s), and neither holds one across a move."""
     db = sqlite3.connect(Path(path), isolation_level=None)
     try:
@@ -66,3 +66,13 @@ def writing(path: Path):
         db.execute("COMMIT")
     finally:
         db.close()                               # and with it what was not committed
+
+
+def printing_row(db, printing: str, about: tuple[str, str, str]) -> None:
+    """The `printing` row an identity points at, as the card data has it: `about` is `Station.printing`'s answer (ICD-05 3.1)."""
+    name, code, no = about
+    db.execute("INSERT INTO printing VALUES (?, ?, ?, ?, '', ?, '', '', '') ON CONFLICT (scryfall_id) DO UPDATE SET name = excluded.name, "
+               "set_code = excluded.set_code, collector_number = excluded.collector_number, set_name = excluded.set_name, "
+               "oracle_id = excluded.oracle_id, lang = excluded.lang, layout = excluded.layout, released_at = excluded.released_at "
+               "WHERE (name, set_code, collector_number) IS NOT (excluded.name, excluded.set_code, excluded.collector_number)",
+               (printing, f"name:{name}", name, code, no))
