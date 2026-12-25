@@ -383,6 +383,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2035** | A part drawn by the blueprint but not by cad counts for OP-8 (T-0220) | Yes; whether its place is designed is OP-3's question | Only cad's manifest counts | One condition; the cup, pump, Pi and board would then have to be placed by cad first |
 | **C-2036** | OP-10's image (T-0220) | The image's files in a container, as CI runs it; a real Pi's first boot is a bench step after the order | Boot the image under `systemd-nspawn`, as first proposed | One workflow step |
 | **C-2037** | ICD-04's rows 2 and 7 (T-0220) | Closed: the names are settled, only routes are missing | Open until every path has a route | One note in the freeze plan |
+| **C-2038** | What the camera job does when the card pictures are not in GitHub's cache (T-0221) | Goes red and says to re-run it | Download the pictures itself, or a shared download job first; no re-run needed, but a second route to Scryfall to keep right | About 25 lines of one workflow |
+| **C-2039** | Which wrong answers turn the job red (T-0221) | Any, at every level, harsh and the tilt sweep included, and wrong card names as well as wrong printings | Only at expected conditions, where `thresholds.md` sets its CI mark | One condition in `camera_faults` |
+| **C-2040** | A run that is certain of nothing (T-0221) | Red: 0 wrong out of 0 certain shows nothing | Green | Two lines |
 
 <!-- calls:previous -->
 The run before: C-1952 to C-2006, in [`human/calls/CALLS.md`](calls/CALLS.md).
