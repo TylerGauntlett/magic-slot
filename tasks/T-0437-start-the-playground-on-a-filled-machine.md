@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [demo/play/playground.py, demo/play/vm.py, demo/play/play.js, demo/tests/test_play_vm.py, lanes/demo/findings/T-0437.md]
-claimed_by: R-20261225-0150-worker-T-0437
+claimed_by: R-20261225-0316-worker-T-0437
 ---
 
 ## Goal
