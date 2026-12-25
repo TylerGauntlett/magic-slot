@@ -1,6 +1,6 @@
 # Setup guide
 
-Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24). Chapters 1 to 4, 6 and 7 are written from the design; nothing has been followed on hardware. Chapters 5 and 8 wait on the app. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has had power only for a test.
+Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has had power only for a test.
 
 ## Before you start
 <!-- source: STYLE.md; release/MANIFEST.md "How the pieces combine" steps 4-5; release/firmware/README.md -->
@@ -18,7 +18,7 @@ afterwards. The machine needs only one card.
 lift tower and powers the control board, the motors, the pump, the valve and the lights. The Pi has its own USB-C
 supply. Pulling the 24 V plug stops every motor, the pump, the valve and the lights at once; the Pi keeps running.
 During setup the Pi is switched on in chapter 2 and the control board in chapter 3, before the install, which looks
-for the board.
+for the board. The motors turn for the first time in step 3.6. "What moves by itself" in chapter 3 says what to expect from then on.
 
 **Commands.** Steps in chapters 3, 4 and 6 have commands to type. Type or copy each one exactly, then press Enter. A command
 has finished when the line that ends in `$` comes back.
@@ -195,10 +195,29 @@ If Imager offers anything else, such as Raspberry Pi Connect, leave it off: the 
 step 3.2.
 
 ## 3. Install the software
-<!-- source: release/firmware/README.md steps 3 and 4 (clone the repository, run install.sh as the Imager user, exit codes 2 and 3, the incoming/ folder); release/firmware/install.sh (the lines it prints); lanes/elec/findings/T-0052.md and register row S-059 (the USB-A to Micro-B data cable; the board is not powered by it); release/MANIFEST.md row "Pi software" -->
+<!-- source: release/software/README.md and release/software/install.sh (the lines it prints, held to this chapter and to the last table by lanes/docs/test_check_guides.py); software/service/STATE_MACHINE.md sections 4, 11 and 12 (what start-up sends); release/firmware/README.md steps 3 and 4 (clone the repository, run install.sh as the Imager user, exit codes 2 and 3, the incoming/ folder); release/firmware/install.sh (the lines it prints); lanes/elec/findings/T-0052.md and register row S-059 (the USB-A to Micro-B data cable; the board is not powered by it); release/MANIFEST.md row "Pi software" -->
 
-One command installs everything the machine's movements need, at the versions this release was tested with. They are
-listed in `release/firmware/versions.env`; the install reads them from there, and you never choose one.
+Two commands install everything. The first (step 3.5) puts in what the machine's movements need, at the versions this
+release was tested with. They are listed in `release/firmware/versions.env`; the install reads them from there, and you
+never choose one. The second (step 3.6) puts in the **service**: the program that drives the machine, keeps the catalog
+and answers the app.
+
+### What moves by itself
+<!-- source: software/service/STATE_MACHINE.md section 4 (BOOT: HOME, then the count; the look at a tray), section 11 ("When the count runs"; "Never calibrated"), section 12 (cover_open_at_start, cover_closed); docs/interfaces/ICD-03-motion.md section 1 (HOME ends in the well; MEASURE_WALL runs to the end cap and back; every motor command is refused with the cover loop open) -->
+
+Until step 3.6 no motor turns. From then on the machine moves **without being asked** in these cases:
+
+- **When the service starts**: at the end of step 3.6, and every time the Pi starts with the 24 V plug in. The retriever finds its
+  home in the lift tower, runs once along the whole wall to the end cap to count the columns, and goes back to the tower.
+- **When the last open cover goes back on.** With a lid, a back cover or the end cap off it starts no move, and it waits.
+  As soon as the last one is closed it does the same as at a start. Have your hands clear before you close it.
+
+After that it stands still until you start something in the app. On a new machine no card moves before the calibration in
+chapter 7. Later, once cards are in the machine, it may also finish a move that a power cut interrupted, look at a tray you
+have pushed back in, check a column you added, or measure its pockets again after something stopped the retriever.
+
+**To stop it**, pull the 24 V plug. To go on afterwards, take your hands out, put the plug back and restart the Pi with
+`sudo reboot`: it moves again by itself, as at every start.
 
 ### Step 3.1 · Plug in the 24 V adapter
 
@@ -254,10 +273,23 @@ listed in `release/firmware/versions.env`; the install reads them from there, an
 - **Check:** Near the end a line starts with `install: done.`, and further up one starts with `install: board: /dev/serial/by-id/usb-Klipper_`. No line has `WARNING`, `FAIL` or `NOT DONE` in it. `OPEN`: how long it takes on a real Pi → B-002
 - **If not:** Find the line in the table "If setup stops" at the end of this guide, and do what it says there. Running the install again never does harm.
 
-> OPEN: the install puts in the firmware's half, the card data and the guide pages, but not the Card Catalog service that answers the app: its own install script is not written, so chapters 5 to 8 cannot be followed yet → T-0354
+### Step 3.6 · Run the service's install
 
-**Chapter check.** The last run of the install printed a line starting with `install: done.` and no line with
-`WARNING`, `FAIL` or `NOT DONE` in it.
+- **Tools:** the login to the Pi
+- **Picture:** none needed
+- **Warning:** At the end of this step the motors turn for the first time, by themselves. Before you press Enter, close every cover, push the three trays in, and keep hands, hair and tools out of the machine. Stand where you can reach the 24 V plug, and pull it at once if anything hits, grinds or keeps humming against a stop.
+- **Do:** In the login to the Pi, type this command, without `sudo` in front:
+
+        ~/magic-slot/release/software/install.sh
+
+- **Check:** The last line starts with `install: done: http://`, and above it stands `install: card-catalog started`. No line has `WARNING`, `FAIL` or `NOT SWITCHED ON` in it. The retriever finds its home, runs along the wall and back, and stands still in the lift tower.
+- **If not:** If a line says `WARNING: /dev/i2c-1 is not there yet`, the Pi needs one restart: type the command below, keep clear of the machine, which moves by itself again, and wait five minutes. Log in again as in step 3.2 and run this step's command once more: that line is gone, and `install: card-catalog unchanged, left running` stands in place of `started`. For any other line, look in the table "If the service's install stops" at the end of this guide. If all the lines are right and nothing moves, a cover is open or the machine has stopped itself: step 5.2 shows which. Running this install again never does harm.
+
+        sudo reboot
+
+**Chapter check.** The last run of the first install printed a line starting with `install: done.`, the last run of the
+second one a line starting with `install: done: http://`, and neither printed a line with `WARNING`, `FAIL`, `NOT DONE` or
+`NOT SWITCHED ON` in it. The retriever stands still in the lift tower.
 
 ## 4. Check the firmware
 <!-- source: release/firmware/README.md step 5; release/firmware/install.sh (its last line builds the expected version from versions.env the same way as step 4.1); human/bench/B-002-pick-rig.md step L (the two questions to Moonraker); https://www.klipper3d.org/Status_Reference.html (mcu_version, state), read 2026-12-23 -->
@@ -338,20 +370,22 @@ microSD card. The Pi's own card now holds the Pi's system, so use **another** mi
 
 Now give the board its file again, and check once more:
 
-- **With another microSD card:** download `firmware.bin` again, do chapter 1 with that card, leave the Pi's own card
-  in the Pi, and do steps 2.5, 2.6, 3.1, 3.2 and 3.5. Then come back to step 4.1.
+- **With another microSD card:** download `firmware.bin` again, do chapter 1 with that card, and leave the Pi's own card
+  in the Pi. Close every cover and keep your hands out, because this time **the machine moves by itself once the Pi has
+  started**: the service is already installed. Do steps 3.1, 2.5, 2.6, 3.2 and 3.5, in this order, so that the board has
+  power before the Pi looks for it. Then come back to step 4.1.
 - **With only the Pi's card:** download `firmware.bin` again, take the card out of the Pi, and do chapters 1 to 3
   again in full, because step 1.1 erases the card. Then come back to step 4.1.
 
 If the board's version is still wrong after that, `OPEN`: what to look at next → `fw` (after the first build)
 
-> OPEN: the machine's own screen starting full screen on the app is not written; it comes after the service's own install (T-0354) → `app`
+> OPEN: the app has a layout for the machine's own screen, but nothing opens it there when the Pi starts, so the screen does not show the app yet; use a phone or laptop wherever this guide offers the machine's own screen → `app` (proposed in finding T-0429)
 
 **Chapter check.** Step 4.2 printed `ready`, and steps 4.3 and 4.4 both printed the version from step 4.1. The board
 has taken its firmware, and the check left open in chapter 1 is done.
 
 ## 5. Open the app
-<!-- source: lanes/app/RECORD.md decision 1 (web app served by the Pi on the home network, no install, no account) -->
+<!-- source: lanes/app/RECORD.md decision 1 (web app served by the Pi on the home network, no install, no account); software/app/web/app.js (the words on the screen); release/software/README.md ("The address", "If it does not answer"); software/service/STATE_MACHINE.md section 12 (a cover off at the start) -->
 
 The app is a web page that the machine itself serves. On a phone or laptop in the same home network, its address is the machine's
 name or its number:
@@ -362,7 +396,27 @@ name or its number:
 Type nothing after it. If the page says "Open the app at the machine's own address", the name you typed is not one of the
 machine's: use its number. A router that calls the Pi `card-catalog-2` does that when two devices have the same name.
 
-> OPEN: the steps to open the app for the first time, and the QR code on the machine's screen (More → Phone); no app page is built yet → `app`
+### Step 5.1 · Open the machine's address in a browser
+
+- **Tools:** a phone or laptop on the same home network as the Pi
+- **Picture:** none needed
+- **Do:** In the browser's address bar, type `http://card-catalog.local` in full, with `http://` in front, and open it.
+- **Check:** A page headed **Card Catalog** opens, with **Home**, **Add**, **Search**, **Retrieve** and **More** along one edge.
+- **If not:** If the browser cannot find the name, use the Pi's number: the command below, typed in the login to the Pi, prints it. Take the first one, which has three dots in it, and open it with `http://` in front. If the browser finds the machine but it does not answer, look that the address starts with `http://` and not `https://`, and that the phone uses your home Wi-Fi and not its mobile data. If it still does not answer, look in the table "If setup stops" for "The app does not open".
+
+        hostname -I
+
+### Step 5.2 · Read the machine's state on Home
+
+- **Tools:** a phone or laptop with the app open
+- **Picture:** none needed
+- **Do:** On **Home**, read the word at the top right, beside the page's name.
+- **Check:** It says **Idle**. Below, the app may already ask for the camera to be calibrated: leave that for chapter 7, where the wall comes first.
+- **If not:** **Starting** means that the machine is finding its home and counting its columns, or waits for a cover: if it stays, close every lid and back cover and the end cap, hands clear, because it moves as soon as the last one is closed. **Tray out**: push in the tray the app names. **Stopped**: tap the message under the page's name and read why. Put that right, take your hands out and press **I've looked: try again**; the machine moves again. **No answer**: look in the table "If setup stops" for "The app does not open".
+
+> OPEN: a QR code on the machine's own screen, to open the app on a phone without typing the address, is not built → `app` (proposed in finding T-0429)
+
+**Chapter check.** The app is open on your phone or laptop, and Home says **Idle**.
 
 ## 6. Check the card data
 <!-- source: lanes/vision/findings/T-0108.md (Impacts → docs: no user step on a Pi with internet); release/firmware/install.sh section 6 (only the pinned release's files are taken; a file in incoming/ with another checksum is left and named; the NOT DONE line names the release page); docs/interfaces/ICD-06-vision.md section 5; lanes/fw/findings/T-0256.md; lanes/vision/findings/T-0209.md (the release page); release/firmware/README.md step 4 (index in ~/card-catalog/index/, previous kept, exit 3, incoming/) -->
@@ -372,13 +426,13 @@ printing, built by the project and published on the project's release page. The 
 checks it and puts it on the Pi, so on a Pi with internet there is nothing to do here but look. The card data that
 was there before an update is kept, one step back.
 
-### Step 6.1 · Find the card data's date on the setup screen
+### Step 6.1 · Find the card data's date on the More screen
 
 - **Tools:** a phone or laptop with the app open
 - **Picture:** none needed
-- **Do:** In the app, open **More** › **Export and setup**, and read the **Software version** line.
-- **Check:** The line names the card data with a date.
-- **If not:** If no card data is named, the install could not download it: it ended with `NOT DONE` lines. Do step 6.2. `OPEN`: the screen's wording for "no card data" → `app`
+- **Do:** In the app, open **More**, and read the **Card data** line under **This machine**.
+- **Check:** The line gives a number of printings and a date.
+- **If not:** If it says **none**, the install could not download the card data: it ended with `NOT DONE` lines. If the Pi is online now, do steps 3.5 and 6.5. Otherwise go on with step 6.2.
 
 ### If the Pi has no internet
 
@@ -413,11 +467,23 @@ Fetch its two files on another computer and give them to the Pi.
 
         ~/magic-slot/release/firmware/install.sh
 
-- **Check:** It prints a line starting `install: index: installed`, it ends with no `NOT DONE` line, and step 6.1's line now names the card data with a date.
+- **Check:** It prints a line starting `install: index: installed`, and it ends with no `NOT DONE` line. The app shows the card data only after step 6.5.
 - **If not:** A file whose checksum is not the one the install expects is not taken, whatever its name: a line says the `incoming` folder holds files this run did not use and names them, and the card data's `NOT DONE` line comes again. Download both files again in step 6.2, from the release that line names.
 
-**Chapter check.** Until the card data is on the Pi, the machine cannot name any card. With it, the setup screen
-names it with a date.
+### Step 6.5 · Start the service again to load the card data
+
+- **Tools:** a keyboard and screen on the Pi, or an `ssh` login to it
+- **Picture:** none needed
+- **Warning:** The machine moves by itself after this command, as at every start. Close every cover and keep your hands out first.
+- **Do:** In the login to the Pi, type this command:
+
+        sudo systemctl restart card-catalog
+
+- **Check:** The retriever runs along the wall and back, and step 6.1's line now gives a number of printings and a date.
+- **If not:** If the line still says **none**, do step 6.4 again and read its last lines: one of them says what is missing.
+
+**Chapter check.** Until the card data is on the Pi, the machine cannot name any card. With it, the **More** screen
+gives its number of printings and its date.
 
 ## 7. Calibrate
 <!-- source: docs/interfaces/ICD-03-motion.md section 6 (everything found by touch, pockets empty, nothing held; verify, restore, one bin again); lanes/fw/findings/T-0098.md (Impacts → docs); lanes/vision/findings/T-0108.md (an empty-station photo at calibration); lanes/app/findings/T-0076.md (Calibrate on the setup screen, cover-on check first); lanes/app/findings/T-0295.md and docs/interfaces/ICD-04-service-api.md section 2.1 ("Calibrate the camera"); lanes/app/findings/T-0323.md (after a new cup) -->
@@ -443,31 +509,31 @@ cannot notice that by itself.
 - **Picture:** none needed
 - **Do:** Empty each of the three trays, pulling it out by the lip along the top of its face, and leave it pushed fully in.
 - **Check:** Each tray is back flush with the bin front, and the app's **Home** shows all three trays shut.
-- **If not:** If a tray shows open, pull it out and push it in again until the magnet holds it.
+- **If not:** If a tray shows as **out**, pull it out and push it in again until the magnet holds it.
 
-### Step 7.2 · Start the first calibration from the setup screen
+### Step 7.2 · Start the wall's calibration from the Calibrate screen
 
 - **Tools:** a phone or laptop with the app open, or the machine's own screen
 - **Picture:** none needed
-- **Warning:** From here the machine moves by itself. Keep every cover on and hands out until it says it has finished.
-- **Do:** In the app, open **More** › **Calibrate**, and start the first-time calibration.
-- **Check:** **Home** says the machine is calibrating, and the retriever starts to move.
-- **If not:** If the app says a cover is open, check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before. `OPEN`: the button's name on the built screen → `app`
+- **Warning:** From here the machine moves by itself until it has finished. Keep every cover on and hands out until then.
+- **Do:** In the app, open **More** › **Calibrate**, and tap **Calibrate the whole wall**.
+- **Check:** **Home** shows **Calibrating**, and the retriever starts to move.
+- **If not:** If the app says a cover is open, check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before. If the button names a tray instead, push that tray in. Do not start with the camera: until the wall is calibrated the machine moves no card, and refuses.
 
 ### Step 7.3 · Wait for the calibration to finish
 
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** Leave the machine alone until **Home** says the calibration has finished.
-- **Check:** **Home** says the calibration finished and the machine is idle. `OPEN`: how long it takes on a real machine; the screen shows the time it expects → B-002
-- **If not:** If it stops and names a pocket, that pocket's bin is not seated square or the sloped mouth of that pocket is damaged: look at it with that column's lid off. `OPEN`: how the reader re-seats a bin, and whether calibration then restarts whole or for that bin → `app`
+- **Do:** Leave the machine alone until **Home** no longer shows **Calibrating**.
+- **Check:** The word at the top right is **Idle**, and Home's last line says `Last: calibrating · finished` and the time. `OPEN`: how long it takes on a real machine; the screen shows the time it expects → B-002
+- **If not:** If the line says `did not finish`, open **More** › **What it has done** and read why. If it names a pocket, that pocket's bin is not seated square or the sloped mouth of that pocket is damaged: look at it with that column's lid off. `OPEN`: how the reader re-seats a bin, and whether calibration then restarts whole or for that bin → `app`
 
 ### Step 7.4 · Pull out the feed tray
 
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** At the left of the three trays, pull the feed tray out by the lip along the top of its face.
-- **Check:** The tray slides out toward you, and **Home** shows the feed tray open.
+- **Check:** The tray slides out toward you, and **Home** shows the feed tray as **out**.
 - **If not:** If it does not come, pull straight toward you by the lip: a magnet holds it shut, and nothing else does.
 
 ### Step 7.5 · Lay five or more different cards face down on the feed tray
@@ -492,7 +558,7 @@ cannot notice that by itself.
 - **Picture:** none needed
 - **Warning:** The machine moves by itself again. Keep every cover on and hands out until it says it has finished.
 - **Do:** In the app, open **More** › **Calibrate**, and tap **Calibrate the camera**.
-- **Check:** **Home** says the machine is calibrating, and the retriever starts to move.
+- **Check:** **Home** shows **Calibrating**, and the retriever starts to move.
 - **If not:** The app says what is in the way: a tray open, a cover off, cards on the retrieved tray, or a question waiting under **Needs attention**. Put that right and tap the button again.
 
 ### Step 7.8 · Wait for the camera's calibration to finish
@@ -500,8 +566,8 @@ cannot notice that by itself.
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Leave the machine alone while it photographs the empty photo station and five cards, one after another.
-- **Check:** **Home** says the calibration finished, and five cards lie on the retrieved tray.
-- **If not:** If it stops, the screen says why, for example that the feed tray ran out. Do steps 7.4 to 7.7 again, with the cards from the retrieved tray put back on the feed tray.
+- **Check:** Home's last line says `Last: calibrating · finished` and the time, and five cards lie on the retrieved tray.
+- **If not:** If the line says `did not finish`, **More** › **What it has done** says why, for example that the feed tray ran out. Do steps 7.4 to 7.7 again, with the cards from the retrieved tray put back on the feed tray.
 
 ### Step 7.9 · Take the cards out of the retrieved tray
 
@@ -517,7 +583,7 @@ for the camera to be calibrated.
 ## 8. File your first cards
 <!-- source: release/MANIFEST.md row "Setup guide" (followed once on real hardware); hands over to USER_MANUAL.md -->
 
-> OPEN: a short first filing (a few cards, then a search and a retrieval) that proves the setup, written once the app's Add cards screen is built → `app`, `docs`
+> OPEN: a short first filing (a few cards, then a search and a retrieval) that proves the setup, is not written; the app's Add, Search and Retrieve screens are built → `docs` (proposed in finding T-0429)
 
 ## If setup stops
 <!-- source: STYLE.md ("If not" on every step); release/firmware/README.md step 4 ("If it stops for the network") -->
@@ -525,13 +591,40 @@ for the camera to be calibrated.
 | What you see | What it means | What to do |
 | --- | --- | --- |
 | The install stops before installing anything and says there is `no network`: `github.com` or `pypi.org` cannot be reached (exit status 2) | The Pi has no internet; nothing was changed | Connect the Pi to the internet, by an Ethernet cable to your router if the Wi-Fi does not work, and do step 3.5 again |
-| The install ends with `NOT DONE: …` lines (exit status 3) | Everything is installed except the card data or the guide pages | Run it again once the Pi is online, or do steps 6.2 to 6.4 |
-| The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.4 again, from the release the `NOT DONE` line names |
+| The install ends with `NOT DONE: …` lines (exit status 3) | Everything is installed except the card data or the guide pages | Run it again once the Pi is online, and do step 6.5 if the service is already installed; or do steps 6.2 to 6.5 |
+| The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.5 again, from the release the `NOT DONE` line names |
 | The install prints `WARNING: no board found` | The control board is off or not connected, or it has not taken its firmware | Check that the 24 V plug is in and the USB cable (S-059) is pushed home at both ends, and do step 3.5 again. If the line comes again, do steps 4.5 and 4.6 and what follows them |
 | The install stops with `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of Raspberry Pi OS, or a 32-bit one; nothing was changed | Write the card again from step 2.1. If Imager's **Raspberry Pi OS Lite (64-bit)** is newer than Debian 13, choose **Raspberry Pi OS (Legacy) Lite (64-bit)** if that one is Debian 13. If neither is, this release of the project is too old for a new card: use a newer release |
 | The install ends with a line that has `FAIL:` in it | It stopped there; the line says why | Do what the line says, and step 3.5 again |
 | The install ends with neither a `done.` line nor a `FAIL:` line, or the connection to the Pi is lost | It was cut short; what it had finished is kept | Steps 3.2 and 3.5 again: running it again does no harm |
 | Step 4.2 does not say `ready` | The Pi's half of the firmware is not talking to the board | The **If not** line of step 4.2 |
+| The app does not open, or says "Can't reach the machine's software" | The service is not running, or your phone does not reach the Pi | Log in as in step 3.2. If that fails too, the Pi is off or not on your network. If it works, type `systemctl status card-catalog`: with `active (running)` in it, the service runs and the address is wrong, so use the Pi's number (step 5.1). Otherwise do step 3.6 again, keeping clear of the machine. After five failed starts in half an hour `[derived: release/software/card-catalog.service]` the service stays off until then, or until the Pi is restarted; `journalctl -u card-catalog` prints what it said |
+| The app says that the machine stopped itself | Something kept it from finding its home, counting its columns or reaching the board; the app's message says which | The **If not** line of step 5.2. If the message speaks of the controller, check the 24 V plug and the USB cable (S-059), and do step 4.2 |
 | The Pi and the board report different versions, or the message says the board runs an older firmware | The board did not take the firmware, or took one from another release | Steps 4.5 and 4.6 and what follows them |
 
-> OPEN: the rest of this table, once the steps have been followed on hardware → `docs` (after the first build)
+### If the service's install stops
+<!-- source: release/software/install.sh, every line on which it stops (FAIL) or warns; lanes/docs/test_check_guides.py fails when this table lacks one or quotes one it does not print -->
+
+These are the lines of step 3.6. `…` stands for a name, a number or a folder that differs from one Pi to another. "Step 3.6
+again" always means: covers closed and hands out, because the machine may move at its end.
+
+| The line has in it | What it means | What to do |
+| --- | --- | --- |
+| `FAIL: run this as the Pi's normal user, not root` | You typed `sudo` in front, or logged in as root | Step 3.6 again, as the user from chapter 2, without `sudo` |
+| `FAIL: sudo is needed` | The Pi's system is not the one from chapter 2 | Write the card again from step 2.1 |
+| `FAIL: … is missing: run this from a full copy of the repository` | The project's copy on the Pi is not whole | Type `rm -rf ~/magic-slot`, and do steps 3.4 and 3.6 again |
+| `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of the system | The same row of the table above |
+| `FAIL: … belongs to …, not to …: run this as the user who ran release/firmware/install.sh` | Step 3.5 was done as another user | Log in as that user, the first name in the line, and do step 3.6 again |
+| `FAIL: the home folder's name '…' has a character this script will not write into a unit` | The user's name has an unusual character in it | Write the card again from step 2.1, with a user name of small letters |
+| `FAIL: the packages could not be installed` | The Pi has no internet, or a download failed | Connect the Pi to the internet, and do step 3.6 again |
+| `FAIL: I2C could not be switched on` | The connection to the vacuum sensor (I2C) is still off | Type `sudo raspi-config`, choose **Interface Options**, **I2C**, and switch it on. Do step 3.6 again |
+| `FAIL: the program does not load with this Pi's libraries` | A library is damaged or has the wrong version. A service that was there before is left as it was | Type `sudo apt-get update && sudo apt-get -y full-upgrade`, and do step 3.6 again. If the line comes again, this release does not fit the Pi's system: use a newer release |
+| `FAIL: a step stopped with status …` | Something unforeseen; the lines above it say what | Put that right if you can, a full card for example, and do step 3.6 again |
+| `WARNING: this is not Raspberry Pi OS` | The Pi's system is not the one from chapter 2: the camera and the trays cannot be read | Write the card again from step 2.1 |
+| `WARNING: /dev/i2c-1 is not there yet` | The vacuum sensor's connection was switched on only now, and is there after a restart | The **If not** line of step 3.6. If it comes again after the restart, do as for `I2C could not be switched on` |
+| `WARNING: systemd is not running here` | This is not a Pi that was started in the ordinary way | Write the card again from step 2.1 |
+| `WARNING: no card data in …` | Step 3.5 ended with `NOT DONE`. The service runs, but cannot name cards | Chapter 6, from step 6.1 |
+| `WARNING: Moonraker is not installed` | Step 3.5 was not done, or did not finish: the service has no machine to drive | Do step 3.5, and restart the Pi with `sudo reboot`, hands out of the machine |
+| `NOT SWITCHED ON: this release's program cannot run the real machine yet` | The release is not finished: the lines after it name what is missing | Use a newer release |
+
+> OPEN: the rest of these two tables, once the steps have been followed on hardware → `docs` (after the first build)

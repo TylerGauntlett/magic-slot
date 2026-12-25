@@ -3,7 +3,7 @@ id: T-0429
 title: Write the setup guide's step that installs the Card Catalog service, and open the chapter on the app
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0395]
@@ -25,12 +25,12 @@ also switches the service on.
 
 ## Acceptance criteria
 
-- [ ] A step after step 3.5 runs `~/magic-slot/release/software/install.sh`; its check quotes the lines the script really prints, and it says what to do when the script asks for a restart because `/dev/i2c-1` is not there yet.
-- [ ] The table "If setup stops" has every line on which that script stops or warns, held to the script by a test or by `check_guides.py`, or the finding says why not.
-- [ ] The `OPEN` naming T-0354 in chapter 3 goes. Chapter 4's and chapter 5's `OPEN`s go as far as the app and the screen are built; what is not built stays `OPEN` with the task that holds it.
-- [ ] The chapter says that nothing moves by itself once the service is on, or what does move, taken from `software/service/STATE_MACHINE.md` (start-up), with the reader's hands in mind.
-- [ ] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A step after step 3.5 runs `~/magic-slot/release/software/install.sh`; its check quotes the lines the script really prints, and it says what to do when the script asks for a restart because `/dev/i2c-1` is not there yet.
+- [x] The table "If setup stops" has every line on which that script stops or warns, held to the script by a test or by `check_guides.py`, or the finding says why not.
+- [x] The `OPEN` naming T-0354 in chapter 3 goes. Chapter 4's and chapter 5's `OPEN`s go as far as the app and the screen are built; what is not built stays `OPEN` with the task that holds it.
+- [x] The chapter says that nothing moves by itself once the service is on, or what does move, taken from `software/service/STATE_MACHINE.md` (start-up), with the reader's hands in mind.
+- [x] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
