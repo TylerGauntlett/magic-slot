@@ -229,6 +229,7 @@ def test_section_1a_asks_for_as_many_cards_as_the_code_does():
 FIRMWARE = ROOT / "release" / "firmware"
 INSTALL = FIRMWARE / "install.sh"
 INDEX_WORKFLOW = ROOT / ".github" / "workflows" / "vision-index.yml"
+INDEX_RELEASE = ROOT / "software" / "recognition" / "index_refresh.py"          # the gates and the manifest (T-0238)
 
 
 def _sec5():
@@ -317,8 +318,8 @@ def test_section_5_gives_every_way_the_install_ends():
 
 
 def _published_manifest_source():
-    text = INDEX_WORKFLOW.read_text()
-    return text[text.index("manifest = {"):text.index("json.dump(manifest")]
+    text = INDEX_RELEASE.read_text()
+    return text[text.index("manifest = {"):text.index("return manifest")]
 
 
 def test_section_5_lists_the_manifest_fields_the_publish_job_writes():
@@ -328,7 +329,7 @@ def test_section_5_lists_the_manifest_fields_the_publish_job_writes():
     for n in nested:
         top = top.replace(n, n.split(":")[0] + ":")
     fields = set(re.findall(r'"([a-z0-9_]+)":', top))
-    inner = {"key", "result"} | set(re.findall(r'"([a-z_]+)"', re.search(r"for k in \(([^)]*)\)", src)[1]))
+    inner = {"key", "result", "renumbered_sets"} | set(re.findall(r'"([a-z_]+)"', re.search(r"for k in \(([^)]*)\)", src)[1]))
     documented = _row("Manifest `index.json`").split("A reader may rely")[0].replace("`index.npz`", "").replace("`AUDIT_KEY`", "")
     assert set(re.findall(r"`([a-z0-9_]+)`", documented)) == fields | inner
 
@@ -343,10 +344,18 @@ def test_section_5_names_the_manifest_fields_the_install_reads():
 
 def test_the_installed_release_follows_from_bulk_file_as_section_5_says():
     name, tag = re.search(r"`(default-cards-[^`]+)` is `(index-\d+)`", _row("Which release is installed")).groups()
-    workflow = INDEX_WORKFLOW.read_text()
-    rule = re.search(r're\.search\(r"([^"]+)", stats\["bulk_file"\]\)', workflow)[1]
-    assert 'tag = "index-" + m.group(1)' in workflow
-    assert "index-" + re.search(rule, name)[1] == tag
+    import index_refresh
+    assert index_refresh.release_tag(name) == tag
+
+
+def test_section_5_gives_the_refreshs_own_figures():
+    import index_refresh as R
+    row = _row("Updated in CI")
+    for text in (f"more than {R.MAX_HASH:,} faces", f"more than {R.MAX_DROPPED:.0%} of the last index", f"{R.CHECK_FACES} kept faces",
+                 f"more than {R.CHECK_CHANGED:.0%} of them", f"{R.MIN_PHOTOS:,} test photos", f"under {R.MIN_READ:.0%} of the audit's cards"):
+        assert text in row, text
+    cron = re.search(r'cron: "(\d+) (\d+) (\d+) \* \*"', INDEX_WORKFLOW.read_text()).groups()
+    assert f"on the {cron[2]}th at {int(cron[1]):02d}:{int(cron[0]):02d} UTC" in row
 
 
 def test_section_5_cites_steps_and_functions_that_exist_and_no_line_numbers():
@@ -357,7 +366,7 @@ def test_section_5_cites_steps_and_functions_that_exist_and_no_line_numbers():
     assert re.search(r"(?m)^# 0\. Network", install)
     assert re.search(r"(?m)^# 6\. The recognition index", install)
     assert re.search(r"(?m)^# 7\. The guide pages", install)
-    assert '"Photo gate' in INDEX_WORKFLOW.read_text()
+    assert '"Photo gate and audit gate' in INDEX_WORKFLOW.read_text()
 
 
 def test_every_duty_of_the_service_in_section_5_says_whether_it_is_built():

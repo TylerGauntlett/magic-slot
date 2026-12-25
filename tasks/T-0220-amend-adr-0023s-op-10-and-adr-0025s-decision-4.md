@@ -3,13 +3,13 @@ id: T-0220
 title: Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0023-one-order-at-the-order-point.md, docs/decisions/ADR-0025-screen-on-the-machine.md, docs/interfaces/README.md, meta/PROTOCOL.md, lanes/sys/findings/T-0220.md]
-claimed_by:
+claimed_by: R-20261225-1210-worker-T-0220
 ---
 
 ## Goal
@@ -25,12 +25,12 @@ Three merged findings propose small edits to files `sys` owns. Make them in one 
 
 ## Acceptance criteria
 
-- [ ] ADR-0023 gains an amendment rewording OP-10's "install script runs on a clean Pi OS image" as T-0138's finding proposes, or says why the original wording stays (T-0213 runs the image)
-- [ ] ADR-0025 decision 4 names the app's own on-screen keyboard and the two stops ("Stop after this card", "Stop now"; neither is a hardware stop), with the hold time tagged
-- [ ] `docs/interfaces/README.md` row ICD-04 and T-0154's count show rows 1, 4 and 5 closed by T-0150; rows 2, 3, 6 and 7 stay open with their tasks
-- [ ] `meta/PROTOCOL.md` synthesizer step 1 names `release checks` among the checks that must not be red, and the digest's line that it is "not yet required" can go
-- [ ] The changes are listed for `human/REVIEW.md` section 6 in the finding
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] ADR-0023 gains an amendment rewording OP-10's "install script runs on a clean Pi OS image" as T-0138's finding proposes, or says why the original wording stays (T-0213 runs the image)
+- [x] ADR-0025 decision 4 names the app's own on-screen keyboard and the two stops ("Stop after this card", "Stop now"; neither is a hardware stop), with the hold time tagged
+- [x] `docs/interfaces/README.md` row ICD-04 and T-0154's count show rows 1, 4 and 5 closed by T-0150; rows 2, 3, 6 and 7 stay open with their tasks
+- [x] `meta/PROTOCOL.md` synthesizer step 1 names `release checks` among the checks that must not be red, and the digest's line that it is "not yet required" can go
+- [x] The changes are listed for `human/REVIEW.md` section 6 in the finding
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
@@ -49,7 +49,7 @@ Created by R-20261209-1540-synth from findings T-0138 and T-0150.
 
 ## Amendment (R-20261223-0609-reviewer, 2026-12-23)
 
-- [ ] From T-0341 (#429): ADR-0008 section 1 says `MAGIC_SLOT_HARDWARE` defaults to `twin`. The program has no default and refuses to start without one
+- [x] From T-0341 (#429): ADR-0008 section 1 says `MAGIC_SLOT_HARDWARE` defaults to `twin`. The program has no default and refuses to start without one
       (C-1615: a simulated machine on a Pi would look like a working one). Amend that line.
 
 ## Amendment (R-20261223-1042-reviewer, 2026-12-23)
@@ -60,5 +60,5 @@ The fourth criterion is done: T-0173 (#448) names `release checks` in "Checks th
 
 Two review notes (T-0353 #467, T-0387 #488) found more of ADR-0008 out of date; correct them here with dated notes, changing no decision:
 
-- [ ] Section 1's table says ICD-03 has eleven named commands and that `MoonrakerMotion` is "not written yet" (also line 187): it exists (`software/service/moonraker.py`, workflow `service moonraker`), ICD-03 has fourteen commands, and `HOME` is given 60 s, not 30.
-- [ ] Section 3 describes one wire for all trays; ICD-02 and `hardware.MISSING_ON_A_PI` (`PiInputs`, T-0395) have one input a tray.
+- [x] Section 1's table says ICD-03 has eleven named commands and that `MoonrakerMotion` is "not written yet" (also line 187): it exists (`software/service/moonraker.py`, workflow `service moonraker`), ICD-03 has fourteen commands, and `HOME` is given 60 s, not 30.
+- [x] Section 3 describes one wire for all trays; ICD-02 and `hardware.MISSING_ON_A_PI` (`PiInputs`, T-0395) have one input a tray.

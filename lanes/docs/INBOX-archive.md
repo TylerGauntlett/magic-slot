@@ -136,3 +136,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0336: no hole is drilled or countersunk in the cart plate, so ASSEMBLY.md's 3.2 mm drill and countersink row goes (the lift plate still needs its two tapped holes). → see `lanes/mech/findings/T-0336.md`
 - from T-0332: T-0172 follows the new order: two screws out, strut out, bins, strut and screws back, then the new post with its rail piece, then its strut. → see `lanes/cad/findings/T-0332.md`
 - from T-0340: the manual needs a line for a controller that will not start after power was lost during a calibration (below). → see `lanes/fw/findings/T-0340.md`
+- from T-0337: the guide's tools table needs a 2.5 mm bit, an M3 tap (S-082) and a 3 mm hex key, and loses the 3.2 mm bit and countersink row. → see `lanes/bom/findings/T-0337.md`
+- from T-0341: the address a person types is `http://<pi>:8080/…` until an install script puts it on port 80; → see `lanes/app/findings/T-0341.md`

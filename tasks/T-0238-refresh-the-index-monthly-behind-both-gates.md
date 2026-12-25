@@ -3,13 +3,13 @@ id: T-0238
 title: Refresh the recognition index on a schedule behind the photo gate and the audit gate
 lane: vision
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/vision-index.yml, software/recognition/, docs/interfaces/ICD-06-vision.md, lanes/vision/findings/T-0238.md]
-claimed_by:
+claimed_by: R-20261225-1354-worker-T-0238
 ---
 
 ## Goal
@@ -24,12 +24,12 @@ T-0185 (merged) made the index workflow safe to start by hand: publishing is off
 
 ## Acceptance criteria
 
-- [ ] A scheduled run (monthly) hashes only faces not in the last published index, re-runs the audit under a new `AUDIT_KEY`, scores 1,500 photos, and publishes `index-YYYYMMDD` only when the photo gate and the audit gate both pass; a failed gate leaves the last release as it is and the run red
-- [ ] The publish job's write token is scoped to the one step that creates the release, after every install; actions in this workflow are pinned by commit
-- [ ] A dry run through CI on the branch shows the schedule's path without publishing (the finding cites the run)
-- [ ] ICD-06 section 5 says what the workflow does
-- [ ] Every number that matters carries an evidence tag in one of the allowed forms
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A scheduled run (monthly) hashes only faces not in the last published index, re-runs the audit under a new `AUDIT_KEY`, scores 1,500 photos, and publishes `index-YYYYMMDD` only when the photo gate and the audit gate both pass; a failed gate leaves the last release as it is and the run red
+- [x] The publish job's write token is scoped to the one step that creates the release, after every install; actions in this workflow are pinned by commit
+- [x] A dry run through CI on the branch shows the schedule's path without publishing (the finding cites the run)
+- [x] ICD-06 section 5 says what the workflow does
+- [x] Every number that matters carries an evidence tag in one of the allowed forms
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

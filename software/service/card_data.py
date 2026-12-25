@@ -74,7 +74,7 @@ def _settle_and_log(root: Path, name: str) -> None:
 
 
 def release_tag(bulk_file) -> str:
-    """The index release a manifest belongs to, by the publish job's own rule (`vision-index.yml`): the first eight
+    """The index release a manifest belongs to, by the publishing workflow's own rule (`index_refresh.py`): the first eight
     digits of the date in `bulk_file`. "" when it holds no such date."""
     m = re.search(r"-(\d{8})\d{6}\.", str(bulk_file or ""))
     return f"index-{m[1]}" if m else ""

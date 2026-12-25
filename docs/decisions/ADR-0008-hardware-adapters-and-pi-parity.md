@@ -1,6 +1,6 @@
 # ADR-0008: Hardware adapters and the Pi parity check
 
-Status: Proposed (T-0043, run R-20261205-1836-worker) · Lanes affected: app, vision, fw, elec, sim, qa
+Status: Proposed (T-0043, run R-20261205-1836-worker; Amendment 1, T-0220, 2026-12-25: brought up to the code) · Lanes affected: app, vision, fw, elec, sim, qa
 Tier: incremental. Nothing here changes what the machine looks like, costs or does; it fixes where the service meets
 the hardware, so the same service runs on a laptop, in an agent session, in CI and on the Pi.
 
@@ -34,21 +34,26 @@ catalog, planner, recognition, web API) is the same code on every host.
 
 | Port | Contract it carries | Simulated (laptop, agent session, CI) | Real (Pi) | Owner of the real one |
 | --- | --- | --- | --- | --- |
-| `Motion` | ICD-03: the eleven named commands, `homed`, `last_probe_z` | The twin (`simulation/twin`), behind `motion.Link` | `MoonrakerMotion`: JSON-RPC over Moonraker's Unix socket | `app` (client), `fw` (what it calls) |
+| `Motion` | ICD-03: its named commands (fourteen; eleven when this was written), `homed`, `last_probe_z` and the other reads of its section 2 | The twin (`simulation/twin`), behind `motion.Link` | `MoonrakerMotion`: JSON-RPC over Moonraker's Unix socket (`software/service/moonraker.py`) | `app` (client), `fw` (what it calls) |
 | `Vision` | ICD-06 section 2: one call, picture in, identification out | `OracleVision` (reads the twin's held card: fast, exact) or `TwinCamera` + real recognition (slower, realistic) | `Picamera2Camera` + real recognition | `vision` |
-| `Inputs` | ICD-02: what the Pi reads itself: the tray line, the vacuum sensor (after T-0071, the covers) | The twin's trays and vacuum | `PiInputs`: gpiozero and I2C on the pins ICD-02 names | `elec` (pins), `app` (code) |
+| `Inputs` | ICD-02: what the Pi reads itself: one seated switch per tray and the vacuum sensor (the cover loop goes to the control board: ICD-03) | The twin's trays and vacuum | `PiInputs`: gpiozero and I2C on the pins ICD-02 names | `elec` (pins), `app` (code) |
 | `Clock` | Monotonic time, sleep, wall time for the journal | The twin's simulated clock | The system clock | `app` |
 
 One function builds them, `hardware.build(kind)`, with `kind` from one setting, `MAGIC_SLOT_HARDWARE`, values
-`twin` (default) or `pi`. Real adapters import their libraries (`picamera2`, `gpiozero`, the socket client) **inside
+`twin` or `pi`. **There is no default: without one the program refuses to start** *[2026-12-25, T-0220: was "`twin` (default)"; a
+simulated machine on a Pi would look like a working one, call C-1615, T-0341]*. Real adapters import their libraries (`picamera2`, `gpiozero`, the socket client) **inside
 that function**, so a laptop or CI never needs them installed. The machine's layout (`pockets`: ids, roles, floors)
 is **not** a port: it is data from ICD-01 and the firmware config, loaded the same way on every host. Today the
 service reads it from the twin (`twin.pockets`); it moves to a layout file the twin also reads (proposed task).
+*[2026-12-25, T-0220: moved. The file is `docs/interfaces/ICD-01-wall.json`; `hardware.drawn_wall` and the twin read it (T-0386).]*
 
 ### 2. The port definitions
 
 Written as Python `typing.Protocol` classes. Implementations need not inherit from them; a test checks each
 implementation has every member (proposed task, `app`).
+
+*[2026-12-25, T-0220: read the block below as the shape first decided. The code has no `Protocol` classes; the contract is the ICD named
+in section 1's table, and Amendment 1 lists where the code differs.]*
 
 ```python
 class MotionError(Exception):        # the firmware answered with an error; .message is Klipper's text (ICD-03 §3)
@@ -110,7 +115,8 @@ and real recognition so the composed path is exercised too.
   returns when the command has finished or failed (ICD-03). The status reads are one `printer.objects.query` of
   `toolhead` (homed axes, motor state) and `gcode_macro _CC` (`touch_z`). The vacuum is not read here (below). A JSON-RPC
   error becomes `MotionError` with the error's message as `.message`, so `motion.classify` reads it unchanged. No
-  reply within 30 s `[assumed, STATE_MACHINE.md section 4]`, a closed socket or a malformed reply becomes `LinkError`.
+  reply within 30 s `[assumed, STATE_MACHINE.md section 4]` (`HOME` 60 s, `MEASURE_WALL` 150 s, a status read 10 s: ICD-03 section 3,
+  `motion.timeout_s`; *[2026-12-25, T-0220: was 30 s for all]*), a closed socket or a malformed reply becomes `LinkError`.
   It never sends raw G-code (ICD-03).
 - **`Picamera2Camera`.** `python3-picamera2` from apt, installed by the install script with
   `--no-install-recommends`: it is preinstalled on the desktop image but **not on Lite**, and the maintainers
@@ -188,23 +194,42 @@ checked first on the bench (B-001 for the camera; a Pi bring-up check, proposed 
 | Camera driver: Camera Module 3 detected on the CSI cable, picamera2 and libcamera from the Raspberry Pi apt repository, fixed focus and exposure | No camera, no Raspberry Pi repository in a Debian container | B-001 |
 | GPIO and I2C: pull-up, switch bounce, gpiozero's backend on trixie, the MPRLS answering at 0x18 | No header, no sensor | Bring-up check; B-002 |
 | USB serial to the controller board: `/dev/serial/by-id/…`, Klipper's host reaching the MCU, permissions | No board | B-002 |
-| Moonraker on the Pi: the socket's path and owner, the service's user may open it, a real reply's error text | `MoonrakerMotion` is not written yet; Moonraker has not been run with a live Klipper here (ICD-03) | Proposed CI task against Klipper's simulated MCU, then B-002 |
+| Moonraker on the Pi: the socket's path and owner, the service's user may open it, a real reply's error text | *[2026-12-25, T-0220: half closed.]* `MoonrakerMotion` is written and runs in CI against the real Moonraker and Klipper with a simulated board (workflow `service moonraker`, T-0353), so the socket and the error texts are tested. A real board and the Pi's own USB are not | B-002 |
 | Speed: recognition on a Pi 4 (Cortex-A72) with tesseract started per card | GitHub's arm64 runner is a different, faster core `[assumed]`; 0.145 s there says nothing about the Pi | B-001 records seconds per photo |
-| Memory: the screen's full-screen browser (ADR-0025) beside recognition on the 4 GB Pi | No display stack in CI | Bring-up check |
-| Packages that the Raspberry Pi repository overrides from Debian's | The container has Debian's repository only | Install-script test on the pinned image (T-0117's proposed task) |
+| Memory: the screen's full-screen browser (ADR-0025) beside recognition on the 2 GB Pi (S-001) | No display stack in CI | Bring-up check |
+| Packages that the Raspberry Pi repository overrides from Debian's | The parity container has Debian's repository only | *[2026-12-25, T-0220: done.]* `fw-pi-install` and `service install` run on the pinned Pi OS image's own files (T-0213, T-0354) |
 | SQLite on a microSD card across a power cut | No power cut in CI; the twin's `power_loss()` tests the journal logic, not the card | B-002 power-cut step |
 | Heat: throttling during a long first pull | — | Soak on the bench |
 
 ## Consequences
 
 - `app` writes `software/service/hardware.py` (the ports, `build(kind)`, `OracleVision`, the twin adapters) and
-  moves `pickplace.Machine` from `Machine(twin)` to `Machine(hw)`. The twin stays the default, so every existing test
-  keeps working; `motion.Link` becomes the twin adapter's wrapper and `MoonrakerMotion` raises the same errors.
+  moves `pickplace.Machine` from `Machine(twin)` to `Machine(hw)`. The tests keep building it on the twin, so every existing test
+  keeps working (the program itself has no default: section 1); `motion.Link` becomes the twin adapter's wrapper and `MoonrakerMotion` raises the same errors.
 - `vision` owns `Camera`, `Picamera2Camera` and the `identify` wrapper, which raises only for a failed capture (ICD-06).
 - `fw` keeps ICD-03 as the contract; the Moonraker client reads `_CC` and `toolhead` by the names in
   `machine.cfg`, so a renamed variable there is a breaking change for `app`.
-- `elec` decides whether the tray line stays one bit (the port follows it either way).
+- `elec` decided: one input per tray (ICD-02 section 3; the marks in section 3 above).
 - `sim`: `sim-pi-parity` joins the checks; it should become a required check once it has run green on `main` (the
   synthesizer's call). It does not replace the x86 jobs, which stay the fast path.
 - Pinning: the container is `debian:trixie`, which moves with trixie's point releases, as the Pi's apt does. If a
   point release breaks a suite, that is exactly what the check is for.
+
+## Amendment 1 (T-0220, R-20261225-1210-worker-T-0220, 2026-12-25): what was built
+
+No decision changes: the service still meets the hardware at one place, everything above it is the same code on every host, and the
+ICDs are the contract. Three reviews found sentences here that the code had overtaken (T-0341, T-0353, T-0387). They are corrected in
+place with dated marks; this is the list, and the differences in section 2's sketch `[measured: read in software/service/, 2026-12-25]`.
+
+| This ADR said | As built | Where |
+| --- | --- | --- |
+| `MAGIC_SLOT_HARDWARE` defaults to `twin` | No default; the program refuses to start without `twin` or `pi`. The installed unit sets `pi` | `serve.py`; `release/software/card-catalog.service` |
+| Eleven commands | Fourteen: `CAL_TOUCH`, `SET_LEVEL_OFFSET` and `MEASURE_WALL` came later. ICD-03 section 1 is the list; do not count them here | ICD-03 |
+| `MoonrakerMotion` not written | Written (T-0353) and run against the real Moonraker and Klipper in CI | `moonraker.py`; workflow `service moonraker` |
+| 30 s for every command | `HOME` 60 s, `MEASURE_WALL` 150 s, a status read 10 s, every other command 30 s | `motion.timeout_s`; ICD-03 section 3 |
+| One wire and one bit for all trays, `trays_seated()` | One input per tray, `tray_seated(pocket_id)`, and `tray_pulls(pocket_id)`; a tray that opens loses its own height only | ICD-02 section 3; `pi_inputs.py` |
+| `Inputs` is a port beside `Motion` | `PiInputs` is given to `MoonrakerMotion`, which passes its reads on; they never go through Moonraker | `hardware._pi` |
+| A `Clock` port, `Protocol` classes and `OracleVision` | None of the three exists. `hardware.build` returns one `Hardware` record: motion, camera, camera settings, `pause`, `close` | `hardware.py` |
+| `Identification.candidates` is a list of dicts | A list of bare Scryfall ids, best guess first | ICD-06 section 2 |
+
+None of this has run on a real Pi yet, so section 5's other rows stand.

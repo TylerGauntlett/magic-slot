@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261211-0846-synth): review of T-0226 found ICD-05 3.11 contradicting `Machine.floor_from`, the level record written late, an unchecked fifth tray reading and no tests on the real job's stop and fault paths (T-0265, priority 1); recalibrate a shifted column (proposed); ICD-04's calibration surface with `openapi.yaml`, including how the app learns a calibration stopped (proposed; belongs with T-0261) → see `sync/runs/R-20261211-0846-synth.md`
-- from T-0207: ICD-04 has no request to update the card data or roll it back; the calibration buttons have no names; `software/app/wireframes.html:223` still says "press the face; it pops out" (proposed) → see `lanes/docs/findings/T-0207.md`
-- from T-0229: `catalog.new_db` writes `pocket.column_no`, so ICD-05 3.2 can say `NOT NULL`; the count is 18 to 80 s; the service should read the cover loop itself (**T-0268** takes the first two) → see `lanes/sim/findings/T-0229.md`
 - from T-0265 (review): the floor's deadband reference creeps (**T-0268**); `CHECK_TRIES` 2 is invisible to the app (with T-0261); write `service_pocket_cal` offsets as each is accepted (proposed) → see `lanes/app/findings/T-0265.md`
 - from T-0264: `MotionError.detail` is new; `E_HEAD_DOWN`, `E_NOT_AT_POCKET` and some `E_UNKNOWN_POCKET` now arrive with no explanatory text (the service matches codes; `pytest software` 328) → see `lanes/sim/findings/T-0264.md`
 - from T-0237: the service must take the station calibration (one empty picture, three or more with a card), store it, compare its `settings` before use, retake it when they change, and pass it to `recog.Vision(..., station=)`; without one `identify` falls back to `locate` and at the station almost nothing comes back confident (0 of 40 in CI), so the service must not file at the station without a calibration; a `CaptureError` saying "retake the calibration" is a `sensor_failed` fault; a setup-screen step "Calibrate the camera" (proposed; app has four ready) → see `lanes/vision/findings/T-0237.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0196: `Machine.scratch` is `[2, 8]`. → see `lanes/sim/findings/T-0196.md`
 - from T-0437: a filled catalog is now one click away for trying the app's screens on 2,000 cards; → see `lanes/demo/findings/T-0437.md`
 - from T-0448: the unit has `ConditionPathExists=~/card-catalog/motors-checked`; → see `lanes/fw/findings/T-0448.md`
+- from T-0220: ICD-04 has no open row in the freeze plan; → see `lanes/sys/findings/T-0220.md`
+- from T-0238: "Check for an update" (not built) must refuse an index whose `audit.renumbered_sets` names a set the installed `recog.RENUMBERED_SETS` lacks, or `exact` could be wrong for that set (ICD-06 section 5). → see `lanes/vision/findings/T-0238.md`
+- from T-0239: TH-P19 sets where the 10 kPa line goes, TH-E3 how long the screen should say a restart takes, step 50 `STEADY`, step 51 whether an emptied tray can be told from a card → see `lanes/qa/findings/T-0239.md`

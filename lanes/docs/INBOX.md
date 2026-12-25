@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0337: the guide's tools table needs a 2.5 mm bit, an M3 tap (S-082) and a 3 mm hex key, and loses the 3.2 mm bit and countersink row. → see `lanes/bom/findings/T-0337.md`
-- from T-0341: the address a person types is `http://<pi>:8080/…` until an install script puts it on port 80; → see `lanes/app/findings/T-0341.md`
 - from T-0338: the guide's reach steps follow C7 item 8's order; → see `lanes/cad/findings/T-0338.md`
 - from T-0344: the rear edge of the cart plate is the one beside the row of five equal 5.1 mm holes; → see `lanes/qa/findings/T-0344.md`
 - from T-0352: the address in the guide must be the machine's number or its host name (with `.local`); → see `lanes/app/findings/T-0352.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0446: the manual can say that a corrected card stays corrected when its pocket is checked, unless the camera makes a mistake it had not made before. → see `lanes/app/findings/T-0446.md`
 - from T-0443: T-0424's guide (chapter 14) must change in two places. → see `lanes/cad/findings/T-0443.md`
 - from T-0448: `SETUP.md` steps 4.7 to 4.12 are new and the first motion is step 4.9, not 3.6; → see `lanes/fw/findings/T-0448.md`
+- from T-0238: GitHub switches the monthly refresh off after 60 days without activity in the repository, which will happen once the project is finished → see `lanes/vision/findings/T-0238.md`
+- from T-0239: B-002 step 31 says whether a switch stays back without the drop of glue (guide step 17.7), B-006 step 4.5 whether a rail carried by both pieces holds (steps 21.6, 22.2) → see `lanes/qa/findings/T-0239.md`
