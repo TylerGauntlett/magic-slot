@@ -3,13 +3,13 @@ id: T-0452
 title: Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/qa/release_checks.py, meta/order_point.py, lanes/qa/findings/T-0452.md]
-claimed_by:
+claimed_by: R-20261225-1718-worker-T-0452
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ ADR-0023 Amendment 1 says which machine rows need no instance in cad's manifest.
 
 ## Acceptance criteria
 
-- [ ] A machine row counts as accounted for when cad's manifest names it, when a component or run of `demo/components.json` names it, or when its `excluded` reason begins with one of the amendment's five words. The other direction (every bought instance maps to a row) keeps no exemption.
-- [ ] A self-test for each of the three ways, for a reason that does not exempt (`small part:`, `thin film:`, "drawn by cad, not here"), and for a missing or unreadable `demo/components.json` (not met, never exempt).
-- [ ] OP-8's message lists the rows left; the finding compares them with the ten the amendment names, and with the `order point` workflow's last run.
-- [ ] OP-6 still reads the amendment's four fields, a missing one as not met.
-- [ ] `release checks` and `board` pass; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A machine row counts as accounted for when cad's manifest names it, when a component or run of `demo/components.json` names it, or when its `excluded` reason begins with one of the amendment's five words. The other direction (every bought instance maps to a row) keeps no exemption.
+- [x] A self-test for each of the three ways, for a reason that does not exempt (`small part:`, `thin film:`, "drawn by cad, not here"), and for a missing or unreadable `demo/components.json` (not met, never exempt).
+- [x] OP-8's message lists the rows left; the finding compares them with the ten the amendment names, and with the `order point` workflow's last run.
+- [x] OP-6 still reads the amendment's four fields, a missing one as not met.
+- [x] `release checks` and `board` pass; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

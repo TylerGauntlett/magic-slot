@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0272 (review): that S-002 ships with its 200 mm cable is not verified by lookup (**T-0266**, amended); from T-0277: F-010 joins the bench subset (**T-0266**, amended) → see `lanes/elec/findings/T-0272.md`, `lanes/qa/findings/T-0277.md`
 - from T-0248: C7 as drawn adds 2 × M5 × 20, 2 M5 T-nuts, 2 × M3 × 16, 2 M3 nuts and drops the end-bore M5 (**T-0285**, amended) → see `lanes/cad/findings/T-0248.md`
 - from T-0257: the guide's tool list now feeds the order page (a 2.5 mm key, a hacksaw and mitre box, a 3.2 mm bit and countersink, a file, snips, a heat gun; none is an order line); the M5 tap is still under "Not priced yet" in the page's footer; shim 150 × 8 against 150 × 7 (**T-0285**, amended) → see `lanes/docs/findings/T-0257.md`
 - from T-0252: S-023 bars cut 543 + 543 + 236 / 216 + 216 as ADR-0027's table already says; → see `lanes/cad/findings/T-0252.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0239: `used_in` and three lines of `BENCH_MENTIONED` changed here (above). → see `lanes/qa/findings/T-0239.md`
 - from T-0450: S-076: 49 ties by the guide's steps; → see `lanes/docs/findings/T-0450.md`
 - from T-0240: S-059's row should say the jumper printed `SW_USB`, not `USB_PWR`. → see `lanes/elec/findings/T-0240.md`
+- from T-0250: `bom` now also runs when a page in `human/bench/` changes → see `lanes/sys/findings/T-0250.md`
