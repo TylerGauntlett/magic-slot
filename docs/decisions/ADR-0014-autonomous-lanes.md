@@ -39,6 +39,9 @@ final report per lane**, and (implicitly, because agents cannot spend money) the
 4. **Two hard stops, and they stop only themselves.** Spending money (an order is a proposal until Tyler approves
    it in `human/REVIEW.md`) and physical work (printing, assembling, measuring). Virtual work in every lane
    continues past both on `[assumed]` values.
+   *[2026-12-25, T-0200: **the order half is superseded by ADR-0023** (Tyler, 2026-12-04). There is one order, and Tyler
+   places it himself at the order point, gate G3. Until then the parts list is not a proposal waiting for his approval. The
+   two hard stops stand. Text left as written.]*
 5. **Gates G1 to G3 become agent gates.** The synthesizer ticks one when every exit criterion in `meta/PHASES.md` is
    met and writes the evidence under the gate in `human/GATES.md`. The bench parts order is no longer part of G1;
    it gates only the bench tasks that need it. G3 still needs bench results, because its criteria are measured
@@ -58,6 +61,8 @@ final report per lane**, and (implicitly, because agents cannot spend money) the
 8. **One page for Tyler.** `human/REVIEW.md` replaces the question list in `human/INBOX.md`: the demo link, the lane
    reports with their status, orders awaiting approval, bench work he can do whenever he likes, and the calls he can
    override. The synthesizer rewrites it every run.
+   *[2026-12-25, T-0200: the page no longer lists "orders awaiting approval". Its section 3 says what changed in the parts
+   list and which lines of the order point are not met yet (ADR-0023). Text left as written.]*
 
 ## Consequences
 

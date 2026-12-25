@@ -19,7 +19,7 @@ python3 software/service/soak_report.py      # the table in section 9
 
 `pickplace.py` is a model for checking this document, not the service. It has no Moonraker client, no camera and
 no web API. It runs on the enclosed machine of ADR-0015 and ADR-0016 (ICD-01 section 3): feed, retrieved and reject
-piles on front trays 10, 11 and 12, scratch pockets 8 and 9, the photo station at position 7 with the camera bay
+piles on front trays 10, 11 and 12, scratch pockets 2 and 8, the photo station at position 7 with the camera bay
 below it at position 1. `test_icd03.py` holds every firmware command it sends to ICD-03 section 1, and every error
 name it or its tests use to ICD-03 section 3. What the firmware says back is read through `motion.py`, the motion
 adapter: the `E_` name searched for inside Klipper's wrapper, Klipper's own messages by their wording, and the touch

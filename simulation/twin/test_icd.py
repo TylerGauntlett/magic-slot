@@ -101,7 +101,7 @@ def test_pocket_centres_equal_icd01_in_both_frames():
     x, y, z = row(centres, "X"), row(centres, "Y"), row(centres, "Z of the pocket floor")
     for p in ENCLOSED:
         if p.tray:
-            continue                                   # tray floor: see the xfail above
+            continue                                   # tray floor: test_tray_floor_equals_icd01_section_2
         for cells, i, n in ((x, 0, p.col), (y, 1, p.row)):
             (b0, b1), (m0, m1) = linear(cells[1]), linear(cells[2])
             assert p.bin_xyz[i] == pytest.approx(b0 + b1 * n)

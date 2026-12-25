@@ -72,10 +72,10 @@ def test_the_data_file_says_what_icd01_sections_2_and_3_say():
     assert hardware.WALL_FILE.name in ICD01
 
 
-# Column 0 as both drew it before the table was a file (main at 753e0318): id, label, role, tray. 1 and 7 are the station's.
-COLUMN_0 = [(2, "L0-R0-C1", "storage", False), (3, "L0-R0-C2", "storage", False), (4, "L0-R1-C0", "storage", False),
+# Column 0 as both drew it before the table was a file (main at 753e0318), with the scratch pockets moved by T-0196: id, label, role, tray. 1 and 7 are the station's.
+COLUMN_0 = [(2, "L0-R0-C1", "scratch", False), (3, "L0-R0-C2", "storage", False), (4, "L0-R1-C0", "storage", False),
             (5, "L0-R1-C1", "storage", False), (6, "L0-R1-C2", "storage", False), (8, "L1-R0-C1", "scratch", False),
-            (9, "L1-R0-C2", "scratch", False), (10, "L1-R1-C0", "input", True), (11, "L1-R1-C1", "output", True),
+            (9, "L1-R0-C2", "storage", False), (10, "L1-R1-C0", "input", True), (11, "L1-R1-C1", "output", True),
             (12, "L1-R1-C2", "reject", True)]
 
 

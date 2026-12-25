@@ -1280,6 +1280,8 @@ def main() -> int:
             print(f"playground: {what} and {built['decks']} decks, "
                   f"machine.zip {built['machine_bytes'] / 1e6:.2f} MB ({built['files']} of the repository's files; "
                   f"{', '.join(f'{k} {v}' for k, v in built['libraries'].items())}), page {built['page_bytes'] / 1e6:.2f} MB; wrote {out / 'play' / 'index.html'}")
+            print("filled machines: " + "; ".join(f"{m['title']}, {m['bytes'] / 1e6:.2f} MB, filed in {m['seconds']} s ({m['machine_hours']} h of the "
+                                                  f"machine's time)" for m in built["filled"]))
 
     if "--check" in sys.argv:
         problems = list(part_problems) + list(asm_problems) + list(blueprint_problems) + stale_against(asm, cad_positions())

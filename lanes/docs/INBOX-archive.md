@@ -131,3 +131,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0320: the M3 × 12 into the tongue is now a socket head with a 2.5 mm key; → see `lanes/bom/findings/T-0320.md`
 - from T-0323: the guide's step for changing the suction cup should say to run a full calibration after it. → see `lanes/app/findings/T-0323.md`
 - from T-0324: the user manual has no entry for "No card data on this machine" (run the install again with the network connected, then restart) or for guide pages that are not installed. → see `lanes/app/findings/T-0324.md`
+- from T-0328: the assembly guide needs the setting step above between 11.8 and 11.9, the screw started before 11.7, and 1.5 mm named in the hex key row. → see `lanes/cad/findings/T-0328.md`
+- from T-0330: T-0292 takes the switch's setting from ICD-01 section 6's hard stop row: two differences, each of two rod readings from one rule, D − 2.5, read again with the screws tight, within ±0.05. → see `lanes/mech/findings/T-0330.md`

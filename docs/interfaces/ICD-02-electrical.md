@@ -100,7 +100,7 @@ recommends the 3 A supply for a Pi 4 [verified: power-supplies.adoc above, 2026-
 T-0146): the Pi's 5 V current with screen, browser, camera and recognition running, peak ≤ 1.9 A and `get_throttled`
 `0x0`. Until it is recorded, every `[assumed]` row above stands.
 
-### 4. Moving cables (rewritten for ADR-0027 by T-0071; regenerated for ADR-0027 Amendments 1 and 2 and T-0089 by T-0179; the two chains as cad draws them, T-0422)
+### 4. Moving cables (rewritten for ADR-0027 by T-0071; regenerated for ADR-0027 Amendments 1 and 2 and T-0089 by T-0179; the two chains as cad draws them, T-0422; as bought, T-0445)
 
 Since ADR-0027 the track motor rides the cart, so **every moving wire leaves the starter's base through one track
 loop**, then the mast loop, then (cup switch only) the beam loop. Inside a rolling loop the cable length does not
@@ -109,8 +109,8 @@ three, ADR-0027 section 4).
 
 | Run | Carries | Size | Tag |
 | --- | --- | --- | --- |
-| Track loop, flat on the starter's base floor: fixed end at x 415, y 94.2, tied up under the board's deck; moving run along y 144 in the trough's front lane; **moving end at X +60 from the mast, y 144**, tied under the loop arm (P-034) on the cart; both mouths face the cap | **Track, lift and reach motor leads (12 wires); Y, Z, cup and wall-end switch pairs (8 wires)**; vacuum tube | 600 mm of 10 × 10 mm chain, R 24.9 as drawn (rated R18); it lies on the floor, its middle at z −58.4 | drawn by T-0406 (`cad/parts/_loops.py`) [derived from CAD]; S-039 as bought is 15 × 17.4 mm outside, pitch 20 [verified: finding T-0423, 2026-12-24]; drawn 13.5 mm high until T-0445 |
-| Mast loop, standing over the track motor beside the reach motor, bend up: fixed end at X +101, y 209, z 14 on its foot (P-035) on the cart; moving end at X +71, b − 30 on the reach motor mount's tongue; both mouths face down (`b`: the underside of the beam band, 41.8 to 183.1) | Reach motor lead (4 wires); Y, Z and cup switch pairs (6 wires); tube. **Nothing more goes in** (below) | 225 mm of 7 × 7 mm chain, R 15; 265 mm of cable with 20 mm at each end | drawn by T-0406 [derived from CAD] with a pitch of 15 mm; S-083 as bought has 16.7 [verified: finding T-0423, 2026-12-24], so the fixed end and the length change with T-0445. Was a 10 mm chain of 20 mm radius behind the lift screw, where no chain fits (ADR-0016, note of 2026-12-24) |
+| Track loop, flat on the starter's base floor: fixed end at x 416, y 94.2, tied up under the board's deck; moving run along y 143.4 in the trough's front lane; **moving end at X +61 from the mast, y 143.4**, tied under the loop arm (P-034) on the cart; both mouths face the cap | **Track, lift and reach motor leads (12 wires); Y, Z, cup and wall-end switch pairs (8 wires)**; vacuum tube | 600 mm of 10 × 10 mm chain, R 24.6 as drawn (rated R18); it lies on the floor, its middle at z −58.3 | drawn as bought (`cad/parts/_loops.py`, T-0406, T-0445) [derived from CAD]: S-039, 15 × 17.4 mm outside, pitch 20 [verified: finding T-0423, 2026-12-24] |
+| Mast loop, standing over the track motor beside the reach motor, bend up: fixed end at X +101, y 209, z 19.3 on its foot (P-035) on the cart; moving end at X +71, b − 31.7 on the reach motor mount's tongue; both mouths face down (`b`: the underside of the beam band, 41.8 to 183.1) | Reach motor lead (4 wires); Y, Z and cup switch pairs (6 wires); tube. **Nothing more goes in** (below) | 217.1 mm of 7 × 7 mm chain, R 15; 257 mm of cable with 20 mm at each end | drawn as bought (T-0406, T-0445) [derived from CAD]: S-083, 10 × 13 mm outside, pitch 16.7, 13 links [verified: https://blog.igus.ca/wp-content/uploads/2025/11/EZ-Chain-2025.pdf, 2026-12-25]. Was a 10 mm chain of 20 mm radius behind the lift screw, where no chain fits (ADR-0016, note of 2026-12-24) |
 | Beam loop, R 12.5 (T-0165; was 15) | Cup switch pair, tube | 241 mm of cable for the 117 mm reach | [derived: `cable_runs.py`], radius [derived: T-0165] |
 | Vacuum tube, pump to cup (S-011) | — | 2.0 m, 4 mm OD | [assumed] ADR-0002 |
 
@@ -120,14 +120,14 @@ three, ADR-0027 section 4).
 | Wire | Through | At ×1.3 | Buy or cut |
 | --- | --- | --- | --- |
 | Track motor X (17HS15-1504S1, its connector on the front face, toward the arm `[assumed]`) | track loop | 953 mm | **1,100 mm** (was 1,150) |
-| Lift motor Z (its connector on the front face, over the rack's curb `[assumed]`) | track loop | 1,134 mm | **1,300 mm** (was 1,200) |
-| Wall-end switch, behind the track motor | track loop | 1,079 mm | 1,250 mm |
-| Reach motor Y | track, mast | 1,491 mm | **1,650 mm** (was 1,600) |
-| Y home switch (in the seat T-0417 gives it) | track, mast | 1,728 mm | **1,950 mm** (was 1,550) |
-| Z home switch | track, mast | 1,702 mm | **1,900 mm** (was 1,600) |
-| Cup switch | track, mast, beam | 1,875 mm | **2,050 mm** (was 1,800) |
+| Lift motor Z (its connector on the front face, over the rack's curb `[assumed]`) | track loop | 1,136 mm | **1,300 mm** (was 1,200) |
+| Wall-end switch, behind the track motor | track loop | 1,081 mm | 1,250 mm |
+| Reach motor Y | track, mast | 1,489 mm | **1,650 mm** (was 1,600) |
+| Y home switch (in the seat T-0417 gives it) | track, mast | 1,727 mm | **1,900 mm** (was 1,550; 1,950 until T-0445) |
+| Z home switch | track, mast | 1,700 mm | **1,900 mm** (was 1,600) |
+| Cup switch | track, mast, beam | 1,874 mm | **2,050 mm** (was 1,800) |
 
-What rides the lift grew most: the mast loop itself takes 68 mm less, but its foot stands on the far side of the track motor, and
+What rides the lift grew most: the mast loop itself takes 76 mm less, but its foot stands on the far side of the track motor, and
 from its moving end the wires go round behind the reach motor to the beam's root, which the old figures took as 50 to 100 mm.
 
 **The way over the cart, from the loop arm to the mast loop's foot (T-0422)** [derived from CAD: `WAY` in `cable_runs.py`; CI fails
@@ -135,7 +135,7 @@ when a part cad draws comes into it]. X from the mast; the tube's middle, with 2
 
 | Stretch | Where | What holds it |
 | --- | --- | --- |
-| Up beside the loop arm | from the chain's mouth, round a 10 mm bend, up at X +70 to z −5.5 | one cable tie (S-076) round the arm's leg |
+| Up beside the loop arm | from the chain's mouth, round a 10 mm bend, up at X +71 to z −5.5 | one cable tie (S-076) round the arm's leg |
 | Over the track rail | z −5.5, between the rail (−11) and the bins' floor (0), beside the arm's beam. **Laid flat, two wires high at most** | one tie round the arm's beam, its head at the side: 0.9 mm is left above and below |
 | Down and through the slot | down at y 178.75 between rail and track motor to z −28.5, then back between the arm's post (X +60) and the track motor (X +64.7): 4.7 mm wide. **The tube on top, the wires under it three abreast** | nothing yet: a tie round the post does not go into the slot |
 | Under the reach motor | over the arm's foot, z −28.5; the reach motor comes down to 5.3 mm over the tube at the lift's lowest | **nothing yet: the only place where a loose cable meets the lift** |
@@ -381,7 +381,7 @@ through the track loop)
 | Label | Board socket, pin | Switch, contact | Through | Length | Current | Tag |
 | --- | --- | --- | --- | --- | --- | --- |
 | `W10 XSTOP` | X-STOP, `^PC0` | X home, normally closed | fixed: the groove in the tower base's floor, then the floor wire lane and both wire notches (section 7) | 1,450 mm (T-0243; was 1,300) | about 0.1 mA `[assumed]` | section 4 [derived from assumed] |
-| `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,950 mm | same | [derived from assumed] section 4 |
+| `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,900 mm | same | [derived from assumed] section 4 |
 | `W12 ZSTOP` | Z-STOP, PC2 | Z home, normally closed | track, mast | 1,900 mm | same | [derived from assumed] section 4 |
 | `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 2,050 mm | same | [derived from assumed] section 4; pins section 2 |
 | `W14 PROBE-END` | Z-probe header pins 3 (`^PA1`) and 5 (GND), same 5-pin pigtail | Wall-end switch, normally closed, behind the track motor | track; on the cart along the motor's leads | 1,250 mm | same | [derived from assumed] section 4; pins section 2 |
@@ -521,3 +521,5 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   reach motor), the cables' way over the cart, the fill of the smaller chain, and every length again: `W11` 1,950 mm (was 1,550), `W12` 1,900
   (1,600), `W13` 2,050 (1,800); of the 2 m motor cables the track takes 1,100, the lift 1,300, the reach 1,650. Section 8 follows.
 - 2026-12-24, T-0422's amendment (review R-20261224-2209): section 7: the tray wires' way through the input/output bin is drawn (T-0415), on the hollow's floor: `W23`'s half is cut to 600 mm (was 650); 400 and 500 stand.
+- 2026-12-25, T-0445: section 4: both chains drawn as bought. Track loop: fixed mouth x 416 (was 415), moving mouth X +61, y 143.4 (was +60, 144).
+  Mast loop: 217.1 mm (was 225), fixed mouth z 19.3 (was 14), moving mouth b − 31.7 (was b − 30). `W11` is cut to 1,900 mm (was 1,950); every other cut stands.

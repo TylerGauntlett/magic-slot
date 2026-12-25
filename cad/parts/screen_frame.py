@@ -23,8 +23,8 @@ Frame: the bin frame of ICD-01 (x along the wall, tower at x -120 to 0; y back f
 face at y = -3; z up from the underside of the bottom bins). `in_place()` gives the frame, the display and the cable
 where they sit; `build()` gives the frame turned to print: standing on its bottom edge, without supports. The top bar over
 the pocket grows out of the back plate at 45 degrees behind the panel (`gusset()`, T-0311), so only its last 6 mm, over the
-panel's own thickness, hangs level; the other overhangs are the tops of its holes and slot (`verify()` step 8 measures them all). `tower_cuts()` and `tower_bosses()` are what `bin_shell.build_end()`
-cuts into the lower tower segment. Numbers are named here with their evidence.
+panel's own thickness, hangs level; the other overhangs are the tops of its holes and slot (`verify()` step 8 measures them all). `tower_cuts()` is what `bin_shell.build_end()` cuts
+into the lower tower segment. Numbers are named here with their evidence.
 """
 import math
 import sys
@@ -33,10 +33,11 @@ from pathlib import Path
 from build123d import Align, Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, extrude
 
 _HERE = Path(__file__).resolve().parent
-for _p in (_HERE, _HERE.parent, _HERE.parents[1] / "simulation" / "twin"):
+for _p in (_HERE, _HERE.parent, _HERE.parents[1] / "simulation" / "twin", _HERE.parents[1] / "lanes" / "elec" / "scripts"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import params as P                    # noqa: E402  simulation/twin/params.py
+import pi_reach as PR                 # noqa: E402  lanes/elec/scripts/pi_reach.py: where the Pi's sockets are, from bin_shell's PI_HOLES
 from bought import touch_display2 as TD   # noqa: E402  the display as bought
 
 # --- the tower, from the twin (change them there) ------------------------------------------------------------------
@@ -77,7 +78,7 @@ SCREWS = {"display": ("M2.5 x 6 pan head, in the box with the display", 4), "fra
 # --- the cable --------------------------------------------------------------------------------------------------------
 CABLE_W = 16.0                       # mm flat cable [verified: https://www.adafruit.com/products/1731, 2026-12-05] via T-0142 ("16 mm wide")
 CABLE_T = 1.0                        # mm drawn thickness of the ribbon with its fold [assumed]
-CABLE_LIMIT = 457.0                  # mm the bought cable (ICD-02 section 5, T-0142: Adafruit 1730) [verified length by product, via T-0142]
+CABLE_LIMIT = 457.0                  # mm the bought cable, register S-056 (ICD-02 section 5) [verified: https://www.adafruit.com/products/1730, 2026-12-09]
 LEAD_W = 4.0                         # mm the display's three-wire power lead lying beside the ribbon [assumed]
 SLOT = (CABLE_W + LEAD_W + 6.0, 10.0)   # 26 x 10 mm: ribbon, lead and 3 mm a side to feed the plug end through [assumed]
 SOCKET_UP = 57.2                     # mm the display's flat-cable socket above the panel's bottom edge [assumed]; puts it at z 70,
@@ -88,7 +89,7 @@ LANE_Y = 5.0                         # mm the ribbon's face inside the tower fro
 CARD_WELL_X0 = -69.5                 # mm the left edge of a held card in the well (retriever_envelope.sweeps): the lane stays left of it
 FLOOR_Z = -21.0                      # mm the ribbon's run across the tower base: 9 mm under the port's top (z -30 to -10)
 PORT_RUN_Y = 60.0                    # mm the run through the tower base's side port (y 40 to 100)
-PI_SOCKET = (21.0, 98.0, -28.0)      # the Pi's display socket: SD-card end of the Pi at (60, 98), top face z -28 (T-0089) [derived from assumed]
+PI_SOCKET = (*PR.connector(PR.PI_AT, 0, PR.DSI_ON_BOARD), PR.SOCKET_Z)   # (21.5, 98, -37): the top of the Pi's display socket [derived: pi_reach.py]
 END_ALLOWANCE = 10.0                 # mm per end: the bend out of each socket (T-0142's allowance)
 
 REACH = 6.0                          # mm an overhang held along one side prints bare [assumed] lanes/qa/supports.md

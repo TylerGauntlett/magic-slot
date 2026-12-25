@@ -8,7 +8,7 @@ It uses only the signals the real service will have: touch height, vacuum, the c
 errors, whether the firmware is homed, and the tray switches. Twin ground truth is never read here.
 
 It runs on the enclosed machine of ADR-0015 and ADR-0016 (T-0092): feed, retrieved and reject piles on front trays
-10, 11 and 12, scratch pockets 8 and 9, and a photo station (position 7, camera below) where the camera reads a
+10, 11 and 12, scratch pockets 2 and 8, and a photo station (position 7, camera below) where the camera reads a
 card only with the lights on. Firmware commands are the names of ICD-03 section 1; `test_icd03.py` holds them to it.
 What the firmware says back (error text, the touch height in its negative Z) is read through `motion.py` (T-0105).
 
@@ -57,8 +57,8 @@ FEED_EMPTY = ("The feed tray looks empty. If a card is still lying on it, the ma
 def in_mouth_mm(tray: bool = False) -> float:
     """Above this touch height (mm over the pocket's own floor) the head stopped on something lodged in the mouth, not
     on a stack: halfway between a full pocket, POCKET_CAPACITY cards [assumed, ICD-05 3.2], and the wall top. A tray's
-    pile sits TRAY_FLOOR_RISE_MM higher [assumed, finding T-0065; ICD-01 says 6.0, open], so its mouth is that much
-    nearer and its threshold half that much lower (T-0092 finding: one figure for both fails at ICD-01's 6.0 mm)."""
+    pile sits TRAY_FLOOR_RISE_MM higher [assumed, finding T-0065; ICD-01 section 2 says the same since T-0094], so its mouth is that much
+    nearer and its threshold half that much lower (T-0092 finding: one figure for both failed at the 6.0 mm ICD-01 had then)."""
     mouth = P.POCKET_MOUTH_MM - (P.TRAY_FLOOR_RISE_MM if tray else 0.0)
     return (P.POCKET_CAPACITY * T + mouth) / 2
 

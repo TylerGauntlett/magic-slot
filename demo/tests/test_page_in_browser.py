@@ -113,7 +113,7 @@ def test_the_cable_chains_roll_with_the_machine(built, open_page):
       }
       return out;
     }""")
-    assert {(r["id"], r["links"]) for r in rows} == {("base_umbilical", 30), ("mast_umbilical", 15)} and len(rows) == 6
+    assert {(r["id"], r["links"]) for r in rows} == {("base_umbilical", 30), ("mast_umbilical", 13)} and len(rows) == 6
     for r in rows:
         assert max(abs(v) for v in r["fixed"] + r["moving"]) < 1e-6 and r["holds"], r
     assert o.errors == []

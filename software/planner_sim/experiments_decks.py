@@ -30,7 +30,7 @@ def run() -> dict:
     decks = D.real_decks()
     out: dict = {"main": {}, "scratch": {}, "filing": {}, "copies": {}}
     policies = {
-        "no planner: first copy found, restore, scratch on the top level": dict(how="first", dig="restore", roles=D.ROLES_TODAY, verify=False),
+        "no planner: first copy found, restore, scratch on the top level": dict(how="first", dig="restore", roles=D.ROLES_SCRATCH_ON_TOP, verify=False),
         "copy choice, restore, scratch on each level": dict(how="best", dig="restore", roles=D.ROLES_SCRATCH_EACH_LEVEL, verify=False),
         "copy choice, relocate": dict(how="best", dig="relocate", roles=D.ROLES_SCRATCH_EACH_LEVEL, verify=False),
         "copy choice, relocate, every card checked at the station": dict(how="best", dig="relocate", roles=D.ROLES_SCRATCH_EACH_LEVEL, verify=True),
@@ -53,7 +53,7 @@ def run() -> dict:
                     wall.file([f"new-{seed}-{i}" for i in range(NEW_CARDS)], "returns")
                     row["new"].append(wall.clock_s - t0)
                     row["repeat"].append(D.pull(wall, deck, "best", "relocate", True, seed))
-            for roles_label, roles in (("both on the top level (today)", D.ROLES_TODAY), ("one on each level", D.ROLES_SCRATCH_EACH_LEVEL)):
+            for roles_label, roles in (("both on the top level (before T-0196)", D.ROLES_SCRATCH_ON_TOP), ("one on each level", D.ROLES_SCRATCH_EACH_LEVEL)):
                 wall = D.make_wall(names, "returns", roles)
                 r = D.pull(wall, deck, "best", "restore", False, seed)
                 out["scratch"].setdefault(roles_label, []).append(r)

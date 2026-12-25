@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0216: `Job.run` sends `MEASURE_WALL`; store touched floors; a rule for `None` floors (T-0226, amended) → see `lanes/sim/findings/T-0216.md`
-- from the synthesizer (R-20261211-0624-synth): review of T-0219 → T-0261 (decklist parsing, photo lifetime, the cover loop's row, every vocabulary in the contract test). Proposed and not tasks: the service half of the contract test; the four ICD-04 names the service lacks; the app shell against a fake server from `openapi.yaml`. From T-0245: `test_pickplace.py:2065` cites the deleted `motion._twin_wall_columns`; `holds_the_starter` and `counted_before_beyond` are redundant → see `lanes/app/findings/T-0219.md`, `lanes/sim/findings/T-0245.md`
 - from T-0224: no command or error name changes; `CAL_TOUCH` beyond the wall answers `E_UNKNOWN_POCKET beyond …` → see `lanes/fw/findings/T-0224.md`
 - from the synthesizer (R-20261211-0846-synth): review of T-0226 found ICD-05 3.11 contradicting `Machine.floor_from`, the level record written late, an unchecked fifth tray reading and no tests on the real job's stop and fault paths (T-0265, priority 1); recalibrate a shifted column (proposed); ICD-04's calibration surface with `openapi.yaml`, including how the app learns a calibration stopped (proposed; belongs with T-0261) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0207: ICD-04 has no request to update the card data or roll it back; the calibration buttons have no names; `software/app/wireframes.html:223` still says "press the face; it pops out" (proposed) → see `lanes/docs/findings/T-0207.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0421: T-0430 (P2) mends the service's one-touch decisions and takes the marks off 15 strict expected failures, which turn `sim e2e` red once they pass → see `lanes/sim/findings/T-0421.md`
 - from T-0436: the playground's Review is no longer empty (about three cards in four of a deck have a look-alike printing and are filed `name_only` there `[computed]`), so the app's Review screen and the routes it still lacks (confirm, corrections) are n… → see `lanes/demo/findings/T-0436.md`
 - from T-0429: a changed `FAIL:`, `WARNING:` or `NOT SWITCHED ON` line in `release/software/install.sh` turns `guide pages` red until the guide's row is right. → see `lanes/docs/findings/T-0429.md`
+- from T-0196: `Machine.scratch` is `[2, 8]`. → see `lanes/sim/findings/T-0196.md`
+- from T-0437: a filled catalog is now one click away for trying the app's screens on 2,000 cards; → see `lanes/demo/findings/T-0437.md`

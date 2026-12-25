@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from the synthesizer (R-20261211-0846-synth): reviews of T-0205 and T-0231 left S-055, S-058, S-059 and S-075 out of the bench subset, a magnet share that needs a second pack, stale S-041, S-020 and shipping lines, the next free `S-` ID, and the cut-to-order price unread (T-0266); T-0236 keeps only the grey spool (amended) → see `sync/runs/R-20261211-0846-synth.md`
-- from T-0217: four M2 screws for the camera have no register row; the polariser holder is a print still to come (with T-0236 or T-0266) → see `lanes/cad/findings/T-0217.md`
-- from T-0191: the 82 mm cap adds about 103 cm³ of PLA to the print count → see `lanes/cad/findings/T-0191.md`
-- from T-0232 (review): heat-shrink is S-080, next free S-081; the kit's S-042 line and the day-old US price are in T-0266 (amended) → see `lanes/bom/findings/T-0232.md`
 - from T-0236 (review): merged; S-081 has no line in `price_urls.txt`; 'Bench only' has two definitions; next free ID S-082 (LANE and RECORD corrected by the synthesizer) → T-0266 (amended)
 - from T-0234 (review): B-002 uses S-042, S-041 and S-051 (name it in `used_in`, bench-subset mark) and a 0.15 mm feeler belongs in the owned tools → T-0266 (amended)
 - from T-0236: U.S. Plastic is a new one-line seller (the 31st): weigh it against the Zoro substitute at $31.69 in T-0214 → see `lanes/bom/findings/T-0236.md`
@@ -62,3 +58,7 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0417: F-008 and F-009 each gain 2 (9 used become 11 of 50): text and spare count only, nothing more to buy → see `lanes/mech/findings/T-0417.md`
 - from T-0422: S-068 (24 AWG) goes to **nine** 3 m pieces, not the eight T-0400 asked for: the eleven pairs take 23.9 m. → see `lanes/elec/findings/T-0422.md`
 - from T-0423: F-003 is short by the beam's two rear screws (guide step 12.6): 11 used, not 9; → see `lanes/bom/findings/T-0423.md`
+- from T-0445: S-083's outside size now comes from igus's catalogue for its own radius, not from the R18 version's page; → see `lanes/cad/findings/T-0445.md`
+- from T-0197: S-056's description says "the route is 377 mm, T-0144"; → see `lanes/cad/findings/T-0197.md`
+- from T-0200: `lanes/bom/RECORD.md` gives the machine as $1,229.98 in its summary and under "What would need re-approval"; → see `lanes/sys/findings/T-0200.md`
+- from T-0424: S-076: 41 ties in the machine (4 more at the loop arm, 9 at the board), of 100. → see `lanes/docs/findings/T-0424.md`

@@ -1,6 +1,6 @@
 # ICD-01: Mechanical — frames, pocket grid, envelopes
 
-Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, by T-0328, 2026-12-23, and by T-0386, 2026-12-24; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
+Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, by T-0198, 2026-12-10, by T-0297, 2026-12-22, by T-0328, 2026-12-23, by T-0386, 2026-12-24, and by T-0196, 2026-12-25; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
 
 Drafted by `sys` from ADR-0003, ADR-0012, ADR-0013, ADR-0015, ADR-0016 and findings T-0057 and T-0064. Nothing here
 is measured on hardware. Where those documents disagree, this draft picks one value and
@@ -96,7 +96,7 @@ never touched.
 | --- | --- | --- |
 | Input/output bin | The top-left bin | [assumed] twin `ENCLOSED_ROLES` |
 | Feed, retrieved, reject trays | 10, 11, 12 (top level, front row, pocket columns 0 to 2) | [assumed] same; ids [derived] from section 2 |
-| Scratch | 8, 9 (top level, rear row, middle and right: what the twin and the service use until T-0196 moves them). **Decided: one per level, 2 (bottom, rear row, middle) and 8 (top, rear row, middle)**; 9 becomes storage | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin's `ENCLOSED_ROLES` follows in lane `sim` |
+| Scratch | **2, 8** (one per level, each in the rear row, middle: 2 on the bottom level, 8 on the top) | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin and the service read them from `ICD-01-wall.json` (T-0196) |
 | Photo station | **7**, the camera in bay **1** under it (7: column 0, level 1, rear row, left, in the input/output bin, with pocket walls and no floor; the card is photographed **held at travel height** over it; the camera looks up from the bottom-level pocket below) | [decided: ADR-0013 Amendment 1, T-0088]; the twin's `STATION_POCKETS` (README, conflict 4) |
 | Storage | 29 at the MVP (36 − 5 − 2); in general 12 N − 7: 17, 29, 41 pockets at 2, 3, 4 columns | [derived] |
 | Well (level change, park, home) | In the lift tower, X_bin −37 | [assumed] ADR-0016 |
@@ -131,9 +131,8 @@ with every pocket full (ADR-0027).
 **Travel height, stated once.** On level `n` (0 at the bottom) a carrying head travels with its **cup lip 43.1 mm
 above that level's bin underside**: wall top 40.8 + card clearance 2.0 + one card 0.3 `[derived from assumed: section
 2, ADR-0016]`. The underside of the beam band is then at `b = 100 n + 83.1` (lip + head 40.0), its top at
-`100 n + 98.1`, 1.9 mm under the bin above. Every other statement reads this one: the twin's 43.1 and the cad
-envelope's 43.115 (it adds the card as 0.305 and the wall as 40.81) differ by 0.015 mm, which is rounding, not
-geometry; `cad/parts/retriever_envelope.py` should take the twin's constants (proposed to `cad`). ADR-0016's headroom
+`100 n + 98.1`, 1.9 mm under the bin above. Every other statement reads this one: the twin's 43.1 and,
+since T-0197, `TRAVEL_LIP` in `cad/parts/retriever_envelope.py`, worked out from the twin's constants to 0.1 mm. ADR-0016's headroom
 table (cup lip 43.1 above the underside, 40.1 above an empty floor) and the twin's lift reach of 41.3 are the same geometry: 40.1 is
 lip to an empty floor, 41.3 is lift travel to a tripped touch on one card (40.1 − 0.3 + 1.5), so they differ by 1.2 mm
 by definition (finding T-0079's "1.2 mm difference" is settled as no difference).
@@ -288,10 +287,9 @@ today `[derived: lanes/mech/cover_check.py, on the drawn covers]` unless tagged 
 
 ## Open in this draft
 
-The twin still uses scratch pockets 8 and 9 (T-0196); the
-figure other documents still quote for the load on a lid (T-0247; the lid is 5 mm, T-0188); the bin
+The figure other documents still quote for the load on a lid (T-0247; the lid is 5 mm, T-0188); the bin
 placement tolerance the joints give (proposed by fw, T-0210; T-0247). Closed since the first draft: the top guide rail's play at the tower (a set screw, T-0328), Z home (ADR-0020), its
-ceiling (T-0198) and its lever against the ceiling (T-0228, T-0255), the wall-end leaf for the read lever (T-0255), scratch pockets (one per level, T-0094), depth, tray floor and lift tolerance (T-0094), the photo
+ceiling (T-0198) and its lever against the ceiling (T-0228, T-0255), the wall-end leaf for the read lever (T-0255), scratch pockets (one per level, T-0094; moved in the twin by T-0196), depth, tray floor and lift tolerance (T-0094), the photo
 station's place (T-0088), the base's layout (drawn by T-0183), the covers (section 7, T-0198). Each is in
 [`README.md`](README.md).
 
@@ -355,3 +353,5 @@ station's place (T-0088), the base's layout (drawn by T-0183), the covers (secti
   where zero trips. The travel (117 mm) and the zero (cup at Y_bin 155.5) are unchanged.
 - 2026-12-24, T-0418 (cad): section 4 names the face the setting feelers touch, the top of the Z home switch's ear at b + 15.0. The switch's
   screws are turned round (heads toward the tower, ADR-0016 Amendment 4 D4). No figure of this document changes.
+- 2026-12-25, T-0196 (sim): section 3's scratch row states one pair, 2 and 8, as decided by T-0094, and `ICD-01-wall.json` says the same, so
+  the twin and the service use it. Pocket 9 is storage; the storage counts (17, 29, 41) do not change.
