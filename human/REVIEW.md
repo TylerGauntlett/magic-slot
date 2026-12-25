@@ -354,6 +354,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1956** | What a new machine does before its first calibration (T-0426) | Refuse, and say what to do | Start the calibration by itself, as after a stalled motor; but the trays must be empty and only a person knows that | Small: one condition in `Jobs.start_own` |
 | **C-1957** | What counts as calibrated (T-0426) | Every pocket of the columns in use has an offset, however it came: one whole run, bin by bin, or taken back from the firmware after the catalog was lost | A mark that only a whole run sets, which needs a new column in ICD-05 and 9 to 20 minutes of calibration after a lost catalog | Small: one column and one condition |
 | **C-1958** | What the simulated machine starts as (T-0426) | Calibrated, so the demo files cards at once | A new machine, so that the demo shows the first calibration too | Two lines |
+| **C-1959** | Where the Pi's cord comes in (T-0427) | At the end of chapter 8, after the board's first power, so no step is renumbered and the first power is sure to come with the Pi off | After step 5.8, with fewer wires in the notch: easier for the plug, but the chapter must be split and every later one renumbered | Three steps moved by script, best with T-0414 |
+| **C-1960** | When the cord is plugged into the Pi (T-0427) | At once, with the supply out of the wall socket | Leave the plug loose in the base until setup: the bins then stand over it | One step moved |
+| **C-1961** | The screwdriver for the tray (T-0427) | A bare shaft of 65 mm, one tool for all M3 × 8 | Two screwdrivers, or screw the tray in from an angle | One row and one line |
+| **C-1962** | How deep the Pi's threads are cut on the bench (T-0427) | Until the Pi's board would just fit under the head | All the way in over the table's edge, and scrape the deck after | One step's text |
 
 <!-- calls:previous -->
 The run before: C-1904 to C-1951, in [`human/calls/CALLS.md`](calls/CALLS.md).
