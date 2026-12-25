@@ -4,7 +4,7 @@ Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
 > **Status note (R-20261225-0847-worker-T-0218, 2026-12-25).** The page's words follow the register again: the two noted conflicts were
-> settled and are gone, six wires and cables name the rows bought for them, the lift's home switch is drawn with its lever on
+> settled and are gone, five wires and cables name the rows bought for them, the lift's home switch is drawn with its lever on
 > the ceiling, a click on a shaft says which way it turns, and every printed piece has a name. No headline changed.
 
 > **Status note (R-20261225-0748-synthesizer, 2026-12-25).** Merged: T-0436, T-0437. **Headline decision 6 (the playground) amended by ADR-0030 Amendment 1: its cards are real printings** of the three decklists, cut from the published recognition index (pinned by sha256); each picture is loaded by the visitor's browser from Scryfall, none is in the repository or `demo/dist`; the page carries Wizards' Fan Content notice and a Scryfall credit (C-1971 to C-1980). The playground asks which machine to switch on: new, 800 cards or 2,000 (`demo/play/filled.py`, `VM.saved`, `VM.restore`; C-2001 to C-2004); a filled machine has nothing in Review. `demo.yml`'s `build` may take 35 min. The two tests that load Scryfall's pictures skip when it does not answer (C-1977). Ready: T-0438 (also holds the playground's confirm in its browser test), T-0439, T-0440, T-0444, T-0218, T-0222, T-0303, T-0334.
