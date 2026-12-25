@@ -3,7 +3,7 @@ id: T-0196
 title: Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0177]
