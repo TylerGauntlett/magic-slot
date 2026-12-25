@@ -303,7 +303,7 @@ pocket. Before this one touch was believed within 0.15 mm, half a card, so two t
 a card was with no pocket in doubt (finding T-0421). The limits are derived in finding T-0430. A height check in ordinary
 work still counts a mismatch from 0.15 mm (section 1). Tests: `test_the_check_of_a_double_touches_again_between_two_answers`,
 `test_a_motion_error_in_the_added_touch_of_a_doubles_check_leaves_both_in_doubt`; end to end
-`test_two_touches_a_little_off_do_not_clear_the_pocket_a_pair_came_from`.
+the 15 cases of two touches a little off in `simulation/e2e/test_e2e.py` (T-0421).
 
 **Rule 6, a double at intake.** The feed pile is not catalogued, so nothing can be inferred. If two cards came, the
 camera saw the lower one and the catalog has logged it; the upper card lies on top of it, unseen. The service picks
