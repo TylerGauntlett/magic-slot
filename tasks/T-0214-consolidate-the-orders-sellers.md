@@ -3,7 +3,7 @@ id: T-0214
 title: Bring the one order under 15 sellers without a dearer parts list
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0204, T-0205]
