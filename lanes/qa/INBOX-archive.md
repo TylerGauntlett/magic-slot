@@ -181,3 +181,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0297: B-002 step 41 could read the D2F's hinge with the calipers (drawn 1.25 mm over the lever face, 1.16 in from the case's end; → see `lanes/mech/findings/T-0297.md`
 - from T-0304: `collide`'s test step is about 90 s longer; → see `lanes/sim/findings/T-0304.md`
 - from T-0305: B-006 steps 3.6 to 3.9: the leaf is 8 mm wide up to 52 mm and 6.1 mm wide over that; → see `lanes/cad/findings/T-0305.md`
+- from T-0308: `supports.md` regenerated (47 pieces, 40 without supports). → see `lanes/cad/findings/T-0308.md`

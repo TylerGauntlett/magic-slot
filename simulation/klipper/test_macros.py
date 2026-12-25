@@ -57,6 +57,12 @@ WALL_LEVER_OVERTRAVEL = 1.0
 CAP_CONTACT_MM = (0.55, WALL_LEVER_OVERTRAVEL + 2.0)
 
 
+# What the real board's pin file sets each motor's driver to; hold_current is Klipper's own default where the file has none.
+BOARD_CURRENTS = {m[1]: {"run_current": float(m[2]), "hold_current": float(m[3] or 2.0)} for m in re.finditer(
+    r"^\[(tmc2209 stepper_[xyz])\]\n(?:[a-z_]+pin: .*\n|uart_address: .*\n)*run_current: ([\d.]+)\n(?:hold_current: ([\d.]+)\n)?",
+    (HERE / "config" / "mcu-skr-mini-e3-v3.cfg").read_text(), re.M)}
+
+
 class Refused(Exception):
     """A command the firmware refused: nothing moved."""
 
@@ -194,11 +200,12 @@ class Machine:
             "toolhead": {"position": dict(self.pos), "homed_axes": "".join(a for a in "xyz" if a in self.homed)},
             "gcode_macro _CC": dict(self.c),
             "gcode_macro _TRACK": dict(self.vars["_TRACK"]),
+            "gcode_macro CHECK_MOTOR": dict(self.vars["CHECK_MOTOR"]),
             "save_variables": {"variables": dict(self.saved)},
             "endstop_phase": {"last_home": {"stepper_x": {"mcu_position": self.x_steps}} if self.x_steps is not None else {}},
             "probe": {"last_probe_position": {"z": self.last_probe_z}},
-            "configfile": {"settings": {"stepper_" + a: {"position_min": self.lim[a][0], "position_max": self.lim[a][1]}
-                                        for a in "xyz"}},
+            "configfile": {"settings": {**{"stepper_" + a: {"position_min": self.lim[a][0], "position_max": self.lim[a][1]}
+                                           for a in "xyz"}, **({} if not self.has_tmc else BOARD_CURRENTS)}},
             "gcode_button cover_loop": {"state": "PRESSED" if self.reads("cover", self.cover_open) else "RELEASED"},
             "gcode_button wall_end": {"state": "PRESSED" if self.wall_pressed() else "RELEASED"},
         }
@@ -282,6 +289,13 @@ class Machine:
             self.pos["z"] = float(kv["Z"])               # the firmware's belief changes; the lift does not move
             self.err["z"] = true - self.pos["z"]
             self.homed |= set("xyz")                    # Klipper's default SET_HOMED=xyz
+        elif cmd == "FORCE_MOVE":                       # the axis moves, Klipper's position does not (T-0448)
+            kv = dict(a.split("=") for a in args)
+            self.err[kv["STEPPER"][-1]] += float(kv["DISTANCE"])
+        elif cmd == "SET_TMC_CURRENT":
+            assert self.has_tmc, "Klipper has no SET_TMC_CURRENT for a motor without a TMC driver"
+        elif cmd == "SET_STEPPER_ENABLE":
+            pass
         else:
             raise AssertionError("the model does not know %r" % line)
 
@@ -2338,6 +2352,56 @@ def test_the_reach_limit_is_refused_alike_by_the_twin_and_klipper():
     lines = [line for line, _ in cases]
     compare("Klipper", klipper_answers(lines), cases, twin_answers(lines))
     return len(cases), sum(want != "ok" for _, want in cases)
+
+
+# ---- T-0448: the setup guide's check of the motors, before the first HOME ---------------------------------------------
+
+def test_check_motor_moves_one_axis_a_little_away_from_its_switch():
+    """CHECK_MOTOR on a machine never homed, covers off: 5 mm away from the axis's home switch, at no more than the motor's
+    own current, which it puts back; then the motor off, and nothing but HOME moves the machine. The setup guide leaves room
+    for the same move the wrong way."""
+    assert sorted(BOARD_CURRENTS) == ["tmc2209 stepper_" + a for a in "xyz"], BOARD_CURRENTS
+    away = {}
+    for a in "xyz":                                     # Klipper homes toward position_endstop's end unless told otherwise
+        up = parse_cfg(HERE / "config" / "machine.cfg")["stepper_" + a].get("homing_positive_dir", "false") == "true"
+        away[a] = -1 if up else 1
+    n = 0
+    for has_tmc in (True, False):
+        for a in "xyz":
+            m = Machine()
+            m.has_tmc = has_tmc
+            m.cover_open = True
+            m.err = {"x": 40.0, "y": 20.0, "z": -16.0}
+            before = dict(m.err)
+            m.run("CHECK_MOTOR AXIS=" + a.upper())
+            moved = {b: m.err[b] - before[b] for b in "xyz"}
+            assert moved == {b: (5.0 * away[a] if b == a else 0.0) for b in "xyz"}, (a, moved)
+            force = [ln for ln in m.trace if ln.startswith("FORCE_MOVE")]
+            assert len(force) == 1 and "VELOCITY=5.0" in force[0], force
+            currents = [dict(w.split("=") for w in ln.split()[1:]) for ln in m.trace if ln.startswith("SET_TMC_CURRENT")]
+            if has_tmc:
+                own = BOARD_CURRENTS["tmc2209 stepper_" + a]
+                low, back = currents
+                assert float(low["CURRENT"]) <= own["run_current"] and low["STEPPER"] == "stepper_" + a, low
+                assert (float(back["CURRENT"]), float(back["HOLDCURRENT"])) == (own["run_current"], own["hold_current"]), back
+                assert m.trace.index(force[0]) > [i for i, ln in enumerate(m.trace) if "SET_TMC" in ln][0]
+            else:
+                assert currents == []
+            assert "SET_STEPPER_ENABLE STEPPER=stepper_%s ENABLE=0" % a in m.trace
+            m.cover_open = False
+            for line in ("PARK", "GOTO_POCKET POCKET=9", "MEASURE_WALL", "LIFT", "TOUCH"):
+                expect_refusal(m, line, "E_NOT_HOMED")
+            n += 6
+    m = Machine()
+    m.send("HOME")
+    m.run("CHECK_MOTOR AXIS=Z")                         # sent to a homed machine: it counts as not homed after it
+    expect_refusal(m, "PARK", "E_NOT_HOMED")
+    m.send("HOME"); m.send("PARK")
+    for line, why in (("CHECK_MOTOR", "E_BAD_PARAMETER"), ("CHECK_MOTOR AXIS=E", "E_BAD_PARAMETER")):
+        expect_refusal(m, line, why)
+    m.send("GRIP")
+    expect_refusal(m, "CHECK_MOTOR AXIS=X", "E_CARD_HELD")
+    return n + 9, 34
 
 
 if __name__ == "__main__":

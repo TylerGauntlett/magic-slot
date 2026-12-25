@@ -18,7 +18,7 @@ afterwards. The machine needs only one card.
 lift tower and powers the control board, the motors, the pump, the valve and the lights. The Pi has its own USB-C
 supply. Pulling the 24 V plug stops every motor, the pump, the valve and the lights at once; the Pi keeps running.
 During setup the Pi is switched on in chapter 2 and the control board in chapter 3, before the install, which looks
-for the board. The motors turn for the first time in step 3.6. "What moves by itself" in chapter 3 says what to expect from then on.
+for the board. The motors turn for the first time in steps 4.9 to 4.11, one at a time and by 5 mm each. "What moves by itself" in chapter 3 says what to expect from then on.
 
 **Commands.** Steps in chapters 3, 4 and 6 have commands to type. Type or copy each one exactly, then press Enter. A command
 has finished when the line that ends in `$` comes back.
@@ -205,9 +205,11 @@ and answers the app.
 ### What moves by itself
 <!-- source: software/service/STATE_MACHINE.md section 4 (BOOT: HOME, then the count; the look at a tray), section 11 ("When the count runs"; "Never calibrated"), section 12 (cover_open_at_start, cover_closed); docs/interfaces/ICD-03-motion.md section 1 (HOME ends in the well; MEASURE_WALL runs to the end cap and back; every motor command is refused with the cover loop open) -->
 
-Until step 3.6 no motor turns. From then on the machine moves **without being asked** in these cases:
+Until step 4.9 no motor turns. Steps 4.9 to 4.11 move one part at a time by 5 mm, each time you press Enter, to show that
+every motor turns the right way. The service waits for that check: it starts at step 4.12, and never before. From then on the
+machine moves **without being asked** in these cases:
 
-- **When the service starts**: at the end of step 3.6, and every time the Pi starts with the 24 V plug in. The retriever finds its
+- **When the service starts**: at the end of step 4.12, and every time the Pi starts with the 24 V plug in. The retriever finds its
   home in the lift tower, runs once along the whole wall to the end cap to count the columns, and goes back to the tower.
 - **When the last open cover goes back on.** With a lid, a back cover or the end cap off it starts no move, and it waits.
   As soon as the last one is closed it does the same as at a start. Have your hands clear before you close it.
@@ -277,25 +279,27 @@ have pushed back in, check a column you added, or measure its pockets again afte
 
 - **Tools:** the login to the Pi
 - **Picture:** none needed
-- **Warning:** At the end of this step the motors turn for the first time, by themselves. Before you press Enter, close every cover, push the three trays in, and keep hands, hair and tools out of the machine. Stand where you can reach the 24 V plug, and pull it at once if anything hits, grinds or keeps humming against a stop.
+- **Warning:** The first time, nothing moves in this step. If you come back to it after step 4.12, close every cover and keep your hands out: the machine may move at its end.
 - **Do:** In the login to the Pi, type this command, without `sudo` in front:
 
         ~/magic-slot/release/software/install.sh
 
-- **Check:** The last line starts with `install: done: http://`, and above it stands `install: card-catalog started`. No line has `WARNING`, `FAIL` or `NOT SWITCHED ON` in it. The retriever finds its home, runs along the wall and back, and stands still in the lift tower.
-- **If not:** If a line says `WARNING: /dev/i2c-1 is not there yet`, the Pi needs one restart: type the command below, keep clear of the machine, which moves by itself again, and wait five minutes. Log in again as in step 3.2 and run this step's command once more: that line is gone, and `install: card-catalog unchanged, left running` stands in place of `started`. For any other line, look in the table "If the service's install stops" at the end of this guide. If all the lines are right and nothing moves, a cover is open or the machine has stopped itself: step 5.2 shows which. Running this install again never does harm.
+- **Check:** The last line starts with `install: done: the service waits, and no motor turns`. No line has `WARNING`, `FAIL` or `NOT SWITCHED ON` in it. Nothing moves. After step 4.12 the last line starts with `install: done: http://` instead.
+- **If not:** If a line says `WARNING: /dev/i2c-1 is not there yet`, the Pi needs one restart: type the command below, and wait five minutes. Log in again as in step 3.2 and run this step's command once more: that line is gone. For any other line, look in the table "If the service's install stops" at the end of this guide. Running this install again never does harm.
 
         sudo reboot
 
 **Chapter check.** The last run of the first install printed a line starting with `install: done.`, the last run of the
-second one a line starting with `install: done: http://`, and neither printed a line with `WARNING`, `FAIL`, `NOT DONE` or
-`NOT SWITCHED ON` in it. The retriever stands still in the lift tower.
+second one a line starting with `install: done: the service waits`, and neither printed a line with `WARNING`, `FAIL`,
+`NOT DONE` or `NOT SWITCHED ON` in it. Nothing has moved.
 
-## 4. Check the firmware
+## 4. Check the firmware, the switches and the motors
 <!-- source: release/firmware/README.md step 5; release/firmware/install.sh (its last line builds the expected version from versions.env the same way as step 4.1); human/bench/B-002-pick-rig.md step L (the two questions to Moonraker); https://www.klipper3d.org/Status_Reference.html (mcu_version, state), read 2026-12-23 -->
 
+First the firmware (steps 4.1 to 4.6), then every switch and every motor (steps 4.7 to 4.12), before anything moves by itself.
+
 The firmware has two halves, one on the control board (chapter 1) and one on the Pi (chapter 3). They must be the same
-version. The four steps here read the version they should have, and then ask both halves. Keep the login from step 3.2
+version. The first four steps read the version they should have, and then ask both halves. If both are right, go on to step 4.7. Keep the login from step 3.2
 open.
 
 ### Step 4.1 · Read the version this release needs
@@ -371,8 +375,8 @@ microSD card. The Pi's own card now holds the Pi's system, so use **another** mi
 Now give the board its file again, and check once more:
 
 - **With another microSD card:** download `firmware.bin` again, do chapter 1 with that card, and leave the Pi's own card
-  in the Pi. Close every cover and keep your hands out, because this time **the machine moves by itself once the Pi has
-  started**: the service is already installed. Do steps 3.1, 2.5, 2.6, 3.2 and 3.5, in this order, so that the board has
+  in the Pi. If you have done step 4.12 before, close every cover and keep your hands out, because then **the machine moves by
+  itself once the Pi has started**. Do steps 3.1, 2.5, 2.6, 3.2 and 3.5, in this order, so that the board has
   power before the Pi looks for it. Then come back to step 4.1.
 - **With only the Pi's card:** download `firmware.bin` again, take the card out of the Pi, and do chapters 1 to 3
   again in full, because step 1.1 erases the card. Then come back to step 4.1.
@@ -381,8 +385,96 @@ If the board's version is still wrong after that, `OPEN`: what to look at next �
 
 > OPEN: the app has a layout for the machine's own screen, but nothing opens it there when the Pi starts, so the screen does not show the app yet; use a phone or laptop wherever this guide offers the machine's own screen → `app` (proposed in finding T-0429)
 
-**Chapter check.** Step 4.2 printed `ready`, and steps 4.3 and 4.4 both printed the version from step 4.1. The board
-has taken its firmware, and the check left open in chapter 1 is done.
+### Check the switches and the motors
+<!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 20 and 21 (lids, back covers, the cart slid into the lift tower) -->
+
+The machine finds its place by driving each part toward a switch until it clicks. If a motor turned the wrong way, or a switch
+did not answer, that part would run into its stop instead. No machine can tell this about itself, so you look once, before it
+drives on its own. The mast is the upright post that rides on the cart. "Toward you" and "away from you" are said for someone
+standing **behind** the machine.
+
+Each command below ends with a line that starts with `PASSED` or with `NOT PASSED`. After `NOT PASSED` the text says what to do,
+and the same command may be typed again as often as you like. Before you pull or plug any motor or switch cable, **pull the
+24 V plug**.
+
+### Step 4.7 · Take off the lift tower's lid and the first two back covers
+
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Behind the machine, take off the first two back covers and the lift tower's lid.
+- **Check:** From behind you can reach the mast and the coupler at its foot, and the mast slides by hand along the wall behind the first two bins.
+- **If not:** If the mast does not slide, look for a wire in its way. If it slides only with a jerk, a motor is still holding it: the command of step 4.8 lets it go. If the beam rests on a bin, turn the coupler until it is clear above them.
+
+### Step 4.8 · Press each switch once by hand
+
+- **Tools:** the login to the Pi, where you can read it from behind the machine
+- **Picture:** none needed
+- **Warning:** Move everything gently, and stop at the click: behind the track's switch stand thin legs that break. Turn the lift only inside the lift tower.
+- **Do:** In the login to the Pi, type this command, and do with your hands what each line asks:
+
+        ~/magic-slot/release/firmware/check-motors.py switches
+
+- **Check:** Each of the four switches shows `PRESSED` and then `LET GO`, and the last line is `PASSED: switches`.
+- **If not:** A switch that shows nothing for three minutes ends the check, and the text names its wire and its socket on the control board. If another switch answers in its place, their two plugs are swapped. A switch that reads pressed all the time has a broken wire or a plug that is out. Put it right, and type the command again.
+
+### Step 4.9 · Run the cart 5 mm by its motor
+
+- **Tools:** the login to the Pi
+- **Picture:** none needed
+- **Way round:** First slide the mast behind the middle of the first bins, with the lift as step 4.8 left it.
+- **Warning:** The cart moves when you press Enter. Keep your hands out until it has stopped.
+- **Do:** In the login to the Pi, type this command, press Enter when it asks, and watch the mast:
+
+        ~/magic-slot/release/firmware/check-motors.py track
+
+- **Check:** The mast moves slowly by 5 mm toward the end cap. You type `1`, and the last line is `PASSED: track`.
+- **If not:** If it moves toward the lift tower, type `2`: the Pi turns that motor's direction round by itself, and you do this step once more to see it. If nothing or another part moves, type `3` or `4` and do what the text says: cable `W03 XM` belongs in socket XM.
+
+### Step 4.10 · Run the pick head 5 mm by its motor
+
+- **Tools:** the login to the Pi
+- **Picture:** none needed
+- **Way round:** First slide the pick head about 20 mm away from you along its beam. The mast stays where step 4.9 left it.
+- **Warning:** The pick head moves when you press Enter. Keep your hands out until it has stopped.
+- **Do:** In the login to the Pi, type this command, press Enter when it asks, and watch the pick head:
+
+        ~/magic-slot/release/firmware/check-motors.py reach
+
+- **Check:** The pick head moves slowly by 5 mm away from you. You type `1`, and the last line is `PASSED: reach`.
+- **If not:** If it moves toward you, type `2`, and do this step once more. If nothing or another part moves, type `3` or `4` and do what the text says: cable `W05 YM` belongs in socket YM.
+
+### Step 4.11 · Run the lift 5 mm by its motor
+
+- **Tools:** the login to the Pi
+- **Picture:** none needed
+- **Way round:** First slide the mast into the lift tower until its switch clicks. Turn the coupler two full turns, so that the lift goes down.
+- **Warning:** Leave the mast in the lift tower: anywhere else the beam would press on the bins. Keep your hands out until the lift has stopped.
+- **Do:** In the login to the Pi, type this command, press Enter when it asks, and watch the lift:
+
+        ~/magic-slot/release/firmware/check-motors.py lift
+
+- **Check:** The lift goes down slowly by 5 mm and stands still for two seconds. You type `1`, and the last line is `PASSED: lift`.
+- **If not:** If it goes up, type `2`, and do this step once more. If nothing or another part moves, type `3` or `4` and do what the text says: cable `W04 ZAM` belongs in socket ZAM.
+
+### Step 4.12 · Close the machine and start the service
+
+- **Tools:** the login to the Pi
+- **Picture:** none needed
+- **Way round:** First put the lift tower's lid and both back covers on again, and push the three trays in. Leave the mast and the lift where they are.
+- **Warning:** From this step on the machine moves by itself. Keep hands, hair and tools out. Stand where you can reach the 24 V plug, and pull it at once if anything hits, grinds or keeps humming against a stop.
+- **Do:** In the login to the Pi, type this command, and press Enter when it asks:
+
+        ~/magic-slot/release/firmware/check-motors.py start
+
+- **Check:** The last line starts with `The Card Catalog service is running`. The retriever finds its home, runs along the wall and back, and stands still in the lift tower.
+- **If not:** If the text says that a cover is open, press down each lid and each back cover, and the end cap. If it names a part that has not passed, do that part's step again. If it says that the service is not installed, do step 3.6. If the line is right and nothing moves, a cover is open or the machine has stopped itself: step 5.2 shows which.
+
+If you change any motor's or switch's wiring later, do steps 4.7 to 4.12 again: the first command stops the service, and it
+stays off until the last one.
+
+**Chapter check.** Step 4.2 printed `ready`, and steps 4.3 and 4.4 both printed the version from step 4.1: the board has taken its
+firmware, and the check left open in chapter 1 is done. Steps 4.8 to 4.11 each ended with `PASSED`, and the retriever stands
+still in the lift tower.
 
 ## 5. Open the app
 <!-- source: lanes/app/RECORD.md decision 1 (web app served by the Pi on the home network, no install, no account); software/app/web/app.js (the words on the screen); release/software/README.md ("The address", "If it does not answer"); software/service/STATE_MACHINE.md section 12 (a cover off at the start) -->
@@ -598,7 +690,7 @@ for the camera to be calibrated.
 | The install ends with a line that has `FAIL:` in it | It stopped there; the line says why | Do what the line says, and step 3.5 again |
 | The install ends with neither a `done.` line nor a `FAIL:` line, or the connection to the Pi is lost | It was cut short; what it had finished is kept | Steps 3.2 and 3.5 again: running it again does no harm |
 | Step 4.2 does not say `ready` | The Pi's half of the firmware is not talking to the board | The **If not** line of step 4.2 |
-| The app does not open, or says "Can't reach the machine's software" | The service is not running, or your phone does not reach the Pi | Log in as in step 3.2. If that fails too, the Pi is off or not on your network. If it works, type `systemctl status card-catalog`: with `active (running)` in it, the service runs and the address is wrong, so use the Pi's number (step 5.1). Otherwise do step 3.6 again, keeping clear of the machine. After five failed starts in half an hour `[derived: release/software/card-catalog.service]` the service stays off until then, or until the Pi is restarted; `journalctl -u card-catalog` prints what it said |
+| The app does not open, or says "Can't reach the machine's software" | The service is not running, or your phone does not reach the Pi | Log in as in step 3.2. If that fails too, the Pi is off or not on your network. If it works, type `systemctl status card-catalog`: with `active (running)` in it, the service runs and the address is wrong, so use the Pi's number (step 5.1). If `condition` stands in it, the motors have not been checked, or are being checked again: do steps 4.7 to 4.12. Otherwise do step 3.6 again, keeping clear of the machine. After five failed starts in half an hour `[derived: release/software/card-catalog.service]` the service stays off until then, or until the Pi is restarted; `journalctl -u card-catalog` prints what it said |
 | The app says that the machine stopped itself | Something kept it from finding its home, counting its columns or reaching the board; the app's message says which | The **If not** line of step 5.2. If the message speaks of the controller, check the 24 V plug and the USB cable (S-059), and do step 4.2 |
 | The Pi and the board report different versions, or the message says the board runs an older firmware | The board did not take the firmware, or took one from another release | Steps 4.5 and 4.6 and what follows them |
 

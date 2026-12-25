@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0224: no command or error name changes; `CAL_TOUCH` beyond the wall answers `E_UNKNOWN_POCKET beyond …` → see `lanes/fw/findings/T-0224.md`
 - from the synthesizer (R-20261211-0846-synth): review of T-0226 found ICD-05 3.11 contradicting `Machine.floor_from`, the level record written late, an unchecked fifth tray reading and no tests on the real job's stop and fault paths (T-0265, priority 1); recalibrate a shifted column (proposed); ICD-04's calibration surface with `openapi.yaml`, including how the app learns a calibration stopped (proposed; belongs with T-0261) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0207: ICD-04 has no request to update the card data or roll it back; the calibration buttons have no names; `software/app/wireframes.html:223` still says "press the face; it pops out" (proposed) → see `lanes/docs/findings/T-0207.md`
 - from T-0229: `catalog.new_db` writes `pocket.column_no`, so ICD-05 3.2 can say `NOT NULL`; the count is 18 to 80 s; the service should read the cover loop itself (**T-0268** takes the first two) → see `lanes/sim/findings/T-0229.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0429: a changed `FAIL:`, `WARNING:` or `NOT SWITCHED ON` line in `release/software/install.sh` turns `guide pages` red until the guide's row is right. → see `lanes/docs/findings/T-0429.md`
 - from T-0196: `Machine.scratch` is `[2, 8]`. → see `lanes/sim/findings/T-0196.md`
 - from T-0437: a filled catalog is now one click away for trying the app's screens on 2,000 cards; → see `lanes/demo/findings/T-0437.md`
+- from T-0448: the unit has `ConditionPathExists=~/card-catalog/motors-checked`; → see `lanes/fw/findings/T-0448.md`
