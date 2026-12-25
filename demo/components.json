@@ -3642,7 +3642,7 @@
   },
   {
    "bom_id": "S-055",
-   "reason": "small part: pre-crimped pigtails at the board are not drawn one by one"
+   "reason": "small wiring part: pre-crimped pigtails at the board are not drawn one by one"
   },
   {
    "bom_id": "S-058",
@@ -3794,7 +3794,7 @@
   },
   {
    "bom_id": "S-076",
-   "reason": "small part: cable ties are not drawn (T-0205 added the row)"
+   "reason": "consumable: cable ties are not drawn (T-0205 added the row)"
   },
   {
    "bom_id": "S-078",
