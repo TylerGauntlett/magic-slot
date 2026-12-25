@@ -3,13 +3,13 @@ id: T-0214
 title: Bring the one order under 15 sellers without a dearer parts list
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0204, T-0205]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-03-one-order.md, lanes/bom/RECORD.md, lanes/bom/findings/T-0214.md]
-claimed_by:
+claimed_by: R-20261225-0841-worker-T-0214
 ---
 
 ## Goal

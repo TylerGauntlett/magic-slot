@@ -115,3 +115,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0190: `track_pinion` is in `RUNS_ON` for the three bases; `ACCEPTED` holds five lines (lift-nut → T-0248; four `cap_base` → T-0191) → see `lanes/cad/findings/T-0190.md`
 - from T-0224: `travel_path`, `travel_segments`, `travel_s` take `over=`; `Twin` gains `x_dir`, `arrive_over_mm`, `backlash_lag_mm()`; a monkeypatch of `travel_path` must accept `**kw`. Follow-ups: T-0263 (fw), T-0264 (sim) → see `lanes/fw/findings/T-0224.md`
 - from T-0245: any bare `Twin` driven past pocket column 5 must `home()` then `measure_wall()`; T-0229 is workable now → see `lanes/sim/findings/T-0245.md`
+- from the synthesizer (R-20261211-0846-synth): **`sim e2e` is red on `main`** (T-0264, now priority 1, amended); `simulation/twin/README.md:44` and `lanes/sim/RECORD.md:23` carry by-row statements (T-0264, amended) → see `sync/runs/R-20261211-0846-synth.md`

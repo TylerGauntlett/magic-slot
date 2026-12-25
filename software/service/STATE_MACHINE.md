@@ -374,6 +374,9 @@ planner should also keep one storage pocket empty, so that a suspect scratch poc
    3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
    4. otherwise a new card → `intake`, reason `found`.
 
+   A card a person corrected is also found by what the camera said of it before: in this pocket after step 1, elsewhere after
+   everything else and before step 4 (below, "A corrected card read again").
+
    This places each card for the moment and settles nothing; step 4 decides (T-0280).
 3. If a place on the holding pocket reads one high, two cards came out together, or one that only read high: sort it out as in rule 6, using the spare. One card gives one reading (`test_reverify_of_one_card_that_only_read_high_finds_one_card`).
 4. At the floor, the readings are matched to the cards as a whole (below, "Matched as a whole at the floor"): cards
@@ -430,6 +433,34 @@ card missing and with it checked out),
 fails on the code before T-0193 too). A database made before T-0085 gets `service_inflight.candidates`
 added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
 
+**A corrected card read again (T-0446).** A person corrects a card because the camera took it for another, and the camera may do so
+again. Matched by its identity alone the card was `missing` after the next check of its pocket, or its checkout stayed open, and a
+new card stood under the old misreading. So a card with a `user` row also matches by its old readings, the `vision` rows before that
+row (ICD-05 3.4; `MISREAD` and `MISNAMED` in `pickplace.py`), and the person's answer stays its identity.
+
+| Where the reading is matched | When the old readings count | Which of them |
+| --- | --- | --- |
+| The pocket being re-verified | After an `exact` card of the printing (a `name_only` reading: after every card that matches as it is), before missing cards: the card is expected here | All |
+| Missing cards and other suspect pockets (re-verify), missing cards and open checkouts (intake) | After every other catalogued card | For a `name_only` reading all; for an `exact` one only what a reading named first |
+
+A real copy of the misread printing, fed in while the corrected card is in the machine, is a new card, because intake looks only at cards
+that are out. What nothing can tell apart, and what the service does:
+
+- **The corrected card is out, and another card of the misread printing comes in.** If the catalog has such a card out too, it is
+  that one, and the corrected card is found by the next such reading. If not, it is taken for the corrected card: right when the camera
+  misread again, wrong when it is a card new to the machine or a copy the catalog has elsewhere. Wrong, the
+  catalog holds one card fewer than there are, until the corrected card comes in too and becomes a new card under what it is read as.
+- **A `name_only` card and a corrected card are both out, and an `exact` reading fits both.** It is taken for the `name_only` card, which is not
+  settled and stays on Review (`_ident_known`; at a floor, `_rematch`).
+- **The camera misreads a corrected card in a new way.** Nothing links that reading to the card: it goes `missing` and a new card is made, as for
+  any card misread for the first time.
+
+At a floor an old misreading costs less than a missing card in the pocket itself, and more than every other card already catalogued when
+its card is lost. A stray read as the old misreading may take the corrected card first, whose own right reading then makes a new card. So where a
+reading fits an old misreading, the job's new cards join the match of the next section: one given to another reading takes that
+reading's identity, and one no reading needs is removed (`remove`, reason `rematch`). Tests: `test_corrections.py`, from
+`test_a_corrected_card_misread_as_before_stays_that_card` on.
+
 **Matched as a whole at the floor (T-0280).** The two passes still left wrong settles, and silent ones: 1.15 a run at
 50 % wrong best guesses and 3.15 at 100 % in section 9's fourth table, which said nothing was settled wrongly. The
 mechanism is the card-by-card order. A `name_only` reading whose wrong best guess is an exact card in the same pocket
@@ -442,7 +473,8 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    pocket's cards when the job began plus every missing card a reading could be (T-0291: before, only the missing
    cards the job took, so a lost `name_only` card whose lost partner was not read had no rival and was settled; seed
    37 of the physical soak at 100 %, `test_a_lost_name_only_card_is_not_settled_because_its_lost_partner_was_not_read`).
-   A reading that took a card from another suspect pocket, or made a new card, keeps it.
+   A reading that took a card from another suspect pocket, or made a new card, keeps it (a new card only while no
+   reading fits a corrected card's old misreading, T-0446).
 2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
    at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
    card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
@@ -953,7 +985,8 @@ software/service/soak_report.py physical --seeds 40`, on this branch and on `mai
   reading that made a new card alone, because taking it into the match would leave the new card with no physical card,
   and the catalog has no way yet to withdraw a card row made in error (a `remove` of it still counts as a card).
   Closing it: let the floor match take new-card readings too, and write off a new card no reading keeps (ICD-05 3.3
-  and 3.7: a reason for it, and the ledger counting only cards not removed) (app, proposed in finding T-0280).
+  and 3.7: a reason for it, and the ledger counting only cards not removed) (app, proposed in finding T-0280). T-0446 does this where a reading
+  fits a corrected card's old misreading, and nowhere else; the soak corrects no card, so its tables are unchanged.
 - At 0 % the rows are those of the third table except the settles: no wrong guess, so nothing for the floor to move.
   `test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` now also asserts `settles > 0`
   and no wrong settle on four seeds at 50 %; seed 3 fails on T-0241's code.

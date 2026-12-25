@@ -352,6 +352,20 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2007** | When the track chain goes in (T-0424) | After the lift is on the mast, filled on top of the rail and pushed under the decks from the lift tower's end | Before the deck closes, as the task says: easy to lay, but then eight wires must be pulled through it lengthwise round its bend | Two chapters' steps reordered |
+| **C-2008** | Where the steps stand (T-0424) | Two chapters of their own, so nine chapters change number | Spread over chapters 13 and 16: no renumbering, but over the limit of 12 steps | A renumbering by script |
+| **C-2009** | When the lift's and the track motor's cables are plugged in (T-0424) | On the bench in chapter 7, coiled on the loop arm | In the wall, where the lift motor's socket is hard to reach | Two steps moved |
+| **C-2010** | The coil of spare motor cable (T-0424) | On the board deck's right end | In the empty third base, where the cart's chain runs behind it | One sentence |
+| **C-2011** | A reading fits both a corrected card that belongs in the checked pocket and a lost card of the printing read (T-0446) | The corrected card: it is expected there, and the camera has made this mistake on it before | The lost card, which would undo the person's correction | One cost in `_rematch` and one line in `_pick_found` |
+| **C-2012** | A card of the misread printing comes in while the corrected card is out (T-0446) | It is taken for the corrected card | A new card, which would undo the correction each time a corrected card comes back from a deck | One line in `_known` |
+| **C-2013** | A sure reading of a printing that was only a candidate, while the confirmed card is out (T-0446) | A new card | The confirmed card, so a newly bought other printing would be filed as the old one | One line, `_said_before` |
+| **C-2014** | A card made by mistake during a check (T-0446) | Removed from the catalog for good | Listed as missing, for a person to write off | One line in `_reseat` |
+| **C-2015** | Where the regulator is bought (T-0214) | Jameco, $20.50, read today, one line there and shipping 4 January | Mouser, already in the order, $20.10, but the only readable copy of its page is two months old | One row; saves a parcel |
+| **C-2016** | Idler bearings with rubber seals (T-0214) | West3D F623-2RS, 8 for $6.32 | VXB's F623ZZ as drawn, $39.99 for 10 | One row, $34 more |
+| **C-2017** | T-nuts not sold as V-slot nuts (T-0214) | KB-3D's roll-in nut, 25 for $4.25 | Rat Rig's, made for V-slot, $5.24 and its own parcel | One row, about $11 |
+| **C-2018** | Another grey for the photo station (T-0214) | Creality matte grey at Zoro, $31.69, no parcel | PolyTerra Fossil Gray at U.S. Plastic, $21.94 plus a parcel | One row; B-001 A9 checks either |
+| **C-2019** | Which seller for the screen (T-0214) | Adafruit, $58.00, 30 in stock | SparkFun, $53.95, whose page says both "In stock" and "Backorder" | One row, $4 less |
+| **C-2020** | Stop at 27 sellers (T-0214) | Only moves that change no number other lanes checked | N52 magnets, or dropping optional comparison parts | A row each, and a re-run of the cover checks |
 
 <!-- calls:previous -->
 The run before: C-1952 to C-2006, in [`human/calls/CALLS.md`](calls/CALLS.md).

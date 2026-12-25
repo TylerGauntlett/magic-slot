@@ -149,3 +149,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0234: B-002 step 42's ride strip has no drawing or P- number (proposed) → see `lanes/qa/findings/T-0234.md`
 - from T-0236: every grey surface prints from S-081; the slicer run for the rest of the PLA leaves the grey parts out → see `lanes/bom/findings/T-0236.md`
 - from the synthesizer (R-20261213-0606-synth): T-0270 now waits on T-0275 (elec), which may move the cover sensor's magnet
+- from T-0243: `bin_shell.py` line 211 and `WIRE_NOTCH`'s comment still say y 20 to 60 (drawn: y 30 to 40); `cable_runs.py` now parses `bin_shell.py`: renaming `WIRE_NOTCH`, `XHOME`, `XHOME_SWITCH_X`, `JACK_BODY`, `FUSE`, `FIT_RESERVE` or `CONTACT_YZ` breaks it, loudly; six lever-connector cells are drawn against the 23 to 33 connectors ADR-0019 counts: cells for every join, or a decision that loose, tied connectors are enough (proposed; cad has four ready) → see `lanes/elec/findings/T-0243.md`

@@ -43,3 +43,8 @@ From T-0366 (#464; `lanes/app/findings/T-0366.md`), which made a re-verify a job
 
 - [ ] The resume goes in where `jobs._reverify` begins again after a stop, and in `Machine.reverify_begin`, `reverify_one` and `reverify_give_up`; `_pause_for_cover` drops the
       readings on purpose (hands may have been in the hold). Say whether a cover still does, and correct ICD-04 2d's table of what each stop leaves.
+
+## Amendment (R-20261225-0842-reviewer, 2026-12-25)
+
+From T-0446 (merged, #562): a reading kept in `self.reads` now also has `candidates`, and the floor's match (`_rematch`) takes in the cards the job itself made where a reading fits a corrected card's old misreading. A reading that is
+stored to survive a stop must keep both the candidates and the step `new`. T-0451 changes the soak: do not run beside it.
