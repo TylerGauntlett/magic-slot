@@ -149,7 +149,7 @@ power run.
   stock]; the listing `bom` found next returned 404, T-0102); **no stocked listing is named yet** (`bom`). That both
   NEMA 17s and the NEMA 11 have a detachable 6-pin socket on the body is `[assumed]`. **These cables ride in all three
   chains and no seller states a flex rating** `[assumed adequate]`: the chains' radii are 26.5, 20 and 12.5 mm, and
-  the reach cable crosses the 20 mm one. If B-002 stage 2's lift rig or the first build shows a cable failing, the
+  the reach cable crosses the 20 mm one *[2026-12-24, T-0422: as drawn 24.9, 15 and 12.5; the reach cable crosses the 15 mm one]*. If B-002 stage 2's lift rig or the first build shows a cable failing, the
   fallback is to cut the cable at the chain's fixed end and run the chain length in the same 24 AWG high-flex wire
   as the switches (four wires), joined at both clamped ends by 221-412s as above.
 - **USB**: Pi USB-A to the board's Micro-B, **0.8 m** data cable (S-059, SparkFun CAB-15428 [verified: register row

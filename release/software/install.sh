@@ -31,7 +31,8 @@ UNIT=/etc/systemd/system/card-catalog.service
 # machine's speeds, which the program reads. The simulated machine (simulation/) is part of it: the service still takes
 # numbers and the calibration's geometry from it, and "--hardware twin" runs the whole service without a machine.
 FOLDERS=(software/service software/recognition simulation/twin simulation/camera)
-FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg)
+FILES=(docs/interfaces/ICD-01-wall.json docs/interfaces/ICD-05-catalog-schema.md simulation/klipper/config/machine.cfg
+       software/app/web/index.html software/app/web/app.js software/app/web/app.css)     # the app, which api.py serves at /
 # Raspberry Pi's own packages, which Debian does not have: the camera's library (T-0396), and what gpiozero reads the tray switches with
 # (T-0395). The vacuum sensor needs no library.
 PI_PKGS=(python3-picamera2 python3-lgpio)

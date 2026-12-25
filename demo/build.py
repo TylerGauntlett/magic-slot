@@ -31,6 +31,7 @@ from __future__ import annotations
 import base64
 import csv
 import json
+import os
 import math
 import re
 import struct
@@ -1261,8 +1262,26 @@ def main() -> int:
           f"still stated in two places")
     print(f"wrote {out / 'index.html'} ({len(html) / 1e6:.2f} MB)")
 
+    # The playground (demo/play): the same picture, driven by the service on the twin in the visitor's browser.
+    play_problems = []
+    if "--no-play" not in sys.argv:
+        sys.path.insert(0, str(ROOT / "demo" / "play"))
+        import playground as play  # noqa: PLC0415
+        lacking = play.missing()
+        if lacking:
+            why = f"playground not built: it needs {', '.join(lacking)} (pip install -r demo/play/requirements.txt)"
+            print(why)
+            if os.environ.get("PLAY_REQUIRED"):
+                play_problems.append(why)
+        else:
+            built, play_problems = play.build(out / "play", dict(data, frames=lean_frames(frames)), (ROOT / "demo" / "template.html").read_text())
+            print(f"playground: {built['cards']} stand-in cards and {built['decks']} decks ({built['picture_bytes'] / 1e6:.1f} MB of pictures), "
+                  f"machine.zip {built['machine_bytes'] / 1e6:.2f} MB ({built['files']} of the repository's files; "
+                  f"{', '.join(f'{k} {v}' for k, v in built['libraries'].items())}), page {built['page_bytes'] / 1e6:.2f} MB; wrote {out / 'play' / 'index.html'}")
+
     if "--check" in sys.argv:
         problems = list(part_problems) + list(asm_problems) + list(blueprint_problems) + stale_against(asm, cad_positions())
+        problems += play_problems
         problems += template_problems((ROOT / "demo" / "template.html").read_text())
         if len(html) > PAGE_MAX_BYTES:
             problems.append(f"the page is {len(html)} bytes, over the {PAGE_MAX_BYTES} budget (ADR-0026 decision 6)")

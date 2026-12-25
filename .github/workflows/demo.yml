@@ -30,7 +30,10 @@ env:
 concurrency:
   # The event is in the group so a scheduled prune never cancels a push to main's run (or the other way round).
   group: demo-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A push to main is never cancelled by the next one: with a merge every half hour and a run of forty minutes the page was
+  # not published for hours (2026-12-24: runs 51668855296 and 51670593055, both cancelled in `build`). The run in flight
+  # finishes and publishes; of the pushes that arrive meanwhile GitHub keeps the newest waiting and starts it after.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 jobs:
   cad:
     if: github.event_name != 'schedule'
@@ -59,7 +62,11 @@ jobs:
         with:
           name: collide
           path: collide
+      - name: What the playground in demo/play runs on (the service's own libraries and the simulated camera's)
+        run: pip install -q -r demo/play/requirements.txt
       - name: Build and check the demo (fails without the parts, on a mesh that does not fill its stated box, or on part geometry typed into the page)
+        env:
+          PLAY_REQUIRED: "1"     # the playground is built here or the build fails; a session without its libraries builds the walk-through alone
         run: python3 demo/build.py --check --blueprint cad/out/blueprint --collide collide/collide.json
       - name: Browser and local three.js for the page tests (three@0.128.0 pinned in demo/package-lock.json)
         run: |
@@ -68,6 +75,7 @@ jobs:
       - name: Tests of the checks and of the page in a browser (no console error; one click identifies a part; T-0111)
         env:
           DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
+          PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page, with Pyodide from its CDN
         run: python3 -m pytest demo/tests -q
       - name: What the page was built from
         run: |

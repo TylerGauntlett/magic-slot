@@ -12,6 +12,11 @@ on:
       - "cad/parts/bin_shell.py"
       - "cad/parts/photo_station.py"
       - "cad/parts/_camera_cable.py"
+      - "cad/parts/retriever_envelope.py"
+      - "cad/parts/_loops.py"
+      - "cad/bought/drag_chain.py"
+      - "demo/cad_positions.json"
+      - "release/bom/bom.csv"
       - "simulation/twin/params.py"
       - "docs/interfaces/ICD-01-wall.json"
       - ".github/workflows/elec-cables.yml"
@@ -23,6 +28,11 @@ on:
       - "cad/parts/bin_shell.py"
       - "cad/parts/photo_station.py"
       - "cad/parts/_camera_cable.py"
+      - "cad/parts/retriever_envelope.py"
+      - "cad/parts/_loops.py"
+      - "cad/bought/drag_chain.py"
+      - "demo/cad_positions.json"
+      - "release/bom/bom.csv"
       - "simulation/twin/params.py"
       - "docs/interfaces/ICD-01-wall.json"
       - ".github/workflows/elec-cables.yml"
@@ -42,8 +52,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install --quiet numpy==2.5.3
-      - name: Wire lengths, from cad's seats
+      - name: Wire lengths, from cad's seats and chains, and the cables' way on the cart
         run: python3 lanes/elec/scripts/cable_runs.py
+      - name: What goes into the two chains, by the register's outsides
+        run: python3 lanes/elec/scripts/chain_fill.py
       - name: Flat cables from the Pi (the recorded route; `cad` holds it to the drawing)
         run: python3 lanes/elec/scripts/pi_reach.py
       - name: ICD-02 states what the scripts give, and a changed figure is caught

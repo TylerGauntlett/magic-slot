@@ -3,13 +3,13 @@ id: T-0421
 title: Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0402, T-0403]
 needs: none
 outputs: [simulation/e2e/, lanes/sim/findings/T-0421.md]
-claimed_by:
+claimed_by: R-20261224-1915-worker-T-0421
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ cases failed. 3 of 234 one-card cases failed too, and nobody knows whether the s
 
 ## Acceptance criteria
 
-- [ ] A scenario interrupts a dig and a delivery with two cards on the cup, by power cut and by shutdown, at two, three and four columns. It ends with the catalog matching the twin or every wrong
+- [x] A scenario interrupts a dig and a delivery with two cards on the cup, by power cut and by shutdown, at two, three and four columns. It ends with the catalog matching the twin or every wrong
       pocket in doubt; if the service does not manage that, a strict expected failure names an app task written in this pull request.
-- [ ] A sweep of at least 200 one-card interruptions is run again; every failure is traced to the helper (mended here) or to the service (a failing case and an app task).
-- [ ] The finding says whether any of these ends silently wrong, or only stops and asks a person.
-- [ ] `sim e2e` and `sim pi parity` pass and `COVERAGE.md` is generated again. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A sweep of at least 200 one-card interruptions is run again; every failure is traced to the helper (mended here) or to the service (a failing case and an app task).
+- [x] The finding says whether any of these ends silently wrong, or only stops and asks a person.
+- [x] `sim e2e` and `sim pi parity` pass and `COVERAGE.md` is generated again. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

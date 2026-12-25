@@ -42,7 +42,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 
 | File | What |
 | --- | --- |
-| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `World.bring` (a list of cards through the service's own job runner, T-0389), `shutdown_in_transit`, `shut_down_on_the_way`, `cut_power_at`, `THRESHOLD_RATES` |
+| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `World.bring` (a list of cards through the service's own job runner, T-0389), `shutdown_in_transit`, `shut_down_on_the_way`, `cut_power_at`, `pick_two_on` (a pair on the cup, T-0421), `THRESHOLD_RATES` |
 | `predict.py` | `Snapshot`: the estimate the app shows, T-0062's plan for the same list on the same wall, and the price of the moves really made |
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
@@ -52,6 +52,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `test_wall_changes.py` | T-0229: at four columns, a column added mid-collection and a middle column taken off and put back; every card still found, one retrieved from every column |
 | `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
+| `interrupt_sweep.py` | T-0421: the list scenarios with an interruption, at as many seeds as asked, with one card or two on the cup; says how each ended. By hand, not in CI |
 | `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with no faults, at the thresholds and at four times them, beside the estimate |
 | `stream.py` | `Recorder`: stands between `motion.Link` and the twin and writes every command as ICD-03 G-code (T-0175) |
 | `conftest.py` | The `columns` fixture; writes each test's command streams to `.streams/` |
@@ -69,7 +70,8 @@ takes a twin and reads the photo through `twin.visible_printing()`. So `World` w
   feed pile, sets a catalogued one aside), clears a fault, loads the feed tray `FEED_BATCH` (50) cards at a time,
   and empties a tray. A person may look at the machine (twin ground truth); the service never does.
 - filing is the simplest: to the trusted storage pocket with fewest cards, the next offered as the spare for sorting out a
-  double; repair is the service's `reverify` on every suspect pocket, and a person's look at a doubted retrieved tray;
+  double; repair is the service's `reverify` on every suspect pocket, and a person's look at a doubted retrieved tray. If that pile is
+  not what the catalog says, the person empties the tray and feeds the cards in again once no pocket is in doubt (T-0421);
 - **a list of cards goes through the service's own job** (T-0389): `World.ask` hands the request to `jobs.parse`, `jobs.resolve` and
   `jobs.Jobs`, as `POST /jobs` does, and steps the runner on the test's thread, the person answering whatever it waits for;
   `World.bring` asks again after a doubted pocket was checked. HTTP and the threads are `software/service`'s own tests'.

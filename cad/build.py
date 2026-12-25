@@ -119,6 +119,8 @@ def main():
             changed = sorted(k for k in set(locked) | set(manifest) if locked.get(k) != manifest.get(k))
             print(f"FAIL geometry differs from {args.lock.name} for: {', '.join(changed)}")
             print("     if the change is intended, run: python3 cad/build.py --update-lock")
+            # what this run measured, so a merge of two intended changes to one part can be locked from CI's log (T-0417's review)
+            print("     as built: " + json.dumps({k: manifest.get(k) for k in changed}, sort_keys=True))
     if not failed and not args.no_blueprint and args.parts.resolve() == (HERE / "parts").resolve():
         failed = blueprint(args.out / "blueprint")
     sys.exit(1 if failed else 0)

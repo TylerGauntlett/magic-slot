@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0210 (own lane): merged. (proposed) model the DZ limits in `calibration_sim.py` (the "wall tops sd 0.8" row is inert); stale "(proposed)" on `SET_LEVEL_OFFSET` in ICD-03 section 6 (a) row d → see `lanes/fw/findings/T-0210.md`
 - from T-0179: add `hold_current: 0.4` to `[tmc2209 stepper_x]` (elec's call, reverses T-0169's; ICD-02 line 38 already states it and the pin file does not) and correct the lift comment from 0.337 to 0.306 A: added to T-0201 → see `lanes/elec/findings/T-0179.md`
 - from T-0208: no lowering step at the station; the empty-station picture is `GOTO_STATION` with no card → see `lanes/vision/findings/T-0208.md`
 - from T-0233: none to do: the service now relies on ICD-03 section 1 as T-0223 wrote it; all 93 streams replay through Klipper, `KNOWN` is empty → see `lanes/app/findings/T-0233.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0301: the guide's steps 8.6 to 8.9 are the last time the board is in the open; → see `lanes/docs/findings/T-0301.md`
 - from T-0390: nothing changes. → see `lanes/app/findings/T-0390.md`
 - from T-0395: the service now reads `_CC.grip` (0 from the end of `RELEASE` to `GRIP`). → see `lanes/app/findings/T-0395.md`
+- from T-0417: nothing to change. → see `lanes/mech/findings/T-0417.md`
