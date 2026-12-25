@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-1850-synthesizer, 2026-12-25, evening).** Merged: T-0214. **No headline changed.** The one order has 27 sellers (was 33); needed lines $1,347.75, everything on the page $1,501.41 for 101 lines, shipping about $250 `[assumed: $10 a paid parcel]` (C-2015 to C-2020). The bench subset is 58 lines, $1,082.09 (T-0239). The guide uses 49 cable ties where the register says 28 (in T-0284; the pack of 100 serves). F-002 is named by no guide (inbox). Proposed for elec and now a task: the cover sums for an N52 magnet (T-0459), which would let S-041 move and drop a parcel. Ready: T-0284, T-0350.
+
 > **Status note (T-0214, 2026-12-25).** **Eight lines moved to a seller already in the order, so it has 27 sellers, not 33**, and costs
 > less: O-003 $1,501.41 for 101 lines (was $1,524.13), needed $1,347.75, machine $1,292.72 for 89 rows, shipping about $250 `[assumed: $10 a
 > paid parcel]` (was $310). Under 15 was not reached: 13 sellers keep one line each, and the finding says why for each. Three
