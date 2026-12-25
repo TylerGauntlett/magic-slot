@@ -29,7 +29,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Box, Cylinder, Pos, RegularPolygon, Rot, extrude
+from build123d import Align, Box, Cylinder, Plane, Polygon, Pos, RegularPolygon, Rot, extrude
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, _HERE.parent):
@@ -90,6 +90,22 @@ WE_SET = MOT_X[1] - S.WE_RD_TRIP_X    # 6.5 mm nominal [derived from assumed]
 
 
 
+CT_TIE_Z = ((-25.0, -22.0), (-12.0, -9.0))   # mm z of the two ties round the cable tab (T-0443) [assumed design value]
+CT_WINDOW_X = (84.5, 86.5)            # mm x of their windows, beside the web; the other way round is a nick in the tab's edge
+CT_NICK = 1.0
+
+
+def cable_tab():
+    """The web's tab toward the tower (T-0443): the cables stand against its back, tied through two windows, 5 mm off the wall-end switch's lugs."""
+    y0, y1 = R.WE_WEB_Y
+    t = extrude(Plane.XZ.offset(-y0) * Polygon((R.WE_X0 + 0.01, R.WT_Z0), (R.WE_X0 + 0.01, R.WT_Z1), (R.WT_X0, R.WT_Z1),
+                                               (R.WT_X0, R.WT_Z0 + R.WE_X0 - R.WT_X0), align=None), y1 - y0, dir=(0, 1, 0))
+    for z0, z1 in CT_TIE_Z:
+        t -= B.box(*CT_WINDOW_X, y0 - 1, y1 + 1, z0, z1)
+        t -= B.box(R.WT_X0 - 1, R.WT_X0 + CT_NICK, y0 - 1, y1 + 1, z0, z1)
+    return t
+
+
 def wall_end_web():
     """The web, its head, rib and foot (mast at x = 0), slotted and grooved; joined to the plate by mount()."""
     x0, x1, z0, z1 = R.WE_X0, R.WE_WEB_X1, PLATE_Z0, S.WE_TOP_Z
@@ -98,6 +114,7 @@ def wall_end_web():
     w += B.box(x0, x1, MOT_Y[1] - 1.0, y1, z0, FACE_Z)                         # the foot, as thick as the plate
     w += B.box(x0, R.WE_RIB[0], y1 - 0.01, R.WE_RIB[1], z0, R.WE_RIB[2])       # the rib, under the case
     w += B.box(x0, x1, y0, y1, z1 - 0.01, R.MF_Z1)                             # its post: the mast loop's foot is screwed to it (T-0406)
+    w += cable_tab()
     import mast_loop_foot as MF
     for x, z in MF.SCREWS:
         w -= Pos(x, y0 - 1, z) * Rot(-90, 0, 0) * Cylinder(M2_CLEAR / 2, y1 - y0 + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -105,7 +122,7 @@ def wall_end_web():
         for dx in (-S.WE_RD_SLOT, S.WE_RD_SLOT):
             w -= Pos(WE_X + dx, y0 - 1, z) * Rot(-90, 0, 0) * Cylinder(M2_CLEAR / 2, y1 - y0 + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
         w -= B.box(WE_X - S.WE_RD_SLOT, WE_X + S.WE_RD_SLOT, y0 - 1, y1 + 1, z - M2_CLEAR / 2, z + M2_CLEAR / 2)
-        w -= B.box(x0 - 1, R.WE_HEAD_X1 + 1, y0 - 1, y0 + WE_GROOVE[0], z - WE_GROOVE[1] / 2, z + WE_GROOVE[1] / 2)
+        w -= B.box(x0, R.WE_HEAD_X1 + 1, y0 - 1, y0 + WE_GROOVE[0], z - WE_GROOVE[1] / 2, z + WE_GROOVE[1] / 2)
     return w
 
 
@@ -313,7 +330,7 @@ def check():
     assert B._common(Pos(0, 0, 0.05) * m, body) > eps, "the motor's face does not sit on the plate"
     # 2. inside the envelopes retriever_envelope.py sweeps
     env = {n: B.box(*bx) for n, bx in R.CART.items()}
-    assert B._vol(m - env["track motor mount"] - env["wall-end web"] - env["wall-end web, head"] - env["wall-end web, post"]) < eps, "the mount is outside its envelopes"
+    assert B._vol(m - env["track motor mount"] - env["wall-end web"] - env["wall-end web, head"] - env["wall-end web, post"] - env["wall-end web, tab"]) < eps, "the mount is outside its envelopes"
     for n, s in zip(("wall-end switch", "wall-end lever"), wall_end_switch()):
         assert B._vol(s - env[n]) < eps, f"the {n} is outside its envelope"
         assert B._common(s, m) < eps and B._common(s, body) < eps, f"the {n} meets the mount or the motor"
