@@ -165,6 +165,9 @@ def _twin(folder: Path, stand_in_cards: bool) -> Hardware:
     from twin import Twin  # noqa: PLC0415
 
     twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT)
+    # Its firmware's saved file is that of a machine calibrated at set-up: this wall stands as drawn, so every offset is 0. The service
+    # takes them into its record at the first count, as from a real machine whose catalog was lost, and cards may move (T-0426).
+    twin.offsets.update(dict.fromkeys([*twin.pockets, twin.layout.station[0]], (0.0, 0.0)))
     images: dict = {}
     if stand_in_cards:
         images = _stand_ins(folder)

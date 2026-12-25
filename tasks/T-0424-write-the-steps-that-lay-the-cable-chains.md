@@ -4,9 +4,9 @@ title: Write the assembly guide's steps that lay the two cable chains and lead t
 lane: docs
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
-depends_on: [T-0406, T-0422, T-0423]
+depends_on: [T-0406, T-0422, T-0423, T-0445]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0424.md]
 claimed_by:
@@ -29,6 +29,7 @@ motor leads and the air tube.
 - [ ] Steps lead the cables and the tube through both chains and join them at the board; the `OPEN` notes on the chains are closed or say what is still missing.
 - [ ] A check by hand before power: the cart from end to end and the lift from bottom to top, with what to look for at both ends of each chain.
 - [ ] The parts table names the chapter of P-034 and P-035. Every size is as drawn or bought. `guide pages` and `release checks` pass.
+- [ ] **Added by the synthesizer, 2026-12-24 (review note T-0422):** chapter 0's two cutting tables give `W11` 1,950 mm, `W12` 1,900 mm, `W13` 2,050 mm and `W23`'s half 600 mm as ICD-02 section 4 and `lanes/elec/scripts/cable_runs.py` have them since T-0422 (`W14` stays 1,250), and say nine 3 m pieces of S-068, not eight. Until this merges a builder cutting from the guide cuts three pairs too short. Read the figures from `lanes/elec/findings/T-0422.md`; do not copy them from this line.
 - [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
