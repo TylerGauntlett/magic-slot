@@ -1,6 +1,6 @@
 # ADR-0023: One order, at the order point — what "integration tested and plans final" is checked by
 
-Status: Proposed (T-0118, 2026-12-05). Carries out Tyler's decision of 2026-12-04; replaces the synthesizer's working reading C-122
+Status: Proposed (T-0118, 2026-12-05; Amendment 1, T-0220, 2026-12-25: how OP-6, OP-8 and OP-10 are read). Carries out Tyler's decision of 2026-12-04; replaces the synthesizer's working reading C-122
 Lanes affected: all. `sim`, `qa` and `bom` have report statements that no longer fit (listed in finding T-0118)
 Tier: **headline** for lane `sys` (its report's decision 3, the build stages, is rewritten). Tyler can override any
 part of it; what is his own decision and what is this lane's reading of it are kept apart below.
@@ -82,11 +82,11 @@ Every line names the gate, CI check or file that shows it. "Today" is `main` at 
 | OP-3 | No part is a box: every instance in cad's manifest is `designed` | `python3 demo/build.py --check` reports 0 "not designed yet"; `demo/components.json` places no part the manifest does not | No: 15 of 68 placed instances are hatched boxes, the whole retriever among them `[measured: finding T-0080]` (T-0112) |
 | OP-4 | Every bought part is drawn as the part it is | Every bought instance in the manifest has a `model` (ADR-0026) whose `register row` exists in `release/bom/bom.csv` | No: ADR-0026 and its first family are in review (T-0127) |
 | OP-5 | Every position is stated once | `stated_twice` in `demo/blueprint.json` is empty | No: 11 entries `[measured: this session]` (T-0110, in review) |
-| OP-6 | The full clearance sweep passes | `collide` green with the retriever's drawn parts in place of its envelopes and with bought parts as obstacles | No: envelopes; bought parts are not obstacles (proposed after T-0110 and T-0112) |
+| OP-6 *(read with Amendment 1)* | The full clearance sweep passes | `collide` green with the retriever's drawn parts in place of its envelopes and with bought parts as obstacles | No: envelopes; bought parts are not obstacles (proposed after T-0110 and T-0112) |
 | OP-7 | The blueprint shows every headline decision and everything Tyler has asked for | Every task made from an override in `human/REVIEW.md` section 0 is `done`; no lane report carries a "not yet shown in the blueprint" note; the digest's watch list has no "blueprint is behind" line | No: four overrides of 2026-12-05 are open |
-| OP-8 | One priced parts list | Every bought part of the machine and of B-001 and B-002 is a row of `release/bom/bom.csv` with `date_verified` no more than 30 days before the declaration and a substitute; every bought instance in the manifest maps to a row and every machine row to an instance; the one order under `human/orders/` is generated from the register (T-0120) | No: 30 rows, bench parts only; no list for the machine (T-0086, T-0102, T-0120) |
+| OP-8 *(read with Amendment 1)* | One priced parts list | Every bought part of the machine and of B-001 and B-002 is a row of `release/bom/bom.csv` with `date_verified` no more than 30 days before the declaration and a substitute; every bought instance in the manifest maps to a row and every machine row to an instance; the one order under `human/orders/` is generated from the register (T-0120) | No: 30 rows, bench parts only; no list for the machine (T-0086, T-0102, T-0120) |
 | OP-9 | Print set and print plan | `release/print/` built by the `cad` workflow; `print-plan.md` names every `P-` ID once, with filament per part; filament and every tool a guide step uses are on the list or under "you need to own" | No: neither exists |
-| OP-10 | Firmware and Pi software at draft in `release/` | The checks in `release/MANIFEST.md`: the config loads in the simulator and matches ICD-02's pin table; the install script runs on a clean Pi OS image | No |
+| OP-10 *(read with Amendment 1)* | Firmware and Pi software at draft in `release/` | The checks in `release/MANIFEST.md`: the config loads in the simulator and matches ICD-02's pin table; the install script runs on a clean Pi OS image | No |
 | OP-11 | The three guides cover every part | `release/guide/ASSEMBLY.md`, `SETUP.md`, `USER_MANUAL.md`; the release check finds every part ID in the list or the print plan; **a cold read** (an agent given only `release/`, `lanes/qa/RECORD.md` decision 3) finds no step that needs a part or tool that is not listed | No: assembly guide at draft, five chapters |
 | OP-12 | The bench tests can start the day the parts arrive | B-001 and every stage of B-002 cite only register rows; their printed parts (P-003 to P-007) pass `cad` | No: T-0086 (in review), T-0060 |
 | OP-13 | Every bench result already in hand is used | No file in `human/bench/` has `Status: results in` or `failed`; a `measured` or `passed` value has replaced its `[assumed]` one (ADR-0021 decision 1.2) | Met, emptily: no result exists |
@@ -186,3 +186,69 @@ second, smaller order.**
   values through G3, and the twin's measured values arrive in F4.
 - Revisit if Tyler orders the bench parts early (decision 5), or if a line of the checklist turns out to be
   uncheckable in CI: the fix is to build the check or to drop the line in an amendment, not to tick past it.
+
+## Amendment 1 (T-0220, R-20261225-1210-worker-T-0220, 2026-12-25): how OP-6, OP-8 and OP-10 are read
+
+What must be true does not change in any line. Three "Shown by" cells could not be checked as written, so this says what shows them.
+`meta/order_point.py` (lane `qa`) is the reader. Where it reads a line more strictly than this, the strict reading stands until the script changes.
+
+### OP-6: the sweep says what it swept
+
+`collide` is green at the commit, **and** the `collide.json` of that run says all four:
+
+| Field | Must be | Why |
+| --- | --- | --- |
+| `drawn_retriever` | `true` | Every moving body is a drawn part or a bought part's model, none an envelope box |
+| `bought_obstacles` | a number above 0 | Bought parts stand in the way as they will in the machine |
+| `interferences` | an empty list | Nothing hit |
+| `accepted` | an empty list | A known exception is not a pass |
+
+A field that is missing counts as not met. The script reads it so already (T-0215). The sweep writes the last two; the first two are
+T-0222's (`demo`), so OP-6 cannot be met before that task merges.
+
+### OP-8: which rows need no instance
+
+The line asks that every machine row maps to an instance, so that nothing is paid for that the drawing does not know. Read literally
+it can never pass: screws, glue and wire are bought and are never placed one by one in cad's manifest. On 2026-12-24 the script listed 71 machine
+rows without an instance `[measured: order point run 51482847938]`.
+
+**A row with `use: machine` is accounted for when one of these holds:**
+
+1. **Drawn by cad:** a bought part in cad's manifest names the row in its `model.bom_id`.
+2. **Drawn by the blueprint:** a component or a run in `demo/components.json` names it. Whether that part has a designed place is
+   OP-3's question, not this line's.
+3. **Exempt:** the row stands in the `excluded` list of `demo/components.json` and its reason begins with one of five words:
+
+| Reason begins with | What it covers | What checks it instead |
+| --- | --- | --- |
+| `fastener:` | Screws, nuts, washers, shims under a screw or a bearing | The quantities in `lanes/bom/build_bom.py`; the assembly guide's steps |
+| `consumable:` | Glue, retaining compound, labels, heat-shrink, cable ties, filament | The guide's steps; OP-9 for filament |
+| `wire:`, `cable:` | Wire and cables that share another row's drawn run | ICD-02's wire table; `elec cables` for the moving ones |
+| `small wiring part:` | Lever connectors, pigtails, jumpers, the fuse and its holder | ICD-02's wire table |
+
+**No other reason exempts a row.** `small part:`, `thin film:` or "drawn by cad, not here" mean that the row still needs 1 or 2. A
+part that has a seat, holds a clearance or stands in the light is never a consumable. A new row is not exempt until someone writes
+its reason, and `demo`'s build already fails on a row that is neither drawn nor excluded, so the list cannot fall behind the register.
+
+On today's files 41 of the 89 machine rows are drawn by the blueprint and 38 are exempt. **Ten are left**
+`[measured: release/bom/bom.csv against demo/components.json, 2026-12-25; cad's manifest not read]`:
+
+| Row | What closes it |
+| --- | --- |
+| S-041 magnets, S-042 cover reeds, S-071 shim strip, F-014 and F-015 dowel pins | cad draws each already; its instance has to name the row in a `model` block (OP-4 asks the same) |
+| S-051 joint contacts, S-072 pump feet, S-078 polarising film | Not drawn anywhere: each has a seat or stands in the light path, so it is drawn |
+| S-055 pigtails, S-076 cable ties | The reason's first word: `small wiring part:` and `consumable:` |
+
+The other direction is unchanged: every bought instance in the manifest maps to a row, with no exemption.
+
+### OP-10: the install on a clean Pi OS image
+
+"The install script runs on a clean Pi OS image" reads: **both install scripts, `release/firmware/install.sh` and `release/software/install.sh`,
+run twice on the files of the Raspberry Pi OS Lite (64-bit) image pinned in `release/firmware/versions.env`, with systemd running, on
+an arm64 runner; that is the job named "the Pi OS image" of `fw-pi-install` and of `service install`, green at the commit. The
+installed service then lacks nothing to run the real machine** (`MISSING_ON_A_PI` in `software/service/hardware.py` is empty, T-0387). `fw-board` still
+shows that the config loads and matches ICD-02's pins.
+
+T-0138 proposed the image booted under `systemd-nspawn`. T-0213 built it as a container holding the image's own files, and that is what
+is written here, because it is what runs. Neither proves the Pi's own kernel, its boot, its USB, pins or camera. The first boot on a
+real Pi is B-002's setup K and L (`human/bench/B-002-pick-rig.md`), after the order; it belongs on OP-14's list, not in this line.

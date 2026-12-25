@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0310: B-006 step 4.5 could also undo the frame's snap once and press it back, and look for white or cracked legs; → see `lanes/cad/findings/T-0310.md`
-- from T-0318: B-002 step 45 (a) passes only at 22.45 to 23.5 mm, and 20.0 is now expected: it will say "do not drill", which is right until the tongue is settled. → see `lanes/mech/findings/T-0318.md`
 - from T-0320: B-002's parts table still says "Anti-backlash nut" at S-021 (line 309) and it is now the plain Pololu 2688; → see `lanes/bom/findings/T-0320.md`
 - from T-0328: nothing measures the setting; → see `lanes/cad/findings/T-0328.md`
 - from T-0330: B-006 steps 3.6 and 3.9 and the cap row are reworded; → see `lanes/mech/findings/T-0330.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0214: B-002 should say to try one F-001 T-nut in the rail before the mast is built, and to caliper an S-053 flange. → see `lanes/bom/findings/T-0214.md`
 - from T-0443: P-028 and P-029 changed again. → see `lanes/cad/findings/T-0443.md`
 - from T-0448: T-0355 reads a guide with six new steps in chapter 4, and B-002's rig uses the same motors: `check-motors.py` shows their directions there too, if the bench page wants it. → see `lanes/fw/findings/T-0448.md`
+- from T-0220: `manifest_rows` in `lanes/qa/release_checks.py` should read OP-8 as ADR-0023 Amendment 1 has it (drawn by cad, drawn in `demo/components.json`, or excluded there with one of five first words). → see `lanes/sys/findings/T-0220.md`
+- from T-0221: TH-R1a and TH-R1b are now enforced on the station-camera photos in CI, at every level, not only reported. → see `lanes/vision/findings/T-0221.md`

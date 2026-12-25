@@ -81,8 +81,11 @@ jobs:
           key: ${{ env.LINES_KEY }}
       - name: Score degraded copies of real cards
         run: |
-          python3 software/recognition/real_eval.py eval --data "$DATA" --extra "$LINES" | tee results-real.md
+          set -o pipefail   # without it a crash in real_eval.py is hidden by tee (T-0221)
+          rc=0
+          python3 software/recognition/real_eval.py eval --data "$DATA" --extra "$LINES" | tee results-real.md || rc=$?
           cat results-real.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] || exit "$rc"
           cp "$DATA/stats.json" stats.json
           cp "$LINES/census.json" census.json
       - uses: actions/upload-artifact@v4
@@ -95,8 +98,10 @@ jobs:
   station-camera:
     # T-0160: the same real cards photographed by the station camera model (simulation/camera, T-0042) and by
     # synth.photograph at clean / expected / harsh, plus a tilt sweep. Runs beside real-images so the workflow's
-    # wall-clock stays inside C-37. Downloads nothing: it only restores the two caches real-images saves; if either
-    # is missing (the first run after a key bump), it says so and passes, and the next run scores.
+    # wall-clock stays inside C-37. Downloads nothing: it only restores the two caches real-images saves.
+    # T-0221: green means it scored. If either cache is missing (the first run after a key bump, or GitHub dropped it)
+    # the job fails and says to re-run it once real-images has saved them. `--check` fails it when any answer
+    # reported as certain is wrong, at any level, or when nothing was scored; the report is still kept.
     name: recognition on real cards through the station camera
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -122,14 +127,22 @@ jobs:
           path: ${{ env.LINES }}
           key: ${{ env.LINES_KEY }}
       - name: Score real cards through the station camera
+        env:
+          SAMPLE_HIT: ${{ steps.cache.outputs.cache-hit }}
+          LINES_HIT: ${{ steps.lines.outputs.cache-hit }}
         run: |
-          if [ "${{ steps.cache.outputs.cache-hit }}" != "true" ] || [ "${{ steps.lines.outputs.cache-hit }}" != "true" ]; then
-            echo "::notice::Scryfall sample or printed-line fields not cached yet; the real-images job saves them. Re-run to score." | tee results-camera.md
-            exit 0
+          set -o pipefail
+          if [ "$SAMPLE_HIT" != "true" ] || [ "$LINES_HIT" != "true" ]; then
+            echo "::error::Nothing was scored: the Scryfall sample or its printed-line fields are not in the cache. The job 'recognition on real card images' saves them; when it has finished, re-run this failed job." | tee results-camera.md
+            cat results-camera.md >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
-          python3 software/recognition/real_eval.py camera --data "$DATA" --extra "$LINES" | tee results-camera.md
+          rc=0
+          python3 software/recognition/real_eval.py camera --check --data "$DATA" --extra "$LINES" | tee results-camera.md || rc=$?
           cat results-camera.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] || exit "$rc"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: vision-real-camera-results
           path: results-camera.md

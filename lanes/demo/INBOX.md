@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0274: the hand-placed wire `w-csi` is replaced by cad's `camera_cable`; → see `lanes/cad/findings/T-0274.md`
 - from T-0307: `build` in `demo.yml` was cancelled at its 10 min limit by a slow browser download (run 50987239653); the limit is 20 min since #368, nothing left to do → see `lanes/qa/findings/T-0307.md`
 - from the synthesizer (R-20261222-1112-synthesizer), review of T-0171 (proposed): a README picture of the column going on; a four-column replay of the growing wall (needs cad's `assembly.build(columns=n)`, itself proposed) → see `lanes/demo/findings/T-0171.md`
 - from T-0285: `demo/components.json` gains five exclusions (F-017 to F-021); → see `lanes/bom/findings/T-0285.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0424: pictures `A-14.*` to `A-22.*` are `A-16.*` to `A-24.*`; → see `lanes/docs/findings/T-0424.md`
 - from T-0214: `demo/components.json`'s `reach-idler` note says register row S-053 is VXB's F623ZZ; → see `lanes/bom/findings/T-0214.md`
 - from T-0443: T-0444 follows `WAY`, `LIFT_WAY`, `TO_HOMES` and `TO_REACH_MOTOR`; → see `lanes/cad/findings/T-0443.md`
+- from T-0220: T-0222 writes `drawn_retriever` and `bought_obstacles` into `collide.json`, by exactly those names; → see `lanes/sys/findings/T-0220.md`
