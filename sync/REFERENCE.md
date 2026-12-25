@@ -116,7 +116,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   `service`, `vision-real`, `fw-board`, `fw-pi-install`, `service-install`** (`board` checks it, T-0387). OP-6 stays unmet while `ACCEPTED` is not empty.
 - **Trigger paths:** `lanes/sys/check_trigger_paths.py` runs in `board`: a test that reads a file outside its
   workflow's `paths` fails the pull request (gaps: T-0250).
-- **`release checks`** (every pull request, not yet required: T-0220): fails on more than 16 `[assumed]` tags under
+- **`release checks`** (every pull request): fails on more than 16 `[assumed]` tags under
   `release/` (at 16), an old pocket id, or a task at review or done without a finding and a run log named by
   `claimed_by`. **Keep `claimed_by` when a task goes to done.**
 - **`lanes/qa/overhang_scan.py` (T-0273):** builds a part from source and lists overhangs (about 25 s a part).
@@ -171,3 +171,12 @@ Figures live in the files named here; read the file, do not copy from this page.
   Scryfall in the visitor's browser (ADR-0030 Amendment 1, T-0436); filled machines, `VM.saved` and `VM.restore` (T-0437). **Guides:**
   assembly chapter 15 is the input/output bin's bench chapter, the upper level 16, the photo station 17 (T-0428); steps 8.10 to 8.12 the
   Pi's cord (T-0427); `SETUP.md` step 3.6 installs the service (T-0429). **Architecture:** cost and depth restated (T-0200).
+- **Settled by the 12 merges of 2026-12-25, day (detail in each lane's newest RECORD status note):** **the order point's reading:** ADR-0023
+  Amendment 1 for OP-6, OP-8, OP-10 (T-0220); `collide.json`'s four fields and a sweep that leaves no part out, `NOT_SWEPT` (T-0222).
+  **Cables held:** eight S-076 ties on five prints, the lift's way in front of the mast chain, `lift_way_problems()`,
+  `beam_root.cable_check()` (T-0443); guide chapters 14 and 15, old 14 to 22 now 16 to 24 (T-0424, T-0450). **First start:**
+  `check-motors.py`, `motors-checked`, `CHECK_MOTOR`, `SETUP.md` 4.7 to 4.12 (T-0448). **Service:** `MISREAD`, `MISNAMED`, a `remove` row
+  with reason `rematch` (T-0446). **Vision:** `real_eval.py camera --check` (T-0221); `vision-index.yml`, `index_refresh.py`, monthly
+  `index-YYYYMMDD` (T-0238). **Bench:** B-002 steps 49 to 55, TH-P19, TH-R7 to TH-R11, TH-E3, TH-E4, filing 30.4 min on the twin (T-0239).
+  **Register:** 27 sellers, S-053 F623-2RS, S-070 Gates, S-081 Creality grey, F-001 KB-3D (T-0214). **Blueprint:** Conflicts empty, wires
+  name their rows, `held_levers` (T-0218).

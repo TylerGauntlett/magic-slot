@@ -74,3 +74,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0161: the fuse soak is not on the B-002 rig, proposed for the first build; TH0's pull-up and the output polarity are measured in stage 2 → see `lanes/qa/findings/T-0161.md`
 - from T-0146: TH-E2 (d) is the first measurement of ICD-02 section 3a (T-0179 amended) → see `lanes/qa/findings/T-0146.md`
 - from T-0182: the seated switch's lug wires rise up the lug shaft into the lintel's hollow; solder before the switch goes in → see `lanes/cad/findings/T-0182.md`
+- from T-0169: wall-end switch normally closed so a broken wire reads pressed (T-0194 amended); track current 0.8 A and the motor's name in ICD-02 section 8 (T-0179 amended) → see `lanes/fw/findings/T-0169.md`
+- from T-0178 (own lane): merged partly (release distance unpublished, `[assumed]` from the 59020). Follow-ups for T-0179: ICD-02 line 166 says three mated joints (four); the SparkFun $3.50 in ADR-0005 lines 225 to 226 has no evidence tag; `cover_sensor.py` cites a different datasheet copy than the finding and is not run in CI; the "$19 saved by buying eight" ignores the price break (about $8) → see `lanes/elec/findings/T-0178.md`

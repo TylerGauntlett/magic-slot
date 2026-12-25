@@ -1,6 +1,6 @@
 # B-005: Shelf joint — does the front lintel carry a full upper bin?
 
-Requested by: T-0095 · Status: requested
+Requested by: T-0095; a note on a `shelf_lower` printed before 2026-12-22 by T-0239 · Status: requested
 
 **Nothing to buy.** One print of about 8 to 13 hours (overnight), 200 cards you do not mind lending for a week,
 calipers, and five readings spread over seven days. About 30 minutes of hands-on time in all.
@@ -73,6 +73,10 @@ Print files: after this request is merged, open the repository on GitHub → **A
 `main` → **Artifacts** → `print-files`. The three files are in its `coupons/` folder as `.3mf` and `.stl`. Or build
 them yourself: `python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json`
 (setup in `cad/README.md`).
+
+**Already printed `shelf_lower`?** Its lintel gained a small slot for a cover's hook on 2026-12-22 (T-0251). A piece printed before that has no slot and **still counts: do not print it again**. It is a little
+stiffer than the bin will be, at most 1.165 times `[derived from assumed: finding T-0287]`, so three pass lines are stricter for it: **0.257 mm** in place of 0.30 (TH-J1a), **0.086** in place of 0.10 (TH-J1b and TH-J1c's swing) and
+**0.429** in place of 0.50 (TH-J1c). Write "no slot" beside the results.
 
 Print time: about **8 to 13 hours** `[assumed]`: 281 cm³ at an average of 6 to 10 mm³/s plus start-up. It has
 **not been sliced**; no slicer runs in an agent session. Step 3 records the real figure.
@@ -166,13 +170,13 @@ Working: **G_M = H_L − H_M** and **G_B = H_L − H_B** are the gaps with nothi
 | E_M, E_B (empty) | record only | |
 | F_M, F_B (front pocket full); weight of the 100 cards if weighed | record only | |
 | B_M, B_B (both full); weight of the second 100 if weighed | record only | |
-| **TH-J1a: back edge, full: G_B − B_B** | **under 0.30 mm** | |
-| **TH-J1b: rear row, empty to full: E_M − B_M** | **under 0.10 mm** | |
+| **TH-J1a: back edge, full: G_B − B_B** | **under 0.30 mm** (0.257 without the slot) | |
+| **TH-J1b: rear row, empty to full: E_M − B_M** | **under 0.10 mm** (0.086 without the slot) | |
 | Paper enters the front joint line when full (step 16) | no | |
 | E2_M, E2_B: back to where it started after unloading | within 0.03 mm of E_M, E_B `[assumed: the calipers' repeatability]` | |
 | D0, D1, D7 (middle, back) | record only | |
-| **TH-J1c (creep): back edge after a week full: G_B − D7_B** | **under 0.50 mm** | |
-| **TH-J1c (creep): rear row, empty to full after a week: E7_M − B7_M** | **under 0.10 mm** | |
+| **TH-J1c (creep): back edge after a week full: G_B − D7_B** | **under 0.50 mm** (0.429 without the slot) | |
+| **TH-J1c (creep): rear row, empty to full after a week: E7_M − B7_M** | **under 0.10 mm** (0.086 without the slot) | |
 | C7, and C7 − C0: did the clip creep out or in | record only; a clip that moved more than 0.3 mm is noted | |
 | Cracks, white marks, split layers (step 22) | none | |
 | PETG repeat, if done: all rows again | record only | |

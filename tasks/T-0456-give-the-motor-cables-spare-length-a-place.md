@@ -1,0 +1,38 @@
+---
+id: T-0456
+title: Give the motor cables' spare length a drawn place in the bases
+lane: cad
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0450]
+needs: none
+outputs: [cad/parts/, cad/tests/, demo/cad_positions.json, lanes/cad/findings/T-0456.md]
+claimed_by:
+---
+
+## Goal
+
+About 900 mm of `W03`, 700 mm of `W04` and 350 mm of `W05` are over at the control board. The guide has the builder tie them into one coil and lay it on the board deck's right end, where nothing is drawn to hold it: it can slide into the large cable chain's lane or onto the pump.
+
+## Context
+
+- Step 15.10 of `release/guide/ASSEMBLY.md` (its `OPEN` names this task); `lanes/docs/findings/T-0424.md` (Proposed next tasks and the judgment call on the coil)
+- ICD-02 section 4, the table of bought motor cables (slack at the board); `cad/parts/bin_shell.py`, "what stands in the bases": the decks, `STRAPS`, `LOOP_TIES`, the lanes
+- The cable's thickness is not known: state the size taken for the coil as `[assumed]`
+- `human/bench/B-003`, `B-005` and `B-006` print some of the bases: read their `Status:` and the pieces they name before changing one, and prefer the board deck
+
+## Acceptance criteria
+
+- [ ] A drawn place holds the coil with cable ties (S-076), clear of the chain's lane, the control board, the pump, the wire lanes and the bins' floor; a test proves it with the coil as a box.
+- [ ] The builder reaches it from above with the decks screwed down and the large chain in its place.
+- [ ] No printed piece is added, or the guide's parts table and ADR-0012 section 7 are corrected in the same pull request.
+- [ ] `cad`, `demo` and `elec cables` pass; numbers carry evidence tags.
+- [ ] Finding written with Impacts (docs: what step 15.10 now says), Proposed next tasks and Judgment calls (do not number calls yourself).
+
+## Out of scope
+
+- Shorter motor cables. The guide's text.
+
+Created by R-20261225-1354-worker-T-0450 (2026-12-25): criterion 4 of T-0450 wants an open task for this gap.

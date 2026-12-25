@@ -12,6 +12,10 @@ length to cut for: a starter is cut for four columns from the first day, so the 
 `[derived: ADR-0027 section 4]`, and the one-piece 2.0 m below is 22 mm short of it. 1,806 mm stays the sum for three columns. The
 cup, pump, valve and double-pick decisions are unchanged.
 
+Note 2026-12-25 (T-0240): with both cable loops drawn (T-0406, T-0445), the one moving piece of tube, tee to cup, is **1,950 mm to cut at 2, 3 and 4
+columns alike** `[derived from assumed: lanes/elec/scripts/cable_runs.py]`: the chains are as long at every width, so no 216 mm is added a column. **2.0 m
+in one piece is enough**, and replaces the 2,022 mm above. ICD-02 section 4 has the figure.
+
 All lookups in this ADR were made on 2026-12-01. Prices are list prices before tax and shipping.
 
 ## Context

@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-1850-synthesizer, 2026-12-25, evening).** Merged: T-0239. **No headline changed.** B-001 and B-002 ask for everything 25 merged tasks left for them, on the machine's own programs; new marks TH-P19, TH-R7 to TH-R11, TH-E3, TH-E4 (C-2051 to C-2056). B-002 has steps 49 to 55. **The twin's clock: filing 100 cards onto both levels takes 30.4 min against Tyler's 30 (decision 1, "Time"; C-2055)**, on `[assumed]` speeds B-002 measures. The bench subset is 58 lines, $1,082.09. cad owes the rig two places (P-008 for P-029, P-010 for P-035), fw `rig.cfg`. In review: T-0452 (#583, OP-8 read as ADR-0023 Amendment 1 has it). Ready: T-0321, T-0331, T-0355 (the setup guide has six new steps), T-0394.
+
 > **Status note (R-20261224-2343-synthesizer, 2026-12-24, late).** Merged: T-0411. **No headline changed.** B-002 stage 1 has steps 46 to 48 on a table with no motor: weigh the belt, hear its note under a known weight (TH-P18), hang 3 kg from each end of the printed clamp (TH-P17; C-1926 to C-1931). The bench subset is 54 lines, $987.19, 25 sellers. B-002 is `Status: requested`; its prints of `pick_head_mount` and one bay of `bin_shell_io` must come from a build after T-0417 and T-0415 merged. T-0239 was amended with what T-0412 and T-0395 need measured.
 
 > **Status note (R-20261224-0734-synthesizer, 2026-12-24).** Merged: T-0387. **No headline changed.** OP-10 now reads `MISSING_ON_A_PI` from the service's source and the service's own install: it is `not met` until T-0386, T-0395 and T-0396 merge. The `order point` workflow runs ten workflows and `board` holds its list to the script's. Bench pages behind the design, all in T-0239: B-002 step 39 (c) still says 6.1 kg (5.8 since T-0358), step 45 and the X home switch, the lift nut's caliper check before P-028 is printed. TH-H2's middle band needs three-sample touches the service does not send (C-1848: no task until B-002 reads it). Ready: T-0239, T-0321, T-0331, T-0355, T-0394. Calls C-1817, C-1818.
@@ -48,9 +50,9 @@ rest on three numbers that are yours to override: the catalog may be silently wr
 machine may need you once in 2,000 moves, and "overnight" means 10 hours. The honest limit, and the thing to look at
 first, is in decision 1: **no bench test in the plan can prove those two rates**, so the bench only gives permission
 to build, and the real proof is the first 3,000 moves of the finished machine, audited by hand (decision 3, G4).
-The second thing worth your eye: **on the twin's clock the machine as configured does not meet your two times**
-(filing 100 cards takes 32 to 48 minutes; a card move 21 s). The marks stay as you set them; the design has to move,
-and the two-speed touch already in the firmware does most of it (decision 1, "Time").
+The second thing worth your eye: **on the twin's clock a first deck pull fits the night, and filing sits on your line**
+(100 cards in 25 minutes to the top level, 30.4 to both, 34 to the bottom; a card move 10 s). The marks stay as you set them
+(decision 1, "Time").
 
 ## Headline decisions
 
@@ -114,14 +116,12 @@ sections 4 to 8):
 | TH-J1a to c | Does the printed shelf carry a full upper bin | back edge drops under 0.30 mm, under 0.50 mm after a week; rear row moves under 0.10 mm from empty to full |
 | TH-V1 | The magnetic covers | a magnet pair holds at least 0.5 N; a lid lifts off with at most 15 N; nothing moves when the machine is carried tipped 15° |
 
-**Time.** Your two numbers stay the pass (TH-T1, TH-T5), and the twin now times every move from its distance and
-the firmware's limits (finding T-0082). With the limits as typed into the configuration, filing 100 cards takes 32
-to 48 minutes and a first deck pull is far over a night, because the cup creeps 41 mm onto an emptying stack at
-5 mm/s. **With the two-speed touch (T-0109) filing takes 23 minutes to the top level and 29 minutes to both levels
-of a wall 85 % full; a move averages about 12 s; a first deck pull fits the night** if the service plans with
-app's relocate order or a scratch pocket sits on each level. It is still over into an empty wall (31 min) or to the
-bottom level only (32 min). All of this is `[derived from assumed]` limits (`simulation/twin/TIMES.md`,
-`thresholds.md` section 3); B-002 stage 2 now measures the lift's speed, the touch speed and the vacuum time that
+**Time.** Your two numbers stay the pass (TH-T1, TH-T5), and the twin times every move from its distance and
+the firmware's limits (finding T-0082). With the two-speed touch and a scratch pocket on each level, both built, filing 100
+cards takes 25 minutes to the top level and 30.4 to both levels of a wall 85 % full; a move averages 10 s; a first deck pull
+fits the night, 6.4 hours with 20 % added for recovered faults. Filing is still over into an empty wall (33 min) or to the
+bottom level only (34 min). All of this is `[derived from assumed]` limits (`simulation/twin/TIMES.md`,
+`thresholds.md` section 3; brought up to date by T-0239); B-002 stage 2 measures the lift's speed, the touch speed and the vacuum time that
 decide it, and the first build the track's.
 
 **Corrected since the last version of this report.** T-0090 split TH-R1 and TH-R2, moved the tray to ADR-0016's

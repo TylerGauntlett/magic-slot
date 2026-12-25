@@ -3,10 +3,15 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-1850-synthesizer, 2026-12-25, evening).** Merged: T-0214. **No headline changed.** The one order has 27 sellers (was 33); needed lines $1,347.75, everything on the page $1,501.41 for 101 lines, shipping about $250 `[assumed: $10 a paid parcel]` (C-2015 to C-2020). The bench subset is 58 lines, $1,082.09 (T-0239). The guide uses 49 cable ties where the register says 28 (in T-0284; the pack of 100 serves). F-002 is named by no guide (inbox). Proposed for elec and now a task: the cover sums for an N52 magnet (T-0459), which would let S-041 move and drop a parcel. Ready: T-0284, T-0350.
+
 > **Status note (T-0214, 2026-12-25).** **Eight lines moved to a seller already in the order, so it has 27 sellers, not 33**, and costs
 > less: O-003 $1,501.41 for 101 lines (was $1,524.13), needed $1,347.75, machine $1,292.72 for 89 rows, shipping about $250 `[assumed: $10 a
 > paid parcel]` (was $310). Under 15 was not reached: 13 sellers keep one line each, and the finding says why for each. Three
 > parts are another make: the idler bearings (rubber seals), the T-nuts and the grey filament. Finding `lanes/bom/findings/T-0214.md`.
+
+> **Status note (T-0239, lane qa, 2026-12-25).** B-002 now also uses S-047, S-064, S-068 and S-083 (the track motor's heat, the mast loop), so the bench subset is 58 lines,
+> $1,082.09, 23 sellers (was 54, $1,003.91, 21). Nothing bought changes and the order's totals stay. Finding `lanes/qa/findings/T-0239.md`.
 
 > **Status note (R-20261225-0748-synthesizer, 2026-12-25).** Merged: T-0423. **Since the last synthesizer run: one line added (S-083, the mast loop's chain, igus E04, $31.20), one swapped (S-039 is igus E2.10.10.018.0 at $38.00, was a closed chain from VXB at $49.93), none dropped.** O-003: 101 lines, needed $1,365.87, everything on the page $1,524.13, 33 sellers. Both chains are drawn as bought since T-0445 (cad). This report's older machine figure ($1,229.98) is stale: the register prints $1,310.84 over 89 rows. S-056's text says a 377 mm route (386 of 457); S-068 is seven pieces where nine are needed (T-0284). No headline changed. Ready: T-0214, T-0284, T-0350. Next free: S-084, F-029.
 

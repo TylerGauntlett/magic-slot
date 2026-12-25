@@ -19,7 +19,7 @@ owners' behalf: each owner lane now owns its file and should correct it rather t
 
 | ICD | Boundary | Owner | Consumers | Status | Drafted from |
 | --- | --- | --- | --- | --- | --- |
-| [ICD-01](ICD-01-mechanical.md) | Mechanical: frames, pocket grid and numbering, axis travel, envelopes | `mech` | `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs` | Draft. **Needed before "ready to freeze"** (T-0297, 2026-12-22; the scratch pockets' ids are stated once since T-0196, 2026-12-25): a joined bin's placement tolerance with the tower standing low at home (sections 4 and 6, `mech` **T-0247**). No row contradicts the drawing any more on the rails, the lids or the Z home line. The top guide rail's play at the tower is closed by a set screw (section 5, T-0328) | ADR-0003, 0012, 0013, 0015, 0016, 0027; findings T-0057, T-0297 |
+| [ICD-01](ICD-01-mechanical.md) | Mechanical: frames, pocket grid and numbering, axis travel, envelopes | `mech` | `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs` | Draft. **Needed before "ready to freeze"**: the X home switch's row (`mech` **T-0393**). A joined bin's placement and the tower standing low at home are stated since T-0247 (2026-12-25; sections 4 and 6). One figure is ahead of the drawing: the 2.5 mm lead-in at the tower's seam (section 5), which `cad` draws. The top guide rail's play at the tower is closed by a set screw (section 5, T-0328) | ADR-0003, 0012, 0013, 0015, 0016, 0027; findings T-0057, T-0297 |
 | [ICD-02](ICD-02-electrical.md) | Electrical: supplies, board channels, Pi signals, moving cables | `elec` | `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim` | Draft | ADR-0005, 0012, 0013, 0016 |
 | [ICD-03](ICD-03-motion.md) | Motion: fourteen named commands, what the service reads, error strings | `fw` | `app`, `sim`, `qa` | Draft, ready to freeze (T-0313) | findings T-0015, T-0041, T-0059; ADR-0020 |
 | [ICD-04](ICD-04-service-api.md) | Service API: between the web app and the service | `app` | `app` (web UI), `sim`, `docs`, `qa` | Draft; **no open decision** (T-0261; recounted by T-0220, 2026-12-25). Written out as `software/app/openapi.yaml`, held to the text by a test (T-0219). 24 of its 28 paths and methods have a route, each answer held to that file; the four without are the photo, the write-off and reading and writing the settings. Not yet marked ready: `app` does that when the surface stops growing | `lanes/app/RECORD.md`; findings T-0059, T-0150 |
@@ -93,7 +93,7 @@ values and stale text block neither, and should be true before the text is froze
 | 5 | ICD-04 | 6 | 4 | `app` T-0150; T-0170 | No code implements it and no test reads it; about half of what the screens need has no task |
 
 *[2026-12-23, T-0371: the table above is the count of 2026-12-05 and is kept as that. Read on `main` at 385d396, what is
-still open in each: **ICD-01** T-0196 (the scratch pockets' ids; done 2026-12-25) and T-0247 (the bin placement tolerance); **ICD-02** T-0240 (the
+still open in each: **ICD-01** T-0196 (the scratch pockets' ids; done 2026-12-25) and T-0247 (the bin placement tolerance; done 2026-12-25); **ICD-02** T-0240 (the
 station's lights) and T-0300 (how the Pi's plugs are reached), its tray and cover inputs settled; **ICD-03** and **ICD-06**
 marked ready by their owners, `candidates` and the failure record settled; **ICD-04** and **ICD-05** no open decision known, not
 yet marked ready while the service's routes are still being added (`sync/DIGEST.md`; T-0220 recounts ICD-04's rows).]*

@@ -23,17 +23,7 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0424` [docs] P2 — Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them
-- `T-0443` [cad] P2 — Hold the cables and the tube between and after the two cable chains
-- `T-0446` [app] P2 — Keep a person's correction when the camera misreads the same card again
-- `T-0448` [fw] P2 — Check each motor's direction and each home switch by hand before a new machine's first HOME
-- `T-0214` [bom] P3 — Bring the one order under 15 sellers without a dearer parts list
-- `T-0218` [demo] P3 — Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys
-- `T-0220` [sys] P3 — Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol
-- `T-0221` [vision] P3 — Make the station-camera scoring job fail when it should, and test the levels, overrides and wrong-count it reports
-- `T-0222` [demo] P3 — Prove the collision sweep leaves no moving part out, name the lift motor's conflict, and write the counts OP-6 reads
-- `T-0238` [vision] P3 — Refresh the recognition index on a schedule behind the photo gate and the audit gate
-- `T-0239` [qa] P3 — Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor
+- `T-0452` [qa] P2 — Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met
 - `T-0240` [elec] P3 — Bring the electrical interface in line with the photo station's lights and close what review left in T-0179
 - `T-0247` [mech] P3 — Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6
 - `T-0250` [sys] P3 — Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required
@@ -79,6 +69,13 @@ Gates ticked: G0, G1
 - `T-0444` [demo] P3 — Lead the drawn cables along the way over the cart that is free
 - `T-0447` [app] P3 — Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
 - `T-0449` [docs] P3 — Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
+- `T-0451` [app] P3 — Correct some cards in the state machine's soak, with a camera that repeats its mistakes
+- `T-0453` [cad] P3 — Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film
+- `T-0454` [app] P3 — Build the four routes ICD-04 has and the service has not, and test that every path has one
+- `T-0455` [vision] P3 — Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does
+- `T-0456` [cad] P3 — Give the motor cables' spare length a drawn place in the bases
+- `T-0458` [sys] P3 — Settle the sys report's "not yet shown in the blueprint" note against the panel that was built
+- `T-0459` [elec] P3 — Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller
 
 ## F0
 
@@ -283,15 +280,15 @@ Gates ticked: G0, G1
 | [T-0211](tasks/T-0211-let-pick-and-the-workflow-pass-over-a-stale-worker-claim.md) | qa | done |  | Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock |
 | [T-0212](tasks/T-0212-put-the-guide-pages-and-the-index-on-the-pi.md) | fw | done |  | Have the install put the recognition index and the guide pages on the Pi |
 | [T-0213](tasks/T-0213-run-the-install-in-the-pi-os-image-and-close-its-review-defects.md) | fw | done |  | Run the install script inside the pinned Pi OS image and close the defects review found |
-| [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | ready |  | Bring the one order under 15 sellers without a dearer parts list |
+| [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | done |  | Bring the one order under 15 sellers without a dearer parts list |
 | [T-0215](tasks/T-0215-make-the-order-point-script-fail-closed.md) | qa | done |  | Make the order-point script fail closed, and prove its dispatch path on main |
 | [T-0216](tasks/T-0216-put-the-calibration-commands-in-the-end-to-end-replay.md) | sim | done |  | Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper |
 | [T-0217](tasks/T-0217-draw-the-photo-station-into-the-input-output-bin.md) | cad | done |  | Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor |
-| [T-0218](tasks/T-0218-clear-the-stale-conflict-text-and-relink-the-track-motor.md) | demo | ready |  | Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys |
+| [T-0218](tasks/T-0218-clear-the-stale-conflict-text-and-relink-the-track-motor.md) | demo | done |  | Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys |
 | [T-0219](tasks/T-0219-close-icd-04s-review-defects-and-write-its-openapi-file.md) | app | done |  | Close ICD-04's review defects and write its OpenAPI file, checked in CI |
-| [T-0220](tasks/T-0220-amend-adr-0023s-op-10-and-adr-0025s-decision-4.md) | sys | ready |  | Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol |
-| [T-0221](tasks/T-0221-make-the-camera-scoring-job-fail-when-it-should.md) | vision | ready |  | Make the station-camera scoring job fail when it should, and test the levels, overrides and wrong-count it reports |
-| [T-0222](tasks/T-0222-prove-the-sweep-leaves-no-moving-part-out.md) | demo | ready |  | Prove the collision sweep leaves no moving part out, name the lift motor's conflict, and write the counts OP-6 reads |
+| [T-0220](tasks/T-0220-amend-adr-0023s-op-10-and-adr-0025s-decision-4.md) | sys | done |  | Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol |
+| [T-0221](tasks/T-0221-make-the-camera-scoring-job-fail-when-it-should.md) | vision | done |  | Make the station-camera scoring job fail when it should, and test the levels, overrides and wrong-count it reports |
+| [T-0222](tasks/T-0222-prove-the-sweep-leaves-no-moving-part-out.md) | demo | done |  | Prove the collision sweep leaves no moving part out, name the lift motor's conflict, and write the counts OP-6 reads |
 | [T-0223](tasks/T-0223-hold-an-unmeasured-wall-to-the-starter.md) | fw | done |  | Hold an unmeasured wall to the starter, and stop a dead wall-end switch from driving the cart into the cap |
 | [T-0224](tasks/T-0224-arrive-at-every-pocket-from-one-side.md) | fw | done |  | Arrive at every pocket from one side, in the firmware and the twin together |
 | [T-0225](tasks/T-0225-prove-the-merged-order-point-script-on-main.md) | qa | done |  | Dispatch the order point on main with the merged script and record what it proves |
@@ -307,8 +304,8 @@ Gates ticked: G0, G1
 | [T-0235](tasks/T-0235-forget-the-count-on-every-restart-and-keep-stop-now-stopped.md) | app | done |  | Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery |
 | [T-0236](tasks/T-0236-add-the-photo-stations-film-polariser-and-grey-filament.md) | bom | done |  | Add the photo station's polarising film, lens polariser and grey filament to the parts register |
 | [T-0237](tasks/T-0237-find-the-card-in-the-station-picture-in-recog.md) | vision | done |  | Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure |
-| [T-0238](tasks/T-0238-refresh-the-index-monthly-behind-both-gates.md) | vision | ready |  | Refresh the recognition index on a schedule behind the photo gate and the audit gate |
-| [T-0239](tasks/T-0239-give-the-new-bench-rows-thresholds.md) | qa | ready |  | Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor |
+| [T-0238](tasks/T-0238-refresh-the-index-monthly-behind-both-gates.md) | vision | done |  | Refresh the recognition index on a schedule behind the photo gate and the audit gate |
+| [T-0239](tasks/T-0239-give-the-new-bench-rows-thresholds.md) | qa | done |  | Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor |
 | [T-0240](tasks/T-0240-bring-icd-02-in-line-with-the-stations-lights.md) | elec | ready |  | Bring the electrical interface in line with the photo station's lights and close what review left in T-0179 |
 | [T-0241](tasks/T-0241-prefer-an-exact-card-when-an-exact-reading-ties.md) | app | done |  | Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess |
 | [T-0242](tasks/T-0242-count-before-check-columns-and-after-a-silent-restart-in-a-cycle.md) | app | done |  | Read the firmware's count before `check_columns`, and after a silent restart inside a cycle |
@@ -493,7 +490,7 @@ Gates ticked: G0, G1
 | [T-0421](tasks/T-0421-interrupt-a-list-with-two-cards-on-the-cup.md) | sim | done |  | Interrupt a list while two cards are on the cup, and find out why a few one-card interruptions fail |
 | [T-0422](tasks/T-0422-bring-icd-02-to-the-drawn-cable-loops.md) | elec | done |  | Bring the electrical interface and the cable lengths to the two cable loops as drawn |
 | [T-0423](tasks/T-0423-buy-cable-chains-that-open.md) | bom | done |  | Put cable chains that open in the register, one for each loop, with the screws and ties that hold them |
-| [T-0424](tasks/T-0424-write-the-steps-that-lay-the-cable-chains.md) | docs | ready |  | Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them |
+| [T-0424](tasks/T-0424-write-the-steps-that-lay-the-cable-chains.md) | docs | done |  | Write the assembly guide's steps that lay the two cable chains and lead the cart's wires and tube through them |
 | [T-0425](tasks/T-0425-check-an-extra-card-out-to-no-deck.md) | app | ready |  | Check a card nobody asked for out to no deck when a person takes it off the retrieved tray |
 | [T-0426](tasks/T-0426-refuse-card-jobs-on-a-wall-never-calibrated.md) | app | done |  | Refuse card jobs on a real wall that was never calibrated |
 | [T-0427](tasks/T-0427-write-the-board-trays-screws-and-the-pi-cords-way-in.md) | docs | done |  | Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide |
@@ -508,13 +505,23 @@ Gates ticked: G0, G1
 | [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
 | [T-0441](tasks/T-0441-serve-what-the-apps-screens-ask-for.md) | app | done |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
 | [T-0442](tasks/T-0442-write-the-reachs-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the reach's home switch |
-| [T-0443](tasks/T-0443-hold-the-cables-on-the-cart-and-the-lift.md) | cad | ready |  | Hold the cables and the tube between and after the two cable chains |
+| [T-0443](tasks/T-0443-hold-the-cables-on-the-cart-and-the-lift.md) | cad | done |  | Hold the cables and the tube between and after the two cable chains |
 | [T-0444](tasks/T-0444-lead-the-drawn-cables-along-the-free-way.md) | demo | ready |  | Lead the drawn cables along the way over the cart that is free |
 | [T-0445](tasks/T-0445-draw-both-cable-chains-as-bought.md) | cad | done |  | Draw both cable chains as bought and raise the mast loop's foot to the bought chain's pitch |
-| [T-0446](tasks/T-0446-keep-a-correction-when-the-camera-misreads-again.md) | app | ready |  | Keep a person's correction when the camera misreads the same card again |
+| [T-0446](tasks/T-0446-keep-a-correction-when-the-camera-misreads-again.md) | app | done |  | Keep a person's correction when the camera misreads the same card again |
 | [T-0447](tasks/T-0447-dig-onto-the-scratch-pocket-of-the-cards-own-level.md) | app | ready |  | Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down |
-| [T-0448](tasks/T-0448-check-the-motors-and-switches-before-the-first-home.md) | fw | ready |  | Check each motor's direction and each home switch by hand before a new machine's first HOME |
+| [T-0448](tasks/T-0448-check-the-motors-and-switches-before-the-first-home.md) | fw | done |  | Check each motor's direction and each home switch by hand before a new machine's first HOME |
 | [T-0449](tasks/T-0449-write-the-manuals-review-correction-and-export-chapters.md) | docs | ready |  | Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are |
+| [T-0450](tasks/T-0450-write-the-steps-that-tie-the-cables-down-on-the-cart-and-the-lift.md) | docs | done |  | Write the assembly guide's steps that tie the cables down on the cart and the lift |
+| [T-0451](tasks/T-0451-correct-cards-in-the-soak.md) | app | ready |  | Correct some cards in the state machine's soak, with a camera that repeats its mistakes |
+| [T-0452](tasks/T-0452-read-op-8-as-adr-0023-amendment-1-has-it.md) | qa | ready |  | Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met |
+| [T-0453](tasks/T-0453-name-the-register-row-of-the-last-small-parts.md) | cad | ready |  | Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film |
+| [T-0454](tasks/T-0454-build-the-four-routes-icd-04-has-and-the-service-has-not.md) | app | ready |  | Build the four routes ICD-04 has and the service has not, and test that every path has one |
+| [T-0455](tasks/T-0455-hold-the-real-images-job-to-no-wrong-certain-answer.md) | vision | ready |  | Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does |
+| [T-0456](tasks/T-0456-give-the-motor-cables-spare-length-a-place.md) | cad | ready |  | Give the motor cables' spare length a drawn place in the bases |
+| [T-0457](tasks/T-0457-make-a-red-scheduled-run-reach-the-next-session.md) | sys | todo | waits on T-0250 | Make a red scheduled run reach the next session, and say who looks at the first monthly index refresh |
+| [T-0458](tasks/T-0458-settle-the-sys-reports-not-yet-shown-note.md) | sys | ready |  | Settle the sys report's "not yet shown in the blueprint" note against the panel that was built |
+| [T-0459](tasks/T-0459-try-an-n52-magnet-in-the-cover-sums.md) | elec | ready |  | Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller |
 
 ## F2
 

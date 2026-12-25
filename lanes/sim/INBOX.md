@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0191: the drawn cap is 82 mm and the wall 850; `ENCLOSURE_ENDCAP_MM` is still 50 and moving it breaks `section_check.py` part 12 ("527 against 543"), so mech's datum comes first; then twin to 82, `twin_frame`, and tighten `cad/tests/test_end_cap.py:28`, which accepts 50 or 82 (proposed, after mech). `ACCEPTED` in `collide.py` holds one line now (`lift-nut` against `tower1`, T-0248) → see `lanes/cad/findings/T-0191.md`
-- from T-0229 (review): `replay.py:271` allows 0.21 s on the clock at four columns against an observed 0.05 ms, and a stream with no `_SIM_CLOCK` pair passes as "none compared"; a `during=` left pending when `MEASURE_WALL` is refused fires on a later call; `twin.py:298` records `self.at` after clearing it; `params.WALL_SEARCH_MARGIN_MM` is unused; `simulation/e2e/REPORT.md` is from 9 December (proposed: one tidy-up task). A stuck switch and a stalled cart in the twin (proposed, low) → see `lanes/sim/findings/T-0229.md`
 - from T-0217: `simulation/camera/camera.py` still models the old station; the drawn one has the lens 6.15 mm off the hole pattern and strips at x 6.1 and 65.9 (proposed, with the synthetic camera at the decided station) → see `lanes/cad/findings/T-0217.md`
 - from T-0265: `software/service/calibration.Job.__init__` gained `on_level`; a change to the base class's signature in `simulation/twin/calibrate.py` breaks the service → see `lanes/app/findings/T-0265.md`
 - from T-0264 (review): merged. Two `GOTO_POCKET` cases still differ from the firmware, the bare texts are pinned only by CI's replay, the replay's clock artefact → **T-0279** → see `lanes/sim/findings/T-0264.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0446: a re-verify may now write a `remove` row with reason `rematch`, only when a reading fits a corrected card's old misreading; → see `lanes/app/findings/T-0446.md`
 - from T-0448: the twin does not have `CHECK_MOTOR`, on purpose: the service never sends it. → see `lanes/fw/findings/T-0448.md`
 - from T-0221: `sim-pi-parity.yml`'s filter now lists `vision-real.yml`, because its suite runs the new workflow test (`board` requires it). → see `lanes/vision/findings/T-0221.md`
+- from T-0239: filing onto both levels is 25 s over 30 min on your clock; → see `lanes/qa/findings/T-0239.md`
+- from T-0247: `as_built.ASSUMED` could take the joint's own terms (`bin_placement.py` `STEP`): less shift, more turn → see `lanes/mech/findings/T-0247.md`
