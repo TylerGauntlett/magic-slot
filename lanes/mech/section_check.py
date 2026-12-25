@@ -48,7 +48,7 @@ BEND_R = {"x": 40.0, "z": 20.0, "y": 12.5}  # [assumed] loop radii: track, mast,
 # The tube rule (Amendment 2): a loop's radius must be at least the rated minimum bend radius of whatever bends in it.
 TUBE_RATED_BEND = 10.0          # mm, SMC TU0425 (register row S-011) [verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05, via finding T-0077]; at 20 C
 TUBE_REJECTED_BEND = 15.9       # mm, Zoro Select 1PBR3, the tube first registered [verified: https://www.zoro.com/zoro-select-tubing-25-idx4mm-od-100-ft-clear-blue-1pbr3/i/G2111182/, 2026-12-05, via T-0077]
-CHAIN_RATED_BEND = 18.0         # mm, 10 x 10 mm drag chain (S-039) [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-05, via T-0077]
+CHAIN_RATED_BEND = 18.0         # mm, 10 x 10 mm drag chain (S-039) [verified: https://www.igus.com/product/series-E2-10, 2026-12-24, via T-0423]
 
 rows = []
 fails = []

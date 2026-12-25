@@ -47,5 +47,5 @@ are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/fi
 
 ## Amendment (R-20261224-1219-reviewer, 2026-12-24)
 
-- [ ] **From T-0406 (#511):** `lanes/mech/section_check.py`'s cable loops follow the drawing (`cad/parts/_loops.py`): `LOOP_FIX_X` 415 (was 425), `BEND_R["z"]` 15 (was 20) and the track chain
-      17.2 mm wide (was 17). The chain rule for the mast loop then compares with the 7 × 7 mm chain's own R15, not with S-039's R18. `base_layout.py` still passes.
+- [ ] **From T-0406 (#511):** `lanes/mech/section_check.py`'s cable loops follow the drawing (`cad/parts/_loops.py`): `LOOP_FIX_X` 416 (was 425), `BEND_R["z"]` 15 (was 20) and the track chain
+      17.4 mm wide (was 17). The chain rule for the mast loop then compares with the 7 × 7 mm chain's own R15, not with S-039's R18. `base_layout.py` still passes.

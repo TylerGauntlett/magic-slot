@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0135: fixed wire and tube runs are not yet obstacles in the collision sweep (lines with no thickness or route); (proposed, demo) sweep them once T-0179 and T-0194 place them → see `lanes/demo/findings/T-0135.md`
 - from T-0161: the fuse soak is not on the B-002 rig, proposed for the first build; TH0's pull-up and the output polarity are measured in stage 2 → see `lanes/qa/findings/T-0161.md`
 - from T-0146: TH-E2 (d) is the first measurement of ICD-02 section 3a (T-0179 amended) → see `lanes/qa/findings/T-0146.md`
 - from T-0182: the seated switch's lug wires rise up the lug shaft into the lintel's hollow; solder before the switch goes in → see `lanes/cad/findings/T-0182.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0417: T-0422: `W11` ends at the lugs, x −28.0 (−29.9 at most), y 171.6, b + 3.3 and b + 13.5 `[derived from CAD]`. → see `lanes/mech/findings/T-0417.md`
 - from T-0423: the mast chain is 13 links, 217 mm, not 225; → see `lanes/bom/findings/T-0423.md`
 - from T-0428: ICD-02 section 7, row "Tray switch wires": the guide's steps are 16.4 (bin on), 16.7 (join) and 16.10 (top segment). → see `lanes/docs/findings/T-0428.md`
+- from T-0445: ICD-02 section 4 has the new ends, `cable_runs.py` reads `LOOP_MOUTH_X` for the track loop's moving mouth and turns the cables up at X +71. → see `lanes/cad/findings/T-0445.md`

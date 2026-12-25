@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0203: (own lane, merged) review left: the mount's lap joint is unchecked for the belt's 420 N mm prying on a 4.5 mm lap and the bending row ignores the 22.2 mm pilot hole; countersunk heads break or nearly break the plate's edge; nothing says what carries the lift motor or how the printed bridge joins the bought plate (ends y 197.5); `[measured in CAD: T-0060]` is not an allowed tag; ADR-0016 lines 42 and 386 and ADR-0027 still say 1.94 to 3.15 N where the machine as drawn gives 2.74 to 3.68 N (T-0246) → see `lanes/mech/findings/T-0203.md`
 - from T-0199: `cad` now runs when `lanes/mech/base_layout.py` changes → see `lanes/sys/findings/T-0199.md`
 - from T-0188: the lid is 5 mm and carries 0.45 kg; `lift_tolerance.py:157` (`TOP_LOAD_KG = 2.0`), ICD-01 lines 190 and 283 and `RECORD.md:183,264` still say 2 kg (T-0247, amended) → see `lanes/cad/findings/T-0188.md`
 - from T-0228: review left the ride margin without the ceiling's variation, a stale `LEVER_Y`, an inconsistent `[assumed]` hinge, the wall-end leaf at 1.26 N against 1.02, and stale lines in ADR-0016 and ICD-01 (T-0255) → see `lanes/mech/findings/T-0228.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0418: nothing in `section_check.py` changes; → see `lanes/cad/findings/T-0418.md`
 - from T-0422: T-0417's seat for the reach's home switch is what `W11` is cut to (lugs' middle X −28.95, y 171.6, b + 8.4); → see `lanes/elec/findings/T-0422.md`
 - from T-0423: with the 10 × 10 chain redrawn, `base_layout.py`'s loop room needs 0.8 mm more at the bend at home and `CHAIN_H` 17.4 (0.6 mm under the deck, where the row asks 1.0); → see `lanes/bom/findings/T-0423.md`
+- from T-0445: `CHAIN_H` in `base_layout.py` is 17.4 and held to cad's chain; → see `lanes/cad/findings/T-0445.md`
