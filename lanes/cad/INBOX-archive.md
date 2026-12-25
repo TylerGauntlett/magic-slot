@@ -146,3 +146,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0269 (review): merged partly met. The cable is clear of the cart and a test holds the floor closed behind y 128, but the cable is not a drawn body, the build-time check reads a polyline, and no bend limit is tagged → **T-0274** → see `lanes/cad/findings/T-0269.md`
 - from T-0269: the lens polariser's holder and the light strips' leads from the rails to `CAM_SLOT` are not drawn (proposed)
 - from T-0273: `bin_base_board` and `bin_base_pi` cannot print without supports as drawn (a 43 mm deck cantilever and the notch tops; `lanes/qa/overhang_scan.py`): chamfer or rib the deck, 45° notch tops (proposed; a redraw of `bin_base_board` makes Tyler's B-006 print stale: say so). T-0278 (qa) scans every piece first → see `lanes/qa/findings/T-0273.md`
+- from T-0234: B-002 step 42's ride strip has no drawing or P- number (proposed) → see `lanes/qa/findings/T-0234.md`

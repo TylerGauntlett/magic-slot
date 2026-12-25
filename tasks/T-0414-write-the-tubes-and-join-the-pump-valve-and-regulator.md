@@ -34,3 +34,8 @@ A builder joins the pump, the valve, the tee and the sensor with tube, and `W06`
 - The tube and the wires in the cable chains.
 
 Created by R-20261224-1021-reviewer (2026-12-24) from review of T-0399 (#507).
+
+## Amendment (R-20261225-0116-reviewer, 2026-12-25)
+
+From T-0427 (merged, #547): chapter 8 is at 12 steps, and its steps 8.10 to 8.12 bring the Pi's cord in. If this task makes a new chapter and renumbers, move those three to just after step 5.8, where only the
+24 V pair lies in the notch; the text about wires already lying there goes then.
