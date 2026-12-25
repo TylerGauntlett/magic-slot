@@ -20,11 +20,11 @@ COLOUR = (0.13, 0.13, 0.14, 1.0)     # black [assumed: the chains read by T-0406
 
 CHAINS = {
     "10x10": {"inside": 10.0, "h": 15.0, "w": 17.4, "r": 18.0, "pitch": 20.0, "bom": "S-039",
-              "evidence": f"inside 10 x 10 mm, bend R18, pitch 20 mm [verified: {IGUS10}, 2026-12-24]; 15 x 17.4 mm outside [verified: "
-                          f"{TME10}, 2026-12-24]; the links' outline [assumed]"},
+              "evidence": f"inside 10 x 10 mm, bend R18, pitch 20 mm [verified: {IGUS10}, 2026-12-24]; 15 x 17.4 mm outside "
+                          f"[verified: {TME10}, 2026-12-24]; the links' outline [assumed]"},
     "7x7": {"inside": 7.0, "h": 10.0, "w": 13.0, "r": 15.0, "pitch": 16.7, "bom": "S-083",
-            "evidence": f"inside 7 x 7 mm, bend R15, pitch 16.7 mm [verified: {IGUS7}, 2026-12-24]; 10 x 13 mm outside [verified: {EZ25}, "
-                        "2026-12-25]; the links' outline [assumed]"},
+            "evidence": f"inside 7 x 7 mm, bend R15, pitch 16.7 mm [verified: {IGUS7}, 2026-12-24]; 10 x 13 mm outside "
+                        f"[verified: {EZ25}, 2026-12-25]; the links' outline [assumed]"},
 }
 
 
