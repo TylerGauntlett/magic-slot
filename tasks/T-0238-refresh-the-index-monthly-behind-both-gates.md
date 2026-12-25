@@ -3,7 +3,7 @@ id: T-0238
 title: Refresh the recognition index on a schedule behind the photo gate and the audit gate
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
