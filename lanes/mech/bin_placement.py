@@ -33,7 +33,7 @@ ICD = ROOT / "docs" / "interfaces" / "ICD-01-mechanical.md"
 
 def drawn(name):
     """A top-level literal of cad/parts/bin_shell.py, read without importing it (it needs build123d)."""
-    for node in ast.parse(BIN_SHELL.read_text()).body:
+    for node in ast.parse(BIN_SHELL.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == name:
             return ast.literal_eval(node.value)
     raise SystemExit(f"{name} is no longer a literal in {BIN_SHELL.name}")
@@ -41,7 +41,7 @@ def drawn(name):
 
 FIT = drawn("FIT")                            # 0.2 mm a side, tongue in groove [assumed] B-003 measures it
 TONGUES = drawn("FRONT_TONGUE_X")             # ((60, 84), (132, 156)) along the front wall [derived: bin_shell.py]
-END_ROOM = float(re.search(r"_run\(ax, a - ([\d.]+), b \+ \1, mid", BIN_SHELL.read_text()).group(1))   # 0.5 mm at a tongue's ends [derived: _grooves()]
+END_ROOM = float(re.search(r"_run\(ax, a - ([\d.]+), b \+ \1, mid", BIN_SHELL.read_text(encoding="utf-8")).group(1))   # 0.5 mm at a tongue's ends [derived: _grooves()]
 TONGUE_Y = -1.5                               # the tongues' line, the middle of the front wall [derived: BIN_FRONT_RUNS]
 SPAN = TONGUES[1][1] - TONGUES[0][0]          # 96 mm from the first tongue's outer end to the second's
 PLACE = 0.10                                  # mm a printed feature sits off its place in its piece, each of the two [assumed]
@@ -97,7 +97,7 @@ def height(level):
 
 def icd_row(rows):
     """The figures ICD-01 states, against these."""
-    line = next((ln for ln in ICD.read_text().splitlines() if ln.startswith("| Bin placement")), "")
+    line = next((ln for ln in ICD.read_text(encoding="utf-8").splitlines() if ln.startswith("| Bin placement")), "")
     want = [f"±{v:.1f}" for lv in (0, 1) for v in rows[lv][:2]] + [f"±{rows[lv][2]:.2f}°" for lv in (0, 1)] + \
            [f"±{height(lv)[0]:.1f}" for lv in (0, 1)] + [f"{rows[1][3]:.1f}", f"{rows[1][4]:.1f}"]
     return [w for w in want if w not in line]
