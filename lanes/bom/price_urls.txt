@@ -82,7 +82,7 @@ screw200-servocity https://www.servocity.com/3501-series-lead-screw-8mm-lead-4-s
 ship-printedsolid https://www.printedsolid.com/products/matteforge-advanced-matte-pla-1-75mm-x-1kg-grey (?i)free shipping
 tnut-kb3d https://kb-3d.com/store/extrusion-framing/252-t-nut-drop-inroll-in-20-series-6mm-slot-width-m5-threads-1657989339400.html (?i)(\$0|items|in stock|out of stock|free with|v-slot|slot)
 belt-west3d-rf https://west3d.com/products/gates-gt2-open-belt-ll-2gt-6-6mm-wide-voron-v0-v1-v2-switchwire (?i)(\$\s?\d|100mm|continuous|quantity|fiber)
-# T-0284 (2026-12-25): the polyimide tape (S-085) and its substitute, and the lever connector S-058 read again. The plug lead (S-084) is DigiKey's,
+# T-0284 (2026-12-25): the polyimide tape (S-085, SparkFun) and its substitute, and the lever connector S-058 read again. The plug lead (S-084) is DigiKey's,
 # which refuses the runner, and S-068 is RobotShop's. Every URL came from a search result this run or was in the register.
 tape-adafruit https://www.adafruit.com/product/3057 (?i)(\$\s?\d|in stock|out of stock|adhesive|meter)
 tape-sparkfun https://www.sparkfun.com/polyimide-tape-5.html (?i)(\$\s?\d|in stock|only|left|backorder|adhesive|thick)

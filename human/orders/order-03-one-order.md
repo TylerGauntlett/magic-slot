@@ -15,18 +15,18 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 90 | $1,312.06 |
+| Machine: in the finished machine (most also serve a bench test first) | 90 | $1,317.10 |
 | Bench only: used by a bench test or as a tool, not in the machine | 1 | $8.69 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $52.20 |
 | Only if you do not own one | 2 | $16.56 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **103** | **$1,526.61** `[derived: build_bom.py, the sum of the lines below]` |
+| **Everything in this order** | **103** | **$1,531.65** `[derived: build_bom.py, the sum of the lines below]` |
 | Shipping | 27 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $250.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 3 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,317.92** over 91 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,322.96** over 91 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
@@ -97,7 +97,20 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
 | S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-23 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
 
-### Adafruit — $176.30, 12 lines
+### SparkFun — $181.24, 8 lines · ships free at $100.00 [verified: https://www.sparkfun.com/shipping-policy, 2026-12-25] (contiguous US, logged in): met
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-002 | [Raspberry Pi Camera Module 3, standard lens](https://www.sparkfun.com/raspberry-pi-camera-module-3.html) | SEN-21331 | 1 | $32.95 | $32.95 | 2026-12-04 | machine | ⚑ B-001 | 1 used; none spare ($32.95): the Wide module S-003 covers it on the bench | B-001 |
+| S-003 | [Raspberry Pi Camera Module 3 Wide](https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html) | SEN-21332 | 1 | $45.05 | $45.05 | 2026-12-04 | alternate | ⚑ B-001 | alternate to S-002: on the bench each camera is the other's spare | B-001 |
+| S-034 | [Digital calipers 150 mm, 0.01 mm resolution](https://www.sparkfun.com/6-digital-calipers.html) | TOL-10997 | 1 | $19.95 | $19.95 | 2026-12-04 | bench only, optional | ⚑ B-002, B-003, B-004 | a tool; none spare | — |
+| S-035 | [Hook-up wire, 22 AWG stranded, six 25 ft spools](https://www.sparkfun.com/hook-up-wire-assortment-stranded-22-awg.html) | PRT-11375 | 1 | $25.95 | $25.95 | 2026-12-04 | bench only, optional | ⚑ B-002 | six 25 ft spools: their own spare | — |
+| S-049 | [Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476](https://www.sparkfun.com/products/16476) | SEN-16476 | 1 | $37.95 | $37.95 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); none spare ($37.95): S-010, optional, is the same chip | B-002 stage 1 |
+| S-050 | [Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261](https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html) | CAB-17261 | 2 | $1.95 | $3.90 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); **1 spare added by T-0231**: $1.95, now bench-touched, SparkFun already in the cart | B-002 stage 1 |
+| S-059 | [USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends](https://sparkfun.com/products/15428) | CAB-15428 | 1 | $5.50 | $5.50 | 2026-12-09 | machine | ⚑ B-002 | 1 used; none spare | — |
+| S-085 | [Polyimide tape, 0.5 in](https://www.sparkfun.com/polyimide-tape-5.html) | PRT-25578 | 1 | $9.99 | $9.99 | 2026-12-25 | machine | — | 33 m, a few metres used [assumed]: the roll is its own spare | — |
+
+### Adafruit — $171.35, 11 lines
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,19 +125,6 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-072 | [Rubber bumper feet, pack of 4, about 8 mm across and 4 mm …](https://www.adafruit.com/products/550) | 550 | 2 | $0.95 | $1.90 | 2026-12-11 | machine | — | 4 used; **1 spare pack added by T-0205**: $0.95 in the Adafruit cart already | — |
 | S-079 | [USB-C inline power meter with OLED, Adafruit 6271 Mini OLED …](https://www.adafruit.com/product/6271) | 6271 | 1 | $14.95 | $14.95 | 2026-12-25 | bench only, optional | ⚑ B-001 | 1 used; none spare (a tool) | — |
 | S-080 | [Heat-shrink pack, Adafruit 344](https://www.adafruit.com/products/344) | 344 | 1 | $4.95 | $4.95 | 2026-12-11 | machine | — | 24 in (610 mm) of 3/32 in for 12 sleeves of 15 mm (180 mm; guide steps 1.7 and 20.6): the other sizes are spare | — |
-| S-085 | [Polyimide tape, 10 mm](https://www.adafruit.com/product/3057) | 3057 | 1 | $4.95 | $4.95 | 2026-12-25 | machine | — | 33 m, a few metres used [assumed]: the roll is its own spare | — |
-
-### SparkFun — $171.25, 7 lines · ships free at $100.00 [verified: https://www.sparkfun.com/shipping-policy, 2026-12-25] (contiguous US, logged in): met
-
-| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-002 | [Raspberry Pi Camera Module 3, standard lens](https://www.sparkfun.com/raspberry-pi-camera-module-3.html) | SEN-21331 | 1 | $32.95 | $32.95 | 2026-12-04 | machine | ⚑ B-001 | 1 used; none spare ($32.95): the Wide module S-003 covers it on the bench | B-001 |
-| S-003 | [Raspberry Pi Camera Module 3 Wide](https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html) | SEN-21332 | 1 | $45.05 | $45.05 | 2026-12-04 | alternate | ⚑ B-001 | alternate to S-002: on the bench each camera is the other's spare | B-001 |
-| S-034 | [Digital calipers 150 mm, 0.01 mm resolution](https://www.sparkfun.com/6-digital-calipers.html) | TOL-10997 | 1 | $19.95 | $19.95 | 2026-12-04 | bench only, optional | ⚑ B-002, B-003, B-004 | a tool; none spare | — |
-| S-035 | [Hook-up wire, 22 AWG stranded, six 25 ft spools](https://www.sparkfun.com/hook-up-wire-assortment-stranded-22-awg.html) | PRT-11375 | 1 | $25.95 | $25.95 | 2026-12-04 | bench only, optional | ⚑ B-002 | six 25 ft spools: their own spare | — |
-| S-049 | [Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476](https://www.sparkfun.com/products/16476) | SEN-16476 | 1 | $37.95 | $37.95 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); none spare ($37.95): S-010, optional, is the same chip | B-002 stage 1 |
-| S-050 | [Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261](https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html) | CAB-17261 | 2 | $1.95 | $3.90 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); **1 spare added by T-0231**: $1.95, now bench-touched, SparkFun already in the cart | B-002 stage 1 |
-| S-059 | [USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends](https://sparkfun.com/products/15428) | CAB-15428 | 1 | $5.50 | $5.50 | 2026-12-09 | machine | ⚑ B-002 | 1 used; none spare | — |
 
 ### DigiKey — $109.01, 2 lines
 
