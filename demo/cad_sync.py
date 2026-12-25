@@ -69,6 +69,21 @@ def _box(lo, hi):
     return [_r(v) for v in lo] + [_r(v) for v in hi]
 
 
+def _held_levers(mast: list, b: float) -> dict:
+    """Switches whose lever cad draws neither at rest nor pressed: the lift's home switch rides the ceiling (T-0228).
+    The case's box in the wall frame and the lever's angle, measured on the solid cad draws, not typed (T-0218)."""
+    import math
+    import beam_root as BR
+    case, lever = BR.z_home_switch()
+    lugs = BR.d2f.LUG[2]
+    bb, dx = case.bounding_box(), (mast[0] + mast[3]) / 2
+    flat = max(lever.faces(), key=lambda f: f.area).normal_at()
+    top = bb.min.Z + lugs + BR.d2f.HEIGHT                # without the lugs below and the plunger above: the case, as the page's box is
+    return {"z-home-switch": {"case": _box((bb.min.X + dx, bb.min.Y, bb.min.Z + lugs + b), (bb.max.X + dx, bb.max.Y, top + b)),
+                              "lever_deg": round(math.degrees(math.acos(min(1.0, abs(flat.Z)))), 2),
+                              "source": "cad/parts/beam_root.py z_home_switch()"}}
+
+
 def collect() -> dict:
     import assembly
     import retriever_envelope as R
@@ -104,6 +119,7 @@ def collect() -> dict:
         "reference_pose": {"manifest": manifest["reference_pose"], "envelope": pose},
         "instances": instances,
         "envelopes": envelopes,
+        "held_levers": _held_levers(envelopes["mast"]["box"], pose["b"]),
         "conflicts": accepted(),     # what the collision sweep finds, not a second, coarser sweep (T-0271)
     }
 

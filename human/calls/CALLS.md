@@ -2042,3 +2042,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2018** | Another grey for the photo station (T-0214) | Creality matte grey at Zoro, $31.69, no parcel | PolyTerra Fossil Gray at U.S. Plastic, $21.94 plus a parcel | One row; B-001 A9 checks either |
 | **C-2019** | Which seller for the screen (T-0214) | Adafruit, $58.00, 30 in stock | SparkFun, $53.95, whose page says both "In stock" and "Backorder" | One row, $4 less |
 | **C-2020** | Stop at 27 sellers (T-0214) | Only moves that change no number other lanes checked | N52 magnets, or dropping optional comparison parts | A row each, and a re-run of the cover checks |
+| **C-2021** | The light strips' noted conflict (T-0218) | Removed: the 29.9 mm place is decided, and unmeasured glare is a bench question (B-001), not two parts in conflict | Keep a line about glare in the Conflicts list | One entry in `demo/components.json` |
+| **C-2022** | The Z home lever on the page (T-0218) | At cad's riding angle, 5.6°, in every frame | Fully pressed in every frame, as the task's words can be read, which would draw a tripped switch | One number |
+| **C-2023** | A red and black pair drawn as one run (T-0218) | Named by its red row (S-066), the black row excluded with that reason | Draw two runs side by side | Two more runs with their own points |
+| **C-2024** | `retriever_envelope` in the page's list of pieces that are not the machine's (T-0218) | Kept, explained and tested | Remove it, and the page calls it a missing part | One word |

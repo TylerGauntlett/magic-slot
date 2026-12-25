@@ -408,7 +408,7 @@ def models_win(twice: list, parts: dict, by_id: dict) -> None:
 
 
 MOVED_BY = {"down": "the cup is on a stack (the frame's `down`)", "slide": "a tray's slide out of its bin (the frame's `slide`)",
-            "op": "the frame's command (`op`)"}
+            "op": "the frame's command (`op`)", "held": "nothing: one stated angle in every frame (`deg`), a lever that rides something (T-0218)"}
 
 
 def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, list]:
@@ -467,6 +467,11 @@ def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, 
                 problems.append(f"{e['id']}: moved by a tray's slide, but names no tray")
             if mb.get("by") == "op" and mb.get("op") not in COMMANDS:
                 problems.append(f"{e['id']}: moved by command {mb.get('op')!r}, which is not a twin command")
+            if mb.get("by") == "held":
+                lever = m.get("moves", {}).get("lever")
+                deg = mb.get("deg")
+                if not lever or not isinstance(deg, (int, float)) or not min(lever["pressed_deg"], lever["free_deg"]) <= deg <= max(lever["pressed_deg"], lever["free_deg"]):
+                    problems.append(f"{e['id']}: a held lever states its angle `deg`, between pressed and free")
             if spring and mb.get("by") == "down" and not 0 < mb.get("mm", 0) < size[2] - m["moves"]["body"]["solid_mm"]:
                 problems.append(f"{e['id']}: a spring moved by the cup needs the plunger's travel in mm, within its room to solid")
     return out, problems
@@ -1095,6 +1100,10 @@ def check_components(doc: dict, bom: dict) -> list:
             for axis, (lo, hi) in enumerate(box):
                 if e["position_mm"][axis] - half[axis] < lo - 0.01 or e["position_mm"][axis] + half[axis] > hi + 0.01:
                     problems.append(f"{e['id']}: outside the enclosure along {'XYZ'[axis]}")
+    for c in doc["known_conflicts"]:                    # a conflict about a part that is gone is a false statement (T-0218)
+        if not c.get("parts") or not c.get("what"):
+            problems.append(f"known conflict {c}: names no part or does not say what")
+        problems += [f"known conflict names {p!r}, which is no component" for p in c.get("parts", []) if p not in ids]
     drawn = {e["bom_id"] for e in doc["components"] + doc["paths"] if e.get("bom_id")}
     excluded = {x["bom_id"] for x in doc["excluded"]}
     for x in doc["excluded"]:
