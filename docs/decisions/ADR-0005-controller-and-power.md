@@ -108,12 +108,12 @@ machine is wired.
 
 | Load | Qty | Each (W) | Total (W) | Basis |
 | --- | --- | --- | --- | --- |
-| Stepper motor | 3 | 10 | 30 | Copper loss at 1.0 A RMS run current is 2 × 1.0² × 1.6 Ω = 3.2 W (resistance verified above; run current **[assumed]**, half the rated 2.0 A). Allowance of 10 W covers driver loss, mechanical work and acceleration **[assumed]** |
+| Stepper motor | 3 | 10 | 30 | Copper loss at 1.0 A RMS run current is 2 × 1.0² × 1.6 Ω = 3.2 W (resistance verified above; run current **[assumed]**, half the rated 2.0 A). Allowance of 10 W covers driver loss, mechanical work and acceleration **[assumed]**. *[2026-12-25, T-0240: no motor runs at 1.0 A any more. At ICD-02 section 2's currents the copper loss is 2.9 W for the track (0.795 A, 2.3 Ω), 4.5 W for the reach (0.490 A, about 9.3 Ω) and 0.3 W for the lift (0.306 A, 1.6 Ω) [derived]: all inside the 10 W]* |
 | Vacuum pump | 1 | 12 | 12 | **[assumed]** until T-0010 names the part |
 | Vent valve | 1 | 5 | 5 | **[assumed]** until T-0010 names the part |
-| LED lighting | 1 | 5 | 5 | **[assumed]** allowance. T-0016 named a 5 V strip drawing about 1.6 W; through a regulator at 85 % **[assumed]** that is about 1.9 W on this rail, inside the allowance (ADR-0012) |
+| LED lighting | 1 | 5 | 5 | **[assumed]** allowance. T-0016 named a 5 V strip drawing about 1.6 W; through a regulator at 85 % **[assumed]** that is about 1.9 W on this rail, inside the allowance (ADR-0012). *[2026-12-25, T-0240: 1.2 W since T-0208, 1.4 W on this rail]* |
 | Board logic | 1 | 3 | 3 | **[assumed]** |
-| **Total** | | | **55 W (2.29 A)** | |
+| **Total** | | | **55 W (2.29 A)** | *[2026-12-25, T-0240: re-added with the parts as they are now, about 45 W, 50 % spare: ICD-02 section 1]* |
 
 | Case | Load | Margin on 90 W adapter | Margin on 108 W LRS-100-24 |
 | --- | --- | --- | --- |
@@ -195,8 +195,8 @@ inputs, and about twenty Pi GPIOs.** Nothing on the board moves.
 
 The NEMA 11 at 0.5 A is 2 × 0.5² × about 9.3 Ω = 4.6 W of copper loss `[derived: 6.2 V / 0.67 A from the T-0055
 listing; current assumed]`, under the 10 W per motor the budget already holds. Switches draw nothing that matters.
-Neither this ADR's 55 W budget nor finding T-0052's re-run of it (about 46 W of 90 W, 49 % spare, the current
-figure) rises: both already hold 10 W for the reach motor.
+Neither this ADR's 55 W budget nor finding T-0052's re-run of it (about 46 W of 90 W, 49 % spare; 45 W since T-0240,
+ICD-02 section 1) rises: both already hold 10 W for the reach motor.
 
 ### Cables and places
 
@@ -209,7 +209,7 @@ base 1, and the 24 V jack and the Pi's cord through the tower base's left end wa
 
 - `bom`: motor extension leads or longer detachable leads (three); one more D2F from S-015's ten is already counted;
   three Adafruit 5467 pairs for the joints (four at most); two-core hook-up wire for the X, Y, Z, cup, wall-end and three tray switches, about 8.5 m (ICD-02 sections 4 and 7) `[derived from assumed]`.
-- `fw`: `[gcode_button]` for PA0 (cover loop); PA1 (wall end) as `^!PA1`, read the way a home switch is so the trip is
+- `fw`: `[gcode_button]` for PA0 (cover loop); PA1 (wall end) as `^PA1` (first written `^!PA1`; normally closed since T-0194, in the pin file since T-0244), read the way a home switch is so the trip is
   caught at step timing (a `[gcode_button]` is polled and would not be; how is `fw`'s, T-0169);
   `[tmc2209 stepper_y] run_current: 0.5`.
 - `app`, `sim`: the `Inputs` port gives three tray bits.
@@ -257,7 +257,7 @@ sections 2, 4, 7 and 8 carry the detail.
 
 | Item | Decision | Tag |
 | --- | --- | --- |
-| Track motor | **StepperOnline 17HS15-1504S1 (S-047)**: 45 N cm, 1.5 A rated, 2.3 Ω, 39 mm body, upright on the cart, shaft down, axis X +85.85 from the mast at Y_bin 203, top face Z_bin −3: 3 mm under the bins' printed floor. Socket XM, unchanged | motor [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table row "17HS15-1504S1", stored copy 2026-12-09, read 2026-12-10]; place [derived: ADR-0027 Amendment 1] |
+| Track motor | **StepperOnline 17HS15-1504S1 (S-047)**: 45 N cm, 1.5 A rated, 2.3 Ω, 39 mm body, upright on the cart, shaft down, axis X +85.85 from the mast at Y_bin 203, top face Z_bin −3: 3 mm under the bins' printed floor. Socket XM, unchanged | motor [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table, the S1's own row, stored copy 2026-12-09, read 2026-12-10 and again 2026-12-25; the S1's own page refuses automated reads]; place [derived: ADR-0027 Amendment 1] |
 | Run current | **0.8 A RMS** (Klipper programs 0.795 A): 53 % of rated; 23.9 N at the pinion against 5.8 N needed (4.1 times); at most 33.8 N on the cap's hard stop if it is ever driven into it (45 N at full current) | [assumed] current (T-0169's, kept); force [derived from assumed: `lanes/elec/scripts/track_current.py`] |
 | **Hold current** | **0.4 A RMS** (Klipper programs 0.398 A): 11.9 N standing, 0.73 W | [assumed]; heat [derived from assumed] below |
 | Lift run current, one number | **0.31 A RMS**; Klipper programs 0.306 A (cs 9). T-0159's 0.337 A is cs 10, the next setting up, and is not used | [derived: `lift_current.py` `configured()`] |

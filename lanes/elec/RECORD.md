@@ -118,7 +118,7 @@ Power budget on the 24 V adapter:
 | Three motors, 10 W each | 30 | [assumed] allowance; coil heating alone is 3.2 W each [derived from the verified 1.6 Ω at an assumed 1.0 A] |
 | Pump | 12 | [assumed]; the maker publishes no current |
 | Valve | 5 | [assumed]; same |
-| Lights | 5 | [assumed] allowance; the chosen strip needs about 1.9 W [derived in ADR-0012] |
+| Lights | 5 | [assumed] allowance; the chosen strip needs about 1.4 W [derived: ICD-02 section 1, T-0240] |
 | Board | 3 | [assumed] |
 | **Total** | **55 of 90 W** | [derived]; 39 % spare against a target of 25 % |
 
@@ -205,7 +205,7 @@ crimping".
    four pins on each of eight halves) and the three plugs at the posts' feet (12) `[derived: ADR-0019 decision 6, MVP counts]`. Each part is soldered before it
    goes into its seat, never inside the machine. **No crimping**: the board's plugs come as pre-crimped pigtails.
    **Everything else is solder-free**: every power connection, every connection at the board and the Pi, and every
-   join between a part's run and its plug, which is a **WAGO 221 lever connector** (23 to 33 of them, ADR-0019
+   join between a part's run and its plug, which is a **WAGO 221 lever connector** (29 to 39 of them, ADR-0019
    decision 3) at a fixed end or clamped on a moving body, never inside a cable chain.
 2. **One wiring table.** ICD-02 section 8 says which lead goes to which named socket on the board (`XM`, `FAN0`, …);
    the assembly guide and the firmware both read from it.
@@ -298,5 +298,5 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
   the Pi 4's sockets read from the makers' drawings (T-0159).
 - Wiring and protection design: settled in ADR-0019 and ICD-02 section 8 (T-0087, T-0194).
 - Electronics layout in the base: drawn by T-0183; ICD-02 section 7 points at each seat (T-0243). Open: lever-connector
-  cells (six drawn, 23 to 33 connectors) and warmth near PLA (RK-11, the bench).
+  cells (six drawn, 29 to 39 connectors) and warmth near PLA (RK-11, the bench).
 - Pin map as an interface document, ICD-02: **T-0023**.

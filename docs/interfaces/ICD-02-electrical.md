@@ -16,7 +16,7 @@ cables are. `fw` writes the Klipper config from it, `app` reads the Pi-side sign
 
 | Supply | Feeds | Rating | Tag |
 | --- | --- | --- | --- |
-| Mean Well GST90A24-P1M (S-018) | Control board, three motors, pump, valve, lights (through a regulator) | 24 V, 90 W; budget about 46 W, 49 % spare (finding T-0052; ADR-0005 first had 55 W, 39 %) | [derived from assumed loads] ADR-0005, `lanes/elec/findings/T-0052.md` |
+| Mean Well GST90A24-P1M (S-018) | Control board, three motors, pump, valve, lights (through a regulator) | 24 V, 90 W; budget about **45 W (1.9 A), 50 % spare**: track and reach motor 20, lift motor 4, pump 12, valve 5, lights 1.4 (1.2 W through the regulator at 85 %), board 3 = 45.4 W (T-0240; 46 W before with 1.6 W of lights, 55 W in ADR-0005 at first) | [derived from assumed loads] ADR-0005, `lanes/elec/findings/T-0052.md`, lights `lanes/vision/findings/T-0208.md` |
 | Official Raspberry Pi USB-C supply | Pi 4 and its own loads: camera, vacuum sensor, **touch screen** (section 3a) | 5.1 V, 3.0 A; budget about 1.9 A with the burst allowance (63 % used), 1.25 A without (section 3a) | rating [verified: https://www.raspberrypi.com/products/type-c-power-supply/, 2026-12-01] via finding T-0053; budget [derived from partly assumed loads] section 3a |
 
 Two wall plugs (judgment call C-05). Nothing but the Pi's own loads is powered from the Pi; the light strip never is
@@ -35,15 +35,15 @@ in the pin file**; Klipper programs the nearest setting its TMC2209 arithmetic a
 
 | Function | Connector | Klipper pin | Load | Tag |
 | --- | --- | --- | --- | --- |
-| Track X motor, **riding the cart** (ADR-0027 Amendment 1: axis X +85.85 from the mast, Y_bin 203, shaft down, body Z_bin −42 to −3, 3 mm under the bins' floor); lead through the track loop | XM | step PB13, dir PB12, enable PB14; driver address 0 | **StepperOnline 17HS15-1504S1 (S-047): 45 N cm, 1.5 A rated, 2.3 Ω.** **Run 0.8 A RMS (0.795), hold 0.4 A (0.398)** (T-0179): 23.9 N at the pinion moving, 11.9 N standing, against 5.8 N needed; 0.73 W standing still, a quarter of the 2.91 W it would make held at run current | motor [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table row "17HS15-1504S1", stored copy 2026-12-09, read 2026-12-10]; currents [assumed] until B-002 stage 2; force and heat [derived from assumed: `lanes/elec/scripts/track_current.py`] |
+| Track X motor, **riding the cart** (ADR-0027 Amendment 1: axis X +85.85 from the mast, Y_bin 203, shaft down, body Z_bin −42 to −3, 3 mm under the bins' floor); lead through the track loop | XM | step PB13, dir PB12, enable PB14; driver address 0 | **StepperOnline 17HS15-1504S1 (S-047): 45 N cm, 1.5 A rated, 2.3 Ω.** **Run 0.8 A RMS (0.795), hold 0.4 A (0.398)** (T-0179): 23.9 N at the pinion moving, 11.9 N standing, against 5.8 N needed; 0.73 W standing still, a quarter of the 2.91 W it would make held at run current | motor [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table, **the S1's own row**: 45 Ncm, 2.3 ohms, 1.5 A, 39 mm, read again 2026-12-25; the S1's own page refuses automated reads]; currents [assumed] until B-002 stage 2; held against Klipper's advice, because this motor stands still 3 mm under a PLA floor: 0.4 A keeps its case at 46 °C or less in a 35 °C room where run current could reach 80, and the step to it moves the cart about 0.02 mm (ADR-0005 Amendment 3; `fw` puts it at 0.02 to 0.04, T-0201); force and heat [derived from assumed: `lanes/elec/scripts/track_current.py`] |
 | Reach Y motor, riding the lift carriage; lead through the track and mast loops | YM | step PB10, dir PB2, enable PB11; driver address 2 | **11HS20-0674S (NEMA 11), 0.67 A rated** (ADR-0016 Amendment 3, T-0055); run **0.5 A** RMS (0.490), no hold current | rating [verified in finding T-0055]; run current [assumed] (75 % of rated) |
 | Lift Z motor, riding the cart; lead through the track loop | ZAM | step PB0, dir PC5, enable PB1; driver address 1 | 17HS19-2004S1 (S-026), 2.0 A rated; **run 0.31 A RMS (Klipper programs 0.306 A, cs 9)**, no hold current. One number: T-0159's 0.337 A is the next setting up (cs 10) and is not used | motor [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, register S-026, 2026-12-05]; current [assumed] T-0052, window in `lift_current.py` |
 | Spare motor channel | EM | step PB3, dir PB4, enable PD1; driver address 3 | — | spare |
 | Vacuum pump (S-007) | E0 heater | PC8 | 24 V, 12 W allowed | [assumed]; B-002 step 3 measures |
 | Vent valve (S-007) | FAN0 | PC6 | 24 V, 5 W allowed | [assumed]; same |
-| Camera lights (S-004) | FAN1 | PC7 | 5 V strip, about 1.6 W (T-0208 makes it 1.2 W: T-0240), through the 24 V → 5 V regulator Mean Well DDR-15G-5 (S-057); **on/off only, never PWM** (ADR-0019 decision 10) | [derived] ADR-0006, ADR-0012; regulator ADR-0019 decision 4 |
+| Camera lights (S-004) | FAN1 | PC7 | 5 V strip, two 75 mm pieces, **1.2 W (0.24 A at 5 V)**, through the 24 V → 5 V regulator Mean Well DDR-15G-5 (S-057); **on/off only, never PWM** (ADR-0019 decision 10) | [derived: 0.15 m at the 8 W/m of register row S-004; `lanes/vision/findings/T-0208.md`]; regulator ADR-0019 decision 4 |
 | Spare outputs | HB bed, FAN2 | PC9, PB15 | — | spare |
-| X home switch (S-015), fixed in the tower base at the well (X −77.5, Y 186, Z −20); wire fixed in the tower base's floor channel (section 7), no loop; normally closed | X-STOP | `^PC0` | about 0.1 mA | [assumed] position from T-0110; polarity above |
+| X home switch (S-015), fixed on its stem in the tower base at the well: case centre (X −74.45, Y 181.1, Z 0.25), its lugs at (X −79, Y 181.1, Z 0.25), away from the cart; wire fixed in the tower base's floor channel (section 7), no loop; normally closed | X-STOP | `^PC0` | about 0.1 mA | place [derived from CAD: `cad/parts/_xhome.py`, findings T-0373, T-0379; was (−77.5, 186, −20), T-0110]; polarity above |
 | Y home switch (S-015), on the root block at the tower side of the beam, in front of the Z home switch (holes' line X −25.65 from the mast, Y 168.7 to 174.5, b + 2.0 to b + 14.8; lugs toward the tower); rides the lift; normally closed | Y-STOP | `^PC1` | about 0.1 mA | [derived from assumed] ADR-0016 Amendment 4 D6 (T-0417); polarity above |
 | Z home switch (S-015), beside the beam's steel flat; rides the lift (ADR-0020, ADR-0016 Amendment 4); normally closed | Z-STOP | `^PC2` | about 0.1 mA | [assumed] position from T-0069 |
 | Cup contact switch (S-015), wired normally closed | Z-probe header, pins 1 (PC14) and 2 (GND) | `^PC14` | about 0.1 mA `[assumed]` (was "about 1 mA", unsourced) | header order "PC14, GND, PA1, PWR (5V+), GND", top to bottom [verified: https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout, 2026-12-06]; normally closed from B-002 |
@@ -57,11 +57,11 @@ alias for every pin in the table) [same Klipper config, `c9559fa`].
 
 **Switch polarity (ADR-0019 decision 11, T-0194).** Every switch on the board is wired on its common and normally-closed
 lugs between the input and ground, and is configured with a pull-up and **no** invert: `^PC0`, `^PC1`, `^PC2`, `^PC14`,
-`^PA1`, as Klipper's stock config for this board writes its end stops [verified: Klipper v0.14.0 `c9559fa`
+`^PA1`, and `machine.cfg` reads them so (T-0244; `check_pins.py` fails if the two part), as Klipper's stock config for this board writes its end stops [verified: Klipper v0.14.0 `c9559fa`
 `config/generic-bigtreetech-skr-mini-e3-v3.0.cfg` `endstop_pin: ^PC0`, and `klippy/mcu.py` lines 388 and 411: triggered
 when the pin reads high, read 2026-12-10]. At rest the input reads low; **pressed, or with a broken wire or a lost
-plug, it reads triggered**. The cover loop is `^PA0` the same way (high = open). `machine.cfg`'s `^!` on these five
-pins is the opposite and goes to `fw`. The current through a closed switch is about 0.07 to 0.1 mA (the controller's
+plug, it reads triggered**. The cover loop is `^PA0` the same way (high = open). Until
+T-0244 `machine.cfg` had `^!` on these five pins, the opposite. The current through a closed switch is about 0.07 to 0.1 mA (the controller's
 pull-up, 30 to 50 kΩ `[assumed]`), under the D2F-01's 1 mA reference minimum (ADR-0019 decision 9).
 
 Pump, valve and lights go **off** on any firmware shutdown (`shutdown_value: 0`, finding T-0015). A card on the cup is then dropped: that is the designed behaviour and ICD-05 section 3.6 and the service state machine handle it.
@@ -112,7 +112,7 @@ three, ADR-0027 section 4).
 | Track loop, flat on the starter's base floor: fixed end at x 416, y 94.2, tied up under the board's deck; moving run along y 143.4 in the trough's front lane; **moving end at X +61 from the mast, y 143.4**, tied under the loop arm (P-034) on the cart; both mouths face the cap | **Track, lift and reach motor leads (12 wires); Y, Z, cup and wall-end switch pairs (8 wires)**; vacuum tube | 600 mm of 10 × 10 mm chain, R 24.6 as drawn (rated R18); it lies on the floor, its middle at z −58.3 | drawn as bought (`cad/parts/_loops.py`, T-0406, T-0445) [derived from CAD]: S-039, 15 × 17.4 mm outside, pitch 20 [verified: finding T-0423, 2026-12-24] |
 | Mast loop, standing over the track motor beside the reach motor, bend up: fixed end at X +101, y 209, z 19.3 on its foot (P-035) on the cart; moving end at X +71, b − 31.7 on the reach motor mount's tongue; both mouths face down (`b`: the underside of the beam band, 41.8 to 183.1) | Reach motor lead (4 wires); Y, Z and cup switch pairs (6 wires); tube. **Nothing more goes in** (below) | 217.1 mm of 7 × 7 mm chain, R 15; 257 mm of cable with 20 mm at each end | drawn as bought (T-0406, T-0445) [derived from CAD]: S-083, 10 × 13 mm outside, pitch 16.7, 13 links [verified: https://blog.igus.ca/wp-content/uploads/2025/11/EZ-Chain-2025.pdf, 2026-12-25]. Was a 10 mm chain of 20 mm radius behind the lift screw, where no chain fits (ADR-0016, note of 2026-12-24) |
 | Beam loop, R 12.5 (T-0165; was 15) | Cup switch pair, tube | 241 mm of cable for the 117 mm reach | [derived: `cable_runs.py`], radius [derived: T-0165] |
-| Vacuum tube, pump to cup (S-011) | — | 2.0 m, 4 mm OD | [assumed] ADR-0002 |
+| Vacuum tube, tee to cup (S-011), one piece | — | 1,785 mm at ×1.3, 1,950 mm to cut; **cut 2.0 m**, 4 mm OD. The same at 2, 3 and 4 columns, since both chains are. The short pieces between pump, valve, tee and sensor are extra | [derived from assumed: `cable_runs.py` `tube_run()`, T-0240]. ADR-0027 section 4's 2,022 mm was ADR-0002's sum plus a column's 216 mm, from before the loops were drawn |
 
 **Wire lengths, board to part** [derived: `python3 lanes/elec/scripts/cable_runs.py`, routing factor swept 1.15 to
 1.45 on the free runs and a third of that spread on the ways over the cart and the lift, whose corners are given below; plus 100 mm for ends]:
@@ -136,8 +136,8 @@ tie is an S-076; each goes round the cables from above or behind, so no plug is 
 
 | Stretch | Where | What holds it |
 | --- | --- | --- |
-| Up beside the loop arm | from the chain's mouth, round a 10 mm bend, up at X +71 to z −5.5 | one tie round the arm's leg |
-| Over the track rail | z −5.5, between the rail (−11) and the bins' floor (0), beside the arm's beam. **Laid flat, two wires high at most** | one tie round the arm's beam, its head at the side: 0.9 mm is left above and below |
+| Up beside the loop arm | from the chain's mouth, round a 10 mm bend, up at X +71 to z −5.5 | two ties hooked together round the arm's leg (guide step 14.7; one closes round 65 mm only, T-0424) |
+| Over the track rail | z −5.5, between the rail (−11) and the bins' floor (0), beside the arm's beam. **Laid flat, two wires high at most** | two ties hooked together round the arm's beam (about 85 mm round, T-0424), both heads at the side: 0.9 mm is left above and below |
 | Down and through the slot | down at y 178.75 between rail and track motor to z −33, then back between the arm's post (X +57) and the track motor (X +64.7): 7.7 mm wide, enough for a tie round the bundle. **The tube on top, the wires under it** | the next row's first tie, 4 mm behind the post |
 | Under the reach motor | beside the arm's foot, on the track motor mount's arm, the tube at z −33; the reach motor comes down to 9.8 mm over it at the lift's lowest | two ties, at y 196.5 and 211, each down a slot in the arm's foot (P-034) and out through a groove under its edge |
 | Behind the track motor | y 235, up at X +81 to z 4, over the wall-end switch to X +101, forward and up into the foot's mouth | two ties, at z −23.5 and −10.5, round the tab on the wall-end web (track motor mount): the bundle ends 5 mm from the switch's lugs. Then one at y 219 round the plate of the mast loop's foot (P-035) |
@@ -170,9 +170,9 @@ wires measure more than 1.45 mm, one wire leaves: the Z home switch's ground, br
 break still reads "pressed" on both). The track loop is 48 % full and has its 10 %.
 
 **No motor's own lead reaches.** The 17HS19-2004S1 (lift) comes with 1 m [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, register S-026, 2026-12-05], 300 mm short; the
-17HS15-1504S1 (track) with 1,000 mm [verified: "Lead Length: 1000mm" on https://www.omc-stepperonline.com/17hs15-1504s-x1.html,
-the same series' pin-connector sibling, stored copy 2026-12-09, read 2026-12-10; the S1's own page refuses automated
-reads, so its 1 m is `[assumed]` from its title "w/ 1m Cable & Connector"], 100 mm short; the NEMA 11's lead length was
+17HS15-1504S1 (track) with about 1,000 mm `[assumed]`, from its title "w/ 1m Cable & Connector" and its sibling, the X1: "Lead Length:
+1000mm" [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, 2026-12-25] (the S1's own page refuses automated reads, and the
+series table there has no column for it), 100 mm short; the NEMA 11's lead length was
 not read `[assumed]` shorter. So, as ADR-0019 decision 3 already has it, each motor gets **one bought 2,000 mm cable,
 XH2.54 4-pin at the board to the motor's 6-pin socket**, its slack coiled at the board end:
 
@@ -189,9 +189,10 @@ cable by four 221-412s on the cart, as the NEMA 11's already may be (section 8).
 
 No camera, display, I2C or USB cable moves (ADR-0013). The X home switch is fixed in the tower base; its pair runs in
 the groove in the tower base's floor along the outer wall and under the rail's end stop (`XHOME`, drawn by T-0183),
-then along the floor wire lane and through the two wire notches to the board: 1,207 mm at ×1.3, **cut 1,450 mm**
+then along the floor wire lane and through the two wire notches to the board: 1,190 mm at ×1.3, **cut 1,450 mm**
 (T-0243; was 1,300 mm before the notches were drawn at y 30 to 40) [derived from assumed: `cable_runs.py`
-`fixed_runs()`, section 7].
+`fixed_runs()`, section 7]. From the lugs it goes round the back of the stem's head and down between its legs, as cad draws it
+(`_xhome.py` `WIRE_PATH`, T-0379); that way and the groove take a third of the routing spread, as the drawn ways over the cart do (T-0240).
 
 ### 5. Fixed flat cables from the Pi (the box the Pi must sit in)
 
@@ -321,13 +322,13 @@ base (−41 in this frame): **a lead that comes onto a deck crosses over a rib, 
 | Pi's USB-C cord | `GROMMET`, beside the jack: a 15 × 9 mm slot, closed round the cord by the printed bung `bin_cord_bung` (T-0412) | Both cords leave at one place; the cord goes in **plug first**, through the slot and the tower base / base 1 notch (`PLUG_NOTCH`) to the Pi's USB-C edge, and the bung goes on last, from outside | plug 12.4 × 6.5 mm and cord 4 mm [assumed] |
 | Mains cord knockout | `KNOCKOUT` | ADR-0019 decision 5 | place [assumed] |
 | Fuse holder (S-061, fuse S-062) | `FUSE`: a cradle with two cheeks in the tower base, between the jack and the notch | The holder lies in it; its leads go to the jack's + terminal and a 221-412 (`W01`) | holder size [assumed] 40 × 16 × 12 |
-| Lever connectors | `LEVER_RACKS`, `LEVER_CELL`: three cells on base 1's floor beside the regulator, three on base 2's deck by the track loop's fixed end | **Six cells against ADR-0019's 23 to 33 connectors**: the rest lie loose in the compartments, tied to a wire either side `[assumed]` (finding T-0243 proposes more cells) | [assumed] |
+| Lever connectors | `LEVER_RACKS`, `LEVER_CELL`: three cells on base 1's floor beside the regulator, three on base 2's deck by the track loop's fixed end | **Six cells against ADR-0019's 29 to 39 connectors, six of them in the lift tower**: the rest lie loose in the compartments, tied to a wire either side `[assumed]` (finding T-0243 proposes more cells) | [assumed] |
 | Wire notches | `WIRE_NOTCH`: 10 × 6 mm at floor level through every facing side wall of the starter, **at y 30 to 40** (between the tower base and base 1 `PLUG_NOTCH`, 16 × 10 mm at y 29 to 45, so the Pi cord's plug passes over the wires, T-0412): inside the y 20 to 60 band this section gave before T-0179, not on the y 0 to 6 lane T-0179 wrote, which cad did not take up | Tower base / base 1: `W01`, `W10`, the Pi's cord and the three tray pairs (about 31 mm² of wire in 60 `[derived from assumed outer diameters: 18 AWG 2.2, 24 AWG 1.3, cord 4 mm]`). Base 1 / base 2: `W01`, `W10`. Each pair leaves the floor wire lane `FIT_RESERVE` before the wall, crosses at y 35 and returns to the lane after it | [derived: `cable_runs.py` `fixed_runs()`] |
 | Floor wire lane | y 0 to 6 along the front wall of the tower base and both bases: in front of the regulator, the pump's collars (`PUMP_FEET`) and the board's tray (`TRAY_RECT`), all drawn from y 6.5 or more | `W01` and `W10` lie in it between the notches | [derived from the drawing] |
 | X home pair (`W10`) | `XHOME`, `XHOME_SWITCH_X`: a 3 × 2 mm groove **in** the tower base's floor (1 mm of floor under it) along the outer wall, under the rail's end stop, then across to the switch | **The two 24 AWG wires lie side by side, untwisted**: a twisted pair is about 3 mm tall in a 2 mm groove. The bought wire is 1.51 mm over its insulation (S-068), so two are 3.02 mm in the 3 mm: pressed in, silicone gives `[assumed]`. Tape or glue them in before the cart goes on; the lowest thing on the cart passes at z −62, 2 mm over the z −64 that cad keeps clear and 5 mm over the floor's top at −67 `[derived: bin_shell.py XHOME]` | [derived: T-0183's first build: a rib on the floor met the drop bracket] |
 | Camera cable (`W17`) | `CAM_SLOT` in `bin_shell_cam` (bay 1's floor); route `cad/parts/photo_station.py` `cable_route()` | The 16 mm flat cable and, beside it, the light strips' two leads (`W09`). From the slot's foot the cable goes down, forward over the Pi and across to its CSI socket: 164 to 180 mm of the 200 mm cable in all (section 5) | slot [assumed]; length [derived from assumed: `pi_reach.py`, T-0274's route] |
-| Pump, valve, tee (S-007, S-014) | `PUMP_FEET` (rubber feet in collars), `STRAPS` (cable-tie slots for the valve and the tee, in base 2's deck plate `bin_deck_board`) · `pump`, `valve`, `tee` | `W06` and `W07` from the board's E0 and FAN0 run along base 2's front compartment; nothing crosses a notch | [assumed] B-002 measures the parts |
-| Tray switch wires (`W21` to `W23`), **two halves joined in the lift tower** (T-0400) | the input/output bin's lintel hollow (T-0165); the lift tower's front inner corner, x −12, y 8 | **Half 1**, laid while the bases are open: Pi's header → past the Pi's left end → tower base / base 1 notch → up the corner, its free ends 60 mm over the lower tower segment's top edge. **Half 2**, soldered to the switch: up the lug shaft into the hollow (z 170 up), along it to the bin's left end, out into the tower. **Joined there by six 221-412s after the input/output bin is on and before the top tower segment (guide steps 15.4 and 15.5)**, in the open, then tied to each other and hung in the corner; later reached from above with the tower's lid off. Nothing that moves comes in front of y 18.5 (`BEAM_TIP_Y`). **The way is drawn (T-0415)**: a gap 14.4 × 8 mm under each web (x 72 and 144), a hole 10 × 8 mm in the bin's left end, all from z 170 up, and a ramp at each switch window; the wires lie on the hollow's floor. One pair passes x 144, two pass x 72, three leave the bin. No loop: trays and bins do not move with the retriever | [derived from drawn and assumed places: `cable_runs.py` `tray_runs()`]; the corner and the lever connectors' room there [assumed] |
+| Pump, valve, tee (S-007, S-014) | `PUMP_FEET` (rubber feet in collars), `STRAPS` (cable-tie slots for the valve and the tee, in base 2's deck plate `bin_deck_board`) · `pump`, `valve`, `tee` | **The pump's two wires go either way round**: "The polarity does not matter when attaching these two wires to the motor leads" [verified: https://ohai.opulo.io/misc/vac-and-valve-set/, stored copy of unknown date, read 2026-12-24, T-0399]; nothing is said of the valve's, so mark them at `FAN0` (section 8). `W06` and `W07` from the board's E0 and FAN0 run along base 2's front compartment; nothing crosses a notch | [assumed] B-002 measures the parts |
+| Tray switch wires (`W21` to `W23`), **two halves joined in the lift tower** (T-0400) | the input/output bin's lintel hollow (T-0165); the lift tower's front inner corner, x −12, y 8 | **Half 1**, laid while the bases are open: Pi's header → past the Pi's left end → tower base / base 1 notch → up the corner, its free ends 60 mm over the lower tower segment's top edge. **Half 2**, soldered to the switch: up the lug shaft into the hollow (z 170 up), along it to the bin's left end, out into the tower. **Joined there by six 221-412s after the input/output bin is on and before the top tower segment (guide steps 16.4: the first halves led up; 18.4: the bin is on; 18.7: the join; 18.10: the top segment)**, in the open, then tied to each other and hung in the corner; later reached from above with the tower's lid off. Nothing that moves comes in front of y 18.5 (`BEAM_TIP_Y`). **The way is drawn (T-0415)**: a gap 14.4 × 8 mm under each web (x 72 and 144), a hole 10 × 8 mm in the bin's left end, all from z 170 up, and a ramp at each switch window; the wires lie on the hollow's floor. One pair passes x 144, two pass x 72, three leave the bin. No loop: trays and bins do not move with the retriever | [derived from drawn and assumed places: `cable_runs.py` `tray_runs()`]; the corner and the lever connectors' room there [assumed] |
 
 **The two fixed runs on the floor**, by `python3 lanes/elec/scripts/cable_runs.py` (`fixed_runs()`), which reads
 every place above from `bin_shell.py` itself (it parses the constants; it needs no CAD kernel), so a moved seat moves
@@ -336,7 +337,7 @@ the lengths. Each is cut at the worst routing factor plus 100 mm, rounded up to 
 | Run | Route | At ×1.3 | Cut | Was (T-0179) | Tag |
 | --- | --- | --- | --- | --- | --- |
 | `W01` 24 V pair | jack terminals → through the fuse holder in its cradle → tower base / base 1 notch → floor wire lane in front of the regulator → base 1 / base 2 notch → lane in front of the pump → up to the board | 844 mm | **1,050 mm** | 950 mm: it ran along the lane straight through notches at y 0 to 6 and skipped the fuse cradle | [derived from assumed routing factor] |
-| `W10` X home pair | switch → down into the groove's far end → along the groove to the front wall → lane → both notches → board | 1,207 mm | **1,450 mm** | 1,300 mm: the groove was a rib on the floor and the notches on the lane | [derived from assumed routing factor] |
+| `W10` X home pair | the switch's lugs → round the back of its stem's head → down between the legs into the groove's far end → along the groove to the front wall → lane → both notches → board | 1,190 mm | **1,450 mm** | 1,300 mm: the groove was a rib on the floor and the notches on the lane | [derived from assumed routing factor] |
 
 **The control board's mounting holes** [verified: `BTT E3 SKR MINI V3.0_SIZE_20220301.pdf` in
 https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 at d7fd822, rendered in CI by `.github/workflows/elec-board.yml`
@@ -360,7 +361,8 @@ outer holes (top left, top right, left, bottom right) are enough `[assumed]`; th
 One row per lead. The **label** is printed and wrapped on **both ends** of the lead (ADR-0019 decision 5); the
 guide's wiring step is "match the label to the socket". Sizes, connectors and the fuse are ADR-0019 decisions 1 to
 3; lengths are section 4's (buy or cut), or section 7's for fixed runs. "Pigtail" is a pre-crimped plug with a short
-lead, joined to the run by a WAGO 221 lever connector at a fixed end; no lever connector rides in a cable chain.
+lead, joined to the run by a WAGO 221 lever connector where the wire is clamped on both sides: at a fixed end, or on the cart or lift
+past the chain's own clamp (ADR-0019 decision 3); no lever connector rides in a cable chain.
 Board plug styles are `[assumed]` JST-XH 2.54 (B-002 stage 1 confirms by eye before anything is cut).
 
 **Rules that sit above the table:** nothing is soldered except parts' own lugs and leads, at the bench: the switches, the reeds, the joint contacts and the posts' plugs, about 76 joints (ADR-0019 decision 6; 64 before T-0362's plugs); every power wire cut is **18 AWG** (decision 2); a lever connector sits only where the wire is clamped on both sides, never in a chain (decision 3); the `W01` ends are checked with a meter, +24 V on red, before they go into the board (decision 8); **the five-pin lead's fourth wire carries the board's 5 V, goes nowhere, and is cut and taped off before anything else on that lead is joined** (below, T-0400); **the light
@@ -390,8 +392,8 @@ through the track loop)
 | --- | --- | --- | --- | --- | --- | --- |
 | `W06 E0` | E0 heater, screw terminals | Pump (S-007), its own leads, lengthened if short with 18 AWG through two 221-412s | 18 AWG | 0.50 A | screw terminals | [assumed] 12 W; B-002 step 3 |
 | `W07 FAN0` | FAN0 | Valve (S-007) | 26 AWG pigtail (150 mm), then 18 AWG | 0.21 A; the output is rated 1 A | 2-pin pigtail + two 221-412; plus as marked (below) | [assumed] 5 W; same; pigtail gauge [verified: Pololu 1164, ADR-0019 decision 2] |
-| `W08 FAN1` | FAN1, **on/off only** | Regulator **Mean Well DDR-15G-5** (S-057), input screw terminals | 26 AWG pigtail (150 mm), then 18 AWG | 0.08 A at 24 V | 2-pin pigtail + two 221-412; **plus as marked (below)**, to the regulator's +Vin; regulator's screw terminals (AWG 18 to 14) | [derived] T-0052; terminals [verified: Mean Well DDR manual, ADR-0019 decision 4] |
-| `W09 5V-LIGHT` | Regulator output +V / −V | Two light-strip pieces (S-004) by their clip connectors S-030 | 18 AWG to two 221-413s, then the clips' own 15 cm leads | 0.32 A at 5 V (0.24 A since T-0208: T-0240) | screw terminals; 221-413; clip | [derived] ADR-0012 |
+| `W08 FAN1` | FAN1, **on/off only** | Regulator **Mean Well DDR-15G-5** (S-057), input screw terminals | 26 AWG pigtail (150 mm), then 18 AWG | 0.06 A at 24 V | 2-pin pigtail + two 221-412; **plus as marked (below)**, to the regulator's +Vin; regulator's screw terminals (AWG 18 to 14) | [derived: 1.2 W ÷ 0.85 ÷ 24 V, efficiency assumed]; terminals [verified: Mean Well DDR manual, ADR-0019 decision 4] |
+| `W09 5V-LIGHT` | Regulator output +V / −V | Two light-strip pieces (S-004) by their clip connectors S-030 | 18 AWG to two 221-413s, then the clips' own 15 cm leads | 0.24 A at 5 V | screw terminals; 221-413; clip | [derived: 1.2 W at 5 V, T-0208] |
 
 **Board inputs** (24 AWG high-flex pairs; each switch's two wires soldered to its C and NC lugs, ADR-0019 decisions 6 and 11; the 2-pin and 5-pin pigtails joined to the pairs by 221-412s at the board's fixed end)
 
@@ -408,7 +410,7 @@ through the track loop)
 
 | Label | Pi connection | To | Cable | Current | Tag |
 | --- | --- | --- | --- | --- | --- |
-| `W16 USB` | USB-A | Board Micro-B | **0.8 m** USB data cable (S-059, SparkFun CAB-15428), slack coiled in base 1; board's `USB_PWR` jumper **off** | data only | cable [verified: register S-059, T-0143, 2026-12-09]; jumper [assumed] T-0052 |
+| `W16 USB` | USB-A | Board Micro-B | **0.8 m** USB data cable (S-059, SparkFun CAB-15428), slack coiled in base 1; the board's jumper printed **`SW_USB`** stays **off** (`USB_PWR` on the schematic, `USB_5V` on the pin drawing) | data only | cable [verified: register S-059, T-0143, 2026-12-09]; jumper's printed name [verified: the maker's silk-screen drawing at d7fd822, finding T-0416, 2026-12-24], what it does [assumed] T-0052 |
 | `W17 CSI` | CSI socket | Camera S-002 | camera's own 200 mm flat cable; route at most 190 mm, 164 to 180 mm as routed | — | 200 mm [verified] section 3; route [derived from assumed] section 5 |
 | `W18 DSI` | DSI socket (`DISPLAY`) | Screen | 457 mm flat cable | — | length [verified: https://www.adafruit.com/products/2087, 2026-12-05]; fit `[assumed]`, section 5 |
 | `W19 SCREEN-5V` | Header pins **2 (red, 5 V), 4 (covered, unused), 6 (black, GND)** | Screen socket J1 | the maker's three-pin cable, as supplied | 0.28 A | [verified: https://github.com/raspberrypi/documentation/blob/dca9d9cedacc285d6376b89a3079dfea04a304d2/documentation/asciidoc/accessories/touch-display-2/, 2026-12-05], section 3 |
@@ -444,7 +446,18 @@ is 0.9 mm long, the hot air goes onto the case, and a 3/32 in sleeve is wider th
 a board switch and the last one of a tray switch stay empty, with no solder on them. At the four switches that ride
 (`W11` to `W14`) tie the pair to the part that carries the switch within 30 mm of the lugs. Rooms, place by place: finding T-0400.
 
-**Lever connectors: 29 always, 39 at most** (ADR-0019 decision 3 counted 23 and 33; the six in the lift tower are new, T-0400).
+**Lever connectors: 29 always, 39 at most** (ADR-0019 decision 3's table; six of them in the lift tower, T-0400).
+
+**The motor sockets' printed names (T-0416)** are `XM`, `YM`, **`ZM`** and `EM` [verified: the maker's silk-screen drawing at d7fd822,
+2026-12-24]. This document, the labels and the guide say `ZAM`, the pin drawing's name, for the one printed `ZM`: the lift's.
+
+**What three bought parts must be (T-0240, for `bom` to hold their rows to):**
+
+| Part | Must | What is known of the row |
+| --- | --- | --- |
+| Switch and signal wire, `W10` to `W14`, `W21` to `W23` (S-068) | 24 AWG, **stranded, each strand 0.1 mm or thinner (26 strands or more)**, silicone or soft PVC; **at most 1.51 mm over the insulation**, or the mast chain and the X home groove do not take it. **One colour is enough**: the label tells the lead, and either wire of a switch pair takes either lug | 1.51 mm and "AWG 24 Silicon wire"; no strand count [verified: https://www.robotshop.com/products/black-silicon-wire-awg24-3m, stored copy of 2026-12-10]. The limit is `[assumed]`: at the beam loop's 12.5 mm a 0.1 mm strand is strained 0.4 % at its face `[derived: d ÷ 2R]`, a 7-strand wire's 0.2 mm one 0.8 %. Count the strands when it arrives |
+| Fuse holder on `W01` (S-061) | Leads of 18 AWG, **75 mm or longer each**: the one to the jack goes 43 mm by the drawn seats, 62 at the worst routing factor, and 11 mm are stripped [derived from assumed: `JACK_BODY`, `FUSE`]. If shorter: a piece of the red 18 AWG and one more 221-412 | the maker's family page: "red wire with 4-inch leads (total length cut to 8 inches)", 102 mm each [verified: https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/, stored copy of 2026-10-20, read 2026-12-25]; the item's own page gives none. **Long enough** |
+| Motor cables, `W03` to `W05` (S-064) | 2,000 mm; a four-pin XH 2.54 plug at the board; at the motor a **six-pin, 2.0 mm pitch plug that fits the socket on its body**, the four wires in the order that keeps each coil a pair | the seller calls the six-pin end "XH2.0"; the motors' pages name no socket. The fit stays `[assumed]`; the fallback is four 221-412s a motor, counted in the 39 |
 
 Spare and unwired: motor socket EM, outputs HB and FAN2, input THB, header EXP1. Labels go A, B, C for the trays
 rather than tray numbers, because the numbering moved with ADR-0027: **A is tray 10 (feed), B tray 11 (retrieved),
@@ -471,7 +484,7 @@ C tray 12 (reject)**, by pocket column, as section 3.
 
 ## Open in this draft
 
-Settled by T-0087 (ADR-0019, section 8) and closed by T-0194: the regulator (Mean Well DDR-15G-5 on FAN1, on/off; terminals, protections and two sellers read), the fuse (Littelfuse 0287004.U, 4 A; what it protects), wire sizes (18 AWG for power, 24 AWG signals, the thin bought leads named), connectors and their count (23 to 33 lever connectors), switch polarity (`^PIN`, normally closed), the polarity check at the jack; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1) and a 5-pin pigtail; whether the motors' leads detach at the motor, and the motor cables' flex life `[assumed]`; whether the D2F contacts stay clean at under 0.1 mA (B-002 stage 1, ADR-0019 decision 9); the board's power input taken as unprotected against reversal `[assumed]`; the controller's pull-up value; the mains cord (unpriced, ADR-0005).
+Settled by T-0087 (ADR-0019, section 8) and closed by T-0194: the regulator (Mean Well DDR-15G-5 on FAN1, on/off; terminals, protections and two sellers read), the fuse (Littelfuse 0287004.U, 4 A; what it protects), wire sizes (18 AWG for power, 24 AWG signals, the thin bought leads named), connectors and their count (29 to 39 lever connectors since T-0400), switch polarity (`^PIN`, normally closed), the polarity check at the jack; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1) and a 5-pin pigtail; whether the motors' leads detach at the motor, and the motor cables' flex life `[assumed]`; whether the D2F contacts stay clean at under 0.1 mA (B-002 stage 1, ADR-0019 decision 9); the board's power input taken as unprotected against reversal `[assumed]`; the controller's pull-up value; the mains cord (unpriced, ADR-0005).
 The screen socket's height (T-0144 draws it at Z 70 `[assumed]`); the camera's current; the board's hole diameter.
 The cover loop's channels in the bases and the plug's pocket in the post's foot are not drawn (T-0309); the plug's mated size is not measured (T-0362); the reed's release distance is not published. Whether PA1 reaches the
 Z-probe header unbuffered, and the TH0 socket's pull-up and filter values (B-002 stage 1). The three 2 m motor cables
@@ -543,3 +556,8 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
 - 2026-12-25, T-0443 (cad): section 4: what holds the cables on the cart and on the lift is drawn, eight more cable ties; the slot beside the loop arm
   is 7.7 mm (was 4.7); the way on the lift is written down for the first time and goes in front of the mast chain, because behind the reach motor
   mount, where it was taken to go, the top guide rail is in the way. Lengths at ×1.3 move by 15 mm at most; every cut stands.
+- 2026-12-25, T-0240: the lights are 1.2 W and 0.24 A (sections 1, 2 and 8), the 24 V budget 45.4 W (was 46). Section 2: the X home switch where cad
+  draws it; why the track motor is held; the S1's figures are its own row of the maker's table. Section 4: the air tube's length as routed, 1,950 mm to
+  cut at every width, cut 2.0 m; the loop arm's straps are two ties each; the X home pair follows cad's drawn way (1,190 mm at ×1.3, was 1,207; the
+  cut stands). Section 7: the pump's wires go either way round; the guide's step numbers. Section 8: where joins may sit, `SW_USB` and `ZM` as printed,
+  and what the 24 AWG wire, the fuse holder and the motor cables must be. No decision changes.
