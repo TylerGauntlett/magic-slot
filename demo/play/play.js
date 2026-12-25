@@ -43,6 +43,16 @@
   const stageEl = document.getElementById("stage");
   const boot = $("div", { id: "boot" }, $("b", {}, "Switching on"), $("span", { id: "bootText" }, "Starting"), $("i"));
   stageEl.append(boot, doing);
+  // Which machine is switched on: a new one, or one the build filled (`window.PLAY_MACHINES`, from demo/play/filled.py). Asked while
+  // Python loads; `?start=<key>` answers beforehand, and is how a filled machine is linked to and chosen again.
+  const MACHINES = [{ key: "new", title: "A new machine", about: "Empty, as built. The camera has to be calibrated once, with five cards." }, ...(window.PLAY_MACHINES || [])];
+  const choice = $("div", { id: "choice" }, $("b", {}, "Which machine?"),
+    MACHINES.map(m => $("button", { "data-start": m.key, onclick: () => switchOn(m.key) }, $("b", {}, m.title), $("span", {}, m.about))),
+    MACHINES.length > 1 ? $("p", { class: "note" }, "The filled ones were filed by the same software when this page was built, one card at a time.") : null);
+  function switchOn(key) {
+    choice.remove(); window.PLAY.start = key;
+    worker.postMessage({ type: "start", file: key === "new" ? null : `filled/${key}.zip` });
+  }
   document.getElementById("hud").textContent = "Click a tray in the picture to pull it out or push it in · drag to orbit · scroll to zoom · right-drag to pan";
 
   // ---- the machine ------------------------------------------------------------------------------------------------------------
@@ -215,7 +225,7 @@
     else await person(act, { tray: name });
     drawBench();
   }
-  window.PLAY = { person, ask, hand, tray, get bench() { return B; }, get status() { return status; }, ready: null, dead: null };
+  window.PLAY = { start: null, person, ask, hand, tray, get bench() { return B; }, get status() { return status; }, ready: null, dead: null };
   let benchSig = "";
   function drawBench() {
     const sig = JSON.stringify([B && [B.trays, B.cover_open, B.table, B.jams, B.loose, B.dead], hand, note, mishap, setting]);
@@ -258,6 +268,7 @@
     : $("p", { class: "note" }, "Stand-in cards: the names are the three decklists in ", $("code", {}, "software/planner_sim/decks"), "; the pictures are drawn and the sets “PLAY” and “PLAY2” are not real ones. ",
         "Eight names have a second printing with the same art: the camera cannot tell the two apart, files the card by name and lists it in the app's Review. ",
         CARDS.why ? `Real printings were not built in: ${CARDS.why}.` : ""));
+  const again = key => { const q = new URLSearchParams(location.search); q.set("start", key); return "?" + q; };
   function moreBox() {
     const jams = Object.keys(B.jams);
     return $("details", { class: "fold", open: !!(B.cover_open || jams.length || B.loose.length) }, $("summary", {}, "More you can do"),
@@ -271,7 +282,8 @@
         $("select", { onchange: e => { mishap = e.target.value; } }, [["missed", "The next pick comes up empty"], ["double", "The next pick takes two cards"], ["jam", "The next card sticks in a pocket's opening"], ["blocked", "The next card stops on a pocket's edge"], ["unseated", "The next tray pushed in does not latch"]]
           .map(([v, t]) => $("option", { value: v, selected: v === mishap }, t))),
         $("button", { onclick: async () => { const r = await person("next", { fault: mishap }); if (!r.refused) say("Arranged. It happens at the next chance."); } }, "Make it happen")),
-      $("p", { class: "note" }, "Not something hands do: it tells the twin what goes wrong next, so you can see what the machine and the app make of it."));
+      $("p", { class: "note" }, "Not something hands do: it tells the twin what goes wrong next, so you can see what the machine and the app make of it."),
+      $("p", { class: "note" }, "Leave this machine and switch on another: ", MACHINES.map((m, n) => [n ? " · " : "", $("a", { href: again(m.key) }, m.title.toLowerCase())]), "."));
   }
   // A click on a tray in the picture pulls it out or pushes it in; any other part shows what it is, as in the walk-through.
   const showPart = show;
@@ -281,4 +293,5 @@
     if (name && B) tray(name, B.trays[name].out ? "push" : "pull"); else showPart(obj);
   };
   drawBench();
+  if (MACHINES.some(m => m.key === Q.get("start"))) switchOn(Q.get("start")); else stageEl.append(choice);
 })();

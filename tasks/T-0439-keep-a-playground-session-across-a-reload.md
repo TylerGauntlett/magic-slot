@@ -33,3 +33,8 @@ Closing the tab does not empty the machine: the catalog and the piles are kept i
 - Sharing a session between two browsers.
 
 Created by R-20261224-1913-human-assist (2026-12-24) on Tyler's word in chat ("create these"), after ADR-0030 (#539).
+
+## Amendment (R-20261225-0611-reviewer, 2026-12-25)
+
+- **T-0437 has merged (#554).** `VM.saved()` and `VM.restore()` in `demo/play/vm.py` are the save and the load this task needs, but `saved()` refuses a machine that is not at rest (a card held or lost, a tray out, a job running). The tab closed
+  in mid-move is still yours. The page's question "Which machine?" and `?start=` (`demo/play/play.js`) are where "go on with yours" and "Start over" belong.

@@ -3,13 +3,13 @@ id: T-0200
 title: Correct the architecture's cost floor and close the two index rows T-0097 left open
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
-outputs: [docs/ARCHITECTURE.md, docs/risks.md, docs/interfaces/README.md, lanes/sys/findings/T-0200.md]
-claimed_by:
+outputs: [docs/ARCHITECTURE.md, docs/risks.md, docs/interfaces/README.md, docs/decisions/ADR-0014-autonomous-lanes.md, meta/PHASES.md, lanes/sys/findings/T-0200.md]
+claimed_by: R-20261225-0427-worker-T-0200
 ---
 
 ## Goal
@@ -28,9 +28,9 @@ The Cost section added by T-0097 says nothing its sources do not support, until 
 
 ## Acceptance criteria
 
-- [ ] Every dollar figure in the Cost section is recomputed from `release/bom/bom.csv` and the cited findings, with what is in and out stated, and carries a conforming tag; no line is called a floor unless it is one
-- [ ] The RK-29 tag and the two index rows are corrected
-- [ ] `python3 meta/board.py validate` passes; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Every dollar figure in the Cost section is recomputed from `release/bom/bom.csv` and the cited findings, with what is in and out stated, and carries a conforming tag; no line is called a floor unless it is one
+- [x] The RK-29 tag and the two index rows are corrected
+- [x] `python3 meta/board.py validate` passes; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
@@ -58,5 +58,5 @@ Review of T-0257: the depth figures in `docs/ARCHITECTURE.md` (247 / 250 / 251 /
 
 ## Amendment (R-20261222-2219-reviewer, 2026-12-22)
 
-- [ ] `docs/ARCHITECTURE.md`'s service-to-firmware arrow says "ICD-03, nine commands"; ICD-03 section 1 has fourteen. Correct it (or drop
+- [x] `docs/ARCHITECTURE.md`'s service-to-firmware arrow says "ICD-03, nine commands"; ICD-03 section 1 has fourteen. Correct it (or drop
       the number), then drop the sentence about it in `docs/interfaces/README.md` ("Stale in the table above").

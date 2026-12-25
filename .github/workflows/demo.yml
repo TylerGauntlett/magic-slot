@@ -43,7 +43,7 @@ jobs:
     # The collision sweep only marks the tightest move on the page; a failed sweep is the collide job's red, not this one's.
     if: ${{ !cancelled() && needs.cad.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20     # was 10: a slow browser download (8.4 min, usually 0.5) had it cancelled at the limit on 2026-12-22, run 50987239653 (T-0307)
+    timeout-minutes: 35     # 20 was not enough once the filled machines were built and tested here: cancelled in the tests, run 51708749655 (T-0437). Was 10: a slow browser download (8.4 min, usually 0.5) had it cancelled at the limit on 2026-12-22, run 50987239653 (T-0307)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
@@ -78,7 +78,7 @@ jobs:
           DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
           PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page, with Pyodide from its CDN
           PLAY_REAL_REQUIRED: "1"        # the real-printing tests run; the two that load Scryfall's pictures skip only if Scryfall does not answer
-        run: python3 -m pytest demo/tests -q
+        run: python3 -m pytest demo/tests -q --durations=15
       - name: What the page was built from
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"

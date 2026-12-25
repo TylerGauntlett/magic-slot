@@ -22,6 +22,10 @@ PYODIDE_DIR = os.environ.get("PYODIDE_DIR")
 LOAD_MS = 420_000          # Pyodide, numpy and OpenCV are about 27 MB from the CDN; a slow runner has taken minutes for less (T-0307)
 
 
+# A filled machine for the whole sessions, made in seconds: 60 cards, two in most pockets (T-0437). The published ones are only started.
+SMALL = [{"key": "small", "title": "60 cards", "about": "For the tests.", "ids": lambda doc: [c["id"] for c in doc["cards"][:60]]}]
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -51,7 +55,7 @@ def site(tmp_path_factory):
     import playground
     folder = tmp_path_factory.mktemp("site")
     shutil.copytree(DIST / "play", folder / "play")
-    playground.restock(folder / "play", "stand-in")
+    playground.restock(folder / "play", "stand-in", SMALL)
     server = serve(folder)
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
@@ -82,9 +86,11 @@ def play(chromium, site):
     requests = []
     context.on("request", lambda r: requests.append(r.url))
 
-    def opened(query="", at=None):
+    def opened(query="&start=new", at=None, choose=None):
         page.requests = requests
         page.goto(f"{at or site}/play/?speed=max{'&pyodide=/pyodide/' if PYODIDE_DIR else ''}{query}")
+        if choose:
+            page.locator(f'#choice button[data-start="{choose}"]').click()
         wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
         assert page.evaluate("PLAY.dead") is None
         return page, page.frame_locator("#phone"), errors
@@ -164,10 +170,52 @@ def test_a_whole_session_by_the_pages_own_buttons(play):
 
 def test_the_same_where_python_cannot_be_paused(play):
     """A browser without JSPI: the time a turn took is waited for after it. Slower to hear of a press, the same machine."""
-    page, app, errors = play("&jspi=0")
+    page, app, errors = play("&start=new&jspi=0")
     assert page.evaluate("PLAY.ready.jspi") is False
     run_session(page, app)
     assert errors == []
+
+
+def test_a_filled_machine_is_chosen_and_works(play):
+    """T-0437: the page asks which machine to switch on. A filled one starts with its catalog, its calibration and its cards where they
+    lie, brings a card out by the app's own buttons, and reads a pocket again: cards this visitor never held, whose pictures the
+    camera's call fetches itself."""
+    page, app, errors = play("", choose="small")
+    assert page.evaluate("PLAY.start") == "small" and page.locator("#choice").count() == 0
+    at_rest(page)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [60, 60, True]
+    name = page.locator("#binder .cardrow span").first.text_content()
+    app.locator('#tabs a[data-tab="search"]').click()
+    app.locator("#q").fill(name)
+    app.get_by_role("button", name="Add to pull list").first.click()
+    app.locator('#tabs a[data-tab="retrieve"]').click()
+    app.get_by_role("button", name="Start: bring out 1 card").click()
+    wait(page, "PLAY.status.trays[1].state === 'ready_to_empty' && !PLAY.status.job", timeout=180_000)
+    assert page.evaluate("PLAY.bench.trays.retrieved.cards.map(c => PLAY_CARDS.cards.find(x => x.id === c).name)") == [name]
+    tray(page, 1, "Pull out")
+    page.get_by_role("button", name="Take the cards off").click()
+    tray(page, 1, "Push in")
+    wait(page, "PLAY.status.counts.checked_out === 1", timeout=120_000)
+    at_rest(page)
+    post = """([path, body]) => cardCatalogBridge('/api/v1' + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+              .then(r => r.status)"""
+    assert page.evaluate(post, ["/pockets/5/suspect", {}]) == 200
+    item = page.evaluate("cardCatalogBridge('/api/v1/attention').then(r => r.json()).then(a => a.items.find(i => i.kind === 'suspect_pocket').id)")
+    assert page.evaluate(post, [f"/attention/{item}", {"choice": "reverify"}]) in (201, 202)
+    wait(page, "PLAY.status.pockets.suspect === 0 && !PLAY.status.job && PLAY.status.state === 'idle'", timeout=300_000)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.counts.attention]") == [59, 59, 0]
+    assert errors == []
+
+
+def test_the_published_filled_machines_start(play, real_site):
+    """The largest of them on the page exactly as built: `?start=` answers the question, and the service and the twin agree on it.
+    Where Python cannot be paused, too."""
+    page, app, errors = play("&start=2000&jspi=0", real_site)
+    assert page.evaluate("PLAY_MACHINES.map(m => m.key)") == ["800", "2000"] and page.evaluate("PLAY.start") == "2000"
+    at_rest(page)
+    assert page.evaluate("[PLAY.status.counts.stored, PLAY.bench.in_machine, PLAY.status.camera.calibrated]") == [2000, 2000, True]
+    page.evaluate("loop(performance.now() + 1e6)")           # its piles are drawn by the walk-through's code
+    assert [e for e in errors if e.startswith("uncaught")] == []      # a thumbnail Scryfall did not send is not this page's error
 
 
 def test_the_walk_through_links_here_and_back(open_page, site):
@@ -182,7 +230,7 @@ def test_real_cards_their_pictures_come_from_scryfall_and_the_camera_reads_them(
     """T-0436, on the page as published, where it was built with real printings and this browser can reach Scryfall (CI; no agent
     session). Six cards picked: their pictures are fetched from Scryfall's file host by the worker, cross-origin, and the camera
     is calibrated on them and files them, so their pixels were read. Nothing is asked of the page's own host for a picture."""
-    page, app, errors = play("", real_site)
+    page, app, errors = play("&start=new", real_site)
     if page.evaluate("PLAY_CARDS.source") != "scryfall":
         need(os.environ.get("PLAY_REAL_REQUIRED") != "1", "PLAY_REAL_REQUIRED=1 and the page was built with stand-in cards")
         pytest.skip("the page was built with stand-in cards: " + page.evaluate("PLAY_CARDS.why"))

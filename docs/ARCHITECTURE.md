@@ -14,6 +14,9 @@ The track belt, the one-piece rails and growing upward leave the design.
 275 mm tall), the covers that lift off on magnets (ADR-0018, Tyler's O-1) in place of an unbroken lid, trays held by
 magnets with no pop (ADR-0016 Amendment 4), a cost floor with what is unpriced (section 1, "Cost"), and section 8's
 capacity row compared like with like. Nothing was re-decided: each change carries a decision already merged.
+**Changed 2026-12-25 by T-0200:** the cost restated from the parts register ($1,310.84, was "about $710"), the depth with
+the screen's frame (271 mm, was 254), the load a lid carries (0.45 kg, was 2 kg), where the photo station is, and the count of
+firmware commands dropped (ICD-03 lists them). Nothing was re-decided here either.
 
 How settled each part is: the **form** (closed, stackable bins with trays) is Tyler's direction (ADR-0015). The
 concept (stacked pockets, one suction picker) was approved at G0 (ADR-0001). Everything else here comes from ADRs
@@ -33,11 +36,11 @@ the top of `README.md` shows the whole process and is the project's blueprint (A
 - **Card**: nominally 63 × 88 mm [verified: https://mtg.wiki/page/Card, 2026-12-01], but defined as 2.5 × 3.5 in = 63.5 × 88.9 mm [verified: https://draftsim.com/mtg-card-size/, 2026-12-01]. Anything a card goes into is designed for the larger size until bench request B-004 measures real cards (ADR-0012). 0.305 mm thick, 1.81 g [verified: https://mtg.wiki/page/Card, 2026-12-01].
 - **Bin**: a closed box like a large tissue box, 216 × 247 × 100 mm as a module with its back cover (printed body 216 × 197 × 100) [derived from assumed, ADR-0016 Amendment 1, finding `lanes/cad/findings/T-0067.md`], with 3 × 2 pockets in front and a 50 mm **corridor** along the back. It fits the A1's 256 × 256 × 256 mm build volume [verified: https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf, 2026-12-01]. Bins stack and sit side by side; the corridors of a wall join into one enclosed shaft. The rear wall is a back cover, one per column, held on magnets (ADR-0018).
 - **Starter and add-on columns** (ADR-0027): the smallest machine is the **starter**, the lift tower plus two columns of two bins (2 × 2). Capacity grows by **add-on columns**, one bin wide and two high, pushed onto the right-hand end one at a time, up to four columns on one starter [derived, ADR-0027 section 4]. An add-on holds storage, its own 216 mm of both rails and its own length of the track's rack, and nothing wired except the sensors of its own covers. The first build is the starter plus one add-on.
-- **Base module** under each column, 70 mm high [assumed]: the track rail, the rack and the cable trough. The two bases of the starter also hold the pump and valve, the control board, the Pi and the power entry: about 270 cm² of parts on 349 cm² of floor [derived from assumed, ADR-0027 section 5]; T-0089 places them.
+- **Base module** under each column, 70 mm high [assumed]: the track rail, the rack and the cable trough. The two bases of the starter also hold the pump and valve, the control board, the Pi and the power entry: about 270 cm² of parts on 349 cm² of floor [derived from assumed, ADR-0027 section 5].
 - **Lift tower and end cap**: a floorless module 120 mm wide at the left end, where the retriever changes level, parks and homes, and an 82 mm cap at the right end [derived from assumed, ADR-0027 Amendment 1; was 50 mm]. The cap is passive, carries a 22-tooth stub of the rack because the pinion runs 56 mm past the last column, and moves to the new end when a column is added.
 - **Joint frame**: a fixed printed rib, about 20 mm wide, across the top and down the back at each column's right edge. It holds the ends of the top rail; lids and back covers sit between the ribs (ADR-0027 section 2).
-- **Screen**: a 5-inch touch panel on the front of the lift tower, upright, 91.5 × 143.4 mm [verified: https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-010430-MM-1-touch-display-2-5-inch-product-brief.pdf, 2026-12-05] (ADR-0025), showing the same app the phone shows. Not drawn or mounted yet (T-0144).
-- **Covers**: the top and the back come off by hand, held by magnets: five top plates and three back covers on the first build, the machine still powered (ADR-0018, Tyler's O-1). One loop of magnet-operated switches stops every move while a cover is off. A cover is opened only to clear a jammed or dropped card; in normal use nobody reaches inside (requirement 5). The lids carry about **2 kg** put on top [derived from assumed, ADR-0018 Amendment 1]; 7 mm lids would carry about 5.8 kg (T-0167 chooses).
+- **Screen**: a 5-inch touch panel on the front of the lift tower, upright, 91.5 × 143.4 mm [verified: https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-010430-MM-1-touch-display-2-5-inch-product-brief.pdf, 2026-12-05] (ADR-0025), showing the same app the phone shows. Its printed frame stands 21 mm in front of the bins [measured in CAD: `demo/cad_positions.json`, `screen_frame`].
+- **Covers**: the top and the back come off by hand, held by magnets: five top plates and three back covers on the first build, the machine still powered (ADR-0018, Tyler's O-1). One loop of magnet-operated switches stops every move while a cover is off. A cover is opened only to clear a jammed or dropped card; in normal use nobody reaches inside (requirement 5). Put no more than **0.45 kg** on top, a deck box or a phone: the lift homes against the underside of the lid, and a heavier load bends it too far [derived from assumed, ADR-0018 Amendment 2; B-002 step 42 checks it].
 - **Trays**: the feed, retrieved and reject piles sit on three trays that slide out of the front of one bin (the input/output bin), so a pile is loaded and taken outside the machine.
 - **Pockets are ordered stacks.** Cards are not physically sorted; the catalog knows each card's pocket and its depth in the stack.
 
@@ -80,7 +83,7 @@ peel posts on the head, a lip at the pocket mouth, and a check of the stack's he
 | | Starter (2 × 2) | First build (starter + 1 column) | Largest (starter + 2) | Tag |
 | --- | --- | --- | --- | --- |
 | Outside width | 634 mm | 850 mm | 1,066 mm | [derived from assumed] ADR-0027 Amendment 1 (tower 120 + 216 per column + cap 82) |
-| Outside depth | 247 mm at the bins; 250 at a column post; **251 over the tray lips; 254 from a lip to a post** | same | same | [derived from assumed] ADR-0016 Amendment 1, finding `lanes/mech/findings/T-0165.md` |
+| Outside depth | 247 mm at the bins; 250 at a column post; 251 over the tray lips; 254 from a lip to a post; **271 from the screen's frame to a post** | same | same | [measured in CAD] `demo/cad_positions.json` (`screen_frame` front at y −24, `frame0` back at y 247); finding `lanes/mech/findings/T-0165.md` |
 | Outside height | 275 mm | 275 mm | 275 mm | [measured in CAD] `bin_shell.OUTSIDE`, finding T-0124; ADR-0018 Amendment 1 |
 | Pocket positions | 24 | 36 | 48 | [derived] 12 per column |
 | Kept back: 3 trays, 2 scratch, 2 for the photo station | 7 | 7 | 7 | [assumed] ICD-01 section 3; all in the first column |
@@ -91,7 +94,8 @@ Each add-on column adds 12 storage pockets: 1,200 cards full, about 1,020 at 85 
 columns it has by driving the cart to the end cap and measuring the travel, and adds or sets aside their pockets in
 the catalog without anyone editing a setting (R16, ADR-0027 section 6).
 
-The footprint to plan a shelf for is the deepest figure, **254 mm**; the 247 mm of earlier versions is the bins alone.
+The footprint to plan a shelf for is the deepest figure, **271 mm**. Only the lift tower, at the left end, is that deep:
+the screen's frame stands in front of it. Along the rest of the wall the deepest is 254 mm, and the bins alone are 247 mm.
 
 Known trade-off: dense and cheap, but retrieval is sequential. Targets, all `[assumed]` until B-002 measures a
 cycle (`lanes/qa/thresholds.md`): 18 s per filed card, so 100 cards in about 30 minutes; 15 s per pocket-to-pocket
@@ -102,22 +106,35 @@ https://www.magic-sorter.com/the-machine, 2026-12-01]); plan across 12–30 s un
 
 ### Cost
 
-**The machine has no total yet, only a floor.** Prices are read on sellers' pages, never recalled, and many decided
-parts have no price read. Parts only, before shipping and sales tax, for the first build:
+**Buying the first build's parts comes to about $1,311 at the prices read so far.** The one record of prices is the
+parts register, `release/bom/bom.csv`, where every row carries the seller's page and the day its price was read
+(2026-12-04 to 2026-12-24 for the rows below). `python3 lanes/bom/build_bom.py` adds it up; the figures here are its
+output on 2026-12-25, and when they differ from what it prints today, the script is right.
 
 | Block | Amount | Tag |
 | --- | --- | --- |
-| Register rows of the two written orders, needed lines | $599.94 (O-001 $357.77, O-002 $242.17) | [derived: `python3 lanes/bom/build_bom.py --check`, 2026-12-06] from rows [verified] on 2026-12-04 and 2026-12-05 in `release/bom/bom.csv` |
-| Less what does not stay in the machine | −$78.38: the camera B-001 does not choose ($45.05 Wide, or $32.95 standard), the bench's tee assortment ($7.15), two of the three NEMA 17 motors that ADR-0016 Amendment 3 and ADR-0027 replaced ($26.18) | [derived] same rows |
-| **Floor from the register** | **about $520** ($521.56 to $533.66) | [derived from verified rows] |
-| Decided parts whose prices were read in a finding but have no register row: the screen ($53.95 at SparkFun), the reach rail ($20.99), the steel flat ($38.11), the track motor ($9.13), the reach motor ($10.27), the pinion ($19.85), three joint-contact pairs ($23.85), a pack of magnets ($10.99) | about $187 ($187.14) | [verified] where first read: ADR-0025 (screen), findings T-0164 (rail, flat), T-0166 (track motor), T-0055 (reach motor), T-0155 (pinion), T-0071 (contacts), T-0070 (magnets); collected in `tasks/T-0102-roll-up-the-machines-parts.md`; **not re-read here**; T-0102 re-reads each |
-| **Floor with those** | **about $710** | [derived] |
-| Not priced at all | — | filament; six F623ZZ bearings, three pins, the shim and ten M2 screws of the reach; two MR52ZZ bearings and a dowel for the top-rail roller; the cover-loop reed switches (T-0178); motor extension leads and about 8.5 m of wire; WAGO lever connectors, pigtails and labels; the 5 V regulator (Mean Well DDR-15G-5) and the plug-in vacuum sensor (T-0087); grub screws, pump feet, Pi standoffs, a cord grommet; a USB cable |
+| Parts the first build needs, 88 rows | $1,304.98 | [derived from the read prices: `release/bom/bom.csv`, `use` = machine, `required` = yes] |
+| A mains cord, needed only if you have none (S-032) | $5.86 | [verified: https://www.mouser.com/c/wire-cable/cable-assemblies/ac-power-cords/?plug=NEMA+5-15P&receptacle=IEC-320-C13&wire+gauge+-+awg=18+AWG, 2026-12-04] |
+| **Parts for the first build, 89 rows** | **$1,310.84** | [derived] sum of the two |
 
-So the first build costs **at least about $710 in parts**, more once the unpriced lines are read. The Pi 4 and its
-supply are Tyler's already and are not counted. The bom report's own re-approval line is about $600
-(`lanes/bom/RECORD.md`), so the floor is already past it; the one machine total is T-0102's, the one order T-0120's.
-For scale: the G0 spec guessed $110–160 from memory (`docs/evidence-audit.md`, C-41).
+- **In it:** whole packs and spares, because that is how the parts are sold (50 magnets where 46 are used, ten cover
+  sensors where eight are). Some of these parts serve the bench tests first and go into the machine after.
+- **Left out, with a price:** the Pi 4, its memory card and its USB-C supply, which Tyler owns ($103.45 to buy new), and
+  $213.29 of parts and tools only the bench tests use, $141.70 of it optional
+  [derived from the read prices: `release/bom/bom.csv`, `use` = owned and bench only].
+- **Left out, with no price settled:** the printing filament other than the photo station's grey spool, about 3 kg
+  [assumed: a 0.35 fill, no slicer has run], which is about $69 at the $22.99 a kilogram read on 2026-12-09
+  (`lanes/bom/build_bom.py`, "NOT IN THE TOTAL"); one 1 kg spool of PETG; one cord grommet.
+- **Left out of every figure:** shipping from about 30 sellers, and sales tax.
+
+So this is neither a floor nor a final total: spares and the cord make it a little more than the machine strictly holds,
+and the parts left out make the real bill higher. It has risen with almost every parts list since the first count of
+about $710 on 2026-12-06. The bom report names $600 as the cost at which it would say so to Tyler
+(`lanes/bom/RECORD.md`); it has said so, and nothing waits on it. For scale: the G0 spec guessed $110–160 from memory
+(`docs/evidence-audit.md`, C-41).
+
+**One more column** adds $62.96 in parts at the one order's prices, or $95.94 bought alone in whole packs, its
+filament included [derived from the read prices and an assumed fill: `lanes/bom/build_bom.py`, "ADD-ON COLUMN KIT"].
 
 ## 2. System diagram
 
@@ -149,7 +166,7 @@ flowchart LR
   SCR <-->|display cable; a browser on the Pi, ICD-04| SVC
   SVC --- REC
   CAM -->|ICD-06| REC
-  SVC -->|ICD-03, nine commands| KL
+  SVC -->|ICD-03, named commands| KL
   KL -->|USB| BRD
   BRD -->|ICD-02| RET
   BRD --> VAC
@@ -171,8 +188,8 @@ flowchart LR
 | Pick head | Bellows cup, sprung plunger, contact switch, peel posts; lip at the pocket mouth; stack-height check | `mech` | ADR-0002 |
 | Vacuum | 24 V pump and vent valve in the base, one tube to the cup; vacuum sensor read by the Pi | `mech` + `elec` | ADR-0002, ADR-0012 |
 | Control electronics | 3D-printer control board (BIGTREETECH SKR Mini E3 V3.0) with three motors; a 24 V desktop adapter for the machine and the Pi's own USB-C supply: two wall plugs, no mains wiring (C-05) | `elec` | ADR-0005 |
-| Motion firmware | Klipper on the board, Moonraker on the Pi. Nine named commands; the firmware decides nothing from a measurement, because a macro cannot act on what it has just measured [verified, finding `lanes/fw/findings/T-0015.md`] | `fw` | ICD-03 |
-| Camera and lighting | Camera Module 3, standard lens, fixed 110 mm below the held card, two diffused LED strips. The standard lens focuses from 10 cm, the Wide from 5 cm [verified: https://cdn.sparkfun.com/assets/c/b/3/a/1/Camera_Module_3_Product_Brief.pdf, 2026-12-01]. Where the station sits is not settled (T-0088) | `vision` (position with `elec`) | ADR-0006, ADR-0013 |
+| Motion firmware | Klipper on the board, Moonraker on the Pi. The service sends only the named commands of ICD-03 section 1; the firmware decides nothing from a measurement, because a macro cannot act on what it has just measured [verified, finding `lanes/fw/findings/T-0015.md`] | `fw` | ICD-03 |
+| Camera and lighting | Camera Module 3, standard lens, two diffused LED strips. The station is pocket 7, in the first column's top bin (the input/output bin), which has walls and no floor. The camera sits in pocket 1, directly below, and photographs the card while the cup holds it at travel height, 112.8 mm above the lens [derived from assumed, ADR-0013 Amendment 1]. The standard lens focuses from 10 cm, the Wide from 5 cm [verified: https://cdn.sparkfun.com/assets/c/b/3/a/1/Camera_Module_3_Product_Brief.pdf, 2026-12-01]. | `vision` (position with `elec`) | ADR-0006, ADR-0013 |
 | Recognition | Card outline → deskew → perceptual hash against Scryfall images → reading the collector line. On 1,200 degraded real card images the name was right 99.8 % of the time and never confidently wrong, but the printing was confidently wrong for 9.2 % [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47286504729, 2026-12-04, finding `lanes/vision/findings/T-0058.md`]; T-0073 replaces the printing rule | `vision` | ICD-06 |
 | Service, catalog and planner | Sequences every pick and place; ordered list per pocket, append-only move log; plans digs and deck pulls | `app` | ICD-05, `lanes/app/RECORD.md` |
 | Companion app | Web app served by the Pi on the home network: add cards, search, retrieve, decks, review, export for Moxfield | `app` | `lanes/app/RECORD.md`, ICD-04 |
@@ -241,7 +258,7 @@ with one suction picker, no budget ceiling.
 | A wall of open blocks, served from the front by a picker | Closed, stackable bins with the retriever inside, behind and above the pockets; unbroken lid | ADR-0015 (Tyler, 2026-12-04) |
 | Input, output and reject pockets | Three trays that slide out of the front of one bin | ADR-0015 addendum 2 |
 | Block 216 × 194 × 90 mm | Bin 216 × 247 × 100 mm with its back cover | ADR-0016 Amendment 1, finding T-0067 |
-| — | Lift tower (120 mm) and end cap (82 mm); first build 850 mm wide, 247 to 254 mm deep (254 lip to post), 275 mm tall | ADR-0016 Amendments 1 and 4, ADR-0027 Amendment 1, findings T-0124 and T-0165 |
+| — | Lift tower (120 mm) and end cap (82 mm); first build 850 mm wide, 247 mm deep at the bins and 271 at the screen's frame, 275 mm tall | ADR-0016 Amendments 1 and 4, ADR-0027 Amendment 1, findings T-0124, T-0144 and T-0165 |
 | An open wall: every part in reach | Top plates and back covers lift off on magnets, powered, with a cover loop that stops every move | ADR-0018 (Tyler, O-1, 2026-12-05) |
 | Track: a printed rack on each bottom block | Belt on one bought rail in the base | ADR-0003, ADR-0016 |
 | Lift: a geared motor climbing a printed rack column | Leadscrew on a one-piece mast | ADR-0003, ADR-0016 |

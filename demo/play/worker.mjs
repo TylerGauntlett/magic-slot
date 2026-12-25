@@ -5,6 +5,8 @@
 //                   { type: "person", id, act, how }                         something a person does at the machine (vm.person)
 //                   { type: "speed", value }                                 machine seconds per real second; "max": do not wait
 //                   { type: "warm", cards }                                  fetch these cards' pictures now (they are in a hand)
+//                   { type: "start", file }                                  which machine to switch on: null, a new one; else the
+//                                                                            address of one the build filled (filled.py). Once, first
 // The worker sends: { type: "progress", text }, { type: "ready", info }, { type: "frame", frame, ms }, { type: "bench", bench },
 //                   { type: "reply", id, … }, { type: "dead", error }
 //
@@ -63,6 +65,22 @@ function pictures(cards) {                                      // each card's p
   }));
 }
 
+// A filled machine's cards were never in this visitor's hand, so their pictures are not here; nearly none is ever photographed (a
+// retrieval reads no card). One that is (a double, a doubtful pile) is fetched in the middle of the camera's call, and Python waits:
+// a request that blocks, which a worker may make, so it works where Python cannot be paused too. Any failure is the camera's.
+function pictureNow(card) {
+  const r = new XMLHttpRequest();
+  r.open("GET", address(cardsDoc.pictures.normal, card), false);
+  r.responseType = "arraybuffer";
+  r.send();
+  if (r.status !== 200) throw new Error(`no picture of card ${card} (${r.status})`);
+  py.FS.writeFile(`/play/cards/${card}.jpg`, new Uint8Array(r.response));
+  have.add(card);
+}
+
+let choose = null;
+const chosen = new Promise(r => choose = r);
+
 async function start() {
   progress("Loading Python (Pyodide)");
   const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
@@ -80,9 +98,10 @@ async function start() {
   }
   self.play_emit = text => { const frame = JSON.parse(text); post({ type: "frame", frame, ms: Number.isFinite(speed) ? 1000 * frame.seconds / speed : 0 }); };
   self.play_pace = pace;
+  self.play_picture = pictureNow;
   self.play_no_jspi = Q.get("jspi") === "0";                    // for a test: wait after the turn, as a browser without JSPI must
   py.runPython(`
-import sys, json, logging
+import sys, json, logging, os
 sys.path[:0] = ["/repo/site", "/repo/demo/play"]
 logging.basicConfig(level=logging.WARNING)
 import js, vm
@@ -96,9 +115,23 @@ def _pace(seconds):
     else:
         OWED[0] += seconds
 
-machine = vm.VM("/data", "/play", emit=lambda f: js.play_emit(json.dumps(f)), pace=_pace)
+def _picture(card):
+    path = f"/play/cards/{card}.jpg"
+    if not os.path.exists(path):
+        try:
+            js.play_picture(card)
+        except Exception as err:
+            raise OSError(str(err)) from err
+    with open(path, "rb") as f:
+        return f.read()
+
+machine = vm.VM("/data", "/play", emit=lambda f: js.play_emit(json.dumps(f)), pace=_pace, picture=_picture)
 
 def boot():
+    if os.path.exists("/play/filled.zip"):
+        with open("/play/filled.zip", "rb") as f:
+            machine.restore(f.read())
+        os.remove("/play/filled.zip")
     machine.boot()
     return json.dumps(machine.bench())
 
@@ -122,6 +155,12 @@ def bench():
 `);
   vm = { boot: py.globals.get("boot"), turn: py.globals.get("turn"), http: py.globals.get("http"), person: py.globals.get("person"),
          bench: py.globals.get("bench") };
+  progress("Ready to switch on: choose a machine");
+  const file = await chosen;
+  if (file) {
+    progress("Fetching the filled machine: its catalog and where its cards lie");
+    py.FS.writeFile("/play/filled.zip", await get(file));
+  }
   progress("Switching the machine on: it homes and counts its columns");
   post({ type: "bench", bench: JSON.parse(await vm.boot.callPromising()) });
   await settle();
@@ -156,6 +195,7 @@ self.onmessage = async ev => {
   const m = ev.data;
   try {
     if (m.type === "speed") { speed = asSpeed(m.value); return; }
+    if (m.type === "start") { choose(m.file); return; }
     if (m.type === "warm") { if (py) pictures(m.cards).catch(() => {}); return; }      // cards in a hand: their pictures, before they are set down
     if (!vm) { post({ type: "reply", id: m.id, status: 503, contentType: "application/json", body: new TextEncoder().encode('{"error":"busy","message":"The machine is switching on."}') }); return; }
     if (m.type === "http") {
