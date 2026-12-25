@@ -387,6 +387,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1998** | What to call the machine's cost (T-0200) | "about $1,311 at the prices read so far", stated as neither a floor nor a final total, since it holds spares and a cord you may own | "A floor that is still rising", as an amendment to the task worded it | One sentence |
 | **C-1999** | How the architecture keeps its cost current (T-0200) | A dated copy of three sums that says the parts register's script is right when they differ | No figure at all, only a pointer to the script | Delete one table |
 | **C-2000** | Which depth to plan a shelf for (T-0200) | 271 mm, the screen's frame included, though only the tower is that deep | 254 mm, with the screen overhanging the shelf's edge | One sentence; the guide says 271 too |
+| **C-2001 to C-2004** | the playground's filled machines: their sizes, when the page asks, how the build reads its cards (T-0437) | See [`CALLS.md`](calls/CALLS.md) | – | A few lines each in demo/play |
 
 <!-- calls:previous -->
 The run before: C-1904 to C-1951, in [`human/calls/CALLS.md`](calls/CALLS.md).

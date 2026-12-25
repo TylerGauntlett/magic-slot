@@ -3,7 +3,7 @@ id: T-0437
 title: Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
