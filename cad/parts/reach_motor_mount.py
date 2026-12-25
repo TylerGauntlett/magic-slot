@@ -9,7 +9,7 @@ underside of the beam band). It rides the lift.
            22.4 x 2.0 from the underside takes the motor's pilot and an 8 mm hole lets the shaft through to the pulley
            A notch in its inner edge, 1.25 deep over y 213.5 to 218.5, passes the bought lift plate's corner, which stands to
            x 32.75 and b - 10 (T-0338)
-  tongue   x 64.0 to 66.0, y 202.35 to 215.65, b - 30 up to the plate's top: the mast loop's moving end link is tied to it by two
+  tongue   x 64.0 to 66.0, y 202.5 to 215.5, b - 31.7 up to the plate's top: the mast loop's moving end link is tied to it by two
            cable ties in its nicks (T-0406); 1.3 mm beside the motor, so a tie passes behind it. A 5 mm
            hole below the ties lets the driver through to the flange's rear screw
   flange   x 28.0 to 32.5, y 196.0 to 209.5, b - 30 up to the plate's top, against the root block's side face (x 28):
@@ -53,7 +53,7 @@ CLEAR = S.M25_CLEAR                                                # 2.7
 CSK_D = S.M25_CSK_DK + S.CSK_CLEAR                                 # 5.0: the countersink's rim, 0.3 over ISO 7046's dk 4.7
 FRONT_Y = min(y for _, y in FACE_HOLES)                            # 198.6: the front pair take socket heads (C7 item 2)
 SHCS_K = S.HEAD_M25_SHCS                                           # 2.5 mm ISO 4762 M2.5 head height [verified, section_check.py]
-TIE_W, TIE_NICK, TIE_DZ = 3.0, 1.0, (7.6, 11.4)                    # mm a tie's nick along z, its depth, and the two ties' heights over the tongue's end [assumed design value]
+TIE_W, TIE_NICK, TIE_DZ = 3.0, 1.0, (9.3, 13.1)                    # mm a tie's nick along z, its depth, and the two ties' heights over the tongue's end [assumed design value]
 DRIVER_D = 5.0                                                     # mm the hole in the tongue a No. 1 driver reaches the flange's rear screw through [assumed]
 CSK_ANGLE = 90.0                                                   # degrees ISO 7046 [assumed: the standard's nominal]
 

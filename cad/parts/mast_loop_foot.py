@@ -4,7 +4,7 @@ Frame: retriever_envelope.py's cart frame: x from the mast (+ toward the cap), y
 
   flange  against the front of the wall-end web's post on the track motor mount (track_motor_mount.py), two M2 x 10 (F-008) from
           the front into nuts (F-009) behind the web. It goes on after the motor, which comes down into its mount from above
-  plate   x 93 to 96, forward between the loop's two legs: the fixed leg's end link stands against its cap side, z 14 to 29, held
+  plate   x 93 to 96, forward between the loop's two legs: the fixed leg's end link stands against its cap side, z 19.3 to 36, held
           by two cable ties (S-076) round the plate's front edge and through two windows. The chain's screw holes are not published
 
 It prints standing, as one outline: no supports. `check()` proves the fits.
@@ -23,7 +23,7 @@ import retriever_envelope as R   # noqa: E402
 B = R.B
 SCREWS = ((90.0, 2.0), (90.0, 8.0))                     # mm x, z of the two M2 [assumed design value]
 M2_CLEAR, M2_L, M2_HEAD_D = 2.4, 10.0, 3.8              # mm [assumed] standard sizes, as track_motor_mount.py
-TIE_Z = (16.5, 23.5)                                    # mm the two ties' lower edges [assumed design value]
+TIE_Z = (22.0, 29.5)                                    # mm the two ties' lower edges [assumed design value]
 TIE_W, TIE_NICK = 3.0, 1.0                              # mm along z; how deep the front edge's nicks are
 WINDOW = (R.ML_Y + R.ML_W / 2, R.ML_Y + R.ML_W / 2 + 2.0)   # mm y of the windows, behind the chain
 PRINT_NOTE = "Print standing on its lower edge, the outline flat on the bed: no supports. PETG"

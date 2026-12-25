@@ -405,7 +405,7 @@ def _loops(P):
              "track loop: 30 links, 600 mm of the 10 x 10 mm cable chain flat on the starter's floor (ADR-0027 section 4); fixed end tied up "
              "under the board's deck, moving end under the loop arm on the cart"),
             ("mast_umbilical", ma, "mast", "retriever", RIDES["cart"], L.data(ma, "track", "lift"),
-             "mast loop: 15 links, 225 mm of a 7 x 7 mm cable chain standing over the track motor, bend up; foot tied to the mast loop's "
+             "mast loop: 13 links, 217 mm of a 7 x 7 mm cable chain standing over the track motor, bend up; foot tied to the mast loop's "
              "foot, moving end to the reach motor mount. The 10 x 10 chain does not fit where ICD-02 has this loop (T-0406)"))
     for iid, lp, what, module, moves, data, note in rows:
         c, placed = DC.CHAINS[lp["size"]], L.solid(lp)

@@ -3,13 +3,13 @@ id: T-0445
 title: Draw both cable chains as bought and raise the mast loop's foot to the bought chain's pitch
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0422, T-0423]
 needs: none
 outputs: [cad/bought/drag_chain.py, cad/parts/retriever_envelope.py, cad/parts/mast_loop_foot.py, lanes/mech/base_layout.py, docs/interfaces/ICD-02-electrical.md, lanes/cad/findings/T-0445.md]
-claimed_by:
+claimed_by: R-20261225-0205-worker-T-0445
 ---
 
 ## Goal
@@ -24,13 +24,13 @@ The drawing holds the two chains the one order buys. Today it draws others: the 
 
 ## Acceptance criteria
 
-- [ ] First, one decision: keep the 7 × 7 mm chain, or take one 7 mm high and 10 mm or more wide inside from the same maker, now that its foot is redrawn anyway. The finding gives the play round the bundle, the price read on the seller's page
+- [x] First, one decision: keep the 7 × 7 mm chain, or take one 7 mm high and 10 mm or more wide inside from the same maker, now that its foot is redrawn anyway. The finding gives the play round the bundle, the price read on the seller's page
       and what else would have to move. If the chain changes, S-083 and the order page change in the same pull request.
-- [ ] Both chains are drawn at the bought outside and pitch; `bought` and the drawn figures are one set again. The mast loop's foot, its tie windows and the tongue follow, and the lift runs from its lowest to its home switch with the bend clear of the end cap.
-- [ ] The track chain at 15 × 17.4 mm passes the deck's slots with its ties, the loop arm and the standing walls at two, three and four columns; `base_layout.py`'s height and room for it follow, and a row that gets less air than it asks for is explained.
-- [ ] ICD-02 section 4 and `cable_runs.py` give the ends and lengths as drawn. If a cut length of `W11` to `W14` or the reach motor's lead changes, the finding says so for T-0424.
-- [ ] `cad`, `demo`, `elec cables`, `sim twin`, `bom` and `board` are green; support rows and print notes follow.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Both chains are drawn at the bought outside and pitch; `bought` and the drawn figures are one set again. The mast loop's foot, its tie windows and the tongue follow, and the lift runs from its lowest to its home switch with the bend clear of the end cap.
+- [x] The track chain at 15 × 17.4 mm passes the deck's slots with its ties, the loop arm and the standing walls at two, three and four columns; `base_layout.py`'s height and room for it follow, and a row that gets less air than it asks for is explained.
+- [x] ICD-02 section 4 and `cable_runs.py` give the ends and lengths as drawn. If a cut length of `W11` to `W14` or the reach motor's lead changes, the finding says so for T-0424.
+- [x] `cad`, `demo`, `elec cables`, `sim twin`, `bom` and `board` are green; support rows and print notes follow.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

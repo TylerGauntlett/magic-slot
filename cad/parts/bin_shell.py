@@ -1581,12 +1581,12 @@ DECK_WALL_Y = (83.0, 85.0)    # mm the wall that carries the deck's front edge, 
 DECK_X = (SHELL + FIT_RESERVE, W - SHELL - FIT_RESERVE)       # 15 to 201: deck and deck wall stop short of the joint reserve
 LOOP_LANES_Y = (85.0, TROUGH_Y0)  # mm the loop's notch through the facing side walls in front of the trough (y 85 to 128;
                                   # behind 128 the trough is open already) [assumed] ADR-0027 section 4
-LOOP_FIX_X, LOOP_FIX_Y = 415.0, 94.2   # bin x of the chain's fixed end, its mouth, and the y its fixed run lies on [assumed design value] T-0406:
+LOOP_FIX_X, LOOP_FIX_Y = 416.0, 94.2   # bin x of the chain's fixed end, its mouth, and the y its fixed run lies on [assumed design value] T-0406:
                               # base 2's left wall is whole at x 432, so ICD-02's x 425 leaves the tube no room to turn out of the chain
 LOOP_TIES = ((400.5, 403.5), (406.5, 409.5))   # bin x of the slots in the board's deck for the two cable ties (S-076, 3/32 in) that
-LOOP_TIE_Y = ((85.15, 86.65), (101.0, 103.4))     # hold the chain's end up under it, one either side of a chain 13.5 to 15 mm high [assumed design value]
+LOOP_TIE_Y = ((85.15, 86.65), (101.0, 103.4))     # hold the chain's end up under it, one either side of a chain 15 mm high: the rear one starts 0.7 mm under it [assumed design value]
 LOOP_TOP = 21.0               # base frame: the deck's underside and the front of the notch's top, which rises at 45 degrees from
-                              # there to the trough so it prints bare (T-0311); the chain is 17 mm on the 3 mm floor [derived]
+                              # there to the trough so it prints bare (T-0311); the chain is 17.4 mm on the 3 mm floor, 0.6 of air [derived]
 # The deck is a separate plate, one in each starter base (T-0311). Printed with its base it was a 43 mm shelf in the air:
 # the loop fills everything under it (y 85 to 153, 1 mm below the deck), so no rib, slope or foot can stand there. The plate
 # prints flat, its seats up, lies on the deck wall and on one post behind each screw, and is held down in front of

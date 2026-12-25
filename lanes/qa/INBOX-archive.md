@@ -177,3 +177,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0290: TH-H7's reason names the anti-backlash nut; → see `lanes/mech/findings/T-0290.md`
 - from T-0312: B-003 steps 23 to 25 settle `BRIDGE_MM` (reading + 0.5), `REACH_MM` (reading + 0.25) and `LIMIT_DEG` (the reading); → see `lanes/cad/findings/T-0312.md`
 - from T-0295: B-001 Part B can take its bench calibration through the same code (`station.Station.keep`), and should watch memory while six full pictures are held → see `lanes/app/findings/T-0295.md`
+- from T-0296: B-006 step 4.5 tries the tilted way only. → see `lanes/docs/findings/T-0296.md`

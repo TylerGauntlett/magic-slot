@@ -12,10 +12,11 @@ from soak import run_soak
 from twin import Twin
 
 L = P.ENCLOSED_LAYOUT
-A, B = 21, 31                    # storage pockets on the top level, where the trays, the scratch pockets and the station are:
+A, B = 21, 31                    # storage pockets on the top level, where the trays, scratch pocket 8 and the station are:
                                  # no level change, so a move costs exactly `seconds_per_move`
 LOW = 15                         # a storage pocket on the bottom level
-INPUT, OUTPUT, SCRATCH = 10, 11, 8       # ICD-01 section 3: feed tray, retrieved tray, first scratch pocket
+INPUT, OUTPUT = 10, 11           # ICD-01 section 3: feed tray, retrieved tray
+SCRATCH_LOW, SCRATCH = 2, 8      # and the scratch pockets, bottom and top level
 
 
 def setup(cards, noise=0.0, **options):
@@ -27,7 +28,7 @@ def setup(cards, noise=0.0, **options):
 def test_schema_and_replay_come_from_the_icd():
     twin, c = setup([])
     assert c.db.execute("SELECT COUNT(*), SUM(role = 'storage') FROM pocket").fetchone() == (34, 29)   # no row for the station
-    assert (c.input, c.output, c.scratch) == (INPUT, OUTPUT, [SCRATCH, SCRATCH + 1])
+    assert (c.input, c.output, c.scratch) == (INPUT, OUTPUT, [SCRATCH_LOW, SCRATCH])
     assert catalog.replay(c.db) == {}
 
 
@@ -62,9 +63,10 @@ def test_dig_delivers_the_card_and_restores_the_rest():
     assert c.suspect == set()
 
 
-def test_dig_from_the_bottom_level_changes_level_eight_times_and_takes_longer():
-    """Scratch and the retrieved tray are on the top level, so the same dig from a bottom-level pocket goes through
-    the well on 8 of its 10 travels. The count comes from the layout; how many seconds it costs is [assumed] speeds."""
+def test_dig_from_the_bottom_level_changes_level_only_to_deliver():
+    """Each level has its own scratch pocket (T-0196), so the same dig from a bottom-level pocket goes through the well
+    twice, to the retrieved tray and back (8 of 10 travels while both scratch pockets were on top). The count comes from the
+    layout; how many seconds it costs is [assumed] speeds."""
     def dig(pocket):
         twin, c = setup(["a", "b", "c", "d"])
         for _ in range(4):
@@ -76,7 +78,7 @@ def test_dig_from_the_bottom_level_changes_level_eight_times_and_takes_longer():
         return twin.clock_s - before, twin.well_trips - trips
     top_s, top_trips = dig(A)
     low_s, low_trips = dig(LOW)
-    assert (top_trips, low_trips) == (0, 8)
+    assert (top_trips, low_trips) == (0, 2)
     assert low_s > top_s
 
 

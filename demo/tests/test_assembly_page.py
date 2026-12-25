@@ -200,14 +200,13 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
                 parts: ms.map(m => m.userData.inst.part).sort(), want: [stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]}; })()""")
     cx, cy, lip = at["want"]
     assert at["parts"] == sorted(["pick_head", "pick_head_plunger", "pick_head_mount", "peel_post_2", "peel_post_2"])
-    # 0.02, not 0.01: the manifest's head comes from retriever_envelope.b_travel(0) (cup lip 43.115), the twin's travel
-    # lip is 43.1; the 0.015 mm between the two statements is routed to T-0094 (synthesizer R-20261205-1516, review of #126)
-    assert at["cage"][:2] == pytest.approx([cx, cy], abs=0.02)
+    # the manifest's head and the twin's travel lip are one number since T-0197 (retriever_envelope.TRAVEL_LIP, 43.1)
+    assert at["cage"][:2] == pytest.approx([cx, cy], abs=0.01)
     # the reach carriage (T-0168) rides with the head: centred on the cup along the beam, its rail 4.5 mm toward the tower, face at b
-    assert at["car"] == pytest.approx([cx - 4.5, cy, lip + build.P.HEAD_DROP_MM], abs=0.02)
+    assert at["car"] == pytest.approx([cx - 4.5, cy, lip + build.P.HEAD_DROP_MM], abs=0.01)
     assert at["union"][:2] == pytest.approx([cx, cy], abs=0.2)
-    assert at["mount"][2] + 3.0 == pytest.approx(lip + build.P.HEAD_DROP_MM, abs=0.02)
-    assert at["post"][2] == pytest.approx(lip + 2.0, abs=0.02) and at["union"][2] == pytest.approx(lip + 2.0, abs=0.02)
+    assert at["mount"][2] + 3.0 == pytest.approx(lip + build.P.HEAD_DROP_MM, abs=0.01)
+    assert at["post"][2] == pytest.approx(lip + 2.0, abs=0.01) and at["union"][2] == pytest.approx(lip + 2.0, abs=0.01)
     # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis
     # (ADR-0026), in the direction it states. Checked in a frame where all three axes are away from park, so a shaft that
     # never turned cannot pass on X, Y or Z (T-0134)
