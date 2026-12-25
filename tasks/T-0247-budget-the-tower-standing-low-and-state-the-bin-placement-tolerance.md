@@ -3,7 +3,7 @@ id: T-0247
 title: Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

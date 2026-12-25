@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0251 (review): the frame's tab has no play backward and T-0252's rib will also locate it (**T-0252**, amended); the lid reed at y 8 is about 1 mm from the hook slot at y 10.4 (**T-0270**, amended); `lanes/cad/magnet_pull.py` `MASSES` still has the lid at 332 g and `cad/assembly.py` takes the take-off forces from it: 316 / 300 / 109 g (proposed); ADR-0018 line 278 ("the figure stays 2 kg") is unmarked (proposed) → see `lanes/cad/findings/T-0251.md`, `sync/runs/R-20261213-0914-synth.md`
 - from T-0251 (review): **a part cut from `build_shell()` changes a coupon: run `python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json` before release** (#327 was red on it) → see `lanes/cad/findings/T-0251.md`
 - from T-0248 (own lane, merged, passed): no check guards the nut slots' position in `beam_root.py`; `track_motor_mount.py`:11 and `cad/assembly.py`:239 still say "no P-number yet"; the note at `cad/assembly.py`:615 still says M2 × 6, a 1 mm key and a 0.25 mm feeler (T-0253, T-0254); a 3 mm cart plate would need the grip redrawn (after **T-0286**) → see `lanes/cad/findings/T-0248.md`
 - from T-0257: `check_guides.py --release` fails on any printed piece the guide's table lacks, so a new part needs a row in `release/guide/ASSEMBLY.md` (a warning until release) → see `lanes/docs/findings/T-0257.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0222: a new manifest instance that neither rides X, Z, Y or a tray nor stands still now fails `collide` until it is swept or named in `NOT_SWEPT`. → see `lanes/demo/findings/T-0222.md`
 - from T-0239: B-002 step 54 needs P-008 to hold the reach motor mount (P-029) and P-010 a place for the mast loop's foot (P-035), 30 mm beside the tongue; → see `lanes/qa/findings/T-0239.md`
 - from T-0450: T-0456 (new): a drawn place for the motor cables' spare coil. → see `lanes/docs/findings/T-0450.md`
+- from T-0247: the first column's lid (`bin_lid_first`, its edge at x 0) and the tower lid (its edge at the seam) lead in 2.5 mm over the Z home line, not `ZH_LEAD` 1.0; → see `lanes/mech/findings/T-0247.md`
