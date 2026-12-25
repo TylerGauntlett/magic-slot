@@ -3,13 +3,13 @@ id: T-0220
 title: Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0023-one-order-at-the-order-point.md, docs/decisions/ADR-0025-screen-on-the-machine.md, docs/interfaces/README.md, meta/PROTOCOL.md, lanes/sys/findings/T-0220.md]
-claimed_by:
+claimed_by: R-20261225-1210-worker-T-0220
 ---
 
 ## Goal
