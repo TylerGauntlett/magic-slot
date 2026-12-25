@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0304: `collide`'s test step is about 90 s longer; → see `lanes/sim/findings/T-0304.md`
 - from T-0305: B-006 steps 3.6 to 3.9: the leaf is 8 mm wide up to 52 mm and 6.1 mm wide over that; → see `lanes/cad/findings/T-0305.md`
 - from T-0308: `supports.md` regenerated (47 pieces, 40 without supports). → see `lanes/cad/findings/T-0308.md`
 - from T-0310: B-006 step 4.5 could also undo the frame's snap once and press it back, and look for white or cracked legs; → see `lanes/cad/findings/T-0310.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0441: the workflow `service` has a second job, `app`, which must be green too. → see `lanes/app/findings/T-0441.md`
 - from T-0196: `release_checks.py` `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9"; → see `lanes/sim/findings/T-0196.md`
 - from T-0424: B-002's lift rig could try step 14.4: a tube and ten wires pressed through the small chain's slits → see `lanes/docs/findings/T-0424.md`
+- from T-0214: B-002 should say to try one F-001 T-nut in the rail before the mast is built, and to caliper an S-053 flange. → see `lanes/bom/findings/T-0214.md`
