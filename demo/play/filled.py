@@ -32,7 +32,7 @@ ROOT = HERE.parents[1]
 SEED = 20261225
 STATES = (                                       # what the page offers after "a new machine", in this order
     {"key": "800", "title": "800 cards", "total": 800,
-     "about": "Every card of the three decks, spare copies, and 70 of each basic land; about 30 cards in a pocket."},
+     "about": "Every card of the three decks, spare copies and 350 basic lands; about 30 cards in a pocket."},
     {"key": "2000", "title": "2,000 cards", "total": 2000,
      "about": "The same with more copies; about 74 cards in a pocket, so most cards have others on top."},
 )

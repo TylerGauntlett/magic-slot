@@ -332,7 +332,7 @@ def test_the_bundle_holds_what_the_machine_loads(session, built):
     loaded = {Path(m.__file__).resolve().relative_to(ROOT).as_posix() for m in list(sys.modules.values())
               if getattr(m, "__file__", None) and Path(m.__file__).resolve().is_relative_to(ROOT)}
     ours = {n for n in loaded if n.split("/")[0] in ("software", "simulation") or n == "demo/play/vm.py"}
-    ours.discard("software/recognition/synth.py")                    # the build's: it drew the cards in this process (`built`)
+    ours -= {"software/recognition/synth.py", "software/planner_sim/decks.py"}      # the build's: they drew and chose the cards in this process
     assert ours and ours <= names, sorted(ours - names)
     assert set(bundle.DATA) <= names and any(n.startswith("site/starlette/") for n in names)
     # and Starlette with every library its own metadata says it needs (the page's test asks for an address nobody serves, which
