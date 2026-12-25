@@ -32,12 +32,15 @@ The machine total the register prints (`use` machine, including the cord and wir
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**54 lines, $1,003.91, from 21 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, F-008, F-009, F-010, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-070, S-075, S-076, S-077, S-078, S-079, S-081.
+**58 lines, $1,082.09, from 23 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, F-008, F-009, F-010, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083.
 
 Every bought ID the two bench pages cite is in it, is already yours, or is named here as not bought for the bench (`build_bom.py --check` fails otherwise, T-0266):
 
+- **F-006**: B-002 step 36 (g) tries one in the control board's holes by hand (T-0239): a look at the machine's part, skipped if the subset is ordered alone
+- **F-012**: B-002 step 36 (g) tries one in the vacuum sensor's holes by hand (T-0239): as F-006
 - **S-010**: B-002 names it only as the sensor that does S-049's job 'if it was ordered'; optional, out of the subset since T-0161
 - **S-045**: B-002 step 36 (d) measures the reach rail only if cad has not read it from a drawing: `cad/bought/mgn7.py` reads its counterbore [verified: CAT p. 88, 2026-12-11], so the step does not run
+- **S-053**: B-002 step 36 (i) calipers one bearing's flange (T-0239): as F-006
 - **S-080**: B-002 says the machine's heat-shrink is not used on the bench (its joints are cut off)
 - **A second microSD card** (T-0161 asked for one if the board was not to borrow S-028): not bought; the board is flashed from S-028 first (B-002 setup J; "Decided not to buy", below).
 
@@ -89,7 +92,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-073 | [Instant adhesive](https://www.zoro.com/gorilla-glue-instant-adhesive-super-glue-gel-series-01-fl-oz-tube-2-pk-7820002/i/G911934866/) | G911934866 (Gorilla 7820002) | 1 | $4.49 | $4.49 | 2026-12-11 | machine | — | two tubes for about 50 small joints: one is spare | — |
 | S-074 | [Retaining compound, Loctite 641](https://www.zoro.com/loctite-retaining-compound-641-1700-psi-10ml-233546/i/G6219927) | G6219927 (Loctite 233546) | 1 | $38.69 | $38.69 | 2026-12-11 | machine | — | 10 ml for three drops: its own spare | — |
 | S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-11 | bench only | ⚑ B-002 | a tool; none spare | — |
-| S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 28 used in the machine (the guide's 16; the cable chains' ends 12, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78), 4 on the bench: 68 over | — |
+| S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 28 used in the machine (the guide's 16; the cable chains' ends 12, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78), 8 on the bench: 64 over | — |
 | S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-11 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
 | S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
 | S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-23 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
@@ -142,7 +145,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-039 | [Cable chain whose links open along the outer radius, igus …](https://www.igus.com/product/series-E2-10) | E2.10.10.018.0 | 1 | $38.00 | $38.00 | 2026-12-24 | machine | — | 50 links, 30 used at two, three and four columns: 20 over. The page sells by the link: 32 would be $24.32 if its $0.76 holds for a short piece | — |
-| S-083 | [Cable chain whose crossbars are split along the outer …](https://www.igus.com/product/series-E04) | E04.07.015.0 | 1 | $31.20 | $31.20 | 2026-12-24 | machine | — | 60 links, 13 used: 47 over. The page sells by the link: 16 would be $8.32 if its $0.52 holds for a short piece | — |
+| S-083 | [Cable chain whose crossbars are split along the outer …](https://www.igus.com/product/series-E04) | E04.07.015.0 | 1 | $31.20 | $31.20 | 2026-12-24 | machine | ⚑ B-002 | 60 links, 13 used: 47 over. The page sells by the link: 16 would be $8.32 if its $0.52 holds for a short piece | — |
 
 ### OpenBuilds — $63.98, 1 line
 
@@ -195,7 +198,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-026 | [Stepper motor NEMA 17, StepperOnline 17HS19-2004S1](https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html) | 17HS19-2004S1 | 1 | $13.09 | $13.09 | 2026-12-05 | machine | ⚑ B-002 | 1 used; none spare ($13.09) | B-002 stage 2 |
-| S-047 | [Stepper motor NEMA 17, StepperOnline 17HS15-1504S1](https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1) | 17HS15-1504S1 | 1 | $9.13 | $9.13 | 2026-12-11 | machine | — | 1 used; none spare ($9.13) | — |
+| S-047 | [Stepper motor NEMA 17, StepperOnline 17HS15-1504S1](https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1) | 17HS15-1504S1 | 1 | $9.13 | $9.13 | 2026-12-11 | machine | ⚑ B-002 | 1 used; none spare ($9.13) | — |
 | S-048 | [Stepper motor NEMA 11, StepperOnline 11HS20-0674S](https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html) | 11HS20-0674S | 1 | $13.90 | $13.90 | 2026-12-10 | machine | — | 1 used; none spare ($13.90) | — |
 
 ### eBay (Mr-Label) — $34.29, 1 line
@@ -216,7 +219,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-064 | [Stepper motor cables, 4 pcs, 2 m, XH2.54 4-pin to 6-pin, …](https://www.newegg.com/p/2VH-02UF-00084) | 9SIC3ATKMB3225 | 1 | $27.70 | $27.70 | 2026-12-10 | machine | — | pack of 4, 3 used: 1 spare | — |
+| S-064 | [Stepper motor cables, 4 pcs, 2 m, XH2.54 4-pin to 6-pin, …](https://www.newegg.com/p/2VH-02UF-00084) | 9SIC3ATKMB3225 | 1 | $27.70 | $27.70 | 2026-12-10 | machine | ⚑ B-002 | pack of 4, 3 used: 1 spare | — |
 
 ### RobotShop — $27.58, 4 lines · ships free at $100.00 [verified: https://www.robotshop.com/policies/shipping-policy, 2026-12-25] (contiguous US): not met
 
@@ -225,7 +228,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-020 | [T8 lead screw, 8 mm lead](https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length) | RB-Sct-2402 (ServoCity 3501-0804-0200) | 1 | $7.99 | $7.99 | 2026-12-10 | machine | ⚑ B-002 | 1 used, trimmed to 182 mm; none spare ($7.99; 'In stock, 4 units' on 2026-12-10): S-022 is the fallback screw | B-002 stage 2 |
 | S-066 | [Silicone wire 18 AWG, red, 3 m, Lynxmotion AWG18-RED-3M](https://www.robotshop.com/products/red-silicon-wire-awg18-3m) | RB-Gog-57 | 2 | $2.38 | $4.76 | 2026-12-10 | machine | — | 6 m for about 3 m of red runs: the second roll is the spare | — |
 | S-067 | [Silicone wire 18 AWG, black, 3 m, Lynxmotion AWG18-BLACK-3M](https://www.robotshop.com/products/black-silicon-wire-awg18-3m) | RB-Gog-51 | 2 | $2.34 | $4.68 | 2026-12-10 | machine | — | 6 m for about 3 m of black runs: the second roll is the spare | — |
-| S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 7 | $1.45 | $10.15 | 2026-12-10 | machine | — | 21 m for about 20 m of signal runs [derived from assumed: ADR-0019]: about 1 m spare | — |
+| S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 7 | $1.45 | $10.15 | 2026-12-10 | machine | ⚑ B-002 | 21 m for about 20 m of signal runs [derived from assumed: ADR-0019]: about 1 m spare | — |
 
 ### Jameco — $20.50, 1 line
 
@@ -388,7 +391,7 @@ A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 
 - Breadboard, jumper wires, GPIO extension board and ribbon (your Freenove kit) (B-001, B-002)
 - A phone charger and a spare USB cable you can cut (5 V for the strips on the bench) (B-001)
 - Multimeter with a current range and a continuity beep (B-001, B-002)
-- A thermometer that reads a surface: a multimeter's thermocouple, or a kitchen probe thermometer (T-0231: not bought) (B-002 step 35)
+- A thermometer that reads a surface: a multimeter's thermocouple, or a kitchen probe thermometer (T-0231: not bought) (B-002 steps 35 and 53)
 - Ruler with millimetre marks; kitchen scale reading 1 g; phone camera; desk lamp (B-001, B-002)
 - Test cards: 100 chosen for B-001; 120 unsleeved bulk cards for B-002 (B-001, B-002)
 - About 1.5 kg of anything that can be strapped to the carriage (B-002 stage 2)

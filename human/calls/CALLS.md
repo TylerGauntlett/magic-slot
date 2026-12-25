@@ -2072,3 +2072,9 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2048** | Publishing (T-0238) | The schedule publishes by itself past both gates; a hand start publishes only when asked | A person confirms each release | One condition in the `release` job. A bad release reaches no machine by itself: the install takes its pin |
 | **C-2049** | Full rebuilds (T-0238) | Also need the audit gate to be published | Photo gate only, as before | One condition |
 | **C-2050** | No release to measure (T-0238) | The measuring job goes red | Fall back to the old artifact, now without a checksum | Restore from git; the artifact expires 2027-03-04 |
+| **C-2051** | The floor's heat mark over the track motor (T-0239) | A rise of 15 °C over the room, so 50 °C in the hottest room allowed for | `elec`'s 45 °C on the thermometer, which a cool bench would pass while a hot room failed | One row |
+| **C-2052** | How long a restart may take (T-0239) | 30 s, though the service waits 120: Tyler stands there meanwhile | The service's own 120 s as the mark | One row |
+| **C-2053** | When the lift motor's shaft and the screw are cut (T-0239) | After the rig, so that the motor can still go back to its seller | Before it, so that the rig tests the cut shaft in the coupler | One sentence; one cut |
+| **C-2054** | Stop now with a card held (T-0239) | The same call by hand on the rig, the app's button on the first build | Block the row until a whole machine stands | One step |
+| **C-2055** | Filing 30.4 min against Tyler's 30 (T-0239) | Say it is missed by half a minute and leave his number | Round it to 30 and call it met | One sentence |
+| **C-2056** | The mast loop and the track motor on the bench (T-0239) | Four more machine lines marked for the bench subset, $78 if it is ever ordered alone | Leave both tests to the first build | `used_in` of four rows |

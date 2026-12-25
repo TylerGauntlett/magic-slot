@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0255: the wall-end leaf is 1.8 mm with its face at `LEAF_U` 69.5, the web's slots ±3.2 about X +93.7; `cad/bought/d2f.py` `HINGE_UP` 0.5 contradicts the datasheet (**T-0254**, amended) → see `lanes/mech/findings/T-0255.md`
 - from T-0272: the camera cable's route under the floor is stated in ICD-02 section 5 (165 to 182 mm of 200, limit 190); draw it, state the crease folds, correct ADR-0013's 150 mm lines (**T-0274**, amended). The cover loop's channels are 3.0 × 1.5 mm, the post 4.2 × 1.5 (**T-0270**, amended) → see `lanes/elec/findings/T-0272.md`
 - from T-0251 (review): the frame's tab has no play backward and T-0252's rib will also locate it (**T-0252**, amended); the lid reed at y 8 is about 1 mm from the hook slot at y 10.4 (**T-0270**, amended); `lanes/cad/magnet_pull.py` `MASSES` still has the lid at 332 g and `cad/assembly.py` takes the take-off forces from it: 316 / 300 / 109 g (proposed); ADR-0018 line 278 ("the figure stays 2 kg") is unmarked (proposed) → see `lanes/cad/findings/T-0251.md`, `sync/runs/R-20261213-0914-synth.md`
 - from T-0251 (review): **a part cut from `build_shell()` changes a coupon: run `python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json` before release** (#327 was red on it) → see `lanes/cad/findings/T-0251.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0218: `demo/cad_sync.py` now also copies the lift's home switch from `beam_root.z_home_switch()`. → see `lanes/demo/findings/T-0218.md`
 - from T-0220: magnets, cover reeds, the shim strip and the 3 mm pins need a `model` block that names S-041, S-042, S-071, F-014 and F-015 (OP-4 and OP-8); → see `lanes/sys/findings/T-0220.md`
 - from T-0222: a new manifest instance that neither rides X, Z, Y or a tray nor stands still now fails `collide` until it is swept or named in `NOT_SWEPT`. → see `lanes/demo/findings/T-0222.md`
+- from T-0239: B-002 step 54 needs P-008 to hold the reach motor mount (P-029) and P-010 a place for the mast loop's foot (P-035), 30 mm beside the tongue; → see `lanes/qa/findings/T-0239.md`

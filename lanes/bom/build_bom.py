@@ -195,7 +195,7 @@ R = [
   "https://www.igus.com/product/series-E2-10", "'Generally ships within 2-3 weeks', no count shown (read through CI too); $0.76 a link, $38.00 for the page's default, which is 50 links [derived]; shipping not included; outside size from TME's page for the same part", "O-003", "yes", "machine: track loop",
   "the same part, 1 m, at TME (Poland), $31.03 net, '4 in TME stock' (read 2026-12-24) https://www.tme.com/us/en-us/details/e2.10.10.018.0/cable-chains/igus/; its twin that opens along the inner radius, E2i.10.10.018.0, 1 m, $33.34, '7 in TME stock' https://www.tme.com/us/en-us/details/e2i.10.10.018.0/cable-chains/igus/"),
  ("S-083", "Cable chain whose crossbars are split along the outer radius, igus E04.07.015.0: 7 x 7 mm inside, 10 x 13 mm outside, bend radius R15, pitch 16.7 mm, one cable up to 4.5 mm; 1 m, 60 links (mast loop: 13 links, 217 mm)", 1, "31.20", "igus", "E04.07.015.0",
-  "https://www.igus.com/product/series-E04", "'Generally ships within 2-3 weeks', 'InStock' in the page's data, no count shown (read through CI too); $0.52 a link, $31.20 for the page's default, which is 60 links [derived]; shipping not included; outside size from igus's 2025 catalogue", "O-003", "yes", "machine: mast loop",
+  "https://www.igus.com/product/series-E04", "'Generally ships within 2-3 weeks', 'InStock' in the page's data, no count shown (read through CI too); $0.52 a link, $31.20 for the page's default, which is 60 links [derived]; shipping not included; outside size from igus's 2025 catalogue", "O-003", "yes", "B-002 (step 54, the mast loop on the rig); machine: mast loop",
   "closed links, so wires go in one by one before their plugs are on: uxcell a16072900ux0336, 7 x 7 mm, 10 x 14 mm outside, R15, 1 m, $9.30, 'In stock, ready to ship', 'can not open', pitch not stated (read 2026-12-24) https://www.harfington.com/products/p-1094372"),
  ("F-001", "Drop-in tee nut M5 for 20-series extrusion with a 6 mm slot, spring ball, sold singly", 25, "0.17", "KB-3D", "2020M5RI",
   "https://kb-3d.com/store/extrusion-framing/252-t-nut-drop-inroll-in-20-series-6mm-slot-width-m5-threads-1657989339400.html", "'In stock 2988 Items' (read through CI 2026-12-25); 'Fits any 20mm aluminum extrusion with 6mm slot widths', V-slot not named: try one in the rail first", "O-003", "yes", "B-002 stage 2; machine: the mast in the cart bridge's foot (2, T-0248)",
@@ -232,7 +232,7 @@ R = [
  ("S-047", "Stepper motor NEMA 17, StepperOnline 17HS15-1504S1 (45 Ncm, 1.5 A, 42 x 42 x 39 mm, 1 m leads): the track motor (ADR-0027, T-0166); order this exact SKU", 1, "9.13", "StepperOnline", "17HS15-1504S1",
   "https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1",
   "re-read 2026-12-11 by T-0205 through the seller's 17HS15-1504S-X1 page (stored copy of 2026-12-11 04:48 UTC), whose 'Same series' table lists 17HS15-1504S1 at $9.13, 45 Ncm, 1.5 A, 'in stock' (warehouse not named); this exact page still refuses both readers. The X1 itself (42 x 42 x 40 mm, 1 m pin connector, $9.13) showed China 3,821 in stock, US 'Backorder' 0, Germany 15", "O-003", "yes",
-  "machine: track cart", "17HS15-1504S-X1, the seller's same-series motor with a 1 m pin connector and a 40 mm body (cad draws 39), $9.13, China stock https://www.omc-stepperonline.com/17hs15-1504s-x1.html; not 17HS15-1504S, which is 42 Ncm and 'Discontinued' (read 2026-12-11)"),
+  "B-002 (step 53, a bin floor's heat); machine: track cart", "17HS15-1504S-X1, the seller's same-series motor with a 1 m pin connector and a 40 mm body (cad draws 39), $9.13, China stock https://www.omc-stepperonline.com/17hs15-1504s-x1.html; not 17HS15-1504S, which is 42 Ncm and 'Discontinued' (read 2026-12-11)"),
  ("S-048", "Stepper motor NEMA 11, StepperOnline 11HS20-0674S (12 Ncm, 0.67 A, 28 x 28 x 51 mm): the reach motor (ADR-0016 Amendment 3)", 1, "13.90", "StepperOnline", "11HS20-0674S",
   "https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html",
   "$10.27 + $3.63 from US stock: 'United States In stock Stock: 23 Local stock +$3.63', China 299 (re-read 2026-12-10 by T-0204; the CI runner gets a script challenge)", "O-003", "yes",
@@ -294,7 +294,7 @@ R = [
   "machine: board's Z-probe header to the cup and wall-end pairs", "hanxia HX XHB2.54-5P DT 200 mm 24 AWG single-ended, LCSC C47018671, $0.1573 at 5+, 60 in stock (read through CI 2026-12-10; XHB is JST's locking variant: its fit on the board's XH header is not checked) https://www.lcsc.com/product-detail/C47018671.html"),
  ("S-064", "Stepper motor cables, 4 pcs, 2 m, XH2.54 4-pin to 6-pin, white female terminals (ADR-0019: one per motor, three used)", 1, "27.70", "Newegg (TongHeQiaoShop)", "9SIC3ATKMB3225",
   "https://www.newegg.com/p/2VH-02UF-00084", "no stock wording; marketplace seller, 'Shipped by TongHeQiaoShop'; the title calls the 6-pin end 'XH2.0' while the motors' socket is a 2.0 mm 6-pin whose family the motor pages do not name (read 2026-12-10; Newegg refuses the CI runner)", "O-003", "yes",
-  "machine: lift, track and reach motors to the board", "same 4 pcs 2 m cable at Newegg seller PISKEKAT $29.66 https://www.newegg.com/p/0PY-012A-002J8; partsbuilt's 1 m PH6 to XH2.54 cable (price not read) https://partsbuilt.com/cable-stepper-motor-ph-to-xh2-54-4-pin-1-meter"),
+  "B-002 (step 54, one in the mast loop); machine: lift, track and reach motors to the board", "same 4 pcs 2 m cable at Newegg seller PISKEKAT $29.66 https://www.newegg.com/p/0PY-012A-002J8; partsbuilt's 1 m PH6 to XH2.54 cable (price not read) https://partsbuilt.com/cable-stepper-motor-ph-to-xh2-54-4-pin-1-meter"),
  ("S-065", "Female/female jumper wires, 20 x 150 mm, 28 AWG (7 x 36 AWG): socket jumpers at the Pi to the tray pairs (W21 to W23, six used, one end cut and folded into a 221-412)", 1, "1.95", "Adafruit", "1950",
   "https://www.adafruit.com/products/1950", "'In stock' (read through CI 2026-12-10)", "O-003", "yes",
   "machine: Pi header to the tray switch pairs", "Adafruit 266, 40 x 150 mm F/F https://adafruit.com/products/266 (price not read); the Freenove kit's jumpers Tyler owns (B-001)"),
@@ -306,7 +306,7 @@ R = [
   "machine: 24 V negative runs and the regulator's 5 V output", "Consolidated 18 AWG stranded black 25 ft, 16 x 30, $6.98 at Parts Express 101-720 (stored copy of unknown date, read 2026-12-10) https://parts-express.com/Consolidated-Stranded-18-AWG-Hook-Up-Wire-25-ft.-Black-UL-Ra-101-720"),
  ("S-068", "Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, 1.51 mm OD (switch and signal pairs, fixed or moving, ADR-0019 decision 2: about 20 m)", 7, "1.45", "RobotShop", "RB-Gog-52",
   "https://www.robotshop.com/products/black-silicon-wire-awg24-3m", "'In stock, 52 units' (stock from a page summary); USD in the page metadata; 'Price includes Tariffs (in USA)'; strand count not stated (read 2026-12-10)", "O-003", "yes",
-  "machine: switch and signal pairs (labels carry the meaning, so one colour)", "Pololu 2630 / 2632, 24 AWG black / red, 60 ft, UL1007, 11 strands (not fine-strand), $10.95 each, no stock wording (read 2026-12-10) https://www.pololu.com/product/2630; SparkFun's silicone 24 AWG PRT-13077 is retired (404 through CI, 2026-12-10)"),
+  "B-002 (step 54, three of the machine's pairs); machine: switch and signal pairs (labels carry the meaning, so one colour)", "Pololu 2630 / 2632, 24 AWG black / red, 60 ft, UL1007, 11 strands (not fine-strand), $10.95 each, no stock wording (read 2026-12-10) https://www.pololu.com/product/2630; SparkFun's silicone 24 AWG PRT-13077 is retired (404 through CI, 2026-12-10)"),
  ("S-069", "Self-laminating wrap-around cable labels, US Letter sheets for a laser printer, 25 sheets / 800 labels, Mr-Label LA500070 (ADR-0019 section 5: 46 labels, W01 to W23 at both ends)", 1, "34.29", "eBay (Mr-Label)", "item 144401842492 (MPN LA500070)",
   "https://ebay.com/itm/144401842492", "'5 available', 'Located in: Tulsa, Oklahoma'; free 2-4 day US shipping; label size not printed on the listing (stored copy of unknown date, read 2026-12-10)", "O-003", "yes",
   "machine: both ends of every lead", "Brady LAT-48-361-1 LaserTab self-laminating, 1 x 0.5 in, 9 sheets, $74.59 at Zoro G008583274 https://www.zoro.com/brady-lasertab-self-lam-polyester-lbls-1-in-h-x-05-in-w-white-clear-9pk-lat-48-361-1/i/G008583274/"),
@@ -399,7 +399,7 @@ R = [
   "tool: the lift plate's two M3 holes", "Drill America DWTCS3X.5P, a carbon steel plug tap, $2.15 but 'Sold in mult. of 5 for $10.75' (read on a listing, 2026-12-23) https://www.zoro.com/drill-america-m3-x-5-carbon-steel-3-flute-plug-tap-dwtcs3x5p/i/G922702782/"),
  ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183), the wires at their connectors, and the four ends of the two cable chains, two loops each: a loop at the track chain is two ties hooked together (T-0406, T-0423)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
-  "B-002 (the belt's test pieces, 4); machine: valve and tee (5), USB cable (1), wires at the lever connectors (10), cable chains' ends (12)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
+  "B-002 (the belt's test pieces, 4; the mast loop's ends, 4); machine: valve and tee (5), USB cable (1), wires at the lever connectors (10), cable chains' ends (12)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
  # The photo station's polarisers and B-001's power meter (T-0231; T-0208, T-0146).
  ("S-078", "Polarising film, two 3 x 3 in (76 mm) squares, United Scientific PLF030 (crossed polarisers, ADR-0013 Amendment 1: two 5 x 75 mm strips cut from one square for the strips' seats, a lens piece from the other; 'linear' not stated by the seller)", 1, "14.59", "Zoro", "G6394343 (MFR PLF030)",
   "https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/", "price read 2026-12-11; stock not shown on page; listed '$7.30/ea', pack of 2", "O-003", "yes",
@@ -849,7 +849,7 @@ SPARES = {
     "S-074": "10 ml for three drops: its own spare",
     "S-075": "a tool; none spare",
     "S-082": "a tool, sold in pairs: the second is the spare",
-    "S-076": "pack of 100, 28 used in the machine (the guide's 16; the cable chains' ends 12, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78), 4 on the bench: 68 over",
+    "S-076": "pack of 100, 28 used in the machine (the guide's 16; the cable chains' ends 12, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78), 8 on the bench: 64 over",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412)",
 }
 
@@ -904,7 +904,7 @@ BENCH_OWN = [
     ("Breadboard, jumper wires, GPIO extension board and ribbon (your Freenove kit)", "B-001, B-002"),
     ("A phone charger and a spare USB cable you can cut (5 V for the strips on the bench)", "B-001"),
     ("Multimeter with a current range and a continuity beep", "B-001, B-002"),
-    ("A thermometer that reads a surface: a multimeter's thermocouple, or a kitchen probe thermometer (T-0231: not bought)", "B-002 step 35"),
+    ("A thermometer that reads a surface: a multimeter's thermocouple, or a kitchen probe thermometer (T-0231: not bought)", "B-002 steps 35 and 53"),
     ("Ruler with millimetre marks; kitchen scale reading 1 g; phone camera; desk lamp", "B-001, B-002"),
     ("Test cards: 100 chosen for B-001; 120 unsleeved bulk cards for B-002", "B-001, B-002"),
     ("About 1.5 kg of anything that can be strapped to the carriage", "B-002 stage 2"),
@@ -974,6 +974,9 @@ def in_bench_subset(r):
 # cites is in the bench subset or owned: bench_gaps() fails --check otherwise.
 BENCH_PAGES = ("B-001", "B-002")
 BENCH_MENTIONED = {
+    "F-006": "B-002 step 36 (g) tries one in the control board's holes by hand (T-0239): a look at the machine's part, skipped if the subset is ordered alone",
+    "F-012": "B-002 step 36 (g) tries one in the vacuum sensor's holes by hand (T-0239): as F-006",
+    "S-053": "B-002 step 36 (i) calipers one bearing's flange (T-0239): as F-006",
     "S-010": "B-002 names it only as the sensor that does S-049's job 'if it was ordered'; optional, out of the subset since T-0161",
     "S-045": "B-002 step 36 (d) measures the reach rail only if cad has not read it from a drawing: "
              "`cad/bought/mgn7.py` reads its counterbore [verified: CAT p. 88, 2026-12-11], so the step does not run",
