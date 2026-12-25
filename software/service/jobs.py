@@ -183,6 +183,8 @@ def moves_cards(request: dict) -> bool:
     return request["kind"] in ("intake", "retrieve", "empty_column", "reverify") or request.get("what") == "camera"
 
 
+NEVER_CALIBRATED = ("The machine has not measured where its pockets are yet, so it moves no cards. Empty the three trays and shut them, "
+                    "then start Calibrate the wall.")
 NO_HOLDS = "Checking a pocket needs two empty pockets that are not in doubt themselves, and there are not two."
 
 
@@ -236,6 +238,8 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
     lost = m.calibration_lost(db)
     if lost and lost["waits_for_person"] and moves_cards(request):
         return Refused("wall_uncalibrated", "Calibrate the wall first.")
+    if moves_cards(request) and wall.never_calibrated(db):       # a new machine (T-0426)
+        return Refused("wall_uncalibrated", NEVER_CALIBRATED)
     if kind in READS_CARDS:
         if kind == "intake" and filing(db)[0] is None:
             return Refused("wall_full", "No pocket can take a card.")

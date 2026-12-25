@@ -94,3 +94,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0217: `demo/cad_positions.json` now lists four conflicts for the station that the collision sweep does not find (**T-0271**); the station's three entries come from cad; the strip leads are still concept boxes → see `lanes/cad/findings/T-0217.md`
 - from T-0191: positions resynced; `demo/components.json:52,81` and `demo/build.py:243,757` still say 6 mm and `endcap: 50` (**T-0271**) → see `lanes/cad/findings/T-0191.md`
 - from T-0230: `bin_base` could map to B-006 once it reports → see `lanes/qa/findings/T-0230.md`
+- from T-0269: bin 00's mesh changes (guide rib added, floor slot and groove gone); the camera cable is not a drawn instance until T-0274 → see `lanes/cad/findings/T-0269.md`
+- from T-0236: S-081 is excluded as a consumable; nothing drawn changes
+- from T-0275: nothing visible changes until T-0270 draws the cover sensors' seats → see `lanes/elec/findings/T-0275.md`

@@ -15,18 +15,18 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 87 | $1,285.71 |
+| Machine: in the finished machine (most also serve a bench test first) | 88 | $1,304.98 |
 | Bench only: used by a bench test or as a tool, not in the machine | 1 | $8.69 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $52.20 |
 | Only if you do not own one | 2 | $16.56 |
 | Optional | 8 | $141.70 |
-| **Everything in this order** | **100** | **$1,504.86** `[derived: build_bom.py, the sum of the lines below]` |
-| Shipping | 32 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $300.00 `[assumed: $10.00 a paid parcel]` |
+| **Everything in this order** | **101** | **$1,524.13** `[derived: build_bom.py, the sum of the lines below]` |
+| Shipping | 33 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $310.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 3 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,291.57** over 88 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,310.84** over 89 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
@@ -56,12 +56,12 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F-002 | [Socket head cap screw M5 x 0.8 x 12 mm, low profile, black …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-low-profile-black-oxide-steel-12-mm-length-100-pk-m070800500012/i/G2997644/) | G2997644 (Zoro Select M07080.050.0012) | 1 | $8.39 | $8.39 | 2026-12-05 | machine | ⚑ B-002 | pack of 100; count from cad | — |
 | F-003 | [Socket head cap screw M3 x 0.5 x 10 mm, DIN 912, 316 …](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500300010/i/G3276777) | G3276777 (Zoro Select M55050.030.0010) | 1 | $3.89 | $3.89 | 2026-12-22 | machine | ⚑ B-002 | pack of 50, 9 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4; the pick head's cage 2): 41 over for the bench and spare | — |
-| F-004 | [Socket head cap screw M3 x 0.5 x 16 mm, DIN 912, 18-8 …](https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-16-mm-length-50-pk-m510500300016/i/G5339582/) | G5339582 (Zoro Select M51050.030.0016) | 1 | $3.39 | $3.39 | 2026-12-05 | machine | ⚑ B-002 | pack of 50, 4 used in the machine (the bridge's lug 2, the root block 2): 46 over for the bench and spare | — |
-| F-005 | [Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across …](https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031) | G1843031 (Zoro Select M51090.030.0001) | 1 | $4.19 | $4.19 | 2026-12-22 | machine | ⚑ B-002 | pack of 100, 4 used in the machine (pick head cage 2, the bridge's lug 2): 96 over for the bench and spare | — |
+| F-004 | [Socket head cap screw M3 x 0.5 x 16 mm, DIN 912, 18-8 …](https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-16-mm-length-50-pk-m510500300016/i/G5339582/) | G5339582 (Zoro Select M51050.030.0016) | 1 | $3.39 | $3.39 | 2026-12-05 | machine | ⚑ B-002 | pack of 50, 6 used in the machine (the bridge's lug 2, the root block 2, the loop arm 2): 44 over for the bench and spare | — |
+| F-005 | [Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across …](https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031) | G1843031 (Zoro Select M51090.030.0001) | 1 | $4.19 | $4.19 | 2026-12-22 | machine | ⚑ B-002 | pack of 100, 8 used in the machine (pick head cage 2, the bridge's lug 2, the beam's rear screws 2, the loop arm 2): 92 over for the bench and spare | — |
 | F-006 | [Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc …](https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198) | G714476198 (M3C08SDPHTFSZ-100) | 2 | $8.15 | $16.30 | 2026-12-22 | machine | — | two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412) | — |
 | F-007 | [Socket head cap screw M2 x 0.4 x 5 mm, DIN 912, 316 …](https://www.zoro.com/zoro-select-m2-040-socket-head-cap-screw-socket-plain-316-stainless-steel-5-mm-length-50-pk-m550500200005/i/G1075934) | G1075934 (Zoro Select M55050.020.0005) | 1 | $4.95 | $4.95 | 2026-12-11 | machine | — | pack of 50, 21 used (rail 10, carriage 4, the top rail's pad 1, the joint frames' struts 6): 29 spare; each added column takes 2 | — |
-| F-008 | [Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447) | G5333447 (Zoro Select M51050.020.0010) | 1 | $4.29 | $4.29 | 2026-12-11 | machine | ⚑ B-002 | pack of 50, 9 used: 41 spare | — |
-| F-009 | [Hex nut M2 x 0.4, A2 stainless, 1.6 mm high, 50 pack](https://zoro.com/zoro-select-hex-nut-m2-040-a2-stainless-steel-not-graded-plain-160-mm-ht-50-pk-m510800200001/i/G5327156) | G5327156 (Zoro Select M51080.020.0001) | 1 | $2.25 | $2.25 | 2026-12-11 | machine | ⚑ B-002 | pack of 50, 9 used: 41 spare | — |
+| F-008 | [Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447) | G5333447 (Zoro Select M51050.020.0010) | 1 | $4.29 | $4.29 | 2026-12-11 | machine | ⚑ B-002 | pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare | — |
+| F-009 | [Hex nut M2 x 0.4, A2 stainless, 1.6 mm high, 50 pack](https://zoro.com/zoro-select-hex-nut-m2-040-a2-stainless-steel-not-graded-plain-160-mm-ht-50-pk-m510800200001/i/G5327156) | G5327156 (Zoro Select M51080.020.0001) | 1 | $2.25 | $2.25 | 2026-12-11 | machine | ⚑ B-002 | pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare | — |
 | F-010 | [Socket set screw M2 x 0.4 x 8 mm, cup point](https://www.zoro.com/zoro-select-set-screw-m2-x-040mm-8mm-l-pk100-m512600200008/i/G9977091) | G9977091 (Zoro Select M51260.020.0008) | 1 | $10.79 | $10.79 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 3 used: the smallest pack read | — |
 | F-011 | [Phillips flat](https://www.zoro.com/zoro-select-m25-045-x-6-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250006/i/G9903750/) | G9903750 (Zoro Select M51300.025.0006) | 1 | $4.49 | $4.49 | 2026-12-22 | machine | — | pack of 100, 2 used | — |
 | F-012 | [Thread-cutting screw for plastic, M2.5 x 6 mm, pan head, …](https://www.zoro.com/zoro-select-thread-cutting-screw-m25-x-6-mm-trivalent-clear-chromate-zinc-steel-pan-head-torx-drive-25-pk-1py19/i/G0661936/) | G0661936 (Zoro Select 1PY19) | 1 | $10.15 | $10.15 | 2026-12-11 | machine | — | pack of 25, 6 used | — |
@@ -89,7 +89,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-073 | [Instant adhesive](https://www.zoro.com/gorilla-glue-instant-adhesive-super-glue-gel-series-01-fl-oz-tube-2-pk-7820002/i/G911934866/) | G911934866 (Gorilla 7820002) | 1 | $4.49 | $4.49 | 2026-12-11 | machine | — | two tubes for about 50 small joints: one is spare | — |
 | S-074 | [Retaining compound, Loctite 641](https://www.zoro.com/loctite-retaining-compound-641-1700-psi-10ml-233546/i/G6219927) | G6219927 (Loctite 233546) | 1 | $38.69 | $38.69 | 2026-12-11 | machine | — | 10 ml for three drops: its own spare | — |
 | S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-11 | bench only | ⚑ B-002 | a tool; none spare | — |
-| S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 4 used in the machine, 4 on the bench | — |
+| S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 28 used in the machine (the guide's 16; the cable chains' ends 12, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78), 4 on the bench: 68 over | — |
 | S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-11 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
 | S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-23 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
 
@@ -104,15 +104,6 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-049 | [Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476](https://www.sparkfun.com/products/16476) | SEN-16476 | 1 | $37.95 | $37.95 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); none spare ($37.95): S-010, optional, is the same chip | B-002 stage 1 |
 | S-050 | [Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261](https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html) | CAB-17261 | 2 | $1.95 | $3.90 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); **1 spare added by T-0231**: $1.95, now bench-touched, SparkFun already in the cart | B-002 stage 1 |
 | S-059 | [USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends](https://sparkfun.com/products/15428) | CAB-15428 | 1 | $5.50 | $5.50 | 2026-12-09 | machine | ⚑ B-002 | 1 used; none spare | — |
-
-### VXB — $129.89, 4 lines
-
-| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-022 | [T8 leadscrew, 2 mm lead, 400 mm, with nut](https://vxb.com/products/400mm-long-lead-screw-and-a-nut) | — | 1 | $19.99 | $19.99 | 2026-12-05 | alternate, optional | ⚑ B-002 | fallback; none spare | B-002 stage 2 |
-| S-039 | [Cable drag chain, 10 x 10 mm inside, 1 m, bend radius R18](https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met) | — | 1 | $49.93 | $49.93 | 2026-12-05 | machine | — | 1 m for two loops; spare length not known until cad routes them [assumed] | — |
-| S-053 | [Flanged ball bearing F623ZZ, 3 x 10 x 4 mm, pack of 10](https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro) | VXB07Z3CHXT5 | 1 | $39.99 | $39.99 | 2026-12-09 | machine | — | pack of 10, 6 used: 4 spare | — |
-| S-054 | [Ball bearing MR52ZZ, 2 x 5 x 2.5 mm](https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded) | MR52ZZ-1 | 2 | $9.99 | $19.98 | 2026-12-09 | machine | — | 2 used; none spare ($9.99 each) | — |
 
 ### Adafruit — $98.40, 9 lines
 
@@ -133,6 +124,21 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-042 | [Cover reed sensor, Littelfuse 59010-1-T-02-F](https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229) | 59010-1-T-02-F-ND | 10 | $9.629 | $96.29 | 2026-12-10 | machine | ⚑ B-002 | 8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24) | — |
+
+### VXB — $79.96, 3 lines
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-022 | [T8 leadscrew, 2 mm lead, 400 mm, with nut](https://vxb.com/products/400mm-long-lead-screw-and-a-nut) | — | 1 | $19.99 | $19.99 | 2026-12-05 | alternate, optional | ⚑ B-002 | fallback; none spare | B-002 stage 2 |
+| S-053 | [Flanged ball bearing F623ZZ, 3 x 10 x 4 mm, pack of 10](https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro) | VXB07Z3CHXT5 | 1 | $39.99 | $39.99 | 2026-12-09 | machine | — | pack of 10, 6 used: 4 spare | — |
+| S-054 | [Ball bearing MR52ZZ, 2 x 5 x 2.5 mm](https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded) | MR52ZZ-1 | 2 | $9.99 | $19.98 | 2026-12-09 | machine | — | 2 used; none spare ($9.99 each) | — |
+
+### igus — $69.20, 2 lines
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-039 | [Cable chain whose links open along the outer radius, igus …](https://www.igus.com/product/series-E2-10) | E2.10.10.018.0 | 1 | $38.00 | $38.00 | 2026-12-24 | machine | — | 50 links, 30 used at two, three and four columns: 20 over. The page sells by the link: 32 would be $24.32 if its $0.76 holds for a short piece | — |
+| S-083 | [Cable chain whose crossbars are split along the outer …](https://www.igus.com/product/series-E04) | E04.07.015.0 | 1 | $31.20 | $31.20 | 2026-12-24 | machine | — | 60 links, 13 used: 47 over. The page sells by the link: 16 would be $8.32 if its $0.52 holds for a short piece | — |
 
 ### Mouser — $66.26, 3 lines
 
@@ -332,6 +338,7 @@ Re-read for stock or lead time whatever its date:
 - **S-024**: 'Unavailable' on four reads; the substitute in bom.csv is a plate with wheels, not a kit: with each plate buy 4 low profile M5 x 25, 2 plain and 2 eccentric 6 mm spacers, named in the row
 - **S-034**: the page showed both 'In stock' and 'Backorder'
 - **S-035**: the page showed both 'In stock' and 'Backorder'
+- **S-039**: 2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)
 - **S-042**: DigiKey's US page refuses both readers: the US price is the 2026-12-10 read; on 2026-12-11 only the Canadian page's stock (345) and CAD price could be read
 - **S-047**: this exact page refuses both readers; its price and 'in stock' were read from the X1 page's same-series table (T-0205), whose warehouse is not named; the X1 showed US 'Backorder'
 - **S-051**: the seller showed 2 in stock; 4 are needed
@@ -345,6 +352,7 @@ Re-read for stock or lead time whatever its date:
 - **S-078**: no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it
 - **S-079**: '338 ship on Dec. 28' on 2026-12-11: not in stock that day
 - **S-081**: U.S. Plastic is a seller with this one line: if T-0214 consolidates sellers, Zoro's Creality matte grey (the substitute, $31.69) keeps it in the Zoro cart
+- **S-083**: 2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced
 
 ## Not priced yet (decided, no row)
 
@@ -373,16 +381,16 @@ Not bought in this order.
 **Tools the assembly guide asks for** (`release/guide/ASSEMBLY.md`, "Tools you must own"; read by this script, so the list follows the guide):
 
 - A Bambu Lab A1: Every printed piece
-- A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm: The screws, named as their bags are labelled. 0.9 mm: the tray switches' M2 grub screws. 1.5 mm: M2 screws (chapters 2, 3, 10, 11, 12, 14, 18 and 20), and most likely the pulley's (chapter 9). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 13), the reach motor's front screws (chapter 9). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 9, 12 and 13). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 9 and 13). 4 mm: the mast's M5 screws (chapter 7)
+- A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm: The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 15). 1.5 mm: M2 screws (chapters 2, 3, 10, 11, 12, 14, 18 and 20), and most likely the pulley's (chapter 9). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 13), the reach motor's front screws (chapter 9). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 9, 12 and 13). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 9 and 13). 4 mm: the mast's M5 screws (chapter 7)
 - A small Phillips screwdriver: The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 9)
 - Open-ended spanners, 7, 8 and 10 mm: 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 13)
 - A small flat screwdriver: The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 12)
-- Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 50 mm, and one that fits the M2.5 × 6 screws (F-012): F-006: the control board, the decks (chapter 4), the lift stop (chapters 15 and 21; in chapter 21 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4)
+- Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012): F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 16 and 21; in chapter 21 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4)
 - A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs: Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 18). The switches set the iron's limit
-- A multimeter: The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2)
-- Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm: 0.15 mm: setting the tray switches (chapter 17, not written yet). 1.0 mm: the lift stop (chapter 21). 1.0 and 0.9 mm together: the lift's home switch (chapter 21, not written yet)
+- A multimeter: The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 15 and 16); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 18); the home switch's click, if you cannot hear it (step 14.2)
+- Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm: 0.15 mm: setting the tray switches (chapter 15). 1.0 mm: the lift stop (chapter 21). 1.0 and 0.9 mm together: the lift's home switch (chapter 21, not written yet)
 - A wire stripper: The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6 and 15); the cover sensors' 28 and 30 AWG wire (chapters 1 and 18)
-- Scissors: The wires (chapters 0, 5 and 6); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6 and 15); cutting the reach belt (chapter 12); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 18); the tape and the two strips for the home switch (chapters 2 and 14); the tape on the trays' wires (chapters 6 and 15)
+- Scissors: The wires (chapters 0, 5 and 6); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6 and 16); cutting the reach belt (chapter 12); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 18); the tape and the two strips for the home switch (chapters 2 and 14); the filament for the trays' wires (chapter 15) and the tape on them (chapters 6, 15 and 16)
 - A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list): Two holes in the bought lift plate (chapter 9)
 - An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm: The thirteen holes in the steel beam, ten of them tapped (chapter 10)
 - A small bench vice: Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 13)
@@ -395,8 +403,9 @@ Not bought in this order.
 - Calipers with a depth rod (S-034, in the parts list): Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 9 to 13)
 - Tin snips: Cutting the shim strip from the roll (S-071)
 - Two sewing needles: Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 18)
-- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 18 and 20); the room in front of the trays' wires (chapter 15); setting the rail keepers (chapter 19); the reach belt and the beam (chapter 12)
+- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 18 and 20); the filament (chapter 15); the room in front of the trays' wires (chapter 16); setting the rail keepers (chapter 19); the reach belt and the beam (chapter 12)
 - A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper: Setting the home switch in the lift tower base (steps 14.2 and 14.3). A whole card does not fit there
+- A piece of printer filament, 1.75 mm thick and 300 mm long, cut from any spool: Pulling the tray switches' wires through the input/output bin (chapter 15)
 - A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 20)
 
 A tool that is to be bought (calipers S-034, the M5 tap S-075, the M3 tap S-082 if you have none, glue S-073) is a line of this order instead. Filament is under "Not priced yet" until a slicer gives its mass.
