@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0406, T-0422, T-0423]
+depends_on: [T-0406, T-0422, T-0423, T-0445]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0424.md]
 claimed_by:

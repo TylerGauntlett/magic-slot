@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0422]
+depends_on: [T-0422, T-0445]
 needs: none
 outputs: [cad/parts/loop_arm.py, cad/parts/mast_loop_foot.py, cad/parts/reach_motor_mount.py, cad/parts/beam_root.py, docs/interfaces/ICD-02-electrical.md, lanes/cad/findings/T-0443.md]
 claimed_by:
