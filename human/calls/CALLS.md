@@ -2078,3 +2078,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2054** | Stop now with a card held (T-0239) | The same call by hand on the rig, the app's button on the first build | Block the row until a whole machine stands | One step |
 | **C-2055** | Filing 30.4 min against Tyler's 30 (T-0239) | Say it is missed by half a minute and leave his number | Round it to 30 and call it met | One sentence |
 | **C-2056** | The mast loop and the track motor on the bench (T-0239) | Four more machine lines marked for the bench subset, $78 if it is ever ordered alone | Leave both tests to the first build | `used_in` of four rows |
+| **C-2057** | Where the new steps stand (T-0450) | In chapter 14; the large chain's five steps move to chapter 15, so nothing after it is renumbered | A chapter of their own: nine chapters change number again, and four open tasks with them | A renumbering by script |
+| **C-2058** | Five ties hang open from chapters 3, 7 and 12 on (T-0450) | Hung before their place is covered, closed in chapter 14 | All eight threaded in chapter 14: fewer loose ends on the bench, but behind the motor and between the belt's strands nobody can thread one | Four sentences moved |
+| **C-2059** | The home switches until their steps exist (T-0450) | Taped on top of the beam | Left hanging, near the lift screw | One sentence |
