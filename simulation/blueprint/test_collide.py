@@ -99,9 +99,7 @@ def test_every_motion_command_of_the_demo_is_replayed():
                and not (f["op"] == "lift" and f["pose"]["depth"] == 0 and f["pocket"] is None)
                and len(f.get("path", "??")) > 1]          # a travel of one corner went nowhere: PARK when already parked (T-0171)
     assert not missing, f"frames with motion but no swept move: {missing}"
-    # The demo no longer has the head press a tray's release (ADR-0016 Amendment 4: a person pulls the tray by its lip, T-0182);
-    # the exhaustive set still sweeps the twin's tray_release until sim removes it.
-    assert {s.cls for s in segs} == set(C.CLASSES) - {"tray release"}, {s.cls for s in segs}
+    assert {s.cls for s in segs} == set(C.CLASSES), {s.cls for s in segs}
     assert any(s.cls == "level change" for s in segs), "the demo changes level; the sweep must see it go through the well"
 
 
@@ -114,7 +112,27 @@ def test_exhaustive_set_visits_every_position_from_the_other_level():
     plunges = [s for s in segs if s.cls == "plunge"]
     assert len(plunges) == sum(p["role"] != "station" for p in grid) * 2 * 2      # down and up, with a card and without
     assert all(s.rest is not None for s in plunges)
-    assert sum(1 for s in segs if s.cls == "tray release") == 2 * sum(p["tray"] for p in grid)
+
+
+def test_the_firmwares_tray_press_lies_inside_the_plunge_to_that_trays_floor():
+    """No tray has a release to press (ADR-0016 Amendment 4), so the sweep has no press of its own (T-0222). The firmware
+    still takes TRAY_RELEASE (ICD-03 section 1), so what it would do must stay inside a move that is swept."""
+    cfg = (C.ROOT / "simulation/klipper/config/machine.cfg").read_text()
+    dx, dy, depth = (float(re.search(rf"^variable_{k}:\s*(\S+)", cfg, re.M).group(1)) for k in ("tray_dx", "tray_dy", "tray_press"))
+    trays = [p for p in C.grid() if p["tray"]]
+    assert trays and depth > 0
+    segs = [s for s in C.exhaustive() if s.cls == "plunge" and not s.card]
+    for p in trays:
+        b = C.R.b_travel(p["level"])
+        press = C.swept(C.Seg("press", "", C.Pose(p["x"] + dx, p["y"] + dy, b), C.Pose(p["x"] + dx, p["y"] + dy, b - depth), False))
+        floor = C.swept(next(s for s in segs if s.label == f"floor of {p['name']}: down"))
+        assert set(press) == set(floor) and not [n for n in press if not C._inside(press[n], floor[n])], p["name"]
+
+
+def test_a_replay_that_presses_a_tray_is_refused_not_dropped():
+    frame = {"i": 1, "op": "tray_release", "pocket": 10, "held": None, "stacks": {}, "pose": {"x": 0.0, "y": 0.0, "level": 1, "depth": 0.0}}
+    with pytest.raises(ValueError, match="tray_release"):
+        C.from_trace([frame])
 
 
 def test_a_diagonal_move_is_refined_before_it_is_reported(monkeypatch):
@@ -225,9 +243,138 @@ def test_every_static_part_and_placeholder_is_an_obstacle():
     assert static <= ids, sorted(static - ids)
     assert {"base_umbilical", "top_guide_rail", "track_rail", "screen_frame", "touch_display"} <= ids
     assert not {"track_motor", "track_motor_shaft", "track_pinion", "track_motor_mount"} & ids   # they ride the cart (T-0190)
+    assert {"tray-switch-10", "tray-switch-11", "tray-switch-12"} <= ids     # placed from their plugs, but not in them (T-0222)
     fixed = {e["id"] for e in C.placed_components()["components"] if not e.get("rides") and not e.get("cad")}
     assert fixed and fixed <= ids, sorted(fixed - ids)
     assert {"pi", "board", "pump", "valve", "camera"} <= ids
+
+
+# --- T-0222: nothing that moves, and no component, drops out of the sweep unseen ------------------------------------
+# The bought parts that ride the retriever, written down: a component that stops riding (its `rides` lost, its line deleted)
+# must fail here, because every other list is computed from the same file.
+RIDERS = {
+    "track": {"track-motor", "track-pinion", "cart-plate", "cart-wheel-1", "cart-wheel-2", "cart-wheel-3", "cart-wheel-4", "mast-column",
+              "follower-pin", "follower-bearing-1", "follower-bearing-2", "lift-motor", "lift-coupler", "lift-screw"},
+    "lift": {"z-home-switch", "lift-plate", "lift-wheel-1", "lift-wheel-2", "lift-wheel-3", "lift-wheel-4", "lift-nut", "reach-motor",
+             "reach-pulley", "reach-idler", "beam", "reach-rail", "y-home-switch"},
+    "reach": {"cup", "cup-fitting", "cup-switch", "plunger-spring-1", "plunger-spring-2"},
+}
+
+
+def _not_moved_whole():
+    """Riding components that no swept box answers for by name on their own axis, or whose own box is not all inside those."""
+    bad = []
+    for e in C.placed_components()["components"]:
+        if not e.get("rides"):
+            continue
+        group = C.GROUP_OF_RIDES[e["rides"]]
+        mine = [b.box for b in C.moving() if b.group == group and any(x.ident == e["id"] for x in (b, *b.holds))]
+        x0, x1, y0, y1, z0, z1 = C._comp_box(e)
+        pts = [(x0 + (x1 - x0) * i, y0 + (y1 - y0) * j, z0 + (z1 - z0) * k) for i in (0.01, 0.5, 0.99) for j in (0.01, 0.5, 0.99) for k in (0.01, 0.5, 0.99)]
+        if not all(any(all(b[2 * k] - 1e-3 <= q[k] <= b[2 * k + 1] + 1e-3 for k in range(3)) for b in mine) for q in pts):
+            bad.append(e["id"])
+    return bad
+
+
+def test_every_bought_part_that_rides_the_retriever_is_moved():
+    riding = {}
+    for e in C.placed_components()["components"]:
+        if e.get("rides"):
+            riding.setdefault(e["rides"], set()).add(e["id"])
+    assert riding == RIDERS, "a part began or stopped riding the retriever: correct RIDERS if that is the design"
+    assert _not_moved_whole() == []
+
+
+@pytest.mark.parametrize("ident", ["cup", "cup-fitting", "cup-switch", "cart-wheel-3", "lift-nut", "mast-column", "lift_motor_shaft"])
+def test_a_moving_part_left_out_is_named(ident, monkeypatch):
+    """The check bites, whether the part has a box of its own or is inside another's: T-0135's review left the cup out, then
+    every moving component, and no test failed."""
+    from dataclasses import replace
+    without = [replace(b, holds=tuple(h for h in b.holds if h.ident != ident)) for b in C.moving() if b.ident != ident]
+    assert ident in C.moved_idents()
+    monkeypatch.setattr(C, "_MOVING", without)
+    assert ident in C.unaccounted()
+    assert C.failed(C.Result())
+    assert ident == "lift_motor_shaft" or ident in _not_moved_whole()      # (an instance of cad's, not a component)
+
+
+def test_every_moving_component_left_out_is_named(monkeypatch):
+    from dataclasses import replace
+    only = [replace(b, holds=tuple(h for h in b.holds if h.source == "manifest")) for b in C.moving() if b.source == "manifest"]
+    monkeypatch.setattr(C, "_MOVING", only)
+    assert set.union(*RIDERS.values()) <= set(C.unaccounted())
+
+
+def test_every_component_and_every_instance_is_swept_or_named_with_its_reason():
+    """Read from the files, not from what the sweep read: a component whose position is null or which has a `cad` reference is
+    moved, or stands on its own, or is one of cad's instances that stands; anything else needs its reason in NOT_SWEPT."""
+    raw = json.loads((C.ROOT / "demo/components.json").read_text())["components"]
+    how = C.how_swept()
+    assert {e["id"] for e in raw} | {i["id"] for i in C.cad()[0]["instances"]} == set(how)
+    assert C.unaccounted() == []
+    assert {k for k, v in how.items() if v.startswith("not swept")} == set(C.NOT_SWEPT) and all(len(w) > 20 for w in C.NOT_SWEPT.values())
+    ids = {o[0] for o in C.obstacles()}
+    for e in raw:
+        if e["position_mm"] is None or e.get("cad"):
+            kind, _, other = how[e["id"]].partition(" as ")
+            assert (kind == "moves" and e["id"] in set.union(*RIDERS.values())) or (kind == "stands" and (other or e["id"]) in ids), (e["id"], how[e["id"]])
+
+
+def test_a_standing_component_or_a_reason_that_is_lost_is_named(monkeypatch):
+    monkeypatch.setattr(C, "_OBST", [o for o in C.obstacles() if o[0] not in ("tray-switch-11", "camera", "pump")])
+    assert {"tray-switch-11", "camera", "pump"} <= set(C.unaccounted())     # the camera twice over: cad's instance and the component on it
+    monkeypatch.setattr(C, "NOT_SWEPT", {"cup": "a reason that is not true"})
+    left = C.unaccounted()
+    assert "prop" in left and "release_finger" in left and any(k.startswith("cup (") for k in left)
+
+
+def test_a_box_inside_another_is_named_when_it_hits(monkeypatch):
+    """T-0110's umbilical met the lift motor and the drop bracket by 14 mm each and the report named one of them. A wall put in
+    the way of a box that is swept for others must name each of them that meets it, and none that does not; the way in is
+    straight and diagonal, so the refinement is asked too."""
+    part = next(b for b in C.moving() if b.ident == "track_cart" and b.holds)
+    outer = part.box
+    inner = [h for h in part.holds if h.ident == "cart-plate"]
+    assert inner, [h.name for h in part.holds]
+    # a second part, small, at the left end of the plate: the wall comes from the right and never reaches it
+    small = C.replace(inner[0], name="left stud", ident="left-stud", box=(outer[0], outer[0] + 2.0, *outer[2:]))
+    monkeypatch.setattr(C, "_MOVING", [C.replace(part, holds=(inner[0], small))])
+    wall = C.B.box(outer[1] + 5.0, outer[1] + 8.0, outer[2] - 50, outer[3] + 50, outer[4] - 50, outer[5] + 50)
+    from build123d import Shape
+    wall = Shape.cast(wall.wrapped)
+    monkeypatch.setattr(C, "_OBST", [("wall", "wall", wall, C.B._bb(wall))])
+    a = C.REF
+    straight = C.Seg("travel", "into a wall", a, C.Pose(a.x + 6.0, a.y, a.b), False)
+    slanted = C.Seg("travel", "into a wall, slanted", a, C.Pose(a.x + 6.0, a.y - 6.0, a.b), False)
+    res = C.check([straight, slanted], processes=1)
+    assert {(s.label, n, t) for s, n, t, _ in res.interferences} == {(s.label, part.name, "wall") for s in (straight, slanted)}
+    for s, n, t, _ in res.interferences:
+        assert res.names(s, n, t) == [part.name, "cart-plate"], s.label
+    assert any("and cart-plate hits wall" in line for line in C.report(res, full=False))
+
+
+def test_the_sweep_says_what_op6_asks(monkeypatch):
+    """ADR-0023 OP-6 through the script that judges it, on what this sweep writes (T-0215's four fields)."""
+    sys.path.insert(0, str(C.ROOT / "meta"))
+    import order_point as OP
+    c = C.counts()
+    assert c["bought_obstacles"] == len(C.bought_obstacles()) > 20 and c["obstacles"] > c["bought_obstacles"]
+    assert {"pi", "pump", "tray-switch-10", "track_rail", "camera"} <= set(C.bought_obstacles())
+    assert not {"tower_base", "bin00"} & set(C.bought_obstacles())
+    assert c["moving_boxes"] == len(C.moving()) and c["accepted_exceptions"] == len(C.ACCEPTED)
+    clean = C.Result()
+    monkeypatch.setattr(C, "ACCEPTED", {})
+    assert C.undrawn() == [] and "not met" not in C.op6(clean) and "\n" not in C.op6(clean)
+    monkeypatch.setattr(C, "ACCEPTED", {("track_cart", "pi"): ("T-0001", "a test")})
+    line = C.op6(clean)
+    assert "OP-6: not met" in line and "1 accepted exception (owned by T-0001)" in line and "\n" not in line
+    assert any(line == x for x in C.report(clean, full=False))
+    path = os.environ.get("COLLIDE_JSON")
+    if path and Path(path).exists():                  # the full sweep's own file (CI)
+        doc = json.loads(Path(path).read_text())
+        assert not [k for k in OP.COLLIDE_FIELDS if k not in doc]
+        assert doc["drawn_retriever"] is True and doc["bought_obstacles"] == c["bought_obstacles"] and doc["unaccounted"] == []
+        assert OP.op6(None, doc)[0] == (OP.NOT if doc["accepted"] or doc["interferences"] else OP.HAND)
 
 
 def test_every_accepted_exception_names_an_open_owner_task():

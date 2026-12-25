@@ -9,12 +9,17 @@ draws it could do it. Both sides come from cad's assembly manifest (`cad/assembl
     parts `demo/components.json` places inside cad's envelopes (the cup, its fitting and switch, the springs, the home
     switches). Each is swept as the box `bbox(part ∩ envelope)` for every envelope of `retriever_envelope.py` it lies
     in, which holds the drawn part (verify() keeps it inside them), plus the box of any piece of it outside every
-    envelope (a motor's pilot ring). A box inside another box of the same motion is dropped. The held card is not a
+    envelope (a motor's pilot ring). A box inside another box of the same motion is not swept twice, but the outer box
+    keeps its name (`Body.holds`), and when the outer box hits something the report names every part inside it that hits
+    it too (T-0222). The held card is not a
     part of the machine: it is taken from `retriever_envelope.retriever()`;
   * **what stands**: every static manifest instance (51 printed pieces, the rails in their pieces, the cover magnets,
     the screen, frame and cable, and the track loop as the room it rolls in, T-0406; the track motor rides the cart since T-0190)
-    as its drawn solid, or its box if it has none; and every fixed bought part `demo/components.json` places on its own
-    (Pi, board, pump, valve, camera, light strips, tray switches ...) as its box.
+    as its drawn solid, or its box if it has none; and every fixed bought part `demo/components.json` places that cad does
+    not draw (Pi, board, pump, valve, tray switches ...) as its box.
+
+Nothing drops out unseen: `unaccounted()` lists every component and every manifest instance that is neither moved, nor
+standing, nor named in `NOT_SWEPT` with its reason, and the sweep fails while that list is not empty (T-0222).
 
 It moves the retriever through two sets of moves:
 
@@ -22,7 +27,8 @@ It moves the retriever through two sets of moves:
     poses the twin reports, the stack heights it touches and whether a card is on the cup;
   * **exhaustive**: from every grid position on one level to every grid position on the other (by way of the well,
     as the firmware's `_GOTO` does), with and without a card; down to the floor and back at every pocket and tray;
-    the release press at every tray; `HOME` from every position, up and down.
+    `HOME` from every position, up and down. The firmware's `TRAY_RELEASE` has no moves of its own here: its 1.5 mm press
+    lies inside the plunge to that tray's floor (T-0222; `test_collide.py` holds the two to each other).
 
 A move is swept, not sampled: each body's box at the start and at the end of a straight segment is joined into
 one box, which contains every position in between. A move along one axis is then exact; a diagonal move (track
@@ -39,7 +45,7 @@ happens (remove it). No dynamics, no contact physics (ADR-0017 decision 4).
     python3 simulation/blueprint/collide.py            # both sets, prints clearance per move class
     python3 simulation/blueprint/collide.py --json out.json --summary "$GITHUB_STEP_SUMMARY"
 
-Exits 1 on any interference that is not an accepted exception. Needs build123d (cad/requirements.txt).
+Exits 1 on any interference that is not an accepted exception, and on any part left out. Needs build123d (cad/requirements.txt).
 """
 from __future__ import annotations
 
@@ -50,7 +56,7 @@ import multiprocessing as mp
 import os
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,7 +69,7 @@ import retriever_envelope as R   # noqa: E402  the retriever's envelopes and the
 import movetime as M             # noqa: E402  the twin's travel path, with the carried-card rule (T-0123)
 
 B, P = R.B, R.P
-CLASSES = ("travel", "plunge", "level change", "tray release", "home")
+CLASSES = ("travel", "plunge", "level change", "home")
 EPS_VOL = 1e-3        # mm³: overlap above this is interference
 MIN_STEP = 1.0        # mm: a diagonal segment is cut no finer than this before an overlap is reported
 NEAR = R.NEAR         # mm: clearance is measured to every part whose bounding box comes this close
@@ -98,6 +104,13 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
 # too, so the list cannot outlive its conflict. The page lists these as cad's conflicts: after changing this table run
 # `python3 demo/cad_sync.py` (it copies the table into demo/cad_positions.json; the demo workflow fails until then, T-0271).
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {}
+
+# What cad's manifest or demo/components.json names and the sweep neither moves nor stands up, and why (T-0222). Anything
+# else that is missing fails the sweep, and so does an entry that has come into the sweep after all.
+NOT_SWEPT = {
+    "prop": "a loose tool that holds a lid open while a person works inside; the cover switches stop the motors then, and it has no place in the machine",
+    "release_finger": "the tray release finger ADR-0016 names as an upgrade: not on the retriever, not drawn, no position",
+}
 
 
 def _lift_trip() -> float:
@@ -221,7 +234,7 @@ def grid():
 
 
 def exhaustive() -> list[Seg]:
-    """Every position from every position on the other level, the floor of every pocket and tray, every press, every HOME."""
+    """Every position from every position on the other level, the floor of every pocket and tray, every HOME."""
     segs, pos = [], grid()
     for card in (False, True):
         for t in pos:
@@ -233,17 +246,7 @@ def exhaustive() -> list[Seg]:
                 segs += plunge(f"floor of {t['name']}", t["x"], t["y"], t["level"], b_low, t["surface"], card, "exhaustive")
                 segs += home(f"HOME from the floor of {t['name']}", t["x"], t["y"], t["level"], b_low, card, "exhaustive", t["surface"])
             segs += home(f"HOME from over {t['name']}", t["x"], t["y"], t["level"], R.b_travel(t["level"]), card, "exhaustive")
-    for t in pos:
-        if t["tray"]:
-            segs += press(f"release of {t['name']}", t["x"], t["y"], t["level"], "exhaustive")
     return segs
-
-
-def press(label: str, x: float, y: float, lv: int, source: str) -> list[Seg]:
-    """TRAY_RELEASE's press: the lift goes down 1.5 mm with no card held (ADR-0016, trays) and back."""
-    top, low = Pose(x, y, R.b_travel(lv)), Pose(x, y, R.b_travel(lv) - R.TRIP)
-    return [Seg("tray release", f"{label}: press", top, low, False, source=source),
-            Seg("tray release", f"{label}: let go", low, top, False, source=source)]
 
 
 def from_trace(frames: list[dict]) -> list[Seg]:
@@ -261,15 +264,12 @@ def from_trace(frames: list[dict]) -> list[Seg]:
         if op == "home":
             segs += home(label, x, y, lv, b, held, "trace", rest if b < R.b_travel(lv) else None)
             x, y, lv, b = R.X_WELL, Y_HOME, R.NZ - 1, R.b_travel(R.NZ - 1)
-        elif op in ("park", "goto_pocket", "goto_station", "tray_release"):
+        elif op in ("park", "goto_pocket", "goto_station"):
             # the corners the twin itself travelled (frame "path", T-0123), the travel rule included
             path = [(x_bin(px), y_bin(py), pl) for px, py, pl in f["path"]]
             assert abs(path[0][0] - x) < 1e-6 and abs(path[0][1] - y) < 1e-6 and path[0][2] == lv, f"{label}: the twin's path starts elsewhere"
             segs += segs_along("travel", label, path, held, "trace")
             x, y, lv, b = tx, ty, pose["level"], R.b_travel(pose["level"])
-            if op == "tray_release":
-                assert not held, f"{label}: the release is pressed with a card on the cup"
-                segs += press(label, x, y, lv, "trace")
         elif op == "measure_wall":
             # out along the home row to where the wall-end switch tripped, and back (T-0171). The replay's first count is on
             # the two-column starter: its run is part of the later one's, and its cap stands as far from the cart as here
@@ -288,6 +288,8 @@ def from_trace(frames: list[dict]) -> list[Seg]:
             if b != R.b_travel(lv):
                 segs.append(Seg("plunge", f"{label}: up", Pose(x, y, b), Pose(x, y, R.b_travel(lv)), held or now_held, rest, source="trace"))
             b = R.b_travel(lv)
+        elif op == "tray_release":      # no trace has had one since T-0182; it must not be dropped in silence if one does
+            raise ValueError(f"{label}: the replay presses a tray's release, which no tray has (ADR-0016 Amendment 4)")
         held, stacks = now_held, f["stacks"]
     return segs
 
@@ -328,6 +330,7 @@ class Body:
     group: str            # cart (X), lift (X, Z), head (X, Z, Y)
     box: tuple            # x0, x1, y0, y1, z0, z1
     source: str           # "manifest" or "components"
+    holds: tuple = ()     # the bodies inside this box, which it is swept for (same motion, same contact rules)
 
 
 _CAD: dict = {}
@@ -377,6 +380,7 @@ def _inside(a: tuple, b: tuple, tol: float = 1e-6) -> bool:
 
 
 GROW = 0.01            # mm: a piece of a part is outside the envelopes only if it is outside them grown by this (no slivers)
+TOL_IN_MM = 0.05       # mm: a component whose box stands out of its cad instance's by no more than this is that instance
 _MOVING: list = []
 OUTSIDE: list = []      # (ident, box) pieces of moving parts outside every envelope: swept as their own box
 
@@ -423,9 +427,14 @@ def moving() -> list[Body]:
             cut(e["id"], GROUP_OF_RIDES[e["rides"]], R.solid(_comp_box(e)), "components")
     # a box inside another box of the same motion and the same contact rules adds nothing: keep the outer one
     role = lambda b: (b.group, RUNS_ON.get(b.ident), GUIDED.get(b.ident))   # noqa: E731
+    inner = lambda n, b, m, o: m != n and role(o) == role(b) and _inside(b.box, o.box) and (o.box != b.box or m < n)   # noqa: E731
+    kept = [(n, b, []) for n, b in enumerate(raw) if not any(inner(n, b, m, o) for m, o in enumerate(raw))]
     for n, b in enumerate(raw):
-        if not any(m != n and role(o) == role(b) and _inside(b.box, o.box) and (o.box != b.box or m < n) for m, o in enumerate(raw)):
-            _MOVING.append(b)
+        if not any(n == k for k, _, _ in kept):       # its name goes with the smallest box that is swept for it (T-0222)
+            homes = [(math.prod(o.box[2 * k + 1] - o.box[2 * k] for k in range(3)), m) for m, (_, o, _) in enumerate(kept)
+                     if role(o) == role(b) and _inside(b.box, o.box, 1e-5)]
+            kept[min(homes)[1]][2].append(b)
+    _MOVING.extend(replace(b, holds=tuple(h)) for _, b, h in kept)
     return _MOVING
 
 
@@ -433,20 +442,87 @@ def body_ident(name: str) -> str:
     return name.split(" (", 1)[0].split(" [", 1)[0]
 
 
+def moved_idents() -> set[str]:
+    """Every manifest instance and component the sweep moves, those inside another's box included."""
+    return {x.ident for b in moving() for x in (b, *b.holds)}
+
+
+def in_its_instance(e: dict) -> bool:
+    """A component on a cad instance, its box inside the instance's: the instance is that part, and stands or moves for it."""
+    import assembly
+    ref = (e.get("cad") or {}).get("ref", "")
+    inst = next((i for i in cad()[0]["instances"] if ref == f"instance:{i['id']}"), None)
+    if inst is None or inst["position_mm"] is None:
+        return False
+    return _inside(_comp_box(e), tuple(assembly._instance_box(cad()[0], inst)[k] for k in (0, 3, 1, 4, 2, 5)), TOL_IN_MM)
+
+
+def how_swept() -> dict[str, str | None]:
+    """Every component of demo/components.json and every instance of cad's manifest -> how the sweep has it: "moves", "stands",
+    "stands as <cad's instance>", "not swept: <why>", or None if nothing has it (T-0222)."""
+    moved, stands = moved_idents(), {o[0] for o in obstacles()}
+    out = {}
+    for i in cad()[0]["instances"]:
+        out[i["id"]] = "moves" if i["id"] in moved else "stands" if i["id"] in stands else None
+    for e in placed_components()["components"]:
+        ref = (e.get("cad") or {}).get("ref", "").removeprefix("instance:")
+        if e.get("rides"):                            # on its own name, whatever cad draws there: its box may not be cad's
+            out[e["id"]] = "moves" if e["id"] in moved else None
+        elif e["id"] in stands:
+            out[e["id"]] = "stands"
+        else:
+            out[e["id"]] = f"stands as {ref}" if ref in stands and in_its_instance(e) else None
+    for k, why in NOT_SWEPT.items():
+        if out.get(k, "") is None:
+            out[k] = f"not swept: {why}"
+    return out
+
+
+def unaccounted() -> list[str]:
+    """What the sweep has left out without a reason, and any reason in NOT_SWEPT that no longer holds."""
+    how = how_swept()
+    return sorted([k for k, v in how.items() if v is None]
+                  + [f"{k} (named in NOT_SWEPT, but {how.get(k) or 'gone'})" for k in NOT_SWEPT if not (how.get(k) or "").startswith("not swept")])
+
+
+def undrawn() -> list[str]:
+    """Moving bodies that are not a drawn part or a bought model: an instance cad has only a box or a placeholder for, or a
+    component whose place cad has not drawn yet. OP-6 asks for none (ADR-0023; `drawn_retriever` in collide.json)."""
+    manifest, solids = cad()
+    out = [i["id"] for i in manifest["instances"] if i["id"] in moved_idents()
+           and (manifest["parts"][i["part"]]["fidelity"] != "designed" or not ("@" + i["id"] in solids or i["part"] in solids))]
+    return sorted(out + [e["id"] for e in placed_components()["components"] if e["id"] in moved_idents() and e["fidelity"] != "designed"])
+
+
+def bought_obstacles() -> list[str]:
+    """The bought parts that stand, by id: cad's bought instances, and what demo/components.json places on its own (all bought)."""
+    manifest, _ = cad()
+    kind = {i["id"]: manifest["parts"][i["part"]]["kind"] for i in manifest["instances"]}
+    return sorted({o[0] for o in obstacles() if o[1] == "components.json" or kind.get(o[0]) == "bought"})
+
+
 # --- the retriever at a pose -----------------------------------------------------------------------------------
 ARM_RETRACTED = R.D - R.ROW_FRONT + 40.0   # 185.5: ADR-0016's arm, front-row reach plus 40 held in its bearing [assumed there]
 
 
-def bodies(p: Pose, card: bool, rest: float | None, variant: str) -> dict[str, tuple]:
-    """Every moving body at one pose, as boxes (x0, x1, y0, y1, z0, z1). The head's plunger and a held card stop on
-    `rest` (the cup switch trips): nothing that rides the head goes below the cup lip's resting height."""
+def _at(bd: Body, p: Pose) -> tuple:
+    """A body's box with the retriever at `p`."""
     dx, dy, dz = p.x - REF.x, p.y - REF.y, p.b - REF.b
-    shift = {"cart": (dx, 0.0, 0.0), "lift": (dx, 0.0, dz), "head": (dx, dy, dz)}
-    out = {}
-    for bd in moving():
-        sx, sy, sz = shift[bd.group]
-        bx = bd.box
-        out[bd.name] = (bx[0] + sx, bx[1] + sx, bx[2] + sy, bx[3] + sy, bx[4] + sz, bx[5] + sz)
+    sx, sy, sz = {"cart": (dx, 0.0, 0.0), "lift": (dx, 0.0, dz), "head": (dx, dy, dz)}[bd.group]
+    bx = bd.box
+    return (bx[0] + sx, bx[1] + sx, bx[2] + sy, bx[3] + sy, bx[4] + sz, bx[5] + sz)
+
+
+def _over(h: tuple, lip: float) -> tuple:
+    """A box that rides the head, cut off at the lip's height."""
+    return h[:4] + (min(max(h[4], lip), h[5]), h[5])
+
+
+def bodies(p: Pose, card: bool, rest: float | None, variant: str, held: list | None = None) -> dict[str, tuple]:
+    """Every moving body at one pose, as boxes (x0, x1, y0, y1, z0, z1). The head's plunger and a held card stop on
+    `rest` (the cup switch trips): nothing that rides the head goes below the cup lip's resting height.
+    With `held`, these bodies (some of the `holds` of others) instead of the ones that are swept, and no card."""
+    out = {bd.name: _at(bd, p) for bd in moving()}
     lip = p.b - R.HEAD_DROP
     if card:
         c = dict((n, bx) for n, _, bx in R.retriever(p.x, p.b, p.y, card=True))["held card"]
@@ -455,10 +531,11 @@ def bodies(p: Pose, card: bool, rest: float | None, variant: str) -> dict[str, t
         lip = z0 + R.CARD_T
     elif rest is not None:
         lip = max(lip, rest)
+    if held is not None:
+        return {bd.name: _over(_at(bd, p), lip) if bd.group == "head" else _at(bd, p) for bd in held}
     for bd in moving():
         if bd.group == "head":
-            h = out[bd.name]
-            out[bd.name] = h[:4] + (min(max(h[4], lip), h[5]), h[5])
+            out[bd.name] = _over(out[bd.name], lip)
     if variant == "adr0015":           # no fixed beam: the arm is pulled back behind the cup, into the corridor
         for bd in moving():
             if bd.group == "lift" and bd.box[2] < R.D:
@@ -473,7 +550,7 @@ def bodies(p: Pose, card: bool, rest: float | None, variant: str) -> dict[str, t
 def resting(name: str) -> bool:
     """Bodies that come to rest on a card or a floor at the bottom of a plunge: the held card and what rides the head."""
     if "head" not in _CAD:
-        _CAD["head"] = {bd.name for bd in moving() if bd.group == "head"} | {"held card"}
+        _CAD["head"] = {x.name for bd in moving() if bd.group == "head" for x in (bd, *bd.holds)} | {"held card"}
     return name in _CAD["head"]
 
 
@@ -481,11 +558,12 @@ def join(a: tuple, b: tuple) -> tuple:
     return (min(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), max(a[3], b[3]), min(a[4], b[4]), max(a[5], b[5]))
 
 
-def swept(seg: Seg, t0: float = 0.0, t1: float = 1.0) -> dict[str, tuple]:
-    """Each body's swept box over the part of `seg` from fraction t0 to t1."""
+def swept(seg: Seg, t0: float = 0.0, t1: float = 1.0, held: list | None = None) -> dict[str, tuple]:
+    """Each body's swept box over the part of `seg` from fraction t0 to t1; with `held`, these bodies' (see bodies())."""
+    more = () if held is None else (held,)
     def at(t):
         return Pose(*(u + (v - u) * t for u, v in ((seg.a.x, seg.b.x), (seg.a.y, seg.b.y), (seg.a.b, seg.b.b))))
-    ba, bb = bodies(at(t0), seg.card, seg.rest, seg.variant), bodies(at(t1), seg.card, seg.rest, seg.variant)
+    ba, bb = bodies(at(t0), seg.card, seg.rest, seg.variant, *more), bodies(at(t1), seg.card, seg.rest, seg.variant, *more)
     return {n: join(ba[n], bb[n]) for n in ba}
 
 
@@ -504,7 +582,8 @@ _OBST: list = []
 
 def obstacles() -> list:
     """Everything that stands still, as (id, part, solid, bounding box): every static instance of cad's manifest (the
-    trays shut) as drawn, and every fixed part demo/components.json places on its own (no cad reference) as its box."""
+    trays shut) as drawn, and as its box every fixed part of demo/components.json that is not one of those instances: placed on
+    its own, or placed from a cad part it does not lie in (a tray's switch, 10 mm behind its plug; T-0222)."""
     if not _OBST:
         import assembly
         from build123d import Shape
@@ -526,7 +605,7 @@ def obstacles() -> list:
                 s = Shape.cast(s.wrapped)     # drop the boolean history, which does not pickle
                 out.append((tag, part, s, B._bb(s)))
         for e in placed_components()["components"]:
-            if not e.get("rides") and not e.get("cad") and e["position_mm"] is not None:
+            if not e.get("rides") and e["position_mm"] is not None and not in_its_instance(e):
                 s = R.solid(_comp_box(e))
                 out.append((e["id"], "components.json", s, B._bb(s)))
         _OBST.extend(out)
@@ -582,16 +661,21 @@ class Result:
     accepted: list = field(default_factory=list)           # (seg, body, part, mm³, owner task) named in ACCEPTED
     closest: dict = field(default_factory=dict)            # class -> (clearance, body, part, seg label, source)
     per_envelope: dict = field(default_factory=dict)       # (class, body) -> (clearance, part, seg label, source)
+    also: dict = field(default_factory=dict)               # (id(seg), body, part) -> idents inside the body's box that hit the part too
     segments: int = 0
     probes: int = 0
     seconds: float = 0.0
 
+    def names(self, s: Seg, name: str, tag: str) -> list[str]:
+        """What to call the moving side of a row: the box, then every other part inside it that hits the same thing."""
+        return [name] + sorted(self.also.get((id(s), name, tag), ()))
 
-def _jobs_for(seg: Seg, t0: float, t1: float) -> list[tuple]:
+
+def _jobs_for(seg: Seg, t0: float, t1: float, held: list | None = None) -> list[tuple]:
     rest = seg.rest
     return [(n, tuple(round(v, 4) for v in bx), rest if resting(n) else None,
              RUNS_ON.get(body_ident(n), ()), GUIDED.get(body_ident(n), ()))
-            for n, bx in swept(seg, t0, t1).items()]
+            for n, bx in swept(seg, t0, t1, held).items()]
 
 
 def check(segs: list[Seg], processes: int | None = None) -> Result:
@@ -629,38 +713,59 @@ def check(segs: list[Seg], processes: int | None = None) -> Result:
                 else:
                     res.interferences.append((s, j[0], tag, vol))
 
-        whole = {n: _jobs_for(s, 0.0, 1.0) for n, s in enumerate(segs)}
-        run([j for jobs in whole.values() for j in jobs])
-        stacks = {}                                   # (segment, body) -> pieces (t0, t1) still to search, last first
-        for n, s in enumerate(segs):
-            for j in whole[n]:
+        def search(work, clear, hit, held=None):
+            """`work`: {(segment number, body name): its job for the whole move}. Calls clear(s, n, j) for every box that
+            touches nothing and hit(s, n, j) once for a body that does, on a piece it cannot cut any finer."""
+            run(list(work.values()))
+            stacks = {}                               # (segment, body) -> pieces (t0, t1) still to search, last first
+            for (n, name), j in work.items():
                 if not cache[j][0]:
-                    note(s, j)
-                elif diagonal(s) and length(s) > MIN_STEP:
-                    stacks[(n, j[0])] = [(0.5, 1.0), (0.0, 0.5)]
+                    clear(segs[n], n, j)
+                elif diagonal(segs[n]) and length(segs[n]) > MIN_STEP:
+                    stacks[(n, name)] = [(0.5, 1.0), (0.0, 0.5)]
                 else:
-                    found(s, j)
-                    note(s, j)
-        while stacks:
-            step = {}
-            for (n, name), stack in stacks.items():
-                t0, t1 = stack.pop()
-                step[(n, name)] = (t0, t1, next(j for j in _jobs_for(segs[n], t0, t1) if j[0] == name))
-            run([j for _, _, j in step.values()])
-            for (n, name), (t0, t1, j) in step.items():
-                s, stack = segs[n], stacks[(n, name)]
-                if cache[j][0]:
-                    if (t1 - t0) * length(s) <= MIN_STEP:
-                        found(s, j)
-                        note(s, j)
-                        stack.clear()
+                    hit(segs[n], n, j)
+            while stacks:
+                step = {}
+                for (n, name), stack in stacks.items():
+                    t0, t1 = stack.pop()
+                    only = None if held is None else [held[name]]
+                    step[(n, name)] = (t0, t1, next(j for j in _jobs_for(segs[n], t0, t1, only) if j[0] == name))
+                run([j for _, _, j in step.values()])
+                for (n, name), (t0, t1, j) in step.items():
+                    s, stack = segs[n], stacks[(n, name)]
+                    if cache[j][0]:
+                        if (t1 - t0) * length(s) <= MIN_STEP:
+                            hit(s, n, j)
+                            stack.clear()
+                        else:
+                            tm = (t0 + t1) / 2
+                            stack += [(tm, t1), (t0, tm)]
                     else:
-                        tm = (t0 + t1) / 2
-                        stack += [(tm, t1), (t0, tm)]
-                else:
-                    note(s, j)
-                if not stack:
-                    del stacks[(n, name)]
+                        clear(s, n, j)
+                    if not stack:
+                        del stacks[(n, name)]
+
+        rows = []                                     # (segment number, body, parts it hits)
+
+        def hit(s, n, j):
+            found(s, j)
+            note(s, j)
+            rows.append((n, j[0], {tag for tag, _ in cache[j][0]}))
+
+        search({(n, j[0]): j for n, s in enumerate(segs) for j in _jobs_for(s, 0.0, 1.0)}, lambda s, n, j: note(s, j), hit)
+        # a box that hits stands for every part inside it: say which of them hit the same thing (T-0222)
+        if rows:
+            inside = {bd.name: bd.holds for bd in moving() if bd.holds}
+            held = {h.name: h for hs in inside.values() for h in hs}
+            work = {(n, j[0]): j for n, name, _ in rows if inside.get(name) for j in _jobs_for(segs[n], 0.0, 1.0, list(inside[name]))}
+            own = {}                                  # (segment number, held body) -> the parts it hits itself
+            search(work, lambda s, n, j: None, lambda s, n, j: own.setdefault((n, j[0]), {tag for tag, _ in cache[j][0]}), held)
+            for n, name, tags in rows:
+                for tag in tags:
+                    names = {held[h.name].ident for h in inside.get(name, ()) if tag in own.get((n, h.name), ())} - {body_ident(name)}
+                    if names:
+                        res.also[(id(segs[n]), name, tag)] = names
     res.probes, res.seconds = len(cache), time.time() - start
     return res
 
@@ -672,19 +777,48 @@ def stale_exceptions(res: Result) -> list[tuple[str, str]]:
 
 
 def failed(res: Result, full: bool = True) -> bool:
-    """Interference not accepted; with `full` (the whole sweep) also an accepted exception that no longer happens."""
-    return bool(res.interferences) or (full and bool(stale_exceptions(res)))
+    """Interference not accepted; with `full` (the whole sweep) also an accepted exception that no longer happens, and a part
+    left out of the sweep."""
+    return bool(res.interferences) or (full and bool(stale_exceptions(res) or unaccounted()))
+
+
+def op6(res: Result) -> str:
+    """The order point's line OP-6 as this sweep sees it (ADR-0023), in one line; `meta/order_point.py` is the judge."""
+    why = []
+    if ACCEPTED:
+        why.append(f"{len(ACCEPTED)} accepted exception{'' if len(ACCEPTED) == 1 else 's'} (owned by {', '.join(sorted({o for o, _ in ACCEPTED.values()}))})")
+    if res.interferences:
+        why.append(f"{len(res.interferences)} interferences")
+    if undrawn():
+        why.append(f"moving parts not drawn: {', '.join(undrawn())}")
+    if unaccounted():
+        why.append(f"left out of the sweep: {', '.join(unaccounted())}")
+    if not bought_obstacles():
+        why.append("no bought part stands as an obstacle")
+    return ("**OP-6: not met.** " + "; ".join(why) + "." if why else
+            f"**OP-6: nothing in this sweep stands against it.** The retriever is its drawn parts, {len(bought_obstacles())} bought parts stand, "
+            "no interference, no accepted exception.")
+
+
+def counts() -> dict:
+    """What was moved and what stood, for collide.json and the report."""
+    return {"moving_boxes": len(moving()), "moving_parts": len(moved_idents()),
+            "moving_boxes_from_manifest": sum(bd.source == "manifest" for bd in moving()),
+            "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "accepted_exceptions": len(ACCEPTED)}
 
 
 def report(res: Result, full: bool = True) -> list[str]:
-    manifest = sum(bd.source == "manifest" for bd in moving())
-    lines = [f"Collision sweep (T-0081, T-0135): {res.segments} moves, {len(moving())} moving bodies ({manifest} from cad's manifest, "
-             f"{len(moving()) - manifest} from demo/components.json) and a held card, {len(obstacles())} obstacles, "
-             f"{res.probes} distinct swept boxes, {res.seconds:.0f} s.", ""]
+    c = counts()
+    lines = [f"Collision sweep (T-0081, T-0135): {res.segments} moves, {c['moving_boxes']} moving boxes ({c['moving_boxes_from_manifest']} from cad's "
+             f"manifest, {c['moving_boxes'] - c['moving_boxes_from_manifest']} from demo/components.json) for {c['moving_parts']} parts, and a held card, "
+             f"{c['obstacles']} obstacles ({c['bought_obstacles']} of them bought parts), {res.probes} distinct swept boxes, {res.seconds:.0f} s.", "",
+             op6(res), ""]
+    if full and unaccounted():
+        lines += [f"**Left out of the sweep, or wrongly named in NOT_SWEPT: {k}**" for k in unaccounted()] + [""]
     if res.interferences:
         lines.append(f"**{len(res.interferences)} interferences** (the first 20):")
         for s, name, tag, vol in res.interferences[:20]:
-            lines.append(f"- {name} hits {tag} by {vol} mm³ during {s.cls} move [{s.source}] {s.label}")
+            lines.append(f"- {' and '.join(res.names(s, name, tag))} hits {tag} by {vol} mm³ during {s.cls} move [{s.source}] {s.label}")
         lines.append("")
     if ACCEPTED:
         lines += ["Accepted exceptions (known conflicts, each owned by a task; `ACCEPTED` in collide.py):", "",
@@ -692,7 +826,8 @@ def report(res: Result, full: bool = True) -> list[str]:
         for (ident, tag), (owner, what) in sorted(ACCEPTED.items()):
             mine = [a for a in res.accepted if (body_ident(a[1]), a[2]) == (ident, tag)]
             worst = max((a[3] for a in mine), default=0.0)
-            lines.append(f"| {ident} | {tag} | {owner} | {len(mine)} | {worst:g} | {what} |")
+            others = sorted({x for a in mine for x in res.names(a[0], a[1], a[2])[1:]})
+            lines.append(f"| {ident}{''.join(f', {x}' for x in others)} | {tag} | {owner} | {len(mine)} | {worst:g} | {what} |")
         lines.append("")
     if full and stale_exceptions(res):
         lines += [f"**Accepted exception no longer met, remove it from ACCEPTED: {k}**" for k in stale_exceptions(res)] + [""]
@@ -730,14 +865,19 @@ def main(argv=None) -> int:
         Path(args.json).write_text(json.dumps({
             "moves": res.segments, "distinct_boxes": res.probes, "seconds": round(res.seconds, 1),
             "trace_moves": sum(s.source == "trace" for s in segs), "setup_seconds": round(setup, 1), "lift_trip_mm": round(LIFT_TRIP, 3),
-            "moving_bodies": [{"name": bd.name, "id": bd.ident, "group": bd.group, "source": bd.source, "box_at_reference_pose": bd.box}
+            "moving_bodies": [{"name": bd.name, "id": bd.ident, "group": bd.group, "source": bd.source, "box_at_reference_pose": bd.box,
+                               "holds": [h.name for h in bd.holds]}
                               for bd in moving()],
-            "obstacles": len(obstacles()),
+            # the fields meta/order_point.py reads for OP-6 are drawn_retriever, bought_obstacles, interferences and accepted (T-0215)
+            "obstacles": len(obstacles()), "bought_obstacles": len(bought_obstacles()), "bought_obstacle_ids": bought_obstacles(),
+            "drawn_retriever": not undrawn() and not unaccounted(), "undrawn": undrawn(),
+            "counts": counts(), "not_swept": NOT_SWEPT, "unaccounted": unaccounted(), "op6": op6(res).replace("*", ""),
+            "accepted_exceptions": [{"moving": m, "obstacle": o, "owner": t, "what": w} for (m, o), (t, w) in sorted(ACCEPTED.items())],
             "outside_envelopes": [{"id": i, "box": bx} for i, bx in OUTSIDE],
-            "accepted": [{"envelope": n, "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source, "owner": o}
+            "accepted": [{"envelope": n, "also": res.names(s, n, t)[1:], "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source, "owner": o}
                          for s, n, t, v, o in res.accepted],
             "stale_exceptions": [list(k) for k in stale_exceptions(res)],
-            "interferences": [{"envelope": n, "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source} for s, n, t, v in res.interferences],
+            "interferences": [{"envelope": n, "also": res.names(s, n, t)[1:], "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source} for s, n, t, v in res.interferences],
             "closest_by_class": {c: {"mm": round(g, 3), "envelope": n, "to": t, "move": l, "source": src}
                                  for c, (g, n, t, l, src) in sorted(res.closest.items(), key=lambda kv: kv[1][0])},
             "closest_by_class_and_envelope": [{"class": c, "envelope": n, "mm": round(g, 3), "to": t, "move": l, "source": src}
