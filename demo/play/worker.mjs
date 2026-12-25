@@ -33,12 +33,29 @@ async function pace(seconds) {                                  // machine secon
   if (!Number.isFinite(speed)) await delay(0);                  // still let a request in
 }
 
+// Where a card's picture comes from: `cards.json`'s `pictures.normal`, a pattern. For real printings it is Scryfall's file host
+// (demo/play/cards.py PICTURES): the visitor's browser fetches the picture there, cross-origin, and Python reads its pixels; no
+// picture of a real card is beside this page. For stand-ins it is a file beside the page. If the file host does not have a
+// printing under the pattern, Scryfall's card API is asked for the same picture (it redirects to the file), at most ten times a
+// second, as its documentation asks of anyone calling the API.
+let cardsDoc = null, apiAt = 0;
+const address = (pattern, id) => new URL(pattern.replace("{id}", id).replace("{a}", id[0]).replace("{b}", id[1]), HERE).href;
+async function picture(id) {
+  const first = await fetch(address(cardsDoc.pictures.normal, id)).catch(() => null);
+  if (first && first.ok) return first;
+  if (cardsDoc.source !== "scryfall") throw new Error(`no picture of card ${id}`);
+  const wait = Math.max(0, apiAt - Date.now());
+  apiAt = Date.now() + wait + 100;
+  await delay(wait);
+  const second = await fetch(`https://api.scryfall.com/cards/${id}?format=image&version=normal`).catch(() => null);
+  if (second && second.ok) return second;
+  throw new Error(`Scryfall's picture of this card could not be loaded (${second ? second.status : first ? first.status : "no answer"}): the camera has nothing to photograph. Is this browser online?`);
+}
 const fetching = new Map();
 function pictures(cards) {                                      // each card's picture into Python's files, once
   return Promise.all([...new Set(cards)].filter(c => !have.has(c)).map(c => {
     if (!fetching.has(c)) fetching.set(c, (async () => {
-      const r = await fetch(`${HERE}cards/${c}.jpg`);
-      if (!r.ok) throw new Error(`no picture of card ${c}`);
+      const r = await picture(c);
       py.FS.writeFile(`/play/cards/${c}.jpg`, new Uint8Array(await r.arrayBuffer()));
       have.add(c);
     })().finally(() => fetching.delete(c)));
@@ -56,7 +73,11 @@ async function start() {
   const get = async name => { const r = await fetch(HERE + name); if (!r.ok) throw new Error(`${name}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); };
   py.unpackArchive(await get("machine.zip"), "zip", { extractDir: "/repo" });
   for (const d of ["/play/cards", "/play/index", "/data"]) py.FS.mkdirTree(d);
-  for (const f of ["cards.json", "index/index.npz", "index/index.json"]) py.FS.writeFile("/play/" + f, await get(f));
+  for (const f of ["cards.json", "index/index.npz", "index/index.json"]) {
+    const data = await get(f);
+    if (f === "cards.json") cardsDoc = JSON.parse(new TextDecoder().decode(data));
+    py.FS.writeFile("/play/" + f, data);
+  }
   self.play_emit = text => { const frame = JSON.parse(text); post({ type: "frame", frame, ms: Number.isFinite(speed) ? 1000 * frame.seconds / speed : 0 }); };
   self.play_pace = pace;
   self.play_no_jspi = Q.get("jspi") === "0";                    // for a test: wait after the turn, as a browser without JSPI must
@@ -142,7 +163,10 @@ self.onmessage = async ev => {
       const [status, contentType, body] = r.toJs(); r.destroy();
       post({ type: "reply", id: m.id, status, contentType, body });
     } else if (m.type === "person") {
-      if (m.act === "put") await pictures(m.how.cards || []);
+      if (m.act === "put") {
+        try { await pictures(m.how.cards || []); }
+        catch (err) { const out = { refused: String(err && err.message || err), bench: JSON.parse(vm.bench()) }; post({ type: "reply", id: m.id, ...out }); return; }
+      }
       const out = JSON.parse(vm.person(m.act, JSON.stringify(m.how || {})));
       post({ type: "reply", id: m.id, ...out });
       post({ type: "bench", bench: out.bench });

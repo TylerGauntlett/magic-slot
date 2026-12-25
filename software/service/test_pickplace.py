@@ -2035,6 +2035,113 @@ def test_a_refusal_while_recovery_searches_for_the_card_searches_again():
     assert m2.state == "IDLE" and catalog.diff(twin, m2.db) == {}
 
 
+# ---- a touch that lies between two answers is repeated (T-0430) --------------------------------------------------
+
+def touches_off(monkeypatch, pocket, *offs):
+    """The next touches of `pocket`, by any `Machine`, read off by `offs` in turn, then right again. Returns the readings made."""
+    read, made, left = Machine._read_touch, [], list(offs)
+    def off(m, at):
+        measured = read(m, at)
+        if at == pocket:
+            measured += left.pop(0) if left else 0.0
+            made.append(measured)
+        return measured
+    monkeypatch.setattr(Machine, "_read_touch", off)
+    return made
+
+
+HALF = pickplace.T / 2
+
+
+def test_the_limits_for_a_clear_answer_leave_room_for_neither():
+    assert pickplace.CLEAR_MM == pytest.approx(pickplace.MISMATCH_MM / 2)
+    assert pickplace.CLEAR_MM < pickplace.SETTLED_MM < pickplace.MISMATCH_MM < pickplace.T / 2
+
+
+@pytest.mark.parametrize("end", (A, B))
+@pytest.mark.parametrize("offs,doubted,touches", [((0.07,), False, 1), ((HALF,), False, 3), ((HALF,) * 3, True, 3)])
+def test_a_recovery_touch_between_two_answers_is_repeated_and_then_doubted(end, offs, doubted, touches, monkeypatch):
+    """The card fell in the corridor. A clear touch is made once; one half a card off is outvoted by two more; three that
+    lie half a card off leave the pocket in doubt."""
+    twin, m = filed(["a", "b", "c"])
+    m.transfer(A, B)
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    made = touches_off(monkeypatch, end, *offs)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "LOOSE" and len(made) == touches
+    assert m2.suspect == ({end} if doubted else set())
+    m2.loose_resolved()
+    assert catalog.diff(twin, m2.db) == {}
+    assert m2.expected(end) == pytest.approx(sum(made) / touches)
+
+
+@pytest.mark.parametrize("offs,suspect,touches", [((HALF,), {B}, 3), ((HALF,) * 3, {A, B}, 3)])
+def test_the_check_of_a_double_touches_again_between_two_answers(offs, suspect, touches, monkeypatch):
+    twin, m = filed(["a", "b", "c"])
+    twin.load(B, ["z"])                                           # the surprise is B's: A lost its one card
+    made = []
+    m.hook = lambda name: made.append(touches_off(monkeypatch, A, *offs)) if name == "released" else None
+    m.transfer(A, B)
+    assert len(made[0]) == touches and m.suspect == suspect and m.state == "IDLE"
+    assert (("CONFIRM", "source_unclear", "IDLE") in m.trace) == (A in suspect)
+
+
+@pytest.mark.parametrize("end", (A, B))
+def test_a_motion_error_in_the_added_touch_of_recovery_starts_recovery_again(end, monkeypatch):
+    twin, m = filed(["a", "b"])
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    made = touches_off(monkeypatch, end, HALF)
+    fail_at(twin, "touch", 1 if end == A else 2, "E_NOT_HOMED")  # the second touch of that pocket
+    m2 = Machine(twin, m.db)
+    assert ("RECOVER", "motion_error", "RECOVER") in m2.trace and m2.state == "LOOSE" and len(made) == 2
+    m2.loose_resolved()
+    assert m2.suspect == set() and catalog.diff(twin, m2.db) == {}
+
+
+def test_a_motion_error_in_the_added_touch_of_a_doubles_check_leaves_both_in_doubt(monkeypatch):
+    twin, m = filed(["a", "b", "c"])
+    twin.force_next("double")
+    def released(name):
+        if name == "released":
+            touches_off(monkeypatch, A, HALF)
+            fail_at(twin, "touch", 1, "E_NOT_HOMED")
+    m.hook = released
+    m.transfer(A, B)
+    assert ("CONFIRM", "motion_error", "RECOVER") in m.trace and m.state == "IDLE" and m.suspect == {A, B}
+
+
+@pytest.mark.parametrize("dz", (-0.45, -HALF, HALF, 0.45))
+def test_a_tray_that_is_a_new_seat_and_was_never_lowered_onto_is_touched_once(dz, monkeypatch):
+    """Its height answers nothing, so there is nothing to make clear (T-0347)."""
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(A), m.intake(A)
+    reseat(twin, m, m.output, dz)
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(A, m.output, "deliver")
+    made = touches_off(monkeypatch, m.output)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "LOOSE" and len(made) == 1
+
+
+@pytest.mark.parametrize("offs,doubted", [((-HALF,), False), ((-HALF,) * 3, True)])
+def test_a_tray_the_card_was_set_down_on_is_touched_again_against_that_touch(offs, doubted, monkeypatch):
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(A), m.intake(A)
+    reseat(twin, m, m.output, 0.3)
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.transfer(A, m.output, "deliver")
+    made = touches_off(monkeypatch, m.output, *offs)
+    m2 = Machine(twin, m.db)
+    assert len(made) == 3 and m2.suspect == ({m2.output} if doubted else set())
+    assert m2.state == ("LOOSE" if doubted else "IDLE")
+
+
 # ---- no answer from the firmware: a timeout, a dropped connection, anything else (task T-0149) -------------------
 
 LINK_COMMANDS = ("home", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights")

@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0148: (proposed) pin actions by commit in the workflows that hold write tokens (`run-lock`, `lock-sweep`, `order-point`, `branch-cleanup`, `vision-index`), then the rest → see `lanes/demo/findings/T-0148.md`
-- from T-0180: `lanes/sys/RECORD.md:200` still says 818 × 247 × 273; ADR-0025 line 106 and ADR-0015 lines 42 and 50 still say 273; ICD-01 section 5 is now the one statement (T-0200 takes it) → see `lanes/mech/findings/T-0180.md`
 - from T-0178: ICD-02 section 6 is ready to freeze once the seats are drawn → see `lanes/elec/findings/T-0178.md`
 - from T-0208: README conflict rows 4 and 8 can close; vision marks ICD-06 "ready to freeze" while "How the card is found" is not in the code (T-0237) → see `lanes/vision/findings/T-0208.md`
 - from T-0185: `vision-index.yml` and `demo-datasheets.yml` use `@vN` action tags; the index's publish job holds a job-wide write token (with the pin-by-commit proposal already here) → see `lanes/vision/findings/T-0185.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0396: ADR-0008 section 2's comment on `Vision.identify` contradicts ICD-06 rule 2. → see `lanes/vision/findings/T-0396.md`
 - from T-0402: ICD-04 (`Estimate`) and ICD-05 (3.5, 3.13) each gained a sentence; → see `lanes/app/findings/T-0402.md`
 - from T-0421: `sim e2e` has expected failures again (15, all T-0430's), so G2's first criterion is not met until T-0430 merges → see `lanes/sim/findings/T-0421.md`
+- from T-0430: G2's first criterion no longer has expected failures against it; → see `lanes/app/findings/T-0430.md`
+- from T-0436: the published page now shows Wizards' card images under the Fan Content Policy and loads them from Scryfall at run time; → see `lanes/demo/findings/T-0436.md`
