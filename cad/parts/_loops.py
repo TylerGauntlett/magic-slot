@@ -6,12 +6,12 @@ circle of radius r, which rolls half as far as the moving end moves. The same la
 
   track loop  the 10 x 10 chain (S-039), flat on the starter's floor, pins upright. Fixed end tied up under the board's deck
               (bin_deck_board's four slots), moving end tied under the loop arm (P-034, loop_arm.py) on the cart; 30 links, 600 mm.
-              The fixed end stands at x 415, not at ICD-02's 425: base 2's left wall is whole at x 432, and the tube (R10) has to
+              The fixed end stands at x 416, not at ICD-02's 425: base 2's left wall is whole at x 432, and the tube (R10) has to
               turn to the front between the chain's mouth and it.
   mast loop   a 7 x 7 chain, standing over the track motor beside the reach motor, bend up, pins along y. Fixed end tied to the mast
               loop's foot (P-035, mast_loop_foot.py) on the cart, moving end to the tongue of the reach motor mount (P-029).
-              15 links, 225 mm. Not behind the lift screw (ICD-02 section 4, ADR-0016): that room is 10 mm front to back, and the
-              10 x 10 chain is 17.2 mm wide, the 7 x 7 chain 13.3.
+              13 links, 217 mm. Not behind the lift screw (ICD-02 section 4, ADR-0016): that room is 10 mm front to back, and the
+              10 x 10 chain is 17.4 mm wide, the 7 x 7 chain 13.
 """
 import math
 
@@ -24,15 +24,15 @@ FLOOR = R.BASE_FLOOR                                     # -67: inside floor of 
 C10, C7 = DC.CHAINS["10x10"], DC.CHAINS["7x7"]
 
 # --- the track loop [assumed design values unless derived] ---------------------------------------------------------------
-TRACK_FIX_X = B.LOOP_FIX_X                               # 415: where the fixed end link's mouth stands
-TRACK_Y = (B.LOOP_FIX_Y, R.LOOP_LANE_Y)                          # the two runs' middles: 94.2 and 144.0
-TRACK_ARM_X = R.LOOP_ARM_X[1] - C10["pitch"]             # 40: the moving run's last pivot; the end link lies under the arm, to x 60 (ICD-02: the arm at +44)
+TRACK_FIX_X = B.LOOP_FIX_X                               # 416: where the fixed end link's mouth stands
+TRACK_Y = (B.LOOP_FIX_Y, R.LOOP_LANE_Y)                          # the two runs' middles: 94.2 and 143.4
+TRACK_ARM_X = R.LOOP_MOUTH_X - C10["pitch"]              # 41: the moving run's last pivot; the end link lies under the arm, its mouth 1 mm past it
 TRACK_FLEX = 28                                          # links between the end links: 560 mm
-TRACK_Z = FLOOR + C10["w"] / 2                           # -58.4
+TRACK_Z = FLOOR + C10["w"] / 2                           # -58.3
 # --- the mast loop ----------------------------------------------------------------------------------------------------------
 MAST_X = R.ML_X                                          # (71, 101) the legs' middles from the mast: moving, fixed
 MAST_Y = R.ML_Y                                          # 209
-MAST_FLEX = R.ML_FLEX                                    # 13 links, 195 mm
+MAST_FLEX = R.ML_FLEX                                    # 11 links, 183.7 mm
 
 
 def track(x):
