@@ -337,7 +337,7 @@
     6.0,
     183.0,
     -42.0,
-    23.0,
+    20.0,
     223.0,
     -32.5
    ],
@@ -356,10 +356,10 @@
   },
   "loop arm, nuts": {
    "box": [
-    14.5,
+    12.5,
     201.5,
     -52.0,
-    21.5,
+    19.5,
     220.5,
     -50.0
    ],
@@ -370,7 +370,7 @@
     6.0,
     183.0,
     -42.0,
-    23.0,
+    20.0,
     191.0,
     -2.0
    ],
@@ -563,6 +563,17 @@
    ],
    "rides": "lift"
   },
+  "reach motor mount, tab": {
+   "box": [
+    27.2,
+    196.0,
+    71.1,
+    37.0,
+    201.5,
+    75.6
+   ],
+   "rides": "lift"
+  },
   "reach motor mount, tongue": {
    "box": [
     27.0,
@@ -703,6 +714,17 @@
     60.0,
     231.7,
     12.0
+   ],
+   "rides": "track"
+  },
+  "wall-end web, tab": {
+   "box": [
+    39.5,
+    227.1,
+    -38.0,
+    50.5,
+    230.1,
+    -6.0
    ],
    "rides": "track"
   },
@@ -1953,7 +1975,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "P-034 loop arm: on the track motor mount's arm (two M3 x 16 into nuts in its underside), up in front of the corridor, over the track rail and down to a sole the track loop's moving end is tied under. Print lying on its cap-side face, the outline flat on the bed: no supports; the ties' two windows are 2 mm slots. PETG",
+   "note": "P-034 loop arm: on the track motor mount's arm (two M3 x 16 into nuts in its underside), up in front of the corridor, over the track rail and down to a sole the track loop's moving end is tied under. Print lying on its tower-side face, the outline flat on the bed: no supports; the chain ties' two windows, the cable ties' two slots and their grooves are 2 mm wide. PETG",
    "part": "loop_arm"
   },
   "magnet_back00": {
@@ -2961,7 +2983,7 @@
     -9.0,
     196.0,
     51.4,
-    29.0,
+    37.0,
     225.7,
     75.6
    ],

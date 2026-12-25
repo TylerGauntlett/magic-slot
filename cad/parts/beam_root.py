@@ -226,7 +226,7 @@ def root_block():
         blk += Pos(cx, cy, ROOT_TOP) * Cylinder(BOSS_R, IDL_Z0 - WASHER - ROOT_TOP, align=_C)
         blk -= Pos(cx, cy, IDL_Z0 - CORNER_PIN_L / 2) * Cylinder(PIN_D / 2, CORNER_PIN_L / 2 + 0.01, align=_C)
     blk += cable_post()
-    blk -= corner_slot(1.0) & box(ROOT_X[0] - 1.0, COL_L[0], *CC_Y, ROOT_Z0, ROOT_TOP + 1.0)
+    blk -= corner_slot()
     for (x, y), slot in zip(FLAT_SCREWS, flat_nut_slots()):
         blk -= Pos(x, y, FLAT_BORE_Z0) * Cylinder(M3_CLEAR / 2, UNDER_FLAT - FLAT_BORE_Z0 + 0.01, align=_C)
         blk -= slot
@@ -257,13 +257,13 @@ def cable_post():
     return p
 
 
-def corner_slot(far=6.0):
-    """The slanted slot through the top corner at x -20, `far` mm out of the block at both ends (T-0443)."""
+def corner_slot(far=3.0):
+    """The slanted slot through the top corner at x -20, `far` mm on over the top, where it bites into the left column's foot, and 1 mm out of the side (T-0443)."""
     (x0, z0), (x1, z1) = (CC_TOP_X, ROOT_TOP), (ROOT_X[0], CC_SIDE_Z)
     n = math.hypot(x1 - x0, z1 - z0)
     ux, uz = (x1 - x0) / n, (z1 - z0) / n
     px, pz = -uz * CC_W / 2, ux * CC_W / 2
-    a, b = (x0 - ux * far, z0 - uz * far), (x1 + ux * far, z1 + uz * far)
+    a, b = (x0 - ux * far, z0 - uz * far), (x1 + ux, z1 + uz)
     pts = [(a[0] + px, a[1] + pz), (b[0] + px, b[1] + pz), (b[0] - px, b[1] - pz), (a[0] - px, a[1] - pz)]
     return extrude(Plane.XZ.offset(-CC_Y[0]) * Polygon(*pts, align=None), CC_Y[1] - CC_Y[0], dir=(0, 1, 0))
 
@@ -278,6 +278,46 @@ def cables():
             "wires on the corner": box(-20.0, -16.4, 195.0, PLATE_Y[0], ROOT_TOP, ROOT_TOP + 3.1),
             "reach switch's pair": box(-29.9, HS_EAR_X[0], 181.2, 195.0, 0.5, 3.6),
             "that pair, on its way there": box(-29.9, -16.4, 194.2, 196.5, 0.5, 3.6)}
+
+
+def cable_ties():
+    """The two cable ties' ways as boxes and one slanted strip, 1.1 mm thick and more: what must stay open round post and corner."""
+    a, b = CP_TIE_X
+    y0, y1, out = CP_Y[0], CP_Y[1], sum(CP_Y) / 2
+    up = [box(a, b, y0 + CP_GROOVE - R.TIE, y0 + CP_GROOVE, CP_WINDOW_Z[0], CP_TOP), box(a, b, y1 - CP_GROOVE, y1 - CP_GROOVE + R.TIE, CP_WINDOW_Z[0], CP_TOP)]
+    return {"post tie, through": box(a, b, y0, y1, *CP_WINDOW_Z), "post tie, front": up[0], "post tie, back": up[1],
+            "post tie, over the cables": box(a, b, out - 4.3 - R.TIE, out + 4.3 + R.TIE, CP_TOP + 4.0, CP_TOP + 4.0 + R.TIE),
+            "corner tie, through": corner_slot(2.0), "corner tie, over the wires": box(ROOT_X[0] - R.TIE, -16.0, *CC_Y, ROOT_TOP + 3.1, ROOT_TOP + 3.1 + R.TIE)}
+
+
+def cable_check(eps=0.01, more=None):
+    """The cables and their ties on the root block (T-0443) share no volume with the block or anything else that stands in the band, wherever the two home
+    switches are set, nor with the keys that set them. `more`: extra solids that must stay clear too. Returns the smallest gaps, mm."""
+    things = {k: v for k, v in in_place(0.0, 0.0, R.HEAD_Y[1]).items()}
+    things["beam slid back"] = Pos(0, BEAM_BACK, 0) * flat()
+    for i, sc in enumerate(flat_screws()):
+        things[f"flat screw {i}"] = sc
+    for dz in (-HS_SLOT, 0.0, HS_SLOT):
+        body, lever = z_home_switch(dz)
+        things[f"lift's home switch set {dz:+}"], things[f"its lever set {dz:+}"] = body, lever
+        for y, (sc, nut) in zip(HS_HOLES_Y, z_home_screws(dz)):
+            things[f"its screw at y {y:g} set {dz:+}"], things[f"its nut at y {y:g} set {dz:+}"] = sc, nut
+            for arm, k in zip(("long", "short"), z_home_key(y, dz)):
+                things[f"key's {arm} arm at y {y:g} set {dz:+}"] = k
+    for dx in (-S.YH_SLOT, 0.0, S.YH_SLOT):
+        things[f"reach's home switch set {dx:+}"], things[f"its lever set {dx:+} "] = y_home_switch(dx)
+    things.update(more or {})
+    lay = {**cables(), **cable_ties()}
+    for n, c in lay.items():
+        for k, v in things.items():
+            common = B._common(c, v)
+            assert common < eps, f"{n}: {k} stands in the way ({common:.2f} mm3)"
+        assert c.bounding_box().max.Z <= R.BAND + 1e-6, f"{n}: stands over the beam band"
+    post = box(*CP_X, *CP_Y, ROOT_TOP, CP_TOP)
+    keys = [v for k, v in things.items() if k.startswith("key's")]
+    return {"post_to_belt": round(post.distance_to(things["reach_belt"]), 2),
+            "cables_over_belt": round(cables()["tube and wires on the post"].distance_to(things["reach_belt"]), 2),
+            "reach_pair_under_the_keys": round(min(cables()["reach switch's pair"].distance_to(k) for k in keys), 2)}
 
 
 def flat_nut_slots():
@@ -825,6 +865,7 @@ def check(eps=0.01):
             assert B._common(hole, root_block()) < eps, f"a Z home screw at {dz:+} mm is not in its slot"
     rides = {k: v for k, v in in_place(0.0, 0.0, fronts[1]).items() if k not in ("beam_root", "beam")}
     out["z_home_thread_tip_to_flat_and_nut_to_tube_mm"] = z_home_screw_check(others=rides)
+    out["cables_mm"] = cable_check()
     # the feelers' face (ADR-0016 D4): the ear's top is the band's top, and no other hard thing of the reach stands as high
     assert abs(HS_EAR_TOP - R.BAND) < 1e-9, "the ear's top is not the beam band's top: the feelers would set another height"
     hard = max(v.bounding_box().max.Z for v in [*rides.values(), fl, *flat_screws()])
