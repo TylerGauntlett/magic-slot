@@ -163,6 +163,45 @@ def test_overlaps_are_reported_not_hidden():
     assert "CP.interferences" in template and "CP.known_conflicts" in template      # and the page lists them
 
 
+def test_a_known_conflict_about_a_part_that_is_gone_fails_the_build():
+    """T-0218: the list named a tray spring for weeks after the springs were deleted."""
+    ids = {e["id"] for e in DOC["components"] + DOC["paths"]}
+    assert all(p in ids for c in DOC["known_conflicts"] for p in c["parts"])
+    doc = copy.deepcopy(DOC)
+    doc["known_conflicts"].append({"parts": ["pump", "tray-spring-28-1"], "owner": "bom", "task": "T-0086", "what": "x"})
+    assert any("names 'tray-spring-28-1', which is no component" in p for p in problems(doc))
+    doc["known_conflicts"][-1]["parts"] = ["pump"]
+    assert problems(doc) == []                                       # a conflict between parts that exist is allowed
+    doc["known_conflicts"][-1]["parts"] = []
+    assert any("names no part" in p for p in problems(doc))
+
+
+def test_the_words_follow_the_register():
+    """T-0218: each wire names the row ICD-02 section 8 gives it, the track motor its own page and size, no part says it has
+    no register row, and no text names the trays by their old numbers."""
+    ids = {e["id"]: e for e in DOC["components"] + DOC["paths"]}
+    assert {i: ids[i]["bom_id"] for i in ("w-24v", "w-lights", "w-x-home", "w-i2c", "w-usb", "w-track-motor")} == \
+        {"w-24v": "S-066", "w-lights": "S-066", "w-x-home": "S-068", "w-i2c": "S-050", "w-usb": "S-059", "w-track-motor": "S-047"}
+    assert all(e["bom_id"] in BOM for e in ids.values())
+    for i in ("track-motor", "w-track-motor"):
+        assert BOM["S-047"]["url"] in ids[i]["size_tag"], i
+    assert "42 x 42 x 39 mm" in ids["track-motor"]["size_tag"] and "48 mm" not in ids["track-motor"]["size_tag"]
+    text = json.dumps(DOC)
+    assert "no bom row" not in text.lower() and "22 AWG hook-up" not in text
+    assert not re.search(r"tray[- ](switch-)?(28|29|30)\b", text)
+    assert all("lever stands free" in ids[f"tray-switch-{t}"]["note"] for t in (10, 11, 12))
+
+
+def test_the_lift_s_home_switch_sits_where_cad_draws_it():
+    """T-0218: in the root block's cradle, its lever at the angle cad gives it on the ceiling at travel height (T-0228)."""
+    held = CAD["held_levers"]["z-home-switch"]
+    z = next(e for e in resolved()["components"] if e["id"] == "z-home-switch")
+    half = build.extents(z)
+    box = [z["position_mm"][k] - half[k] for k in range(3)] + [z["position_mm"][k] + half[k] for k in range(3)]
+    assert max(abs(a - b) for a, b in zip(box, held["case"])) <= build.TOL_MM, (box, held["case"])
+    assert z["moved_by"]["by"] == "held" and z["moved_by"]["deg"] == held["lever_deg"]
+
+
 # --- one position per part (T-0110) ---------------------------------------------------------------------------------
 def test_every_part_cad_places_takes_cad_s_position():
     doc = resolved()

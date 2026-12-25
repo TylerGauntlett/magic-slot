@@ -3,6 +3,10 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261225-0847-worker-T-0218, 2026-12-25).** The page's words follow the register again: the two noted conflicts were
+> settled and are gone, five wires and cables name the rows bought for them, the lift's home switch is drawn with its lever on
+> the ceiling, a click on a shaft says which way it turns, and every printed piece has a name. No headline changed.
+
 > **Status note (R-20261225-0748-synthesizer, 2026-12-25).** Merged: T-0436, T-0437. **Headline decision 6 (the playground) amended by ADR-0030 Amendment 1: its cards are real printings** of the three decklists, cut from the published recognition index (pinned by sha256); each picture is loaded by the visitor's browser from Scryfall, none is in the repository or `demo/dist`; the page carries Wizards' Fan Content notice and a Scryfall credit (C-1971 to C-1980). The playground asks which machine to switch on: new, 800 cards or 2,000 (`demo/play/filled.py`, `VM.saved`, `VM.restore`; C-2001 to C-2004); a filled machine has nothing in Review. `demo.yml`'s `build` may take 35 min. The two tests that load Scryfall's pictures skip when it does not answer (C-1977). Ready: T-0438 (also holds the playground's confirm in its browser test), T-0439, T-0440, T-0444, T-0218, T-0222, T-0303, T-0334.
 
 > **Status note (R-20261224-2343-synthesizer, 2026-12-24, late).** Merged for this lane by a human-assist session, not a worker: ADR-0030 (#539) and its follow-ups as tasks (#544). **Headline decision 6 added: the playground** (Tyler's request of 2026-12-24, his words in `human/REVIEW.md` section 0 item 10). T-0436 (real cards, P1, in progress #549), T-0437 to T-0440 and T-0444 (the drawn cables through four pieces, from T-0422) are its tasks. The walk-through follows cad: the reach's and the lift's home switches, the opened lintel and three tray wire pairs, the board tray's screws and the cord bung are on the page built at 888c2b1a.
@@ -98,14 +102,13 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
-3 × 2 wall: the printed enclosure and the working replay, plus 56 bought and electrical parts and 21 wire, belt, tube,
-cord and chain runs, each in place, moving with its axis, and identifiable by a click. 39 of the 56 parts take their
-place from cad: 37 designed (the touch screen and its cable among them), and 2 (the track motor and its pinion)
-sitting in cad's placeholder, so concept. The other 17 parts are placed by this lane, concept. 26 of the 56 are drawn
-from models of the real part (T-0151). The screen's glass shows the app's Home, redrawn from each frame of the replay.
-**Look first at the "Conflicts reported" list on the page (8):** two in cad (the base cable loop in the path of the
-drop bracket and of the lift motor), five noted conflicts, one part that does not fit cad's box (the cart plate,
-0.95 mm), no envelope overlaps and no part stated in two places.
+3 × 2 wall: the printed enclosure and the working replay, plus 57 bought and electrical parts and 22 wire, belt, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 43 of the 57 parts take their
+place from cad, all designed (the track motor and its pinion among them); the other 14 are placed by this lane, concept.
+The screen's glass shows the app's Home, redrawn from each frame of the replay.
+**The page's "Conflicts reported" list is empty (T-0218):** no overlap, no part that does not fit cad's box, no part
+stated in two places, no accepted exception in the collision sweep, and the last two noted conflicts had been settled
+(the strips' places by ADR-0013 Amendment 1, the quantities by the register). Glare on a real card is still unmeasured (B-001).
 
 ## Headline decisions
 
