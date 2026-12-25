@@ -3,7 +3,7 @@ id: T-0427
 title: Write the board tray's two screws, the straps' grooves and the Pi cord's way in into the guide
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0412, T-0416]
@@ -25,11 +25,11 @@ The guide builds the bases as T-0412 drew them. Until then step 4.4 warns the bu
 
 ## Acceptance criteria
 
-- [ ] Step 4.4 drives two M3 × 8 (F-006) from above through the tray's two raised rings; its warning and its `OPEN` are gone; the chapter's parts, tools and screw total follow.
-- [ ] Step 4.2 lays the ties in the two grooves under the deck, and its check says that nothing stands out below. Step 4.6 no longer says that the screw tips come out underneath.
-- [ ] A step after the bases are joined brings the Pi's cord in: plug first through the slot from outside, through the notch, to the Pi, then the bung `bin_cord_bung` over the cord. It says whether the cord may be plugged in yet: chapter 8's first power comes with the Pi still off, or the finding says why the order may change.
-- [ ] No chapter passes STYLE.md's 12 steps; `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Step 4.4 drives two M3 × 8 (F-006) from above through the tray's two raised rings; its warning and its `OPEN` are gone; the chapter's parts, tools and screw total follow.
+- [x] Step 4.2 lays the ties in the two grooves under the deck, and its check says that nothing stands out below. Step 4.6 no longer says that the screw tips come out underneath.
+- [x] A step after the bases are joined brings the Pi's cord in: plug first through the slot from outside, through the notch, to the Pi, then the bung `bin_cord_bung` over the cord. It says whether the cord may be plugged in yet: chapter 8's first power comes with the Pi still off, or the finding says why the order may change.
+- [x] No chapter passes STYLE.md's 12 steps; `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
