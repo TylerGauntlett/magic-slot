@@ -334,8 +334,8 @@ def home_report():
 #   PARK           at dz_max the lift stands 0.1 mm under the trip in the well.
 # Heights are taken with the wall on a flat shelf: a shelf that is not flat moves whole bases and is not in STACK_SHELF.
 ZH_LEAD_TOWER = 2.5                  # mm [assumed design value, T-0247] the 45 degree lead-in on the two edges that meet at the tower's
-                                     # seam over the Z home line: the first column's lid at x_bin 0 and the tower lid. Drawn: 1.0 (ZH_LEAD)
-ZH_LEAD_DRAWN = 1.0                  # mm [derived: section_check.py ZH_LEAD, cad/parts/bin_shell.py build_lid()]
+                                     # seam over the Z home line: the first column's lid at x_bin 0 and the tower lid. Drawn so by T-0460
+ZH_LEAD_ELSEWHERE = 1.0              # mm [derived: section_check.py ZH_LEAD] every other edge; it was drawn at this seam too until T-0460
 FULL_STEP = H.FULL_STEP_MM            # 0.04 mm [derived: machine.cfg]
 LEVER_W = 3.0                        # mm the lever along x [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-10, via section_check.py SW_LEVER_W]
 SEAM_GAP = 0.3                       # mm between the two lids: drawn touching, a base gap at most TH-J2c's mark [assumed] B-006
@@ -389,11 +389,14 @@ def tower_low_report():
         for name, v, tag in terms:
             print(f"    {v:5.3f}  {name}  {tag}")
     most = max(steps.values())
-    print(f"  the lead-in as drawn, {ZH_LEAD_DRAWN:g} mm, does NOT take them: past {ZH_LEAD_DRAWN:g} the lever's side meets a face. "
-          f"DECIDED: {ZH_LEAD_TOWER:g} mm on both edges at this seam (cad draws it)")
+    print(f"  the {ZH_LEAD_ELSEWHERE:g} mm every other edge has would NOT take them: past it the lever's side meets a face. "
+          f"So {ZH_LEAD_TOWER:g} mm on both edges at this seam, drawn by T-0460")
     row("lead-in at the tower's seam: the largest step (mm)", most, ZH_LEAD_TOWER, most <= ZH_LEAD_TOWER)
-    row("lead-in and gap at that seam, no wider than the lever, or it rises into them (mm)", ZH_LEAD_TOWER + SEAM_GAP, LEVER_W,
-        ZH_LEAD_TOWER + SEAM_GAP <= LEVER_W)
+    # Corrected by T-0460: T-0247 asked ONE lead-in and the gap to be no wider than the lever. Two meet here, so between level lids the
+    # lever does rise, and slides out on either slope as long as that rise and the step stay on the 45 degrees.
+    rise = max(0.0, (2 * ZH_LEAD_TOWER + SEAM_GAP - LEVER_W) / 2)
+    row("the lever's rise between the two lead-ins, lids level (mm), inside the lead-in", rise, ZH_LEAD_TOWER, rise <= ZH_LEAD_TOWER,
+        "riding it costs nothing; a HOME that starts with the lever right there trips that much late (finding T-0460)")
     low = steps["into the well, tower low"]
     past = low - 1.0 + FULL_STEP / 2
     row("HOME's way in, 1.0 mm under the first trip: the lever pressed past its trip (mm), against its overtravel", past, H.OT_MIN, past <= H.OT_MIN,
