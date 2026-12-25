@@ -3,13 +3,13 @@ id: T-0196
 title: Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0177]
 needs: none
 outputs: [simulation/twin/, docs/interfaces/ICD-01-mechanical.md, software/service/test_pickplace.py, lanes/sim/findings/T-0196.md]
-claimed_by:
+claimed_by: R-20261225-0233-worker-T-0196
 ---
 
 ## Goal
