@@ -7,6 +7,9 @@ Frame: retriever_envelope.py's cart frame: x from the mast (+ toward the cap), y
   plate   x 93 to 96, forward between the loop's two legs: the fixed leg's end link stands against its cap side, z 19.3 to 36, held
           by two cable ties (S-076) round the plate's front edge and through two windows. The chain's screw holes are not published
 
+          behind the chain a third tie holds the cables that come forward to the chain's mouth: under the plate's lower edge and through
+          a window (T-0443)
+
 It prints standing, as one outline: no supports. `check()` proves the fits.
 """
 import sys
@@ -26,6 +29,7 @@ M2_CLEAR, M2_L, M2_HEAD_D = 2.4, 10.0, 3.8              # mm [assumed] standard 
 TIE_Z = (22.0, 29.5)                                    # mm the two ties' lower edges [assumed design value]
 TIE_W, TIE_NICK = 3.0, 1.0                              # mm along z; how deep the front edge's nicks are
 WINDOW = (R.ML_Y + R.ML_W / 2, R.ML_Y + R.ML_W / 2 + 2.0)   # mm y of the windows, behind the chain
+CABLE_TIE_Y, CABLE_WINDOW_Z, CABLE_NICK = (217.8, 220.8), (9.5, 11.5), 1.0    # mm [assumed design value] the cables' tie (T-0443): over the 8.5 mm bundle at z 4
 PRINT_NOTE = "Print standing on its lower edge, the outline flat on the bed: no supports. PETG"
 
 
@@ -40,6 +44,9 @@ def foot():
     for z in TIE_Z:
         f -= B.box(R.MF_PLATE_X[0] - 1, R.MF_PLATE_X[1] + 1, front - 1, front + TIE_NICK, z, z + TIE_W)
         f -= B.box(R.MF_PLATE_X[0] - 1, R.MF_PLATE_X[1] + 1, *WINDOW, z, z + TIE_W)
+    px = (R.MF_PLATE_X[0] - 1, R.MF_PLATE_X[1] + 1)
+    f -= B.box(*px, *CABLE_TIE_Y, *CABLE_WINDOW_Z)
+    f -= B.box(*px, *CABLE_TIE_Y, R.MF_Z0 - 1, R.MF_Z0 + CABLE_NICK)
     return f
 
 
@@ -63,6 +70,9 @@ def check(eps=1e-3):
         pin = Pos(x, R.WE_WEB_Y[0] - 10, z) * (Rot(-90, 0, 0) * Cylinder(1.0, 20, align=(Align.CENTER, Align.CENTER, Align.MIN)))
         assert B._common(pin, f) < eps and B._common(pin, m) < eps, "a screw of the foot is not clear through flange and web"
         assert R.MF_PLATE_X[0] - x >= M2_HEAD_D / 2 + 0.5, "a screw's head stands in the plate"
+    for bx in ((*(R.MF_PLATE_X[0] - R.TIE, R.MF_PLATE_X[1]), *CABLE_TIE_Y, *CABLE_WINDOW_Z), (R.MF_PLATE_X[0] - R.TIE, R.MF_PLATE_X[0], *CABLE_TIE_Y, R.S.TM_TOP_Z + 0.5, CABLE_WINDOW_Z[1]),
+               (*R.MF_PLATE_X, *CABLE_TIE_Y, R.S.TM_TOP_Z + 0.5, R.MF_Z0)):
+        assert B._common(B.box(*bx), f) < eps and B._common(B.box(*bx), motor) < eps and B._common(B.box(*bx), chain) < eps, "the cables' tie has no way round the plate"
     out["screw_past_nut_mm"] = round(M2_L - 2 * R.MF_T - R.M2_NUT, 2)
     # with the lift at its lowest the bend must still be over the plate, which stands between the legs
     lf = _loops.legs(_loops.mast(0.0, R.B_MIN))[0]

@@ -73,3 +73,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0135: fixed wire and tube runs are not yet obstacles in the collision sweep (lines with no thickness or route); (proposed, demo) sweep them once T-0179 and T-0194 place them → see `lanes/demo/findings/T-0135.md`
 - from T-0161: the fuse soak is not on the B-002 rig, proposed for the first build; TH0's pull-up and the output polarity are measured in stage 2 → see `lanes/qa/findings/T-0161.md`
 - from T-0146: TH-E2 (d) is the first measurement of ICD-02 section 3a (T-0179 amended) → see `lanes/qa/findings/T-0146.md`
+- from T-0182: the seated switch's lug wires rise up the lug shaft into the lintel's hollow; solder before the switch goes in → see `lanes/cad/findings/T-0182.md`

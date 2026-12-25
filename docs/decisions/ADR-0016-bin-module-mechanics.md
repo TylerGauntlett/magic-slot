@@ -35,6 +35,8 @@ T-0406 drew the loop as a second, smaller chain (7 × 7 mm inside, 217 mm, R 15)
 fixed end on the mast loop's foot (P-035, on the cart), its moving end on the reach motor mount's tongue. A 10 × 10 mm chain does not fit there either: its
 loop needs 49.5 mm along the wall and there are 42.8. The tube is rated for 10 mm (Amendment 2, "The tube rule"), so R 15 gives it ×1.5
 where the 20 mm loop gave ×2; the track loop is drawn at R 24.9, not 40, ×2.5. Ends, lengths and what goes in: ICD-02 section 4.
+*[2026-12-25, T-0443: from the moving end the cables rise in front of the chain and lie on the reach motor mount's tab and on a post between the belt's strands on
+the root block; behind the mount the top guide rail stands in their way.]*
 
 **Amended 2026-12-05 (T-0155): see [ADR-0027](ADR-0027-wall-grows-by-columns.md)**, on Tyler's override O-5. Where
 the two disagree, ADR-0027 holds. It replaces: the **track belt** (a printed rack in every base and a pinion on a

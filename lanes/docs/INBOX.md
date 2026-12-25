@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0332: T-0172 follows the new order: two screws out, strut out, bins, strut and screws back, then the new post with its rail piece, then its strut. → see `lanes/cad/findings/T-0332.md`
 - from T-0340: the manual needs a line for a controller that will not start after power was lost during a calibration (below). → see `lanes/fw/findings/T-0340.md`
 - from T-0337: the guide's tools table needs a 2.5 mm bit, an M3 tap (S-082) and a 3 mm hex key, and loses the 3.2 mm bit and countersink row. → see `lanes/bom/findings/T-0337.md`
 - from T-0341: the address a person types is `http://<pi>:8080/…` until an install script puts it on port 80; → see `lanes/app/findings/T-0341.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0445: T-0424: `W11` is cut to 1,900 mm, not 1,950, so T-0422's cutting plan leaves 50 mm more on those two pieces; → see `lanes/cad/findings/T-0445.md`
 - from T-0424: T-0363, T-0414, T-0419: chapters 14 to 22 are 16 to 24 (a step keeps its own number: 21.1 is 23.1, 16.5 is 18.5). → see `lanes/docs/findings/T-0424.md`
 - from T-0446: the manual can say that a corrected card stays corrected when its pocket is checked, unless the camera makes a mistake it had not made before. → see `lanes/app/findings/T-0446.md`
+- from T-0443: T-0424's guide (chapter 14) must change in two places. → see `lanes/cad/findings/T-0443.md`
