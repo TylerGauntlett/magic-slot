@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 import motion
-from decklist import Names
+from decklist import Names, plain
 
 RETAKE = "retake the calibration"      # ICD-06 section 1a, `frame`: what a CaptureError says when the picture's size changed
 CAMERA_KEYS = ("px_per_mm", "exposure_us", "gain", "lens_position")     # what the service sets the camera to
@@ -59,6 +59,7 @@ class Station:
         self.cards = self.recog.CALIBRATION_CARDS                # five (T-0282): `calibrate` takes fewer, the service does not
         self.db, self.level_offset = None, lambda db: 0.0      # `db`: the connection to read it from
         self._names: Names | None = None
+        self._spelled: list | None = None
         self._loaded: tuple | None = None                        # (file, calibration or None): read from the card once
 
     def attach(self, db, level_offset) -> None:
@@ -74,6 +75,12 @@ class Station:
         if self._names is None and self.index is not None:
             self._names = Names(self.index.by_name)
         return self._names
+
+    def spelled(self) -> list[tuple[str, str]]:
+        """[(name as `decklist.plain` spells it, name)] of every card in the card data, made once; [] without it."""
+        if self._spelled is None and self.index is not None:
+            self._spelled = [(plain(name), name) for name in self.index.by_name]
+        return self._spelled or []
 
     # ---- may it be used ----------------------------------------------------------------------------------------------
 

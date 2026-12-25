@@ -66,8 +66,8 @@ mid-job, a lid lifted, a pick that misses or takes two cards ("More you can do")
 - **A browser without JSPI** (the page says so when it finds one): requests are answered between two card cycles, so
   the app hears of a card before the picture shows it, and Stop now takes effect after the card in flight.
 - Not in the playground yet: adding or taking off a column, a power cut, keeping a session across
-  a reload. Screens of the app whose routes the service does not answer yet (Review's confirm, corrections,
-  write-off, exports, photos, dim time) say so.
+  a reload. What the service does not answer yet (writing a card off, photos, the screen's dim time) is
+  missing here too.
 
 ## Speed
 
