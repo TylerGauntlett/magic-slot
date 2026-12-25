@@ -2,9 +2,8 @@
 import pathlib
 import re
 
-import pytest
+import yaml
 
-yaml = pytest.importorskip("yaml")
 FILE = pathlib.Path(__file__).resolve().parents[2] / ".github" / "workflows" / "vision-index.yml"
 W = yaml.safe_load(FILE.read_text())
 JOBS = W["jobs"]

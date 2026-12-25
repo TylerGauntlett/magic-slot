@@ -44,7 +44,7 @@ jobs:
       - name: Install tesseract and Python packages
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
-          pip install -q numpy opencv-python-headless Pillow requests pytest
+          pip install -q numpy opencv-python-headless Pillow requests pytest pyyaml   # pyyaml: test_vision_real_workflow.py runs this file's scoring steps
       - name: Unit tests (stand-in cards)
         run: python3 -m pytest software/recognition -q
       - name: Restore cached Scryfall sample
