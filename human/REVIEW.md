@@ -379,6 +379,23 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2031** | A motor that turns the wrong way (T-0448) | The script turns it round in a small file of its own, and the reader looks again | The reader edits a line of `machine.cfg`, which the next install would overwrite | Delete the file, edit the line |
 | **C-2032** | The check is by a person's word (T-0448) | The reader types what was seen; nothing measures it | An encoder or a second switch on each axis | Parts and wiring |
 | **C-2033** | A part of the check done again (T-0448) | Stops the service and counts the machine as unchecked until all is confirmed again | Keep the old confirmation | A few lines |
+| **C-2034** | Which bought parts need not be drawn before the order (T-0220) | Screws, consumables and wire, by the reason already written for each in the blueprint's list; magnets, film, feet and contacts must be drawn | Draw every screw; or exempt anything small | One table in ADR-0023 and one filter in the script |
+| **C-2035** | A part drawn by the blueprint but not by cad counts for OP-8 (T-0220) | Yes; whether its place is designed is OP-3's question | Only cad's manifest counts | One condition; the cup, pump, Pi and board would then have to be placed by cad first |
+| **C-2036** | OP-10's image (T-0220) | The image's files in a container, as CI runs it; a real Pi's first boot is a bench step after the order | Boot the image under `systemd-nspawn`, as first proposed | One workflow step |
+| **C-2037** | ICD-04's rows 2 and 7 (T-0220) | Closed: the names are settled, only routes are missing | Open until every path has a route | One note in the freeze plan |
+| **C-2038** | What the camera job does when the card pictures are not in GitHub's cache (T-0221) | Goes red and says to re-run it | Download the pictures itself, or a shared download job first; no re-run needed, but a second route to Scryfall to keep right | About 25 lines of one workflow |
+| **C-2039** | Which wrong answers turn the job red (T-0221) | Any, at every level, harsh and the tilt sweep included, and wrong card names as well as wrong printings | Only at expected conditions, where `thresholds.md` sets its CI mark | One condition in `camera_faults` |
+| **C-2040** | A run that is certain of nothing (T-0221) | Red: 0 wrong out of 0 certain shows nothing | Green | Two lines |
+| **C-2041** | A part inside another's box that hits the same thing (T-0222) | It is named on the outer box's row; one `ACCEPTED` entry covers the row | Its own row and its own `ACCEPTED` entry | A few lines in `check()`; most parts are in both cad and the page, so entries would double |
+| **C-2042** | The tray release's press (T-0222) | Not swept on its own; a test holds the firmware's numbers inside the swept plunge | Keep sweeping it until the firmware drops the command | About ten lines |
+| **C-2043** | The page's own fixed parts as bought parts (T-0222) | All of them count in `bought_obstacles` | Count only those with a register row | One line; the count only has to be above 0 |
+| **C-2044** | How a replaced picture is recognised (T-0238) | The number at the end of Scryfall's address, checked on 200 kept faces a run | Keep every face's address in a third release file, as ICD-06's plan implied | One more asset and a comparison in `split`; the index format does not change |
+| **C-2045** | When it runs (T-0238) | The 5th of the month, 04:23 UTC | Weekly, or after each set's release | One cron line |
+| **C-2046** | What a surprise does (T-0238) | Stops red: over 10,000 faces to hash, over 1 % gone, over 2 % not fetched, over 1 % of the check changed | Carry on and let the photo gate judge | Constants at the top of `index_refresh.py`. Every picture carries a date after 2026-07-13, so Scryfall seems to have re-dated them all at once then; if it does so again, a person starts `rebuild-full` |
+| **C-2047** | A picture that cannot be fetched (T-0238) | Its face is left out until next month | Keep the old hash | A few lines in `build` |
+| **C-2048** | Publishing (T-0238) | The schedule publishes by itself past both gates; a hand start publishes only when asked | A person confirms each release | One condition in the `release` job. A bad release reaches no machine by itself: the install takes its pin |
+| **C-2049** | Full rebuilds (T-0238) | Also need the audit gate to be published | Photo gate only, as before | One condition |
+| **C-2050** | No release to measure (T-0238) | The measuring job goes red | Fall back to the old artifact, now without a checksum | Restore from git; the artifact expires 2027-03-04 |
 
 <!-- calls:previous -->
 The run before: C-1952 to C-2006, in [`human/calls/CALLS.md`](calls/CALLS.md).
