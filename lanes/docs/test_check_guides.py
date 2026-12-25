@@ -1,4 +1,5 @@
 """Each rule of check_guides.py fails on a step that breaks it (T-0115). Run: python3 -m pytest lanes/docs -q"""
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -343,4 +344,23 @@ def test_a_line_the_guide_lacks_or_makes_up_is_found():
     assert [g[:30] for g in install_gaps("\n".join(gone), script)] == ["no row: WARNING: no card data "]
     reworded = script.replace("I2C could not be switched on", "The bus is off")
     assert len(install_gaps(guide, reworded)) == 2               # the new line has no row, the old row no line
-    assert install_gaps(guide, script.replace("card-catalog started", "up")) == ["not printed: card-catalog started"]
+    reworded = script.replace("done: the service waits", "ready: it waits")
+    assert install_gaps(guide, reworded) == ["not printed: done: the service waits, and no motor turns"]
+
+
+# The setup guide against release/firmware/check-motors.py (T-0448): steps 4.8 to 4.12 give its commands in its order, and name
+# the cable and socket it names. The service does not start before the last of them, so a missing one leaves the reader stuck.
+def test_the_setup_guide_runs_every_part_of_the_check_of_the_motors():
+    spec = importlib.util.spec_from_file_location("check_motors", cg.ROOT / "release" / "firmware" / "check-motors.py")
+    cm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cm)
+    guide = (cg.GUIDE / "SETUP.md").read_text()
+    assert re.findall(r"^ {8}~/magic-slot/release/firmware/check-motors\.py (\w+)$", guide, re.M) == [*cm.PARTS, "start"]
+    for n, part in enumerate(cm.PARTS, 8):
+        step = guide.split(f"### Step 4.{n} ·")[1].split("\n### ")[0]
+        assert f"check-motors.py {part}\n" in step and f"`PASSED: {part}`" in step, part
+        if part in cm.MOTORS:
+            label, socket = cm.MOTORS[part][4:6]
+            assert f"cable `{label}` belongs in socket {socket}" in step, part
+    source = Path(cm.__file__).read_text()
+    assert "`The Card Catalog service is running`" in guide and "The Card Catalog service is running" in source

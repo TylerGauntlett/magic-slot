@@ -161,7 +161,10 @@ def reverse(axis):
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
-    call("/printer/firmware_restart", {})
+    try:
+        call("/printer/firmware_restart", {})
+    except Stop:                                         # the restart can cut its own answer off; what counts is what runs after it
+        pass
     end = time.monotonic() + 90
     while time.monotonic() < end:
         time.sleep(1)

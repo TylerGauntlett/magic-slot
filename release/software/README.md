@@ -7,7 +7,9 @@ firmware half (`release/firmware/README.md` step 4), from the same copy of this 
 ~/magic-slot/release/software/install.sh
 ```
 
-The script also starts the service, and from then on it starts with the Pi. On Raspberry Pi OS it switches on the header's I2C bus, which
+The service's first command is `HOME`, so on a new machine it waits until a person has checked every switch and motor with
+`release/firmware/check-motors.py` (setup guide, steps 4.7 to 4.12): until `~/card-catalog/motors-checked` is there, its unit does
+not start, and the script's last line says so. After that the script starts the service, and it starts with the Pi. On Raspberry Pi OS it switches on the header's I2C bus, which
 the vacuum sensor is on; if it then says that `/dev/i2c-1` is not there yet, restart the Pi. To watch the program without a machine:
 `python3 ~/card-catalog-service/software/service/serve.py --hardware twin`, then `http://<host name>.local:8080/api/v1/status`.
 
@@ -40,7 +42,8 @@ the service refuses that name ("Open the app at the machine's own address"). Its
 
 ## If it does not answer
 
-- `systemctl status card-catalog` says whether it runs, and `journalctl -u card-catalog` what it said.
+- `systemctl status card-catalog` says whether it runs, and `journalctl -u card-catalog` what it said. A line with `condition` means
+  that the motors have not been checked, or are being checked again.
 - It waits up to two minutes at power-on for Moonraker, and the app shows "Starting up". After that it says that the machine does not
   answer.
 - It is started again 10 s after a failure, at most five times in half an hour. After that it stays off until the Pi is restarted, or
