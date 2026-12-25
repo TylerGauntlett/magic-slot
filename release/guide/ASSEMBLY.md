@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, 2026-12-25). Chapters 1, 2, 16 to 18 and 20 to 23 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 13 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 14 and 15, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. The chapters were last numbered anew on 2026-12-25 (T-0424): chapters 14 and 15, the cable chains, came in, and what was 14 to 22 is now 16 to 24. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, 2026-12-25). Chapters 1, 2, 16 to 18 and 20 to 23 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 13 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 14 and 15, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. The chapters were last numbered anew on 2026-12-25 (T-0424): chapters 14 and 15, the cable chains, came in, and what was 14 to 22 is now 16 to 24. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -69,13 +69,13 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | End cap lid | `bin_cap_lid` | 1 | 22 | The narrowest lid |
 | First back cover | `bin_back_first` | 1 | 22 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
 | Back cover | `bin_back` | 2 | 22 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
-| Track motor mount | `track_motor_mount` | 1 | 3, 7 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch |
-| Loop arm (P-034) | `loop_arm` | 1 | 7 | A bent arm, 87 mm long and 17 mm wide; it stands on the track motor mount and reaches over the track rail to pull the cable chain along |
-| Mast loop foot (P-035) | `mast_loop_foot` | 1 | 7 | A small angle, 37 mm tall, with four notches and windows for cable ties |
+| Track motor mount | `track_motor_mount` | 1 | 3, 7 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch; beside the web a flat tab with two windows for cable ties |
+| Loop arm (P-034) | `loop_arm` | 1 | 7 | A bent arm, 87 mm long and 17 mm wide; it stands on the track motor mount and reaches over the track rail to pull the cable chain along; two narrow slots in its foot for cable ties |
+| Mast loop foot (P-035) | `mast_loop_foot` | 1 | 7 | A small angle, 37 mm tall, with notches and windows for three cable ties |
 | Cart bridge | `cart_bridge` | 1 | 3, 7 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
 | Mast cap | `mast_cap` | 1 | 13 | A small cap pressed onto the top of the mast, with a pin for a roller |
-| Beam root block | `beam_root` | 1 | 9 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, and an arm with a round hole for the lift nut |
-| Reach motor mount | `reach_motor_mount` | 1 | 9 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block and a thin tongue for a cable chain |
+| Beam root block | `beam_root` | 1 | 9 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, an arm with a round hole for the lift nut, and a small post with a window for a cable tie |
+| Reach motor mount | `reach_motor_mount` | 1 | 9 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
 | Pick head cage (P-003) | `pick_head` | 1 | 11 | A small open cage that hangs under the beam |
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 12 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 11 | A short tube with two legs; the cup screws into it |
@@ -124,7 +124,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 17). 1.5 mm: M2 screws (chapters 2, 3, 7, 10, 11, 12, 16, 20 and 22), and most likely the pulley's (chapter 9). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 13), the reach motor's front screws (chapter 9). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 9, 12 and 13). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 9 and 13). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 9) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 13) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
-| A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 12); opening the large cable chain (chapter 14) | ADR-0019; finding T-0168 |
+| A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 12); opening the large cable chain (chapter 15) | ADR-0019; finding T-0168 |
 | Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 18 and 23; in chapter 23 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 20). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
 | A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 17 and 18); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 11); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 20); the home switch's click, if you cannot hear it (step 16.2); the four switch pairs from the cart (chapter 15) | ADR-0019 decision 8; finding T-0060 |
@@ -143,9 +143,9 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 9 to 13) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 20) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 20 and 22); the filament (chapters 14 and 17); the switch wires and the air tube (chapter 14); the room in front of the trays' wires (chapter 18); setting the rail keepers (chapter 21); the reach belt and the beam (chapter 12) | findings T-0147, T-0205, T-0330 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 20 and 22); the filament (chapters 15 and 17); the switch wires and the air tube (chapter 14); the room in front of the trays' wires (chapter 18); setting the rail keepers (chapter 21); the reach belt and the beam (chapter 12) | findings T-0147, T-0205, T-0330 |
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 16.2 and 16.3). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
-| Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 14). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 17) | findings T-0424, T-0415 |
+| Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 15). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 17) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 22) | finding T-0328 |
 
 ### Cut the bought metal
@@ -230,7 +230,7 @@ The wire comes as pieces of 3 m, and you need nine. Cut them so, and each leaves
 | 7 and 8 | 1450 + 1250 mm each |
 | 9 | 600 + 600 + 600 + 600 mm |
 
-The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 14.1, 14.3, 14.4, 14.9 to 14.12, 15.1, 15.2, 15.5, 15.7, 16.4, 17.4, 17.5, 17.6, 17.7, 17.11, 18.8, 20.4, 20.5, 20.6, 20.9, 20.10 and 20.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
+The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 14.1, 14.3, 14.4, 14.6, 14.10, 15.2 to 15.7, 15.10, 15.12, 16.4, 17.4, 17.5, 17.6, 17.7, 17.11, 18.8, 20.4, 20.5, 20.6, 20.9, 20.10 and 20.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]`.
 
 ### Step 0.1 · Cut the twenty-two switch wires
@@ -614,8 +614,8 @@ silent, part the bases between the two places and look for a contact half that i
 <!-- source: ADR-0016 Amendment 3 C7 items 4, 7 and 9 (order, grip), ADR-0027 Amendment 2 and ICD-01 section 6 hard stop row (the switch and its setting); findings T-0305, T-0319, T-0330, T-0336; pieces track_motor_mount, cart_bridge -->
 
 Parts for this chapter: 1 track motor mount, 1 track motor, 1 pinion, 1 switch, 2 screws M2 × 10, 2 nuts M2, 4 screws
-M3 × 8, 1 gantry kit, 1 cart bridge, 1 nut M5, 1 button head screw M5 × 20, thread locker. Tools: hex keys 1.5, 2, 2.5
-and 3 mm, spanners 8 and 10 mm, flat file, calipers, steel ruler.
+M3 × 8, 1 gantry kit, 1 cart bridge, 1 nut M5, 1 button head screw M5 × 20, thread locker, 2 cable ties, polyimide tape. Tools: hex
+keys 1.5, 2, 2.5 and 3 mm, spanners 8 and 10 mm, flat file, calipers, steel ruler.
 
 All of this is done on the bench. The cart runs along the wall on the track rail. Its motor turns a steel gear wheel, the
 pinion, on the toothed strip in the bases. The switch behind the motor tells the machine where the wall ends. **Set it
@@ -679,12 +679,12 @@ meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken a
 
 ### Step 3.6 · Screw the track motor onto its mount
 
-- **Parts:** 4 × socket head screw M3 × 8 (F-021)
+- **Parts:** 4 × socket head screw M3 × 8 (F-021), 2 × cable tie (S-076), polyimide tape (S- not allocated)
 - **Tools:** 2.5 mm hex key
-- **Picture:** required (pinion through the large hole, screw heads sunk in the plate's underside) — `img/A-3.6.png`, not rendered yet
-- **Way round:** Motor on top of the plate, the pinion hanging down through the large hole. Hold both over the table's edge, so that the pinion is free. The motor's socket faces front, away from the web.
+- **Picture:** required (pinion through the large hole, screw heads sunk in the plate's underside; the two open ties round the web's tab) — `img/A-3.6.png`, not rendered yet
+- **Way round:** First hang two open ties round the tab beside the web, because the motor covers its front: from the left, push each tie's end along the tab's front and out to the back through a window. The heads stay at the left. Tie them shut in step 14.10, not now. The motor goes on top of the plate, the pinion hanging down through the large hole. Hold both over the table's edge, so that the pinion is free. The motor's socket faces front, away from the web.
 - **Do:** From below, drive the four screws through the plate into the motor.
-- **Check:** The motor's face lies flat on the plate. The four heads are sunk in the plate, and the web stands clear of the motor.
+- **Check:** The motor's face lies flat on the plate. The four heads are sunk in the plate, and the web stands clear of the motor. Both ties still slide in their windows: tape their ends together on top of the motor, at its left.
 - **If not:** If the motor rocks, something lies under it: take it off and look at the plate and at the pilot hole.
 
 ### Step 3.7 · Slide the switch until it clicks at the right depth
@@ -763,7 +763,7 @@ Tools: two Torx screwdrivers, scissors.
 
 Two bases get their electronics now, while they are open from above: the **board base** the control board, the pump, the valve and the
 tee; the **Pi base** the Pi, the vacuum sensor and the lights' regulator. A **deck** is a thin plate that lies on the low wall
-across the base. Under it, between that wall and the back, the cable chain of the cart will run. **Nothing may lie on the floor under a deck.** The chain goes in with its cables in chapter 14, pushed in
+across the base. Under it, between that wall and the back, the cable chain of the cart will run. **Nothing may lie on the floor under a deck.** The chain goes in with its cables in chapter 15, pushed in
 from the lift tower base. Only the two loops of ties that will hold its end are hung now, in step 4.2.
 
 The screws sit deep in the bases: the decks' 47 mm below the rim, the board tray's two 59 mm
@@ -1059,10 +1059,10 @@ bins stand on the bases, your hand does not get in.
 | `W07 FAN0` | FAN0 | two-pin | the valve, red and black 18 AWG | 2 | with the valve |
 | `W08 FAN1` | FAN1 | two-pin | the lights' regulator, red and black 18 AWG | 2 | with the regulator |
 | `W10 XSTOP` | X-STOP | two-pin | the home switch | 2 | step 6.11 |
-| `W11 YSTOP` | Y-STOP | two-pin | the reach's home switch | 2 | step 15.1 |
-| `W12 ZSTOP` | Z-STOP | two-pin | the lift's home switch | 2 | step 15.1 |
-| `W13 PROBE-CUP` | Z-probe, wires 1 and 2 | five-pin | the pick head's switch | 2 | step 15.1 |
-| `W14 PROBE-END` | Z-probe, wires 3 and 5 | the same | the wall-end switch | 2 | step 15.1 |
+| `W11 YSTOP` | Y-STOP | two-pin | the reach's home switch | 2 | step 15.6 |
+| `W12 ZSTOP` | Z-STOP | two-pin | the lift's home switch | 2 | step 15.6 |
+| `W13 PROBE-CUP` | Z-probe, wires 1 and 2 | five-pin | the pick head's switch | 2 | step 15.6 |
+| `W14 PROBE-END` | Z-probe, wires 3 and 5 | the same | the wall-end switch | 2 | step 15.6 |
 | `W15 TH0-COVER` | TH0 | two-pin | the cover sensors | 2 | with the cover sensors |
 | `W21 TRAY-A` | Pi, pins 11 and 9 | 2 jumpers | the feed tray's lower half | 2 | step 6.11 |
 | `W22 TRAY-B` | Pi, pins 13 and 20 | 2 jumpers | the retrieved tray's lower half | 2 | step 6.11 |
@@ -1214,7 +1214,7 @@ front wall. The adapter is still unplugged.
 
 Parts for this chapter: the cart and the track motor on its mount from chapter 3, 2 mast (236 mm of S-023), 2 tee nuts M5,
 2 screws M5 × 20, 2 washers M5, 1 lift motor, 1 coupler, 3 screws M3 × 10, 3 washers M3, 4 screws M3 × 16, 4 nuts M3,
-1 loop arm, 1 mast loop foot, 2 screws M2 × 10, 2 nuts M2, 2 motor cables, wire labels, polyimide tape.
+1 loop arm, 1 mast loop foot, 2 screws M2 × 10, 2 nuts M2, 2 motor cables, 2 cable ties, wire labels, polyimide tape.
 Tools: hex keys 1.5, 2, 2.5 and 4 mm, scissors, vice, hacksaw, flat file, calipers, steel ruler, fine marker, tape, one Magic card.
 
 The mast and both motors go onto the cart on the bench. In the wall, the toothed strip in the bases covers the lower of
@@ -1317,13 +1317,13 @@ The figures of steps 7.4 to 7.6 are design values that nobody has tried yet
 
 ### Step 7.10 · Screw the loop arm onto the track motor's mount
 
-- **Parts:** 1 × loop arm (`loop_arm`, P-034), 2 × socket head screw M3 × 16 (F-004), 2 × thin nut M3 (F-005)
+- **Parts:** 1 × loop arm (`loop_arm`, P-034), 2 × socket head screw M3 × 16 (F-004), 2 × thin nut M3 (F-005), 2 × cable tie (S-076)
 - **Tools:** 2.5 mm hex key
-- **Picture:** required (the arm's foot between the bridge and the track motor, its hook reaching to the front; the two six-sided pockets under the mount) — `img/A-7.10.png`, not rendered yet
-- **Way round:** The arm stands between the bridge and the track motor. Its long foot lies flat on the mount, its hook reaches forward and down. First push one nut up into each of the two six-sided pockets in the mount's underside, and hold them there with a fingertip.
+- **Picture:** required (the arm's foot between the bridge and the track motor, its hook reaching to the front; the two six-sided pockets under the mount; the two open ties in the foot) — `img/A-7.10.png`, not rendered yet
+- **Way round:** The arm stands between the bridge and the track motor. Its long foot lies flat on the mount, its hook reaches forward and down. First hang one open tie in each of the two narrow slots of the foot: its end goes down through the slot and out under the foot's right edge, in the groove there, and its head stays on top. Both ends stand up until step 14.11. Next push one nut up into each of the two six-sided pockets in the mount's underside, and hold them there with a fingertip.
 - **Do:** From above, drive the two screws through the arm's foot and the mount into the nuts.
-- **Check:** The foot lies flat. The arm stands upright, and a narrow slot stays free between it and the track motor. Nothing moves when you push the hook left and right.
-- **If not:** If a nut turns with its screw, push it deeper into its pocket. If the arm leans, look for plastic under its foot.
+- **Check:** The foot lies flat. The arm stands upright, and a slot about 8 mm wide stays free between it and the track motor. Nothing moves when you push the hook left and right. Both ties still slide under the foot.
+- **If not:** If a nut turns with its screw, push it deeper into its pocket. If the arm leans, or a tie does not slide, look under its foot: a tie must lie in its groove.
 
 ### Step 7.11 · Screw the mast loop's foot in front of the switch's web
 
@@ -1339,8 +1339,8 @@ The figures of steps 7.4 to 7.6 are design values that nobody has tried yet
 
 - **Parts:** 2 × motor cable of 2 m (S-064), wire labels (S-069), polyimide tape (S- not allocated)
 - **Tools:** scissors
-- **Picture:** required (from the front: the lift motor's cable under the stem and the rear wheels to the slot beside the loop arm, the track motor's cable; the coils on the arm) — `img/A-7.12.png`, not rendered yet
-- **Way round:** The six-pin end goes to the motor. Label both ends of the lift motor's cable `W04 ZAM` and of the track motor's `W03 XM`. The lift motor's cable runs to the right under the bridge's stem and behind the rear wheels' lower edges, and up through the slot between loop arm and track motor. Tape it to the bridge's front at two places, so that it cannot hang forward where the rail will come.
+- **Picture:** required (from the front: the lift motor's cable under the stem and the rear wheels to the front of the slot beside the loop arm, the track motor's cable; the coils on the arm) — `img/A-7.12.png`, not rendered yet
+- **Way round:** The six-pin end goes to the motor. Label both ends of the lift motor's cable `W04 ZAM` and of the track motor's `W03 XM`. The lift motor's cable runs to the right under the bridge's stem and behind the rear wheels' lower edges, in front of the loop arm's post, and up at the front of the slot between post and track motor. Do not lead it back through the slot. Tape it to the bridge's front at two places, so that it cannot hang forward where the rail will come.
 - **Do:** Push one cable's six-pin plug into each motor's socket, and lay both cables to the loop arm.
 - **Check:** Both plugs hold when you pull lightly. All wheels spin without touching a cable. Coil both cables and the pair `W14`, and tape the coils on top of the loop arm: they wait there until chapter 14.
 - **If not:** If a plug does not fit, turn it over. If it fits neither way, stop there: `OPEN`: the maker does not name the motors' socket → `elec` (ADR-0019 decision 3)
@@ -1866,8 +1866,8 @@ the fitting: the air comes out at the cup.
 
 Parts for this chapter: the carriage from chapter 9, the beam from chapter 10, the head from chapter 11, 1 pick head mount plate, 4
 thin nuts M3, 1 nut M2, 1 belt (470 mm of S-070), 8 screws M3 × 10, 2 washers M3, 4 screws M2 × 5, 1 screw M2 × 10, 2 flanged
-bearings, 1 shim ring, retaining compound, 1 plunger spring, 1 lift nut. Tools: scissors, steel ruler, fine marker, small flat
-screwdriver, hex keys 1.5 and 2.5 mm, one small clamp, a strong bag with 3 litres of water in bottles, a phone with a tuner app
+bearings, 1 shim ring, retaining compound, 1 plunger spring, 1 lift nut, 1 cable tie, polyimide tape. Tools: scissors, steel ruler, fine
+marker, small flat screwdriver, hex keys 1.5 and 2.5 mm, one small clamp, a strong bag with 3 litres of water in bottles, a phone with a tuner app
 that shows hertz (or a luggage scale and a strip of scrap wood).
 
 The belt is one loop. Both its ends sit in a clamp on the head's mount plate. It runs from the head forward round the bearings at the
@@ -1921,12 +1921,12 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 
 ### Step 12.5 · Lay the belt loop round the right-hand column
 
-- **Parts:** none
+- **Parts:** 1 × cable tie (S-076), polyimide tape (S- not allocated)
 - **Tools:** none
-- **Picture:** required (seen from above: the column and the rear bearings inside the loop, the bare front pin outside) — `img/A-12.5.png`, not rendered yet
-- **Way round:** The plate hangs in front of the block, on the loop's left strand, which runs between the two columns. The other strand passes on the right of the right-hand column.
+- **Picture:** required (seen from above: the column and the rear bearings inside the loop, the bare front pin outside; the open tie in the small post) — `img/A-12.5.png`, not rendered yet
+- **Way round:** First hang an open tie in the small post at the block's right-hand edge, because the belt soon runs past both sides of its window: push its end through the window from the front, and bend both ends up in the post's grooves. Tape the two ends together above the post. They wait there until step 14.7. The plate hangs in front of the block, on the loop's left strand, which runs between the two columns. The other strand passes on the right of the right-hand column.
 - **Do:** From above, lower the loop over the right-hand column and the rear pin's bearings.
-- **Check:** Seen from above, the column and the rear bearings are inside the loop. The bare front pin is outside it.
+- **Check:** Seen from above, the column, the post and the rear bearings are inside the loop. The bare front pin is outside it. The tie stands up out of the loop.
 - **If not:** If the front pin is inside, lift the loop over it.
 
 ### Step 12.6 · Screw the beam loosely onto the left-hand column
@@ -2136,11 +2136,11 @@ the mast's cap.** Without the rail the cart bridge cannot carry a stalled lift t
 **Chapter check.** Turn the lift up and down by hand through its whole height, with the head at the front, in the middle and at the
 back of the beam. Nothing touches, the belt stays in its channels, and the bearings on the cap spin.
 
-## 14. Cable chains: the cart's cables and the air tube
-<!-- source: ICD-02 section 4 (both loops, the way over the cart, the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order); cad/parts/_loops.py, loop_arm.py, mast_loop_foot.py, reach_motor_mount.py, bin_shell.py LOOP_TIES; lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY -->
+## 14. The small cable chain; the cables on the lift and over the cart
+<!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES -->
 
-Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 12 cable ties, wire labels, polyimide tape, and
-the pairs `W11` and `W12` with their switches from chapter 0. Tools: small flat screwdriver, scissors, steel ruler, calipers, 600 mm of printer filament.
+Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape, and
+the pairs `W11` and `W12` with their switches from chapter 0. Tools: scissors, steel ruler, calipers.
 
 **The adapter and the Pi's supply stay unplugged through this chapter and the next.**
 
@@ -2150,8 +2150,8 @@ go in from the outer side of the bend: the large chain's crossbars open there, a
 push a cable in from the side `[verified: https://igus.co.uk/info/energy-chains-easy-chain-assembly-instructions, 2026-12-25, "Simply push in the cable"]`.
 So no plug has to pass through a chain.
 
-The large chain is filled before it goes into the bases, because under the decks nobody reaches its crossbars. Do this chapter before any
-bin stands on the bases.
+This chapter fills the small chain, ties the cables down on the lift and on the cart, and ends at the loop arm. Chapter 15 fills the large
+chain. Do both before any bin stands on the bases.
 
 | Label | What | Large chain | Small chain |
 | --- | --- | --- | --- |
@@ -2163,9 +2163,21 @@ bin stands on the bases.
 | `W14 PROBE-END` | the switch behind the track motor | yes | no |
 | none | the air tube to the cup | yes | yes |
 
-> OPEN: what holds the cables between the two chains and on the lift. Three stretches are free but held by nothing as drawn: in the slot beside the loop arm, over the arm's foot under the reach motor, and behind the track motor. So are the wires from the small chain round the reach motor to the beam. **Do not run the lift with its motor until they are tied down: at its lowest the reach motor comes down 5 mm over them** → T-0443
+Between and beyond the two chains the cables are tied down with cable ties, so that nothing hangs where the lift comes down. Five of
+these ties hang in their places since chapters 3, 7 and 12, open, because no hand reaches behind those places now. From the head to the large chain
+the cables go this way:
 
-> OPEN: the steps that fit the switches of `W11` and `W12`. Until then the two switches hang at the beam's rear end, each on 400 mm of its pair → `docs` (T-0419 for the lift's, T-0442 for the reach's)
+| Stretch | Held by |
+| --- | --- |
+| from the beam's rear end over the belt | one tie on the post of the root block, hung in step 12.5 |
+| over the reach motor's mount and down **in front of** the small chain | one tie round the mount's tab |
+| the two home switches' wires, from the post to the left | one tie through the slot in the root block's corner |
+| through the small chain | two ties at each end |
+| from the mast loop's foot back and down behind the track motor | one tie on the foot, and two round the tab behind the motor, hung in step 3.6 |
+| over the loop arm's foot, under the reach motor, and through the slot beside the arm | two ties in the arm's foot, hung in step 7.10 |
+| over the track rail and down to the large chain | two straps round the loop arm |
+
+> OPEN: the steps that fit the switches of `W11` and `W12`. Until then both switches are taped to the top of the beam, each on the last 120 mm or more of its pair → `docs` (T-0419 for the lift's, T-0442 for the reach's)
 
 ### Step 14.1 · Take the two chains down to 30 and 13 links
 
@@ -2201,10 +2213,10 @@ bin stands on the bases.
 
 - **Parts:** the pairs `W11` and `W12` with their switches from chapter 0 (S-015)
 - **Tools:** steel ruler, calipers
-- **Picture:** required (the chain's outer side with the slits; the tube at one side, the ten wires beside it; which end belongs to the lift) — `img/A-14.4.png`, not rendered yet
-- **Way round:** First push the head to the front end of the beam. From the head, lay the tube and `W13` back over the beam in a loose bow, which takes about 240 mm, to the right behind the reach motor's mount, down there, and forward under the mount's tongue. There the chain starts, with its mouth down. Leave 400 mm of `W11` and `W12` between the chain and their switches. The tube goes in first, the ten wires after it, side by side and not twisted.
+- **Picture:** required (the chain's outer side with the slits; the tube at one side, the ten wires beside it; what hangs out at the lift end) — `img/A-14.4.png`, not rendered yet
+- **Way round:** The chain starts at the thin tongue at the right of the reach motor, its mouth down. Leave this much free above that end: 450 mm of the tube and of `W13`, measured from the pick head; 400 mm of `W11` and `W12`, from their switches; 90 mm of `W05`, from its motor, round behind it. The tube goes in first, the ten wires after it, side by side and not twisted.
 - **Do:** From the chain's lift end on, press the tube and each wire through the slits into all 13 links.
-- **Check:** Every link holds one tube and ten wires. Bend the chain: the wires slide in it. With the head at the front and at the back of the beam, nothing pulls tight.
+- **Check:** Every link holds one tube and ten wires. Bend the chain: the wires slide in it. The tube, `W11`, `W12` and `W13` hang out at the lift end in one bunch, `W05` beside them.
 - **If not:** If the wires jam, measure one wire of `W05`: up to about 1.5 mm across, all ten fit. `OPEN`: how one wire is left out if they are thicker → `elec` (ICD-02 section 4 names which one)
 
 ### Step 14.5 · Tie the small chain's lift end to the tongue
@@ -2214,30 +2226,93 @@ bin stands on the bases.
 - **Picture:** required (the chain's end link on the right of the tongue, its mouth down, two ties in the tongue's notches, the bend to the right) — `img/A-14.5.png`, not rendered yet
 - **Way round:** Turn the lift up by its coupler until your hand fits under the reach motor's mount. The chain stands at the tongue's right, its mouth down and level with the tongue's lower end. From there it goes up, bends to the right and comes down again. The ties' heads sit at the front.
 - **Do:** Round the tongue and the chain's end link, pull one tie tight in each of the two pairs of notches.
-- **Check:** The end link does not slide or turn on the tongue. The tube comes out below in a round bend, with no kink. Cut the ties' tails off.
+- **Check:** The end link does not slide or turn on the tongue. `W05` goes back under the tongue and round behind its motor, and is not tight. Cut the ties' tails off.
 - **If not:** If the chain bends to the left, it is on back to front: cut the ties and turn it round.
 
-### Step 14.6 · Tie the small chain's other end to the mast loop's foot
+### Step 14.6 · Tie the tube and six wires to the tab of the reach motor's mount
+
+- **Parts:** 1 × cable tie (S-076)
+- **Tools:** scissors
+- **Picture:** required (from the front right: the tube and the wires out of the chain's mouth, round to the front, up in front of the chain, and to the left over the tab; the tie in the tab's two nicks) — `img/A-14.6.png`, not rendered yet
+- **Way round:** The tab is the short ledge at the front right of the mount's plate, in front of the chain. The tube, `W11`, `W12` and `W13` come down out of the chain, make a round bend to the right and forward, go up **in front of** the chain, and turn left over the tab and the plate. Never lead them up behind the motor: the top guide rail comes there. Push the tie's end down between tab and chain, forward under the tab and up at its front, its head on top.
+- **Do:** Round the tab, the tube and the six wires, pull the tie tight in the tab's two nicks.
+- **Check:** The tube makes round bends under the chain and up to the tab, with no kink. In front of the tab nothing stands out but the flat strap in its nick. Cut the tail off.
+- **If not:** If the head sits at the front, turn the tie until it is on top: the bins stand 2 mm in front of the tab. If the tube kinks, push a little more of it back out of the chain.
+
+### Step 14.7 · Tie the tube and six wires to the post between the belt's strands
+
+- **Parts:** none
+- **Tools:** scissors
+- **Picture:** required (from above: from the tab to the left, over the belt's front strand, across the post; the tube and `W13` on along the beam, the other four wires behind its end) — `img/A-14.7.png`, not rendered yet
+- **Way round:** The post stands between the belt's two strands, right of the beam, and holds the open tie of step 12.5. From the tab, the tube and the wires go left and up over the belt's front strand onto the post: side by side, the wires two high beside the tube, no higher than the tube. The tube and `W13` go on onto the beam and forward to the head in a loose bow. Set the bow with the head at the front end of the beam before you pull.
+- **Do:** On top of the post, close the tie over the tube and the wires and pull it tight.
+- **Check:** The tie's head sits beside the cables, above the belt, not on top of them. Nothing touches the belt when you push the head to the back and to the front, and nothing pulls tight. Cut the tail off.
+- **If not:** If the bow pulls tight, cut the tie and give it more from the chain. A new tie goes through the post's window from the front, with the belt pressed aside by a fingertip. If the cables lie on the belt, they hang between tab and post: pull them straight.
+
+### Step 14.8 · Tie the home switches' four wires to the root block's corner
+
+- **Parts:** 1 × cable tie (S-076), polyimide tape (S- not allocated)
+- **Tools:** scissors
+- **Picture:** required (from the rear left: the four wires behind the beam's end, over the left-hand column and down onto the block's corner; the tie through the slanted slot, its head at the left) — `img/A-14.8.png`, not rendered yet
+- **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left.
+- **Do:** Over the four wires at the block's corner, pull the tie tight.
+- **Check:** The four wires lie flat on the corner and touch neither the belt nor the lift screw. The beam's end does not pinch them. Cut the tail off, and tape both switches to the top of the beam, clear of the tube's bow.
+- **If not:** If the tie does not go through, clean strings of plastic out of the slot. If a wire lies under the beam's end, lift it out: it goes behind the end, not under it.
+
+### Step 14.9 · Tie the small chain's other end to the mast loop's foot
 
 - **Parts:** 2 × cable tie (S-076)
 - **Tools:** scissors
-- **Picture:** required (the end link on the right of the foot's plate, two ties through the windows, their heads left of the plate) — `img/A-14.6.png`, not rendered yet
-- **Way round:** The end link stands against the plate's right side, its mouth down, its upper joint level with the plate's top edge. Each tie goes round the link, through a window behind it and over a notch in the plate's front edge. The heads must sit at the plate's left: at the right, they would meet the end cap.
-- **Do:** Round the foot's plate and the chain's end link, pull one tie tight through each window.
+- **Picture:** required (the end link on the right of the foot's plate, two ties through the two upper windows, their heads left of the plate) — `img/A-14.9.png`, not rendered yet
+- **Way round:** The end link stands against the plate's right side, its mouth down, its upper joint level with the plate's top edge. Each tie goes round the link, through one of the two upper windows behind it and over a notch in the plate's front edge. The heads must sit at the plate's left: at the right, they would meet the end cap.
+- **Do:** Round the foot's plate and the chain's end link, pull one tie tight through each of the two upper windows.
 - **Check:** The chain stands upright as a narrow arch and does not lean to the front or back. No tie's head shows at its right. Cut the tails off.
 - **If not:** If the arch leans, the end link is not flat on the plate: cut the ties and tie it again.
 
-### Step 14.7 · Lay the cables over the cart and tie them to the loop arm
+### Step 14.10 · Tie the cables behind the mast loop's foot and behind the track motor
+
+- **Parts:** 1 × cable tie (S-076)
+- **Tools:** scissors
+- **Picture:** required (from the rear left: out of the chain's lower mouth, back past the foot's plate, to the left behind the web and down behind its tab; the three ties, their heads at the left) — `img/A-14.10.png`, not rendered yet
+- **Way round:** Take the coils of step 7.12 off the loop arm, and the tape off the ties on the motor. From the chain's lower mouth the tube and the ten wires go straight back along the right side of the foot's plate, over the switch, left, and down behind the web's tab, left of the switch. First comes the new tie: from the left under the plate's lower edge, up round the cables, and back to the left through the low window. Its head stays at the left. The other two hang open round the tab since step 3.6, about 10 and 25 mm below the base's rim: each end comes out at the back, goes round the cables and into its head at the left. The wires of `W14` come from the switch into the bundle between those two, so the lower one holds them too.
+- **Do:** From the foot down, close the three ties over the cables one after the other and pull them tight.
+- **Check:** The cables stand flat against the back of the tab, and none touches the switch's lugs or its lever. The switch still clicks. No tie's head shows at the right of the foot or behind the cables. Cut the tails off.
+- **If not:** If you do not reach a tie, pull its end up with a bent wire. If a cable touches the lever, it runs too far right: cut the upper tie and lay it again.
+
+### Step 14.11 · Tie the cables down on the loop arm's foot
+
+- **Parts:** none
+- **Tools:** scissors
+- **Picture:** required (from above: the bundle from behind the track motor forward along the right side of the arm's foot into the slot, the two ties, their heads on the foot) — `img/A-14.11.png`, not rendered yet
+- **Way round:** Turn the lift up until your hand fits under the reach motor. From the tab behind the motor the cables go left, and forward along the right side of the arm's foot into the slot between arm and track motor. The wires go to the bottom, the tube on top. The two ties hang open there since step 7.10: each comes up on the motor's side, goes over the cables and into its head on the foot.
+- **Do:** Over the tube and the twelve wires, close both ties and pull them tight.
+- **Check:** The tube stands about its own thickness above the top of the arm's foot, and is not squeezed flat. Turn the lift down to its lowest by the coupler: the reach motor stops clear above the tube and both ties. Cut the tails off.
+- **If not:** If the reach motor touches, a wire lies on top of the tube or a tie is loose: cut that tie, press the wires to the bottom and tie them again with a new one, down through the slot in the foot and out at its right edge.
+
+### Step 14.12 · Lay the cables over the rail and tie them to the loop arm
 
 - **Parts:** 4 × cable tie (S-076)
 - **Tools:** scissors
-- **Picture:** required (seen from above: from the foot back, behind the track motor, through the slot beside the loop arm, over the rail, down at the front) — `img/A-14.7.png`, not rendered yet
-- **Way round:** From the foot's lower end go back, to the left behind the track motor and down; forward over the loop arm's foot; through the slot between arm and motor, the tube on top; up and forward **over** the rail along the arm's right side; down at its front. `W14` joins behind the motor, `W04` in the slot, `W03` over the rail. Lay the wires over the rail flat, two high at most. Hook two ties together for each strap.
+- **Picture:** required (seen from above: out of the slot beside the loop arm, over the rail, down at the front; where `W03` and `W04` come in) — `img/A-14.12.png`, not rendered yet
+- **Way round:** The tube and the wires come forward out of the slot, go up behind the rail and forward **over** it along the arm's right side, and down at the arm's front. `W04` comes in at the front of the slot, from the left under the cart's rear wheels; `W03` comes in from the front of its motor. Lay the wires over the rail flat, two high at most. Hook two ties together for each strap.
 - **Do:** Lay the cables along this way, and strap them once to the arm's top beam and once to its front leg.
-- **Check:** Over the rail nothing stands higher than the bases' rim. No cable lies under the rail. The lift comes down to its lowest without touching a cable.
-- **If not:** If a strap's head stands above the arm, turn it to the arm's side: a bin comes over it later. If the lift touches a cable, press it down flat in the slot. Nothing holds it there yet.
+- **Check:** Over the rail nothing stands higher than the bases' rim. No cable lies under the rail.
+- **If not:** If a strap's head stands above the arm, turn it to the arm's side: a bin comes over it later. If a cable stands higher than the rim, two wires lie across each other: lay them flat.
 
-### Step 14.8 · Push the cart to the right-hand end
+**Chapter check.** Follow the tube from the head to the loop arm: it is tied at the post, at the tab, at both ends of the small chain, behind the
+foot, twice behind the track motor, twice on the arm's foot and twice on the arm. Pull lightly between each two ties: nothing slides. Turn the lift up
+and down once by hand: the cables in front of the small chain ride with it and rub on nothing.
+
+## 15. The large cable chain; the cart's cables at the board; the run by hand
+<!-- source: ICD-02 sections 2, 4 and 8 (the track loop, W03 to W05, W11 to W14); ADR-0019 decisions 2, 3 and 5; findings T-0423, T-0424 (the order), T-0422, T-0445 (what is left at the ends of the travel); cad/parts/_loops.py, loop_arm.py, bin_shell.py LOOP_TIES -->
+
+Parts for this chapter: 13 cable ties, polyimide tape. Tools: small flat screwdriver, wire stripper, multimeter, scissors, 600 mm of printer filament.
+
+The large chain is filled before it goes into the bases, because under the decks nobody reaches its crossbars.
+
+The adapter stays unplugged. **Never plug a motor in or out while the board has power: it can destroy the board.**
+
+### Step 15.1 · Push the cart to the right-hand end
 
 - **Parts:** none
 - **Tools:** none
@@ -2247,59 +2322,48 @@ bin stands on the bases.
 - **Check:** The loop arm stands in the third bin base, and the cart does not touch the end cap base. Between the decks and the rail a long gap about 25 mm wide is open from above.
 - **If not:** If the cart stops, look for a cable on the rail.
 
-### Step 14.9 · Lay all the cables and the tube into the large chain
+### Step 15.2 · Lay all the cables and the tube into the large chain
 
 - **Parts:** none
 - **Tools:** small flat screwdriver
-- **Picture:** required (the chain lying on the rail, crossbars up and open, its right end at the loop arm) — `img/A-14.9.png`, not rendered yet
+- **Picture:** required (the chain lying on the rail, crossbars up and open, its right end at the loop arm) — `img/A-15.2.png`, not rendered yet
 - **Way round:** Lay the chain on the rail, to the left of the cart, its outer side up and its right end at the loop arm. Lever every crossbar open. From the arm, each cable makes a round bend to the left into the chain. Leave a hand's width of all of them free at the arm. The tube lies at one side, the wires side by side, not twisted.
 - **Do:** Into the open chain, lay the three motor cables, the four pairs and the tube, and press every crossbar shut.
 - **Check:** All 30 crossbars are shut. Every cable slides a little when you pull it. At the left end the three plugs, eight wire ends and the tube hang out.
 - **If not:** If a crossbar does not shut, a wire lies on its edge. `OPEN`: which way your chain's crossbars open; the maker's pages that were read do not say → `bom`
 
-### Step 14.10 · Tie the chain's right end under the loop arm
+### Step 15.3 · Tie the chain's right end under the loop arm
 
 - **Parts:** 4 × cable tie (S-076)
 - **Tools:** scissors
-- **Picture:** required (the chain on its side on the floor under the arm's sole, two straps round both, through the two windows in the leg) — `img/A-14.10.png`, not rendered yet
+- **Picture:** required (the chain on its side on the floor under the arm's sole, two straps round both, through the two windows in the leg) — `img/A-15.3.png`, not rendered yet
 - **Way round:** First lay two straps, of two hooked ties each, across the floor under the arm's front leg, their ends up at the front and at the back. Turn the chain on its side, crossbars to the back, so that it bends toward the front. Lower it into the gap in front of the rail and push its right end under the arm, over the straps, until it stands out 1 mm at the arm's right. Pull the hand's width of slack back through the chain, until each cable makes one round bend at the arm. The straps' heads sit at the front.
 - **Do:** Through the two windows in the arm's leg, close each strap round the chain's end and the arm's sole and pull tight.
 - **Check:** The chain's end does not move under the sole. The rest lies flat on the floor in one straight line in front of the rail. Cut the tails off, and roll the cart a little: the chain follows.
 - **If not:** If a strap rubs on a holder of the rail, its head is at the back: turn it to the front. If the chain does not go under the sole, a cable lies under it.
 
-### Step 14.11 · Push the chain's left end round and under both decks
+### Step 15.4 · Push the chain's left end round and under both decks
 
 - **Parts:** none
 - **Tools:** 600 mm of printer filament, scissors, polyimide tape
-- **Picture:** required (from above: the filament from the right end of the board deck through the two loops, under both decks to the lift tower base; the chain's end turning there toward the front) — `img/A-14.11.png`, not rendered yet
+- **Picture:** required (from above: the filament from the right end of the board deck through the two loops, under both decks to the lift tower base; the chain's end turning there toward the front) — `img/A-15.4.png`, not rendered yet
 - **Way round:** Push the filament in at the board deck's right end, through both loops of ties and on under both decks into the lift tower base. Tape the cables' free ends to it one behind the other, as a thin tail: plugs first, the tube, and the four pairs along them where they end. Pull this tail back with one hand while the other turns the chain's end in the lift tower base toward the front and into the low opening under the Pi deck. Roll the cart left a hand's width at a time.
 - **Warning:** Do not bend the chain tighter than it goes by itself. Roll the cart into the lift tower base slowly, and stop when it touches the home switch's lever.
 - **Do:** Push the chain's end after its cables under both decks, until it stands in the two loops of ties.
 - **Check:** At the board deck's right end you see the chain's mouth, with the plugs, the eight wire ends and the tube in front of it. In the lift tower base the chain lies flat in one round bend.
 - **If not:** If the chain stops half way, its end has caught at the wall between two bases: press it to the front with the ruler from behind the deck. If the tail comes off, start it again with the filament.
 
-### Step 14.12 · Tie the chain's end up under the board deck
+### Step 15.5 · Tie the chain's end up under the board deck
 
 - **Parts:** none
 - **Tools:** scissors
-- **Picture:** required (from above: the two loops pulled tight through the deck's four small slots, heads on top; the chain's mouth level with the deck's right edge) — `img/A-14.12.png`, not rendered yet
+- **Picture:** required (from above: the two loops pulled tight through the deck's four small slots, heads on top; the chain's mouth level with the deck's right edge) — `img/A-15.5.png`, not rendered yet
 - **Way round:** The chain's end is right when its mouth is 1 mm short of the deck's right-hand edge. Push the deck down with a fingertip beside the slots while you pull.
 - **Do:** On top of the board deck, pull both loops tight, one after the other, and cut their tails off.
 - **Check:** The chain's end does not move when you pull at the cables. The tube turns to the front in a round bend, clear of the wall at its right. Take the tape off the cables' ends.
 - **If not:** If the tube kinks, the chain stands too far right: cut both loops, push it back, and hang new ones through the slots with tweezers or a bent wire.
 
-**Chapter check.** Look at all four ends of the two chains: each has two ties, and none slides. In the large chain no crossbar stands open.
-From above you see the large chain as one flat loop: along the front of the rail, round in the lift tower base, and under both decks. No cable lies
-under the rail, on a wheel or on the toothed strip.
-
-## 15. The cart's cables at the board; the cables' run by hand
-<!-- source: ICD-02 sections 2, 4 and 8 (W03 to W05, W11 to W14); ADR-0019 decisions 2, 3 and 5; findings T-0422, T-0445 (what is left at the ends of the travel) -->
-
-Parts for this chapter: 9 cable ties. Tools: wire stripper, multimeter, scissors.
-
-The adapter stays unplugged. **Never plug a motor in or out while the board has power: it can destroy the board.**
-
-### Step 15.1 · Join the four switch pairs to their leads
+### Step 15.6 · Join the four switch pairs to their leads
 
 - **Parts:** none
 - **Tools:** wire stripper, multimeter
@@ -2309,7 +2373,7 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 - **Check:** Lift each lead's plug out of its socket, and hold the meter on its contacts. `W11` and `W12`: it beeps, and stops while you press the switch. `Z-PROBE`: contacts 1 and 2 beep until the cup is pushed up, 3 and 5 until the lever behind the track motor is pressed `[derived: ICD-02 section 8, W13 and W14]`. Push the plugs back in.
 - **If not:** If a pair never beeps, look at both lever connectors. If the wrong switch stops the beep, two pairs are swapped: read the labels again.
 
-### Step 15.2 · Tie the wires on both sides of the eight connectors
+### Step 15.7 · Tie the wires on both sides of the eight connectors
 
 - **Parts:** 8 × cable tie (S-076)
 - **Tools:** scissors
@@ -2319,28 +2383,28 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 - **Check:** Pull at the pair on the chain's side: the tie moves, and the wires in the connectors do not.
 - **If not:** If a wire slides through its tie, pull the tie one notch tighter.
 
-### Step 15.3 · Plug the three motor cables into the board
+### Step 15.8 · Plug the three motor cables into the board
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the board from above: the sockets `XM`, `YM` and `ZAM`, by the names printed beside them) — `img/A-15.3.png`, not rendered yet
+- **Picture:** required (the board from above: the sockets `XM`, `YM` and `ZAM`, by the names printed beside them) — `img/A-15.8.png`, not rendered yet
 - **Way round:** Name to name: `W03` into `XM`, `W04` into `ZAM`, `W05` into `YM`. Each plug goes in one way only.
 - **Warning:** Look first that the adapter is unplugged and the board's red light is off.
 - **Do:** On the board, push each motor cable's four-pin plug into the socket that its label names.
 - **Check:** Read label and print aloud for all three. The board's other motor sockets stay empty.
 - **If not:** If a plug does not go in, turn it round. Do not force it.
 
-### Step 15.4 · Push the air tube into the tee
+### Step 15.9 · Push the air tube into the tee
 
 - **Parts:** none
 - **Tools:** scissors
-- **Picture:** required (the tube from the chain's mouth round to the tee on the board deck) — `img/A-15.4.png`, not rendered yet
+- **Picture:** required (the tube from the chain's mouth round to the tee on the board deck) — `img/A-15.9.png`, not rendered yet
 - **Way round:** Any of the tee's three openings will do. Shorten the tube until it reaches the tee in one round bend, and cut the end square.
 - **Do:** On the board deck, push the tube's free end into the tee until it stops.
 - **Check:** Pull lightly: the tube holds. It has no kink between the chain and the tee.
 - **If not:** As in step 14.3.
 
-### Step 15.5 · Tie the motor cables' spare length into a coil
+### Step 15.10 · Tie the motor cables' spare length into a coil
 
 - **Parts:** 1 × cable tie (S-076)
 - **Tools:** scissors
@@ -2348,30 +2412,31 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 - **Way round:** About 900 mm of `W03`, 700 mm of `W04` and 350 mm of `W05` are over. Make one flat coil as long as a hand. Lay it on top of the board deck, at its right end.
 - **Do:** Coil the spare length of the three motor cables together, and tie the coil once.
 - **Check:** The coil lies below the bases' rim and does not cover the control board or the pump. Nothing hangs behind the deck or lies in the lane along the front walls.
-- **If not:** If the coil does not stay there: `OPEN`: no place is drawn for it → `cad` (proposed in finding T-0424)
+- **If not:** If the coil does not stay there: `OPEN`: no place is drawn for it → T-0455
 
-### Step 15.6 · Run the cart from one end to the other by hand
+### Step 15.11 · Run the cart from one end to the other by hand
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the large chain at both ends of the travel) — `img/A-15.6.png`, not rendered yet
+- **Picture:** required (the large chain at both ends of the travel) — `img/A-15.11.png`, not rendered yet
 - **Way round:** Turn the lift to the middle first. One hand low on the mast. At the right, stop before the switch behind the motor touches the end cap base. At the left, stop when the home switch clicks.
 - **Do:** Roll the cart slowly to the right-hand end and back into the lift tower base, and watch the large chain.
 - **Check:** At both ends of the travel, look at both ends of the chain: no tie has slid, no tube is kinked, no cable is tight. The chain rolls flat on the floor, in front of the rail. At the right almost no straight chain is left at the board deck: that is meant.
-- **If not:** If the cart goes hard near the right-hand end, count the links: there must be 30. If the chain climbs or rubs on the rail's holders, its end under the arm is not straight: do step 14.10 again. If a cable pulls tight at a mouth, it was laid too short: open the chain and give it more.
+- **If not:** If the cart goes hard near the right-hand end, count the links: there must be 30. If the chain climbs or rubs on the rail's holders, its end under the arm is not straight: do step 15.3 again. If a cable pulls tight at a mouth, it was laid too short: open the chain and give it more.
 
-### Step 15.7 · Turn the lift from the bottom to the top by hand
+### Step 15.12 · Turn the lift from the bottom to the top by hand
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the small chain with the lift at the bottom and at the top) — `img/A-15.7.png`, not rendered yet
+- **Picture:** required (the small chain and the cables in front of it, with the lift at the bottom and at the top) — `img/A-15.12.png`, not rendered yet
 - **Way round:** Turn the coupler between two fingers, as in step 13.6. Do it with the head at the front, and once more with the head at the back.
-- **Warning:** Stop at once if the reach motor touches a cable on its way down: nothing holds the cables under it yet.
 - **Do:** With the coupler, turn the lift down to its lowest and up to its top, and watch the small chain.
-- **Check:** At the bottom: the tube under the tongue bends round and stays clear of the track motor's top, and the reach motor touches no cable. At the top: the arch still stands, with about 2 mm of straight chain at each end. At both: no tie has slid, no wire is tight at the beam's rear end, and the arch does not rub on the reach motor.
-- **If not:** If the arch pulls straight before the top, count the links: there must be 13. If it leans or rubs, do step 14.6 again. If a wire is tight at the beam, push more of it back through the chain.
+- **Check:** At the bottom: the tube under the tongue bends round and stays clear of the track motor's top, and the reach motor stops clear above the cables on the loop arm's foot. At the top: the arch still stands, with about 2 mm of straight chain at each end. At both: no tie has slid, no wire is tight at the beam's rear end, and neither the arch nor the cables in front of it rub on anything.
+- **If not:** If the reach motor touches a cable, turn the lift up at once and do step 14.11 again. If the arch pulls straight before the top, count the links: there must be 13. If it leans or rubs, do step 14.9 again. If a wire is tight at the beam, push more of it back through the chain.
 
-**Chapter check.** Every switch pair and every motor cable is at the socket its label names, and only the leads of the valve, the
+**Chapter check.** Look at all four ends of the two chains: each has two ties, and none slides. In the large chain no crossbar stands open.
+From above you see the large chain as one flat loop: along the front of the rail, round in the lift tower base, and under both decks. No cable lies
+under the rail, on a wheel or on the toothed strip. Every switch pair and every motor cable is at the socket its label names, and only the leads of the valve, the
 regulator and the cover sensors still have open connectors. Roll the cart into the lift tower base and leave it there. The adapter is still unplugged.
 
 ## 16. Bottom level: bins, lift tower and end cap

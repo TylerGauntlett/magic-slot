@@ -3,7 +3,7 @@ id: T-0450
 title: Write the assembly guide's steps that tie the cables down on the cart and the lift
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0424, T-0443]
