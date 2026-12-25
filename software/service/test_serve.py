@@ -333,7 +333,9 @@ def test_the_routes_are_the_contracts_and_an_unknown_one_is_not_found(running):
     assert served == {("GET", "/status"), ("GET", "/events"), ("GET", "/guide/{path}"), ("POST", "/jobs"), ("GET", "/jobs"), ("POST", "/jobs/estimate"), ("GET", "/jobs/{job_id}"),
                       ("POST", "/jobs/{job_id}/cancel"), ("POST", "/stop"), ("GET", "/attention"), ("POST", "/attention/{id}"),
                       ("POST", "/pockets/{pocket_id}/suspect"), ("GET", "/cards"), ("GET", "/printings/{scryfall_id}/copies"),
-                      ("GET", "/decks"), ("GET", "/decks/{deck_id}"), ("GET", "/review"), ("GET", "/pockets"), ("GET", "/calibration")} and served <= listed
+                      ("GET", "/decks"), ("GET", "/decks/{deck_id}"), ("GET", "/review"), ("GET", "/pockets"), ("GET", "/calibration"),
+                      ("POST", "/cards/{card_id}/identity"), ("POST", "/review"), ("GET", "/printings"), ("GET", "/export/moxfield.csv"),
+                      ("GET", "/export/decklist.txt")} and served <= listed
     assert SPEC["servers"][0]["url"] == api.BASE
     for method, path in served:                                   # what they answer with is listed too
         codes = {c for c in SPEC["paths"][path][method.lower()]["responses"]}

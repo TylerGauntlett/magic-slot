@@ -1,4 +1,5 @@
 """Each rule of check_guides.py fails on a step that breaks it (T-0115). Run: python3 -m pytest lanes/docs -q"""
+import re
 import sys
 from pathlib import Path
 
@@ -288,3 +289,58 @@ def test_skeleton_rules():
 def test_the_real_guides_pass(name):
     errors, _, _, _, _ = cg.check_text(name, (cg.GUIDE / name).read_text(), cg.bom_ids(), False)
     assert errors == []
+
+
+# The setup guide against the script its step 3.6 runs (T-0429): every line on which release/software/install.sh stops or
+# warns has a row, and nothing is quoted that the script does not print.
+INSTALL = cg.ROOT / "release" / "software" / "install.sh"
+VARIABLE = re.compile(r"\$\((?:[^()]|\([^()]*\))*\)|\$\{(?:[^{}]|\{[^{}]*\})*\}|\$(?:\w+|[*#?])")
+
+
+def printed(script):
+    """What the script can say, with `…` for each variable: (its stops and warnings, all its other lines)."""
+    stops, others = [], []
+    for line in script.splitlines():
+        code = VARIABLE.sub("…", line.split("  #")[0])
+        for m in re.finditer(r'\b(die|say) "(.*?)"(?=\s*(?:;|$|\)))', code):
+            text = m.group(2)
+            if m.group(1) == "die":
+                stops.append("FAIL: " + text)
+            elif re.match(r"WARNING|NOT ", text):
+                stops.append(text)
+            else:
+                others.append(text)
+    return stops, others
+
+
+def quotes(span, text):
+    """`span`, as a guide quotes it, is the beginning of `text`; a `…` in it stands for what differs from Pi to Pi."""
+    return re.match(".+?".join(re.escape(part) for part in span.split("…")), text) is not None
+
+
+def install_gaps(guide, script):
+    stops, others = printed(script)
+    table = guide.split("### If the service's install stops\n")[1].split("\n> OPEN")[0]
+    rows = re.findall(r"^\| `([^`]+)` \|", table, re.M)
+    step = guide.split("### Step 3.6 ·")[1].split("**Chapter check.**")[0]
+    said = [s.removeprefix("install: ") for s in re.findall(r"`((?:install: |WARNING: )[^`]+)`", step)]
+    return ([f"no row: {t}" for t in stops if not any(quotes(r, t) for r in rows)]
+            + [f"not printed: {r}" for r in rows if not any(quotes(r, t) for t in stops)]
+            + [f"not printed: {s}" for s in said if not any(quotes(s, t) for t in stops + others)])
+
+
+def test_the_setup_guide_has_every_line_the_services_install_stops_or_warns_on():
+    script, guide = INSTALL.read_text(), (cg.GUIDE / "SETUP.md").read_text()
+    calls = len(re.findall(r'\bdie "|\bsay "(?:WARNING|NOT )', script))
+    assert len(printed(script)[0]) == calls >= 16                # the reading above misses none of them
+    assert install_gaps(guide, script) == []
+
+
+def test_a_line_the_guide_lacks_or_makes_up_is_found():
+    script, guide = INSTALL.read_text(), (cg.GUIDE / "SETUP.md").read_text()
+    assert install_gaps(guide, script + '\nsay "WARNING: the lamp is out"\n') == ["no row: WARNING: the lamp is out"]
+    gone = [l for l in guide.splitlines() if not l.startswith("| `WARNING: no card data in")]
+    assert [g[:30] for g in install_gaps("\n".join(gone), script)] == ["no row: WARNING: no card data "]
+    reworded = script.replace("I2C could not be switched on", "The bus is off")
+    assert len(install_gaps(guide, reworded)) == 2               # the new line has no row, the old row no line
+    assert install_gaps(guide, script.replace("card-catalog started", "up")) == ["not printed: card-catalog started"]
