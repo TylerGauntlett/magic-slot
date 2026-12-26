@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is the card still found with the bridge across position 7's opening in the picture? (T-0468, ADR-0020 Amendment 1)
 
-    python3 lanes/vision/bridge_sweep.py                 # all cases, about 40 min on two CPUs
+    python3 lanes/vision/bridge_sweep.py                 # all cases, about 65 min on two CPUs
     python3 lanes/vision/bridge_sweep.py --n 20 --index 400     # a smoke run
     python3 lanes/vision/bridge_sweep.py --only harsh    # cases whose name holds the word
 
