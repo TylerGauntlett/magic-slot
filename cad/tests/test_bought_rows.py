@@ -54,7 +54,7 @@ def test_the_rows_op8_waited_for_are_the_parts_they_name(built):
             "lift_wheels_left": "S-024", "lift_wheels_right": "S-024", "reach_belt": "S-070", "track_cart": "S-024", "track_wheels_front": "S-024",
             "track_wheels_rear": "S-024", "tray_nose": "F-010"}
     assert {n: manifest["parts"][n]["model"]["bom_id"] for n in want} == want
-    for (d, length), (row, page) in dowel.ROWS.items():
+    for (d, length), (row, page, _) in dowel.ROWS.items():
         assert f"{d:g} x {length:g} mm" in ROWS[row]["part"] and ROWS[row]["url"] == page
     count = {}
     for i in manifest["instances"]:

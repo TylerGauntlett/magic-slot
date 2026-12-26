@@ -38,6 +38,10 @@ sys.path.insert(0, str(HERE))
 SCHEMA = 1
 LINEAR_TOL_MM = 0.1         # mesh chord error; the print files are exported separately at build123d's default
 ANGULAR_TOL = 0.3           # rad
+# Bought parts full of small holes and rounds, meshed coarser so each stays under ADR-0026's 60 kB (T-0453): nine flats to a turn.
+COARSE_TOL = 0.7            # rad
+COARSE = ("track_cart", "lift_carriage", "track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right", "beam",
+          "contact_plug", "contact_socket", "pump_foot")
 MAX_TOTAL_BYTES = 10_000_000   # T-0079: the page must stay light enough to load from GitHub Pages
 EPS_MM3 = 0.5               # shared volume above this is an interference (bin_shell.verify() uses 0.01 on the printed wall)
 
@@ -1154,9 +1158,9 @@ COLOURS = {"printed": (0.82, 0.82, 0.80, 1.0), "bought": (0.55, 0.58, 0.62, 1.0)
            "envelope": (0.93, 0.72, 0.40, 0.30)}   # a retriever envelope: see-through, so what is drawn inside it shows (T-0112)
 
 
-def glb_bytes(solid, name, colour):
+def glb_bytes(solid, name, colour, angular=ANGULAR_TOL):
     """One solid as a binary glTF 2.0 file: positions and triangle indices, one material. Same bytes every build."""
-    verts, tris = solid.tessellate(LINEAR_TOL_MM, ANGULAR_TOL)
+    verts, tris = solid.tessellate(LINEAR_TOL_MM, angular)
     pos = [(v.X / 1000.0, v.Z / 1000.0, -v.Y / 1000.0) for v in verts]
     vbuf = b"".join(struct.pack("<3f", *p) for p in pos)
     ibuf = b"".join(struct.pack("<3I", *t) for t in tris)
@@ -1197,7 +1201,7 @@ def export(out, check=False):
             continue
         colour = ((part.get("model") or {}).get("colour")
                   or COLOURS["clear" if name == "bin_window" else "envelope" if part.get("envelope") else part["kind"]])
-        data, n = glb_bytes(solids[name], name, colour)
+        data, n = glb_bytes(solids[name], name, colour, COARSE_TOL if name in COARSE else ANGULAR_TOL)
         (out / part["mesh"]).write_bytes(data)
         part["mesh_bytes"], part["triangles"] = len(data), n
         total += len(data)
