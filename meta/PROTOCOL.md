@@ -80,7 +80,7 @@ workflow treat a STALE claim of either role as holding nothing (T-0107, T-0211).
 - **Stale**: a lock is `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and sooner when it never got
   past its claim commit: 2 h (worker), 1 h (synthesizer). `lock.py stale <pr> <role>` gives the verdict for one pull
   request. A STALE lock holds nothing: no lane, no task slot, no worker place, not the synthesizer lock.
-- **Orphaned**: every 30 min `.github/workflows/lock-sweep.yml` relabels STALE locks `orphaned`, and closes orphans
+- **Orphaned**: every few hours (its cron line asks for 30 min; GitHub skips most) `.github/workflows/lock-sweep.yml` relabels STALE locks `orphaned`, and closes orphans
   whose task is finished on `main` (and older synthesizer orphans behind a newer one). It runs on Actions, so it keeps
   freeing locks while every Claude run is capped. An orphan keeps its branch and still names its task, so nobody
   starts that task over: `pick` offers it as `resume=#N` before any fresh task in its lane.
@@ -138,6 +138,10 @@ every `NEXT:` line says (a reviewer or synthesizer line, and a worker line, may 
 - `NEXT: nothing` → stop.
 
 Run `capacity` on a fresh `main` (`git pull`): it counts the review notes in the checkout.
+
+**A red scheduled run** (T-0457): `capacity` prints `RED SCHEDULE: …` when the newest scheduled run of a workflow on `main`
+is not green, or GitHub has switched the schedule off. The **synthesizer** acts on it (step 9); a worker or reviewer
+only copies the line into its run log.
 
 Brakes: the worker cap and review cap in `meta/limits.json`, human gates, and `"chain": false` in that file, which
 stops all chaining and leaves only the schedule. If the tools are unavailable, stop; the schedule covers it.
@@ -285,6 +289,12 @@ The synthesizer does only what needs judgment across lanes. It never reviews pul
    `git rm sync/reviews/T-*.md` for the notes you folded in. `python3 meta/board.py render`, then
    `python3 meta/board.py validate` (it enforces the size limits).
 9. **Demo**: check the `demo` workflow on `main` is green; if a merged change made the demo wrong, create a `sim` task.
+   For each `RED SCHEDULE` line of `capacity`: read the run's failed job. An outside site or a cancelled run → re-run it once
+   (`rerun-failed-jobs`). Anything else → a task in the lane that owns the workflow (`vision-index` vision, `demo` demo,
+   `lock-sweep` sys), **with the run's number in its text**: the line then names the task, and stays until the next
+   scheduled run is green. Switched off → `gh api -X PUT repos/…/actions/workflows/<file>/enable`.
+   *Once, at the first run after 2027-01-05:* follow "The first monthly run" in `lanes/sys/findings/T-0457.md`, green or red
+   or absent, then delete this sentence.
 10. **Orphans**: the sweep relabels dead runs and the next run resumes them. An orphan listed in `lock.py capacity`
     for more than a day means its lane's tier never got a run: fire it.
 11. **Merge your own PR** (merge `main` in, wait for `board`), `git pull`, then `python3 meta/lock.py capacity` and

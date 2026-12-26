@@ -3,7 +3,7 @@ id: T-0457
 title: Make a red scheduled run reach the next session, and say who looks at the first monthly index refresh
 lane: sys
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0250]
@@ -26,12 +26,12 @@ Three workflows run on a schedule (`demo.yml`, `lock-sweep.yml`, `vision-index.y
 
 ## Acceptance criteria
 
-- [ ] A failed or cancelled newest scheduled run of any workflow on `main` is named by something every session already runs or reads (for example a line of `lock.py capacity`), with the workflow's name and the run's number; a green or absent run prints nothing. A test proves both ways on stand-in data.
-- [ ] `meta/PROTOCOL.md` says which role acts on that line and what it does (a task in the owning lane, or a re-run), in at most a few lines.
-- [ ] The finding says what happens to the three schedules after 60 days without activity in the repository, and whether anything should be done about it now; state the choice as a judgment call.
-- [ ] The finding says how the first monthly index run of 2027-01-05 will be looked at (by the new line, or by a named step), so no task has to be created on that day by hand.
-- [ ] `board` and the tests of the files changed pass; numbers and GitHub's rules carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A failed or cancelled newest scheduled run of any workflow on `main` is named by something every session already runs or reads (for example a line of `lock.py capacity`), with the workflow's name and the run's number; a green or absent run prints nothing. A test proves both ways on stand-in data.
+- [x] `meta/PROTOCOL.md` says which role acts on that line and what it does (a task in the owning lane, or a re-run), in at most a few lines.
+- [x] The finding says what happens to the three schedules after 60 days without activity in the repository, and whether anything should be done about it now; state the choice as a judgment call.
+- [x] The finding says how the first monthly index run of 2027-01-05 will be looked at (by the new line, or by a named step), so no task has to be created on that day by hand.
+- [x] `board` and the tests of the files changed pass; numbers and GitHub's rules carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
