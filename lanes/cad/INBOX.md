@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0171: ADR-0027 section 3 against the drawing: (a) the joint frame at the wall's right end covers 10 mm of the next column's bins and its hook hangs where the upper bin's slot goes, so it must be lifted off before the new bins and put back after; → see `lanes/demo/findings/T-0171.md`
 - from T-0278: a change to any part can make `cad` / `build` fail on `supports.md`: run `python3 lanes/qa/overhang_scan.py --write --stl cad/out` after `cad/build.py` and commit the page. → see `lanes/qa/findings/T-0278.md`
 - from T-0307: `cad/tests` runs on two workers in CI, a file at a time; → see `lanes/qa/findings/T-0307.md`
 - from T-0283: no part moves; a change to a seat in `bin_shell.py` that alters a wire length now turns `elec cables` red until ICD-02 follows (`python3 lanes/elec/scripts/check_icd02.py` names the figure) → see `lanes/elec/findings/T-0283.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0464: T-0465 draws the bridge and the 1.0 mm lead-ins. → see `lanes/mech/findings/T-0464.md`
 - from T-0466: when T-0465 draws the bridge and rewrites ICD-01 section 5's row "Where the first raise has no ceiling", keep its words on the two places that stay ("X_bin −32.5 to 23.0 on the bottom level, where the cart is half out of the tower", "20.7… → see `lanes/fw/findings/T-0466.md`
 - from T-0468: the bridge T-0465 drew is right for recognition in the bin's own grey; → see `lanes/vision/findings/T-0468.md`
+- from T-0469: the print plan (OP-9) replaces `PRINT_FILL` (0.53) and the spool count when a slicer runs; → see `lanes/bom/findings/T-0469.md`
