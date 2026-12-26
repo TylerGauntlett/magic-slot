@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0347: TH-Y3's ±0.5 mm now also sets how often a cut leaves a tray `suspect`: none in 480 runs at 0.3 mm, 6 in 480 at 0.45, 65 in 480 at 0.5. → see `lanes/app/findings/T-0347.md`
-- from T-0357: `supports.md`'s `beam_root` row and note change when cad turns the print → see `lanes/mech/findings/T-0357.md`
 - from T-0289: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0289.md`
 - from T-0292: `pytest lanes/docs` runs in no workflow (see "Checks") → see `lanes/docs/findings/T-0292.md`
 - from T-0359: Stop now during a firmware restart needs a look on real Klipper, with T-0353's check of Stop now in mid-move. → see `lanes/app/findings/T-0359.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0461: T-0355 reads assembly chapters 9 and 10 too; → see `lanes/docs/findings/T-0461.md`
 - from T-0464: until T-0465 is printed, do not command `HOME` with the cart over the first pocket column on the bottom level. → see `lanes/mech/findings/T-0464.md`
 - from the synthesizer (R-20261226-0603-synthesizer): a bench page for the first build is still (proposed), not a task (qa holds four ready). What the notes of 2026-12-25 and 26 would put on it: the tower's top against column 0 (T-0247); `HOME` by hand, motor off, on the bottom level over the first pocket column (T-0460) and with the cart half out of the tower (T-0464, C-2102); the four reaches from the tower (T-0300). For B-002 stage 1: count S-068's strands, try the motor cable's six-pin end in a motor (T-0240), `ls /dev/serial/by-id/` on the fresh Pi system (T-0461)
+- from T-0316: `T-0307.md`'s figures for the test step (1.8 times the build step, `test_build.py` as the floor) are out of date: it is about 1.65 and no single file dominates; → see `lanes/cad/findings/T-0316.md`
