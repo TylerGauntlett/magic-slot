@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0284: `demo/components.json` has exclusion lines for S-084 and S-085 (added here, because its test fails otherwise) → see `lanes/bom/findings/T-0284.md`
 - from T-0457: a red Monday prune (`demo.yml`, `prune-pictures`) comes back as a demo task naming the run → see `lanes/sys/findings/T-0457.md`
 - from T-0461: pictures `A-9.*` to `A-24.*` are `A-11.*` to `A-26.*`; → see `lanes/docs/findings/T-0461.md`
+- from T-0303 (review): `demo.yml`'s `pictures` job on `main` sometimes runs out of time (`demo/preview.py` line 101, `Locator.screenshot: Timeout 20 s`; runs 51866939667 and one re-run at 3e56d27d). Only the README's pictures wait on it. Remedy to weigh: stop the page's animation before the shot, or a longer limit (proposed)
