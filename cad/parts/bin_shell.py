@@ -833,7 +833,8 @@ def zh_lead_ins_bin(io=False):
     """The Z home lever's lead-ins under a bin's floor (ADR-0020 Amendment 1 item 2, T-0465): both edges ZH_LEAD, 1.0 mm, so that
     two of them and the gap at a seam make a notch no wider than the lever, which cannot rise into it. Only the input/output
     bin's left edge has ZH_FAR, 4.7 mm: it is the first column's, and there the free lever comes out of the open well. Position 7's
-    opening has none: the bridge runs from side to side in the floor's own plane."""
+    opening has none: the bridge runs from side to side in the floor's own plane. The 4.7 runs 1.15 past the 3.55 mm land into
+    the bridge's left end and leaves its root 1.85 mm thick."""
     return [lead_in(0.0, 1, 0.0, ZH_FAR if io else ZH_LEAD), lead_in(W, -1, 0.0, ZH_LEAD)]
 
 

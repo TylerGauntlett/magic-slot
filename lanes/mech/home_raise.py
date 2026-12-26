@@ -9,10 +9,11 @@ This file reads the drawn wall (cad/parts/bin_shell.py wall_assembly(), through 
 four columns and both levels, every stretch of the mast's x where that happens. A raise from any touch passes travel height on its way, at the same x, so
 one answer covers both. In the well the band meets nothing on any level, and the switch trips on the stop at the tower's top.
 
-Two results a place can have: `ok`, or `does NOT hold`, with the task that ends it or the reason it stays. The run fails when a place turns
-up that is not in PLACES, and when a place listed there as open is no longer found (then the list is out of date: take it out).
+Two places are left, neither at a pocket column, each with the reason it stays (PLACES). The run fails when a place turns up that is not in
+PLACES, when one of them reaches a pocket column, and when one is no longer found (then the list is out of date: take it out). Position 7's open
+floor and the seams between bins were two more until T-0465 drew the bridge and the 1.0 mm lead-ins; `--test` puts them back and wants them found.
 
-    python3 lanes/mech/home_raise.py          the places, as drawn and as decided; about 1 min; needs build123d
+    python3 lanes/mech/home_raise.py          the places, as drawn; about 1 min; needs build123d
     python3 lanes/mech/home_raise.py --test   the same, and that the check bites
 
 Frame: the bin frame of ICD-01; x is the mast's. Run by cad.yml.
@@ -41,12 +42,10 @@ STEP = 0.1                                     # mm of the mast's x
 BRIDGE_Y, BRIDGE_T = S.ZH_BRIDGE_Y, S.ZH_BRIDGE_T
 COLUMN_X = (36.0, 72.0)                        # the first pocket column's x and the pitch (ICD-01 section 2)
 
-# What is known not to hold: {name: (level, can it be at a pocket column, what ends it or why it stays)}.
+# What is known not to hold: {name: (level, why it stays)}. None is at a pocket column.
 PLACES = {
-    "position 7": (0, True, "ends with T-0465: the bridge across position 7's opening"),
-    "seam between bins": (0, False, "ends with T-0465: 1.0 mm lead-ins at the seams, so the notch is narrower than the lever"),
-    "tower crossing": (0, False, "stays: the cart between the well and the first column. The push is the lift motor's own, see PUSH below; HOME then fails and the cart is slid by hand"),
-    "tower's seam": (1, False, "stays: a hair's breadth of track, no pocket column, and the lids lie loose"),
+    "tower crossing": (0, "the cart between the well and the first column. The push is the lift motor's own, see PUSH below; HOME then fails and the cart is slid by hand"),
+    "tower's seam": (1, "a hair's breadth of track, no pocket column, and the lids lie loose"),
 }
 
 
@@ -104,27 +103,22 @@ def places(ncols, level, limit=FIRST, blocks=None, **how):
     return [(round(float(x[r[0]]), 1), round(float(x[r[-1]]), 1), round(float(late[r].max()), 2)) for r in runs]
 
 
+def columns_in(ncols, found):
+    """The pocket columns' x inside the stretches `found`."""
+    return [round(x) for i in range(3 * ncols) for x in [COLUMN_X[0] + COLUMN_X[1] * i] if any(a <= x <= b for a, b, _ in found)]
+
+
 def name_of(level, x0, x1):
+    """The PLACES entry a stretch belongs to; None for one that is not listed."""
     if level == B.NZ - 1:
         return "tower's seam" if 15 < x0 and x1 < 26 else None
-    if x1 <= 27:
-        return "tower crossing"
-    if 20 < x0 and x1 < 100:
-        return "position 7"
-    m = (x0 + x1) / 2 + Z.LEVER_DX
-    return "seam between bins" if abs(m - round(m / B.W) * B.W) < 1.0 and round(m / B.W) >= 1 else None
+    return "tower crossing" if x1 <= 27 else None
 
 
-def named(ncols, level, found):
-    """Split at the edge between the tower crossing and position 7, where today's two open stretches run into each other."""
+def named(level, found):
     out = {}
-    edge = PS_X0 - Z.LEVER_DX                                        # the lever's centre over the left edge of position 7's opening
     for x0, x1, late in found:
-        parts = [(x0, x1)]
-        if level == 0 and x0 < edge - 2 and x1 > edge + 2:
-            parts = [(x0, round(edge, 1)), (round(edge, 1), x1)]
-        for a, b in parts:
-            out.setdefault(name_of(level, a, b), []).append((a, b, late))
+        out.setdefault(name_of(level, x0, x1), []).append((x0, x1, late))
     return out
 
 
@@ -136,22 +130,17 @@ def _station_x():
 PS_X0, PS_X1 = _station_x()
 
 
-def decided(ncols):
-    """The bottom level's ceiling as ADR-0020 Amendment 1 has it: {tag: segments} for Z.ceiling(swap=...). A floor is a flat plate from its
-    left edge to its right one along the lever's line; the first keeps 4.7 mm at the well, every seam gets 1.0."""
-    out = {}
-    for tag, piece, segs in Z.wall_line(ncols):
-        if piece not in ("bin", "io"):
-            continue
-        near = [sg for sg in segs if len(sg)]
-        if min(sg[:, [1, 3]].min() for sg in near) < B.H - 1.0:
-            continue                                                 # a bottom bin: its floor is no ceiling
-        x0, x1 = min(s[:, [0, 2]].min() for s in near), max(s[:, [0, 2]].max() for s in near)
-        a, b = B.ZH_FAR if piece == "io" else B.ZH_LEAD, B.ZH_LEAD
-        p = B.H
-        line = np.array([(x0, p + a, x0 + a, p), (x0 + a, p, x1 - b, p), (x1 - b, p, x1, p + b)])
-        out[tag] = [line] * len(Z.Y_SAMPLES)
-    return out
+def floor(col, left, right, opening=None):
+    """Column `col`'s bin floor over the lever as `Z.ceiling(swap=...)` takes it: flat, with lead-ins `left` and `right` mm deep and, if
+    given, an `opening` (x0, x1) led in 4.7 mm at both its edges. For planting faults."""
+    p, x0, x1, far = B.H, col * B.W, (col + 1) * B.W, B.ZH_FAR
+    line = [(x0, p + left, x0 + left, p)]
+    at = x0 + left
+    if opening:
+        line += [(at, p, opening[0] - far, p), (opening[0] - far, p, opening[0], p + far), (opening[1], p + far, opening[1] + far, p)]
+        at = opening[1] + far
+    line += [(at, p, x1 - right, p), (x1 - right, p, x1, p + right)]
+    return [np.array(line)] * len(Z.Y_SAMPLES)
 
 
 def push():
@@ -195,10 +184,8 @@ def bridge_figures():
 def report(ncols, blocks):
     ok = True
     for level in range(B.NZ):
-        now = named(ncols, level, places(ncols, level, blocks=blocks[level]))
-        swap = decided(ncols) if level == 0 else None
-        then = named(ncols, level, places(ncols, level, blocks=blocks[level], swap=swap))
-        for name, (lv, column, why) in PLACES.items():
+        now = named(level, places(ncols, level, blocks=blocks[level]))
+        for name, (lv, why) in PLACES.items():
             if lv != level:
                 continue
             got = now.pop(name, None)
@@ -206,34 +193,33 @@ def report(ncols, blocks):
                 ok = False
                 print(f"FAIL {ncols} columns, level {level}: {name}: no longer found. Take it out of PLACES, and correct ADR-0020 Amendment 1 and ICD-01")
                 continue
-            at = [round(COLUMN_X[0] + COLUMN_X[1] * i) for i in range(3 * ncols) if any(a <= COLUMN_X[0] + COLUMN_X[1] * i <= b for a, b, _ in got)]
-            left = then.pop(name, [])
-            wrong = bool(at) != column or bool(left) != why.startswith("stays")
-            ok &= not wrong
-            print(f"{'FAIL' if wrong else 'does NOT hold'}  {ncols} columns, level {level}, {name}: mast x " + ", ".join(f"{a} to {b}" for a, b, _ in got)
-                  + (f"; pocket column at {at}" if at else "; no pocket column") + f". As decided: {', '.join(f'{a} to {b}' for a, b, _ in left) or 'none'}. {why}")
-        for what, rest in (("as drawn", now), ("as decided", then)):
-            if rest:
-                ok = False
-                print(f"FAIL {ncols} columns, level {level}, {what}: a place not in PLACES: {rest}")
-        worst = places(ncols, level, limit=WORST, blocks=blocks[level], swap=swap)
-        at = [x for i in range(3 * ncols) for x in [COLUMN_X[0] + COLUMN_X[1] * i] if any(a <= x <= b for a, b, _ in worst)]
+            at = columns_in(ncols, got)
+            ok &= not at
+            print(f"{'FAIL' if at else 'does NOT hold'}  {ncols} columns, level {level}, {name}: mast x " + ", ".join(f"{a} to {b}" for a, b, _ in got)
+                  + (f"; pocket column at {at}" if at else "; no pocket column") + f". Stays: {why}")
+        if now:
+            ok = False
+            print(f"FAIL {ncols} columns, level {level}: a place not in PLACES: {now[None]}; pocket columns there: {columns_in(ncols, now[None]) or 'none'}")
+        worst = places(ncols, level, limit=WORST, blocks=blocks[level])
+        at = columns_in(ncols, worst)
         ok &= not at
-        print(f"{'FAIL' if at else 'ok'}  {ncols} columns, level {level}, as decided, every tolerance against us (over {WORST:.2f} mm late): "
+        print(f"{'FAIL' if at else 'ok'}  {ncols} columns, level {level}, every tolerance against us (over {WORST:.2f} mm late): "
               + (", ".join(f"{a} to {b}" for a, b, _ in worst) or "none") + f"; pocket columns there: {at or 'none'}")
     return ok
 
 
 def test(blocks):
-    """The check bites: today's floor without the bridge is found at the first column, the bridge alone cures only position 7, and a hole nobody listed is seen."""
-    d = decided(3)
-    seams = {t: d[t] for t in d if t != "bin01"}
-    assert any(a <= 36 <= b for a, b, _ in places(3, 0, blocks=blocks[0], swap=seams)), "without the bridge the first column passes"
-    assert not any(a <= 36 <= b for a, b, _ in places(3, 0, blocks=blocks[0], swap={"bin01": d["bin01"]})), "the bridge does not cure the first column"
-    assert len(named(3, 0, places(3, 0, blocks=blocks[0], swap={"bin01": d["bin01"]})).get("seam between bins", [])) >= 1, "seams pass with a 4.7 mm lead-in left"
-    hole = {**d, "bin11": [np.array([(216.0, 101.0, 217.0, 100.0), (217.0, 100.0, 300.0, 100.0), (340.0, 100.0, 432.0, 100.0)])] * 3}
-    got = named(3, 0, places(3, 0, blocks=blocks[0], swap=hole))
-    assert None in got, f"an opening in another bin's floor is not seen: {got}"
+    """The check bites: the two faults T-0465 drew away are found when put back, each by itself, and so is a hole nobody listed."""
+    lead, far = B.ZH_LEAD, B.ZH_FAR
+    found = lambda **swap: places(3, 0, blocks=blocks[0], swap=swap)
+    unlisted = lambda got: named(0, got).get(None, [])
+    drawn = found()
+    assert found(bin01=floor(0, far, lead)) == drawn, "the planted floor is not the drawn one"
+    got = found(bin01=floor(0, far, lead, opening=(PS_X0, PS_X1)))
+    assert 36 in columns_in(3, got) and unlisted(got), "without the bridge the first column passes"
+    got = unlisted(found(bin01=floor(0, far, far), bin11=floor(1, far, lead)))
+    assert got and all(230 < a and b < 243 for a, b, _ in got), f"a seam with 4.7 mm lead-ins is not found: {got}"
+    assert 252 in columns_in(3, unlisted(found(bin11=floor(1, lead, lead, opening=(220.0, 280.0))))), "an opening in another bin's floor is not seen"
     assert places(3, 1, blocks=blocks[1], omit=("lid1",)), "a lid left out over the lever is not seen"
     assert not places(3, 0, blocks=[]), "a place is reported where nothing stands over the band"
     print("ok  the check bites (5 planted faults)")
