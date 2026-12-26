@@ -3,7 +3,7 @@ id: T-0334
 title: Show the printed prop in the blueprint while a column's two bins go in
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0332]
