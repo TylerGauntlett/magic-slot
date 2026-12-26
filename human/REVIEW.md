@@ -357,6 +357,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2120** | A reworded sentence (T-0321) | Fails, saying the figure was not found | Pass: a rewrite would then switch the check off in silence | None worth having |
 | **C-2121** | Rounding of the opening gaps (T-0321) | Down to 0.1 mm, because the mark is "at most" (14.65 is quoted 14.6), and the smallest of the three kinds of lid | To the nearest: 14.65 falls either way on the last bit | One line |
 | **C-2122** | numpy (T-0321) | Installed in `release checks`; check 7 fails without it | Copy the scripts' results into a file that CI compares: one more copy to go stale | Small |
+| **C-2123** | The bridge's left end, where the slope at the tower side runs into it (T-0465) | Leave it 1.85 mm thick there | Thicken the strip's top at that end, a lump in the photo station's opening | One line of the drawing, one print |
+| **C-2124** | How the lever check lowers a bin beside the open tower (T-0465) | With the rest of the wall lowered by the share they have in common | Alone by the full 1.55 mm, which needs a 1.6 mm slope at every seam, and the lever then drops into the seams | One line of a check |
+| **C-2125** | ICD-03's one outdated sentence (T-0465) | Corrected here, though the file is another lane's | Leave it for T-0466 | None |
 
 <!-- calls:previous -->
 The run before: C-2062 to C-2107, in [`human/calls/CALLS.md`](calls/CALLS.md).

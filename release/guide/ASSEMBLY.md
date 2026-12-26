@@ -2768,7 +2768,7 @@ start of chapter 3.
 From above, the space behind the bins is open from one end wall to the other, and the back is open.
 
 ## 19. Input/output bin: tray switches and trays, at the bench
-<!-- source: ADR-0016 Amendment 4 (D2 the magnet pair, D3 the seated switch); findings T-0182 (seat, plug), T-0228 (M2 × 8, 0.15 mm feeler), T-0415 (the wires' way), T-0428; cad/parts/bin_shell.py _io_seats, build_plug, build_tray, tray_wire_cuts; ICD-02 section 8 (W21 to W23) -->
+<!-- source: ADR-0016 Amendment 4 (D2 the magnet pair, D3 the seated switch); findings T-0182 (seat, plug), T-0228 (M2 × 8, 0.15 mm feeler), T-0415 (the wires' way), T-0428, T-0465 (the strip); cad/parts/bin_shell.py _io_seats, build_plug, build_tray, tray_wire_cuts; ICD-02 section 8 (W21 to W23) -->
 
 Parts for this chapter: 1 input/output bin, 3 trays, 3 window plugs, 6 disc magnets, 3 grub screws M2 × 8, glue, wire labels, polyimide
 tape, and the 3 tray switches with their wires from chapter 0. Tools: fine marker, 300 mm of printer filament, steel ruler, scissors, wire
@@ -2785,6 +2785,7 @@ tray's lip sits a switch that tells the machine whether the tray is home. From l
 
 Above each tray opening the bin's front has a round hole, for a magnet, and above it to the right a small oblong **window**. The switch goes in through
 the window. Behind the windows a hollow runs along the whole bin and ends in a hole in the bin's left end: that is the wires' way.
+One rear pocket has no floor, only a thin strip across the opening. It is part of the bin, not printing support: **do not break it off**.
 Nobody has printed this bin or tried these steps yet.
 
 ### Step 19.1 · Glue a magnet into each of the three round holes in the bin's front

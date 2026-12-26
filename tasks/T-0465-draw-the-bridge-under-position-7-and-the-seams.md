@@ -3,7 +3,7 @@ id: T-0465
 title: Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0464]
