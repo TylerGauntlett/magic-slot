@@ -527,7 +527,7 @@ Gates ticked: G0, G1
 | [T-0466](tasks/T-0466-give-the-firmware-model-the-places-without-a-ceiling.md) | fw | ready |  | Give the firmware's model the places where the lift's switch has nothing over it |
 | [T-0467](tasks/T-0467-tell-the-person-to-slide-the-cart-into-the-tower.md) | app | ready |  | Tell the person to slide the cart into the tower when finding home fails |
 | [T-0468](tasks/T-0468-find-the-card-with-the-bridge-in-the-picture.md) | vision | ready |  | Check that the card is still found with the bridge across position 7 in the picture |
-| [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | claimed |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
+| [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | review |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
 | [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
 | [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | ready |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
 

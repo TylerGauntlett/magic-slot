@@ -25,7 +25,7 @@ DATE = "2026-12-04"
 # T-0102 on 2026-12-09 through the bom-prices workflow, lanes/bom/findings/T-0102.md). A row added by T-0102 whose page
 # refuses the CI runner keeps the date of the finding that read it.
 READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022", "S-024", "S-025", "S-026",
-                                     "F-001", "F-002", "F-003", "F-004", "F-005", "S-044", "S-048")}
+                                     "F-001", "F-003", "F-004", "F-005", "S-044", "S-048")}
 READ_ON.update({"S-047": "2026-12-11"})
 READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
                                           "S-054", "S-055")})
@@ -69,6 +69,9 @@ READ_ON.update({i: "2026-12-24" for i in ("S-039", "S-083")})
 READ_ON.update({i: "2026-12-25" for i in ("S-058", "S-068", "S-084", "S-085")})
 READ_ON.update({i: "2026-12-25" for i in ("F-001", "S-009", "S-043", "S-053", "S-057", "S-070", "S-079")})
 READ_ON["S-081"] = "2026-12-11"
+# T-0469: the filament (lanes/bom/findings/T-0469.md). F-002 (100 low-profile M5 x 12, $8.39) left in the same task: nothing drawn
+# uses one, and the one bench step that named it takes an F-020. Its ID is not used again.
+READ_ON.update({i: "2026-12-26" for i in ("S-086", "S-087")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -202,10 +205,6 @@ R = [
  ("F-001", "Drop-in tee nut M5 for 20-series extrusion with a 6 mm slot, spring ball, sold singly", 25, "0.17", "KB-3D", "2020M5RI",
   "https://kb-3d.com/store/extrusion-framing/252-t-nut-drop-inroll-in-20-series-6mm-slot-width-m5-threads-1657989339400.html", "'In stock 2988 Items' (read through CI 2026-12-25); 'Fits any 20mm aluminum extrusion with 6mm slot widths', V-slot not named: try one in the rail first", "O-003", "yes", "B-002 stage 2; machine: the mast in the cart bridge's foot (2, T-0248)",
   "Rat Rig HW1031NK, made for V-slot, 25 pack $5.24, in stock (the row until T-0214, read 2026-12-05) https://us.ratrig.com/drop-in-tee-nuts.html; 3D Printing USA 10-pack $3.99 (read 2026-12-05: 'Prices in USD'; stock unclear, 'Notify me when available' shown) https://3dprintingusa.com/products/m5-drop-in-t-nuts-for-v-slot-20-series-10-pack"),
- ("F-002", "Socket head cap screw M5 x 0.8 x 12 mm, low profile, black oxide, 100 pack", 1, "8.39", "Zoro", "G2997644 (Zoro Select M07080.050.0012)",
-  "https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-low-profile-black-oxide-steel-12-mm-length-100-pk-m070800500012/i/G2997644/", "stock not shown on page", "O-003", "yes",
-  "B-002 stage 2; machine: printed parts to tee nuts (lengths from cad)",
-  "Zoro Select M5 x 16 low-profile zinc-plated 100 pack $11.65, M07090.050.0016 (read 2026-12-05; stock not shown) https://www.zoro.com/i/G2652435/"),
  ("F-003", "Socket head cap screw M3 x 0.5 x 10 mm, DIN 912, 316 stainless, 50 pack: the lift motor under the cart bridge's shelf on F-022 washers (3, ADR-0016 C7; motor holes 'M3 depth 4.5 min', C-220), the lift nut to its arm (4, C8), the pick head's cage (2, T-0392) and the beam on the left column (2, T-0408)", 1, "3.89", "Zoro", "G3276777 (Zoro Select M55050.030.0010)",
   "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500300010/i/G3276777", "stock not shown on page", "O-003", "yes",
   "B-002 stage 2 (motor on P-010, P-008 bracket); machine: lift motor to the bridge's 6 mm shelf (3), lift nut to its arm (4), pick head cage (2), beam on the left column (2)",
@@ -344,7 +343,7 @@ R = [
   "machine: reach motor mount, front pair (2)", "Accu SSCF-M2.5-6-A2, stainless (price not read) https://accu-components.com/us/metric-cap-head-screws/3804-SSCF-M2-5-6-A2"),
  ("F-020", "Socket head cap screw M5 x 0.8 x 20 mm, DIN 912, 18-8 stainless, 50 pack (head 8.5 x 5 mm): the mast in the cart bridge's foot, into two F-001 tee nuts, on F-023 washers (2, T-0248, T-0286)", 1, "3.79", "Zoro", "G5346853 (Zoro Select M51050.050.0020)",
   "https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-socket-plain-18-8-stainless-steel-20-mm-length-50-pk-m510500500020/i/G5346853/", "no stock wording on the page", "O-003", "yes",
-  "machine: mast to the cart bridge (2)", "Zoro Select SC22050200-14-100P1, the same in zinc plated steel, 100 pack $11.69 (read 2026-12-22) https://www.zoro.com/i/G0690383/"),
+  "B-002 step 36 (j) and stage 2 (the rig's printed parts to tee nuts); machine: mast to the cart bridge (2)", "Zoro Select SC22050200-14-100P1, the same in zinc plated steel, 100 pack $11.69 (read 2026-12-22) https://www.zoro.com/i/G0690383/"),
  ("F-021", "Socket head cap screw M3 x 0.5 x 8 mm, DIN 912, 18-8 stainless, 50 pack (head 5.5 x 3 mm): the track motor to its printed mount (4, T-0190), 4.8 mm of plate under the head", 1, "1.29", "Zoro", "G5337324 (Zoro Select M51050.030.0008)",
   "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510500300008/i/G5337324", "no stock wording on the page", "O-003", "yes",
   "machine: track motor mount (4)", "Zoro Select M55050.030.0008, the same in 316, 50 pack (price not read) https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m550500300008/i/G0770752/"),
@@ -422,12 +421,21 @@ R = [
   "https://www.adafruit.com/products/344", "'65 in stock' (read through CI 2026-12-11)", "O-003", "yes",
   "machine: cover loop joints: back reeds (6), plugs to the bases' wires (6)", "Adafruit 4559, 280 pre-cut 45 mm pieces, 2 to 12 mm, $9.95, 'In stock' (read through CI 2026-12-11) https://www.adafruit.com/product/4559"),
  ("S-084", "Plug lead for the cover loop, Molex 2181130204: PicoBlade 1.25 mm, 2 pins, socket one end and plug the other, 28 AWG, 425 mm; each is cut in two and makes the plug at one joint frame's foot (3 in the MVP, 1 an added column, ICD-02 section 6, T-0362)", 4, "3.18", "DigiKey", "900-2181130204-ND (Molex 2181130204)",
-  "https://www.digikey.com/en/products/detail/molex/2181130204/14309353", "$3.18, no quantity break shown, as the US page of its four-pin sister lists it (https://www.digikey.com/en/products/detail/molex/2181130404/14309312, read 2026-12-25 through a page summary; the part's own US page could not be opened); 'In-Stock: 852' on DigiKey's South African page the same day; minimum not stated", "O-003", "yes",
+  "https://www.digikey.com/en/products/detail/molex/2181130204/14309353", "$3.18, no quantity break shown, as the US page of its four-pin sister lists it (https://www.digikey.com/en/products/detail/molex/2181130404/14309312, read 2026-12-25 through a page summary, and the same $3.18 there on 2026-12-26; the part's own US page could not be opened on either day); 'In-Stock: 852' on DigiKey's South African page both days; minimum not stated", "O-003", "yes",
   "machine: cover loop, the plug at each joint frame's foot (3)", "Molex 2181130201, the same lead at 150 mm, $3.07, none in stock (read by T-0362, 2026-12-23): its plug end would be too short for the base's 325 mm https://www.digikey.com/en/products/detail/molex/2181130201/14309219"),
  ("S-085", "Polyimide tape, 0.5 in (12.7 mm) x 108 ft (33 m), SparkFun PRT-25578: two turns round each switch lug (16), each lid-reed joint (10) and the plugs' other joints (6), and the wires in their grooves (ICD-02 sections 6 and 8; C-1432; thickness and adhesive not on the page, 0.07 mm assumed)", 1, "9.99", "SparkFun", "PRT-25578",
   "https://www.sparkfun.com/polyimide-tape-5.html", "$9.99 through CI on 2026-12-25; 'In stock' read in a session by T-0400 on 2026-12-24 (the CI log shows no stock line for it)", "O-003", "yes",
   "machine: switch lugs, cover loop joints, wires held in their grooves", "Adafruit 3057, 1 cm x 33 m, adhesive on one side, $4.95 but 'Out of stock' (through CI 2026-12-25) https://www.adafruit.com/product/3057; Bertech KPT-1/2 at Zoro, 0.5 in x 36 yd, 2.5 mil in all with silicone adhesive, $21.19 (read 2026-12-25) https://www.zoro.com/bertech-high-temperature-kapton-tape-1-mil-thick-12-in-wide-x-36-yards-long-amber-ul-recognized-kpt-12/i/G509844546/"),
  # The photo station's matte mid-grey (ICD-06 section 1a; T-0208, T-0236).
+ # Every other print's filament (T-0469). The number of spools is lanes/bom/fill_estimate.py's mass, not a slicer's.
+ ("S-086", "PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA: every printed piece but the photo station's grey ones (S-081) and the five PETG ones (S-087): about 4.2 kg printed [assumed: lanes/bom/fill_estimate.py, no slicer has run], so 5 spools", 5, "24.99", "Printed Solid", "PS-JPLA-Bl-175",
+  "https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black", "'In stock' (read 2026-12-26 in a session); 'Buy 5+ for 5% off' on the seller's collection page (a stored copy of 2026-11-02), not counted here", "O-003", "yes",
+  "machine: every PLA print but the grey ones",
+  "Bambu Lab PLA Basic, $22.99 a 1 kg spool, $16.99 each at 6 or more (read through CI 2026-12-09, a seller the order does not have) https://us.store.bambulab.com/pages/bambu-filament; any other 1.75 mm PLA of one colour does as well"),
+ ("S-087", "PETG filament, black, 1.75 mm, 1 kg spool, Jessie Premium PETG: the five pieces near motors and the control board (RK-11): cart_bridge, bin_board_tray, loop_arm, reach_motor_mount, mast_loop_foot; 156 cm3, about 200 g even if solid at 1.27 g/cm3 [assumed]", 1, "24.99", "Printed Solid", "016627551030",
+  "https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black", "'In stock' (read 2026-12-26 in a session, from a copy of the page stored on 2026-12-21)", "O-003", "yes",
+  "machine: cart bridge, board tray, reach motor mount, loop arm, mast loop foot",
+  "the same PETG in White or Gun Metal Grey, $24.99, 'In stock' (same page and read); Zoro's Creality PETG-1-175-BK is discontinued (read 2026-12-26) https://www.zoro.com/creality-petg-filament-175-mm-black-3d-printer-filament-1kg-spool-22-lbs-petg-1-175-bk/i/G903553952/"),
  ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, Creality CR-PLA Matte Grey: the one grey of ICD-06 section 1a, every printed surface round the card in the picture (all grey prints, solid, are about 687 cm3, 851 g)", 1, "31.69", "Zoro", "G306598512 (Creality CR-PLA Matte Grey)",
   "https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512", "no stock wording; read 2026-12-11 by T-0236; its grey level is not published, as the last spool's was not: B-001 A9 checks it", "O-003", "yes",
   "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: position 7's walls (bin_shell_cam, or a liner, T-0217) and the pick head's faces in the window",
@@ -436,11 +444,9 @@ R = [
 
 # Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
 # They are named in the machine total, never estimated. (what, quantity, why there is no row, who closes it)
-UNPRICED = [
-    ("Cord grommet, tower base left wall (T-0089)", "1", "cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom", "cad, then bom"),
-    ("PLA filament other than the grey (S-081 is the matte mid-grey spool)", "under 9 kg if solid, about 3 kg at the 0.35 fill the add-on kit assumes [assumed]; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
-    ("PETG filament, one 1 kg spool (the cart bridge, 111.1 cm3, the board tray, 16.6, the reach motor mount, 5.0, the loop arm, 18.7, and the mast loop foot, 2.9: 155 cm3, about 195 g if solid at 1.27 g/cm3 [assumed]; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
-]
+# Empty since T-0469: the filament has rows (S-086, S-087), and the cord's slot is closed by a printed bung, not a grommet
+# (`bin_cord_bung`, T-0412).
+UNPRICED = []
 
 
 def rows():
@@ -494,9 +500,12 @@ def uncounted(rows):
 # ways: the share of what the one order already buys, and what buying for that column alone costs (whole packs). The
 # printed mass is [assumed] until a slicer runs in CI (cad, proposed): solid volume from cad's manifest times a fill.
 MANIFEST = ROOT / "cad" / "manifest.lock.json"
-PLA_PER_KG = D("22.99")      # [verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09] PLA Basic, 1 kg
+PLA_PER_KG = D(next(r[3] for r in R if r[0] == "S-086"))      # one 1 kg spool at its row's read price
 PLA_DENSITY = D("1.24")      # g/cm3 [assumed], as lanes/cad/RECORD.md
-PRINT_FILL = D("0.35")       # printed mass / solid mass [assumed: walls and 15 % infill; a slicer replaces it]
+PRINT_FILL = D("0.53")       # printed mass / solid mass [assumed: fill_estimate.py, 0.87 mm walls and 15 % infill, 2026-12-26; a slicer
+                             # replaces it]. 0.35 until T-0469: most big pieces are thin walls, which print nearly solid
+PRINT_WASTE = D("1.10")      # failed prints, purge lines and supports [assumed]
+GREY_IN_MACHINE = ("bin_shell_cam",)     # printed in the grey spool S-081, not in S-086
 # The magnets (S-041, 6 x 3 mm, 50 a pack), counted per place [derived from the cited decision; T-0266]:
 MAG_COVER_PAIRS = 2                  # two magnet pairs hold each cover (ADR-0018 "How a cover is held")
 MAG_COVERS_MVP = 8                   # a back cover and a lid plate per column, the tower lid, the cap lid (ADR-0018 table: 8)
@@ -542,8 +551,8 @@ STARTER_PRINTED = {
 }
 # Pieces of cad's manifest that are not PLA of the first build, and why (T-0337).
 PRINTED_LEFT_OUT = {
-    "bin_board_tray": "PETG: UNPRICED's PETG line", "cart_bridge": "PETG: UNPRICED's PETG line",
-    "reach_motor_mount": "PETG: UNPRICED's PETG line", "loop_arm": "PETG: UNPRICED's PETG line", "mast_loop_foot": "PETG: UNPRICED's PETG line",
+    "bin_board_tray": "PETG: S-087", "cart_bridge": "PETG: S-087",
+    "reach_motor_mount": "PETG: S-087", "loop_arm": "PETG: S-087", "mast_loop_foot": "PETG: S-087",
     "photo_station": "B-001's stand, in the grey spool S-081", "photo_station_frame": "B-001's stand, in the grey spool S-081",
     "photo_station_frame_wide": "B-001's stand, in the grey spool S-081",
     "peel_post_1": "B-002's other post heights, printed for the bench only", "peel_post_3": "B-002's other post heights, printed for the bench only",
@@ -572,11 +581,20 @@ def printed_gaps(manifest=None):
 
 
 def pla_solid_kg():
-    """The first build's PLA (three columns) if printed solid, from cad's manifest volumes: the figure UNPRICED rounds up."""
+    """The first build's PLA (three columns) if printed solid, from cad's manifest volumes: what S-086 would weigh solid, grey pieces included."""
     import json
     vol = json.loads(MANIFEST.read_text())
     pieces = list(STARTER_PRINTED.items()) + [(p, n) for p, n, _ in ADDON_PRINTED]
     return sum(D(str(vol[p]["volume_mm3"])) * n for p, n in pieces) / 1000 * PLA_DENSITY / 1000
+
+
+def pla_spools():
+    """(kg, spools) of S-086 for the first build: every PLA piece but the grey ones, printed at PRINT_FILL, with PRINT_WASTE."""
+    import json, math
+    vol = json.loads(MANIFEST.read_text())
+    grey = sum(D(str(vol[p]["volume_mm3"])) * STARTER_PRINTED[p] for p in GREY_IN_MACHINE) / 1000 * PLA_DENSITY / 1000
+    kg = (pla_solid_kg() - grey) * PRINT_FILL * PRINT_WASTE
+    return kg, math.ceil(kg)
 
 
 def addon_kit():
@@ -602,7 +620,7 @@ def addon_kit():
     grams = (cm3 * PLA_DENSITY * PRINT_FILL).quantize(D("1"))
     pla = (grams / 1000 * PLA_PER_KG).quantize(D("0.01"), ROUND_HALF_UP)
     lines.append(f"PLA  {', '.join(f'{n} x {p}' for p, n, _ in ADDON_PRINTED)}: {cm3:.0f} cm3 solid, about {grams} g "
-                 f"printed [assumed fill {PRINT_FILL}]: ${pla} at ${PLA_PER_KG}/kg (a spool, ${PLA_PER_KG}, bought alone)")
+                 f"printed [assumed fill {PRINT_FILL}]: ${pla} at ${PLA_PER_KG}/kg ({math.ceil(grams / 1000)} spool{"s" if grams > 1000 else ""}, ${PLA_PER_KG} each, bought alone)")
     return lines, share + pla, alone + PLA_PER_KG * math.ceil(grams / 1000), grams
 
 
@@ -793,7 +811,6 @@ SPARES = {
     "S-039": "50 links, 30 used at two, three and four columns: 20 over. The page sells by the link: 32 would be $24.32 if its $0.76 holds for a short piece",
     "S-083": "60 links, 13 used: 47 over. The page sells by the link: 16 would be $8.32 if its $0.52 holds for a short piece",
     "F-001": "25 bought, 2 drawn (the mast's, T-0248); B-002 stage 2 uses the rest as it needs",
-    "F-002": "pack of 100; count from cad",
     "F-003": "pack of 50, 11 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4; the pick head's cage 2; the beam 2): 39 over for the bench and spare",
     "F-004": "pack of 50, 6 used in the machine (the bridge's lug 2, the root block 2, the loop arm 2): 44 over for the bench and spare",
     "F-005": "pack of 100, 8 used in the machine (pick head cage 2, the bridge's lug 2, the beam's two screws 2, the loop arm 2): 92 over for the bench and spare",
@@ -819,7 +836,9 @@ SPARES = {
     "S-056": "1 used (B-001 Part C, then the machine); **1 spare added by T-0231**: $2.50, a flex cable now bench-touched, Adafruit already in the cart",
     "S-078": "two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare",
     "S-079": "1 used; none spare (a tool)",
-    "S-081": "one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare",
+    "S-081": "one 1 kg spool for about 450 g printed (687 cm3 solid at 0.53 [assumed: fill_estimate.py]; 851 g if solid): the rest is the spare",
+    "S-086": "five spools for about 4.2 kg printed, 4.6 with a tenth for failed prints and purge [assumed: fill_estimate.py, no slicer has run]: about 0.4 kg over. Print the big shells first: if a storage bin weighs more than about 320 g (290 estimated), order a sixth spool",
+    "S-087": "one spool, about 80 g used, 200 g if printed solid [assumed]: the rest is the spare",
     "S-057": "1 used; none spare ($20.50)",
     "S-058": "29 always used, 39 at most (both motor leads fixed and the pump's leads short, ADR-0019 decision 3): 11 spare at 29, one at 39",
     "S-060": "2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already",
@@ -842,7 +861,7 @@ SPARES = {
     "F-017": "pack of 100, 2 used: the smallest order read",
     "F-018": "pack of 50, 2 used",
     "F-019": "pack of 100, 2 used",
-    "F-020": "pack of 50, 2 used",
+    "F-020": "pack of 50, 2 used in the machine: 48 over for the rig's tee nuts and spare (T-0469)",
     "F-021": "pack of 50, 4 used",
     "F-022": "pack of 50, 7 used (the lift motor 3, the root block 2, the beam 2): 43 spare",
     "F-023": "pack of 50, 2 used",
@@ -876,7 +895,7 @@ RECHECK = {
     "S-034": "the page showed both 'In stock' and 'Backorder'",
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-027, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082)",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-003 to F-028, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082)",
     "S-039": "2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)",
     "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "this exact page refuses both readers; its price and 'in stock' were read from the X1 page's same-series table (T-0205), whose warehouse is not named; the X1 showed US 'Backorder'",
@@ -885,7 +904,7 @@ RECHECK = {
     "S-064": "a marketplace seller with no stock wording; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)",
     "S-066": "the seller showed 4 units; 2 are needed",
     "S-068": "count the strands when it arrives: 26 or more, because the pairs bend with every move (ICD-02 section 8); the page gives no count",
-    "S-084": "the US price was read on the sister part's page and the stock on DigiKey's South African page: open this line's own page",
+    "S-084": "the US price was read on the sister part's page and the stock on DigiKey's South African page: open this line's own page (tried again on 2026-12-26 and not opened, T-0469)",
     "S-069": "label size is not printed on the listing; a stored copy of unknown date",
     "S-057": "'263 ship on Jan. 4' on 2026-12-25; one line at this seller: if Mouser's page can be read by then (about $20.10, a stored copy of 2026-10-26), move it to the Mouser cart and save the parcel",
     "S-053": "the page does not give the flange: 11.5 x 1.0 mm is drawn",
@@ -897,7 +916,7 @@ RECHECK = {
 # rows were read by an agent session only and no CI log keeps the read (T-0266).
 SESSION_ONLY = {
     "Zoro": "answers the CI runner with 403; its pages show no stock wording",
-    "DigiKey": "refuses the CI runner and most session reads: S-042's page since 2026-12-11, S-084's own page on 2026-12-25",
+    "DigiKey": "refuses the CI runner and most session reads: S-042's page since 2026-12-11, S-084's own page on 2026-12-25 and 2026-12-26",
     "RobotShop": "answers the CI runner with a script challenge",
     "StepperOnline": "answers the CI runner with a script challenge",
     "Newegg (TongHeQiaoShop)": "refuses the CI runner",
@@ -1091,8 +1110,12 @@ def order_page():
       f"{STALE_DAYS} days on {stale_on}**: from that day every line read more than {STALE_DAYS} days before the order "
       "is re-read before ordering (ADR-0023, OP-8); \"Re-read before ordering\" below lists the lines already more than "
       f"{STALE_DAYS} days older than the newest read.")
-    w(f"- **{len(UNPRICED)} decided machine lines have no read price yet** (\"Not priced yet\", below): every total "
-      "here is a floor. OP-8 of ADR-0023 is not met until they have rows.")
+    if UNPRICED:
+        w(f"- **{len(UNPRICED)} decided machine lines have no read price yet** (\"Not priced yet\", below): every total "
+          "here is a floor. OP-8 of ADR-0023 is not met until they have rows.")
+    else:
+        w("- **Every decided line has a read price** (\"Not priced yet\", below, is empty). The filament's quantity rests on an "
+          "estimate, not on a slicer's figure (S-086).")
     w("- Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).")
     w("")
     w("## What it costs")

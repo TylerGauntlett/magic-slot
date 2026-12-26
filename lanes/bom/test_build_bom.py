@@ -168,7 +168,7 @@ class OrderPage(unittest.TestCase):
         by_id = {r["id"]: r for r in b.rows()}
         import math
         whole = sum(b.ALONE_UNIT.get(i, b.D(by_id[i]["unit_price_usd"])) * math.ceil(q / of)
-                    for i, q, of, _u, _used, _w in b.ADDON_BOUGHT) + b.PLA_PER_KG
+                    for i, q, of, _u, _used, _w in b.ADDON_BOUGHT) + b.PLA_PER_KG * math.ceil(grams / 1000)
         self.assertEqual(alone, whole, "whole packs, at the single-unit price where the row's is a quantity break (T-0232)")
 
     def test_addon_magnets_take_a_second_pack(self):
@@ -229,16 +229,33 @@ class BenchSubset(unittest.TestCase):
             self.assertIn(i, b.order_page().split("## How to read a line")[0])
 
 
-class FirstBuildPla(unittest.TestCase):
-    """T-0320: the filament line's "under 9 kg if solid, about 3 kg" stays true of cad's manifest."""
+class Filament(unittest.TestCase):
+    """T-0469 (T-0320 before it): the filament rows' quantities stay true of cad's manifest."""
 
-    def test_the_unpriced_line_matches_the_manifest(self):
-        solid = b.pla_solid_kg()
-        line = next(q for what, q, _, _ in b.UNPRICED if what.startswith("PLA"))
-        self.assertIn("under 9 kg", line)
-        self.assertLess(solid, 9)
-        self.assertGreater(solid, 7)
-        self.assertEqual(round(solid * b.PRINT_FILL), 3)
+    def test_the_pla_row_buys_the_spools_the_first_build_takes(self):
+        kg, spools = b.pla_spools()
+        row = next(r for r in b.rows() if r["id"] == "S-086")
+        self.assertEqual(row["qty"], spools, f"{kg:.2f} kg with waste: change S-086's quantity, its text and its spares line")
+        self.assertIn(f"about {kg / b.PRINT_WASTE:.1f} kg printed", row["part"])
+        self.assertIn(f"about {kg / b.PRINT_WASTE:.1f} kg printed, {kg:.1f} with", b.SPARES["S-086"])
+
+    def test_one_petg_spool_holds_its_pieces_even_solid(self):
+        import json
+        vol = json.loads(b.MANIFEST.read_text())
+        petg = [p for p, why in b.PRINTED_LEFT_OUT.items() if why == "PETG: S-087"]
+        row = next(r for r in b.rows() if r["id"] == "S-087")
+        for p in petg:
+            self.assertIn(p, row["part"])
+        cm3 = sum(vol[p]["volume_mm3"] for p in petg) / 1000
+        self.assertIn(f"{cm3:.0f} cm3", row["part"])
+        self.assertLess(cm3 * 1.27, 1000)
+
+    def test_nothing_decided_is_left_unpriced(self):
+        self.assertEqual(b.UNPRICED, [])
+        self.assertIn("Every decided line has a read price", b.order_page())
+
+    def test_f002_is_not_used_again(self):
+        self.assertNotIn("F-002", {r["id"] for r in b.rows()}, "dropped by T-0469")
 
 
 class PrintedPieces(unittest.TestCase):

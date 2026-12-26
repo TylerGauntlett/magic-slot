@@ -3,7 +3,7 @@ id: T-0469
 title: Price the three decided lines that have no price, and settle F-002 and the plug lead's own page
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
