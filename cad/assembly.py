@@ -38,10 +38,11 @@ sys.path.insert(0, str(HERE))
 SCHEMA = 1
 LINEAR_TOL_MM = 0.1         # mesh chord error; the print files are exported separately at build123d's default
 ANGULAR_TOL = 0.3           # rad
-# Bought parts full of small holes and rounds, meshed coarser so each stays under ADR-0026's 60 kB (T-0453): nine flats to a turn.
-COARSE_TOL = 0.7            # rad
-COARSE = ("track_cart", "lift_carriage", "track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right", "beam",
-          "contact_plug", "contact_socket", "pump_foot")
+# Parts full of small holes and rounds, meshed coarser: a bought part's mesh stays under 60 kB and the page under 3 MB (ADR-0026
+# decision 6; T-0453). 12 or 8 flats to a turn: a multiple of four, so a round's mesh is still as wide as the round.
+COARSE_TOL = {**{n: 0.53 for n in ("track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right", "coupler", "reach_pulley",
+                                   "reach_idler", "beam_root", "bin_base_board")},
+              **{n: 0.79 for n in ("track_cart", "lift_carriage", "beam", "contact_plug", "contact_socket", "pump_foot", "follower_bearing")}}
 MAX_TOTAL_BYTES = 10_000_000   # T-0079: the page must stay light enough to load from GitHub Pages
 EPS_MM3 = 0.5               # shared volume above this is an interference (bin_shell.verify() uses 0.01 on the printed wall)
 
@@ -1201,7 +1202,7 @@ def export(out, check=False):
             continue
         colour = ((part.get("model") or {}).get("colour")
                   or COLOURS["clear" if name == "bin_window" else "envelope" if part.get("envelope") else part["kind"]])
-        data, n = glb_bytes(solids[name], name, colour, COARSE_TOL if name in COARSE else ANGULAR_TOL)
+        data, n = glb_bytes(solids[name], name, colour, COARSE_TOL.get(name, ANGULAR_TOL))
         (out / part["mesh"]).write_bytes(data)
         part["mesh_bytes"], part["triangles"] = len(data), n
         total += len(data)
