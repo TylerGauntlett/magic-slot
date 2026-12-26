@@ -63,6 +63,8 @@ jobs:
       # Two workers, each test file whole on one of them: 1.8 times the build step's time, not 2.9. Splitting files rebuilds
       # their shared assembly in every worker, and 3 or 4 workers gained nothing measurable (T-0307). Every test still runs.
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
+        env:
+          CAD_BUILD_OUT: cad/out     # test_build.py reads the build step's output instead of repeating it, and compares its one rebuild with it (T-0316)
         run: python3 -m pytest cad/tests -q -n 2 --dist loadfile --no-loadscope-reorder --durations=10
       - name: Show that the size check fails on an oversize part
         run: |
