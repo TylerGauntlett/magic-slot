@@ -33,3 +33,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0096: ICD-06 "Thresholds" and the vision report still cite TH-R1 and TH-R2 by their old names (now TH-R1a/b, TH-R2a/b); conflict 18 (`candidates` shape) is T-0097's with your agreement; the station background closes conflict 8 (T-0108) → see `docs/interfaces/README.md`
 - from T-0080: the camera is a bought part in `components.json` and no longer a row of the panel's part table → see `lanes/demo/findings/T-0080.md`
 - from T-0125: recognition shares the Pi with a full-screen browser; B-001 measures it (T-0146) → see `lanes/sys/findings/T-0125.md`
+- from T-0042: a synthetic camera exists (`simulation/camera`); `synth_compatible_photograph` drops into `real_eval.py` (T-0160, after T-0157 fixes a mirrored light map) → see `lanes/sim/findings/T-0042.md`

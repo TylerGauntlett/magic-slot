@@ -3,7 +3,7 @@ id: T-0457
 title: Make a red scheduled run reach the next session, and say who looks at the first monthly index refresh
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0250]
