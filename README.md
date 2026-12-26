@@ -23,6 +23,9 @@ datasheets (ADR-0026): the rails and the motors so far, with shafts that turn as
   (`software/service`) on the twin in your browser, with the app (`software/app/web`) in a phone beside the picture:
   pick cards, feed them, file them, search, bring some back ([ADR-0030](docs/decisions/ADR-0030-playground.md),
   [`demo/play`](demo/play/README.md)).
+- **The guides:** https://tylergauntlett.github.io/magic-slot/guide/ has the assembly guide, the setup guide and the user
+  manual as web pages, built from [`release/guide/`](release/guide/) at the newest `main`. They are drafts: each page's
+  status line says what is not written or tried yet.
 - **The form** ([ADR-0015](docs/decisions/ADR-0015-enclosed-modular-bins.md)): closed, stackable bins shaped like
   large tissue boxes; the retriever's mast runs inside a corridor at the back of the bins and changes level in a slim
   lift tower at the left end ([ADR-0016](docs/decisions/ADR-0016-bin-module-mechanics.md)); the feed, retrieved and

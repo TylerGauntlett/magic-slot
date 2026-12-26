@@ -180,3 +180,14 @@ Figures live in the files named here; read the file, do not copy from this page.
   `index-YYYYMMDD` (T-0238). **Bench:** B-002 steps 49 to 55, TH-P19, TH-R7 to TH-R11, TH-E3, TH-E4, filing 30.4 min on the twin (T-0239).
   **Register:** 27 sellers, S-053 F623-2RS, S-070 Gates, S-081 Creality grey, F-001 KB-3D (T-0214). **Blueprint:** Conflicts empty, wires
   name their rows, `held_levers` (T-0218).
+- **Settled by the 12 merges of 2026-12-25 evening and 2026-12-26 (detail in each lane's newest RECORD status note):** **Electrical:**
+  ICD-02 marked ready to freeze; the station's lights and their 24 V budget, the tube 2.0 m as routed (`tube_run()`), strands of 0.1 mm
+  or thinner (T-0240); section 7, what is in reach with the machine closed, `base_access.py` (T-0300). **Mechanical:** ICD-01 section 4
+  "TOWER LOW" and section 6 `bin_placement.py` (T-0247); 2.5 mm lead-ins at the tower seam, the stop's tab 1.85 mm, `_zhome_line.py`
+  (T-0460); `home_raise.py` and ADR-0020 Amendment 1, the bridge at position 7 and 1.0 mm seam lead-ins, **decided, not yet drawn
+  (T-0465)** (T-0464). **Guides:** `ASSEMBLY.md` 27 chapters, old 9 to 24 now 11 to 26, firmware and the Pi's first start on the open
+  bases (T-0461); the three guides published under `/guide/` by `demo.yml` (T-0303). **Service:** Stop now's 1 s stated once in ICD-04;
+  `recovery_failed` answered by Stop now, then "carry on" (T-0302). **Register:** S-084, S-085, S-058 × 40, S-068 × 9; needed $1,377.99,
+  103 lines (T-0284). **Order point:** OP-8 read as amended, `blueprint_rows`, `manifest_rows` (T-0452). **Meta:** the trigger-path
+  checker's wider reading and `board`'s table check; `bookkeep.py since` and `human-input` mended (T-0250); `RED SCHEDULE` in
+  `lock.py capacity` (T-0457).

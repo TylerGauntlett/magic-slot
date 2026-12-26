@@ -23,9 +23,13 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0464` [mech] P1 — Make HOME's first raise safe where the lift's home switch has nothing over it
-- `T-0461` [docs] P2 — Move the board's firmware and the Pi's first start into the assembly guide, on the open bases
-- `T-0303` [demo] P3 — Publish the built guide pages beside the 3D demo on GitHub Pages
+- `T-0465` [cad] P1 — Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams
+- `T-0453` [cad] P2 — Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film
+- `T-0466` [fw] P2 — Give the firmware's model the places where the lift's switch has nothing over it
+- `T-0467` [app] P2 — Tell the person to slide the cart into the tower when finding home fails
+- `T-0468` [vision] P2 — Check that the card is still found with the bridge across position 7 in the picture
+- `T-0469` [bom] P2 — Price the three decided lines that have no price, and settle F-002 and the plug lead's own page
+- `T-0471` [qa] P2 — Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card
 - `T-0315` [vision] P3 — Give `recog.locate` an odd closing kernel and re-score the scans and photos
 - `T-0316` [cad] P3 — Let `cad/tests/test_build.py` reuse the build the CI job has just made
 - `T-0321` [qa] P3 — Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red
@@ -37,6 +41,7 @@ Gates ticked: G0, G1
 - `T-0334` [demo] P3 — Show the printed prop in the blueprint while a column's two bins go in
 - `T-0343` [fw] P3 — Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps
 - `T-0350` [bom] P3 — Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop
+- `T-0355` [qa] P3 — Read the setup guide cold, from the release folder only, and list every missing part, tool and step
 - `T-0356` [fw] P3 — Publish the board's firmware.bin as a pinned release file, and give the setup guide its address
 - `T-0363` [docs] P3 — Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off
 - `T-0364` [app] P3 — Check a jam cleared on a tray that was put back, and name the tray a loose card was going to
@@ -63,7 +68,6 @@ Gates ticked: G0, G1
 - `T-0447` [app] P3 — Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
 - `T-0449` [docs] P3 — Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
 - `T-0451` [app] P3 — Correct some cards in the state machine's soak, with a camera that repeats its mistakes
-- `T-0453` [cad] P3 — Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film
 - `T-0454` [app] P3 — Build the four routes ICD-04 has and the service has not, and test that every path has one
 - `T-0455` [vision] P3 — Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does
 - `T-0456` [cad] P3 — Give the motor cables' spare length a drawn place in the bases
@@ -71,6 +75,7 @@ Gates ticked: G0, G1
 - `T-0459` [elec] P3 — Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller
 - `T-0462` [docs] P3 — Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
 - `T-0463` [app] P3 — Say in the app what the wireframes say on faults, the camera's calibration and Stop now
+- `T-0470` [sys] P3 — Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
 
 ## F0
 
@@ -364,7 +369,7 @@ Gates ticked: G0, G1
 | [T-0300](tasks/T-0300-say-how-the-pis-cables-and-plugs-are-reached-with-the-machine-closed.md) | elec | done |  | Say how the Pi–board USB cable, the Pi's sensor plugs and the microSD slot are reached with the machine closed, and whether the board's light can be seen |
 | [T-0301](tasks/T-0301-write-what-four-merges-left-for-the-guides.md) | docs | done |  | Write what four merges left for the guides: a decklist brings any printing, the stop tab's setting step, the first-power check and the 0.15 mm feeler |
 | [T-0302](tasks/T-0302-answer-the-manuals-three-app-questions.md) | app | done |  | Answer the manual's three app questions: Stop now's hold time, the restart for a recurring recovery_failed, and the link_lost wording |
-| [T-0303](tasks/T-0303-publish-the-guide-pages-beside-the-demo.md) | demo | ready |  | Publish the built guide pages beside the 3D demo on GitHub Pages |
+| [T-0303](tasks/T-0303-publish-the-guide-pages-beside-the-demo.md) | demo | done |  | Publish the built guide pages beside the 3D demo on GitHub Pages |
 | [T-0304](tasks/T-0304-assert-the-retriever-crosses-every-rail-joint-in-the-sweep.md) | sim | done |  | Assert in the collision sweep that the cart and the top follower cross every rail joint |
 | [T-0305](tasks/T-0305-draw-the-carts-wall-end-switch-and-its-web.md) | cad | done |  | Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker |
 | [T-0306](tasks/T-0306-resume-a-stopped-re-verify-onto-its-own-hold.md) | app | review |  | Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle |
@@ -416,7 +421,7 @@ Gates ticked: G0, G1
 | [T-0352](tasks/T-0352-run-jobs-over-http.md) | app | done |  | Run jobs over HTTP: start, watch, cancel and Stop now, for intake, calibration and the wall |
 | [T-0353](tasks/T-0353-drive-the-firmware-through-moonraker.md) | app | done |  | Write the motion client that drives the real firmware through Moonraker, tested against Klipper's simulated board |
 | [T-0354](tasks/T-0354-install-the-service-on-the-pi.md) | app | done |  | Write the service's install script and its systemd unit, tested on the Pi's system in CI |
-| [T-0355](tasks/T-0355-read-the-setup-guide-cold.md) | qa | todo | waits on T-0461 | Read the setup guide cold, from the release folder only, and list every missing part, tool and step |
+| [T-0355](tasks/T-0355-read-the-setup-guide-cold.md) | qa | ready |  | Read the setup guide cold, from the release folder only, and list every missing part, tool and step |
 | [T-0356](tasks/T-0356-publish-the-board-firmware-as-a-release.md) | fw | ready |  | Publish the board's firmware.bin as a pinned release file, and give the setup guide its address |
 | [T-0357](tasks/T-0357-settle-how-the-lift-nut-arm-is-fixed.md) | mech | done |  | Settle how the lift nut's arm is fixed to the lift plate, so that it can be drawn |
 | [T-0358](tasks/T-0358-say-what-a-lift-stall-at-speed-adds.md) | mech | done |  | Say what a lift that stalls at speed adds to the static push, against the same limits |
@@ -518,10 +523,17 @@ Gates ticked: G0, G1
 | [T-0458](tasks/T-0458-settle-the-sys-reports-not-yet-shown-note.md) | sys | ready |  | Settle the sys report's "not yet shown in the blueprint" note against the panel that was built |
 | [T-0459](tasks/T-0459-try-an-n52-magnet-in-the-cover-sums.md) | elec | ready |  | Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller |
 | [T-0460](tasks/T-0460-lead-in-the-lids-at-the-towers-seam.md) | cad | done |  | Lead in the two edges at the lift tower's seam by 2.5 mm over the lift's home line |
-| [T-0461](tasks/T-0461-write-the-boards-firmware-and-start-the-pi-on-the-open-bases.md) | docs | ready |  | Move the board's firmware and the Pi's first start into the assembly guide, on the open bases |
+| [T-0461](tasks/T-0461-write-the-boards-firmware-and-start-the-pi-on-the-open-bases.md) | docs | done |  | Move the board's firmware and the Pi's first start into the assembly guide, on the open bases |
 | [T-0462](tasks/T-0462-write-open-column-2-in-the-user-manual.md) | docs | ready |  | Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right |
 | [T-0463](tasks/T-0463-say-in-the-app-what-the-wireframes-say-on-faults-and-the-camera.md) | app | ready |  | Say in the app what the wireframes say on faults, the camera's calibration and Stop now |
-| [T-0464](tasks/T-0464-make-homes-first-raise-safe-where-the-switch-has-nothing-over-it.md) | mech | ready |  | Make HOME's first raise safe where the lift's home switch has nothing over it |
+| [T-0464](tasks/T-0464-make-homes-first-raise-safe-where-the-switch-has-nothing-over-it.md) | mech | done |  | Make HOME's first raise safe where the lift's home switch has nothing over it |
+| [T-0465](tasks/T-0465-draw-the-bridge-under-position-7-and-the-seams.md) | cad | ready |  | Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams |
+| [T-0466](tasks/T-0466-give-the-firmware-model-the-places-without-a-ceiling.md) | fw | ready |  | Give the firmware's model the places where the lift's switch has nothing over it |
+| [T-0467](tasks/T-0467-tell-the-person-to-slide-the-cart-into-the-tower.md) | app | ready |  | Tell the person to slide the cart into the tower when finding home fails |
+| [T-0468](tasks/T-0468-find-the-card-with-the-bridge-in-the-picture.md) | vision | ready |  | Check that the card is still found with the bridge across position 7 in the picture |
+| [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | ready |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
+| [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
+| [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | ready |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
 
 ## F2
 
