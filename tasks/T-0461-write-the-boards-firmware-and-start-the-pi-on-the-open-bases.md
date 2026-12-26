@@ -3,7 +3,7 @@ id: T-0461
 title: Move the board's firmware and the Pi's first start into the assembly guide, on the open bases
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
