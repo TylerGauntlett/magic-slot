@@ -102,9 +102,9 @@ def test_a_part_with_a_model_is_drawn_by_the_manifest_whoever_else_places_it():
     instance. A part with a model is never hidden for a box (ADR-0026 decision 4): the pair is listed, the model drawn."""
     doc, _ = build.assembly()
     pair = {"instance": "lift_motor", "component": "lift-motor", "drawn_by": "component", "offset_mm": [0.0, 0.0, -4.0]}
-    # every bought part has a model since T-0453 (this was the cart plate), so the part without one is the placeholder nobody drew
-    box = {"instance": "release_finger", "component": "some-box", "drawn_by": "component", "offset_mm": [0.0, 0.0, 1.0]}
-    assert "model" not in doc["parts"]["release_finger"]
+    # every bought part has a model since T-0453, and no placeholder is left since T-0472, so the part without one is a printed piece
+    box = {"instance": "bin00", "component": "some-box", "drawn_by": "component", "offset_mm": [0.0, 0.0, 1.0]}
+    assert "model" not in doc["parts"]["bin_shell_cam"]
     build.models_win([pair, box], doc["parts"], {i["id"]: i for i in doc["instances"]})
     assert pair["drawn_by"] == "manifest" and pair["offset_mm"] == [0.0, 0.0, -4.0]      # still listed as a conflict
     assert box["drawn_by"] == "component"

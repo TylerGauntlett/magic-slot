@@ -3,13 +3,13 @@ id: T-0472
 title: Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/, cad/tests/, demo/cad_positions.json, lanes/cad/findings/T-0472.md]
-claimed_by:
+claimed_by: R-20261226-2018-worker-T-0472
 ---
 
 ## Goal
@@ -26,12 +26,12 @@ The lens's piece of polarising film (S-078) is drawn since T-0453, and nothing d
 
 ## Acceptance criteria
 
-- [ ] A drawn printed piece (or a feature of one that exists) holds the lens's film: the builder can turn the film to cross it with the strips' film, and it then stays without glue on the lens. How it is turned and fixed is a judgment call with its alternative.
-- [ ] It clears the lens barrel over its whole focus travel and stays out of the camera's view of the card (a test for each, with the figures' evidence tags).
-- [ ] `cad/assembly.py` no longer says the holder is not drawn; `cad`, `demo` and `collide` are green in CI (the page's size limit included).
-- [ ] A new printed piece has its P number, its row in the guide's parts table and ADR-0012 section 7, and its row in `lanes/qa/supports.md`, in this pull request.
-- [ ] OP-3 as the `order point` job reads it (run 51983566354: "2 of 198 instances not designed yet (lens_film, release_finger)") no longer names either: the film is held, and `release_finger`, an upgrade ADR-0016 Amendment 4 left behind (`cad/assembly.py` near line 201; trays are held by a magnet pair and a lip), is taken out of the manifest or the finding says why it must stay and what would design it.
-- [ ] docs' inbox gets the step the guide needs (fit and turn the film); B-001's page is corrected if it names how the film is held. Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A drawn printed piece (or a feature of one that exists) holds the lens's film: the builder can turn the film to cross it with the strips' film, and it then stays without glue on the lens. How it is turned and fixed is a judgment call with its alternative.
+- [x] It clears the lens barrel over its whole focus travel and stays out of the camera's view of the card (a test for each, with the figures' evidence tags).
+- [x] `cad/assembly.py` no longer says the holder is not drawn; `cad`, `demo` and `collide` are green in CI (the page's size limit included).
+- [x] A new printed piece has its P number, its row in the guide's parts table and ADR-0012 section 7, and its row in `lanes/qa/supports.md`, in this pull request.
+- [x] OP-3 as the `order point` job reads it (run 51983566354: "2 of 198 instances not designed yet (lens_film, release_finger)") no longer names either: the film is held, and `release_finger`, an upgrade ADR-0016 Amendment 4 left behind (`cad/assembly.py` near line 201; trays are held by a magnet pair and a lip), is taken out of the manifest or the finding says why it must stay and what would design it.
+- [x] docs' inbox gets the step the guide needs (fit and turn the film); B-001's page is corrected if it names how the film is held. Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

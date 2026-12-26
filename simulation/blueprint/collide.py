@@ -109,7 +109,6 @@ ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {}
 # else that is missing fails the sweep, and so does an entry that has come into the sweep after all.
 NOT_SWEPT = {
     "prop": "a loose tool that holds a lid open while a person works inside; the cover switches stop the motors then, and it has no place in the machine",
-    "release_finger": "the tray release finger ADR-0016 names as an upgrade: not on the retriever, not drawn, no position",
 }
 
 
