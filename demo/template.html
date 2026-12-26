@@ -198,6 +198,7 @@ document.getElementById("legend").innerHTML = Object.entries({ input: "Feed tray
   `<div class="sw" style="background:repeating-linear-gradient(45deg,#e0a84f 0 3px,#3a3022 3px 6px)"></div><div>Not designed yet: a box, not a part</div>`;
 
 // ---------- blueprint panel (ADR-0017 decision 3): each lane's outcome, shared numbers, how settled they are ----------
+const TOOL_PARTS = new Set(A.instances.filter(i => DATA.grow_tools.some(t => t.id === i.id)).map(i => i.part));
 const BP = DATA.blueprint, SRC = Object.fromEntries(BP.sources.map(s => [s.id, s])), PART = Object.fromEntries(BP.parts.map(p => [p.id, p]));
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const lv = l => `<span class="lv ${l}" title="${l}: ${esc(BP.levels[l])}"></span>`;
@@ -217,7 +218,7 @@ lanes.innerHTML = `<div class="bp-top"><span><b>Blueprint</b> · how settled eac
     <p>${esc(l.deliverable)}. <span class="note">(${esc(l.deliverable_from)})</span></p>
     <div class="bar"><i style="width:${l.total ? 100 * l.done / l.total : 0}%"></i></div><span class="note">${l.done} of ${l.total} tasks done</span>
     <details><summary><b>Open tasks</b> · ${l.open.length}</summary>${l.open.map(t => `<div><a href="${t.url}" target="_blank" rel="noopener">${t.id}</a> ${esc(t.title)} <span class="note">(${t.status})</span></div>`).join("") || `<span class="note">none</span>`}</details>
-    <details><summary><b>Parts it owns</b> · ${l.parts.length ? ["concept", "designed", "proven"].map(k => [k, l.parts.filter(id => PART[id].level === k).length]).filter(x => x[1]).map(([k, n]) => `${lv(k)}${n}`).join(" ") : "none"}</summary>${l.parts.map(id => `<div>${lv(PART[id].level)}<a href="${PART[id].url}" target="_blank" rel="noopener">${esc(PART[id].label)}</a>${PART[id].size ? ` <span class="note">${PART[id].size}</span>` : ""}${PART[id].drawn ? "" : ` <span class="note">(no place in the manifest yet: not drawn)</span>`}</div>`).join("")}</details>
+    <details><summary><b>Parts it owns</b> · ${l.parts.length ? ["concept", "designed", "proven"].map(k => [k, l.parts.filter(id => PART[id].level === k).length]).filter(x => x[1]).map(([k, n]) => `${lv(k)}${n}`).join(" ") : "none"}</summary>${l.parts.map(id => `<div>${lv(PART[id].level)}<a href="${PART[id].url}" target="_blank" rel="noopener">${esc(PART[id].label)}</a>${PART[id].size ? ` <span class="note">${PART[id].size}</span>` : ""}${PART[id].drawn ? "" : ` <span class="note">(${TOOL_PARTS.has(id) ? "a tool: drawn only while it is used" : "no place in the manifest yet: not drawn"})</span>`}</div>`).join("")}</details>
     <div style="margin-top:8px"><b>Owns</b>${l.owns.length ? "" : ` <span class="note">no shared numbers</span>`}</div>${l.owns.map(id => srcBlock(id, true)).join("")}
     <div style="margin-top:8px"><b>Consumes</b>${l.consumes.length ? "" : ` <span class="note">nothing listed</span>`}</div>${l.consumes.map(id => srcBlock(id, false)).join("")}
   </div>`).join("") + `</div>`;
@@ -469,8 +470,19 @@ function coversStep(now) {                      // one cover at a time: off, a m
 // demo/grow.json, and simulation/blueprint/join_check.py moves cad's solids through the same poses against everything
 // standing. A pose is [dx, dy, dz, tilt] from where cad draws the piece in the finished wall.
 const GROW = DATA.grow, growOf = {}, growCovers = new Set();
+// A tool (the prop, T-0334) is drawn from cad's mesh like any piece, but it is not in `insts`: the manifest gives it no
+// place in the machine, so it is seen only from its first move to its last, and counted nowhere.
+const tools = DATA.grow_tools.map(t => {
+  const inst = A.instances.find(i => i.id === t.id), part = A.parts[inst.part], { geo, edges } = partGeo(inst.part), hi = part.bbox_mm[1];
+  const mesh = new THREE.Mesh(geo, look(inst.part).solid);
+  mesh.castShadow = mesh.receiveShadow = true; mesh.visible = false; mesh.add(new THREE.LineSegments(edges, seam));
+  mesh.position.copy(v3(t.stands_mm));
+  mesh.userData = { inst, part, tool: true, ph: false, shell: false, home: mesh.position.clone(), ex: exFor(t.stands_mm, t.stands_mm[2] + hi[2]) };
+  M.add(mesh); return mesh;
+});
+const TOOLS = new Set(tools.map(m => m.userData.inst.id));
 GROW.forEach((step, s) => step.moves.forEach(mv => {
-  for (const m of insts) {
+  for (const m of insts.concat(tools)) {
     const i = m.userData.inst;
     if (!(mv.cover ? i.id === mv.cover || i.seated_in === mv.cover : mv.ids.includes(i.id))) continue;
     const cum = [0], ps = mv.poses || [[0, 0, 0], [0, 0, 0]];
@@ -491,6 +503,7 @@ function growAt(id, fr) {                       // { away } not there yet; { pos
     if (k < 0) break;
     got = { mv, k: smooth(Math.min(1, k)) };
   }
+  if (TOOLS.has(id) && (!got || got.k >= 1 && got.mv === growOf[id][growOf[id].length - 1])) return { away: true };
   if (!got) { if (ARRIVES.has(id)) return { away: true }; got = { mv: growOf[id][0], k: 0 }; }
   const { mv, k } = got, at = k * mv.cum[mv.cum.length - 1];
   let n = 1; while (n < mv.cum.length - 1 && at > mv.cum[n]) n++;
@@ -601,9 +614,9 @@ const FID = { concept: 0xe0a84f, designed: 0x5b9bd5, proven: 0x6cc070 };
 const fidMat = {}, fidGlass = {};
 for (const l in FID) { fidMat[l] = mat(FID[l], { roughness: 0.6, side: THREE.DoubleSide }); fidGlass[l] = mat(FID[l], { roughness: 0.6, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }); }
 function restyle() {                            // Closed: as built. X-ray: printed pieces see-through. Shell off: covers gone, the rest see-through
-  for (const m of insts) {
+  for (const m of insts.concat(tools)) {
     const u = m.userData, ghost = u.shell && shellMode !== "closed";
-    m.visible = u.shown = !(shellMode === "open" && u.cover);
+    if (!u.tool) m.visible = u.shown = !(shellMode === "open" && u.cover);      // applyPose alone says when a tool is there
     if (!u.ph) m.material = fidelity ? (ghost ? fidGlass : fidMat)[PART[u.inst.part].level] : look(u.inst.part)[ghost ? "ghost" : "solid"];
     m.children[0].material = m === selected ? pickLine : u.ph ? dash : ghost ? seamGhost : seam;
   }
@@ -769,11 +782,12 @@ if (camPart) {
 
 // ---------- left panel: what is drawn from where ----------
 const T_ = A.totals, unplaced = {};
-for (const i of A.instances) if (!i.position_mm) unplaced[i.part] = (unplaced[i.part] || 0) + 1;
+for (const i of A.instances) if (!i.position_mm && !TOOLS.has(i.id)) unplaced[i.part] = (unplaced[i.part] || 0) + 1;
 const nHatched = insts.filter(m => m.userData.ph).length;
 document.getElementById("asmNote").innerHTML = `${insts.length - nHatched} pieces are drawn from cad's own meshes (<code>${esc(A.folder)}</code>: ${T_.mesh_files} meshes, ${T_.triangles} triangles), each where the assembly manifest puts it. ` +
   `<b>Hatched amber boxes marked “not designed yet”</b> (${nHatched}) are parts nobody has drawn: a box from ADR-0016's numbers, never a part. ` +
   (Object.keys(unplaced).length ? `Listed in the manifest without a place, so not drawn: ${Object.entries(unplaced).map(([k, n]) => `${esc(k.replace(/_/g, " "))} × ${n}`).join(", ")}. ` : "") +
+  (tools.length ? `A tool, seen only while a column goes on and not counted here: ${tools.map(m => esc(PART[m.userData.inst.part].label)).join(", ")}. ` : "") +
   `Take a part out of the manifest and it leaves this picture.` +
   (CF ? `<br><br><b>Covers.</b> ${fixingText()} <b>Covers off</b> (top right) takes each off and puts it back, by the poses cad checks.` : "");
 const explodeBtn = document.getElementById("explodeBtn");
@@ -828,8 +842,8 @@ function show(obj) {
   } else if (u.inst) {
     selected = obj; restyle();
     const i = u.inst, p = PART[i.part], model = u.part.model, twins = twinsOf[i.id] || [], boms = twins.map(t => compById[t.component]).filter(c => c && c.bom_id);
-    const rows = [["Owning lane", p.owner], ["Made", u.part.kind === "printed" ? "printed" : "bought"], ["Size", p.size], ["In the machine", `${p.instances} (module ${esc(i.module)})`],
-      ["Moves with", (i.moves_with || []).map(a => esc(A.axes[a].what.split(":")[0])).join(", ") || "nothing (fixed)"],
+    const rows = [["Owning lane", p.owner], ["Made", u.part.kind === "printed" ? "printed" : "bought"], ["Size", p.size], ["In the machine", u.tool ? "no: a tool, used while a column goes on" : `${p.instances} (module ${esc(i.module)})`],
+      ["Moves with", u.tool ? "your hand" : (i.moves_with || []).map(a => esc(A.axes[a].what.split(":")[0])).join(", ") || "nothing (fixed)"],
       ["Source", `<a href="${p.url}" target="_blank" rel="noopener">${esc(u.part.source)}</a>`]]
       .concat(boms.length ? [["BOM id", boms.map(c => `${c.bom_id} <span class="note">(${BOM_TEXT[c.bom]})</span>`).join(", ")]] : model ? [["BOM id", esc(model.bom_id)]] : [])
       .concat(model ? [["Shape", `${esc(model.name)}, from the maker's figures`], ["Place", u.part.fidelity === "designed" ? "seat drawn and checked in cad/" : "not designed yet: the room ADR-0016 gives it"]] : [])
@@ -854,7 +868,7 @@ function pick(cx, cy) {
   return pickRay(ray);
 }
 function pickRay(ray) {
-  const roots = insts.concat(partMeshes, pathMeshes, contextMeshes).filter(m => m.visible), owners = new Set(roots);
+  const roots = insts.concat(tools, partMeshes, pathMeshes, contextMeshes).filter(m => m.visible), owners = new Set(roots);
   // recursive, so a moving child body (a switch's lever) is hit too; each hit names the part it belongs to (T-0151).
   // Edge lines are children as well: only meshes count, and a run's tube is its own mesh.
   const ownerOf = o => { while (o && !owners.has(o)) o = o.parent; return o; };
@@ -902,6 +916,10 @@ function applyPose(p) {                         // every instance moves by the c
       m.quaternion.setFromAxisAngle(u.turn.axis, 2 * Math.PI * s / t.mm_per_turn);
       m.position.sub(u.home).add(u.turn.c).add(tmp.copy(u.turn.off).applyQuaternion(m.quaternion));
     }
+  }
+  for (const m of tools) {
+    const g = growAt(m.userData.inst.id, fr);
+    if (m.visible = !!(g && g.pose)) { m.position.copy(m.userData.home).addScaledVector(m.userData.ex, k); placeGrow(m, g); }
   }
   for (const id in trays) trays[id].mesh.position.addScaledVector(TRAY_DIR, trays[id].slide);
   for (const pid in stackGroups) { const g = stackGroups[pid]; g.position.copy(g.userData.ex).multiplyScalar(k); if (trays[pid]) g.position.addScaledVector(TRAY_DIR, trays[pid].slide); }

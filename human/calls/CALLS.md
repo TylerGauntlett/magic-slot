@@ -2192,3 +2192,5 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2168** | How the lens's film is turned and fixed (T-0472) | A printed ring with two sprung arms, turned by hand to any angle | A clamp screw (one more bought part), or a ring that drops into 10 degree teeth | Reprint two thimble-sized pieces |
 | **C-2169** | What holds the cap down (T-0472) | Its own weight on the lens holder; the square keeps it from turning | Clipping it to the camera board or its screws, which loads the board | Reprint the cap |
 | **C-2170** | The arm-release finger, an upgrade nobody designed (T-0472) | Taken out of the manifest | Keep it listed as an idea, which leaves OP-3 unmet | A few lines in `assembly.py` |
+| **C-2171** | Where the prop's place while in use is stated (T-0334) | In `demo/grow.json`, held to cad's piece by a test | A place in cad's manifest, which would then count it as part of the wall | One number and one test |
+| **C-2172** | How long the step takes (T-0334) | 2 s longer on the page (7 moves instead of 5) | The same time, with every move faster | One set of times in `grow.json` |
