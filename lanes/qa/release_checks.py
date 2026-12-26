@@ -22,8 +22,8 @@ Reports what stands between `release/` and an honest release, and fails only whe
      findings and run logs are history and are not read (ADR-0021). Check 6 has no baseline: nothing on `main` fails it.
   7. Bench marks copied from a script (T-0321): TH-H6 (homing over-travel), TH-V2 (the cover loop) and B-002 step 45
      (the cart plate) against `home_overtravel.py`, `cover_sensor.py` and `section_check.py`, which it runs. It says
-     that page and script disagree, not which is right: the change that moved the script brings the page after it, or
-     proposes it to qa. A mark whose wording is no longer found fails too: move its pattern in `bench_marks()`.
+     that page and script disagree, not which is right: the pull request that moves the script brings the page after
+     it, whatever its lane. A mark whose wording is no longer found fails too: move its pattern in `expected_marks()`.
 
 Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
 pull request. Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
