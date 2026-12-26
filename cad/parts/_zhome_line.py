@@ -11,8 +11,9 @@ its width, never higher than its free rise (FP max. 10 less the least fitted OP,
 the trip: 3.1 mm over the ceiling plane). It catches when the ceiling just ahead of its leading side is lower than its
 top by more than a 45 degree lead-in allows. The walk is run with everything as drawn, then with each piece in turn
 lowered by the step its lead-in must take (ZH_LEAD, 1.0 mm, more than the 0.82 two neighbouring ceilings can differ by
-[derived from assumed: section_check.py]; the tower's stop by the 1.8 mm it can stand under the tower lid (T-0460); a piece beside an open gap by
-ZH_STACK, 1.55 mm, the most a ceiling comes nearer the lever than drawn), so an edge without a lead-in fails even where
+[derived from assumed: section_check.py]; the tower's stop by the 1.8 mm it can stand under the tower lid (T-0460); a piece beside an open gap
+is also tried ZH_STACK, 1.55 mm, low, the most a ceiling comes nearer the lever than drawn, with everything else low by that figure's common part, 0.73: the
+lift's height, the set-up and the roll bring every ceiling nearer alike), so an edge without a lead-in fails even where
 the drawing is flush. At the tower's seam nothing ties the two stacks, so there the walk is run again with each stack in
 turn lowered whole by the most the two lids can differ, 1.96 mm (`seam_cases()`, T-0247, T-0460). Gaps along the line (nothing within the free rise) wider than ZH_GAP_MAX (2 mm)
 must be closed on both sides by ZH_FAR lead-ins: the free rise and the most the ceiling comes nearer than drawn, 4.7 mm.
@@ -41,6 +42,7 @@ X_WELL = -S.well_from_edge                               # -37: the mast at PARK
 STEP = 0.05                                              # mm between samples along x
 SLOPE_TOL = 0.05                                         # a lead-in may be 5 % steeper than 45 degrees before it counts as a face
 EPS = 2e-3
+COMMON = B.ZH_STACK - S.zh_step                          # 0.73: what of ZH_STACK is the lift's own and so the same at every piece [derived from assumed]
 WINDOW = (-2.5, B.ZH_FAR + 0.5)                         # crossings counted from this far under the plane to this far over it
 
 
@@ -215,7 +217,7 @@ def gaps(ncols, level, omit=(), swap=None):
     """Stretches along the line, under the lever's travel, with nothing within the free rise: [(x0, x1, width, led, tags)].
     `led`: on each side the lever meets coming out of it, the ceiling comes down from the free rise to the plane no steeper
     than 45 degrees; `tags`: the pieces there. A gap wider than ZH_GAP_MAX must be led on both sides; lever_line() then
-    walks it with those pieces ZH_STACK lower than drawn, which only ZH_FAR lead-ins pass."""
+    walks it with each of those pieces ZH_STACK lower than drawn, which only ZH_FAR lead-ins pass."""
     x_lo, x_hi, _ = _span(ncols)
     xs, c, who = ceiling(ncols, level, omit=omit, swap=swap)
     plane = (level + 1) * H
@@ -257,10 +259,13 @@ def lever_line(ncols):
                                                          f"wider than {B.ZH_GAP_MAX}, and a side is not led in from the free rise")
         at_gap = {t for _, _, width, _, tags in gs if width > B.ZH_GAP_MAX + EPS for t in tags}
         for tag, piece, _ in line:
-            step = (B.ZH_STACK if tag in at_gap else lead_needed(piece)) - 0.02
-            caught = walk(ncols, level, {tag: step})
-            assert not caught, (f"{ncols} columns, level {level}: {tag} ({piece}) {step:.2f} mm lower than drawn catches the "
-                                f"lever: an edge without its lead-in: {caught[:3]}")
+            tries = [{tag: lead_needed(piece) - 0.02}]
+            if tag in at_gap:
+                tries.append({**{t: COMMON for t, _, _ in line}, tag: B.ZH_STACK - 0.02})
+            for lower in tries:
+                caught = walk(ncols, level, lower)
+                assert not caught, (f"{ncols} columns, level {level}: {tag} ({piece}) {lower[tag]:.2f} mm lower than drawn catches the "
+                                    f"lever: an edge without its lead-in: {caught[:3]}")
         out[f"level_{level}"] = {"pieces": len(line), "pieces_at_wide_gaps": sorted(at_gap),
                                  "gaps_over_2mm": [(a, b, w) for a, b, w, _, _ in gs if w > B.ZH_GAP_MAX + EPS]}
         if level == NZ - 1:

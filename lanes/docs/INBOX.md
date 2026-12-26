@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0366: the manual's "Needs attention" chapter may now offer "check this pocket"; → see `lanes/app/findings/T-0366.md`
 - from T-0374: T-0375: step 4.4's height is one Magic card over the ring, top 27.3 mm over the motor's face and 27.5 at most, and its `OPEN` goes; → see `lanes/mech/findings/T-0374.md`
 - from T-0213: two cells of `SETUP.md` changed here (step 3.4, and the "another generation" row of "If setup stops", whose line is now a `FAIL:`); → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the assembly guide's wire table and steps 10.2 to 10.12: a column's L becomes 750 mm on the post and 550 mm in the base, R 450 and 300, Link still 650; → see `lanes/elec/findings/T-0362.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`
 - from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
 - from T-0306: a check that was stopped goes on when it is asked for again, from either of the two pockets it left in doubt; → see `lanes/app/findings/T-0306.md`
+- from T-0465: the parts table's row for the input/output bin says the strip belongs there; → see `lanes/cad/findings/T-0465.md`
