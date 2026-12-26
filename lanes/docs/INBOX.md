@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0362: the assembly guide's wire table and steps 10.2 to 10.12: a column's L becomes 750 mm on the post and 550 mm in the base, R 450 and 300, Link still 650; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: the root block's step gets the two washers (T-0292, or its amendment). → see `lanes/mech/findings/T-0358.md`
 - from T-0379: setting the X home switch: loosen, card between plate and nib, slide to the click, tighten from the front with a 1.5 mm hex driver. → see `lanes/cad/findings/T-0379.md`
 - from T-0348: T-0301's line for a controller that stays stopped after power was lost during a calibration becomes: "Turn the machine off and on, and clear the message if it still shows. → see `lanes/fw/findings/T-0348.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0465: the parts table's row for the input/output bin says the strip belongs there; → see `lanes/cad/findings/T-0465.md`
 - from T-0467: `SETUP.md`, "If the Pi's card has to be written again", slid the mast out of and into the tower with the tower's lid off. → see `lanes/app/findings/T-0467.md`
 - from T-0469: the guide's `OPEN` on filament (chapter 0's parts table) can name S-086 for black PLA, S-087 for the five PETG pieces and S-081 for the grey ones; → see `lanes/bom/findings/T-0469.md`
+- from T-0325: `SETUP.md`'s "When to calibrate the camera again" stands. → see `lanes/vision/findings/T-0325.md`

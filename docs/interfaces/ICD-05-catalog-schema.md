@@ -26,7 +26,8 @@ how near a height a touch after a fault must be, and touched again when it is no
 what counts as never calibrated, by T-0426, 2026-12-24: sections 3.10, 3.11;
 a corrected card found by what the camera said of it before, by T-0446, 2026-12-25: sections 3.3, 3.4, 3.5;
 a stopped re-verify goes on from its readings (`service_reverify_start`, `service_reverify_read`), and the two cards of a double matched in the order
-they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9). Frozen at G2. Owner: `app`.
+they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own offset ends the camera's calibration, by T-0325,
+2026-12-26: section 3.12). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -924,9 +925,13 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
   copy of the database without the folder has no camera calibration**: it is taken again.
 - **It may be used** only while all of these hold, checked before every cycle that passes the camera: the row exists; the
   file is there, matches `sha256` and loads; `stale` is NULL; and each key of `settings` (`px_per_mm`, `exposure_us`,
-  `gain`, `lens_position`, `level_offset_mm`) equals what the service has now. `level_offset_mm` is `dz` of level 1, the
+  `gain`, `lens_position`, `level_offset_mm`, `station_dx_mm`, `station_dy_mm`) equals what the service has now. `level_offset_mm` is `dz` of level 1, the
   station's, in `service_level_cal` (3.11), 0 before any; it counts as equal within 0.15 mm `[assumed: TH-H1, a touch's scatter]`,
-  because every calibration of the whole wall measures it afresh (T-0390). A setting put back makes the calibration usable again.
+  because every calibration of the whole wall measures it afresh (T-0390). `station_dx_mm` and `station_dy_mm` are `dx` and
+  `dy` of position 7 in `service_pocket_cal` (3.11), 0 before any; each counts as equal within **1.0 mm** `[assumed:
+  lanes/vision/OFFSET-SWEEP.md]`: more than a second calibration of the same wall scatters, less than what loses cards when
+  the station's bin has moved (ICD-06 section 1a, T-0325). Only a calibration of the whole wall writes them; one of that bin
+  alone does not, so a bin seated again needs the whole wall's. A setting put back makes the calibration usable again.
 - `stale` is set when a picture did not fit the calibration's `frame` (`recog.CaptureError`, "retake the calibration").
   Only a new calibration clears it.
 - **Without a usable one nothing is filed at the station**: intake, re-verify and resolve cycles are refused before

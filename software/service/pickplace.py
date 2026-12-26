@@ -404,7 +404,7 @@ class Machine:
         # calibration; for tests and simulation only. The service on the Pi always has one.
         self.station = station
         if station is not None:
-            station.attach(self.db, self._station_level_dz)
+            station.attach(self.db, self._station_level_dz, self._station_offset)
             self._name_printings()
         self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
         self.calibration_resent: dict | None = None              # the last time the firmware's saved calibration was not the record's: what was sent again (T-0323)
@@ -1572,6 +1572,13 @@ class Machine:
         row = (db or self.db).execute("SELECT dz FROM service_level_cal WHERE level = ?",
                                       (wall.level_of(station_camera.POSITION),)).fetchone()
         return row[0] if row else 0.0
+
+    def _station_offset(self, db=None) -> tuple[float, float]:
+        """The station's own stored X and Y offset (ICD-05 3.11); 0, the drawing's, before any. A calibration of the whole
+        wall writes it, from the fit of the station's bin; one of that bin alone does not (`calibration.Job.station_in`)."""
+        row = (db or self.db).execute("SELECT dx, dy FROM service_pocket_cal WHERE pocket_id = ? AND dx IS NOT NULL",
+                                      (station_camera.POSITION,)).fetchone()
+        return tuple(row) if row else (0.0, 0.0)
 
     @passes_cancel_on
     @a_job
