@@ -16,6 +16,7 @@
     "bin_shell": "Storage bin: body, pocket floors and walls",
     "bin_shell_io": "Input/output bin front with the three tray openings",
     "bin_back": "Back cover: lifts off its magnets (ADR-0018 Amendment 1)",
+    "bin_prop": "Assembly prop: a tool that holds an upper bin level while its clips go in",
     "bin_lid": "Top cover (lid): lifts off its magnets (ADR-0018 Amendment 1)",
     "bin_lid_first": "Top cover (lid) of the starter's first column, from the tower to the first joint frame",
     "bin_back_first": "Back cover of the starter's first column, from the tower to the first joint frame",
