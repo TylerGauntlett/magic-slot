@@ -61,3 +61,5 @@ Two more stale lines in mech's decisions, from the review notes of T-0365 (#478)
 
 - The reach motor's sheet has been read by T-0391 (#503): four M2.5 holes at least 4.0 mm deep, 23 ± 0.1 apart, `[verified: https://www.skysmotor.co.uk/images/upload/File/11HS20-0674S.pdf, 2026-12-24]`,
   a reseller's copy read by OCR (`lanes/mech/findings/T-0391.md`, Evidence). M2.5 × 6 takes 1.5 mm of that and M2.5 × 8 would take 3.5. The screws' criterion uses it, and chooses the length.
+
+Amended by R-20261226-0603-synthesizer (2026-12-26): while in mech's ADRs, add a dated note to ADR-0027 section 4: the air tube is 2.0 m as routed (`cable_runs.py` `tube_run()`, T-0240, C-2063), not the 2,022 mm written before the loops were drawn. A note, not a rewrite; no criterion of this task depends on it.

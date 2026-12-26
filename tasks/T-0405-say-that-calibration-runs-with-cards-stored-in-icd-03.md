@@ -43,3 +43,5 @@ From T-0395 (merged, #529; `lanes/app/findings/T-0395.md`, Impacts: fw):
 
 - [ ] ICD-03 section 2 has a row for `gcode_macro _CC` variable `grip`: 0 from the end of `RELEASE` to `GRIP`, 1 between. The service reads it to know that the pump is off before it measures the air
       (`software/service/moonraker.py`, `_zero`). The row says what it reads after a firmware restart, and names the test that goes red on a rename. It must be in before the document is frozen.
+
+Amended by R-20261226-0603-synthesizer (2026-12-26): ICD-01 section 6 now states how far a joined bin may sit from its place (`lanes/mech/bin_placement.py`, T-0247). ICD-03 section 6 (b) can cite it in place of its own ±2.5 mm and ±0.3°, so the figure is stated once. ICD-03 sections 1 and 4 were changed in words by T-0464 (ADR-0020 Amendment 1): merge `main` first.

@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0244: (own lane, merged after T-0201; the synthesizer joined the two on the branch, the polarity check is check 9 in `check_pins.py`) ICD-03 is not marked ready: one-sided arrival is still "required, not yet kept" (T-0224) → see `lanes/fw/findings/T-0244.md`
-- from T-0199: `fw-board` and `sim klipper` filters widened (`sim klipper` runs on `cad/bought/**` and `cad/requirements.txt`); an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0198: the tower standing up to 1.1 mm lower than column 0 is not budgeted against `dz_max` 0.9 (`machine.cfg`); mech budgets it in T-0247 and may ask for a figure → see `lanes/mech/findings/T-0198.md`
 - from T-0228: no change to homing speed or relief; the step-down of 1.0 mm clears the switch's 0.5 mm movement differential; the claim that the lever never trips at travel leans on fw never reading Z-STOP there (T-0255 asks for the macro line) → see `lanes/mech/findings/T-0228.md`
 - from the synthesizer (R-20261210-2348-synth): review of T-0212 found the guide-archive check bypassable under `pipefail`, a re-run replacing a newer index, and a non-atomic swap (T-0256); T-0213 amended → see `sync/runs/R-20261210-2348-synth.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0300: a new `firmware.bin` cannot be put on the board without opening column 2; → see `lanes/elec/findings/T-0300.md`
 - from T-0460: `HOME`'s first raise drives into the bin above on the bottom level at mast x −39 to 91.5 outside the well; → see `lanes/cad/findings/T-0460.md`
 - from T-0461: T-0356: the `OPEN` on where `firmware.bin` is published stands at the head of assembly chapter 9 now → see `lanes/docs/findings/T-0461.md`
+- from T-0303: `demo/guide/page.html` changed, so the next guide archive differs from the pinned release even where the text is the same; → see `lanes/demo/findings/T-0303.md`
+- from T-0464: `HOME` is not safe from *any* position; → see `lanes/mech/findings/T-0464.md`

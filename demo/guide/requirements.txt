@@ -1,0 +1,4 @@
+# Python-Markdown, the one library build_guide.py needs; its `tables` extension ships with it. Pinned once, here, for both
+# workflows that build the guide (`guide pages` for the archive, `demo` for the site), so the two cannot differ (T-0303).
+# [verified: https://pypi.org/project/Markdown/3.11.4/, 2026-12-13 (pip index versions markdown listed 3.11.4 as newest)]
+markdown==3.11.4

@@ -34,7 +34,7 @@ import params as P  # noqa: E402
 import retrieval
 import wall
 from decklist import COUNT_MAX, Names, Unreadable, key, read
-from pickplace import CAL_TRIES, FEED_EMPTY, Machine, Stop, now
+from pickplace import CAL_TRIES, FEED_EMPTY, Machine, Stop, now, resumable
 
 log = logging.getLogger("card-catalog")
 
@@ -42,7 +42,7 @@ KINDS = ("intake", "retrieve", "calibrate", "add_column", "check_columns", "empt
 READS_CARDS = ("intake", "reverify")
 AT_REST = ("IDLE", "TRAY_OPEN", "TRAY_HELD", "JAMMED", "LOOSE", "COVER", "FAULT")      # the states nothing moves in
 STALLS = 3                 # [assumed] tries in a row that moved nothing and asked nobody, before a job gives up
-CHECK_STARTS = 3           # [assumed] times a re-verify may begin its emptying: each stop may leave one more pocket in doubt
+CHECK_STARTS = 3           # [assumed] times a re-verify may begin its emptying afresh: each time may leave one more pocket in doubt
 KEEP_FOR_RETURNS = retrieval.KEEP_FOR_RETURNS
 DECK_NAME_MAX = 100        # [assumed] characters of a deck's name
 TRAY_NAMES = ("feed", "retrieved", "reject")
@@ -175,6 +175,13 @@ def holds(db, pocket: int) -> tuple[int, int] | None:
     return (free[0], free[1]) if len(free) == 2 else None
 
 
+def checking(db, pocket: int) -> tuple[int, int, int] | None:
+    """What a re-verify asked for `pocket` empties, onto which hold and spare (T-0306). A stopped one that can go on comes first when
+    `pocket` is one of its three: asked for its hold, it is the emptied pocket's own check that puts both right. None: no two holds."""
+    kept, new = resumable(db), holds(db, pocket)
+    return kept if kept and pocket in kept else (pocket, *new) if new else None
+
+
 STALLED_AGAIN = "The track motor has stalled. Look for what is in the cart's way, then calibrate the wall."
 
 
@@ -243,7 +250,7 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
     if kind in READS_CARDS:
         if kind == "intake" and filing(db)[0] is None:
             return Refused("wall_full", "No pocket can take a card.")
-        if kind == "reverify" and holds(db, request["pocket"]) is None:
+        if kind == "reverify" and checking(db, request["pocket"]) is None:
             return Refused("wall_full", NO_HOLDS)
         full = _full(db, m.reject)
         if kind == "intake" or full:                             # a card a person took off it may be on the feed tray (T-0382)
@@ -487,25 +494,27 @@ def _home(m: Machine, pocket: int, src: int, but) -> int:
 
 def _reverify(m: Machine, job_id: str, request: dict):
     """Empty the pocket through the photo station onto a hold, then put the cards back, a card a step (T-0366). What stops the
-    emptying (a jam, a loose card, a cover, a fault) doubts the cards set down so far (`Machine.reverify_give_up`), and the job
-    then goes on with what is left in the pocket, onto two other empty pockets. The putting back moves catalogued cards out of
+    emptying (a jam, a loose card, a cover, a fault) doubts the cards set down so far (`Machine.reverify_give_up`), until the job
+    goes on from its readings on the same hold (T-0306), or, if it cannot (`pickplace.resumable`, or the hold's touch disagrees), with what is
+    left in the pocket onto two other empty pockets: that at most CHECK_STARTS times. The putting back moves catalogued cards out of
     a trusted pocket, so it goes on after any answer."""
-    pocket, stalled, starts, but = request["pocket"], _tries(), 0, ()
+    pocket, stalled, starts, but = request["pocket"], _tries(), 0, ()       # `pocket`: `checking` may name the one its hold is of
     next(stalled)
     try:
         while True:                                              # the emptying
             if m.reads is None:
-                but = holds(m.db, pocket)
-                if but is None:
+                goes_on, at = resumable(m.db), checking(m.db, request["pocket"])
+                if at is None:
                     return End("failed", "wall_full", NO_HOLDS)
-                if starts == CHECK_STARTS:
+                pocket, *but = at
+                if at != goes_on and starts == CHECK_STARTS:
                     return End("failed", "unavailable", "The check was stopped too often. Look at the pocket, then ask again.")
             if _full(m.db, m.reject):
                 return End("failed", "reject_tray_full")
             try:
                 if m.reads is None:
                     m.reverify_begin(pocket, *but, job_id)
-                    starts += 1
+                    starts += at != goes_on
                 more = m.reverify_one(job_id)
                 stalled.send(True)
                 m.checkpoint(*_reverify_progress(m, job_id, pocket, but))
@@ -551,8 +560,11 @@ def _reverify(m: Machine, job_id: str, request: dict):
 def _reverify_progress(m: Machine, job_id: str, pocket: int, but) -> tuple[int, int]:
     """Moves made, and those with the ones still to make: a card in the pocket is taken out and put back."""
     done = _moves(m.db, job_id)
-    emptying = m.reads is not None
-    return done, done + (2 * _in(m.db, pocket) if emptying else 0) + sum(_in(m.db, p) for p in but)
+    return done, done + (_still(m.db, pocket, *but) if m.reads is not None else sum(_in(m.db, p) for p in but))
+
+
+def _still(db, pocket: int, *but) -> int:
+    return 2 * _in(db, pocket) + sum(_in(db, p) for p in but)
 
 
 def _was_missing(db, job_id: str) -> str | None:
@@ -706,7 +718,7 @@ class Jobs:
         if why:
             raise why
         total = (m.emptying(request["column"])[1] if request["kind"] == "empty_column" else
-                 2 * _in(m.db, request["pocket"]) if request["kind"] == "reverify" else None)
+                 _still(m.db, *checking(m.db, request["pocket"])) if request["kind"] == "reverify" else None)
         detail = None
         if request["kind"] == "retrieve":
             detail, total = retrieval.begin(m.db, request["wanted"])

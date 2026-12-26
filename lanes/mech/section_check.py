@@ -1193,6 +1193,8 @@ ZH_A_Y = HS_Y[1] - SW_A         # 179.85: A, with the hinge toward the corridor 
 ZH_LINE = (math.floor((ZH_A_Y - 1.0) * 10) / 10, HS_Y[0])        # 178.8 to 181: the strip of ceiling A rides along x
 ZH_LEAD = 1.0                   # mm [assumed design value, T-0228] 45 degree lead-in on every x-facing edge over ZH_LINE (bins, lids, joint ribs)
 ZH_GAP_MAX = SW_LEVER_W - 1.0   # mm: a gap across the line no wider than this; the 3 mm lever spans it and cannot rise into it
+ZH_BRIDGE_Y = (ZH_LINE[0] - 0.5, ZH_LINE[1] + 0.5)   # 178.3 to 181.5 [assumed design value, T-0464] the bridge across position 7's opening that the lever rides
+ZH_BRIDGE_T = 3.0               # mm thick: the bin's floor, its underside in the floor's own (ADR-0020 Amendment 1); not drawn yet (T-0465)
 zh_ride = 1.0 - (SW_FP - OP_ZH_MIN)                                  # A at rest against the ceiling at travel, least fitted OP at FP max.
 check("Z home lever at rest under the ceiling at travel height, everywhere (lid, bin above, tower stop) (mm)", zh_ride, 0.0, zh_ride < 0.0,
       f"does NOT hold: A at rest is up to {SW_FP - OP_ZH_MIN:.1f} over the trip, the ceiling 1.0. Decided (T-0228): the lever rides the ceiling; "
@@ -2595,6 +2597,20 @@ check("T-0247 tower's seam, lead-in as drawn (mm)", CR["ZH_LEAD_TOWER"], seam_st
       seam_step <= CR["ZH_LEAD_TOWER"] == LT.ZH_LEAD_TOWER and LT.LEVER_W == SW_LEVER_W and LT.ZH_LEAD_ELSEWHERE == ZH_LEAD,
       "the first column's lid at x 0 and the tower lid (ICD-01 section 5); cad/parts/_zhome_line.py walks the lever over it with either stack that much lower")
 check("T-0247 the same with the 1.0 mm of every other edge", CR["ZH_LEAD"], seam_step, CR["ZH_LEAD"] < seam_step, "does NOT hold: reason these two edges lead in further")
+# T-0464 (ADR-0020 Amendment 1): HOME's first raise needs a ceiling over the lever. The places are found on the solids by lanes/mech/home_raise.py; here
+# is the arithmetic of the two changes decided there, both still to be drawn (T-0465).
+_open7 = cad_part("pocket_study.py")[1]["POCKET_W"]               # 64.9: position 7's floorless opening along x (photo_station.py OPEN_X)
+check("T-0464 first raise at the first pocket column, bottom level: position 7's opening over the 3 mm lever, as drawn (mm)", _open7, ZH_GAP_MAX,
+      _open7 > ZH_GAP_MAX, "does NOT hold: 64.9 mm with nothing over the lever, so the band meets the bin first; reason for the bridge")
+check("T-0464 the same with the bridge: the lever's strip covered, in front and behind (mm)", min(ZH_LINE[0] - ZH_BRIDGE_Y[0], ZH_BRIDGE_Y[1] - ZH_LINE[1]), 0.5,
+      min(ZH_LINE[0] - ZH_BRIDGE_Y[0], ZH_BRIDGE_Y[1] - ZH_LINE[1]) >= 0.5 - 1e-9 and ZH_BRIDGE_Y == tuple(CR["ZH_Y"]), f"y {ZH_BRIDGE_Y[0]} to {ZH_BRIDGE_Y[1]}, {ZH_BRIDGE_T:g} mm thick")
+_br_i = (ZH_BRIDGE_Y[1] - ZH_BRIDGE_Y[0]) * ZH_BRIDGE_T ** 3 / 12
+br_sag = 0.25 * (_open7) ** 3 / (48 * 1500.0 * _br_i)                  # hinged ends, the pessimistic way; PLA at 1,500 MPa [assumed]
+check("T-0464 the bridge bent by the lever's 0.25 N (mm)", br_sag, 0.15, br_sag <= 0.15, "the lever trips that much later at most; home_raise.py's worst case allows 0.15")
+seam_notch = 2 * ZH_LEAD + 1.0
+check("T-0464 a bin seam with 1.0 mm lead-ins and a 1.0 mm gap against the lever's width (mm)", seam_notch, SW_LEVER_W, seam_notch <= SW_LEVER_W + 1e-9,
+      "the lever cannot rise into it")
+check("T-0464 the same as drawn, 4.7 mm on both edges", 2 * CR["ZH_FAR"], SW_LEVER_W, 2 * CR["ZH_FAR"] > SW_LEVER_W, "does NOT hold: the lever rises up to 3 mm and trips late")
 # T-0460: the stop's tab with the tower high. Two questions: does its lead-in take the step from the tower's lid, and do its slots reach.
 check("T-0460 stop's tab, lead-in as drawn against the most it can stand under the tower's lid (mm)", CR["HS_LEAD"], HS_STOP_LOW,
       CR["HS_LEAD"] >= HS_STOP_LOW and CR["HS_PLATE_T"] >= CR["HS_LEAD"] + 0.1, f"plate {CR['HS_PLATE_T']} mm, so the lead-in ends in a face; the 1.5 of T-0228 was {HS_STOP_LOW - 1.5:.1f} short")
