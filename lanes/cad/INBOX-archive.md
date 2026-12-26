@@ -161,3 +161,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0257: `check_guides.py --release` fails on any printed piece the guide's table lacks, so a new part needs a row in `release/guide/ASSEMBLY.md` (a warning until release) → see `lanes/docs/findings/T-0257.md`
 - from T-0266: nothing to change. → see `lanes/bom/findings/T-0266.md`
 - from T-0267: where a person reaches the Pi–board USB cable and the Pi's sensor plugs in the closed machine (two `OPEN`s in the fault table); → see `lanes/docs/findings/T-0267.md`
+- from T-0271: a part that moves in or out of the retriever's path is no longer reported by `cad_sync.py`; → see `lanes/demo/findings/T-0271.md`

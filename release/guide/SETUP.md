@@ -600,18 +600,19 @@ again" always means: covers closed and hands out, because the machine may move a
 | `NOT SWITCHED ON: this release's program cannot run the real machine yet` | The release is not finished: the lines after it name what is missing | Use a newer release |
 
 ### If the Pi's card has to be written again
-<!-- source: lanes/elec/findings/T-0300.md, "Wording for the docs lane" and its Evidence (the card's row); ICD-02 section 7; ASSEMBLY.md chapter 10 -->
+<!-- source: lanes/elec/findings/T-0300.md, "Wording for the docs lane" and its Evidence (the card's row); ICD-02 section 7; ASSEMBLY.md chapter 10; the tower's lid on while the mast moves: ICD-01 section 5, "The lift's stop in the tower" (T-0467) -->
 
 A hand reaches the card from the lift tower, with the machine closed. Everything on the card goes, and chapters 3 to 7 have to
 be done again.
 
 1. If you can log in to the Pi, type `sudo poweroff` and wait one full minute. Pull both plugs out of the wall.
-2. Lift off the lift tower's lid and the first two back covers. From behind, slide the mast by hand to the second bin column.
+2. Take off the first two back covers. Leave the lift tower's lid on for now: it keeps a small switch on the lift out of harm while the
+   mast moves. From behind, slide the mast by hand to the second bin column. Then lift off the lift tower's lid.
 3. From above, reach down in the lift tower to its floor, and to the right through the opening behind the front wall. The card stands out
    of the Pi's left end, under its board. Pull it straight toward you, and do not let it drop. Nobody has tried this reach yet.
 4. On your computer, write the card as the first three steps of the assembly guide's chapter 10 say.
 5. Slide the card back into the same slot, its label away from the Pi's board, until it stops.
-6. Slide the mast gently back into the lift tower, and put the back covers and the lid on again.
+6. Put the lift tower's lid on again **first**. Then, from behind, slide the mast gently back into the lift tower, and put the back covers on.
 7. On your computer, type `ssh-keygen -R card-catalog.local`, so that it accepts the new card. Go on from step 2.1.
 
 > OPEN: the rest of these two tables, once the steps have been followed on hardware → `docs` (after the first build)
