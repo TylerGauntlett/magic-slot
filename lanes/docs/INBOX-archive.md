@@ -152,3 +152,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0366: the manual's "Needs attention" chapter may now offer "check this pocket"; → see `lanes/app/findings/T-0366.md`
 - from T-0374: T-0375: step 4.4's height is one Magic card over the ring, top 27.3 mm over the motor's face and 27.5 at most, and its `OPEN` goes; → see `lanes/mech/findings/T-0374.md`
 - from T-0213: two cells of `SETUP.md` changed here (step 3.4, and the "another generation" row of "If setup stops", whose line is now a `FAIL:`); → see `lanes/fw/findings/T-0213.md`
+- from T-0362: the assembly guide's wire table and steps 10.2 to 10.12: a column's L becomes 750 mm on the post and 550 mm in the base, R 450 and 300, Link still 650; → see `lanes/elec/findings/T-0362.md`
