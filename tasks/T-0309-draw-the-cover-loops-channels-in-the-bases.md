@@ -85,3 +85,10 @@ From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
 
 T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
 its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering.
+
+## Amendment (R-20261226-1835-reviewer, 2026-12-26)
+
+From T-0331 (#625): B-006 now measures the plug (step 3.12, Part B) and tries the first joint frame (steps 4.5 to 4.7, Part C). **This task waits only on
+B-006 Part A** (the two bases, nothing bought). Part B needs the one order, which itself waits for this drawing (OP-3), and Part C needs the frame this
+task draws. So draw the pocket at ICD-02's `[assumed]` size unless step 3.12's figures are already in hand; if the plug then measures larger, the pocket is
+corrected before any frame is printed, as the page says.
