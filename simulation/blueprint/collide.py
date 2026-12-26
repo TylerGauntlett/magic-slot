@@ -405,8 +405,10 @@ def moving() -> list[Body]:
             if B._vol(common) > EPS_VOL:
                 pieces.append((n, _tbox(common.bounding_box())))
         left = s - every
-        if B._vol(left) > EPS_VOL:
-            pieces.append(("outside the envelopes", _tbox(left.bounding_box())))
+        # one box a separate piece: a wheel's rim in the rail's groove and its axle's end under it share no box (T-0453)
+        rest = [p for p in left.solids() if B._vol(p) > EPS_VOL] if B._vol(left) > EPS_VOL else []
+        for k, p in enumerate(rest):
+            pieces.append(("outside the envelopes" + (f", piece {k + 1}" if len(rest) > 1 else ""), _tbox(p.bounding_box())))
             OUTSIDE.append((ident, pieces[-1][1]))
         label = ident if source == "manifest" or not any(b.ident == ident for b in raw) else f"{ident} [components]"
         for n, bx in pieces:
