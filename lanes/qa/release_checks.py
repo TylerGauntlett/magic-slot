@@ -20,11 +20,16 @@ Reports what stands between `release/` and an honest release, and fails only whe
      starter serves, a station, bay or tray named by an id that is not the firmware's (`machine.cfg`), or a scratch
      pocket that is neither decided (ICD-01 section 3) nor in its data file (`ICD-01-wall.json`) fails. ADRs,
      findings and run logs are history and are not read (ADR-0021). Check 6 has no baseline: nothing on `main` fails it.
+  7. Bench marks copied from a script (T-0321): TH-H6 (homing over-travel), TH-V2 (the cover loop) and B-002 step 45
+     (the cart plate) against `home_overtravel.py`, `cover_sensor.py` and `section_check.py`, which it runs. It says
+     that page and script disagree, not which is right: the pull request that moves the script brings the page after
+     it, whatever its lane. A mark whose wording is no longer found fails too: move its pattern in `expected_marks()`.
 
 Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
 pull request. Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
 another (T-0138); remove an ID from the set when its row lands. Check 3 fails on any new violation. Check 4 never
-fails: the release is honestly unfinished. Check 5 fails whenever a tie does not hold.
+fails: the release is honestly unfinished. Checks 5 and 7 fail whenever a tie does not hold. Check 7 needs numpy
+(`cover_sensor.py`, `section_check.py`) and fails without it; `--test` then leaves those two scripts out and says so.
 
 Matching (T-0138, T-0215): evidence tags in any case (`[Assumed]` counts); part IDs of three to five digits
 (`S-12345`); the text files read are those in TEXT_SUFFIXES, which include YAML, TOML, HTML, XML, G-code, SVG,
@@ -35,8 +40,11 @@ Run: python3 lanes/qa/release_checks.py          (exit 1 when a check fails)
 """
 import ast
 import csv
+import importlib.util
 import json
+import math
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from datetime import date, timedelta
@@ -461,6 +469,183 @@ def skeleton_guides():
     return out
 
 
+# ---- check 7: bench marks copied from a script (T-0321) ------------------------------------------------------------
+B002, THRESHOLDS = "human/bench/B-002-pick-rig.md", "lanes/qa/thresholds.md"
+# script -> {name: expression in the script's own names}. `room(row)`: value less limit of a row of section_check.py,
+# found by the words B-002 quotes it by, so a renamed row fails here as well.
+MARK_SCRIPTS = {
+    "lanes/fw/home_overtravel.py": {
+        "gap": "GAP_AT_TRIP", "relief": "mech_relief()", "margin": "MARGIN_WANTED", "ot": "OT_MIN",
+        "vmax": "max_speed()", "ceiling": "speed_ceiling()", "first": "SPEEDS['first approach']",
+        "set_error": "RANGES['set_error'][1]",
+        "stop": "{str(v): stop_distance(v, RANGES['mode_hz'][0], RANGES['rotor_steps'][1])['total'] "
+                "for v in (10, 20, speed_ceiling())}"},
+    "lanes/elec/scripts/cover_sensor.py": {
+        "lift": "STATED_LIFT", "high": "GAP_TOL", "off": "MOVE_TOL", "gaps": "bench_gap(STATED_LIFT)", "gaps10": "bench_gap(10.0)",
+        # every cover of the MVP wall: its kind, the magnet's centre along the reed from the reed's, the seated gap
+        "covers": "[(n.rstrip('0123456789'), abs(m[0][0] - r[0]), "
+                  "float(abs(np.dot(np.subtract(m[0], r), m[1])) - REED_D / 2 - MAG_T / 2)) for n, r, m in layout(3)[0]]"},
+    "lanes/mech/section_check.py": {
+        "wheel_x": "WHEEL_X", "wheel_od": "WHEEL_OD", "plate_t": "PLATE_READ_T", "slot": "GR_SLOT", "side": "KP_SIDE",
+        "hole": "KP_HOLE", "edge": "GR_EDGE - GR_SCREW[1]", "screw_x": "GR_SCREW[0]", "play": "(GR_HOLE - 5.0 + KP_HOLE - 5.0) / 2",
+        "spacer": "KIT_SPACER", "over_bar": "KIT_PLATE_Z[0] + 11.0", "bar": "RAIL", "cart_t": "CART_PLATE_Z[1] - CART_PLATE_Z[0]",
+        "z_tol": "XH_PLATE_Z_TOL", "stem": "room('T-0336 stem beside the rear track wheels')",
+        "rail_left": "room('rail left past the axle')", "pads": "room(\"pads on the straight of the plate's edge\")",
+        "shelf": "room(\"T-0318 shelf to the plate's edge\")",
+        "head": "room(\"screw's head on the plate round its 5.1 hole\")"},
+}
+# Run in its own process, so a script's modules and paths never mix with this one's or a scratch copy's. Loaded, not
+# run as main; section_check.py ends in sys.exit() when one of its own rows fails, and its figures still count here.
+_READ_SCRIPT = """
+import contextlib, importlib.util, io, json, sys
+spec = importlib.util.spec_from_file_location("marks_source", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+sys.modules["marks_source"] = m
+with contextlib.redirect_stdout(io.StringIO()):
+    try:
+        spec.loader.exec_module(m)
+    except SystemExit:
+        pass
+def room(words):
+    found = [r for r in m.rows if words in r[0]]
+    if len(found) != 1:
+        raise LookupError(f"{len(found)} rows called {words!r}")
+    return found[0][1] - found[0][2]
+m.room = room
+print(json.dumps({k: eval(e, vars(m)) for k, e in json.loads(sys.argv[2]).items()}))
+"""
+
+
+def mark_values(script):
+    """(the script's figures by name, None), or (None, why it gave none)."""
+    r = subprocess.run([sys.executable, "-c", _READ_SCRIPT, str(ROOT / script), json.dumps(MARK_SCRIPTS[script])],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return None, (r.stderr.strip().splitlines() or ["no output"])[-1]
+    return json.loads(r.stdout), None
+
+
+def expected_marks(script, v):
+    """[(mark, page, where on it, pattern, the figures its groups must read)] for one script's figures. In a pattern
+    `#` stands for one figure; the text it is matched on has no `**` and single spaces (`_page_part`)."""
+    if "home_overtravel" in script:
+        less = v["gap"] - v["relief"] - v["margin"]                    # what set-up and overrun may use together
+        at = {k: 1.0 - v["set_error"] - d for k, d in v["stop"].items()}    # the rig's worst gap from a 1.00 mm trip gap
+        top = str(v["ceiling"])
+        h6 = "row TH-H6"
+        return [
+            ("TH-H6 less the budget", THRESHOLDS, h6, "at least the set trip gap less # mm (# mm at a 1.00 mm trip gap)", [f"{less:.2f}", f"{1 - less:.2f}"]),
+            ("TH-H6 less the budget", B002, h6, "at least the stack's thickness less # mm (# mm with a 1.00 mm stack", [f"{less:.2f}", f"{1 - less:.2f}"]),
+            ("TH-H6 its sum", THRESHOLDS, h6, "# mm is what set-up and overrun together may use on the machine: # mm over the band at the trip, less # mm of ceiling relief under a bin (mech, T-0198), less the # mm wanted",
+             [f"{less:.2f}", f"{v['gap']:.1f}", f"{v['relief']:.2f}", f"{v['margin']:.1f}"]),
+            ("TH-H6 the lever's over-travel", THRESHOLDS, h6, "never below its set trip gap less # mm", [f"{v['ot']:.2f}"]),
+            ("TH-H6 the lever's over-travel", B002, h6, "never below the stack's thickness less # mm", [f"{v['ot']:.2f}"]),
+            ("homing speed ceiling", THRESHOLDS, h6, "a first approach of at most # mm/s (#)", [top, f"{v['vmax']:.2f}"]),
+            ("homing speed ceiling", THRESHOLDS, h6, "# mm/s ceiling", [top]),
+            ("homing speed ceiling", B002, "step 29b", "homing approach may be at most # mm/s (#, rounded down", [top, f"{v['vmax']:.2f}"]),
+            ("homing speed ceiling", B002, "all", "# mm/s ceiling", [top]),
+            ("the machine's first approach", B002, "step 29b", "the machine uses #.", [f"{v['first']:g}"]),
+            ("mech's relief", B002, "step 29b", "mech's # mm relief", [f"{v['relief']:.2f}"]),
+            ("step 29b (b)'s overrun", B002, "step 29b", "at worst # mm of the lever's #", [f"{v['stop']['20']:.2f}", f"{v['ot']:.2f}"]),
+            ("TH-H6 what the model reads", THRESHOLDS, h6, "at 10 mm/s reads # on the rig, at the # mm/s ceiling #, and at (b)'s 20 mm/s #: under the mark, as a speed over the ceiling should be, with the lever still # mm short",
+             [f"{at['10']:.2f}", top, f"{at[top]:.2f}", f"{at['20']:.2f}", f"{v['ot'] - v['stop']['20']:.2f}"]),
+        ]
+    if "cover_sensor" in script:
+        backs = [c for c in v["covers"] if c[0] == "back"]
+        lids = [c for c in v["covers"] if c[0] != "back"]
+        n, last = len(lids), len(v["covers"])
+        # one figure stands for every cover of a kind: the smallest gap that still shows the lift, rounded down because
+        # the mark is "at most"; the covers of a kind must share their magnet's place and seated gap
+        down = lambda key, pick: f"{math.floor(min(g for k, g in v[key].items() if pick(k)) * 10 + 1e-6) / 10:.1f}"
+        lid15, back15 = (down("gaps", f) for f in (lambda k: k != "back", lambda k: k == "back"))
+        lid10, back10 = (down("gaps10", f) for f in (lambda k: k != "back", lambda k: k == "back"))
+        one = lambda group, i, more=0.0: "/".join(sorted({f"{c[i] + more:.1f}" for c in group}))
+        place, place_b, seat, seat_b = one(lids, 1), one(backs, 1), one(lids, 2), one(backs, 2)
+        stack, stack_b, high = one(lids, 2, v["high"]), one(backs, 2, v["high"]), f"{v['high']:.1f}"
+        lift, v2 = f"{v['lift']:.0f}", "row TH-V2"
+        return [
+            ("TH-V2 opening gaps", THRESHOLDS, v2, "every opening gap ≤ # mm (lid) and ≤ # mm (back cover)", [lid15, back15]),
+            ("TH-V2 opening gaps", THRESHOLDS, v2, "opening gap is at most # mm at a lid's place and # mm at a back cover's; a 10 mm lift, which ICD-02 does not claim, would need # and # mm", [lid15, back15, lid10, back10]),
+            ("TH-V2 opening gaps", B002, v2, "every opening gap ≤ # mm for reeds 1 to # (lids) and ≤ # mm for # to # (back covers): then a cover lifted # mm is seen", [lid15, str(n), back15, str(n + 1), str(last), lift]),
+            ("TH-V2 opening gaps", B002, v2, "≤ # and ≤ # mm would show a 10 mm lift", [lid10, back10]),
+            ("TH-V2 the lift stated", THRESHOLDS, v2, "a cover lifted # mm opens its reed", [lift]),
+            ("TH-V2 the lift stated", B002, "step 43", "Opening gap that still shows a # mm lift", [lift]),
+            ("step 43's table, lids", B002, "step 43", "| 1 to # | the five lids: tower, three bins, cap | # mm | # mm (# mm as drawn + # high) | # mm or less |", [str(n), place, stack, seat, high, lid15]),
+            ("step 43's table, back covers", B002, "step 43", "| # to # | the three back covers | # mm (over the end) | # mm (# mm as drawn + # high) | # mm or less |", [str(n + 1), str(last), place_b, stack_b, seat_b, high, back15]),
+            ("TH-V2 the magnet's place", THRESHOLDS, v2, "a lid's, # mm from the reed's middle; three as a back cover's, # mm", [place, place_b]),
+            ("TH-V2 the seated stacks", THRESHOLDS, v2, "seated gap plus # mm (# mm a lid, # mm a back cover) with the magnet # mm off", [high, stack, stack_b, f"{v['off']:.0f}"]),
+            ("TH-V2 the seated stacks", THRESHOLDS, v2, "every closing gap ≥ # and ≥ # mm", [stack, stack_b]),
+            ("TH-V2 the seated stacks", THRESHOLDS, v2, "the drawn gaps (# mm: magnet face", [seat]),
+            ("TH-V2 the seated stacks", THRESHOLDS, v2, "under the landing face; # mm at a back cover) plus the # mm high", [seat_b, high]),
+            ("TH-V2 the seated stacks", B002, v2, "at least the reed's seated stack (# or # mm)", [stack, stack_b]),
+            ("TH-V2 the seated stacks", B002, v2, "at its seated stack (# mm for 1 to #, # mm for # to #) with its magnet # mm off", [stack, str(n), stack_b, str(n + 1), str(last), f"{v['off']:.0f}"]),
+        ]
+    edge, wheels = f"{v['edge']:.1f}", f"{v['wheel_x']:.1f}"
+    under, over = v["over_bar"] + v["bar"], v["over_bar"] + v["bar"] + v["cart_t"]
+    tol, s45 = v["z_tol"], "step 45"
+    return [
+        ("step 45 (a) the wheels' places", B002, s45, "take the average. # mm each expected. Measure a wheel's diameter too (# expected)", [wheels, f"{v['wheel_od']:.1f}"]),
+        ("step 45 (a) the wheels' places", B002, "row — | Step 45 (a)", "each # to # mm, and the gap ≥ # mm",
+         [f"{v['wheel_x'] - v['stem']:.2f}", f"{v['wheel_x'] + v['rail_left']:.1f}", f"{2 * (v['wheel_x'] - v['stem']) - v['wheel_od']:.1f}"]),
+        ("step 45 (b) the plate's thickness", B002, s45, "Thickness, at three places: # mm expected", [f"{v['plate_t']:.1f}"]),
+        ("step 45 (b) the plate's thickness", B002, s45, "1.5 of gap, # of plate", [f"{v['cart_t']:.1f}"]),
+        ("step 45 (b) the bridge's slot", B002, "row — | Step 45 (b)", "the bridge's slot is # (`GR_SLOT`", [f"{v['slot']:.1f}"]),
+        ("step 45 (b) the bridge's slot", B002, "row — | Step 45 (b)", "`GR_SLOT` to the reading + #", [f"{v['slot'] - v['plate_t']:.1f}"]),
+        ("step 45 (b) the plate's side", B002, s45, "or # (the drawing)", [f"{v['side']:.1f}"]),
+        ("step 45 (b) the plate's side", B002, "row — | Step 45 (b)", "Side # to # mm", [f"{v['side'] - 2 * v['pads']:.1f}", f"{v['side'] + 2 * v['shelf']:.1f}"]),
+        ("step 45 (c) the screw's hole", B002, s45, "Its diameter (# expected), and from the rear edge to its centre (to its near side, plus half its diameter): # mm expected", [f"{v['hole']:.1f}", edge]),
+        ("step 45 (c) the screw's hole", B002, s45, "midway between the two rear wheel holes and # mm in from the rear edge", [edge if abs(v["screw_x"]) < 1e-9 else "not midway"]),
+        ("step 45 (c) the screw's hole", B002, s45, "drill one # mm hole", [f"{v['hole']:.1f}"]),
+        ("step 45 (c) the screw's hole", B002, "row — | Step 45 (c)", "diameter ≤ # mm", [f"{v['hole'] + 2 * v['head']:.1f}"]),
+        ("step 45 (c) the screw's hole", B002, "row — | Step 45 (c)", "# to # mm from the edge: the screw's play in its two holes is # (",
+         [f"{v['edge'] - v['play']:.2f}", f"{v['edge'] + v['play']:.2f}", f"{v['play']:.2f}"]),
+        ("step 45 (d) on the bar", B002, s45, "between the two rear wheels: # mm expected", [f"{2 * v['wheel_x'] - v['wheel_od']:.1f}"]),
+        ("step 45 (d) on the bar", B002, s45, "the kit's # mm spacers should give # mm", [f"{v['spacer']:.0f}", f"{v['over_bar']:.1f}"]),
+        ("step 45 (d) on the bar", B002, "row — | Step 45 (d): gap", "record only: # mm expected", [f"{v['over_bar']:.1f}"]),
+        ("step 45 (d) the plate's edge", B002, s45, "without play. # and # mm expected", [f"{under:.1f}", f"{over:.1f}"]),
+        ("step 45 (d) the plate's edge", B002, s45, "only # mm of height away", [f"{tol:.1f}"]),
+        ("step 45 (d) the plate's edge", B002, "row — | Step 45 (d): the cart plate's left edge", "# to # and # to # mm, that is within ±# of where",
+         [f"{under - tol:.1f}", f"{under + tol:.1f}", f"{over - tol:.1f}", f"{over + tol:.1f}", f"{tol:.1f}"]),
+    ]
+
+
+def _page_part(page, where):
+    """The part of a page a mark stands in, without `**` and with single spaces: `all`, `row X` (every table row that
+    starts `| X`) or `step N` (from its number to the next step, table row group, heading or `Added by` line)."""
+    text = (ROOT / page).read_text()
+    kind, _, name = where.partition(" ")
+    if kind == "row":
+        text = "\n".join(line for line in text.splitlines() if re.match(rf"\| {re.escape(name)}(?!\w)", line))
+    elif kind == "step":
+        m = re.search(rf"^ *{name}\. (?:.*\n)(?:(?! *\d+[a-z]?\. |#|Added by).*\n)*", text, re.M)
+        text = m.group(0) if m else ""
+    return re.sub(r"\s+", " ", text.replace("**", ""))
+
+
+def _judge(text, pattern, want):
+    """None when every place the pattern is found reads `want`, or what is wrong."""
+    rx = r"(?<![\d.])" * pattern.startswith("#") + re.escape(pattern).replace(r"\#", r"(\d+(?:\.\d+)?)")
+    found = [m.groups() for m in re.finditer(rx, text)]
+    if not found:
+        return f"not found on the page: {pattern!r}"
+    wrong = [f for f in found if list(f) != want]
+    return f"page {', '.join(wrong[0])}; script {', '.join(want)}" if wrong else None
+
+
+def bench_marks(scripts=tuple(MARK_SCRIPTS), values=None):
+    """Check 7: [(mark, page and place, script, None or what is wrong)]; a script that gives no figures is one row.
+    `values`: {script: its figures}, when they are in hand (the self-test; a run of all three takes about 10 s)."""
+    out = []
+    for script in scripts:
+        v, why = (values[script], None) if values else mark_values(script)
+        if why:
+            out.append(("every mark", B002, script, f"the script gave no figures: {why}"))
+            continue
+        out += [(name, f"{page} {where}", script, _judge(_page_part(page, where), pattern, want))
+                for name, page, where, pattern, want in expected_marks(script, v)]
+    return out
+
+
 def main():
     failed = False
 
@@ -512,8 +697,85 @@ def main():
     print(f"  {len(bad)} wrong")
     failed |= bool(bad)
 
+    print("\n## 7. Bench marks against the scripts they come from (T-0321)")
+    marks = bench_marks()
+    for script, n in Counter(script for _, _, script, _ in marks).items():
+        print(f"  {script}: {n} places read")
+    for name, place, script, wrong in marks:
+        if wrong:
+            print(f"  FAIL: {name} ({place}): {wrong} [{script}]")
+            failed = True
+
     print("\nresult: " + ("FAIL" if failed else "ok"))
     return 1 if failed else 0
+
+
+def self_test_marks(tmp):
+    """T-0321: every mark of check 7 turns red when its figure or its wording changes on the page, and when its script moves."""
+    scripts = [s for s in MARK_SCRIPTS if "home_overtravel" in s or importlib.util.find_spec("numpy")]
+    if len(scripts) < len(MARK_SCRIPTS):
+        print("NOT TESTED here, no numpy: check 7's marks from cover_sensor.py and section_check.py (`release checks` has it)")
+    # the page: each figure of each mark changed in turn, then its words
+    values = {}
+    for script in scripts:
+        v, why = mark_values(script)
+        values[script] = v
+        assert v, why
+        for name, page, where, pattern, want in expected_marks(script, v):
+            text = _page_part(page, where)
+            assert _judge(text, pattern, want) is None, (name, page, where, _judge(text, pattern, want))
+            for i in range(len(want)):
+                parts = pattern.split("#")
+                real_words = "".join(p + w for p, w in zip(parts, [*want, ""]))
+                planted = [*want[:i], want[i] + "7", *want[i + 1:]]
+                bad = text.replace(real_words, "".join(p + w for p, w in zip(parts, [*planted, ""])), 1)
+                assert bad != text and _judge(bad, pattern, want), (name, where, i)
+            assert "not found" in _judge(text.replace(real_words, ""), pattern, want), (name, where)
+
+    def red():
+        return {(name, place.split()[0]) for name, place, _, wrong in bench_marks(scripts, values) if wrong}
+
+    # the files themselves, end to end: the criteria's own faults, one on each page
+    assert red() == set(), red()
+    for page, old, new, name in (
+            (THRESHOLDS, "gap less 0.43 mm** (0.57", "gap less 0.45 mm** (0.55", "TH-H6 less the budget"),
+            (B002, "at most **12 mm/s**", "at most **15 mm/s**", "homing speed ceiling"),
+            (B002, "**14.6 mm** or less", "**14.0 mm** or less", "step 43's table, lids"),
+            (THRESHOLDS, "(back cover), every closing gap ≥ 1.6", "(back cover), every closing gap ≥ 1.4", "TH-V2 the seated stacks"),
+            (B002, "centre (to its near side, plus half its diameter): **12.9 mm**", "centre (to its near side, plus half its diameter): **10.4 mm**", "step 45 (c) the screw's hole"),
+            (B002, "at three places: **3.0 mm**", "at three places: **6.0 mm**", "step 45 (b) the plate's thickness")):
+        if len(scripts) < len(MARK_SCRIPTS) and "TH-H6" not in name and "homing" not in name:
+            continue
+        f = tmp / page
+        was = f.read_text()
+        assert was.count(old) == 1, (page, old, was.count(old))
+        f.write_text(was.replace(old, new))
+        assert red() == {(name, page)}, (name, red())
+        f.write_text(was)
+    # the scripts: one constant moved, the pages left as they are; what must turn red
+    for script, constant, value, names in (
+            ("lanes/fw/home_overtravel.py", "MARGIN_WANTED", "0.15", {"TH-H6 less the budget", "homing speed ceiling"}),
+            ("lanes/elec/scripts/cover_sensor.py", "MAG_OFFSET", "4.0", {"TH-V2 opening gaps", "TH-V2 the magnet's place", "step 43's table, lids"}),
+            ("lanes/elec/scripts/cover_sensor.py", "LID_SENSE_REC", "0.6", {"TH-V2 the seated stacks", "step 43's table, lids"}),
+            ("lanes/mech/section_check.py", "KP_COL", "18.0", {"step 45 (c) the screw's hole"}),
+            ("lanes/mech/section_check.py", "PLATE_READ_T", "4.0", {"step 45 (b) the plate's thickness", "step 45 (b) the bridge's slot"})):
+        if script not in scripts:
+            continue
+        f = tmp / script
+        was = f.read_text()
+        now, n = re.subn(rf"(?m)^({constant} *= *)[^#\n]*", rf"\g<1>{value}  ", was)
+        assert n == 1, (script, constant, n)
+        f.write_text(now)
+        got = {name for name, _, _, wrong in bench_marks([script]) if wrong}
+        assert names <= got, (constant, names - got)
+        f.write_text(was)
+    # a script that will not load, or no longer has a name the marks need, is a failure and not a skip
+    f = tmp / "lanes/fw/home_overtravel.py"
+    was = f.read_text()
+    for broken in (was.replace("def speed_ceiling", "def ceiling_of"), "def (:\n"):
+        f.write_text(broken)
+        assert [m[0] for m in bench_marks([str(f.relative_to(tmp))])] == ["every mark"]
+    f.write_text(was)
 
 
 def self_test():
@@ -524,7 +786,7 @@ def self_test():
     real = ROOT
     tmp = Path(tempfile.mkdtemp())
     for d in ("release", "human/bench", "docs/decisions", "tasks", "lanes", "sync/runs", "meta", "human",
-              "simulation/klipper/config", "docs/interfaces"):
+              "simulation/klipper/config", "docs/interfaces", "simulation/twin", "cad"):
         if (real / d).exists() and not (tmp / d).exists():
             shutil.copytree(real / d, tmp / d)
     (tmp / "demo").mkdir()
@@ -707,6 +969,7 @@ def self_test():
         moved = pocket_ids()
         assert {(r, tuple(i)) for _, r, i, _ in moved} == {("station", (7,))}, moved
         assert any(w.startswith("human/bench/B-999-ids.md") for w, *_ in moved), moved
+        self_test_marks(tmp)
     finally:
         ROOT = real
         shutil.rmtree(tmp)

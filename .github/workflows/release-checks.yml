@@ -4,7 +4,9 @@ name: release checks
 #   - lanes/bom/build_bom.py --check   the parts register matches release/bom/bom.csv (also in `bom`, path-filtered)
 #   - lanes/docs/check_guides.py       the guides' step format (T-0115 closes its known gaps)
 #   - lanes/qa/release_checks.py       assumed values and unknown part IDs against a committed baseline; every task
-#                                      at review or done has its finding and run log, run ids unique; OP-8 to OP-11
+#                                      at review or done has its finding and run log, run ids unique; OP-8 to OP-11;
+#                                      B-002's and thresholds.md's marks against the scripts of fw, elec and mech
+#                                      they are copied from, which it runs (T-0321; numpy for two of them)
 # A pull request runs this file as the pull request has it (`pull_request`, T-0078, C-104): a branch can weaken
 # the checks, the baseline or the exceptions in the same diff. Two guards: the step below fails if the baseline
 # rises against the base branch, and the reviewer reads any diff to this file or to release_checks.py.
@@ -30,7 +32,9 @@ jobs:
         run: python3 lanes/bom/build_bom.py --check
       - name: Guides are in the step format
         run: python3 lanes/docs/check_guides.py
-      - name: Assumed values, unknown part IDs, task records, order point
+      - name: numpy, for the scripts the bench marks are read from (T-0321)
+        run: pip install --quiet numpy==2.5.3
+      - name: Assumed values, unknown part IDs, task records, order point, bench marks
         run: python3 lanes/qa/release_checks.py
       - name: The release checks catch what they claim to (scratch copy)
         run: python3 lanes/qa/release_checks.py --test
