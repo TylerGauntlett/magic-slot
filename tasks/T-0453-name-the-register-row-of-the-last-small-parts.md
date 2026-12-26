@@ -3,7 +3,7 @@ id: T-0453
 title: Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
