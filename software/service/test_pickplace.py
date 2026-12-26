@@ -9,6 +9,7 @@ the camera bay below it, neither a pocket.
 """
 import asyncio
 import contextlib
+import json
 import re
 import sys
 import types
@@ -5603,10 +5604,39 @@ def test_the_camera_failing_in_a_calibration_ends_in_fault(cards_on_camera, tmp_
     assert m.state == "IDLE" and len(twin.pockets[OUTPUT].stack) == 1 and m.station.why_not() == "not_taken"
 
 
+def test_the_stations_offset_ends_the_cameras_calibration_when_it_moves_more_than_a_millimetre(cards_on_camera, tmp_path):
+    """T-0325: `dx` and `dy` of position 7 (ICD-05 3.11), each against what it was when the camera was calibrated."""
+    import station
+    twin, m = with_camera(cards_on_camera, tmp_path, [5, 0, 1, 2, 3, 4])
+    def store(dx, dy, pocket=station.POSITION):
+        m._keep(calibration.C.Record(offsets={pocket: (dx, dy)}))
+    store(1.7, -0.4)
+    m.calibrate_camera()
+    assert json.loads(m.db.execute("SELECT settings FROM service_station_cal").fetchone()[0])["station_dx_mm"] == 1.7
+    for dx, dy, changed in ((1.7, -0.4, None), (0.8, 0.5, None), (2.6, -1.3, None), (0.6, -0.4, ["station_dx_mm"]),
+                            (1.7, 0.7, ["station_dy_mm"]), (2.8, -1.5, ["station_dx_mm", "station_dy_mm"]), (1.7, -0.4, None)):
+        store(dx, dy)
+        assert m.station.status().get("changed") == changed and m.station.status()["calibrated"] == (changed is None)
+        assert changed is None or refused(m, lambda: m.intake(A))
+    store(-2.0, 2.0, A)                                            # another pocket's offset is none of the camera's business
+    assert m.station.status()["calibrated"]
+
+
+def test_calibrating_the_same_wall_again_moves_the_stations_offset_and_keeps_the_cameras_calibration(cards_on_camera, tmp_path):
+    """Every full calibration writes the station's offset afresh, a few tenths off: without the millimetre each would end it."""
+    twin, m = with_camera(cards_on_camera, tmp_path, [0, 1, 2, 3, 4])
+    twin.params.touch_noise_mm = 0.05
+    m.calibrate_wall()
+    before = m._station_offset()
+    m.calibrate_camera()
+    m.calibrate_wall()
+    assert m._station_offset() != before and before != (0.0, 0.0) and m.station.status()["calibrated"]
+
+
 def test_the_station_calibration_is_icd06s_record_and_position():
     import station
     recog = station._recog()
-    assert set(station.CAMERA_KEYS) | {station.LEVEL_KEY, "taken_at"} == set(recog.CALIBRATION_SETTINGS)
+    assert set(station.CAMERA_KEYS) | {station.LEVEL_KEY, *station.OFFSET_KEYS, "taken_at"} == set(recog.CALIBRATION_SETTINGS)
     assert station.POSITION == P.ENCLOSED_LAYOUT.station[0] and wall.level_of(station.POSITION) == 1
     assert station.RETAKE in Path(recog.__file__).read_text()
 

@@ -379,6 +379,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2142** | The colour of the machine's printed parts (T-0469) | Black, one colour throughout | White or gun metal grey, the same price and in stock | A word in two rows, until the first print |
 | **C-2143** | How much PLA to order (T-0469) | Five spools, from a layer count with assumed print settings | Three, from the old guess; or nine, enough if every piece printed solid | One spool, $24.99, bought later |
 | **C-2144** | The 100 M5 × 12 screws (F-002) (T-0469) | Dropped, since the M5 × 20 pack has 48 over | Keep them for the undrawn bench rig | $8.39, one row |
+| **C-2145** | How far the station may move sideways before the camera must be calibrated again (T-0325) | 1.0 mm in either direction | 0.5 mm: loses fewer cards after a real move, but some plain re-calibrations of the wall would ask for five cards by hand | One constant |
+| **C-2146** | The gantry or the measurement moved, not the bin (T-0325) | Ask for the camera all the same past 1.0 mm, though nothing would be lost | Take a picture of the empty station and compare it with the stored one, which could tell them apart | A new step in the service; the key stays |
+| **C-2147** | Where the first build's poses live (T-0326) | A table in `join_check.py` that names the guide's steps by title | A second JSON file beside `demo/grow.json`, which the page could play | Move one table; a few lines |
+| **C-2148** | Whether the retriever counts in this sweep (T-0326) | It stands, parked in the tower, so the roller entering the rail's slot is checked | Left out, as when a column is added | One line |
 
 <!-- calls:previous -->
 The run before: C-2062 to C-2107, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -1,6 +1,6 @@
 # ICD-06: Vision — picture in, identification out; capture geometry and lighting
 
-Status: Draft (T-0023, 2026-12-04; frozen at G2). **Draft, ready to freeze** (T-0208, 2026-12-10; kept by T-0237 and T-0258, 2026-12-13, by T-0282 and T-0294, 2026-12-22, and by T-0238, 2026-12-25): sections 1 and 1a carry the station ADR-0013 Amendment 1 decided, its lights and its tolerances; section 1a's way of finding the card is in `recog` and its calibration record is held to the code by a test; sections 2 to 4 agree with the code (T-0181, T-0237); section 5's paths, pins, exit codes and re-run rule are the firmware install's as built and a test holds them to it (T-0258, T-0256, T-0294). **The service's half of section 5 is built but for "Check for an update"** (T-0324, T-0341; "What the service must do"); it runs on the simulated machine, and on a Pi once the motion client and the camera adapter exist · Owner lane: `vision` · Consumer lanes: `app`, `fw`, `docs`, `elec`, `mech`, `cad`, `qa`
+Status: Draft (T-0023, 2026-12-04; frozen at G2). **Draft, ready to freeze** (T-0208, 2026-12-10; kept by T-0237 and T-0258, 2026-12-13, by T-0282 and T-0294, 2026-12-22, by T-0238, 2026-12-25, and by T-0325, 2026-12-26): sections 1 and 1a carry the station ADR-0013 Amendment 1 decided, its lights and its tolerances; section 1a's way of finding the card is in `recog` and its calibration record is held to the code by a test; sections 2 to 4 agree with the code (T-0181, T-0237); section 5's paths, pins, exit codes and re-run rule are the firmware install's as built and a test holds them to it (T-0258, T-0256, T-0294). **The service's half of section 5 is built but for "Check for an update"** (T-0324, T-0341; "What the service must do"); it runs on the simulated machine, and on a Pi once the motion client and the camera adapter exist · Owner lane: `vision` · Consumer lanes: `app`, `fw`, `docs`, `elec`, `mech`, `cad`, `qa`
 
 Drafted by `sys` from ADR-0006, ADR-0013 and findings T-0016, T-0017 and T-0058. No real photograph has been taken:
 B-001 does that. `vision` owns this file from here on.
@@ -91,7 +91,7 @@ reads this table and fails if it differs from the code):
 | `tolerance_px` | number | **1.45 mm** (`recog.STATION_TOLERANCE_MM`, section 1's placement tolerance) at `px_per_mm` |
 | `grid` | integer | **5**: the 5 × 5 places of (a), the calibrated place and 24 round it, out to the tolerance each way (`recog.STATION_GRID`) |
 | `empty` | window-sized 8-bit BGR picture | (b)'s empty station: the head parked where it holds a card, no card, the station's lights on, the exposure set |
-| `settings` | JSON object | What the pictures were taken with, keys `taken_at`, `px_per_mm`, `exposure_us`, `gain`, `lens_position`, `level_offset_mm` (`recog.CALIBRATION_SETTINGS`). `recog` reads only `px_per_mm`; the service fills the rest and compares them before each use |
+| `settings` | JSON object | What the pictures were taken with, keys `taken_at`, `px_per_mm`, `exposure_us`, `gain`, `lens_position`, `level_offset_mm`, `station_dx_mm`, `station_dy_mm` (`recog.CALIBRATION_SETTINGS`). `recog` reads only `px_per_mm`; the service fills the rest and compares them before each use |
 
 **Taken** with one picture of the empty station and **five or more** of a card held at the station
 (`recog.CALIBRATION_CARDS`), the card picked up afresh for each (any cards; the mean of where they hang is the place).
@@ -100,12 +100,35 @@ corner is within 1.31 mm in 95 of 100 calibrations and past the grid's 1.45 mm i
 first written, in about 41 `[assumed: BACKGROUND-SWEEP.md section 11]`. The grid does not widen for those 2: (b) finds
 the card then. `calibrate` refuses (`ValueError`, take the pictures again) a picture in which no card is found, or
 one whose card is more than 3.4 mm from the middle of the others. **Retaken** whenever any key of
-`settings` would change (the exposure, the gain, the focus position, level 1's calibrated offset, which moves the card
-and walls in the picture), whenever the head or anything in the window is reprinted or moved, and whenever the camera's
-picture size changes (which `recog` refuses on its own). Where the service stores it, and the step on the setup screen
-that takes it, are `app`'s (proposed in finding T-0237). Without a record, `identify` falls back to today's
+`settings` changes (the exposure, the gain, the focus position; level 1's calibrated offset and the station's own X and Y
+offset, which move the card and may move the walls in the picture, each past its tolerance below), whenever the head or anything in the window is reprinted or moved, and whenever the camera's
+picture size changes (which `recog` refuses on its own). The service stores it as a file beside the catalog, named by a row
+of `service_station_cal` (ICD-05 3.12), and takes it with the job "Calibrate the camera" (ICD-04 section 2, `calibrate` with
+`what` `camera`): five cards from the feed tray (T-0295). Without a record, `identify` falls back to today's
 `recog.locate` on the whole picture, which section 1a's gap defeats: the service must not file cards at the station
 without one.
+
+**When the station's stored offset changes (T-0325).** `station_dx_mm` and `station_dy_mm` are the station's own offset
+(ICD-05 3.11, position 7), which every calibration of the whole wall writes afresh. What a change does to the picture depends
+on what moved, which the service cannot tell:
+
+| The offset changed by, across and along at once | Card alone moved, walls where they were: calibration kept | The bin moved and the card with it: calibration kept |
+| --- | --- | --- |
+| 0 | 99 / 86 % confident | the same |
+| 0.5 mm | 99 / 89 % | 97 / 89 % |
+| 1.0 mm | 99 / 87 % | 96 / 82 % |
+| 2.0 mm | 100 / 86 % | **73 / 59 %** |
+| 3.0 mm | 100 / 85 % | 31 / 25 % |
+| 5.0 mm | not run: past the walls | 0 / 0 % |
+
+At `expected` / `harsh`, 100 stand-ins a row, none confident and wrong `[assumed: lanes/vision/OFFSET-SWEEP.md]`. The
+difference picture carries a card that moved over a station that did not: retaking gains nothing there. It does not carry a
+station that moved, because then the walls differ from the empty picture too. So **each of the two counts as unchanged within
+1.0 mm** and ends the calibration past it. A second calibration of the same wall differs by 0.2 mm in the median and 0.88 at
+most of 92 walls, at a touch noise of 0.05 mm `[assumed: same file, section 2]`, so without the tolerance each would end it.
+`level_offset_mm` counts as unchanged within 0.15 mm (T-0390); every other key ends it at any change. **What this does not
+see:** a calibration of the station's bin alone does not measure the station, so after that bin is moved the whole wall is
+calibrated, then the camera.
 
 ### 2. Identification call
 
@@ -289,7 +312,8 @@ T-0396), tried on stand-ins only: no real camera, pin or sensor has been read ye
   failure rule to the code, through the synthetic station camera; the `vision-real` workflow on real Scryfall images
   (finding T-0058).
 - Background (section 1a): `python3 lanes/vision/background_sweep.py` on stand-in cards (`lanes/vision/BACKGROUND-SWEEP.md`),
-  and `lanes/vision/bridge_sweep.py` with and without the bridge (`lanes/vision/BRIDGE-SWEEP.md`);
+  `lanes/vision/bridge_sweep.py` with and without the bridge (`lanes/vision/BRIDGE-SWEEP.md`), and
+  `lanes/vision/offset_sweep.py` with the station's place moved (`lanes/vision/OFFSET-SWEEP.md`; `test_station.py` runs a short one in CI);
   on the real station, B-001 part A photographs the empty station and reads the window's median, spread and the strip
   at the card's edge.
 - Index (section 5): `test_icd06.py` reads section 5 and holds its folders, reserved names, pin names, format, hash
@@ -370,6 +394,9 @@ T-0396), tried on stand-ins only: no real camera, pin or sensor has been read ye
 - 2026-12-25, T-0448 (`fw`, added in review): "Folders on the Pi" names the two entries the setup check of the motors writes. No rule or path changed.
 - 2026-12-26, T-0468 (`vision`): the bridge across position 7's opening. Section 1's evenness is 0.61 with it (0.73 without), and
   section 1a gains its row: any colour, no change to the window or to how the card is found. Still ready to freeze.
+- 2026-12-26, T-0325 (`vision`): `settings` gains `station_dx_mm` and `station_dy_mm`, each unchanged within 1.0 mm, and section
+  1a says why ("When the station's stored offset changes"). It also says where the service keeps the record and how it is
+  taken, as built. ICD-04's `changed` and ICD-05 3.12 name the two keys. No other field changed. Still ready to freeze.
 - 2026-12-25, T-0238 (`vision`): "Updated in CI" describes the monthly refresh as built: what it hashes, what stops it, the
   photo gate and the audit gate. The manifest's `audit` gains `renumbered_sets` (a field added, none renamed), and the
   service's "Check for an update" refuses an index that names a set its own software does not know. The measuring job no

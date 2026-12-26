@@ -172,6 +172,35 @@ def test_the_card_is_found_and_named_with_the_bridge_in_every_picture(station, l
     assert named == 8
 
 
+# ---------------------------------------------------------------- the station's stored offset changes (T-0325)
+
+def _named_after_a_move(station, mm, walls_too, n=12):
+    """How many of n cards are named through a calibration taken before the card's place moved by `mm` across and along,
+    toward each corner in turn. `walls_too`: the bin moved and the offset followed it; else only the card moved."""
+    recs, masters, index, cal, *_ = station
+    rng, named = np.random.default_rng(59), 0
+    for i in range(n):
+        r, at = recs[(7 * i + 3) % len(recs)], (mm * (1 - 2 * (i % 2)), mm * (1 - 2 * (i // 2 % 2)))
+        photo, _, _ = synth.station_photo(masters[r["id"]], rng, card_at_mm=at, walls_at_mm=at if walls_too else (0.0, 0.0))
+        res = index.identify(photo, use_ocr=False, station=cal)
+        assert not (res.confident and res.card_id != r["id"])
+        named += res.outcome != "none" and res.name == r["name"]
+    return named
+
+
+@pytest.mark.parametrize("mm", [0.5, 1.0, 2.0])
+def test_a_card_held_elsewhere_over_the_same_station_is_still_named(station, mm):
+    """The offset measured again: the walls stand where they stood, and the difference picture carries the card."""
+    assert _named_after_a_move(station, mm, walls_too=False) == 12
+
+
+def test_a_station_that_moved_loses_cards_past_the_services_millimetre(station):
+    """Why `settings` holds the offset, and why it has a tolerance (`station.OFFSET_SAME_MM`, 1.0). The walls differ from the
+    empty picture too, so the difference no longer outlines the card. `lanes/vision/OFFSET-SWEEP.md` has 100 photos a row."""
+    named = {mm: _named_after_a_move(station, mm, walls_too=True) for mm in (0.5, 1.0, 2.0, 5.0)}
+    assert named[0.5] >= 11 and named[1.0] >= 11 and named[2.0] < named[1.0] and named[5.0] <= 3, named
+
+
 # ---------------------------------------------------------------- the two halves of the method (T-0282)
 
 def _named(index, photo, cal, name):
