@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0373: setting the X home switch is a step with a Magic card as the gauge, done with the cart in the well and the tower top off. → see `lanes/mech/findings/T-0373.md`
-- from T-0349: with the cable still out, "it is fixed" takes 90 s to come back as a fault. → see `lanes/app/findings/T-0349.md`
 - from T-0351: a search ignores capitals, accents and curly quotes; → see `lanes/app/findings/T-0351.md`
 - from T-0366: the manual's "Needs attention" chapter may now offer "check this pocket"; → see `lanes/app/findings/T-0366.md`
 - from T-0374: T-0375: step 4.4's height is one Magic card over the ring, top 27.3 mm over the motor's face and 27.5 at most, and its `OPEN` goes; → see `lanes/mech/findings/T-0374.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0302: the wording for two of the manual's `OPEN`s to app (Stop now's hold, 1 s; → see `lanes/app/findings/T-0302.md`
 - from T-0460: step 23.3's "or not at all": if the switch does not click with the stop at its lowest, the tower stands high; → see `lanes/cad/findings/T-0460.md`
 - from T-0461: T-0363, T-0414, T-0419, T-0442: assembly chapters 9 to 24 are 11 to 26 (noted in each task). → see `lanes/docs/findings/T-0461.md`
+- from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`
+- from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
