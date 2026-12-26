@@ -118,7 +118,7 @@ Every endpoint, with its request, the body of its success answer and its own err
 | --- | --- | --- | --- | --- | --- |
 | `GET /status` | Home | — | `200` `Status` (2a) | — | The machine's state. The machine screen reads `screen_dim_after_s` from it at boot |
 | `GET /events` | Home | — | `200` `text/event-stream`, one event per change: `status` (`Status`), `job_progress` (`Job`), `attention` (`AttentionItem`, with `closed_at` set when it closed), `review` (`ReviewCount`) | — | Server-sent events, so the page does not poll: section 2g |
-| `POST /stop` | Home | — | `202`, no body | — | **Stop now**: the firmware's stop (ICD-03 section 3), everything off at once, pump included; a carried card drops and becomes a `loose_card` prompt after the fault is answered. Always accepted, in every state. It is a software stop, not a hardware one, and screens and guides call it "Stop now" and nothing else (ADR-0025 decision 4). Afterwards `state` is `fault` with cause `stopped`, until a person answers. The app sends it only after a press held for 1 s `[assumed: T-0150, so a brush of the panel does not drop a card]` |
+| `POST /stop` | Home | — | `202`, no body | — | **Stop now**: the firmware's stop (ICD-03 section 3), everything off at once, pump included; a carried card drops and becomes a `loose_card` prompt after the fault is answered. Always accepted, in every state. It is a software stop, not a hardware one, and screens and guides call it "Stop now" and nothing else (ADR-0025 decision 4). Afterwards `state` is `fault` with cause `stopped`, until a person answers. The app sends it only after a press held for **1 s** `[assumed: T-0150, kept by T-0302: long enough that a brush of the panel does not drop a card, short enough to use in a hurry]`; this is the one place that sets it |
 | `POST /jobs` | Add, Retrieve, Setup | `JobRequest` | `201` `JobCreated` | `invalid`, `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full`, `retrieved_tray_full`, `camera_uncalibrated`, `no_card_data`, `wall_uncalibrated` | Starts a job of one of the kinds in 2.1; which codes each kind can get is there |
 | `POST /jobs/estimate` | Retrieve | `JobRequest` (kind `retrieve`) | `200` `Estimate` | `invalid` | Moves nothing. What a retrieval would bring out, how many moves and how long (2.1) |
 | `GET /jobs/{job_id}` | any | — | `200` `Job` (2d) | `not_found` | One job, running or ended |
@@ -459,8 +459,8 @@ says what to look at.
 | --- | --- | --- |
 | `switch_failed` | A touch that never tripped, or tripped before moving: the cup's contact switch cannot be trusted | Look at the cup switch and its wire; a card on the cup stays held |
 | `home_failed` | `HOME` failed: the retriever did not reach a home switch | Look for anything in the retriever's way through the tower lid |
-| `recovery_failed` | Recovery was refused 3 times in a row, counting the error that started it `[assumed: pickplace.py RECOVER_TRIES, STATE_MACHINE.md section 4]` | Look at the machine; restart it if it stays |
-| `link_lost` | No answer from the controller (a timeout, a dropped connection) | Check the controller's USB cable and power; whether the last command ran is unknown, a held card stays held |
+| `recovery_failed` | Recovery was refused 3 times in a row, counting the error that started it `[assumed: pickplace.py RECOVER_TRIES, STATE_MACHINE.md section 4]` | Look through the tower lid for a card, a loose part or a cable in the way. **If it comes back:** Stop now (`POST /stop`), then `fault_cleared` on the `stopped` that follows. Answering `recovery_failed` alone restarts nothing, because the firmware reads `ready`; this restarts the controller, homes and counts the wall again, and a held card drops and is looked for (T-0302). If it still comes back: turn the machine off and on, both plugs |
+| `link_lost` | No answer from the controller (a timeout, a dropped connection) | Check the controller's USB cable, and that the 24 V plug is in (the machine has no power switch); whether the last command ran is unknown, a held card stays held |
 | `sensor_failed` | A read of the Pi's own sensors failed (`detail.sensor`: `vacuum`, `camera`, `tray_switch`) | Check that sensor's cable. When it is the camera and `camera.why` (2a) reads `picture_size`, the cable is fine: after `fault_cleared` the held card is set down on the reject tray unread, and the camera must be calibrated again |
 | `cancelled` | The service's own call was cancelled; nothing physical went wrong | Nothing: the app may answer `fault_cleared` by itself (`STATE_MACHINE.md` section 8) |
 | `stopped` | A person pressed Stop now (`POST /stop`), during a job or during the recovery after an earlier fault or a service start: nothing restarts the controller or homes until a person answers (T-0235) | Say when it is safe to go on; `fault_cleared` restarts the controller and homes, and a card that dropped becomes a `loose_card` item then |
@@ -684,10 +684,8 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
 
 No decision is left open (T-0261). What remains before the owner marks this document ready is work, not choices:
 
-- **T-0281** (in review) and **T-0291** may reword section 2.1's `calibrate` row and section 2b; neither adds a name.
-- The service keeps no photos yet (2f; app, proposed in finding T-0261).
-- The routes the top of this page does not list: their tasks are proposed in finding T-0341, each adding its answers to
-  the contract test there.
+- The service keeps no photos yet (2f), and three more paths have no route: `POST /cards/{card_id}/write_off`, and `GET` and
+  `PUT /settings`. All four are T-0454's.
 - Authentication: none, because the API is not reachable from outside the home (ADR-0011). Remote access, if it
   returns, comes with an ADR that amends this document.
 
@@ -798,3 +796,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   code added.
 - 2026-12-25, T-0441: new `GET /printings` with `PrintingList`, without which the app could not offer a printing that is neither a candidate
   nor owned. The exports' columns and file names are stated; two answers for one card, or none, are `invalid`. No other name changed.
+- 2026-12-25, T-0302: what a person does when `recovery_failed` comes back (2c: Stop now, then `fault_cleared`); `link_lost` names the 24 V
+  plug; the hold of Stop now is set in section 2's `POST /stop` row only. "Open in this draft" brought up to date. No path, field or code added.
