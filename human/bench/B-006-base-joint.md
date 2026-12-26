@@ -62,8 +62,8 @@ first build).
 
 | Item | ID | Printed or bought | Part | Notes |
 | --- | --- | --- | --- | --- |
-| Board base, one | P- not allocated (`bin_base_board`) | printed | A | The machine's own part, column 1 of the wall: 228 × 247 × 71.6 mm, 395.4 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base A** below |
-| Base, one | P- not allocated (`bin_base`) | printed | A | The machine's own part, column 2 of the wall: 228 × 247 × 71.6 mm, 391.7 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base B** below. The joint between the two is the track rail's real seam (finding T-0187), so both become the machine's columns 1 and 2 if they pass |
+| Board base, one | P- not allocated (`bin_base_board`) | printed | A | The machine's own part, column 1 of the wall: 228 × 247 × 71.6 mm, 393.9 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base A** below |
+| Base, one | P- not allocated (`bin_base`) | printed | A | The machine's own part, column 2 of the wall: 228 × 247 × 71.6 mm, 390.3 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base B** below. The joint between the two is the track rail's real seam (finding T-0187), so both become the machine's columns 1 and 2 if they pass |
 | PLA filament, up to about 1 kg | — | owned | A | (395.4 + 391.7) cm³ × 1.24 g/cm³ `[assumed]` = 976 g if printed solid; walls and infill take less. Use the filament the machine will be printed in |
 | Two 30 mm pieces of that filament (1.75 mm), cut side by side from one spool | — | owned | A | The **rods**: laid in two tooth gaps, the calipers measure over them. Any two identical round rods 1.5 to 2.0 mm will do `[assumed]` |
 | Calipers that read 0.01 or 0.02 mm, with a depth rod | S-034 | owned, or bought | A, B, C | Already the calipers line of O-003 (C-08). Nothing new to order. Repeatability about ±0.02 mm `[assumed]` |
@@ -104,6 +104,10 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
   control board's tray); nothing Part A measures changed. A board base printed before that still serves this request, and the machine too if
   the two new holes are drilled by hand. A print file fetched before T-0311 merged still has the deck, and its rear pin
   and sockets sit elsewhere: fetch both files again, from the same `cad` run, so the two bases fit each other.
+- **T-0333 (2026-12-26) redrew the rail's snaps in both bases**: on each of the three saddles in the trough, two legs 1.2 mm thick now
+  stand in a pocket 10 mm deep, so that they can bend. Leave the pocket free of support; clear any strings out of it. Nothing Part A
+  measures changed, so a base printed before still serves this request. For the machine, print it again: its old snaps are
+  likely to crack when the rail goes in `[derived: finding T-0333]`.
 - **The end cap base (Part B): nothing** (every other printed piece: `lanes/qa/supports.md`). The striker leaf stands straight up and the stop face is 0.5 mm proud;
   the rest is the same short ledges and bridges as inside the plain base.
 
@@ -337,7 +341,7 @@ apart, base A on the left.
 - **Picture:** none needed
 - **Way round:** as the machine has them (finding T-0187): the left-hand piece on base A's saddles, its right end at the seam; the 216 mm piece on base A's seam-saddle tongue and base B's saddles, its left end over base A's leaf and its right end against base B's leaf, which stands up on base B's own seam saddle at the far right
 - **Do:** Lay the two rail pieces end to end across the seam, pressing the 216 mm piece's left end down over base A's leaf.
-- **Check:** Base A's leaf folds flat into its recess under the 216 mm piece, which lies on the saddle and not on the leaf; base B's leaf stands against the 216 mm piece's right end and pushes it left until the two pieces' ends touch; the step between the two rails' tops at their meeting ends, by the depth rod, is **≤ 0.20 mm**. Pass mark: **TH-J2i**; whether the ends touch: record only.
+- **Check:** Base A's leaf folds flat into its recess under the 216 mm piece, which lies on the saddle and not on the leaf; base B's leaf stands against the 216 mm piece's right end and pushes it left until the two pieces' ends touch; the step between the two rails' tops at their meeting ends, by the depth rod, is **≤ 0.20 mm**. Pass mark: **TH-J2i**; whether the ends touch: record only. Record too, for each saddle a rail lies on: did its snap click in under a hand's push, is either of its two legs cracked or white at the foot, and does the rail stay down when you pull it up with a finger?
 - **If not:** Record the step and which piece sits high. A piece that rides up on base A's leaf says the leaf does not fold into its recess: `cad`. Ends that stand apart say base B's leaf, the last leaf in the line and the only one that pushes, does not push hard enough: record the gap and step 1.2's height for that leaf, for `mech`.
 
 ### Step 3.5 · Push the pinion along the rack across the joint

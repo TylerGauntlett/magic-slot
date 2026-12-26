@@ -388,7 +388,7 @@ Gates ticked: G0, G1
 | [T-0330](tasks/T-0330-bring-icd-01s-striker-and-hard-stop-rows-to-the-drawn-wall-end-switch.md) | mech | done |  | Bring ICD-01's striker and hard stop rows, and B-006's striker steps, to the wall-end switch as drawn |
 | [T-0331](tasks/T-0331-try-the-back-reeds-printed-clip-in-a-rail-offcut-on-the-bench.md) | qa | ready |  | Add a bench step that tries the back reed's printed clip in a rail offcut |
 | [T-0332](tasks/T-0332-cut-the-joint-frame-in-two-and-give-its-rail-snap-legs-that-bend.md) | cad | done |  | Cut the joint frame in two so the top rail never hangs free, and give its rail snap legs that can bend |
-| [T-0333](tasks/T-0333-give-the-bases-and-the-sockets-rail-snaps-legs-that-bend.md) | cad | claimed |  | Give the rail snaps in the bases' saddles and the tower socket legs that can bend |
+| [T-0333](tasks/T-0333-give-the-bases-and-the-sockets-rail-snaps-legs-that-bend.md) | cad | review |  | Give the rail snaps in the bases' saddles and the tower socket legs that can bend |
 | [T-0334](tasks/T-0334-show-the-prop-while-a-column-goes-on-in-the-blueprint.md) | demo | ready |  | Show the printed prop in the blueprint while a column's two bins go in |
 | [T-0335](tasks/T-0335-make-the-twins-camera-read-nothing-when-the-picture-is-too-far-off.md) | sim | ready |  | Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows |
 | [T-0336](tasks/T-0336-fit-the-cart-bridges-grip-between-the-wheels-at-x-20.md) | mech | done |  | Fit the cart bridge's grip between the cart plate's rear wheels, which a seller's drawing puts at x ±20 |

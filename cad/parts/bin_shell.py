@@ -180,7 +180,7 @@ PAD_BORE = (4.6, 1.0)         # mm the head's counterbore in the back wall, acro
 PAD_SET = 0.1                 # mm the tip may stand off the rail once set, or push it forward [assumed]: set on a strip of paper about
                               # 0.1 thick, then a quarter turn (0.1 mm) with the paper out
 STOP_T = {"tower": RAIL_END_GAP}   # mm the stop block at the tower end: the rail is pushed against it (the datum)
-BOW_FROM_STOP = (6.0, 30.0)   # mm where along the tower socket the snap's two strips are free, measured from the stop's face (T-0333; B5 had
+BOW_FROM_STOP = (3.0, 31.0)   # mm where along the tower socket the snap's two strips are free, measured from the stop's face (T-0333; B5 had
                               # a snap at 10 to 30). The strips' end blocks reach BOW_END past it each way, inside the socket's 34
 GUSSET = 16.0                 # mm the tower socket's printing gusset: 45 degrees under the front web, from the outer wall. It ends
                               # 16 mm in, well short of where the lift screw passes (x 23 mm in, z up to 174.5) with the mast in the well
@@ -378,7 +378,7 @@ SADDLE_ROOM = (0.5, 0.6)      # mm the pocket is clear of the legs, along the ra
 BOW_T = 0.9                   # mm a strip's thickness, bent in the layers' plane
 BOW_OUT = 2.4                 # mm its outer face from the slot's middle: the rail may stand SOCKET_Y_PLAY off and still miss it
 BOW_REACH = 3.4               # mm the barb's half width, the frame's: 0.4 a side past a 6.0 slot's lips
-BOW_BARB_L = 4.0              # mm the barb along the strip
+BOW_BARB_L = 3.0              # mm the barb along the strip
 BOW_END = 2.0                 # mm the block that joins the two strips at each end
 BOW_POCKET = (1.0, 0.4)       # mm the pocket under the strips: deep (1 mm of the ledge is left; the strips print as bridges and may
                               # sag into it), and how far past their outer faces it goes (the rail lies from 3.0 out)
@@ -1284,13 +1284,15 @@ def snap_leg_strain(thick=None, give=None, length=None):
 
 def snap_strains():
     """{seat: (% strain at the root as the narrowest slot's lips pass, its limit)} for every seat that holds a rail with a snap
-    (T-0332, T-0333). A seat with a new kind of snap gets a row here; `verify()` holds every row to its limit."""
+    (T-0332, T-0333), with the rail as far to one side as its seat lets it stand, so one leg gives way for both (the frame's
+    wedges leave it no such play). A seat with a new kind of snap gets a row here; `verify()` holds every row to its limit."""
     half = (BOW_FROM_STOP[1] - BOW_FROM_STOP[0] - BOW_BARB_L) / 2            # a strip's free length each side of its barb
     lip = RAIL_SLOT / 2
+    aside = lip - SEAT_RIB_W / 2                                             # 0.2: the play of a saddle's rib in the slot
     return {"joint frame": (snap_leg_strain(), SNAP_STRAIN_MAX),
-            "base saddles": (snap_leg_strain(SADDLE_LEG_T, SADDLE_REACH - lip, SADDLE_ROOT + SEAT_SHELF), SNAP_STRAIN_MAX_UP),
+            "base saddles": (snap_leg_strain(SADDLE_LEG_T, SADDLE_REACH + aside - lip, SADDLE_ROOT + SEAT_SHELF), SNAP_STRAIN_MAX_UP),
             # a strip held at both ends is, each side of the barb, a cantilever whose tip may not turn: 3 t d / L2, twice the leg's
-            "tower socket": (2 * snap_leg_strain(BOW_T, BOW_REACH - lip, half), SNAP_STRAIN_MAX)}
+            "tower socket": (2 * snap_leg_strain(BOW_T, BOW_REACH + SOCKET_Y_PLAY - lip, half), SNAP_STRAIN_MAX)}
 
 
 def frame_x():
@@ -2736,7 +2738,7 @@ def _snap_checks(at, kind, track, top_rail, saddles, eps=1e-3):
     """Every snap under a rail (T-0333): strained under its limit, clear of the lips by the room drawn, and holding them past it.
     Returns `snap_strains()`, rounded."""
     for seat, (strain, limit) in snap_strains().items():
-        assert strain <= limit, f"the {seat}'s snap legs would be strained {strain:.1f} % going in; {limit:.2f} is the limit"
+        assert strain <= limit, f"the snap legs of the {seat} would be strained {strain:.1f} % going in; {limit:.2f} is the limit"
     room, nz = SEAT_SHELF - RAIL_LIP, P.BLOCKS_HIGH
     seats = {}                                                               # name: (piece, rail, the snap's middle along the wall)
     for t in at:
