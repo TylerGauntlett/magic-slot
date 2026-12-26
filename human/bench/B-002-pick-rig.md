@@ -792,7 +792,7 @@ Added by T-0090:
     Klipper report ready by itself, and does `HOME` run? (b) Everything off; 24 V first, then the Pi: the same two
     questions. (c) Pi on, 24 V off, USB cable connected, 5 minutes: do the pump, valve or motor do anything, and is
     any part of the board warm to the touch? (d) 24 V on, Pi off: do the outputs stay off?
-31. **Tray play and switch.** First fit the switch the way the assembly guide does (steps 17.4 to 17.8 and 17.10 of its chapter "Input/output bin: tray switches and trays"; ADR-0016 Amendment 4, D3), because the machine's trays rest on it:
+31. **Tray play and switch.** First fit the switch the way the assembly guide does (steps 19.4 to 19.8 and 19.10 of its chapter "Input/output bin: tray switches and trays"; ADR-0016 Amendment 4, D3), because the machine's trays rest on it:
     push the filament in at the window until it shows at the bin's end, tape the switch's two wires to its tail and pull them through. **Did the filament find its way, and did
     it pull the pair through** without the tape letting go? The switch then sits in its window by its fit alone: **no glue here**. Set it by the **tray's grub screw**, not by moving
     the switch, which has no slots: slide a **0.15 mm** feeler down between the lip and the bin
@@ -1026,9 +1026,9 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
     - *The chain in your hand* (S-083), before anything goes in, by the calipers: a link's outside, height × width (10 × 13 mm expected), and ten links' length ÷ 10, the pitch (16.7 expected). Take it down to 13 links; from the pin of
       one end link to the pin of the other, laid straight: **180.5 to 188 mm** `[derived from CAD: finding T-0445, 183.7 drawn and the room its foot has either way]`. Shorter, and it is pulled tight with the lift up; longer, and its bend meets the end cap.
     - *Fill it.* One wire of the motor cable S-064 (the reach motor's) by the calipers: **1.45 mm or less** leaves the ten per cent of play its maker asks for, 1.51 only five `[derived: ICD-02 section 4]`. Press the tube S-011 first, then the cable's four wires and three pairs
-      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 14.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,050 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
+      of S-068 side by side, not twisted, through the slits into all 13 links (guide step 16.4). Use the machine's own: motor cable as bought, and the pairs `W11`, `W12` (1,900 mm) and `W13` (2,050 mm) cut as the guide's step 0.1 says, so that they go into the machine afterwards. Did all go in? Do they slide when you bend the chain? Did a slit tear a wire's skin?
     - *Tie it.* The reach motor mount (P-029) on the carriage, its tongue down; the foot (P-035) on the base, its plate **30 mm** from the tongue, on the side away from the column, front to back in line with it. With the lift at its lowest the tongue's lower end is
-      about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 14.5 and 14.9. Lead the cables up **in front of** the chain to the carriage, not behind the mount (steps 14.6 and 14.8).
+      about 9 mm **below** the level of the foot's mouth, and with the lift at the top about 132 mm above `[derived: ICD-02 section 4]`. Two cable ties (S-076) at each end, as guide steps 16.5 and 16.9. Lead the cables up **in front of** the chain to the carriage, not behind the mount (steps 16.6 and 16.8).
     - *Run it.* The lift by hand first, end to end. Then the full stroke at 10 mm/s five times, then **500 times** at 50 mm/s and 300 mm/s² (about 50 minutes with the stops).
       Watch the first ten and the last ten; film one. Does the arch stand upright through the stroke, or lean, and to which side? What does it touch: the carriage, the lift screw, the column, itself? Do the ties hold, or has an end link slid or turned? Is the tube
       kinked anywhere? Does step 4's cup-blocked reading still come up at the top and at the bottom?
@@ -1069,7 +1069,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
 | TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
 | TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
 | TH-Y4 | Step 31: how far out the tray is when the switch changes (mm), before and after the 50 pulls; the feeler it was set with | changes before 0.5 mm both times, set with the 0.15 mm feeler | |
-| — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 17.7) the rule, and a filament that sticks goes to `cad` | |
+| — | Step 31: did the filament find the bin's end, and pull the pair through; is the switch's case still at the back of its window after 50 pulls, without glue | record only: a case that creeps makes the guide's drop of glue (step 19.7) the rule, and a filament that sticks goes to `cad` | |
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
