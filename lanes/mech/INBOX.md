@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0273 (review): B-006 reads the cap leaf's stiffness with the push at 53.2 mm and the bend at the free end (57 mm), so k reads about 10 % low; T-0276 corrects the page → see `lanes/qa/findings/T-0273.md`
 - from T-0243: `lanes/mech/base_layout.py`'s `WIRE_LANE` comment says notches at y 20 to 60; drawn y 30 to 40 (**T-0186**) → see `lanes/elec/findings/T-0243.md`
 - from T-0276: B-006 steps 3.8 and 3.9 now read the leaf's stiffness k and place the 4 mm key at the lever's place (3.8 mm in from the tip), where finding T-0180 defines k. If T-0180's "3.9 mm off the wall at the stop" was meant at the free end, step 3.9's gauge is 0.3 mm short there: say which point it is (proposed, with **T-0255**, which already edits the wall-end leaf) → see `lanes/qa/findings/T-0276.md`
 - from T-0246 (review): C7's assembly order cannot be done, the front nut slot has 0.9 mm of wall, the bridge's stall case is unnamed, the web and rib are unswept (**T-0286**) → see `sync/runs/R-20261213-0914-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0465: `section_check.py`'s row "a bin floor's shallower edge" is now two rows (the edge at the well, the edges at seams); → see `lanes/cad/findings/T-0465.md`
 - from T-0467: B-002's answer on sinking changes nothing in the text → see `lanes/app/findings/T-0467.md`
 - from T-0468: ADR-0020 Amendment 1 item 1 (corrected in review) and `home_raise.py` `bridge_figures()` give 52.9 mm and 8.4 mm past the card's end; → see `lanes/vision/findings/T-0468.md`
+- from T-0453: the lift wheels' axles end 1.5 mm from the back covers, not the 2.0 the box gives; → see `lanes/cad/findings/T-0453.md`

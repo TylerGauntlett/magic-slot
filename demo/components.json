@@ -3613,10 +3613,6 @@
    "reason": "fastener: tee nuts are not drawn one by one"
   },
   {
-   "bom_id": "F-002",
-   "reason": "fastener: M5 screws are not drawn one by one"
-  },
-  {
    "bom_id": "F-003",
    "reason": "fastener: M3 screws are not drawn one by one"
   },
@@ -3827,6 +3823,14 @@
   {
    "bom_id": "S-081",
    "reason": "consumable: the matte mid-grey filament; the grey printed parts are drawn, the spool is not (T-0236 added the row)"
+  },
+  {
+   "bom_id": "S-086",
+   "reason": "consumable: the black PLA filament; the printed parts are drawn, the spools are not (T-0469)"
+  },
+  {
+   "bom_id": "S-087",
+   "reason": "consumable: the PETG filament; the five parts printed in it are drawn, the spool is not (T-0469)"
   }
  ]
 }

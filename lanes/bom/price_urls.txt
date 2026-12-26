@@ -87,3 +87,8 @@ belt-west3d-rf https://west3d.com/products/gates-gt2-open-belt-ll-2gt-6-6mm-wide
 tape-adafruit https://www.adafruit.com/product/3057 (?i)(\$\s?\d|in stock|out of stock|adhesive|meter)
 tape-sparkfun https://www.sparkfun.com/polyimide-tape-5.html (?i)(\$\s?\d|in stock|only|left|backorder|adhesive|thick)
 wago412-delcity https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-2-conductor/ (?i)(907051|0\.4\d|stock|\(1 MIN\))
+# T-0469 (2026-12-26): the filament rows S-086 (PLA) and S-087 (PETG), Printed Solid's, and the plug lead's own US page tried once more
+# (S-084; DigiKey has refused this runner since 2026-12-11). Every URL came from a search result this run or was in the register.
+pla-ps-black https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black (?i)(\$\s?\d|in stock|sold out|5% off|buy \d)
+petg-ps-black https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black (?i)(\$\s?\d|in stock|sold out|5% off|buy \d)
+pluglead-digikey-us https://www.digikey.com/en/products/detail/molex/2181130204/14309353 (?i)(\$\s?\d|in.stock|minimum)

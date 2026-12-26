@@ -246,7 +246,7 @@ check again.
     (h) **The Pi supply's plug and cord**: the USB-C plug's body, width × thickness at its thickest and its length (12.4 × 6.5 mm drawn), and the cord's diameter (4 mm drawn), all
     `[assumed]`. They size the slot in `bin_tower_base` (15 × 9 mm) and its bung `bin_cord_bung`: over 14 × 8, or a cord over 4.5 or under 3.5, and `cad` redraws both before that base is printed `[assumed: half a millimetre a side to pass]`.
     (i) **One idler bearing** (S-053): the flange's diameter and thickness (11.5 × 1.0 mm drawn; its page does not give them).
-    (j) **A tee nut in the rail.** Drop one F-001 into a slot of the S-023 bar, slide it, and pull it tight with an M5 screw (F-002): does it go in from the front, turn, and hold? Try this before the column is built.
+    (j) **A tee nut in the rail.** Drop one F-001 into a slot of the S-023 bar, slide it, and pull it tight with an M5 × 20 screw (F-020) through the kit's plate and its two plain 6 mm spacers (S-024), which leaves 5 mm of screw in the slot, as in the machine: does it go in from the front, turn, and hold? Try this before the column is built.
 
 Added by T-0234 (finding T-0228; ADR-0016 D4):
 
@@ -496,7 +496,7 @@ rig uses the machine's own lift parts (C-142), so nothing here is bought for the
 | Flexible coupler, 5 mm to 8 mm | S-025 | |
 | Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece, for the rig and then the machine, whose lift is its only motor of this kind. Its shaft is not cut before the rig (step 49) |
 | Drop-in tee nuts M5, 25 pack | F-001 | |
-| M5 × 12 low-profile screws, 100 pack | F-002 | |
+| M5 × 20 socket screws, 50 pack | F-020 | The machine's own; two are used there. The rig's printed parts meet the tee nuts with these: head on 15 mm of part leaves 5 mm in the slot |
 | M3 × 10 socket screws, 50 pack | F-003 | Four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
 | M3 × 16 socket screws, 50 pack | F-004 | Join the printed parts P-008 to P-010 through a captive nut `[assumed: C-220]` |
 | M3 thin hex nuts, 100 pack | F-005 | Captive nuts for F-004: a 5.6 mm hex pocket, 2 mm deep, in the printed part `[assumed: C-220]` |
