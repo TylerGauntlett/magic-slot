@@ -56,6 +56,8 @@ ENCLOSED_ROLES = {i: role for role, ids in _table["roles"].items() for i in ids}
                                # (ICD-01 section 2, T-0177): all in column 0, so the same at 2, 3 and 4 columns. The scratch pockets are 2 and 8,
                                # one on each level (decided by T-0094, moved here by T-0196; were 8 and 9)
 STATION_POCKETS = (_table["station"]["photo"], _table["station"]["camera_bay"])  # [assumed] ADR-0013 in this layout: open floor behind the feed (7), camera bay below (1)
+STATION_CARD_IN_VIEW_MM = (2.63, 3.38)  # [derived] ICD-06 section 1, "Card position" (lanes/vision/station_geometry.py): how far off the station's
+                               # centre a held card may be, across (X) and along (Y), before position 7's wall hides an edge. test_icd.py holds it to that row
 TRAY_POCKETS = tuple(_table["trays"])  # [assumed] ADR-0015 addendum 2: feed, retrieved and reject piles sit on pull-out front trays
 
 # --- retriever inside the enclosure (ADR-0016, T-0064). Checked by lanes/mech/section_check.py ----------------------
