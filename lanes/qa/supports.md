@@ -30,8 +30,8 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_back` | 195.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_back_first` | 205.6 × 199.0 × 5.0 | yes | 270 | 2 | 2 | — | — | no supports |
 | `bin_base` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
-| `bin_base_board` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
-| `bin_base_pi` | 228.0 × 247.0 × 71.6 | yes | 1,400 | 60 | 6 | — | — | no supports |
+| `bin_base_board` | 228.0 × 247.0 × 71.6 | yes | 1,500 | 60 | 6 | — | — | no supports |
+| `bin_base_pi` | 228.0 × 247.0 × 71.6 | yes | 1,500 | 60 | 6 | — | — | no supports |
 | `bin_board_tray` | 126.3 × 74.0 × 7.0 | yes | 0 | — | — | — | — | no supports |
 | `bin_cap` | 82.0 × 247.0 × 101.6 | yes | 400 | 2 | — | — | — | no supports |
 | `bin_cap_base` | 82.0 × 247.0 × 71.6 | yes | 690 | 60 | 4 | — | — | no supports |
@@ -53,10 +53,10 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_shell_io` | 216.0 × 197.0 × 101.6 | yes | 5,100 | 20 | 6 | 120 | 5 | **supports here** |
 | `bin_strut` | 11.0 × 218.4 × 20.0 | yes | 300 | 2 | 2 | — | — | no supports |
 | `bin_tower` | 120.0 × 247.0 × 101.6 | yes | 640 | 26 | — | — | — | no supports |
-| `bin_tower_base` | 126.0 × 247.0 × 77.7 | yes | 950 | 60 | 6 | — | — | no supports |
+| `bin_tower_base` | 126.0 × 247.0 × 77.7 | yes | 980 | 60 | 6 | — | — | no supports |
 | `bin_tower_lid` | 120.0 × 247.0 × 6.5 | yes | 0 | — | — | — | — | no supports |
 | `bin_tower_stop` | 50.1 × 34.2 × 16.0 | yes | 16 | 2 | — | — | — | no supports |
-| `bin_tower_top` | 120.0 × 247.0 × 101.6 | yes | 1,500 | 3 | — | 250 | 20 | **supports here** |
+| `bin_tower_top` | 120.0 × 247.0 × 101.6 | yes | 1,600 | 28 | 1 | 250 | 20 | **supports here** |
 | `bin_tray` | 69.7 × 162.6 × 63.8 | yes | 32 | 4 | 3 | — | — | no supports |
 | `bin_window` | 171.6 × 29.6 × 1.5 | yes | 0 | — | — | — | — | no supports |
 | `cart_bridge` | 123.3 × 62.0 × 72.0 | yes | 2,100 | 40 | 2 | 1,400 | 66 | **supports here** |
@@ -94,7 +94,7 @@ needs them too.
 | --- | --- | --- | --- |
 | `beam_root` | supports here | x 11 to 20, y -15 to 13, z 24.0 (120 mm²); x 11 to 20, y -21 to -1, z 12.5 (130 mm²); x 21 to 26, y -21 to -7, z 51.8 (57 mm²); x 12 to 20, y -25 to -21, z 22.4 (27 mm²) | printed on its cap side, the lift nut's arm up, with a brim: the two columns' cap-side faces and the ear of the Z home cradle. The supports under the inner column and the ear stand on the print itself. Nothing to support under the arm, in the bores or in the two grooves where the M4 heads go in |
 | `bin_shell_io` | supports here | x 10 to 62, y 0 to 1, z 40.8 (40 mm²); x 154 to 206, y 0 to 1, z 40.8 (40 mm²); x 82 to 134, y 0 to 1, z 40.8 (40 mm²) | the tops of the three tray openings: 65 mm bridges, 0.9 mm deep, just past the 60 mm limit |
-| `bin_tower_top` | supports here | x 24 to 43, y 217 to 235, z 78.0 (250 mm²) | the inner corner of the top rail's socket, outside its gusset, over the open well |
+| `bin_tower_top` | supports here | x 24 to 43, y 217 to 235, z 78.0 (250 mm²) | the inner corner of the top rail's socket, outside its gusset, over the open well. Not under the two thin strips on the socket's ledge: they are the snap's springs, 28 mm bridges over a 1 mm pocket (T-0333) |
 | `cart_bridge` | supports here | x 0 to 42, y 19 to 62, z 48.0 (1,300 mm²); x 71 to 83, y 9 to 15, z 28.3 (77 mm²); x 71 to 83, y 0 to 4, z 35.0 (37 mm²) | the shelf, the stem and its haunch, as its own print note says. Keep supports out of the nut's pocket in the stem |
 | `mast_cap` | supports here | x -3 to 3, y 4 to 13, z 14.7 (48 mm²) | the rear prong's inner face, held at the body end only and 15 mm long; clean it flat, it slides into the column's slot with 0.2 mm to spare. The backstop tongue, 5 mm out, prints bare |
 | `pick_head` | supports here | x -20 to 19, y -19 to 19, z 9.0 (83 mm²); x -10 to 19, y 5 to 19, z 9.0 (29 mm²) | the thin flange between the walls, 9 mm up |

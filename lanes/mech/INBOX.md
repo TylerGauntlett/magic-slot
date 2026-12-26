@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0276: B-006 steps 3.8 and 3.9 now read the leaf's stiffness k and place the 4 mm key at the lever's place (3.8 mm in from the tip), where finding T-0180 defines k. If T-0180's "3.9 mm off the wall at the stop" was meant at the free end, step 3.9's gauge is 0.3 mm short there: say which point it is (proposed, with **T-0255**, which already edits the wall-end leaf) → see `lanes/qa/findings/T-0276.md`
-- from T-0246 (review): C7's assembly order cannot be done, the front nut slot has 0.9 mm of wall, the bridge's stall case is unnamed, the web and rib are unswept (**T-0286**) → see `sync/runs/R-20261213-0914-synth.md`
 - from T-0255 (review): the hinge sweep cannot fail; the point where the leaf's wall clearance is taken is not stated (qa's question from T-0276 is half answered: k is at the lever's tip, 51.05 mm); stale lines (**T-0287**) → see `sync/runs/R-20261213-0914-synth.md`
 - from T-0251: every bin's lintel top has two hook slots through it (x 2 to 10.2, 205.8 to 214; y 10.4 to 14.4): re-check the shelf joint; ICD-01's lid row says 216 mm and 332 g, drawn 195.6 / 205.8 mm, 316 g, 8.6 N (**T-0287**) → see `lanes/cad/findings/T-0251.md`
 - from T-0249: fw's `home_overtravel.py` reads `RELIEF_BIN` and `BAND_Y` from `lift_tolerance.py` by `ast`: keep them top-level literal assignments; raising the relief past about 0.40 mm turns `sim-klipper` red at 10 mm/s; the "fw assumed 0 to …" line now prints mech's own figure (**T-0287**) → see `lanes/fw/findings/T-0249.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0468: ADR-0020 Amendment 1 item 1 (corrected in review) and `home_raise.py` `bridge_figures()` give 52.9 mm and 8.4 mm past the card's end; → see `lanes/vision/findings/T-0468.md`
 - from T-0453: the lift wheels' axles end 1.5 mm from the back covers, not the 2.0 the box gives; → see `lanes/cad/findings/T-0453.md`
 - from T-0331: step 4.9 gives the trip-to-stop distance as built; → see `lanes/qa/findings/T-0331.md`
+- from T-0333: nothing to change; → see `lanes/cad/findings/T-0333.md`
+- from T-0471: TH-P16 is 1.2 mm on any tower, 1.5 where no level's offset is clipped, read to the card's underside; → see `lanes/qa/findings/T-0471.md`

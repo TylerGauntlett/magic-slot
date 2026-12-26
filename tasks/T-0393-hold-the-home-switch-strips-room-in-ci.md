@@ -54,3 +54,10 @@ are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/fi
 
 T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
 its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The home switch is set in steps 18.2 and 18.3.
+
+## Amendment (R-20261226-2018-reviewer, 2026-12-26)
+
+- [ ] **From T-0471 (#617):** ICD-01 section 4 names TH-P16 as it now is: 1.2 mm on any machine, up to 1.5 only where every level's offset is under 0.9 mm. Two places: the
+      tolerance paragraph ("hangs more than 1.5 mm below the lip plane") and the "Travel height on every level" row ("TH-P16 passes up to 1.5"). Both
+      say which face is meant: TH-P16 reads to the card's **underside**, so the row's 1.07 is 1.37 there, and the paragraph's 1.5 is 1.8
+      (`lanes/qa/held_card_hang.py`, finding `lanes/qa/findings/T-0471.md`). No figure of the budget changes.

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: B-002 step 39 (c) and TH-H8: 5.8 kg instead of 6.1, a second line at 5.2 (over it `f_z` comes down), and the two readings above → see `lanes/mech/findings/T-0358.md`
 - from T-0379: `lanes/qa/supports.md` is rewritten for `bin_tower_base`. → see `lanes/cad/findings/T-0379.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0468: B-001's stand needs no bridge. → see `lanes/vision/findings/T-0468.md`
 - from T-0453: OP-4 is met; → see `lanes/cad/findings/T-0453.md`
 - from T-0469: B-002 step 36 (j) uses F-020 with the kit's plate and two spacers; → see `lanes/bom/findings/T-0469.md`
+- from T-0333: B-006 has the new volumes, a note that an older base still serves Part A but not the machine, and in step 3.4 a record-only reading of the snaps; → see `lanes/cad/findings/T-0333.md`

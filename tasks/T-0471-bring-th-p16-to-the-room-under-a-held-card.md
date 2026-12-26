@@ -3,13 +3,13 @@ id: T-0471
 title: Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [lanes/qa/thresholds.md, human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0471.md]
-claimed_by:
+outputs: [lanes/qa/thresholds.md, human/bench/B-002-pick-rig.md, lanes/qa/held_card_hang.py, lanes/qa/release_checks.py, lanes/qa/findings/T-0471.md]
+claimed_by: R-20261226-1215-worker-T-0471
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ Two lanes state different numbers for the same gap. `lanes/qa/thresholds.md` TH-
 
 ## Acceptance criteria
 
-- [ ] The finding states both numbers with their sources and says which cases each covers (tower level with column 0, tower low, tower high).
-- [ ] TH-P16 is one of: a single mark that holds in ICD-01's worst case; or two marks (pass, and "pass only if the tower stands within x of column 0") with what the builder then measures. The choice is a judgment call with its cost to switch.
-- [ ] B-002 step 38 and its Record line follow the mark; `release checks` and the bench page's checks pass.
-- [ ] If the honest mark cannot be met by a curled card at all, the finding says so and proposes the mech or cad task (more room, or a limit on `dz_max`), without changing `lift_tolerance.py` here.
-- [ ] mech's and fw's inboxes get the result. Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding states both numbers with their sources and says which cases each covers (tower level with column 0, tower low, tower high).
+- [x] TH-P16 is one of: a single mark that holds in ICD-01's worst case; or two marks (pass, and "pass only if the tower stands within x of column 0") with what the builder then measures. The choice is a judgment call with its cost to switch.
+- [x] B-002 step 38 and its Record line follow the mark; `release checks` and the bench page's checks pass.
+- [x] If the honest mark cannot be met by a curled card at all, the finding says so and proposes the mech or cad task (more room, or a limit on `dz_max`), without changing `lift_tolerance.py` here.
+- [x] mech's and fw's inboxes get the result. Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
