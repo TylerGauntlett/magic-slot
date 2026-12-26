@@ -3,13 +3,13 @@ id: T-0326
 title: Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0310]
 needs: none
 outputs: [simulation/blueprint/join_check.py, simulation/blueprint/test_join_check.py, lanes/sim/findings/T-0326.md]
-claimed_by:
+claimed_by: R-20261226-1500-worker-T-0326
 ---
 
 ## Goal
