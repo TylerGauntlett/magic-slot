@@ -128,3 +128,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0217: OP-3 can count the photo station as drawn; its camera cable runs under the bay floor in the cart's path until T-0269 → see `lanes/cad/findings/T-0217.md`
 - from T-0230: B-006 is on `main`; the twin and ICD-01 section 6 still carry one number a joint where the bench reads a gap and a step separately → see `lanes/qa/findings/T-0230.md`
 - from T-0273 (review): B-006 reads the cap leaf's stiffness with the push at 53.2 mm and the bend at the free end (57 mm), so k reads about 10 % low; T-0276 corrects the page → see `lanes/qa/findings/T-0273.md`
+- from T-0243: `lanes/mech/base_layout.py`'s `WIRE_LANE` comment says notches at y 20 to 60; drawn y 30 to 40 (**T-0186**) → see `lanes/elec/findings/T-0243.md`

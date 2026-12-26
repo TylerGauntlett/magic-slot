@@ -3,7 +3,7 @@ id: T-0331
 title: Add a bench step that tries the back reed's printed clip in a rail offcut
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0308]
