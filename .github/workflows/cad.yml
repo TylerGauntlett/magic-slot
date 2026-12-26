@@ -7,11 +7,11 @@ on:
   workflow_call:
   workflow_dispatch:
   pull_request:
-    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md",
+    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/mech/home_raise.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md",
             ".github/workflows/cad.yml"]
   push:
     branches: [main]
-    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md",
+    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/mech/home_raise.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md",
             ".github/workflows/cad.yml"]
 permissions:
   contents: read
@@ -56,6 +56,8 @@ jobs:
         run: |
           python3 lanes/mech/section_check.py
           python3 lanes/mech/cover_check.py
+      - name: Where HOME's first raise meets a part before its switch trips (ADR-0020 Amendment 1, T-0464; about 2 min)
+        run: python3 lanes/mech/home_raise.py --test
       - name: Cover sensors close seated and open by the stated lift, read against the drawn shell (ICD-02 section 6, T-0275)
         run: python3 lanes/elec/scripts/cover_sensor.py --test
       - name: The camera's and the screen's flat cables reach the drawn Pi, along cad's drawn route (ICD-02 section 5, T-0283)

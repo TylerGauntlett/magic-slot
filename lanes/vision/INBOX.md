@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0142: the camera's 150 mm cable sets where the Pi can sit; re-run `pi_reach.py` if the station moves (T-0088 amended) → see `lanes/elec/findings/T-0142.md`
 - from T-0157: the harsh row is now name 99 %, printing 93 %, confident 77 %; T-0160 is unblocked → see `lanes/sim/findings/T-0157.md`
 - from T-0043: `vision` owns `Camera`, `Picamera2Camera` (not written) and an `identify` wrapper that never raises; re-measure accuracy on trixie's libraries (18 against 19 of 20) → see `docs/decisions/ADR-0008-hardware-adapters-and-pi-parity.md`
 - from T-0156: a capture that fails is a FAULT (`sensor_failed`) with the card held, not an unidentified card → see `lanes/app/findings/T-0156.md` (T-0181)
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0448: `~/card-catalog/` holds two more names, `motors-checked` and `motors-check/`, which ICD-06 section 5's table "Folders on the Pi" does not list. → see `lanes/fw/findings/T-0448.md`
 - from T-0239: B-001 A9 to A13 have `TH-` numbers; → see `lanes/qa/findings/T-0239.md`
 - from T-0457: a red monthly index run comes back as a vision task naming the run; → see `lanes/sys/findings/T-0457.md`
+- from T-0464: a bar will cross the picture 8.4 mm past one end of the card, and that end gets up to 17 % less light (T-0468) → see `lanes/mech/findings/T-0464.md`

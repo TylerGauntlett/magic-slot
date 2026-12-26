@@ -28,6 +28,17 @@ jobs:
       - run: pip install pytest pyyaml jsonschema numpy opencv-python-headless Pillow gpiozero==2.0.1 -r software/service/requirements.txt
       - run: python3 -m pytest software/service -q
       - run: python3 -m pytest software/app -q
+  # No settle may name the wrong printing (T-0306): the physical soak, 40 seeds at 0, 50 and 100 % wrong best guesses.
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest numpy opencv-python-headless Pillow jsonschema -r software/service/requirements.txt
+      - run: python3 software/service/soak_report.py physical --seeds 40 --strict
   # The app itself in a browser, against the service on the twin (T-0441). A job of its own: `test` is near its time limit.
   app:
     runs-on: ubuntu-24.04
