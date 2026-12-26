@@ -3,7 +3,7 @@ id: T-0460
 title: Lead in the two edges at the lift tower's seam by 2.5 mm over the lift's home line
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

@@ -306,7 +306,8 @@ today `[derived: lanes/mech/cover_check.py, on the drawn covers]` unless tagged 
 
 ## Open in this draft
 
-The X home switch's row (T-0393). Closed since the last count (T-0247): a joined bin's placement (section 6), the tower standing low at home (section 4), the load
+The X home switch's row (T-0393). **`HOME`'s first raise (T-0464)**: section 5's Z home line needs a ceiling over the lever wherever the cart is, and there is none under position 7's open
+floor on the bottom level (the first pocket column) nor at the bin seams, so the beam reaches the bin above first (finding T-0460). Closed since the last count (T-0247): a joined bin's placement (section 6), the tower standing low at home (section 4), the load
 on a lid. No figure is ahead of the drawing: the 2.5 mm lead-in at the tower's seam (section 5) is drawn since T-0460. Closed since the first draft: the top guide rail's play at the tower (a set screw, T-0328), Z home (ADR-0020), its
 ceiling (T-0198) and its lever against the ceiling (T-0228, T-0255), the wall-end leaf for the read lever (T-0255), scratch pockets (one per level, T-0094; moved in the twin by T-0196), depth, tray floor and lift tolerance (T-0094), the photo
 station's place (T-0088), the base's layout (drawn by T-0183), the covers (section 7, T-0198). Each is in
