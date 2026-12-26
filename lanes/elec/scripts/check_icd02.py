@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import base_access as BA  # noqa: E402
 import cable_runs as CR  # noqa: E402
 import cover_sensor as CS  # noqa: E402
 import pi_reach as PR  # noqa: E402
@@ -64,6 +65,18 @@ def rules():
     for label, wire in (("W03 XM", "track motor X"), ("W04 ZAM", "lift motor Z"), ("W05 YM", "reach motor Y")):
         add(f"{label} needs, section 4", "4", rf"^\| `{label}` \|[^|]*\| {NUM} mm", cut[wire][1])
         add(f"{label} needs, section 8", "8", rf"^\| `{label}` \|[^|]*\|[^|]*\|[^|]*\| {NUM} (?:mm )?of", cut[wire][1])
+    # Section 7, what is reached and seen with the machine closed (T-0300)
+    t, b = BA.from_tower(), BA.from_behind()
+    add("microSD card, section 7", "7", rf"^\| Pi's microSD card .*: {NUM} mm down from .* then {NUM} mm to the right .* stands {NUM} mm over the card",
+        BA.LID - BA.PI_UNDER, t["the microSD card"], BA.card_window()[1])
+    add("the Pi's pins, section 7", "7", rf"^\| Plugs on the Pi's pins.*pin 15 is {NUM} mm past the wall, pin 25 {NUM} mm.*cable window, {NUM} mm",
+        t["header pin 15"], t["header pin 25"], t["the power plug"])
+    add("the sensor's plug, section 7", "7", rf"^\| The sensor's own plug.*plug is {NUM} mm past the wall", t["the sensor's own plug"])
+    add("USB at the Pi, section 7", "7", rf"^\| USB cable, Pi end .*: {NUM} mm past the tower's wall", t["the Pi's USB sockets"])
+    add("USB at the board, section 7", "7", rf"^\| USB cable, board end.*begins {NUM} mm in front of", b["the control board"])
+    add("the board's lights, section 7", "7", rf"^\| The board's two red lights .*passes {NUM} mm over the board's face", BA.seen_from_behind(BA.B["BOARD_AT"][1]) - BA.BOARD_FACE, dp=1)
+    add("the Pi's lights, section 7", "7", rf"^\| The Pi's red and green lights.*ends {NUM} mm short.*held {NUM} mm or more down",
+        BA.PI_FACE - BA.tower_slope(BA.LID, BA.WALL - BA.B["TOWER"]), BA.LID - BA.camera_height(BA.MID))
     x_home, w01 = cut["X home pair (W10)"], cut["24 V pair (W01)"]
     add("X home pair, section 4", "4", rf"to the board: {NUM} mm at ×1\.3, \*\*cut {NUM} mm\*\*", *x_home)
     # Section 7, "The two fixed runs on the floor"; section 8, the wiring table
@@ -216,10 +229,11 @@ def main(argv):
     problems += CR.way_problems()              # the cables' way on the cart is clear of what cad draws (T-0422)
     problems += CR.home_wire_problems() + CR.lift_way_problems()   # and on the lift, at every height (T-0443)
     problems += CR.plug_problems()             # a plug left apart, or half in, must read as an open loop (T-0362)
+    problems += [f"section 7, the closed machine: no longer true that {name}" for name, ok in BA.verdicts() if not ok]   # T-0300
     if problems:
         print("ICD-02 and elec's scripts differ:\n  " + "\n  ".join(problems))
         return 1
-    print(f"check_icd02: {len(todo) - len(pending)} statements of ICD-02 agree with cable_runs.py, pi_reach.py and cover_sensor.py; "
+    print(f"check_icd02: {len(todo) - len(pending)} statements of ICD-02 agree with cable_runs.py, pi_reach.py, cover_sensor.py and base_access.py; "
           f"{len(CR.stated_channels(text))} channels take their wires")
     if "--self-test" in argv:
         print(f"check_icd02 --self-test: {self_test(text, todo)} figures changed one at a time, every one caught")

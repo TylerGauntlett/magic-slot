@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0179: (own lane, merged) left: `ICD-02:113` says the connector is on the body's top end where the finding and ADR say front face; `ICD-02:174` X 32.5 against the script's 32; `ADR-0005:111` still budgets motors at 1.0 A (T-0240) → see `lanes/elec/findings/T-0179.md`
 - from T-0208: ADR-0013 is not amended; the station's lights are 1.2 W and 0.24 A, so ICD-02 line 39 (1.6 W) and W09 line 234 (0.32 A) are stale; the field in ADR-0013 Amendment 1 line 182 (146.6 × 84.1 mm) does not fit 30.7 px/mm, which gives 150.0 × 84.4 (T-0240) → see `lanes/vision/findings/T-0208.md`
 - from T-0151: the Z home lever has 1.9 mm over the case against a 0.3 to 3.3 mm band: about 4 mm or a top-only seat (T-0228, mech) → see `lanes/demo/findings/T-0151.md`
 - from T-0183: ICD-02 section 7 against the drawn bases: board orientation, the printed tray, wire notches at y 30 to 40, the X home groove, the camera slot (T-0243) → see `lanes/cad/findings/T-0183.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0239: TH-E4 is a rise of 15 °C over the room, not 45 °C; → see `lanes/qa/findings/T-0239.md`
 - from T-0450: ICD-02 section 4's "one tie" round the arm's beam and leg is two hooked together at step 14.12, not 14.7 (T-0240) → see `lanes/docs/findings/T-0450.md`
 - from T-0250: an edit to `cable_runs.py` now starts `cad` (about 20 min) besides `elec cables` → see `lanes/sys/findings/T-0250.md`
+- from T-0284: S-068's page gives no strand count, so ICD-02 section 8's "count the strands when it arrives" stands → see `lanes/bom/findings/T-0284.md`

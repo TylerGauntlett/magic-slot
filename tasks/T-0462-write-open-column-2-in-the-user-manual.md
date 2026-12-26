@@ -1,0 +1,39 @@
+---
+id: T-0462
+title: Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
+lane: docs
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0462.md]
+claimed_by:
+---
+
+## Goal
+
+A person whose controller does not answer, or whose sensor cannot be read, finds in the user manual what is in reach by hand and, when nothing by hand helps,
+how the column over the control board is opened and closed again.
+
+## Context
+
+- `lanes/elec/findings/T-0300.md`: "Wording for the docs lane" (the two `USER_MANUAL.md` rows) and "What opening column 2 takes"; ICD-02 section 7's table of what is reached
+- `release/guide/USER_MANUAL.md` chapter 8's table ("The controller is not answering", "A sensor could not be read"), chapter 14 (the steps to reuse: 14.4 to 14.7, 14.9 to 14.12), chapters 12
+  and 13 for putting it back
+- T-0449 and T-0363 edit the same file: merge `main` first
+
+## Acceptance criteria
+
+- [ ] A chapter or section "Open column 2" in the manual's step form: lid and back cover off, the lid's sensor out, the four strut screws, the prop, the clips, two bins; what
+      is then in reach (the board's USB plug, its card slot, its plugs); and the way back, ending with the machine answering. Both plugs are pulled first
+- [ ] It opens one column that stays in the wall: where chapter 14's steps differ for a column in the middle, the step says so; what cannot be told from the drawing is an `OPEN` with its lane
+- [ ] The two `OPEN`s in chapter 8's table that ask where the USB cable and the sensors' plugs are reached are replaced by the finding's wording, the 24 V plug first
+- [ ] `guide pages` is green; finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- The assembly and setup guides (T-0461). The app's prompt text (app). Column 1.
+
+Created by R-20261225-2251-reviewer (2026-12-25) from the review of T-0300 (#591).

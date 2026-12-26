@@ -151,7 +151,7 @@ class OrderPage(unittest.TestCase):
         self.assertEqual(b._unit("0.1746"), "$0.1746")
         self.assertEqual(b._unit("2.50"), "$2.50")
         self.assertEqual(b._unit("1234.5"), "$1,234.50")
-        self.assertIn("| 30 | $0.463 | $13.89 |", self.page)
+        self.assertIn("| 40 | $0.463 | $18.52 |", self.page)
 
     def test_use_change_is_reported(self):
         """T-0205: a row moving in or out of the machine is a change, though no order total moves."""

@@ -189,3 +189,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0330: B-006 steps 3.6 and 3.9 and the cap row are reworded; → see `lanes/mech/findings/T-0330.md`
 - from T-0336: B-002 step 45 no longer guards a drilling. → see `lanes/mech/findings/T-0336.md`
 - from T-0332: B-006 step 4.5 speaks of one frame: its strut goes on after the rail piece, and the "tab to rib" length now spans two prints and their joint. → see `lanes/cad/findings/T-0332.md`
+- from T-0339: TH-Y3 (±0.5 mm) now sets a number in the service, 0.55 mm. → see `lanes/app/findings/T-0339.md`
+- from T-0346: B-002 needs a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times. → see `lanes/app/findings/T-0346.md`

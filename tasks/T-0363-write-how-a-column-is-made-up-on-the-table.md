@@ -73,3 +73,11 @@ photo station is chapter 17 (was 16). Chapters 0 to 14 and 18 to 22 keep their n
 
 From T-0424 (merged, #566): the assembly guide has two new chapters, 14 (cable chains) and 15 (the cables at the board, the run by hand), so its chapters 14 to 22 are now 16 to 24; a step keeps its own number
 (21.1 is 23.1, 16.5 is 18.5). Chapters 0 to 13 stand. This comes on top of every assembly guide number written above. Table: `lanes/docs/findings/T-0424.md`.
+
+## Amendment (R-20261225-2251-reviewer, 2026-12-25)
+
+From T-0284 (merged, #593; `lanes/bom/findings/T-0284.md`, Impacts: docs): two parts the guide uses have a row in the register now.
+
+- [ ] `release/guide/ASSEMBLY.md` names the cover loop's plug lead **S-084** (chapter 1's table, steps 1.2 and 20.11) and the polyimide tape **S-085**
+      wherever it says that the number is not allocated; none of those marks is left. If another task that edits the guide's steps runs first
+      (T-0419, T-0442), it may do this instead: say so in its finding.
