@@ -511,3 +511,13 @@ def test_a_difference_of_each_kind_fails(icd_text, spec, mutate, expect):
     assert text != icd_text or changed != spec, "the mutation changed nothing"
     problems = differences(text, changed)
     assert any(p.startswith(expect) for p in problems), problems
+
+
+def test_the_app_holds_stop_now_as_long_as_the_document_says():
+    """ICD-04's `POST /stop` row is the one place that sets the hold (T-0302); the app's timer and label follow it."""
+    row = next(line for line in ICD.read_text().splitlines() if line.startswith("| `POST /stop` |"))
+    seconds = re.search(r"a press held for \*\*(\d+(?:\.\d+)?) s\*\*", row).group(1)
+    app = (Path(__file__).parent / "web/app.js").read_text()
+    button = app.split("function holdButton(")[1].split("\n  }\n")[0]
+    assert re.search(r"setTimeout\(\(\) => \{ up\(\); fire\(b\); \}, (\d+)\)", button).group(1) == str(round(float(seconds) * 1000))
+    assert f'"hold {seconds} s"' in button

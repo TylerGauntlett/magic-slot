@@ -2023,6 +2023,26 @@ def test_recovery_that_keeps_failing_stops_in_fault_with_the_card_held():
     assert m.fault_cleared()["dst"] == B and catalog.diff(twin, m.db) == {}
 
 
+def test_stop_now_restarts_a_controller_whose_recovery_keeps_being_refused():
+    """The way out a person has when `recovery_failed` comes back (ICD-04 section 2c, T-0302). Answering it sends no restart,
+    because the firmware reads `ready`; Stop now and then `fault_cleared` do, so a refusal that lives in the firmware's
+    memory ends there. The held card drops and is asked about, as after any Stop now; nothing is lost from the catalog."""
+    twin, m = held_in_fault()
+    real, log = twin.goto_pocket, sent(twin)
+    def refused_until_restarted(pocket):
+        if "RESTART" not in log:
+            raise MotionError("E_HEAD_DOWN")
+        return real(pocket)
+    twin.goto_pocket = refused_until_restarted
+    for _ in range(2):                                            # looking and answering again changes nothing
+        assert m.fault_cleared() is None and m.fault == "recovery_failed" and "RESTART" not in log
+        consistent_with_card_held(twin, m)
+    m.stop()
+    assert m.state == "FAULT" and m.fault == "stopped" and not twin.held
+    settle(twin, m)
+    assert "RESTART" in log and m.state == "IDLE" and m._inflight() is None and catalog.diff(twin, m.db) == {}
+
+
 def test_a_refusal_while_recovery_searches_for_the_card_searches_again():
     twin, m = filed(["a", "b"])
     cut_at(m, twin, "carrying", "corridor")                       # the card falls into no pocket

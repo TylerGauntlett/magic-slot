@@ -53,6 +53,9 @@
                   recovery_failed: "It could not pick up where it left off.", link_lost: "The motion controller did not answer.",
                   sensor_failed: "A sensor could not be read.", cancelled: "A command was cut off.", shutdown: "The motion controller shut itself down.",
                   wall_count: "The columns could not be counted." };
+  const LOOK = {                                  // what to look at (ICD-04 2c)
+    recovery_failed: "Lift the tower's lid, look for a card or a cable in the way, and put the lid back. If this comes back, press and hold Stop now (under More), then try again from there: that restarts the controller. A card on the cup drops, and the machine looks for it. If it still comes back, turn the machine off and on.",
+    link_lost: "Check the USB cable between the Pi and the controller board, and that the 24 V plug is in at the left end of the lift tower." };
   const CAUSE = { height_mismatch: "Two touches of its pile disagreed.", jam: "A card was stuck in its opening.", obstructed: "Something is in its opening.",
                   pick_failed: "A pick there failed three times.", spread: "Its pile reads uneven.", fault: "The machine stopped while working in it.",
                   user: "You said it was disturbed.", wall_changed: "The wall was changed around it.", reverify_stopped: "A check of it was stopped." };
@@ -81,7 +84,7 @@
       case "add_column": return ["Add the column now", "The retriever is parked. Take the end cap off, push the new column on, put the cap back.", "warn"];
       case "take_column_off": return [`Take column ${d.column + 1} off now`, "It is empty and the retriever is parked.", "warn"];
       case "column_missing": return ["A column is missing", `${d.cards != null ? plural(d.cards, "card") + " were in it. " : ""}Put it back, or say it is gone.`, "warn"];
-      case "fault": return ["The machine stopped itself", (FAULT[d.cause] || "") + (d.message ? " " + d.message : "") + (d.card_held ? " A card is still held on the cup." : "") + " Nothing moves until you press the button.", "bad"];
+      case "fault": return ["The machine stopped itself", (FAULT[d.cause] || "") + (d.message ? " " + d.message : "") + (LOOK[d.cause] ? " " + LOOK[d.cause] : "") + (d.card_held ? " A card is still held on the cup." : "") + " Nothing moves until you press the button.", "bad"];
       default: return [item.kind, "", "warn"];
     }
   }

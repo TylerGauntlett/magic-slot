@@ -416,7 +416,7 @@ CH_W = {k: n * WIRE_D + WIRE_CLEAR for k, n in CH_WIRES.items()}       # 3.0, th
 # The lift's home switch rides on the beam root with its lever's tip A at Y_bin 179.85; at travel height the lever rides,
 # pressed, whatever is above it (the next level's bin floors, or the lids, frames and the tower lid at the top). Every
 # x-facing underside edge across the strip it rides (Y_bin 178.8 to 181) is led in at 45 degrees: 1.0 mm where the lever
-# comes from a neighbouring lid or strut, 4.7 mm (its free rise and the ceiling's worst) under the bins' floors, where it
+# comes from a neighbouring lid or strut, 2.5 mm on the two edges at the tower's seam (T-0460), 4.7 mm (its free rise and the ceiling's worst) under the bins' floors, where it
 # comes out of an open gap wider than 2 mm (the well, position 7's floorless pocket, and the seams those lead-ins make).
 # `_zhome_line.py` walks the lever along the line and holds all of it. In the well, at the top, the lever meets the stop:
 # a tab under the tower lid at the end of an arm screwed to the tower socket's web on two vertical slots, so it comes
@@ -424,6 +424,8 @@ CH_W = {k: n * WIRE_D + WIRE_CLEAR for k, n in CH_WIRES.items()}       # 3.0, th
 _ZS = _rack.S                 # lanes/mech/section_check.py (its constants only)
 ZH_Y = (_ZS.ZH_LINE[0] - 0.5, _ZS.ZH_LINE[1] + 0.5)   # 178.3 to 181.5: a lead-in runs 0.5 mm past the strip each side [assumed design value]
 ZH_LEAD = _ZS.ZH_LEAD         # 1.0 mm [assumed design value, T-0228]: more than the 0.82 two neighbouring ceilings can differ
+ZH_LEAD_TOWER = _ZS.LT.ZH_LEAD_TOWER   # 2.5 mm [assumed design value, T-0247] the two edges that meet at the tower's seam: nothing ties those
+                              # two stacks, so the lids there may differ by up to 1.96 (lift_tolerance.py seam_steps(); drawn by T-0460)
 ZH_FREE = _ZS.SW_FP - _ZS.OP_ZH_MIN - 1.0   # 3.1 mm the free lever's rise over the ceiling plane (FP max. 10 [verified])
 ZH_GAP_MAX = _ZS.ZH_GAP_MAX   # 2.0 mm the widest gap the 3 mm lever spans
 ZH_STACK = max(sum(v for _, v, _ in t) for t in _ZS.ZH_RIDE.values())   # 1.55 mm the most the ceiling comes nearer the lever
@@ -431,9 +433,11 @@ ZH_STACK = max(sum(v for _, v, _ in t) for t in _ZS.ZH_RIDE.values())   # 1.55 m
 ZH_FAR = math.ceil((ZH_FREE + ZH_STACK) * 10 - 1e-6) / 10   # 4.7 mm: the lead-in where the lever comes out of an open gap wider
                               # than ZH_GAP_MAX. T-0228 asked 3.1, the free rise over the plane as drawn; a ceiling 1.55 nearer
                               # than drawn would leave a face that high (T-0253 judgment call)
-HS_DOWN = _ZS.HS_SLOT         # 1.5 mm the stop's down-adjustment (T-0198), and the tab's lead-in (HS_STOP_LEAD)
-HS_RECESS = 2.0               # mm the recess in the tower lid's underside the stop lies in (ADR-0016 Amendment 4 D4)
-HS_PLATE_T = 1.6              # mm the stop's plate: 0.4 under the recess's roof at its highest, so the slots, not the lid, stop it
+HS_DOWN = _ZS.HS_SLOT         # 1.5 mm the stop's down-adjustment (T-0198)
+HS_LEAD = _ZS.HS_STOP_LEAD    # 1.85 mm the tab's lead-in: the most it can stand under the tower's lid, 1.8 (T-0460; was HS_DOWN, 1.5)
+HS_RECESS = 2.4               # mm the recess in the tower lid's underside the stop lies in (ADR-0016 Amendment 4 D4)
+HS_PLATE_T = 2.0              # mm the stop's plate: thicker than its lead-in is high (T-0460; was 1.6, and the recess 2.0), and 0.4 under the
+                              # recess's roof at its highest, so the slots, not the lid, stop it
 HS_CLR = 0.5                  # mm round the plate in the recess, in plan [assumed]; under ZH_GAP_MAX at the tab's sides
 HS_TAB = (_ZS.HS_STOP_X, (_ZS.HS_STOP_Y[0], 186.0))  # x -61.7 to -54.9: the tab the lever meets, from y 178.8 (1 mm in front of A)
 HS_STEM = ((-75.0, _ZS.HS_STOP_X[1]), (186.0, 213.0))   # wider behind the line, over the band's root (whose top is 1.9 under it)
@@ -1262,7 +1266,8 @@ def build_lid(width=W, end=False, first=False, framed=False):
         for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the socket and frames carry it
             lid += part
     for x, side in ([(x1, -1)] if end else [(x0, 1), (x1, -1)]):         # the Z home line: every edge it crosses (T-0253)
-        lid -= lead_in(x, side, 0.0, ZH_LEAD)
+        at_tower = (end and not framed) if side < 0 else first             # the two edges at the tower's seam (T-0460)
+        lid -= lead_in(x, side, 0.0, ZH_LEAD_TOWER if at_tower else ZH_LEAD)
     if end and not framed:                                                  # the tower lid: the recess the stop lies in
         lid -= Pos(TOWER, 0, 0) * stop_recess()
     if end:
@@ -1290,7 +1295,7 @@ def _stop_plate_boxes(grow=0.0, z0=None, z1=None):
 def build_tower_stop():
     """The lift's stop in the tower (ADR-0016 Amendment 4 D4, T-0198, T-0228; drawn by T-0253), where it sits at its highest,
     in the bin frame: a plate HS_PLATE_T thick whose underside is the ceiling plane (z 200), lying in the tower lid's recess;
-    its tab over the Z home switch, x -61.7 to -54.9 from y 178.8, both x-facing underside edges led in HS_DOWN at 45 degrees;
+    its tab over the Z home switch, x -61.7 to -54.9 from y 178.8, both x-facing underside edges led in HS_LEAD at 45 degrees;
     a leg down the front of the pad on the tower socket's web, with two vertical slots. Two M3 screws through the slots
     into the pad hold it: at its highest they bear on the slots' lower ends (it cannot rise above the plane), and it can be
     lowered HS_DOWN onto the feeler at set-up. Prints plate-top down: the leg stands up, the lead-ins face up."""
@@ -1303,7 +1308,7 @@ def build_tower_stop():
         s -= stop_slot(x)
     (tx0, tx1), (ty0, ty1) = HS_TAB
     for x, side in ((tx0, 1), (tx1, -1)):
-        s -= lead_in(x, side, NZ * H, HS_DOWN, y=(ty0 - 0.5, ty1))
+        s -= lead_in(x, side, NZ * H, HS_LEAD, y=(ty0 - 0.5, ty1))
     return s
 
 
