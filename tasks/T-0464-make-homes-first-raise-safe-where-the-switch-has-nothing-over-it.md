@@ -3,7 +3,7 @@ id: T-0464
 title: Make HOME's first raise safe where the lift's home switch has nothing over it
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
