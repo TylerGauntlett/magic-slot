@@ -23,7 +23,6 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0471` [qa] P2 — Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card
 - `T-0472` [cad] P2 — Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses
 - `T-0334` [demo] P3 — Show the printed prop in the blueprint while a column's two bins go in
 - `T-0335` [sim] P3 — Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows
@@ -524,7 +523,7 @@ Gates ticked: G0, G1
 | [T-0468](tasks/T-0468-find-the-card-with-the-bridge-in-the-picture.md) | vision | done |  | Check that the card is still found with the bridge across position 7 in the picture |
 | [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | done |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
 | [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
-| [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | ready |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
+| [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | done |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
 | [T-0472](tasks/T-0472-draw-what-holds-the-lenss-polarising-film.md) | cad | ready |  | Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses |
 | [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | ready |  | Build the print set and the print plan in the release folder (order-point line OP-9) |
 | [T-0474](tasks/T-0474-settle-the-cameras-pale-cable-over-the-photo-bay.md) | vision | ready |  | Settle whether the camera's pale flat cable over the photo bay must be blackened or covered |

@@ -64,6 +64,8 @@
     "follower_bearing": "Roller bearing: MR52ZZ (bought)",
     "camera": "Camera Module 3 in bay 1, on four bosses (bought)", "camera_lens": "Camera lens and holder, 112.8 mm under the card (bought, part of the camera)",
     "camera_cable": "The camera's flat cable, camera to the Pi (bought, part of the camera)",
+    "lens_film_cap": "Lens film cap: sits on the camera's lens holder; the ring with the film turns in it",
+    "lens_film_ring": "Lens film ring: turns the lens's polarising film and holds it where it is left",
     "light_strip": "Light strip: 75 mm of 5 mm COB LED in a seat channel (bought)"
   },
   "shell_off_hides_about": "Part names the Shell-off view hides (lids, backs, panes, the tower and the cap); every other printed piece is drawn see-through there. A piece not listed stays visible.",
