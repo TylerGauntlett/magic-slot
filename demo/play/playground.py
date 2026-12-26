@@ -20,6 +20,7 @@ APP = ROOT / "software" / "app" / "web"
 NEEDS = ("numpy", "cv2", "PIL", "starlette")
 MODES = '<span class="modes"><a class="on" href="./">Walk-through</a><a href="play/"'
 MODES_PLAY = '<span class="modes"><a href="../">Walk-through</a><a class="on" href="./"'
+GUIDES, GUIDES_PLAY = '<a href="guide/"', '<a href="../guide/"'     # the guides stand beside the playground, not in it (T-0303)
 MACHINE_MAX_BYTES = 1_500_000          # machine.zip: the service, the twin and Starlette are about 0.6 MB; three times that is a mistake
 FILLED_MAX_BYTES = 2_000_000           # one filled machine: about 0.5 MB, two thirds of it the camera's calibration
 CARDS_MAX_BYTES = 20_000_000           # every stand-in's drawn picture together (served one by one, as they are picked)
@@ -79,12 +80,13 @@ def build(out: Path, data: dict, template: str) -> tuple[dict, list[str]]:
     shutil.rmtree(out / "app", ignore_errors=True)
     shutil.copytree(APP, out / "app")
     problems = []
-    if MODES not in template or "/*__DATA__*/null" not in template or "</body>" not in template:
+    if MODES not in template or GUIDES not in template or "/*__DATA__*/null" not in template or "</body>" not in template:
         problems.append("demo/template.html has lost the marks the playground is built on (the mode links, the data, </body>)")
     page = dict(data, frames=[first_frame(out)], live=True)
     extra = ('<link rel="stylesheet" href="play.css">\n<script>window.PLAY_CARDS = ' + json.dumps(doc, separators=(",", ":"))
              + ';</script>\n<script>' + MACHINES[0] + "[]" + MACHINES[1] + '\n<script src="play.js"></script>\n</body>')
     html = (template.replace("/*__DATA__*/null", json.dumps(page, separators=(",", ":"))).replace(MODES, MODES_PLAY)
+            .replace(GUIDES, GUIDES_PLAY)
             .replace("</body>", extra))
     (out / "index.html").write_text(html)
     filled = offer(out, doc)

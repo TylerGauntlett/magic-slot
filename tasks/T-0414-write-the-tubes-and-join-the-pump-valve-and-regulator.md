@@ -52,3 +52,9 @@ From T-0424 (merged, #566): the assembly guide has two new chapters, 14 (cable c
 
 From T-0450 (#578; `lanes/docs/findings/T-0450.md`): chapters 14 and 15 of the assembly guide are both at the limit of 12 steps, so the tube's steps need a chapter of their own or another place. The tube goes
 into the tee in step 15.9 (was 15.4), and old 14.8 to 14.12 are 15.1 to 15.5.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. Chapters 14 and 15 named above are 16 and 17, and the tube goes into the tee in step 17.9. Chapters 9 and 10 have 24 V on the board with `W07` and `W08`
+still open: if the valve and the regulator are joined before them, their warnings change.

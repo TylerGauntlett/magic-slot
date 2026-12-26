@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0359: the manual's "Needs attention" chapter must not promise "check this pocket" before T-0366; → see `lanes/app/findings/T-0359.md`
-- from T-0373: setting the X home switch is a step with a Magic card as the gauge, done with the cart in the well and the tower top off. → see `lanes/mech/findings/T-0373.md`
 - from T-0349: with the cable still out, "it is fixed" takes 90 s to come back as a fault. → see `lanes/app/findings/T-0349.md`
 - from T-0351: a search ignores capitals, accents and curly quotes; → see `lanes/app/findings/T-0351.md`
 - from T-0366: the manual's "Needs attention" chapter may now offer "check this pocket"; → see `lanes/app/findings/T-0366.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0300: the wording for the `OPEN`s that wait on T-0300 is in this finding's table; → see `lanes/elec/findings/T-0300.md`
 - from T-0302: the wording for two of the manual's `OPEN`s to app (Stop now's hold, 1 s; → see `lanes/app/findings/T-0302.md`
 - from T-0460: step 23.3's "or not at all": if the switch does not click with the stop at its lowest, the tower stands high; → see `lanes/cad/findings/T-0460.md`
+- from T-0461: T-0363, T-0414, T-0419, T-0442: assembly chapters 9 to 24 are 11 to 26 (noted in each task). → see `lanes/docs/findings/T-0461.md`
+- from T-0303: the three guides are now public as drafts and follow `main`; → see `lanes/demo/findings/T-0303.md`

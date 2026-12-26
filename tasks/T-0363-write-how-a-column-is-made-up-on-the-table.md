@@ -81,3 +81,8 @@ From T-0284 (merged, #593; `lanes/bom/findings/T-0284.md`, Impacts: docs): two p
 - [ ] `release/guide/ASSEMBLY.md` names the cover loop's plug lead **S-084** (chapter 1's table, steps 1.2 and 20.11) and the polyimide tape **S-085**
       wherever it says that the number is not allocated; none of those marks is left. If another task that edits the guide's steps runs first
       (T-0419, T-0442), it may do this instead: say so in its finding.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The panes and top rail are chapter 23, the cover sensors 22, the upper level 20. The user manual's numbers did not change.

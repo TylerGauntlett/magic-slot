@@ -109,3 +109,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0307: `build` in `demo.yml` was cancelled at its 10 min limit by a slow browser download (run 50987239653); the limit is 20 min since #368, nothing left to do → see `lanes/qa/findings/T-0307.md`
 - from the synthesizer (R-20261222-1112-synthesizer), review of T-0171 (proposed): a README picture of the column going on; a four-column replay of the growing wall (needs cad's `assembly.build(columns=n)`, itself proposed) → see `lanes/demo/findings/T-0171.md`
 - from T-0285: `demo/components.json` gains five exclusions (F-017 to F-021); → see `lanes/bom/findings/T-0285.md`
+- from T-0286: `cart-plate` is right at 3 mm. → see `lanes/mech/findings/T-0286.md`
+- from T-0311: two more pieces in the starter's bases, in `demo/cad_positions.json`; → see `lanes/cad/findings/T-0311.md`
