@@ -3,7 +3,7 @@ id: T-0302
 title: Answer the manual's three app questions: Stop now's hold time, the restart for a recurring recovery_failed, and the link_lost wording
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
