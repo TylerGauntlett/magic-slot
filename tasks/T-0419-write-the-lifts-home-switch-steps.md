@@ -61,6 +61,11 @@ are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (s
       and 23.2 change places). Step 23.3's "If not" is wrong for a tower that stands lower than the first column: a click with the stop fully up means just that, so the stop stays at its top and is tightened there.
       A click while the cart rolls in means the tower stands about 1 mm low: reseat its pieces. T-0460 draws the deeper lead-ins this move needs.
 
+## Amendment (R-20261226-0031-reviewer, 2026-12-26)
+
+- [ ] From T-0460 (#590; `lanes/cad/findings/T-0460.md`; ICD-01 section 5, "The lift's stop in the tower"): step 23.3's "or not at all": if the switch does not click with the stop at the bottom of its slots, the tower
+      stands high; hold the stop down there and tighten. The deeper lead-ins that the move with the tower's lid on needs are drawn.
+
 ## Amendment (T-0461, 2026-12-26)
 
 T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps

@@ -20,11 +20,11 @@ def test_the_stop_is_where_mech_puts_it():
     assert abs(lo.Z - B.HS_LEG[2]) < 1e-6
     tab = stop & B.box(-200, 0, S.HS_STOP_Y[0] - 1, S.HS_STOP_Y[1], 150, 250)
     # the tab's underside in the ceiling plane, x -61.7 to -54.9 and y 178.8 to 195 (section_check.py HS_STOP_X, HS_STOP_Y),
-    # less its 1.5 mm lead-ins over the line; the flat between them is over the lever at PARK, with 1 mm or more either side
+    # less its 1.85 mm lead-ins over the line (T-0460); the flat between them is over the lever at PARK, with 1 mm or more either side
     plane = B.NZ * B.H
     behind = B._vol(stop & B.box(*S.HS_STOP_X, B.HS_TAB[1][1], S.HS_STOP_Y[1], plane, plane + 0.05))
     assert abs(behind - (S.HS_STOP_X[1] - S.HS_STOP_X[0]) * (S.HS_STOP_Y[1] - B.HS_TAB[1][1]) * 0.05) < 1e-3
-    flat = (S.HS_STOP_X[0] + B.HS_DOWN, S.HS_STOP_X[1] - B.HS_DOWN)
+    flat = (S.HS_STOP_X[0] + B.HS_LEAD, S.HS_STOP_X[1] - B.HS_LEAD)
     assert abs(B._vol(stop & B.box(*flat, S.HS_STOP_Y[0], B.HS_TAB[1][1], plane, plane + 0.05))
                - (flat[1] - flat[0]) * (B.HS_TAB[1][1] - S.HS_STOP_Y[0]) * 0.05) < 1e-3
     assert B._vol(stop & B.box(S.HS_STOP_X[0], flat[0] - 0.05, S.HS_STOP_Y[0], 181, plane, plane + 0.05)) < 1e-6   # led in
@@ -82,7 +82,44 @@ def test_the_walk_fails_on_a_step_without_a_lead_in():
     # and a drawn lid lowered more than its lead-in catches too
     assert Z.walk(3, 1, lower={"lid1": B.ZH_LEAD + 0.3})
     # the stop lowered past its own lead-in
-    assert Z.walk(3, 1, lower={"tower_stop": B.HS_DOWN + 0.3})
+    assert Z.walk(3, 1, lower={"tower_stop": B.HS_LEAD + 0.15})
+
+
+@pytest.fixture(scope="module")
+def old_seam():
+    """The two lids at the tower's seam with the 1.0 mm lead-in they had until T-0460: {tag: segments}."""
+    keep = B.ZH_LEAD_TOWER
+    B.ZH_LEAD_TOWER = B.ZH_LEAD
+    try:
+        return {"lid0": Z.segments_of(B.Pos(0, 0, B.NZ * B.H) * B.build_lid(first=True)),
+                "tower_lid": Z.segments_of(B.Pos(-B.TOWER, 0, B.NZ * B.H) * B.build_lid(B.TOWER, end=True))}
+    finally:
+        B.ZH_LEAD_TOWER = keep
+
+
+def test_the_walk_catches_the_old_lead_in_at_the_towers_seam(old_seam):
+    """T-0460: each lid with 1.0 mm, its stack low by what seam_steps() gives (1.96 mm), catches the lever; as drawn, 2.5, it does not."""
+    assert B.ZH_LEAD_TOWER == S.LT.ZH_LEAD_TOWER >= Z.seam_step() > B.ZH_LEAD
+    cases = Z.seam_cases(3)
+    for what, tag, way in (("the columns", "lid0", 1), ("the tower", "tower_lid", -1)):
+        assert Z.walk(3, 1, lower=cases[what]) == []
+        caught = Z.walk(3, 1, lower=cases[what], swap={tag: old_seam[tag]})
+        assert caught and {(d, w) for d, _, _, w in caught} == {(way, tag)}, (what, caught[:3])
+        assert Z.walk(3, 1, swap=old_seam) == []                       # level lids never showed it
+
+
+def test_only_the_two_edges_at_the_towers_seam_lead_in_further():
+    def led(lid, x, side, depth):
+        """The 45 degree cut at this edge is `depth` high: open just inside it, solid just outside."""
+        y = (179.5, 180.0)
+        at = lambda d: B._common(lid, B.box(*sorted((x + side * 0.05, x + side * 0.10)), *y, d - 0.05, d))
+        return at(depth - 0.15) < 1e-6 and at(depth + 0.1) > 1e-4
+    first, plain = B.build_lid(first=True), B.build_lid()
+    tower, cap = B.build_lid(B.TOWER, end=True), B.build_lid(B.CAP, end=True, framed=True)
+    assert led(first, B.FIRST_X0["lid"], 1, B.ZH_LEAD_TOWER) and led(tower, B.TOWER, -1, B.ZH_LEAD_TOWER)
+    assert led(first, B.COVER_X[1], -1, B.ZH_LEAD)
+    assert led(plain, B.COVER_X[0], 1, B.ZH_LEAD) and led(plain, B.COVER_X[1], -1, B.ZH_LEAD)
+    assert led(cap, B._bb(cap)[3], -1, B.ZH_LEAD)
 
 
 def test_the_walk_fails_on_a_gap_over_2mm():
