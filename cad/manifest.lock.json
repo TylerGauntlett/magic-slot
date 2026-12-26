@@ -203,8 +203,8 @@
       197.0,
       101.6
     ],
-    "stl_sha256": "e5ff59f1e05a13384399f5b42fff9a4cd17abd1ec950017901cb7f997b14f6dc",
-    "volume_mm3": 454799.68
+    "stl_sha256": "e6809341c0358b6c4a8fab341351b7a435fa91c96a04bb1cdb0a924f1088b3fc",
+    "volume_mm3": 454867.17
   },
   "bin_shell_cam": {
     "size_mm": [
@@ -221,8 +221,8 @@
       197.0,
       101.6
     ],
-    "stl_sha256": "a54ba3b7e729962cca8b34ef65e8194ec0fe1f618c1ffbd23cf0e70178df9f40",
-    "volume_mm3": 414006.0
+    "stl_sha256": "6a9e1bcfb270a3ff7938b33378e58c969865f520c5c6ca22567647a13aa151e8",
+    "volume_mm3": 414706.09
   },
   "bin_strut": {
     "size_mm": [

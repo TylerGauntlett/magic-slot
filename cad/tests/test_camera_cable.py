@@ -57,6 +57,30 @@ def test_the_slot_and_groove_of_t_0217_fail_the_build(monkeypatch):
             B.build_shell_cam()
 
 
+def test_the_camera_the_strips_and_the_cable_go_in_past_the_bridge(shell):
+    """T-0465: with the input/output bin on, each goes straight down through the opening in front of the Z home lever's bridge. A strip is
+    75 mm long and the opening 78: it goes down 5 mm forward of its seat, then slides back along its channel."""
+    io = B.Pos(0, 0, B.H) * B.build_shell(io=True)
+    top = B.H + B.WALL_H + 1.0
+    front = CY - PH.OPEN_Y
+    assert B.ZH_BRIDGE_Y[0] - front == pytest.approx(77.95)
+
+    def way_down(name, x0, x1, y0, y1, z0):
+        assert front < y0 and y1 < B.ZH_BRIDGE_Y[0], f"{name} does not pass in front of the bridge: y {y0:.2f} to {y1:.2f}"
+        assert B._common(io, B.box(x0, x1, y0, y1, B.H - 1.0, top)) < 1e-6, f"{name} meets the input/output bin on its way down"
+        assert z0 is None or B._common(shell, B.box(x0, x1, y0, y1, z0 + 0.01, B.H)) < 1e-6, f"{name} meets bay 1 on its way down"
+
+    cam = (B.Pos(*PH.camera_at(CX, CY)) * PH._CM.build()).bounding_box()
+    way_down("the camera", cam.min.X, cam.max.X, cam.min.Y, cam.max.Y, PH.FLOOR_T + PH.STANDOFF)
+    for x, y, z in PH.strips_at(CX, CY):
+        y1 = y + PH.BAY_STRIP_L
+        way_down("a strip", x, x + PH.STRIP_W, y - 5.0, y1 - 5.0, z)
+        assert B._common(shell, B.box(x, x + PH.STRIP_W, y - 5.0, y1, z + 0.01, z + PH.STRIP_T)) < 1e-6, "a strip cannot slide back to its seat"
+    # the cable is a ribbon and is worked under the strip rail's edge by hand, bridge or no bridge: only the opening is asked here
+    bbs = [b for b in (p.bounding_box() for p in CC.pieces(*AT)[0]) if b.min.Z > PH.FLOOR_T]
+    way_down("the camera cable", min(b.min.X for b in bbs), max(b.max.X for b in bbs), min(b.min.Y for b in bbs), max(b.max.Y for b in bbs), None)
+
+
 def test_a_wrong_route_fails_the_check(shell, monkeypatch):
     route = PH.cable_route
     x0, x1, y0, y1 = B.CAM_SLOT

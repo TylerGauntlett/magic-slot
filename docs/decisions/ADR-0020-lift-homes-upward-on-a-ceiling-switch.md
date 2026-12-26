@@ -92,6 +92,8 @@ The decision above rests on one sentence: what the lift would hit is what the sw
 height and the beam arrives at 1.9, so a ceiling over the lever that is more than 0.9 mm higher comes too late `[derived]`. `lanes/mech/home_raise.py` finds every
 such stretch on the drawn wall, for 2, 3 and 4 columns and both levels, and `cad.yml` runs it. `[measured in CAD: home_raise.py]` for the places:
 
+The table is the wall as it was drawn on 2026-12-26 before T-0465. **T-0465 has drawn items 1 and 2: the first two rows are gone, the last two are what the script finds now.**
+
 | Place | Mast x | When the cart can be there | Decided |
 | --- | --- | --- | --- |
 | **Position 7's open floor**, bottom level | 24.3 to 91.5 | **Position 4 is served at x 36**, with the head down for seconds at a time | **A bridge** across the opening (item 1) |
@@ -106,8 +108,8 @@ travel height at the same x, so the table covers it.
    floor's own**, from side to side, and the opening's two 4.7 mm lead-ins go: the lever then rides one flat floor. It costs no part, no wire and no time.
    What it takes from the photo station:
    - **The camera's view of the card: nothing.** Seen from the lens a centred card passes 4.0 mm in front of the bridge, and 1.8 mm with the card as far off as the
-     pocket's walls let it be seen (3.4 mm) `[derived]`. The bridge does appear in the picture, as a bar across it 52.9 mm from the middle at the card's height,
-     8.4 mm past the card's end. Whether that disturbs finding the card's edge is T-0468's.
+     pocket's walls let it be seen (3.4 mm) `[derived]`. The bridge does appear in the picture, as a bar across it 50.7 mm from the middle at the card's height,
+     6.2 mm past the card's end (its top edge; its underside starts at 52.9 and 8.4). It costs no recognised card on drawn stand-ins, in any colour `[assumed: lanes/vision/BRIDGE-SWEEP.md]` (T-0468).
    - **Light: 1.9 % over the whole card, 17 % at the worst spot, all in the last 14 mm of one end** `[derived from assumed: strips as lines, no light off the walls]`.
    - **The falling card:** the opening in front of the bridge is 78.0 × 64.9 mm (was 90.3 × 64.9). A card dropped flat lands with its rear end on the bridge, tips, and
      slides into the bay front end first, or stays leaning there `[assumed, not tried]`. It comes out the way it went in, tilted 29° or more `[derived]`.
@@ -116,10 +118,11 @@ travel height at the same x, so the table covers it.
    wider than the 3 mm lever, which then cannot rise into it. The lever also stops dropping in and out of every seam on every move along the bottom level.
 3. **The crossing out of the tower.** The beam's root reaches 32.75 mm past the mast and the lever trails 20.8 mm behind it, so for 55 mm of track the root is
    under the first bin and the lever still in the open tower. Nothing fixed can stand there: the lift passes through that space on every level change. What happens if the machine is stopped right there and
-   then homed: the lift rises 1.9 mm, meets the bin, and pushes until Klipper gives up after 1.5 times the axis's range, about 22 s `[assumed: Klipper's homing distance as recalled, not re-read]`. **It
+   then homed: the lift rises 1.9 mm, meets the bin, and pushes until Klipper gives up after 1.5 times the axis's range, about 22 s: 216.45 mm at 10 mm/s `[measured: real Klipper v0.14.0 with a simulated board, simulation/klipper/live_track.py; the 1.5 is klippy/kinematics/cartesian.py home_axis]` (T-0466). **It
    pushes with 9 to 29 N** over the lift's own weight, because the lift motor already runs at the 0.31 A that just lifts it (ICD-02) `[derived from assumed: lanes/elec/scripts/lift_current.py]`. That is up to three
    times what an empty input/output bin weighs, so the bin may be raised a little; it breaks nothing we know of (the lift plate's limit is 63 N). `HOME` then fails with `No trigger on stepper_z after full movement` and
-   the motors go off. **The person takes the tower's lid off, slides the cart by hand all the way into the tower, and starts `HOME` again.** The app and the manual must say so (T-0467).
+   the motors go off. **The person takes the tower's lid off, slides the cart by hand all the way into the tower, and starts `HOME` again.** The app and the manual say so
+   (T-0467), with two steps before the slide: turn the lift's rod up until the arm stops against the bin, then back a quarter turn, so that a cup left in a pocket is out of it; and only with the arm low, never on the top level (item 4).
 4. **The tower's seam.** 0.1 mm of track, 1.7 at the very worst, crossed in under 10 ms at 200 mm/s. The two lids lie loose and are lifted, not broken, and a hand on the cart ends it too, **but
    with the tower's lid back on before the cart goes under it**: on this level, with the lid off, the lever rises up to 3.1 mm in the tower and meets the side of the lift's stop, which leads in 1.85 (ICD-01 section 5, T-0247).
 

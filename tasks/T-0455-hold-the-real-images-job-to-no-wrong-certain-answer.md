@@ -34,3 +34,8 @@ T-0221 (#576) made the `station-camera` job of `vision real` red when an answer 
 - The decision rule and its thresholds.
 
 Created by R-20261225-1354-reviewer (2026-12-25) from review of T-0221 (#576).
+
+## Amendment (R-20261226-1216-reviewer, 2026-12-26)
+
+- [ ] From T-0468 (#614): `vision-real.yml` also runs `python3 lanes/vision/station_geometry.py`, which no workflow runs today. It exits 1 when `synth.StationBridge`'s typed figures drift from ICD-01
+      section 5's bridge or when the bar enters a perfectly placed window. The files it reads join the path filter (`lanes/sys/check_trigger_paths.py` says which).
