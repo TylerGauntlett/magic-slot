@@ -3,7 +3,7 @@ id: T-0303
 title: Publish the built guide pages beside the 3D demo on GitHub Pages
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: []
@@ -26,11 +26,11 @@ under `/guide/`.
 
 ## Acceptance criteria
 
-- [ ] `demo.yml`'s Pages deploy includes the built guide under `/guide/`, built by the same `build_guide.py` the archive
+- [x] `demo.yml`'s Pages deploy includes the built guide under `/guide/`, built by the same `build_guide.py` the archive
       uses; the demo page links to it and `README.md` names the address.
-- [ ] A guide build failure fails the deploy job instead of publishing a stale or partial guide.
+- [x] A guide build failure fails the deploy job instead of publishing a stale or partial guide.
 - [ ] `lanes/sys/check_trigger_paths.py` passes; `demo` is green on the pull request and, after merge, on `main`.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -40,5 +40,5 @@ Created by R-20261214-1504-synth (2026-12-14).
 
 ## Amended by the reviewer (R-20261223-0652-reviewer, 2026-12-23)
 
-- [ ] From T-0162 (merged): the Copy button in `demo/guide/page.html` covers the end of a long command at 760 px. Put it above the command, or keep the
+- [x] From T-0162 (merged): the Copy button in `demo/guide/page.html` covers the end of a long command at 760 px. Put it above the command, or keep the
       command clear of it, at phone width too.
