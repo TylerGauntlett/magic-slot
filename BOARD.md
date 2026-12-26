@@ -30,7 +30,6 @@ Gates ticked: G0, G1
 - `T-0468` [vision] P2 — Check that the card is still found with the bridge across position 7 in the picture
 - `T-0469` [bom] P2 — Price the three decided lines that have no price, and settle F-002 and the plug lead's own page
 - `T-0471` [qa] P2 — Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card
-- `T-0306` [app] P3 — Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle
 - `T-0315` [vision] P3 — Give `recog.locate` an odd closing kernel and re-score the scans and photos
 - `T-0316` [cad] P3 — Let `cad/tests/test_build.py` reuse the build the CI job has just made
 - `T-0321` [qa] P3 — Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red
@@ -373,7 +372,7 @@ Gates ticked: G0, G1
 | [T-0303](tasks/T-0303-publish-the-guide-pages-beside-the-demo.md) | demo | done |  | Publish the built guide pages beside the 3D demo on GitHub Pages |
 | [T-0304](tasks/T-0304-assert-the-retriever-crosses-every-rail-joint-in-the-sweep.md) | sim | done |  | Assert in the collision sweep that the cart and the top follower cross every rail joint |
 | [T-0305](tasks/T-0305-draw-the-carts-wall-end-switch-and-its-web.md) | cad | done |  | Draw the cart's wall-end switch and its web on the track motor mount, against the cap's striker |
-| [T-0306](tasks/T-0306-resume-a-stopped-re-verify-onto-its-own-hold.md) | app | ready |  | Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle |
+| [T-0306](tasks/T-0306-resume-a-stopped-re-verify-onto-its-own-hold.md) | app | done |  | Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle |
 | [T-0307](tasks/T-0307-give-cad-build-the-time-it-takes-and-say-why-it-slowed.md) | qa | done |  | Give `cad / build` the time it now takes, find what slowed it, and keep a cancelled run from reading as red |
 | [T-0308](tasks/T-0308-draw-the-back-reeds-printed-holder.md) | cad | done |  | Draw the printed holder that keeps each back cover's reed in the top rail's rear slot |
 | [T-0309](tasks/T-0309-draw-the-cover-loops-channels-in-the-bases.md) | cad | todo | needs bench:B-006 | Draw the cover loop's wire channels in the bases, from the joint contact to the frame's post |

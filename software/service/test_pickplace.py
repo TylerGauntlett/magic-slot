@@ -1240,6 +1240,207 @@ def test_a_reverify_stopped_before_its_floor_settles_nothing():
     assert m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (S1,)).fetchone()[0] == "reverify_stopped"
 
 
+# ---- a stopped re-verify goes on from its readings (T-0306) ---------------------------------------------------------------
+
+def causes(m) -> dict:
+    return dict(m.db.execute("SELECT pocket_id, cause FROM pocket_state WHERE state = 'suspect'"))
+
+
+def rows(m, table) -> int:
+    return m.db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+
+def reads_kept(m) -> int:
+    return rows(m, "service_reverify_read")
+
+
+@pytest.mark.parametrize("how", ["jam", "jam_then_restart", "power"])
+def test_a_reverify_that_stopped_goes_on_and_its_floor_matches_every_card_read_before_and_after(how):
+    """T-0291's pair, stopped on its second card, which is set down after all: card by card both rows are under the wrong
+    card. Asked for the same pocket again it goes on: the hold is touched, the pocket is at its floor, the two readings made
+    before the stop are matched as a whole, and both cards go back right. No pocket is left in doubt."""
+    twin, m, c1, c2 = pair_in_one_pocket()
+    created = m.created_as
+    stop_on_the_second_card(twin, m, "power" if how == "power" else "jam")
+    if how != "power":
+        twin.clear_jam(S1, "top")
+        m.jam_cleared("top")
+    if how != "jam":
+        m = Machine(twin, m.db)
+        m.created_as = created
+    assert causes(m) == {A: "user", S1: "reverify_stopped"} and settles(m) == 0 and reads_kept(m) == 2
+    assert pickplace.resumable(m.db) == (A, S1, S2) and m._cards(S1) == [c2, c1]           # the wrong way round: read `b`, `a`
+    before = len(m.trace)
+    assert m.reverify(A, hold=B, spare=C) == 0                    # whatever hold it is offered; no card was left to read
+    assert ("IDLE", "hold_touches", "WALL") in m.trace[before:] and ("WALL", "hold_touched", "IDLE") in m.trace[before:]
+    assert m.suspect == set() and wrong_settles(m) == 0 and m._cards(A) == [c2, c1]
+    assert catalog.diff(twin, m.db) == {} and rows(m, "missing") == 0 and reads_kept(m) == 0
+    assert [c for c, in m.db.execute("SELECT cause FROM pocket_check_log WHERE event = 'verified' ORDER BY seq")][-2:] == ["height_ok", "reverify"]
+
+
+@pytest.mark.parametrize("how", ["power", "restart", "fault"])
+def test_a_reverify_stopped_in_the_middle_reads_only_the_cards_that_are_left(how):
+    """Three `name_only` cards, stopped at the second, by a power cut as it is carried, a restart between two cards, or a firmware
+    fault. The stack's order needs every card (`whole`), so a settle shows that the first card's reading was still there."""
+    twin, m = setup(["x", "y", "x"])
+    record_creation(twin, m)
+    scripted(twin, [["x", "y"], ["x", "y"], ["x", "y"]])
+    for _ in range(3):
+        m.intake(A)
+    created, truth = m.created_as, twin.printings()[A]
+    m._mark(A, "user")
+    scripted(twin, [["x"], ["y"], ["x"]])
+    m.reverify_begin(A, S1, S2)
+    assert m.reverify_one() == 1
+    if how == "power":
+        m.hook = lambda name: (cut_power(twin), (_ for _ in ()).throw(PowerCut())) if name == "gripped" else None
+        with pytest.raises(PowerCut):
+            m.reverify_one()
+    if how == "fault":
+        twin.fail_next("touch", LOST_COMMS)
+        with pytest.raises(Stop):
+            m.reverify_one()
+        assert m.state == "FAULT" and m.reads is None
+        m.fault_cleared()
+    else:
+        m = Machine(twin, m.db)
+        m.created_as = created
+    assert m.state == "IDLE" and settles(m) == 0 and causes(m)[S1] == "reverify_stopped"
+    kept = reads_kept(m)
+    assert m.reverify(A) == 3 - kept and kept >= 1
+    assert settles(m) == 3 and wrong_settles(m) == 0 and m.suspect == set()
+    assert twin.printings()[A] == truth and catalog.diff(twin, m.db) == {} and rows(m, "card") == 3
+
+
+def test_a_reverify_that_stops_twice_goes_on_twice():
+    twin, m = filed(["a", "b", "c", "d"])
+    m._mark(A, "user")
+    for n in (1, 2):
+        m.reverify_begin(A, S1, S2)
+        assert m.reverify_one() == 1
+        m = Machine(twin, m.db)
+        assert causes(m) == {A: "user", S1: "reverify_stopped"} and reads_kept(m) == n
+    assert m.reverify(A) == 2 and m.suspect == set() and catalog.diff(twin, m.db) == {}
+    assert [rows(m, t) for t in ("card", "missing", "service_reverify_start")] == [4, 0, 0]
+
+
+def stopped_after(cards, n):
+    """`cards` in A, a re-verify of it stopped by a restart once `n` are on the hold."""
+    twin, m = filed(cards)
+    m._mark(A, "user")
+    m.reverify_begin(A, S1, S2)
+    for _ in range(n):
+        assert m.reverify_one() == 1
+    m = Machine(twin, m.db)
+    assert pickplace.resumable(m.db) == (A, S1, S2)
+    return twin, m
+
+
+@pytest.mark.parametrize("hand", ["took", "added"])
+def test_a_hold_that_no_longer_reads_its_cards_stops_the_going_on(hand):
+    """The touch before it goes on finds a card gone from the hold, or one more: the readings are dropped, the hold keeps its doubt,
+    and the pocket's re-verify begins again on two other pockets with what is left."""
+    twin, m = stopped_after(["a", "b", "c"], 2)
+    if hand == "took":
+        twin.pockets[S1].stack.pop()
+    else:
+        twin.load(S1, ["z"])
+    with pytest.raises(Stop) as stop:
+        m.reverify(A)
+    assert (stop.value.kind, stop.value.pocket) == ("suspect", S1) and m.state == "IDLE" and m.reads is None
+    assert causes(m) == {A: "user", S1: "reverify_stopped"} and pickplace.resumable(m.db) is None and reads_kept(m) == 0
+    with pytest.raises(Stop):
+        m.reverify(A)                                             # its scratch pocket is doubted now
+    assert m.reverify(A, hold=S2, spare=B) == 1 and causes(m) == {S1: "reverify_stopped"}
+    m.reverify(S1, hold=S2, spare=B)
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_the_touch_of_the_hold_cut_short_is_made_again():
+    """A firmware fault under that touch: nothing was in flight, the hold stays doubted, and it can still go on."""
+    twin, m = stopped_after(["a", "b", "c"], 2)
+    twin.fail_next("touch", LOST_COMMS)
+    with pytest.raises(Stop):
+        m.reverify(A)
+    assert m.state == "FAULT" and pickplace.resumable(m.db) == (A, S1, S2)
+    m.fault_cleared()
+    assert m.state == "IDLE" and causes(m) == {A: "user", S1: "reverify_stopped"} and pickplace.resumable(m.db) == (A, S1, S2)
+    assert m.reverify(A) == 1 and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_what_happened_to_the_three_pockets_since_decides_whether_it_can_go_on():
+    """A move in or out of one of them, another doubt of the hold, or the re-verify of the hold by itself: no. A move between two
+    other pockets, or a person's word that the hold is right: yes."""
+    def after(do):
+        twin, m = stopped_after(["a", "b", "c"], 2)
+        do(twin, m)
+        return pickplace.resumable(m.db)
+    def elsewhere(twin, m):
+        m.tray_opened(INPUT)
+        twin.load(INPUT, ["q"])
+        m.tray_closed(INPUT)
+        m.intake(B)
+        m.transfer(B, C)
+    def again(twin, m):
+        m._verify(S1, "user")
+        m._mark(S1, "height_mismatch")
+    assert after(elsewhere) == after(lambda twin, m: m._verify(S1, "user")) == (A, S1, S2)
+    assert after(lambda twin, m: m.transfer(A, B, force=True)) is None
+    assert after(lambda twin, m: m.transfer(S1, B, force=True)) is None
+    assert after(again) is None and after(lambda twin, m: m.reverify(S1, hold=B, spare=C)) is None
+    assert after(lambda twin, m: m._mark(S2, "user")) is None
+
+
+@pytest.mark.parametrize("answer, goes_on", [("nothing_moved", True), ("cards_touched", False)])
+def test_a_cover_stops_a_reverify_and_the_answer_says_whether_it_goes_on(answer, goes_on):
+    """A cover off in the middle: with `nothing_moved` the hold is touched and it goes on. After `cards_touched` two cards of the hold may
+    be the other way round, which no touch can tell, so its readings are dropped. The card in hand is set down either way."""
+    twin, m = filed(["a", "b", "c"])
+    m._mark(A, "user")
+    with m.job():
+        m.reverify_begin(A, S1, S2)
+        m.reverify_one()
+        open_at(twin, m, "CARRY", True)
+        with pytest.raises(Stop) as stop:
+            m.reverify_one()
+        assert stop.value.kind == "cover_open" and m.state == "COVER" and m.reads is None
+        close(twin, m)
+        m.cover_answered(answer)
+    assert m.state == "IDLE" and m._count(S1) == 2 and causes(m) == {A: "user", S1: "reverify_stopped"}
+    assert pickplace.resumable(m.db) == ((A, S1, S2) if goes_on else None)
+    if goes_on:
+        assert m.reverify(A) == 1 and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_two_cards_that_came_up_together_were_read_the_lower_one_first():
+    """Seed 11 of the physical soak at 50 % (T-0306). Two `name_only` cards, both filed `x` first: the lower truly `y`, the upper `x`. A
+    re-verify lifts them together. The camera sees the lower one, `x` first again, and the upper one only when the pair is sorted
+    out, `x` exact. Taken in the order of the readings, the exact `x` was the lower card's, and settled it wrongly."""
+    twin, m = setup(["x", "y"])
+    record_creation(twin, m)
+    scripted(twin, [["x", "y"], ["x", "y"]])
+    lower, upper = m.intake(A)["card_id"], m.intake(A)["card_id"]
+    assert (m.created_as[lower], m.created_as[upper]) == ("y", "x")
+    m._mark(A, "user")
+    scripted(twin, [["x", "y"], ["x"]])
+    twin.force_next("double")
+    assert m.reverify(A) == 2
+    assert settles(m) == 1 and wrong_settles(m) == 0 and identity(m, upper)[:2] == ("x", "exact")
+    assert identity(m, lower)[1] == "name_only" and option_diff(twin, m.db) == {}
+
+
+def test_a_catalog_made_before_the_readings_were_kept_opens_and_doubts_as_before():
+    """The two tables are new and hold nothing a log needs, so `CREATE TABLE IF NOT EXISTS` is the whole migration. A re-verify the old
+    service left open has no readings: its hold is doubted and it cannot go on."""
+    twin, m = filed(["a", "b"])
+    m.reverify_begin(A, S1, S2)
+    m.reverify_one()
+    m.db.executescript("DROP TABLE service_reverify_start; DROP TABLE service_reverify_read;")
+    m = Machine(twin, m.db)
+    assert causes(m) == {S1: "reverify_stopped"} and pickplace.resumable(m.db) is None and reads_kept(m) == 0
+    assert m.reverify(S1, hold=S2, spare=B, restore=False) == 1 and m.suspect == set()
+
+
 @pytest.mark.parametrize("cost, want", [
     ([[1, None], [None, 3]], [0, 1]),
     ([[0, 1], [0, 5]], [1, 0]),                                   # the cheaper whole, not the cheaper first row
@@ -1740,16 +1941,26 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
         use any empty pocket it trusts (section 6); with only the five, a few stopped jobs used them all up."""
         return [p for p in (S1, S2, *reserve, *storage) if p != pocket and p not in m.suspect and m._count(p) == 0]
 
+    def check(pocket) -> bool:
+        """Re-verify `pocket`; a stopped one that can go on comes first when `pocket` is one of its three, as the job runner has
+        it (`jobs.checking`, T-0306). False: there are no two empty pockets for it."""
+        kept, free = pickplace.resumable(m.db), empties(pocket)
+        if kept and pocket in kept:
+            m.resumed = getattr(m, "resumed", 0) + 1
+            m.reverify(*kept)
+        elif len(free) < 2:
+            return False
+        else:
+            m.reverify(pocket, hold=free[0], spare=free[1])
+        return True
+
     def clear_doubt():
         for _ in range(6):                                        # a re-verify can itself fault; go round again
             for pocket in sorted(m.suspect - {INPUT}):
                 for _ in range(3):                                # a jam interrupts it; the person clears it and it carries on
-                    free = empties(pocket)
-                    if len(free) < 2 or pocket not in m.suspect:
-                        break
                     try:
-                        m.reverify(pocket, hold=free[0], spare=free[1])
-                        break
+                        if pocket not in m.suspect or not check(pocket) or pocket not in m.suspect:
+                            break
                     except Stop:
                         person()
     clear_doubt()
@@ -1772,11 +1983,10 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             attempt(lambda: m.intake(*pick_pockets()))
         for pocket in storage:
             for _ in range(3):
-                free = empties(pocket)
-                if not m._count(pocket) or len(free) < 2:
+                if not m._count(pocket):
                     break
                 try:
-                    m.reverify(pocket, hold=free[0], spare=free[1])
+                    check(pocket)
                     break
                 except Stop:
                     person()
