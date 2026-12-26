@@ -3,7 +3,7 @@ id: T-0303
 title: Publish the built guide pages beside the 3D demo on GitHub Pages
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
