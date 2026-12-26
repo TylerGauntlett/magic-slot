@@ -2162,6 +2162,34 @@ def cover_sensors():
     return out
 
 
+def joint_contacts():
+    """The cover loop's magnetic contacts where they sit (T-0453): a list of (instance name, "plug" or "socket", holder instance,
+    solid), one pair at every joint of the bases, the tower's and the cap's included: N + 1 (ICD-02 section 6). The plug is in the
+    left-hand base's right face, the socket in the right-hand one's left face (`_contact_seat`), each nose flush with its face."""
+    import sys as _sys
+    _sys.path.insert(0, str(_HERE.parent))
+    from bought import magcon_5467
+    from build123d import Rot
+    plug, socket = Rot(0, 0, 180) * magcon_5467.half(CONTACT_HALF["plug"]), magcon_5467.half(CONTACT_HALF["socket"])
+    y, z, last = CONTACT_YZ[0], CONTACT_YZ[1] - BASE_H, P.BLOCKS_WIDE
+    out = []
+    for j in range(last + 1):
+        out.append((f"contact_plug{j}", "plug", f"base{j - 1}" if j else "tower_base", Pos(j * W, y, z) * plug))
+        out.append((f"contact_socket{j}", "socket", f"base{j}" if j < last else "cap_base", Pos(j * W, y, z) * socket))
+    return out
+
+
+def pump_feet():
+    """The pump's four rubber feet in their collars on base 2's floor (T-0453): [(instance name, holder instance, solid)]. As bought
+    they are 8 x 4 mm, not the 10 x 5 the collars and the pump's place were drawn for (T-0183): 1.2 mm of play a side in FOOT_SEAT, and
+    their tops 1.0 mm under the drawn pump. T-0413 settles what the pump stands on once B-002 has measured it."""
+    import sys as _sys
+    _sys.path.insert(0, str(_HERE.parent))
+    from bought import bumper_foot
+    foot = bumper_foot.build()                        # 0.01 up: base_fit() cuts a collar's inside from that height, not from the floor itself
+    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + 0.01 - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
+
+
 def cover_moved(shape, pose):
     """A cover (as it sits in wall_assembly()) at one pose of its way off: see COVER_OFF."""
     tilt, lift, back = pose

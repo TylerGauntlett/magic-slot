@@ -94,6 +94,15 @@ def _model(name, module, bom_id, evidence, envelope, colour, moving=None):
     return block
 
 
+def drawn_model(name, source, bom_id, evidence, envelope, colour):
+    """The `model` block of a bought part whose shape is drawn where its seat is, not in this folder (T-0453): stock the builder cuts to
+    our length (a flat, a strip of shim, a belt), a cable along its route, a plain disc, the gantry plate with our holes. `source`
+    is the file under cad/parts/ that draws it; `evidence` says which of its sizes were read and where."""
+    if not (ROOT / source).is_file():
+        raise ValueError(f"{name}: {source} is not a file")
+    return {"name": name, "file": source, "bom_id": bom_id, "evidence": evidence, "envelope_mm": [_r(v) for v in envelope], "colour": list(colour)}
+
+
 def dress(parts, instances, solids):
     """Give every bought part of the manifest that has a model here its real shape, in place.
     `solids` gains the part's solid (own frame) and, for a part whose
