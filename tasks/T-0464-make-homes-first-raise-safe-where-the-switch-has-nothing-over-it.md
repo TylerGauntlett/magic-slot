@@ -3,13 +3,13 @@ id: T-0464
 title: Make HOME's first raise safe where the lift's home switch has nothing over it
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/, docs/interfaces/ICD-01-mechanical.md, lanes/mech/section_check.py, lanes/mech/findings/T-0464.md]
-claimed_by:
+claimed_by: R-20261226-0223-worker-T-0464
 ---
 
 ## Goal
