@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0286: `cart-plate` is right at 3 mm. → see `lanes/mech/findings/T-0286.md`
-- from T-0311: two more pieces in the starter's bases, in `demo/cad_positions.json`; → see `lanes/cad/findings/T-0311.md`
 - from T-0317: `collide` in `demo.yml` has a 15 min limit, runs `pytest simulation/blueprint` on two workers and says on the pull request when it was cancelled rather than failed; → see `lanes/qa/findings/T-0317.md`
 - from T-0290: the accepted conflict's text on the page changed; → see `lanes/mech/findings/T-0290.md`
 - from T-0296: the pictures to render in chapter 11 are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.12`; → see `lanes/docs/findings/T-0296.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0450: pictures `A-14.6` to `A-14.12` and `A-15.*` show other steps than before; → see `lanes/docs/findings/T-0450.md`
 - from T-0452: the first word of an `excluded` reason in `demo/components.json` now decides OP-8, exactly as written; → see `lanes/qa/findings/T-0452.md`
 - from T-0284: `demo/components.json` has exclusion lines for S-084 and S-085 (added here, because its test fails otherwise) → see `lanes/bom/findings/T-0284.md`
+- from T-0457: a red Monday prune (`demo.yml`, `prune-pictures`) comes back as a demo task naming the run → see `lanes/sys/findings/T-0457.md`
+- from T-0461: pictures `A-9.*` to `A-24.*` are `A-11.*` to `A-26.*`; → see `lanes/docs/findings/T-0461.md`

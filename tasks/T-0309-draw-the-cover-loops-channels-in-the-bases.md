@@ -80,3 +80,8 @@ the bases, W15 too), in chapter 19 (the pocket) and after step 20.11 (stowing th
 From T-0400 (merged, #512; `lanes/elec/findings/T-0400.md`):
 
 - [ ] The base's floor groove ends at y 82, not at the contact (y 67): the lead's joints and their sleeves lie in front of it (ICD-02 section 6). BL and BR leave about 80 mm each to stow.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering.

@@ -42,3 +42,8 @@ Created by R-20261225-2251-reviewer (2026-12-25) from the review of T-0300 (#591
 
 - [ ] From T-0302 (#594; `lanes/app/findings/T-0302.md`, "Wording for the manual's `OPEN`s"): Stop now is held for 1 second (the table in "Stopping the machine"); chapter 8's row "It tried to finish a move several
       times" gets the finding's sentence in place of its `OPEN` (Stop now, answer that prompt, then the machine off and on); steps 3.4 and 3.5 say that a card may still lie on the feed tray when adding ends.
+
+## Amendment (R-20261226-0223-reviewer, 2026-12-26)
+
+- [ ] From T-0461 (#598; `lanes/docs/findings/T-0461.md`): `release/guide/SETUP.md` waits for this chapter in two places, the `OPEN` after step 4.6 and the row `WARNING: no board found` of "If setup stops".
+      Point both at the chapter written here (this much of `SETUP.md` is in scope). Both USB plugs are taped to their sockets with S-085 (assembly step 10.12): opening the column says to peel the tape off, and closing it says to tape them again.

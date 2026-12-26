@@ -36,3 +36,8 @@ About 900 mm of `W03`, 700 mm of `W04` and 350 mm of `W05` are over at the contr
 - Shorter motor cables. The guide's text.
 
 Created by R-20261225-1354-worker-T-0450 (2026-12-25): criterion 4 of T-0450 wants an open task for this gap.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The spare motor cable's coil is step 17.10.
