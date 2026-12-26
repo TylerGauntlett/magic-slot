@@ -90,13 +90,18 @@ jobs:
         run: |
           id="$(python3 -c "import json; print(json.load(open('runs.json'))['runs'].get('demo.yml', {}).get('id', ''))")"
           [ -n "$id" ] && gh run download "$id" -R "$REPO" -n collide -D collide
+      - name: Is the pinned guide release what release/guide/ builds at this commit? (OP-10, T-0329)
+        continue-on-error: true      # the answer is guide-pin.json; without it OP-10 reads `not met`
+        run: |
+          pip install -q -r demo/guide/requirements.txt
+          python3 lanes/fw/guide_pin.py --json guide-pin.json
       - name: OP-1 to OP-14
         env:
           OFF_MAIN: ${{ inputs.off_main && '--off-main' || '' }}
         run: |
           set -o pipefail
           python3 meta/order_point.py --runs runs.json --assembly cad/out/blueprint/assembly.json \
-            --collide collide/collide.json --json order-point.json $OFF_MAIN | tee order-point.md
+            --collide collide/collide.json --guide-pin guide-pin.json --json order-point.json $OFF_MAIN | tee order-point.md
           cat order-point.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -107,6 +112,7 @@ jobs:
             order-point.json
             runs.json
             collide/collide.json
+            guide-pin.json
       - name: Delete the throwaway branch
         if: always()
         run: gh api -X DELETE "repos/$REPO/git/refs/heads/${{ steps.c.outputs.branch }}" || true
