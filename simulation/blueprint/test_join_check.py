@@ -1,4 +1,5 @@
-"""The way a column goes on (demo/grow.json) shares no volume with what stands there, and the check bites (T-0171)."""
+"""The way a column goes on (demo/grow.json) shares no volume with what stands there, and the check bites (T-0171). So
+does the way the top rail goes on in a first build (FIRST_BUILD, T-0326)."""
 import copy
 
 import pytest
@@ -25,6 +26,39 @@ def test_an_upper_bin_cannot_go_in_under_the_last_joint_frame(built):
     bins["moves"] = [m for m in bins["moves"] if m["ids"] != ["strut1"]]
     bad = [b for b in J.problems(J.sweep(doc, built, only=("bins_on",)), doc) if b.startswith("bin21")]
     assert bad and "strut1" in bad[0], bad
+
+
+def test_the_first_builds_top_rail_goes_straight_down_past_the_standing_cap(built):
+    met = J.sweep_first_build(built=built)
+    assert J.problems(met, J.FIRST_BUILD) == []
+    assert set(met) == {("top_guide_rail", "tower1")}, met             # the one snap, and it is met: the sweep did reach the wall
+
+
+def test_the_first_builds_check_names_the_guides_steps():
+    lower, again, push = (J.guide_step(s["guide"]) for s in J.FIRST_BUILD["steps"])
+    assert lower == again != push
+    with pytest.raises(ValueError):
+        J.guide_step("Lower the rail")
+
+
+def test_frames_a_quarter_millimetre_off_do_not_go_down(built):
+    """Finding T-0296: seated, the frames have room for 0.15 mm along the wall and not for 0.25."""
+    move = {"ids": J.RAIL + J.FRAMES, "poses": [[0, 0, 12], [0, 0, 0]], "offset": {"ids": J.FRAMES, "mm": [0.25, 0, 0]}}
+    home = {"ids": J.FRAMES, "poses": [[0.25, 0, 0], [0, 0, 0]]}
+    doc = {**J.FIRST_BUILD, "steps": [{"op": "rail_on", "moves": [move]}, {"op": "home", "moves": [home]}]}
+    bad = J.problems(J.sweep_first_build(doc, built, only=("rail_on",)), doc)
+    assert any(b.startswith("frame2") and "cap" in b for b in bad), bad
+    assert any(b.startswith("strut") and "bin" in b for b in bad), bad
+
+
+def test_the_third_columns_piece_does_not_go_down_alone(built):
+    """Why the guide joins all of it on the table first: the frame before it already stands over the place of its rail's end."""
+    third = ["top_guide_rail_2", "frame2", "strut2", "reed_holder2", *(i for i in J.RAIL if i.startswith(("keeper_top2", "keeper_back2")))]
+    first = [i for i in J.RAIL + J.FRAMES if i not in third]
+    doc = {**J.FIRST_BUILD, "steps": [{"op": op, "moves": [{"ids": ids, "poses": [[0, 0, 260], [0, 0, 0]]}]}
+                                      for op, ids in (("first", first), ("third", third))]}
+    bad = J.problems(J.sweep_first_build(doc, built, only=("third",)), doc)
+    assert any(b.startswith("top_guide_rail_2") and "frame1" in b for b in bad), bad
 
 
 def test_a_path_is_sampled_closely_where_it_meets_the_wall():
