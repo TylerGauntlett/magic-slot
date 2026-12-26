@@ -37,3 +37,8 @@ how the column over the control board is opened and closed again.
 - The assembly and setup guides (T-0461). The app's prompt text (app). Column 1.
 
 Created by R-20261225-2251-reviewer (2026-12-25) from the review of T-0300 (#591).
+
+## Amendment (R-20261226-0031-reviewer, 2026-12-26)
+
+- [ ] From T-0302 (#594; `lanes/app/findings/T-0302.md`, "Wording for the manual's `OPEN`s"): Stop now is held for 1 second (the table in "Stopping the machine"); chapter 8's row "It tried to finish a move several
+      times" gets the finding's sentence in place of its `OPEN` (Stop now, answer that prompt, then the machine off and on); steps 3.4 and 3.5 say that a card may still lie on the feed tray when adding ends.

@@ -355,6 +355,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2081** | How the control board is reached once the machine is closed (T-0300) | Not by hand: everything it needs is done on the open bases, and a loose cable later means opening column 2 with one hex key | A hatch in the board base's front wall, held by magnets: quick to open, but a seam in the front, one more cover sensor or a cover the machine does not watch, and a new printed piece | One changed base and one new piece; nothing else moves |
 | **C-2082** | How the lift stop is set by someone who cannot hear the switch (T-0300) | By fingertip, or later with the Pi's screen text | A test point for a meter: two more joins in the lift's wire | Two lever connectors and one guide step |
 | **C-2083** | ICD-02 marked ready to freeze (T-0300) | Now, with values and undrawn channels (T-0309) still open | Wait for T-0309, which waits for a bench print | None: the mark is taken off in one line |
+| **C-2084** | How long Stop now is held (T-0302) | 1 s, as drawn and built | 0.5 s, quicker in a hurry but easier to set off by a brush | One number in ICD-04, one timer and label in `app.js` |
+| **C-2085** | What a person does when `recovery_failed` keeps coming back (T-0302) | Stop now, then carry on; turning the machine off and on only if that fails | Straight to pulling both plugs: one rule fewer, but it risks the Pi's memory card and takes longer | Two texts and one ICD-04 row |
+| **C-2086** | When the app says so (T-0302) | Always, as "if this comes back" | Only from the second time, which needs the service to count | A field in ICD-04 and a counter |
 
 <!-- calls:previous -->
 The run before: C-2007 to C-2061, in [`human/calls/CALLS.md`](calls/CALLS.md).
