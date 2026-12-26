@@ -10,7 +10,7 @@ where the steps have taken the cart, so taking 64 microsteps away from the cart 
 One thing differs from the machine: this controller has no TMC driver, and without one Klipper keeps no step count for the
 bare `[endstop_phase]` in machine.cfg. `[endstop_phase stepper_x]`, added here, makes it keep the same number. That the
 bare one is enough with the real board's drivers is release/firmware/build.sh's check. No hardware: how a real motor stalls
-is not shown here. About three minutes.
+is not shown here. About five minutes.
 The last scene (T-0466) is the lift's: how far Klipper drives it when its home switch never trips.
 """
 import json
