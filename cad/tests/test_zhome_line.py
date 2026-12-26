@@ -51,15 +51,52 @@ def test_the_beam_band_clears_the_stop_at_both_ends_of_its_slots():
     assert c["lowest"][0] > 0.3, c            # lowered only where the tower stands that much higher than column 0 (T-0198)
 
 
-def test_the_lead_ins_are_drawn():
+@pytest.fixture(scope="module")
+def io():
+    return B.build_shell(io=True)
+
+
+def _opening():
+    """Position 7's opening in the input/output bin: x0, x1, y0, y1."""
+    i, j = B.station_in_io()
+    ps = B._station()
+    return B.POCKET_X[i] - ps.OPEN_X, B.POCKET_X[i] + ps.OPEN_X, B.POCKET_Y[j] - ps.OPEN_Y, B.POCKET_Y[j] + ps.OPEN_Y
+
+
+def test_the_bridge_crosses_position_7_and_nothing_else_does(io):
+    x0, x1, y0, y1 = _opening()
+    b0, b1 = B.ZH_BRIDGE_Y
+    assert (b0, b1, B.ZH_BRIDGE_T) == (178.3, 181.5, 3.0)
+    bridge = B.box(B.ZH_FAR + 0.02, x1 + 5, b0, b1, 0, B.ZH_BRIDGE_T)           # 5 mm into the land on the right: no lead-in at the opening
+    assert abs(B._common(io, bridge) - bridge.volume) < 1e-3, "the bridge is not whole from side to side"
+    # on the left the land is 3.55 mm and the well's lead-in 4.7: it runs 1.15 into the bridge and leaves its root 1.85 thick
+    root = B.box(x0 - 0.02, x0 + 0.02, b0, b1, B.ZH_FAR - x0 + 0.05, B.ZH_BRIDGE_T)
+    assert root.bounding_box().size.Z >= 1.75 and abs(B._common(io, root) - root.volume) < 1e-3, "the bridge's left root is thinner than 1.8 mm"
+    for a, b in ((y0, b0), (b1, y1)):
+        assert B._common(io, B.box(x0 + 0.01, x1 - 0.01, a + 0.01, b - 0.01, 0, B.WALL_H - 5)) < 1e-6, "the floor beside the bridge is not open"
+    assert B._common(io, B.box(x0 + 0.01, x1 - 0.01, b0, b1, B.ZH_BRIDGE_T + 0.01, B.WALL_H - 5)) < 1e-6, "something stands on the bridge"
+
+
+def test_without_the_bridge_the_walk_fails(io):
+    """T-0465: the strip taken out again leaves a 65 mm gap whose edges are faces: the free lever rises into it and catches."""
+    x0, x1, _, _ = _opening()
+    open_ = B.Pos(0, 0, B.H) * (io - B.box(x0, x1, B.ZH_BRIDGE_Y[0] - 0.1, B.ZH_BRIDGE_Y[1] + 0.1, -1, B.ZH_BRIDGE_T + 1))
+    assert Z.walk(3, 0) == []
+    swap = {"bin01": Z.segments_of(open_)}
+    assert {w for _, _, _, w in Z.walk(3, 0, swap=swap)} == {"bin01"}
+    assert [g for g in Z.gaps(3, 0, swap=swap) if g[2] > 60 and g[0] > 0 and not g[3]]
+
+
+def test_the_lead_ins_are_drawn(io):
     lid = B.build_lid()
     for x, side in ((B.COVER_X[0], 1), (B.COVER_X[1], -1)):
         corner = B.box(x + side * 0.05 - 0.02, x + side * 0.05 + 0.02, 179.5, 180.0, 0, 0.5)
         assert B._common(lid, corner) < 1e-6, "a lid's edge across the Z home line has no lead-in"
-    shell = B.build_shell()
-    for x, side in ((0.0, 1), (B.W, -1)):
-        corner = B.box(x + side * 0.05 - 0.02, x + side * 0.05 + 0.02, 179.5, 180.0, 0, 4.5)
-        assert B._common(shell, corner) < 1e-6, "a bin's floor edge across the Z home line is not led in 4.7 mm"
+    for shell, left in ((B.build_shell(), B.ZH_LEAD), (io, B.ZH_FAR)):         # 4.7 mm only at the well (ADR-0020 Amendment 1, T-0465)
+        for x, side, depth in ((0.0, 1, left), (B.W, -1, B.ZH_LEAD)):
+            x0, x1 = sorted((x + side * 0.05, x + side * 0.10))
+            assert B._common(shell, B.box(x0, x1, 179.5, 180.0, 0, depth - 0.15)) < 1e-6, f"a bin's floor edge at x {x:g} is not led in {depth} mm"
+            assert B._common(shell, B.box(x0, x1, 179.5, 180.0, depth + 0.05, depth + 0.15)) > 1e-4, f"the lead-in at x {x:g} is deeper than {depth} mm"
     frame = B.build_frame()
     assert B._common(frame, B.box(-B.FRAME_HALF + 0.03, -B.FRAME_HALF + 0.07, 179.5, 180, 0, 0.5)) < 1e-6
 
@@ -69,7 +106,7 @@ def test_the_lever_walks_its_line(ncols):
     out = Z.lever_line(ncols)
     assert out["level_1"]["gaps_over_2mm"] == []                       # the top: lids, struts, tower lid, tab, 0.2 mm seams
     assert out["level_0"]["gaps_over_2mm"][0][0] < -50 and out["level_0"]["gaps_over_2mm"][0][1] < 5   # the well
-    assert len(out["level_0"]["gaps_over_2mm"]) == ncols + 1            # the well, position 7, and every seam between bins
+    assert len(out["level_0"]["gaps_over_2mm"]) == 1                    # nothing else: the bridge, and seams narrower than the lever (T-0465)
 
 
 def test_the_walk_fails_on_a_step_without_a_lead_in():

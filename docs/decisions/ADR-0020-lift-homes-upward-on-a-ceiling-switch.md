@@ -92,6 +92,8 @@ The decision above rests on one sentence: what the lift would hit is what the sw
 height and the beam arrives at 1.9, so a ceiling over the lever that is more than 0.9 mm higher comes too late `[derived]`. `lanes/mech/home_raise.py` finds every
 such stretch on the drawn wall, for 2, 3 and 4 columns and both levels, and `cad.yml` runs it. `[measured in CAD: home_raise.py]` for the places:
 
+The table is the wall as it was drawn on 2026-12-26 before T-0465. **T-0465 has drawn items 1 and 2: the first two rows are gone, the last two are what the script finds now.**
+
 | Place | Mast x | When the cart can be there | Decided |
 | --- | --- | --- | --- |
 | **Position 7's open floor**, bottom level | 24.3 to 91.5 | **Position 4 is served at x 36**, with the head down for seconds at a time | **A bridge** across the opening (item 1) |
