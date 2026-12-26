@@ -3,7 +3,7 @@ id: T-0326
 title: Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0310]

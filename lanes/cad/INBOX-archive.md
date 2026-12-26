@@ -163,3 +163,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0267: where a person reaches the Pi–board USB cable and the Pi's sensor plugs in the closed machine (two `OPEN`s in the fault table); → see `lanes/docs/findings/T-0267.md`
 - from T-0271: a part that moves in or out of the retriever's path is no longer reported by `cad_sync.py`; → see `lanes/demo/findings/T-0271.md`
 - from T-0171: ADR-0027 section 3 against the drawing: (a) the joint frame at the wall's right end covers 10 mm of the next column's bins and its hook hangs where the upper bin's slot goes, so it must be lifted off before the new bins and put back after; → see `lanes/demo/findings/T-0171.md`
+- from T-0278: a change to any part can make `cad` / `build` fail on `supports.md`: run `python3 lanes/qa/overhang_scan.py --write --stl cad/out` after `cad/build.py` and commit the page. → see `lanes/qa/findings/T-0278.md`
