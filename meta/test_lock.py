@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for lock.py: stale locks (T-0078, T-0107, T-0211), orphans and resuming (ADR-0028), the review cap, run ids, model tiers, and
-bookkeep.py's pointer rows (T-0401) and the previous synthesizer's merge (T-0250). No network: GitHub is faked.
+bookkeep.py's pointer rows (T-0401), the previous synthesizer's merge (T-0250) and red scheduled runs (T-0457). No network: GitHub is faked.
 
 Run: python3 meta/test_lock.py
 """
@@ -17,10 +17,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bookkeep  # noqa: E402
 import lock  # noqa: E402
 
+REAL_SCHEDULED = lock.scheduled_workflows  # setUpModule replaces it
+
 
 def setUpModule():
     """No review notes unless a test says so, and a fixed limit: the checkout's own notes and tuning must not matter."""
     for p in (mock.patch.object(lock, "pending_reviews", lambda: 0),
+              mock.patch.object(lock, "try_api", lambda path: None),       # no test may reach GitHub
+              mock.patch.object(lock, "scheduled_workflows", lambda root=None: []),
               mock.patch.dict(lock.LIMITS, {"synth_first_at_reviews": 12})):
         p.start()
         unittest.addModuleCleanup(p.stop)
@@ -404,6 +408,85 @@ class ReviewerAndSynthesizer(unittest.TestCase):
     def test_check_reviewer_is_the_shared_lock(self):
         prs = [pr(72, "synthesizer")]
         self.assertEqual(run(["check", "reviewer"], prs, {72: (0.5, 2)})[0], 1)
+
+
+class RedSchedules(unittest.TestCase):
+    """T-0457: `capacity` names a red scheduled run, and says nothing when all is well."""
+
+    def capacity(self, answers, named=()):
+        """answers: {file name: (state, conclusion or None for "never ran")}, or None for no answer from GitHub."""
+        self.asked = []
+
+        def github(path):
+            self.asked.append(path)
+            name = path.split("/")[2]
+            if answers[name] is None:
+                return None
+            state, conclusion = answers[name]
+            if "/runs?" not in path:
+                return {"state": state}
+            return {"workflow_runs": [] if conclusion is None else
+                    [{"id": 777, "created_at": "2027-01-05T04:31:00Z", "conclusion": conclusion}]}
+
+        with mock.patch.object(lock, "scheduled_workflows", lambda root=None: list(answers)), \
+             mock.patch.object(lock, "try_api", github), \
+             mock.patch.object(lock, "tasks_naming", lambda run: list(named)):
+            code, out = run(["capacity"], [], {})
+        self.assertEqual(code, 0)
+        self.assertIn("NEXT:", out)  # whatever the schedules say, the run still learns what to fire
+        return [line for line in out.splitlines() if "RED SCHEDULE" in line]
+
+    def test_green_and_absent_runs_print_nothing(self):
+        self.assertEqual(self.capacity({"a.yml": ("active", "success"), "b.yml": ("active", None),
+                                        "c.yml": ("active", "skipped")}), [])
+
+    def test_a_failed_or_cancelled_run_is_named(self):
+        for conclusion in ("failure", "cancelled", "timed_out", "startup_failure"):
+            line, = self.capacity({"a.yml": ("active", "success"), "vision-index.yml": ("active", conclusion)})
+            for part in ("vision-index.yml", "777", "2027-01-05", conclusion, "no task names it yet"):
+                self.assertIn(part, line)
+
+    def test_a_run_a_task_already_names_says_so(self):
+        line, = self.capacity({"a.yml": ("active", "failure")}, named=["T-0999 (todo)"])
+        self.assertIn("named in T-0999 (todo)", line)
+
+    def test_a_switched_off_schedule_is_named_though_its_last_run_was_green(self):
+        line, = self.capacity({"a.yml": ("disabled_inactivity", "success")})
+        self.assertIn("disabled_inactivity", line)
+
+    def test_no_answer_from_github_is_said_and_stops_nothing(self):
+        line, = self.capacity({"a.yml": None})
+        self.assertIn("no answer", line)
+
+    def test_only_finished_scheduled_runs_on_main_are_asked_for(self):
+        self.capacity({"a.yml": ("active", "success")})
+        query = next(p for p in self.asked if "/runs?" in p)
+        for part in ("workflows/a.yml/", "event=schedule", "branch=main", "status=completed"):
+            self.assertIn(part, query)
+
+    def test_tasks_are_matched_by_the_whole_run_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "tasks").mkdir()
+            (Path(tmp) / "tasks" / "T-0999-x.md").write_text("---\nstatus: todo\n---\nRun 777 was red.\n")
+            with mock.patch.object(lock.board, "ROOT", Path(tmp)):
+                self.assertEqual(lock.tasks_naming(777), ["T-0999 (todo)"])
+                self.assertEqual(lock.tasks_naming(77), [])
+
+
+class ScheduledWorkflows(unittest.TestCase):
+    def test_a_workflow_with_a_schedule_is_found_and_a_comment_is_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / ".github" / "workflows"
+            folder.mkdir(parents=True)
+            (folder / "a.yml").write_text("on:\n  schedule:   # monthly\n    - cron: '1 1 5 * *'\n")
+            (folder / "b.yml").write_text("# schedule:\non:\n  push:\njobs:\n  x:\n    if: github.event_name != 'schedule'\n")
+            self.assertEqual(REAL_SCHEDULED(Path(tmp)), ["a.yml"])
+
+    def test_every_cron_line_in_this_repository_is_found(self):
+        folder = lock.board.ROOT / ".github" / "workflows"
+        cron = [p.name for p in sorted(folder.glob("*.y*ml")) if "- cron:" in p.read_text()]
+        self.assertEqual(REAL_SCHEDULED(), cron)
+        self.assertIn("vision-index.yml", cron)
 
 
 class PointerRows(unittest.TestCase):
