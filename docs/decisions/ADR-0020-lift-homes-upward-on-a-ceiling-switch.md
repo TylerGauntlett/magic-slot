@@ -108,8 +108,8 @@ travel height at the same x, so the table covers it.
    floor's own**, from side to side, and the opening's two 4.7 mm lead-ins go: the lever then rides one flat floor. It costs no part, no wire and no time.
    What it takes from the photo station:
    - **The camera's view of the card: nothing.** Seen from the lens a centred card passes 4.0 mm in front of the bridge, and 1.8 mm with the card as far off as the
-     pocket's walls let it be seen (3.4 mm) `[derived]`. The bridge does appear in the picture, as a bar across it 52.9 mm from the middle at the card's height,
-     8.4 mm past the card's end. Whether that disturbs finding the card's edge is T-0468's.
+     pocket's walls let it be seen (3.4 mm) `[derived]`. The bridge does appear in the picture, as a bar across it 50.7 mm from the middle at the card's height,
+     6.2 mm past the card's end (its top edge; its underside starts at 52.9 and 8.4). It costs no recognised card on drawn stand-ins, in any colour `[assumed: lanes/vision/BRIDGE-SWEEP.md]` (T-0468).
    - **Light: 1.9 % over the whole card, 17 % at the worst spot, all in the last 14 mm of one end** `[derived from assumed: strips as lines, no light off the walls]`.
    - **The falling card:** the opening in front of the bridge is 78.0 × 64.9 mm (was 90.3 × 64.9). A card dropped flat lands with its rear end on the bridge, tips, and
      slides into the bay front end first, or stays leaning there `[assumed, not tried]`. It comes out the way it went in, tilted 29° or more `[derived]`.

@@ -159,7 +159,7 @@ def level_of(light, reflects):
 
 def print_bridge():
     b = bridge()
-    print("\n## The bridge across position 7's opening (ADR-0020 Amendment 1; not drawn before T-0465)")
+    print("\n## The bridge across position 7's opening (ADR-0020 Amendment 1; drawn by T-0465)")
     print(f"in the picture, mm from the axis at the card plane: side face {b['top']:.2f} to {b['under']:.2f}, underside "
           f"{b['under']:.2f} to {b['far']:.2f}; its edge out of focus with a sigma of {b['blur_sigma']:.2f} mm")
     edge = CARD_L / 2 + gap()[1] + WINDOW_WALL

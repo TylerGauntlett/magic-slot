@@ -367,6 +367,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2130** | What frees a lift pressed up against the bin, or a cup left in a pocket (T-0467) | Turn the lift's rod by hand: up until it stops, a quarter turn back | Tell the person to slide it as it is, and only turn the rod if it sticks: shorter, but it can drag a cup out of a pocket sideways | The texts |
 | **C-2131** | How much the prompt itself says (T-0467) | The whole procedure in about 100 words, so nobody needs the guide open | One line and a link to the guide | One string |
 | **C-2132** | The top level's 0.1 mm at the seam (T-0467) | Only in the manual, as what to do if the prompt comes back | In the prompt too | One sentence |
+| **C-2133** | Which drawn picture to score (T-0468) | The station as the machine uses it, with its calibration (`synth.station_photo`) | The other synthetic camera, which has perspective and tilt but a flat grey surround and no calibration | A few hours to give that camera the station's walls and re-run |
+| **C-2134** | The bridge's colour (T-0468) | The walls' grey, because it is one print and colour made no difference | Matte black paint or a separate colour | None: any colour works on the stand-ins |
+| **C-2135** | The window's edge touching the bar (T-0468) | Leave the window as it is | Cut 0.5 to 1 mm less wall at that end, so the bar never shows | One constant and a re-run |
 
 <!-- calls:previous -->
 The run before: C-2062 to C-2107, in [`human/calls/CALLS.md`](calls/CALLS.md).

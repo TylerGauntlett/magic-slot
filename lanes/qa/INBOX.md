@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0359: Stop now during a firmware restart needs a look on real Klipper, with T-0353's check of Stop now in mid-move. → see `lanes/app/findings/T-0359.md`
 - from T-0373: B-002 step 45 reads the cart plate; → see `lanes/mech/findings/T-0373.md`
 - from T-0374: B-002 uses the same motor and coupler. → see `lanes/mech/findings/T-0374.md`
 - from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0316: `T-0307.md`'s figures for the test step (1.8 times the build step, `test_build.py` as the floor) are out of date: it is about 1.65 and no single file dominates; → see `lanes/cad/findings/T-0316.md`
 - from T-0465: `HOME` over the first pocket column is no longer ruled out once this bin is the one printed → see `lanes/cad/findings/T-0465.md`
 - from T-0467: the bench step T-0464 proposed (the cart half out on the bottom level, `HOME` commanded) should end with these six steps, by someone who has only the manual → see `lanes/app/findings/T-0467.md`
+- from T-0468: B-001's stand needs no bridge. → see `lanes/vision/findings/T-0468.md`

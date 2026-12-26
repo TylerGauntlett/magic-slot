@@ -3,7 +3,7 @@ id: T-0468
 title: Check that the card is still found with the bridge across position 7 in the picture
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0464]
