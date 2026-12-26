@@ -3,13 +3,13 @@ id: T-0350
 title: Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0337]
 needs: none
 outputs: [release/bom/, human/orders/, lanes/bom/, demo/components.json, lanes/bom/findings/T-0350.md]
-claimed_by:
+claimed_by: R-20261226-2227-worker-T-0350
 ---
 
 ## Goal
