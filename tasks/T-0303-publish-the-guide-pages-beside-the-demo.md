@@ -3,13 +3,13 @@ id: T-0303
 title: Publish the built guide pages beside the 3D demo on GitHub Pages
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/demo.yml, demo/guide/, lanes/demo/findings/T-0303.md]
-claimed_by:
+claimed_by: R-20261226-0303-worker-T-0303
 ---
 
 ## Goal
