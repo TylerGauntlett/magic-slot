@@ -305,6 +305,24 @@
     "stl_sha256": "aa725066ebd7da8e931a69d5a06092e0dd119f3b68f3c585305f165b17ed1ffa",
     "volume_mm3": 113111.47
   },
+  "lens_film_cap": {
+    "size_mm": [
+      22.6,
+      22.6,
+      8.305
+    ],
+    "stl_sha256": "6ff09e47de95e66c071b48fa58a4cef2e2948878c8ba9c9921eafda23f2e9f42",
+    "volume_mm3": 1210.33
+  },
+  "lens_film_ring": {
+    "size_mm": [
+      19.6,
+      19.6,
+      2.8
+    ],
+    "stl_sha256": "c1dc77703f5885868048cdaf5e05328ea38221ce51e8c87aa23c9dd0c040e1ce",
+    "volume_mm3": 465.75
+  },
   "loop_arm": {
     "size_mm": [
       47.4,

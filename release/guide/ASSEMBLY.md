@@ -49,6 +49,8 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Camera bin | `bin_shell_cam` | 1 | 18 | Like a bin, with a narrow slot through the floor of one pocket |
 | Bin | `bin_shell` | 4 | 18, 20 | Six pockets, and a long window opening in its tall front wall |
 | Input/output bin | `bin_shell_io` | 1 | 19, 20 | Like a bin, but its front has three openings for trays and no window. One rear pocket has no floor but a thin strip across it: the strip belongs there, leave it in |
+| Lens film cap (P-036) | `lens_film_cap` | 1 | 21 | A round cup 23 mm across on a small square foot, with a hole through the middle: it sits on the camera's lens |
+| Lens film ring (P-036) | `lens_film_ring` | 1 | 21 | A ring 20 mm across with a square pocket in one face and two thin sprung arms: it turns in the lens film cap |
 | Lift tower segment | `bin_tower` | 1 | 18 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 18 | Three walls in a U, no floor |
 | Top lift tower segment | `bin_tower_top` | 1 | 20 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
@@ -81,7 +83,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 14 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 13 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **83** | | |
+| **In all** | | **85** | | |
 
 The joint frame is two pieces, screwed together in chapter 22; chapters 23 and 24 handle it as one.
 

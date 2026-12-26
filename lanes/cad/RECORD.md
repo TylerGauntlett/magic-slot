@@ -313,8 +313,9 @@ and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR
 | P-033 | The joint frame's strut `bin_strut` (ADR-0027 Amendment 4): one per bin column | `cad/parts/bin_shell.py` `build_strut()` (T-0332) |
 | P-034 | Loop arm: the track loop's moving end, on the cart | `cad/parts/loop_arm.py` (T-0406) |
 | P-035 | The mast loop's foot, over the track motor | `cad/parts/mast_loop_foot.py` (T-0406) |
+| P-036 | Lens film holder: the cap on the camera's lens holder and the ring that turns the film in it | `cad/parts/lens_film_cap.py`, `lens_film_ring.py` (T-0472) |
 
-Next free: **P-036**.
+Next free: **P-037**.
 
 ## Free to change without re-approval
 
