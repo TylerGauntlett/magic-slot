@@ -1,12 +1,13 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, 2026-12-25). Chapters 1, 2, 18 to 20 and 22 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 14 and 15, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. The chapters were last numbered anew on 2026-12-25 (T-0424): chapters 16 and 17, the cable chains, came in, and what was 14 to 22 is now 16 to 24. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, 2026-12-26). Chapters 1, 2, 18 to 20 and 22 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3 and 7 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. The chapters were last numbered anew on 2026-12-26 (T-0461): chapters 9 and 10, the board's firmware and the Pi's first start, came in, and what was 9 to 24 is now 11 to 26. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
 
 This guide takes you from a pile of printed and bought parts to a closed machine. Its control board gets
-power twice on the way, for a minute each time, to check the wiring (steps 5.9 and 8.7); no motor turns before the setup guide.
+power four times on the way: twice to check the wiring (steps 5.9 and 8.7), once to take its firmware (step 9.5), and once together with
+the Pi (step 10.8). No motor turns before the setup guide.
 
 **Directions.** *Front* is the side the trays slide out of. *Left* is the lift tower's end. *Top* is the lid. You
 stand at the front.
@@ -45,41 +46,41 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Board deck | `bin_deck_board` | 1 | 4 | A flat plate, 186 by 60 mm, with slots for straps and, near one end, four small slots for the ties of the cable chain; screwed onto the low wall in the board base |
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
 | Cord bung | `bin_cord_bung` | 1 | 8 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
-| Camera bin | `bin_shell_cam` | 1 | 16 | Like a bin, with a narrow slot through the floor of one pocket |
-| Bin | `bin_shell` | 4 | 16, 18 | Six pockets, and a long window opening in its tall front wall |
-| Input/output bin | `bin_shell_io` | 1 | 17, 18 | Like a bin, but its front has three openings for trays and no window |
-| Lift tower segment | `bin_tower` | 1 | 16 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
-| End cap segment | `bin_cap` | 1 | 16 | Three walls in a U, no floor |
-| Top lift tower segment | `bin_tower_top` | 1 | 18 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
-| Lift stop (P-032) | `bin_tower_stop` | 1 | 18, 23 | A thin plate, about 50 by 34 mm, with a short leg that has two upright slots; screwed into the top lift tower segment, where it stops the lift |
-| Top end cap segment | `bin_cap_top` | 1 | 18 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
-| Assembly prop (P-011) | `bin_prop` | 1 | 18 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
-| Clip | `bin_clip` | 9 | 18 | A tiny tapered bow-tie the size of a fingertip |
+| Camera bin | `bin_shell_cam` | 1 | 18 | Like a bin, with a narrow slot through the floor of one pocket |
+| Bin | `bin_shell` | 4 | 18, 20 | Six pockets, and a long window opening in its tall front wall |
+| Input/output bin | `bin_shell_io` | 1 | 19, 20 | Like a bin, but its front has three openings for trays and no window |
+| Lift tower segment | `bin_tower` | 1 | 18 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
+| End cap segment | `bin_cap` | 1 | 18 | Three walls in a U, no floor |
+| Top lift tower segment | `bin_tower_top` | 1 | 20 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
+| Lift stop (P-032) | `bin_tower_stop` | 1 | 20, 25 | A thin plate, about 50 by 34 mm, with a short leg that has two upright slots; screwed into the top lift tower segment, where it stops the lift |
+| Top end cap segment | `bin_cap_top` | 1 | 20 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
+| Assembly prop (P-011) | `bin_prop` | 1 | 20 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
+| Clip | `bin_clip` | 9 | 20 | A tiny tapered bow-tie the size of a fingertip |
 | Screen frame | `screen_frame` | 1 | not written | A frame for the 5-inch screen, screwed to the front of the lift tower segment |
-| Tray | `bin_tray` | 3 | 17, 18 | A shallow open drawer with a lip at the front to pull it by |
-| Window plug | `bin_plug` | 3 | 17 | A small plug, 14 by 6 mm, with a hole through it: it closes the window in the input/output bin's front through which a tray switch went in |
-| Window pane | `bin_window` | 5 | 21 | A thin strip with round ends |
-| Rail keeper | `bin_keeper` | 12 | 21 | A small block with a round hole for a magnet |
-| Reed clip | `bin_reed_holder` | 3 | 21 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
-| Joint frame, rear piece | `bin_frame` | 3 | 20, 21 | A post 205 mm tall and 47 mm deep, with a short plate on top and a rib under it, one at each bin column's right edge |
-| Joint frame, strut | `bin_strut` | 3 | 20 | A flat bar 218 mm long with two tabs, screwed onto the rear piece's plate |
-| First lid | `bin_lid_first` | 1 | 22 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
-| Lid | `bin_lid` | 2 | 22 | A flat plate as wide as a bin, with a rib underneath near the back |
-| Lift tower lid | `bin_tower_lid` | 1 | 22 | A narrower lid |
-| End cap lid | `bin_cap_lid` | 1 | 22 | The narrowest lid |
-| First back cover | `bin_back_first` | 1 | 22 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
-| Back cover | `bin_back` | 2 | 22 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
+| Tray | `bin_tray` | 3 | 19, 20 | A shallow open drawer with a lip at the front to pull it by |
+| Window plug | `bin_plug` | 3 | 19 | A small plug, 14 by 6 mm, with a hole through it: it closes the window in the input/output bin's front through which a tray switch went in |
+| Window pane | `bin_window` | 5 | 23 | A thin strip with round ends |
+| Rail keeper | `bin_keeper` | 12 | 23 | A small block with a round hole for a magnet |
+| Reed clip | `bin_reed_holder` | 3 | 23 | A sprung clip 35 mm long: a tunnel in the middle, two thin arms at each end, and small ears to pinch |
+| Joint frame, rear piece | `bin_frame` | 3 | 22, 23 | A post 205 mm tall and 47 mm deep, with a short plate on top and a rib under it, one at each bin column's right edge |
+| Joint frame, strut | `bin_strut` | 3 | 22 | A flat bar 218 mm long with two tabs, screwed onto the rear piece's plate |
+| First lid | `bin_lid_first` | 1 | 24 | Like a lid, about 10 mm longer: it runs from the lift tower to the first joint frame |
+| Lid | `bin_lid` | 2 | 24 | A flat plate as wide as a bin, with a rib underneath near the back |
+| Lift tower lid | `bin_tower_lid` | 1 | 24 | A narrower lid |
+| End cap lid | `bin_cap_lid` | 1 | 24 | The narrowest lid |
+| First back cover | `bin_back_first` | 1 | 24 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
+| Back cover | `bin_back` | 2 | 24 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 | Track motor mount | `track_motor_mount` | 1 | 3, 7 | An 8 mm plate under the track motor's face, with an arm and an upright web for a switch; beside the web a flat tab with two windows for cable ties |
 | Loop arm (P-034) | `loop_arm` | 1 | 7 | A bent arm, 87 mm long and 17 mm wide; it stands on the track motor mount and reaches over the track rail to pull the cable chain along; two narrow slots in its foot for cable ties |
 | Mast loop foot (P-035) | `mast_loop_foot` | 1 | 7 | A small angle, 37 mm tall, with notches and windows for three cable ties |
 | Cart bridge | `cart_bridge` | 1 | 3, 7 | A block about 123 mm long that grips the bought cart plate between a ledge and a narrow stem, with a foot for the mast and a shelf for the lift motor |
-| Mast cap | `mast_cap` | 1 | 13 | A small cap pressed onto the top of the mast, with a pin for a roller |
-| Beam root block | `beam_root` | 1 | 9 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, an arm with a round hole for the lift nut, and a small post with a window for a cable tie |
-| Reach motor mount | `reach_motor_mount` | 1 | 9 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block, a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
-| Pick head cage (P-003) | `pick_head` | 1 | 11 | A small open cage that hangs under the beam |
-| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 12 | A small plate the cage hangs from |
-| Pick head plunger (P-003) | `pick_head_plunger` | 1 | 11 | A short tube with two legs; the cup screws into it |
-| Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 11 | A tiny insert, pushed into each of the plunger's legs |
+| Mast cap | `mast_cap` | 1 | 15 | A small cap pressed onto the top of the mast, with a pin for a roller |
+| Beam root block | `beam_root` | 1 | 11 | A block with two columns that carries the steel beam, a lip that goes down the lift plate, an arm with a round hole for the lift nut, and a small post with a window for a cable tie |
+| Reach motor mount | `reach_motor_mount` | 1 | 11 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block, a thin tongue for a cable chain, and a short tab with two nicks for a cable tie |
+| Pick head cage (P-003) | `pick_head` | 1 | 13 | A small open cage that hangs under the beam |
+| Pick head mount plate (P-003) | `pick_head_mount` | 1 | 14 | A small plate the cage hangs from |
+| Pick head plunger (P-003) | `pick_head_plunger` | 1 | 13 | A short tube with two legs; the cup screws into it |
+| Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
 | **In all** | | **83** | | |
 
 The joint frame is two pieces, screwed together in chapter 22; chapters 23 and 24 handle it as one.
@@ -130,7 +131,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 20); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.2); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 19). 1.0 mm: the lift stop (chapter 25). 1.0 and 0.9 mm together: the lift's home switch (chapter 25, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
 | A wire stripper | The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | The wires (chapters 0, 5 and 6); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 20); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 20) | ADR-0019 section 4 |
+| Scissors | The wires (chapters 0, 5 and 6); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 20); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 20) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 11) | ADR-0016 Amendment 3 C7 item 8 |
 | An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm | The thirteen holes in the steel beam, ten of them tapped (chapter 12) | ADR-0016 Amendment 3, findings T-0164, T-0168, T-0408 |
 | A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 15) | ADR-0016 Amendment 3 C8 (T-0374) |
@@ -147,6 +148,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.2 and 18.3). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 24) | finding T-0328 |
+| A computer with a microSD card reader, Raspberry Pi Imager (version 2 or later) installed, and a command window (Terminal on a Mac or Linux, PowerShell on Windows); your home Wi-Fi's name and password, and the computer on that network | The control board's firmware (chapter 9); the Pi's card and its first start (chapter 10); the setup guide | `release/firmware/README.md` steps 1 and 2 |
 
 ### Cut the bought metal
 <!-- source: lanes/bom/findings/T-0205.md (C-1078: cut by hand); release/bom/bom.csv rows S-020, S-023, S-071; lengths from cad: track_rail_pieces() and top_rail_pieces() (drawn by T-0187 and T-0252 from ADR-0027 section 2) in cad/parts/bin_shell.py, the 236 mm mast in cad/tests/test_assembly.py, shim() and flat() in cad/parts/beam_root.py; the lift screw's from ADR-0016 Amendment 3 C8, drawn since T-0365 -->
@@ -1445,13 +1447,13 @@ fuse and two wires can be the cause. The Pi stays without its own supply.
 - **Parts:** none
 - **Tools:** multimeter
 - **Picture:** none needed
-- **Warning:** Everything that follows is built with the power off. The adapter stays off the table until the setup guide asks for it.
+- **Warning:** Everything that follows is built with the power off. The adapter comes back in step 9.5.
 - **Do:** Pull the mains cord out of the wall, and the plug out of the jack.
 - **Check:** The red light goes out, and the meter on the two screws falls to 0 within a few moments.
 - **If not:** If some volts stay, the plug is still in the jack.
 
 **Now the Pi's power cord comes in,** in steps 8.10 to 8.12: from outside through the lift tower base's outer wall, and through the
-notch to the Pi. **The supply itself stays out of the wall socket** until the setup guide asks for it: the Pi has no card yet.
+notch to the Pi. **The supply itself stays out of the wall socket** until step 10.5: the Pi has no card yet.
 
 ### Step 8.10 · Push the Pi's plug in through the lift tower base's outer wall
 
@@ -1485,10 +1487,260 @@ notch to the Pi. **The supply itself stays out of the wall socket** until the se
 
 **Chapter check.** With one hand low on the mast, roll the cart slowly from the lift tower to the last bin base and back.
 It crosses both rail pieces without a bump, the pinion turns all the way, and nothing touches. Stop before the end cap.
-Leave the cart in the lift tower base: from here on the bins go in beside it. Roll it in gently, and never push it hard to the
+Leave the cart in the lift tower base. Roll it in gently, and never push it hard to the
 left: the home switch's thin legs stand there behind the rail, and in front of the rail the **stop post**, a thick block. The post
-is there to catch the cart if the switch fails. It is not a place to push the cart against. The adapter is unplugged and put
-away. The Pi's supply lies on the table at the left of the wall, not plugged in, and nothing pulls at its cord.
+is there to catch the cart if the switch fails. It is not a place to push the cart against. The adapter is unplugged.
+The Pi's supply lies on the table at the left of the wall, not plugged in, and nothing pulls at its cord.
+
+## 9. Firmware: the control board's one file
+<!-- source: release/firmware/README.md step 2; BIGTREETECH's wiki for the board (the update takes 10 s; the red status light blinks while it runs), read 2026-12-13; lanes/fw/findings/T-0117.md; lanes/bom/findings/T-0143.md (no second card: the board first, with the Pi's card); lanes/elec/findings/T-0300.md and ICD-02 section 7 (why here); steps moved from SETUP.md chapter 1 by T-0461 -->
+
+Parts for this chapter: 1 microSD card, the 24 V adapter with its mains cord from chapter 5. Tools: a computer with a microSD card
+reader and Raspberry Pi Imager, a clock or a phone.
+
+The control board runs the motors. It is given its **firmware**, the program it runs, once, by a file on a microSD card: the board
+reads the card when it is switched on. You never build that file yourself; you copy a ready-made one.
+
+**Do chapters 9 and 10 now, while the bases are open.** Once a bin stands over the board, its card slot and the USB cable are out of
+reach, and its lights out of sight. There is one card for both: first it carries the board's file, and in chapter 10 it becomes the
+Pi's own card.
+
+> OPEN: `firmware.bin` is built by CI as a workflow file (`card-catalog-board-firmware`), not published in a release, so a builder holding only `release/` has no copy, and a workflow file expires → `fw` (T-0356)
+
+### Step 9.1 · Erase the microSD card as FAT32
+
+- **Parts:** 1 × microSD card (S-028)
+- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
+- **Picture:** none needed
+- **Warning:** Erasing removes everything on the card.
+- **Do:** In Raspberry Pi Imager, choose **Erase** as the operating system and the microSD card as the storage, and write.
+- **Check:** Imager reports the write finished, and the computer shows the card as one empty drive.
+- **If not:** If Imager does not list the card, take it out of the reader and put it back. `OPEN`: what to do when Imager's erase fails → `docs` (after the first build)
+
+### Step 9.2 · Copy `firmware.bin` onto the empty card
+
+- **Parts:** none
+- **Tools:** a computer with a microSD card reader
+- **Picture:** none needed
+- **Do:** Copy the file `firmware.bin` from the release onto the card's top folder, keeping its name exactly `firmware.bin`.
+- **Check:** The card holds one file, named `firmware.bin`, and nothing else.
+- **If not:** If the computer added `.txt` or another ending, or renamed it `firmware(1).bin`, rename it to `firmware.bin`: the board reads that name only.
+
+### Step 9.3 · Eject the card from the computer
+
+- **Parts:** none
+- **Tools:** a computer with a microSD card reader
+- **Picture:** none needed
+- **Do:** In the computer's file browser, eject the card before pulling it out of the reader.
+- **Check:** The card's drive disappears from the computer before you pull it out.
+- **If not:** If the computer says the card is in use, close the window showing it and eject again.
+
+### Step 9.4 · Insert the card into the control board's card slot
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (where the board's card slot is, and which way up the card goes) — `img/A-9.4.png`, not rendered yet
+- **Warning:** The 24 V plug must be out while the card goes in. Touch something metal that is earthed first, such as a radiator.
+- **Do:** With the 24 V plug out, push the card into the control board's microSD slot, contacts first, until it stops.
+- **Check:** The card sits in the slot and stays there when you let go. No plug or wire beside it has moved.
+- **If not:** If it will not go in, turn it over: it fits one way only.
+
+### Step 9.5 · Plug in the 24 V adapter to switch the board on
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** As in step 8.7: the plug into the jack first, the mains cord into the wall last.
+- **Warning:** Keep metal and fingers off the board and out of the open lever connectors `W07` and `W08`: 24 V can stand on them. Leave the plug in until step 9.6 is done: the board is writing its firmware.
+- **Do:** Plug the adapter into the jack and into the wall, and watch the board.
+- **Check:** The board's red power light comes on and stays on, as in step 8.7. Nothing moves, and nothing smells hot.
+- **If not:** Smoke, a smell or heat: pull the mains cord at once, and do not plug it in again. No light: do step 8.8.
+
+### Step 9.6 · Wait one full minute while the board takes the firmware
+
+- **Parts:** none
+- **Tools:** a clock or a phone
+- **Picture:** none needed
+- **Warning:** Do not pull the plug during this minute. Cut while the board is still writing, the firmware may not take, and the whole chapter must be done again.
+- **Do:** With the adapter plugged in and nothing touched, wait one full minute by the clock.
+- **Check:** A full minute has passed: six times the 10 s the board's maker gives for the update `[verified: https://global.bttwiki.com/SKR%20MINI%20E3.html, 2026-12-13, "the update will complete after 10S"]`. The board's red status light, the second one, is not blinking.
+- **If not:** If the status light is still blinking, wait until it stops: it blinks while the firmware is written `[verified: same page, 2026-12-13]`.
+
+### Step 9.7 · Unplug the adapter to switch the board off
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Pull the mains cord out of the wall, and the plug out of the jack.
+- **Check:** Both red lights on the board go out within a few moments.
+- **If not:** If a light stays on, the plug is still in the jack.
+
+### Step 9.8 · Take the card out of the control board
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Pull the microSD card straight out of the control board's slot.
+- **Check:** You hold the card. The board keeps its firmware without it.
+- **If not:** If the card is stuck, check that the 24 V plug is out before you pull harder.
+
+**Chapter check.** The card is in your hand, the adapter is unplugged, and every lead still sits in its socket on the board.
+Nothing shows yet that the firmware took: step 10.9 shows it.
+
+## 10. The Pi's first start, and the USB cable
+<!-- source: release/firmware/README.md step 1 (Raspberry Pi OS Lite 64-bit written with Raspberry Pi Imager; user, Wi-Fi and SSH set in Imager); https://www.raspberrypi.com/documentation/setup/ (Imager's pages in order, the card's way round, five minutes to start), read 2026-12-23; finding T-0162 (why the list's image and not a downloaded one); lanes/elec/findings/T-0300.md "Firmware on the open bases" and its table's step 2.5 row (the lights); release/firmware/install.sh step "board" (the name under /dev/serial/by-id/); steps moved from SETUP.md chapter 2 by T-0461 -->
+
+Parts for this chapter: the microSD card from chapter 9, the 24 V adapter, the Pi's power supply, whose cord is in place since chapter 8, polyimide tape.
+Tools: a computer with a microSD card reader, Raspberry Pi Imager and a command window, a clock or a phone, scissors.
+
+The Pi is the machine's computer. Its system is written onto the microSD card on your computer, together with your Wi-Fi's name and a
+user name, so the Pi needs no keyboard or screen of its own. Then the Pi and the board are switched on together, once, to prove three
+things at the same time: the Pi's card, the board's firmware and the USB cable between them.
+
+Your computer must be on the same home network as the Pi. Its **command window** is called Terminal on a Mac or Linux, and PowerShell on
+Windows. Type or copy each command exactly, and press Enter.
+
+### What to enter in Raspberry Pi Imager
+<!-- source: https://www.raspberrypi.com/documentation/setup/ and https://www.raspberrypi.com/documentation/computers/imager.html (the Customisation pages; the user name's letters; <hostname>.local), read 2026-12-23 -->
+
+| Page | Enter |
+| --- | --- |
+| Hostname | `card-catalog` |
+| Localisation | Your country's capital, time zone and keyboard |
+| User | A user name in small letters, for example `cards`, and a password you choose. Write both down: step 10.7 needs them, and so does the setup guide |
+| Wi-Fi | Your home Wi-Fi's name and password |
+| Remote access | **Enable SSH** switched on, with a password (not a key) |
+
+If Imager offers anything else, such as Raspberry Pi Connect, leave it off: the machine does not use it.
+
+### Step 10.1 · Choose the Pi, its system and the card in Raspberry Pi Imager
+
+- **Parts:** none
+- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
+- **Picture:** none needed
+- **Do:** With the card in the reader, choose **Raspberry Pi 4**, **Raspberry Pi OS Lite (64-bit)** and the card on Imager's first three pages.
+- **Check:** Imager moves on to its **Customisation** page.
+- **If not:** If the list shows no Lite system, look inside its other Raspberry Pi OS entry for the one with both **Lite** and **64-bit** in its name. If the customisation page is skipped, you chose a downloaded file: go back and pick the system from Imager's own list.
+
+### Step 10.2 · Fill in Imager's customisation pages
+
+- **Parts:** none
+- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
+- **Picture:** none needed
+- **Warning:** A spelling mistake in the Wi-Fi's name or password shows only later, as a Pi that cannot be reached. Read both twice.
+- **Do:** On Imager's customisation pages, enter the values of the table above, page by page.
+- **Check:** Imager reaches its **Writing** page, and the summary there names the Pi, the Lite system and your card.
+- **If not:** If a page does not let you go on, it marks the value it refuses: a user name takes small letters, digits, `_` and `-` only, and starts with a letter.
+
+### Step 10.3 · Write the card
+
+- **Parts:** none
+- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
+- **Picture:** none needed
+- **Warning:** Writing removes everything on the card, `firmware.bin` too. The control board has already taken it.
+- **Do:** Press **Write**, confirm that the card may be erased, and leave Imager alone until it has written and checked the card.
+- **Check:** Imager shows its **Done** page with no error.
+- **If not:** Write the card again from step 10.1. If it fails twice, the card or the reader is bad: try another.
+
+### Step 10.4 · Insert the card into the Pi's card slot
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the slot under the Pi's left end, and which way round the card goes) — `img/A-10.4.png`, not rendered yet
+- **Way round:** First roll the cart to the third bin base, with one hand low on the mast: in the lift tower base it stands in the way. The card's label faces away from the Pi, its metal contacts toward the Pi's board.
+- **Warning:** The Pi's USB-C supply must be out of the wall while the card goes in. A dropped card falls to the floor of the base: pick it out before you go on.
+- **Do:** At the Pi's left end, slide the card into the slot on the Pi's underside until it stops.
+- **Check:** The card stops without a click and stays in when you let go.
+- **If not:** If it will not go in, turn it over; do not force it.
+
+### Step 10.5 · Plug in the Pi's USB-C supply
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Plug the Pi's USB-C supply, whose cord leaves the base beside the 24 V jack, into the wall.
+- **Check:** At the Pi's left end a red light comes on: it has power. A green one flickers: it reads its card. The control board stays dark.
+- **If not:** If anything smells hot, unplug the supply at once. No red light: push the plug into the Pi again, as in step 8.11. Red but never green: the Pi does not read its card. Unplug it and do step 10.4 again; if that does not help, write the card again from step 10.1.
+
+### Step 10.6 · Wait five minutes while the Pi starts for the first time
+
+- **Parts:** none
+- **Tools:** a clock or a phone
+- **Picture:** none needed
+- **Warning:** Do not unplug the Pi during this wait: it is setting up its card.
+- **Do:** Leave the Pi alone for five full minutes by the clock.
+- **Check:** Five minutes have passed, the longest its maker gives a Pi to start `[verified: https://www.raspberrypi.com/documentation/setup/, 2026-12-23, "If your Raspberry Pi doesn't boot within 5 minutes, check the status LED."]`.
+- **If not:** There is nothing more to see yet. Step 10.7 shows whether the Pi has started.
+
+### Step 10.7 · Open a login to the Pi from your computer
+
+- **Parts:** none
+- **Tools:** a computer with a command window, on the same home network as the Pi
+- **Picture:** none needed
+- **Do:** In the computer's command window, type this command, with your own user name in place of `cards`:
+
+        ssh cards@card-catalog.local
+
+- **Check:** After you answer `yes` to the question about connecting to a new computer, and type your password, the line ends in `cards@card-catalog:~ $`. The password does not show while you type it.
+- **If not:** If it says `Permission denied`, the user name or the password is not the one you gave Imager: type the command again. If the name is not found or nothing answers, wait five more minutes and try again. If it still fails, the Wi-Fi's name or password on the card is wrong: unplug the Pi, take the card out and write it again from step 10.1. If it says the host's identification has changed, because the card was written a second time, type `ssh-keygen -R card-catalog.local` and try again.
+
+### Step 10.8 · Plug in the 24 V adapter beside the running Pi
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Warning:** Keep metal and fingers off both boards and out of the open lever connectors `W07` and `W08`.
+- **Do:** Plug the adapter into the jack and into the wall.
+- **Check:** The board's red power light comes on. Nothing moves: no motor is connected yet.
+- **If not:** Smoke, a smell or heat: pull the mains cord at once. No light: do step 8.8.
+
+### Step 10.9 · Read the board's name on the Pi
+
+- **Parts:** none
+- **Tools:** the login to the Pi
+- **Picture:** none needed
+- **Do:** In the login to the Pi, type this command:
+
+        ls /dev/serial/by-id/
+
+- **Check:** It prints a name that starts with `usb-Klipper_`. The Pi reads its card, the board has taken its firmware, and the USB cable carries data.
+- **If not:** If it prints `No such file or directory`, look at the board's red power light, push both USB plugs home, and type the command again. Try another USB socket of the Pi next. If that does not help, or if another name shows, the board has not taken its firmware. Do steps 10.10 and 10.11, and chapter 9 again. With a second microSD card for it, the Pi's card stays as it is, and you go on from step 10.5. With this one card, do chapter 10 again as well.
+
+### Step 10.10 · Switch the Pi off
+
+- **Parts:** none
+- **Tools:** the login to the Pi, a clock or a phone
+- **Picture:** none needed
+- **Warning:** Never pull the Pi's supply while it runs: its card can be damaged.
+- **Do:** In the login to the Pi, type this command, and wait one full minute after it:
+
+        sudo poweroff
+
+- **Check:** The login closes by itself, and the Pi's green light no longer flickers.
+- **If not:** If it asks for a password, it is the one you gave Imager.
+
+### Step 10.11 · Unplug both supplies
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Pull the Pi's supply and the adapter's mains cord out of the wall, and the adapter's plug out of the jack.
+- **Check:** No light is on, neither at the Pi nor at the board.
+- **If not:** Look for a plug still in the wall: there are two.
+
+### Step 10.12 · Tape both USB plugs to their sockets
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** scissors
+- **Picture:** required (one strip over the big plug and the Pi's USB socket, one over the small plug and the board's) — `img/A-10.12.png`, not rendered yet
+- **Way round:** Hold each plug in its socket while you tape it. The strip lies along the cable's direction, half on the plug, half on the socket's metal case, and goes round no other plug.
+- **Do:** Over each end of the USB cable, press a strip of tape from the plug onto the metal case of its socket.
+- **Check:** Pull gently at the cable beside each plug: neither plug moves in its socket.
+- **If not:** If the tape lifts, wipe the plug and the socket's case dry and use a longer strip. A plug that works loose later can be reached only by taking bins off again.
+
+**Chapter check.** Step 10.9 printed a name that starts with `usb-Klipper_`, and both USB plugs are taped. The Pi's card stays in the Pi.
+Both supplies are out of the wall: put the adapter away, and leave the Pi's supply on the table at the left of the wall. With one hand
+low on the mast, roll the cart gently back into the lift tower base. Both are plugged in again in the setup guide.
 
 ## 11. Lift carriage: root block and reach motor
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the lift plate, its order), items 1, 2 and 7 (the reach motor mount), C6 item 2 (the idlers on their pins); C9 item 4 (the shim rings); findings T-0318, T-0338, T-0248, T-0365, T-0358, T-0374, T-0410; pieces beam_root, reach_motor_mount -->
@@ -3252,7 +3504,7 @@ are design values that nobody has tried yet `[derived: ADR-0016 Amendment 4 D4]`
 - **Way round:** Reach in through the open top. Loosen the two screws until the stop slides, push it fully up, and lay the 1.0 mm feeler on the tip of the lever, under the tab.
 - **Do:** With the feeler lying on the lever's tip, press the stop slowly down until the switch clicks.
 - **Check:** You stopped at the click, and the stop went down by 1.5 mm at most.
-- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it clicks with the stop fully up, or not at all, the lift is not at its height: set the switch again. `OPEN`: how to tell the click if you cannot hear it → `elec` (proposed in finding T-0301)
+- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it clicks with the stop fully up, or not at all, the lift is not at its height: set the switch again. If you cannot hear the click, rest a fingertip on the switch's case while you lower the stop, and feel for it. Or leave this chapter until the check of the switches in the setup guide's chapter 4: there the screen shows `PRESSED` for this switch.
 
 ### Step 25.4 · Tighten the lift stop's two screws
 
@@ -3277,9 +3529,9 @@ are design values that nobody has tried yet `[derived: ADR-0016 Amendment 4 D4]`
 back in.
 
 ## 26. Last check before the setup guide
-<!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md; the board's own first power is steps 8.6 to 8.9 -->
+<!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md; the board's own first power is steps 8.6 to 8.9, its firmware chapter 9 -->
 
-The board had its first power in chapter 8, without a motor, the pump, the valve or the lights.
+The board had power in chapters 8 to 10, without a motor, the pump, the valve or the lights.
 
 > OPEN: written last, from the chapter checks, with step 8.6's measurement once more when everything is connected → `docs` (once chapter 21 is written)
 

@@ -1,6 +1,6 @@
 # Setup guide
 
-Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has had power only for a test.
+Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25; the board's firmware and the Pi's card moved to the assembly guide by T-0461, 2026-12-26). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has its firmware and whose Pi has started once.
 
 ## Before you start
 <!-- source: STYLE.md; release/MANIFEST.md "How the pieces combine" steps 4-5; release/firmware/README.md -->
@@ -11,8 +11,8 @@ its first cards.
 **Directions.** *Front* is the side the trays slide out of. *Left* is the lift tower's end. *Top* is the lid. You
 stand at the front.
 
-**Order.** The control board is given its firmware first, from the same microSD card that becomes the Pi's card
-afterwards. The machine needs only one card.
+**Order.** The control board got its firmware, and the Pi its card, in the assembly guide, while the bases were open. Chapter 1
+lists what must be done before a bin stands over them.
 
 **Power.** The machine has two plugs and no power switch. The 24 V plug goes into the jack at the left end of the
 lift tower and powers the control board, the motors, the pump, the valve and the lights. The Pi has its own USB-C
@@ -28,171 +28,51 @@ has finished when the line that ends in `$` comes back.
 
 | Item | For | From |
 | --- | --- | --- |
-| The Pi's microSD card (S-028) | Chapter 1, then the Pi | `release/bom/bom.csv` |
 | The Pi's USB-C supply (S-029) and the 24 V adapter (S-018) with its mains cord (S-032) | Power | `release/bom/bom.csv` |
-| The USB cable from the Pi (S-001) to the control board (S-017), already in the machine (S-059) | Chapter 3 | Fitted in the assembly guide |
-| A computer with a microSD card reader, Raspberry Pi Imager (version 2 or later) installed, and a command window: Terminal on a Mac or Linux, PowerShell on Windows | Writing the card, and typing commands to the Pi | You |
-| Your home Wi-Fi's name and password, and internet through it | Chapters 2 and 3 | You |
+| The USB cable from the Pi (S-001) to the control board (S-017), already in the machine (S-059) | Chapter 3 | Fitted, proved and taped in the assembly guide |
+| A computer with a command window: Terminal on a Mac or Linux, PowerShell on Windows | Typing commands to the Pi | You |
+| The user name and the password you gave the Pi in Raspberry Pi Imager | Chapters 3 to 6 | You wrote them down in the assembly guide |
+| Your home Wi-Fi, with internet through it | Chapters 2 and 3 | You |
 | Five or more different cards, out of their sleeves | Chapter 7, the camera | You |
-| The file `firmware.bin` | Chapter 1 | The release (see the `OPEN` line in chapter 1) |
 | A phone or laptop on the same home network as the Pi | Chapters 3 to 7 | You |
 
-## 1. Put the firmware on the control board
-<!-- source: release/firmware/README.md step 2; BIGTREETECH's wiki for the board (the update takes 10 s; the red status light blinks while it runs), read 2026-12-13; lanes/fw/findings/T-0117.md; lanes/bom/findings/T-0143.md (no second card; flash with the Pi's card first); ADR-0019 section 7 (the 24 V plug at the tower's left end) -->
+## 1. What is done already
+<!-- source: ASSEMBLY.md chapters 9 and 10; lanes/elec/findings/T-0300.md and ICD-02 section 7 (what is reached with the machine closed) -->
 
-The control board (S-017) runs the motors. It is given its firmware once, by a file on a microSD card: the board
-reads the card when it is switched on. You never build the firmware yourself; you copy one ready-made file.
+Three things were done on the open bases, and this guide builds on them:
 
-> OPEN: `firmware.bin` is built by CI as a workflow file (`card-catalog-board-firmware`), not published in a release, so a builder holding only `release/` has no copy, and a workflow file expires → `fw` (proposed in finding T-0207)
+| Done | Where in the assembly guide | What showed it |
+| --- | --- | --- |
+| The control board (S-017) has its firmware | Chapter 9 | The name that starts with `usb-Klipper_`, at the end of chapter 10 |
+| The Pi (S-001) has its card, its user name and your Wi-Fi | Chapter 10 | You logged in to it |
+| The USB cable between them (S-059) carries data, and both its plugs are taped | Chapter 10 | The same name; neither plug moves |
 
-> OPEN: the board sits in the board base under a bin; whether its card slot can be reached in the closed machine, or this chapter moves into `ASSEMBLY.md` before the bin goes on, is not decided → `cad`, `mech` (proposed in finding T-0207)
+**If one of them is not done, do it before you go on.** With the machine closed, no hand reaches the control board, its card slot or
+either end of that cable: bins have to come off first. The Pi's card can still be changed: see "If the Pi's card has to be written
+again" near the end of this guide.
 
-### Step 1.1 · Erase the Pi's microSD card as FAT32
+## 2. Switch the Pi on
+<!-- source: ASSEMBLY.md chapter 10 (the first start); https://www.raspberrypi.com/documentation/setup/ (five minutes to start), read 2026-12-23; lanes/elec/findings/T-0300.md, "Wording for the docs lane" (the lights) -->
 
-- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
-- **Picture:** none needed
-- **Warning:** Erasing removes everything on the card. Anything already on the Pi's card is rewritten in chapter 2 anyway.
-- **Do:** In Raspberry Pi Imager, choose **Erase** as the operating system and the microSD card as the storage, and write.
-- **Check:** Imager reports the write finished, and the computer shows the card as one empty drive.
-- **If not:** If Imager does not list the card, take it out of the reader and put it back. `OPEN`: what to do when Imager's erase fails → `docs` (after the first build)
+The Pi is the machine's computer. Its power supply is separate from the 24 V adapter, and its cord leaves the machine beside the 24 V jack.
 
-### Step 1.2 · Copy `firmware.bin` onto the empty card
-
-- **Tools:** a computer with a microSD card reader
-- **Picture:** none needed
-- **Do:** Copy the file `firmware.bin` from the release onto the card's top folder, keeping its name exactly `firmware.bin`.
-- **Check:** The card holds one file, named `firmware.bin`, and nothing else.
-- **If not:** If the computer added `.txt` or another ending, or renamed it `firmware(1).bin`, rename it to `firmware.bin`: the board reads that name only.
-
-### Step 1.3 · Eject the card from the computer
-
-- **Tools:** a computer with a microSD card reader
-- **Picture:** none needed
-- **Do:** In the computer's file browser, eject the card before pulling it out of the reader.
-- **Check:** The card's drive disappears from the computer before you pull it out.
-- **If not:** If the computer says the card is in use, close the window showing it and eject again.
-
-### Step 1.4 · Insert the card into the control board's card slot
-
-- **Tools:** none
-- **Picture:** required (where the board's card slot is, and which way up the card goes) — `img/S-1.4.png`, not rendered yet
-- **Warning:** The 24 V plug must be out while the card goes in.
-- **Do:** With the 24 V plug out, push the card into the control board's microSD slot, contacts first, until it stops.
-- **Check:** The card sits flush in the slot and does not fall out when the machine is moved gently.
-- **If not:** If it will not go in, turn it over: it fits one way only. `OPEN`: how the slot is reached in the closed machine → `cad`, `mech` (proposed in finding T-0207)
-
-### Step 1.5 · Plug in the 24 V adapter to switch the board on
-
-- **Tools:** none
-- **Picture:** required (the 24 V jack at the left end of the lift tower) — `img/S-1.5.png`, not rendered yet
-- **Warning:** Keep hands out of the machine: from here on it has power. The motors do not move by themselves, because the Pi is not running yet. Leave the plug in until step 1.6 is done: the board is writing its firmware.
-- **Do:** At the left end of the lift tower, push the 24 V adapter's plug into the jack and plug the adapter into the wall.
-- **Check:** Nothing moves, and nothing smells hot.
-- **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and do not plug it in again until you have found why. The board alone passed its first power in chapter 8 of the assembly guide, so look first at what was connected after that: the motors, the pump, the valve and the lights.
-
-### Step 1.6 · Wait one full minute while the board takes the firmware
-
-- **Tools:** a clock or a phone
-- **Picture:** none needed
-- **Warning:** Do not pull the 24 V plug during this minute. Cut while the board is still writing, the firmware may not take, and the whole chapter must be done again.
-- **Do:** With the 24 V plug in and nothing touched, wait one full minute by the clock.
-- **Check:** A full minute has passed: six times the 10 s the board's maker gives for the update `[verified: https://global.bttwiki.com/SKR%20MINI%20E3.html, 2026-12-13, "the update will complete after 10S"]`.
-- **If not:** If you can see the board's red status light and it is still blinking, wait until it stops: it blinks while the firmware is written `[verified: same page, 2026-12-13]`. `OPEN`: whether that light can be seen in the closed machine → `cad`, `mech` (proposed in finding T-0207)
-
-### Step 1.7 · Pull the 24 V plug to switch the board off
-
-- **Tools:** none
-- **Picture:** none needed
-- **Do:** At the left end of the lift tower, pull the 24 V plug out of its jack.
-- **Check:** The machine is silent, and no light on the control board is lit.
-- **If not:** The Pi cannot be running: its card is in the board. If a light stays on, it is the Pi's own power light, lit by its USB-C supply; that is fine, it does not power the board.
-
-### Step 1.8 · Take the card out of the control board
-
-- **Tools:** none
-- **Picture:** none needed
-- **Do:** Pull the microSD card straight out of the control board's slot.
-- **Check:** You hold the card. It goes into the Pi in chapter 2; the board keeps its firmware without it.
-- **If not:** If the card is stuck, check the 24 V plug is out before you pull harder.
-
-**Chapter check.** The board has kept the firmware, but nothing shows it yet: the check is when the Pi and the board
-first talk, after the install, and both report the same version of Klipper, the firmware's name. Steps 4.1 to 4.4 show
-both, and chapter 4 says what to do if they differ.
-
-## 2. Prepare the Pi
-<!-- source: release/firmware/README.md step 1 (Raspberry Pi OS Lite 64-bit written with Raspberry Pi Imager; user, Wi-Fi and SSH set in Imager); https://www.raspberrypi.com/documentation/setup/ (Imager's pages in order, the card's way round, five minutes to start), read 2026-12-23; finding T-0162 (why the list's image and not a downloaded one) -->
-
-The Pi (S-001) is the machine's computer. Its system is written onto the microSD card on your computer, together with
-your Wi-Fi's name and a user name, so the Pi needs no keyboard or screen of its own.
-
-### What to enter in Raspberry Pi Imager
-<!-- source: https://www.raspberrypi.com/documentation/setup/ and https://www.raspberrypi.com/documentation/computers/imager.html (the Customisation pages; the user name's letters; <hostname>.local), read 2026-12-23 -->
-
-| Page | Enter |
-| --- | --- |
-| Hostname | `card-catalog` |
-| Localisation | Your country's capital, time zone and keyboard |
-| User | A user name in small letters, for example `cards`, and a password you choose. Write both down: steps 3.2 and 3.3 need them |
-| Wi-Fi | Your home Wi-Fi's name and password |
-| Remote access | **Enable SSH** switched on, with a password (not a key) |
-
-If Imager offers anything else, such as Raspberry Pi Connect, leave it off: the machine does not use it.
-
-### Step 2.1 · Choose the Pi, its system and the card in Raspberry Pi Imager
-
-- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
-- **Picture:** none needed
-- **Do:** With the card (S-028) in the reader, choose **Raspberry Pi 4**, **Raspberry Pi OS Lite (64-bit)** and the card on Imager's first three pages.
-- **Check:** Imager moves on to its **Customisation** page.
-- **If not:** If the list shows no Lite system, look inside its other Raspberry Pi OS entry for the one with both **Lite** and **64-bit** in its name. If the customisation page is skipped, you chose a downloaded file: go back and pick the system from Imager's own list.
-
-### Step 2.2 · Fill in Imager's customisation pages
-
-- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
-- **Picture:** none needed
-- **Warning:** A spelling mistake in the Wi-Fi's name or password shows only later, as a Pi that cannot be reached. Read both twice.
-- **Do:** On Imager's customisation pages, enter the values of the table above, page by page.
-- **Check:** Imager reaches its **Writing** page, and the summary there names the Pi, the Lite system and your card.
-- **If not:** If a page does not let you go on, it marks the value it refuses: a user name takes small letters, digits, `_` and `-` only, and starts with a letter.
-
-### Step 2.3 · Write the card
-
-- **Tools:** a computer with a microSD card reader, Raspberry Pi Imager
-- **Picture:** none needed
-- **Warning:** Writing removes everything on the card, `firmware.bin` too. The control board has already taken it.
-- **Do:** Press **Write**, confirm that the card may be erased, and leave Imager alone until it has written and checked the card.
-- **Check:** Imager shows its **Done** page with no error.
-- **If not:** Write the card again from step 2.1. If it fails twice, the card or the reader is bad: try another.
-
-### Step 2.4 · Insert the card into the Pi's card slot
-
-- **Tools:** none
-- **Picture:** required (where the Pi's card slot is, and which way round the card goes) — `img/S-2.4.png`, not rendered yet
-- **Way round:** The card's label faces away from the Pi, its metal contacts toward the Pi's board.
-- **Warning:** The Pi's USB-C supply must be unplugged while the card goes in.
-- **Do:** With the Pi's USB-C supply unplugged, slide the card into the slot on the underside of the Pi until it stops.
-- **Check:** The card stops without a click and stays in when you let go.
-- **If not:** If it will not go in, turn it over; do not force it. `OPEN`: how the Pi's card slot is reached in the closed machine → T-0300
-
-### Step 2.5 · Plug in the Pi's USB-C supply
+### Step 2.1 · Plug in the Pi's USB-C supply
 
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Plug the Pi's USB-C supply (S-029), whose cord leaves the machine beside the 24 V jack, into the wall.
 - **Check:** Nothing in the machine moves: this plug powers only the Pi and its screen.
-- **If not:** If anything smells hot, unplug the supply at once. `OPEN`: whether a light on the Pi can be seen in the closed machine → T-0300
+- **If not:** If anything smells hot, unplug the supply at once. You cannot see the Pi's lights from outside. To look at them, lift off the lift tower's lid and hold a phone a hand's length down in the tower, its camera to the right: a red light means the Pi has power, a flickering green one that it reads its card.
 
-### Step 2.6 · Wait five minutes while the Pi starts for the first time
+### Step 2.2 · Wait up to five minutes while the Pi starts
 
 - **Tools:** a clock or a phone
 - **Picture:** none needed
-- **Warning:** Do not unplug the Pi during this wait: it is setting up its card.
 - **Do:** Leave the Pi alone for five full minutes by the clock.
 - **Check:** Five minutes have passed, the longest its maker gives a Pi to start `[verified: https://www.raspberrypi.com/documentation/setup/, 2026-12-23, "If your Raspberry Pi doesn't boot within 5 minutes, check the status LED."]`.
 - **If not:** There is nothing to see yet. Step 3.2 shows whether the Pi has started.
 
-**Chapter check.** The Pi has its card and its power. The proof that it started and joined your Wi-Fi is the login in
-step 3.2.
+**Chapter check.** The Pi has its power. The proof that it started and is on your Wi-Fi is the login in step 3.2.
 
 ## 3. Install the software
 <!-- source: release/software/README.md and release/software/install.sh (the lines it prints, held to this chapter and to the last table by lanes/docs/test_check_guides.py); software/service/STATE_MACHINE.md sections 4, 11 and 12 (what start-up sends); release/firmware/README.md steps 3 and 4 (clone the repository, run install.sh as the Imager user, exit codes 2 and 3, the incoming/ folder); release/firmware/install.sh (the lines it prints); lanes/elec/findings/T-0052.md and register row S-059 (the USB-A to Micro-B data cable; the board is not powered by it); release/MANIFEST.md row "Pi software" -->
@@ -228,18 +108,18 @@ have pushed back in, check a column you added, or measure its pockets again afte
 - **Warning:** Keep hands out of the machine: from here on it has power.
 - **Do:** At the left end of the lift tower, push the 24 V adapter's plug (S-018) into its jack.
 - **Check:** Nothing moves, and nothing smells hot. The control board is now on, so the install can find it.
-- **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and do not plug it in again until you have found why.
+- **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and do not plug it in again until you have found why. The board alone passed this in the assembly guide, so look first at what was connected after that: the motors, the pump, the valve and the lights.
 
 ### Step 3.2 · Open a login to the Pi from your computer
 
 - **Tools:** a computer with a command window, on the same home network as the Pi
 - **Picture:** none needed
-- **Do:** In the computer's command window, type this command, with your own user name from chapter 2 in place of `cards`:
+- **Do:** In the computer's command window, type this command, with your own user name in place of `cards`:
 
         ssh cards@card-catalog.local
 
-- **Check:** After you answer `yes` to the question about connecting to a new computer, and type your password, the line ends in `cards@card-catalog:~ $`. The password does not show while you type it.
-- **If not:** If it says `Permission denied`, the user name or the password is not the one from chapter 2: type the command again. If the name is not found or nothing answers, wait five more minutes and try again. Next, connect the Pi to your router with an Ethernet cable, if its socket can be reached. Otherwise the Wi-Fi's name or password on the card is wrong: unplug the Pi and do chapter 2 again. If it says the host's identification has changed, because the card was written a second time, type `ssh-keygen -R card-catalog.local` and try again.
+- **Check:** After you type your password, the line ends in `cards@card-catalog:~ $`. The password does not show while you type it.
+- **If not:** If it says `Permission denied`, the user name or the password is not the one you gave the Pi in Raspberry Pi Imager: type the command again. If it asks about connecting to a new computer, answer `yes`. If the name is not found or nothing answers, wait five more minutes and try again. If it still fails, check that your computer and the Pi use the same Wi-Fi, and that its name and password have not changed since the assembly guide: a new name or password means writing the card again, as "If the Pi's card has to be written again" near the end of this guide says. If it says the host's identification has changed, because the card was written a second time, type `ssh-keygen -R card-catalog.local` and try again.
 
 ### Step 3.3 · Type the command that installs `git`
 
@@ -249,7 +129,7 @@ have pushed back in, check a column you added, or measure its pockets again afte
 
         sudo apt-get update && sudo apt-get install -y git
 
-- **Check:** The `$` line comes back, and no line above it starts with `E:`. If it asks for a password, it is the one from chapter 2.
+- **Check:** The `$` line comes back, and no line above it starts with `E:`. If it asks for a password, it is the one you log in with.
 - **If not:** A line starting with `E:` or `Err:` that names a web address means the Pi has no internet: check your router, and type the command again.
 
 ### Step 3.4 · Copy the project onto the Pi
@@ -298,7 +178,7 @@ second one a line starting with `install: done: the service waits`, and neither 
 
 First the firmware (steps 4.1 to 4.6), then every switch and every motor (steps 4.7 to 4.12), before anything moves by itself.
 
-The firmware has two halves, one on the control board (chapter 1) and one on the Pi (chapter 3). They must be the same
+The firmware has two halves, one on the control board (from the assembly guide) and one on the Pi (chapter 3). They must be the same
 version. The first four steps read the version they should have, and then ask both halves. If both are right, go on to step 4.7. Keep the login from step 3.2
 open.
 
@@ -322,7 +202,7 @@ open.
         curl -s http://127.0.0.1:7125/printer/info | grep -o '"state":[^,}]*'
 
 - **Check:** It prints `"state": "ready"`, with or without the space.
-- **If not:** If it prints `startup` or nothing, wait a minute and type it again. If it prints `error` or `shutdown`, or still nothing, type the command below: the text after `state_message` says what is wrong. If that text says the board cannot be reached, check the 24 V plug and the USB cable (S-059), and do step 3.5 again. If it speaks of an older version of the firmware on the MCU, which is the control board, do steps 4.5 and 4.6. It also says to recompile; you never do that, because `firmware.bin` is ready-made.
+- **If not:** If it prints `startup` or nothing, wait a minute and type it again. If it prints `error` or `shutdown`, or still nothing, type the command below: the text after `state_message` says what is wrong. If that text says the board cannot be reached, check the 24 V plug, and do step 3.5 again. If it still says so, the USB cable has come loose: see the row `WARNING: no board found` in "If setup stops". If it speaks of an older version of the firmware on the MCU, which is the control board, do steps 4.5 and 4.6. It also says to recompile; you never do that, because `firmware.bin` is ready-made.
 
         curl -s http://127.0.0.1:7125/printer/info
 
@@ -350,8 +230,8 @@ open.
 
 ### If the board's version is wrong
 
-The board did not take its file, or took a `firmware.bin` from another release. It must be given the file again, by a
-microSD card. The Pi's own card now holds the Pi's system, so use **another** microSD card if you can.
+The board talks to the Pi, so it has a firmware, but one from another release. It must be given the file again, by a microSD card,
+and its card slot is under the second bin column, which has to be opened with a hex key.
 
 ### Step 4.5 · Switch the Pi off
 
@@ -362,7 +242,7 @@ microSD card. The Pi's own card now holds the Pi's system, so use **another** mi
         sudo poweroff
 
 - **Check:** The login closes by itself, and `ssh` no longer reaches the Pi.
-- **If not:** If it asks for a password, it is the one from chapter 2.
+- **If not:** If it asks for a password, it is the one you log in with.
 
 ### Step 4.6 · Pull both plugs
 
@@ -374,12 +254,12 @@ microSD card. The Pi's own card now holds the Pi's system, so use **another** mi
 
 Now give the board its file again, and check once more:
 
-- **With another microSD card:** download `firmware.bin` again, do chapter 1 with that card, and leave the Pi's own card
-  in the Pi. If you have done step 4.12 before, close every cover and keep your hands out, because then **the machine moves by
-  itself once the Pi has started**. Do steps 3.1, 2.5, 2.6, 3.2 and 3.5, in this order, so that the board has
-  power before the Pi looks for it. Then come back to step 4.1.
-- **With only the Pi's card:** download `firmware.bin` again, take the card out of the Pi, and do chapters 1 to 3
-  again in full, because step 1.1 erases the card. Then come back to step 4.1.
+> OPEN: the steps that open the second bin column and close it again → T-0462 (the user manual)
+
+With that column open, do chapter 9 of the assembly guide with **another** microSD card and a fresh copy of `firmware.bin`, and leave the
+Pi's own card in the Pi. Close the column. If you have done step 4.12 before, close every cover and keep your hands out, because then
+**the machine moves by itself once the Pi has started**. Do steps 3.1, 2.1, 2.2, 3.2 and 3.5, in this order, so that the board has power
+before the Pi looks for it. Then come back to step 4.1.
 
 If the board's version is still wrong after that, `OPEN`: what to look at next → `fw` (after the first build)
 
@@ -473,7 +353,7 @@ If you change any motor's or switch's wiring later, do steps 4.7 to 4.12 again: 
 stays off until the last one.
 
 **Chapter check.** Step 4.2 printed `ready`, and steps 4.3 and 4.4 both printed the version from step 4.1: the board has taken its
-firmware, and the check left open in chapter 1 is done. Steps 4.8 to 4.11 each ended with `PASSED`, and the retriever stands
+firmware, in the version this release needs. Steps 4.8 to 4.11 each ended with `PASSED`, and the retriever stands
 still in the lift tower.
 
 ## 5. Open the app
@@ -482,7 +362,7 @@ still in the lift tower.
 The app is a web page that the machine itself serves. On a phone or laptop in the same home network, its address is the machine's
 name or its number:
 
-- `http://card-catalog.local`, the name from chapter 2, with or without `.local`. If you chose another name there, use that one.
+- `http://card-catalog.local`, the name you gave the Pi, with or without `.local`. If you chose another one, use that one.
 - The number your router gave the Pi, such as `http://192.168.1.20`. Your router's page lists it beside the name.
 
 Type nothing after it. If the page says "Open the app at the machine's own address", the name you typed is not one of the
@@ -682,17 +562,17 @@ for the camera to be calibrated.
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| The install stops before installing anything and says there is `no network`: `github.com` or `pypi.org` cannot be reached (exit status 2) | The Pi has no internet; nothing was changed | Connect the Pi to the internet, by an Ethernet cable to your router if the Wi-Fi does not work, and do step 3.5 again |
+| The install stops before installing anything and says there is `no network`: `github.com` or `pypi.org` cannot be reached (exit status 2) | The Pi has no internet; nothing was changed | Check that your router is on and has internet, and do step 3.5 again |
 | The install ends with `NOT DONE: …` lines (exit status 3) | Everything is installed except the card data or the guide pages | Run it again once the Pi is online, and do step 6.5 if the service is already installed; or do steps 6.2 to 6.5 |
 | The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.5 again, from the release the `NOT DONE` line names |
-| The install prints `WARNING: no board found` | The control board is off or not connected, or it has not taken its firmware | Check that the 24 V plug is in and the USB cable (S-059) is pushed home at both ends, and do step 3.5 again. If the line comes again, do steps 4.5 and 4.6 and what follows them |
-| The install stops with `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of Raspberry Pi OS, or a 32-bit one; nothing was changed | Write the card again from step 2.1. If Imager's **Raspberry Pi OS Lite (64-bit)** is newer than Debian 13, choose **Raspberry Pi OS (Legacy) Lite (64-bit)** if that one is Debian 13. If neither is, this release of the project is too old for a new card: use a newer release |
+| The install prints `WARNING: no board found` | The control board is off or not connected, or its USB cable has come loose: board and cable worked in the assembly guide | Check that the 24 V plug is in, and do step 3.5 again. If the line comes again, the USB cable (S-059) has come loose. Its end at the board is under the second bin column, which has to be opened with a hex key: do steps 4.5 and 4.6, and see the `OPEN` line after them |
+| The install stops with `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of Raspberry Pi OS, or a 32-bit one; nothing was changed | Write the card again, as "If the Pi's card has to be written again" says. If Imager's **Raspberry Pi OS Lite (64-bit)** is newer than Debian 13, choose **Raspberry Pi OS (Legacy) Lite (64-bit)** if that one is Debian 13. If neither is, this release of the project is too old for a new card: use a newer release |
 | The install ends with a line that has `FAIL:` in it | It stopped there; the line says why | Do what the line says, and step 3.5 again |
 | The install ends with neither a `done.` line nor a `FAIL:` line, or the connection to the Pi is lost | It was cut short; what it had finished is kept | Steps 3.2 and 3.5 again: running it again does no harm |
 | Step 4.2 does not say `ready` | The Pi's half of the firmware is not talking to the board | The **If not** line of step 4.2 |
 | The app does not open, or says "Can't reach the machine's software" | The service is not running, or your phone does not reach the Pi | Log in as in step 3.2. If that fails too, the Pi is off or not on your network. If it works, type `systemctl status card-catalog`: with `active (running)` in it, the service runs and the address is wrong, so use the Pi's number (step 5.1). If `condition` stands in it, the motors have not been checked, or are being checked again: do steps 4.7 to 4.12. Otherwise do step 3.6 again, keeping clear of the machine. After five failed starts in half an hour `[derived: release/software/card-catalog.service]` the service stays off until then, or until the Pi is restarted; `journalctl -u card-catalog` prints what it said |
-| The app says that the machine stopped itself | Something kept it from finding its home, counting its columns or reaching the board; the app's message says which | The **If not** line of step 5.2. If the message speaks of the controller, check the 24 V plug and the USB cable (S-059), and do step 4.2 |
-| The Pi and the board report different versions, or the message says the board runs an older firmware | The board did not take the firmware, or took one from another release | Steps 4.5 and 4.6 and what follows them |
+| The app says that the machine stopped itself | Something kept it from finding its home, counting its columns or reaching the board; the app's message says which | The **If not** line of step 5.2. If the message speaks of the controller, check the 24 V plug, and do step 4.2 |
+| The Pi and the board report different versions, or the message says the board runs an older firmware | The board has a firmware from another release | Steps 4.5 and 4.6 and what follows them |
 
 ### If the service's install stops
 <!-- source: release/software/install.sh, every line on which it stops (FAIL) or warns; lanes/docs/test_check_guides.py fails when this table lacks one or quotes one it does not print -->
@@ -702,21 +582,36 @@ again" always means: covers closed and hands out, because the machine may move a
 
 | The line has in it | What it means | What to do |
 | --- | --- | --- |
-| `FAIL: run this as the Pi's normal user, not root` | You typed `sudo` in front, or logged in as root | Step 3.6 again, as the user from chapter 2, without `sudo` |
-| `FAIL: sudo is needed` | The Pi's system is not the one from chapter 2 | Write the card again from step 2.1 |
+| `FAIL: run this as the Pi's normal user, not root` | You typed `sudo` in front, or logged in as root | Step 3.6 again, as the user you gave the Pi, without `sudo` |
+| `FAIL: sudo is needed` | The Pi's system is not the one from the assembly guide | Write the card again, as "If the Pi's card has to be written again" says |
 | `FAIL: … is missing: run this from a full copy of the repository` | The project's copy on the Pi is not whole | Type `rm -rf ~/magic-slot`, and do steps 3.4 and 3.6 again |
 | `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of the system | The same row of the table above |
 | `FAIL: … belongs to …, not to …: run this as the user who ran release/firmware/install.sh` | Step 3.5 was done as another user | Log in as that user, the first name in the line, and do step 3.6 again |
-| `FAIL: the home folder's name '…' has a character this script will not write into a unit` | The user's name has an unusual character in it | Write the card again from step 2.1, with a user name of small letters |
+| `FAIL: the home folder's name '…' has a character this script will not write into a unit` | The user's name has an unusual character in it | Write the card again, as "If the Pi's card has to be written again" says, with a user name of small letters |
 | `FAIL: the packages could not be installed` | The Pi has no internet, or a download failed | Connect the Pi to the internet, and do step 3.6 again |
 | `FAIL: I2C could not be switched on` | The connection to the vacuum sensor (I2C) is still off | Type `sudo raspi-config`, choose **Interface Options**, **I2C**, and switch it on. Do step 3.6 again |
 | `FAIL: the program does not load with this Pi's libraries` | A library is damaged or has the wrong version. A service that was there before is left as it was | Type `sudo apt-get update && sudo apt-get -y full-upgrade`, and do step 3.6 again. If the line comes again, this release does not fit the Pi's system: use a newer release |
 | `FAIL: a step stopped with status …` | Something unforeseen; the lines above it say what | Put that right if you can, a full card for example, and do step 3.6 again |
-| `WARNING: this is not Raspberry Pi OS` | The Pi's system is not the one from chapter 2: the camera and the trays cannot be read | Write the card again from step 2.1 |
+| `WARNING: this is not Raspberry Pi OS` | The Pi's system is not the one from the assembly guide: the camera and the trays cannot be read | Write the card again, as "If the Pi's card has to be written again" says |
 | `WARNING: /dev/i2c-1 is not there yet` | The vacuum sensor's connection was switched on only now, and is there after a restart | The **If not** line of step 3.6. If it comes again after the restart, do as for `I2C could not be switched on` |
-| `WARNING: systemd is not running here` | This is not a Pi that was started in the ordinary way | Write the card again from step 2.1 |
+| `WARNING: systemd is not running here` | This is not a Pi that was started in the ordinary way | Write the card again, as "If the Pi's card has to be written again" says |
 | `WARNING: no card data in …` | Step 3.5 ended with `NOT DONE`. The service runs, but cannot name cards | Chapter 6, from step 6.1 |
 | `WARNING: Moonraker is not installed` | Step 3.5 was not done, or did not finish: the service has no machine to drive | Do step 3.5, and restart the Pi with `sudo reboot`, hands out of the machine |
 | `NOT SWITCHED ON: this release's program cannot run the real machine yet` | The release is not finished: the lines after it name what is missing | Use a newer release |
+
+### If the Pi's card has to be written again
+<!-- source: lanes/elec/findings/T-0300.md, "Wording for the docs lane" and its Evidence (the card's row); ICD-02 section 7; ASSEMBLY.md chapter 10 -->
+
+A hand reaches the card from the lift tower, with the machine closed. Everything on the card goes, and chapters 3 to 7 have to
+be done again.
+
+1. If you can log in to the Pi, type `sudo poweroff` and wait one full minute. Pull both plugs out of the wall.
+2. Lift off the lift tower's lid and the first two back covers. From behind, slide the mast by hand to the second bin column.
+3. From above, reach down in the lift tower to its floor, and to the right through the opening behind the front wall. The card stands out
+   of the Pi's left end, under its board. Pull it straight toward you, and do not let it drop. Nobody has tried this reach yet.
+4. On your computer, write the card as the first three steps of the assembly guide's chapter 10 say.
+5. Slide the card back into the same slot, its label away from the Pi's board, until it stops.
+6. Slide the mast gently back into the lift tower, and put the back covers and the lid on again.
+7. On your computer, type `ssh-keygen -R card-catalog.local`, so that it accepts the new card. Go on from step 2.1.
 
 > OPEN: the rest of these two tables, once the steps have been followed on hardware → `docs` (after the first build)

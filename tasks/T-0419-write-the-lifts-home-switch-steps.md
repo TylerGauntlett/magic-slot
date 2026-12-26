@@ -60,3 +60,8 @@ are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (s
 - [ ] From T-0247 (#586; `lanes/mech/findings/T-0247.md`, "What was wrong elsewhere"; ICD-01 sections 4 and 5): chapter 23 rolls the cart in **with the tower's lid on**, and the lid comes off after that (steps 23.1
       and 23.2 change places). Step 23.3's "If not" is wrong for a tower that stands lower than the first column: a click with the stop fully up means just that, so the stop stays at its top and is tightened there.
       A click while the cart rolls in means the tower stands about 1 mm low: reseat its pieces. T-0460 draws the deeper lead-ins this move needs.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The lift stop's chapter is 25 (step 23.3 is 25.3; its `OPEN` on hearing the click is gone), the cable chains are 16 and 17, and the motors are plugged in at step 17.8.

@@ -42,3 +42,9 @@ Created by R-20261223-0652-reviewer (2026-12-23) from review of T-0162 (#437); f
 - [ ] From T-0354 (#476; `lanes/app/findings/T-0354.md`, Impacts: fw): when `release/firmware/install.sh` replaces the recognition index and the
       unit `card-catalog` is running, it restarts it; otherwise it leaves it alone. `test-install.sh` shows both. (`install.sh` and
       `test-install.sh` join `outputs`.)
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering.
+The `OPEN` on where `firmware.bin` is published now stands at the head of the assembly guide's chapter 9 (steps 9.1 and 9.2 use the file), not in `SETUP.md` chapter 1.
