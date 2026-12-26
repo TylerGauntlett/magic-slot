@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0217: OP-3 can count the photo station as drawn; its camera cable runs under the bay floor in the cart's path until T-0269 → see `lanes/cad/findings/T-0217.md`
 - from T-0230: B-006 is on `main`; the twin and ICD-01 section 6 still carry one number a joint where the bench reads a gap and a step separately → see `lanes/qa/findings/T-0230.md`
 - from T-0273 (review): B-006 reads the cap leaf's stiffness with the push at 53.2 mm and the bend at the free end (57 mm), so k reads about 10 % low; T-0276 corrects the page → see `lanes/qa/findings/T-0273.md`
 - from T-0243: `lanes/mech/base_layout.py`'s `WIRE_LANE` comment says notches at y 20 to 60; drawn y 30 to 40 (**T-0186**) → see `lanes/elec/findings/T-0243.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0460: `lift_tolerance.py` and `section_check.py` changed here: `ZH_LEAD_DRAWN` is now `ZH_LEAD_ELSEWHERE`, the row on the lever between the two lead-ins is corrected, `HS_STOP_LEAD` is 1.85, `HS_STOP_LOW` is new. → see `lanes/cad/findings/T-0460.md`
 - from T-0321: the same for `section_check.py`'s cart plate and grip (`KP_`, `GR_`, `PLATE_READ_T`, `XH_PLATE_Z_TOL`), and for `RELIEF_BIN` in `lift_tolerance.py`. → see `lanes/qa/findings/T-0321.md`
 - from T-0465: `section_check.py`'s row "a bin floor's shallower edge" is now two rows (the edge at the well, the edges at seams); → see `lanes/cad/findings/T-0465.md`
+- from T-0467: B-002's answer on sinking changes nothing in the text → see `lanes/app/findings/T-0467.md`

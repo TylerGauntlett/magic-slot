@@ -121,7 +121,8 @@ travel height at the same x, so the table covers it.
    then homed: the lift rises 1.9 mm, meets the bin, and pushes until Klipper gives up after 1.5 times the axis's range, about 22 s: 216.45 mm at 10 mm/s `[measured: real Klipper v0.14.0 with a simulated board, simulation/klipper/live_track.py; the 1.5 is klippy/kinematics/cartesian.py home_axis]` (T-0466). **It
    pushes with 9 to 29 N** over the lift's own weight, because the lift motor already runs at the 0.31 A that just lifts it (ICD-02) `[derived from assumed: lanes/elec/scripts/lift_current.py]`. That is up to three
    times what an empty input/output bin weighs, so the bin may be raised a little; it breaks nothing we know of (the lift plate's limit is 63 N). `HOME` then fails with `No trigger on stepper_z after full movement` and
-   the motors go off. **The person takes the tower's lid off, slides the cart by hand all the way into the tower, and starts `HOME` again.** The app and the manual must say so (T-0467).
+   the motors go off. **The person takes the tower's lid off, slides the cart by hand all the way into the tower, and starts `HOME` again.** The app and the manual say so
+   (T-0467), with two steps before the slide: turn the lift's rod up until the arm stops against the bin, then back a quarter turn, so that a cup left in a pocket is out of it; and only with the arm low, never on the top level (item 4).
 4. **The tower's seam.** 0.1 mm of track, 1.7 at the very worst, crossed in under 10 ms at 200 mm/s. The two lids lie loose and are lifted, not broken, and a hand on the cart ends it too, **but
    with the tower's lid back on before the cart goes under it**: on this level, with the lid off, the lever rises up to 3.1 mm in the tower and meets the side of the lift's stop, which leads in 1.85 (ICD-01 section 5, T-0247).
 
