@@ -3,13 +3,13 @@ id: T-0343
 title: Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0213, T-0324]
 needs: none
 outputs: [release/firmware/install.sh, release/firmware/test-install.sh, software/service/card_data.py, docs/interfaces/ICD-06-vision.md, lanes/fw/findings/T-0343.md]
-claimed_by:
+claimed_by: R-20261226-2148-worker-T-0343
 ---
 
 ## Goal
