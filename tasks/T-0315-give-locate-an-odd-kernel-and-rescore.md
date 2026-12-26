@@ -3,13 +3,13 @@ id: T-0315
 title: Give `recog.locate` an odd closing kernel and re-score the scans and photos
 lane: vision
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0282]
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0315.md]
-claimed_by:
+claimed_by: R-20261226-0405-worker-T-0315
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ carries the shift.
 
 ## Acceptance criteria
 
-- [ ] `locate`'s default kernel is odd for every picture size, with a test on `locate` itself that fails on today's code.
-- [ ] The `score` action is run before and after through GitHub Actions; the finding gives both figures with run addresses. If the
+- [x] `locate`'s default kernel is odd for every picture size, with a test on `locate` itself that fails on today's code.
+- [x] The `score` action is run before and after through GitHub Actions; the finding gives both figures with run addresses. If the
       odd kernel scores worse, keep today's and say so.
-- [ ] CI is green on the pull request; evidence tags on every number that matters; finding written with Impacts, Proposed next
+- [x] CI is green on the pull request; evidence tags on every number that matters; finding written with Impacts, Proposed next
       tasks and Judgment calls.
 
 ## Out of scope

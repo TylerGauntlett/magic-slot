@@ -2,6 +2,7 @@
 
     python3 software/service/soak_report.py                       # all four tables, about 10 minutes each
     python3 software/service/soak_report.py physical --seeds 5    # one table by name: faults, reader, wrong, physical
+    python3 software/service/soak_report.py physical --seeds 40 --strict    # exit 1 if any settle was wrong: CI's `soak` job (T-0306)
 
 Fault rates are `params.ASSUMED_RATES`: invented, [assumed] until B-002. The table shows what the state machine
 does at those rates; it says nothing about how often the real machine will fault.
@@ -78,12 +79,14 @@ def wrong(seeds):
         print(f"| {share:.0%} | " + " | ".join(f"{tot[k] / seeds:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "settled", "sa", "wa")) + " |")
 
 
-def physical(seeds):
+def physical(seeds) -> list[str]:
     """The same, with the wrong best guess a printing that is itself in the wall (T-0241: `physical`, p0 with p1, p2 with
     p3, ...). An exact copy of the wrong guess can now be lost or checked out when the name_only card comes back read
     exact, and a name_only reading can match an exact card of its wrong guess. "wrong best guesses" counts readings, not
     cards. "Wrong settles" (T-0280, `test_pickplace.wrong_settles`): an exact re-read that settled a name_only card as a
-    printing other than the one the physical card had when that catalog card was made."""
+    printing other than the one the physical card had when that catalog card was made. Returns what no run may show: a wrong settle, or a card catalogued
+    twice in silence (`ledger`)."""
+    bad = []
     print("| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for share in (0.0, 0.5, 1.0):
@@ -96,7 +99,10 @@ def physical(seeds):
                        pm=book["phantom_missing"], dup=book["duplicates"], oc=book["open_checkouts"], nr=book["none_on_reject"],
                        settled=t.settles(m), ws=t.wrong_settles(m), sa=len(m.suspect),
                        wa=len(set(t.option_diff(twin, m.db)) & storage))
-        print(f"| {share:.0%} | " + " | ".join(f"{tot[k] / seeds:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "settled", "ws", "sa", "wa")) + " |")
+            if t.wrong_settles(m) or book["duplicates"] != book["phantom_missing"] + book["open_checkouts"]:
+                bad.append(f"seed {seed} at {share:.0%}: {t.wrong_settles(m)} wrong settles, {book}")
+        print(f"| {share:.0%} | " + " | ".join(f"{tot[k] / seeds:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "settled", "ws", "sa", "wa")) + " |", flush=True)
+    return bad
 
 
 TABLES = {"faults": faults, "reader": reader, "wrong": wrong, "physical": physical}
@@ -105,8 +111,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("tables", nargs="*", choices=list(TABLES), help="which tables, by name (default: all four, in order)")
     ap.add_argument("--seeds", type=int, default=20, help="seeds per row (STATE_MACHINE.md section 9 uses 20)")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if the physical table's runs show a wrong settle")
     args = ap.parse_args()
+    bad = []
     for i, name in enumerate(args.tables or TABLES):
         if i:
             print()
-        TABLES[name](args.seeds)
+        bad += TABLES[name](args.seeds) or []
+    if args.strict and bad:
+        sys.exit("\n".join(bad))

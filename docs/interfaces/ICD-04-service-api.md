@@ -3,6 +3,7 @@
 Status: Draft (T-0023, 2026-12-04; brought up to the sketched screens by T-0150, 2026-12-09; the wall's columns and
 capacity by T-0170, 2026-12-09; made consistent and machine-readable by T-0219, 2026-12-11; its last open decisions taken by T-0261, 2026-12-13;
 when the retrieved tray is asked about, 2a and 2b, by T-0342, 2026-12-23, and the reject tray, by T-0382, 2026-12-24;
+a re-verify that goes on after a stop, 2d, by T-0306, 2026-12-26;
 frozen at G2) · Owner
 lane: `app` · Consumer lanes: `app` (the web UI, on a phone and on the machine's screen), `sim`, `docs`, `qa`
 
@@ -506,10 +507,13 @@ JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | 
 
   | What stops it | In the emptying | In the putting back |
   | --- | --- | --- |
-  | `jam`, `loose_card`, `cover_open`, `fault`: answered as in any job | The cards set down so far are doubted: the hold and the spare, each that holds a card, become suspect (`reverify_stopped`) and are items of their own. The job goes on by itself with what is left in the pocket, onto two other empty pockets; it begins at most three times `[assumed: jobs.py CHECK_STARTS]` | The pocket is verified and the hold trusted. The job goes on putting the cards back |
+  | `jam`, `loose_card`, `cover_open`, `fault`: answered as in any job | The cards set down so far are doubted once the answer has come: the hold and the spare, each that holds a card, become suspect (`reverify_stopped`) and are items of their own. The job then touches them and, if they read their cards, **goes on where it stopped on the same hold**, and the items close (T-0306). If one does not, or the answer to a `cover_open` was `cards_touched`, they stay doubted and the job begins again with what is left in the pocket, onto two other empty pockets; it begins at most three times `[assumed: jobs.py CHECK_STARTS]` | The pocket is verified and the hold trusted. The job goes on putting the cards back |
   | A tray out | Waits, then goes on with the same hold; nothing is doubted | The same |
   | A cancel, or Stop now | The job ends. The pocket stays suspect with what is left in it, its item open; the hold is doubted as above (after Stop now, once the card in flight is dealt with) | The job ends. Nothing is doubted; the cards not yet put back stay in the hold, where the catalog has them |
   | A restart of the service | As a cancel | As a cancel |
+
+  **A check that ended half way goes on when it is asked for again** (T-0306), whichever of its items is answered with `reverify`, the pocket's
+  or the hold's: it is the rest of the same check, and closes both. It begins afresh if a card was moved in or out of one of its pockets since.
 
   A `loose_card` in the emptying has no `card`: which card fell is known only at the pocket's floor, where it becomes missing.
 - `done` is the number of `results` for `intake` and `empty_column`, the cards `delivered` for `retrieve` (`total`: those and the ones it

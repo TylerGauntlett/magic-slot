@@ -342,6 +342,14 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2108** | A check stopped by a cover, when the person says nothing moved (T-0306) | Goes on, after one touch of the pocket holding its cards | Drops the readings as before, and that pocket needs a check of its own | One line |
+| **C-2109** | The person says cards were touched (T-0306) | The readings are dropped: two swapped cards cannot be told by a touch | Go on anyway | One line |
+| **C-2110** | Asked to check the pocket a stopped check left its cards in (T-0306) | Finishes the stopped check, which clears both pockets | Checks only that pocket, by itself | One function (`jobs.checking`) |
+| **C-2111** | How many stopped checks are remembered (T-0306) | The last one | One for each pocket | A key in two tables |
+| **C-2112** | Where the readings live (T-0306) | Two new tables, deleted at the floor | A column in `service_reverify`, which would need a migration | Two tables in ICD-05 |
+| **C-2113** | The long soak in CI (T-0306) | A job of its own on every change of the service | Nightly, or fewer seeds | A few lines of `service.yml` |
+| **C-2114** | Whether the odd kernel "scores worse" (T-0315) | Keep it: closer hashes and more exact printings, though 17 and 7 fewer of 1,500 are reported confident | Keep the even one for the higher confident count, with an outline known to be off the card | One line in `recog.locate` |
+| **C-2115** | How to test a change the asked-for score cannot see (T-0315) | Add two picture sizes to the `score` action for good, reported but not judged | A one-off script, or judging them too, which could turn a score red at a size the marks were not set for | A few lines in `full_index.py` |
 
 <!-- calls:previous -->
 The run before: C-2062 to C-2107, in [`human/calls/CALLS.md`](calls/CALLS.md).

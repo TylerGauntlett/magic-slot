@@ -520,11 +520,19 @@ PHOTO_TEXT = ("{n:,} faces drawn at random from the index (seed {seed}), each ph
 FIRST_DRAW = 1200                # T-0074 scored the first 1,200 faces of this seed's permutation
 
 
-def score_photos(index, truth_of_row, photos, tag, out, seed=SEED, session=None):
+def at_short_side(photo, short):
+    """The same photo as a camera of another resolution would hand it over: resized so its short side is `short` px."""
+    f = short / min(photo.shape[:2])
+    return cv2.resize(photo, None, fx=f, fy=f, interpolation=cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC)
+
+
+def score_photos(index, truth_of_row, photos, tag, out, seed=SEED, session=None, sizes=()):
     """Photograph `photos` faces drawn from the index (a seeded permutation of its rows) and identify each against the
     whole index. `truth_of_row(j)` gives the truth for row j with its "large" address and `printings_of_name`, or None
     when no address is known (counted as lost, and no random number is drawn for it). Returns a summary dict.
-    The same seed draws the same faces in the same order for any `photos`, so a larger run contains a smaller one."""
+    The same seed draws the same faces in the same order for any `photos`, so a larger run contains a smaller one.
+    Every photo is the same size, so one size of `recog.locate`'s kernel is all this draw can try. `sizes` identifies
+    each photo again at other short sides, in a table of their own; "all" and the CI marks stay the full-size ones."""
     import synth
     n = len(index.records)
     out(PHOTO_TEXT.format(n=photos, seed=seed))
@@ -535,6 +543,7 @@ def score_photos(index, truth_of_row, photos, tag, out, seed=SEED, session=None)
         s.headers.update({"User-Agent": UA, "Accept": "image/jpeg,*/*"})
     rng = np.random.default_rng(seed)
     tall, reasons, wrong, lost, times = collections.defaultdict(real_eval.Tally), collections.Counter(), [], 0, []
+    by_size, dist = collections.defaultdict(real_eval.Tally), collections.defaultdict(list)
     for k, j in enumerate(rng.permutation(n)[:photos]):
         f = truth_of_row(int(j))
         large = None
@@ -550,6 +559,12 @@ def score_photos(index, truth_of_row, photos, tag, out, seed=SEED, session=None)
         t = time.perf_counter()
         res = index.identify(photo)
         times.append(time.perf_counter() - t)
+        if sizes:
+            short = min(photo.shape[:2])
+            for size, got in [(short, res)] + [(x, index.identify(at_short_side(photo, x))) for x in sizes]:
+                by_size[size].add(got, f)
+                if got.distance is not None:
+                    dist[size].append(got.distance)
         draw = f"draw: photos 1 to {FIRST_DRAW:,}" if k < FIRST_DRAW else f"draw: photos {FIRST_DRAW + 1:,} on"
         for g in ("all", draw, "reprints: " + real_eval.reprint_bucket(f["printings_of_name"]), "frame: " + str(f.get("frame"))):
             tall[g].add(res, f)
@@ -578,13 +593,23 @@ def score_photos(index, truth_of_row, photos, tag, out, seed=SEED, session=None)
         by_id = {r["id"]: r for r in index.records}
         for f, res in wrong[:40]:
             out(f"| {label(f)} | {label(by_id[res.card_id]) if res.card_id in by_id else '?'} | {res.reason} |")
+    if by_size:
+        out("\nThe same photos at other sizes (the first row is \"all\" again). `recog.locate`'s kernel follows the short "
+            "side, so each row tries another one:\n")
+        out(real_eval.HEAD.format("Short side").replace(" |\n", " | Mean hash distance |\n", 1) + " --- |")
+        for size, t in by_size.items():
+            out(t.row(f"{size} px") + f" {np.mean(dist[size]) if dist[size] else float('nan'):.2f} |")
     if times:
         out(f"\nWhole identification against the full index: {1000 * float(np.mean(times)):.0f} ms mean, "
             f"{1000 * float(np.max(times)):.0f} ms slowest, on the runner (tesseract started per card). {tag}")
     return {"requested": photos, "scored": t_all.n, "lost": lost, "seed": seed, "confident": t_all.conf,
             "confident_wrong_printing": t_all.conf_wrong, "confident_wrong_name": t_all.conf_wrong_name,
             "name_certain_wrong": t_all.named_wrong, "review": t_all.n - t_all.conf, "none": t_all.none,
-            "true_printing_in_list": t_all.in_cands, "name_certain_printing_open": t_all.named_review}
+            "true_printing_in_list": t_all.in_cands, "name_certain_printing_open": t_all.named_review,
+            "sizes": {str(size): {"scored": t.n, "confident": t.conf, "confident_wrong_printing": t.conf_wrong,
+                                  "name_certain_wrong": t.named_wrong,
+                                  "mean_hash_distance": float(np.mean(dist[size])) if dist[size] else None}
+                      for size, t in by_size.items()}}
 
 
 def ci_mark(summary, need=1500):
@@ -683,7 +708,7 @@ def cmd_score(a):
     out(f"| Addresses | `{address_file}` (updated {updated}), downloaded in {t_dl:.1f} s; "
         f"{no_addr:,} index faces have no address in it (printing dropped or re-imaged since the index was built) | {tag} |\n")
     out("## Review rate against the full index\n")
-    summary = score_photos(index, truth_rows(index.records, large_of), a.photos, tag, out)
+    summary = score_photos(index, truth_rows(index.records, large_of), a.photos, tag, out, sizes=a.sizes)
     marks = ci_mark(summary, a.need)
     out(f"\n## The CI marks (`lanes/qa/thresholds.md` section 6)\n")
     out("| Threshold | CI mark | This run | Met | Tag |\n| --- | --- | --- | --- | --- |")
@@ -713,6 +738,7 @@ def main(argv=None):
     v = sub.add_parser("verify"); v.add_argument("--index", required=True); v.add_argument("--manifest", required=True); v.set_defaults(fn=cmd_verify)
     c = sub.add_parser("score"); c.add_argument("--index", required=True); c.add_argument("--manifest", default="")
     c.add_argument("--photos", type=int, default=1500); c.add_argument("--need", type=int, default=1500)
+    c.add_argument("--sizes", type=int, nargs="*", default=[], help="identify every photo again with its short side at these px")
     c.add_argument("--plan", default="", help="read the addresses from this plan instead of Default Cards")
     c.add_argument("--tmp", default="/tmp"); c.add_argument("--built-by", default=""); c.add_argument("--summary", default="")
     c.set_defaults(fn=cmd_score)

@@ -24,7 +24,9 @@ recovery (`dst_h`), and a pile's height moved with its floor at a first calibrat
 a new catalog takes the columns the first count finds, by T-0407, 2026-12-24: section 3.10;
 how near a height a touch after a fault must be, and touched again when it is not, by T-0430, 2026-12-24: section 3.6;
 what counts as never calibrated, by T-0426, 2026-12-24: sections 3.10, 3.11;
-a corrected card found by what the camera said of it before, by T-0446, 2026-12-25: sections 3.3, 3.4, 3.5). Frozen at G2. Owner: `app`.
+a corrected card found by what the camera said of it before, by T-0446, 2026-12-25: sections 3.3, 3.4, 3.5;
+a stopped re-verify goes on from its readings (`service_reverify_start`, `service_reverify_read`), and the two cards of a double matched in the order
+they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -57,6 +59,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Trays to be looked at | `service_tray_look` | Service working state: a row for the retrieved (T-0342) and the reject tray (T-0382) each, if it was out with catalogued cards on it (3.5) |
 | Job | `service_job` | One row per job a person started, running or ended (3.13, T-0352) |
 | Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
+| Readings of a re-verify | `service_reverify_start`, `service_reverify_read` | Service working state: what the last re-verify began with and each reading so far, until its floor, so that a stopped one can go on (3.9, T-0306) |
 
 Requirements covered: R2 (always know where each card is), R3 (planner reads `placement`), R4 (search,
 fix misidentified cards, Moxfield export), R5 (printing and count only), and the "checked out to a deck" want.
@@ -296,6 +299,23 @@ CREATE TABLE service_reverify (             -- at most one row: a re-verify that
   spare      INTEGER NOT NULL,              -- where a resolve puts a second card
   job_id     TEXT,
   ts         TEXT NOT NULL
+);
+CREATE TABLE service_reverify_start (  -- at most one row: how the last re-verify began, until its floor, so that a stopped one can go on (T-0306)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  pocket_id  INTEGER NOT NULL,
+  hold       INTEGER NOT NULL,
+  spare      INTEGER NOT NULL,
+  cards      TEXT NOT NULL,                 -- JSON: the pocket's cards when it began, bottom first
+  moves_seq  INTEGER                        -- the newest move_log row when it stopped; NULL: it has not stopped
+);
+CREATE TABLE service_reverify_read (  -- its readings so far, in the order the camera made them (T-0306)
+  seq         INTEGER PRIMARY KEY,
+  card_id     INTEGER NOT NULL,             -- the card it was placed as, one reading at a time (3.4)
+  step        TEXT NOT NULL CHECK (step IN ('pocket','missing','suspect','new')),
+  scryfall_id TEXT NOT NULL,
+  confidence  REAL,
+  candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
+  lay_on      INTEGER NOT NULL              -- 1: the upper card of a double, seen when the pair was sorted out: it lay on the card read before it
 );
 CREATE TABLE service_tray_look (            -- a row per tray that was out with catalogued cards on it (3.5): the retrieved (T-0342), the reject tray (T-0382)
   pocket_id  INTEGER PRIMARY KEY,
@@ -563,6 +583,10 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   the same way after `jam_cleared` or a restart. None of them is settled, and since that placement can be wrong (the
   card-by-card mechanism above), the hold and the spare, each that holds a card, become `suspect` (cause
   `reverify_stopped`, 3.6) once nothing is in flight. `service_reverify` (3.9) keeps the job open across a restart for this.
+  **The next re-verify of the same pocket goes on with it (T-0306)**: its readings are kept (3.9), that of the card in flight included,
+  and its floor matches all of them, before and after the stop, as if it had not stopped. One that is never gone on with settles nothing.
+- **Two cards that came up together are matched in the order they lay (T-0306).** The camera sees the lower one of the pair first and the
+  upper one when the pair is sorted out, so for the stack's order those two readings change places.
 
 ### 3.5 Checkout and return
 
@@ -624,7 +648,7 @@ half a card, owned by `qa` and re-set from B-004's measured thickness, not part 
 | `pick_failed` | No vacuum after the third pick attempt [assumed count] | The source (not the feed tray) |
 | `spread` | A person forced a move out of a suspect pocket without the camera | The destination |
 | `fault` | After a firmware fault or power loss, a recovery touch reads a height the in-flight record cannot explain | Only the pocket whose height is unexplained (table below) |
-| `reverify_stopped` | A re-verify stopped before its floor (3.4, T-0291): its cards were placed one reading at a time and nothing has checked them as a whole | Its hold and its spare, each that holds a card, once the card in flight is dealt with (after `jam_cleared`, a loose card answered, a fault cleared, start-up, or the job's own stop). Cleared by their own re-verify |
+| `reverify_stopped` | A re-verify stopped before its floor (3.4, T-0291): its cards were placed one reading at a time and nothing has checked them as a whole | Its hold and its spare, each that holds a card, once the card in flight is dealt with (after `jam_cleared`, a loose card answered, a fault cleared, start-up, or the job's own stop). Cleared when the re-verify goes on and one touch of each finds its cards (`height_ok`, 3.9), or by their own re-verify |
 | `user` | A person says a pocket was disturbed by hand (`POST /pockets/{pocket_id}/suspect`; written by the request itself, T-0359) | That pocket |
 | `wall_changed` | The wall lost a column and a middle one could have been the one taken (every pocket that may have shifted), or a new column's pocket was not bare, or a returned or shifted pocket's first touch disagrees with its cards (3.10) | Those pockets. Cleared by a touch that agrees (`height_ok`) or a person's answer (`user`) |
 
@@ -770,6 +794,20 @@ nothing is in flight and no re-verify runs is a job that stopped: the service ma
 (`reverify_stopped`, 3.6) where they hold a card, and deletes the row. Checked at start-up, after a person answers a jam,
 a loose card or a fault, when the job itself stops, and before the next re-verify starts. A database made before
 T-0291 gains the table at start-up (`CREATE TABLE IF NOT EXISTS`).
+
+**Its readings (`service_reverify_start`, `service_reverify_read`, T-0306).** When a re-verify begins, one row says which pocket, hold
+and spare, and the pocket's cards at that moment. Each reading is a row written in the transaction of its card's move, also when recovery
+or a person's answer finishes the card in flight. The floor's transaction deletes all of them; so does the next re-verify that begins
+afresh. When a stopped re-verify's `service_reverify` row is deleted, `moves_seq` takes the newest `move_log.seq`. It can go on, for the
+same pocket on the same hold and spare, while all of this holds (`pickplace.resumable`):
+
+- no `move_log` row after `moves_seq` names one of the three pockets, and none of them is off the wall;
+- the hold and the spare are each `ok`, or `suspect` for `reverify_stopped` and nothing else;
+- no person has answered `cards_touched` to a cover that came off in it (ICD-04 2b).
+
+Before its first card, one empty-cup touch of the hold and of the spare, where they hold cards, must agree with 3.8: then each is `verified`
+(`height_ok`). If one does not, the rows are deleted and both stay `suspect`. A database made before T-0306 gains both tables at start-up,
+empty (`CREATE TABLE IF NOT EXISTS`), and a re-verify it had left open cannot go on: no column or `CHECK` of an existing table changed.
 
 ### 3.10 The wall's columns (`column_log`, `column_state`; ADR-0027, T-0170)
 
