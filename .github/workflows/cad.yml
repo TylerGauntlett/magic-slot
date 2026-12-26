@@ -60,7 +60,7 @@ jobs:
         run: python3 lanes/elec/scripts/cover_sensor.py --test
       - name: The camera's and the screen's flat cables reach the drawn Pi, along cad's drawn route (ICD-02 section 5, T-0283)
         run: python3 lanes/elec/scripts/pi_reach.py --test
-      # Two workers, each test file whole on one of them: 1.8 times the build step's time, not 2.9. Splitting files rebuilds
+      # Two workers, each test file whole on one of them (T-0307; times over the build step's: T-0316's finding). Splitting files rebuilds
       # their shared assembly in every worker, and 3 or 4 workers gained nothing measurable (T-0307). Every test still runs.
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
         env:
