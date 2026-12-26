@@ -3,13 +3,13 @@ id: T-0321
 title: Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0288]
 needs: none
 outputs: [lanes/qa/release_checks.py, lanes/qa/findings/T-0321.md]
-claimed_by:
+claimed_by: R-20261226-0514-worker-T-0321
 ---
 
 ## Goal
