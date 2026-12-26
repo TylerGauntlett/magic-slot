@@ -3,13 +3,13 @@ id: T-0457
 title: Make a red scheduled run reach the next session, and say who looks at the first monthly index refresh
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0250]
 needs: none
 outputs: [meta/lock.py, meta/PROTOCOL.md, .github/workflows/, lanes/sys/findings/T-0457.md]
-claimed_by:
+claimed_by: R-20261226-0032-worker-T-0457
 ---
 
 ## Goal
