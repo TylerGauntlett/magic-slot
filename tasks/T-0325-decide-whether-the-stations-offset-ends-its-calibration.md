@@ -3,13 +3,13 @@ id: T-0325
 title: Decide whether a change of the station's X and Y offset ends the camera's calibration, and bring ICD-06 section 1a to the service as built
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0295]
 needs: none
 outputs: [docs/interfaces/ICD-06-vision.md, software/recognition/, software/service/station.py, software/service/test_pickplace.py, docs/interfaces/ICD-05-catalog-schema.md, docs/interfaces/ICD-04-service-api.md, software/app/openapi.yaml, lanes/vision/findings/T-0325.md]
-claimed_by:
+claimed_by: R-20261226-1402-worker-T-0325
 ---
 
 ## Goal
