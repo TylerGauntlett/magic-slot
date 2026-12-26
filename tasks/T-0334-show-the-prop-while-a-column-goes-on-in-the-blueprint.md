@@ -3,13 +3,13 @@ id: T-0334
 title: Show the printed prop in the blueprint while a column's two bins go in
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0332]
 needs: none
 outputs: [demo/, simulation/blueprint/join_check.py, lanes/demo/findings/T-0334.md]
-claimed_by:
+claimed_by: R-20261226-2131-worker-T-0334
 ---
 
 ## Goal
