@@ -360,6 +360,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2123** | The bridge's left end, where the slope at the tower side runs into it (T-0465) | Leave it 1.85 mm thick there | Thicken the strip's top at that end, a lump in the photo station's opening | One line of the drawing, one print |
 | **C-2124** | How the lever check lowers a bin beside the open tower (T-0465) | With the rest of the wall lowered by the share they have in common | Alone by the full 1.55 mm, which needs a 1.6 mm slope at every seam, and the lever then drops into the seams | One line of a check |
 | **C-2125** | ICD-03's one outdated sentence (T-0465) | Corrected here, though the file is another lane's | Leave it for T-0466 | None |
+| **C-2126** | Which wall the firmware's model stands for (T-0466) | The one decided in ADR-0020 Amendment 1, drawn since by T-0465; the wall as drawn before is a test of its own | The one drawn at the time, with the checks marked as failing until T-0465 | One default argument |
+| **C-2127** | The places that stay open (T-0466) | A refusal, as Klipper gives it; any other open place is a crash | A crash everywhere, with exceptions in the tests | A few lines |
+| **C-2128** | The twin's `HOME` (T-0466) | Left alone: nothing in it can stop between two columns | Give the twin a cart position in mid-move | A new twin feature, for a case the service already meets through `fail_next` |
 
 <!-- calls:previous -->
 The run before: C-2062 to C-2107, in [`human/calls/CALLS.md`](calls/CALLS.md).

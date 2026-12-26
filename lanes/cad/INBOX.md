@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0267: where a person reaches the Pi–board USB cable and the Pi's sensor plugs in the closed machine (two `OPEN`s in the fault table); → see `lanes/docs/findings/T-0267.md`
 - from T-0271: a part that moves in or out of the retriever's path is no longer reported by `cad_sync.py`; → see `lanes/demo/findings/T-0271.md`
 - from T-0171: ADR-0027 section 3 against the drawing: (a) the joint frame at the wall's right end covers 10 mm of the next column's bins and its hook hangs where the upper bin's slot goes, so it must be lifted off before the new bins and put back after; → see `lanes/demo/findings/T-0171.md`
 - from T-0278: a change to any part can make `cad` / `build` fail on `supports.md`: run `python3 lanes/qa/overhang_scan.py --write --stl cad/out` after `cad/build.py` and commit the page. → see `lanes/qa/findings/T-0278.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0452: OP-8 and OP-4 also need the register row in the `model` block of 12 bought parts that T-0453 does not name (listed above); → see `lanes/qa/findings/T-0452.md`
 - from T-0300: nothing holds the USB cable's two plugs; → see `lanes/elec/findings/T-0300.md`
 - from T-0464: T-0465 draws the bridge and the 1.0 mm lead-ins. → see `lanes/mech/findings/T-0464.md`
+- from T-0466: when T-0465 draws the bridge and rewrites ICD-01 section 5's row "Where the first raise has no ceiling", keep its words on the two places that stay ("X_bin −32.5 to 23.0 on the bottom level, where the cart is half out of the tower", "20.7… → see `lanes/fw/findings/T-0466.md`
