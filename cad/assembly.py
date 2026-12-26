@@ -41,7 +41,7 @@ ANGULAR_TOL = 0.3           # rad
 # Parts full of small holes and rounds, meshed coarser: a bought part's mesh stays under 60 kB and the page under 3 MB (ADR-0026
 # decision 6; T-0453). 12 or 8 flats to a turn: a multiple of four, so a round's mesh is still as wide as the round.
 COARSE_TOL = {**{n: 0.53 for n in ("track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right", "coupler", "reach_pulley",
-                                   "reach_idler", "beam_root", "bin_base_board")},
+                                   "reach_idler", "beam_root", "bin_base_board", "lens_film_cap", "lens_film_ring")},
               **{n: 0.79 for n in ("track_cart", "lift_carriage", "beam", "contact_plug", "contact_socket", "pump_foot", "follower_bearing")}}
 MAX_TOTAL_BYTES = 10_000_000   # T-0079: the page must stay light enough to load from GitHub Pages
 EPS_MM3 = 0.5               # shared volume above this is an interference (bin_shell.verify() uses 0.01 on the printed wall)
@@ -198,14 +198,8 @@ def _placeholders(B, P):
     # seated switches sit in the input/output bin's lintel behind the plugs (drawn by T-0182), and demo/components.json
     # places each switch from its plug's instance. Nothing of the trays is left unplaced.
     unplaced = []
-    # The arm-release upgrade's finger (ADR-0016): finding T-0068 item 2 showed a rigid finger beside the cup lands on
-    # the wall between two pockets, so the retriever does not carry it; T-0069 finds another means. Listed, not placed.
-    parts["release_finger"] = {"kind": "printed", "fidelity": "placeholder", "mesh": None, "print_file": None, "source": src,
-                               "bbox_mm": [[0.0, 0.0, 0.0], [6.0, 6.0, 41.5]],
-                               "note": "tray release finger 34 mm off the cup centre (upgrade, not the MVP); not on the retriever: "
-                                       "a rigid finger there hits the wall between pockets (finding T-0068 item 2, T-0069)"}
-    instances.append({"id": "release_finger", "part": "release_finger", "module": "retriever", "position_mm": None,
-                      "rotation_deg": [0, 0, 0], "moves_with": None})
+    # The arm-release upgrade's finger (ADR-0016) is not listed either (T-0472): a rigid finger beside the cup lands on the wall between
+    # two pockets (finding T-0068 item 2), and nothing the machine does asks for one.
     for name, kind, per_tray, size, note in unplaced:
         parts[name] = {"kind": kind, "fidelity": "placeholder", "mesh": None, "print_file": None, "source": src,
                        "bbox_mm": [[0.0, 0.0, 0.0], [_r(v) for v in size]], "note": note + "; no drawn seat yet"}
@@ -621,6 +615,15 @@ def _head(bx, parts, instances, solids):
                        "note": f"P-004 peel post, the {stem[-1]} mm variant for bench B-002; not fitted (the wall carries the 2 mm one)"}
 
 
+# What holds the lens's film (P-036, T-0472; parts/lens_film_cap.py).
+LENS_HOLDER = {
+    "lens_film_cap": "P-036 lens film cap: a square socket dropped over the camera's 10.8 mm lens holder, resting on its flat top, with a cup in "
+                     "which lens_film_ring turns; nothing of it touches the barrel, which moves to focus",
+    "lens_film_ring": "P-036 lens film ring: carries the lens's square of film in its underside and turns in lens_film_cap; two sprung arms "
+                      "hold it at the angle it is left at, crossed with the strips' film. Drawn with its arms pressed in",
+}
+
+
 def _station(B):
     """(parts, instances, solids) of the photo station's bought parts where cad/parts/photo_station.py seats them in bay 1
     (T-0217): the camera with its lens on four bosses and its flat cable to the Pi (T-0274), the two 75 mm strips in their channels. Bought, in drawn seats, so
@@ -642,7 +645,7 @@ def _station(B):
         "camera_lens": ("camera_lens", _model("Raspberry Pi Camera Module 3, standard lens: lens and its holder", "camera_module3", "S-002",
                                               CM.EVIDENCE, CM.LENS_ENVELOPE, CM.LENS_COLOUR),
                         "the camera's lens and holder (part of S-002): lens face at Z 30.0, 112.8 mm under the held card; a linear "
-                        "polariser sits over it (ICD-06 section 1; its holder is not drawn yet)"),
+                        "polariser sits over it (ICD-06 section 1), in lens_film_cap and lens_film_ring"),
     }
     for i in range(2):
         rows[f"light_strip{i}"] = ("light_strip", _model("5 V COB LED strip, 5 mm, 75 mm cut", "cob_strip", "S-004", CS.EVIDENCE,
@@ -662,8 +665,8 @@ def _station(B):
         rows[iid] = ("lens_film" if lens else "strip_film",
                      _model(f"Polarising film, United Scientific PLF030: {'the lens' if lens else 'a light strip'}'s piece", "polarising_film", "S-078", PF.EVIDENCE,
                             (fx, fy, PF.T), PF.COLOUR),
-                     f"{fx:g} x {fy:g} mm of S-078 " + (f"over the lens, turned 90 degrees to the strips' pieces (ICD-06 section 1). Its place is not designed: nothing "
-                                                        f"drawn holds it. Drawn {PH.LENS_FILM_GAP:g} mm over the lens tip, because the barrel moves when it focuses [assumed]"
+                     f"{fx:g} x {fy:g} mm of S-078 " + (f"over the lens, turned 90 degrees to the strips' pieces (ICD-06 section 1), in the pocket under lens_film_ring, which turns "
+                                                        f"in lens_film_cap (P-036, T-0472); {PH.LENS_FILM_GAP:g} mm over the lens tip, because the barrel moves when it focuses"
                                                         if lens else "in a light strip's channel in bay 1, on the 1 mm diffuser (P-002, not drawn), under the channel's rim"))
     rows["camera_cable"] = ("camera_cable", ribbon,
                             "the camera's own 200 mm flat cable (part of S-002), drawn along its route: out of the camera's socket, folded "
@@ -676,11 +679,20 @@ def _station(B):
         if name not in parts:
             local = Pos(-lo[0], -lo[1], -lo[2]) * solid
             solids[name] = local
-            parts[name] = {"kind": "bought", "fidelity": "placeholder" if name == "lens_film" else "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
                            "source": "cad/parts/_camera_cable.py" if name == "camera_cable" else "cad/parts/photo_station.py", "bbox_mm": _bbox(local),
                            "note": note, "model": model}
         solids["@" + iid] = solid
         instances.append({"id": iid, "part": name, "module": "bin-c0-l0", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": None, "seated_in": "bin00"})
+    import lens_film_cap as LF
+    for name, solid in LF.in_place(cx, cy).items():
+        lo = _bbox(solid)[0]
+        local = Pos(-lo[0], -lo[1], -lo[2]) * solid
+        solids[name], solids["@" + name] = local, solid
+        parts[name] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": f"{name}.stl",
+                       "source": "cad/parts/lens_film_cap.py", "bbox_mm": _bbox(local), "note": LENS_HOLDER[name]}
+        instances.append({"id": name, "part": name, "module": "bin-c0-l0", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None, "seated_in": "bin00"})
     return parts, instances, solids
 

@@ -101,7 +101,7 @@ def test_the_manifest_covers_the_wall_and_names_axes(built):
         assert inst["part"] in parts
         assert inst["moves_with"] is None or all(a in axes for a in inst["moves_with"])
     for name in ("track_rail", "top_guide_rail", "track_cart", "mast", "lift_motor", "lift_screw", "lift_carriage",
-                 "reach_motor", "beam", "pick_head", "release_finger", "track_motor", "track_pinion", "track_motor_mount",
+                 "reach_motor", "beam", "pick_head", "track_motor", "track_pinion", "track_motor_mount",
                  "mast_umbilical", "base_umbilical", "bin_plug", "tray_nose"):
         assert name in parts, f"ADR-0016 names {name}; it is not in the manifest"
     moving = {i["part"]: i["moves_with"] for i in manifest["instances"] if i["moves_with"]}
@@ -176,7 +176,9 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     # no placed placeholder is left on the retriever: the eleven boxes of T-0079 are gone
     assert not [i["id"] for i in manifest["instances"] if i["module"] == "retriever" and i["position_mm"] is not None
                 and manifest["parts"][i["part"]]["fidelity"] == "placeholder"]
-    assert inst["release_finger"]["position_mm"] is None        # T-0068 item 2: not on the retriever
+    # OP-3 (T-0472): nothing in the manifest is a placeholder, and nothing is listed without a place
+    assert not [n for n, p in manifest["parts"].items() if p["fidelity"] == "placeholder"]
+    assert not [i["id"] for i in manifest["instances"] if i["position_mm"] is None and i["id"] != "prop"]
 
 
 def test_the_reach_is_drawn_as_its_pieces(built):
