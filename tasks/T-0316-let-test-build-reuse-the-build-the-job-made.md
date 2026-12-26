@@ -3,7 +3,7 @@ id: T-0316
 title: Let `cad/tests/test_build.py` reuse the build the CI job has just made
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0307]
