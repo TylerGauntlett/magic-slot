@@ -122,6 +122,10 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   machine time goes. The job installs Chromium and the pinned three.js (`npm ci --prefix demo`) and sets
   `DEMO_BROWSER_REQUIRED=1`, so a missing browser fails rather than skips. It publishes the page to
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
+- **The guides (T-0303).** The same job runs `guide/build_guide.py` into `demo/dist/guide/`, published at
+  https://tylergauntlett.github.io/magic-slot/guide/ and linked from both pages' switch. A guide that does not build
+  fails `build`, so nothing is deployed and the site keeps its last whole version. To build it by hand after `build.py`:
+  `pip install -r demo/guide/requirements.txt`, then `python3 demo/guide/build_guide.py build --out demo/dist/guide`.
 - **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
 - **Not shown yet**: fasteners, connectors, and the two wires of a pair one by one (a pair is one round run); the belt
   does not run with its pulley. A lever that rides something (the lift's home switch) is drawn at one angle in every
