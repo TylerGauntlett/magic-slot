@@ -3,13 +3,13 @@ id: T-0461
 title: Move the board's firmware and the Pi's first start into the assembly guide, on the open bases
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/SETUP.md, lanes/docs/findings/T-0461.md]
-claimed_by:
+claimed_by: R-20261226-0038-worker-T-0461
 ---
 
 ## Goal
