@@ -3,13 +3,13 @@ id: T-0306
 title: Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0298]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog-schema.md, software/service/STATE_MACHINE.md, lanes/app/findings/T-0306.md]
-claimed_by:
+claimed_by: R-20261226-0350-worker-T-0306
 ---
 
 ## Goal
