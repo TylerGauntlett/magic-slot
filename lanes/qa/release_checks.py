@@ -20,8 +20,9 @@ Reports what stands between `release/` and an honest release, and fails only whe
      starter serves, a station, bay or tray named by an id that is not the firmware's (`machine.cfg`), or a scratch
      pocket that is neither decided (ICD-01 section 3) nor in its data file (`ICD-01-wall.json`) fails. ADRs,
      findings and run logs are history and are not read (ADR-0021). Check 6 has no baseline: nothing on `main` fails it.
-  7. Bench marks copied from a script (T-0321): TH-H6 (homing over-travel), TH-V2 (the cover loop) and B-002 step 45
-     (the cart plate) against `home_overtravel.py`, `cover_sensor.py` and `section_check.py`, which it runs. It says
+  7. Bench marks copied from a script (T-0321): TH-H6 (homing over-travel), TH-V2 (the cover loop), B-002 step 45
+     (the cart plate) and TH-P16 (a held card's hang, T-0471) against `home_overtravel.py`, `cover_sensor.py`,
+     `section_check.py` and `held_card_hang.py`, which it runs. It says
      that page and script disagree, not which is right: the pull request that moves the script brings the page after
      it, whatever its lane. A mark whose wording is no longer found fails too: move its pattern in `expected_marks()`.
 
@@ -493,6 +494,9 @@ MARK_SCRIPTS = {
         "rail_left": "room('rail left past the axle')", "pads": "room(\"pads on the straight of the plate's edge\")",
         "shelf": "room(\"T-0318 shelf to the plate's edge\")",
         "head": "room(\"screw's head on the plate round its 5.1 hole\")"},
+    "lanes/qa/held_card_hang.py": {"any": "held(PASS, SHORT)", "level": "held(PASS_IF_LEVELS_REACH, 0.0)", "card": "CARD_T",
+                                   "dz_max": "P.LEVEL_DZ_MAX_MM", "worst": "most_read(SHORT, DRIVE)", "whole": "most_read(SHORT, L.LIFT_TOL_MM)",
+                                   "reach": "most_read(0.0, L.LIFT_TOL_MM)", "low": "LOW_OK"},
 }
 # Run in its own process, so a script's modules and paths never mix with this one's or a scratch copy's. Loaded, not
 # run as main; section_check.py ends in sys.exit() when one of its own rows fails, and its figures still count here.
@@ -579,6 +583,18 @@ def expected_marks(script, v):
             ("TH-V2 the seated stacks", THRESHOLDS, v2, "under the landing face; # mm at a back cover) plus the # mm high", [seat_b, high]),
             ("TH-V2 the seated stacks", B002, v2, "at least the reed's seated stack (# or # mm)", [stack, stack_b]),
             ("TH-V2 the seated stacks", B002, v2, "at its seated stack (# mm for 1 to #, # mm for # to #) with its magnet # mm off", [stack, str(n), stack_b, str(n + 1), str(last), f"{v['off']:.0f}"]),
+        ]
+    if "held_card_hang" in script:
+        any_, level, dz, p16 = f"{v['any']:.1f}", f"{v['level']:.1f}", f"{v['dz_max']:.1f}", "row TH-P16"
+        both = "≤ # mm every card. Over # and up to # mm: passes only on a machine whose calibration left every level's offset under # mm"
+        return [
+            ("TH-P16 the two marks", THRESHOLDS, p16, both, [any_, any_, level, dz]),
+            ("TH-P16 the two marks", B002, p16, both, [any_, any_, level, dz]),
+            ("TH-P16 the two marks", B002, "step 38", "# mm or less: passes on any machine", [any_]),
+            ("TH-P16 the two marks", B002, "step 38", "Over # and up to # mm", [any_, level]),
+            ("TH-P16 the card's own thickness", B002, "step 38", "the card's own # mm", [f"{v['card']:.1f}"]),
+            ("TH-P16 the room", THRESHOLDS, p16, "room for a reading of # mm (# with the whole ±0.5 mm of lift)", [f"{v['worst']:.2f}", f"{v['whole']:.2f}"]),
+            ("TH-P16 the room", THRESHOLDS, p16, "at most # mm lower than column 0 it is #", [f"{v['low']:.2f}", f"{v['reach']:.2f}"]),
         ]
     edge, wheels = f"{v['edge']:.1f}", f"{v['wheel_x']:.1f}"
     under, over = v["over_bar"] + v["bar"], v["over_bar"] + v["bar"] + v["cart_t"]
@@ -712,7 +728,7 @@ def main():
 
 def self_test_marks(tmp):
     """T-0321: every mark of check 7 turns red when its figure or its wording changes on the page, and when its script moves."""
-    scripts = [s for s in MARK_SCRIPTS if "home_overtravel" in s or importlib.util.find_spec("numpy")]
+    scripts = [s for s in MARK_SCRIPTS if "home_overtravel" in s or "held_card_hang" in s or importlib.util.find_spec("numpy")]
     if len(scripts) < len(MARK_SCRIPTS):
         print("NOT TESTED here, no numpy: check 7's marks from cover_sensor.py and section_check.py (`release checks` has it)")
     # the page: each figure of each mark changed in turn, then its words
@@ -740,11 +756,12 @@ def self_test_marks(tmp):
     for page, old, new, name in (
             (THRESHOLDS, "gap less 0.43 mm** (0.57", "gap less 0.45 mm** (0.55", "TH-H6 less the budget"),
             (B002, "at most **12 mm/s**", "at most **15 mm/s**", "homing speed ceiling"),
+            (B002, "| **≤ 1.2 mm every card.** Over 1.2", "| **≤ 1.5 mm every card.** Over 1.5", "TH-P16 the two marks"),
             (B002, "**14.6 mm** or less", "**14.0 mm** or less", "step 43's table, lids"),
             (THRESHOLDS, "(back cover), every closing gap ≥ 1.6", "(back cover), every closing gap ≥ 1.4", "TH-V2 the seated stacks"),
             (B002, "centre (to its near side, plus half its diameter): **12.9 mm**", "centre (to its near side, plus half its diameter): **10.4 mm**", "step 45 (c) the screw's hole"),
             (B002, "at three places: **3.0 mm**", "at three places: **6.0 mm**", "step 45 (b) the plate's thickness")):
-        if len(scripts) < len(MARK_SCRIPTS) and "TH-H6" not in name and "homing" not in name:
+        if len(scripts) < len(MARK_SCRIPTS) and not any(w in name for w in ("TH-H6", "homing", "TH-P16")):
             continue
         f = tmp / page
         was = f.read_text()

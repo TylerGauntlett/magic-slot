@@ -465,7 +465,7 @@ All `[assumed]` unless tagged; each is a starting range for the printed head, to
 | Push on the stack when the switch trips | about 0.75 N (76 g) | 0.3 to 0.8 N | plunger weight 0.1 N (0.115 N as drawn) + preload 0.3 N + spring over the 1 mm before the trip 0.07 N + the switch's 0.25 N `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]` through the 30° ramp, 0.27 N `[derived from assumed μ 0.3: finding T-0060]`; was 0.72 N with the bare 0.25 N |
 | Push at full travel | 1.0 N (102 g) | at most 1.5 N | 0.1 + 0.3 + 0.07 × 5 + 0.25 `[derived]` |
 | Spring bore | about 3.5 mm | — | The spring is slender and buckles unless it runs in a bore or on a pin |
-| Peel-post tip set-back behind the relaxed cup lip | 2 mm | 1 to 3 mm (the three P-004 variants) | The cup's 4 mm stroke `[verified: ADR-0002, cup C1]` pulls the card up onto the posts: bow = stroke used − set-back |
+| Peel-post tip set-back behind the relaxed cup lip | 2 mm | 1 to 3 mm (the three P-004 variants) | The cup's 4 mm stroke `[verified: ADR-0002, cup C1]` pulls the card up onto the posts: bow = stroke used − set-back. The same bow turns the card's long edges down, so a short set-back also makes the card hang lower (step 38) |
 | Peel-post spacing, centre to centre, either side of the cup | 30 mm | 24 to 40 mm | A 2 mm bow across 30 mm is a 56 mm bend radius; 3 mm is 38 mm; 1 mm is 113 mm |
 | Peel-post tip | 3 mm radius dome, smooth | 2 to 4 mm | Must not mark the card (ADR-0002 condition 4) |
 
@@ -689,6 +689,7 @@ but the flashed board, so it can run as soon as J to L are done, before the lift
 ## Stage 2: steps
 
 10. Mount the head on the lift carriage over the pocket, with the best post and lip from stage 1.
+    Then do step 38 before step 11: it may change the posts.
 11. **Touch repeatability.** 50 touches on the same stack without picking, cup empty; then 50 with one card held
     on the cup. The log records the height of each switch trip. Report the standard deviation of each 50
     (Klipper's `PROBE_ACCURACY` prints it). This is at the configured touch speed, 5 mm/s. Then 50 more, cup empty,
@@ -830,12 +831,22 @@ Added by T-0161:
     pairs. Report the ten differences and their mean. (b) At the target, motor on, push the carriage up by hand,
     firmly but without forcing it, and read the depth rod while pushing: gravity keeps the nut loaded on one side, and
     this shows the play it hides. Three times.
-38. **How far a held card hangs below the cup** (TH-P16; finding T-0094). Bring the head to 30 mm above the shuttle's
-    flat plate (step 21). Pump off, cup empty: measure from the plate up to the cup's lip with the depth rod (the
-    relaxed lip plane). Then hold a card on the cup (valve in grip, as in a pick) and measure from the plate up to the
-    card's underside at its four corners and the middle of each long edge. Ten new, flat cards, then ten of the
-    visibly curled cards from stage 1. For each card, the largest of (lip reading − card reading) is how far it hangs
-    below the lip plane.
+38. **How far a held card hangs below the cup** (TH-P16; findings T-0094, T-0471). Do this straight after step 10: a miss changes
+    the posts, and then the 500 cycles would have to be run again.
+    - *The lip.* Bring the head to 30 mm above a flat plate. Pump off, cup empty: measure from the plate up to the cup's lip
+      with the depth rod.
+    - *The card.* Hold a card on the cup (valve in grip, as in a pick) and measure from the plate up to the card's
+      **underside** at its four corners and at the middle of each long edge. Take the lowest. The hang is the lip reading less
+      that reading. It includes the card's own 0.3 mm, so a flat card that is not bent reads about 0.3, or less when the
+      cup draws it up.
+    - *Which cards.* Ten new, flat cards. Then ten of the visibly curled cards from stage 1, each turned so that it lies on the
+      table as an arch, ends down, and picked that way up. That is the way that hangs furthest.
+    - *What it means.* **1.2 mm or less: passes on any machine.** Over 1.2 and up to 1.5 mm: passes only if the finished machine's
+      lift tower stands level enough, which its first calibration shows (the Record table says how). Over 1.5: a miss.
+    - *If flat cards miss*, the posts are doing it: the cup draws the card up between them and its long edges bend down. Put in
+      the posts with the next longer set-back (1, then 2, then 3 mm), do this step again, and if they pass repeat
+      steps 6 and 7 with them, because they also pull less hard at a second card. *If only curled cards miss*, write down each one's
+      hang and the height of its arch on the table, and carry on with step 11.
 39. **The lift's current** (finding T-0052; T-0099, T-0122). Strap weight on until carriage, head and load weigh
     1.1 kg on the scale (the machine's lift load `[assumed: finding T-0052]`). Work low: put a folded towel on the
     base and keep the carriage within 30 mm of the bottom, because a stalled lift may slide down (step 19).
@@ -1074,7 +1085,7 @@ Added by T-0239. Steps 52 and 53 need the flashed board (setup J to L) and no li
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
 | TH-H7 | Step 37: ten from-above minus from-below differences and their mean (mm); the hand-push movement, three times (mm) | mean ≤ 0.23 mm, and each hand-push movement ≤ 0.23 mm | |
-| TH-P16 | Step 38: lip-plane reading; each card's largest hang below it, ten flat and ten curled (mm) | ≤ 1.5 mm every card; 1.0 mm is the design figure, noted | |
+| TH-P16 | Step 38: posts fitted (set-back, mm); the lip's reading; each card's largest hang, ten flat and ten curled (mm); for a curled card over the mark, its arch's height | **≤ 1.2 mm every card.** Over 1.2 and up to 1.5 mm: passes only on a machine whose calibration left every level's offset under 0.9 mm. Until that machine is calibrated, write "1.5, waits for the levels". Then read `level_cal` at `http://<the machine>/api/v1/calibration`: each `dz` under 0.9 passes; a `dz` of 0.9 was cut short and does not | |
 | — | Step 39 (a): lowest clean lifting current at 1.1 kg, as Klipper printed it (A) | record only: `fw` sets `run_current` to twice it | |
 | — | Step 39 (b): 50 mm/s and 300 mm/s² clean at 0.306 A? at 0.337 A? | record only: decides the lift's current with (a) (`fw` T-0201) | |
 | TH-H8 | Step 39 (c): twice the scale's highest reading at a stall, 0.31 A, three times (kg); the fixed surface's average before and after (mm) | **≤ 5.8 kg (57 N)** every time; about 5.2 expected. At 63 N the lift plate yields, at 141 the cart plate; a stop at homing or touch speed adds 2 to 4 N `[derived from assumed: section_check.py blocks "T-0318", "T-0336" and "T-0358"]`. Over 5.8: the lift's current comes down (`elec`, `fw`), as step 39 (c) says. **5.2 to 5.8: passes, and `fw` sets `_CC.f_z` to 1800.** Averages within 0.06 mm | |
