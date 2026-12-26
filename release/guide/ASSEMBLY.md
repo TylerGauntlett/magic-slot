@@ -48,7 +48,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Cord bung | `bin_cord_bung` | 1 | 8 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 18 | Like a bin, with a narrow slot through the floor of one pocket |
 | Bin | `bin_shell` | 4 | 18, 20 | Six pockets, and a long window opening in its tall front wall |
-| Input/output bin | `bin_shell_io` | 1 | 19, 20 | Like a bin, but its front has three openings for trays and no window |
+| Input/output bin | `bin_shell_io` | 1 | 19, 20 | Like a bin, but its front has three openings for trays and no window. One rear pocket has no floor but a thin strip across it: the strip belongs there, leave it in |
 | Lift tower segment | `bin_tower` | 1 | 18 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 18 | Three walls in a U, no floor |
 | Top lift tower segment | `bin_tower_top` | 1 | 20 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
