@@ -141,3 +141,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0338: the guide's reach steps follow C7 item 8's order; → see `lanes/cad/findings/T-0338.md`
 - from T-0344: the rear edge of the cart plate is the one beside the row of five equal 5.1 mm holes; → see `lanes/qa/findings/T-0344.md`
 - from T-0352: the address in the guide must be the machine's number or its host name (with `.local`); → see `lanes/app/findings/T-0352.md`
+- from T-0319: the chapter on the cart (T-0292) can be written from C7 item 7; → see `lanes/cad/findings/T-0319.md`
+- from T-0342: the user manual can say: take all the cards and push the tray in, and they are checked out; → see `lanes/app/findings/T-0342.md`

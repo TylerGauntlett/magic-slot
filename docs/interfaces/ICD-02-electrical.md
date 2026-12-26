@@ -1,6 +1,6 @@
 # ICD-02: Electrical — supplies, channels, signals, cables
 
-Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; switch polarity, fuse curve and wire sizes revised by T-0194, 2026-12-10; section 7 pointed at the drawn bases by T-0243, 2026-12-13; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
+Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; switch polarity, fuse curve and wire sizes revised by T-0194, 2026-12-10; section 7 pointed at the drawn bases by T-0243, 2026-12-13; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2). **Draft, ready to freeze** (T-0300, 2026-12-25: every frozen-type row of finding T-0154 is closed; what "Open in this draft" lists is values and drawings, no name, pin or frame) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
 
 Drafted by `sys` from ADR-0005, ADR-0012, ADR-0013 and ADR-0016. Nothing here has been wired. `elec` owns this file
 from here on. Part IDs follow ADR-0012.
@@ -330,6 +330,27 @@ base (−41 in this frame): **a lead that comes onto a deck crosses over a rib, 
 | Pump, valve, tee (S-007, S-014) | `PUMP_FEET` (rubber feet in collars), `STRAPS` (cable-tie slots for the valve and the tee, in base 2's deck plate `bin_deck_board`) · `pump`, `valve`, `tee` | **The pump's two wires go either way round**: "The polarity does not matter when attaching these two wires to the motor leads" [verified: https://ohai.opulo.io/misc/vac-and-valve-set/, stored copy of unknown date, read 2026-12-24, T-0399]; nothing is said of the valve's, so mark them at `FAN0` (section 8). `W06` and `W07` from the board's E0 and FAN0 run along base 2's front compartment; nothing crosses a notch | [assumed] B-002 measures the parts |
 | Tray switch wires (`W21` to `W23`), **two halves joined in the lift tower** (T-0400) | the input/output bin's lintel hollow (T-0165); the lift tower's front inner corner, x −12, y 8 | **Half 1**, laid while the bases are open: Pi's header → past the Pi's left end → tower base / base 1 notch → up the corner, its free ends 60 mm over the lower tower segment's top edge. **Half 2**, soldered to the switch: up the lug shaft into the hollow (z 170 up), along it to the bin's left end, out into the tower. **Joined there by six 221-412s after the input/output bin is on and before the top tower segment (guide steps 16.4: the first halves led up; 18.4: the bin is on; 18.7: the join; 18.10: the top segment)**, in the open, then tied to each other and hung in the corner; later reached from above with the tower's lid off. Nothing that moves comes in front of y 18.5 (`BEAM_TIP_Y`). **The way is drawn (T-0415)**: a gap 14.4 × 8 mm under each web (x 72 and 144), a hole 10 × 8 mm in the bin's left end, all from z 170 up, and a ramp at each switch window; the wires lie on the hollow's floor. One pair passes x 144, two pass x 72, three leave the bin. No loop: trays and bins do not move with the retriever | [derived from drawn and assumed places: `cable_runs.py` `tray_runs()`]; the corner and the lever connectors' room there [assumed] |
 
+**What a person reaches with the machine closed (T-0300).** Only two of the covers that come off by hand lead into the bases: a back cover
+and the lift tower's lid. `python3 lanes/elec/scripts/base_access.py` computes the figures from cad's seats and `check_icd02.py` holds
+this table to it. Both plugs are out first, and the retriever is rolled by hand to the second bin column: at home it stands in the tower and its
+cable chain lies in the opening beside the Pi. "In reach" means fingertips at most 70 mm past an opening `[assumed]`; whether they
+can also grip there stays `[assumed]` until the first build. **The control board and both ends of the USB cable cannot be reached without a tool.**
+
+| What | Cover off | In reach, in sight | Tag |
+| --- | --- | --- | --- |
+| Pi's microSD card | The lift tower's lid | **Yes**, from the tower: 244 mm down from the lid's height, then 19 mm to the right through the opening the cable chain uses, whose top stands 8 mm over the card. By feel, under the Pi's left end; a dropped card falls beside the chain | [derived from assumed]; the grip [assumed] |
+| Plugs on the Pi's pins: the tray switches, the sensor's four sockets, the screen's power | The lift tower's lid | **Yes**, through the open trough behind the opening: pin 15 is 47 mm past the wall, pin 25 59 mm. The Pi's power plug too, through the cable window, 32 mm | [derived from assumed] |
+| The sensor's own plug, the camera cable at the Pi | none | **No**: the sensor's plug is 153 mm past the wall. Column 1 has to be opened | [derived] |
+| USB cable, Pi end | none | **No**: 106 mm past the tower's wall, and from behind the track rail stands in front of it. Column 1 has to be opened, with the trays' wires and the camera in it | [derived] |
+| USB cable, board end; the board's microSD slot; every plug on the board | none | **No**: the board begins 114 mm in front of the bins' rear edge, behind the track rail. **Column 2 has to be opened**: its lid and back cover, the four screws of the struts either side (1.5 mm hex key), its sensor out, the prop in, three clips, two bins. Nothing else comes off, and no wire is undone | [derived]; that no other piece is in the way [assumed] |
+| The board's two red lights | none | **Not in sight.** The lowest line from behind passes 6.5 mm over the board's face at its front edge. A glow on the walls may show in a dark room | [derived]; glow [assumed] |
+| The Pi's red and green lights, at its left end by the power plug | The lift tower's lid | **Not by eye**: the line from above ends 5 mm short of them. **With a phone's camera, yes**, held 126 mm or more down in the tower, looking right through the cable window, past the screen's ribbon | place "on the lower left side of the board" [verified: https://studentrobotics.org/runbook/kit/hardware/brain-board/, 2026-12-25]; line [derived from assumed] |
+| The Pi's Ethernet socket | none | **No**, as the USB sockets, and no opening leads a cable out | [derived] |
+| The lift's home switch (`W12`) with a meter | The lift tower's lid | **Only at the switch's own lugs, which are taped** (section 8); the pair's other end is at the board. Do not untape them: feel the click with a fingertip on the case, or read the switch on the Pi (`check-motors.py switches`) | [derived]; that the click can be felt [assumed] |
+
+So everything that needs the board, its card or its lights is done **on the open bases** (finding T-0300): the firmware is written there, and the USB
+cable is proved and its two plugs are secured before a bin goes on.
+
 **The two fixed runs on the floor**, by `python3 lanes/elec/scripts/cable_runs.py` (`fixed_runs()`), which reads
 every place above from `bin_shell.py` itself (it parses the constants; it needs no CAD kernel), so a moved seat moves
 the lengths. Each is cut at the worst routing factor plus 100 mm, rounded up to 50 mm:
@@ -478,6 +499,7 @@ C tray 12 (reject)**, by pocket column, as section 3.
   (the track motor's currents): re-run when a motor, the loop's arm, the board or a switch moves. Since T-0243
   `cable_runs.py` reads the bases' seats, the notches, the groove and the contact seat from `cad/parts/bin_shell.py`,
   so it must also be re-run after any cad change to that file's "what stands in the bases" section.
+- `python3 lanes/elec/scripts/base_access.py` (T-0300; through `check_icd02.py` in CI): section 7's table of what is reached with the machine closed.
 - `python3 lanes/elec/scripts/check_icd02.py` (T-0283; CI `elec cables`, on any edit of this file, the scripts,
   `bin_shell.py` or `photo_station.py`): every wire length and cable limit stated here, and section 6's lift, is what
   `cable_runs.py`, `pi_reach.py` and `cover_sensor.py` give. Reword a line it reads and its rule there changes too.
@@ -561,3 +583,5 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   cut at every width, cut 2.0 m; the loop arm's straps are two ties each; the X home pair follows cad's drawn way (1,190 mm at ×1.3, was 1,207; the
   cut stands). Section 7: the pump's wires go either way round; the guide's step numbers. Section 8: where joins may sit, `SW_USB` and `ZM` as printed,
   and what the 24 AWG wire, the fuse holder and the motor cables must be. No decision changes.
+- 2026-12-25, T-0300: section 7 gains the table of what is reached and seen with the machine closed, by `base_access.py`: the Pi's card, pins and
+  power plug from the lift tower; the control board and the USB cable only with a column opened; no light by eye.
