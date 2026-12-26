@@ -3,13 +3,13 @@ id: T-0355
 title: Read the setup guide cold, from the release folder only, and list every missing part, tool and step
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0162, T-0461]
 needs: none
 outputs: [release/guide/SETUP.md, lanes/qa/findings/T-0355.md]
-claimed_by:
+claimed_by: R-20261226-2236-worker-T-0355
 ---
 
 ## Goal
