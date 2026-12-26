@@ -379,7 +379,8 @@ def _inside(a: tuple, b: tuple, tol: float = 1e-6) -> bool:
     return all(b[2 * k] - tol <= a[2 * k] and a[2 * k + 1] <= b[2 * k + 1] + tol for k in range(3))
 
 
-GROW = 0.01            # mm: a piece of a part is outside the envelopes only if it is outside them grown by this (no slivers)
+GROW = 0.02            # mm: a piece of a part is outside the envelopes only if it is outside them grown by this (no slivers). 0.02, not 0.01: a gantry
+                       # wheel is 10.23 mm thick and its envelope 10.2, and that 0.015 mm of its face would join its axle's end to a wide box (T-0453)
 TOL_IN_MM = 0.05       # mm: a component whose box stands out of its cad instance's by no more than this is that instance
 _MOVING: list = []
 OUTSIDE: list = []      # (ident, box) pieces of moving parts outside every envelope: swept as their own box
@@ -405,8 +406,10 @@ def moving() -> list[Body]:
             if B._vol(common) > EPS_VOL:
                 pieces.append((n, _tbox(common.bounding_box())))
         left = s - every
-        if B._vol(left) > EPS_VOL:
-            pieces.append(("outside the envelopes", _tbox(left.bounding_box())))
+        # one box a separate piece: a wheel's rim in the rail's groove and its axle's end under it share no box (T-0453)
+        rest = [p for p in left.solids() if B._vol(p) > EPS_VOL] if B._vol(left) > EPS_VOL else []
+        for k, p in enumerate(rest):
+            pieces.append(("outside the envelopes" + (f", piece {k + 1}" if len(rest) > 1 else ""), _tbox(p.bounding_box())))
             OUTSIDE.append((ident, pieces[-1][1]))
         label = ident if source == "manifest" or not any(b.ident == ident for b in raw) else f"{ident} [components]"
         for n, bx in pieces:

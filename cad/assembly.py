@@ -38,6 +38,11 @@ sys.path.insert(0, str(HERE))
 SCHEMA = 1
 LINEAR_TOL_MM = 0.1         # mesh chord error; the print files are exported separately at build123d's default
 ANGULAR_TOL = 0.3           # rad
+# Parts full of small holes and rounds, meshed coarser: a bought part's mesh stays under 60 kB and the page under 3 MB (ADR-0026
+# decision 6; T-0453). 12 or 8 flats to a turn: a multiple of four, so a round's mesh is still as wide as the round.
+COARSE_TOL = {**{n: 0.53 for n in ("track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right", "coupler", "reach_pulley",
+                                   "reach_idler", "beam_root", "bin_base_board")},
+              **{n: 0.79 for n in ("track_cart", "lift_carriage", "beam", "contact_plug", "contact_socket", "pump_foot", "follower_bearing")}}
 MAX_TOTAL_BYTES = 10_000_000   # T-0079: the page must stay light enough to load from GitHub Pages
 EPS_MM3 = 0.5               # shared volume above this is an interference (bin_shell.verify() uses 0.01 on the printed wall)
 
@@ -71,9 +76,6 @@ PRINTED = {
     "tower_stop": ("bin_tower_stop", "bin_tower_stop"),   # the lift's stop under the tower lid (ADR-0016 Amendment 4 D4, T-0253)
     "cord_bung": ("bin_cord_bung", "bin_cord_bung"),   # closes the Pi cord's slot in the tower base (T-0412)
 }
-MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
-REED_BOM = "S-042"
-NOSE_BOM = "none yet: three M2 x 8 cup-point grub screws (T-0228; was M2 x 6), proposed to bom by T-0165, T-0182 and T-0228"
 
 
 def _module(tag, piece):
@@ -106,7 +108,7 @@ CAP_PIECES = ("cap", "cap_top", "cap_lid", "cap_base")
 # slots; one 216 mm piece of each rail. No tray, no electronics, no wiring but the base's contact halves (R15).
 ADDON_KIT = {"bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_strut": 1, "bin_lid": 1, "bin_back": 1,
              "bin_keeper_top": 2, "bin_keeper_back": 2, "bin_reed_holder": 1, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
-             "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed; T-0308: the clip
+             "contact_plug": 1, "contact_socket": 1, "track_rail_addon": 1, "top_guide_rail_addon": 1}   # T-0270: + the lid's and back cover's sensing magnet and reed; T-0308: the clip
 
 
 def _unit(tag, piece, starter_columns):
@@ -362,7 +364,7 @@ SCREEN = {
 def _screen():
     """(parts, instances, solids) of the screen's frame, the display and its cable, where they sit on the tower."""
     import screen_frame as SF
-    from bought import _model, touch_display2 as TD
+    from bought import _model, drawn_model, touch_display2 as TD
     from build123d import Pos
     parts, instances, solids = {}, [], {}
     for piece, placed in SF.in_place().items():
@@ -377,6 +379,9 @@ def _screen():
         elif name == "touch_display":
             parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", "S-043", TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
         else:
+            parts[name]["model"] = drawn_model("Flex cable for a Raspberry Pi display, 457 x 16 mm, Adafruit 1730", "cad/parts/screen_frame.py", "S-056",
+                                               f"{SF.CABLE_LIMIT:g} x {SF.CABLE_W:g} mm [verified: https://www.adafruit.com/products/1730, 2026-12-09]; drawn along its route, "
+                                               f"{SF.CABLE_T:g} mm thick with its fold [assumed]", (SF.CABLE_LIMIT, SF.CABLE_W, SF.CABLE_T), (0.90, 0.90, 0.88, 1.0))
             parts[name]["note"] += f"; {SF.cable_length():.0f} mm of route with the bends, {SF.CABLE_LIMIT - SF.cable_length():.0f} mm folded in the tower base"
         instances.append({"id": piece, "part": name, "module": "tower", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None})
@@ -462,27 +467,72 @@ def _retriever(P):
                        "note": note + "; drawn as its envelope, the box the real part must stay inside [assumed sizes]"}
         instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES[group]})
+    _gantries(R, parts, instances, solids)
     # the lift motor's shaft is cut by hand and its flat filed on (ADR-0016 Amendment 3 C8, T-0374); bought.dress() draws it so
     parts["lift_motor"]["shaft_cut_mm"] = (R.S.SHAFT_CUT, R.S.LM_RING_H + R.S.FLAT_TO_RING)
     return parts, instances, solids
 
 
+def _gantries(R, parts, instances, solids):
+    """The two gantry kits (S-024) as bought, in place of their boxes (T-0453): the plates with their holes, as retriever_envelope.py draws
+    them for its own checks, and each side's pair of wheels on its axles. A plate fills its box exactly. A pair of wheels does not: it
+    dips into the rail's groove, and its axles pass through the plate and end in a lock nut, so it says `replaces_envelope`, as the head does."""
+    from bought import _model, drawn_model, v_wheel as V
+    from build123d import Plane, Pos, Rot
+    S, x, b, pair = R.S, R.X_WELL, R.b_travel(0), V.build(2 * R.S.KP_ROW)
+    track = lambda side: Pos(x - S.KP_ROW, R.TRACK_Y + side * S.KP_COL, R.CART_Z[0]) * Rot(180, 0, 0) * pair   # noqa: E731
+    lift = lambda side: Plane(origin=(x + side * S.KP_COL, R.PLATE_Y[1], b + S.LC_AXLE[1]), x_dir=(0, 0, 1), z_dir=(0, 1, 0)).location * pair   # noqa: E731
+    placed = {"track_cart": Pos(x, 0, 0) * R.cart_plate(), "lift_carriage": Pos(x, 0, b) * R.lift_plate(),
+              "track_wheels_front": track(-1), "track_wheels_rear": track(1), "lift_wheels_left": lift(-1), "lift_wheels_right": lift(1)}
+    plate = drawn_model("V-slot gantry plate 20 mm, from OpenBuilds' gantry kit 1195-Set", "cad/parts/retriever_envelope.py", "S-024",
+                        f"{S.PLATE_READ_T:g} mm thick [verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-22, stored copy]; {S.KP_SIDE:g} mm square and its holes "
+                        "off another seller's sheet of this pattern [verified: https://handsontec.com/dataspecs/linear%20motion/V-Slot%20Gantry%20Plate-20mm.pdf, 2026-12-22]; "
+                        "that S-024's plate is the same is [assumed], B-002 step 45", (S.KP_SIDE, S.KP_SIDE, S.PLATE_READ_T), (0.10, 0.10, 0.11, 1.0))
+    wheels = _model("Two solid V-wheels on their axles, from OpenBuilds' gantry kit 1195-Set", "v_wheel", "S-024", V.EVIDENCE, V.envelope(2 * S.KP_ROW), V.COLOUR)
+    for name, solid in placed.items():
+        part, lo = parts[name], _bbox(solid)[0]
+        solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * solid
+        next(i for i in instances if i["id"] == name)["position_mm"] = lo
+        note = part["note"].split("; drawn as its envelope")[0]
+        part.update(bbox_mm=_bbox(solids[name]))
+        if "wheels" in name:
+            part.update(model=dict(wheels), source="cad/bought/v_wheel.py", replaces_envelope=part.pop("envelope"),
+                        note=note + ", a pair on their axles: low head, plate, 6 mm spacer, wheel, lock nut")
+        else:
+            part.update(model=dict(plate), note=note)
+
+
 def _reach(R, beam_bx, cup_y, parts, instances, solids):
     """The drawn reach guide and drive (T-0168) where the envelope "beam band" stands: mast at its centre, b at its base."""
     import beam_root as BR
-    from bought import _model, dowel, f623zz, gt2_16t, mgn7, washer_m3
+    from bought import _model, dowel, drawn_model, f623zz, gt2_16t, mgn7, washer_m3
     from build123d import Pos
     x, b = (beam_bx[0] + beam_bx[1]) / 2, beam_bx[4]
+    here, steel = "cad/parts/beam_root.py", (0.60, 0.61, 0.63, 1.0)
+    drawn = {                                         # by the part's name: stock cut to our length, drawn by beam_root.py itself (T-0453)
+        "beam": drawn_model("Ground flat stock, Starrett 53981, 3/32 x 1-1/4 in O-1 steel, cut and drilled", here, "S-046",
+                            f"{BR.FLAT_T:.3f} x {BR.FLAT_W:g} mm [verified: https://mutualscrew.com/products/3-32-x-1-1-4-x-18-precision-ground-flat-stock-"
+                            f"aisi-o-1-oil-hardened-steel_53981, 2026-12-05]; cut to {BR.FLAT_Y[1] - BR.FLAT_Y[0]:g} mm of its 18 in, holes drilled by the builder "
+                            "(ADR-0016 Amendment 3)", (BR.FLAT_W, BR.FLAT_Y[1] - BR.FLAT_Y[0], BR.FLAT_T), steel),
+        "reach_shim": drawn_model("Shim stock, Precision Brand 16590, 0.020 in steel, a strip cut from it", here, "S-071",
+                                  "0.51 mm thick [verified: https://www.zoro.com/precision-brand-shim-stock-roll-cold-low-steel-00200-in-16590/i/G2764221/, "
+                                  f"2026-12-11], drawn {BR.S.RAIL_SHIM:g}; cut to the rail, {mgn7.RAIL_L:g} x {mgn7.RAIL_W:g} mm",
+                                  (mgn7.RAIL_W, mgn7.RAIL_L, BR.S.RAIL_SHIM), steel),
+        "reach_belt": drawn_model("GT2 timing belt, 6 mm, Gates LL-2GT-6 RF, one open length clamped into a loop", here, "S-070",
+                                  f"2 mm pitch, {BR.BELT_W:g} mm wide [verified: https://west3d.com/products/gates-gt2-open-belt-ll-2gt-6-6mm-wide-voron-v0-v1-v2-switchwire, "
+                                  f"2026-12-25]; {BR.BELT_T:g} mm thick, teeth included [assumed]; drawn as a plain ribbon round its pulleys",
+                                  (BR.BELT_T, BR.belt_length(), BR.BELT_W), (0.12, 0.12, 0.13, 1.0)),
+    }
     models = {
         "mgn7": lambda piece: _model("MGN7H miniature rail and carriage, LDO MGN7H-1R-150 (Z1)", "mgn7", "S-045", mgn7.EVIDENCE,
                                      mgn7.RAIL_ENVELOPE if piece == "reach_rail" else mgn7.BLOCK_ENVELOPE, mgn7.COLOUR),
         "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", "S-053", f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
         "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", "S-052", gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
         "washer_m3": lambda piece: _model("Flat washer M3, DIN 125-1A", "washer_m3", "F-022", washer_m3.EVIDENCE, washer_m3.ENVELOPE, washer_m3.COLOUR),
-        "dowel": lambda piece: _model("Dowel pin 3 mm, DIN 6325 / ISO 8734A", "dowel", None,
-                                      "3 mm across [verified: the F623ZZ's bore, via f623zz.py]; lengths 10 and 16 mm [assumed]: no page read "
-                                      "(T-0168)", (3.0, 3.0, BR.TIP_PIN_L if "tip" in piece else BR.CORNER_PIN_L), dowel.COLOUR),
     }
+    for which, length in (("tip", BR.TIP_PIN_L), ("corner", BR.CORNER_PIN_L)):
+        bom, evidence = dowel.row(BR.PIN_D, length)
+        drawn["reach_pin_" + which] = _model(f"Dowel pin 3 x {length:g} mm, DIN 6325 / ISO 8734A", "dowel", bom, evidence, (BR.PIN_D, BR.PIN_D, length), dowel.COLOUR)
     for piece, placed in BR.in_place(x, b, cup_y).items():
         name, kind, module, note = REACH[piece]
         lo = _bbox(placed)[0]
@@ -493,8 +543,8 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
                            "print_file": "beam_root.stl" if kind == "printed" else None,
                            "source": "cad/parts/beam_root.py", "bbox_mm": _bbox(local),
                            "note": note + (". " + BR.PRINT_NOTE if kind == "printed" else "")}
-            if module:
-                parts[name]["model"] = models[module](piece)
+            if name in drawn or module:
+                parts[name]["model"] = drawn[name] if name in drawn else models[module](piece)
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES["head" if piece in BR.RIDES_HEAD else "lift"]})
 
@@ -576,7 +626,7 @@ def _station(B):
     (T-0217): the camera with its lens on four bosses and its flat cable to the Pi (T-0274), the two 75 mm strips in their channels. Bought, in drawn seats, so
     designed. The camera's lens is part of S-002 and of its model (a body of its own, so the page can tell it apart)."""
     import photo_station as PH
-    from bought import _model, camera_module3 as CM, cob_strip as CS
+    from bought import _model, camera_module3 as CM, cob_strip as CS, drawn_model, polarising_film as PF
     from build123d import Pos
     parts, instances, solids = {}, [], {}
     cx, cy = B.bay_1()
@@ -602,7 +652,20 @@ def _station(B):
     import _camera_cable as CC
     route = (cx, cy, B.CAM_SLOT)
     placed["camera_cable"] = CC.solid(*route)
-    rows["camera_cable"] = ("camera_cable", None,
+    ribbon = drawn_model("Camera Module 3's own flat cable, 200 x 16 mm", "cad/parts/_camera_cable.py", "S-002",
+                         f"{CC.LENGTH:g} mm long, {CC.W:g} mm wide, {CC.T:g} mm thick at its stiffened ends [verified: https://pip-assets.raspberrypi.com/categories/"
+                         "786-raspberry-pi-camera-module-3/documents/RP-008146-DS-1-standard-camera-cable-200mm-reference-drawing.pdf, 2026-12-22]; drawn that "
+                         "thick all along its route", (CC.LENGTH, CC.W, CC.T), (0.90, 0.90, 0.88, 1.0))
+    for iid, (at, (fx, fy)) in PH.films_at(cx, cy).items():                   # the polarising film, three pieces of S-078 (T-0453)
+        placed[iid] = Pos(*at) * PF.build(fx, fy)
+        lens = iid == "lens_film"
+        rows[iid] = ("lens_film" if lens else "strip_film",
+                     _model(f"Polarising film, United Scientific PLF030: {'the lens' if lens else 'a light strip'}'s piece", "polarising_film", "S-078", PF.EVIDENCE,
+                            (fx, fy, PF.T), PF.COLOUR),
+                     f"{fx:g} x {fy:g} mm of S-078 " + (f"over the lens, turned 90 degrees to the strips' pieces (ICD-06 section 1). Its place is not designed: nothing "
+                                                        f"drawn holds it. Drawn {PH.LENS_FILM_GAP:g} mm over the lens tip, because the barrel moves when it focuses [assumed]"
+                                                        if lens else "in a light strip's channel in bay 1, on the 1 mm diffuser (P-002, not drawn), under the channel's rim"))
+    rows["camera_cable"] = ("camera_cable", ribbon,
                             "the camera's own 200 mm flat cable (part of S-002), drawn along its route: out of the camera's socket, folded "
                             "forward over bay 1's floor, down through the bin's slot in front of y 128, forward under the bin over "
                             f"the Pi, folded toward +x, down into the Pi's camera socket; {CC.length(*route):.0f} mm used, every bend "
@@ -613,11 +676,9 @@ def _station(B):
         if name not in parts:
             local = Pos(-lo[0], -lo[1], -lo[2]) * solid
             solids[name] = local
-            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
-                           "source": "cad/parts/photo_station.py" if model else "cad/parts/_camera_cable.py", "bbox_mm": _bbox(local), "note": note,
-                           "bom_id": model["bom_id"] if model else "S-002"}
-            if model:
-                parts[name]["model"] = model
+            parts[name] = {"kind": "bought", "fidelity": "placeholder" if name == "lens_film" else "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/_camera_cable.py" if name == "camera_cable" else "cad/parts/photo_station.py", "bbox_mm": _bbox(local),
+                           "note": note, "model": model}
         solids["@" + iid] = solid
         instances.append({"id": iid, "part": name, "module": "bin-c0-l0", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None, "seated_in": "bin00"})
@@ -643,7 +704,7 @@ def _follower(R):
             if kind == "printed":
                 parts[name]["print_file"] = "mast_cap.stl"
             elif name == "follower_pin":
-                parts[name]["model"] = _model("Dowel pin 2 x 10 mm, DIN 6325 / ISO 8734A", "dowel", None, dowel.EVIDENCE, dowel.ENVELOPE, dowel.COLOUR)
+                parts[name]["model"] = _model("Dowel pin 2 x 10 mm, DIN 6325 / ISO 8734A", "dowel", *dowel.row(dowel.D, dowel.L), dowel.ENVELOPE, dowel.COLOUR)
             else:
                 parts[name]["model"] = _model("MR52ZZ miniature ball bearing", "mr52zz", "S-054", mr52zz.EVIDENCE, mr52zz.ENVELOPE, mr52zz.COLOUR)
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
@@ -767,13 +828,17 @@ def build():
     # The covers' magnets (ADR-0018, T-0124): bought, seated in drawn holes, so designed. One part per direction the
     # disc faces, because the page draws translations only.
     hosts = {tag: piece for tag, piece, _ in B.wall_assembly()}
+    from bought import drawn_model
+    magnet = drawn_model("Disc magnet 6 x 3 mm, N48, Apex M6X3MMDI", "cad/parts/bin_shell.py", "S-041",
+                         f"{B.MAG_D:g} mm across, {B.MAG_T:g} mm thick, N48 [verified: https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets, 2026-12-05]",
+                         (B.MAG_D, B.MAG_D, B.MAG_T), (0.80, 0.81, 0.83, 1.0))
     for tag, axis, holder, placed in B.cover_magnets():
         name = f"cover_magnet_{axis}"
         lo = _bbox(placed)[0]
         if name not in parts:
             solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * placed
             parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
-                           "source": "cad/parts/bin_shell.py cover_magnets()", "bbox_mm": _bbox(solids[name]), "bom_id": MAGNET_BOM,
+                           "source": "cad/parts/bin_shell.py cover_magnets()", "bbox_mm": _bbox(solids[name]), "model": dict(magnet),
                            "note": f"disc magnet 6 x 3 mm N48, its faces square to {axis}; glued in a 6.1 x 3.1 mm seat. Pairs hold "
                                    "the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing"}
         solids["@" + tag] = placed
@@ -783,18 +848,19 @@ def build():
     # The cover loop's sensors (ADR-0018, ICD-02 section 6; drawn by T-0270): a reed (S-042) on the fixed side of every
     # cover and its sensing magnet (S-041) in the cover. Bought, in drawn seats, so designed. The reed's model is
     # cad/bought/reed_59010.py; the magnets are the covers' magnet parts.
-    from bought import reed_59010
+    from bought import _model, reed_59010
     for tag, kind, axis, holder, placed in B.cover_sensors():
         name = "cover_reed" if kind == "reed" else f"cover_magnet_{axis}"
         lo = _bbox(placed)[0]
         if name not in parts:                         # the magnets' parts exist already: cover_magnets() above
             solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * placed
             parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
-                           "source": "cad/parts/bin_shell.py cover_sensors()", "bbox_mm": _bbox(solids[name]), "bom_id": REED_BOM,
+                           "source": "cad/parts/bin_shell.py cover_sensors()", "bbox_mm": _bbox(solids[name]),
+                           "model": _model("Littelfuse 59010 reed sensor", "reed_59010", "S-042", reed_59010.EVIDENCE, reed_59010.ENVELOPE, reed_59010.COLOUR),
                            "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, "
                                    "glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, "
                                    "a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it "
-                                   "(ICD-02 section 6). " + reed_59010.EVIDENCE}
+                                   "(ICD-02 section 6)"}
         module, unit = _module(holder, hosts[holder]), _unit(holder, hosts[holder], P.COLUMNS_MIN)
         solids["@" + tag] = placed
         inst = {"id": tag, "part": name, "module": module, "unit": unit, "position_mm": lo,
@@ -812,13 +878,45 @@ def build():
         if "tray_nose" not in parts:
             solids["tray_nose"] = Pos(-lo[0], -lo[1], -lo[2]) * screw
             parts["tray_nose"] = {"kind": "bought", "fidelity": "designed", "mesh": "meshes/tray_nose.glb", "print_file": None,
-                                  "source": "cad/parts/bin_shell.py nose()", "bbox_mm": _bbox(solids["tray_nose"]), "bom_id": NOSE_BOM,
+                                  "source": "cad/parts/bin_shell.py nose()", "bbox_mm": _bbox(solids["tray_nose"]),
+                                  "model": drawn_model("Socket set screw M2 x 8, cup point, ISO 4029", "cad/parts/bin_shell.py", "F-010",
+                                                       "M2 x 8 mm, cup point [verified: https://www.zoro.com/zoro-select-set-screw-m2-x-040mm-8mm-l-pk100-m512600200008/i/G9977091, "
+                                                       f"2026-12-11]; drawn {B.TAP_M2:g} mm across, its tapping size, as the thread it cuts is the plastic's",
+                                                       (B.TAP_M2, screw.bounding_box().size.Y, B.TAP_M2), (0.45, 0.46, 0.48, 1.0)),
                                   "note": "M2 x 8 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a "
                                           "1 mm hex key: its point presses the seated switch's lever; set with a 0.15 mm feeler under the lip (T-0228). "
                                           "Drawn at its 1.6 mm tapping size"}
         solids["@tray_nose" + k] = screw
         instances.append({"id": "tray_nose" + k, "part": "tray_nose", "module": "trays", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": ["TRAY"], "seated_in": tag})
+    # The joint contacts (ADR-0027, ICD-02 section 6) and the pump's feet (T-0453): bought, in drawn seats, so designed.
+    from bought import bumper_foot, magcon_5467
+    for tag, half, holder, placed in B.joint_contacts():
+        name, lo = f"contact_{half}", _bbox(placed)[0]
+        if name not in parts:
+            row = B.CONTACT_HALF[half]
+            solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/bin_shell.py joint_contacts()", "bbox_mm": _bbox(solids[name]),
+                           "model": _model(f"Adafruit 5467 magnetic connector, 6 pins: the {half}", "magcon_5467", "S-051", magcon_5467.EVIDENCE,
+                                           magcon_5467.envelope(row), magcon_5467.COLOUR),
+                           "note": f"the {half} half of a joint contact, in the {'right' if half == 'plug' else 'left'} face of every base that meets "
+                                   f"{'the next' if half == 'plug' else 'the one before'}: its flange on a step, its nose flush with the face, held by a drop of glue; the pair "
+                                   "carries the cover loop across the joint (ICD-02 section 6)"}
+        solids["@" + tag] = placed
+        instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]), "unit": _unit(holder, hosts[holder], P.COLUMNS_MIN),
+                          "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
+    for tag, holder, placed in B.pump_feet():
+        lo = _bbox(placed)[0]
+        if "pump_foot" not in parts:
+            solids["pump_foot"] = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            parts["pump_foot"] = {"kind": "bought", "fidelity": "designed", "mesh": "meshes/pump_foot.glb", "print_file": None,
+                                  "source": "cad/parts/bin_shell.py pump_feet()", "bbox_mm": _bbox(solids["pump_foot"]),
+                                  "model": _model("Rubber bumper foot, Adafruit 550", "bumper_foot", "S-072", bumper_foot.EVIDENCE, bumper_foot.ENVELOPE, bumper_foot.COLOUR),
+                                  "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for "
+                                          "10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)"}
+        solids["@" + tag] = placed
+        instances.append({"id": tag, "part": "pump_foot", "module": "base", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
     # The assembly prop (P-011): a loose tool used while an upper bin is clipped, not part of the finished machine.
     prop = B.build_prop()
     lo = _bbox(prop)[0]
@@ -1010,10 +1108,10 @@ def unit_errors(manifest, solids):
             if u["parts"] != ADDON_KIT:
                 errors.append(f"{uid} is {u['parts']}, an add-on column is {ADDON_KIT}")
             rest = [p for p in u["parts"] if manifest["parts"][p]["kind"] != "printed"
-                    and not p.startswith(("track_rail", "top_guide_rail", "cover_magnet", "cover_reed"))]
+                    and not p.startswith(("track_rail", "top_guide_rail", "cover_magnet", "cover_reed", "contact_"))]
             if rest:
-                errors.append(f"{uid} holds {rest}: everything but shell, rail, cover magnets and the column's two cover "
-                              "reeds (ICD-02 section 6: each add-on carries its own harness) belongs in the starter (R15)")
+                errors.append(f"{uid} holds {rest}: everything but shell, rail, cover magnets, the column's two cover reeds and its "
+                              "base's two contact halves (ICD-02 section 6: each add-on carries its own harness) belongs in the starter (R15)")
     by = {uid: _static_items(manifest, solids, lambda i, uid=uid: i.get("unit") == uid) for uid in units}
     back = -(nx - n0) * w                             # the cap onto the starter's right face
     errors += [f"starter alone: {a} and {b} share {v} mm3" for a, b, v in _shared(B, by["starter"], by["cap"], back)]
@@ -1061,9 +1159,9 @@ COLOURS = {"printed": (0.82, 0.82, 0.80, 1.0), "bought": (0.55, 0.58, 0.62, 1.0)
            "envelope": (0.93, 0.72, 0.40, 0.30)}   # a retriever envelope: see-through, so what is drawn inside it shows (T-0112)
 
 
-def glb_bytes(solid, name, colour):
+def glb_bytes(solid, name, colour, angular=ANGULAR_TOL):
     """One solid as a binary glTF 2.0 file: positions and triangle indices, one material. Same bytes every build."""
-    verts, tris = solid.tessellate(LINEAR_TOL_MM, ANGULAR_TOL)
+    verts, tris = solid.tessellate(LINEAR_TOL_MM, angular)
     pos = [(v.X / 1000.0, v.Z / 1000.0, -v.Y / 1000.0) for v in verts]
     vbuf = b"".join(struct.pack("<3f", *p) for p in pos)
     ibuf = b"".join(struct.pack("<3I", *t) for t in tris)
@@ -1104,7 +1202,7 @@ def export(out, check=False):
             continue
         colour = ((part.get("model") or {}).get("colour")
                   or COLOURS["clear" if name == "bin_window" else "envelope" if part.get("envelope") else part["kind"]])
-        data, n = glb_bytes(solids[name], name, colour)
+        data, n = glb_bytes(solids[name], name, colour, COARSE_TOL.get(name, ANGULAR_TOL))
         (out / part["mesh"]).write_bytes(data)
         part["mesh_bytes"], part["triangles"] = len(data), n
         total += len(data)

@@ -98,6 +98,12 @@ drawn and checked, not whether its shape is real. The rails are `designed`, so t
 their real section against the printed seats; the lift and reach motors and the mast
 are seated at the retriever's envelopes (T-0112); the track motor stays `placeholder` until T-0089 seats it.
 
+**Every bought part names its row of the parts register in `model.bom_id`, and only there** (T-0453): `cad/tests/test_bought_rows.py`
+fails without it, and the order point (`meta/order_point.py`, OP-4 and OP-8) reads nothing else. Stock the builder cuts, a cable along
+its route and the gantry plate are drawn where their seat is, under `parts/`; `bought.drawn_model()` gives those their block.
+A bought part whose size is known but which nothing holds yet is a `placeholder` with a model (the lens's film). Parts full of small
+holes are meshed coarser (`COARSE_TOL` in `assembly.py`), or the page passes its 3 MB.
+
 To add a model: write `bought/<model>.py` from the datasheet, name the manifest parts it dresses in
 `bought/__init__.py`, add its sizes to `tests/test_bought.py`. To use one in a printed part's fit check, import it:
 `from bought import nema17`.
