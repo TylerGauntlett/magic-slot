@@ -190,7 +190,7 @@ owner's assumption cannot work.**
 | P-033 | The joint frame's strut, `bin_strut`: one per bin column (ADR-0027 Amendment 4) | the front of P-031, before T-0332 |
 | P-034 | Loop arm, `loop_arm`: the cart's arm that the track loop's moving end is tied under *[added 2026-12-24, T-0406]* | — |
 | P-035 | The mast loop's foot, `mast_loop_foot`: an angle on the track motor mount *[added 2026-12-24, T-0406]* | — |
-| F-001 to F-005 | Fasteners: M5 drop-in tee nuts (F-001), M5 × 12 socket screws (F-002), M3 × 10 and M3 × 16 socket screws (F-003, F-004), thin M3 nuts (F-005) *[added 2026-12-06, T-0139]* | — (`release/bom/bom.csv`, T-0086 and T-0136) |
+| F-001 to F-005 | Fasteners: M5 drop-in tee nuts (F-001), M5 × 12 socket screws (F-002), M3 × 10 and M3 × 16 socket screws (F-003, F-004), thin M3 nuts (F-005) *[added 2026-12-06, T-0139; F-002 retired 2026-12-26, T-0469]* | — (`release/bom/bom.csv`, T-0086 and T-0136) |
 
 *[2026-12-06, T-0139: the IDs after this ADR were handed out by later tasks; the table now lists them up to P-011
 and F-005. Next free: **P-012**, F-006, S-043 (`sync/DIGEST.md`). The docs lane's proposed shell-piece IDs (finding
