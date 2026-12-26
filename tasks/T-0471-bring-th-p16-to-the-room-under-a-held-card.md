@@ -3,13 +3,13 @@ id: T-0471
 title: Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/qa/thresholds.md, human/bench/B-002-pick-rig.md, lanes/qa/findings/T-0471.md]
-claimed_by:
+claimed_by: R-20261226-1215-worker-T-0471
 ---
 
 ## Goal
