@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261226-1734-synthesizer, 2026-12-26, evening).** Merged: T-0469 (its own note is below). **No headline changed.** Since the last synthesizer run: two lines added (S-086, five spools of black PLA; S-087, one of black PETG; $24.99 each, Printed Solid), one dropped (F-002, C-2144), none swapped; needed $1,519.54 (+$141.55), everything on the page $1,673.20 for 104 lines, 27 sellers. **No decided line is unpriced; OP-8 has nothing left from bom or cad** (the `order point` workflow reads it with cad's manifest). The spool count is `[assumed]` until the print plan (T-0473, cad, new). The oldest price read (2026-12-04) passes 30 days on 2027-01-03. Ready: T-0350, the lane's last open task. Next free: S-088, F-029.
+
 > **Status note (T-0469, 2026-12-26).** **Every decided line now has a price.** Added: S-086, five spools of black PLA, and S-087, one of black PETG,
 > all $24.99 at Printed Solid, a seller the order already had. Dropped: F-002, 100 M5 × 12 screws nothing uses, and the cord grommet, which a printed
 > bung replaced. The order is $1,673.20 for 104 lines (was $1,531.65 for 103), needed $1,519.54, 27 sellers; machine $1,464.51 for 92 rows; bench subset

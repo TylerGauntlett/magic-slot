@@ -29,6 +29,7 @@ Two statements in sys' files are behind what was built. `docs/ARCHITECTURE.md` (
 - [ ] A check that already runs on pull requests (`board` or `bom`) fails when the architecture's figure and the register differ, or the finding says why a pointer needs none.
 - [ ] The sweep's period is stated the same way in `lock-sweep.yml`, `meta/lock.py`, ADR-0028 (a dated note, not a rewrite) and `meta/PROTOCOL.md`.
 - [ ] The finding decides whether the sweep also starts on pushes to `main`, and does it if so; `board` and `lock`'s own tests pass.
+- [ ] From T-0321 (#606, C-2118): `meta/PROTOCOL.md`, "Worker session", says in one sentence that a pull request which moves `home_overtravel.py`, `cover_sensor.py` or `section_check.py` edits the figures on `human/bench/B-002-pick-rig.md` and `lanes/qa/thresholds.md` itself (check 7 of `release checks` names the page and both figures). Added by R-20261226-1734-synthesizer.
 - [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope

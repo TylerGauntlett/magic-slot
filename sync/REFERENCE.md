@@ -10,7 +10,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   Q-008. Remote access off the MVP (ADR-0011). Which document wins: ADR-0021 (Tyler > bench > ICD > owning lane's
   newest ADR > the rest); a part's position is stated once, in cad's manifest.
 - **CAD:** build123d 0.13.0 (ADR-0004); CI rejects a part over 250 mm, drift from the lock, an unlisted part file.
-  `cad / build` has a 35 min limit and runs `pytest cad/tests` on two workers, each file whole (T-0307; times in `lanes/qa/findings/T-0307.md`): a new test must not write to a path another test file uses. **The eight cover reeds, their magnets and the loop's channels are drawn (T-0270; `cad/tests/test_cover_sensors.py`); the back reeds' holder is not (T-0308), nor the channels in the bases (T-0309, after B-006).** **The wall as units (T-0192):** every instance has a `unit` (starter, add-on, cap); `unit_errors()` in `--check` holds R15. Both D2F seats as the datasheet reads (T-0254; `cad/tests/test_d2f_seats.py`).
+  `cad / build` has a 35 min limit and runs `pytest cad/tests` on two workers, each file whole (T-0307; times in `lanes/cad/findings/T-0316.md`; in CI `test_build.py` reads the job's own `cad/out` and a test that needs a full build uses the module's shared builds, T-0316): a new test must not write to a path another test file uses. **The eight cover reeds, their magnets and the loop's channels are drawn (T-0270; `cad/tests/test_cover_sensors.py`); the back reeds' holder is not (T-0308), nor the channels in the bases (T-0309, after B-006).** **The wall as units (T-0192):** every instance has a `unit` (starter, add-on, cap); `unit_errors()` in `--check` holds R15. Both D2F seats as the datasheet reads (T-0254; `cad/tests/test_d2f_seats.py`).
 - **Form:** ADR-0015, ADR-0018 + Amendments 1 and 2, ADR-0025. **Joint frames (T-0251): `bin_frame` (P-031) at x 216, 432, 648, a tab down a slot in each top bin's lintel (`SLOT_X` 2 to 10.2, `SLOT_Y` 10.4 to 14.4, in every bin); lids and backs 195.6 mm (`bin_lid_first` 205.8, `bin_back_first` 205.6); heaviest lid 316 g, 8.6 N (`lanes/mech/cover_check.py`). The tab has no play backward (T-0252).** Drawn wall 850 × 247 × 275 at three columns; widths
   634 / 850 / 1,066; end cap 82 mm with rack stub, leaf and stop (T-0191, `bin_shell.py` `cap_fit()`). **Top rail (T-0252): cut 543 + 216 mm per add-on column on each frame's rib (`top_rail_pieces()`, `frame_rib()`); the cap has no socket; the tower socket stands `SOCKET_Y_PLAY` off the rail. Lift stop (T-0253): `bin_tower_stop` (P-032) in the tower lid, two M3 × 8; Z home lead-ins 4.7 mm (`ZH_FAR`), walked by `cad/tests/test_zhome_line.py`; ICD-01 section 5 still says 3.1 (T-0297).**
 - **ICD-01 and the lift's home:** `docs/interfaces/ICD-01-*.md` sections 4 to 6, `lanes/mech/lift_tolerance.py`,
@@ -130,7 +130,7 @@ Figures live in the files named here; read the file, do not copy from this page.
   Pololu 2688; its arm one print with the root block, T-0357); the lift's first stall limit is 60 N (T-0344). ADR-0027 **Amendment 3** (the order a
   column goes on, `demo/grow.json`) and **Amendment 4** (`bin_frame` P-031 + `bin_strut` P-033). `lanes/mech/section_check.py` holds C7, C8, the
   hinge sweep, the top rail and the wall-end switch to cad's files: a rename in cad fails it by name. `collide.py` `ACCEPTED` is empty; `collide` has
-  15 min and two workers. Service: `serve.py`, `jobs.py`, `station.py`, `card_data.py`; tables `service_job`, `service_tray_look`; state `COVER`.
+  20 min (T-0326) and two workers. Service: `serve.py`, `jobs.py`, `station.py`, `card_data.py`; tables `service_job`, `service_tray_look`; state `COVER`.
   Checks that must be green: `meta/PROTOCOL.md` (T-0173), `sim pi parity` and `sim e2e` included. Workflow `elec cables` holds ICD-02 to the scripts.
 - **Settled by the 34 merges of 2026-12-23 and 24 (detail in each lane's newest RECORD status note):** ADR-0016 Amendment 3 **C7 items 1, 7** and
   **C8** as drawn (T-0374, T-0358, T-0365): coupler one card over the motor's ring, shaft and lift screw cut by hand (screw 175 mm), root block
@@ -184,10 +184,23 @@ Figures live in the files named here; read the file, do not copy from this page.
   ICD-02 marked ready to freeze; the station's lights and their 24 V budget, the tube 2.0 m as routed (`tube_run()`), strands of 0.1 mm
   or thinner (T-0240); section 7, what is in reach with the machine closed, `base_access.py` (T-0300). **Mechanical:** ICD-01 section 4
   "TOWER LOW" and section 6 `bin_placement.py` (T-0247); 2.5 mm lead-ins at the tower seam, the stop's tab 1.85 mm, `_zhome_line.py`
-  (T-0460); `home_raise.py` and ADR-0020 Amendment 1, the bridge at position 7 and 1.0 mm seam lead-ins, **decided, not yet drawn
-  (T-0465)** (T-0464). **Guides:** `ASSEMBLY.md` 27 chapters, old 9 to 24 now 11 to 26, firmware and the Pi's first start on the open
+  (T-0460); `home_raise.py` and ADR-0020 Amendment 1, the bridge at position 7 and 1.0 mm seam lead-ins, drawn since T-0465 (T-0464). **Guides:** `ASSEMBLY.md` 27 chapters, old 9 to 24 now 11 to 26, firmware and the Pi's first start on the open
   bases (T-0461); the three guides published under `/guide/` by `demo.yml` (T-0303). **Service:** Stop now's 1 s stated once in ICD-04;
   `recovery_failed` answered by Stop now, then "carry on" (T-0302). **Register:** S-084, S-085, S-058 × 40, S-068 × 9; needed $1,377.99,
   103 lines (T-0284). **Order point:** OP-8 read as amended, `blueprint_rows`, `manifest_rows` (T-0452). **Meta:** the trigger-path
   checker's wider reading and `board`'s table check; `bookkeep.py since` and `human-input` mended (T-0250); `RED SCHEDULE` in
   `lock.py capacity` (T-0457).
+- **Settled by the 12 merges of 2026-12-26, day (detail in each lane's newest RECORD status note):** **Homing:** the bridge at position 7
+  and the 1.0 mm seam lead-ins are drawn (`bin_shell_io`, `bin_shell`); `home_raise.py` finds only the two places kept by decision; the
+  lever walk's rule is C-2124 (T-0465). The power-cut model knows the places without a ceiling, held to ICD-01 section 5; Klipper's
+  `No trigger on stepper_z after full movement` in the tower crossing, measured in `live_track.py` (T-0466). The `home_failed` prompt:
+  arm low, the rod up to the stop, a quarter turn back, then slide; held across the app, ICD-04 2c, the wireframe (T-0467). The bridge
+  costs no recognised card on stand-ins, `BRIDGE-SWEEP.md` (T-0468). **Service:** a stopped re-verify goes on from stored readings;
+  tables `service_reverify_start`, `service_reverify_read`; `service`'s `soak` job (T-0306). A camera calibration ends when the
+  station's offset moved over 1.0 mm: `settings` `station_dx_mm`, `station_dy_mm`, `OFFSET_SAME_MM`, ICD-06 1a (T-0325).
+  **Recognition:** `recog.locate`'s kernel odd at every size; `score` also reads 1280 and 720 px, unjudged (T-0315). **CAD:** every
+  bought part in the manifest drawn and naming its row, `test_bought_rows.py`; `collide.py` boxes each piece by itself, sliver limit
+  0.02 mm; the page at 2.89 of 3 MB (T-0453). **Checks:** `release_checks.py` check 7 holds 47 places on B-002 and `thresholds.md` to
+  three scripts; the pull request that moves a script edits the page (C-2118, T-0321). `collide` holds the first build's way of
+  putting the top rail on, `FIRST_BUILD` in `join_check.py`, tied to the guide's chapter and step titles (T-0326). **Register:**
+  S-086 (PLA × 5), S-087 (PETG), F-002 dropped, nothing unpriced; needed $1,519.54, 104 lines; `fill_estimate.py` (T-0469).
