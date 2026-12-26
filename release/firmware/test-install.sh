@@ -526,11 +526,11 @@ echo "-- 6f. the lock on the card data (T-0343; what the service does with it is
 [ "$(stat -c '%U %s' "$CC/.card-data.lock")" = "$U 0" ] && ok "the lock's file is there, empty, owned by $U" || fail "the lock's file: $(ls -l "$CC/.card-data.lock" 2>&1)"
 as_pi "flock -n $CC/.card-data.lock true" && ok "free after every run above, the killed ones included" || fail "still held after the runs above"
 rm -f /tmp/lock-held
-as_pi "nohup flock $CC/.card-data.lock sh -c 'touch /tmp/lock-held; until grep -qs waiting.up.to /tmp/lock-run; do sleep 0.2; done; sleep 2' > /dev/null 2>&1 &"
+as_pi "nohup flock $CC/.card-data.lock sh -c 'touch /tmp/lock-held; until grep -qs waiting.for.another /tmp/lock-run; do sleep 0.2; done; sleep 2' > /dev/null 2>&1 &"
 wait_for 10 test -e /tmp/lock-held || fail "the lock could not be taken for the test"
 as_pi "magic-slot/release/firmware/install.sh" > /tmp/lock-run 2>&1 && rc=0 || rc=$?
 out="$(cat /tmp/lock-run)"; echo "$out" | sed 's/^/    | /'
-[ "$rc" -eq 0 ] && said 'waiting up to .* for another program' && said "index: unchanged ($INDEX_TAG)" && ok "held by another program: the install waited, then went on: exit 0" || fail "with the lock held: exit $rc"
+[ "$rc" -eq 0 ] && said 'waiting for another program' && said "index: unchanged ($INDEX_TAG)" && ok "held by another program: the install waited, then went on: exit 0" || fail "with the lock held: exit $rc"
 
 echo "== 7. the guide pages"
 guide_is() { [ "$(cat "$CC/guide/.release" 2> /dev/null)" = "$1 $2" ]; }  # guide_is TAG SHA
