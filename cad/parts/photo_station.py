@@ -371,7 +371,8 @@ def machine_match():
 # --- the station in the machine (T-0217): bay 1 in bin00, position 7 above it in the input/output bin --------------------
 # Bay 1 is a storage-bin pocket (cad/parts/bin_shell.py `build_shell_cam`), so its walls, floor (Z 0 to 3.0) and wall top
 # (40.8) are the bin's; what this adds to it is the stand's own floor furniture, at the same heights. Position 7 is the
-# input/output bin's rear pocket in column 0 with its floor cut away to the throat (`station_floor_cut`).
+# input/output bin's rear pocket in column 0 with its floor cut away to the throat (`station_floor_cut`),
+# but for the strip the lift's home lever rides under (T-0465).
 BAY_SEAT_OUT = OPEN_X        # 32.45: the channel's outer face is bay 1's own wall (no outer lip, finding T-0061) [assumed] (derived)
 BAY_SEAT_IN = SEAT_IN        # 27.2: the inner face, as in the stand [assumed] (derived)
 BAY_RAIL_IN = BAY_SEAT_IN - SEAT_LIP          # 26.0: the rail's inner face
@@ -432,9 +433,13 @@ def cable_route(cx, cy, slot):
     return [(cx + _CM.EDGE_X, cy, SOCKET_MID_Z), (lane, cy, SOCKET_MID_Z), (lane, sy, SOCKET_MID_Z), (lane, sy, 0.0)]
 
 
-def station_floor_cut(cx, cy, floor=FLOOR_T):
-    """Position 7's floor, cut away to the pocket's own throat (64.9 x 90.3), for the pocket centred at (cx, cy)."""
-    return box(cx - OPEN_X, cx + OPEN_X, cy - OPEN_Y, cy + OPEN_Y, -0.5, floor + 0.01)
+def station_floor_cut(cx, cy, floor=FLOOR_T, keep=None):
+    """Position 7's floor, cut away to the pocket's own throat (64.9 x 90.3), for the pocket centred at (cx, cy). `keep` = (y0, y1) leaves
+    that strip of floor from side to side: the Z home lever's bridge (bin_shell.ZH_BRIDGE_Y; ADR-0020 Amendment 1, T-0465)."""
+    cut = box(cx - OPEN_X, cx + OPEN_X, cy - OPEN_Y, cy + OPEN_Y, -0.5, floor + 0.01)
+    if keep is not None:
+        cut -= box(cx - OPEN_X - 1, cx + OPEN_X + 1, *keep, -1.0, floor + 1.0)
+    return cut
 
 
 def camera_at(cx, cy):

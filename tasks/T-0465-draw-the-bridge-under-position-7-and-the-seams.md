@@ -3,13 +3,13 @@ id: T-0465
 title: Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0464]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/parts/photo_station.py, cad/parts/_zhome_line.py, cad/manifest.lock.json, lanes/mech/home_raise.py, docs/interfaces/ICD-01-mechanical.md, lanes/cad/findings/T-0465.md]
-claimed_by:
+claimed_by: R-20261226-0848-worker-T-0465
 ---
 
 ## Goal
