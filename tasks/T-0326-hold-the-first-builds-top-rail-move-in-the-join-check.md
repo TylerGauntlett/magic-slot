@@ -3,7 +3,7 @@ id: T-0326
 title: Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0310]
@@ -26,13 +26,13 @@ should hold it, so a redrawn frame, cap or rib cannot close it unnoticed.
 
 ## Acceptance criteria
 
-- [ ] The check moves the set straight down onto the standing wall (cap on; lids and back covers off) and fails on any contact but
+- [x] The check moves the set straight down onto the standing wall (cap on; lids and back covers off) and fails on any contact but
       the snaps, which it names with their volumes.
-- [ ] A test shows it fails when the way is closed (for example the frames 0.25 mm off along the wall, or the add-on's piece
+- [x] A test shows it fails when the way is closed (for example the frames 0.25 mm off along the wall, or the add-on's piece
       lowered alone onto a standing first set).
-- [ ] The poses live in one data file or table that names the guide's steps; `demo/grow.json` keeps its meaning.
-- [ ] `demo` / `collide` passes and stays inside its time limit; the finding gives the time it added.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The poses live in one data file or table that names the guide's steps; `demo/grow.json` keeps its meaning.
+- [x] `demo` / `collide` passes and stays inside its time limit; the finding gives the time it added.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

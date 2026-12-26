@@ -137,7 +137,7 @@ def _carry(here: dict, drawn: dict, mv: dict, op: str, met: dict, check: bool = 
             for j, bj in boxes.items():
                 if _near(bb, bj):
                     v = B._common(s, rest[j])
-                    if v > max(EPS, met.get((i, j), (0,))[0]):
+                    if v > EPS and round(v, 2) > met.get((i, j), (0,))[0]:
                         met[(i, j)] = (round(v, 2), op, tuple(round(q, 2) for q in pose))
     here |= {i: at(i, pose4(mv["poses"][-1])) for i in mv["ids"]}
 
