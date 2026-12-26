@@ -69,6 +69,7 @@ Gates ticked: G0, G1
 - `T-0470` [sys] P3 — Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
 - `T-0473` [cad] P3 — Build the print set and the print plan in the release folder (order-point line OP-9)
 - `T-0474` [vision] P3 — Settle whether the camera's pale flat cable over the photo bay must be blackened or covered
+- `T-0475` [demo] P3 — State every position once, so the order point's line OP-5 can be met, or say what the line should read
 
 ## F0
 
@@ -530,6 +531,7 @@ Gates ticked: G0, G1
 | [T-0472](tasks/T-0472-draw-what-holds-the-lenss-polarising-film.md) | cad | ready |  | Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses |
 | [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | ready |  | Build the print set and the print plan in the release folder (order-point line OP-9) |
 | [T-0474](tasks/T-0474-settle-the-cameras-pale-cable-over-the-photo-bay.md) | vision | ready |  | Settle whether the camera's pale flat cable over the photo bay must be blackened or covered |
+| [T-0475](tasks/T-0475-state-every-position-once.md) | demo | ready |  | State every position once, so the order point's line OP-5 can be met, or say what the line should read |
 
 ## F2
 

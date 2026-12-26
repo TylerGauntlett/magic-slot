@@ -62,4 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0468: the bridge T-0465 drew is right for recognition in the bin's own grey; → see `lanes/vision/findings/T-0468.md`
 - from T-0469: the print plan (OP-9) replaces `PRINT_FILL` (0.53) and the spool count when a slicer runs; → see `lanes/bom/findings/T-0469.md`
 - from T-0326: a redrawn frame, strut, end cap, upper bin or tower socket that closes the straight way down now fails `collide` by name; → see `lanes/sim/findings/T-0326.md`
-- from the synthesizer (R-20261226-1734-synthesizer): the lens film's holder (T-0217, T-0269, T-0453) is **T-0472**; the print set and print plan (OP-9) are **T-0473**; the page has 0.11 MB left of 3 MB, so a new mesh coarsens something → see `sync/runs/R-20261226-1734-synthesizer.md`
+- from the synthesizer (R-20261226-1734-synthesizer): `release_finger` is a criterion of T-0472 (OP-3); the lens film's holder (T-0217, T-0269, T-0453) is **T-0472**; the print set and print plan (OP-9) are **T-0473**; the page has 0.11 MB left of 3 MB, so a new mesh coarsens something → see `sync/runs/R-20261226-1734-synthesizer.md`

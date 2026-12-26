@@ -27,7 +27,8 @@ Everything else is for you to look at when you like and override if you disagree
    is unpriced any more. **Two calls here are a matter of taste: C-2142** (every printed part black) **and
    C-2141** (Printed Solid at $24.99 a spool, not Bambu Lab's cheaper PLA). **The design has not reached the
    point you named** ("fully integration tested and plans finalized"): gate G2 is not met; four tasks stand
-   before it. This page will say at the top when all fourteen order-point lines are met.
+   before it. Read in full today at one commit, 7 of the 14 order-point lines are met and 5 are not; each of
+   the five has a task (section 3). This page will say at the top when all fourteen order-point lines are met.
 4. **The camera asks to be calibrated again when the photo station has moved more than 1.0 mm (T-0325;
    C-2145).** The service compares the station's measured place with the one stored at the last camera
    calibration. The alternative was 0.5 mm, which loses fewer cards after a real knock and asks more often
@@ -122,7 +123,8 @@ Everything else is for you to look at when you like and override if you disagree
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
 watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, items 2 and 9).** Both are published from
-`main` by the `demo` workflow. @@DEMO@@
+`main` by the `demo` workflow. Its newest run built and published them at commit 606bfbf1 (run 51983278152,
+2026-12-26 about 18:25 UTC); only the job that redraws the README's pictures ran out of time, and was started again.
 **The three guides are beside them now: https://tylergauntlett.github.io/magic-slot/guide/** (T-0303). This run
 could not open the pages (the session's network refuses the address).
 
@@ -168,7 +170,7 @@ elec have one task left each.
 | [app](../lanes/app/RECORD.md) | 64 of 75 | Proposed. **Merged, two: a stopped pocket check goes on where it stopped; what the app says when finding home fails.** Next, both before gate G2: four routes (T-0454), the app's fault texts (T-0463). Look first at C-2108, C-2109, C-2129 to C-2131 | not yet |
 | [bom](../lanes/bom/RECORD.md) | 23 of 24 | Proposed. **Merged: every decided line priced; the filament counted.** Next, its last task: thread locker (T-0350). Look first at C-2141 to C-2144 | not yet |
 | [cad](../lanes/cad/RECORD.md) | 61 of 67 | Proposed. **Merged, three: the bridge and the seam edges drawn; every bought part drawn and named; faster tests.** Next: what holds the lens's film (T-0472, new), the print plan (T-0473, new), rail snaps that bend (T-0333). Look first at C-2123, C-2137, C-2140 | not yet |
-| [demo](../lanes/demo/RECORD.md) | 23 of 28 | Proposed. Nothing merged. Next: the drawn cables on the free way (T-0444), a pasted decklist (T-0438) | not yet |
+| [demo](../lanes/demo/RECORD.md) | 23 of 29 | Proposed. Nothing merged. Next: the drawn cables on the free way (T-0444), a pasted decklist (T-0438), every position stated once (T-0475, new) | not yet |
 | [docs](../lanes/docs/RECORD.md) | 31 of 37 | Proposed. Nothing merged. Next: both home switches (T-0419, T-0442), "Open column 2" in the manual (T-0462) | not yet |
 | [elec](../lanes/elec/RECORD.md) | 22 of 23 | Proposed. Nothing merged. Next, its last task: a stronger magnet in the cover sums (T-0459) | not yet |
 | [fw](../lanes/fw/RECORD.md) | 32 of 36 | Proposed. **Merged: the power-cut test stops in mid-move and knows the places with nothing over the switch.** In review: T-0329. Next, before gate G2: two sentences of the motion interface (T-0405). Look first at C-2126, C-2127 | not yet |
@@ -244,24 +246,27 @@ multimeter, feeler gauges (0.15, 0.9 and 1.0 mm), a hacksaw, a mitre box, a file
 **Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
 hold at one commit. `python3 meta/order_point.py` on this run's tree: **1 met, 5 not met, 8 it leaves to a person
 or to the hand-started job** (last update: 1, 6, 7; the parts-list line left "not met" because nothing is
-unpriced). @@OPRUN@@ **Moved toward the point since the last update:** the homing fault is drawn out, every
+unpriced). **The hand-started job that reads the rest ran today on `main` at commit 606bfbf1
+([run 51983566354](https://github.com/TylerGauntlett/magic-slot/actions/runs/51983566354); C-2151): 7 lines met, 5 not met, 2 left to a person. Every automatic check was
+green at that one commit.** It reports; it declares nothing. **Not met: OP-1, OP-3, OP-5, OP-7, OP-9; each has
+a task.** **Moved toward the point since the last update:** the homing fault is drawn out, every
 bought part is drawn and named, and every line has a price. **Still the longest road:** gate G2 (four tasks),
 then the print plan, the last undrawn pieces and the guides' open chapters.
 
 | | Line | Script | Today |
 | --- | --- | --- | --- |
 | OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: the whole-process run holds no test back; three of six interface documents are marked ready; four tasks stand before the freeze (section 2) |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | met at commit bb880b3 in the recorded run (T-0225); run again at the commit that is declared |
-| OP-3 | No part is a box | by hand | not met. Not drawn: what holds the lens's polarising film (T-0472, new), the pump's seat (T-0413), the spare motor cable's place (T-0456), the channels and plug pockets in the bases (T-0309). Drawn since the last update: the bridge and the bin edges |
-| OP-4 | Every bought part drawn as the part it is | by hand | **met as far as cad's own check goes (T-0453):** every bought part in the drawing names its parts-list line, held by a test. @@OP4@@ |
-| OP-5 | Every position stated once | not met | 29 positions are stated by both the CAD and the demo; the travel height is now worked out in one place (T-0197) |
-| OP-6 | The full collision check, bought parts included | not met | **nothing is left against it in the check itself (T-0222):** no accepted conflict, no part left out, and its report carries the four counts this line reads. The script judges it from the hand-started job's output at the declared commit |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | **met at commit 606bfbf1 in today's run**; run again at the commit that is declared |
+| OP-3 | No part is a box | by hand | not met. The job: 2 of 198 drawn things are not designed, the lens's film (nothing holds it) and a leftover release finger (both T-0472, new). Also not drawn: the pump's seat (T-0413), the spare motor cable's place (T-0456), the channels and plug pockets in the bases (T-0309). Drawn since the last update: the bridge and the bin edges |
+| OP-4 | Every bought part drawn as the part it is | by hand | **met as far as cad's own check goes (T-0453):** every bought part in the drawing names its parts-list line, held by a test. **The job reads it met: all 51 bought parts have a model and a parts-list line** |
+| OP-5 | Every position stated once | not met | 29 positions are stated by both the CAD and the demo; **now a task (T-0475, new)** |
+| OP-6 | The full collision check, bought parts included | by hand | **met in today's run:** green on the drawn parts with 95 bought parts as obstacles, no interference, no accepted exception |
 | OP-7 | The demo shows everything you asked for | not met | the script reads one note in the sys report that names a task since finished (T-0458 settles it); the playground's remaining follow-ups are tasks (section 0, item 9) |
-| OP-8 | One priced parts list, read within 30 days | by hand | **nothing is unpriced (T-0469) and cad owes it nothing (T-0453).** @@OP8@@ The oldest price read passes 30 days on 2027-01-03 |
+| OP-8 | One priced parts list, read within 30 days | by hand | **nothing is unpriced (T-0469) and cad owes it nothing (T-0453).** **The job reads it met: 107 rows, every bought part has its row.** The oldest price read passes 30 days on 2027-01-03 |
 | OP-9 | Print files and a print plan | not met | no print plan and no print set in the release folder; **now a task (T-0473)** |
-| OP-10 | Firmware and Pi software at draft in the release folder | by hand | rests on the install checks being green at the declared commit. The check by hand before a first homing is built (T-0448). The board's firmware has no download address (T-0356) |
+| OP-10 | Firmware and Pi software at draft in the release folder | by hand | **met in today's run** (the pin check and both installs on the Pi OS image green). The board's firmware still has no download address (T-0356) |
 | OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | written since the last update: the board's firmware, the Pi's first start and the USB check on the open bases. Not written or behind an open mark: both home switches (T-0419, T-0442), the air tubes (T-0414), the wires' way through the bases (T-0309), the spare motor cable (T-0456), an added column on the table (T-0363), the manual's Review and exports (T-0449) and "Open column 2" (T-0462). No cold read by a second reader (T-0355) |
-| OP-12 | The bench tests can start the day parts arrive | by hand | **both pages are up to date with the design and every reading has a pass mark (T-0239).** Left: their six scripts have run only against stand-ins, not on a Pi; the lift rig needs two seats from cad and a config file from fw (until then its steps say what to clamp) |
+| OP-12 | The bench tests can start the day parts arrive | by hand | **met in today's run:** both pages name only parts on the list and every reading has a pass mark. Left for the day itself: their six scripts have run only against stand-ins, not on a Pi; the lift rig needs two seats from cad and a config file from fw |
 | OP-13 | Every bench result you have sent is used | met | none sent yet |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand | partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met |
 
@@ -320,7 +325,7 @@ Agents decided these instead of asking. To override one, write your choice besid
 "override C-n: …"; the synthesizer turns it into rework. Only the two newest batches are on this page; every call
 is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
-**C-2108 to C-2151 are the newest (the reviewer's 12 merges and this run's three); start with C-2129 and C-2130 (what you do when finding home fails with the cart half out of the tower), C-2145 (the camera is calibrated again when the station moved 1.0 mm), C-2141 to C-2143 (filament: the seller, black throughout, five spools), C-2144 (100 screws dropped), C-2108 and C-2109 (a stopped pocket check goes on), C-2137 (the lens's film drawn with nothing holding it) and C-2150 (gate G2 not ticked).**
+**C-2108 to C-2152 are the newest (the reviewer's 12 merges and this run's four); start with C-2129 and C-2130 (what you do when finding home fails with the cart half out of the tower), C-2145 (the camera is calibrated again when the station moved 1.0 mm), C-2141 to C-2143 (filament: the seller, black throughout, five spools), C-2144 (100 screws dropped), C-2108 and C-2109 (a stopped pocket check goes on), C-2137 (the lens's film drawn with nothing holding it) and C-2150 (gate G2 not ticked).**
 
 <!-- calls:new -->
 ### New since the last synthesizer run
@@ -329,7 +334,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | --- | --- | --- | --- | --- |
 
 <!-- calls:previous -->
-The run before: C-2108 to C-2151, in [`human/calls/CALLS.md`](calls/CALLS.md).
+The run before: C-2108 to C-2152, in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 <!-- calls:end -->
 

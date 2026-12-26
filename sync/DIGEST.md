@@ -2,7 +2,7 @@
 
 Rewritten by the synthesizer every run. Last update: 2026-12-26 about 18:30 UTC, run R-20261226-1734-synthesizer (#624).
 **12 review notes folded in, all merges:** app T-0306, T-0467; bom T-0469; cad T-0316, T-0453, T-0465; fw T-0466; qa T-0321; sim
-T-0326; vision T-0315, T-0325, T-0468. This run created T-0472 and T-0473 (cad) and T-0474 (vision) (C-2149). **Human input: none
+T-0326; vision T-0315, T-0325, T-0468. This run created T-0472 and T-0473 (cad), T-0474 (vision) and T-0475 (demo) (C-2149, C-2152). **Human input: none
 since the last run** (`bookkeep.py human-input --diff`, base 841d3d8). **Figures live in the files named here; read the file, do
 not copy from this page.** Earlier digests are in git.
 
@@ -14,7 +14,8 @@ Phase **F2 Interfaces**. G0 and G1 ticked. ADR-0014: agents decide, record calls
 
 1. *The end-to-end suite passes against the ICDs, with the collision sweep, at one commit.* `sim e2e` has no expected failure;
    `collide.py`'s `ACCEPTED` is empty and the sweep fails when a drawn part is left out. Left: "at one commit" is shown by the
-   `order point` workflow at the commit that freezes the documents. @@OP@@
+   `order point` workflow at the commit that freezes the documents. **The `order point` job at 606bfbf1 (run 51983566354,
+   C-2151): 7 met, 5 not met (OP-1, 3, 5, 7, 9), 2 by hand (OP-11, 14); every check of the hardware gate green there.**
 2. *All six ICDs at Frozen.* All Draft. **Owners mark a document "ready"; the synthesizer freezes all six in one commit at G2.**
    - ICD-06: **marked ready**; T-0325 added two `settings` keys and it stayed ready. T-0474 (new) may add one row before the freeze.
    - ICD-02: **marked ready (T-0300, C-2083).** T-0309's channels are undrawn (values, not names or pins).
@@ -24,11 +25,11 @@ Phase **F2 Interfaces**. G0 and G1 ticked. ADR-0014: agents decide, record calls
      two tables). Tasks that touch them: T-0383, T-0384, T-0398, T-0425, T-0431, T-0451, T-0454, T-0463.
    **Four tasks stand before G2: T-0393, T-0405, T-0454, T-0463,** then app's mark on ICD-05.
 
-**Phases (ADR-0023, `meta/PHASES.md`).** F3 ends at **G3 = the order point**: OP-1 to OP-14 met at one commit of `main` (`python3
-meta/order_point.py`: 1 met, 5 not met, 8 by hand; OP-8 moved to "by hand" because nothing is unpriced). What is held against each:
-OP-3, the lens film's holder (**T-0472**), the pump's seat (T-0413), the spare cable's place (T-0456), the channels (T-0309); OP-5,
-29 positions stated twice; OP-6, read only in the workflow; OP-7, one note in `lanes/sys/RECORD.md` (T-0458); OP-8, only the
-workflow's reading with cad's manifest; OP-9, no print plan (**T-0473**). F4 is Tyler's. Order-point work sits in F1 tasks; do not re-create it.
+**Phases (ADR-0023, `meta/PHASES.md`).** F3 ends at **G3 = the order point**: OP-1 to OP-14 met at one commit of `main` (the
+script alone reads 1 met, 5 not met, 8 by hand; the job reads the rest). **Not met, each with its task:** OP-1, G2; OP-3, `lens_film`
+and `release_finger` (**T-0472**; by hand also T-0413, T-0456, T-0309); OP-5, 29 positions stated twice (**T-0475**, new); OP-7, one
+note in `lanes/sys/RECORD.md` (T-0458); OP-9, no print plan (**T-0473**). OP-2, 4, 6, 8, 10, 12, 13 are met at 606bfbf1; OP-11 and
+OP-14 are by hand. F4 is Tyler's. Order-point work sits in F1 tasks; do not re-create it.
 
 ## Tyler's input (verbatim in `human/REVIEW.md` section 0, items 7 to 9)
 
@@ -46,7 +47,7 @@ OP-7 reads the task IDs in that section's override table. **Settled designs and 
 | app | P3: T-0364, T-0383, T-0384, T-0388, T-0398, T-0425, T-0431, T-0447, T-0451, **T-0454, T-0463 (both before G2)** |
 | bom | T-0350 (the lane's last open task) |
 | cad | **T-0472 (P2, new: what holds the lens's polarising film)**, T-0333, T-0456, **T-0473 (new: the print set and print plan, OP-9)**. Waiting: T-0413 (`bench:B-002`), T-0309 (`bench:B-006`) |
-| demo | T-0334, T-0438, T-0439, T-0440, T-0444 |
+| demo | T-0334, T-0438, T-0439, T-0440, T-0444, **T-0475 (new: every position stated once, OP-5; C-2152)** |
 | docs | T-0363, T-0419, T-0442, T-0449, T-0462. Waiting: T-0414 (`bench:B-002`) |
 | elec | T-0459 (the lane's last open task) |
 | fw | T-0329 (**in review #623**), T-0343, T-0356, **T-0405 (before G2)** |
@@ -108,7 +109,7 @@ station's bin alone, prompts as numbered lines (app); the `pictures` job's timeo
 - **Files several open tasks edit (merge `main` first, keep both sides):** ICD-01: T-0393. ICD-03: T-0405. ICD-06: T-0474. ICD-04,
   ICD-05, `openapi.yaml`: see G2 above. `pickplace.py`, `jobs.py`, `serve.py`, `STATE_MACHINE.md`: T-0364, T-0384, T-0398,
   T-0425, T-0431, T-0447, T-0451, T-0454 (`test_every_transition…` catches a badly merged table). `section_check.py`: T-0372, T-0393. `cad/manifest.lock.json`, `demo/cad_positions.json`, `lanes/qa/supports.md`: T-0333,
-  T-0456, T-0472, T-0473 (`cad.yml`) (CI's `cad-positions` is the proof of a good merge). `demo/components.json`: T-0444.
+  T-0456, T-0472, T-0473 (`cad.yml`) (CI's `cad-positions` is the proof of a good merge). `demo/components.json`: T-0444, T-0475.
   `release/firmware/`, `install.sh`: T-0356, T-0343. Bench pages and `thresholds.md`: T-0331 (#625), T-0471 (#617). `build_bom.py` and
   `bom.csv`: T-0350. `meta/lock.py`: T-0470. `simulation/e2e/`: T-0397, T-0404, T-0420. `demo/play/`,
   `software/app/web`: T-0438 to T-0440.
@@ -135,15 +136,14 @@ station's bin alone, prompts as numbered lines (app); the `pictures` job's timeo
   The twin of `serve.py`, the playground and `sim e2e` start calibrated: a new-machine scenario clears `twin.offsets` first.
 - **Checks that must be green** are listed in `meta/PROTOCOL.md`; merge on CI, never on local suites; GitHub requires none on
   `main`. **CI limits:** `cad / build` 35 min, `collide` 20, `demo.yml`'s `build` 35, `service` 10 (its `soak` job about 6), `vision-index`'s `score` 120 (takes 15 to 22). A cancelled run, `vision real`'s
-  "Nothing was scored" (a cache miss) or `demo`'s `pictures` job timing out: `rerun-failed-jobs`. Newest finished `demo` run on `main`: @@DEMO@@.
+  "Nothing was scored" (a cache miss) or `demo`'s `pictures` job timing out: `rerun-failed-jobs`. Newest finished `demo` run on `main`: 51983278152 at 606bfbf1, deployed; `pictures` timed out there and at b77c3330 (re-run once; a third red becomes a demo task).
 - **Statements that exist more than once:** the wall count (firmware, service, twin); the tube's length (ADR-0027 section 4's 2,022
   mm, ICD-02's 2.0 m; T-0372); the architecture's parts total and 89 rows against the register's 92, and its "unpriced" paragraph (T-0470); `ZM` on the board
   against the label `W04 ZAM` (C-2065, T-0419); the lift screw's 182 mm in ADR-0003 and S-020 (T-0350).
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages site or some vendors; **CI can** (ladder rung 2). **Numbers:**
-  next ADR-0031, B-007, task **T-0475**, call **C-2152**, **S-088**, **F-029**, RK-34; P-036 is named in ADR-0012: read its section 7
+  next ADR-0031, B-007, task **T-0476**, call **C-2153**, **S-088**, **F-029**, RK-34; P-036 is named in ADR-0012: read its section 7
   before taking a P number. Take IDs last; check open PRs.
 
 ## Lane reports
 
-All twelve at Proposed, none ticked; no headline changed. Status notes refreshed in eight lanes (app, bom, cad, fw, mech, qa, sim,
-vision). bom and elec have one task left each; no lane is at "report ready for final review".
+All twelve at Proposed, none ticked; no headline changed. Eight status notes refreshed. No lane is at "report ready for final review".
