@@ -375,7 +375,7 @@ post, on the lift tower's side.
    arm hangs free, take off the first back cover, and look for a card or a cable at the post's foot. If it still does not
    move, leave it there.
 6. Put the lid back, and any back cover you took off, and answer the prompt. If the lid does not lie flat, the arm stands
-   too high: turn the rod, whichever way lowers the arm, until it does.
+   too high: turn the rod, below the arm, whichever way lowers it, until the lid does.
 
 If the retriever stands anywhere else along the wall, leave it, even with its cup down in a pocket: the machine always
 lifts the cup out before it moves sideways.

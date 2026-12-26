@@ -3,7 +3,7 @@ id: T-0467
 title: Tell the person to slide the cart into the tower when finding home fails
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0464]
@@ -24,14 +24,14 @@ When `HOME` fails because the cart stopped half out of the tower, the person kno
 
 ## Acceptance criteria
 
-- [ ] The app's `home_failed` text and the manual say, in this order: open the tower's lid, look for anything in the way, slide the cart all the way into the tower by hand, close the lid, find home again.
-- [ ] The advice is right on both levels, since the person may not know which one the lift is on. On the top level the cart must not go into the well with the tower's lid off: the lever
+- [x] The app's `home_failed` text and the manual say, in this order: open the tower's lid, look for anything in the way, slide the cart all the way into the tower by hand, close the lid, find home again.
+- [x] The advice is right on both levels, since the person may not know which one the lift is on. On the top level the cart must not go into the well with the tower's lid off: the lever
       rises and meets the side of the lift's stop (ICD-01 section 5, "The lift's stop in the tower"; `lanes/mech/findings/T-0247.md`). One order that holds everywhere, or how the person tells the levels apart.
       *(Added by R-20261226-0406-reviewer; where it conflicts with the order above, this one wins.)*
-- [ ] It says what to do when the cart does not slide: the lift may still stand pressed up against the first bin after the motors went off (ADR-0020 Amendment 1 item 3), and whether it sinks by itself is
+- [x] It says what to do when the cart does not slide: the lift may still stand pressed up against the first bin after the motors went off (ADR-0020 Amendment 1 item 3), and whether it sinks by itself is
       not known. Name the part to turn or press down, or say why none is needed `[assumed]` until B-002. *(Added by the reviewer.)*
-- [ ] They say what to do if the head is still down in a pocket, so that nobody drags it sideways.
-- [ ] ICD-04's row says the same; a test holds the app's text to it, or the finding says why not.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] They say what to do if the head is still down in a pocket, so that nobody drags it sideways.
+- [x] ICD-04's row says the same; a test holds the app's text to it, or the finding says why not.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 Created by R-20261226-0223-worker-T-0464 (2026-12-26) from T-0464 (ADR-0020 Amendment 1).
