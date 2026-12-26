@@ -194,3 +194,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0352: Stop now with a command in flight is shown on the twin only; → see `lanes/app/findings/T-0352.md`
 - from T-0319: `cart_bridge` needs supports at three places; → see `lanes/cad/findings/T-0319.md`
 - from T-0342: B-002 should show whether the cup reads vacuum on, or lifts, the bare floor of the retrieved tray as well as the feed tray (T-0346 needs the same row). → see `lanes/app/findings/T-0342.md`
+- from T-0347: TH-Y3's ±0.5 mm now also sets how often a cut leaves a tray `suspect`: none in 480 runs at 0.3 mm, 6 in 480 at 0.45, 65 in 480 at 0.5. → see `lanes/app/findings/T-0347.md`
+- from T-0357: `supports.md`'s `beam_root` row and note change when cad turns the print → see `lanes/mech/findings/T-0357.md`
