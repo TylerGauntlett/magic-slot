@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0154: ICD-06's failure rule and field names differ from the code (T-0181) → see `lanes/sys/findings/T-0154.md`
 - from T-0074: the index lives only in an artifact that expires 2027-03-04 and a pull-request cache; T-0108 chooses a durable home; T-0185 scores 1,500 photos from it → see `lanes/vision/findings/T-0074.md`
 - from T-0101: bump `AUDIT_KEY` and re-run the audit when an index ships from a newer Default Cards file; `RESULTS.md:35` says 688 unknown-line printings, 710 with nine sets (T-0185 regenerates) → see `lanes/vision/findings/T-0101.md`
 - from review of T-0101: 'modern' is decided from the 8 sampled cards, not the set's printings (`renumber_audit.py:260`); the dash-number exclusion at `:127` (keeps `plst` out) is undocumented; OCR newlines break the last table (`:327`); main's first run re-reads with a cold cache and may differ from the committed table (proposed) → see `sync/runs/R-20261206-0448-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0465: the bridge is in the drawn bin, so T-0468 can take its shape from `bin_shell_io` → see `lanes/cad/findings/T-0465.md`
 - from the synthesizer (R-20261226-1734-synthesizer): the two (proposed) lines on the camera's pale flat cable (reviews of T-0269 and T-0274) are **T-0474** → see `sync/runs/R-20261226-1734-synthesizer.md`
 - from T-0329: ICD-06 section 5, "The guide pages", names `guide-20261226` and the check; → see `lanes/fw/findings/T-0329.md`
+- from T-0471: the posts may also bow a held card over the photo station: by the same estimate, at full stroke the middle stands 2.7 to 3.5 mm above the long edges with the 3 mm posts, 5 to 7 with the 2 mm, 8 to 11 with the 1 mm; → see `lanes/qa/findings/T-0471.md`
