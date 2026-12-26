@@ -3,13 +3,13 @@ id: T-0472
 title: Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/, cad/tests/, demo/cad_positions.json, lanes/cad/findings/T-0472.md]
-claimed_by:
+claimed_by: R-20261226-2018-worker-T-0472
 ---
 
 ## Goal
