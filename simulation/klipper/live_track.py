@@ -10,7 +10,8 @@ where the steps have taken the cart, so taking 64 microsteps away from the cart 
 One thing differs from the machine: this controller has no TMC driver, and without one Klipper keeps no step count for the
 bare `[endstop_phase]` in machine.cfg. `[endstop_phase stepper_x]`, added here, makes it keep the same number. That the
 bare one is enough with the real board's drivers is release/firmware/build.sh's check. No hardware: how a real motor stalls
-is not shown here. About two minutes.
+is not shown here. About five minutes.
+The last scene (T-0466) is the lift's: how far Klipper drives it when its home switch never trips.
 """
 import json
 import os
@@ -100,7 +101,7 @@ def main(work):
             raise
         finally:
             rig.close()
-    print("ok: a stall of the track motor is counted by the next HOME or by the idle timeout, and nothing else is")
+    print("ok: a stall of the track motor is counted by the next HOME or by the idle timeout, and nothing else is; a lift with nothing over its switch ends HOME")
 
 
 def check(rig, k):
@@ -156,6 +157,20 @@ def check(rig, k):
     rig.stand(x=100.0)
     k.run("HOME")
     assert k.slips == 3
+
+    print("the cart half out of the tower on the bottom level, nothing over the lift's switch (ADR-0020 Amendment 1, T-0466)")
+    k.run("PARK")
+    k.idle()                                                        # the motors off, as after a power cut
+    rig.stand(x=40.0, z=-250.0)                                     # so far down that the whole search never meets the switch
+    t0 = time.monotonic()
+    assert "No trigger on stepper_z after full movement" in k.refusal("HOME") and k.homed == ""
+    took, drove = time.monotonic() - t0, rig.mm[2] + 250.0
+    print(f"    the lift was driven {drove:.2f} mm up before Klipper gave up, {took:.1f} s")
+    assert abs(drove - 216.45) < 0.05 and took > 21.6, "1.5 times the lift's range at 10 mm/s: correct ADR-0020 Amendment 1, item 3"
+    assert abs(rig.mm[0] - 40.0) < 0.05, "the cart moved"
+    rig.stand(x=0.0, z=-99.1)                                       # the bin above held the lift; a person slides the cart into the well
+    k.run("HOME")
+    assert k.homed == "xyz" and abs(rig.mm[0]) < 0.2 and rig.mm[2] == -1.0
 
 
 if __name__ == "__main__":
