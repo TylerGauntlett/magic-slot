@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0201: `docs/interfaces/README.md:57` says motor current is closed at 1.0 A; ICD-02 gives 0.8 / 0.4, 0.49 and 0.306 A (elec, T-0240 amended) → see `lanes/fw/findings/T-0201.md`
 - from the synthesizer (R-20261210-2205-synth): `cad.yml`'s build limit raised from 15 to 25 min (C-969); a cancelled `cad / build` on `main` cancels the `demo` deploy with it, and nothing re-runs it (proposed: a note in the protocol, or a retry) → see `sync/runs/R-20261210-2205-synth.md`
 - from T-0188: headline change in the cad report: top load 2 kg → 0.45 kg; `docs/ARCHITECTURE.md:40` still says about 2 kg (T-0200, amended) → see `lanes/cad/findings/T-0188.md`
 - from T-0204: OP-8 not met (12 lines unpriced); machine total $974.72 against the architecture's about $710 (T-0200, amended) → see `lanes/bom/findings/T-0204.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0457: the lock sweep runs about every 6 h, not every 30 min; → see `lanes/sys/findings/T-0457.md`
 - from T-0306: ICD-05 is on the G2 list and its tables change: two new ones (`service_reverify_start`, `service_reverify_read`), no existing table, column or `CHECK`. → see `lanes/app/findings/T-0306.md`
 - from T-0321: `board` also runs `release_checks.py --test`, without numpy. → see `lanes/qa/findings/T-0321.md`
+- from T-0469: ADR-0012's row "F-001 to F-005" still names F-002, retired here; → see `lanes/bom/findings/T-0469.md`

@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0317: `collide` in `demo.yml` has a 15 min limit, runs `pytest simulation/blueprint` on two workers and says on the pull request when it was cancelled rather than failed; → see `lanes/qa/findings/T-0317.md`
-- from T-0290: the accepted conflict's text on the page changed; → see `lanes/mech/findings/T-0290.md`
-- from T-0296: the pictures to render in chapter 11 are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.12`; → see `lanes/docs/findings/T-0296.md`
 - from T-0299: the released pages are behind `release/guide/`; → see `lanes/fw/findings/T-0299.md`
 - from T-0305: the switch is in the manifest with its lever at rest, so while the replay counts the columns the lever is drawn into the leaf instead of moving → see `lanes/cad/findings/T-0305.md`
 - from T-0308: `demo/grow.json` (`frame_on`) and `demo/blueprint.json` (one label) edited here, because the page and the join check fail without the first. → see `lanes/cad/findings/T-0308.md`
@@ -63,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0457: a red Monday prune (`demo.yml`, `prune-pictures`) comes back as a demo task naming the run → see `lanes/sys/findings/T-0457.md`
 - from T-0461: pictures `A-9.*` to `A-24.*` are `A-11.*` to `A-26.*`; → see `lanes/docs/findings/T-0461.md`
 - from T-0303 (review): `demo.yml`'s `pictures` job on `main` sometimes runs out of time (`demo/preview.py` line 101, `Locator.screenshot: Timeout 20 s`; runs 51866939667 and one re-run at 3e56d27d). Only the README's pictures wait on it. Remedy to weigh: stop the page's animation before the shot, or a longer limit (proposed)
+- from T-0453: the eight rows above need not be excluded once `build.py` also reads the rows cad's manifest names; → see `lanes/cad/findings/T-0453.md`
+- from T-0469: two consumable exclusions added, F-002's removed; → see `lanes/bom/findings/T-0469.md`

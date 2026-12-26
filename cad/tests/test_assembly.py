@@ -159,7 +159,7 @@ def test_the_retriever_is_its_drawn_envelopes(built):
         if name is None:                                         # the reach, drawn as its pieces (T-0168): see the test below
             continue
         part, i = manifest["parts"][name], inst[name]
-        assert part["envelope"] == env and part["fidelity"] == "designed" and part["mesh"]
+        assert part.get("envelope", part.get("replaces_envelope")) == env and part["fidelity"] == "designed" and part["mesh"]
         assert i["moves_with"] == rides[group] and i["module"] == "retriever"
         lo, hi = part["bbox_mm"]
         box = [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
@@ -169,6 +169,8 @@ def test_the_retriever_is_its_drawn_envelopes(built):
         if part.get("model") and name in __import__("bought").TURNING:
             assert all(want[k] - 1e-3 <= box[k] and box[k + 3] <= want[k + 3] + 1e-3 and abs(box[k] + box[k + 3] - want[k] - want[k + 3]) < 2e-3
                        for k in range(3)), (name, box, want)
+            continue
+        if "replaces_envelope" in part:                          # the gantry wheels (T-0453): test_bought_rows.py says how far they leave their box
             continue
         assert all(abs(a - b) < 1e-3 for a, b in zip(box[:2] + box[3:5], want[:2] + want[3:5])), (name, box, want)
     # no placed placeholder is left on the retriever: the eleven boxes of T-0079 are gone
