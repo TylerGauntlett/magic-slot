@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0237: the service must take the station calibration (one empty picture, three or more with a card), store it, compare its `settings` before use, retake it when they change, and pass it to `recog.Vision(..., station=)`; without one `identify` falls back to `locate` and at the station almost nothing comes back confident (0 of 40 in CI), so the service must not file at the station without a calibration; a `CaptureError` saying "retake the calibration" is a `sensor_failed` fault; a setup-screen step "Calibrate the camera" (proposed; app has four ready) → see `lanes/vision/findings/T-0237.md`
 - from T-0241 (review): the physical soak still settles about 1.15 cards a run as the wrong printing at 50 % wrong guesses (1.25 before), and `STATE_MACHINE.md` section 9 says nothing is settled wrongly (**T-0280**, priority 1); offer an unsettled `name_only` card in the review queue with its printing pre-selected (proposed, after the review screen) → see `lanes/app/findings/T-0241.md`, `sync/runs/R-20261213-0755-synth.md`
 - from T-0242 (review): `calibrate_wall` does not count after a silent restart though three places say it does; the up-front count in `check_columns` has no test; `count_lost` releases a card still held when a cover is opened and closed mid-carry (**T-0281**, priority 1); delete `holds_the_starter` and `counted_before_beyond` from the tests (proposed) → see `lanes/app/findings/T-0242.md`, `sync/runs/R-20261213-0755-synth.md`
 - from T-0249: `STATE_MACHINE.md`:599 says `MEASURE_WALL` takes 12, 31 and 50 s; it is 18, 49 and 80: the count's timeout must allow 80 s plus margin (**T-0281**, amended) → see `lanes/fw/findings/T-0249.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0239: TH-P19 sets where the 10 kPa line goes, TH-E3 how long the screen should say a restart takes, step 50 `STEADY`, step 51 whether an emptied tray can be told from a card → see `lanes/qa/findings/T-0239.md`
 - from T-0247: `calibration.py` clips a level's offset to 0.9 without a word. → see `lanes/mech/findings/T-0247.md`
 - from T-0300: the prompt for a silent controller should ask for the 24 V plug to be pulled and put back before it names the USB cable, whose ends are not in reach → see `lanes/elec/findings/T-0300.md`
+- from T-0464: `home_failed` needs "slide the cart into the tower" (T-0467) → see `lanes/mech/findings/T-0464.md`
