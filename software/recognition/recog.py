@@ -104,20 +104,20 @@ def hamming(h, table):
 _BITWISE_COUNT = hasattr(np, "bitwise_count")
 
 
-def locate(photo_bgr, k=None):
+def locate(photo_bgr):
     """Find the card in a photo. Returns a list of candidate quads (4 x 2 float32, portrait, clockwise from top-left).
 
     The card is assumed to be the largest region that differs from the background, where the background is
     whatever colour the image corners have. Two candidates come back: the region itself, and the region grown
     by the border width, for the case where a black border vanished into a black background.
 
-    `k` is the side of the closing and opening kernel in px (default: a fortieth of the short side, at least 8). An
-    even one shifts the outline 2 px right and down (T-0282); `locate_on_difference` passes an odd one.
+    The closing and opening kernel is a fortieth of the picture's short side, at least 9 px and always odd: an even
+    one puts the outline 2 px right and down of the card (T-0282, T-0315).
     """
     g = cv2.cvtColor(photo_bgr, cv2.COLOR_BGR2GRAY)
     g = cv2.GaussianBlur(g, (0, 0), 3)
     h, w = g.shape
-    k = k or max(8, min(h, w) // 40)
+    k = max(8, min(h, w) // 40) | 1
     corners = np.concatenate([g[:k, :k].ravel(), g[:k, -k:].ravel(), g[-k:, :k].ravel(), g[-k:, -k:].ravel()])
     bg = float(np.median(corners))
     mask = (np.abs(g.astype(np.float32) - bg) > 18).astype(np.uint8) * 255
@@ -158,8 +158,7 @@ def locate_on_difference(photo_bgr, empty_bgr, max_side=1000):
                (slice(-k, None), slice(-k, None)))
     gain = float(np.median([g[c].mean() / max(1.0, e[c].mean()) for c in corners]))
     d = np.clip(np.abs(g - gain * e), 0, 255).astype(np.uint8)
-    # An odd kernel: an even one puts the outline 2 px right and down of the card, 0.3 mm at the station (T-0282).
-    return [q / f for q in locate(cv2.cvtColor(d, cv2.COLOR_GRAY2BGR), k=k | 1)]
+    return [q / f for q in locate(cv2.cvtColor(d, cv2.COLOR_GRAY2BGR))]
 
 
 # ---------------------------------------------------------------- the station calibration (ICD-06 section 1a, T-0237)
