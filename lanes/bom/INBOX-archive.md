@@ -106,3 +106,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0272 (review): that S-002 ships with its 200 mm cable is not verified by lookup (**T-0266**, amended); from T-0277: F-010 joins the bench subset (**T-0266**, amended) → see `lanes/elec/findings/T-0272.md`, `lanes/qa/findings/T-0277.md`
 - from T-0248: C7 as drawn adds 2 × M5 × 20, 2 M5 T-nuts, 2 × M3 × 16, 2 M3 nuts and drops the end-bore M5 (**T-0285**, amended) → see `lanes/cad/findings/T-0248.md`
 - from T-0257: the guide's tool list now feeds the order page (a 2.5 mm key, a hacksaw and mitre box, a 3.2 mm bit and countersink, a file, snips, a heat gun; none is an order line); the M5 tap is still under "Not priced yet" in the page's footer; shim 150 × 8 against 150 × 7 (**T-0285**, amended) → see `lanes/docs/findings/T-0257.md`
+- from T-0252: S-023 bars cut 543 + 543 + 236 / 216 + 216 as ADR-0027's table already says; → see `lanes/cad/findings/T-0252.md`
