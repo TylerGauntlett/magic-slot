@@ -111,3 +111,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0285: `demo/components.json` gains five exclusions (F-017 to F-021); → see `lanes/bom/findings/T-0285.md`
 - from T-0286: `cart-plate` is right at 3 mm. → see `lanes/mech/findings/T-0286.md`
 - from T-0311: two more pieces in the starter's bases, in `demo/cad_positions.json`; → see `lanes/cad/findings/T-0311.md`
+- from T-0317: `collide` in `demo.yml` has a 15 min limit, runs `pytest simulation/blueprint` on two workers and says on the pull request when it was cancelled rather than failed; → see `lanes/qa/findings/T-0317.md`
+- from T-0290: the accepted conflict's text on the page changed; → see `lanes/mech/findings/T-0290.md`
