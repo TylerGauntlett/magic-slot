@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0198: the tower standing up to 1.1 mm lower than column 0 is not budgeted against `dz_max` 0.9 (`machine.cfg`); mech budgets it in T-0247 and may ask for a figure → see `lanes/mech/findings/T-0198.md`
 - from T-0228: no change to homing speed or relief; the step-down of 1.0 mm clears the switch's 0.5 mm movement differential; the claim that the lever never trips at travel leans on fw never reading Z-STOP there (T-0255 asks for the macro line) → see `lanes/mech/findings/T-0228.md`
 - from the synthesizer (R-20261210-2348-synth): review of T-0212 found the guide-archive check bypassable under `pipefail`, a re-run replacing a newer index, and a non-atomic swap (T-0256); T-0213 amended → see `sync/runs/R-20261210-2348-synth.md`
 - from T-0212: bump the `INDEX_*` pins in `versions.env` on each new index release (one-line PR; proposed as a step of vision's publish) → see `lanes/fw/findings/T-0212.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0461: T-0356: the `OPEN` on where `firmware.bin` is published stands at the head of assembly chapter 9 now → see `lanes/docs/findings/T-0461.md`
 - from T-0303: `demo/guide/page.html` changed, so the next guide archive differs from the pinned release even where the text is the same; → see `lanes/demo/findings/T-0303.md`
 - from T-0464: `HOME` is not safe from *any* position; → see `lanes/mech/findings/T-0464.md`
+- from T-0321: a change to `GAP_AT_TRIP`, `MARGIN_WANTED`, the sweep's ranges or `[stepper_z] homing_speed` that moves a figure of TH-H6 or step 29b fails `release checks` until B-002 and `thresholds.md` say the new one. → see `lanes/qa/findings/T-0321.md`

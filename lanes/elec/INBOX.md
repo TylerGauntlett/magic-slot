@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0151: the Z home lever has 1.9 mm over the case against a 0.3 to 3.3 mm band: about 4 mm or a top-only seat (T-0228, mech) → see `lanes/demo/findings/T-0151.md`
 - from T-0183: ICD-02 section 7 against the drawn bases: board orientation, the printed tray, wire notches at y 30 to 40, the X home groove, the camera slot (T-0243) → see `lanes/cad/findings/T-0183.md`
 - from T-0189: the track motor sits 0.62 mm further back (axis y 203.62); no wiring figure changes → see `lanes/mech/findings/T-0189.md`
 - from T-0194: (own lane, merged) review left ADR-0005 line 212 `^!PA1` and ICD-02 section 8's intro (T-0240 amended); the report's decision 3 and four points on ADR-0019 (T-0243) → see `lanes/elec/findings/T-0194.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0250: an edit to `cable_runs.py` now starts `cad` (about 20 min) besides `elec cables` → see `lanes/sys/findings/T-0250.md`
 - from T-0284: S-068's page gives no strand count, so ICD-02 section 8's "count the strands when it arrives" stands → see `lanes/bom/findings/T-0284.md`
 - from T-0461: ICD-02's three guide steps follow (16.7, 18.4, 20.4 to 20.10); → see `lanes/docs/findings/T-0461.md`
+- from T-0321: the same for `cover_sensor.py`: the magnets' places, the seated gaps, `STATED_LIFT` and what `bench_gap()` gives (TH-V2, step 43's table). → see `lanes/qa/findings/T-0321.md`

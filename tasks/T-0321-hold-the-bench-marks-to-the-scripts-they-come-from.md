@@ -3,7 +3,7 @@ id: T-0321
 title: Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0288]
