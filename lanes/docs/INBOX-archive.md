@@ -149,3 +149,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0373: setting the X home switch is a step with a Magic card as the gauge, done with the cart in the well and the tower top off. → see `lanes/mech/findings/T-0373.md`
 - from T-0349: with the cable still out, "it is fixed" takes 90 s to come back as a fault. → see `lanes/app/findings/T-0349.md`
 - from T-0351: a search ignores capitals, accents and curly quotes; → see `lanes/app/findings/T-0351.md`
+- from T-0366: the manual's "Needs attention" chapter may now offer "check this pocket"; → see `lanes/app/findings/T-0366.md`

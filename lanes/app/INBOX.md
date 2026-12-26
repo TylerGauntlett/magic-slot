@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0242 (review): `calibrate_wall` does not count after a silent restart though three places say it does; the up-front count in `check_columns` has no test; `count_lost` releases a card still held when a cover is opened and closed mid-carry (**T-0281**, priority 1); delete `holds_the_starter` and `counted_before_beyond` from the tests (proposed) → see `lanes/app/findings/T-0242.md`, `sync/runs/R-20261213-0755-synth.md`
 - from T-0249: `STATE_MACHINE.md`:599 says `MEASURE_WALL` takes 12, 31 and 50 s; it is 18, 49 and 80: the count's timeout must allow 80 s plus margin (**T-0281**, amended) → see `lanes/fw/findings/T-0249.md`
 - from T-0280 (own lane, merged partly met): wrong settles 1.15 → 0.03 a run; a re-verify stopped by a jam or restart still settles its card in flight card by card (**T-0291**, priority 1, after T-0281); take new-card and other-suspect readings into the floor match with a write-off reason (proposed); an intake wrong-settle test (proposed); the review queue gets about two more cards a run → see `lanes/app/findings/T-0280.md`
 - from T-0258 and T-0256: read the index at `~/card-catalog/index/` and the guide at `~/card-catalog/guide/`, never fetch at install, start without recognition when there is no index, do not hold the index folder open, use the install's swap layout for an update, keep `bulk_updated_at`, never stage in `.staging-index` or `.staging-guide` (proposed: one task once app has room; ICD-06's side is T-0294) → see `lanes/vision/findings/T-0258.md`, `lanes/fw/findings/T-0256.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0300: the prompt for a silent controller should ask for the 24 V plug to be pulled and put back before it names the USB cable, whose ends are not in reach → see `lanes/elec/findings/T-0300.md`
 - from T-0464: `home_failed` needs "slide the cart into the tower" (T-0467) → see `lanes/mech/findings/T-0464.md`
 - from T-0306: `Machine.reads` is only a mark that a re-verify is under way; → see `lanes/app/findings/T-0306.md`
+- from T-0466: T-0467 can count on it: about 22 s from `HOME` to `No trigger on stepper_z after full movement`; → see `lanes/fw/findings/T-0466.md`

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0157: the harsh row is now name 99 %, printing 93 %, confident 77 %; T-0160 is unblocked → see `lanes/sim/findings/T-0157.md`
 - from T-0043: `vision` owns `Camera`, `Picamera2Camera` (not written) and an `identify` wrapper that never raises; re-measure accuracy on trixie's libraries (18 against 19 of 20) → see `docs/decisions/ADR-0008-hardware-adapters-and-pi-parity.md`
 - from T-0156: a capture that fails is a FAULT (`sensor_failed`) with the card held, not an unidentified card → see `lanes/app/findings/T-0156.md` (T-0181)
 - from T-0154: ICD-06's failure rule and field names differ from the code (T-0181) → see `lanes/sys/findings/T-0154.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0239: B-001 A9 to A13 have `TH-` numbers; → see `lanes/qa/findings/T-0239.md`
 - from T-0457: a red monthly index run comes back as a vision task naming the run; → see `lanes/sys/findings/T-0457.md`
 - from T-0464: a bar will cross the picture 8.4 mm past one end of the card, and that end gets up to 17 % less light (T-0468) → see `lanes/mech/findings/T-0464.md`
+- from T-0465: the bridge is in the drawn bin, so T-0468 can take its shape from `bin_shell_io` → see `lanes/cad/findings/T-0465.md`

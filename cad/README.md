@@ -23,7 +23,8 @@ built from these sources, and CI rejects any part that would not fit the printer
 ```sh
 pip install -r cad/requirements.txt pytest   # about 2 minutes, about 900 MB
 python3 cad/build.py                          # builds cad/parts into cad/out, then the blueprint and all of its checks
-python3 -m pytest cad/tests -q                # checks the pipeline and the assembly (about 5 minutes)
+python3 -m pytest cad/tests -q                # checks the pipeline and the assembly (about 15 minutes)
+CAD_BUILD_OUT=cad/out python3 -m pytest cad/tests/test_build.py -q   # the pipeline's tests alone, on the build just made (T-0316)
 python3 cad/assembly.py --check               # blueprint files and their checks only, without the print files
 python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json   # test coupons
 ```
@@ -62,7 +63,7 @@ dates in geometry: the same source must always give the same part.
 `.github/workflows/cad.yml` runs on every pull request that touches `cad/`: installs the pinned tools, runs
 `build.py` (which runs the retriever's clearance checks, by building `parts/retriever_envelope.py`, and then the
 assembly's checks: **no two static instances share volume, every pocket is where the twin says, every part file has a
-row in the manifest, the meshes total under 10 MB**), runs the tests, proves once more that the oversize fixture is rejected, and attaches the print
+row in the manifest, the meshes total under 10 MB**), runs the tests (which build all parts once more and compare the two), proves once more that the oversize fixture is rejected, and attaches the print
 files to the run as the `print-files` artifact and the demo's meshes and manifest as the `blueprint` artifact.
 
 ## The assembly manifest
