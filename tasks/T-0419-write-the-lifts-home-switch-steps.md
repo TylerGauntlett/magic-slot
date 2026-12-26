@@ -65,3 +65,8 @@ are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (s
 
 - [ ] From T-0460 (#590; `lanes/cad/findings/T-0460.md`; ICD-01 section 5, "The lift's stop in the tower"): step 23.3's "or not at all": if the switch does not click with the stop at the bottom of its slots, the tower
       stands high; hold the stop down there and tighten. The deeper lead-ins that the move with the tower's lid on needs are drawn.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The lift stop's chapter is 25 (step 23.3 is 25.3; its `OPEN` on hearing the click is gone), the cable chains are 16 and 17, and the motors are plugged in at step 17.8.

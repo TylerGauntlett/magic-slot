@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0248: C7 as drawn adds 2 × M5 × 20, 2 M5 T-nuts, 2 × M3 × 16, 2 M3 nuts and drops the end-bore M5 (**T-0285**, amended) → see `lanes/cad/findings/T-0248.md`
 - from T-0257: the guide's tool list now feeds the order page (a 2.5 mm key, a hacksaw and mitre box, a 3.2 mm bit and countersink, a file, snips, a heat gun; none is an order line); the M5 tap is still under "Not priced yet" in the page's footer; shim 150 × 8 against 150 × 7 (**T-0285**, amended) → see `lanes/docs/findings/T-0257.md`
 - from T-0252: S-023 bars cut 543 + 543 + 236 / 216 + 216 as ADR-0027's table already says; → see `lanes/cad/findings/T-0252.md`
 - from T-0253: two **M3 × 8** socket or pan head screws for the stop (tapped into 2.5 mm pilot holes in PLA) [assumed]; → see `lanes/cad/findings/T-0253.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0450: S-076: 49 ties by the guide's steps; → see `lanes/docs/findings/T-0450.md`
 - from T-0240: S-059's row should say the jumper printed `SW_USB`, not `USB_PWR`. → see `lanes/elec/findings/T-0240.md`
 - from T-0250: `bom` now also runs when a page in `human/bench/` changes → see `lanes/sys/findings/T-0250.md`
+- from T-0461: S-085 also tapes the two USB plugs, a few centimetres of the roll → see `lanes/docs/findings/T-0461.md`

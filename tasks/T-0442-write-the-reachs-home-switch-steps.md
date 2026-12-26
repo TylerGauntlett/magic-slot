@@ -51,3 +51,8 @@ Since step 14.4 this switch hangs at the beam's rear end on 400 mm of its pair, 
 
 From T-0450 (#578; `lanes/docs/findings/T-0450.md`): in chapter 14, steps 14.6 to 14.8, 14.10 and 14.11 are new, old 14.6 and 14.7 are 14.9 and 14.12, old 14.8 to 14.12 are 15.1 to 15.5, and old 15.1 to 15.7
 are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (step 14.8), its pair tied at the root block's corner with about 120 mm or more to spare. Both chapters are at the limit of 12 steps.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The reach is built in chapter 14, and this switch is taped on the beam in step 16.8.
