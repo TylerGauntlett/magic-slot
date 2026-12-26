@@ -3,13 +3,13 @@ id: T-0466
 title: Give the firmware's model the places where the lift's switch has nothing over it
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0464]
 needs: none
 outputs: [simulation/klipper/test_macros.py, lanes/fw/findings/T-0466.md]
-claimed_by:
+claimed_by: R-20261226-0848-worker-T-0466
 ---
 
 ## Goal
