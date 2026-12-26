@@ -266,7 +266,7 @@ If the board's version is still wrong after that, `OPEN`: what to look at next â
 > OPEN: the app has a layout for the machine's own screen, but nothing opens it there when the Pi starts, so the screen does not show the app yet; use a phone or laptop wherever this guide offers the machine's own screen â†’ `app` (proposed in finding T-0429)
 
 ### Check the switches and the motors
-<!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 20 and 21 (lids, back covers, the cart slid into the lift tower) -->
+<!-- source: release/firmware/check-motors.py (the words it prints; held to these steps by lanes/docs/test_check_guides.py), machine.cfg CHECK_MOTOR and ICD-03 section 1 "The setup check's command"; ICD-01 sections 4 to 6 (where each switch stands, the well); ICD-02 section 8 (the labels); the assembly guide's chapters 24 and 25 (lids, back covers, the cart slid into the lift tower) -->
 
 The machine finds its place by driving each part toward a switch until it clicks. If a motor turned the wrong way, or a switch
 did not answer, that part would run into its stop instead. No machine can tell this about itself, so you look once, before it
