@@ -379,7 +379,8 @@ def _inside(a: tuple, b: tuple, tol: float = 1e-6) -> bool:
     return all(b[2 * k] - tol <= a[2 * k] and a[2 * k + 1] <= b[2 * k + 1] + tol for k in range(3))
 
 
-GROW = 0.01            # mm: a piece of a part is outside the envelopes only if it is outside them grown by this (no slivers)
+GROW = 0.02            # mm: a piece of a part is outside the envelopes only if it is outside them grown by this (no slivers). 0.02, not 0.01: a gantry
+                       # wheel is 10.23 mm thick and its envelope 10.2, and that 0.015 mm of its face would join its axle's end to a wide box (T-0453)
 TOL_IN_MM = 0.05       # mm: a component whose box stands out of its cad instance's by no more than this is that instance
 _MOVING: list = []
 OUTSIDE: list = []      # (ident, box) pieces of moving parts outside every envelope: swept as their own box
