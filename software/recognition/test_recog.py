@@ -37,6 +37,26 @@ def test_locate_finds_a_rotated_card(pool):
     assert w == pytest.approx(synth.MW, rel=0.06)
 
 
+@pytest.mark.parametrize("short", [320, 360, 480, 720, 745, 1080, 1268, 1280, 1296, 2592])
+def test_the_outline_is_centred_on_the_card_at_every_picture_size(short):
+    """An even closing kernel, which half of picture sizes got, put the outline 2 px right and down (T-0315)."""
+    w, h = short, int(short * 1.4)
+    x, y = w // 8, h // 8
+    photo = np.full((h, w, 3), 110, np.uint8)
+    photo[y:h - y, x:w - x] = 20
+    for quad in recog.locate(photo):
+        assert np.abs(quad.mean(axis=0) - [(w - 1) / 2, (h - 1) / 2]).max() <= 0.5
+
+
+def test_the_closing_kernel_is_odd_at_every_picture_size(monkeypatch):
+    sides = []
+    kernel = recog.cv2.getStructuringElement
+    monkeypatch.setattr(recog.cv2, "getStructuringElement", lambda shape, size: (sides.append(size), kernel(shape, size))[1])
+    for short in range(300, 3100, 20):                   # every kernel side from the smallest to a full-size photo's
+        recog.locate(np.zeros((short, short + 8, 3), np.uint8))
+    assert len(sides) == 140 and all(a == b and a % 2 for a, b in sides)
+
+
 def test_blank_photo_gives_no_card(pool):
     res = pool[3].identify(np.full((800, 600, 3), 110, np.uint8))
     assert res.card_id is None and not res.confident

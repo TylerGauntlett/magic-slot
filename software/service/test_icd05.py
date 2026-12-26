@@ -50,7 +50,7 @@ def test_the_models_service_tables_are_the_icds():
     own.execute("CREATE TABLE pocket (pocket_id INTEGER PRIMARY KEY)")
     own.execute("CREATE TABLE move_log (job_id TEXT)")             # `service_job`'s results read it by an index of this DDL
     own.executescript(pickplace.SERVICE_DDL)
-    for table in ("service_pocket_height", "service_inflight", "service_pocket_cal", "service_level_cal", "service_cup_cal", "service_track_cal", "service_station_cal", "service_job"):
+    for table in ("service_pocket_height", "service_inflight", "service_reverify", "service_reverify_start", "service_reverify_read", "service_pocket_cal", "service_level_cal", "service_cup_cal", "service_track_cal", "service_station_cal", "service_job"):
         assert columns(icd, table) == columns(own, table), table
     checks = lambda text: sorted(re.findall(r"(\w+)\s+TEXT NOT NULL CHECK \(\w+ IN \(([^)]*)\)\)", text))
     block = catalog._block("sql")

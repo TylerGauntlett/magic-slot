@@ -193,3 +193,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0346: B-002 needs a row: with the printed tray empty, touch its floor, grip, lift, and read the vacuum after the lift, 20 times. → see `lanes/app/findings/T-0346.md`
 - from T-0352: Stop now with a command in flight is shown on the twin only; → see `lanes/app/findings/T-0352.md`
 - from T-0319: `cart_bridge` needs supports at three places; → see `lanes/cad/findings/T-0319.md`
+- from T-0342: B-002 should show whether the cup reads vacuum on, or lifts, the bare floor of the retrieved tray as well as the feed tray (T-0346 needs the same row). → see `lanes/app/findings/T-0342.md`

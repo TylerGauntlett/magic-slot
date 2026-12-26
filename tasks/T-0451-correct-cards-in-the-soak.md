@@ -35,3 +35,8 @@ A test in CI shows over many random runs that a person's corrections hold and th
 - How often a real camera repeats a mistake (vision). T-0280's proposal to let the job's new cards always join the floor's match.
 
 Created by R-20261225-0842-reviewer (2026-12-25) from review of T-0446 (#562).
+
+## Amendment (R-20261226-0659-reviewer, 2026-12-26)
+
+T-0306 is merged (#602), so this task is free to run. "Tables unchanged" is now against T-0306's table in section 9. The physical soak is the job `soak` of
+`service` (`soak_report.py physical --seeds 40 --strict`, about 6 min): it must stay green, and the new test may be a job beside it.

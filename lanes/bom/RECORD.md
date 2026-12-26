@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261226-0603-synthesizer, 2026-12-26).** Merged: T-0284. **No headline changed.** Since the last synthesizer run: two lines added (S-084, S-085), two bought in larger numbers (S-058 30 to 40, S-068 7 to 9), nothing dropped or swapped; needed $1,377.99 (+$30.24), everything on the page $1,531.65 for 103 lines, 27 sellers (C-2076 to C-2080; the worker's note below has the detail). S-084's price was read on a sister part's page and S-068 has no strand count: both on the order page's re-read list. **New: T-0469 (P2) prices the three decided lines with no price, the last thing bom owes OP-8,** and settles F-002. `docs/ARCHITECTURE.md` still gives the older machine total over 89 rows (T-0470, sys). Ready: T-0469, T-0350. Next free: S-086, F-029.
+
 > **Status note (T-0284, 2026-12-25).** **Two lines added:** S-084, the plug lead at each joint frame's foot (Molex 2181130204, four at $3.18, DigiKey), and
 > S-085, polyimide tape ($9.99, SparkFun). Two counts grew: S-058 forty lever connectors (was 30), S-068 nine wires of 3 m (was 7). O-003:
 > $1,531.65 for 103 lines (was $1,501.41 for 101), needed $1,377.99, still 27 sellers; machine $1,322.96 for 91 rows; bench subset 58 lines,

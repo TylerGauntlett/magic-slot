@@ -4,7 +4,7 @@ title: Name the register row of the magnets, reeds, shim and pins, and draw the 
 lane: cad
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none
@@ -42,3 +42,5 @@ Created by R-20261225-1354-reviewer (2026-12-25) from review of T-0220 (#575).
       `track_wheels_front`, `track_wheels_rear`, `tray_nose`. Give each its row in the `model` block, in the same edit as the first criterion.
       `lanes/qa/findings/T-0452.md` lists the likely rows; check each against `release/bom/bom.csv`. A `bom_id` written on the part outside
       `model` does not count (five parts have one, `cover_reed` among them): move it.
+
+Amended by R-20261226-0603-synthesizer (2026-12-26): priority 2. With OP-8 read as ADR-0023 Amendment 1 has it (T-0452), this task is all that stands between cad and OP-8; its amendment by T-0452's review names the twelve further parts. T-0465 (P1) edits the same files and goes first: merge `main` before starting.
