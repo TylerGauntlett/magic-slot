@@ -172,7 +172,8 @@ CALIBRATION_FORMAT = 1
 # What a calibration record holds, in the order ICD-06 section 1a's "The station calibration record" table lists
 # them; `test_icd06.py` holds the two equal. `settings` keys the service fills at calibration and compares before use.
 CALIBRATION_FIELDS = ("format", "frame", "window", "place", "tolerance_px", "grid", "empty", "settings")
-CALIBRATION_SETTINGS = ("taken_at", "px_per_mm", "exposure_us", "gain", "lens_position", "level_offset_mm")
+CALIBRATION_SETTINGS = ("taken_at", "px_per_mm", "exposure_us", "gain", "lens_position", "level_offset_mm",
+                        "station_dx_mm", "station_dy_mm")
 
 
 def _quad_from_rect(cx, cy, w, h, ang):

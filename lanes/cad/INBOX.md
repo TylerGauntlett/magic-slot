@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0278: a change to any part can make `cad` / `build` fail on `supports.md`: run `python3 lanes/qa/overhang_scan.py --write --stl cad/out` after `cad/build.py` and commit the page. → see `lanes/qa/findings/T-0278.md`
 - from T-0307: `cad/tests` runs on two workers in CI, a file at a time; → see `lanes/qa/findings/T-0307.md`
 - from T-0283: no part moves; a change to a seat in `bin_shell.py` that alters a wire length now turns `elec cables` red until ICD-02 follows (`python3 lanes/elec/scripts/check_icd02.py` names the figure) → see `lanes/elec/findings/T-0283.md`
 - from T-0285: the root block's 3 M3 flat screws and 2 M3 plate bolts (`beam_root.py` `FLAT_SCREWS`, `PLATE_BOLTS`) have no drawn length, so no register row counts them: give them lengths, then bom adds or counts them (proposed) → see `lanes/bom/findings/T-0285.md`
@@ -62,3 +61,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0466: when T-0465 draws the bridge and rewrites ICD-01 section 5's row "Where the first raise has no ceiling", keep its words on the two places that stay ("X_bin −32.5 to 23.0 on the bottom level, where the cart is half out of the tower", "20.7… → see `lanes/fw/findings/T-0466.md`
 - from T-0468: the bridge T-0465 drew is right for recognition in the bin's own grey; → see `lanes/vision/findings/T-0468.md`
 - from T-0469: the print plan (OP-9) replaces `PRINT_FILL` (0.53) and the spool count when a slicer runs; → see `lanes/bom/findings/T-0469.md`
+- from T-0326: a redrawn frame, strut, end cap, upper bin or tower socket that closes the straight way down now fails `collide` by name; → see `lanes/sim/findings/T-0326.md`
+- from the synthesizer (R-20261226-1734-synthesizer): `release_finger` is a criterion of T-0472 (OP-3); the lens film's holder (T-0217, T-0269, T-0453) is **T-0472**; the print set and print plan (OP-9) are **T-0473**; the page has 0.11 MB left of 3 MB, so a new mesh coarsens something → see `sync/runs/R-20261226-1734-synthesizer.md`

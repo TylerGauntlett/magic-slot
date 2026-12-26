@@ -188,9 +188,9 @@ STATION_GAP_MM = (2.63, 3.38)          # gap round a centred card, across x alon
 STATION_WALL_MM = 6.0                  # wall drawn beyond the gap; the window keeps 2.5 mm of it
 
 
-def _station_canvas(H, W, gap_px, wall_px, gap_level, wall, outside):
+def _station_canvas(H, W, gap_px, wall_px, gap_level, wall, outside, at_px=(0.0, 0.0)):
     canvas = np.full((H, W, 3), float(outside), np.float32)
-    cx, cy = W / 2, H / 2
+    cx, cy = W / 2 + at_px[0], H / 2 + at_px[1]
     ox, oy = MW / 2 + gap_px[0] + wall_px, MH / 2 + gap_px[1] + wall_px
     canvas[int(cy - oy):int(cy + oy), int(cx - ox):int(cx + ox)] = wall
     ix, iy = MW / 2 + gap_px[0], MH / 2 + gap_px[1]
@@ -233,18 +233,21 @@ def _camera(img, p, rng, gain, tint):
 
 
 def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=110, outside=60, level="expected",
-                  margin=1.6, frame=None, bridge=None, falloff=None):
+                  margin=1.6, frame=None, bridge=None, falloff=None, card_at_mm=(0.0, 0.0), walls_at_mm=(0.0, 0.0)):
     """(photo, empty, nominal): one picture of a card held in the station, a picture of the empty station taken with
     the same camera settings (own noise; the photo's brightness varies by the level's gain, the empty one's does
     not), and the card's nominal outline in the frame. The card is anywhere within +-tol_mm each way and +-rot_deg,
     either way up; the wall's edge hides whatever of it passes the gap. Frame: the card plus `margin` times itself,
     or `frame` = (height, width) px. `bridge`: a StationBridge to draw in both pictures; it draws nothing from `rng`, so
     a seed gives the same card, pose and noise with and without. `falloff`: the light over the card's place (rows along,
-    1 = brightest, linear), for a card lit less at its corners; None is even light."""
+    1 = brightest, linear), for a card lit less at its corners; None is even light. `card_at_mm`, `walls_at_mm`: how far
+    (across, along) the place the card is held at, and the walls with the bridge, stand from the middle of the picture
+    (T-0325); they too draw nothing from `rng`, and `nominal` goes with the card."""
     p = dict(LEVELS[level])
     H, W = frame if frame else (int(MH * margin), int(MW * margin * 1.05))
     gap_px = (STATION_GAP_MM[0] * PX_PER_MM, STATION_GAP_MM[1] * PX_PER_MM)
-    canvas, (x0, y0, x1, y1) = _station_canvas(H, W, gap_px, STATION_WALL_MM * PX_PER_MM, gap_level, wall, outside)
+    canvas, (x0, y0, x1, y1) = _station_canvas(H, W, gap_px, STATION_WALL_MM * PX_PER_MM, gap_level, wall, outside,
+                                               [v * PX_PER_MM for v in walls_at_mm])
     r = int(2.5 * PX_PER_MM)
     alpha = np.zeros((MH, MW), np.uint8)
     cv2.rectangle(alpha, (r, 0), (MW - r, MH), 255, -1)
@@ -253,8 +256,8 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
         cv2.circle(alpha, c, r, 255, -1)
     ang = rng.uniform(-rot_deg, rot_deg) + (180 if rng.random() < 0.5 else 0)
     m = cv2.getRotationMatrix2D((MW / 2, MH / 2), ang, rng.uniform(0.995, 1.005))
-    m[0, 2] += (W - MW) / 2 + rng.uniform(-tol_mm, tol_mm) * PX_PER_MM
-    m[1, 2] += (H - MH) / 2 + rng.uniform(-tol_mm, tol_mm) * PX_PER_MM
+    m[0, 2] += (W - MW) / 2 + (rng.uniform(-tol_mm, tol_mm) + card_at_mm[0]) * PX_PER_MM
+    m[1, 2] += (H - MH) / 2 + (rng.uniform(-tol_mm, tol_mm) + card_at_mm[1]) * PX_PER_MM
     wc = cv2.warpAffine(master_bgr, m, (W, H), flags=cv2.INTER_LINEAR)
     wa = cv2.warpAffine(alpha, m, (W, H), flags=cv2.INTER_LINEAR)
     wa[:y0], wa[y1:], wa[:, :x0], wa[:, x1:] = 0, 0, 0, 0
@@ -266,6 +269,7 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
     img = canvas * (1 - a) + wc * a
     if bridge is not None:
         y_mm = ((np.arange(H) + 0.5 - H / 2) / PX_PER_MM).astype(np.float32)
+        y_mm = y_mm - np.float32(walls_at_mm[1])
         shade = bridge.shade(y_mm).astype(np.float32)[:, None, None]
         img, canvas = bridge(img * shade, y_mm), bridge(canvas * shade, y_mm)
     if p["glare"] > 0 and rng.random() < 0.7:
@@ -275,6 +279,6 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
         img = img + (255 - img) * (g[..., None] * p["glare"] * rng.uniform(0.5, 1.0))
     photo = _camera(img, p, rng, rng.uniform(1 - p["gain"], 1 + p["gain"]), rng.uniform(-p["tint"], p["tint"], 3))
     empty = _camera(canvas.copy(), p, rng, 1.0, 0.0)
-    nx, ny = (W - MW) / 2, (H - MH) / 2
+    nx, ny = (W - MW) / 2 + card_at_mm[0] * PX_PER_MM, (H - MH) / 2 + card_at_mm[1] * PX_PER_MM
     nominal = np.array([[nx, ny], [nx + MW, ny], [nx + MW, ny + MH], [nx, ny + MH]], np.float32)
     return photo, empty, nominal
