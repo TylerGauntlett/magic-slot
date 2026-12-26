@@ -62,7 +62,7 @@ CAP_CONTACT_MM = (0.55, WALL_LEVER_OVERTRAVEL + 2.0)
 # ICD-01 section 5, "Where the first raise has no ceiling", found on the CAD by lanes/mech/home_raise.py;
 # `test_the_open_places_are_icd01s` holds these figures to that row.
 OPEN_DECIDED = (("the crossing out of the tower", False, -32.5, 23.0, 0, True), ("the tower's seam", True, 20.7, 20.8, 0, True))
-# The wall before T-0465 draws the bridge under position 7 and the 1.0 mm lead-ins. Kept as the fault the model must be able to see.
+# The wall before T-0465 drew the bridge under position 7 and the 1.0 mm lead-ins. Kept as the fault the model must be able to see.
 OPEN_BEFORE_T0465 = (("the crossing out of the tower", False, -32.5, 24.3, 0, True), ("position 7's open floor", False, 24.3, 91.5, 0, False),
                      ("a seam between bins", False, 234.5, 239.0, 216.0, False), ("the tower's seam", True, 20.7, 20.8, 0, True))
 WELL_X_BIN = PARAMS["PITCH_X_MM"] / 2 - PARAMS["WELL_TO_FIRST_COLUMN_MM"]      # -37: X_motion = X_bin + 37 (ICD-01 section 1)
@@ -793,8 +793,8 @@ def test_home_in_the_crossing_out_of_the_tower_gives_up_until_the_cart_is_slid_i
 
 
 def test_the_open_places_are_icd01s():
-    """The figures above are ICD-01 section 5's. Its words on the wall "as drawn" go when T-0465 draws the change; the figures
-    in OPEN_BEFORE_T0465 are then history, and only what stays is held."""
+    """The figures above are ICD-01 section 5's. T-0465 has drawn the change, so the figures in OPEN_BEFORE_T0465
+    are history, and only what stays is held."""
     icd = (ROOT / "docs" / "interfaces" / "ICD-01-mechanical.md").read_text().replace("\u2212", "-")
     row = [ln for ln in icd.splitlines() if ln.startswith("| Where the first raise has no ceiling")]
     assert len(row) == 1, "ICD-01 section 5's row on the open places is gone or renamed"
@@ -811,10 +811,6 @@ def test_the_open_places_are_icd01s():
     assert said(r"at most N mm higher than the one over the beam") == (round(Machine().beam_gap, 9),)
     offset = re.search(r"\| X_motion \| X_bin \+ (\d+) \|", icd)
     assert offset and float(offset[1]) == -WELL_X_BIN
-    if "as drawn, it is not" in row[0]:
-        was = {name: rest for name, *rest in OPEN_BEFORE_T0465}
-        assert said(r"as drawn, it is not at the mast's X_bin N to N") == tuple(was["position 7's open floor"][1:3])
-        assert said(r"nor at N to N and every N mm on") == tuple(was["a seam between bins"][1:4])
 
 
 def test_home_keeps_the_travel_rule_by_homing_the_reach_first():

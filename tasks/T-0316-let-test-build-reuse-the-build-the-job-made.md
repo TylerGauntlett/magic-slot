@@ -3,13 +3,13 @@ id: T-0316
 title: Let `cad/tests/test_build.py` reuse the build the CI job has just made
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0307]
 needs: none
 outputs: [cad/tests/test_build.py, .github/workflows/cad.yml, lanes/cad/findings/T-0316.md]
-claimed_by:
+claimed_by: R-20261226-0502-worker-T-0316
 ---
 
 ## Goal
@@ -24,12 +24,12 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] In CI the repeated full build is gone, and where a second build is needed to show the build is reproducible it is compared
+- [x] In CI the repeated full build is gone, and where a second build is needed to show the build is reproducible it is compared
       with the job's own `cad/out`. Run by hand, without that output, the tests still build for themselves.
-- [ ] No check is weaker: a part that does not match its lock, an oversize part and a build that differs between runs each still
+- [x] No check is weaker: a part that does not match its lock, an oversize part and a build that differs between runs each still
       fail, shown by a test or a named CI run.
-- [ ] The finding gives the step's time over the build step's time before and after, with run ids.
-- [ ] CI is green on the pull request; evidence tags on every number that matters; finding written with Impacts, Proposed next
+- [x] The finding gives the step's time over the build step's time before and after, with run ids.
+- [x] CI is green on the pull request; evidence tags on every number that matters; finding written with Impacts, Proposed next
       tasks and Judgment calls.
 
 ## Out of scope

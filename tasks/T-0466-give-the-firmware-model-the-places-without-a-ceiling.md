@@ -3,7 +3,7 @@ id: T-0466
 title: Give the firmware's model the places where the lift's switch has nothing over it
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0464]

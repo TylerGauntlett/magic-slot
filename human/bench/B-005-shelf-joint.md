@@ -76,7 +76,8 @@ them yourself: `python3 cad/build.py --parts cad/coupons --out cad/out/coupons -
 
 **Already printed `shelf_lower`?** Its lintel gained a small slot for a cover's hook on 2026-12-22 (T-0251). A piece printed before that has no slot and **still counts: do not print it again**. It is a little
 stiffer than the bin will be, at most 1.165 times `[derived from assumed: finding T-0287]`, so three pass lines are stricter for it: **0.257 mm** in place of 0.30 (TH-J1a), **0.086** in place of 0.10 (TH-J1b and TH-J1c's swing) and
-**0.429** in place of 0.50 (TH-J1c). Write "no slot" beside the results.
+**0.429** in place of 0.50 (TH-J1c). Write "no slot" beside the results. On 2026-12-26 one edge's slope
+under both pieces became smaller, 1.0 mm in place of 4.7 over a 3 mm wide strip near the back (T-0465): it adds 0.03 cm³ `[measured in CAD]`, too little to show in a reading, so pieces printed before that count too.
 
 Print time: about **8 to 13 hours** `[assumed]`: 281 cm³ at an average of 6 to 10 mm³/s plus start-up. It has
 **not been sliced**; no slicer runs in an agent session. Step 3 records the real figure.
