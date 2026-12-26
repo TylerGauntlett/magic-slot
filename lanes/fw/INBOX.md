@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0201: (own lane, merged) `driver_currents.py` holds the pin file to its own comment, not to ICD-02 section 2 or the motor's rating: lift 0.337 in both value and comment passes; ICD-03:368 says 546 twin tests (618 pass today) (T-0249); whether the step to 0.4 A hold moves the cart is a first-build check (proposed) → see `lanes/fw/findings/T-0201.md`
 - from T-0244: (own lane, merged after T-0201; the synthesizer joined the two on the branch, the polarity check is check 9 in `check_pins.py`) ICD-03 is not marked ready: one-sided arrival is still "required, not yet kept" (T-0224) → see `lanes/fw/findings/T-0244.md`
 - from T-0199: `fw-board` and `sim klipper` filters widened (`sim klipper` runs on `cad/bought/**` and `cad/requirements.txt`); an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0198: the tower standing up to 1.1 mm lower than column 0 is not budgeted against `dz_max` 0.9 (`machine.cfg`); mech budgets it in T-0247 and may ask for a figure → see `lanes/mech/findings/T-0198.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0247: nothing changes: `dz_max` 0.9 and `max_offset` 3.0 stand. → see `lanes/mech/findings/T-0247.md`
 - from T-0300: a new `firmware.bin` cannot be put on the board without opening column 2; → see `lanes/elec/findings/T-0300.md`
 - from T-0460: `HOME`'s first raise drives into the bin above on the bottom level at mast x −39 to 91.5 outside the well; → see `lanes/cad/findings/T-0460.md`
+- from T-0461: T-0356: the `OPEN` on where `firmware.bin` is published stands at the head of assembly chapter 9 now → see `lanes/docs/findings/T-0461.md`

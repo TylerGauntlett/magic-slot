@@ -49,3 +49,8 @@ are 2 to 21 (a step keeps its own number, 17.5 is 18.5); table in `lanes/docs/fi
 
 - [ ] **From T-0406 (#511):** `lanes/mech/section_check.py`'s cable loops follow the drawing (`cad/parts/_loops.py`): `LOOP_FIX_X` 416 (was 425), `BEND_R["z"]` 15 (was 20) and the track chain
       17.4 mm wide (was 17). The chain rule for the mast loop then compares with the 7 × 7 mm chain's own R15, not with S-039's R18. `base_layout.py` still passes.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The home switch is set in steps 18.2 and 18.3.

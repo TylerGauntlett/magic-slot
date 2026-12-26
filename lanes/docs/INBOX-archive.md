@@ -145,3 +145,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0342: the user manual can say: take all the cards and push the tray in, and they are checked out; → see `lanes/app/findings/T-0342.md`
 - from T-0357: the parts table loses the lift nut arm as a piece of its own; → see `lanes/mech/findings/T-0357.md`
 - from T-0289: T-0345: lid reeds' leads 60 mm, back reeds' 40; → see `lanes/elec/findings/T-0289.md`
+- from T-0359: the manual's "Needs attention" chapter must not promise "check this pocket" before T-0366; → see `lanes/app/findings/T-0359.md`
