@@ -1384,6 +1384,126 @@
    "note": "",
    "part": "bin_clip"
   },
+  "contact_plug0": {
+   "box": [
+    -8.7,
+    52.3,
+    -50.0,
+    0.0,
+    81.7,
+    -42.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the plug half of a joint contact, in the right face of every base that meets the next: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_plug"
+  },
+  "contact_plug1": {
+   "box": [
+    207.3,
+    52.3,
+    -50.0,
+    216.0,
+    81.7,
+    -42.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the plug half of a joint contact, in the right face of every base that meets the next: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_plug"
+  },
+  "contact_plug2": {
+   "box": [
+    423.3,
+    52.3,
+    -50.0,
+    432.0,
+    81.7,
+    -42.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the plug half of a joint contact, in the right face of every base that meets the next: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_plug"
+  },
+  "contact_plug3": {
+   "box": [
+    639.3,
+    52.3,
+    -50.0,
+    648.0,
+    81.7,
+    -42.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the plug half of a joint contact, in the right face of every base that meets the next: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_plug"
+  },
+  "contact_socket0": {
+   "box": [
+    0.0,
+    52.55,
+    -49.75,
+    7.7,
+    81.45,
+    -42.25
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the socket half of a joint contact, in the left face of every base that meets the one before: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_socket"
+  },
+  "contact_socket1": {
+   "box": [
+    216.0,
+    52.55,
+    -49.75,
+    223.7,
+    81.45,
+    -42.25
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the socket half of a joint contact, in the left face of every base that meets the one before: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_socket"
+  },
+  "contact_socket2": {
+   "box": [
+    432.0,
+    52.55,
+    -49.75,
+    439.7,
+    81.45,
+    -42.25
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the socket half of a joint contact, in the left face of every base that meets the one before: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_socket"
+  },
+  "contact_socket3": {
+   "box": [
+    648.0,
+    52.55,
+    -49.75,
+    655.7,
+    81.45,
+    -42.25
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the socket half of a joint contact, in the left face of every base that meets the one before: its flange on a step, its nose flush with the face, held by a drop of glue; the pair carries the cover loop across the joint (ICD-02 section 6)",
+   "part": "contact_socket"
+  },
   "cord_bung": {
    "box": [
     -119.9,
@@ -1795,6 +1915,21 @@
    "note": "",
    "part": "bin_keeper_top"
   },
+  "lens_film": {
+   "box": [
+    30.0,
+    139.5,
+    31.0,
+    42.0,
+    151.5,
+    31.3
+   ],
+   "fidelity": "placeholder",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "12 x 12 mm of S-078 over the lens, turned 90 degrees to the strips' pieces (ICD-06 section 1). Its place is not designed: nothing drawn holds it. Drawn 1 mm over the lens tip, because the barrel moves when it focuses [assumed]",
+   "part": "lens_film"
+  },
   "lid0": {
    "box": [
     0.0,
@@ -1855,7 +1990,7 @@
     "X",
     "Z"
    ],
-   "note": "the kit's 65.5 x 65.5 x 3 gantry plate on its V-wheels, 1.5 mm in front of the mast (ADR-0016 C7 item 8); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "the kit's 65.5 x 65.5 x 3 gantry plate on its V-wheels, 1.5 mm in front of the mast (ADR-0016 C7 item 8)",
    "part": "lift_carriage"
   },
   "lift_motor": {
@@ -1912,10 +2047,10 @@
   "lift_wheels_left": {
    "box": [
     -68.8,
-    217.5,
+    213.0,
     8.4,
-    -47.0,
-    239.0,
+    -44.9,
+    239.5,
     72.3
    ],
    "fidelity": "designed",
@@ -1924,16 +2059,16 @@
     "X",
     "Z"
    ],
-   "note": "V-wheels on the mast's left face; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "V-wheels on the mast's left face, a pair on their axles: low head, plate, 6 mm spacer, wheel, lock nut",
    "part": "lift_wheels_left"
   },
   "lift_wheels_right": {
    "box": [
-    -27.0,
-    217.5,
+    -29.1,
+    213.0,
     8.4,
     -5.2,
-    239.0,
+    239.5,
     72.3
    ],
    "fidelity": "designed",
@@ -1942,7 +2077,7 @@
     "X",
     "Z"
    ],
-   "note": "V-wheels on the mast's right face; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "V-wheels on the mast's right face, a pair on their axles: low head, plate, 6 mm spacer, wheel, lock nut",
    "part": "lift_wheels_right"
   },
   "light_strip0": {
@@ -2883,6 +3018,66 @@
    "note": "P-011, assembly prop: stands on the rear pocket walls of a bin and holds the bin above level while its clips go in, then comes out through the corridor; a tool, not in the finished wall",
    "part": "bin_prop"
   },
+  "pump_foot0": {
+   "box": [
+    246.0,
+    9.5,
+    -66.99,
+    254.0,
+    17.5,
+    -62.99
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "part": "pump_foot"
+  },
+  "pump_foot1": {
+   "box": [
+    271.0,
+    9.5,
+    -66.99,
+    279.0,
+    17.5,
+    -62.99
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "part": "pump_foot"
+  },
+  "pump_foot2": {
+   "box": [
+    246.0,
+    65.5,
+    -66.99,
+    254.0,
+    73.5,
+    -62.99
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "part": "pump_foot"
+  },
+  "pump_foot3": {
+   "box": [
+    271.0,
+    65.5,
+    -66.99,
+    279.0,
+    73.5,
+    -62.99
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "one of the pump's four rubber feet, in a printed collar on base 2's floor. The foot is 8 x 4 mm and the collar was drawn for 10 x 5: it has 1.2 mm of play a side and its top is 1 mm under the drawn pump (T-0413)",
+   "part": "pump_foot"
+  },
   "reach_belt": {
    "box": [
     -30.88,
@@ -3148,7 +3343,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "reed_back1": {
@@ -3163,7 +3358,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "reed_back2": {
@@ -3178,7 +3373,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "reed_cap_lid": {
@@ -3193,7 +3388,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "reed_holder0": {
@@ -3253,7 +3448,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "reed_lid1": {
@@ -3268,7 +3463,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "reed_lid2": {
@@ -3283,7 +3478,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "reed_tower_lid": {
@@ -3298,7 +3493,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in its clip in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6)",
    "part": "cover_reed"
   },
   "release_finger": {
@@ -3359,6 +3554,36 @@
    "moves_with": null,
    "note": "the screen's frame (no P-number yet: T-0106's list is numbering the shell): fixed by four M3 x 8 screws to the lower tower segment only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them",
    "part": "screen_frame"
+  },
+  "strip_film0": {
+   "box": [
+    3.6,
+    108.0,
+    33.0,
+    8.6,
+    183.0,
+    33.3
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "5 x 75 mm of S-078 in a light strip's channel in bay 1, on the 1 mm diffuser (P-002, not drawn), under the channel's rim",
+   "part": "strip_film"
+  },
+  "strip_film1": {
+   "box": [
+    63.4,
+    108.0,
+    33.0,
+    68.4,
+    183.0,
+    33.3
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "5 x 75 mm of S-078 in a light strip's channel in bay 1, on the 1 mm diffuser (P-002, not drawn), under the channel's rim",
+   "part": "strip_film"
   },
   "strut0": {
    "box": [
@@ -3539,7 +3764,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "the kit's 65.5 x 65.5 x 3 gantry plate over the track rail, ending at y 197.75, on its own 6 mm spacers, eccentrics in front; the cart bridge grips its rear edge (ADR-0016 C7 item 9); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "the kit's 65.5 x 65.5 x 3 gantry plate over the track rail, ending at y 197.75, on its own 6 mm spacers, eccentrics in front; the cart bridge grips its rear edge (ADR-0016 C7 item 9)",
    "part": "track_cart"
   },
   "track_motor": {
@@ -3642,36 +3867,36 @@
   },
   "track_wheels_front": {
    "box": [
-    -69.5,
-    133.45,
-    -26.1,
-    -4.5,
-    155.0,
-    -9.5
+    -68.95,
+    133.2,
+    -31.5,
+    -5.05,
+    157.1,
+    -5.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": [
     "X"
    ],
-   "note": "V-wheels on the front face of the track rail; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "V-wheels on the front face of the track rail, a pair on their axles: low head, plate, 6 mm spacer, wheel, lock nut",
    "part": "track_wheels_front"
   },
   "track_wheels_rear": {
    "box": [
-    -69.5,
-    175.0,
-    -26.1,
-    -4.5,
-    196.55,
-    -9.5
+    -68.95,
+    172.9,
+    -31.5,
+    -5.05,
+    196.8,
+    -5.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": [
     "X"
    ],
-   "note": "V-wheels on the rear face of the track rail; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "V-wheels on the rear face of the track rail, a pair on their axles: low head, plate, 6 mm spacer, wheel, lock nut",
    "part": "track_wheels_rear"
   },
   "tray0": {
@@ -3940,6 +4165,15 @@
      "tray_nose0",
      "tray_nose1",
      "tray_nose2",
+     "contact_plug0",
+     "contact_socket0",
+     "contact_plug1",
+     "contact_socket1",
+     "contact_plug2",
+     "pump_foot0",
+     "pump_foot1",
+     "pump_foot2",
+     "pump_foot3",
      "screen_frame",
      "touch_display",
      "display_cable",
@@ -3948,6 +4182,9 @@
      "light_strip0",
      "light_strip1",
      "camera_cable",
+     "strip_film0",
+     "strip_film1",
+     "lens_film",
      "mast_cap",
      "follower_pin",
      "follower_bearing_lower",
@@ -4035,6 +4272,8 @@
      "camera_cable": 1,
      "camera_lens": 1,
      "cart_bridge": 1,
+     "contact_plug": 3,
+     "contact_socket": 2,
      "coupler": 1,
      "cover_magnet_y": 10,
      "cover_magnet_z": 15,
@@ -4042,6 +4281,7 @@
      "display_cable": 1,
      "follower_bearing": 2,
      "follower_pin": 1,
+     "lens_film": 1,
      "lift_carriage": 1,
      "lift_motor": 1,
      "lift_motor_shaft": 1,
@@ -4058,6 +4298,7 @@
      "pick_head": 1,
      "pick_head_mount": 1,
      "pick_head_plunger": 1,
+     "pump_foot": 4,
      "reach_belt": 1,
      "reach_carriage": 1,
      "reach_idler": 3,
@@ -4072,6 +4313,7 @@
      "release_finger": 1,
      "root_washer": 2,
      "screen_frame": 1,
+     "strip_film": 2,
      "top_guide_rail": 1,
      "touch_display": 1,
      "track_cart": 1,
@@ -4129,7 +4371,9 @@
      "reed_lid2",
      "magnet_sense_lid2",
      "reed_back2",
-     "magnet_sense_back2"
+     "magnet_sense_back2",
+     "contact_socket2",
+     "contact_plug3"
     ],
     "joins_at_x_mm": 432.0,
     "parts": {
@@ -4144,6 +4388,8 @@
      "bin_shell": 2,
      "bin_strut": 1,
      "bin_window": 2,
+     "contact_plug": 1,
+     "contact_socket": 1,
      "cover_magnet_y": 5,
      "cover_magnet_z": 5,
      "cover_reed": 2,
@@ -4170,7 +4416,8 @@
      "magnet_cap_lid1",
      "magnet_cap_wall1",
      "reed_cap_lid",
-     "magnet_sense_cap_lid"
+     "magnet_sense_cap_lid",
+     "contact_socket3"
     ],
     "joins_at_x_mm": 648.0,
     "parts": {
@@ -4178,6 +4425,7 @@
      "bin_cap_base": 1,
      "bin_cap_lid": 1,
      "bin_cap_top": 1,
+     "contact_socket": 1,
      "cover_magnet_z": 5,
      "cover_reed": 1
     },
