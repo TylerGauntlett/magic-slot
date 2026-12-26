@@ -3,13 +3,13 @@ id: T-0300
 title: Say how the Pi–board USB cable, the Pi's sensor plugs and the microSD slot are reached with the machine closed, and whether the board's light can be seen
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0300.md]
-claimed_by:
+claimed_by: R-20261225-2111-worker-T-0300
 ---
 
 ## Goal
@@ -27,12 +27,12 @@ of the microSD slot. The fault table of `release/guide/USER_MANUAL.md` tells the
 
 ## Acceptance criteria
 
-- [ ] For each of the four (USB cable at both ends, the sensor plugs, the microSD slot, the board's light) the finding says
+- [x] For each of the four (USB cable at both ends, the sensor plugs, the microSD slot, the board's light) the finding says
       which cover comes off, what is then in reach or in sight, from the drawn positions `[derived]`, and what stays
       `[assumed]` until the first build.
-- [ ] If any cannot be reached without tools, the finding says so plainly and proposes the cheapest change (a cad or docs task).
-- [ ] ICD-02 section 7 states the access in one row each; the docs lane gets the wording for the three `OPEN`s by its inbox.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] If any cannot be reached without tools, the finding says so plainly and proposes the cheapest change (a cad or docs task).
+- [x] ICD-02 section 7 states the access in one row each; the docs lane gets the wording for the three `OPEN`s by its inbox.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -50,6 +50,6 @@ Created by R-20261214-1504-synth (2026-12-14).
 
 From T-0301 (merged, #517; `lanes/docs/findings/T-0301.md`):
 
-- [ ] The assembly guide now gives the board its first power on the open bases (steps 8.6 to 8.9), the last time its light and its microSD slot are in the open. Say whether the board's
+- [x] The assembly guide now gives the board its first power on the open bases (steps 8.6 to 8.9), the last time its light and its microSD slot are in the open. Say whether the board's
       firmware should be written there instead of in `SETUP.md` chapter 1; if so, propose the docs task.
-- [ ] Say where a multimeter reaches the lift's home switch (`W12`) in the built machine, for a person who cannot hear it click (step 21.3's `OPEN`).
+- [x] Say where a multimeter reaches the lift's home switch (`W12`) in the built machine, for a person who cannot hear it click (step 21.3's `OPEN`).

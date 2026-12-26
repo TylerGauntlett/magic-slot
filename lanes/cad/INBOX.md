@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0251 (review): **a part cut from `build_shell()` changes a coupon: run `python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json` before release** (#327 was red on it) → see `lanes/cad/findings/T-0251.md`
-- from T-0248 (own lane, merged, passed): no check guards the nut slots' position in `beam_root.py`; `track_motor_mount.py`:11 and `cad/assembly.py`:239 still say "no P-number yet"; the note at `cad/assembly.py`:615 still says M2 × 6, a 1 mm key and a 0.25 mm feeler (T-0253, T-0254); a 3 mm cart plate would need the grip redrawn (after **T-0286**) → see `lanes/cad/findings/T-0248.md`
-- from T-0257: `check_guides.py --release` fails on any printed piece the guide's table lacks, so a new part needs a row in `release/guide/ASSEMBLY.md` (a warning until release) → see `lanes/docs/findings/T-0257.md`
 - from T-0266: nothing to change. → see `lanes/bom/findings/T-0266.md`
 - from T-0267: where a person reaches the Pi–board USB cable and the Pi's sensor plugs in the closed machine (two `OPEN`s in the fault table); → see `lanes/docs/findings/T-0267.md`
 - from T-0271: a part that moves in or out of the retriever's path is no longer reported by `cad_sync.py`; → see `lanes/demo/findings/T-0271.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0239: B-002 step 54 needs P-008 to hold the reach motor mount (P-029) and P-010 a place for the mast loop's foot (P-035), 30 mm beside the tongue; → see `lanes/qa/findings/T-0239.md`
 - from T-0450: T-0456 (new): a drawn place for the motor cables' spare coil. → see `lanes/docs/findings/T-0450.md`
 - from T-0247: the first column's lid (`bin_lid_first`, its edge at x 0) and the tower lid (its edge at the seam) lead in 2.5 mm over the Z home line, not `ZH_LEAD` 1.0; → see `lanes/mech/findings/T-0247.md`
+- from T-0250: `cad` now also runs when `lanes/elec/scripts/cable_runs.py` changes, because `test_cover_sensors.py` loads it → see `lanes/sys/findings/T-0250.md`
+- from T-0452: OP-8 and OP-4 also need the register row in the `model` block of 12 bought parts that T-0453 does not name (listed above); → see `lanes/qa/findings/T-0452.md`
+- from T-0300: nothing holds the USB cable's two plugs; → see `lanes/elec/findings/T-0300.md`

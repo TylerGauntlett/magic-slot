@@ -3817,6 +3817,14 @@
    "reason": "consumable: heat-shrink over the reed splices, not drawn (T-0232 added the row)"
   },
   {
+   "bom_id": "S-084",
+   "reason": "wire: the cover loop's plug leads, 1.25 mm pitch, tucked into the joint frames' feet; their pocket is not drawn until T-0309 (T-0284 added the row)"
+  },
+  {
+   "bom_id": "S-085",
+   "reason": "consumable: polyimide tape over joints and lugs, not drawn (T-0284 added the row)"
+  },
+  {
    "bom_id": "S-081",
    "reason": "consumable: the matte mid-grey filament; the grey printed parts are drawn, the spool is not (T-0236 added the row)"
   }
