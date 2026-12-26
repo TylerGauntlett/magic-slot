@@ -156,3 +156,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0358: the root block's step gets the two washers (T-0292, or its amendment). → see `lanes/mech/findings/T-0358.md`
 - from T-0379: setting the X home switch: loosen, card between plate and nib, slide to the click, tighten from the front with a 1.5 mm hex driver. → see `lanes/cad/findings/T-0379.md`
 - from T-0348: T-0301's line for a controller that stays stopped after power was lost during a calibration becomes: "Turn the machine off and on, and clear the message if it still shows. → see `lanes/fw/findings/T-0348.md`
+- from T-0354: the setup guide can name the command, `~/magic-slot/release/software/install.sh`, after the firmware's; → see `lanes/app/findings/T-0354.md`

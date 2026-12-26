@@ -3,7 +3,7 @@ id: T-0333
 title: Give the rail snaps in the bases' saddles and the tower socket legs that can bend
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0332]

@@ -69,7 +69,7 @@ first build).
 | --- | --- | --- | --- | --- |
 | Board base, one | P- not allocated (`bin_base_board`) | printed | A | The machine's own part, column 1 of the wall: 228 × 247 × 71.6 mm, 393.9 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base A** below |
 | Base, one | P- not allocated (`bin_base`) | printed | A | The machine's own part, column 2 of the wall: 228 × 247 × 71.6 mm, 390.3 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base B** below. The joint between the two is the track rail's real seam (finding T-0187), so both become the machine's columns 1 and 2 if they pass |
-| PLA filament, up to about 1 kg | — | owned | A | (395.4 + 391.7) cm³ × 1.24 g/cm³ `[assumed]` = 976 g if printed solid; walls and infill take less. Use the filament the machine will be printed in |
+| PLA filament, up to about 1 kg | — | owned | A | (393.9 + 390.3) cm³ × 1.24 g/cm³ `[assumed]` = 972 g if printed solid; walls and infill take less. Use the filament the machine will be printed in |
 | Two 30 mm pieces of that filament (1.75 mm), cut side by side from one spool | — | owned | A | The **rods**: laid in two tooth gaps, the calipers measure over them. Any two identical round rods 1.5 to 2.0 mm will do `[assumed]` |
 | Calipers that read 0.01 or 0.02 mm, with a depth rod | S-034 | owned, or bought | A, B, C | Already the calipers line of O-003 (C-08). Nothing new to order. Repeatability about ±0.02 mm `[assumed]` |
 | Metric hex key, 2 mm | — | owned | A | In the assembly guide's tool list (`release/guide/ASSEMBLY.md`, "Tools you must own") |
@@ -127,7 +127,7 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
 - **The sensor's clip (Part B), the joint frame and its strut (Part C): nothing** `[derived: lanes/qa/supports.md]`.
 
 Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 18 hours a base if printed solid
-`[assumed: 391.7 and 395.4 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
+`[assumed: 390.3 and 393.9 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
 
 Names used below. Lay the two bases side by side as they stand in the machine, fronts towards you. **Base A** is the
 board base, on the left: its right-hand face carries the two pins and the latch arm, and the rail tongue with its
