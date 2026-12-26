@@ -36,3 +36,9 @@ Two statements in sys' files are behind what was built. `docs/ARCHITECTURE.md` (
 - Any other section of the architecture. The lock's rules (stale times, adoption).
 
 Created by R-20261226-0603-synthesizer (2026-12-26): review notes T-0284 and T-0457; sys held one ready task (C-2106).
+
+## Amendment (R-20261226-1403-reviewer, 2026-12-26)
+
+- [ ] From T-0469 (#613): the same section's "Left out, with no price settled" is no longer true. The filament is in the machine total (S-086, five
+      spools of PLA; S-087, one of PETG) and the cord grommet is not a part (a printed bung, T-0412). Drop the paragraph or restate it from
+      `lanes/bom/RECORD.md`, and correct the seller count beside it (27).
