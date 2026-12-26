@@ -14,6 +14,7 @@ The model is ours, not Klipper: G1, G28, PROBE, SET_PIN, M84 and the variable co
 about a hundred lines below. It is evidence about the macros' logic and geometry, not about Klipper or hardware.
 """
 import ast
+import functools
 import os
 import random
 import re
@@ -55,6 +56,17 @@ WALL_LEVER_OVERTRAVEL = 1.0
 # lanes/mech/section_check.py SW_OVER]; at the latest the track motor meets the cap's wall, 2 mm past the 1 mm the
 # cap is drawn for (ADR-0027 Amendment 1) [derived from assumed]. The dead-switch tests sweep both.
 CAP_CONTACT_MM = (0.55, WALL_LEVER_OVERTRAVEL + 2.0)
+# Where HOME's first raise has nothing over the lift's home switch, so that the beam meets the bin above first (T-0464, T-0466):
+# (name, on the top level?, from and to along the mast's X_bin, repeats every so many mm or 0, does it stay?). A place that stays
+# ends HOME in Klipper's own refusal and a person slides the cart into the tower; one that must not be there is a Crash.
+# ICD-01 section 5, "Where the first raise has no ceiling", found on the CAD by lanes/mech/home_raise.py;
+# `test_the_open_places_are_icd01s` holds these figures to that row.
+OPEN_DECIDED = (("the crossing out of the tower", False, -32.5, 23.0, 0, True), ("the tower's seam", True, 20.7, 20.8, 0, True))
+# The wall before T-0465 draws the bridge under position 7 and the 1.0 mm lead-ins. Kept as the fault the model must be able to see.
+OPEN_BEFORE_T0465 = (("the crossing out of the tower", False, -32.5, 24.3, 0, True), ("position 7's open floor", False, 24.3, 91.5, 0, False),
+                     ("a seam between bins", False, 234.5, 239.0, 216.0, False), ("the tower's seam", True, 20.7, 20.8, 0, True))
+WELL_X_BIN = PARAMS["PITCH_X_MM"] / 2 - PARAMS["WELL_TO_FIRST_COLUMN_MM"]      # -37: X_motion = X_bin + 37 (ICD-01 section 1)
+NO_TRIGGER_Z = "No trigger on stepper_z after full movement"
 
 
 # What the real board's pin file sets each motor's driver to; hold_current is Klipper's own default where the file has none.
@@ -67,8 +79,17 @@ class Refused(Exception):
     """A command the firmware refused: nothing moved."""
 
 
+class PowerCut(Exception):
+    """Mains went part of the way through a move (`Machine.cut_after`)."""
+
+
 class Crash(AssertionError):
     """The model's head would have hit something, or broke a rule of ICD-03 section 4."""
+
+
+# The delimiters Klipper uses. Every Machine renders the same few templates, so each is compiled once.
+ENV = jinja2.Environment("{%", "%}", "{", "}")
+template = functools.lru_cache(maxsize=None)(ENV.from_string)
 
 
 def parse_cfg(path):
@@ -96,20 +117,23 @@ def raise_error(msg):
 class Machine:
     """The firmware's belief (pos, homed) and the physical truth (pos + err), for a wall of `levels` levels."""
 
-    def __init__(self, cfg=None, level_err=None):
+    def __init__(self, cfg=None, level_err=None, open_places=OPEN_DECIDED):
         self.cfg = cfg or parse_cfg(HERE / "config" / "machine.cfg")
         # How far each level really sits from the drawing, + up (T-0128): what SET_LEVEL_OFFSET is for. The well has
         # no bins, so its top (the lift's zero) is not moved by it.
         self.level_err = dict(level_err or {})
-        self.env = jinja2.Environment("{%", "%}", "{", "}")      # the delimiters Klipper uses
+        self.open_places = open_places                  # where the lift's home switch has nothing over it
+        self.pushed = []                                # (place, X_bin) each time the lift was driven against the bin above there
+        # Mains goes during the move after this many more (G1, a homing move or a probe), `cut_part` of the way along it (T-0466).
+        self.cut_after, self.cut_part = None, 0.5
         self.macros, self.vars = {}, {}
         for sec, opts in self.cfg.items():
             if sec.startswith("gcode_macro "):
                 name = sec.split()[1]
-                self.macros[name.upper()] = self.env.from_string(opts["gcode"])
+                self.macros[name.upper()] = template(opts["gcode"])
                 self.vars[name] = {k[9:]: ast.literal_eval(v) for k, v in opts.items() if k.startswith("variable_")}
-        self.homing = self.env.from_string(self.cfg["homing_override"]["gcode"])
-        self.idle = self.env.from_string(self.cfg["idle_timeout"]["gcode"])
+        self.homing = template(self.cfg["homing_override"]["gcode"])
+        self.idle = template(self.cfg["idle_timeout"]["gcode"])
         self.lim = {a: (float(self.cfg["stepper_" + a].get("position_min", 0)),
                         float(self.cfg["stepper_" + a]["position_max"])) for a in "xyz"}
         self.c = self.vars["_CC"]
@@ -155,7 +179,7 @@ class Machine:
         # closed); until one succeeds the firmware holds every move to the starter (T-0223). Tests of the firmware
         # alone (wall_machine) turn this off.
         self.service_measures = True
-        self.cover_press = self.env.from_string(self.cfg["gcode_button cover_loop"]["press_gcode"])
+        self.cover_press = template(self.cfg["gcode_button cover_loop"]["press_gcode"])
 
     # --- geometry of the real thing (ADR-0016, ICD-01), in the motion frame ---
     def ceiling(self, level, well=False):
@@ -186,6 +210,41 @@ class Machine:
 
     def in_well(self):
         return abs(self.phys("x")) < EPS
+
+    @property
+    def beam_gap(self):
+        """How far the beam may rise past the trip before it meets a flush ceiling: 0.9 mm (ICD-01 section 5)."""
+        return PARAMS["LID_CLEARANCE_MM"] - self.c["trip"]
+
+    def x_bin(self):
+        """The mast's place in the bin frame."""
+        return self.phys("x") + WELL_X_BIN
+
+    def open_place(self, level):
+        """(name, does it stay?) of the place the cart stands at if the lift's switch has nothing over it there, else None."""
+        x = self.x_bin()
+        for name, top, a, b, every, stays in self.open_places:
+            k = max(0, (x - a) // every) if every else 0
+            if top == (level == self.c["levels"] - 1) and a <= x - k * (every or 0) <= b:
+                return name, stays
+        return None
+
+    def under_the_stop(self):
+        """In the well, or so little out of it that nothing is over the beam yet and the lever is still under the tower's
+        stop: up to where the crossing begins, 4.5 mm on [derived: ICD-01 section 5, the stop's X_bin -61.7 to -54.9
+        and the lever 20.8 behind the mast]. A raise there goes to the top of the tower from any level."""
+        return self.in_well() or WELL_X_BIN < self.x_bin() < OPEN_DECIDED[0][2]
+
+    def may_cut(self, **to):
+        """The primitive about to run takes these axes to these physical places. If mains goes during it, they get part of the way."""
+        if self.cut_after is None:
+            return
+        self.cut_after -= 1
+        if self.cut_after < 0:
+            self.cut_after = None
+            for a, end in to.items():
+                self.err[a] += (end - self.phys(a)) * self.cut_part
+            raise PowerCut
 
     def obstacle(self, level):
         """Physical Z of the first thing the cup meets going down in the pocket it is over, and what it is."""
@@ -225,8 +284,8 @@ class Machine:
         for sub in self.render(self.cover_press):
             self.run(sub)
 
-    def render(self, template, params=None):
-        text = template.render(printer=self.printer(), params=params or {}, action_raise_error=raise_error,
+    def render(self, compiled, params=None):
+        text = compiled.render(printer=self.printer(), params=params or {}, action_raise_error=raise_error,
                                action_respond_info=lambda msg: self.info.append(msg) or "")
         return [ln.strip() for ln in text.splitlines() if ln.strip()]
 
@@ -323,19 +382,37 @@ class Machine:
                 raise Refused("Endstop z still triggered after retract")
             self.z_lets_go_mm = None
         top = self.c["levels"] - 1
-        changes_level = a == "z" and self.in_well() and self.level_at(self.phys("z")) != top
+        changes_level = a == "z" and self.under_the_stop() and self.level_at(self.phys("z")) != top
         if self.pins["pump"] and (a == "x" or changes_level) and self.phys("y") > RULE_LINE + 1e-6:
             raise Crash("the %s homed with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
                         % ("track" if a == "x" else "lift", self.phys("y"), RULE_LINE))
         if a == "z":
             # Rises until the upward switch trips on whatever is above: the tower top in the well, else this level's ceiling.
-            top = self.ceiling(self.c["levels"] - 1, well=True) if self.in_well() else self.ceiling(self.phys_level())
+            if self.under_the_stop():
+                top = self.ceiling(self.c["levels"] - 1, well=True)
+            else:
+                # An earlier HOME that failed here left the beam against the bin above, `beam_gap` over the trip: still this level.
+                level = self.level_at(self.phys("z") - self.beam_gap)
+                if level is None:
+                    raise Crash("lift outside the mast: z=%.2f" % self.phys("z"))
+                top, place = self.ceiling(level), self.open_place(level)
+                if place:
+                    self.may_cut(z=top + self.beam_gap)
+                    self.err["z"] += top + self.beam_gap - self.phys("z")       # the beam meets the bin above and stays there
+                    self.pushed.append((place[0], self.x_bin()))
+                    self.homed = set()                  # Klipper gives up after 1.5 times the range and switches the motors off
+                    if place[1]:
+                        raise Refused(NO_TRIGGER_Z)
+                    raise Crash("HOME drove the lift into the bin above level %d at X_bin %.1f, %s: nothing over its home switch"
+                                % (level, self.x_bin(), place[0]))
+            self.may_cut(z=top)
             self.err["z"], self.pos["z"] = top, 0.0
         else:
             self.check_sideways("homing " + a)
             if a == "x" and self.x_jammed:
                 self.homed = set()                      # a failed home switches the motors off (ICD-03 section 3 b)
                 raise Refused("No trigger on stepper_x after full movement")
+            self.may_cut(**{a: 0.0})
             if a == "x":
                 self.count_offset_mm -= self.err["x"]
                 if self.has_tmc:
@@ -399,6 +476,8 @@ class Machine:
                     raise Crash("lift driven into the ceiling of level %d away from the well" % level)
                 if znew < self.travel(level) - self.c["plunge"] - 2.0 - EPS:
                     raise Crash("head driven through the floor of level %d" % level)
+        if moving:
+            self.may_cut(**{a: new[a] + self.err[a] for a in moving})
         if "x" in moving and self.cap is not None and new["x"] + self.err["x"] > self.cap + 1e-9:
             x0, d = self.phys("x"), abs(new["x"] - self.pos["x"])
             s = max(0.0, self.cap - x0)                 # travelled before contact, from rest (each search move starts at rest)
@@ -437,6 +516,7 @@ class Machine:
             raise Refused("No trigger on probe after full movement")
         if speed > STRIKE_MAX + 1e-9:
             raise Crash("the cup met %s at %.1f mm/s, over the %.1f mm/s its switch is trusted at" % (what, speed, STRIKE_MAX))
+        self.may_cut(z=top)
         self.strikes.append((speed, what))
         self.pos["z"] = top - self.err["z"]
         self.last_probe_z = self.pos["z"]
@@ -444,6 +524,8 @@ class Machine:
     def power_cut(self):
         """Motors off, position forgotten, variables back to their config values; the lift may sink a little."""
         self.homed = set()
+        self.absolute, self.cut_after = True, None
+        self.vars["_TRACK"].update(steps=0, known=0, homing=0)
         self.pins = dict.fromkeys(self.pins, 0.0)
         for k in ("at", "pocket", "grip"):
             self.c[k] = 0
@@ -571,25 +653,168 @@ def test_home_raises_the_lift_before_anything_moves_sideways():
     assert motion[:6] == ["G28", "G28 Z", "G1 Z-1.0 F3000", "G28 Y", "G28 X", "G28 Z"], motion
 
 
-def test_home_is_safe_from_any_position_after_a_power_cut():
-    rng = random.Random(72)
+def power_cuts(n, seed, open_places=OPEN_DECIDED):
+    """`n` machines, each after a power cut at a random moment of some random work: half of them at rest between two commands,
+    half part of the way through a move (T-0466). Yields (machine, level its beam was on, was the cut in mid-move?)."""
+    rng = random.Random(seed)
     pockets = [p for p in range(1, 37) if p not in NO_FLOOR]
-    for _ in range(2000):
-        m = Machine()
+    for i in range(n):
+        m = Machine(open_places=open_places)
         m.send("HOME")
         pid = rng.choice(pockets)
         m.surface[pid] = rng.uniform(0, 30.5)
-        steps = ["GOTO_POCKET POCKET=%d" % pid, "TOUCH", "GRIP", "LIFT", "GOTO_STATION", "GOTO_POCKET POCKET=%d" % rng.choice(pockets), "TOUCH"]
-        for line in steps[:rng.randint(0, len(steps))]:
+        steps = ["GOTO_POCKET POCKET=%d" % pid, "TOUCH", "GRIP", "LIFT", "GOTO_STATION", "GOTO_POCKET POCKET=%d" % rng.choice(pockets), "TOUCH",
+                 "RELEASE", "LIFT", "PARK", "HOME"]
+        done, moving = rng.randint(0, 7), bool(i % 2)
+        for line in steps[:done]:
             m.send(line)
-        down = m.phys("z") < m.travel(m.phys_level()) - EPS
+        if moving:
+            m.cut_after, m.cut_part = rng.randint(0, 5), rng.random()
+            try:
+                for line in steps[done:]:
+                    m.send(line)
+            except PowerCut:
+                pass
+            else:
+                moving = False                          # the work was over first: it stands in the well
         m.power_cut()
-        if down:
-            m.err["z"] -= rng.uniform(0, 0.5)          # the lift may sink up to 0.5 mm unpowered (TH-P11)
+        level = m.level_at(m.phys("z"))
+        m.err["z"] -= rng.uniform(0, 0.5)              # the lift may sink up to 0.5 mm unpowered (TH-P11)
         m.service_measures = False                      # HOME alone: where it leaves the head
-        m.send("HOME")                                  # raises Crash if any move breaks a rule
-        assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
-        assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1
+        yield m, level, moving
+
+
+def homes(m):
+    """HOME, and it ends where it always does."""
+    m.send("HOME")                                      # raises Crash if any move breaks a rule
+    assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
+    assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1 and m.homed == set("xyz")
+
+
+def home_gives_up(m):
+    """HOME at a place that stays open: Klipper's own error, the motors off, nothing moved sideways and the lift against the bin."""
+    x, y, n = m.phys("x"), m.phys("y"), len(m.pushed)
+    try:
+        m.send("HOME")
+    except Refused as e:
+        assert str(e) == NO_TRIGGER_Z, e
+    else:
+        raise AssertionError("HOME passed at X_bin %.1f, where nothing is over its switch" % m.x_bin())
+    assert (m.phys("x"), m.phys("y")) == (x, y) and m.homed == set() and len(m.pushed) == n + 1
+    expect_refusal(m, "PARK", "E_NOT_HOMED")
+
+
+def slide_into_the_well(m):
+    """A person, with the motors off: the cart by hand all the way into the tower (ADR-0020 Amendment 1, item 3)."""
+    assert not m.homed
+    m.err["x"] -= m.phys("x")
+
+
+def at_a_pocket_column(m):
+    return any(abs(m.phys("x") - PARAMS["WELL_TO_FIRST_COLUMN_MM"] - PARAMS["PITCH_X_MM"] * i) < 0.01 for i in range(9))
+
+
+def test_home_is_safe_from_any_position_after_a_power_cut():
+    """2,000 random cuts on the wall as decided. HOME passes from every one but those with the cart half out of the tower on the
+    bottom level (and in the 0.1 mm of the tower's seam); there it fails as Klipper does, and passes once the cart is slid in."""
+    seen = dict.fromkeys(("at a pocket column", "of them first column, bottom level", "in mid-move", "of them between columns", "given up"), 0)
+    for m, level, moving in power_cuts(2000, 72):
+        column, x = at_a_pocket_column(m), m.x_bin()
+        seen["at a pocket column"] += column
+        seen["of them first column, bottom level"] += column and level == 0 and x < 40
+        seen["in mid-move"] += moving
+        seen["of them between columns"] += moving and not column and not m.in_well()
+        if (level == 0 and -32.5 <= x <= 23.0) or (level == 1 and 20.7 <= x <= 20.8):
+            assert not column
+            seen["given up"] += 1
+            home_gives_up(m)
+            slide_into_the_well(m)
+        homes(m)
+    assert all(v >= 20 for v in seen.values()), seen
+
+
+def test_before_t0465_the_power_cuts_fail_at_the_first_pocket_column():
+    """The fault T-0460 found, seen by the same cuts on the wall as it was drawn: every stop at the first pocket column on the
+    bottom level drives the lift into the bin above, and no stop at any other pocket column does."""
+    first, others, seam = 0, 0, 0
+    for m, level, _ in power_cuts(2000, 72, OPEN_BEFORE_T0465):
+        column, x = at_a_pocket_column(m), m.x_bin()
+        try:
+            homes(m)
+        except Refused as e:
+            assert str(e) == NO_TRIGGER_Z and not column
+        except Crash as e:
+            assert level == 0 and "nothing over its home switch" in str(e), e
+            assert not column or abs(x - 36) < 0.01, (x, str(e))
+            first += column
+            seam += "seam between bins" in str(e)
+        else:
+            assert not (column and level == 0 and abs(x - 36) < 0.01), "a stop at the first pocket column went unnoticed"
+            others += column
+    assert first >= 20 and others >= 500 and seam >= 1, (first, others, seam)
+
+
+def stopped_at(x_bin, level, down=0.0, **kw):
+    """The cart stopped with the mast at `x_bin`, the lift `down` mm under that level's travel height, the power gone."""
+    m = Machine(**kw)
+    m.service_measures = False
+    m.send("HOME")
+    m.power_cut()
+    m.err.update(x=x_bin - WELL_X_BIN, z=m.ceiling(level) - m.c["trip"] - down)
+    return m
+
+
+def test_home_in_the_crossing_out_of_the_tower_gives_up_until_the_cart_is_slid_in():
+    """ADR-0020 Amendment 1, items 3 and 4. Again HOME without sliding the cart: the same error, no other. The top level's
+    crossing passes but for the tower's seam, and so does the first 4.5 mm out of the well, where nothing is over the beam."""
+    for x in (-32.5, -20.0, 0.0, 10.0, 23.0):
+        m = stopped_at(x, 0, 0.3)
+        home_gives_up(m)
+        assert abs(m.phys("z") - (m.ceiling(0) + 0.9)) < 1e-9, "the beam stands against the bin, 1.9 mm over travel height"
+        home_gives_up(m)
+        slide_into_the_well(m)
+        homes(m)
+        assert [p for p, _ in m.pushed] == ["the crossing out of the tower"] * 2
+        homes(stopped_at(x, 1, 0.3))
+    m = stopped_at(20.75, 1)
+    home_gives_up(m)
+    slide_into_the_well(m)
+    homes(m)
+    for x, level in ((-36.9, 0), (-32.6, 0), (23.1, 0), (20.6, 1), (20.9, 1)):
+        homes(stopped_at(x, level))
+    for x in (24.4, 36.0, 91.5, 234.5, 239.0, 450.5, 455.0):      # position 7 and the seams: closed by T-0465, open before
+        homes(stopped_at(x, 0))
+        try:
+            stopped_at(x, 0, open_places=OPEN_BEFORE_T0465).send("HOME")
+        except Crash as e:
+            assert "nothing over its home switch" in str(e), e
+        else:
+            raise AssertionError("X_bin %.1f on the wall as it was drawn went unnoticed" % x)
+
+
+def test_the_open_places_are_icd01s():
+    """The figures above are ICD-01 section 5's. Its words on the wall "as drawn" go when T-0465 draws the change; the figures
+    in OPEN_BEFORE_T0465 are then history, and only what stays is held."""
+    icd = (ROOT / "docs" / "interfaces" / "ICD-01-mechanical.md").read_text().replace("\u2212", "-")
+    row = [ln for ln in icd.splitlines() if ln.startswith("| Where the first raise has no ceiling")]
+    assert len(row) == 1, "ICD-01 section 5's row on the open places is gone or renamed"
+    num = r"(-?\d+(?:\.\d+)?)"
+
+    def said(pattern):
+        found = re.search(pattern.replace("N", num), row[0])
+        assert found, "ICD-01 section 5 no longer says %r" % pattern
+        return tuple(map(float, found.groups()))
+
+    crossing, seam = OPEN_DECIDED
+    assert said(r"X_bin N to N on the bottom level, where the cart is half out of the tower") == crossing[2:4]
+    assert said(r"N to N on the top level, at the tower's seam") == seam[2:4]
+    assert said(r"at most N mm higher than the one over the beam") == (round(Machine().beam_gap, 9),)
+    offset = re.search(r"\| X_motion \| X_bin \+ (\d+) \|", icd)
+    assert offset and float(offset[1]) == -WELL_X_BIN
+    if "as drawn, it is not" in row[0]:
+        was = {name: rest for name, *rest in OPEN_BEFORE_T0465}
+        assert said(r"as drawn, it is not at the mast's X_bin N to N") == tuple(was["position 7's open floor"][1:3])
+        assert said(r"nor at N to N and every N mm on") == tuple(was["a seam between bins"][1:4])
 
 
 def test_home_keeps_the_travel_rule_by_homing_the_reach_first():
@@ -605,7 +830,7 @@ def test_home_keeps_the_travel_rule_by_homing_the_reach_first():
             text = m.cfg["homing_override"]["gcode"]
             swapped, n = re.subn(r"G28 Y(\s+SET_GCODE_VARIABLE MACRO=_TRACK [^\n]*\s+)G28 X", r"G28 X\1G28 Y", text)
             assert n == 1, "homing_override no longer homes Y just before X: update this check"
-            m.homing = m.env.from_string(swapped)
+            m.homing = template(swapped)
         try:
             m.send("HOME")
         except Crash as e:
@@ -620,7 +845,7 @@ def test_the_old_order_would_have_crashed():
     m = Machine()
     m.send("HOME"); m.send("GOTO_POCKET POCKET=14"); m.send("TOUCH")
     m.power_cut()
-    m.homing = m.env.from_string("G28 Y\nG28 Z\nG28 X\n")
+    m.homing = template("G28 Y\nG28 Z\nG28 X\n")
     try:
         m.send("HOME")
     except Crash:
@@ -915,7 +1140,7 @@ def test_the_unbounded_touch_would_have_gone_through_the_floor():
     """The model must catch the old TOUCH (a bare PROBE to position_min) on the top level, or it proves nothing."""
     m = Machine()
     m.send("HOME"); m.send("GOTO_POCKET POCKET=20")
-    m.macros["TOUCH"] = m.env.from_string("PROBE SAMPLES=1")
+    m.macros["TOUCH"] = template("PROBE SAMPLES=1")
     try:
         m.send("TOUCH")
     except Crash:
@@ -2186,6 +2411,41 @@ def test_klippers_own_homing_with_the_switch_pressed():
             assert str(e) == "Endstop z still triggered after retract", e
         else:
             raise AssertionError("Klipper homed with a switch that never let go: %s" % bad)
+
+
+def test_how_far_klipper_drives_the_lift_before_it_gives_up():
+    """ADR-0020 Amendment 1, item 3: with nothing over the switch Klipper pushes on for 1.5 times the axis's range. Run on
+    Klipper's own `home_axis` (klippy/kinematics/cartesian.py) and `homing.py`, with machine.cfg's range and speed (T-0466);
+    `live_track.py` runs the whole HOME."""
+    import importlib
+    from types import SimpleNamespace
+    klippy = Path(os.environ.get("CC_KLIPPER") or HERE / ".work" / "klipper") / "klippy"
+    try:
+        sys.path.insert(0, str(klippy))
+        cartesian, homing = importlib.import_module("kinematics.cartesian"), importlib.import_module("extras.homing")
+    except ImportError as e:                            # no checkout, or not Klipper's own Python (its C helper needs cffi)
+        assert not os.environ.get("CC_KLIPPER"), e
+        if "pytest" in sys.modules:
+            sys.modules["pytest"].skip("needs the Klipper checkout run.sh fetches, and its Python")
+        return "skipped: needs the Klipper checkout run.sh fetches, and its Python"
+    finally:
+        sys.path.remove(str(klippy))
+    z = Machine().cfg["stepper_z"]
+    low, end, speed = float(z["position_min"]), float(z["position_endstop"]), float(z["homing_speed"])
+    rig = _KlipperRig(-1000.0, LEVER_MD, False)         # the switch is out of reach
+    info = SimpleNamespace(speed=speed, second_homing_speed=float(z["second_homing_speed"]), retract_speed=speed, positive_dir=True,
+                           retract_dist=float(z["homing_retract_dist"]), position_endstop=end)
+    rail = SimpleNamespace(get_endstops=lambda: [(rig, "stepper_z")], get_homing_info=lambda: info,
+                           get_range=lambda: (low, float(z["position_max"])))
+    try:
+        cartesian.CartKinematics.home_axis(None, homing.Homing(rig), 2, rail)
+    except _KlipperRig.Error as e:
+        assert str(e) == NO_TRIGGER_Z, e
+    else:
+        raise AssertionError("Klipper homed on a switch that never tripped")
+    (first, driven), = rig.approaches                   # one approach, no second
+    assert first == speed == 10.0 and abs(driven - 1.5 * (end - low)) < 0.01 and abs(driven - 216.45) < 0.01, driven
+    assert 21.6 < driven / speed < 21.7, "the ADR says about 22 s"
 
 
 # ---- T-0367: E_REACH_LIMIT, every way to ask for it, on the twin, the model and Klipper ---------------------------------
