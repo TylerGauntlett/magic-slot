@@ -62,7 +62,7 @@ machine by copying a file someone else built.
    | What | Where on the Pi | From | Checked |
    | --- | --- | --- | --- |
    | Recognition index (`index.npz`, `index.json`) | `~/card-catalog/index/`; the one it replaced in `~/card-catalog/index/previous/` | release `INDEX_TAG` (`index-20261204`), never a newer one by itself | both files' SHA256 as pinned; `index.json` names that `index.npz` and format `INDEX_FORMAT`, hash version `INDEX_HASH_VERSION` |
-   | Guide pages (`index.html` and the rest) | `~/card-catalog/guide/`, served by the service for its help link | asset `GUIDE_ASSET` of release `GUIDE_TAG` (`guide-20261213`), never a newer one by itself | the archive's SHA256 as pinned; only plain files and folders inside its own folder |
+   | Guide pages (`index.html` and the rest) | `~/card-catalog/guide/`, served by the service for its help link | asset `GUIDE_ASSET` of release `GUIDE_TAG` (`guide-20261226`), never a newer one by itself | the archive's SHA256 as pinned; only plain files and folders inside its own folder |
 
    A newer index comes only from the app's "Check for an update", on your say (ICD-06 section 5), or from a new
    `INDEX_TAG` here and the script run again. The pin is a floor: running the script again over an index newer than

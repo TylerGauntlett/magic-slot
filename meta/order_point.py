@@ -14,6 +14,7 @@ declares the order point only from a run of the `order point` workflow, whose su
   python3 meta/order_point.py --runs runs.json        with the gate's runs at one commit (the workflow writes it)
   python3 meta/order_point.py --assembly cad/out/blueprint/assembly.json   with cad's manifest (OP-3, OP-4)
   python3 meta/order_point.py --collide collide.json  with the sweep's output (OP-6; the workflow takes demo's artifact)
+  python3 meta/order_point.py --guide-pin guide-pin.json   with lanes/fw/guide_pin.py's result (OP-10, T-0329)
   python3 meta/order_point.py --off-main              let OP-2 read runs at a commit not on main (never declares)
   python3 meta/order_point.py --json out.json         also write the lines as JSON
   python3 meta/order_point.py --collect SHA BRANCH runs.json SINCE   (workflow only) wait for the gate's runs on
@@ -469,7 +470,23 @@ def op14():
                   "in human/orders/order-03-one-order.md. Nothing to check until the other thirteen are met")
 
 
-def lines(runs=None, asm=None, collide=None, on_main=None, off_main=False):
+def with_guide_pin(line, pin, runs=None):
+    """OP-10's (state, reason) with the guide release that install.sh fetches added (T-0329): `pin` is what
+    lanes/fw/guide_pin.py --json wrote. Anything but its `same` is not met; no result is by hand, or not met beside runs."""
+    state, why = line
+    if pin is None:
+        text = "whether the pinned guide release is what release/guide/ builds was not checked (lanes/fw/guide_pin.py)"
+        return (state if state == NOT else HAND if runs is None else NOT), f"{why}; {text}"
+    got = pin if isinstance(pin, dict) else {}
+    text = str(got.get("why") or "guide-pin.json gives no reason")
+    if got.get("state") == "same" and got.get("differs") == []:
+        return state, f"{why}; {text}"
+    named = got.get("differs")
+    files = ", ".join(str(d).split(":")[0] for d in named) if isinstance(named, list) else ""
+    return NOT, f"{why}; the pinned guide release is not shown to be today's: {text}{f' ({files})' if files else ''}"
+
+
+def lines(runs=None, asm=None, collide=None, on_main=None, off_main=False, guide_pin=None):
     import release_checks as rc
     known, _ = rc.register()
     rel_lines = {k: (s, w) for k, s, w in rc.order_point(rc.skeleton_guides(), runs=runs, asm=asm)}
@@ -482,7 +499,7 @@ def lines(runs=None, asm=None, collide=None, on_main=None, off_main=False):
            ("OP-7", "The blueprint shows every headline decision and everything Tyler asked for", *op7()),
            ("OP-8", "One priced parts list", *rel_lines["OP-8"]),
            ("OP-9", "Print set and print plan", *rel_lines["OP-9"]),
-           ("OP-10", "Firmware and Pi software at draft in release/", *rel_lines["OP-10"]),
+           ("OP-10", "Firmware and Pi software at draft in release/", *with_guide_pin(rel_lines["OP-10"], guide_pin, runs)),
            ("OP-11", "The three guides cover every part", *rel_lines["OP-11"]),
            ("OP-12", "The bench tests can start the day the parts arrive", *op12(runs)),
            ("OP-13", "Every bench result already in hand is used", *op13()),
@@ -623,6 +640,18 @@ def self_test():
     assert "lift-nut × tower1 (owner T-0190)" in why, why
     rows2 = rows[:3] + [{"envelope": "cup", "part": "wall", "move": "x"}, "junk"]
     assert collide_rows("interferences", rows2).startswith("3 interferences in collide.json over 5 sampled rows")
+    # OP-10 and the guide pin (T-0329): only `same` with nothing differing leaves the line as it was
+    same = {"state": "same", "why": "w", "differs": []}
+    for st0 in (MET, NOT, HAND):
+        assert with_guide_pin((st0, "x"), same, green) == (st0, "x; w")
+        for bad in ({}, [], "same", {"state": "same"}, {**same, "differs": ["a.html: One"]}, {**same, "state": "behind"},
+                    {**same, "state": "not checked"}):
+            assert with_guide_pin((st0, "x"), bad, green)[0] == NOT, bad
+        assert with_guide_pin((st0, "x"), None, green)[0] == NOT
+    assert with_guide_pin((MET, "x"), None)[0] == HAND and with_guide_pin((NOT, "x"), None)[0] == NOT
+    assert "(a.html)" in with_guide_pin((MET, "x"), {**same, "state": "behind", "differs": ["a.html: One"]}, green)[1]
+    for text in ("lanes/fw/guide_pin.py --json guide-pin.json", "--guide-pin guide-pin.json"):
+        assert text in yml, f"order-point.yml no longer has `{text}`"
     # OP-13: one exact status in the first six lines, or not met
     for text, want in (("# B\nStatus: requested\n", "requested"), ("Owner: x · Status: passed\n", "passed")):
         assert bench_status(text) == (want, None), text
@@ -654,7 +683,7 @@ def main(argv):
         i = argv.index("--collect")
         collect(argv[i + 1], argv[i + 2], argv[i + 3], since=argv[i + 4])
         return 0
-    runs = sha = asm = collide = on_main_ = None
+    runs = sha = asm = collide = on_main_ = guide_pin = None
     if "--runs" in argv:
         doc = json.loads(Path(argv[argv.index("--runs") + 1]).read_text())
         runs, sha, on_main_ = doc["runs"], doc.get("sha"), doc.get("on_main")
@@ -666,7 +695,10 @@ def main(argv):
     if "--collide" in argv:
         p = Path(argv[argv.index("--collide") + 1])
         collide = json.loads(p.read_text()) if p.exists() else None
-    out = lines(runs, asm, collide, on_main_, off_main="--off-main" in argv)
+    if "--guide-pin" in argv:
+        p = Path(argv[argv.index("--guide-pin") + 1])
+        guide_pin = json.loads(p.read_text()) if p.exists() else None
+    out = lines(runs, asm, collide, on_main_, off_main="--off-main" in argv, guide_pin=guide_pin)
     print(render(out, sha))
     if "--json" in argv:
         Path(argv[argv.index("--json") + 1]).write_text(

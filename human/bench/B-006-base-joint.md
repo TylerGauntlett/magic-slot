@@ -4,7 +4,7 @@ Requested by: T-0230 · Status: requested
 
 Stages: Part A (chapters 1 and 2) can run now and waits only on the two prints; Part B (chapter 3) waits on O-003, the
 one order (T-0191 and T-0254 have drawn the cap base, so steps 3.6 to 3.9 wait on nothing else); Part C (chapter 4) waits on the
-first build. None has run.
+first build, and most of it is done **while** the machine is built: the table at the head of chapter 4 says when. None has run.
 
 **Part A needs nothing bought: it is runnable now.** Two prints of the machine's own bin bases, the board base and
 the plain base (columns 1 and 2 of the wall, joined as the machine joins them, so nothing is wasted if they pass, but
@@ -13,8 +13,8 @@ only while `cad` has not redrawn either base: step 1.1 records which `cad` run t
 is reprinted), calipers, a 2 mm hex key, a sheet of paper, a strap or belt, a book or wood block at least 15 mm thick, and a short
 length of the filament you print with. (No calipers? Part A waits for S-034, already the calipers line of
 O-003.) About 2 hours of hands-on time after the prints. **Part B** uses parts
-already on the one order (O-003), a third print (the end cap base) and a hacksaw for one rail cut; nothing more is
-bought. **Part C** is a short list for the first build, when the cart,
+already on the one order (O-003), a third print (the end cap base), one small clip of 0.6 cm³ and a hacksaw for one
+rail cut; nothing more is bought. **Part C** is a list for the first build: some steps while it is being assembled, the rest when the cart,
 board and firmware exist.
 
 ## Why
@@ -51,7 +51,12 @@ What else this request answers, and who asked:
 | The rail step over the seam saddle, and does the leaf push the rails together? | T-0155, T-0187 | Step 3.4, TH-J2i |
 | The wall-end switch's force on its lever and the striker leaf's stiffness and strength | T-0180 | Steps 3.7 to 3.9, TH-J2k |
 | Does the cap's striker leaf, a 57 mm fin 1.8 mm thick (T-0254), print straight, and survive being pushed to the stop? | T-0191 | Steps 3.6, 3.9, TH-J2k |
-| Backlash, track force, 1,000 passes, the stall at 0.8 A, where the striker and cap wall really are, the top rail piece going on tilted | T-0155, T-0166, T-0177, T-0223 | Part C, TH-J2h, l |
+| Backlash, track force, 1,000 passes, the stall at 0.8 A, where the striker and cap wall really are, the step under the top rail's joint | T-0155, T-0166, T-0177, T-0223 | Part C, TH-J2h, i, l |
+| Is the bar's slot the one the clip, the keepers and the frame's snap are drawn for? Does the back sensor's clip snap in, hold and pinch out again? | T-0308 | Steps 3.10, 3.11, TH-J2m, n |
+| Does the sensor wires' plug fit the pocket it is to get in the post's foot? | T-0362 | Step 3.12, TH-J2o |
+| Do the joint frame's two pieces screw together and keep their length, and does a snap only 0.25 to 0.4 mm deep hold a rail end that is pulled? | T-0252, T-0332 | Steps 4.5 to 4.8, TH-J2i, p |
+| How far does the cart go on from the wall-end switch's click to its hard stop? | T-0330 | Step 4.9, TH-J2q |
+| Does a sensor plug left apart stop the machine? | T-0362 | Step 4.10, TH-J2r |
 | Whether `REMAINDER_MM` 10 mm (the wall count's window) has room | T-0170 | Record: g + s against 2.39 mm a joint |
 
 What it does not test: the bins on the bases (their fit is B-003's and the calibration's), the shelf between bins
@@ -71,8 +76,8 @@ first build).
 | One sheet of printer paper | — | owned | A | A 0.1 mm feeler `[assumed: 80 g/m² paper]` |
 | A strap, or a trouser belt, at least 1.5 m | — | owned | A | Pulls the two bases tight end to end, round the top band of their walls only (step 2.5) |
 | A book or wood block, at least 15 mm thick and about 100 × 15 mm or more on its face | — | owned | A | The **pad**: stands between the strap and base B's right-hand face so the strap never touches the latch arm, pins or rail tongue that stand out of that face (up to 12 mm) |
-| Kitchen scale reading to 1 g | — | owned | B, C | |
-| Multimeter with a resistance range | — | owned | B | As B-002 |
+| Kitchen scale reading to 1 g | — | owned | B, C | Up to 1.5 kg in Part C |
+| Multimeter with a resistance range and a beep | — | owned | B, C | As B-002 |
 | Joint contacts, Adafruit 5467, one pair | S-051 | bought (O-003) | B | One of the four pairs the machine uses |
 | 2020 V-slot rail: one 216 mm add-on piece of the track rail, and the 543 mm piece or any offcut of 100 mm or more | S-023 | bought (O-003) | B | S-023 comes as two 1.5 m bars, cut by hand (BOM cut list, bar 2 = 216 + 216). Cut one 216 mm piece from bar 2 for step 3.4; the rest of the bar is the offcut. The right-hand piece in step 3.4 must be the 216 mm one: its right end has to reach base B's leaf |
 | Fine-tooth hacksaw (24 or 32 teeth an inch) and a mitre box, a flat file | — | owned `[assumed]` | B | What cuts S-023 (finding T-0205 kept hand cutting and named these). Saw square in the mitre box, file the burr off; the cut end is the one that meets the other piece in step 3.4, so a crooked cut shows there as ends that do not touch |
@@ -80,11 +85,20 @@ first build).
 | Track motor, 17HS15-1504S1 | S-047 | bought (O-003) | B, C | In Part B only a handle for the pinion; not powered |
 | Contact switch D2F-01FL-D, one | S-015 | bought (O-003) | B | One of the ten (two are spares) |
 | End cap base with its striker leaf | P- not allocated (`bin_cap_base`) | printed | B | As T-0191 drew it, with its leaf re-drawn by T-0254 and its top corner cut by T-0305 (both merged; Part A's two prints did not change): 82 × 247 × 71.6 mm, 178.2 cm³ of solid model `[derived: cad/manifest.lock.json]`. Its **striker leaf** is a fin 1.8 mm thick standing 57 mm up from the floor of the trough, 8 mm wide up to 52 mm and 6.1 mm wide over that, where its front corner (the side away from the back wall) is cut away `[derived: cad/parts/bin_shell.py, LEAF_RELIEF, T-0305]`: that notch is meant. Print it from the current file. Its face 69.5 mm in from the cap's joint face and its back 7.7 mm in front of the inside of its end wall; on the end wall's inside, 21.4 mm in front of the leaf (y 199.6 to 207.6 against the leaf's 229 to 237) and 20 to 28 mm up, the 8 × 8 mm **stop face** stands 0.5 mm proud `[derived: probe of cad/parts/bin_shell.py PIECES, T-0276]` `[derived: cad/parts/bin_shell.py, STRIKER, STOP_FACE; read again off the built print file by T-0278]`. Used in steps 3.6, 3.8 and 3.9 |
+| Back sensor's clip, one | P- not allocated (`bin_reed_holder`) | printed | B | The machine's own part, one of three: 35 × 7.2 × 6.9 mm, 0.57 cm³ `[derived: cad/manifest.lock.json]`. If it passes it goes into the machine |
+| Cover reed sensor, one | S-042 | bought (O-003) | B | One of the ten, leads uncut. It has glass inside: slide it, never press or bend it. It goes back to the others |
+| Plug lead, one | S-084 | bought (O-003) | B | One of the four, **not cut yet**: its own plug goes into its own socket in step 3.12, and it is as good as new afterwards |
+| Joint frame and its strut, one of each | P-031 (`bin_frame`), P-033 (`bin_strut`) | printed | C | The machine's own, from the first build's set of three: 205 × 47 × 22 mm, 26.4 cm³, and 11 × 218.4 × 20 mm, 20.2 cm³; no supports `[derived: cad/manifest.lock.json; lanes/qa/supports.md]`. **Do not print a frame before step 3.12 is read and T-0309 has drawn the plug's pocket in its foot** |
+| Socket head screw M2 × 5, two | F-007 | bought (O-003) | C | The strut's own two |
+| Metric hex keys, 1.5, 2, 2.5 and 3 mm | — | owned | C | 1.5 mm turns F-007. All four are spacers in step 4.9. In the assembly guide's tool list |
+| Feeler gauges, or strips of printer paper | — | owned | C | Laid beside a hex key in step 4.9 to make a thickness in between |
+| Steel ruler, 300 mm | — | owned | B, C | In the assembly guide's tool list |
+| A strong bag and water bottles, 1.5 kg together on the kitchen scale | — | owned | C | Step 4.7. The bag of the assembly guide's belt test, half as full |
 | Metric hex keys, 4 mm and 5 mm, and a pencil | — | owned `[assumed]` | B | Gauges under the striker leaf in steps 3.8 (5 mm) and 3.9 (4 mm); the assembly guide's metric hex key set; the pencil pushes the leaf |
 | The first build: cart on its rail, board flashed, firmware running | — | — | C | `release/guide/ASSEMBLY.md` and `SETUP.md` |
 
 Print files: open the repository on GitHub → **Actions** → **cad** → the newest run on `main` → **Artifacts** →
-`print-files`; `bin_base_board` and `bin_base` (and, for Part B, `bin_cap_base`) are in it as `.3mf` and `.stl`. Or build them: `python3 cad/build.py`
+`print-files`; `bin_base_board` and `bin_base` (and, for Part B, `bin_cap_base` and `bin_reed_holder`) are in it as `.3mf` and `.stl`. Or build them: `python3 cad/build.py`
 (setup in `cad/README.md`).
 
 What needs support, from the drawing (`python3 lanes/qa/overhang_scan.py`, which lists every face of the print file
@@ -110,6 +124,7 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
   likely to crack when the rail goes in `[derived: finding T-0333]`.
 - **The end cap base (Part B): nothing** (every other printed piece: `lanes/qa/supports.md`). The striker leaf stands straight up and the stop face is 0.5 mm proud;
   the rest is the same short ledges and bridges as inside the plain base.
+- **The sensor's clip (Part B), the joint frame and its strut (Part C): nothing** `[derived: lanes/qa/supports.md]`.
 
 Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 18 hours a base if printed solid
 `[assumed: 391.7 and 395.4 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
@@ -297,9 +312,11 @@ and every reading of chapter 2 is written down. Leave them latched; Part B start
 
 ## 3. With parts from the order (Part B)
 
-Parts for this chapter: S-051, S-023, S-044, S-047, S-015; P- not allocated (`bin_cap_base`) for steps 3.6 to 3.9. Tools: calipers S-034, multimeter, kitchen scale, 2 mm, 4 mm and 5 mm hex keys, a pencil, hacksaw and mitre box.
+Parts for this chapter: S-051, S-023, S-044, S-047, S-015; P- not allocated (`bin_cap_base`) for steps 3.6 to 3.9; P- not allocated (`bin_reed_holder`), S-042 and S-084 for steps 3.10 to 3.12. Tools: calipers S-034, steel ruler, multimeter, kitchen scale, 2 mm, 4 mm and 5 mm hex keys, a pencil, hacksaw and mitre box.
 
-> Part B needs only parts already on O-003, the one order, and a third print, the end cap base. It runs when they arrive.
+> Part B needs only parts already on O-003, the one order, the end cap base and one small clip. It runs when they arrive.
+> Steps 3.10 to 3.12 need neither the bases nor the cap: do them first if you like. Step 3.12 decides a pocket in the joint
+> frame, so it comes before any frame is printed for the machine.
 
 **First, part the two bases.** Chapter 2 left them latched, but step 3.1 seats the contacts in the joint faces, which
 are hidden while the bases are together. Part them with the 2 mm hex key as in step 2.9, and stand them a hand's width
@@ -398,14 +415,62 @@ T-0255; ICD-01 section 6]`; press there, and read every bend there too, not at t
 - **Check:** No crack, white mark or split layer at its root, and it springs back straight: step 3.6's two gaps again within 0.3 mm. The key stops the leaf about 4.0 mm off the end wall at the lever's place, 0.1 mm further than the 4.1 mm it reaches there when the cart is on its hard stop `[derived from assumed: finding T-0330]`. That clearance is read at the lever's contact height; the free end bends about 0.6 mm more, so it comes to about 3.4 mm off the wall at the stop `[derived: 3.64 mm × 0.17]`. Pass mark: **TH-J2k** (c).
 - **If not:** Record the cycle and where it marked: the leaf is near its limit across the layers (at most 12.0 of 13.3 MPa at the stop; on the key about 11.5 with a leaf of the design's middle stiffness and up to 15 with the stiffest, 0.342 N/mm, against the 20 at which layers are taken to part `[derived from assumed: finding T-0330]`: so record step 3.8's k beside a crack). Do not press it further than the key: down to the end wall is about twice the bend the machine gives it.
 
+### Step 3.10 · Measure the slot of the rail offcut
+
+- **Parts:** none (the offcut of S-023 from step 3.4)
+- **Tools:** calipers S-034
+- **Picture:** none needed
+- **Way round:** at a sawn end with the burr filed off. The slot opens as a V at the bar's face and is narrowest just under it; behind the two **lips** it widens
+- **Do:** On one slot, measure the mouth, the depth and the lip, each at three places.
+- **Check:** Three figures, for each the mean of its three readings. **Mouth**, the inside jaws at the narrowest place: **5.9 to 6.3 mm**. **Depth**, the depth rod from the bar's face to the slot's floor, in the middle: **5.4 to 5.9 mm**. **Lip**, at the sawn end from the bar's face to the lip's hidden side: **at most 2.0 mm, and at least 3.5 mm less than the depth**. Drawn: 6.0, 5.5 and 1.8 `[mouth and depth verified on two other makers' bars: cad/bought/vslot2020.py; that S-023 is alike, and the lip, assumed]`. Pass mark: **TH-J2m**.
+- **If not:** Write the figures down and go on with step 3.11: they say what `cad` changes before the clips, keepers and frames are printed.
+  - *Mouth under 5.9:* the frame's snap would be bent past its limit (`SNAP_REACH`), and the clip has under 0.2 mm a side (`RH_HALF`). *Over 6.3:* the snap reaches under 0.25 mm behind a lip and the clip's barb under 0.45 (`SNAP_REACH`, `RH_BARB`).
+  - *Depth under 5.4:* the clip meets the floor and stands out toward the back cover. *Over 5.9:* the sensor can sit more than 0.5 mm too far from its magnet; at 0.7 the weakest sensor is at its limit `[derived from assumed: lanes/elec/scripts/cover_sensor.py, finding T-0331]`. Both: `RH_DEEP`.
+  - *Lip too thick:* no barb springs out behind it: the clip's (`RAIL_LIP`, from which its barbs are drawn), the frame snap's (`SNAP_SHELF`) and the rail saddles' alike.
+
+### Step 3.11 · Press the clip into the slot and pinch it out, ten times
+
+- **Parts:** 1 × back sensor's clip P- not allocated (`bin_reed_holder`), 1 × reed sensor S-042
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** print the clip alone, as the print file has it, stock 0.20 mm PLA profile, no supports. Its flat side goes to the slot's floor and its four **ears** stand out of the slot, two at each end. First slide the sensor, bare end first, between the arms into the tunnel until it stops, and take it out again: no glue, and the clip goes into the slot empty
+- **Do:** Press the clip straight into the offcut's slot until both ends click, and pinch it out by its ears, ten times.
+- **Check:** (a) The sensor goes all the way into the tunnel by finger and does not fall out when the clip is tipped. (b) Each time both ends click, the clip's back lies just below the bar's face with only the ears and the ridge standing out, about 1.5 mm, and a light pull on the ears without pinching does not bring it out. (c) Each time it comes out by pinching one end and then the other, with no tool. (d) After the tenth, no arm is cracked, white at its root or left bent inward. Pass mark: **TH-J2n**, 10 of 10. Record too, once: press it in on the kitchen scale and read the push at the click (about 0.8 kg expected `[derived from assumed: finding T-0308]`).
+- **If not:** Record the cycle and what you saw, and send step 3.10's three figures with it: `cad` changes one number and the clip is reprinted.
+  - *The sensor does not go in, or falls out:* `REED_FIT` (0.1 mm all round).
+  - *It does not click, or pulls out unpinched:* `RH_BARB` (0.6 mm) if the slot met its marks, or `RAIL_LIP` if the lip did not.
+  - *It jams in the mouth:* `RH_HALF` (0.25 mm a side). *It stands out of the slot:* `RH_DEEP`.
+  - *An arm cracks or stays bent:* `RH_ARM_T` (1.0 mm) thinner, or `RH_ENDS` longer. The design bends an arm 0.9 % `[derived: finding T-0308]`.
+  - *The ears cannot be gripped:* `RH_PROUD` (1.5 mm; the back cover leaves 0.5 more).
+
+### Step 3.12 · Measure one plug, joined, with its wires folded beside it
+
+- **Parts:** 1 × plug lead S-084, uncut
+- **Tools:** calipers S-034, steel ruler
+- **Picture:** none needed
+- **Way round:** push the lead's own plug into its own socket until it stops, so the lead makes a ring. Hold the housings, never the wires
+- **Do:** Measure the joined plug, first bare and then with 60 mm of lead from each end folded back beside it.
+- **Check:** *Bare:* the length of the two housings together (about 12 mm expected), their two widths across (about 4.25 and 3.3 mm) `[assumed: ICD-02 section 6, "The plug's room"]`, and the length over the wires where they turn straight back at both ends, bent by finger without a kink. *Folded:* lay the plug flat on the table, thin way up. At each end fold 60 mm of lead once (30 mm out, 30 mm back) and lay the fold beside the housings, one fold at the upper end and one at the lower. Hold the bundle down with a strip of tape and measure it: **at most 3.7 mm thick, 7.6 mm wide and 54 mm long**. That is the pocket, 4.0 × 8.0 × 55.0 mm `[derived from assumed: ICD-02 section 6]`, less what a print may close it by `[assumed]`. Pass mark: **TH-J2o**.
+- **If not:** Record all seven figures and photograph the bundle beside the ruler. Then no frame is printed yet: `elec` changes the pocket (`PLUG_ROOM` in `lanes/elec/scripts/cable_runs.py` and ICD-02 section 6) and `cad` draws the new one (T-0309). *Too thick* is the costly one: the post is only 6 mm deep and nothing may stand in front of it, where the mast passes, so a thicker plug means a thicker post or another plug. *Too wide or too long* means a wider or taller pocket, or less spare lead than 60 mm.
+
 **Chapter check.** The two bases latched with their contacts reading under 25 Ω, the rails lying flush across the
-seam, and the pinion rolling over the joint; the striker leaf printed straight and whole after twenty stops.
+seam, and the pinion rolling over the joint; the striker leaf printed straight and whole after twenty stops; the slot's
+three figures, the clip's ten and the plug's seven written down.
 
 ## 4. On the first build (Part C)
 
-Parts for this chapter: the first build, nothing more. Tools: calipers S-034, kitchen scale.
+Parts for this chapter: the first build, with its own first joint frame (`bin_frame` P-031, `bin_strut` P-033), 2 × F-007 and the two top rail pieces of S-023. Tools: calipers S-034, steel ruler, kitchen scale, multimeter, hex keys 1.5, 2, 2.5 and 3 mm, feeler gauges or paper, a bag with 1.5 kg of water.
 
 > OPEN: a script that runs 1,000 passes of the cart across the joints and reads `MEASURE_WALL` before and after → fw (proposed by T-0230)
+
+The steps are not done in the order of their numbers, because some places are shut in later. "Guide" is `release/guide/ASSEMBLY.md`:
+
+| When | Steps | Why then |
+| --- | --- | --- |
+| Guide chapter 8, after "Press the short track rail piece in beside the long one" (8.5), adapter unplugged | 4.9 | The end cap base is open from above, the switch's wires are still free, and the cart can still be lifted out to set the switch again |
+| Before guide chapter 22, with the first joint frame printed and no wire on it yet | 4.5 to 4.7 | A piece that breaks costs one reprint and no soldering |
+| Guide chapter 24, after "Push the rail toward the lift tower until it stops" (24.3), before the lids | 4.8 | The rail hangs in the wall and is still in reach |
+| When `SETUP.md` has the machine running | 4.1 to 4.4, 4.10 | They need the firmware |
 
 ### Step 4.1 · Measure the backlash over each base and across the joint
 
@@ -444,21 +509,84 @@ Parts for this chapter: the first build, nothing more. Tools: calipers S-034, ki
 - **Check:** No error in the console, the last `MEASURE_WALL` within 0.5 mm of step 4.3's mean, and no white dust or shaved teeth at a joint. Pass mark: **TH-J2l** (b).
 - **If not:** Copy the console's error for `fw`. `OPEN`: the 1,000-pass script → fw
 
-### Step 4.5 · Fit a top rail piece tilted, left end first
+### Step 4.5 · Press the two top rail pieces onto the first joint frame
+
+- **Parts:** 1 × joint frame P-031 (`bin_frame`); the top rail's 543 mm and 216 mm pieces S-023
+- **Tools:** calipers S-034
+- **Picture:** none needed
+- **Way round:** as guide steps "Press two joint frames onto the long rail piece" (23.4) and "Press the short rail piece up into the second frame" (23.6) have it, but with the frame bare: no strut, no wire, no keeper. The long piece lies along the table's back edge, the frame's post hangs down behind it, and the frame's middle stands over the joint of the two pieces
+- **Do:** Press the frame's rib into the top slot of both rail pieces, their ends touching under its middle, until it clicks in each.
+- **Check:** It seats with no tool, and both ends are held: lift the frame and both pieces come with it. The step between the two pieces' **undersides**, where the mast cap's roller runs, read with the depth rod as in step 3.4, is **≤ 0.20 mm** `[assumed: ADR-0027, T-0252]`. Then **carry the joint once as the guide has you carry it**: lift the two pieces, one hand on each, walk a step and set them down, three times. Did the joint open, or the two ends slide apart? The guide's steps 23.6 and "Lower the rail and its three frames onto the wall" (24.2) rest on it holding `[assumed]`. Pass mark: **TH-J2i** for the step and the fit; the carrying: record only.
+- **If not:** If it does not click, or a leg cracks or turns white going in, see step 4.7's list. If the joint opens when carried, `docs` has the rail joined on the wall instead.
+
+### Step 4.6 · Screw the strut onto the frame
+
+- **Parts:** 1 × strut P-033 (`bin_strut`), 2 × socket head screw M2 × 5 (F-007)
+- **Tools:** 1.5 mm hex key, steel ruler
+- **Picture:** none needed
+- **Way round:** the frame still on its rail. The strut's rear end laps over the frame's plate, its ridge down in the groove; its two hook tabs point down at the front
+- **Do:** Drop the strut into its place on the frame and drive both screws, from above, until their heads lie on it.
+- **Check:** (a) The strut drops in without force and does not rock. (b) Both screws bite and come up snug. Take them out and drive them again, three times in all, which is more than a wall that grows to four columns ever asks: they still come up snug. (c) **Tab to rail**, across both prints and their joint: with the ruler along the strut's underside, from the rear face of a tab to the front face of the rail, **204.6 mm within 0.5** `[derived: cad/parts/bin_shell.py, SLOT_Y, GUIDE_Y, RAIL]`. It is the "tab to rib" length of 214.6 mm less half the rail's 20 mm; 0.5 mm is what the fit allows `[assumed: finding T-0252]`. Read it to half a millimetre. Pass mark: **TH-J2p** (a).
+- **If not:**
+  - *The strut does not drop in, or rocks:* `cad` opens or closes the joint (`JOINT_FIT`, 0.2 mm; `JOINT_RIDGE`). Do not file the ridge's front face: the mast's push goes through it.
+  - *A thread strips or a screw only turns:* the 3 mm of plastic under it is too little. `cad` puts an M2 nut (F-009) under the plate or draws a longer lap (`JOINT_SCREWS`, `JOINT_Z`; ADR-0027 Amendment 4, "Revisit if"). Do not run a wall on one screw: without them the cup can shift by about 0.2 mm `[derived from assumed: finding T-0332]`.
+  - *The length is out:* measure each print alone to see which one is out: the frame is 205.0 × 47.0 mm and the strut 218.4 mm long as drawn `[derived: cad/manifest.lock.json]`. A print that shrinks 0.23 % or more is scaled in the slicer; a joint that sits apart goes to `cad` (`JOINT_FIT`, `JOINT_BACK`).
+
+### Step 4.7 · Hang 1.5 kg on each of the two rail ends
+
+- **Parts:** none
+- **Tools:** a strong bag with 1.5 kg of water bottles, weighed on the kitchen scale; a loop of string or strap; calipers S-034
+- **Picture:** none needed
+- **Way round:** the rail along the table's back edge as in step 4.5, the string round one rail piece about 10 mm from the joint, the bag hanging behind the table a hand's width over the floor. Hold the frame's plate with one hand in front of the rail and one behind it; the rail's far ends stay on the table
+- **Warning:** Keep your feet from under the bag: if the snap lets go, it drops.
+- **Do:** Lift the frame until the bag hangs from the snap alone, hold it for a minute, and do the same on the other rail end.
+- **Check:** Each end stays on for the minute. Afterwards no leg is cracked, white or bent, and each end still clicks when it is pulled off and pressed on once more. Record how far each end stood away from the plate under the load, by paper or calipers: 0.2 mm is the snap's own room `[derived: cad/parts/bin_shell.py, SNAP_SHELF]`. **Why 1.5 kg:** in the wall one frame's snap carries about 0.72 kg on its two ends together: 0.10 of rail, 0.17 of lids and 0.45 of whatever is put on top `[assumed: lanes/mech/section_check.py, block "T-0332"]`; this is twice that, on one end. Pass mark: **TH-J2p** (b).
+- **If not:** Record which end, how long it held and what the legs look like, with step 3.10's mouth for this bar.
+  - *A rail end pulled off, legs whole:* the barb is too shallow, 0.4 mm behind each lip of a 6.0 mm slot and 0.25 of a 6.3 mm one. `cad` makes `SNAP_REACH` (3.4 mm) longer, by as much as the strain limit leaves (0.06 mm at a 6.0 mm mouth, 0.21 at 6.3 `[derived: finding T-0331]`), or adds a screw into the rail.
+  - *A leg cracked or white:* it is bent too far or too stiff: `SNAP_T` (0.9 mm) thinner, which is one print line less, or the leg longer (`SNAP_ROOT`); or this filament stretches less than the 2.9 % assumed. Do not make the barb deeper as well.
+  - *Both:* the snap is the wrong fastener here: a screw into the rail, `cad`.
+
+### Step 4.8 · Read the top rail's joint in the wall
 
 - **Parts:** none
 - **Tools:** calipers S-034
 - **Picture:** none needed
-- **Do:** At the second column, lower the top rail's add-on piece onto its frame left end first and tilted, until it lies level and the frame's snap has clicked into both pieces' slots. Then pull each of the two rail ends down, away from the lids, with a finger.
-- **Check:** It seats with no tool, and the step at that seam, read across the two pieces' undersides (where the mast cap's roller runs) with the depth rod as in step 3.4, is **≤ 0.20 mm** `[assumed: ADR-0027, T-0252]`. Both ends stay up under the lids when pulled: the one snap on the frame's rib straddles the seam and holds both (finding T-0252). Also record the first joint frame's print shrink: its tab-to-rib length is drawn 214.6 mm, and 0.5 mm short or long (0.23 %) is what the fit allows `[assumed: finding T-0252]`. Then **carry the joint once as the guide has you carry it**: on a table edge, join two rail pieces by one frame's snap alone, lift them by both pieces, one hand on each, walk a step, and set them down again, three times. Did the joint open, or the two ends slide apart? The guide's steps "Press the short rail piece up into the second frame" and "Lower the rail and its three frames onto the wall" (21.6 and 22.2) rest on it holding `[assumed]`. Pass mark: **TH-J2i** for the step; the snap and the frame: record only.
-- **If not:** Record what it met on the way down (finding T-0166).
+- **Do:** Under the second frame, read the step between the two rail pieces' undersides with the depth rod, from behind.
+- **Check:** The step is **≤ 0.20 mm**, as on the table in step 4.5; the rail and its frames went on with no tool; and each rail end, pulled down with a finger, stays up under the plate. Pass mark: **TH-J2i**.
+- **If not:** Record what the rail met on the way down. A step that was not there on the table comes from two posts of unequal height, or a post that does not stand on its base: `cad`.
+
+### Step 4.9 · Measure how far the cart goes on after the wall-end switch clicks
+
+- **Parts:** none
+- **Tools:** hex keys 1.5, 2, 2.5 and 3 mm; feeler gauges, or strips of printer paper (0.1 mm); calipers S-034; multimeter
+- **Picture:** none needed
+- **Way round:** done in guide chapter 8, after step 8.5, the adapter unplugged. The track motor's right side comes to the end wall of the end cap base; from above you look down into the gap between them. A **pack** is a hex key's long arm held upright in that gap, near the front of the motor, with feelers or paper laid against its flat. The meter beeps on the two bare ends of the pair `W14`: the beep stops when the switch has clicked
+- **Warning:** Push the cart slowly, one hand low on the mast. Keep the pack off the thin leaf behind the motor.
+- **Do:** Push the cart gently right against thicker and thicker packs, and find the thickest one with which the beep still stops.
+- **Check:** Measure that pack with the calipers: **P_trip**, the gap at the click, to 0.1 mm (about 1.4 to 3.3 mm expected). Take the pack out and push the cart gently on until it stops: the thickest pack that now goes in is **P_stop** (0.5 mm drawn). **P_trip − P_stop** is how far the cart goes on from the click to the hard stop: **0.94 to 2.8 mm** `[derived from assumed: finding T-0330]`: 2.5 mm as the switch is set, less what the leaf bends before the click. Three times each. Pass mark: **TH-J2q**.
+- **If not:** Set the switch again before you build on: once the bins stand over it, no key reaches its screws. Lift the rail and the cart out, read D and set the switch as in guide steps 2.5, 3.7 and 3.8, and read this step again.
+  - *Under 0.94:* the click comes too late. `MEASURE_WALL` stops up to 0.5 mm after it and is allowed 0.74 `[derived from assumed: ICD-01 section 6]`; with less room the cart runs onto its stop, the motor loses steps and the count is wrong. The switch must slide toward the end cap, by the shortfall. If a second setting reads the same, the leaf bends more than the design's 1.36 mm: `mech`, with step 3.8's k.
+  - *Over 2.8:* the click comes too early, and at the stop the leaf presses the lever harder than the 1.02 N it is allowed `[derived from assumed: ICD-01 section 6]`: the lever may bend for good. The switch must slide away from the end cap, by the excess.
+  - *P_stop under 0.3 mm:* the motor meets the wall before the mount meets the stop: look at the stop face for a missing layer, and at whether the motor lies flat on its mount: `cad`.
+
+### Step 4.10 · Pull one post's plug apart and read the cover loop
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** from behind, at any bin column: its back cover off, the plug at the post's foot in reach. Hold both housings, never the wires
+- **Warning:** When the last cover goes on with every plug joined, the machine may move at once. Hands out before you close it.
+- **Do:** Pull the plug apart, put the back cover on again so that every cover is on, and in the console run `QUERY_BUTTON BUTTON=cover_loop`.
+- **Check:** Before you begin, with every plug joined and every cover on, it answers `RELEASED`. With the plug apart and every cover on it answers **`PRESSED`**: the loop is open, and no motor command starts (`docs/interfaces/ICD-03-motion.md` section 4). Join the plug and close the cover: `RELEASED` again. Do it at each of the three posts. Pass mark: **TH-J2r**, 3 of 3.
+- **If not:** *`RELEASED` with a plug apart:* that column's two wires touch each other somewhere between the plug and the joint contacts, and the machine cannot see that column's lid or back cover. **Do not run it.** Look at the two joints beside the contact and at the taped ones, then `elec`. *`PRESSED` before you begin:* a cover, a sensor or another plug is open: put that right first.
 
 **Chapter check.** A wall of the built width that counts itself the same five times running and after 1,000 passes,
-with its backlash inside 0.20 to 0.70 mm at every place read.
+with its backlash inside 0.20 to 0.70 mm at every place read; a top rail whose joint
+held 1.5 kg an end; and a wall-end switch that clicks 0.94 to 2.8 mm before the cart stops.
 
 ## Record
 
-Every threshold is proposed by T-0230 and `[assumed]`; `lanes/qa/thresholds.md` rows TH-J2a to TH-J2l are where
+Every threshold is proposed by T-0230 (TH-J2m to TH-J2r by T-0331) and `[assumed]`; `lanes/qa/thresholds.md` rows TH-J2a to TH-J2r are where
 qa adopts or changes them. Use the mean of the three readings in each row. A row marked "record only" never fails
 this request (`thresholds.md` section 9).
 
@@ -484,14 +612,22 @@ this request (`thresholds.md` section 9).
 | Cap base printed; striker leaf's gap to the end wall at root and free end (3.6) | **TH-J2k (d)**: within 0.3 mm of each other, no split layer | |
 | D2F lever force at the click (3.7) | **TH-J2k (a): ≤ 25 g** | |
 | Striker leaf k; force ÷ k (3.8); twenty pushes onto the 4 mm key (3.9) | **TH-J2k (b): ≤ 1.36 mm**; (c) no crack, still straight | |
+| The rail's slot: mouth, depth, lip (3.10) | **TH-J2m**: mouth 5.9 to 6.3 mm; depth 5.4 to 5.9; lip ≤ 2.0 and ≤ depth − 3.5 | |
+| Sensor's clip: sensor slides in; clicks, holds a light pull, pinches out, no cracked arm (3.11) | **TH-J2n**: 10 of 10 | |
+| Push at the clip's click, on the scale (3.11) | record only (0.8 kg expected) | |
+| Plug joined: length, two widths, length over the turned wires (3.12) | record only (12, 4.25, 3.3 mm expected) | |
+| Plug with 60 mm of lead an end folded beside it: thick, wide, long (3.12) | **TH-J2o: ≤ 3.7 × 7.6 × 54 mm** | |
 | Backlash over columns 1 and 2 and their joint (4.1) | **TH-J2h: 0.20 to 0.70 mm** | |
 | Drag force (4.2) | record only (3 N assumed) | |
 | `MEASURE_WALL` ×5: counts, remainders, stop past the trip (4.3) | **TH-J2l (a)**: counts right, spread ≤ 0.5 mm | |
 | After 1,000 passes (4.4) | **TH-J2l (b)**: no error, within 0.5 mm, no wear | |
-| Top rail piece on tilted; the step at its seam (4.5) | **TH-J2i: ≤ 0.20 mm** | |
-| Both rail ends held up by the frame's snap when pulled (4.5) | record only | |
+| Top rail: goes on with no tool; the step under its joint, on the table and in the wall (4.5, 4.8) | **TH-J2i: ≤ 0.20 mm** | |
 | Two rail pieces on one snap, lifted by both and set down, three times: did the joint open, and how far (4.5) | record only: if it opens, `docs` has the rail joined on the wall instead | |
-| First joint frame, tab to rib, drawn 214.6 mm (4.5) | record only (within 0.5 mm assumed) | |
+| Strut drops in, its two screws come up snug three times; tab to rail, drawn 204.6 mm (4.6) | **TH-J2p (a)**: snug 3 of 3; within 0.5 mm | |
+| 1.5 kg on each rail end for a minute; legs whole after it (4.7) | **TH-J2p (b)**: both ends hold, no crack | |
+| How far each end stood off the plate under the 1.5 kg (4.7) | record only (0.2 mm drawn) | |
+| P_trip, P_stop and **P_trip − P_stop** (4.9) | **TH-J2q: 0.94 to 2.8 mm** | |
+| Cover loop with one plug apart and every cover on, at each of the three posts (4.10) | **TH-J2r**: `PRESSED`, 3 of 3 | |
 
 Why these lines:
 
@@ -512,6 +648,16 @@ Why these lines:
   it takes at the stop, and the same allowance TH-J2g gives the seam saddle's leaf.
 - **TH-J2h, 0.20 to 0.70 mm.** ADR-0027 Amendment 1's range for the centre distance's tolerance `[derived from
   assumed]`.
+
+- **TH-J2m, the slot.** Mouth: at 5.9 mm the frame's snap leg is bent to 1.69 % of the 1.74 allowed, and 6.3 is the
+  makers' own upper limit, where it still reaches 0.25 mm behind a lip `[derived: cad/parts/bin_shell.py, snap_leg_strain()]`. Depth: the
+  clip stands 5.4 mm deep; in a 5.9 mm slot the sensor may sit 0.5 mm low and its magnet still has 1.08 times what the weakest
+  sensor needs, at 6.1 mm 1.00 times `[derived from assumed: cover_sensor.py]`. Lip: every barb is drawn for 2.0 mm or less.
+- **TH-J2o, 3.7 × 7.6 × 54 mm.** ICD-02's pocket less 0.3, 0.4 and 1.0 mm for the print and the fingers `[assumed]`.
+- **TH-J2p, 1.5 kg and three times.** Twice what one frame's snap carries in the wall, on one end; and one screwing more than the
+  two a wall growing from two columns to four can ask of a strut `[assumed]`.
+- **TH-J2q, 0.94 to 2.8 mm.** 2.5 less 0.20 late and 1.36 of leaf is 0.94; 2.5 and 0.28 early is 2.78 `[derived from assumed: finding
+  T-0330]`. The packs read it to about ±0.1 mm `[assumed]`, so a reading within 0.1 of either end is taken once more.
 
 ## Results (Tyler fills in)
 
