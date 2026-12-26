@@ -281,7 +281,7 @@ section 3.6). These are all the ways a pocket becomes suspect and stops being su
 | 6 | One card high at **intake** or in a re-verify is sorted out on the spot through the camera, and the first pocket is touched again to tell two cards from one that only read high (below) | new; the second touch T-0403 | `test_rule6_one_card_that_only_read_high_at_intake_moves_and_is_not_catalogued_twice`, `test_rule6_double_at_intake_is_sorted_out_on_the_spot`, `test_rule6_double_again_while_sorting_out_is_followed`, `test_rule6_without_a_second_pocket_the_destination_stays_suspect` |
 | 7 | A pick that fails three times, a jam, an obstruction, and a fault that leaves heights unexplained each mark the pockets involved | T-0015 gap 5, ICD-05 3.6 | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket`, `test_jam_found_at_a_source_marks_it_and_moves_nothing`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
 | 8 | Only a re-verify (section 6), a confirmed double (rule 2, 6), a jam cleared as the person said, or a person's word clears a pocket | ICD-05 3.6 | `test_reverify_corrects_a_pocket_and_clears_it`, `test_jam_waits_for_a_person_then_logs_the_move` |
-| 9 | A re-verify that stops before its floor (a jam, a fault, a loose card, a cover, a tray pulled from under a held card, a cancel, a power cut) makes its hold and spare suspect where they hold a card (`reverify_stopped`), once the card in flight is dealt with: its cards were placed one reading at a time and settled nothing (section 6) | T-0291 | `test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold`, `test_a_reverify_stopped_before_its_floor_settles_nothing` |
+| 9 | A re-verify that stops before its floor (a jam, a fault, a loose card, a cover, a tray pulled from under a held card, a cancel, a power cut) makes its hold and spare suspect where they hold a card (`reverify_stopped`), once the card in flight is dealt with: its cards were placed one reading at a time and settled nothing (section 6). Asked for again, it goes on from its readings and its hold is trusted again (T-0306) | T-0291, T-0306 | `test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold`, `test_a_reverify_stopped_before_its_floor_settles_nothing`, `test_a_reverify_that_stopped_goes_on_and_its_floor_matches_every_card_read_before_and_after` |
 
 Rule 4 is where this machine differs most from the reference controller. The controller keeps picking from a
 pocket after marking it, so doubt spreads with every card and about 14 of 36 pockets end up suspect after 300
@@ -466,7 +466,7 @@ reading's identity, and one no reading needs is removed (`remove`, reason `remat
 mechanism is the card-by-card order. A `name_only` reading whose wrong best guess is an exact card in the same pocket
 takes that card (score 0, against 1 for its own card); the true copy of that printing, read `exact` next, finds no
 exact card left and its second pass settles the `name_only` card still in the pocket as the wrong printing. So in a
-re-verify `_log_found` only places each card for the moment (step 2 above), keeps the reading in `Machine.reads` and
+re-verify `_log_found` only places each card for the moment (step 2 above), keeps the reading (`service_reverify_read`) and
 settles nothing; at the floor `_rematch` matches the readings again, all at once:
 
 1. **Who takes part.** Every reading that took a card from this pocket or from the missing cards, against the
@@ -481,6 +481,9 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    rule's step order); then **the stack's order**, the squared distance between the card's place from the top when the
    job began and the reading's place (the camera reads top first; squared, so a stray or a lost card that shifts every
    place below it never makes a crossed match cheaper); then the score. A tie keeps the card-by-card choice.
+   **Two cards that came up together** (rule 6) were read the lower one first, because the camera sees the pair from below, and the
+   upper one when the pair was sorted out: their two places are exchanged (T-0306; before, an `exact` reading of the upper card settled the
+   lower one wrongly, seed 11 of the physical soak at 50 %, `test_two_cards_that_came_up_together_were_read_the_lower_one_first`).
 3. **Cards that change readings move** by `rematch` corrections (ICD-05 3.3): each pocket is rewritten from the bottom,
    so taking a card from higher up never disturbs a place already written. A card no reading takes goes outside with
    reason `missing`, as the floor would make it.
@@ -507,9 +510,20 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    Placed one reading at a time they can be wrong (the mechanism above), so the hold and the spare, each that holds a
    card, become suspect (`reverify_stopped`, rule 9) as soon as nothing is in flight: at the job's own stop, or after
    the person's answer or the restart has finished the cycle (an answer that verifies the jammed pocket comes first,
-   so the mark is not cleared by it). `service_reverify` (ICD-05 3.9) keeps the job open across a power cut. The next
-   re-verify of the pocket reads only what is left on it; the hold needs its own re-verify, which needs two more empty,
-   trusted pockets. Resuming the stopped job onto its own hold instead is proposed (finding T-0291).
+   so the mark is not cleared by it). `service_reverify` (ICD-05 3.9) keeps the job open across a power cut.
+6. **A stopped re-verify goes on when it is asked for again** (T-0306). Its readings are in the catalog's file, that of the card in flight
+   included (it is logged after the stop, by the answer or the restart, and its reading with it). A re-verify of the same pocket
+   takes the same hold and spare, whatever it is offered, touches those that hold cards (section 12, `hold_touches`), and carries on with the
+   pocket's next card; the floor matches every reading, so a stop changes nothing in what is settled. It cannot go on, and the hold needs a
+   re-verify of its own as before, if a card was moved in or out of one of the three pockets since, if the hold or the spare is doubted for another
+   reason than the stop, if its touch disagrees, or if a person said `cards_touched` (`pickplace.resumable`, ICD-05 3.9). Only the last re-verify is
+   kept: one begun afresh, of the hold too, drops the readings of the one before.
+   Tests: `test_a_reverify_that_stopped_goes_on_and_its_floor_matches_every_card_read_before_and_after`,
+   `test_a_reverify_stopped_in_the_middle_reads_only_the_cards_that_are_left`, `test_a_reverify_that_stops_twice_goes_on_twice`,
+   `test_a_hold_that_no_longer_reads_its_cards_stops_the_going_on`, `test_the_touch_of_the_hold_cut_short_is_made_again`,
+   `test_what_happened_to_the_three_pockets_since_decides_whether_it_can_go_on`,
+   `test_a_check_that_stopped_and_goes_on_still_tells_a_stray_from_the_corrected_card`,
+   `test_a_catalog_made_before_the_readings_were_kept_opens_and_doubts_as_before`.
 
 Tests: `test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole` (the mechanism in one pocket; fails on
 T-0241's code with a wrong settle), `test_two_name_only_partners_settle_nothing_when_the_stacks_order_and_the_ranks_disagree`,
@@ -752,9 +766,12 @@ three one in 36 `[derived from assumed: lanes/app/findings/T-0382.md]`). A tray 
 the runner asks for the same a card at a time (`reverify_begin`, `reverify_one`, `reverify_give_up`), so that a cancel, a tray and a cover are
 met between two cards. It chooses the hold and the spare itself (`jobs.holds`): two empty pockets in state `ok`, scratch before storage. A tray
 pulled out between two cards is waited for with the readings kept, because nothing moved. Every other stop in the emptying is rule 9: the
-readings are dropped, the hold is doubted once the answer has come, and the job begins again on what is left in the pocket with two other pockets,
-three times at most `[assumed: CHECK_STARTS]`, because each stop may cost one more doubted pocket. **A cover that comes off between two cards
-stops the emptying too** (`_pause_for_cover`): hands may have been in the hold. In the putting back every card is catalogued and both pockets
+hold is doubted once the answer has come, and the job goes on from its readings on the same hold (section 6 item 6, T-0306). Where it cannot, it
+begins again on what is left in the pocket with two other pockets, three times at most `[assumed: CHECK_STARTS]`, because each time may
+cost one more doubted pocket. **A cover that comes off stops the emptying too** (`_pause_for_cover`): hands may have been in the hold. Its touch
+tells a card added or taken; two swapped it cannot tell, so after `cards_touched` the readings are dropped, and after `nothing_moved` they
+are kept. A check asked for the hold of a stopped one is the rest of that one (`jobs.checking`), so a hold is not matched
+by itself while the readings that filled it are there. In the putting back every card is catalogued and both pockets
 are trusted, so it goes on after any answer; it ends if one of the two comes into doubt. The cards of a doubted scratch pocket go to the storage
 pocket each last left (`_came_from`), else where a new card would go, so scratch is empty again. That also brings the cards of a stopped
 re-verify home, when its hold was a scratch pocket and is checked in turn. A cancel in the putting back leaves catalogued cards in the
@@ -941,8 +958,7 @@ software/service/soak_report.py physical --seeds 40`, on this branch and on `mai
   about the pocket; what is wrong is which row it is (card 283 was made for the `p73` card, which is elsewhere and whose
   row, card 181, says `p73` first and is missing). By the judge T-0280 chose (the printing of the card the row was made
   for) it is wrong; by the printing of the card at the settle's place it is right. On T-0280's code the same row lies
-  in pocket 8 unchecked and unsettled. Closing it needs a stopped job's readings kept, so that the next job matches
-  every card it placed (app, proposed: resume a stopped re-verify onto its own hold).
+  in pocket 8 unchecked and unsettled. **Closed by T-0306**: the stopped job's readings are kept and the next job matches every card it placed.
 - **T-0280's 0.03 at 50 % is seed 38**, the defect of section 6 item 5: a jam on a re-verify's card in flight; gone.
   Writing the tests found three more ways T-0280's floor settled wrongly, none of them in these 40 seeds on its own
   code but each reachable: a pair filed rightly and put back swapped, the top card taken by hand, and (seed 37 at 100 %
@@ -1162,6 +1178,8 @@ back to the station after `COVER`.
 | `COVER` | `stopped` | `FAULT` | Stop now pressed while the item waits | As `IDLE`'s `stopped`; the item is closed. The touches stay owed | `test_stop_now_while_waiting_for_a_cover_is_fault_stopped` |
 | `IDLE` | `cover_touches` | `WALL` | Touches are owed and recovery after `cover_closed_answered` ended in `IDLE`, or, if a prompt or a fault came between, the next cycle of any job begins | One empty-cup touch of every storage pocket holding cards, nearest the tower first, except those already `suspect` or not on the wall. In `WALL` rather than `IDLE` (corrected by T-0298): the machine is moving, and a refusal, a failed `HOME` or count is `WALL`'s own row. A disagreement is touched again; twice in a row makes the pocket `suspect` (`height_mismatch`; `jam` if a card lies across its mouth) and offers a re-verify (ICD-04 2b `suspect_pocket`). Moves no card | `test_the_touches_after_a_cover_find_a_card_taken_added_or_left_in_a_mouth`, `test_touches_cut_short_stay_owed_and_are_finished_before_the_next_cycle` |
 | `WALL` | `cover_touched` | `IDLE` | Every one of those pockets has been touched | Nothing is owed; the job carries on round a pocket now `suspect`. Cut short, the pockets not yet touched stay owed | the same two |
+| `IDLE` | `hold_touches` | `WALL` | The first cycle of a re-verify that goes on after a stop (section 6 item 6), its hold or spare holding cards | One empty-cup touch of each of the two that holds a card, a disagreement touched again | `test_a_reverify_that_stopped_goes_on_and_its_floor_matches_every_card_read_before_and_after` |
+| `WALL` | `hold_touched` | `IDLE` | Both have been touched | They read their cards: `verified` (`height_ok`), and the cycle begins. One does not: the readings are dropped, both stay `suspect`, `Stop("suspect")`. Cut short: `WALL`'s own rows, and the re-verify can still go on | the same, and `test_a_hold_that_no_longer_reads_its_cards_stops_the_going_on` |
 | `JAMMED` | `cover_opened_asked` | `JAMMED` | The loop opens while the jam prompt waits (asked) | Forget the count; the answer is refused `409 cover_open` until the loop closes; then the jam's own rows (`HOME`, count, one touch: section 5) | `test_a_cover_lifted_because_a_prompt_asked_costs_no_touches_and_the_answer_waits_for_it` |
 | `LOOSE` | `cover_opened_asked` | `LOOSE` | The loop opens while the loose-card prompt waits (asked) | As `JAMMED`'s; `looked` then `HOME`, no touch (ICD-04 2b) | `test_a_cover_lifted_because_a_prompt_asked_costs_no_touches_and_the_answer_waits_for_it` |
 | `FAULT` | `cover_opened_asked` | `FAULT` | The loop opens while a fault waits (asked: the prompt sends the person to look) | Forget the count; `fault_cleared` is refused `409 cover_open` until it closes, except cause `cancelled`, which sent nobody to the machine: that answer is taken and recovery waits in `COVER` for the loop; then recovery as section 7, which counts | `test_a_fault_is_not_cleared_with_a_cover_off` |
