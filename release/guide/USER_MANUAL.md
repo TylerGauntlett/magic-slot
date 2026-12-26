@@ -343,7 +343,7 @@ record of the card it was moving: it finishes that card's move, or stops again a
 | What the prompt says happened | What to do | What the machine does when you answer |
 | --- | --- | --- |
 | The cup's touch switch did not work: it touched down and never felt anything, or felt something before it moved | Lift the lift tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in. Put the lid back and answer | Finds home and finishes the card's move. If the switch still does not work, the same prompt comes back |
-| The retriever did not reach home | Lift the lift tower's lid and look for anything in the retriever's way; take it out. Put the lid back and answer | Finds home again and finishes the card's move. If the same prompt comes back, a home switch or its wire may be broken: a broken wire reads as a pressed switch. `OPEN`: how to find which switch → `docs` (after the first build) |
+| The retriever did not reach home | Lift the lift tower's lid and look for anything in the retriever's way; take it out. If the retriever stands half out of the tower, do as "The retriever stands half out of the lift tower" says, below. Put the lid back and answer | Finds home again and finishes the card's move. If the same prompt comes back, a home switch or its wire may be broken: a broken wire reads as a pressed switch. `OPEN`: how to find which switch → `docs` (after the first build) |
 | It tried to finish a move several times and was refused each time | Lift the lift tower's lid and look for anything out of place: a card, a loose part, a cable in the way. Put the lid back and answer | Tries to finish the card's move again. `OPEN`: how to restart the machine if the prompt keeps coming back → `app` |
 | The controller is not answering, and whether its last move finished is not known | Check the USB cable between the Pi and the control board, at both ends, and that the 24 V plug is in at the left end of the lift tower. `OPEN`: where that cable is reached in the closed machine → `cad`, `elec` | Finds home and finishes the card's move from its record. A held card stays held until then |
 | A sensor could not be read: it names the vacuum sensor, the camera or a tray switch | Check that sensor's cable where it plugs into the Pi. `OPEN`: where each of those plugs is reached in the closed machine → `cad`, `elec` | Finds home and finishes the card's move from its record |
@@ -353,6 +353,38 @@ record of the card it was moving: it finishes that card's move, or stops again a
 
 A fault the machine causes itself by cancelling one of its own commands is answered by the app at once; you never
 see it. Each of these has a name in the machine's record: chapter 11 lists them.
+
+### The retriever stands half out of the lift tower
+<!-- source: ADR-0020 Amendment 1 items 3 and 4 (the crossing out of the tower; the tower's seam); ICD-01 section 5, "The lift's stop in the tower" (why not with the lid off on the top level) and "Where the first raise has no ceiling"; ICD-04 section 2c, home_failed; the rod and the coupler turned by hand: SETUP.md chapter 4 (its "If not"), ASSEMBLY.md chapter 15; lanes/app/findings/T-0467.md -->
+
+If the power went off just as the retriever was leaving the lift tower, or coming back to it, at the bottom level, the
+machine cannot find home from there: its lift pushes up against the first bin and stops. You end this by sliding
+the retriever into the tower. The motors are off, and they stay off while the lid is off. The **post** is the upright bar that rides
+along the wall, the **arm** is the beam that reaches forward from it, and the **rod** is the threaded rod beside the
+post, on the lift tower's side.
+
+1. Lift the lift tower's lid off. Look down for a card, a loose part or a cable in the way, and take it out.
+2. See how high the arm stands. If it is **about 10 cm below the rim**, with its side under the first bin, go on with 3. If it is **at
+   the very top**, just under where the lid was, do not slide the post: with the lid off, that would push a small switch on the arm against
+   a stop. Go to 6: from there the machine finds home by itself.
+3. Turn the rod between two fingers, whichever way lifts the arm, until the arm stops against the bin above it. It may be
+   there already. **Never slide the post before this:** the cup may be down in a pocket, and this lifts it out. If the arm
+   goes up past the bin's edge, the retriever is in the tower already: go to 6.
+4. Turn the rod back about a quarter turn, until the arm hangs free of the bin. No further, or the cup comes down on the pockets' walls.
+5. Slide the post gently toward the tower's outer wall until it stops. If it does not move, do not force it: check that the
+   arm hangs free, take off the first back cover, and look for a card or a cable at the post's foot. If it still does not
+   move, leave it there.
+6. Put the lid back, and any back cover you took off, and answer the prompt. If the lid does not lie flat, the arm stands
+   too high: turn the rod, whichever way lowers the arm, until it does.
+
+If the retriever stands anywhere else along the wall, leave it, even with its cup down in a pocket: the machine always
+lifts the cup out before it moves sideways.
+
+If the same prompt comes back with the arm at the very top and the post just outside the tower, put the tower's lid
+back **first**. Then take off the first back cover, slide the post from behind a finger's width away from the tower, put
+the cover back and answer.
+
+> OPEN: whether a hand turns the rod and slides the post as easily as this says; nobody has done it on a built machine → `docs` (after the first build)
 
 ### A cover was lifted during a job
 <!-- source: docs/interfaces/ICD-04-service-api.md section 2b (cover_open: nothing_moved, cards_touched; every storage pocket holding cards is touched before it is trusted); ADR-0018 (a move in progress finishes, then everything holds); software/app/wireframes.html "Prompt: a cover was lifted without being asked" -->

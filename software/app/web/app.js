@@ -54,6 +54,7 @@
                   sensor_failed: "A sensor could not be read.", cancelled: "A command was cut off.", shutdown: "The motion controller shut itself down.",
                   wall_count: "The columns could not be counted." };
   const LOOK = {                                  // what to look at (ICD-04 2c)
+    home_failed: "Lift the lift tower's lid and take out anything in the way. Only if the retriever stands half out of the tower with its arm about 10 cm below the rim, slide it in by hand: turn the threaded rod beside its post until the arm stops against the bin above, turn it back a quarter turn, and slide the post gently into the tower until it stops. Never slide it before that: the cup may be down in a pocket. If it does not move, leave it and see the user guide. Anywhere else, or with the arm at the very top, do not slide it. Put the lid back.",
     recovery_failed: "Lift the tower's lid, look for a card or a cable in the way, and put the lid back. If this comes back, press and hold Stop now (under More), then try again from there: that restarts the controller. A card on the cup drops, and the machine looks for it. If it still comes back, turn the machine off and on.",
     link_lost: "Check the USB cable between the Pi and the controller board, and that the 24 V plug is in at the left end of the lift tower." };
   const CAUSE = { height_mismatch: "Two touches of its pile disagreed.", jam: "A card was stuck in its opening.", obstructed: "Something is in its opening.",
