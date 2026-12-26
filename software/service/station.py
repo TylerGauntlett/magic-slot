@@ -35,6 +35,10 @@ CAMERA_KEYS = ("px_per_mm", "exposure_us", "gain", "lens_position")     # what t
 LEVEL_KEY = "level_offset_mm"          # the station's level's travel height offset, from ICD-05 3.11: moves the card in the picture
 LEVEL_SAME_MM = 0.15                   # [assumed: TH-H1, what a touch may scatter] T-0390: a level's height that moved less is the same height
                                        # measured again, 0.14 % of the 110 mm to the lens; without this every calibration of the wall ended the camera's
+OFFSET_KEYS = ("station_dx_mm", "station_dy_mm")    # the station's own stored offset, from ICD-05 3.11, position 7: moves the card too (T-0325)
+OFFSET_SAME_MM = 1.0                   # [assumed: lanes/vision/OFFSET-SWEEP.md] more than a second calibration of the same wall scatters, less than
+                                       # what loses cards when the bin itself has moved
+SAME_MM = {LEVEL_KEY: LEVEL_SAME_MM, **dict.fromkeys(OFFSET_KEYS, OFFSET_SAME_MM)}      # every other key: any change
 POSITION = 7                           # ICD-01 section 3: the photo station's grid position, on the top level
 WHY = ("not_taken", "unreadable", "picture_size", "settings")           # ICD-04 `CameraCalibration.why`
 
@@ -50,20 +54,20 @@ def _recog():
 class Station:
     """`camera` has `capture()` (ADR-0008); `index` is `card_data.CardData.load()`'s answer, a `recog.Index` or None (no card
     data: pictures and calibration work, nothing is read, `Machine` refuses with `no_card_data`); `camera_settings()` returns what the camera is set to
-    now, keys CAMERA_KEYS; `folder` is the service's data folder. `Machine` attaches its database and level offset."""
+    now, keys CAMERA_KEYS; `folder` is the service's data folder. `Machine` attaches its database and the station's level and X/Y offsets."""
 
     def __init__(self, camera, index, camera_settings, folder, use_ocr: bool = True):
         self.recog = _recog()
         self.camera, self.index, self.camera_settings, self.use_ocr = camera, index, camera_settings, use_ocr
         self.folder = Path(folder)
         self.cards = self.recog.CALIBRATION_CARDS                # five (T-0282): `calibrate` takes fewer, the service does not
-        self.db, self.level_offset = None, lambda db: 0.0      # `db`: the connection to read it from
+        self.db, self.level_offset, self.xy_offset = None, lambda db: 0.0, lambda db: (0.0, 0.0)      # `db`: the connection to read from
         self._names: Names | None = None
         self._spelled: list | None = None
         self._loaded: tuple | None = None                        # (file, calibration or None): read from the card once
 
-    def attach(self, db, level_offset) -> None:
-        self.db, self.level_offset = db, level_offset
+    def attach(self, db, level_offset, xy_offset) -> None:
+        self.db, self.level_offset, self.xy_offset = db, level_offset, xy_offset
 
     def printing(self, scryfall_id: str) -> tuple[str, str, str] | None:
         """(name, set code, collector number) in the card data; None without it, or for an id it does not have."""
@@ -88,8 +92,9 @@ class Station:
 
     def settings(self, db=None) -> dict:
         """Everything a calibration depends on that can change without the picture showing it, as it stands now."""
-        now = self.camera_settings()
-        return {**{k: float(now[k]) for k in CAMERA_KEYS}, LEVEL_KEY: float(self.level_offset(db or self.db))}
+        now, db = self.camera_settings(), db or self.db
+        return {**{k: float(now[k]) for k in CAMERA_KEYS}, LEVEL_KEY: float(self.level_offset(db)),
+                **dict(zip(OFFSET_KEYS, map(float, self.xy_offset(db))))}
 
     def _row(self, db=None) -> dict | None:
         cur = (db or self.db).execute("SELECT file, sha256, settings, stale, ts FROM service_station_cal")
@@ -120,7 +125,7 @@ class Station:
         if row["stale"]:
             return {**out, "why": row["stale"]}
         then, now = json.loads(row["settings"]), self.settings(db)
-        changed = [k for k in now if then.get(k) is None or abs(then[k] - now[k]) > (LEVEL_SAME_MM if k == LEVEL_KEY else 1e-6)]
+        changed = [k for k in now if then.get(k) is None or abs(then[k] - now[k]) > SAME_MM.get(k, 1e-6)]
         if changed:
             return {**out, "why": "settings", "changed": changed}
         return {**out, "calibrated": True}

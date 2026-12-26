@@ -191,7 +191,8 @@ Settings        = {screen_dim_after_s}
 CalibrationRecord = {r_eff?, calibrated_at?, level_cal: [{level, dz}], pocket_cal: [PocketCal], camera: CameraCalibration,
                    last_stop?: {job_id, pocket_id?, message, stopped_at}}
 CameraCalibration = {calibrated, taken_at?, why?: "not_taken" | "unreadable" | "picture_size" | "settings",
-                   changed?: ["px_per_mm" | "exposure_us" | "gain" | "lens_position" | "level_offset_mm"]}
+                   changed?: ["px_per_mm" | "exposure_us" | "gain" | "lens_position" | "level_offset_mm" |
+                              "station_dx_mm" | "station_dy_mm"]}
 PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
 ```
 
@@ -213,13 +214,13 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   list them; `done` counts pictures, `total` is 5. It ends `finished` with `camera.calibrated` true, or `failed` with
   `calibration_stopped` and `message`: the feed tray ran out, a picture shows no card or one far from the others, or a
   setting changed meanwhile. A calibration that does not finish leaves the earlier one in use. Do it after the first `full`, which
-  moves the station's level and so ends the camera's calibration (`why` `settings`); a later `full` that finds the level within
-  0.15 mm of where it was leaves it in use (ICD-05 3.12, T-0390).
+  moves the station's level and offset and so ends the camera's calibration (`why` `settings`); a later `full` that finds the
+  level within 0.15 mm and the offset within 1.0 mm each way of where they were leaves it in use (ICD-05 3.12, T-0390, T-0325).
 - **`CameraCalibration`**, in `Status` (2a) and `CalibrationRecord`: `calibrated` is whether cards may be read at the
   photo station now; `taken_at` when the stored one was taken. When false, `why`: `not_taken`; `unreadable` (its file is
   missing or damaged); `picture_size` (the camera's pictures changed size: found by a picture, which ended in the fault
   `sensor_failed`); or `settings`, with `changed` naming what differs from when it was taken: `px_per_mm`,
-  `exposure_us`, `gain`, `lens_position`, `level_offset_mm` (ICD-06 section 1a). The service never retakes one by
+  `exposure_us`, `gain`, `lens_position`, `level_offset_mm`, `station_dx_mm`, `station_dy_mm` (ICD-06 section 1a). The service never retakes one by
   itself, since it needs cards on the feed tray: the app asks, with the same button for every `why`.
 - **`Estimate`** (T-0360) is the retrieval as it would go from here with nothing going wrong: the job plans with the same code
   (`software/service/retrieval.py`), so `cards`, `moves` and the copies are those the job starts with. It can be asked for at any time, also
