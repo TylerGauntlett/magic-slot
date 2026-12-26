@@ -16,6 +16,9 @@ A pull request's task is the first T-nnnn in its title; its lane comes from that
   lock.py capacity               what could start now, and what a finishing run should fire next: one or two
                                  NEXT lines (reviewer or synthesizer, and workers). Run it on a fresh `main`:
                                  it counts the review notes in sync/reviews/ from the checkout
+                                 It also prints a RED SCHEDULE line for each workflow with a schedule whose newest
+                                 scheduled run on `main` failed or was cancelled, or that GitHub has switched off
+                                 (T-0457); PROTOCOL, "A red scheduled run", says who acts on it
   lock.py check synthesizer      exit 0 if free, 1 if held; a STALE lock counts as free, and names the
                                  pull request the new run must close before it opens its own
   lock.py check reviewer         the same lock; also exit 1 when `synth_first_at_reviews` review notes wait
@@ -204,6 +207,55 @@ def candidates(tasks, workers, busy_tasks, model=None, orphans=None):
     return out
 
 
+def scheduled_workflows(root=None):
+    """File names of the workflows in this checkout that run on a schedule."""
+    folder = (root or board.ROOT) / ".github" / "workflows"
+    files = [p for p in sorted(folder.glob("*")) if p.suffix in (".yml", ".yaml")]
+    return [p.name for p in files if re.search(r"^\s+schedule:\s*(#.*)?$", p.read_text(), re.M)]
+
+
+def try_api(path):
+    """As `api`, but None when GitHub gives no answer: a broken look at the schedules must not stop a run."""
+    out = subprocess.run(["gh", "api", f"repos/{REPO}/{path}"], capture_output=True, text=True)
+    try:
+        return json.loads(out.stdout) if out.returncode == 0 else None
+    except ValueError:
+        return None
+
+
+def tasks_naming(run):
+    """'T-0460 (todo)' for each task file that names this run's id, so that a second session makes no second task."""
+    hits = []
+    for p in sorted((board.ROOT / "tasks").glob("T-*.md")):
+        text = p.read_text()
+        if re.search(rf"\b{run}\b", text):
+            status = re.search(r"^status: *(\S+)", text, re.M)
+            hits.append(f"{p.name[:6]} ({status.group(1) if status else '?'})")
+    return hits
+
+
+def red_schedules():
+    """One line per scheduled workflow that needs somebody (T-0457); none when all is well or nothing has run yet.
+    Each workflow is asked for by name: the sweep's many runs would push a monthly run off a shared listing."""
+    lines = []
+    for name in scheduled_workflows():
+        flow = try_api(f"actions/workflows/{name}")
+        # The newest finished run: a run in progress must not hide the red one before it.
+        runs = try_api(f"actions/workflows/{name}/runs?event=schedule&branch=main&status=completed&per_page=1")
+        if flow is None or runs is None:
+            lines.append(f"RED SCHEDULE: {name}: GitHub gave no answer, so its last scheduled run is unknown")
+            continue
+        if flow["state"] != "active":
+            lines.append(f"RED SCHEDULE: {name} is switched off on GitHub ({flow['state']}): it no longer runs")
+        for r in runs["workflow_runs"][:1]:
+            if r["conclusion"] in ("success", "skipped", "neutral"):
+                continue
+            named = tasks_naming(r["id"])
+            lines.append(f"RED SCHEDULE: {name} run {r['id']} of {r['created_at'][:10]} ended `{r['conclusion']}`; "
+                         + ("named in " + ", ".join(named) if named else "no task names it yet"))
+    return lines
+
+
 def last_commit(number):
     """(hours since the last commit, number of commits) of a pull request."""
     commits = api(f"pulls/{number}/commits?per_page=100")
@@ -298,6 +350,8 @@ def main():
         print(f"awaiting review: {len(review)} (cap {LIMITS['review_cap']}); review notes for the synthesizer: "
               f"{notes}; synthesizer/reviewer lock: {synth_state}"
               + "".join(f"\n  {describe(p, 'synthesizer')}" for p in synth))
+        for line in red_schedules():
+            print(line)
         if not LIMITS["chain"]:
             print("NEXT: nothing (chaining is off in meta/limits.json)")
             return 0
