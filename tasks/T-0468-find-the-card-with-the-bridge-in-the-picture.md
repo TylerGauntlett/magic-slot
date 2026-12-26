@@ -3,13 +3,13 @@ id: T-0468
 title: Check that the card is still found with the bridge across position 7 in the picture
 lane: vision
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0464]
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0468.md]
-claimed_by:
+claimed_by: R-20261226-1015-worker-T-0468
 ---
 
 ## Goal
@@ -23,8 +23,8 @@ The bridge under position 7 does not cost a recognised card. It is a straight ba
 
 ## Acceptance criteria
 
-- [ ] Pictures with the bridge drawn in (seen from 52.9 to about 58 mm from the axis at the card's height, lighter and darker than the walls, the light lost at that end) go through the same card finding and recognition as pictures without it, on the same cards and seeds.
-- [ ] The result is a number with and without, at `expected` and `harsh`. If the bridge costs accuracy, one remedy is chosen (its colour, a crop, a narrower strip) and what it needs from `cad` is written down.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Pictures with the bridge drawn in (seen from 52.9 to about 58 mm from the axis at the card's height, lighter and darker than the walls, the light lost at that end) go through the same card finding and recognition as pictures without it, on the same cards and seeds.
+- [x] The result is a number with and without, at `expected` and `harsh`. If the bridge costs accuracy, one remedy is chosen (its colour, a crop, a narrower strip) and what it needs from `cad` is written down.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 Created by R-20261226-0223-worker-T-0464 (2026-12-26) from T-0464 (ADR-0020 Amendment 1).

@@ -6,6 +6,7 @@ bottom left) but the art is random shapes. That makes different cards easier to 
 so name accuracy on this set is an upper bound. The hard case is kept honest: reprints share their art exactly.
 """
 import random
+from dataclasses import dataclass
 
 import cv2
 import numpy as np
@@ -197,6 +198,30 @@ def _station_canvas(H, W, gap_px, wall_px, gap_level, wall, outside):
     return canvas, (int(round(cx - ix)), int(round(cy - iy)), int(round(cx + ix)), int(round(cy + iy)))
 
 
+@dataclass(frozen=True)
+class StationBridge:
+    """The strip of floor across position 7's opening (ADR-0020 Amendment 1), as the lens sees it (T-0468). It crosses
+    the picture from side to side past the card's rear end, which is drawn at the bottom. Distances are mm from the
+    lens axis at the card plane; all [derived] in lanes/vision/station_geometry.py `bridge()`."""
+    top_mm: float = 50.7               # the upper edge of its side face: the first of it the lens sees, going outward
+    under_mm: float = 52.9             # where the side face ends and the underside begins
+    far_mm: float = 58.0
+    side_level: float = 91             # what a mid-grey print (reflecting 0.2) reads there, a card's white being 230
+    under_level: float = 143
+    blur_mm: float = 0.41              # sigma of its out-of-focus edge: 70 mm from a lens focused at 112.8
+    light: tuple = ((29.6, 1.0), (35.6, 0.85), (44.5, 0.83), (50.0, 0.81))    # (mm, share of the light left), linear
+
+    def __call__(self, img, y_mm):
+        """Lay the bar over a picture. y_mm: each row's distance from the lens axis."""
+        soft = lambda at: 0.5 * (1 + np.tanh((y_mm - at) / (self.blur_mm * 1.25)))       # noqa: E731  about a Gaussian's edge
+        a, b, c = (soft(v)[:, None, None] for v in (self.top_mm, self.under_mm, self.far_mm))
+        return img * (1 - a + c) + self.side_level * (a - b) + self.under_level * (b - c)
+
+    def shade(self, y_mm):
+        """The factor on each row's sRGB level for the light the bar keeps off it (gamma 2.2)."""
+        return np.interp(y_mm, *zip(*self.light)) ** (1 / 2.2)
+
+
 def _camera(img, p, rng, gain, tint):
     img = img * gain * (1 + tint)
     if p["blur"] > 0:
@@ -208,12 +233,14 @@ def _camera(img, p, rng, gain, tint):
 
 
 def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=110, outside=60, level="expected",
-                  margin=1.6, frame=None):
+                  margin=1.6, frame=None, bridge=None, falloff=None):
     """(photo, empty, nominal): one picture of a card held in the station, a picture of the empty station taken with
     the same camera settings (own noise; the photo's brightness varies by the level's gain, the empty one's does
     not), and the card's nominal outline in the frame. The card is anywhere within +-tol_mm each way and +-rot_deg,
     either way up; the wall's edge hides whatever of it passes the gap. Frame: the card plus `margin` times itself,
-    or `frame` = (height, width) px."""
+    or `frame` = (height, width) px. `bridge`: a StationBridge to draw in both pictures; it draws nothing from `rng`, so
+    a seed gives the same card, pose and noise with and without. `falloff`: the light over the card's place (rows along,
+    1 = brightest, linear), for a card lit less at its corners; None is even light."""
     p = dict(LEVELS[level])
     H, W = frame if frame else (int(MH * margin), int(MW * margin * 1.05))
     gap_px = (STATION_GAP_MM[0] * PX_PER_MM, STATION_GAP_MM[1] * PX_PER_MM)
@@ -232,7 +259,15 @@ def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=
     wa = cv2.warpAffine(alpha, m, (W, H), flags=cv2.INTER_LINEAR)
     wa[:y0], wa[y1:], wa[:, :x0], wa[:, x1:] = 0, 0, 0, 0
     a = (wa.astype(np.float32) / 255)[..., None]
+    if falloff is not None:
+        lit = np.pad(cv2.resize(np.asarray(falloff, np.float32), (MW, MH)),
+                     (((H - MH) // 2, H - MH - (H - MH) // 2), ((W - MW) // 2, W - MW - (W - MW) // 2)), mode="edge")
+        wc = wc * (lit ** (1 / 2.2))[..., None]
     img = canvas * (1 - a) + wc * a
+    if bridge is not None:
+        y_mm = ((np.arange(H) + 0.5 - H / 2) / PX_PER_MM).astype(np.float32)
+        shade = bridge.shade(y_mm).astype(np.float32)[:, None, None]
+        img, canvas = bridge(img * shade, y_mm), bridge(canvas * shade, y_mm)
     if p["glare"] > 0 and rng.random() < 0.7:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         gx, gy = rng.uniform(0.35, 0.65) * W, rng.uniform(0.3, 0.7) * H

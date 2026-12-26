@@ -106,6 +106,82 @@ def wall_light(length, long_wall=True):
     return irradiance(pts, (0, -1, 0), length), z_low
 
 
+# ---------------------------------------------------------------- the bridge across position 7's opening (T-0468)
+
+def _bridge_section():
+    """(y0, y1, thickness): the bar of ADR-0020 Amendment 1, from ICD-01 section 5's row, y from the lens axis."""
+    src = open(os.path.join(ROOT, "docs", "interfaces", "ICD-01-mechanical.md")).read()
+    y0, y1, t = map(float, re.search(r"a bridge across position 7's opening, Y_bin ([\d.]+) to ([\d.]+), ([\d.]+) mm thick", src).groups())
+    rear = P.REAR_ROW_Y_BIN_MM                        # 145.5: the rear row's middle, where the lens is
+    return y0 - rear, y1 - rear, t
+
+
+def lit_past_bridge(pts, normal, length=75.0, y0=None, y1=None):
+    """(without, with) the bar: the light at each point, `irradiance` with the strips' samples the bar hides taken out."""
+    b0, b1, t = _bridge_section()
+    y0, y1 = b0 if y0 is None else y0, b1 if y1 is None else y1
+    s = strip_points(length, 151)
+    v = s[None] - pts[:, None]
+    r = np.linalg.norm(v, axis=-1)
+    w = np.clip((v @ np.asarray(normal, float)) / r, 0, None) * np.clip(-v[..., 2] / r, 0, None) / r ** 2
+    low, high = (pts[:, None, 1] + (z - pts[:, None, 2]) / v[..., 2] * v[..., 1] for z in (LEVEL1, LEVEL1 + t))
+    hidden = (np.maximum(low, high) > y0) & (np.minimum(low, high) < y1)
+    return w.sum(1) / len(s) * 2, (w * ~hidden).sum(1) / len(s) * 2
+
+
+def bridge(offset=0.0, y0=None, y1=None):
+    """What the bar does to the picture and to the light. `offset`: level 1's calibrated offset; y0, y1: another bar."""
+    b0, b1, t = _bridge_section()
+    y0, y1 = b0 if y0 is None else y0, b1 if y1 is None else y1
+    d, under = D + offset, LEVEL1 + offset - LENS_Z
+    xs, ys = np.linspace(-CARD_W / 2, CARD_W / 2, 33), np.linspace(-CARD_L / 2, CARD_L / 2, 91)
+    full, left = (e.reshape(len(ys), len(xs)) for e in
+                  lit_past_bridge(np.array([(x, y, CARD_Z) for y in ys for x in xs]), (0, 0, -1), y0=y0, y1=y1))
+    c = full[len(ys) // 2, len(xs) // 2]
+    side = irradiance(np.array([(x, y0, z) for z in np.linspace(LEVEL1, LEVEL1 + t, 5) for x in np.linspace(-32, 32, 31)]),
+                      (0, -1, 0), 75.0).mean() / c
+    below = irradiance(np.array([(x, y, LEVEL1) for y in np.linspace(y0, y1, 5) for x in np.linspace(-32, 32, 31)]),
+                       (0, 0, -1), 75.0).mean() / c
+    wall = lit_past_bridge(np.array([(x, POCKET_L / 2, z) for z in np.linspace(129, THROAT_Z, 9) for x in np.linspace(-32, 32, 31)]),
+                           (0, -1, 0), y0=y0, y1=y1)
+    f, focus = 4.74, d                                # focal length [verified in ADR-0006]; focused on the card
+    blur_disc = f ** 2 * abs(under - focus) / (1.8 * under * (focus - f)) / f * (focus - f)       # mm at the card plane
+    return dict(top=y0 * d / (under + t), under=y0 * d / under, far=y1 * d / under, side=side, below=below,
+                evenness=(full.min() / full.max(), left.min() / left.max()), lost=1 - left / full, ys=ys,
+                lost_all=1 - left.sum() / full.sum(), wall_lost=1 - wall[1].sum() / wall[0].sum(),
+                blur_sigma=blur_disc / 4, light=full / full.max())
+
+
+def level_of(light, reflects):
+    """sRGB-like level of a surface, the card's white (0.85) at the card's centre being 230; gamma 2.2 [assumed]."""
+    return 255 * min(1.0, (230 / 255) ** 2.2 * light * reflects / 0.85) ** (1 / 2.2)
+
+
+def print_bridge():
+    b = bridge()
+    print("\n## The bridge across position 7's opening (ADR-0020 Amendment 1; not drawn before T-0465)")
+    print(f"in the picture, mm from the axis at the card plane: side face {b['top']:.2f} to {b['under']:.2f}, underside "
+          f"{b['under']:.2f} to {b['far']:.2f}; its edge out of focus with a sigma of {b['blur_sigma']:.2f} mm")
+    edge = CARD_L / 2 + gap()[1] + WINDOW_WALL
+    for dz in OFFSETS:
+        print(f"offset {dz:+.1f}: the bar starts {bridge(dz)['top'] - edge:.2f} mm outside the window ({edge:.2f} mm) of a perfectly placed calibration")
+    print(f"light on it / card centre: side face {b['side']:.2f}, underside {b['below']:.2f}. It reads (side, underside): "
+          + "; ".join(f"{n} {level_of(b['side'], r):.0f}, {level_of(b['below'], r):.0f}"
+                      for n, r in (("black print", 0.05), ("mid-grey", 0.2), ("light grey", 0.3), ("white", 0.85))))
+    at = {y: b["lost"][np.abs(b["ys"] - y).argmin()].mean() for y in (30, 32, 34, 36, 40, 44.4)}
+    print("light lost across the card, by distance from its middle: " + ", ".join(f"{y} mm {100 * v:.0f} %" for y, v in at.items())
+          + f"; worst spot {100 * b['lost'].max():.0f} %, whole card {100 * b['lost_all']:.1f} %, end wall behind it {100 * b['wall_lost']:.0f} %")
+    print(f"darkest / brightest on the card: {b['evenness'][0]:.2f} without the bar, {b['evenness'][1]:.2f} with it")
+    sys.path.insert(0, os.path.join(ROOT, "software", "recognition"))
+    import synth                                      # the bar the tests draw has these figures typed: hold them to the sum
+    s = synth.StationBridge()
+    typed = [(s.top_mm, b["top"], .1), (s.under_mm, b["under"], .1), (s.far_mm, b["far"], .1), (s.blur_mm, b["blur_sigma"], .03),
+             (s.side_level, level_of(b["side"], 0.2), 3), (s.under_level, level_of(b["below"], 0.2), 3)]
+    same = all(abs(have - want) <= by for have, want, by in typed)
+    print("synth.StationBridge holds these figures:", "yes" if same else "NO: correct it")
+    return same and b["top"] > edge
+
+
 def main():
     global STRIP_Z
     ok = True
@@ -174,6 +250,7 @@ def main():
             break
     STRIP_Z = z0
     print(f"power: 2 x 75 mm at 8 W/m = {2 * 0.075 * 8:.1f} W (budget 5 W, ADR-0005)")
+    ok &= print_bridge()
     print("\nchecks:", "ok" if ok else "FAILED")
     return 0 if ok else 1
 
