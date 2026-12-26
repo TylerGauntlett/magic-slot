@@ -3,13 +3,13 @@ id: T-0335
 title: Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0314, T-0325]
 needs: none
 outputs: [simulation/twin/twin.py, simulation/twin/test_enclosed.py, lanes/sim/findings/T-0335.md]
-claimed_by:
+claimed_by: R-20261226-2148-worker-T-0335
 ---
 
 ## Goal
