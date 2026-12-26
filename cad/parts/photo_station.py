@@ -88,6 +88,8 @@ GROOVE_T = 1.5               # mm the cable's groove under the floor, out to the
 STRIP_W, STRIP_T = 5.0, 2.0  # mm S-004, 5 mm wide [verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04]; 2.0 thick [assumed]
 DIFFUSER_T = 1.0             # mm P-002 diffuser [assumed]
 FILM_T = 0.3                 # mm polarising film [assumed]; vision names the film (T-0088 proposed task)
+LENS_FILM = 12.0             # mm the lens's square of film: the 10.8 mm lens holder and 0.6 a side [assumed]
+LENS_FILM_GAP = 1.0          # mm from the lens tip to it: the barrel moves when it focuses [assumed]; the holder that sets it is not drawn
 STRIP_X_MAX = 29.9           # mm the farthest a strip's centre may be from the axis [assumed] (derived) T-0088
 SEAT_FIT = 0.1               # mm strip to channel, per side [assumed]
 SEAT_OUT = STRIP_X_MAX + STRIP_W / 2         # 32.4 channel's outer face: a strip pushed out is centred at 29.9
@@ -445,6 +447,14 @@ def strips_at(cx, cy):
     """[(x0, y0, z0)] of the two strips' low corners in the bin frame: centred along the bay, 29.9 mm either side, on the
     channel floor."""
     return [(cx + s * BAY_STRIP_DRAWN - STRIP_W / 2, cy - BAY_STRIP_L / 2, SEAT_FLOOR_Z) for s in (-1, 1)]
+
+
+def films_at(cx, cy):
+    """{name: (low corner, (x, y) mm)} of the three pieces of polarising film in the bin frame (T-0453). A strip's piece lies in its channel on
+    the diffuser, as long and as wide as the strip. The lens's piece stands LENS_FILM_GAP over the lens tip, clear of a barrel that moves
+    to focus: nothing holds it yet, so its place is not designed."""
+    strips = {f"strip_film{i}": ((x, y, z + STRIP_T + DIFFUSER_T), (STRIP_W, BAY_STRIP_L)) for i, (x, y, z) in enumerate(strips_at(cx, cy))}
+    return {**strips, "lens_film": ((cx - LENS_FILM / 2, cy - LENS_FILM / 2, LENS_Z + LENS_FILM_GAP), (LENS_FILM, LENS_FILM))}
 
 
 def bay_checks():
