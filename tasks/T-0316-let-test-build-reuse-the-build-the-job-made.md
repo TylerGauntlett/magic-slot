@@ -3,13 +3,13 @@ id: T-0316
 title: Let `cad/tests/test_build.py` reuse the build the CI job has just made
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0307]
 needs: none
 outputs: [cad/tests/test_build.py, .github/workflows/cad.yml, lanes/cad/findings/T-0316.md]
-claimed_by:
+claimed_by: R-20261226-0502-worker-T-0316
 ---
 
 ## Goal
