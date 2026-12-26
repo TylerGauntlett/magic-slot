@@ -3,13 +3,13 @@ id: T-0467
 title: Tell the person to slide the cart into the tower when finding home fails
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0464]
 needs: none
 outputs: [docs/interfaces/ICD-04-service-api.md, software/app/web/app.js, release/guide/USER_MANUAL.md, lanes/app/findings/T-0467.md]
-claimed_by:
+claimed_by: R-20261226-0848-worker-T-0467
 ---
 
 ## Goal
