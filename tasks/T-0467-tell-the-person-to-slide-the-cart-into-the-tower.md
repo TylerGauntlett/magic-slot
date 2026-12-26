@@ -3,7 +3,7 @@ id: T-0467
 title: Tell the person to slide the cart into the tower when finding home fails
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0464]
