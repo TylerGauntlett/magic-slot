@@ -277,14 +277,14 @@ it touches any `.index.*`, `.guide.*` or `.staging-*` name, `index/` or `guide/`
 lock is the kernel's: it is free as soon as its holder ends, however it ends, a power cut included. The file is empty, means
 nothing by being there, and is never deleted. A program that starts others keeps the lock from them (`9>&-`).
 
-- **The install** holds it from the start of step 6 until it ends, downloads included. If it is taken it says so, waits up to 60 s, then
-  stops with a `FAIL:` line (exit 1) before it has touched the index or the guide pages. So a second install at the same time is stopped too.
+- **The install** holds it from the start of step 6 until it ends, downloads included. If it is taken it says so and waits
+  until it is free, with no limit: a holder that dies frees it. A second install at the same time waits for the first and then finds its work done.
 - **The service** holds it while it settles and reads the index, and again while it settles the guide pages. If it is taken it waits
   at most 5 s each time (10 s in all), then settles nothing and reads `index/` as it is: the pair there, or, in the moment between the
   two renames, no card data. It starts either way. An index the install puts in after that is used from the service's next start.
 - It is not `service.lock`, which the service holds for as long as it runs.
 
-[measured: `test_card_data.py`, the section on the lock: steps 6 and 7 of `install.sh` run beside `card_data`, 2026-12-26]; both waits [assumed]
+[measured: `test_card_data.py`, the section on the lock: steps 6 and 7 of `install.sh` run beside `card_data`, 2026-12-26]; the service's 5 s [assumed]
 
 #### How the install ends
 

@@ -224,7 +224,7 @@ case "$from" in *.npz) ;; *) exec cp "$from" "$2";; esac
 class Install:
     """Steps 6 and 7 of the real install.sh, word for word, on a stand-in home and release; its download stops half way."""
 
-    def __init__(self, home, lock_wait=None):
+    def __init__(self, home):
         self.stand, self.root = home / "stand", home / "card-catalog"
         put_pair(self.root / "index", cards=3)
         put_pair(self.stand / "new", "default-cards-20270102090000.jsonl.gz", cards=4)
@@ -232,9 +232,6 @@ class Install:
         (self.stand / "curl").chmod(0o755)
         text = INSTALL.read_text()
         steps = text[text.index("\n# 6. The recognition index"):text.index('\nsay "done. Check:')]
-        if lock_wait is not None:
-            steps, n = re.subn(r"(?m)^LOCK_WAIT=\d+", f"LOCK_WAIT={lock_wait}", steps)
-            assert n == 1
         names = "\n".join(re.findall(r"(?m)^(?:CC|IDX|GUIDE|INCOMING|RELEASES)=.*$|^(?:say|die)\(\) .*$", text))
         sha = {f: hashlib.sha256((self.stand / "new" / f).read_bytes()).hexdigest() for f in ("index.npz", "index.json")}
         self.script = (f"set -Eeuo pipefail\n{names}\nTMP=$(mktemp -d)\nmissed=()\ngithub=1\nINDEX_TAG=index-20270102 INDEX_FORMAT=1 "
@@ -268,7 +265,7 @@ def until(what, limit=20):
 @pytest.fixture
 def install(tmp_path):
     made = []
-    yield lambda **kw: made.append(Install(tmp_path, **kw)) or made[-1]
+    yield lambda: made.append(Install(tmp_path)) or made[-1]
     for run in (r for i in made for r in i.runs):
         with contextlib.suppress(ProcessLookupError):
             os.killpg(run.pid, signal.SIGKILL)                   # the stand-in download too, where the test left it waiting
@@ -312,7 +309,7 @@ def test_a_held_lock_leaves_every_dotted_name_alone_and_a_free_one_settles_them(
 
 def test_an_install_killed_while_it_holds_the_lock_holds_up_nobody(install):
     """Only the script is killed: its download is still there, and must not have kept the lock."""
-    it = install(lock_wait=1)
+    it = install()
     run = it.half_way()
     os.kill(run.pid, signal.SIGKILL)
     run.wait()
@@ -346,22 +343,24 @@ def test_the_install_waits_for_the_service_to_finish_reading(install):
     with card_data.locked(it.root) as held:
         assert held
         run = it.start()
-        assert "waiting up to" in run.stdout.readline()
+        assert "waiting for another program" in run.stdout.readline()
         assert not (it.root / ".index.new").exists() and not (it.stand / "half").exists()
     out = run.communicate(timeout=30)[0]
     assert run.returncode == 0 and "index: installed index-20270102" in out, out
 
 
-def test_a_second_install_stops_with_a_line_and_touches_nothing(install):
-    it = install(lock_wait=1)
+def test_a_second_install_waits_for_the_first_and_then_finds_it_done(install):
+    it = install()
     first = it.half_way()
     before = tree(it.root)
     second = it.start()
-    out = second.communicate(timeout=30)[0]
-    assert second.returncode == 1 and "install: FAIL: another program is still using the card data" in out
+    assert "waiting for another program" in second.stdout.readline()
     assert tree(it.root) == before
     it.go()
-    assert first.wait(timeout=30) == 0 and len(CardData(it.root).load().records) == 4
+    assert first.wait(timeout=30) == 0
+    out = second.communicate(timeout=30)[0]
+    assert second.returncode == 0 and "index: unchanged (index-20270102)" in out, out
+    assert len(CardData(it.root).load().records) == 4
 
 
 def test_a_folder_that_cannot_be_locked_does_not_stop_the_service(tmp_path):
@@ -374,7 +373,6 @@ def test_both_programs_name_the_same_lock_as_the_contract():
     assert f'CARD_LOCK="$CC/{card_data.LOCK}"' in INSTALL.read_text()
     contract = (ROOT / "docs/interfaces/ICD-06-vision.md").read_text()
     assert f"`{card_data.LOCK}`" in contract and f"at most {card_data.LOCK_WAIT_S:.0f} s" in contract
-    assert re.search(rf"(?m)^LOCK_WAIT={re.search(r'waits up to (\d+) s', contract)[1]} ", INSTALL.read_text())
 
 
 # ---- the guide pages -------------------------------------------------------------------------------------------------
