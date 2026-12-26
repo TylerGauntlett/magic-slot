@@ -114,3 +114,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0317: `collide` in `demo.yml` has a 15 min limit, runs `pytest simulation/blueprint` on two workers and says on the pull request when it was cancelled rather than failed; → see `lanes/qa/findings/T-0317.md`
 - from T-0290: the accepted conflict's text on the page changed; → see `lanes/mech/findings/T-0290.md`
 - from T-0296: the pictures to render in chapter 11 are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.12`; → see `lanes/docs/findings/T-0296.md`
+- from T-0299: the released pages are behind `release/guide/`; → see `lanes/fw/findings/T-0299.md`
+- from T-0305: the switch is in the manifest with its lever at rest, so while the replay counts the columns the lever is drawn into the leaf instead of moving → see `lanes/cad/findings/T-0305.md`

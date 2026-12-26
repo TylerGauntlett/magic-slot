@@ -332,6 +332,14 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2153** | Who publishes the release (T-0329) | This run started the `guide pages` publish on `main` | Leave it to a `demo` task and pin afterwards | None; a release is never replaced, a newer one is one dispatch |
+| **C-2154** | When the pin is refreshed (T-0329) | Once now, then at the order point; a warning in between | Pin again after every guide edit, or fail the pull request | One word in `guide-pages.yml` (`--warn`) |
+| **C-2155** | Which order-point line fails (T-0329) | OP-10 (what the Pi installs) | OP-11 (the guides cover every part) | One line in `order_point.py` |
+| **C-2156** | A change of only the pages' look (T-0329) | Counts as behind | Compare the words only | A few lines in `guide_pin.py` |
+| **C-2157** | How hard the top rail's snap is pulled (T-0331) | 1.5 kg of water on one rail end, twice what it carries in the machine | Only its working load: less risk to the frame, but no margin shown | One number on the page |
+| **C-2158** | Which frame is tested (T-0331) | The machine's own first frame, before it is wired | A spare frame printed for the test: 26 cm³ more plastic | Print one more |
+| **C-2159** | When the joint frames are printed (T-0331) | Only after one bought plug has been measured and its pocket drawn | Print early and cut the pocket by hand | None: it is an order of work |
+| **C-2160** | How the cart's last millimetres are measured (T-0331) | With hex keys and paper as spacers, during assembly while the cart still lifts out | On the finished machine, where a bad reading means taking the wall apart | One step moves on the page |
 
 <!-- calls:previous -->
 The run before: C-2108 to C-2152, in [`human/calls/CALLS.md`](calls/CALLS.md).

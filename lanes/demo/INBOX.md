@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0299: the released pages are behind `release/guide/`; → see `lanes/fw/findings/T-0299.md`
-- from T-0305: the switch is in the manifest with its lever at rest, so while the replay counts the columns the lever is drawn into the leaf instead of moving → see `lanes/cad/findings/T-0305.md`
 - from T-0308: `demo/grow.json` (`frame_on`) and `demo/blueprint.json` (one label) edited here, because the page and the join check fail without the first. → see `lanes/cad/findings/T-0308.md`
 - from T-0310: the last frame now waits on the lid in the page; → see `lanes/cad/findings/T-0310.md`
 - from T-0318: the lift plate, its wheels and the root block move when cad redraws them; → see `lanes/mech/findings/T-0318.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0453: the eight rows above need not be excluded once `build.py` also reads the rows cad's manifest names; → see `lanes/cad/findings/T-0453.md`
 - from T-0469: two consumable exclusions added, F-002's removed; → see `lanes/bom/findings/T-0469.md`
 - from the synthesizer (R-20261226-1734-synthesizer): OP-5 (29 entries in `stated_twice`) is **T-0475**; the `pictures` job timed out on `main` at b77c3330 and 606bfbf1 (runs 51976645654, 51983278152; the second re-run once): a third red makes the T-0303 proposal above a task → see `sync/runs/R-20261226-1734-synthesizer.md`
+- from T-0329: a change to `demo/guide/page.html` or `build_guide.py` that alters the pages also puts the pin behind. → see `lanes/fw/findings/T-0329.md`

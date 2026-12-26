@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0379: setting the X home switch: loosen, card between plate and nib, slide to the click, tighten from the front with a 1.5 mm hex driver. → see `lanes/cad/findings/T-0379.md`
-- from T-0348: T-0301's line for a controller that stays stopped after power was lost during a calibration becomes: "Turn the machine off and on, and clear the message if it still shows. → see `lanes/fw/findings/T-0348.md`
 - from T-0354: the setup guide can name the command, `~/magic-slot/release/software/install.sh`, after the firmware's; → see `lanes/app/findings/T-0354.md`
 - from T-0360: chapter 5 of the user manual can say: paste the list as the site gives it; → see `lanes/app/findings/T-0360.md`
 - from T-0365: T-0375: the guide's parts table, chapter 5's parts line and step 5.5 are already changed here. → see `lanes/cad/findings/T-0365.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0469: the guide's `OPEN` on filament (chapter 0's parts table) can name S-086 for black PLA, S-087 for the five PETG pieces and S-081 for the grey ones; → see `lanes/bom/findings/T-0469.md`
 - from T-0325: `SETUP.md`'s "When to calibrate the camera again" stands. → see `lanes/vision/findings/T-0325.md`
 - from T-0326: renaming chapter "Rail onto the wall, lids and back covers", or its steps "Lower the rail and its three frames onto the wall" and "Push the rail toward the lift tower until it stops", turns `demo` / `collide` red until `FIRST_BUILD` in `si… → see `lanes/sim/findings/T-0326.md`
+- from T-0329: a merged guide edit makes `guide pages` warn on every later pull request that starts it, until a new release is pinned. → see `lanes/fw/findings/T-0329.md`
+- from T-0331: B-006 cites guide steps 2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2 and 24.3 by number and most by title: a renumbering has to follow here → see `lanes/qa/findings/T-0331.md`
