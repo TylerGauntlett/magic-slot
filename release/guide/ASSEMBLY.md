@@ -2263,7 +2263,7 @@ Parts for this chapter: the lift carriage from chapter 14, 2 button head screw M
 of S-020), 1 mast cap, 1 pin 2 × 10, 2 small bearings. Tools: hex keys 2, 2.5 and 3 mm, spanners 7, 8 and 10 mm, steel ruler, vice,
 calipers, two folded cloths.
 
-The cart stands in the lift tower base, where chapter 8 left it.
+The cart stands in the lift tower base, where chapter 10 left it.
 
 ### Step 15.1 · Slide the lift carriage down onto the mast
 
