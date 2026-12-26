@@ -160,3 +160,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0248 (own lane, merged, passed): no check guards the nut slots' position in `beam_root.py`; `track_motor_mount.py`:11 and `cad/assembly.py`:239 still say "no P-number yet"; the note at `cad/assembly.py`:615 still says M2 × 6, a 1 mm key and a 0.25 mm feeler (T-0253, T-0254); a 3 mm cart plate would need the grip redrawn (after **T-0286**) → see `lanes/cad/findings/T-0248.md`
 - from T-0257: `check_guides.py --release` fails on any printed piece the guide's table lacks, so a new part needs a row in `release/guide/ASSEMBLY.md` (a warning until release) → see `lanes/docs/findings/T-0257.md`
 - from T-0266: nothing to change. → see `lanes/bom/findings/T-0266.md`
+- from T-0267: where a person reaches the Pi–board USB cable and the Pi's sensor plugs in the closed machine (two `OPEN`s in the fault table); → see `lanes/docs/findings/T-0267.md`
