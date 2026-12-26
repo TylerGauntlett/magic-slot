@@ -47,3 +47,8 @@ From T-0360 (#481; `lanes/app/findings/T-0360.md`, `STATE_MACHINE.md` section 8)
   needed, after Stop now, and after a restart or power cut in a dig. Those are the retrieval cases for this task's tests.
 - [ ] One rule says where such a card goes: `retrieval._aside` sends it to the shortest storage pocket with no wanted card, this task's second criterion to the pocket it came from.
       Reuse the first, or say why a re-verify's cards differ.
+
+## Amendment (R-20261226-0659-reviewer, 2026-12-26)
+
+T-0306 is merged (#602; `STATE_MACHINE.md` section 6 item 6). A stopped re-verify can go on only while no card has moved in or out of its pocket, hold or spare
+(`pickplace.resumable`), and its hold may be trusted again by a person's word. Say whether the tidy-up leaves the hold of one that can still go on alone.
