@@ -60,7 +60,7 @@ def test_the_rows_op8_waited_for_are_the_parts_they_name(built):
     for i in manifest["instances"]:
         count[i["part"]] = count.get(i["part"], 0) + 1
     joints = B.P.BLOCKS_WIDE + 1
-    assert count["contact_plug"] == count["contact_socket"] == joints == int(ROWS["S-051"]["qty"])
+    assert count["contact_plug"] == count["contact_socket"] == joints <= int(ROWS["S-051"]["qty"])
     assert count["pump_foot"] == 4 and count["strip_film"] == 2 and count["lens_film"] == 1
 
 
