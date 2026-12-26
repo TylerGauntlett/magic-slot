@@ -10,6 +10,9 @@ A piece is held to the poses at every `FINE` mm over the last `NEAR` mm of trave
 Geometry only: whether the latch clicks and the rails line up is B-006's to measure. The retriever is parked in the
 tower the whole time and is left out: nothing here comes left of the starter's last joint frame.
 
+A tool (`tools` in the file: the printed prop, T-0334) is there only from its first move to the end of its last one. It counts
+for every other piece in between, it has to stand on something where it comes to rest, and it has to be gone at the end.
+
 A first build puts the top rail on another way (T-0326): both rail pieces, three joint frames and all they carry go
 straight down as one set, with the end cap already standing and no lid or back cover on yet. `FIRST_BUILD` below holds
 that way and names the assembly guide's chapter and steps by their titles, because the guide's numbers change whenever a chapter is
@@ -33,6 +36,8 @@ for p in (ROOT, ROOT / "cad"):
 
 FINE, COARSE, NEAR = 1.0, 10.0, 12.0     # mm
 FINE_DEG = 0.25                          # degrees
+TOOL_COARSE = 5.0                        # mm between a tool's poses far from its rest: under the prop's 6 mm web, so nothing slips through it
+SINK = 0.05                              # mm a tool at rest is pushed down to see what it stands on
 EPS = 1e-2                               # mm3: a face lying on a face is not an overlap
 GROW = ROOT / "demo" / "grow.json"
 GUIDE = ROOT / "release" / "guide" / "ASSEMBLY.md"
@@ -147,6 +152,14 @@ def _moved(here: dict, drawn: dict, ids) -> list[str]:
     return sorted(i for i in ids if max(abs(a - b) for a, b in zip(_box(here[i]), _box(drawn[i]))) > 1e-3)
 
 
+def _stands_on(here: dict, i: str) -> list[str]:
+    """What piece `i` rests on: the ones it would enter if it sank by SINK."""
+    import assembly
+    B = assembly._shell()
+    sunk = B.Pos(0, 0, -SINK) * here[i]
+    return [j for j, s in here.items() if j != i and _near(_box(sunk), _box(s)) and B._common(sunk, s) > EPS]
+
+
 def sweep(doc: dict | None = None, built=None, only: tuple = ()) -> dict:
     """{(moving id, standing id): (most shared mm3, step, pose)} over every step (or `only` the named ones; the others are
     still carried out, unchecked), `gives` not taken off."""
@@ -160,12 +173,16 @@ def sweep(doc: dict | None = None, built=None, only: tuple = ()) -> dict:
         s = solids.get("@" + inst["id"])
         if s is not None:
             drawn[inst["id"]] = s
+    parts = {i["id"]: i["part"] for i in manifest["instances"]}
+    tools = {t["id"] for t in doc["tools"]}
+    drawn |= {t["id"]: assembly._shell().Pos(*t["stands_mm"]) * solids[parts[t["id"]]] for t in doc["tools"]}
+    left = {i: sum(i in mv.get("ids", []) for step in doc["steps"] for mv in step["moves"]) for i in tools}      # moves to come
     first = {}
     for step in doc["steps"]:
         for mv in step["moves"]:
             for i in mv.get("ids", []):
                 first.setdefault(i, (mv["poses"][0], mv.get("pivot", [0, 0])))
-    here = {i: s for i, s in drawn.items() if i not in late}                       # the starter
+    here = {i: s for i, s in drawn.items() if i not in late | tools}               # the starter
     here |= {i: placed(drawn[i], pose4(first[i][0]), first[i][1]) for i in units["cap"]}      # and its cap, on its end
     met: dict = {}
     for step in doc["steps"]:
@@ -173,11 +190,18 @@ def sweep(doc: dict | None = None, built=None, only: tuple = ()) -> dict:
             if "cover" in mv:                                                       # cad's own verify() checks these poses
                 here |= {i["id"]: drawn[i["id"]] for i in manifest["instances"] if mv["cover"] in (i["id"], i.get("seated_in"))}
                 continue
-            _carry(here, drawn, mv, step["op"], met, check=not only or step["op"] in only)
+            lent = tools & set(mv["ids"])
+            _carry(here, drawn, mv, step["op"], met, check=not only or step["op"] in only, coarse=TOOL_COARSE if lent else COARSE)
+            for i in lent:
+                left[i] -= 1
+                if not left[i]:
+                    del here[i]                                                     # out, and put away
+                elif not _stands_on(here, i):
+                    raise ValueError(f"the tool {i} hangs in the air at {mv['poses'][-1]} during {step['op']}")
     missing = late - set(here)
     if missing:
         raise ValueError(f"grow.json never puts these on: {sorted(missing)}")
-    moved = _moved(here, drawn, [i for i in late | set(first) if i in drawn])
+    moved = _moved(here, drawn, [i for i in (late | set(first)) - tools if i in drawn])
     if moved:
         raise ValueError(f"grow.json does not end at the drawn wall: {moved}")
     return met

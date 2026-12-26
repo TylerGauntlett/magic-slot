@@ -28,6 +28,9 @@ ICD-06 section 1a wants what the card can mirror to be matte black. The camera's
 - [ ] The finding says whether the cable is in the camera's view, and whether a glossy card can mirror it into the lens, from the drawn geometry (figures with sources).
 - [ ] If it can show: a sweep like T-0468's (same cards and seeds, with and without a pale strip where the cable is, `expected` and `harsh`) says what it costs; the result is a table under `lanes/vision/`.
 - [ ] A decision, as a judgment call with its alternative: leave it, blacken it (how, and with what: a register row or something owned, routed to bom), or cover it (routed to cad). ICD-06 gains a row or a sentence for the cable either way, with a change-log line, and stays marked ready unless the finding says why not.
+- [ ] *(Added by review of T-0472, 2026-12-26)* The bay's black prints (bay 1, and the lens film's holder P-036, which stands round the lens and faces the card) are to be matte
+      black by ICD-06; the bought black spool, S-086, is not sold as matte. The same decision says whether plain black PLA will do, or what else is used (a row for bom, or a
+      finish such as matte paint or sanding), and ICD-06 says so.
 - [ ] B-001's page gets a step or a note if real light must confirm it (read its `Status:` first). Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope

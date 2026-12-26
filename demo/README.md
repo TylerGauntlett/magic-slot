@@ -55,6 +55,9 @@ the cap, counts three columns and touches the twelve new pockets. The person's s
 through the same poses and fails if any two share volume, except the parts the file's `gives` names as bending. `--check`
 fails if the steps do not put on exactly the add-on unit of cad's manifest or do not end at the drawn wall. A panel on
 the picture states the count and the room before and after.
+The printed prop that holds the upper bin while its clips go in (T-0334) is one of the file's `tools`: cad's mesh, drawn
+only from its first move to its last. cad's manifest gives it no place, so it is in no count and not in the finished wall;
+where it stands while in use is in `grow.json`, and the join check fails if it hits a bin or stands on nothing.
 
 The session: ten cards on the feed tray are picked, photographed over the photo station and filed
 (one pick is forced to miss, and the controller recovers); the catalog is searched; three cards are retrieved, one of

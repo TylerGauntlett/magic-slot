@@ -347,6 +347,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2165** | How strict the mark is in the worst case (T-0471) | 1.2 mm: holds with the whole ±0.5 mm of lift, and with 0.1 mm of reading error | 1.3 (mech's 1.0 plus the card), which has no room for a reading error | One constant; check 7 names the pages to follow |
 | **C-2166** | What tells the builder that the tower stands level enough (T-0471) | The offsets the machine stores at its first calibration, all under 0.9 mm | Measuring the tower's top against the first column with a straightedge: 0.54 mm is hard to judge by hand | A sentence in the Record row |
 | **C-2167** | When the hang is measured (T-0471) | Straight after the head is mounted, before the 500 cycles | Where step 38 stood, after them, with the cycles run again if the posts change | One line in step 10 |
+| **C-2168** | How the lens's film is turned and fixed (T-0472) | A printed ring with two sprung arms, turned by hand to any angle | A clamp screw (one more bought part), or a ring that drops into 10 degree teeth | Reprint two thimble-sized pieces |
+| **C-2169** | What holds the cap down (T-0472) | Its own weight on the lens holder; the square keeps it from turning | Clipping it to the camera board or its screws, which loads the board | Reprint the cap |
+| **C-2170** | The arm-release finger, an upgrade nobody designed (T-0472) | Taken out of the manifest | Keep it listed as an idea, which leaves OP-3 unmet | A few lines in `assembly.py` |
+| **C-2171** | Where the prop's place while in use is stated (T-0334) | In `demo/grow.json`, held to cad's piece by a test | A place in cad's manifest, which would then count it as part of the wall | One number and one test |
+| **C-2172** | How long the step takes (T-0334) | 2 s longer on the page (7 moves instead of 5) | The same time, with every move faster | One set of times in `grow.json` |
 
 <!-- calls:previous -->
 The run before: C-2108 to C-2152, in [`human/calls/CALLS.md`](calls/CALLS.md).
