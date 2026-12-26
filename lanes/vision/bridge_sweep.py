@@ -46,8 +46,8 @@ def bar(reflects=0.2, inward=0.0, shaded=True, drawn=True):
 BARS = [("no bar", None), ("mid-grey, as the walls", {}), ("white", dict(reflects=0.85)), ("black", dict(reflects=0.05))]
 PARTS = [("the bar without its shadow", dict(shaded=False)), ("the shadow without the bar", dict(drawn=False))]
 GROUPS = [                                            # (name, level, white border, light falls off to the corners, bars)
-    ("expected, even light", "expected", False, False, BARS),
-    ("harsh, even light", "harsh", False, False, BARS),
+    ("expected, even light", "expected", False, False, BARS[:2]),
+    ("harsh, even light", "harsh", False, False, BARS[:2]),
     ("expected, light as computed", "expected", False, True, BARS + PARTS),
     ("harsh, light as computed", "harsh", False, True, BARS + PARTS),
     ("expected, light as computed, white border", "expected", True, True, BARS[:2]),
@@ -64,7 +64,7 @@ def run(job):
         STATE[n_index] = build(n_index, seed=1)[:3]
     recs, specs, index = STATE[n_index]
     cv2.setNumThreads(1)
-    look = dict(level=level, bridge=None if kw is None else bar(**kw), falloff=G.bridge()["light"] if falloff else None)
+    look = dict(level=level, margin=1.36, bridge=None if kw is None else bar(**kw), falloff=G.bridge()["light"] if falloff else None)
     order = np.random.default_rng(51).permutation(len(recs))
     master = lambda j: card_and_alpha(synth.render(**specs[recs[order[j % len(order)]]["id"]]), white)[0]     # noqa: E731
     cal_shots = []

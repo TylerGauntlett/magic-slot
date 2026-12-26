@@ -172,7 +172,14 @@ def print_bridge():
     print("light lost across the card, by distance from its middle: " + ", ".join(f"{y} mm {100 * v:.0f} %" for y, v in at.items())
           + f"; worst spot {100 * b['lost'].max():.0f} %, whole card {100 * b['lost_all']:.1f} %, end wall behind it {100 * b['wall_lost']:.0f} %")
     print(f"darkest / brightest on the card: {b['evenness'][0]:.2f} without the bar, {b['evenness'][1]:.2f} with it")
-    return b["top"] > edge
+    sys.path.insert(0, os.path.join(ROOT, "software", "recognition"))
+    import synth                                      # the bar the tests draw has these figures typed: hold them to the sum
+    s = synth.StationBridge()
+    typed = [(s.top_mm, b["top"], .1), (s.under_mm, b["under"], .1), (s.far_mm, b["far"], .1), (s.blur_mm, b["blur_sigma"], .03),
+             (s.side_level, level_of(b["side"], 0.2), 3), (s.under_level, level_of(b["below"], 0.2), 3)]
+    same = all(abs(have - want) <= by for have, want, by in typed)
+    print("synth.StationBridge holds these figures:", "yes" if same else "NO: correct it")
+    return same and b["top"] > edge
 
 
 def main():

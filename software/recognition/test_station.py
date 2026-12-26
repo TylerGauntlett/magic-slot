@@ -135,6 +135,43 @@ def test_calibration_takes_the_middle_of_the_cards_and_refuses_one_far_from_the_
         recog.calibrate(empty, [card(d) for d in (1.4, 1.4, 0.0, -1.4, 6.0)], PX)
 
 
+# ---------------------------------------------------------------- the bar across the picture (T-0468)
+
+def test_the_bridge_changes_only_its_own_end_of_the_picture(station):
+    """Same seed, same card, pose and noise: what the comparison of `lanes/vision/bridge_sweep.py` stands on."""
+    recs, masters, *_ = station
+    b = synth.StationBridge()
+    without, with_it = (synth.station_photo(masters[recs[2]["id"]], np.random.default_rng(5), bridge=x)[0].astype(int)
+                        for x in (None, b))
+    y = (np.arange(len(without)) + 0.5 - len(without) / 2) / PX
+    assert np.abs(with_it - without)[y < b.light[0][0] - 1.5].max() <= 2      # the JPEG's blocks and the blur, no more
+    under = with_it[(y > b.under_mm + 1.5) & (y < b.far_mm - 1.5)].mean() / without[(y > 0) & (y < 20)].mean()
+    dark = without[(y > b.under_mm + 1.5) & (y < b.far_mm - 1.5)].mean() / without[(y > 0) & (y < 20)].mean()
+    assert under > 1.5 * dark                                                # the bar is there, lit from below
+
+
+@pytest.mark.parametrize("level", ["expected", "harsh"])
+def test_the_card_is_found_and_named_with_the_bridge_in_every_picture(station, level):
+    """The bar and its shadow in the empty picture, the calibration's five and the photo. Its side face is drawn 2 mm
+    nearer the card than decided, so that it stands in the window and not just beside it."""
+    recs, masters, index, *_ = station
+    b = dataclasses.replace(synth.StationBridge(), top_mm=48.7)
+    rng = np.random.default_rng(47)
+    shots = [synth.station_photo(masters[recs[i]["id"]], rng, level=level, bridge=b) for i in range(recog.CALIBRATION_CARDS)]
+    empty, nominal = shots[0][1], shots[0][2]
+    cal = recog.calibrate(empty, [s[0] for s in shots], PX)
+    assert np.abs(cal.place + np.array(cal.window[:2], np.float32) - nominal).max() < 1.8 * PX
+    assert (cal.window[1] + cal.window[3] - len(empty) / 2) / PX > b.top_mm + 0.5                # the bar is in the window
+    assert index.identify(empty, station=cal).outcome == "none"                                 # and is no card
+    named = 0
+    for i in range(8):
+        r = recs[(5 * i + 3) % len(recs)]
+        res = index.identify(synth.station_photo(masters[r["id"]], rng, level=level, bridge=b)[0], station=cal)
+        assert not (res.confident and res.card_id != r["id"])
+        named += res.outcome != "none" and res.name == r["name"]
+    assert named == 8
+
+
 # ---------------------------------------------------------------- the two halves of the method (T-0282)
 
 def _named(index, photo, cal, name):
