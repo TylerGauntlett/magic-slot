@@ -742,7 +742,7 @@ meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken a
 
 ### Step 3.12 · Screw the bridge to the cart plate
 
-- **Parts:** 1 × button head screw M5 × 20 (F-026), thread locker (S- not allocated)
+- **Parts:** 1 × button head screw M5 × 20 (F-026), thread locker (S-088)
 - **Tools:** 3 mm hex key
 - **Picture:** none needed
 - **Way round:** One drop of thread locker on the screw's tip. Hold the key by its long arm and turn with the short one in the screw: a light pull, about 0.2 N m.
@@ -1818,7 +1818,7 @@ both off the printed parts: the compound can crack plastic
 
 ### Step 11.6 · Screw the root block to the lift plate
 
-- **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), thread locker (S- not allocated)
+- **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), thread locker (S-088)
 - **Tools:** 2.5 mm hex key
 - **Picture:** required (hook over the plate's top edge, lip down its front) — `img/A-11.6.png`, not rendered yet
 - **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. A washer under each head: without it a jammed lift can sink the head into the plastic. One drop of thread locker on each screw.
@@ -1828,7 +1828,7 @@ both off the printed parts: the compound can crack plastic
 
 ### Step 11.7 · Screw the lip's right-hand side to the plate
 
-- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S-088)
 - **Tools:** 2.5 mm hex key, 7 mm spanner
 - **Picture:** required (the screw's way in along the groove; the nut's flat side against the spacer above it) — `img/A-11.7.png`, not rendered yet
 - **Way round:** The head goes in along the right-hand groove. Behind the plate, the nut has a flat side toward the spacer above it. One drop of thread locker. Leave the left-hand hole empty until step 15.3.
@@ -2288,7 +2288,7 @@ The cart stands in the lift tower base, where chapter 10 left it.
 
 ### Step 15.3 · Screw the lip's left-hand side to the plate
 
-- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S-088)
 - **Tools:** 2.5 mm hex key, 7 mm spanner
 - **Picture:** none needed
 - **Way round:** As in step 11.7, along the left-hand groove. It comes last because its nut leaves no room for a spanner on the eccentric spacer above it `[derived: LC_AXLE and LC_M4 in lanes/mech/section_check.py]`.

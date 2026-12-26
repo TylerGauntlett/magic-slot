@@ -72,6 +72,8 @@ READ_ON["S-081"] = "2026-12-11"
 # T-0469: the filament (lanes/bom/findings/T-0469.md). F-002 (100 low-profile M5 x 12, $8.39) left in the same task: nothing drawn
 # uses one, and the one bench step that named it takes an F-020. Its ID is not used again.
 READ_ON.update({i: "2026-12-26" for i in ("S-086", "S-087")})
+# T-0350: the thread locker (lanes/bom/findings/T-0350.md).
+READ_ON["S-088"] = "2026-12-26"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -173,7 +175,7 @@ R = [
  ("S-035", "Hook-up wire, 22 AWG stranded, six 25 ft spools (bench wiring only: the machine uses no 22 AWG since T-0194)", 1, "25.95", "SparkFun", "PRT-11375",
   "https://www.sparkfun.com/hook-up-wire-assortment-stranded-22-awg.html", "page shows both in stock and backorder", "O-003", "optional", "B-002", "any thin stranded wire already owned"),
  # Lift axis and motors (T-0086; listed as O-002 until T-0120), for B-002 stage 2 and the machine (ADR-0016).
- ("S-020", "T8 lead screw, 8 mm lead (4-start, 2 mm pitch), 200 mm, stainless, no nut; trimmed to 182 mm for the machine (ADR-0016)", 1, "7.99", "RobotShop", "RB-Sct-2402 (ServoCity 3501-0804-0200)",
+ ("S-020", "T8 lead screw, 8 mm lead (4-start, 2 mm pitch), 200 mm, stainless, no nut; cut to 175 mm for the machine (ADR-0016 Amendment 3 C8, T-0374)", 1, "7.99", "RobotShop", "RB-Sct-2402 (ServoCity 3501-0804-0200)",
   "https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length", "'In stock, 4 units' (re-read 2026-12-10 by T-0204, stock from a page summary; T-0136 read 'On Demand' on 2026-12-05); 'Price includes Tariffs (in USA)'", "O-003", "yes",
   "B-002 stage 2; machine lift",
   "250 mm RB-Sct-2329 $8.99 On Demand https://www.robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-250mm-length; 400 mm RB-Sct-2183 $11.99 On Demand https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-400mm-length"),
@@ -192,7 +194,7 @@ R = [
  ("S-025", "Flexible shaft coupler 5 mm to 8 mm", 2, "4.95", "Adafruit", "1176",
   "https://www.adafruit.com/product/1176", "In stock (re-read by T-0136)", "O-003", "yes", "B-002 stage 2; machine lift",
   "ServoCity clamping coupler $5.99 https://www.robotshop.com/products/servocity-flexible-clamping-shaft-coupler-5mm-8mm"),
- ("S-026", "Stepper motor NEMA 17, StepperOnline 17HS19-2004S1 (59 Ncm, 2 A, 42 x 42 x 48 mm, 5 mm shaft, 1 m cable): the lift only (ADR-0016 Amendment 3 and ADR-0027 gave the reach and the track their own motors, S-048 and S-047)", 1, "13.09", "StepperOnline", "17HS19-2004S1",
+ ("S-026", "Stepper motor NEMA 17, StepperOnline 17HS19-2004S1 (59 Ncm, 2 A, 42 x 42 x 48 mm, 5 mm shaft, 1 m cable): the lift only (ADR-0016 Amendment 3 and ADR-0027 gave the reach and the track their own motors, S-048 and S-047). Its shaft is cut to 15.5 mm (C8, T-0374), so it cannot be returned afterwards: try the motor first", 1, "13.09", "StepperOnline", "17HS19-2004S1",
   "https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html", "US warehouse 'In stock' 41, China 4699 (re-read by T-0136); price is $9.62 + $3.47 US-stock surcharge; the seller still sells S1, S2 is its separate full-D-cut listing", "O-003", "yes",
   "B-002 stage 2 (lift); machine lift (1)", "none read"),
  # T-0423: links that open, because a motor's cable goes in with its plug on; each loop has its own size (T-0406).
@@ -392,6 +394,9 @@ R = [
  ("S-074", "Retaining compound, Loctite 641 (bearing fit, medium strength), 10 ml bottle: a drop on each idler pin under its bearings (ADR-0016 Amendment 3 C6, T-0203)", 1, "38.69", "Zoro", "G6219927 (Loctite 233546)",
   "https://www.zoro.com/loctite-retaining-compound-641-1700-psi-10ml-233546/i/G6219927", "no stock wording on the page", "O-003", "yes",
   "machine: reach idler pins (3)", "the same 10 ml bottle from Farnell 1370135 (price not read in USD) https://il.farnell.com/loctite/641-10ml/loctite-641-bearing-10ml-bottle/dp/1370135"),
+ ("S-088", "Reusable thread locker, Vibra-Tite VC-3 Threadmate, 5 ml tube, comes off with hand tools: the five screws of ADR-0016 C7 items 8 and 9, all through or beside printed plastic. Brush it on the screw's thread and let it DRY before the screw goes in (30 minutes at least, better overnight): wet, its solvent attacks PETG, and a liquid Loctite can crack plastic (T-0350)", 1, "6.69", "Zoro", "G6282127 (Vibra-Tite 21305)",
+  "https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127/", "no stock wording on the page", "O-003", "if-not-owned",
+  "machine: cart bridge (1 x F-026), root block (2 x F-004), its lip (2 x F-024)", "Loctite 222MS low strength, 10 ml, $19.75, on the metal threads only and wiped off the plastic https://www.zoro.com/loctite-threadlocker-222ms-10ml-bottle-purple-135333/i/G2703802/"),
  ("S-075", "Hand tap M5 x 0.8, HSS, 4-flute taper (tap drill 4.2 mm), Drill America T/AT5X.8: cuts the M5 threads in the printed plunger's ports (T-0060); a tool", 1, "8.69", "Zoro", "G1857100 (Drill America T/AT5X.8)",
   "https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100", "no stock wording on the page", "O-003", "yes",
   "B-002 (the head's two M5 ports, before the cup and fitting); tool: M5 ports of the pick head plunger", "Kodiak 5510945 M5 x 0.8 HSS hand tap $10.15 https://www.zoro.com/kodiak-cutting-tools-m5x08-high-speed-steel-standard-hand-tap-metric-5510945/i/G8575159/"),
@@ -801,13 +806,13 @@ SPARES = {
     "S-006": "comparison only; none spare", "S-008": "comparison only; none spare", "S-009": "comparison only; none spare",
     "S-034": "a tool; none spare",
     "S-035": "six 25 ft spools: their own spare",
-    "S-020": "1 used, trimmed to 182 mm; none spare ($7.99; 'In stock, 4 units' on 2026-12-10): S-022 is the fallback screw",
+    "S-020": "1 used, cut to 175 mm; none spare ($7.99; 'In stock, 4 units' on 2026-12-10): S-022 is the fallback screw",
     "S-021": "1 used; none spare ($9.95)",
     "S-022": "fallback; none spare",
     "S-023": "two 1.5 m bars, 1,754 mm of cuts: about 1.2 m of offcut [derived: the cut list in the part name]",
     "S-024": "2 used; none spare ($31.99, and read 'Unavailable')",
     "S-025": "1 used; **1 spare added by T-0120**: $4.95 in the Adafruit cart already; a flexible coupler is what a stalled lift cracks [assumed]",
-    "S-026": "1 used; none spare ($13.09)",
+    "S-026": "1 used; none spare ($13.09); not returnable once its shaft is cut",
     "S-039": "50 links, 30 used at two, three and four columns: 20 over. The page sells by the link: 32 would be $24.32 if its $0.76 holds for a short piece",
     "S-083": "60 links, 13 used: 47 over. The page sells by the link: 16 would be $8.32 if its $0.52 holds for a short piece",
     "F-001": "25 bought, 2 drawn (the mast's, T-0248); B-002 stage 2 uses the rest as it needs",
@@ -879,6 +884,7 @@ SPARES = {
     "S-073": "two tubes for about 50 small joints: one is spare",
     "S-074": "10 ml for three drops: its own spare",
     "S-075": "a tool; none spare",
+    "S-088": "5 ml for five screws: its own spare. A bottle of ordinary liquid thread locker at home is not the same thing: see the line's text",
     "S-082": "a tool, sold in pairs: the second is the spare",
     "S-076": "pack of 100, 49 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 10, 6: 8, 7: 2, 14: 1, 16: 11, 17: 13, 20: 2), 8 on the bench: 43 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78",
     "F-006": "two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408)",
@@ -895,7 +901,7 @@ RECHECK = {
     "S-034": "the page showed both 'In stock' and 'Backorder'",
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
-    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-003 to F-028, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082)",
+    "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-003 to F-028, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082, S-088)",
     "S-039": "2 to 3 weeks to ship; in the cart, try 32 links instead of the 50 priced, and see the shipping charge and any small-order charge (none is stated on the page)",
     "S-083": "2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced",
     "S-047": "this exact page refuses both readers; its price and 'in stock' were read from the X1 page's same-series table (T-0205), whose warehouse is not named; the X1 showed US 'Backorder'",
