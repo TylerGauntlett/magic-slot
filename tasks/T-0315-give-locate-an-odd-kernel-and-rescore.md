@@ -3,13 +3,13 @@ id: T-0315
 title: Give `recog.locate` an odd closing kernel and re-score the scans and photos
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0282]
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0315.md]
-claimed_by:
+claimed_by: R-20261226-0405-worker-T-0315
 ---
 
 ## Goal
