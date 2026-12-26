@@ -375,6 +375,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2138** | The pump's feet, 1 mm too short for the pump's drawn place (T-0453) | Drawn at their real size, the gap shown and noted | Draw them 5 mm tall, or lower the pump now | T-0413 settles it after B-002 |
 | **C-2139** | How much of the gantry kit to draw (T-0453) | Wheels, spacers, axles with heads and lock nuts: what other parts must miss | Wheels only, as the page had them | A few lines in `v_wheel.py` |
 | **C-2140** | Meshes over the page's budget (T-0453) | 16 parts meshed at 12 or 8 flats to a turn, two printed ones among them | Raise the 3 MB limit | One table in `assembly.py` |
+| **C-2141** | Where the filament comes from (T-0469) | Printed Solid, $24.99 a spool: already in the order, and the cart then ships free | Bambu Lab PLA Basic at $16.99 each for six or more: about $23 less for one spool more, but a new seller and its shipping | One row |
+| **C-2142** | The colour of the machine's printed parts (T-0469) | Black, one colour throughout | White or gun metal grey, the same price and in stock | A word in two rows, until the first print |
+| **C-2143** | How much PLA to order (T-0469) | Five spools, from a layer count with assumed print settings | Three, from the old guess; or nine, enough if every piece printed solid | One spool, $24.99, bought later |
+| **C-2144** | The 100 M5 × 12 screws (F-002) (T-0469) | Dropped, since the M5 × 20 pack has 48 over | Keep them for the undrawn bench rig | $8.39, one row |
 
 <!-- calls:previous -->
 The run before: C-2062 to C-2107, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -7,32 +7,32 @@
 ## Where it stands
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
-- **Prices were read between 2026-12-04 and 2026-12-25**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-03**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
-- **3 decided machine lines have no read price yet** ("Not priced yet", below): every total here is a floor. OP-8 of ADR-0023 is not met until they have rows.
+- **Prices were read between 2026-12-04 and 2026-12-26**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-03**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
+- **Every decided line has a read price** ("Not priced yet", below, is empty). The filament's quantity rests on an estimate, not on a slicer's figure (S-086).
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
 ## What it costs
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 90 | $1,317.10 |
+| Machine: in the finished machine (most also serve a bench test first) | 91 | $1,458.65 |
 | Bench only: used by a bench test or as a tool, not in the machine | 1 | $8.69 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $52.20 |
 | Only if you do not own one | 2 | $16.56 |
 | Optional | 8 | $137.10 |
-| **Everything in this order** | **103** | **$1,531.65** `[derived: build_bom.py, the sum of the lines below]` |
-| Shipping | 27 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $250.00 `[assumed: $10.00 a paid parcel]` |
+| **Everything in this order** | **104** | **$1,673.20** `[derived: build_bom.py, the sum of the lines below]` |
+| Shipping | 27 sellers, 3 of them free at these carts (Printed Solid, SparkFun, Zoro) | about $240.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
-| Not priced yet | 3 | not in any total |
+| Not priced yet | 0 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,322.96** over 91 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,464.51** over 92 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**58 lines, $1,089.62, from 23 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, F-008, F-009, F-010, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083.
+**58 lines, $1,085.02, from 23 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-003, F-004, F-005, F-008, F-009, F-010, F-020, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-047, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-064, S-068, S-070, S-075, S-076, S-077, S-078, S-079, S-081, S-083.
 
 Every bought ID the two bench pages cite is in it, is already yours, or is named here as not bought for the bench (`build_bom.py --check` fails otherwise, T-0266):
 
@@ -53,11 +53,10 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## By seller (one cart each)
 
-### Zoro — $336.78, 39 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
+### Zoro — $328.39, 38 lines · ships free at $50.00 [verified: https://www.zoro.com/miniature-ball-bearings/c/7607/, 2026-12-25] (after sign-in): met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F-002 | [Socket head cap screw M5 x 0.8 x 12 mm, low profile, black …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-low-profile-black-oxide-steel-12-mm-length-100-pk-m070800500012/i/G2997644/) | G2997644 (Zoro Select M07080.050.0012) | 1 | $8.39 | $8.39 | 2026-12-05 | machine | ⚑ B-002 | pack of 100; count from cad | — |
 | F-003 | [Socket head cap screw M3 x 0.5 x 10 mm, DIN 912, 316 …](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500300010/i/G3276777) | G3276777 (Zoro Select M55050.030.0010) | 1 | $3.89 | $3.89 | 2026-12-22 | machine | ⚑ B-002 | pack of 50, 11 used in the machine (the lift motor 3, through a washer and the bridge's 6 mm shelf: about 3.5 mm into holes 4.5 deep; the lift nut 4; the pick head's cage 2; the beam 2): 39 over for the bench and spare | — |
 | F-004 | [Socket head cap screw M3 x 0.5 x 16 mm, DIN 912, 18-8 …](https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-16-mm-length-50-pk-m510500300016/i/G5339582/) | G5339582 (Zoro Select M51050.030.0016) | 1 | $3.39 | $3.39 | 2026-12-05 | machine | ⚑ B-002 | pack of 50, 6 used in the machine (the bridge's lug 2, the root block 2, the loop arm 2): 44 over for the bench and spare | — |
 | F-005 | [Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across …](https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031) | G1843031 (Zoro Select M51090.030.0001) | 1 | $4.19 | $4.19 | 2026-12-22 | machine | ⚑ B-002 | pack of 100, 8 used in the machine (pick head cage 2, the bridge's lug 2, the beam's two screws 2, the loop arm 2): 92 over for the bench and spare | — |
@@ -74,7 +73,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | F-017 | [Phillips flat](https://zoro.com/zoro-select-m25-045-x-10-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250010/i/G9903629) | G9903629 (Zoro Select M51300.025.0010) | 1 | $4.99 | $4.99 | 2026-12-22 | machine | — | pack of 100, 2 used: the smallest order read | — |
 | F-018 | [Thin hex nut M2.5 x 0.45, DIN 439B, 18-8 stainless, 5 mm …](https://www.zoro.com/zoro-select-jam-nut-m25-045-gr-a2-ss-plain-pk50-6cb38/i/G2041155/) | G2041155 (Zoro Select JN9X00250-050P1) | 1 | $2.99 | $2.99 | 2026-12-22 | machine | — | pack of 50, 2 used | — |
 | F-019 | [Socket head cap screw M2.5 x 0.45 x 6 mm, DIN 912, black …](https://www.zoro.com/zoro-select-m25-045-cylindrical-socket-head-cap-screw-6-mm-l-100-pk-m070000250006/i/G1272765/) | G1272765 (Zoro Select M07000.025.0006) | 1 | $4.25 | $4.25 | 2026-12-22 | machine | — | pack of 100, 2 used | — |
-| F-020 | [Socket head cap screw M5 x 0.8 x 20 mm, DIN 912, 18-8 …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-socket-plain-18-8-stainless-steel-20-mm-length-50-pk-m510500500020/i/G5346853/) | G5346853 (Zoro Select M51050.050.0020) | 1 | $3.79 | $3.79 | 2026-12-22 | machine | — | pack of 50, 2 used | — |
+| F-020 | [Socket head cap screw M5 x 0.8 x 20 mm, DIN 912, 18-8 …](https://www.zoro.com/zoro-select-m5-080-socket-head-cap-screw-socket-plain-18-8-stainless-steel-20-mm-length-50-pk-m510500500020/i/G5346853/) | G5346853 (Zoro Select M51050.050.0020) | 1 | $3.79 | $3.79 | 2026-12-22 | machine | ⚑ B-002 | pack of 50, 2 used in the machine: 48 over for the rig's tee nuts and spare (T-0469) | — |
 | F-021 | [Socket head cap screw M3 x 0.5 x 8 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-plain-stainless-steel-8-mm-length-50-pk-m510500300008/i/G5337324) | G5337324 (Zoro Select M51050.030.0008) | 1 | $1.29 | $1.29 | 2026-12-22 | machine | — | pack of 50, 4 used | — |
 | F-022 | [Flat washer M3, DIN 125-1A, 18-8 stainless, 50 pack](https://zoro.com/zoro-select-flat-washer-for-screw-size-m3-stainless-steel-plain-finish-50-pk-m514200300001/i/G5355725) | G5355725 (Zoro Select M51420.030.0001) | 1 | $1.39 | $1.39 | 2026-12-22 | machine | — | pack of 50, 7 used (the lift motor 3, the root block 2, the beam 2): 43 spare | — |
 | F-023 | [Flat washer M5, DIN 125-1A, 18-8 stainless, 50 pack](https://zoro.com/zoro-select-flat-washer-for-screw-size-m5-stainless-steel-plain-finish-50-pk-m514200500001/i/G5355752) | G5355752 (Zoro Select M51420.050.0001) | 1 | $1.59 | $1.59 | 2026-12-22 | machine | — | pack of 50, 2 used | — |
@@ -94,8 +93,16 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-11 | bench only | ⚑ B-002 | a tool; none spare | — |
 | S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 49 used in the machine, counted from the guide's Parts lines (chapter 3: 2, 4: 10, 6: 8, 7: 2, 14: 1, 16: 11, 17: 13, 20: 2), 8 on the bench: 43 over. The cable chains' ends take 12 of them, because one tie closes round 65 mm and the way round the track chain and what holds it is about 74 to 78 | — |
 | S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-11 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
-| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
+| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg spool, …](https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512) | G306598512 (Creality CR-PLA Matte Grey) | 1 | $31.69 | $31.69 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for about 450 g printed (687 cm3 solid at 0.53 [assumed: fill_estimate.py]; 851 g if solid): the rest is the spare | — |
 | S-082 | [Hand tap M3 x 0.5, high speed steel, 3-flute taper](https://www.zoro.com/drill-america-m3-x-5-hss-3-flute-taper-tap-dwtt3x5/i/G1847687/) | G1847687 (Drill America DWTT3X.5) | 2 | $5.35 | $10.70 | 2026-12-23 | bench only, if not owned | — | a tool, sold in pairs: the second is the spare | — |
+
+### Printed Solid — $193.94, 3 lines · ships free at $50.00 [verified: https://www.printedsolid.com/, 2026-12-25] (contiguous US; whether 1.5 m bars count is not said): met
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-023 | [2020 V-slot extrusion, 1.5 m bar, silver; cut by hand](https://www.printedsolid.com/products/v-slot-extrusion) | V-Rail 2020 1.5 m | 2 | $22.00 | $44.00 | 2026-12-09 | machine | ⚑ B-002 | two 1.5 m bars, 1,754 mm of cuts: about 1.2 m of offcut [derived: the cut list in the part name] | — |
+| S-086 | [PLA filament, black, 1.75 mm, 1 kg spool, Jessie Premium PLA](https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black) | PS-JPLA-Bl-175 | 5 | $24.99 | $124.95 | 2026-12-26 | machine | — | five spools for about 4.2 kg printed, 4.6 with a tenth for failed prints and purge [assumed: fill_estimate.py, no slicer has run]: about 0.4 kg over. Print the big shells first: if a storage bin weighs more than about 320 g (290 estimated), order a sixth spool | — |
+| S-087 | [PETG filament, black, 1.75 mm, 1 kg spool, Jessie Premium PETG](https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black) | 016627551030 | 1 | $24.99 | $24.99 | 2026-12-26 | machine | — | one spool, about 80 g used, 200 g if printed solid [assumed]: the rest is the spare | — |
 
 ### SparkFun — $181.24, 8 lines · ships free at $100.00 [verified: https://www.sparkfun.com/shipping-policy, 2026-12-25] (contiguous US, logged in): met
 
@@ -162,12 +169,6 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-045 | [Reach rail, LDO MGN7H-1R-150](https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages) | LDO0391 | 1 | $20.99 | $20.99 | 2026-12-09 | machine | — | 1 used; none spare ($20.99) | — |
 | S-053 | [Flanged ball bearing F623-2RS, 3 x 10 x 4 mm, sold singly](https://west3d.com/products/f623-2rs-flange-ball-bearing) | RAI0581 | 8 | $0.79 | $6.32 | 2026-12-25 | machine | — | 6 used; 2 spare, one idler's pair: $0.79 each | — |
 | S-070 | [GT2 timing belt, 2 mm pitch, 6 mm wide, Gates LL-2GT-6 RF](https://west3d.com/products/gates-gt2-open-belt-ll-2gt-6-6mm-wide-voron-v0-v1-v2-switchwire) | GAT0072 | 50 | $0.49 | $24.50 | 2026-12-25 | machine | ⚑ B-002 | 5 m, 0.47 m used in the machine and 0.64 m on the bench: the rest is spare | — |
-
-### Printed Solid — $44.00, 1 line · ships free at $50.00 [verified: https://www.printedsolid.com/, 2026-12-25] (contiguous US; whether 1.5 m bars count is not said): not met
-
-| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-023 | [2020 V-slot extrusion, 1.5 m bar, silver; cut by hand](https://www.printedsolid.com/products/v-slot-extrusion) | V-Rail 2020 1.5 m | 2 | $22.00 | $44.00 | 2026-12-09 | machine | ⚑ B-002 | two 1.5 m bars, 1,754 mm of cuts: about 1.2 m of offcut [derived: the cut list in the part name] | — |
 
 ### Opulo — $40.00, 1 line
 
@@ -293,23 +294,23 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## Re-read before ordering
 
-Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-25).
+Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-26).
 
-**Read by a session only** (55 lines, $694.83): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
+**Read by a session only** (54 lines, $686.44): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
 
-- DigiKey (refuses the CI runner and most session reads: S-042's page since 2026-12-11, S-084's own page on 2026-12-25): S-042, S-084
+- DigiKey (refuses the CI runner and most session reads: S-042's page since 2026-12-11, S-084's own page on 2026-12-25 and 2026-12-26): S-042, S-084
 - Jameco (answers the CI runner with a script challenge): S-057
 - Mouser (answers the CI runner with 'Access to this page has been denied'): S-009, S-015, S-018, S-032
 - Newegg (TongHeQiaoShop) (refuses the CI runner): S-064
 - OpenBuilds (its hosts do not resolve from the CI runner): S-024
 - RobotShop (answers the CI runner with a script challenge): S-020, S-066, S-067, S-068
 - StepperOnline (answers the CI runner with a script challenge): S-026, S-047, S-048
-- Zoro (answers the CI runner with 403; its pages show no stock wording): F-002, F-003, F-004, F-005, F-006, F-007, F-008, F-009, F-010, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, S-005, S-011, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082
+- Zoro (answers the CI runner with 403; its pages show no stock wording): F-003, F-004, F-005, F-006, F-007, F-008, F-009, F-010, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, S-005, S-011, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078, S-081, S-082
 
 Re-read for stock or lead time whatever its date:
 
 - **F-001**: V-slot is not named on the page: if one does not seat in the rail, buy Rat Rig's (the substitute)
-- **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-027, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082)
+- **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-003 to F-028, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076, S-078, S-081, S-082)
 - **S-007**: about 2 weeks' lead time
 - **S-020**: 'In stock, 4 units' on 2026-12-10 after 'On Demand' on 2026-12-05: stock moves
 - **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap
@@ -331,7 +332,7 @@ Re-read for stock or lead time whatever its date:
 - **S-077**: the page shows no stock count, only 'InStock' in its data
 - **S-078**: no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it
 - **S-083**: 2 to 3 weeks to ship; with S-039 from the same seller: try 16 links instead of the 60 priced
-- **S-084**: the US price was read on the sister part's page and the stock on DigiKey's South African page: open this line's own page
+- **S-084**: the US price was read on the sister part's page and the stock on DigiKey's South African page: open this line's own page (tried again on 2026-12-26 and not opened, T-0469)
 
 ## Not priced yet (decided, no row)
 
@@ -339,9 +340,6 @@ Each becomes a line of this page when a price is read on a seller's page; none i
 
 | What | Quantity | Why no row | Who closes it |
 | --- | --- | --- | --- |
-| Cord grommet, tower base left wall (T-0089) | 1 | cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom | cad, then bom |
-| PLA filament other than the grey (S-081 is the matte mid-grey spool) | under 9 kg if solid, about 3 kg at the 0.35 fill the add-on kit assumes [assumed]; a slicer gives the real mass | quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09) | cad (slicer), then bom |
-| PETG filament, one 1 kg spool (the cart bridge, 111.1 cm3, the board tray, 16.6, the reach motor mount, 5.0, the loop arm, 18.7, and the mast loop foot, 2.9: 155 cm3, about 195 g if solid at 1.27 g/cm3 [assumed]; RK-11) | 1 | no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader | bom, with the slicer run |
 
 ## Decided not to buy
 

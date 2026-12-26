@@ -200,3 +200,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0292: `pytest lanes/docs` runs in no workflow (see "Checks") → see `lanes/docs/findings/T-0292.md`
 - from T-0359: Stop now during a firmware restart needs a look on real Klipper, with T-0353's check of Stop now in mid-move. → see `lanes/app/findings/T-0359.md`
 - from T-0373: B-002 step 45 reads the cart plate; → see `lanes/mech/findings/T-0373.md`
+- from T-0374: B-002 uses the same motor and coupler. → see `lanes/mech/findings/T-0374.md`
