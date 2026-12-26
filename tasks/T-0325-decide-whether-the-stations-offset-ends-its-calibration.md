@@ -3,7 +3,7 @@ id: T-0325
 title: Decide whether a change of the station's X and Y offset ends the camera's calibration, and bring ICD-06 section 1a to the service as built
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0295]
@@ -26,12 +26,12 @@ A full wall calibration rewrites the station's own offset (ICD-05 3.11, position
 
 ## Acceptance criteria
 
-- [ ] The effect of an offset change on identification is scored on the simulated station, at least at 0.5, 1 and 2 mm, in CI.
-- [ ] Either `settings` gains a key (with a tolerance if one is justified) and the service, ICD-04, ICD-05 and `openapi.yaml`
+- [x] The effect of an offset change on identification is scored on the simulated station, at least at 0.5, 1 and 2 mm, in CI.
+- [x] Either `settings` gains a key (with a tolerance if one is justified) and the service, ICD-04, ICD-05 and `openapi.yaml`
       follow, or the finding shows the difference picture carries it and section 1a says so.
-- [ ] Section 1a's last lines say where the service stores the record and how it is taken (ICD-05 3.12, ICD-04 "Calibrate the
+- [x] Section 1a's last lines say where the service stores the record and how it is taken (ICD-05 3.12, ICD-04 "Calibrate the
       camera"), not "proposed in finding T-0237"; ICD-06 stays ready to freeze, or the index row says why not.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

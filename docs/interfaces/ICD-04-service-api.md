@@ -803,3 +803,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   nor owned. The exports' columns and file names are stated; two answers for one card, or none, are `invalid`. No other name changed.
 - 2026-12-25, T-0302: what a person does when `recovery_failed` comes back (2c: Stop now, then `fault_cleared`); `link_lost` names the 24 V
   plug; the hold of Stop now is set in section 2's `POST /stop` row only. "Open in this draft" brought up to date. No path, field or code added.
+- 2026-12-26, T-0325 (`vision`): `CameraCalibration.changed` may also name `station_dx_mm` and `station_dy_mm`, the station's own
+  offset moved by more than 1.0 mm since the camera was calibrated. Two enum values added, nothing else.
