@@ -949,6 +949,29 @@ software/service/soak_report.py physical --seeds 40`, on this branch and on `mai
 | *T-0280's code:* 50% | 304.05 | 146.07 | 3.65 | 4.05 | 0.35 | 6.00 | 67.03 | 0.03 | 0.17 | 0.17 |
 | *T-0280's code:* 100% | 304.32 | 294.90 | 3.92 | 4.33 | 0.35 | 6.00 | 66.95 | 0.00 | 0.17 | 0.20 |
 
+**T-0306: the same 40 seeds, a stopped re-verify going on, against `main` at 51c2bb3b.** [simulated: T-0306 run R-20261226-0350, `python3
+software/service/soak_report.py physical --seeds 40 --strict`; wrong-guess rates [assumed]] CI runs it on every change of the service (`service`,
+job `soak`) and fails on one wrong settle or one card catalogued twice in silence. The rows of `main` differ from T-0291's above because the
+service changed in between.
+
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 304.40 | 0.00 | 4.05 | 4.40 | 0.35 | 6.42 | 74.75 | **0.00** | **0.00** | 0.07 |
+| 50% | 305.23 | 155.60 | 4.88 | 5.22 | 0.35 | 6.42 | 73.33 | **0.00** | **0.00** | 0.07 |
+| 100% | 305.32 | 313.38 | 4.97 | 5.33 | 0.35 | 6.42 | 72.50 | **0.00** | **0.00** | 0.07 |
+| *`main`:* 0% | 304.18 | 0.00 | 3.95 | 4.17 | 0.35 | 6.22 | 68.60 | 0.00 | 0.85 | 0.17 |
+| *`main`:* 50% | 304.77 | 151.53 | 4.55 | 4.78 | 0.35 | 6.22 | 67.28 | 0.05 | 0.85 | 0.25 |
+| *`main`:* 100% | 304.90 | 305.07 | 4.67 | 4.90 | 0.35 | 6.22 | 66.62 | 0.07 | 0.85 | 0.20 |
+
+- **`main`'s wrong settles are five: seeds 11 and 28 at 50 %, 9, 11 and 28 at 100 %.** Seed 11 at 50 % was traced: the two cards of a double
+  taken in the order they were read (section 6, item 2). That is closed by itself; the other four are gone with both changes and were not
+  traced one by one.
+- **The doubted pockets that T-0291 cost are gone** (0.85 a run to none), and with them about half the wrong storage pockets. More
+  re-verifies reach their floor, so more cards are read again: about six more settle, 0.2 more are read `none` and 0.2 to 0.4 more are catalogued
+  twice a run, each with a row that is `missing` or checked out (the bullets below); why the last is more than the `none` was not traced.
+
+*About T-0291's table:*
+
 - **One wrong settle is left at 50 % and the same one at 100 %, seed 6; it is right by the card at its place.** A
   re-verify of pocket 13 stopped (a jam) after placing its cards on scratch pocket 8 card by card. There the reading of
   a physical `p72` card (made into card 181, filed `name_only` with `p73` first) took card 283's row (truly `p73`,

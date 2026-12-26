@@ -3,7 +3,7 @@ id: T-0306
 title: Resume a stopped re-verify onto its own hold instead of doubting it, and close the soak's one wrong settle
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0298]
