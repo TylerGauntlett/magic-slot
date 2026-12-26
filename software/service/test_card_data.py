@@ -5,12 +5,16 @@ The cut-off swap is judged against the install's own code: `finish_swap()` is cu
 run by bash on a copy of the same leftovers, and both must leave the same files.
 """
 import ast
+import contextlib
 import hashlib
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -203,6 +207,83 @@ def test_a_swap_that_cannot_be_settled_does_not_stop_the_service(tmp_path, monke
     leftovers(tmp_path, "index", 1, 1, 0, 1)
     monkeypatch.setattr(Path, "rename", lambda *a: (_ for _ in ()).throw(PermissionError("read-only")))
     assert len(CardData(tmp_path).load().records) == 3                                   # what is there is used
+
+
+# ---- one lock for the install and the service (T-0343) ----------------------------------------------------------------
+
+CURL = """#!/bin/bash
+# Stands in for the download: half of index.npz, then nothing until the file `go` is there.
+while [ "$1" != -o ]; do shift; done
+from="$STAND/new/${3##*/}"
+case "$from" in *.npz) ;; *) exec cp "$from" "$2";; esac
+{ head -c 200 "$from"; touch "$STAND/half"; until [ -e "$STAND/go" ]; do sleep 0.02; done; tail -c +201 "$from"; } > "$2"
+"""
+
+
+class Install:
+    """Steps 6 and 7 of the real install.sh, word for word, on a stand-in home and release; its download stops half way."""
+
+    def __init__(self, home, lock_wait=None):
+        self.stand, self.root = home / "stand", home / "card-catalog"
+        put_pair(self.root / "index", cards=3)
+        put_pair(self.stand / "new", "default-cards-20270102090000.jsonl.gz", cards=4)
+        (self.stand / "curl").write_text(CURL)
+        (self.stand / "curl").chmod(0o755)
+        text = INSTALL.read_text()
+        steps = text[text.index("\n# 6. The recognition index"):text.index('\nsay "done. Check:')]
+        if lock_wait is not None:
+            steps, n = re.subn(r"(?m)^LOCK_WAIT=\d+", f"LOCK_WAIT={lock_wait}", steps)
+            assert n == 1
+        names = "\n".join(re.findall(r"(?m)^(?:CC|IDX|GUIDE|INCOMING|RELEASES)=.*$|^(?:say|die)\(\) .*$", text))
+        sha = {f: hashlib.sha256((self.stand / "new" / f).read_bytes()).hexdigest() for f in ("index.npz", "index.json")}
+        self.script = (f"set -Eeuo pipefail\n{names}\nTMP=$(mktemp -d)\nmissed=()\ngithub=1\nINDEX_TAG=index-20270102 INDEX_FORMAT=1 "
+                       f"INDEX_HASH_VERSION=1 INDEX_SHA256={sha['index.npz']} INDEX_JSON_SHA256={sha['index.json']}\n{steps}\n")
+        self.env = {"HOME": str(home), "STAND": str(self.stand), "PATH": f"{self.stand}:{os.environ['PATH']}"}
+        self.runs = []
+
+    def start(self):
+        self.runs.append(subprocess.Popen(["bash", "-c", self.script], env=self.env, text=True, start_new_session=True,
+                                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+        return self.runs[-1]
+
+    def half_way(self):
+        """Started, and stopped with `.index.new` half filled."""
+        run = self.start()
+        until(lambda: (self.stand / "half").exists())
+        assert (self.root / ".index.new/index.npz").stat().st_size < (self.stand / "new/index.npz").stat().st_size
+        return run
+
+    def go(self):
+        (self.stand / "go").touch()
+
+
+def until(what, limit=20):
+    end = time.monotonic() + limit
+    while not what():
+        assert time.monotonic() < end, "waited too long"
+        time.sleep(0.02)
+
+
+@pytest.fixture
+def install(tmp_path):
+    made = []
+    yield lambda **kw: made.append(Install(tmp_path, **kw)) or made[-1]
+    for run in (r for i in made for r in i.runs):
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(run.pid, signal.SIGKILL)                   # the stand-in download too, where the test left it waiting
+        run.communicate()
+
+
+def test_a_service_start_does_not_disturb_an_install_that_is_filling_the_new_folder(install):
+    it = install()
+    run = it.half_way()
+    data = CardData(it.root)
+    assert data.load() is not None and data.printings == 3       # the pair in `index/`, while the install goes on
+    Guide(it.root)
+    it.go()
+    out = run.communicate(timeout=30)[0]
+    assert run.returncode == 0, out
+    assert data.load() is not None and data.printings == 4
 
 
 # ---- the guide pages -------------------------------------------------------------------------------------------------
