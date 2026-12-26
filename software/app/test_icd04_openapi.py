@@ -521,3 +521,16 @@ def test_the_app_holds_stop_now_as_long_as_the_document_says():
     button = app.split("function holdButton(")[1].split("\n  }\n")[0]
     assert re.search(r"setTimeout\(\(\) => \{ up\(\); fire\(b\); \}, (\d+)\)", button).group(1) == str(round(float(seconds) * 1000))
     assert f'"hold {seconds} s"' in button
+
+
+def test_the_prompt_for_a_failed_home_is_the_same_in_the_document_the_app_and_the_wireframe(icd_text):
+    """`home_failed` (T-0467): the one fault a person ends by moving the retriever by hand, so the order of the words matters.
+    The manual says the same at more length and is not held here."""
+    here = Path(__file__).parent
+    app = re.search(r'^    home_failed: "([^"]+)"', (here / "web/app.js").read_text(), re.M).group(1)
+    row = next(line for line in icd_text.splitlines() if line.startswith("| `home_failed` |"))
+    assert f'"{app}"' in row
+    assert app in (here / "wireframes.html").read_text()
+    order = ["lid and take out", "10 cm below the rim", "until the arm stops against the bin", "back a quarter turn", "slide the post", "Put the lid back"]
+    at = [app.find(words) for words in order]
+    assert -1 not in at and at == sorted(at)
