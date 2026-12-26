@@ -3,13 +3,13 @@ id: T-0468
 title: Check that the card is still found with the bridge across position 7 in the picture
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0464]
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0468.md]
-claimed_by:
+claimed_by: R-20261226-1015-worker-T-0468
 ---
 
 ## Goal
