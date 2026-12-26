@@ -165,7 +165,7 @@ def test_a_doubted_tray_is_a_persons_to_look_at(running):
     assert listed(r) == []
 
 
-# ---- stopped in the emptying: the cards set down so far are doubted, and the job goes on with the rest --------------------------------
+# ---- stopped in the emptying: the job goes on from the readings it has, on the same hold (T-0306) ------------------------------------
 
 def prompted(r, going, kind):
     """The item the job waits for. Just after an answer the job still shows the wait that was answered, with no item: look again."""
@@ -178,7 +178,7 @@ def prompted(r, going, kind):
     return item
 
 
-def broken(r, going, kind, clear="top"):
+def broken(r, going, kind, clear="top", said="nothing_moved"):
     """Answer what the job waits for, as a person would."""
     item = prompted(r, going, kind)
     if kind == "jam":
@@ -187,7 +187,7 @@ def broken(r, going, kind, clear="top"):
     elif kind == "cover_open":
         r.hw.motion.close_cover()
         r.until(lambda s: s["covers"]["closed"])
-        closes(r, item, "nothing_moved")
+        closes(r, item, said)
     else:
         closes(r, item, "fault_cleared")
         closes(r, prompted(r, going, "loose_card"), "looked")
@@ -200,19 +200,51 @@ def trouble(r, n, kind):
                                "fault": lambda: twin.fail_next("goto_station" if n < 4 else "goto_pocket", "Lost communication with MCU 'mcu'")}[kind])
 
 
-@pytest.mark.parametrize("kind, on_hold", [("jam", 2), ("cover_open", 2), ("fault", 1)])
-def test_stopped_in_the_emptying_it_goes_on_with_the_rest_and_the_hold_is_doubted(running, kind, on_hold):
+@pytest.mark.parametrize("kind, back", [("jam", 3), ("cover_open", 3), ("fault", 2)])
+def test_stopped_in_the_emptying_it_goes_on_and_nothing_is_left_in_doubt(running, kind, back):
+    """The one card fewer after a fault is the one that fell; the person has it."""
     r, pocket, item = piled(running)
-    hold = scratch(r)[0]
     trouble(r, 2, kind)
     going = check(r, item)
     broken(r, going, kind)
     got = ended(r, going)
-    assert got.items() >= RUNS.items() and got["done"] == got["total"] == on_hold + 2
-    assert doubts(r) == {hold: "reverify_stopped"} and cards(r, pocket, *scratch(r)) == [1, on_hold, 0]
+    assert got.items() >= RUNS.items() and got["done"] == got["total"] == 2 * back
+    assert listed(r) == [] and cards(r, pocket, *scratch(r)) == [back, 0, 0]
     agrees(r)
-    got = ended(r, check(r, about(r, hold)))                      # and the hold's own check brings its cards home
-    assert got["state"] == "finished" and listed(r) == [] and cards(r, pocket, *scratch(r)) == [on_hold + 1, 0, 0]
+
+
+@pytest.mark.parametrize("ask_for", ["pocket", "hold"])
+def test_a_check_ended_half_way_goes_on_whichever_of_its_pockets_is_asked_for(running, ask_for):
+    """Cancelled with two of three cards on the hold: two pockets in doubt, each an item. A check of either is the rest of the first one,
+    so its total is the card still to come out and three to go back."""
+    r, pocket, item = piled(running)
+    on_card(r, 2, "carrying", lambda: r.thread.cancel(r.thread.jobs.job_id))
+    assert ended(r, check(r, item))["state"] == "cancelled"
+    hold = scratch(r)[0]
+    assert doubts(r) == {pocket: "user", hold: "reverify_stopped"}
+    r.do(lambda m: setattr(m, "hook", lambda name: None))
+    got = ended(r, check(r, about(r, {"pocket": pocket, "hold": hold}[ask_for])))
+    assert got.items() >= {**RUNS, "done": 4, "total": 4}.items() and len(got["results"]) == 3
+    assert listed(r) == [] and cards(r, pocket, *scratch(r)) == [3, 0, 0]
+    agrees(r)
+
+
+def test_a_hold_a_hand_was_in_is_doubted_and_the_job_goes_on_with_the_rest(running):
+    """The cover comes off between two cards and the card on the hold is taken: the hold's touch says so, and the job begins again with
+    what is left in the pocket, onto two other pockets."""
+    r, pocket, item = piled(running)
+    hold = scratch(r)[0]
+    with Held(r, "released") as held:
+        going = check(r, item)
+        assert held.there.wait(20)
+        r.thread.call(lambda m: r.hw.motion.open_cover())
+    prompted(r, going, "cover_open")
+    r.hw.motion.pockets[hold].stack.pop()
+    broken(r, going, "cover_open")
+    got = ended(r, going)
+    assert got["state"] == "finished" and doubts(r) == {hold: "reverify_stopped"} and cards(r, pocket, *scratch(r)) == [2, 1, 0]
+    got = ended(r, check(r, about(r, hold)))                      # and the hold's own check finds it empty
+    assert got["state"] == "finished" and "1 card" in got["message"] and listed(r) == [] and cards(r, pocket, *scratch(r)) == [2, 0, 0]
     agrees(r)
 
 
@@ -222,17 +254,18 @@ def test_a_card_taken_out_of_a_jam_is_not_put_back(running):
     going = check(r, item)
     broken(r, going, "jam", "out")
     got = ended(r, going)
-    assert got["state"] == "finished" and cards(r, pocket, scratch(r)[0]) == [1, 1] == [1, len(r.hw.motion.pockets[scratch(r)[0]].stack)]
+    assert got["state"] == "finished" and "1 card" in got["message"] and cards(r, pocket, *scratch(r)) == [2, 0, 0] and listed(r) == []
+    agrees(r)
 
 
-def test_a_cover_opened_between_two_cards_gives_the_emptying_up_too(running):
+def test_a_cover_opened_between_two_cards_stops_the_emptying_and_it_goes_on(running):
     r, pocket, item = piled(running)
     with Held(r, "released") as held:
         going = check(r, item)
         assert held.there.wait(20)
         r.thread.call(lambda m: r.hw.motion.open_cover())       # taken between the first card and the second
     broken(r, going, "cover_open")
-    assert ended(r, going)["state"] == "finished" and doubts(r) == {scratch(r)[0]: "reverify_stopped"}
+    assert ended(r, going)["state"] == "finished" and listed(r) == [] and cards(r, pocket) == [3]
     agrees(r)
 
 
@@ -250,12 +283,13 @@ def test_a_tray_pulled_out_in_the_emptying_is_waited_for_and_nothing_is_doubted(
 
 
 def test_it_does_not_begin_a_fourth_time(running):
+    """A person says each time that cards were touched, so no reading is kept and each begins afresh on two other pockets."""
     r, pocket, item = piled(running)
     twin = r.hw.motion
     r.do(lambda m: setattr(m, "hook", lambda at: at == "carrying" and twin.open_cover()))
     going = check(r, item)
     for _ in range(jobs.CHECK_STARTS):
-        broken(r, going, "cover_open")
+        broken(r, going, "cover_open", said="cards_touched")
     got = ended(r, going)
     assert (got["state"], got["stopped_because"], got["done"]) == ("failed", "unavailable", 3) and "too often" in got["message"]
     assert sorted(doubts(r).values()) == ["reverify_stopped"] * 3 + ["user"]

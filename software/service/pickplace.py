@@ -172,7 +172,8 @@ CREATE TABLE IF NOT EXISTS service_reverify_read (  -- its readings so far, in t
   step        TEXT NOT NULL CHECK (step IN ('pocket','missing','suspect','new')),
   scryfall_id TEXT NOT NULL,
   confidence  REAL,
-  candidates  TEXT                          -- as in service_inflight: NULL for an `exact` reading
+  candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
+  lay_on      INTEGER NOT NULL              -- 1: the upper card of a double, seen when the pair was sorted out: it lay on the card read before it
 );
 CREATE TABLE IF NOT EXISTS service_tray_look (  -- a row per tray that was out with catalogued cards on it: retrieved (T-0342), reject (T-0382)
   pocket_id  INTEGER PRIMARY KEY,
@@ -2624,7 +2625,7 @@ class Machine:
                     self._ident_known(card_id, printing, ctx["confidence"])
                 self._move(card_id, "intake", None, dst, how, job)
             else:
-                card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates)
+                card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates, lay_on=kind == "resolve")
             if measured is not None:
                 self.db.execute("INSERT OR REPLACE INTO service_pocket_height VALUES (?, ?, ?)", (dst, measured, now()))
             if not self._uncatalogued(ctx):                       # a look still owed compares with the pile this card is on
@@ -2633,7 +2634,7 @@ class Machine:
         catalog.rebuild_placement(self.db)
         return card_id
 
-    def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None) -> int:
+    def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None, lay_on=False) -> int:
         """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
         interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4). This is the card-by-card
         guess; the reading is also kept in the re-verify's `service_reverify_read`, the settle waits, and the floor matches all of
@@ -2642,8 +2643,8 @@ class Machine:
         ids = self._options(printing, candidates)
         card_id, step = self._pick_found(origin, printing, dst, ids, candidates, confidence, job)
         if self.db.execute("SELECT 1 FROM service_reverify JOIN service_reverify_start USING (pocket_id) WHERE pocket_id = ?", (origin,)).fetchone():
-            self.db.execute("INSERT INTO service_reverify_read (card_id, step, scryfall_id, confidence, candidates) VALUES (?, ?, ?, ?, ?)",
-                            (card_id, step, printing, confidence, candidates))
+            self.db.execute("INSERT INTO service_reverify_read (card_id, step, scryfall_id, confidence, candidates, lay_on) VALUES (?, ?, ?, ?, ?, ?)",
+                            (card_id, step, printing, confidence, candidates, lay_on))
         # Placed card by card it settles nothing: only the floor's match may settle (T-0291).
         return card_id
 
@@ -2702,6 +2703,8 @@ class Machine:
         needs was never a card and is removed."""
         for k, r in enumerate(self.reads):
             r["place"] = k                                        # read k-th from the top of the pocket
+            if k and r["lay_on"]:                                 # but of two that came up together the camera saw the lower one first (T-0306)
+                self.reads[k - 1]["place"], r["place"] = k, k - 1
         where = {c: (p, i) for c, p, i in self.db.execute("SELECT card_id, pocket_id, position FROM placement")}
         every = [r for r in self.reads if r["step"] != "suspect" and r["card"] in where]   # one a later step moved out stays as it is
         reads = [r for r in every if r["step"] != "new"]
@@ -2863,9 +2866,9 @@ class Machine:
 
     def _kept_reads(self) -> list[dict]:
         return [dict(card=card, step=step, ids=self._options(printing, candidates), printing=printing, confidence=confidence,
-                     candidates=candidates, exact=candidates is None)
-                for card, step, printing, confidence, candidates in self.db.execute(
-                    "SELECT card_id, step, scryfall_id, confidence, candidates FROM service_reverify_read ORDER BY seq")]
+                     candidates=candidates, exact=candidates is None, lay_on=lay_on)
+                for card, step, printing, confidence, candidates, lay_on in self.db.execute(
+                    "SELECT card_id, step, scryfall_id, confidence, candidates, lay_on FROM service_reverify_read ORDER BY seq")]
 
     @staticmethod
     def _uncatalogued(ctx: dict) -> bool:

@@ -389,6 +389,26 @@ def test_a_card_named_by_a_person_during_the_check_is_kept():
     assert Machine(twin, m.db).state == "IDLE"
 
 
+@pytest.mark.parametrize("n", [1, 2])
+def test_a_check_that_stopped_and_goes_on_still_tells_a_stray_from_the_corrected_card(n):
+    """T-0306: the readings kept over a stop have their candidates and their step (`new`). A stray read as the corrected card was
+    misread before takes its row, and the card's own reading makes a new one; the service restarts after `n` cards. The floor
+    gives each its own again, the stray with both its candidates."""
+    twin, m, (card,) = fed(["p"], [["x"]])
+    say(m, card, "p")
+    twin.load(A, ["x"])
+    m._mark(A, "user")
+    scripted(twin, [["x", "w"], ["p"]])
+    m.reverify_begin(A, *m.scratch[:2])
+    for _ in range(n):
+        assert m.reverify_one() == 1
+    m = Machine(twin, m.db)
+    assert m.reverify(A) == 2 - n and m.suspect == set()
+    assert identity(m, card)[0] == "p" and identity(m, 2)[:2] == ("x", "name_only")
+    assert m.db.execute("SELECT scryfall_id FROM card_option WHERE card_id = 2 ORDER BY rank").fetchall() == [("x",), ("w",)]
+    assert count(m, "card") == 2 and count(m, "missing") == 0
+
+
 def test_a_card_named_twice_and_one_made_in_the_check_keep_the_persons_last_answer():
     """Named again to a printing no reading ever gave, and the check's own new card named before the floor: both answers stand."""
     twin, m, (card,) = fed(["p"], [["x"]])
