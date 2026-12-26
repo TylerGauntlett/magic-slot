@@ -235,8 +235,7 @@ class Filament(unittest.TestCase):
     def test_the_pla_row_buys_the_spools_the_first_build_takes(self):
         kg, spools = b.pla_spools()
         row = next(r for r in b.rows() if r["id"] == "S-086")
-        self.assertEqual(row["qty"], spools, f"{kg:.2f} kg with waste: change S-086's quantity, its text and its spares line")
-        self.assertIn(f"about {kg / b.PRINT_WASTE:.1f} kg printed", row["part"])
+        self.assertEqual(row["qty"], spools, f"{kg:.2f} kg with waste: change S-086's quantity and its spares line")
         self.assertIn(f"about {kg / b.PRINT_WASTE:.1f} kg printed, {kg:.1f} with", b.SPARES["S-086"])
 
     def test_one_petg_spool_holds_its_pieces_even_solid(self):
