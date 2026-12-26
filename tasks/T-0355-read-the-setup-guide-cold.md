@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0162]
+depends_on: [T-0162, T-0461]
 needs: none
 outputs: [release/guide/SETUP.md, lanes/qa/findings/T-0355.md]
 claimed_by:
@@ -35,3 +35,8 @@ write them.
 - Chapters 5 and 8 (the app). The order point's own read of all three guides (OP-11), and the reading by a person at G5.
 
 Created by R-20261223-0652-reviewer (2026-12-23) from review of T-0162 (#437), criterion 3.
+
+## Amendment (R-20261225-2251-reviewer, 2026-12-25)
+
+T-0461 moves the setup guide's chapter 1 and steps 2.1 to 2.6 into the assembly guide, onto the open bases, because the board's card slot cannot be reached later
+(T-0300, #591). This read waits for it, and covers those steps where they then stand.

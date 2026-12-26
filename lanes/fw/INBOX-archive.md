@@ -99,3 +99,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0233: none to do: the service now relies on ICD-03 section 1 as T-0223 wrote it; all 93 streams replay through Klipper, `KNOWN` is empty → see `lanes/app/findings/T-0233.md`
 - from T-0194: ICD-02 section 2 wires five switches normally closed and reads them `^PIN`; `machine.cfg` still has `^!` on all five and the probe comment is backwards (T-0244, priority 1); never give `lights` `pwm: True` → see `lanes/elec/findings/T-0194.md`
 - from T-0195: a macro refusal that changes name or order, or a typo inside a macro body, now turns `sim e2e` red → see `lanes/sim/findings/T-0195.md`
+- from T-0235: the service relies on `_CC.wall_columns` reading 0 after any restart; one assert of that after `FIRMWARE_RESTART` is (proposed) → see `lanes/app/findings/T-0235.md`

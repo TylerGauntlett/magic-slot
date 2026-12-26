@@ -352,6 +352,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2078** | Plug leads bought (T-0284) | Four, one spare, which is also the first added column's | Three, $3.18 less, and a second parcel if one is cut wrong | A quantity |
 | **C-2079** | The plug lead's price, whose own US page could not be opened (T-0284) | $3.18 as DigiKey's US site lists it on a sister part's page, flagged "re-read before ordering" | Leave the line unpriced, which keeps the order point's OP-8 open | One number |
 | **C-2080** | Signal wire with no strand count on its page (T-0284) | Keep S-068 and count on arrival: $13.05 at risk | Look for a maker that states 26 strands or more, at 1.51 mm or less over the insulation | One line; the chain's fill is computed for 1.51 mm |
+| **C-2081** | How the control board is reached once the machine is closed (T-0300) | Not by hand: everything it needs is done on the open bases, and a loose cable later means opening column 2 with one hex key | A hatch in the board base's front wall, held by magnets: quick to open, but a seam in the front, one more cover sensor or a cover the machine does not watch, and a new printed piece | One changed base and one new piece; nothing else moves |
+| **C-2082** | How the lift stop is set by someone who cannot hear the switch (T-0300) | By fingertip, or later with the Pi's screen text | A test point for a meter: two more joins in the lift's wire | Two lever connectors and one guide step |
+| **C-2083** | ICD-02 marked ready to freeze (T-0300) | Now, with values and undrawn channels (T-0309) still open | Wait for T-0309, which waits for a bench print | None: the mark is taken off in one line |
 
 <!-- calls:previous -->
 The run before: C-2007 to C-2061, in [`human/calls/CALLS.md`](calls/CALLS.md).
