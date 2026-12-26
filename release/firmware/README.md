@@ -9,10 +9,10 @@ machine by copying a file someone else built.
 | Klipper's host half, Moonraker, the machine config | the Raspberry Pi 4 | Raspberry Pi OS Lite, then `install.sh`, which fetches the pinned versions | the Pi itself, by the script (it compiles Klipper's small helper library and three Python packages while it installs; nobody types a build command) |
 | The recognition index, the guide pages | the Raspberry Pi 4, for the Card Catalog service | `install.sh` downloads them from this repository's releases, pinned in `versions.env` | CI: `vision-index` builds and publishes the index (ICD-06 section 5); `guide-pages` builds and publishes the guides in `release/guide/` as web pages |
 
-## The route, in outline (the setup guide turns this into steps)
+## The route, in outline (steps 1 and 2 are chapters 10 and 9 of the assembly guide, the rest is in the setup guide)
 
 1. **Pi card.** In Raspberry Pi Imager choose **Raspberry Pi OS Lite (64-bit)** from Imager's own list, set the user
-   name, Wi-Fi and SSH on its customisation pages, and write the microSD card (`release/guide/SETUP.md` step 2.1). The
+   name, Wi-Fi and SSH on its customisation pages, and write the microSD card (`release/guide/ASSEMBLY.md` step 10.1, on the open bases; T-0461). The
    list holds the newest image, not the one named in `versions.env`: `PIOS_IMAGE` is the one CI runs the install in,
    and Imager may skip its customisation pages for a downloaded file (finding T-0162). Both are Debian 13, which is
    what `install.sh` needs; it brings every other version itself.
@@ -23,7 +23,7 @@ machine by copying a file someone else built.
    generation, or a 32-bit system, `install.sh` stops before changing anything and says so (exit 1): its Python
    packages are pinned as files for Debian 13's Python. If neither entry is Debian 13 any more, this release is too
    old for a new card, and a newer release of the project is needed.
-2. **Board card.** Copy `firmware.bin` (from this release) onto an empty FAT32 microSD card, named exactly
+2. **Board card** (done first, while the bases are open: the board's slot is out of reach in the closed machine, T-0300). Copy `firmware.bin` (from this release) onto an empty FAT32 microSD card, named exactly
    `firmware.bin`. Put it in the board's slot, power the board, wait one full minute, power off, take
    the card out. The minute is six times what the board's maker gives, "the update will complete after 10S"
    [verified: https://global.bttwiki.com/SKR%20MINI%20E3.html, 2026-12-13]; do not cut the power before it is over. Klipper's own

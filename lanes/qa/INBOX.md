@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0319: `cart_bridge` needs supports at three places; → see `lanes/cad/findings/T-0319.md`
 - from T-0342: B-002 should show whether the cup reads vacuum on, or lifts, the bare floor of the retrieved tray as well as the feed tray (T-0346 needs the same row). → see `lanes/app/findings/T-0342.md`
 - from T-0347: TH-Y3's ±0.5 mm now also sets how often a cut leaves a tray `suspect`: none in 480 runs at 0.3 mm, 6 in 480 at 0.45, 65 in 480 at 0.5. → see `lanes/app/findings/T-0347.md`
 - from T-0357: `supports.md`'s `beam_root` row and note change when cad turns the print → see `lanes/mech/findings/T-0357.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0284: B-002 step 43's text says the machine uses about 13.0 m of S-077; → see `lanes/bom/findings/T-0284.md`
 - from T-0300: at the first build, try the four reaches from the tower (card, pins, power plug, phone at the lights) and write down which work → see `lanes/elec/findings/T-0300.md`
 - from T-0460: no bench print changes; → see `lanes/cad/findings/T-0460.md`
+- from T-0461: T-0355 reads assembly chapters 9 and 10 too; → see `lanes/docs/findings/T-0461.md`

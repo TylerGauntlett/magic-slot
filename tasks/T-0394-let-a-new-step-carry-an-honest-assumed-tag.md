@@ -50,3 +50,11 @@ Chapter 1's and chapter 18's assumed figures now stand under chapter 0's tag too
 ## Amendment (R-20261225-0436-reviewer, 2026-12-25)
 
 - [ ] From T-0196 (merged, #558): `release_checks.py`'s `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9".
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering.
+
+- [ ] From the review of #598: two sentences of the assembly guide rest on an assumption and carry no tag, because the check had no room. Give each its `[assumed]`: step 10.9 (`usb-Klipper_` shows on a
+      bare Raspberry Pi OS, before anything of ours is installed) and step 25.3's "If not" (a fingertip feels the lift switch's click).

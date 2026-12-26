@@ -1,6 +1,6 @@
 # Guide style: how every step is written
 
-Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09, T-0257, 2026-12-13, T-0292, 2026-12-23, and T-0375, 2026-12-24). Applies to `ASSEMBLY.md`, `SETUP.md` and
+Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09, T-0257, 2026-12-13, T-0292, 2026-12-23, T-0375, 2026-12-24, and T-0461, 2026-12-26). Applies to `ASSEMBLY.md`, `SETUP.md` and
 `USER_MANUAL.md` in this folder. `python3 lanes/docs/check_guides.py` checks the rules marked ✔; its own tests are
 `python3 -m pytest lanes/docs -q`.
 
@@ -33,7 +33,7 @@ on what is in `release/`: a part ID in the parts list or the print plan, a tool 
 
 | Guide | Covers | The reader is |
 | --- | --- | --- |
-| `ASSEMBLY.md` | From a pile of printed and bought parts to a closed machine whose board has had power only for a test | Building |
+| `ASSEMBLY.md` | From a pile of printed and bought parts to a closed machine whose board has its firmware and whose Pi has started once | Building |
 | `SETUP.md` | From the closed machine to a calibrated machine that has filed its first cards | Installing |
 | `USER_MANUAL.md` | Everything after that: adding cards, finding them, getting them back, answering the machine | Using |
 

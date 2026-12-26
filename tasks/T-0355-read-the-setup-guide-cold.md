@@ -40,3 +40,9 @@ Created by R-20261223-0652-reviewer (2026-12-23) from review of T-0162 (#437), c
 
 T-0461 moves the setup guide's chapter 1 and steps 2.1 to 2.6 into the assembly guide, onto the open bases, because the board's card slot cannot be reached later
 (T-0300, #591). This read waits for it, and covers those steps where they then stand.
+
+## Amendment (T-0461, 2026-12-26)
+
+T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
+its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering.
+This read now covers chapters 9 and 10 of the assembly guide and chapters 1 to 4 and 7 of `SETUP.md`. `SETUP.md` keeps the numbers of its chapters 3 to 8; its chapter 1 has no steps, chapter 2 has two.
