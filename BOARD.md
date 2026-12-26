@@ -28,7 +28,10 @@ Gates ticked: G0, G1
 - `T-0466` [fw] P2 — Give the firmware's model the places where the lift's switch has nothing over it
 - `T-0467` [app] P2 — Tell the person to slide the cart into the tower when finding home fails
 - `T-0468` [vision] P2 — Check that the card is still found with the bridge across position 7 in the picture
+- `T-0469` [bom] P2 — Price the three decided lines that have no price, and settle F-002 and the plug lead's own page
 - `T-0471` [qa] P2 — Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card
+- `T-0316` [cad] P3 — Let `cad/tests/test_build.py` reuse the build the CI job has just made
+- `T-0321` [qa] P3 — Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red
 - `T-0325` [vision] P3 — Decide whether a change of the station's X and Y offset ends the camera's calibration, and bring ICD-06 section 1a to the service as built
 - `T-0326` [sim] P3 — Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check
 - `T-0329` [fw] P3 — Pin a guide release built from today's guides, and make CI say when the pin falls behind release/guide
@@ -378,12 +381,12 @@ Gates ticked: G0, G1
 | [T-0313](tasks/T-0313-refuse-the-stations-two-positions-in-goto-pocket.md) | fw | done |  | Refuse the photo station's two positions in GOTO_POCKET, in the firmware, the twin and ICD-03 together |
 | [T-0314](tasks/T-0314-make-the-twins-goto-station-use-the-stored-offset.md) | sim | done |  | Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set |
 | [T-0315](tasks/T-0315-give-locate-an-odd-kernel-and-rescore.md) | vision | done |  | Give `recog.locate` an odd closing kernel and re-score the scans and photos |
-| [T-0316](tasks/T-0316-let-test-build-reuse-the-build-the-job-made.md) | cad | done |  | Let `cad/tests/test_build.py` reuse the build the CI job has just made |
+| [T-0316](tasks/T-0316-let-test-build-reuse-the-build-the-job-made.md) | cad | ready |  | Let `cad/tests/test_build.py` reuse the build the CI job has just made |
 | [T-0317](tasks/T-0317-give-collide-the-time-it-now-takes.md) | qa | done |  | Give demo's `collide` job the time it now takes, and say what in it grew |
 | [T-0318](tasks/T-0318-settle-the-lift-carriage-on-the-bought-3-mm-kit.md) | mech | done |  | Settle the lift carriage on the bought 3 mm gantry kit, so its plate meets the root block |
 | [T-0319](tasks/T-0319-redraw-the-cart-bridge-for-the-bought-3-mm-plate.md) | cad | done |  | Redraw the cart bridge for the bought 3 mm plate, with the whole rib, three motor screws and the washers |
 | [T-0320](tasks/T-0320-bring-the-cart-bridges-screws-in-the-register-to-c7-as-corrected.md) | bom | done |  | Bring the cart bridge's screws and washers in the register to C7 as corrected |
-| [T-0321](tasks/T-0321-hold-the-bench-marks-to-the-scripts-they-come-from.md) | qa | done |  | Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red |
+| [T-0321](tasks/T-0321-hold-the-bench-marks-to-the-scripts-they-come-from.md) | qa | ready |  | Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red |
 | [T-0322](tasks/T-0322-draw-the-plain-lift-nut-and-empty-the-accepted-table.md) | cad | done |  | Draw the plain lift nut where ADR-0016 C8 seats it, and empty the collision sweep's accepted table |
 | [T-0323](tasks/T-0323-send-the-calibration-again-from-the-record.md) | app | done |  | Send the calibration again from the service's record when the firmware has lost it, and let a full run send every level |
 | [T-0324](tasks/T-0324-read-the-index-and-serve-the-guide-pages-in-the-service.md) | app | done |  | Read the installed recognition index and serve the guide pages in the service, as ICD-06 section 5 says |
@@ -527,7 +530,7 @@ Gates ticked: G0, G1
 | [T-0466](tasks/T-0466-give-the-firmware-model-the-places-without-a-ceiling.md) | fw | ready |  | Give the firmware's model the places where the lift's switch has nothing over it |
 | [T-0467](tasks/T-0467-tell-the-person-to-slide-the-cart-into-the-tower.md) | app | ready |  | Tell the person to slide the cart into the tower when finding home fails |
 | [T-0468](tasks/T-0468-find-the-card-with-the-bridge-in-the-picture.md) | vision | ready |  | Check that the card is still found with the bridge across position 7 in the picture |
-| [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | review |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
+| [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | ready |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
 | [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
 | [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | ready |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
 
