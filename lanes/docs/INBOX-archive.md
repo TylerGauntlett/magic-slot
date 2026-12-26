@@ -154,3 +154,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0213: two cells of `SETUP.md` changed here (step 3.4, and the "another generation" row of "If setup stops", whose line is now a `FAIL:`); → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the assembly guide's wire table and steps 10.2 to 10.12: a column's L becomes 750 mm on the post and 550 mm in the base, R 450 and 300, Link still 650; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: the root block's step gets the two washers (T-0292, or its amendment). → see `lanes/mech/findings/T-0358.md`
+- from T-0379: setting the X home switch: loosen, card between plate and nib, slide to the click, tighten from the front with a 1.5 mm hex driver. → see `lanes/cad/findings/T-0379.md`
