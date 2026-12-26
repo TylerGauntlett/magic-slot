@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0457: a red monthly index run comes back as a vision task naming the run; → see `lanes/sys/findings/T-0457.md`
 - from T-0464: a bar will cross the picture 8.4 mm past one end of the card, and that end gets up to 17 % less light (T-0468) → see `lanes/mech/findings/T-0464.md`
 - from T-0465: the bridge is in the drawn bin, so T-0468 can take its shape from `bin_shell_io` → see `lanes/cad/findings/T-0465.md`
+- from the synthesizer (R-20261226-1734-synthesizer): the two (proposed) lines on the camera's pale flat cable (reviews of T-0269 and T-0274) are **T-0474** → see `sync/runs/R-20261226-1734-synthesizer.md`
