@@ -416,8 +416,9 @@ CH_W = {k: n * WIRE_D + WIRE_CLEAR for k, n in CH_WIRES.items()}       # 3.0, th
 # The lift's home switch rides on the beam root with its lever's tip A at Y_bin 179.85; at travel height the lever rides,
 # pressed, whatever is above it (the next level's bin floors, or the lids, frames and the tower lid at the top). Every
 # x-facing underside edge across the strip it rides (Y_bin 178.8 to 181) is led in at 45 degrees: 1.0 mm where the lever
-# comes from a neighbouring lid or strut, 2.5 mm on the two edges at the tower's seam (T-0460), 4.7 mm (its free rise and the ceiling's worst) under the bins' floors, where it
-# comes out of an open gap wider than 2 mm (the well, position 7's floorless pocket, and the seams those lead-ins make).
+# comes from a neighbouring bin, lid or strut, 2.5 mm on the two edges at the tower's seam (T-0460), 4.7 mm (its free rise and the ceiling's worst) under
+# the first column's left edge, where it comes out of the open well. Across position 7's floorless pocket a strip of floor stays, the bridge, so
+# the lever has a ceiling there and HOME's first raise trips in time (ADR-0020 Amendment 1; T-0465).
 # `_zhome_line.py` walks the lever along the line and holds all of it. In the well, at the top, the lever meets the stop:
 # a tab under the tower lid at the end of an arm screwed to the tower socket's web on two vertical slots, so it comes
 # down 1.5 mm from the ceiling plane and no higher, set at assembly against column 0.
@@ -430,6 +431,7 @@ ZH_FREE = _ZS.SW_FP - _ZS.OP_ZH_MIN - 1.0   # 3.1 mm the free lever's rise over 
 ZH_GAP_MAX = _ZS.ZH_GAP_MAX   # 2.0 mm the widest gap the 3 mm lever spans
 ZH_STACK = max(sum(v for _, v, _ in t) for t in _ZS.ZH_RIDE.values())   # 1.55 mm the most the ceiling comes nearer the lever
                               # than drawn, at travel height (lift, set-up, roll and the ceiling's own terms) [derived from assumed]
+ZH_BRIDGE_Y, ZH_BRIDGE_T = _ZS.ZH_BRIDGE_Y, _ZS.ZH_BRIDGE_T   # 178.3 to 181.5, 3.0 mm thick [assumed design value, T-0464]: the bridge across position 7
 ZH_FAR = math.ceil((ZH_FREE + ZH_STACK) * 10 - 1e-6) / 10   # 4.7 mm: the lead-in where the lever comes out of an open gap wider
                               # than ZH_GAP_MAX. T-0228 asked 3.1, the free rise over the plane as drawn; a ceiling 1.55 nearer
                               # than drawn would leave a face that high (T-0253 judgment call)
@@ -781,7 +783,8 @@ def build_shell(io=False, lead_ins=True):
                 continue
             body -= Pos(cx, cy, 0) * PS._cavity()
             if station == (i, j):                    # position 7: no floor, and no separator lip (it stores nothing; T-0217)
-                body -= _station().station_floor_cut(cx, cy, FLOOR)
+                assert ZH_BRIDGE_T == FLOOR, "the bridge is a strip of the floor: another thickness needs a drawing of its own"
+                body -= _station().station_floor_cut(cx, cy, FLOOR, keep=ZH_BRIDGE_Y)       # all but the Z home lever's bridge (T-0465)
                 continue
             body += (Pos(cx, cy, 0) * PS._lip()) & box(0, W, 0, D, 0, WALL_H)
     if io:
@@ -805,7 +808,7 @@ def build_shell(io=False, lead_ins=True):
         body -= c
     for x in (SLOT_X, (W - SLOT_X[1], W - SLOT_X[0])):                       # the joint frames' hooks (T-0251)
         body -= box(*x, *SLOT_Y, H - LINTEL_TOP - 0.01, H + 0.01)
-    for cut in (zh_lead_ins_bin(station) if lead_ins else []):              # the Z home line under its floor (T-0253)
+    for cut in (zh_lead_ins_bin(io) if lead_ins else []):              # the Z home line under its floor (T-0253)
         body -= cut
     for cut in lid_reed_cuts():                                              # the lid's reed and its wires (T-0270)
         body -= cut
@@ -826,18 +829,12 @@ def lid_reed_cuts():
     return [seat, run]
 
 
-def zh_lead_ins_bin(station=None):
-    """The Z home lever's lead-ins under a bin's floor (T-0228, T-0253): both edges ZH_FAR, 4.7 mm. The free lever comes to
-    the first column's left edge out of the open well, and every bin is the same print; and a seam between two bins must
-    be led in alike on both sides, or the lever, risen into the deeper side, meets the shallower one's face. In the
-    input/output bin, both edges of position 7's floorless pocket too (a 65 mm gap the lever rises into). Each stays in
-    the land beside its pocket and leaves the pocket's floor at least 1.85 mm."""
-    cuts = [lead_in(0.0, 1, 0.0, ZH_FAR), lead_in(W, -1, 0.0, ZH_FAR)]
-    if station is not None:
-        cx = POCKET_X[station[0]]
-        ox = _station().OPEN_X
-        cuts += [lead_in(cx - ox, -1, 0.0, ZH_FAR), lead_in(cx + ox, 1, 0.0, ZH_FAR)]
-    return cuts
+def zh_lead_ins_bin(io=False):
+    """The Z home lever's lead-ins under a bin's floor (ADR-0020 Amendment 1 item 2, T-0465): both edges ZH_LEAD, 1.0 mm, so that
+    two of them and the gap at a seam make a notch no wider than the lever, which cannot rise into it. Only the input/output
+    bin's left edge has ZH_FAR, 4.7 mm: it is the first column's, and there the free lever comes out of the open well. Position 7's
+    opening has none: the bridge runs from side to side in the floor's own plane."""
+    return [lead_in(0.0, 1, 0.0, ZH_FAR if io else ZH_LEAD), lead_in(W, -1, 0.0, ZH_LEAD)]
 
 
 def build_tray(cx=0.0, slide=0.0):
