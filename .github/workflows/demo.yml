@@ -4,6 +4,8 @@ name: demo
 # calls that one first and downloads its `blueprint` artifact (about 3 minutes; a part changed in cad/ changes the page).
 # On main it publishes the page to GitHub Pages: https://tylergauntlett.github.io/magic-slot/ and renders the README's
 # pictures onto the `blueprint-pictures` branch, which README.md shows (T-0083: nobody runs demo/preview.py by hand).
+# The site also carries the playground (/play/) and the guide pages (/guide/, T-0303: demo/guide/build_guide.py, the script
+# the `guide pages` workflow packs for the Pi). All of it is one artifact of `build`, so a guide that does not build stops the deploy.
 # On a pull request it builds the base too and, if the blueprint changed (shared numbers, assembly manifest, replay,
 # clearances, pictures), posts one comment with before/after pictures and the diff, updated in place (demo/diff.py).
 # Write tokens (T-0132, T-0148): no job that runs pull-request code, installs packages or starts a browser holds one.
@@ -69,6 +71,10 @@ jobs:
           PLAY_REQUIRED: "1"     # the playground is built here or the build fails; a session without its libraries builds the walk-through alone
           PLAY_REAL_REQUIRED: "1"     # and with real printings (T-0436): the published index must be fetched, or the page would show stand-ins
         run: python3 demo/build.py --check --blueprint cad/out/blueprint --collide collide/collide.json
+      - name: Build the guide pages into the site, under /guide/ (fails on a broken link or a missing picture; then nothing is deployed)
+        run: |
+          pip install -q -r demo/guide/requirements.txt
+          python3 demo/guide/build_guide.py build --out demo/dist/guide --commit "$GITHUB_SHA"
       - name: Browser and local three.js for the page tests (three@0.128.0 pinned in demo/package-lock.json)
         run: |
           pip install -q pytest playwright && python3 -m playwright install --with-deps chromium
@@ -77,6 +83,7 @@ jobs:
         env:
           DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
           PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page, with Pyodide from its CDN
+          GUIDE_REQUIRED: "1"            # the guide stands in the site the page links to, and its pages are tested in the browser (T-0303)
           PLAY_REAL_REQUIRED: "1"        # the real-printing tests run; the two that load Scryfall's pictures skip only if Scryfall does not answer
         run: python3 -m pytest demo/tests -q --durations=15
       - name: What the page was built from
