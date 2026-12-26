@@ -135,6 +135,72 @@ def test_calibration_takes_the_middle_of_the_cards_and_refuses_one_far_from_the_
         recog.calibrate(empty, [card(d) for d in (1.4, 1.4, 0.0, -1.4, 6.0)], PX)
 
 
+# ---------------------------------------------------------------- the bar across the picture (T-0468)
+
+def test_the_bridge_changes_only_its_own_end_of_the_picture(station):
+    """Same seed, same card, pose and noise: what the comparison of `lanes/vision/bridge_sweep.py` stands on."""
+    recs, masters, *_ = station
+    b = synth.StationBridge()
+    without, with_it = (synth.station_photo(masters[recs[2]["id"]], np.random.default_rng(5), bridge=x)[0].astype(int)
+                        for x in (None, b))
+    y = (np.arange(len(without)) + 0.5 - len(without) / 2) / PX
+    assert np.abs(with_it - without)[y < b.light[0][0] - 1.5].max() <= 2      # the JPEG's blocks and the blur, no more
+    under = with_it[(y > b.under_mm + 1.5) & (y < b.far_mm - 1.5)].mean() / without[(y > 0) & (y < 20)].mean()
+    dark = without[(y > b.under_mm + 1.5) & (y < b.far_mm - 1.5)].mean() / without[(y > 0) & (y < 20)].mean()
+    assert under > 1.5 * dark                                                # the bar is there, lit from below
+
+
+@pytest.mark.parametrize("level", ["expected", "harsh"])
+def test_the_card_is_found_and_named_with_the_bridge_in_every_picture(station, level):
+    """The bar and its shadow in the empty picture, the calibration's five and the photo. Its side face is drawn 2 mm
+    nearer the card than decided, so that it stands in the window and not just beside it."""
+    recs, masters, index, *_ = station
+    b = dataclasses.replace(synth.StationBridge(), top_mm=48.7)
+    rng = np.random.default_rng(47)
+    shots = [synth.station_photo(masters[recs[i]["id"]], rng, level=level, bridge=b) for i in range(recog.CALIBRATION_CARDS)]
+    empty, nominal = shots[0][1], shots[0][2]
+    cal = recog.calibrate(empty, [s[0] for s in shots], PX)
+    assert np.abs(cal.place + np.array(cal.window[:2], np.float32) - nominal).max() < 1.8 * PX
+    assert (cal.window[1] + cal.window[3] - len(empty) / 2) / PX > b.top_mm + 0.5                # the bar is in the window
+    assert index.identify(empty, station=cal).outcome == "none"                                 # and is no card
+    named = 0
+    for i in range(8):
+        r = recs[(5 * i + 3) % len(recs)]
+        res = index.identify(synth.station_photo(masters[r["id"]], rng, level=level, bridge=b)[0], station=cal)
+        assert not (res.confident and res.card_id != r["id"])
+        named += res.outcome != "none" and res.name == r["name"]
+    assert named == 8
+
+
+# ---------------------------------------------------------------- the station's stored offset changes (T-0325)
+
+def _named_after_a_move(station, mm, walls_too, n=12):
+    """How many of n cards are named through a calibration taken before the card's place moved by `mm` across and along,
+    toward each corner in turn. `walls_too`: the bin moved and the offset followed it; else only the card moved."""
+    recs, masters, index, cal, *_ = station
+    rng, named = np.random.default_rng(59), 0
+    for i in range(n):
+        r, at = recs[(7 * i + 3) % len(recs)], (mm * (1 - 2 * (i % 2)), mm * (1 - 2 * (i // 2 % 2)))
+        photo, _, _ = synth.station_photo(masters[r["id"]], rng, card_at_mm=at, walls_at_mm=at if walls_too else (0.0, 0.0))
+        res = index.identify(photo, use_ocr=False, station=cal)
+        assert not (res.confident and res.card_id != r["id"])
+        named += res.outcome != "none" and res.name == r["name"]
+    return named
+
+
+@pytest.mark.parametrize("mm", [0.5, 1.0, 2.0])
+def test_a_card_held_elsewhere_over_the_same_station_is_still_named(station, mm):
+    """The offset measured again: the walls stand where they stood, and the difference picture carries the card."""
+    assert _named_after_a_move(station, mm, walls_too=False) == 12
+
+
+def test_a_station_that_moved_loses_cards_past_the_services_millimetre(station):
+    """Why `settings` holds the offset, and why it has a tolerance (`station.OFFSET_SAME_MM`, 1.0). The walls differ from the
+    empty picture too, so the difference no longer outlines the card. `lanes/vision/OFFSET-SWEEP.md` has 100 photos a row."""
+    named = {mm: _named_after_a_move(station, mm, walls_too=True) for mm in (0.5, 1.0, 2.0, 5.0)}
+    assert named[0.5] >= 11 and named[1.0] >= 11 and named[2.0] < named[1.0] and named[5.0] <= 3, named
+
+
 # ---------------------------------------------------------------- the two halves of the method (T-0282)
 
 def _named(index, photo, cal, name):

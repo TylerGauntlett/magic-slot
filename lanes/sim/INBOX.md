@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0217: `simulation/camera/camera.py` still models the old station; the drawn one has the lens 6.15 mm off the hole pattern and strips at x 6.1 and 65.9 (proposed, with the synthetic camera at the decided station) → see `lanes/cad/findings/T-0217.md`
-- from T-0265: `software/service/calibration.Job.__init__` gained `on_level`; a change to the base class's signature in `simulation/twin/calibrate.py` breaks the service → see `lanes/app/findings/T-0265.md`
 - from T-0264 (review): merged. Two `GOTO_POCKET` cases still differ from the firmware, the bare texts are pinned only by CI's replay, the replay's clock artefact → **T-0279** → see `lanes/sim/findings/T-0264.md`
 - from T-0237: `simulation/camera` is still at 110 mm (`F_PX`) and has no station frame; `software/recognition/synth.py` `station_photo` is a model of the decided station it can borrow (proposed, with the synthetic camera at the decided station) → see `lanes/vision/findings/T-0237.md`
 - from T-0241 and T-0242: `soak(physical=True)` and `partner()` in `test_pickplace.py` are the service's; the twin's `catalog.diff` is unchanged; the service reads `_CC.wall_columns` before every `GOTO_POCKET` beyond the starter, and no e2e stream's commands changed. Review: the twin's `open_cover` zeroes the count and leaves the pump on, which the service's `count_lost` does not expect (T-0281 changes the service, not the twin) → see `lanes/app/findings/T-0242.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0221: `sim-pi-parity.yml`'s filter now lists `vision-real.yml`, because its suite runs the new workflow test (`board` requires it). → see `lanes/vision/findings/T-0221.md`
 - from T-0239: filing onto both levels is 25 s over 30 min on your clock; → see `lanes/qa/findings/T-0239.md`
 - from T-0247: `as_built.ASSUMED` could take the joint's own terms (`bin_placement.py` `STEP`): less shift, more turn → see `lanes/mech/findings/T-0247.md`
+- from T-0453: `collide.py` sweeps each separate piece outside the envelopes as its own box; → see `lanes/cad/findings/T-0453.md`
+- from T-0325: for T-0335, stand-ins are still read with the card 3 mm off plus the usual ±1.45 mm, past ICD-06's 2.63 and 3.38 mm, so that limit is where an edge is hidden and not where reading fails → see `lanes/vision/findings/T-0325.md`

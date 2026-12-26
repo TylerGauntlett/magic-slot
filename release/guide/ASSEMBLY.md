@@ -99,7 +99,7 @@ need no supports. These seven do, at the places named and nowhere else
 | --- | --- |
 | `beam_root` | Under both columns and under the thin ear beside them |
 | `bin_shell_io` | The top edge of each of the three tray openings, just inside the front |
-| `bin_tower_top` | The inner corner of the socket at the back, on its underside |
+| `bin_tower_top` | The inner corner of the socket at the back, on its underside; not under the two thin strips in the socket |
 | `cart_bridge` | Under the shelf, the stem and the stem's root; not in the nut pocket |
 | `mast_cap` | The inner face of the rear prong, at the end where the prong hangs free of the plate |
 | `pick_head` | The thin flange between the walls, 9 mm up |
@@ -1385,7 +1385,7 @@ its mains cord from chapter 5, 1 USB-C power supply for the Pi, 1 cord bung. Too
 - **Warning:** The cart is top-heavy and tips backward. Keep one hand on the mast until step 8.4 is done.
 - **Do:** Above the open channel at the back, lower rail and cart straight down until the rail snaps onto its saddles.
 - **Check:** The rail lies on every saddle and does not lift. The pinion's teeth stand in the toothed strip.
-- **If not:** If the cart stands high, the pinion sits tooth on tooth: roll it a few millimetres. `OPEN`: what to do if a saddle's snap will not bend or breaks → T-0333
+- **If not:** If the cart stands high, the pinion sits tooth on tooth: roll it a few millimetres. If a snap will not go in, lift the rail out and clear the plastic strings from the pocket round its two legs. If a leg breaks off, take the piece out and go on: the long rail lies on eight saddles, and the other snaps hold it `[derived from CAD: bin_shell.py, saddle_snap()]`
 
 ### Step 8.4 · Push the rail toward the lift tower until it stops
 

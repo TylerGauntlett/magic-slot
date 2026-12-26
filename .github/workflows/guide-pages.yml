@@ -11,6 +11,9 @@ name: guide pages
 # The job `guides' own tests` runs `pytest lanes/docs` (T-0370): the step format's rules, the real guides against them, and
 # the assembly guide's table of printed pieces against the drawn machine, both ways. A pull request that adds, removes or
 # recounts a printed piece turns it red until the table's row is right; that pull request corrects the row itself.
+# The build also compares the release versions.env pins with the pages built here and warns, naming what differs (T-0329,
+# lanes/fw/guide_pin.py). Only a warning: a pull request that edits a guide is ahead of every release until it is merged
+# and published. The `order point` workflow runs the same check and OP-10 is not met while the pin is behind.
 # The site copy, https://tylergauntlett.github.io/magic-slot/guide/, is built by the same script in demo.yml, which owns
 # the one GitHub Pages deployment (T-0303): it follows main, while a release stands still.
 # Pictures: none is rendered yet (every Picture field says "not rendered yet"); when demo renders them, the build
@@ -23,6 +26,7 @@ on:
       - "release/**"                    # the guides, bom.csv (the parts register) and any file a guide links
       - "demo/guide/**"
       - "lanes/docs/**"                 # the guides' checker and its tests
+      - "lanes/fw/*guide_pin.py"         # is the pinned release today's guides? (T-0329)
       - "demo/cad_positions.json"       # the drawn pieces the assembly guide's parts table is held to
       - "cad/manifest.lock.json"        # where that list comes from
       - ".github/workflows/guide-pages.yml"
@@ -32,6 +36,7 @@ on:
       - "release/**"                    # the guides, bom.csv (the parts register) and any file a guide links
       - "demo/guide/**"
       - "lanes/docs/**"                 # the guides' checker and its tests
+      - "lanes/fw/*guide_pin.py"         # is the pinned release today's guides? (T-0329)
       - "demo/cad_positions.json"       # the drawn pieces the assembly guide's parts table is held to
       - "cad/manifest.lock.json"        # where that list comes from
       - ".github/workflows/guide-pages.yml"
@@ -92,6 +97,13 @@ jobs:
             echo "- release tag if published by this run: \`$tag\`"
           } >> "$GITHUB_STEP_SUMMARY"
           tar -tzvf guide-pages.tar.gz
+      - name: Test the check of the pinned release (T-0329)
+        run: python3 -m pytest lanes/fw/test_guide_pin.py -q
+      - name: Is the release versions.env pins what release/guide/ builds? (a warning here; the order point fails on it)
+        run: |
+          python3 lanes/fw/guide_pin.py --warn > pin.txt || { cat pin.txt; exit 1; }     # a crash of the check itself fails
+          cat pin.txt
+          { echo '```'; grep -v '^::' pin.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: guide-pages

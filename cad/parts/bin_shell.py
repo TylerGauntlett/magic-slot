@@ -146,7 +146,7 @@ TRACK_Y = 165.0               # mm track rail centre [assumed] ADR-0016 "near Y 
 TRACK_Z0 = 39.0               # mm rail underside above the base's underside [assumed]: rail top 11 mm under the bins for plate and spacers; T-0068 sets it
 TROUGH_Y0 = TRACK_Y - 37.0    # 128: front edge of the open trough; cart on wheels is 63.1 wide (section_check.py) plus 5.4 each side
 SEAT_RIB_W, SEAT_RIB_H = RAIL_SLOT - 2 * FIT, 1.5   # mm rib that enters a rail's slot and locates it
-PRONG_L = 8.0                 # mm length of a snap prong pair along the rail
+PRONG_L = 8.0                 # mm length of a base saddle's snap legs along the rail
 SADDLE_X = (54.0, 162.0)      # mm two saddles per base (ADR-0016)
 SADDLE_L, SADDLE_W = 20.0, 24.0   # mm saddle pedestal
 # Both rails are cut per column (ADR-0027 section 2; the track rail by T-0187, the top rail by T-0252): the starter's
@@ -180,7 +180,8 @@ PAD_BORE = (4.6, 1.0)         # mm the head's counterbore in the back wall, acro
 PAD_SET = 0.1                 # mm the tip may stand off the rail once set, or push it forward [assumed]: set on a strip of paper about
                               # 0.1 thick, then a quarter turn (0.1 mm) with the paper out
 STOP_T = {"tower": RAIL_END_GAP}   # mm the stop block at the tower end: the rail is pushed against it (the datum)
-SNAP_FROM_STOP = (10.0, 30.0) # mm where along a socket the rib and snap stand, measured from the stop's face (B5)
+BOW_FROM_STOP = (3.0, 31.0)   # mm where along the tower socket the snap's two strips are free, measured from the stop's face (T-0333; B5 had
+                              # a snap at 10 to 30). The strips' end blocks reach BOW_END past it each way, inside the socket's 34
 GUSSET = 16.0                 # mm the tower socket's printing gusset: 45 degrees under the front web, from the outer wall. It ends
                               # 16 mm in, well short of where the lift screw passes (x 23 mm in, z up to 174.5) with the mast in the well
 END_STOP_H = 10.0             # mm a track-rail stop stands above the rail's underside: up to z = -21, half the rail (B5)
@@ -360,6 +361,27 @@ SNAP_SHELF = RAIL_LIP + 0.2   # 2.0: the barb's flat shelf below the rail's top 
 SNAP_REACH = 3.4              # mm the barb's half width: 0.4 a side past a 6.0 slot's lips, 0.25 past a 6.3 slot's
 SNAP_X = (-3.0, 5.0)          # mm the shelf along the rail, from the seam: under the lips of both rail ends
 SNAP_ROOM = 0.4               # mm clear round the legs along x
+# The snaps under a rail (T-0333): the same legs as the frame's, each shaped by the room under its seat.
+PLA_YIELD_STRAIN_UP = 1.9     # % bent across the layers, as legs that print standing are: the lowest of the same sheet's three directions
+                              # [verified: the sheet above, 2026-12-26; as tentative a reading as the 2.9]
+SNAP_STRAIN_MAX_UP = 0.6 * PLA_YIELD_STRAIN_UP   # 1.14 %
+SEAT_SHELF = RAIL_LIP + 0.5   # 2.3: the barbs' flat shelf above the rail's underside. They print hanging 0.8 to 1 mm out, so 0.5 of
+                              # room, not the frame's 0.2: a sagging shelf must not hold the rail up off its seat [assumed]
+SEAT_TIP = SEAT_SHELF + 2.2   # 4.5: the legs' top, in a slot 6.1 deep
+# A base's saddle: two standing legs, rooted SADDLE_ROOT down in the 36 mm pedestal, in a pocket.
+SADDLE_ROOT = 10.0            # mm [assumed design value]
+SADDLE_LEG_T = 1.2            # mm three lines of a 0.4 nozzle: a leg 14.5 tall and 0.9 thick would whip while it prints [assumed]
+SADDLE_REACH = 3.6            # mm the barb's half width, as before T-0333: 0.6 a side past a 6.0 slot's lips, 0.45 past a 6.3 slot's
+SADDLE_ROOM = (0.5, 0.6)      # mm the pocket is clear of the legs, along the rail and across it
+# The tower socket: its ledge is 2 mm thick with the umbilical under it, so a standing leg could be 4 mm long at most (over 3 %).
+# Its two legs lie along the slot instead: strips held at both ends, free over a pocket between, a barb at mid length, bent sideways.
+BOW_T = 0.9                   # mm a strip's thickness, bent in the layers' plane
+BOW_OUT = 2.4                 # mm its outer face from the slot's middle: the rail may stand SOCKET_Y_PLAY off and still miss it
+BOW_REACH = 3.4               # mm the barb's half width, the frame's: 0.4 a side past a 6.0 slot's lips
+BOW_BARB_L = 3.0              # mm the barb along the strip
+BOW_END = 2.0                 # mm the block that joins the two strips at each end
+BOW_POCKET = (1.0, 0.4)       # mm the pocket under the strips: deep (1 mm of the ledge is left; the strips print as bridges and may
+                              # sag into it), and how far past their outer faces it goes (the rail lies from 3.0 out)
 COVER_X = (FRAME_HALF + COVER_SEAM, W - FRAME_HALF - COVER_SEAM)   # 10.2 to 205.8: a lid or back cover between two frames
 FIRST_X0 = {"lid": 0.0, "back": COVER_SEAM}   # the starter's first column has no frame at the tower: its covers start here
 
@@ -546,24 +568,47 @@ def build_clip():
 
 
 # --- seats for the bought 2020 rails ----------------------------------------------------------------------------
-def _rail_seat(x0, x1, yc, z0, up=1, snap=True):
-    """What holds a 2020 rail lying along x with a slot facing the plane z0: a rib that locates it, a snap that keeps it.
+def _rail_rib(x0, x1, yc, z0, up=1):
+    """A plain rib in the slot of a 2020 rail lying along x with that slot facing the plane z0: it steadies the rail across,
+    and does not keep it from coming off."""
+    return box(x0, x1, yc - SEAT_RIB_W / 2, yc + SEAT_RIB_W / 2, *sorted((z0, z0 + up * SEAT_RIB_H)))
 
-    `snap=False` gives the rib alone, the whole length: it steadies the rail across but does not hold it up.
-    """
-    def z(v):
-        return z0 + up * v
-    xm, out = (x0 + x1) / 2, []
-    if not snap:
-        return [box(x0, x1, yc - SEAT_RIB_W / 2, yc + SEAT_RIB_W / 2, min(z(0), z(SEAT_RIB_H)), max(z(0), z(SEAT_RIB_H)))]
-    for a, b in ((x0, xm - PRONG_L / 2 - 1.0), (xm + PRONG_L / 2 + 1.0, x1)):
-        out.append(box(a, b, yc - SEAT_RIB_W / 2, yc + SEAT_RIB_W / 2, min(z(0), z(SEAT_RIB_H)), max(z(0), z(SEAT_RIB_H))))
-    barb0 = RAIL_LIP + 0.2                      # the barb starts just inside the lip
-    for s in (-1, 1):                           # two legs with 2 mm between them; each bends 0.8 mm inward to pass the lips
-        prof = [(1.0, 0), (SEAT_RIB_W / 2, 0), (SEAT_RIB_W / 2, barb0), (SEAT_RIB_W / 2 + 0.8, barb0 + 0.8),
-                (SEAT_RIB_W / 2 + 0.8, barb0 + 1.6), (SEAT_RIB_W / 2 - 0.6, barb0 + 3.0), (1.0, barb0 + 3.0)]
-        out.append(prism_x([(yc + s * y, z(v)) for y, v in prof], xm - PRONG_L / 2, xm + PRONG_L / 2))
-    return out
+
+def saddle_snap(xm, yc=TRACK_Y, z0=TRACK_Z0):
+    """(the pocket, [two legs]) of a base saddle's snap, its middle at xm, the saddle's top at z0 (T-0333). The legs stand
+    SADDLE_ROOT down in the pedestal, so they are SADDLE_ROOT + SEAT_SHELF = 12.3 mm from root to barb."""
+    half, (rx, ry) = PRONG_L / 2, SADDLE_ROOM
+    out = SEAT_RIB_W / 2
+    inn = out - SADDLE_LEG_T
+    pocket = box(xm - half - rx, xm + half + rx, yc - out - ry, yc + out + ry, z0 - SADDLE_ROOT, z0 + 0.01)
+    prof = [(inn, -SADDLE_ROOT - 0.01), (out, -SADDLE_ROOT - 0.01), (out, SEAT_SHELF), (SADDLE_REACH, SEAT_SHELF),
+            (SADDLE_REACH, SEAT_SHELF + 0.6), (inn + 0.5, SEAT_TIP), (inn, SEAT_TIP)]
+    return pocket, [prism_x([(yc + s * y, z0 + z) for y, z in prof], xm - half, xm + half) for s in (-1, 1)]
+
+
+def add_saddle(b, x0, x1, xs):
+    """`b`, a base with a saddle's pedestal already on it, with the rib from x0 to x1 and the snap at xs on that saddle."""
+    pocket, legs = saddle_snap(xs)
+    b -= pocket
+    for part in [_rail_rib(x0, xs - PRONG_L / 2 - 1.0, TRACK_Y, TRACK_Z0), _rail_rib(xs + PRONG_L / 2 + 1.0, x1, TRACK_Y, TRACK_Z0)] + legs:
+        b += part
+    return b
+
+
+def socket_snap(x_stop, z_r):
+    """(the pocket, [two strips, two end blocks]) of the tower socket's snap, the stop's face at x_stop, the ledge's top at z_r (T-0333)."""
+    xa, xb = (x_stop + v for v in BOW_FROM_STOP)
+    xm, tip = (xa + xb) / 2, z_r + SEAT_TIP
+    deep, more = BOW_POCKET
+    pocket = box(xa, xb, GUIDE_Y - BOW_OUT - more, GUIDE_Y + BOW_OUT + more, z_r - deep, z_r + 0.01)
+    inn, parts = BOW_OUT - BOW_T, []
+    barb = [(BOW_OUT - 0.1, SEAT_SHELF), (BOW_REACH, SEAT_SHELF), (BOW_REACH, SEAT_SHELF + 0.6), (BOW_OUT - 0.1, SEAT_TIP - 0.3)]
+    for s in (-1, 1):
+        strip = box(xa - BOW_END, xb + BOW_END, *sorted((GUIDE_Y + s * inn, GUIDE_Y + s * BOW_OUT)), z_r, tip)
+        parts.append(strip + prism_x([(GUIDE_Y + s * y, z_r + z) for y, z in barb], xm - BOW_BARB_L / 2, xm + BOW_BARB_L / 2))
+    for x in (xa - BOW_END, xb):
+        parts.append(box(x, x + BOW_END, GUIDE_Y - BOW_OUT, GUIDE_Y + BOW_OUT, z_r - 0.01, tip))
+    return pocket, parts
 
 
 def rail_body(x0, x1, yc, z_slot, up=1, back_slot=False, far_slot=False):
@@ -635,7 +680,7 @@ def _rail_socket(end="tower"):
 
     Open above: a 2 mm ledge under the rail carries its end (and the lids lying on it), a stop block at the end wall
     fixes it along the wall (the rail is pushed against it: the datum), and a snap stands on the ledge in the rail's
-    bottom slot, 10 to 30 mm from the stop, to keep a lid being pulled off from lifting it. Across, the socket does not
+    bottom slot (`socket_snap()`, T-0333), to keep a lid being pulled off from lifting it. Across, the socket does not
     locate the rail: the front web and rear pad stand SOCKET_Y_PLAY off its faces and the snap's legs are sprung, because
     the joint frames' tabs and ribs locate it (T-0252); two locators would fight over the frame's print error. A screw
     through the rear pad is then set to touch the rail where the frames hold it (T-0328, `pad_screw()`).
@@ -657,7 +702,9 @@ def _rail_socket(end="tower"):
     s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad, SOCKET_Y_PLAY behind the rail:
                                                                         # it carries the pad screw (pad_screw_hole)
     s += box(x_in, x_stop, y_f, y_b, z_r, top)                          # stop
-    for part in _rail_seat(x_stop + SNAP_FROM_STOP[0], x_stop + SNAP_FROM_STOP[1], GUIDE_Y, z_r, up=1)[2:]:   # the snap's legs
+    pocket, snap = socket_snap(x_stop, z_r)
+    s -= pocket
+    for part in snap:
         s += part
     s += socket_gusset()
     return s
@@ -694,9 +741,7 @@ def _end_saddle(end):
     s += box(SHELL, x_stop, y0, y1, SHELL, TRACK_Z0 + END_STOP_H)
     if x_stop < x0:
         s += box(x_stop, x0, y0, y1, SHELL, TRACK_Z0)                   # the cap's 2 mm gap: the saddle's foot fills it
-    for part in _rail_seat(x0, x0 + SADDLE_L, TRACK_Y, TRACK_Z0):
-        s += part
-    return s
+    return add_saddle(s, x0, x0 + SADDLE_L, x0 + SADDLE_L / 2)
 
 
 def build_prop():
@@ -1237,6 +1282,19 @@ def snap_leg_strain(thick=None, give=None, length=None):
     return 150.0 * t * d / (SNAP_ROOT + SNAP_SHELF if length is None else length) ** 2
 
 
+def snap_strains():
+    """{seat: (% strain at the root as the narrowest slot's lips pass, its limit)} for every seat that holds a rail with a snap
+    (T-0332, T-0333), with the rail as far to one side as its seat lets it stand, so one leg gives way for both (the frame's
+    wedges leave it no such play). A seat with a new kind of snap gets a row here; `verify()` holds every row to its limit."""
+    half = (BOW_FROM_STOP[1] - BOW_FROM_STOP[0] - BOW_BARB_L) / 2            # a strip's free length each side of its barb
+    lip = RAIL_SLOT / 2
+    aside = lip - SEAT_RIB_W / 2                                             # 0.2: the play of a saddle's rib in the slot
+    return {"joint frame": (snap_leg_strain(), SNAP_STRAIN_MAX),
+            "base saddles": (snap_leg_strain(SADDLE_LEG_T, SADDLE_REACH + aside - lip, SADDLE_ROOT + SEAT_SHELF), SNAP_STRAIN_MAX_UP),
+            # a strip held at both ends is, each side of the barb, a cantilever whose tip may not turn: 3 t d / L2, twice the leg's
+            "tower socket": (2 * snap_leg_strain(BOW_T, BOW_REACH + SOCKET_Y_PLAY - lip, half), SNAP_STRAIN_MAX)}
+
+
 def frame_x():
     """The seams that carry a joint frame: every bin column's right edge, the last one against the cap."""
     return [(c + 1) * W for c in range(P.BLOCKS_WIDE)]
@@ -1261,8 +1319,7 @@ def build_lid(width=W, end=False, first=False, framed=False):
     for g in _grooves(_end_runs(width, framed) if end else BIN_FRONT_RUNS, 0):
         lid -= g
     for xa in (([] if framed else [width / 2 - 10]) if end else [x - 10 for x in SADDLE_X]):   # no rail under the cap (T-0252)
-        for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the socket and frames carry it
-            lid += part
+        lid += _rail_rib(xa, xa + 20, GUIDE_Y, 0, up=-1)                    # steadies the rail; the socket and frames carry it
     for x, side in ([(x1, -1)] if end else [(x0, 1), (x1, -1)]):         # the Z home line: every edge it crosses (T-0253)
         at_tower = (end and not framed) if side < 0 else first             # the two edges at the tower's seam (T-0460)
         lid -= lead_in(x, side, 0.0, ZH_LEAD_TOWER if at_tower else ZH_LEAD)
@@ -1468,7 +1525,9 @@ def _seam_saddle(xf):
     x0, x1 = xf - SEAM_SADDLE_L, xf + SEAM_TONGUE
     s = prism_y([(x0, SHELL), (xf, SHELL), (xf, SHELL + 0.5), (x1, SHELL + 0.5 + SEAM_TONGUE), (x1, TRACK_Z0), (x0, TRACK_Z0)], y0, y1)
     xm = xf - SEAM_SADDLE_L / 2
-    for part in _rail_seat(x0, xf, TRACK_Y, TRACK_Z0)[2:]:                 # the snap's two prongs, without the plain rib
+    pocket, legs = saddle_snap(xm)                                         # the snap alone: wedges stand in for the plain rib
+    s -= pocket
+    for part in legs:
         s += part
     for a, b in ((x0, xm - PRONG_L / 2 - 1.0), (xm + PRONG_L / 2 + 1.0, x1)):
         s += _wedge(a, b, TRACK_Z0)
@@ -1557,8 +1616,7 @@ def build_base(width=W, end=None):
             b -= c
     for x in ([width - 30.0] if end == "tower" else [] if end else SADDLE_X):   # the tower base keeps its saddle at x -30 (B5)
         b += box(x - SADDLE_L / 2, x + SADDLE_L / 2, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, SHELL, TRACK_Z0)
-        for part in _rail_seat(x - SADDLE_L / 2, x + SADDLE_L / 2, TRACK_Y, TRACK_Z0):
-            b += part
+        b = add_saddle(b, x - SADDLE_L / 2, x + SADDLE_L / 2, x)
     if end == "tower":
         b += _end_saddle(end)
     elif end == "cap":
@@ -2162,6 +2220,34 @@ def cover_sensors():
     return out
 
 
+def joint_contacts():
+    """The cover loop's magnetic contacts where they sit (T-0453): a list of (instance name, "plug" or "socket", holder instance,
+    solid), one pair at every joint of the bases, the tower's and the cap's included: N + 1 (ICD-02 section 6). The plug is in the
+    left-hand base's right face, the socket in the right-hand one's left face (`_contact_seat`), each nose flush with its face."""
+    import sys as _sys
+    _sys.path.insert(0, str(_HERE.parent))
+    from bought import magcon_5467
+    from build123d import Rot
+    plug, socket = Rot(0, 0, 180) * magcon_5467.half(CONTACT_HALF["plug"]), magcon_5467.half(CONTACT_HALF["socket"])
+    y, z, last = CONTACT_YZ[0], CONTACT_YZ[1] - BASE_H, P.BLOCKS_WIDE
+    out = []
+    for j in range(last + 1):
+        out.append((f"contact_plug{j}", "plug", f"base{j - 1}" if j else "tower_base", Pos(j * W, y, z) * plug))
+        out.append((f"contact_socket{j}", "socket", f"base{j}" if j < last else "cap_base", Pos(j * W, y, z) * socket))
+    return out
+
+
+def pump_feet():
+    """The pump's four rubber feet in their collars on base 2's floor (T-0453): [(instance name, holder instance, solid)]. As bought
+    they are 8 x 4 mm, not the 10 x 5 the collars and the pump's place were drawn for (T-0183): 1.2 mm of play a side in FOOT_SEAT, and
+    their tops 1.0 mm under the drawn pump. T-0413 settles what the pump stands on once B-002 has measured it."""
+    import sys as _sys
+    _sys.path.insert(0, str(_HERE.parent))
+    from bought import bumper_foot
+    foot = bumper_foot.build()                        # 0.01 up: base_fit() cuts a collar's inside from that height, not from the floor itself
+    return [(f"pump_foot{k}", "base1", Pos(x, y, SHELL + 0.01 - BASE_H) * foot) for k, (x, y) in enumerate(PUMP_FEET)]
+
+
 def cover_moved(shape, pose):
     """A cover (as it sits in wall_assembly()) at one pose of its way off: see COVER_OFF."""
     tilt, lift, back = pose
@@ -2648,6 +2734,34 @@ def _reed_holder_checks(at, top_rail, eps=1e-3):
     return out
 
 
+def _snap_checks(at, kind, track, top_rail, saddles, eps=1e-3):
+    """Every snap under a rail (T-0333): strained under its limit, clear of the lips by the room drawn, and holding them past it.
+    Returns `snap_strains()`, rounded."""
+    for seat, (strain, limit) in snap_strains().items():
+        assert strain <= limit, f"the snap legs of the {seat} would be strained {strain:.1f} % going in; {limit:.2f} is the limit"
+    room, nz = SEAT_SHELF - RAIL_LIP, P.BLOCKS_HIGH
+    seats = {}                                                               # name: (piece, rail, the snap's middle along the wall)
+    for t in at:
+        k, x = kind[t], _bb(at[t])[0]
+        if k == "tower_base":
+            seats[f"{t}, end saddle"] = (t, track, _rail_x0() + SADDLE_L / 2)
+            seats[f"{t}, second saddle"] = (t, track, -30.0)
+        elif k == "base":
+            for xs in (*SADDLE_X, W - SEAM_SADDLE_L / 2):
+                seats[f"{t}, saddle at x {xs:g}"] = (t, track, x + xs)
+        elif k == "tower_top":
+            seats[f"{t}, socket"] = (t, top_rail, _rail_x0() + sum(BOW_FROM_STOP) / 2)
+    assert len(seats) == saddles + 1, f"{len(seats)} rail snaps checked, {saddles + 1} seats drawn"
+    for name, (t, rail, x) in seats.items():
+        s = at[t] & box(x - PRONG_L / 2, x + PRONG_L / 2, 0, 300, -BASE_H, nz * H)
+        assert _common(Pos(0, 0, -room + 0.01) * s, rail) < eps, f"{name}: the snap's shelf is not {room:g} mm clear of the rail's lips"
+        held = Pos(0, 0, -room - 0.1) * s & rail
+        yc = TRACK_Y if rail is track else GUIDE_Y
+        for side, a, b in (("front", yc - 5, yc), ("back", yc, yc + 5)):
+            assert _vol(held & box(-1e4, 1e4, a, b, -1e3, 1e3)) > 0.1, f"{name}: the {side} leg does not hold the rail down"
+    return {seat: (round(a, 2), round(b, 2)) for seat, (a, b) in snap_strains().items()}
+
+
 def _top_rail_checks(at, kind, top_rail, eps=1e-3):
     """The top guide rail's pieces and what carries them (ADR-0027 section 2, T-0252). Returns its numbers.
 
@@ -2672,7 +2786,7 @@ def _top_rail_checks(at, kind, top_rail, eps=1e-3):
     assert _vol(s & Pos(0, 0, -0.01) * top_rail) > 1e-4, "the top guide rail does not lie on the tower socket's ledge"
     assert _vol(s & Pos(-0.01, 0, 0) * top_rail) > 1e-4, "the top guide rail does not touch the tower socket's stop (the datum)"
     # across: the web and the pad SOCKET_Y_PLAY off; the snap's legs are sprung and leave out of this (they bend)
-    legs = box(x_in + STOP_T["tower"] + SNAP_FROM_STOP[0] - 0.5, x_in + STOP_T["tower"] + SNAP_FROM_STOP[1] + 0.5,
+    legs = box(x_in + STOP_T["tower"] + BOW_FROM_STOP[0] - BOW_END - 0.5, x_in + STOP_T["tower"] + BOW_FROM_STOP[1] + BOW_END + 0.5,
                GUIDE_Y - RAIL_SLOT / 2 - 3.0, GUIDE_Y + RAIL_SLOT / 2 + 3.0, ledge_z0, nz * H)
     walls = s - legs
     for sign, what in ((1, "rear pad"), (-1, "front web")):
@@ -2865,6 +2979,7 @@ def verify():
     out["card_top_to_lintel_underside_mm"] = round(NECK_TOP - (WALL_H + CARD_GAP + CARD_T), 2)
     saddles = sum({"base": len(SADDLE_X) + 1, "tower_base": 2, "cap_base": 0}[kind[t]] for t in at if kind[t].endswith("base"))
     out["rail_saddles"] = saddles
+    out["rail_snap_strain_pct"] = _snap_checks(at, kind, track, top_rail, saddles)
     # The top guide rail on the tower socket and the joint frames' ribs (T-0252); the track rail on an end saddle with
     # a stop in the tower base (ADR-0016 Amendment 2, B3 and B5), the datum for both.
     out.update(_top_rail_checks(at, kind, top_rail))

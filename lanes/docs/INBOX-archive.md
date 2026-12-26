@@ -150,3 +150,10 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0349: with the cable still out, "it is fixed" takes 90 s to come back as a fault. → see `lanes/app/findings/T-0349.md`
 - from T-0351: a search ignores capitals, accents and curly quotes; → see `lanes/app/findings/T-0351.md`
 - from T-0366: the manual's "Needs attention" chapter may now offer "check this pocket"; → see `lanes/app/findings/T-0366.md`
+- from T-0374: T-0375: step 4.4's height is one Magic card over the ring, top 27.3 mm over the motor's face and 27.5 at most, and its `OPEN` goes; → see `lanes/mech/findings/T-0374.md`
+- from T-0213: two cells of `SETUP.md` changed here (step 3.4, and the "another generation" row of "If setup stops", whose line is now a `FAIL:`); → see `lanes/fw/findings/T-0213.md`
+- from T-0362: the assembly guide's wire table and steps 10.2 to 10.12: a column's L becomes 750 mm on the post and 550 mm in the base, R 450 and 300, Link still 650; → see `lanes/elec/findings/T-0362.md`
+- from T-0358: the root block's step gets the two washers (T-0292, or its amendment). → see `lanes/mech/findings/T-0358.md`
+- from T-0379: setting the X home switch: loosen, card between plate and nib, slide to the click, tighten from the front with a 1.5 mm hex driver. → see `lanes/cad/findings/T-0379.md`
+- from T-0348: T-0301's line for a controller that stays stopped after power was lost during a calibration becomes: "Turn the machine off and on, and clear the message if it still shows. → see `lanes/fw/findings/T-0348.md`
+- from T-0354: the setup guide can name the command, `~/magic-slot/release/software/install.sh`, after the firmware's; → see `lanes/app/findings/T-0354.md`

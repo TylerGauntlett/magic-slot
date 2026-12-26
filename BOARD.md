@@ -23,21 +23,10 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0465` [cad] P1 — Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams
-- `T-0453` [cad] P2 — Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film
-- `T-0466` [fw] P2 — Give the firmware's model the places where the lift's switch has nothing over it
-- `T-0467` [app] P2 — Tell the person to slide the cart into the tower when finding home fails
-- `T-0468` [vision] P2 — Check that the card is still found with the bridge across position 7 in the picture
-- `T-0469` [bom] P2 — Price the three decided lines that have no price, and settle F-002 and the plug lead's own page
 - `T-0471` [qa] P2 — Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card
-- `T-0316` [cad] P3 — Let `cad/tests/test_build.py` reuse the build the CI job has just made
-- `T-0321` [qa] P3 — Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red
-- `T-0325` [vision] P3 — Decide whether a change of the station's X and Y offset ends the camera's calibration, and bring ICD-06 section 1a to the service as built
-- `T-0326` [sim] P3 — Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check
-- `T-0329` [fw] P3 — Pin a guide release built from today's guides, and make CI say when the pin falls behind release/guide
-- `T-0331` [qa] P3 — Add a bench step that tries the back reed's printed clip in a rail offcut
-- `T-0333` [cad] P3 — Give the rail snaps in the bases' saddles and the tower socket legs that can bend
+- `T-0472` [cad] P2 — Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses
 - `T-0334` [demo] P3 — Show the printed prop in the blueprint while a column's two bins go in
+- `T-0335` [sim] P3 — Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows
 - `T-0343` [fw] P3 — Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps
 - `T-0350` [bom] P3 — Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop
 - `T-0355` [qa] P3 — Read the setup guide cold, from the release folder only, and list every missing part, tool and step
@@ -75,6 +64,9 @@ Gates ticked: G0, G1
 - `T-0462` [docs] P3 — Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
 - `T-0463` [app] P3 — Say in the app what the wireframes say on faults, the camera's calibration and Stop now
 - `T-0470` [sys] P3 — Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
+- `T-0473` [cad] P3 — Build the print set and the print plan in the release folder (order-point line OP-9)
+- `T-0474` [vision] P3 — Settle whether the camera's pale flat cable over the photo bay must be blackened or covered
+- `T-0475` [demo] P3 — State every position once, so the order point's line OP-5 can be met, or say what the line should read
 
 ## F0
 
@@ -381,26 +373,26 @@ Gates ticked: G0, G1
 | [T-0313](tasks/T-0313-refuse-the-stations-two-positions-in-goto-pocket.md) | fw | done |  | Refuse the photo station's two positions in GOTO_POCKET, in the firmware, the twin and ICD-03 together |
 | [T-0314](tasks/T-0314-make-the-twins-goto-station-use-the-stored-offset.md) | sim | done |  | Make the twin's GOTO_STATION apply the station's stored offset, and compare positions with it set |
 | [T-0315](tasks/T-0315-give-locate-an-odd-kernel-and-rescore.md) | vision | done |  | Give `recog.locate` an odd closing kernel and re-score the scans and photos |
-| [T-0316](tasks/T-0316-let-test-build-reuse-the-build-the-job-made.md) | cad | ready |  | Let `cad/tests/test_build.py` reuse the build the CI job has just made |
+| [T-0316](tasks/T-0316-let-test-build-reuse-the-build-the-job-made.md) | cad | done |  | Let `cad/tests/test_build.py` reuse the build the CI job has just made |
 | [T-0317](tasks/T-0317-give-collide-the-time-it-now-takes.md) | qa | done |  | Give demo's `collide` job the time it now takes, and say what in it grew |
 | [T-0318](tasks/T-0318-settle-the-lift-carriage-on-the-bought-3-mm-kit.md) | mech | done |  | Settle the lift carriage on the bought 3 mm gantry kit, so its plate meets the root block |
 | [T-0319](tasks/T-0319-redraw-the-cart-bridge-for-the-bought-3-mm-plate.md) | cad | done |  | Redraw the cart bridge for the bought 3 mm plate, with the whole rib, three motor screws and the washers |
 | [T-0320](tasks/T-0320-bring-the-cart-bridges-screws-in-the-register-to-c7-as-corrected.md) | bom | done |  | Bring the cart bridge's screws and washers in the register to C7 as corrected |
-| [T-0321](tasks/T-0321-hold-the-bench-marks-to-the-scripts-they-come-from.md) | qa | ready |  | Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red |
+| [T-0321](tasks/T-0321-hold-the-bench-marks-to-the-scripts-they-come-from.md) | qa | done |  | Hold B-002's homing and cover-loop marks to the scripts they come from, so a changed script turns the page red |
 | [T-0322](tasks/T-0322-draw-the-plain-lift-nut-and-empty-the-accepted-table.md) | cad | done |  | Draw the plain lift nut where ADR-0016 C8 seats it, and empty the collision sweep's accepted table |
 | [T-0323](tasks/T-0323-send-the-calibration-again-from-the-record.md) | app | done |  | Send the calibration again from the service's record when the firmware has lost it, and let a full run send every level |
 | [T-0324](tasks/T-0324-read-the-index-and-serve-the-guide-pages-in-the-service.md) | app | done |  | Read the installed recognition index and serve the guide pages in the service, as ICD-06 section 5 says |
-| [T-0325](tasks/T-0325-decide-whether-the-stations-offset-ends-its-calibration.md) | vision | ready |  | Decide whether a change of the station's X and Y offset ends the camera's calibration, and bring ICD-06 section 1a to the service as built |
-| [T-0326](tasks/T-0326-hold-the-first-builds-top-rail-move-in-the-join-check.md) | sim | ready |  | Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check |
+| [T-0325](tasks/T-0325-decide-whether-the-stations-offset-ends-its-calibration.md) | vision | done |  | Decide whether a change of the station's X and Y offset ends the camera's calibration, and bring ICD-06 section 1a to the service as built |
+| [T-0326](tasks/T-0326-hold-the-first-builds-top-rail-move-in-the-join-check.md) | sim | done |  | Hold the first build's top rail move, whole rail straight down with the cap standing, in the join check |
 | [T-0327](tasks/T-0327-write-when-the-back-cover-reeds-go-into-the-top-rail.md) | docs | done |  | Write when the three back-cover reeds and their wires go into the top rail |
 | [T-0328](tasks/T-0328-take-the-top-rails-play-out-at-the-tower-socket.md) | cad | done |  | Take the top rail's 0.5 mm of play out at the tower socket with a rear pad that is set to touch the rail |
-| [T-0329](tasks/T-0329-pin-a-guide-release-that-matches-main-and-catch-a-stale-pin.md) | fw | ready |  | Pin a guide release built from today's guides, and make CI say when the pin falls behind release/guide |
+| [T-0329](tasks/T-0329-pin-a-guide-release-that-matches-main-and-catch-a-stale-pin.md) | fw | done |  | Pin a guide release built from today's guides, and make CI say when the pin falls behind release/guide |
 | [T-0330](tasks/T-0330-bring-icd-01s-striker-and-hard-stop-rows-to-the-drawn-wall-end-switch.md) | mech | done |  | Bring ICD-01's striker and hard stop rows, and B-006's striker steps, to the wall-end switch as drawn |
-| [T-0331](tasks/T-0331-try-the-back-reeds-printed-clip-in-a-rail-offcut-on-the-bench.md) | qa | ready |  | Add a bench step that tries the back reed's printed clip in a rail offcut |
+| [T-0331](tasks/T-0331-try-the-back-reeds-printed-clip-in-a-rail-offcut-on-the-bench.md) | qa | done |  | Add a bench step that tries the back reed's printed clip in a rail offcut |
 | [T-0332](tasks/T-0332-cut-the-joint-frame-in-two-and-give-its-rail-snap-legs-that-bend.md) | cad | done |  | Cut the joint frame in two so the top rail never hangs free, and give its rail snap legs that can bend |
-| [T-0333](tasks/T-0333-give-the-bases-and-the-sockets-rail-snaps-legs-that-bend.md) | cad | ready |  | Give the rail snaps in the bases' saddles and the tower socket legs that can bend |
+| [T-0333](tasks/T-0333-give-the-bases-and-the-sockets-rail-snaps-legs-that-bend.md) | cad | done |  | Give the rail snaps in the bases' saddles and the tower socket legs that can bend |
 | [T-0334](tasks/T-0334-show-the-prop-while-a-column-goes-on-in-the-blueprint.md) | demo | ready |  | Show the printed prop in the blueprint while a column's two bins go in |
-| [T-0335](tasks/T-0335-make-the-twins-camera-read-nothing-when-the-picture-is-too-far-off.md) | sim | todo | waits on T-0325 | Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows |
+| [T-0335](tasks/T-0335-make-the-twins-camera-read-nothing-when-the-picture-is-too-far-off.md) | sim | ready |  | Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows |
 | [T-0336](tasks/T-0336-fit-the-cart-bridges-grip-between-the-wheels-at-x-20.md) | mech | done |  | Fit the cart bridge's grip between the cart plate's rear wheels, which a seller's drawing puts at x ±20 |
 | [T-0337](tasks/T-0337-register-the-lift-plates-screws-and-the-bridges-final-ones.md) | bom | done |  | Register the lift plate's M4 screws and nuts, and the cart bridge's screws as T-0336 leaves them |
 | [T-0338](tasks/T-0338-draw-the-lift-plate-as-bought-and-the-root-blocks-lip.md) | cad | done |  | Draw the lift plate as bought and the root block's lip that meets it |
@@ -514,7 +506,7 @@ Gates ticked: G0, G1
 | [T-0450](tasks/T-0450-write-the-steps-that-tie-the-cables-down-on-the-cart-and-the-lift.md) | docs | done |  | Write the assembly guide's steps that tie the cables down on the cart and the lift |
 | [T-0451](tasks/T-0451-correct-cards-in-the-soak.md) | app | ready |  | Correct some cards in the state machine's soak, with a camera that repeats its mistakes |
 | [T-0452](tasks/T-0452-read-op-8-as-adr-0023-amendment-1-has-it.md) | qa | done |  | Read OP-8 as ADR-0023 Amendment 1 has it, so the order point can be met |
-| [T-0453](tasks/T-0453-name-the-register-row-of-the-last-small-parts.md) | cad | ready |  | Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film |
+| [T-0453](tasks/T-0453-name-the-register-row-of-the-last-small-parts.md) | cad | done |  | Name the register row of the magnets, reeds, shim and pins, and draw the joint contacts, pump feet and polarising film |
 | [T-0454](tasks/T-0454-build-the-four-routes-icd-04-has-and-the-service-has-not.md) | app | ready |  | Build the four routes ICD-04 has and the service has not, and test that every path has one |
 | [T-0455](tasks/T-0455-hold-the-real-images-job-to-no-wrong-certain-answer.md) | vision | ready |  | Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does |
 | [T-0456](tasks/T-0456-give-the-motor-cables-spare-length-a-place.md) | cad | ready |  | Give the motor cables' spare length a drawn place in the bases |
@@ -526,13 +518,17 @@ Gates ticked: G0, G1
 | [T-0462](tasks/T-0462-write-open-column-2-in-the-user-manual.md) | docs | ready |  | Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right |
 | [T-0463](tasks/T-0463-say-in-the-app-what-the-wireframes-say-on-faults-and-the-camera.md) | app | ready |  | Say in the app what the wireframes say on faults, the camera's calibration and Stop now |
 | [T-0464](tasks/T-0464-make-homes-first-raise-safe-where-the-switch-has-nothing-over-it.md) | mech | done |  | Make HOME's first raise safe where the lift's home switch has nothing over it |
-| [T-0465](tasks/T-0465-draw-the-bridge-under-position-7-and-the-seams.md) | cad | ready |  | Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams |
-| [T-0466](tasks/T-0466-give-the-firmware-model-the-places-without-a-ceiling.md) | fw | ready |  | Give the firmware's model the places where the lift's switch has nothing over it |
-| [T-0467](tasks/T-0467-tell-the-person-to-slide-the-cart-into-the-tower.md) | app | ready |  | Tell the person to slide the cart into the tower when finding home fails |
-| [T-0468](tasks/T-0468-find-the-card-with-the-bridge-in-the-picture.md) | vision | ready |  | Check that the card is still found with the bridge across position 7 in the picture |
-| [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | ready |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
+| [T-0465](tasks/T-0465-draw-the-bridge-under-position-7-and-the-seams.md) | cad | done |  | Draw the bridge across position 7's opening and the 1.0 mm lead-ins at the bin seams |
+| [T-0466](tasks/T-0466-give-the-firmware-model-the-places-without-a-ceiling.md) | fw | done |  | Give the firmware's model the places where the lift's switch has nothing over it |
+| [T-0467](tasks/T-0467-tell-the-person-to-slide-the-cart-into-the-tower.md) | app | done |  | Tell the person to slide the cart into the tower when finding home fails |
+| [T-0468](tasks/T-0468-find-the-card-with-the-bridge-in-the-picture.md) | vision | done |  | Check that the card is still found with the bridge across position 7 in the picture |
+| [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | done |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
 | [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
 | [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | ready |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
+| [T-0472](tasks/T-0472-draw-what-holds-the-lenss-polarising-film.md) | cad | ready |  | Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses |
+| [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | ready |  | Build the print set and the print plan in the release folder (order-point line OP-9) |
+| [T-0474](tasks/T-0474-settle-the-cameras-pale-cable-over-the-photo-bay.md) | vision | ready |  | Settle whether the camera's pale flat cable over the photo bay must be blackened or covered |
+| [T-0475](tasks/T-0475-state-every-position-once.md) | demo | ready |  | State every position once, so the order point's line OP-5 can be met, or say what the line should read |
 
 ## F2
 

@@ -2,11 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0271: a part that moves in or out of the retriever's path is no longer reported by `cad_sync.py`; → see `lanes/demo/findings/T-0271.md`
-- from T-0171: ADR-0027 section 3 against the drawing: (a) the joint frame at the wall's right end covers 10 mm of the next column's bins and its hook hangs where the upper bin's slot goes, so it must be lifted off before the new bins and put back after; → see `lanes/demo/findings/T-0171.md`
-- from T-0278: a change to any part can make `cad` / `build` fail on `supports.md`: run `python3 lanes/qa/overhang_scan.py --write --stl cad/out` after `cad/build.py` and commit the page. → see `lanes/qa/findings/T-0278.md`
-- from T-0307: `cad/tests` runs on two workers in CI, a file at a time; → see `lanes/qa/findings/T-0307.md`
-- from T-0283: no part moves; a change to a seat in `bin_shell.py` that alters a wire length now turns `elec cables` red until ICD-02 follows (`python3 lanes/elec/scripts/check_icd02.py` names the figure) → see `lanes/elec/findings/T-0283.md`
 - from T-0285: the root block's 3 M3 flat screws and 2 M3 plate bolts (`beam_root.py` `FLAT_SCREWS`, `PLATE_BOLTS`) have no drawn length, so no register row counts them: give them lengths, then bom adds or counts them (proposed) → see `lanes/bom/findings/T-0285.md`
 - from T-0286: `cart_bridge.py` changes (ledge from z −6.5, tongue's top at −9.5 and its nuts at −12, no notch and no screw hole at x −40.15, outer notch 8 mm, M5 counterbores 10.5 mm). → see `lanes/mech/findings/T-0286.md`
 - from T-0288: when `mech` settles the plate's thickness, `cart_bridge.py` and the cart plate envelope follow. → see `lanes/qa/findings/T-0288.md`
@@ -62,3 +57,8 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0300: nothing holds the USB cable's two plugs; → see `lanes/elec/findings/T-0300.md`
 - from T-0464: T-0465 draws the bridge and the 1.0 mm lead-ins. → see `lanes/mech/findings/T-0464.md`
 - from T-0466: when T-0465 draws the bridge and rewrites ICD-01 section 5's row "Where the first raise has no ceiling", keep its words on the two places that stay ("X_bin −32.5 to 23.0 on the bottom level, where the cart is half out of the tower", "20.7… → see `lanes/fw/findings/T-0466.md`
+- from T-0468: the bridge T-0465 drew is right for recognition in the bin's own grey; → see `lanes/vision/findings/T-0468.md`
+- from T-0469: the print plan (OP-9) replaces `PRINT_FILL` (0.53) and the spool count when a slicer runs; → see `lanes/bom/findings/T-0469.md`
+- from T-0326: a redrawn frame, strut, end cap, upper bin or tower socket that closes the straight way down now fails `collide` by name; → see `lanes/sim/findings/T-0326.md`
+- from the synthesizer (R-20261226-1734-synthesizer): `release_finger` is a criterion of T-0472 (OP-3); the lens film's holder (T-0217, T-0269, T-0453) is **T-0472**; the print set and print plan (OP-9) are **T-0473**; the page has 0.11 MB left of 3 MB, so a new mesh coarsens something → see `sync/runs/R-20261226-1734-synthesizer.md`
+- from T-0331: read B-006 step 3.12 before T-0309 draws the plug's pocket, and do not have a frame printed before both. → see `lanes/qa/findings/T-0331.md`

@@ -197,3 +197,8 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0347: TH-Y3's ±0.5 mm now also sets how often a cut leaves a tray `suspect`: none in 480 runs at 0.3 mm, 6 in 480 at 0.45, 65 in 480 at 0.5. → see `lanes/app/findings/T-0347.md`
 - from T-0357: `supports.md`'s `beam_root` row and note change when cad turns the print → see `lanes/mech/findings/T-0357.md`
 - from T-0289: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0289.md`
+- from T-0292: `pytest lanes/docs` runs in no workflow (see "Checks") → see `lanes/docs/findings/T-0292.md`
+- from T-0359: Stop now during a firmware restart needs a look on real Klipper, with T-0353's check of Stop now in mid-move. → see `lanes/app/findings/T-0359.md`
+- from T-0373: B-002 step 45 reads the cart plate; → see `lanes/mech/findings/T-0373.md`
+- from T-0374: B-002 uses the same motor and coupler. → see `lanes/mech/findings/T-0374.md`
+- from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`

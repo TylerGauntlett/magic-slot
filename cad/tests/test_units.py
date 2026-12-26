@@ -42,14 +42,14 @@ def test_the_mvp_is_a_starter_one_add_on_and_the_cap(built):
     assert [i["id"] for i in manifest["instances"] if i["unit"] is None] == ["prop"]       # a tool, in no unit
 
 
-def test_an_add_on_column_is_seventeen_printed_pieces_two_rail_pieces_ten_magnets_and_two_reeds(built):
+def test_an_add_on_column_is_seventeen_printed_pieces_two_rail_pieces_ten_magnets_two_reeds_and_two_contact_halves(built):
     manifest, _ = built
     addon = _unit(manifest, "addon-1")
     assert addon["parts"] == assembly.ADDON_KIT == {
         "bin_base": 1, "bin_shell": 2, "bin_window": 2, "bin_clip": 3, "bin_frame": 1, "bin_strut": 1, "bin_lid": 1, "bin_back": 1,
         "bin_keeper_top": 2, "bin_keeper_back": 2, "bin_reed_holder": 1, "cover_magnet_z": 5, "cover_magnet_y": 5, "cover_reed": 2,
-        "track_rail_addon": 1, "top_guide_rail_addon": 1}                  # T-0270: the cover loop's reeds and sensing magnets
-    assert addon["printed_pieces"] == 17 and len(addon["instances"]) == 31
+        "contact_plug": 1, "contact_socket": 1, "track_rail_addon": 1, "top_guide_rail_addon": 1}                  # T-0270: the cover loop's reeds and sensing magnets
+    assert addon["printed_pieces"] == 17 and len(addon["instances"]) == 33
     # nothing of the starter's own kinds, and no tray: the input/output bin, the camera bin, the two fitted bases, the
     # first column's wider covers and the board's tray exist once, in the starter
     only_starter = {"bin_base_pi", "bin_base_board", "bin_shell_io", "bin_shell_cam", "bin_lid_first", "bin_back_first",
@@ -57,7 +57,7 @@ def test_an_add_on_column_is_seventeen_printed_pieces_two_rail_pieces_ten_magnet
     assert only_starter <= set(_unit(manifest, "starter")["parts"]) and not only_starter & set(addon["parts"])
     cap = _unit(manifest, "cap")
     assert cap["parts"] == {"bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "cover_magnet_z": 5,
-                            "cover_reed": 1}
+                            "cover_reed": 1, "contact_socket": 1}
 
 
 def test_the_rails_are_cut_at_the_seam_between_the_units(built):
@@ -196,6 +196,44 @@ def test_the_snaps_legs_can_bend_and_the_old_ones_could_not(built, monkeypatch):
     kind = {t: B.SAME_KIND.get(p, p) for t, p, _ in B.wall_assembly()}
     with pytest.raises(AssertionError, match="snap legs would be strained"):
         B._frame_checks(at, kind, B.top_rail_body())
+
+
+def test_every_snap_under_a_rail_can_bend_and_is_checked(monkeypatch):
+    """T-0333: the saddles' and the tower socket's snaps are held under the strain limit, are drawn as the formula is told, and a
+    stiffer leg, a missing leg or a shelf that presses on the lips fails."""
+    import bin_shell as B
+    from build123d import Pos
+    assert set(B.snap_strains()) == {"joint frame", "base saddles", "tower socket"}
+    assert all(s <= limit for s, limit in B.snap_strains().values())
+    # a saddle: the legs stand free from the lips' height down to their root
+    base, x, z = B.PIECES["bin_base"](), B.SADDLE_X[0], B.TRACK_Z0
+    slab = B.box(x - 0.5, x + 0.5, B.TRACK_Y - B.SADDLE_REACH + 0.25, B.TRACK_Y + B.SADDLE_REACH - 0.25, z - B.SADDLE_ROOT, z)
+    assert B._common(base, slab) == pytest.approx(2 * B.SADDLE_LEG_T * B.SADDLE_ROOT, abs=1e-3)
+    # the socket: beside the barb two strips and air, and air under them
+    top, x_stop, z = B.PIECES["bin_tower_top"](), B.SHELL + B.STOP_T["tower"], B.H - B.RAIL
+    xa, xb = (x_stop + v for v in B.BOW_FROM_STOP)
+    half = B.BOW_OUT + B.BOW_POCKET[1] - 0.01
+    room = B.box(xa + 0.01, xb - 0.01, B.GUIDE_Y - half, B.GUIDE_Y + half, z - B.BOW_POCKET[0] + 0.01, z + 1.0)
+    assert B._common(top, room) == pytest.approx(2 * B.BOW_T * 1.0 * (xb - xa - 0.02), abs=1e-3)
+    # the checks bite
+    keep = ("base", "base_pi", "base_board", "tower_base", "tower_top")
+    wall = [(t, p, s) for t, p, s in B.wall_assembly() if p in keep]
+    at, kind = {t: s for t, _, s in wall}, {t: B.SAME_KIND.get(p, p) for t, p, _ in wall}
+    n = 3 * B.P.BLOCKS_WIDE + 2
+    track, top_rail = B.track_rail_body(), B.top_rail_body()
+    B._snap_checks(at, kind, track, top_rail, n)
+    with pytest.raises(AssertionError, match="seats drawn"):
+        B._snap_checks(at, kind, track, top_rail, n + 1)
+    t = next(t for t in at if kind[t] == "tower_top")
+    cut = B.box(-200, 0, B.GUIDE_Y, B.GUIDE_Y + 5, B.P.BLOCKS_HIGH * B.H - B.RAIL + 0.01, B.P.BLOCKS_HIGH * B.H - 10)
+    with pytest.raises(AssertionError, match="socket: the back leg does not hold"):
+        B._snap_checks({**at, t: at[t] - cut}, kind, track, top_rail, n)
+    b = next(t for t in at if kind[t] == "base")
+    with pytest.raises(AssertionError, match="clear of the rail's lips"):
+        B._snap_checks({**at, b: Pos(0, 0, -0.2) * at[b]}, kind, track, top_rail, n)
+    monkeypatch.setattr(B, "SADDLE_ROOT", 1.0)
+    with pytest.raises(AssertionError, match="snap legs of the base saddles would be strained"):
+        B._snap_checks(at, kind, track, top_rail, n)
 
 
 def test_the_prop_holds_the_new_upper_bin_and_comes_out_at_the_back(built):

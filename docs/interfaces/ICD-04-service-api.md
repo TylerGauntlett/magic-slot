@@ -191,7 +191,8 @@ Settings        = {screen_dim_after_s}
 CalibrationRecord = {r_eff?, calibrated_at?, level_cal: [{level, dz}], pocket_cal: [PocketCal], camera: CameraCalibration,
                    last_stop?: {job_id, pocket_id?, message, stopped_at}}
 CameraCalibration = {calibrated, taken_at?, why?: "not_taken" | "unreadable" | "picture_size" | "settings",
-                   changed?: ["px_per_mm" | "exposure_us" | "gain" | "lens_position" | "level_offset_mm"]}
+                   changed?: ["px_per_mm" | "exposure_us" | "gain" | "lens_position" | "level_offset_mm" |
+                              "station_dx_mm" | "station_dy_mm"]}
 PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
 ```
 
@@ -213,13 +214,13 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   list them; `done` counts pictures, `total` is 5. It ends `finished` with `camera.calibrated` true, or `failed` with
   `calibration_stopped` and `message`: the feed tray ran out, a picture shows no card or one far from the others, or a
   setting changed meanwhile. A calibration that does not finish leaves the earlier one in use. Do it after the first `full`, which
-  moves the station's level and so ends the camera's calibration (`why` `settings`); a later `full` that finds the level within
-  0.15 mm of where it was leaves it in use (ICD-05 3.12, T-0390).
+  moves the station's level and offset and so ends the camera's calibration (`why` `settings`); a later `full` that finds the
+  level within 0.15 mm and the offset within 1.0 mm each way of where they were leaves it in use (ICD-05 3.12, T-0390, T-0325).
 - **`CameraCalibration`**, in `Status` (2a) and `CalibrationRecord`: `calibrated` is whether cards may be read at the
   photo station now; `taken_at` when the stored one was taken. When false, `why`: `not_taken`; `unreadable` (its file is
   missing or damaged); `picture_size` (the camera's pictures changed size: found by a picture, which ended in the fault
   `sensor_failed`); or `settings`, with `changed` naming what differs from when it was taken: `px_per_mm`,
-  `exposure_us`, `gain`, `lens_position`, `level_offset_mm` (ICD-06 section 1a). The service never retakes one by
+  `exposure_us`, `gain`, `lens_position`, `level_offset_mm`, `station_dx_mm`, `station_dy_mm` (ICD-06 section 1a). The service never retakes one by
   itself, since it needs cards on the feed tray: the app asks, with the same button for every `why`.
 - **`Estimate`** (T-0360) is the retrieval as it would go from here with nothing going wrong: the job plans with the same code
   (`software/service/retrieval.py`), so `cards`, `moves` and the copies are those the job starts with. It can be asked for at any time, also
@@ -459,7 +460,7 @@ says what to look at.
 | `cause` | The service saw | The prompt asks a person to |
 | --- | --- | --- |
 | `switch_failed` | A touch that never tripped, or tripped before moving: the cup's contact switch cannot be trusted | Look at the cup switch and its wire; a card on the cup stays held |
-| `home_failed` | `HOME` failed: the retriever did not reach a home switch | Look for anything in the retriever's way through the tower lid |
+| `home_failed` | `HOME` failed: the retriever did not reach a home switch | "Lift the lift tower's lid and take out anything in the way. Only if the retriever stands half out of the tower with its arm about 10 cm below the rim, slide it in by hand: turn the threaded rod beside its post until the arm stops against the bin above, turn it back a quarter turn, and slide the post gently into the tower until it stops. Never slide it before that: the cup may be down in a pocket. If it does not move, leave it and see the user guide. Anywhere else, or with the arm at the very top, do not slide it. Put the lid back." The app shows these words. Why (T-0467): on the bottom level nothing is over the lift's home switch while the cart is half out of the tower (ADR-0020 Amendment 1), so the lift has pushed up against the first bin and only a person can end it. On the top level the switch does find the lids, and a cart slid in with the tower's lid off would press its lever against the side of the lift's stop (ICD-01 section 5) |
 | `recovery_failed` | Recovery was refused 3 times in a row, counting the error that started it `[assumed: pickplace.py RECOVER_TRIES, STATE_MACHINE.md section 4]` | Look through the tower lid for a card, a loose part or a cable in the way. **If it comes back:** Stop now (`POST /stop`), then `fault_cleared` on the `stopped` that follows. Answering `recovery_failed` alone restarts nothing, because the firmware reads `ready`; this restarts the controller, homes and counts the wall again, and a held card drops and is looked for (T-0302). If it still comes back: turn the machine off and on, both plugs |
 | `link_lost` | No answer from the controller (a timeout, a dropped connection) | Check the controller's USB cable, and that the 24 V plug is in (the machine has no power switch); whether the last command ran is unknown, a held card stays held |
 | `sensor_failed` | A read of the Pi's own sensors failed (`detail.sensor`: `vacuum`, `camera`, `tray_switch`) | Check that sensor's cable. When it is the camera and `camera.why` (2a) reads `picture_size`, the cable is fine: after `fault_cleared` the held card is set down on the reject tray unread, and the camera must be calibrated again |
@@ -802,3 +803,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   nor owned. The exports' columns and file names are stated; two answers for one card, or none, are `invalid`. No other name changed.
 - 2026-12-25, T-0302: what a person does when `recovery_failed` comes back (2c: Stop now, then `fault_cleared`); `link_lost` names the 24 V
   plug; the hold of Stop now is set in section 2's `POST /stop` row only. "Open in this draft" brought up to date. No path, field or code added.
+- 2026-12-26, T-0325 (`vision`): `CameraCalibration.changed` may also name `station_dx_mm` and `station_dy_mm`, the station's own
+  offset moved by more than 1.0 mm since the camera was calibrated. Two enum values added, nothing else.

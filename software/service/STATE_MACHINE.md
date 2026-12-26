@@ -1247,10 +1247,12 @@ read, set down on the retrieved tray. Then `recog.calibrate` and the store.
 - **What ends it without a calibration**: the feed tray runs out, `recog` refuses the pictures (no card found, or one far
   from the others), or a setting changed meanwhile. The state is `IDLE`, `calibration_error` says why, and the earlier
   calibration stays in use (`test_a_camera_calibration_that_does_not_finish_keeps_the_earlier_one_and_says_why`).
-- **What ends a calibration**: a change of `px_per_mm`, exposure, gain, focus or level 1's travel height by more than 0.15 mm (section 15); a damaged file; a
+- **What ends a calibration**: a change of `px_per_mm`, exposure, gain, focus or level 1's travel height by more than 0.15 mm (section 15) or
+  the station's own X or Y offset by more than 1.0 mm (ICD-05 3.12, T-0325); a damaged file; a
   picture of another size. The service cannot see the station reprinted or the camera knocked: the person retakes it.
-- **Not checked**: the station's own X and Y offset (ICD-05 3.11, position 7) also moves the card in the picture, and
-  ICD-06's `settings` have no key for it (proposed to `vision`, finding T-0295).
+- **Not checked**: the station's bin seated again and then calibrated alone. That job does not measure the station
+  (`calibration.Job.station_in`), so its offset stays the old one and nothing ends the camera's calibration. After moving
+  that bin, calibrate the whole wall (finding T-0325).
 
 ## 14. Card data (T-0324)
 
@@ -1293,4 +1295,4 @@ finds the new ones.
 - A calibration inside another job counts no pockets into that job's `done`; a cancel ends both.
 - **The camera's calibration stays in use.** Every calibration of the wall measures the station's level afresh, a few hundredths of a millimetre off, which
   used to end it (section 13), so an intake would have stopped at `camera_uncalibrated` after each. A level within 0.15 mm of where it was is the same
-  (`station.LEVEL_SAME_MM`, ICD-05 3.12).
+  (`station.LEVEL_SAME_MM`, ICD-05 3.12), and so is an X or Y offset of the station within 1.0 mm (`station.OFFSET_SAME_MM`, T-0325).

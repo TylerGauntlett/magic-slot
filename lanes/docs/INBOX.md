@@ -2,13 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0374: T-0375: step 4.4's height is one Magic card over the ring, top 27.3 mm over the motor's face and 27.5 at most, and its `OPEN` goes; → see `lanes/mech/findings/T-0374.md`
-- from T-0213: two cells of `SETUP.md` changed here (step 3.4, and the "another generation" row of "If setup stops", whose line is now a `FAIL:`); → see `lanes/fw/findings/T-0213.md`
-- from T-0362: the assembly guide's wire table and steps 10.2 to 10.12: a column's L becomes 750 mm on the post and 550 mm in the base, R 450 and 300, Link still 650; → see `lanes/elec/findings/T-0362.md`
-- from T-0358: the root block's step gets the two washers (T-0292, or its amendment). → see `lanes/mech/findings/T-0358.md`
-- from T-0379: setting the X home switch: loosen, card between plate and nib, slide to the click, tighten from the front with a 1.5 mm hex driver. → see `lanes/cad/findings/T-0379.md`
-- from T-0348: T-0301's line for a controller that stays stopped after power was lost during a calibration becomes: "Turn the machine off and on, and clear the message if it still shows. → see `lanes/fw/findings/T-0348.md`
-- from T-0354: the setup guide can name the command, `~/magic-slot/release/software/install.sh`, after the firmware's; → see `lanes/app/findings/T-0354.md`
 - from T-0360: chapter 5 of the user manual can say: paste the list as the site gives it; → see `lanes/app/findings/T-0360.md`
 - from T-0365: T-0375: the guide's parts table, chapter 5's parts line and step 5.5 are already changed here. → see `lanes/cad/findings/T-0365.md`
 - from T-0361: for T-0363: step 14.1's check becomes "the retriever drives into the lift tower and stops, and the screen says that column can come off"; → see `lanes/app/findings/T-0361.md`
@@ -62,3 +55,10 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0464: the manual's `home_failed` row (in T-0467); → see `lanes/mech/findings/T-0464.md`
 - from T-0306: a check that was stopped goes on when it is asked for again, from either of the two pockets it left in doubt; → see `lanes/app/findings/T-0306.md`
 - from T-0465: the parts table's row for the input/output bin says the strip belongs there; → see `lanes/cad/findings/T-0465.md`
+- from T-0467: `SETUP.md`, "If the Pi's card has to be written again", slid the mast out of and into the tower with the tower's lid off. → see `lanes/app/findings/T-0467.md`
+- from T-0469: the guide's `OPEN` on filament (chapter 0's parts table) can name S-086 for black PLA, S-087 for the five PETG pieces and S-081 for the grey ones; → see `lanes/bom/findings/T-0469.md`
+- from T-0325: `SETUP.md`'s "When to calibrate the camera again" stands. → see `lanes/vision/findings/T-0325.md`
+- from T-0326: renaming chapter "Rail onto the wall, lids and back covers", or its steps "Lower the rail and its three frames onto the wall" and "Push the rail toward the lift tower until it stops", turns `demo` / `collide` red until `FIRST_BUILD` in `si… → see `lanes/sim/findings/T-0326.md`
+- from T-0329: a merged guide edit makes `guide pages` warn on every later pull request that starts it, until a new release is pinned. → see `lanes/fw/findings/T-0329.md`
+- from T-0331: B-006 cites guide steps 2.5, 3.7, 3.8, 8.5, 23.4, 23.6, 24.2 and 24.3 by number and most by title: a renumbering has to follow here → see `lanes/qa/findings/T-0331.md`
+- from T-0333: guide step 8.3's `OPEN` is closed here (a snap that will not go in, or breaks), and the supports table says to leave the socket's two strips bare → see `lanes/cad/findings/T-0333.md`

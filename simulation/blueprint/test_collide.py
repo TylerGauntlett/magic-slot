@@ -232,7 +232,10 @@ def test_the_manifest_envelopes_are_retriever_envelope_in_x_y_and_z():
         else:
             assert abs(box[4] - want[4]) < 1e-3 and abs(box[5] - want[5]) < 1e-3, (name, box, want)
         checked += 1
-    assert checked >= 12, checked
+    # the gantry wheels are drawn as wheels and no longer as their boxes (T-0453, cad/tests/test_bought_rows.py): eight parts are left here
+    assert checked >= 8, checked
+    assert {n for n, p in m["parts"].items() if "wheels" in p.get("replaces_envelope", "")} == \
+        {"track_wheels_front", "track_wheels_rear", "lift_wheels_left", "lift_wheels_right"}
 
 
 def test_every_static_part_and_placeholder_is_an_obstacle():

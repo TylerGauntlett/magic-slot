@@ -3,13 +3,13 @@ id: T-0333
 title: Give the rail snaps in the bases' saddles and the tower socket legs that can bend
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0332]
 needs: none
 outputs: [cad/parts/bin_shell.py, lanes/cad/findings/T-0333.md]
-claimed_by:
+claimed_by: R-20261226-1744-worker-T-0333
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ Every `_rail_seat()` with a snap has the same short legs as the joint frame's (a
 
 ## Acceptance criteria
 
-- [ ] Each snap changed stays at or under the strain limit T-0332 states; the check from T-0332 covers every seat with a snap,
+- [x] Each snap changed stays at or under the strain limit T-0332 states; the check from T-0332 covers every seat with a snap,
       and names any left as it was.
-- [ ] The rail pieces still go in the way `demo/grow.json` and the assembly guide say, and are held as firmly as `section_check.py` needs.
-- [ ] `cad`, `demo` / `collide` pass; B-006 names the prints as drawn.
-- [ ] Evidence tags on every number that matters; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The rail pieces still go in the way `demo/grow.json` and the assembly guide say, and are held as firmly as `section_check.py` needs.
+- [x] `cad`, `demo` / `collide` pass; B-006 names the prints as drawn.
+- [x] Evidence tags on every number that matters; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

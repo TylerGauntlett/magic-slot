@@ -989,7 +989,7 @@ components:
         why: {type: string, enum: [not_taken, unreadable, picture_size, settings]}
         changed:
           type: array
-          items: {type: string, enum: [px_per_mm, exposure_us, gain, lens_position, level_offset_mm]}
+          items: {type: string, enum: [px_per_mm, exposure_us, gain, lens_position, level_offset_mm, station_dx_mm, station_dy_mm]}
     PocketCal:
       type: object
       required: [pocket_id]
