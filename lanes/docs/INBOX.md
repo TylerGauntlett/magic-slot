@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0357: the parts table loses the lift nut arm as a piece of its own; → see `lanes/mech/findings/T-0357.md`
-- from T-0289: T-0345: lid reeds' leads 60 mm, back reeds' 40; → see `lanes/elec/findings/T-0289.md`
 - from T-0359: the manual's "Needs attention" chapter must not promise "check this pocket" before T-0366; → see `lanes/app/findings/T-0359.md`
 - from T-0373: setting the X home switch is a step with a Magic card as the gauge, done with the cart in the well and the tower top off. → see `lanes/mech/findings/T-0373.md`
 - from T-0349: with the cable still out, "it is fixed" takes 90 s to come back as a fault. → see `lanes/app/findings/T-0349.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0247: chapter 23: roll the cart in with the tower's lid on, then lift the lid; → see `lanes/mech/findings/T-0247.md`
 - from T-0284: `release/guide/ASSEMBLY.md` can name both parts: the plug lead is S-084 (chapter 1's table, steps 1.2 and 20.11), the polyimide tape is S-085 (every "polyimide tape (S- not allocated)") → see `lanes/bom/findings/T-0284.md`
 - from T-0300: the wording for the `OPEN`s that wait on T-0300 is in this finding's table; → see `lanes/elec/findings/T-0300.md`
+- from T-0302: the wording for two of the manual's `OPEN`s to app (Stop now's hold, 1 s; → see `lanes/app/findings/T-0302.md`
+- from T-0460: step 23.3's "or not at all": if the switch does not click with the stop at its lowest, the tower stands high; → see `lanes/cad/findings/T-0460.md`

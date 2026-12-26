@@ -1292,11 +1292,13 @@ check("beam tube loop: tip idler's pin under the flat's top, where the leg lies 
 HS_STOP_X = (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[0] - 1.0, (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[1]
 band_top_trip = TOP - P.LID_CLEARANCE_MM + 1.0 + max(0.0, stack - P.BEAM_BAND_MM)   # the beam loop's tube tops out inside the band since T-0164 (was 0.04 over)
 HS_STOP_Y = (ZH_LINE[0], 195.0)    # mm the tab along y: from 1.0 in front of A (T-0228; was 180, 0.15 behind A) to behind the case
-HS_STOP_LEAD = HS_SLOT          # mm [assumed design value, T-0228] the tab's x-facing edges lead in by its down-adjustment, 1.5
+HS_STOP_LOW = HS_SLOT + 0.10 + sum(v for _, v, _ in LT.LID_LOCAL)   # 1.8 mm the most the tab can stand under the tower's lid: at the bottom of
+                                # its slots, printed 0.1 low, that lid 0.2 high (seat, flatness) [derived from assumed] T-0460
+HS_STOP_LEAD = 1.85             # mm [assumed design value, T-0460] the tab's x-facing edges lead in; was its down-adjustment alone, 1.5 (T-0228)
 check("Z home stop in the tower: covers A along y (mm in front of A)", ZH_A_Y - HS_STOP_Y[0], 1.0, ZH_A_Y - HS_STOP_Y[0] >= 1.0 - 1e-9,
       f"tab y {HS_STOP_Y[0]} to {HS_STOP_Y[1]:.0f}; the old y 180 missed A by {180.0 - ZH_A_Y:.2f}")
 check("Z home stop in the tower: over everything of the lift at the trip (mm)", TOP - band_top_trip, 0.5, TOP - band_top_trip >= 0.5,
-      f"stop x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f}, y {HS_STOP_Y[0]} to {HS_STOP_Y[1]:.0f}, underside at z {TOP:.0f}, x edges led in {HS_STOP_LEAD} mm; it sits in a 2 mm recess of the tower lid. "
+      f"stop x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f}, y {HS_STOP_Y[0]} to {HS_STOP_Y[1]:.0f}, underside at z {TOP:.0f}, x edges led in {HS_STOP_LEAD} mm; it sits in a 2.4 mm recess of the tower lid. "
       "On the tower's top-rail socket, which ADR-0027 keeps")
 
 # the footprint: the lip stands proud of the bin face (it cannot go flush: behind the face is 3 mm of wall and the 0.85 mm neck)
@@ -2584,14 +2586,26 @@ floor_least = min((c[3] for c in floor_leads), default=0.0) if {(c[0], c[1]) for
 check("T-0297 Z home line, a bin floor's shallower edge as drawn (mm)", floor_least, ZH_FAR_NEED, floor_least >= ZH_FAR_NEED,
       "both edges alike: the lever risen into the deeper side of a seam would meet the shallower side's face. 0 means an edge has none")
 check("T-0297 Z home line, every other edge as drawn (lids, struts, the tower lid) (mm)", CR["ZH_LEAD"], zh_step, CR["ZH_LEAD"] >= zh_step)
-# T-0247: at the tower's seam nothing ties the two stacks, so the step is larger than zh_step. Decided 2.5 mm; drawn 1.0 until cad's task.
+# T-0247: at the tower's seam nothing ties the two stacks, so the step is larger than zh_step. Decided 2.5 mm, drawn by T-0460.
 _bp_spec = importlib.util.spec_from_file_location("mech_bin_placement", Path(__file__).resolve().parent / "bin_placement.py")
 BP = importlib.util.module_from_spec(_bp_spec)      # by path: cad loads this file from its own folder
 _bp_spec.loader.exec_module(BP)
 seam_step = max(sum(v for _, v, _ in terms) for terms in LT.seam_steps().values())
-check("T-0247 tower's seam, lead-in as drawn against the most the two lids can differ (mm)", CR["ZH_LEAD"], seam_step, CR["ZH_LEAD"] < seam_step,
-      f"does NOT hold as drawn: {LT.ZH_LEAD_TOWER} mm is decided for the first column's lid at x 0 and the tower lid (ICD-01 section 5). cad draws it, then this row goes")
-check("T-0247 tower's seam, lead-in as decided (mm)", LT.ZH_LEAD_TOWER, seam_step, LT.ZH_LEAD_TOWER >= seam_step and LT.LEVER_W == SW_LEVER_W and LT.ZH_LEAD_DRAWN == ZH_LEAD)
+check("T-0247 tower's seam, lead-in as drawn (mm)", CR["ZH_LEAD_TOWER"], seam_step,
+      seam_step <= CR["ZH_LEAD_TOWER"] == LT.ZH_LEAD_TOWER and LT.LEVER_W == SW_LEVER_W and LT.ZH_LEAD_ELSEWHERE == ZH_LEAD,
+      "the first column's lid at x 0 and the tower lid (ICD-01 section 5); cad/parts/_zhome_line.py walks the lever over it with either stack that much lower")
+check("T-0247 the same with the 1.0 mm of every other edge", CR["ZH_LEAD"], seam_step, CR["ZH_LEAD"] < seam_step, "does NOT hold: reason these two edges lead in further")
+# T-0460: the stop's tab with the tower high. Two questions: does its lead-in take the step from the tower's lid, and do its slots reach.
+check("T-0460 stop's tab, lead-in as drawn against the most it can stand under the tower's lid (mm)", CR["HS_LEAD"], HS_STOP_LOW,
+      CR["HS_LEAD"] >= HS_STOP_LOW and CR["HS_PLATE_T"] >= CR["HS_LEAD"] + 0.1, f"plate {CR['HS_PLATE_T']} mm, so the lead-in ends in a face; the 1.5 of T-0228 was {HS_STOP_LOW - 1.5:.1f} short")
+_unloaded = [t for t in LT.seam_steps()["out of the well, tower high"] if "the tower's" not in t[0] and " kg on " not in t[0]]
+tab_need = sum(v for _, v, _ in _unloaded) + 0.10          # the tab printed high; nothing stands on the lid while the stop is set
+tab_short = max(0.0, tab_need - HS_SLOT)
+well_terms = [t for t in LT.well_column0(LT.LID_T_DRAWN, LT.TOP_LOAD_KG) if t not in LT.TAB_SET]
+tab_left = LT.home_margin([("the slots end before the tab is down", tab_short, "")] + well_terms)
+check("T-0460 stop's slots, tower at its highest: room left at home over the reach drive with the tab at their end (mm)", tab_left, LT.MARGIN_WANTED, tab_left >= LT.MARGIN_WANTED,
+      f"the tab wants to come {tab_need:.2f} down, the slots give {HS_SLOT}: it stays {tab_short:.2f} high, {LT.TOP_LOAD_KG:g} kg on the lid. Held down while it is "
+      f"tightened; if it slips up by {LT.TAB_SET[0][1]:.1f} there, {tab_left - LT.TAB_SET[0][1]:.2f} is left")
 with contextlib.redirect_stdout(io.StringIO()):
     low_ok, place_rc = LT.tower_low_report(), BP.main()
 check("T-0247 tower low: every row of lift_tolerance.py's TOWER LOW", float(low_ok), 1.0, low_ok, "python3 lanes/mech/lift_tolerance.py")

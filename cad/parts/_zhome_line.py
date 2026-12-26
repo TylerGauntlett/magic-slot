@@ -11,9 +11,10 @@ its width, never higher than its free rise (FP max. 10 less the least fitted OP,
 the trip: 3.1 mm over the ceiling plane). It catches when the ceiling just ahead of its leading side is lower than its
 top by more than a 45 degree lead-in allows. The walk is run with everything as drawn, then with each piece in turn
 lowered by the step its lead-in must take (ZH_LEAD, 1.0 mm, more than the 0.82 two neighbouring ceilings can differ by
-[derived from assumed: section_check.py]; the tower's stop by its 1.5 mm down-adjustment; a piece beside an open gap by
+[derived from assumed: section_check.py]; the tower's stop by the 1.8 mm it can stand under the tower lid (T-0460); a piece beside an open gap by
 ZH_STACK, 1.55 mm, the most a ceiling comes nearer the lever than drawn), so an edge without a lead-in fails even where
-the drawing is flush. Gaps along the line (nothing within the free rise) wider than ZH_GAP_MAX (2 mm)
+the drawing is flush. At the tower's seam nothing ties the two stacks, so there the walk is run again with each stack in
+turn lowered whole by the most the two lids can differ, 1.96 mm (`seam_cases()`, T-0247, T-0460). Gaps along the line (nothing within the free rise) wider than ZH_GAP_MAX (2 mm)
 must be closed on both sides by ZH_FAR lead-ins: the free rise and the most the ceiling comes nearer than drawn, 4.7 mm.
 
 `python3 cad/parts/_zhome_line.py` prints the walk's figures. Frame: the bin frame of ICD-01 (bin_shell.py).
@@ -49,8 +50,25 @@ def x_last(ncols):
 
 
 def lead_needed(piece):
-    """The step a piece's edges along the line must lead in: the stop's own down-adjustment, else ZH_LEAD."""
-    return B.HS_DOWN if piece == "tower_stop" else B.ZH_LEAD
+    """The step a piece's edges along the line must lead in: how far the stop can stand under the tower lid, else ZH_LEAD."""
+    return S.HS_STOP_LOW if piece == "tower_stop" else B.ZH_LEAD
+
+
+def seam_step():
+    """The most the two lids at the tower's seam can differ in height, either way: 1.96 (lift_tolerance.py seam_steps())."""
+    return max(sum(v for _, v, _ in terms) for terms in S.LT.seam_steps().values())
+
+
+def seam_cases(ncols):
+    """{what stands low: {tag: how far}} for the top level (T-0460). A stack comes down whole: the tower's lid with the stop on its
+    segment, or column 0's lid with everything the joint frames tie to it. With the columns low the stop is also tried
+    at the bottom of its slots, where it is set against column 0's lid."""
+    line = wall_line(ncols)
+    step = seam_step()
+    tower = {tag: step for tag, piece, _ in line if piece in ("tower_lid", "tower_stop")}
+    columns = {tag: step for tag, piece, _ in line if not piece.startswith("tower")}
+    return {"the tower": tower, "the columns": columns,
+            "the columns, the stop set down": {**columns, **{tag: S.HS_STOP_LOW for tag, piece, _ in line if piece == "tower_stop"}}}
 
 
 def _segments(shape, y):
@@ -245,6 +263,11 @@ def lever_line(ncols):
                                 f"lever: an edge without its lead-in: {caught[:3]}")
         out[f"level_{level}"] = {"pieces": len(line), "pieces_at_wide_gaps": sorted(at_gap),
                                  "gaps_over_2mm": [(a, b, w) for a, b, w, _, _ in gs if w > B.ZH_GAP_MAX + EPS]}
+        if level == NZ - 1:
+            for what, lower in seam_cases(ncols).items():
+                caught = walk(ncols, level, lower)
+                assert not caught, (f"{ncols} columns: {what} {seam_step():.2f} mm low catches the lever at the tower's seam: {caught[:3]}")
+            out[f"level_{level}"]["tower_seam_step_mm"] = round(seam_step(), 2)
     return out
 
 
