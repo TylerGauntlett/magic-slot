@@ -173,6 +173,25 @@ def test_score_photos_scores_every_drawn_face_and_counts_the_lost(stand_in, monk
     assert "| all | 11 |" in text and "1 photos could not be made" in text
 
 
+def test_other_sizes_are_counted_beside_the_draw_and_do_not_change_it(stand_in, monkeypatch):
+    index, masters = stand_in
+    monkeypatch.setattr(full_index, "PAUSE", 0)
+    monkeypatch.setattr(full_index, "fetch_image", lambda s, url: (masters[url].copy(), 1))
+    seen = []
+    identify = index.identify
+    monkeypatch.setattr(index, "identify", lambda photo: (seen.append(min(photo.shape[:2])), identify(photo))[1])
+    truth = full_index.truth_rows(index.records, {(r["id"], 0): r["id"] for r in index.records})
+    plain = full_index.score_photos(index, truth, 4, "[t]", lambda *_: None, session=object())
+    seen.clear()
+    lines = []
+    both = full_index.score_photos(index, truth, 4, "[t]", lines.append, session=object(), sizes=(1280, 720))
+    assert seen == [1268, 1280, 720] * 4
+    assert plain["sizes"] == {} and list(both["sizes"]) == ["1268", "1280", "720"]
+    assert {k: v for k, v in both.items() if k != "sizes"} == {k: v for k, v in plain.items() if k != "sizes"}
+    text = "\n".join(lines)
+    assert "| 1280 px | 4 |" in text and "| 720 px | 4 |" in text and "| all | 4 |" in text
+
+
 def test_a_larger_draw_contains_the_smaller_one(stand_in, monkeypatch):
     """The same seed photographs the same faces first, so 1,500 contains T-0074's 1,200."""
     index, masters = stand_in

@@ -133,6 +133,7 @@ jobs:
           test -n "$tag" || { echo "::error::no index-* release to score"; exit 1; }
           gh release download "$tag" -R "$GITHUB_REPOSITORY" -p index.npz -p index.json -D "$DATA"
           echo "from=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+      # Every photo is 1268 px on its short side, one kernel size of recog.locate; 1280 and 720 px try two more (T-0315).
       - name: Score (checks the sha256 first; red if fewer than 1,500 photos scored or any is confident and wrong)
         working-directory: software/recognition
         env:
@@ -141,7 +142,7 @@ jobs:
         run: |
           set -o pipefail
           python3 full_index.py score --index "$DATA/index.npz" --manifest "$DATA/index.json" --built-by "$BUILT_BY" \
-            --photos "$PHOTOS" --tmp "$RUNNER_TEMP" --summary "$GITHUB_WORKSPACE/score.json" | tee "$GITHUB_WORKSPACE/results-score.md"
+            --photos "$PHOTOS" --sizes 1280 720 --tmp "$RUNNER_TEMP" --summary "$GITHUB_WORKSPACE/score.json" | tee "$GITHUB_WORKSPACE/results-score.md"
           cat "$GITHUB_WORKSPACE/results-score.md" >> "$GITHUB_STEP_SUMMARY"
           python3 -c "import json,sys; m=json.load(open('$GITHUB_WORKSPACE/score.json'))['marks']; print(m); sys.exit(0 if all(m.values()) else 1)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
