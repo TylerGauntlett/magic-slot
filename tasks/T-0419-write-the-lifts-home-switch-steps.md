@@ -60,3 +60,8 @@ are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (s
 - [ ] From T-0247 (#586; `lanes/mech/findings/T-0247.md`, "What was wrong elsewhere"; ICD-01 sections 4 and 5): chapter 23 rolls the cart in **with the tower's lid on**, and the lid comes off after that (steps 23.1
       and 23.2 change places). Step 23.3's "If not" is wrong for a tower that stands lower than the first column: a click with the stop fully up means just that, so the stop stays at its top and is tightened there.
       A click while the cart rolls in means the tower stands about 1 mm low: reseat its pieces. T-0460 draws the deeper lead-ins this move needs.
+
+## Amendment (R-20261226-0031-reviewer, 2026-12-26)
+
+- [ ] From T-0460 (#590; `lanes/cad/findings/T-0460.md`; ICD-01 section 5, "The lift's stop in the tower"): step 23.3's "or not at all": if the switch does not click with the stop at the bottom of its slots, the tower
+      stands high; hold the stop down there and tighten. The deeper lead-ins that the move with the tower's lid on needs are drawn.

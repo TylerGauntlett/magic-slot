@@ -167,8 +167,8 @@
       247.0,
       8.5
     ],
-    "stl_sha256": "3f7dc93770a2209bbf6e5691e04badd90deb1a67a8dbc912d384b26fd0f5c1d4",
-    "volume_mm3": 254787.93
+    "stl_sha256": "271e7a389dff316d3f6836253ecf2d80e5fde71883be96e982a1f835c69536ec",
+    "volume_mm3": 254779.53
   },
   "bin_plug": {
     "size_mm": [
@@ -257,17 +257,17 @@
       247.0,
       6.5
     ],
-    "stl_sha256": "e0f3c66b1f01cb099175dd781b62595442cda386477d171557f458b6f15808ee",
-    "volume_mm3": 145211.27
+    "stl_sha256": "41719940918d0e5c48a5166a0c0799d685d50fb213b76dd67d6e157c78bf0206",
+    "volume_mm3": 144835.81
   },
   "bin_tower_stop": {
     "size_mm": [
       50.125,
       34.2,
-      15.6
+      16.0
     ],
-    "stl_sha256": "20ab03b5c95024c8893d47aabefcd71a121f255e1466d4ee5c32c27f3020084c",
-    "volume_mm3": 2330.62
+    "stl_sha256": "7b4e918fca83055a7b0f6195a5ec48abab8cf972c900a542821b99a61e2294e2",
+    "volume_mm3": 2655.11
   },
   "bin_tower_top": {
     "size_mm": [

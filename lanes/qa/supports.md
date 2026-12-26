@@ -55,7 +55,7 @@ readings are in, set `BRIDGE_MM` to the bridge reading + 0.5, `REACH_MM` to the 
 | `bin_tower` | 120.0 × 247.0 × 101.6 | yes | 640 | 26 | — | — | — | no supports |
 | `bin_tower_base` | 126.0 × 247.0 × 77.7 | yes | 950 | 60 | 6 | — | — | no supports |
 | `bin_tower_lid` | 120.0 × 247.0 × 6.5 | yes | 0 | — | — | — | — | no supports |
-| `bin_tower_stop` | 50.1 × 34.2 × 15.6 | yes | 16 | 2 | — | — | — | no supports |
+| `bin_tower_stop` | 50.1 × 34.2 × 16.0 | yes | 16 | 2 | — | — | — | no supports |
 | `bin_tower_top` | 120.0 × 247.0 × 101.6 | yes | 1,500 | 3 | — | 250 | 20 | **supports here** |
 | `bin_tray` | 69.7 × 162.6 × 63.8 | yes | 32 | 4 | 3 | — | — | no supports |
 | `bin_window` | 171.6 × 29.6 × 1.5 | yes | 0 | — | — | — | — | no supports |

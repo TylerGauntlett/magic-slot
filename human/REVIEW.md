@@ -358,6 +358,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2084** | How long Stop now is held (T-0302) | 1 s, as drawn and built | 0.5 s, quicker in a hurry but easier to set off by a brush | One number in ICD-04, one timer and label in `app.js` |
 | **C-2085** | What a person does when `recovery_failed` keeps coming back (T-0302) | Stop now, then carry on; turning the machine off and on only if that fails | Straight to pulling both plugs: one rule fewer, but it risks the Pi's memory card and takes longer | Two texts and one ICD-04 row |
 | **C-2086** | When the app says so (T-0302) | Always, as "if this comes back" | Only from the second time, which needs the service to count | A field in ICD-04 and a counter |
+| **C-2087** | How the stop's tab takes the tower at its highest (T-0460) | A deeper lead-in (1.85 mm), its plate 2.0 and the lid's recess 2.4 | Leave 1.5 mm and accept a catch when every term is at its worst | Two small prints, before anything is printed |
+| **C-2088** | The stop's slots end 0.16 mm short in that same worst case (T-0460) | Keep 1.5 mm and tell the builder to hold it down at the end | 1.7 mm slots: a deeper lead-in again, a thicker plate, a narrower flat under the lever | One constant and the same two prints |
+| **C-2089** | The lever rising up to 1.15 mm between the two 2.5 mm lead-ins (T-0460) | Keep mech's 2.5 mm on both edges | 2.0 on the lid and 1.6 on the tower's (rise 0.45 mm), with 0.04 and 0.1 mm to spare | One constant split in two |
 
 <!-- calls:previous -->
 The run before: C-2007 to C-2061, in [`human/calls/CALLS.md`](calls/CALLS.md).
