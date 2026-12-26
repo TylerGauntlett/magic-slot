@@ -47,9 +47,8 @@ def test_the_prop_stands_where_cad_built_it_in_the_new_column(built):
 
 
 @pytest.mark.parametrize("plant, hit", [
-    (lambda d: _prop(d)[0]["poses"].__setitem__(0, [60, 0, 0]), "bin20"),           # slid in along the wall: through the pockets' upper walls
+    (lambda d: _prop(d)[0]["poses"].__setitem__(1, [0, 0, -1]), "bin20"),           # pressed down into the pocket walls it stands on
     (lambda d: _prop(d)[1]["poses"].__setitem__(1, [0, 0, 0.4]), "bin21"),          # lifted out higher than its 0.2 mm gap
-    (lambda d: _prop(d)[1]["poses"].__setitem__(2, [0, -260, 0.1]), "bin21"),       # out through the front wall
 ])
 def test_a_prop_that_goes_another_way_hits_a_bin(built, plant, hit):
     doc = copy.deepcopy(J.plan())

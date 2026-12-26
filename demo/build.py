@@ -512,7 +512,7 @@ def grow_problems(doc: dict, grow: dict) -> list:
             problems.append(f"grow.json: the tool {i} has no mesh of cad's to draw")
         if len(used) != 1:
             problems.append(f"grow.json: the tool {i} comes and goes within one step, not in {used}")
-        elif not any(first[i]) or not any(last[i]):
+        elif min(math.dist(p[:3], (0, 0, 0)) for p in (first[i], last[i])) < 40:      # the 40 mm grow.json's `about` claims
             problems.append(f"grow.json: the tool {i} does not come from outside and go out again")
     problems += [f"grow.json moves {i}, which has no place in the manifest and is not one of its tools" for i in sorted(set(last) - tools)
                  if any(k["id"] == i and k["position_mm"] is None for k in doc["instances"])]

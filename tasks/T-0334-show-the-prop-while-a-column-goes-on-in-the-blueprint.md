@@ -3,7 +3,7 @@ id: T-0334
 title: Show the printed prop in the blueprint while a column's two bins go in
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0332]
@@ -25,9 +25,9 @@ The replay shows it going in and coming out at the back.
 
 ## Acceptance criteria
 
-- [ ] The prop is drawn from cad's solid, appears only in that step, and is in no manifest count, parts list or finished wall.
-- [ ] `join_check.py` moves it along the poses the page plays, and a planted pose that hits a bin fails.
-- [ ] The step's words no longer say "not drawn here"; the `demo` / `build` and `collide` checks pass.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The prop is drawn from cad's solid, appears only in that step, and is in no manifest count, parts list or finished wall.
+- [x] `join_check.py` moves it along the poses the page plays, and a planted pose that hits a bin fails.
+- [x] The step's words no longer say "not drawn here"; the `demo` / `build` and `collide` checks pass.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 Created by R-20261222-2311-reviewer (2026-12-22) from T-0310's review.
