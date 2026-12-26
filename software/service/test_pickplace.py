@@ -1740,16 +1740,26 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
         use any empty pocket it trusts (section 6); with only the five, a few stopped jobs used them all up."""
         return [p for p in (S1, S2, *reserve, *storage) if p != pocket and p not in m.suspect and m._count(p) == 0]
 
+    def check(pocket) -> bool:
+        """Re-verify `pocket`; a stopped one that can go on comes first when `pocket` is one of its three, as the job runner has
+        it (`jobs.checking`, T-0306). False: there are no two empty pockets for it."""
+        kept, free = pickplace.resumable(m.db), empties(pocket)
+        if kept and pocket in kept:
+            m.resumed = getattr(m, "resumed", 0) + 1
+            m.reverify(*kept)
+        elif len(free) < 2:
+            return False
+        else:
+            m.reverify(pocket, hold=free[0], spare=free[1])
+        return True
+
     def clear_doubt():
         for _ in range(6):                                        # a re-verify can itself fault; go round again
             for pocket in sorted(m.suspect - {INPUT}):
                 for _ in range(3):                                # a jam interrupts it; the person clears it and it carries on
-                    free = empties(pocket)
-                    if len(free) < 2 or pocket not in m.suspect:
-                        break
                     try:
-                        m.reverify(pocket, hold=free[0], spare=free[1])
-                        break
+                        if pocket not in m.suspect or not check(pocket) or pocket not in m.suspect:
+                            break
                     except Stop:
                         person()
     clear_doubt()
@@ -1772,11 +1782,10 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             attempt(lambda: m.intake(*pick_pockets()))
         for pocket in storage:
             for _ in range(3):
-                free = empties(pocket)
-                if not m._count(pocket) or len(free) < 2:
+                if not m._count(pocket):
                     break
                 try:
-                    m.reverify(pocket, hold=free[0], spare=free[1])
+                    check(pocket)
                     break
                 except Stop:
                     person()

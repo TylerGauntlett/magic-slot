@@ -158,6 +158,22 @@ CREATE TABLE IF NOT EXISTS service_reverify (  -- at most one row: a re-verify t
   job_id     TEXT,
   ts         TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS service_reverify_start (  -- at most one row: how the last re-verify began, until its floor, so that a stopped one can go on (T-0306)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  pocket_id  INTEGER NOT NULL,
+  hold       INTEGER NOT NULL,
+  spare      INTEGER NOT NULL,
+  cards      TEXT NOT NULL,                 -- JSON: the pocket's cards when it began, bottom first
+  moves_seq  INTEGER                        -- the newest move_log row when it stopped; NULL: it has not stopped
+);
+CREATE TABLE IF NOT EXISTS service_reverify_read (  -- its readings so far, in the order the camera made them (T-0306)
+  seq         INTEGER PRIMARY KEY,
+  card_id     INTEGER NOT NULL,             -- the card it was placed as, one reading at a time (3.4)
+  step        TEXT NOT NULL CHECK (step IN ('pocket','missing','suspect','new')),
+  scryfall_id TEXT NOT NULL,
+  confidence  REAL,
+  candidates  TEXT                          -- as in service_inflight: NULL for an `exact` reading
+);
 CREATE TABLE IF NOT EXISTS service_tray_look (  -- a row per tray that was out with catalogued cards on it: retrieved (T-0342), reject (T-0382)
   pocket_id  INTEGER PRIMARY KEY,
   height_mm  REAL,                          -- the pile's stored height before it came out; NULL: none was stored
@@ -294,6 +310,25 @@ def closes_stopped_reverify(method):
     return entry
 
 
+def resumable(db) -> tuple[int, int, int] | None:
+    """A re-verify that stopped before its floor and can go on: its pocket, hold and spare (T-0306). None if there is none, or
+    if what its readings say about those three may no longer hold: a card was moved in or out of one of them since, one is off the wall,
+    or the hold or the spare is doubted for another reason than the stop. Reads only: any thread."""
+    row = db.execute("SELECT pocket_id, hold, spare, moves_seq FROM service_reverify_start WHERE moves_seq IS NOT NULL "
+                     "AND NOT EXISTS (SELECT 1 FROM service_reverify) AND NOT EXISTS (SELECT 1 FROM service_inflight)").fetchone()
+    if row is None:
+        return None
+    three, seq = row[:3], row[3]
+    if db.execute("SELECT 1 FROM move_log WHERE seq > ? AND (from_pocket IN (?, ?, ?) OR to_pocket IN (?, ?, ?)) LIMIT 1",
+                  (seq, *three, *three)).fetchone():
+        return None
+    state = {p: (s, c) for p, s, c in db.execute("SELECT pocket_id, state, cause FROM pocket_state WHERE pocket_id IN (?, ?, ?)", three)}
+    if state[three[0]][0] not in ("ok", "suspect") or any(
+            state[p][0] != "ok" and state[p] != ("suspect", "reverify_stopped") for p in three[1:]):
+        return None
+    return three
+
+
 def a_job(method):
     """A job, or one cycle of one: while it runs, the cover loop opening is *unasked* (section 12; `Machine.job`)."""
     @functools.wraps(method)
@@ -356,8 +391,9 @@ class Machine:
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
-        self.reads: list[dict] | None = None                    # an open re-verify's readings, matched as a whole at its floor (T-0280)
-        self.reads_start: list[int] = []                         # the pocket's cards when it began, bottom first
+        self.reads: list[dict] | None = None                    # not None: a re-verify is under way. Its readings are in `service_reverify_read`
+                                                                 # (T-0306) and are loaded at its floor, to be matched as a whole (T-0280)
+        self.held: list[int] = []                                # a resumed one's hold and spare, those with cards: touched before it goes on
         self._drawn_floors()
         self._own_floors()                                       # the floors the calibration record keeps (ICD-05 3.11) replace the drawing's
         # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
@@ -1099,8 +1135,8 @@ class Machine:
         a job running a `cover_open` item waits for an answer and the touches are owed; without one (recovery at start or
         after `fault_cleared`, a count) only the loop has to close."""
         self.cover_event, self.wall_known, self.must_home = False, False, True
-        self.reads = None                                        # hands may have been in a re-verify's pockets: it is given up,
-        self.cover_item = None                                   # and its hold doubted once the answer has come (T-0366)
+        self.reads = None                                        # hands may have been in a re-verify's pockets: it stops here, its hold
+        self.cover_item = None                                   # is doubted once the answer has come, and touched if it goes on (T-0306)
         if self._jobs:
             self.cover_item = {"asked_at": now(), "opened_at": self.opened_at or now(), "choose_dst": choose_dst}
             self._owe_touches()
@@ -1125,7 +1161,7 @@ class Machine:
     @closes_stopped_reverify
     def cover_answered(self, answer: str) -> dict | None:
         """A person answers the `cover_open` item (ICD-04 2b): `nothing_moved` or `cards_touched`. The service does the same
-        for both (T-0219's call): `HOME`, the cycle in flight finished from the journal, the count, then one touch of every
+        for both (T-0219's call), except that after `cards_touched` a stopped re-verify does not go on from its readings (T-0306): `HOME`, the cycle in flight finished from the journal, the count, then one touch of every
         storage pocket that holds cards. `cards_touched` also sends the person to mark the pockets they moved cards in,
         which is the app's part. Refused (`cover_open`) while the loop is open. Returns the cycle's result if one was
         finished; the job then carries on, or is asked for again, as after any other prompt."""
@@ -1134,6 +1170,8 @@ class Machine:
         if self.state != "COVER" or self.cover_item is None:
             raise Stop("busy")
         self._need_cover_closed()
+        if answer == "cards_touched":                            # a touch cannot tell two cards swapped in a stopped re-verify's hold,
+            self._forget_reverify()                              # and its readings are matched by their order (T-0306)
         with self.job():                                         # the paused job runs again: a second opening is unasked too
             self._job_cycles += 1
             return self._cover_resume()
@@ -1155,34 +1193,62 @@ class Machine:
         already doubted is left to its re-verify. Moves no card. Cut short, the pockets not yet touched stay owed."""
         if self.touched is None:
             return
-        self._go("WALL", "cover_touches")
+        def seen(pocket, found):
+            if found == "mouth":
+                self._mark(pocket, "jam", self._job_id)
+            elif found != "match":
+                self._mark(pocket, "height_mismatch", self._job_id)
+            self.touched.add(pocket)
+        def owed():                                              # read after the count, which may change the wall
+            skip = self.touched | self.suspect | self.unusable
+            storage = self.db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' ORDER BY pocket_id").fetchall()
+            return [p for (p,) in storage if p not in skip and self._count(p)]
+        if self._touch_each("cover_touches", owed, seen):
+            self.touched = None
+            self._go("IDLE", "cover_touched")
+
+    def _touch_each(self, signal: str, pockets, seen) -> bool:
+        """From `IDLE`: count the wall if need be, then one empty-cup touch of each of `pockets()`, told to `seen(pocket, found)`.
+        False if it was cut short: the state says by what."""
+        self._go("WALL", signal)
         try:
             self._counted()
-            skip = self.touched | self.suspect | self.unusable
-            for (pocket,) in self.db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' ORDER BY pocket_id").fetchall():
-                if pocket in skip or not self._count(pocket):
-                    continue
+            for pocket in pockets():
                 self._ready()
                 self._to_pocket(pocket)
                 found, _, _ = self._touch(pocket, carrying=0)
                 self.twin.lift()
-                if found == "mouth":
-                    self._mark(pocket, "jam", self._job_id)
-                elif found != "match":
-                    self._mark(pocket, "height_mismatch", self._job_id)
-                self.touched.add(pocket)
+                seen(pocket, found)
         except motion.HomeFailed:
             self._fault("home_failed")
-            return
+            return False
         except WallUncounted:
             self._fault("wall_count")
-            return
+            return False
         except MotionError as err:                               # nothing is in flight; the cover refusal: `COVER` again, all owed again
             self._go("RECOVER", "motion_error")
             self._recover(err=err)
+            return False
+        return True
+
+    def _held_touches(self) -> None:
+        """Before a resumed re-verify's first cycle (T-0306): one empty-cup touch of its hold and its spare, those that hold cards.
+        Hands were in the machine, or a card fell, since they were filled. One that reads its cards is trusted again
+        (`height_ok`); if one does not, the readings are dropped and both stay doubted: `Stop("suspect")`."""
+        if not self.held:
             return
-        self.touched = None
-        self._go("IDLE", "cover_touched")
+        wrong = []
+        def seen(pocket, found):
+            wrong.extend([pocket] if found != "match" else [])
+        if not self._touch_each("hold_touches", lambda: list(self.held), seen):
+            raise Stop(self._stopped_kind(), self.held[0])
+        self._go("IDLE", "hold_touched")
+        if wrong:
+            self._forget_reverify()
+            raise Stop("suspect", wrong[0])
+        for p in self.held:
+            self._verify(p, "height_ok")
+        self.held = []
 
     @passes_cancel_on
     def add_column(self, job_id=None) -> None:
@@ -1963,6 +2029,7 @@ class Machine:
         if self.state != "IDLE":
             raise Stop(self._stopped_kind(), src)
         self._need_trays_settled(kind, src, dst)
+        self._held_touches()                                     # a resumed re-verify's hold and spare (T-0306)
         blocked = [p for p in (src, dst) if p is not None and p in self.unusable]
         if blocked:                                              # ICD-05 3.10: no cycle of any kind, forced or not
             self._go("IDLE", "refused_column")
@@ -2569,16 +2636,15 @@ class Machine:
     def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None) -> int:
         """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
         interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4). This is the card-by-card
-        guess; inside `reverify` the reading is also kept in `self.reads`, the settle waits, and the floor matches all of
-        the pocket's readings at once (`_rematch`, T-0280)."""
+        guess; the reading is also kept in the re-verify's `service_reverify_read`, the settle waits, and the floor matches all of
+        the pocket's readings at once (`_rematch`, T-0280). So is that of the card in flight when it stopped, logged after a
+        jam, a fault or a restart: if the re-verify goes on, its floor has that one too (T-0306)."""
         ids = self._options(printing, candidates)
         card_id, step = self._pick_found(origin, printing, dst, ids, candidates, confidence, job)
-        if self.reads is not None:
-            self.reads.append(dict(card=card_id, step=step, ids=ids, printing=printing, confidence=confidence, candidates=candidates,
-                                   exact=candidates is None and printing is not None))
-        # Outside a live re-verify (the card in flight logged after a jam, a fault or a restart stopped the job) the reading
-        # is placed card by card and settles nothing: only the floor's match may settle (T-0291). The pocket it lands on is
-        # doubted once the job is closed (`_close_stopped_reverify`).
+        if self.db.execute("SELECT 1 FROM service_reverify JOIN service_reverify_start USING (pocket_id) WHERE pocket_id = ?", (origin,)).fetchone():
+            self.db.execute("INSERT INTO service_reverify_read (card_id, step, scryfall_id, confidence, candidates) VALUES (?, ?, ?, ?, ?)",
+                            (card_id, step, printing, confidence, candidates))
+        # Placed card by card it settles nothing: only the floor's match may settle (T-0291).
         return card_id
 
     def _pick_found(self, origin, printing, dst, ids, candidates, confidence, job) -> tuple:
@@ -2770,7 +2836,8 @@ class Machine:
         placed on `hold` and `spare` card by card, one reading at a time, and that can be wrong (STATE_MACHINE.md section
         6: a `name_only` reading whose wrong best guess is an exact card of the pocket takes that card). Nothing was
         settled from them, but the catalog's order and choice of cards there is unchecked: once nothing is in flight and
-        no re-verify is running, each of the two that holds a card is doubted (`reverify_stopped`) and the row is closed.
+        no re-verify is running, each of the two that holds a card is doubted (`reverify_stopped`) and the row is closed. Its
+        readings stay, with the number of the newest move: a re-verify of the same pocket goes on from them (`resumable`, T-0306).
         Called where a stopped job comes back to rest: the job's own exit, `jam_cleared`, `loose_resolved`,
         `fault_cleared`, start-up, and before the next re-verify. Written to the database, so a power cut loses nothing."""
         if self.reads is not None or self._inflight():
@@ -2783,6 +2850,22 @@ class Machine:
                 self._mark(p, "reverify_stopped", row[2] if job_id is None else job_id)
         with self.db:
             self.db.execute("DELETE FROM service_reverify")
+            self.db.execute("UPDATE service_reverify_start SET moves_seq = (SELECT COALESCE(MAX(seq), 0) FROM move_log)")
+
+    def _forget_reverify(self) -> None:
+        """The readings of a stopped re-verify are of no more use: its hold and spare need re-verifies of their own."""
+        with self.db:
+            self._drop_reads()
+
+    def _drop_reads(self) -> None:
+        self.db.execute("DELETE FROM service_reverify_start")
+        self.db.execute("DELETE FROM service_reverify_read")
+
+    def _kept_reads(self) -> list[dict]:
+        return [dict(card=card, step=step, ids=self._options(printing, candidates), printing=printing, confidence=confidence,
+                     candidates=candidates, exact=candidates is None)
+                for card, step, printing, confidence, candidates in self.db.execute(
+                    "SELECT card_id, step, scryfall_id, confidence, candidates FROM service_reverify_read ORDER BY seq")]
 
     @staticmethod
     def _uncatalogued(ctx: dict) -> bool:
@@ -2973,11 +3056,12 @@ class Machine:
     @a_job
     def reverify(self, pocket: int, hold: int | None = None, spare: int | None = None, restore: bool = True, job_id=None) -> int:
         """Empty `pocket` through the photo station onto `hold`, correcting the catalog card by card; then put the
-        cards back (`restore`) or leave them where they are. Returns the number of cards found. In one piece; the job runner
+        cards back (`restore`) or leave them where they are. One of this pocket that stopped goes on, on its own hold and spare whatever
+        is given here (T-0306). Returns the number of cards found now. In one piece; the job runner
         does the same one card at a time (`jobs._reverify`, T-0366)."""
         hold = self.scratch[0] if hold is None else hold
         spare = self.scratch[1] if spare is None else spare
-        self.reverify_begin(pocket, hold, spare, job_id)
+        hold, spare = self.reverify_begin(pocket, hold, spare, job_id)
         found = 0
         try:
             while more := self.reverify_one(job_id):
@@ -2991,23 +3075,37 @@ class Machine:
                     self.transfer(back, pocket, "restore", job_id)
         return found
 
-    def reverify_begin(self, pocket: int, hold: int, spare: int, job_id=None) -> None:
-        """A re-verify of `pocket` is open: its readings are kept (`reads`) until its floor (`reverify_one`), or until it is
-        given up. `Stop` (`suspect`, `busy`) if `hold` or `spare` is not empty and trusted. Moves nothing."""
+    def reverify_begin(self, pocket: int, hold: int, spare: int, job_id=None) -> tuple[int, int]:
+        """A re-verify of `pocket` is open: its readings are kept until its floor (`reverify_one`), or until it stops. If the
+        last one of this pocket stopped and can go on (`resumable`), it is that one, on its own hold and spare, which are
+        touched before its next card (`_held_touches`, T-0306). Returns the hold and the spare. `Stop` (`suspect`, `busy`) if a
+        new one's `hold` or `spare` is not empty and trusted. Moves nothing."""
         self._close_stopped_reverify()                            # an earlier job's doubt first: it may be this hold
-        for p in (hold, spare):
+        kept = resumable(self.db)
+        resumed = kept is not None and kept[0] == pocket
+        if resumed:
+            hold, spare = kept[1:]
+        for p in () if resumed else (hold, spare):
             if p in self.suspect or self._count(p):
                 raise Stop("suspect" if p in self.suspect else "busy", p)
         with self.db:                                             # open until the floor; survives a restart (T-0291)
             self.db.execute("INSERT OR REPLACE INTO service_reverify VALUES (1, ?, ?, ?, ?, ?)", (pocket, hold, spare, job_id, now()))
-        self.reads, self.reads_start = [], self._cards(pocket)    # matched as a whole at the floor (T-0280)
+            if resumed:
+                self.db.execute("UPDATE service_reverify_start SET moves_seq = NULL")
+            else:
+                self._drop_reads()
+                self.db.execute("INSERT INTO service_reverify_start VALUES (1, ?, ?, ?, ?, NULL)",
+                                (pocket, hold, spare, json.dumps(self._cards(pocket))))
+        self.reads = []
+        self.held = [p for p in (hold, spare) if resumed and self._count(p)]
+        return hold, spare
 
     @passes_cancel_on
     @a_job
     def reverify_one(self, job_id=None) -> int:
         """The next card of the open re-verify, through the station onto its hold. Returns the cards found by it (2: a double,
         sorted out; 1 also when the hold only read one high, T-0403), or 0 at the floor: the readings are matched, the catalog is written, the pocket is verified and the
-        re-verify is closed. Any `Stop` gives the re-verify up, except `tray_open` before the card was touched: nothing
+        re-verify is closed. Any `Stop` stops the re-verify (`reverify_begin` goes on with it), except `tray_open` before the card was touched: nothing
         moved, so it may be asked again once the tray is in."""
         if self.reads is None:                                    # a cover came off since the last card (`_pause_for_cover`)
             raise Stop("cover_open")
@@ -3031,9 +3129,12 @@ class Machine:
                     self._none_followed(pocket)
                 waits = True
                 return cards
+            self.reads = self._kept_reads()                       # those from before a stop too (T-0306)
+            start = json.loads(self.db.execute("SELECT cards FROM service_reverify_start").fetchone()[0])
             with self.db:
-                self._rematch(self.reads_start, job_id)
+                self._rematch(start, job_id)
                 self.db.execute("DELETE FROM service_reverify")
+                self._drop_reads()
         finally:
             if not waits:                                         # a re-verify that stops before its floor settles nothing
                 self.reverify_give_up()                           # (section 6); after the floor there is no row left to doubt
@@ -3048,7 +3149,7 @@ class Machine:
     def reverify_give_up(self) -> None:
         """The open re-verify ends before its floor. Its hold and spare are doubted now, or when a person or a restart has
         finished the cycle in flight (`_close_stopped_reverify`)."""
-        self.reads = None
+        self.reads, self.held = None, []
         self._close_stopped_reverify()
 
     # ---- a person helps ------------------------------------------------------------------------------
