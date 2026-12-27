@@ -76,7 +76,12 @@ LENS_OFFSET = _CM.LENS_OFFSET   # (6.15, 0) lens axis from the hole pattern's ce
 CAM_EDGE_X = _CM.EDGE_X      # 9.462: the socket's edge of the board, +x of the lens axis
 FLOOR_T = 3.0                # mm floor: bay 1's floor top is Z 3.0 (ICD-01 section 2)
 STANDOFF = LENS_Z - CAM_H - FLOOR_T          # 18.45 bosses: the board's back at Z 21.45, the socket's back at 18.7 [assumed] (derived)
-BOSS_D, PILOT_D = 5.0, 1.8   # mm boss, and its pilot for an M2 self-tapping screw [assumed]
+BOSS_D, PILOT_D = 5.0, 1.7   # mm boss, and its pilot for F-008 (T-0478): an M2 x 0.4 machine screw that cuts its own thread. 69 % of a full thread as
+                             # drawn, 92 if the hole prints 0.1 small; "75% to 80% thread engagement is a good starting point"
+                             # [verified: https://www.hubs.com/blog/knowledge-base/how-assemble-3d-printed-parts-threaded-fasteners, 2026-12-27]. Was 1.8
+                             # for a self-tapping M2 that no register row holds
+CAM_SCREW = (2.0, 0.4, 10.0) # mm F-008: thread, pitch, length under the head [verified: release/bom/bom.csv F-008]
+CAM_SCREW_HEAD = (3.8, 2.0)  # mm its head, across and tall: ISO 4762 / DIN 912 M2 [assumed] standard sizes, as in pick_head.py
 # Cable exit: the socket stands on the board's back along the 25 mm edge 9.462 mm from the lens axis (RP-008153's side
 # view), so with the sensor's long side along y the cable leaves toward +x. T-0061's spare -y slot is dropped.
 CABLE_W = 16.0               # mm camera flat cable width [verified: https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008146-DS-1-standard-camera-cable-200mm-reference-drawing.pdf, 2026-12-11] "16.000"
@@ -379,6 +384,13 @@ BAY_RAIL_IN = BAY_SEAT_IN - SEAT_LIP          # 26.0: the rail's inner face
 BAY_STRIP_L = 75.0           # mm each strip: three 25 mm cuts of S-004 [assumed] (derived) ICD-06 section 1 (T-0208)
 BAY_STRIP_X = (BAY_SEAT_IN + STRIP_W / 2, BAY_SEAT_OUT - STRIP_W / 2)   # 29.7 to 29.95: where a strip's centre can lie
 BAY_STRIP_DRAWN = STRIP_X_MAX                 # 29.9: the strips are drawn where ICD-06 section 1 puts them
+# The strips' leads are soldered to the pads at each strip's front end (T-0478), not clipped: a clip is wider than the strip it grips, and beside the
+# strip there is only the bay's wall, 0.05 mm away; no seller read gives the clip's width or length. Two 24 AWG wires (S-068) lie
+# on the channel's floor in front of the strip and leave through a gap in the inner lip.
+LEAD_D = 1.51                # mm over the wire's insulation [verified: release/bom/bom.csv S-068]
+LEAD_GAP = 7.0               # mm the inner lip is left out from the bay's front wall, down to the channel's floor [assumed design value]
+LEAD_JOINT = 1.0             # mm a soldered lead stands over its pad: 0.6 of strands and the solder [assumed]
+LEAD_PAD_Z = 1.4             # mm the pads over the channel's floor: the drawn strip less its phosphor line (cob_strip.THICK - LINE_T) [assumed]
 
 
 # The camera cable in the machine (T-0274; ADR-0013 Amendment 3): over bay 1's floor, never in or under it behind y 128. Bay 1's
@@ -399,7 +411,8 @@ def bay_furniture(cx, cy, slot_y):
 
     Adds: two seat rails along the bay's long walls, each a 1.2 mm inner lip with the bay wall as its outer face, the
     channel floor at Z 30.0 (strip face Z 32.0, 110.8 mm under the card), 0.7 mm spare over strip, diffuser and film; four
-    camera bosses 18.45 mm tall from the bay floor (lens face Z 30.0). Cuts: the bosses' pilot holes. The +x rail's foot is
+    camera bosses 18.45 mm tall from the bay floor (lens face Z 30.0). The lip stops LEAD_GAP short of the bay's front wall, for the
+    strips' soldered leads (T-0478). Cuts: the bosses' pilot holes. The +x rail's foot is
     set back along the cable's lane (`RAIL_RECESS`). Nothing is cut in or under the floor for the cable: it goes down only
     through the bin's CAM_SLOT, whose y extent is `slot_y` (y0, y1), in front of y 128 (ADR-0013 Amendments 1 to 3)."""
     from build123d import Cylinder
@@ -409,6 +422,8 @@ def bay_furniture(cx, cy, slot_y):
         rail = box(cx + lo, cx + hi, cy - OPEN_Y - 0.01, cy + OPEN_Y + 0.01, FLOOR_T - 0.01, SEAT_FLOOR_Z + SEAT_DEPTH)
         clo, chi = sorted((s * BAY_SEAT_IN, s * (BAY_SEAT_OUT + 0.02)))
         rail = rail - box(cx + clo, cx + chi, cy - OPEN_Y - 1, cy + OPEN_Y + 1, SEAT_FLOOR_Z, SEAT_FLOOR_Z + SEAT_DEPTH + 1)
+        llo, lhi = sorted((s * (BAY_RAIL_IN - 1.0), s * (BAY_SEAT_IN + 0.01)))
+        rail = rail - box(cx + llo, cx + lhi, cy - OPEN_Y - 1, cy - OPEN_Y + LEAD_GAP, SEAT_FLOOR_Z, SEAT_FLOOR_Z + SEAT_DEPTH + 1)
         adds.append(rail - _rail_recess(cx, cy, slot_y) if s > 0 else rail)
     for x, y in cam_holes():
         adds.append(Pos(cx + x, cy + y, FLOOR_T - 0.01) * Cylinder(BOSS_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN)))
@@ -486,6 +501,19 @@ def bay_checks():
     assert sock_lo - max(x for x, _ in cam_holes()) - BOSS_D / 2 > 1.0          # 1.15 mm: the socket misses the bosses
     assert FLOOR_T + STANDOFF - _CM.SOCKET_T - FLOOR_T > 15.0                    # 15.7 mm under the socket to the bay floor
     assert SOCKET_MID_Z - FLOOR_T > 15.0
+    # the strips' leads (T-0478): the lip stands beside the whole strip, both wires pass the gap side by side, the joint stays under the rim
+    ahead = OPEN_Y - BAY_STRIP_L / 2
+    assert ahead - LEAD_GAP > 0.5 and LEAD_GAP > 4 * LEAD_D, (ahead, LEAD_GAP)
+    lift = LEAD_PAD_Z + LEAD_JOINT - STRIP_T                      # 0.4: what the joint can lift the diffuser's front end by
+    over = SEAT_DEPTH - STRIP_T - DIFFUSER_T - FILM_T - lift
+    assert over > 0.2, over
+    # the camera's screws, F-008 (T-0478): head on the board, thread in the boss
+    bite = CAM_SCREW[2] - _CM.BOARD_T
+    engaged = (CAM_SCREW[0] - PILOT_D) / (1.0825 * CAM_SCREW[1])
+    assert 4 * CAM_SCREW[0] <= bite <= STANDOFF - 2.0 and 0.6 <= engaged <= 0.8, (bite, engaged)
+    assert CAM_SCREW[0] < CAM_HOLE_D < CAM_SCREW_HEAD[0] - 1.0
+    rows += [("bay: strip's front end to the front wall, room for its leads, mm", round(ahead, 2)), ("bay: film under the rim over a soldered joint, mm", round(over, 2)),
+             ("bay: camera screw in the boss, mm", round(bite, 2)), ("bay: its thread, share of a full one", round(engaged, 2))]
     rows += [("bay: bosses, mm tall (lens face Z 30.0)", STANDOFF), ("bay: camera holes at x, mm from the axis", hole_x),
              ("bay: socket to the nearest boss, mm", round(sock_lo - max(x for x, _ in cam_holes()) - BOSS_D / 2, 3))]
     return rows
