@@ -3,13 +3,13 @@ id: T-0439
 title: Keep a playground session across a reload
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0437]
 needs: none
 outputs: [demo/play/play.js, demo/play/worker.mjs, demo/play/vm.py, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0439.md]
-claimed_by:
+claimed_by: R-20261227-2154-worker-T-0439
 ---
 
 ## Goal
