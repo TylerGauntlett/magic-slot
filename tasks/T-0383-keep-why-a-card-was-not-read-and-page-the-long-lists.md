@@ -3,13 +3,13 @@ id: T-0383
 title: Keep why a card was not read, and send search and review in pages a phone can take
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0351]
 needs: none
 outputs: [software/service/, software/app/openapi.yaml, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0383.md]
-claimed_by:
+claimed_by: R-20261227-0941-worker-T-0383
 ---
 
 ## Goal
