@@ -3,13 +3,13 @@ id: T-0397
 title: Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0377, T-0382]
 needs: none
 outputs: [simulation/twin/twin.py, simulation/twin/test_twin.py, simulation/e2e/, software/service/test_held_tray.py, software/service/test_pickplace.py, lanes/sim/findings/T-0397.md]
-claimed_by:
+claimed_by: R-20261227-1416-worker-T-0397
 ---
 
 ## Goal
