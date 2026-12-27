@@ -339,6 +339,19 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2210** | What a tray's height is measured from (T-0368) | Its first seating after the wall is built, as B-002 step 23 does; later seatings lie within the range of that one | Each seating against the one before, which would let the errors add up | A few lines in `as_built.py` |
 | **C-2211** | Where the ±0.5 mm lives (T-0368) | A constant beside `ASSUMED`, so no existing simulated wall changes; a test asks for it | Inside `ASSUMED`: more honest walls everywhere, but the pinned tests would have to be checked again | One field and a run of the suites |
 | **C-2212** | Is the unjudged third reading intended (T-0368) | No, a defect: stop at about 0.8 mm. At the assumed errors no sound wall of 200 stops for nothing | Accept it as it is (a damaged pocket is found only by jams), or stop at 0.5 mm (about 1 sound wall in 25 stops for nothing) | One number, and one ICD-03 sentence, once built |
+| **C-2213** | How the strips get their leads (T-0478) | Two wires soldered to each strip, four more joints at the bench | A pocket for a clip of guessed size, cut into the bay's walls | Redraw two pockets and print the camera bin again; the clips are in the order for B-001 |
+| **C-2214** | The leads' wire (T-0478) | The black 24 AWG already bought, the plus wire marked with tape | Red and black thin wire, one more row to buy | One register row, four wires |
+| **C-2215** | Where the lights' connectors stand (T-0478) | In two of the three cells that were drawn for lever connectors | A new holder under the camera bin | A small print |
+| **C-2216** | The camera's screws (T-0478) | M2 × 10 machine screws that cut their own thread, hole 1.7 mm | Self-tapping M2 screws, or nuts in the posts | One constant, one register row |
+| **C-2217** | The clips in the order (T-0478) | Kept, three at $1.29, for B-001 only | Drop them and solder on the bench too | One register row |
+| **C-2218** | Where the two buttons stand (T-0479) | A screen of their own, More › Columns, which also shows the wall's state | On the Calibrate screen, or a rebuilt "Export and setup" | Move one card in `app.js`; the manual's screen names by script |
+| **C-2219** | Which columns "Empty a column" offers (T-0479) | Every checked column from 3 on, with a line advising the last one | Only the last, as the manual tells a person to take | One filter |
+| **C-2220** | After "I will put it back" (T-0479) | The prompt leaves the banner on that device and stays under Needs attention with "It is not coming back" | Keep the banner until the column is back | One condition |
+| **C-2221** | The second question before cards are listed as missing (T-0479) | "Yes, list them as missing" in red, and "Go back" | The same button pressed twice | Two labels |
+| **C-2222** | Way out of a parked "Add a column" (T-0479) | "Do not add a column", which cancels the job (ICD-04 gives no word for it) | Only Home's "Stop after this card" | One label |
+| **C-2223** | "Calibrate the wall" on Home (T-0479) | Starts at once, under a line saying to put covers on and empty the trays | Lead to the Calibrate screen first | One link |
+| **C-2224** | The reach motor's four screws (T-0372) | Stay M2.5 × 6: they cannot bottom, and hold 12.9 times the belt's pull; driven gently | M2.5 × 8: 6.7 turns, but at the worst only 0.01 mm short of the bottom (front) or 0.14 past it (back); the one 8 mm socket pack whose price could be read costs $45.99 against $4.25 | Two bought lines; nothing printed changes |
+| **C-2225** | The root block's friction (T-0372) | No stall test; a one-minute tilt test proposed | Stall the finished lift on purpose and look for a shift | One bench row |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

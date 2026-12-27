@@ -87,6 +87,7 @@ COLS = ["id", "part", "qty", "unit_price_usd", "line_total_usd", "vendor", "vend
 # A row not named here is "machine".
 USE = {
     "S-001": "owned", "S-028": "owned", "S-029": "owned",            # Tyler's CanaKit Pi 4 (4 GB), card and supply
+    "S-030": "bench only",   # B-001 clips its strips; the machine's have soldered leads, a clip has no room in the photo station (T-0478)
     "S-003": "bench only",   # B-001 compares two cameras; S-002 is the one drawn in the machine
     "S-006": "bench only", "S-008": "bench only", "S-009": "bench only",   # B-002 step 16 comparisons (C-03)
     "S-010": "bench only",   # ADR-0019: the machine's sensor is S-049, which has plugs; B-002 uses S-049 too (T-0161, T-0231)
@@ -117,7 +118,7 @@ R = [
  ("S-004", "5 V COB LED strip, 5 mm wide, 4000 K, Ra>90, 8 W/m, cut every 25 mm, 5 m roll", 1, "12.98", "superlightingled", "FSLCOB-XINSUN-320DW5",
   "https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html",
   "various options in stock; ships from China", "O-003", "yes", "B-001", "none found with CRI 90, 5 V and a short cut; see finding T-0022"),
- ("S-030", "2-pin solderless COB strip connector with 15 cm lead (5 mm strip)", 3, "1.29", "superlightingled", "",
+ ("S-030", "2-pin solderless COB strip connector with 15 cm lead (5 mm strip): for B-001 only, the machine's strips have soldered leads (T-0478)", 3, "1.29", "superlightingled", "",
   "https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html",
   "listed as an accessory on the strip page", "O-003", "yes", "B-001", "solder two wires to the strip pads"),
  ("S-005", "Bellows suction cup Schmalz 10.01.06.00086 (FSGA 11 SI-55 M5-AG; 13 mm max dia, 1.5 folds, silicone, M5)", 2, "15.19", "Zoro", "G911938482",
@@ -283,7 +284,7 @@ R = [
   "https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198", "stock not shown; 'Sold in multiples of 2 pks for $16.30'", "O-003", "yes",
   "machine: screen frame (4), board tray (6: the board on it 4, the tray to the floor 2, T-0183, T-0412), the lift's stop bin_tower_stop (2, T-0253), deck plates bin_deck_pi and bin_deck_board (6, T-0311)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
  # The machine's wiring (T-0204; ADR-0019 as revised by T-0194, ICD-02 section 8).
- ("S-060", "Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2 (W09: the regulator's output to the two strip clips, ADR-0019)", 3, "0.573", "Del City", "907061 (WAGO 221-413)",
+ ("S-060", "Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2 (W09: the regulator's output to the two strips' leads, ADR-0019)", 3, "0.573", "Del City", "907061 (WAGO 221-413)",
   "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-3-conductor/", "'IN STOCK', '(1 MIN)' (price from a stored copy of unknown date, read 2026-12-10; stock also read through CI the same day)", "O-003", "yes",
   "machine: lights' 5 V joins (2)", "WAGO 221-413 50-box at Home Depot $18.62 ('37¢ /unit', stored copy of 2026-12-10) https://www.homedepot.com/p/WAGO-3-Wire-Lever-Nut-50-Box-60267606/318072947"),
  ("S-061", "Inline ATO/ATC fuse holder, Del City 78325: black with red 18 Ga leads, 10 A, 32 V (ADR-0019 decision 1; leads of 4 in, 102 mm, each by the maker's family page, 75 mm needed, ICD-02 section 8)", 1, "1.294", "Del City", "78325",
@@ -307,7 +308,7 @@ R = [
  ("S-067", "Silicone wire 18 AWG, black, 3 m, Lynxmotion AWG18-BLACK-3M (every 24 V negative run, ADR-0019 decision 2: about 3 m)", 2, "2.34", "RobotShop", "RB-Gog-51",
   "https://www.robotshop.com/products/black-silicon-wire-awg18-3m", "'In stock, 63 units' (stock from a page summary); USD in the page metadata; strand count not stated (read 2026-12-10)", "O-003", "yes",
   "machine: 24 V negative runs and the regulator's 5 V output", "Consolidated 18 AWG stranded black 25 ft, 16 x 30, $6.98 at Parts Express 101-720 (stored copy of unknown date, read 2026-12-10) https://parts-express.com/Consolidated-Stranded-18-AWG-Hook-Up-Wire-25-ft.-Black-UL-Ra-101-720"),
- ("S-068", "Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, 1.51 mm OD (switch and signal pairs, fixed or moving, ADR-0019 decision 2: 23.7 m in eleven pairs, one colour; must have 26 strands or more, ICD-02 section 8: the page gives no count, so count them on arrival)", 9, "1.45", "RobotShop", "RB-Gog-52",
+ ("S-068", "Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, 1.51 mm OD (switch and signal pairs, fixed or moving, ADR-0019 decision 2: 23.7 m in eleven pairs, one colour, and the light strips' leads, 1.4 m, T-0478; must have 26 strands or more, ICD-02 section 8: the page gives no count, so count them on arrival)", 9, "1.45", "RobotShop", "RB-Gog-52",
   "https://www.robotshop.com/products/black-silicon-wire-awg24-3m", "'In stock, 50 units' (stock from a page summary); USD in the page metadata; 'Price includes Tariffs (in USA)'; strand count not stated, nor on the red one's page (read 2026-12-25)", "O-003", "yes",
   "B-002 (step 54, three of the machine's pairs); machine: switch and signal pairs (labels carry the meaning, so one colour)", "Pololu 2630 / 2632, 24 AWG black / red, 60 ft, UL1007, 11 strands (not fine-strand), $10.95 each, no stock wording (read 2026-12-10) https://www.pololu.com/product/2630; SparkFun's silicone 24 AWG PRT-13077 is retired (404 through CI, 2026-12-10)"),
  ("S-069", "Self-laminating wrap-around cable labels, US Letter sheets for a laser printer, 25 sheets / 800 labels, Mr-Label LA500070 (ADR-0019 section 5: 46 labels, W01 to W23 at both ends)", 1, "34.29", "eBay (Mr-Label)", "item 144401842492 (MPN LA500070)",
@@ -319,9 +320,9 @@ R = [
  ("F-007", "Socket head cap screw M2 x 0.4 x 5 mm, DIN 912, 316 stainless, 50 pack: reach rail to the beam (10) and pick head mount to the rail carriage (4), M2 x 5 by T-0202; the pad screw behind the top rail (1, T-0328); the joint frames' struts, two each (6, T-0332)", 1, "4.95", "Zoro", "G1075934 (Zoro Select M55050.020.0005)",
   "https://www.zoro.com/zoro-select-m2-040-socket-head-cap-screw-socket-plain-316-stainless-steel-5-mm-length-50-pk-m550500200005/i/G1075934", "no stock wording on the page", "O-003", "yes",
   "machine: reach rail (10), carriage (4), top rail's pad screw (1), three joint frames' struts (6)", "Foreverbolt FB3MSHCS245P50, M2 x 5 316, 50 pack $16.69 https://www.zoro.com/foreverbolt-m2-040-socket-head-cap-screw-socket-nl-19-316-stainless-steel-5-mm-length-50-pk-fb3mshcs245p50/i/G215821084/"),
- ("F-008", "Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 stainless, 50 pack: pick head switch (2), Z home cradle (2, drawn as button heads: T-0205 buys socket heads), pick head cage (1), the cart's wall-end switch (2, T-0305), the X home switch (2, T-0373), the mast loop's foot (2, T-0406)", 1, "4.29", "Zoro", "G5333447 (Zoro Select M51050.020.0010)",
+ ("F-008", "Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 stainless, 50 pack: pick head switch (2), Z home cradle (2, drawn as button heads: T-0205 buys socket heads), pick head cage (1), the cart's wall-end switch (2, T-0305), the X home switch (2, T-0373), the mast loop's foot (2, T-0406), the camera on its posts (4, T-0478)", 1, "4.29", "Zoro", "G5333447 (Zoro Select M51050.020.0010)",
   "https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447", "no stock wording on the page", "O-003", "yes",
-  "B-002 (the pick head, 3); machine: pick head (3), Z home cradle (2), wall-end switch (2), X home switch (2)", "Zoro Select M55050.020.0010, the same in 316, 50 pack $5.49 https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500200010/i/G0312042"),
+  "B-001 (the camera, 4), B-002 (the pick head, 3); machine: pick head (3), Z home cradle (2), wall-end switch (2), X home switch (2), mast loop's foot (2), camera (4)", "Zoro Select M55050.020.0010, the same in 316, 50 pack $5.49 https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m550500200010/i/G0312042"),
  ("F-009", "Hex nut M2 x 0.4, A2 stainless, 1.6 mm high, 50 pack: pick head (3, T-0060), Z home cradle (2, T-0182), the wall-end switch (2, T-0305), the X home switch (2, T-0373) and the mast loop's foot (2, T-0406)", 1, "2.25", "Zoro", "G5327156 (Zoro Select M51080.020.0001)",
   "https://zoro.com/zoro-select-hex-nut-m2-040-a2-stainless-steel-not-graded-plain-160-mm-ht-50-pk-m510800200001/i/G5327156", "no stock wording on the page", "O-003", "yes",
   "B-002 (the pick head, 3); machine: pick head (3), Z home cradle (2), wall-end switch (2), X home switch (2)", "none read"),
@@ -788,7 +789,7 @@ SPARES = {
     "S-002": "1 used; none spare ($32.95): the Wide module S-003 covers it on the bench",
     "S-003": "alternate to S-002: on the bench each camera is the other's spare",
     "S-004": "5 m roll, about 0.2 m used: the roll is its own spare",
-    "S-030": "2 used (one per strip); **1 spare added by T-0120**: $1.29, clips crack, and the seller ships from China in 7-12 days",
+    "S-030": "2 used on the bench (one per lit strip), none in the machine (T-0478); **1 spare added by T-0120**: $1.29, clips crack, and the seller ships from China in 7-12 days",
     "S-005": "1 used; 1 spare: the cup is the part B-002 wears",
     "S-007": "1 used; none spare ($40, about 2 weeks' lead time): a failed pump is a supplement",
     "S-010": "none used since T-0161; optional: a spare for S-049 (the same sensor chip), if one is wanted",
@@ -854,11 +855,11 @@ SPARES = {
     "S-065": "20 jumpers, 6 used: 14 spare",
     "S-066": "6 m for about 3 m of red runs: the second roll is the spare",
     "S-067": "6 m for about 3 m of black runs: the second roll is the spare",
-    "S-068": "nine pieces of 3 m for eleven pairs, 23.7 m [derived from assumed: ICD-02 section 4, cable_runs.py]: 3.3 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair",
+    "S-068": "nine pieces of 3 m for eleven pairs, 23.7 m [derived from assumed: ICD-02 section 4, cable_runs.py], and four strip leads, 1.4 m (T-0478): 1.9 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair",
     "S-069": "800 labels, 46 used: the sheets are their own spare",
     "S-059": "1 used; none spare",
     "F-007": "pack of 50, 21 used (rail 10, carriage 4, the top rail's pad 1, the joint frames' struts 6): 29 spare; each added column takes 2",
-    "F-008": "pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare",
+    "F-008": "pack of 50, 15 used (the mast loop's foot 2, T-0406; the camera 4, T-0478): 35 spare",
     "F-009": "pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare",
     "F-010": "pack of 100, 3 used: the smallest pack read",
     "F-011": "pack of 100, 2 used",

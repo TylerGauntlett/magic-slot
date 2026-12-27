@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0194: (own lane, merged) review left ADR-0005 line 212 `^!PA1` and ICD-02 section 8's intro (T-0240 amended); the report's decision 3 and four points on ADR-0019 (T-0243) → see `lanes/elec/findings/T-0194.md`
-- from T-0201: the pin file now has the track's `hold_current: 0.4` as ICD-02 section 2 states; Klipper's own documentation advises against a hold current (the step to it can move the motor; fw estimates 0.02 to 0.04 mm `[derived from assumed]`); `docs/interfaces/README.md:57` still says motor current is closed at 1.0 A (T-0240 amended) → see `lanes/fw/findings/T-0201.md`
 - from T-0244: the firmware now reads the five switches `^PIN` as ICD-02 section 2 wires them and `check_pins.py` fails CI if the two part; `ICD-02:63` and ADR-0019 lines 286 to 288 ("`machine.cfg` today has `^!`") are history (T-0240 amended) → see `lanes/fw/findings/T-0244.md`
 - from T-0204: S-068's strand count, S-061's lead length and S-064's 6-pin fit are unstated or `[assumed]`; one colour of 24 AWG was bought (T-0240, amended) → see `lanes/bom/findings/T-0204.md`
 - from T-0228: three M2 × 8 grub screws at the tray lips; no change to wiring → see `lanes/mech/findings/T-0228.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0321: the same for `cover_sensor.py`: the magnets' places, the seated gaps, `STATED_LIFT` and what `bench_gap()` gives (TH-V2, step 43's table). → see `lanes/qa/findings/T-0321.md`
 - from T-0331: a plug bundle over 3.7 × 7.6 × 54 mm changes `PLUG_ROOM` and ICD-02 section 6 → see `lanes/qa/findings/T-0331.md`
 - from T-0476: ICD-02 section 7's guide steps follow (18.11, 21.4, 21.7, 21.10); → see `lanes/docs/findings/T-0476.md`
+- from T-0478: `W09` is 150 mm of 18 AWG, two 221-413s in the floor comb, then four soldered 24 AWG wires of 350 mm; → see `lanes/cad/findings/T-0478.md`
+- from T-0372: `lift_current.py` `configured()` still has 0.31 typed as its default (it only prints); → see `lanes/mech/findings/T-0372.md`

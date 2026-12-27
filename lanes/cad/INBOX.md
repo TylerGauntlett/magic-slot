@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0287: nothing to change in the lintel. → see `lanes/mech/findings/T-0287.md`
-- from T-0290: T-0322 draws the plain nut and empties `ACCEPTED`. → see `lanes/mech/findings/T-0290.md`
 - from T-0296: T-0310 settles only the order for adding a column. → see `lanes/docs/findings/T-0296.md`
 - from T-0297: the tower socket's rear pad stands 0.5 mm behind the rail, so the rail's tower end is held by nothing until it has moved back that far. → see `lanes/mech/findings/T-0297.md`
 - from T-0304: `assembly.build(columns=n)` is no longer needed for the retriever's sweep. → see `lanes/sim/findings/T-0304.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0476: the strips' clips (S-030) have no room: the channel runs from wall to wall and is narrower than a clip; → see `lanes/docs/findings/T-0476.md`
 - from T-0363: for T-0309: the manual's `OPEN`s after step 13.7 and in chapter 16 wait for the pocket, the lead's way over the back wall and the base's grooves. → see `lanes/docs/findings/T-0363.md`
 - from the synthesizer (R-20261227-0530-synthesizer): (proposed), not a task: read the PLA sheet's yield strain from its picture, not its text; both snap strain limits rest on a garbled table and the layer-crossing 1.9 % is the weaker reading (T-0333). T-0473 now depends on T-0478 and prints no frame before B-006 step 3.12. The page has about 0.08 MB left of its 3 MB: the next mesh coarsens another → see `lanes/cad/findings/T-0333.md`
+- from T-0372: `cad/bought/nema11.py` draws the holes 2.5 mm deep `[assumed]`, the sheet says 4.0 at least; → see `lanes/mech/findings/T-0372.md`

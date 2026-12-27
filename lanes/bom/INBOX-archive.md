@@ -108,3 +108,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0257: the guide's tool list now feeds the order page (a 2.5 mm key, a hacksaw and mitre box, a 3.2 mm bit and countersink, a file, snips, a heat gun; none is an order line); the M5 tap is still under "Not priced yet" in the page's footer; shim 150 × 8 against 150 × 7 (**T-0285**, amended) → see `lanes/docs/findings/T-0257.md`
 - from T-0252: S-023 bars cut 543 + 543 + 236 / 216 + 216 as ADR-0027's table already says; → see `lanes/cad/findings/T-0252.md`
 - from T-0253: two **M3 × 8** socket or pan head screws for the stop (tapped into 2.5 mm pilot holes in PLA) [assumed]; → see `lanes/cad/findings/T-0253.md`
+- from T-0192: `lanes/bom/build_bom.py`'s `ADDON_PRINTED` agrees with `assembly.ADDON_KIT` (its 4 `bin_keeper` are cad's 2 + 2). → see `lanes/cad/findings/T-0192.md`
+- from T-0254: the tray nose is three M2 × 8 cup-point grub screws (ISO 4029), not M2 × 6 (`NOSE_BOM` in `cad/assembly.py`). → see `lanes/cad/findings/T-0254.md`
