@@ -107,3 +107,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0198: the tower standing up to 1.1 mm lower than column 0 is not budgeted against `dz_max` 0.9 (`machine.cfg`); mech budgets it in T-0247 and may ask for a figure → see `lanes/mech/findings/T-0198.md`
 - from T-0228: no change to homing speed or relief; the step-down of 1.0 mm clears the switch's 0.5 mm movement differential; the claim that the lever never trips at travel leans on fw never reading Z-STOP there (T-0255 asks for the macro line) → see `lanes/mech/findings/T-0228.md`
 - from the synthesizer (R-20261210-2348-synth): review of T-0212 found the guide-archive check bypassable under `pipefail`, a re-run replacing a newer index, and a non-atomic swap (T-0256); T-0213 amended → see `sync/runs/R-20261210-2348-synth.md`
+- from T-0212: bump the `INDEX_*` pins in `versions.env` on each new index release (one-line PR; proposed as a step of vision's publish) → see `lanes/fw/findings/T-0212.md`

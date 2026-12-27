@@ -1,6 +1,6 @@
 # Setup guide
 
-Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25; the board's firmware and the Pi's card moved to the assembly guide by T-0461, 2026-12-26). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has its firmware and whose Pi has started once.
+Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13; chapters 2 to 4 and the camera steps by T-0162, 2026-12-23; the address by T-0301, 2026-12-24; the service's install, chapter 5 and the app's words by T-0429, 2026-12-25; the board's firmware and the Pi's card moved to the assembly guide by T-0461, 2026-12-26; read cold and corrected by T-0355, 2026-12-26). Chapters 1 to 7 are written from the design; nothing has been followed on hardware. Chapter 8 is not written. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine whose control board has its firmware and whose Pi has started once.
 
 ## Before you start
 <!-- source: STYLE.md; release/MANIFEST.md "How the pieces combine" steps 4-5; release/firmware/README.md -->
@@ -20,7 +20,7 @@ supply. Pulling the 24 V plug stops every motor, the pump, the valve and the lig
 During setup the Pi is switched on in chapter 2 and the control board in chapter 3, before the install, which looks
 for the board. The motors turn for the first time in steps 4.9 to 4.11, one at a time and by 5 mm each. "What moves by itself" in chapter 3 says what to expect from then on.
 
-**Commands.** Steps in chapters 3, 4 and 6 have commands to type. Type or copy each one exactly, then press Enter. A command
+**Commands.** Steps in chapters 3 to 6 have commands to type. Type or copy each one exactly, then press Enter. A command
 has finished when the line that ends in `$` comes back.
 
 ### What you need
@@ -30,11 +30,13 @@ has finished when the line that ends in `$` comes back.
 | --- | --- | --- |
 | The Pi's USB-C supply (S-029) and the 24 V adapter (S-018) with its mains cord (S-032) | Power | `release/bom/bom.csv` |
 | The USB cable from the Pi (S-001) to the control board (S-017), already in the machine (S-059) | Chapter 3 | Fitted, proved and taped in the assembly guide |
-| A computer with a command window: Terminal on a Mac or Linux, PowerShell on Windows | Typing commands to the Pi | You |
+| A computer with a command window: Terminal on a Mac or Linux, PowerShell on Windows. In chapter 4 you read it from behind the machine, so a laptop is best | Typing commands to the Pi | You |
+| Pen and paper, and a clock or a phone | Step 4.1; the waits | You |
 | The user name and the password you gave the Pi in Raspberry Pi Imager | Chapters 3 to 6 | You wrote them down in the assembly guide |
 | Your home Wi-Fi, with internet through it | Chapters 2 and 3 | You |
 | Five or more different cards, out of their sleeves | Chapter 7, the camera | You |
-| A phone or laptop on the same home network as the Pi | Chapters 3 to 7 | You |
+| A phone or laptop on the same home network as the Pi | Chapters 5 to 7 | You |
+| Only if a card has to be written again: a microSD card reader and Raspberry Pi Imager; for the control board also a second microSD card and a hex key | After step 4.6; near the end of this guide | You; the assembly guide used the same |
 
 ## 1. What is done already
 <!-- source: ASSEMBLY.md chapters 9 and 10; lanes/elec/findings/T-0300.md and ICD-02 section 7 (what is reached with the machine closed) -->
@@ -48,7 +50,7 @@ Three things were done on the open bases, and this guide builds on them:
 | The USB cable between them (S-059) carries data, and both its plugs are taped | Chapter 10 | The same name; neither plug moves |
 
 **If one of them is not done, do it before you go on.** With the machine closed, no hand reaches the control board, its card slot or
-either end of that cable: bins have to come off first. The Pi's card can still be changed: see "If the Pi's card has to be written
+either end of that cable: the second bin column has to be opened first (after step 4.6, an `OPEN` line says what is not written yet). The Pi's card can still be changed: see "If the Pi's card has to be written
 again" near the end of this guide.
 
 ## 2. Switch the Pi on
@@ -61,7 +63,7 @@ The Pi is the machine's computer. Its power supply is separate from the 24 V ada
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Plug the Pi's USB-C supply (S-029), whose cord leaves the machine beside the 24 V jack, into the wall.
-- **Check:** Nothing in the machine moves: this plug powers only the Pi and its screen.
+- **Check:** Nothing in the machine moves: this plug powers only the Pi and its screen. Whatever the screen shows or does not show is fine for now.
 - **If not:** If anything smells hot, unplug the supply at once. You cannot see the Pi's lights from outside. To look at them, lift off the lift tower's lid and hold a phone a hand's length down in the tower, its camera to the right: a red light means the Pi has power, a flickering green one that it reads its card.
 
 ### Step 2.2 · Wait up to five minutes while the Pi starts
@@ -105,9 +107,10 @@ have pushed back in, check a column you added, or measure its pockets again afte
 
 - **Tools:** none
 - **Picture:** none needed
+- **Way round:** The plug into the jack first, the mains cord (S-032) into the wall last.
 - **Warning:** Keep hands out of the machine: from here on it has power.
-- **Do:** At the left end of the lift tower, push the 24 V adapter's plug (S-018) into its jack.
-- **Check:** Nothing moves, and nothing smells hot. The control board is now on, so the install can find it.
+- **Do:** At the left end of the lift tower, plug the 24 V adapter (S-018) into its jack and into the wall.
+- **Check:** Nothing moves, and nothing smells hot. The control board now has power. You cannot see its light from outside: step 3.5 shows whether it is on.
 - **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and do not plug it in again until you have found why. The board alone passed this in the assembly guide, so look first at what was connected after that: the motors, the pump, the valve and the lights.
 
 ### Step 3.2 · Open a login to the Pi from your computer
@@ -130,7 +133,7 @@ have pushed back in, check a column you added, or measure its pockets again afte
         sudo apt-get update && sudo apt-get install -y git
 
 - **Check:** The `$` line comes back, and no line above it starts with `E:`. If it asks for a password, it is the one you log in with.
-- **If not:** A line starting with `E:` or `Err:` that names a web address means the Pi has no internet: check your router, and type the command again.
+- **If not:** A line starting with `E:` or `Err:` that names a web address means the Pi has no internet: check your router, and type the command again. If the line says `Could not get lock`, the Pi is updating itself: wait five minutes, and type it again.
 
 ### Step 3.4 · Copy the project onto the Pi
 
@@ -141,7 +144,7 @@ have pushed back in, check a column you added, or measure its pockets again afte
         git clone --depth 1 https://github.com/TylerGauntlett/magic-slot ~/magic-slot
 
 - **Check:** The `$` line comes back, and no line above it starts with `fatal:`.
-- **If not:** If it says the folder already exists and is not empty, the copy is already there: go on to step 3.5. If it says the address could not be resolved or reached, the Pi has no internet: check your router, and type the command again. The copy is the project's newest state: the first numbered release is made when the whole design has passed its checks, and this command then names it.
+- **If not:** If it says the folder already exists and is not empty, the copy is already there: go on to step 3.5. If the power or the connection was cut while it copied, type `rm -rf ~/magic-slot` first, and this step's command again. If it says the address could not be resolved or reached, the Pi has no internet: check your router, and type the command again. The copy is the project's newest state: the first numbered release is made when the whole design has passed its checks, and this command then names it.
 
 ### Step 3.5 · Run the install
 
@@ -152,7 +155,7 @@ have pushed back in, check a column you added, or measure its pockets again afte
 
         ~/magic-slot/release/firmware/install.sh
 
-- **Check:** Near the end a line starts with `install: done.`, and further up one starts with `install: board: /dev/serial/by-id/usb-Klipper_`. No line has `WARNING`, `FAIL` or `NOT DONE` in it. `OPEN`: how long it takes on a real Pi → B-002
+- **Check:** Near the end a line starts with `install: done.`, and further up one starts with `install: board: /dev/serial/by-id/usb-Klipper_`. No line has `WARNING`, `FAIL` or `NOT DONE` in it. The `done.` line also speaks of `HOME` from the app: leave that, the machine finds its home by itself in step 4.12. `OPEN`: how long it takes on a real Pi → B-002
 - **If not:** Find the line in the table "If setup stops" at the end of this guide, and do what it says there. Running the install again never does harm.
 
 ### Step 3.6 · Run the service's install
@@ -191,7 +194,7 @@ open.
         . ~/magic-slot/release/firmware/versions.env; echo "$KLIPPER_REF-0-g${KLIPPER_COMMIT:0:7}"
 
 - **Check:** It prints one line that starts with `v` and has `-0-g` in it. This is the version both halves must show.
-- **If not:** If it says there is no such file, the project is not on the Pi: do step 3.4.
+- **If not:** If it says there is no such file, the project is not on the Pi: do step 3.4. If it prints only `-0-g`, the dot and the space at the start of the command were left out: type it again with them.
 
 ### Step 4.2 · Ask whether the Pi and the board are talking
 
@@ -202,7 +205,9 @@ open.
         curl -s http://127.0.0.1:7125/printer/info | grep -o '"state":[^,}]*'
 
 - **Check:** It prints `"state": "ready"`, with or without the space.
-- **If not:** If it prints `startup` or nothing, wait a minute and type it again. If it prints `error` or `shutdown`, or still nothing, type the command below: the text after `state_message` says what is wrong. If that text says the board cannot be reached, check the 24 V plug, and do step 3.5 again. If it still says so, the USB cable has come loose: see the row `WARNING: no board found` in "If setup stops". If it speaks of an older version of the firmware on the MCU, which is the control board, do steps 4.5 and 4.6. It also says to recompile; you never do that, because `firmware.bin` is ready-made.
+- **If not:** If it prints `startup` or nothing, wait two minutes and type it again. **If the 24 V plug has been out** since the Pi was started, the firmware does not come back by itself: with the plug in again, type the first command below, wait a minute, and do this step again. If it still does not print `ready`, type the second command: the text after `state_message`, or after `message`, says what is wrong. If that text says the board cannot be reached (`Unable to connect`, `Lost communication`), check the 24 V plug, type the first command once more and wait two minutes. Only if it still says so has the USB cable come loose: see the row `WARNING: no board found` in "If setup stops". If it says `Klippy Host not connected`, or nothing is printed at all, do step 3.5 again. If it speaks of an older version of the firmware on the MCU, which is the control board, do steps 4.5 and 4.6. It also says to recompile; you never do that, because `firmware.bin` is ready-made.
+
+        sudo systemctl restart klipper
 
         curl -s http://127.0.0.1:7125/printer/info
 
@@ -214,7 +219,7 @@ open.
 
         curl -s http://127.0.0.1:7125/printer/info | grep -o '"software_version":[^,}]*'
 
-- **Check:** The version it prints is the one you wrote down in step 4.1, letter for letter.
+- **Check:** The version it prints is the one you wrote down in step 4.1, letter for letter, between the last two quotation marks.
 - **If not:** The Pi's half is not the one this release installs: do step 3.5 again, and then this step.
 
 ### Step 4.4 · Read the version of the control board's half
@@ -225,7 +230,7 @@ open.
 
         curl -s 'http://127.0.0.1:7125/printer/objects/query?mcu' | grep -o '"mcu_version":[^,}]*'
 
-- **Check:** The version it prints is the one you wrote down in step 4.1, letter for letter.
+- **Check:** The version it prints is the one you wrote down in step 4.1, letter for letter, between the last two quotation marks.
 - **If not:** If it prints another version, do steps 4.5 and 4.6. If it prints nothing, the board is not being heard: go back to step 4.2.
 
 ### If the board's version is wrong
@@ -273,15 +278,23 @@ did not answer, that part would run into its stop instead. No machine can tell t
 drives on its own. The mast is the upright post that rides on the cart. "Toward you" and "away from you" are said for someone
 standing **behind** the machine.
 
-Each command below ends with a line that starts with `PASSED` or with `NOT PASSED`. After `NOT PASSED` the text says what to do,
-and the same command may be typed again as often as you like. Before you pull or plug any motor or switch cable, **pull the
-24 V plug**.
+The commands of steps 4.8 to 4.11 end with `PASSED`, or with a line that starts with `NOT PASSED`. After `NOT PASSED` the text says
+what to do, and the same command may be typed again as often as you like. Where a command asks what you saw and you are not sure, type
+`5`: it moves the part once more. Before you pull or plug any motor or switch cable, **pull the 24 V plug**. When it is back in, type
+this in the login to the Pi, and wait a minute before you go on. Without it every command says that the firmware is not ready:
 
-### Step 4.7 · Take off the lift tower's lid and the first two back covers
+        sudo systemctl restart klipper
+
+**The lift tower's lid stays on whenever the mast slides into the tower or out of it.** The lid holds down the thin lever of the lift's
+home switch. With the lid off, the lever stands up and catches on the parts beside it. The lid comes off only while the mast stands in the
+tower, so that you reach the coupler and the threaded rod above it. Turning either one raises or lowers the lift: turn it a little and
+watch which way the arm goes.
+
+### Step 4.7 · Take off the first two back covers
 
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** Behind the machine, take off the first two back covers and the lift tower's lid.
+- **Do:** Behind the machine, take off the first two back covers, tipping each one's top toward you and lifting it off its foot.
 - **Check:** From behind you can reach the mast and the coupler at its foot, and the mast slides by hand along the wall behind the first two bins.
 - **If not:** If the mast does not slide, look for a wire in its way. If it slides only with a jerk, a motor is still holding it: the command of step 4.8 lets it go. If the beam rests on a bin, turn the coupler until it is clear above them.
 
@@ -289,19 +302,20 @@ and the same command may be typed again as often as you like. Before you pull or
 
 - **Tools:** the login to the Pi, where you can read it from behind the machine
 - **Picture:** none needed
+- **Way round:** Keep the lift tower's lid on. Take it off for the fourth switch only, the lift's, once the mast is back in the tower.
 - **Warning:** Move everything gently, and stop at the click: behind the track's switch stand thin legs that break. Turn the lift only inside the lift tower.
 - **Do:** In the login to the Pi, type this command, and do with your hands what each line asks:
 
         ~/magic-slot/release/firmware/check-motors.py switches
 
 - **Check:** Each of the four switches shows `PRESSED` and then `LET GO`, and the last line is `PASSED: switches`.
-- **If not:** A switch that shows nothing for three minutes ends the check, and the text names its wire and its socket on the control board. If another switch answers in its place, their two plugs are swapped. A switch that reads pressed all the time has a broken wire or a plug that is out. Put it right, and type the command again.
+- **If not:** A switch that shows nothing for three minutes ends the check, and the text names its wire and its socket on the control board. If another switch answers in its place, their two plugs are swapped. A switch that reads pressed all the time has a broken wire or a plug that is out. Put it right, and type the command again. `OPEN`: whether a hand reaches the coupler or the rod from above, past the arm → `docs` (after the first build)
 
 ### Step 4.9 · Run the cart 5 mm by its motor
 
 - **Tools:** the login to the Pi
 - **Picture:** none needed
-- **Way round:** First slide the mast behind the middle of the first bins, with the lift as step 4.8 left it.
+- **Way round:** First put the lift tower's lid back on. With the lift as step 4.8 left it, slide the mast behind the middle of the first bins. If the lid does not lie flat, the lift stands too high: lower it until the lid does.
 - **Warning:** The cart moves when you press Enter. Keep your hands out until it has stopped.
 - **Do:** In the login to the Pi, type this command, press Enter when it asks, and watch the mast:
 
@@ -327,7 +341,7 @@ and the same command may be typed again as often as you like. Before you pull or
 
 - **Tools:** the login to the Pi
 - **Picture:** none needed
-- **Way round:** First slide the mast into the lift tower until its switch clicks. Turn the coupler two full turns, so that the lift goes down.
+- **Way round:** First, with the lift tower's lid on, slide the mast into the tower until its switch clicks. Now take the lid off, and turn the coupler two full turns, so that the lift goes down.
 - **Warning:** Leave the mast in the lift tower: anywhere else the beam would press on the bins. Keep your hands out until the lift has stopped.
 - **Do:** In the login to the Pi, type this command, press Enter when it asks, and watch the lift:
 
@@ -347,7 +361,7 @@ and the same command may be typed again as often as you like. Before you pull or
         ~/magic-slot/release/firmware/check-motors.py start
 
 - **Check:** The last line starts with `The Card Catalog service is running`. The retriever finds its home, runs along the wall and back, and stands still in the lift tower.
-- **If not:** If the text says that a cover is open, press down each lid and each back cover, and the end cap. If it names a part that has not passed, do that part's step again. If it says that the service is not installed, do step 3.6. If the line is right and nothing moves, a cover is open or the machine has stopped itself: step 5.2 shows which.
+- **If not:** If the text says that a cover is open, press down each lid and each back cover, and the end cap. If it names a part that has not passed, do that part's step again. If it says that the service is not installed, do step 3.6. If it says `the service did not start`, look in the table "If setup stops" for "The app does not open". If the line is right and nothing moves, a cover is open or the machine has stopped itself: step 5.2 shows which.
 
 If you change any motor's or switch's wiring later, do steps 4.7 to 4.12 again: the first command stops the service, and it
 stays off until the last one.
@@ -462,7 +476,8 @@ gives its number of printings and its date.
 
 The machine never works from the drawings. It finds the centre of every pocket, the top of every bin and the floor
 of every empty pocket by touching them with the cup on its pick head, and keeps what it found. It does this by
-itself, with every cover on and every pocket and tray empty. You start it and wait.
+itself, with every cover on and every tray empty. On a new machine the pockets are empty too; later the cards in them stay where
+they are. You start it and wait.
 
 After that comes a second, shorter calibration, for the camera, which needs a few cards. Until it is done the machine
 cannot read cards, so none can be added.
@@ -498,7 +513,7 @@ cannot notice that by itself.
 - **Picture:** none needed
 - **Do:** Leave the machine alone until **Home** no longer shows **Calibrating**.
 - **Check:** The word at the top right is **Idle**, and Home's last line says `Last: calibrating · finished` and the time. `OPEN`: how long it takes on a real machine; the screen shows the time it expects → B-002
-- **If not:** If the line says `did not finish`, open **More** › **What it has done** and read why. If it names a pocket, that pocket's bin is not seated square or the sloped mouth of that pocket is damaged: look at it with that column's lid off. `OPEN`: how the reader re-seats a bin, and whether calibration then restarts whole or for that bin → `app`
+- **If not:** If the line says `did not finish`, open **More** › **What it has done** and read why. If it names a pocket, that pocket's bin is not seated square or the sloped mouth of that pocket is damaged: look at it with that column's lid off. The machine may move by itself when the lid goes back on: have your hands out before you close it. `OPEN`: how the reader re-seats a bin, and whether calibration then restarts whole or for that bin → `app`
 
 ### Step 7.4 · Pull out the feed tray
 
@@ -567,12 +582,17 @@ for the camera to be calibrated.
 | The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.5 again, from the release the `NOT DONE` line names |
 | The install prints `WARNING: no board found` | The control board is off or not connected, or its USB cable has come loose: board and cable worked in the assembly guide | Check that the 24 V plug is in, and do step 3.5 again. If the line comes again, the USB cable (S-059) has come loose. Its end at the board is under the second bin column, which has to be opened with a hex key: do steps 4.5 and 4.6, and see the `OPEN` line after them |
 | The install stops with `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of Raspberry Pi OS, or a 32-bit one; nothing was changed | Write the card again, as "If the Pi's card has to be written again" says. If Imager's **Raspberry Pi OS Lite (64-bit)** is newer than Debian 13, choose **Raspberry Pi OS (Legacy) Lite (64-bit)** if that one is Debian 13. If neither is, this release of the project is too old for a new card: use a newer release |
-| The install ends with a line that has `FAIL:` in it | It stopped there; the line says why | Do what the line says, and step 3.5 again |
+| The install prints `WARNING: no network`, or a `WARNING:` that `github.com` or `pypi.org` cannot be reached, or that it `could not download` a file | The Pi's internet was gone for a while; what needs no download is done | Check your router, and do step 3.5 again |
+| The install ends with a `FAIL:` line that says `is missing: run this from a full copy of the repository` | The project's copy on the Pi is not whole | Type `rm -rf ~/magic-slot`, and do steps 3.4 and 3.5 again |
+| The install ends with any other line that has `FAIL:` in it | It stopped there; the line says why | Do what the line says, and step 3.5 again |
 | The install ends with neither a `done.` line nor a `FAIL:` line, or the connection to the Pi is lost | It was cut short; what it had finished is kept | Steps 3.2 and 3.5 again: running it again does no harm |
 | Step 4.2 does not say `ready` | The Pi's half of the firmware is not talking to the board | The **If not** line of step 4.2 |
 | The app does not open, or says "Can't reach the machine's software" | The service is not running, or your phone does not reach the Pi | Log in as in step 3.2. If that fails too, the Pi is off or not on your network. If it works, type `systemctl status card-catalog`: with `active (running)` in it, the service runs and the address is wrong, so use the Pi's number (step 5.1). If `condition` stands in it, the motors have not been checked, or are being checked again: do steps 4.7 to 4.12. Otherwise do step 3.6 again, keeping clear of the machine. After five failed starts in half an hour `[derived: release/software/card-catalog.service]` the service stays off until then, or until the Pi is restarted; `journalctl -u card-catalog` prints what it said |
 | The app says that the machine stopped itself | Something kept it from finding its home, counting its columns or reaching the board; the app's message says which | The **If not** line of step 5.2. If the message speaks of the controller, check the 24 V plug, and do step 4.2 |
 | The Pi and the board report different versions, or the message says the board runs an older firmware | The board has a firmware from another release | Steps 4.5 and 4.6 and what follows them |
+
+**To use a newer release**, where a table says so: with every cover closed and your hands out, type `rm -rf ~/magic-slot`, and do steps
+3.4 to 3.6 and 4.1 to 4.4 again. Your cards' catalog and the calibration are not in that folder, and stay.
 
 ### If the service's install stops
 <!-- source: release/software/install.sh, every line on which it stops (FAIL) or warns; lanes/docs/test_check_guides.py fails when this table lacks one or quotes one it does not print -->
