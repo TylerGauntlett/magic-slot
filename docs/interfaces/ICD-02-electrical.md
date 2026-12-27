@@ -470,7 +470,8 @@ a board switch and the last one of a tray switch stay empty, with no solder on t
 **Lever connectors: 29 always, 39 at most** (ADR-0019 decision 3's table; six of them in the lift tower, T-0400).
 
 **The motor sockets' printed names (T-0416)** are `XM`, `YM`, **`ZM`** and `EM` [verified: the maker's silk-screen drawing at d7fd822,
-2026-12-24]. This document, the labels and the guide say `ZAM`, the pin drawing's name, for the one printed `ZM`: the lift's.
+2026-12-24]. This document and the labels say `ZAM`, the pin drawing's name, for the one printed `ZM`: the lift's. The guides and
+`release/firmware/check-motors.py` send the builder to `ZM` by its printed name (T-0419).
 
 **What three bought parts must be (T-0240, for `bom` to hold their rows to):**
 
