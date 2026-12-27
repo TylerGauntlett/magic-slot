@@ -3,13 +3,13 @@ id: T-0420
 title: Stall the track at random in the end-to-end suite and say how often a job should send HOME
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0390]
 needs: none
 outputs: [simulation/e2e/, lanes/sim/findings/T-0420.md]
-claimed_by:
+claimed_by: R-20261227-2154-worker-T-0420
 ---
 
 ## Goal
