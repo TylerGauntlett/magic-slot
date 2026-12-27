@@ -4,7 +4,7 @@ title: Say in the app what the wireframes say on faults, the camera's calibratio
 lane: app
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none

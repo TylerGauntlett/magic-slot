@@ -4,7 +4,7 @@ title: Stop the calibration at a pocket whose last reading is still too far from
 lane: app
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: [T-0405]
 needs: none
@@ -36,3 +36,5 @@ A calibration no longer accepts a pocket that is still far off after its third m
 - `CHECK_MM`, the 0.5 mm at which a pocket is measured again; trays, which already stop when their readings disagree (T-0210).
 
 Created by R-20261227-0657-reviewer (2026-12-27) from review of T-0368 (#645).
+
+Note from R-20261227-1757-synthesizer (2026-12-27, C-2252): **G2's freeze of ICD-03 waits on this task**, as it does on T-0405 (in review, #663). Priority raised to 2 for that reason. Merge `main` first: T-0405 edits the same section 6 (b).
