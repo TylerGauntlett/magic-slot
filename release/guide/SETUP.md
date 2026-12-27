@@ -381,7 +381,8 @@ name or its number:
 - The number your router gave the Pi, such as `http://192.168.1.20`. Your router's page lists it beside the name.
 
 Type nothing after it. If the page says "Open the app at the machine's own address", the name you typed is not one of the
-machine's: use its number. A router that calls the Pi `card-catalog-2` does that when two devices have the same name.
+machine's: use its number. If two devices have the same name, the network calls one of them `card-catalog-2`; the machine also
+answers at `http://card-catalog-2.local`.
 
 ### Step 5.1 · Open the machine's address in a browser
 

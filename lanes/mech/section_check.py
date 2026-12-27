@@ -46,11 +46,12 @@ HEAD_DRAWN_KG = 0.027           # [derived: cad/parts/pick_head.py check() "head
 SPRING_RATE = 0.06              # N/mm [verified: RS 821-251 page, 2026-12-01, by T-0054]
 SPRING_FITTED = 24.1            # mm compression when the tray is shut: 34.1 free - 10 fitted [verified free length; fitted assumed]
 FRICTION = 0.3                  # [assumed] printed tray on printed runners
-BEND_R = {"x": 40.0, "z": 20.0, "y": 12.5}  # [assumed] loop radii: track, mast, beam (beam 12.5, was 15: T-0165, so the loop stays on the flat)
+BEND_R = {"x": 40.0, "z": 15.0, "y": 12.5}  # [assumed] loop radii: track, mast (15 as drawn, T-0406; was 20), beam (beam 12.5, was 15: T-0165, so the loop stays on the flat)
 # The tube rule (Amendment 2): a loop's radius must be at least the rated minimum bend radius of whatever bends in it.
 TUBE_RATED_BEND = 10.0          # mm, SMC TU0425 (register row S-011) [verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05, via finding T-0077]; at 20 C
 TUBE_REJECTED_BEND = 15.9       # mm, Zoro Select 1PBR3, the tube first registered [verified: https://www.zoro.com/zoro-select-tubing-25-idx4mm-od-100-ft-clear-blue-1pbr3/i/G2111182/, 2026-12-05, via T-0077]
 CHAIN_RATED_BEND = 18.0         # mm, 10 x 10 mm drag chain (S-039) [verified: https://www.igus.com/product/series-E2-10, 2026-12-24, via T-0423]
+MAST_CHAIN_RATED_BEND = 15.0    # mm, 7 x 7 mm drag chain of the mast loop (S-083) [verified: https://www.igus.com/product/series-E04, 2026-12-24, via T-0406]
 
 rows = []
 fails = []
@@ -200,7 +201,9 @@ for axis, label in (("x", "track"), ("z", "mast"), ("y", "beam")):
           f"margin x{BEND_R[axis] / TUBE_RATED_BEND:.1f}")
 check("tube rule: the first tube registered (1PBR3) in the beam loop", BEND_R["y"], TUBE_REJECTED_BEND, BEND_R["y"] < TUBE_REJECTED_BEND,
       "does NOT pass: reason S-011 is TU0425")
-check("chain rule: mast loop radius against the drag chain's rated radius", BEND_R["z"], CHAIN_RATED_BEND, BEND_R["z"] >= CHAIN_RATED_BEND)
+check("chain rule: mast loop radius against its own 7 x 7 chain's rated radius", BEND_R["z"], MAST_CHAIN_RATED_BEND, BEND_R["z"] >= MAST_CHAIN_RATED_BEND, "no margin: the chain is drawn at its rated bend")
+_ml = cad_part("retriever_envelope.py")[1]["ML_X"]          # (71, 101) the mast loop's two legs, from the mast
+check("sources: the mast loop's radius against the drawn legs' (mm off)", abs(BEND_R["z"] - (_ml[1] - _ml[0]) / 2), 0.0, abs(BEND_R["z"] - (_ml[1] - _ml[0]) / 2) < 1e-9)
 
 print(f"{'check':58} {'value':>8} {'limit':>8}  result")
 for name, value, limit, res, note in rows:
@@ -1510,10 +1513,13 @@ RAIL_STARTER, RAIL_ADDON = bin_w * 2 - rail_x0, bin_w     # 543 and 216 mm
 check("0027 rail pieces: starter (mm)", RAIL_STARTER, 543.0, abs(RAIL_STARTER - 543.0) < 0.01)
 
 # the cable loop in the starter's floor, one chain for 2, 3 and 4 columns (ADR-0027 section 4)
-LOOP_FIX_X = 425.0              # mm [assumed design value] fixed end, 7 mm inside the starter's right face
-LANE_FIX_Y, LANE_MOVE_Y = (85.0, 100.0), (138.0, 153.0)   # mm [assumed design value] floor lanes: fixed run, moving run
-LOOP_R = (sum(LANE_MOVE_Y) - sum(LANE_FIX_Y)) / 4         # 26.5: half the distance between the lanes' centres
-LOOP_ARM_X = 44.0               # mm [assumed design value] the chain's moving end, from the mast centre toward the cap: an arm between the cart plate and the track motor
+LOOP_FIX_X = cad_part("bin_shell.py")[1]["LOOP_FIX_X"]   # 416 mm [assumed design value] fixed end, 16 mm inside the starter's right face: read from cad (T-0406; was 425, typed here)
+LANE_FIX_Y, LANE_MOVE_Y = (85.0, 100.0), (138.0, 153.0)   # mm [assumed design value] floor lanes: fixed run, moving run. Their outer edges are the room kept clear; the runs as drawn lie at y 94.2 and 143.4 in it
+_env = cad_part("retriever_envelope.py")[1]
+LOOP_R = (_env["LOOP_LANE_Y"] - cad_part("bin_shell.py")[1]["LOOP_FIX_Y"]) / 2     # 24.6: half the distance between the two drawn runs (T-0445; was 26.5 from the lanes)
+LOOP_ENDS, LOOP_HALF_H = 20.0, 7.5   # mm one end link, straight and held, at each end of the chain; half the chain's height across its bend [verified: cad/bought/drag_chain.py's pages, via T-0445]
+LOOP_ARM_X = _env["LOOP_ARM_X"]    # (43, 60) mm the arm along the wall, from the mast centre toward the cap: between the cart plate and the track motor. Read from cad
+LOOP_MOUTH_X = _env["LOOP_MOUTH_X"]   # 61 mm the chain's moving end as drawn, 1 past the arm (was taken as 44, T-0393)
 CHAIN_LEN = 600.0               # mm [assumed design value]; S-039 is 1 m
 LOOP_MARGIN = 5.0               # mm [assumed] the bend's outside to the tower base's end wall
 def loop_bend_x(x_move, length=CHAIN_LEN):
@@ -1521,24 +1527,25 @@ def loop_bend_x(x_move, length=CHAIN_LEN):
     return (LOOP_FIX_X + x_move + math.pi * LOOP_R - length) / 2
 check("0027 cable loop radius against the chain's rated radius (mm)", LOOP_R, CHAIN_RATED_BEND, LOOP_R >= CHAIN_RATED_BEND and LOOP_R >= TUBE_RATED_BEND)
 check("0027 cable loop: moving lane in front of the saddles, clear of curb and motor (mm)", SADDLE_Y1 - 24.0 - LANE_MOVE_Y[1], 0.0, LANE_MOVE_Y[1] <= SADDLE_Y1 - 24.0 and LANE_MOVE_Y[1] < CURB_Y0)
-check("0027 cable loop: arm between the cart plate and the track motor (mm)", TM_X0 - (LOOP_ARM_X + 7.5), GAP, PLATE / 2 + GAP <= LOOP_ARM_X - 7.5 and LOOP_ARM_X + 7.5 + GAP <= TM_X0,
-      "a 15 mm arm at y 138 to 153, in front of the rail; the reach motor is behind it in the corridor")
-home_move = -well_from_edge - HOME_OVER + LOOP_ARM_X
+check("0027 cable loop: arm between the cart plate and the track motor (mm)", TM_X0 - LOOP_ARM_X[1], GAP, PLATE / 2 + GAP <= LOOP_ARM_X[0] and LOOP_ARM_X[1] + GAP <= TM_X0,
+      "a 17 mm arm at y 136 to 151, in front of the rail; the reach motor is behind it in the corridor")
+home_move = -well_from_edge - HOME_OVER + LOOP_MOUTH_X
 bend_home = loop_bend_x(home_move)
-check("0027 cable loop at home: bend left of the moving end (mm)", home_move - bend_home, 0.0, bend_home <= home_move)
-check("0027 cable loop at home: bend inside the tower base (mm)", bend_home - LOOP_R - wall_x0, LOOP_MARGIN, bend_home - LOOP_R - wall_x0 >= LOOP_MARGIN)
+loop_left = bend_home - LOOP_R - LOOP_HALF_H              # -74.96: the bend's outside at homing's farthest
+check("0027 cable loop at home: bend left of the moving end link (mm)", home_move - LOOP_ENDS - bend_home, 0.0, bend_home <= home_move - LOOP_ENDS)
+check("0027 cable loop at home: bend inside the tower base (mm)", loop_left - wall_x0, LOOP_MARGIN, loop_left - wall_x0 >= LOOP_MARGIN)
 slide = {}
 for n in N_COLS + (5,):
-    far_move = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_ARM_X
+    far_move = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_MOUTH_X
     bend_far = loop_bend_x(far_move)
     slide[n] = far_move - bend_far
     if n in N_COLS:
-        check(f"0027 cable loop at the hard stop, {n} columns: bend short of the fixed end (mm)", LOOP_FIX_X - bend_far, 0.0, bend_far <= LOOP_FIX_X,
+        check(f"0027 cable loop at the hard stop, {n} columns: bend short of the fixed end link (mm)", LOOP_FIX_X - LOOP_ENDS - bend_far, 0.0, bend_far <= LOOP_FIX_X - LOOP_ENDS,
               f"moving run lying in its lane: {slide[n]:.0f} mm")
     else:
-        check("0027 cable loop at 5 columns", LOOP_FIX_X - bend_far, 0.0, bend_far > LOOP_FIX_X, "does NOT reach: one starter serves at most four columns")
-chain_lo = max(LOOP_FIX_X - home_move, (4 * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_ARM_X) - LOOP_FIX_X) + math.pi * LOOP_R
-chain_hi = LOOP_FIX_X + home_move + math.pi * LOOP_R - 2 * (wall_x0 + LOOP_MARGIN + LOOP_R)
+        check("0027 cable loop at 5 columns", LOOP_FIX_X - LOOP_ENDS - bend_far, 0.0, bend_far > LOOP_FIX_X - LOOP_ENDS, "does NOT reach: one starter serves at most four columns")
+chain_lo = max(LOOP_FIX_X - home_move, (4 * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_MOUTH_X) - LOOP_FIX_X) + math.pi * LOOP_R + 2 * LOOP_ENDS
+chain_hi = LOOP_FIX_X + home_move + math.pi * LOOP_R - 2 * (wall_x0 + LOOP_MARGIN + LOOP_R + LOOP_HALF_H)
 check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns (mm)", CHAIN_LEN, chain_hi, chain_lo <= CHAIN_LEN <= chain_hi, f"{chain_lo:.0f} to {chain_hi:.0f}")
 
 # ---- T-0180: the wall-end switch on the cart, the striker in the cap, the hard stop ----------------------------------
@@ -1697,7 +1704,7 @@ XH_Y = 185.5                    # mm the legs' and the web's middle: cad's groov
 XH_WEB_T = WEB_T                # 3 mm, as the wall-end switch's web: the same M2 x 10 and nut
 XH_NIB_X = -69.7                # mm the nib's face, the stem unbent
 XH_NIB_Z = (-11.5, -5.0)        # mm the nib, over and under all of the plate's edge
-HOME_NIB = P.CARD_THICKNESS_MM   # 0.305 mm the plate meets the nib this far after the trip: set with a Magic card between them [verified: simulation/twin/params.py, a card's thickness]
+HOME_NIB = P.CARD_THICKNESS_MM   # 0.305 mm the plate meets the nib this far after the trip: set with a strip of a Magic card between them, behind the lever (its room: home_strip.py, T-0393) [verified: simulation/twin/params.py, a card's thickness]
 XH_SET_TOL = 0.10               # mm [assumed] that setting: the card's own +-0.01, the click overrun by 0.03, the screws as they tighten 0.05
 XH_A_Z = -7.3                   # mm the lever's tip A
 XH_SLOT = 1.8                   # mm the two holes are slotted this far either way along x
@@ -1833,7 +1840,7 @@ print(f"X home switch: D2F on edge, hinge up, lever toward the cart, its holes' 
 print("  tries: " + "; ".join(f"{lb}: lever {f_['f_stop']:.2f} N, bend {f_['pre']:.2f}, " + ("holds" if not bad else "fails " + ", ".join(bad))
                               for lb, f_, bad in we_try_out))
 print(f"follower load with the track motor riding at y {TM_Y:.2f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
-print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {bend_home - LOOP_R:.0f}; "
+print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {loop_left:.0f}; "
       + "moving run in its lane at the striker: " + ", ".join(f"{n} columns {slide[n]:.0f} mm" for n in N_COLS))
 # ---- T-0246: what review left in T-0203's reach motor mount and cart bridge (ADR-0016 Amendment 3, C7) ---------------
 # Same frames as block T-0203: x from the mast, y from the front of the pockets, z from b for what rides the lift and

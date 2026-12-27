@@ -104,6 +104,8 @@ Error = {error, message, detail?: {...}}
   all (an address typed, a program). It checks two headers of every request; anything else is `wrong_address`:
   - `Host` must be one of the machine's own names, any port: `localhost`, its host name, its host name with `.local`,
     `.lan`, `.home`, `.internal` or `.home.arpa`, a name given to the service with `--name`; **or any number** (IPv4 or IPv6).
+    The host name may carry `-<number>`, alone or with those endings and no others (T-0388): a network's name service adds it when the
+    name is taken (`card-catalog-2.local`), and counts on from a number that is there (`cards-2` becomes `cards-3`). A `--name` may not.
     A page of a stranger can be pointed at this address only under a name (DNS rebinding), so a number is safe here.
   - `Origin`, if sent, must be `http://` and exactly the address in `Host`. Browsers send it with every request but a plain `GET`
     or `HEAD` `[verified: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin, 2026-12-23]`.
@@ -823,6 +825,8 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   offset moved by more than 1.0 mm since the camera was calibrated. Two enum values added, nothing else.
 - 2026-12-27, T-0364: a `loose_card` item names in `detail.tray` the tray the card was going to; a `jam` on a tray that is out is refused `tray_open`
   until it is in (2, 2b). No name added: `detail.tray` and the code were there.
+- 2026-12-27, T-0388: "Whose requests" (section 1) also answers the host name with the number the network added to it. No path, field or
+  code added.
 - 2026-12-27, T-0383: `GET /cards` and `GET /review` come in pages: `limit`, `after`, `next`, `SearchResult.count`, `ReviewQueue.matching` (2, 2.1). **A
   request without `limit` now gets 50 rows, not all.** `GET /decks/none`, and `Deck.deck_id` may be null. `ReviewItem.reason` says why a card was not read.
 - 2026-12-27, T-0384: job kind `tidy` (2d): the service brings home by itself what a cancelled or cut job left in a scratch pocket. One value

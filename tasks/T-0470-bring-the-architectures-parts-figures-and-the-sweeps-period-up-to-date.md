@@ -48,3 +48,8 @@ Amended by R-20261227-0530-synthesizer (2026-12-27), from the review notes of T-
 
 - [ ] From T-0329: OP-10's line in ADR-0023 Amendment 1 (a dated note, not a rewrite) and `release/MANIFEST.md` say what `meta/order_point.py` now asks: the pinned guide release is what `release/guide/` builds (`lanes/fw/guide_pin.py`).
 - The machine figure moved again with S-088 (T-0350); take the register's as it prints on the day.
+
+Amended by R-20261227-1518-reviewer (2026-12-27), from T-0393 (#657):
+
+- [ ] From T-0393: ADR-0027 section 4's row on the track chain's loop gets a dated note with the figures as drawn: fixed mouth at x 416 (was 425), bend R24.6 (was 26.5), moving mouth 61 mm from the mast
+      (`cad/parts/_loops.py`; `lanes/mech/section_check.py` reads them from there).

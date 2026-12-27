@@ -171,3 +171,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0288: when `mech` settles the plate's thickness, `cart_bridge.py` and the cart plate envelope follow. → see `lanes/qa/findings/T-0288.md`
 - from T-0287: nothing to change in the lintel. → see `lanes/mech/findings/T-0287.md`
 - from T-0290: T-0322 draws the plain nut and empties `ACCEPTED`. → see `lanes/mech/findings/T-0290.md`
+- from T-0296: T-0310 settles only the order for adding a column. → see `lanes/docs/findings/T-0296.md`

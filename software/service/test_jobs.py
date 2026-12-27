@@ -456,6 +456,7 @@ def test_another_web_page_can_start_nothing_stop_nothing_and_read_nothing(runnin
             assert code(method, path, Origin=origin, Content_Type="application/json") == (403, "wrong_address"), origin
     # DNS rebinding: a JSON body, and an `Origin` that agrees with `Host`
     for host in ("evil.example", f"evil.example:{r.port}", f"{name}.evil.example", "localhost.evil.example", "127.0.0.1.evil.example", "",
+                 f"{name}-x.local", f"{name}-2.evil.example", f"{name}-2.local.evil.example",
                  "127.0.0.1:x", "[::1", "127.1", "0x7f000001", "2130706433"):
         assert code("POST", "/jobs", Host=host, Origin=f"http://{host}", Content_Type="application/json") == (403, "wrong_address"), host
         assert code("GET", "/status", Host=host) == (403, "wrong_address"), host
@@ -467,10 +468,31 @@ def test_another_web_page_can_start_nothing_stop_nothing_and_read_nothing(runnin
     assert ask(r, "GET", "/jobs") == {"jobs": []} and r.status()["state"] == "idle"
     # the machine's own page, by each of its names and by number
     for host in (here, "192.168.1.50", "192.168.1.50:8080", "[fe80::1]:8080", f"localhost:{r.port}", name, f"{name}.local", f"{name.upper()}.LOCAL.:8080",
-                 f"{name}.home.arpa"):
+                 f"{name}.home.arpa", f"{name}-2.local", f"{name}-2.local:{r.port}"):
         assert code("GET", "/status", Host=host)[0] == 200, host
     assert ended(r, ask(r, "POST", "/jobs", {"kind": "check_columns"}, want=201,
                         headers={"Content-Type": "application/json; charset=utf-8", "Origin": f"http://{here}"})["job_id"])["state"] == "finished"
+
+
+def test_the_name_with_the_number_the_network_added_is_the_machines_own(monkeypatch):
+    """T-0388. A second `card-catalog` on a network is announced as `card-catalog-2.local`."""
+    def answers(host_name, asked):
+        monkeypatch.setattr(api.socket, "gethostname", lambda: host_name)
+        return api.own_page([asked], [f"http://{asked}"], api.own_names(["shelf.example.org"]))
+    for asked in ("card-catalog", "card-catalog.local", "card-catalog-2", "card-catalog-3.local", "card-catalog-10.local", "Card-Catalog-2.LOCAL.",
+                  *(f"card-catalog-2.{end}" for end in api.HOME_ENDINGS), "shelf.example.org"):
+        assert answers("card-catalog", asked), asked
+    for asked in ("card-catalog-x.local", "card-catalog-2x.local", "card-catalog-x2.local", "card-catalog-.local", "card-catalog-0.local",
+                  "card-catalog-02.local", "card-catalog--2.local", "card-catalog-2-3.local", "card-catalog-\u0662.local", "card-catalog2.local",
+                  "card-catalog-2.example.org", "card-catalog-2.com", "card-catalog-2.local.example.org", "card-catalog-2.locals",
+                  "card-catalog-2xlocal", "card-catalog-2.local-2", "x-card-catalog-2.local", "x.card-catalog-2.local",
+                  "card-2.local", "catalog-2.local", "other-2.local", "localhost-2.local", "shelf-2.example.org", "shelf-2.local", "shelfxexample.org"):
+        assert not answers("card-catalog", asked), asked
+    # a host name that has a number already: the network counts on from it
+    for asked in ("cards-2.local", "cards-3.local", "cards-2-2.local"):
+        assert answers("cards-2", asked), asked
+    for asked in ("cards.local", "cards-x.local", "cards-3.example.org", "cards-2-x.local", "card-3.local"):
+        assert not answers("cards-2", asked), asked
 
 
 def test_a_name_given_to_the_service_is_its_own_and_two_hosts_are_none():
