@@ -219,7 +219,7 @@ CREATE TABLE IF NOT EXISTS service_station_cal ( -- at most one row: the camera'
 CREATE TABLE IF NOT EXISTS service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
   job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
-  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve')),
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve','tidy')),
   request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
   state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
   started_at      TEXT NOT NULL,
@@ -2496,6 +2496,17 @@ class Machine:
                 self.db.execute("DROP TABLE service_tray_look")
                 self.db.execute(re.search(r"CREATE TABLE IF NOT EXISTS service_tray_look .*?\n\);", SERVICE_DDL, re.S)[0])
                 self.db.executemany("INSERT INTO service_tray_look VALUES (?, ?, ?)", rows)
+
+        have = self.db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'service_job'").fetchone()
+        if "'tidy'" not in have[0]:                    # T-0384: no statement changes a `CHECK`, so the table is made again, every row kept
+            columns = ", ".join(r[1] for r in self.db.execute("PRAGMA table_info(service_job)"))
+            with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                self.db.execute("ALTER TABLE service_job RENAME TO service_job_old")
+                self.db.execute(re.search(r"CREATE TABLE IF NOT EXISTS service_job .*?\n\);", SERVICE_DDL, re.S)[0])
+                self.db.execute(f"INSERT INTO service_job ({columns}) SELECT {columns} FROM service_job_old ORDER BY seq")
+                self.db.execute("DROP TABLE service_job_old")  # its index goes with it
+                self.db.execute(re.search(r"CREATE UNIQUE INDEX IF NOT EXISTS service_job_open .*?;", SERVICE_DDL)[0])
 
         self._migrate_check_log()
 

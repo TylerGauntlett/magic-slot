@@ -656,7 +656,7 @@ components:
         job_id: {type: string}
         kind:
           type: string
-          enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column, reverify, resolve]
+          enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column, reverify, resolve, tidy]
         state: {type: string, enum: [running, waiting_for_person, finished, cancelled, failed]}
         started_at: {type: string, format: date-time}
         ended_at: {type: string, format: date-time}
