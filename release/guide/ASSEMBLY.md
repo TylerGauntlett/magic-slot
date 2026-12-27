@@ -340,10 +340,10 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Tools:** soldering iron and solder, multimeter
 - **Picture:** required (the end of a strip from above: a wire flat on each pad, both leaving straight off the end) — `img/A-0.10.png`, not rendered yet
 - **Way round:** Light side up. The wires lie flat on the pads and leave straight off the end of the strip, not to a side. If a clear or yellow skin covers the pads, scrape it off first. Put a little solder on each pad and on each 3 mm end, then lay the wire on its pad and melt the two together.
-- **Warning:** Heat ruins the strip: about 300 °C, at most 3 seconds a pad `[assumed: the switches' limit, no page read gives the strip's]`. Keep the joint low, about 1 mm: paper and film lie over it later.
+- **Warning:** Heat ruins the strip. No page we read gives its limit, so keep to the switches': about 300 °C, at most 3 seconds a pad. Try it on a spare piece first. Keep the joint low, about 1 mm: paper and film lie over it later.
 - **Do:** On the two pads at one end of each strip, solder one wire of a pair to each pad.
 - **Check:** No joint moves when you pull lightly. With the meter's tips on the two free ends of a pair it does not beep: no solder joins the pads.
-- **If not:** If it beeps, melt the solder between the pads and wipe it away. If a pad came off, cut that section off and take a new piece of strip.
+- **If not:** If it beeps, melt the solder between the pads and wipe it away. If a pad came off, take a new piece of strip. `OPEN`: whether a strip bears the iron → B-001, "Power the strips"
 
 ### Step 0.11 · Mark the plus wire of each light strip
 
@@ -3107,7 +3107,7 @@ The lengths are those of the drawing `[derived: ICD-06 section 1; STRIP_W, BAY_S
 - **Warning:** The posts are plastic, and each screw cuts its own thread on the way down: turn slowly, and turn back half a turn when it gets stiff. Stop when a screw's head touches the board: more strips the thread or bends the board.
 - **Do:** Through the board's four corner holes, turn the four screws down into the posts until their heads touch.
 - **Check:** The camera does not move and lies level. No screw head stands on a part of the board. The cable touches neither the lens nor the camera's edge.
-- **If not:** If a screw turns without gripping, its post's thread is torn: three good screws hold the camera. If one does not go in at all, press harder for the first turn. That the screw grips so is `[assumed: 1.7 mm hole for a 2 mm thread, PILOT_D in cad/parts/photo_station.py]`.
+- **If not:** If a screw turns without gripping, its post's thread is torn: three good screws hold the camera. If one does not go in at all, press harder for the first turn. `OPEN`: whether the thread it cuts in a 1.7 mm hole holds → B-001 step 2
 
 ### Step 20.5 · Lay a light strip into each channel
 
