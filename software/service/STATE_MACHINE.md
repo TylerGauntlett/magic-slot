@@ -89,7 +89,7 @@ Beside the ICD-05 tables, in the same SQLite file and written with full synchron
 | Table | Content | Why |
 | --- | --- | --- |
 | `service_pocket_height` | Last height per pocket | The height check compares touch with touch (T-0041 rule a); after a restart there would be nothing to compare with |
-| `service_inflight` | At most one row: the card cycle in progress. Phase (`picking`, `carrying`, `jammed`, `loose`), kind, source, destination, catalog card if any, the printing once photographed, the source height before the pick, and, for a tray, its touch just before the release (`dst_h`, T-0347) | Recovery reads it to know what was in the air (ICD-05 section 3.3 left this open) |
+| `service_inflight` | At most one row: the card cycle in progress. Phase (`picking`, `carrying`, `jammed`, `loose`), kind, source, destination, catalog card if any, the printing once photographed and the file of its photo (T-0454), the source height before the pick, and, for a tray, its touch just before the release (`dst_h`, T-0347) | Recovery reads it to know what was in the air (ICD-05 section 3.3 left this open) |
 
 The calibrations are kept too: the wall's (ICD-05 3.11) and the camera's (`service_station_cal` and its file, 3.12,
 section 13).
