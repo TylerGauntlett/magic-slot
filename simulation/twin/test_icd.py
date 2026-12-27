@@ -458,6 +458,46 @@ def test_the_times_are_section_6bs(columns):
         assert t["minutes"] == pytest.approx(twins, abs=0.5)
 
 
+@JOBS
+def test_cards_in_the_pockets_change_no_offset_as_section_6b_says(job):
+    """T-0405: the section said "pockets empty" while the service calibrates with cards stored. The same built walls with
+    empty pockets and with every storage and scratch pocket full: the same offsets and touches; what they land on, the
+    minutes and the height that stops the job are the section's."""
+    full, = said("hold any pile up to its # cards")
+    assert full == P.POCKET_CAPACITY
+    inside, slope, land = said("about # touches land on what lies in it (the bare floor, or the top card), # on its slopes and # on the land")
+    first_tries, = said("about # first tries of step 4's wall searches")
+    foot, count, height = said("whose foot is # mm above the floor. # cards are # mm")
+    assert (foot, count, height) == (round(C.LAND_ABOVE_FLOOR - C.LEAD_H, 1), full, round(full * P.CARD_THICKNESS_MM, 1))
+    stops, stop_mm = said("one as high as # (# mm) stops the job on every wall")
+    assert stop_mm == round(stops * P.CARD_THICKNESS_MM, 1)
+    service_min, twin_min = said("the same touches, about # minutes (twin's job #)")
+
+    which = "service" if job is S.Job else "twin"
+    r = calibration_sim.stored(12, which, counts=(0, 1, int(full), int(stops)))
+    for n in (1, full):
+        assert (r[n]["moved"], r[n]["stops"], r[n]["over"]) == (0, 0, 0), n
+        assert (r[n]["touches"], r[n]["on"]) == (r[0]["touches"], r[0]["on"]), n
+    on = {k: sum(v for (_, what), v in r[full]["on"].items() if what == k) for k in ("inside", "slope", "land")}
+    assert on == pytest.approx({"inside": inside, "slope": slope, "land": land}, abs=0.15)
+    assert r[full]["on"]["wall", "inside"] == pytest.approx(first_tries, abs=0.15)
+    assert r[full]["minutes"] == pytest.approx(service_min if which == "service" else twin_min, abs=0.3)
+    assert r[full]["minutes"] < r[0]["minutes"] - 2                      # so the two times are told apart
+    assert r[stops]["stops"] == 12
+
+
+def test_every_cc_variable_section_2_names_is_in_machine_cfg():
+    """T-0405: section 2 tells the service which `_CC` variables to read (`grip` since T-0395). A rename in machine.cfg, or
+    a row lost here, fails."""
+    status = section(ICD03, "2. What the service reads")
+    rows = [line.split("|")[2] for line in status.splitlines() if line.startswith("|") and "`gcode_macro _CC` variable" in line]
+    named = {v for cell in rows for v in re.findall(r"`([a-z_]+)`", re.split(r"`gcode_macro _CC` variables?", cell)[1].split("(")[0])}
+    assert named == {"touch_z", "wall_columns", "wall_travel", "grip"}
+    macro = re.search(r"^\[gcode_macro _CC\]\n(.*?)(?=^\[)", (ROOT / "simulation/klipper/config/machine.cfg").read_text(), re.M | re.S).group(1)
+    assert named <= set(re.findall(r"^variable_(\w+):", macro, re.M))
+    assert re.search(r"^variable_grip: 0$", macro, re.M) and "0 after every firmware start or restart" in status.replace("**", "")
+
+
 def test_the_two_jobs_agree_as_section_6b_says(capsys):
     """`calibration_sim.py --compare`, in CI (T-0293): the service's job and the reference this lane sweeps give the same
     answer within the section's bands, on 48 built walls at the assumed unknowns and at the two pinned limits."""

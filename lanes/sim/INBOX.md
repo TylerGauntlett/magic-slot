@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0248: `collide.py` `ACCEPTED` still has one line, owner now T-0290 (mech) → see `lanes/cad/findings/T-0248.md`
-- from T-0260: the twin's `LIMITS` pins at 48 walls are optimistic against 200 walls and `calibrate.py`'s docstring is stale (proposed: re-pin at 200) → see `lanes/fw/findings/T-0260.md`
 - from T-0252: `simulation/blueprint/collide.py` `RUNS_ON` and `GUIDED` name `top_guide_rail_addon` next to `top_guide_rail`, as T-0187 did for the track rail; → see `lanes/cad/findings/T-0252.md`
 - from T-0263: the twin's `travel_path` still tests `ruled` as `x1 != x0` (exact) while the firmware now uses `> 1e-6`. → see `lanes/fw/findings/T-0263.md`
 - from T-0192: the sweep runs at three columns only. → see `lanes/cad/findings/T-0192.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0479: `sim pi parity` stands at its limit of 15 min: here it was cancelled at 15:01 with every step done (run 52063952312, green when re-run), as it was once on `task/T-0368` today; → see `lanes/app/findings/T-0479.md`
 - from T-0383: a stand-in for `Machine._new_card` or `_ident` must take a last argument `why`; → see `lanes/app/findings/T-0383.md`
 - from T-0384: `simulation/e2e/COVERAGE.md` regenerated; → see `lanes/app/findings/T-0384.md`
+- from T-0398: no change needed: `Twin.pull_tray` leaves the pile in place while the tray is out, which is what these tests rely on. → see `lanes/app/findings/T-0398.md`
+- from T-0405: `test_icd.py` has two more tests (T-0405), about 3 s together → see `lanes/fw/findings/T-0405.md`

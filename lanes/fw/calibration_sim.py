@@ -30,6 +30,7 @@ Run:  python3 lanes/fw/calibration_sim.py                    the sweep table, 20
       python3 lanes/fw/calibration_sim.py --touch-sd 0.062 --give-diff 0.4     one case: TH-H5's re-run at measured values
       python3 lanes/fw/calibration_sim.py --compare          both jobs, assumed case and the two pinned limits; exit 1 if apart
       python3 lanes/fw/calibration_sim.py --one-bin          one bin again: touches, minutes, and its accuracy with its own r and the wall's
+      python3 lanes/fw/calibration_sim.py --stored           the same walls with 0 to 109 cards in every pocket: what the touches land on
 Standard library only (the twin's own); writes nothing. Every figure it prints is [computed from assumed].
 """
 from __future__ import annotations
@@ -62,6 +63,71 @@ def build(errors, noise: float, seed: int, columns: int = 3) -> T.Twin:
     """One built wall, exactly as `test_calibration.py` builds it (layout, no random faults, no placing error)."""
     return T.Twin(layout=P.ENCLOSED_LAYOUT, wall=P.Wall(columns), build=errors, build_seed=seed,
                   params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise, place_error_mm=0.0, seed=seed))
+
+
+def store(t: T.Twin, cards: int) -> T.Twin:
+    """`cards` in every storage and scratch pocket; the trays stay empty (T-0405). By hand, past the capacity too."""
+    for p, pocket in t.pockets.items():
+        if p not in t.layout.trays:
+            pocket.capacity = max(pocket.capacity, cards)
+            t.load(p, ["card"] * cards)
+    return t
+
+
+def landed(t: T.Twin) -> dict:
+    """Counts, from here on, what each accepted `CAL_TOUCH` in a storage or scratch pocket lands on, by the twin's ground
+    truth: (which touch, on what) -> times. Which: `top` (the land beside it), `centre`, `wall` (a wall's search). On
+    what: `inside` (the pile, or the bare floor where there is none), `slope`, `land`."""
+    out: dict = {}
+    plain = t.cal_touch
+
+    def cal_touch(pid, dx, dy):
+        z = plain(pid, dx, dy)
+        if pid not in t.layout.trays:
+            pile = len(t.pockets[pid].stack) * P.CARD_THICKNESS_MM
+            which = "top" if abs(dx) == P.PITCH_X_MM / 2 else "wall" if dx or dy else "centre"
+            on = next((n for n, h in (("inside", pile), ("land", C.LAND_ABOVE_FLOOR)) if abs(t._surface_mm - h) < 1e-3), "slope")
+            out[which, on] = out.get((which, on), 0) + 1
+        return z
+    t.cal_touch = cal_touch
+    return out
+
+
+def stored(walls: int, job: str = "service", counts=(0, 1, 50, 100, 102, 103, 106, 109, 110, 112), errors=None) -> dict:
+    """T-0405: the same built walls with `counts` cards in every storage and scratch pocket: whether a pile changes the
+    offsets sent, the touches or the time, and what the touches land on (per pocket measured)."""
+    empty, out = {}, {}
+    print(f"cards in every pocket, the {job} job, {walls} walls: per pocket, touches that land on what lies in it / its slopes / the land")
+    for n in counts:
+        r = {"stops": 0, "moved": 0, "over": 0, "touches": 0, "minutes": 0.0, "no_trigger": 0, "on": {}}
+        pockets = 0
+        for seed in range(walls):
+            t = store(build(errors or sweeps.BASE, 0.030, seed), n)
+            on = landed(t)
+            try:
+                rec = run_job(t, job)
+            except C.CalibrationStopped:
+                r["stops"] += 1
+                continue
+            if n == 0:
+                empty[seed] = rec.offsets
+            r["moved"] += rec.offsets != empty.get(seed)
+            r["over"] += max(v for p, v in C.errors(t).items() if p != t.layout.station[0]) > BAR_MM
+            r["touches"] += rec.touches
+            r["minutes"] += t.clock_s / 60
+            r["no_trigger"] += len(rec.probe_errors)
+            pockets += sum(p not in t.layout.trays for p in t.pockets)
+            for k, v in on.items():
+                r["on"][k] = r["on"].get(k, 0) + v
+        done = walls - r["stops"]
+        r["on"] = {k: v / pockets for k, v in r["on"].items()} if pockets else {}
+        r["touches"], r["minutes"] = (r["touches"] / done, r["minutes"] / done) if done else (math.nan, math.nan)
+        out[n] = r
+        by = {o: sum(v for (_, on), v in r["on"].items() if on == o) for o in ("inside", "slope", "land")}
+        print(f"{n:4d} cards ({n * P.CARD_THICKNESS_MM:5.2f} mm): {r['stops']} stopped, {r['moved']} walls with other offsets than "
+              f"empty, {r['over']} over the bar; {r['touches']:.0f} touches, {r['minutes']:.1f} min, {r['no_trigger']} no trigger; "
+              f"{by['inside']:.2f} / {by['slope']:.2f} / {by['land']:.2f}")
+    return out
 
 
 def run_job(t: T.Twin, job: str) -> C.Record:
@@ -227,12 +293,16 @@ def main(argv=None) -> int:
     a.add_argument("--give-diff", type=float, help="one case: unequal bellows give between walls, +- mm")
     a.add_argument("--compare", action="store_true")
     a.add_argument("--one-bin", action="store_true")
+    a.add_argument("--stored", action="store_true")
     o = a.parse_args(argv)
     walls = 40 if o.quick else o.walls
     if o.compare:
         return compare(min(walls, 48))
     if o.one_bin:
         one_bin(min(walls, 100))
+        return 0
+    if o.stored:
+        stored(walls, o.job)
         return 0
     if o.touch_sd is not None or o.give_diff is not None:
         errors = replace(sweeps.BASE, give_diff_mm=o.give_diff) if o.give_diff is not None else sweeps.BASE
