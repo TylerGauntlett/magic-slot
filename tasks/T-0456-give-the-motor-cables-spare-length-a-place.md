@@ -41,3 +41,11 @@ Created by R-20261225-1354-worker-T-0450 (2026-12-25): criterion 4 of T-0450 wan
 
 T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
 its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering. The spare motor cable's coil is step 17.10.
+
+## Amendment (R-20261227-2006-reviewer, 2026-12-27)
+
+From T-0419 (merged, #668; `lanes/docs/findings/T-0419.md`, "Impacts" and "Found on the way"): two short checks on the root block as drawn (`cad/parts/beam_root.py`), before it is printed.
+
+- [ ] A test shows that the front wire of `W12` (up to 1.51 mm) passes round the ear's front end with the reach's switch and its two wires in place (1.8 mm by the figures), or the part gets the room.
+- [ ] The finding says how much of the left column's outer face a ruler can touch beside the switch's cradle: guide step 14.10 lays one along the whole column and ADR-0016's "Square" row counts on 30 mm, the figures give
+      about 17 mm. If it is too short, name another face or method for `docs`, and correct the ADR's row.
