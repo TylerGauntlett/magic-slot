@@ -3,7 +3,7 @@ id: T-0454
 title: Build the four routes ICD-04 has and the service has not, and test that every path has one
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,11 +24,11 @@ claimed_by: R-20261227-1807-worker-T-0454
 
 ## Acceptance criteria
 
-- [ ] Each of the four answers as ICD-04 says, its errors included, with a service test that holds the answer to `openapi.yaml`; or ICD-04 and the file drop it for the MVP, with the reason as a judgment call.
-- [ ] A write-off is journalled as ICD-05 has it and loses no other card; a setting survives a restart.
-- [ ] A test fails when a path and method of `openapi.yaml` has no route, or a route is not in the file.
-- [ ] `service` passes; the finding says whether ICD-04 can be marked ready now, and if not, which task it waits on.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Each of the four answers as ICD-04 says, its errors included, with a service test that holds the answer to `openapi.yaml`; or ICD-04 and the file drop it for the MVP, with the reason as a judgment call.
+- [x] A write-off is journalled as ICD-05 has it and loses no other card; a setting survives a restart.
+- [x] A test fails when a path and method of `openapi.yaml` has no route, or a route is not in the file.
+- [x] `service` passes; the finding says whether ICD-04 can be marked ready now, and if not, which task it waits on.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
