@@ -38,3 +38,10 @@ Many findings end with "first build decides". Nothing collects them: Tyler would
 - A snap coupon (`lanes/cad/findings/T-0333.md` proposes one): say in the finding whether B-006 step 3.4 makes it unnecessary.
 
 Created by R-20261227-0530-synthesizer (2026-12-27): the proposal kept since 2026-12-25, made a task now that qa holds one ready task.
+
+## Amendment (R-20261227-0657-reviewer, 2026-12-27)
+
+From T-0368 (#645, `lanes/sim/findings/T-0368.md`, Impacts: qa), because this task edits `lanes/qa/thresholds.md` anyway:
+
+- [ ] TH-Y3 and its row in `human/bench/B-002-pick-rig.md` (step 23) are judged by the largest difference between any two closings (max − min), at most 0.55 mm (`SEAT_MM` in `software/service/pickplace.py`), not by
+      ±0.5 mm against the first: the service compares a closing with the one at the last calibration, so ±0.5 mm of the first allows 1.0 mm, which it cannot take. The readings of step 23 stay as they are.

@@ -258,6 +258,9 @@ print(c.suspect)                   # pockets the controller no longer trusts
   ground truth in `twin.built` and `twin.misplaced`. Only `cal_touch` reads the lead-ins; `touch` still lands on the
   stack, at the bin's real height. Adding or removing a column keeps the pockets' places but draws their walls again.
   `calibrate.py` runs ICD-03 section 6's method through the commands (`python3 calibrate.py` prints its table).
+- **A tray's height changes at each seating** (TH-Y3, T-0368) only on a wall built with `tray_z_mm`, off by default:
+  `replace(as_built.ASSUMED, tray_z_mm=as_built.TRAY_Z_MM)`. Every `push_tray` then draws a new height within that range of the
+  first seating (`twin.built.tray_dz`); `push_tray(tray, seat_dz=0.3)` sets one, on any wall. Floor, pile and walls move together.
 - A tray is shut, 2 mm out, popped 18 mm or fully out; nothing in between. A pile on a popped tray can still be touched.
 - Only TOUCH can be made to fail (`no_trigger`); `home()` always succeeds and there is no shutdown state (T-0100: Klipper's
   homing messages, motors off, `firmware_restart`).

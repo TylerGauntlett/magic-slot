@@ -3440,20 +3440,12 @@ def aims(twin):
 
 def reseat(twin, m, tray, dz=0.0, take=0):
     """A person takes the tray out and puts it back: its pile now sits `dz` higher than before (TH-Y3), and `take` cards
-    were taken off the top. The twin seats a tray at one height, so the pocket's own touches are shifted here."""
+    were taken off the top. The seat is the twin's own (`push_tray`, T-0368)."""
     twin.pull_tray(tray)
     m.tray_opened(tray)
     for _ in range(take):
         twin.pockets[tray].stack.pop()
-    twin.push_tray(tray)
-    if not hasattr(twin, "seat_dz"):
-        twin.seat_dz, real = {}, twin.touch
-        def touch(*args, **kwargs):
-            height = real(*args, **kwargs)
-            twin.last_probe_z = round(twin.last_probe_z + twin.seat_dz.get(twin.at, 0.0), 4)
-            return height
-        twin.touch = touch
-    twin.seat_dz[tray] = dz
+    twin.push_tray(tray, seat_dz=dz)
     m.tray_closed(tray)                                           # the retrieved tray is looked at here, on its new seat
 
 
