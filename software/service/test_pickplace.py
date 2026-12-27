@@ -6772,6 +6772,136 @@ def test_power_lost_with_the_card_set_down_and_the_tray_then_pulled_doubts_the_t
     assert m.state == "IDLE" and set(catalog.diff(twin, m.db)) == {OUTPUT}
 
 
+# ---- recovery with the tray the card came from out (STATE_MACHINE.md section 7; T-0398) --------------------------------
+
+def bay_left_alone(twin, m, tray):
+    """The service starts after a cut with `tray` out. Returns it, having checked that the bay was neither visited nor measured."""
+    twin.pull_tray(tray)
+    log = record(twin, ["goto_pocket"])
+    m = Machine(twin, m.db)
+    assert ("goto_pocket", tray) not in log and tray in m.trays_open
+    assert m.db.execute("SELECT 1 FROM service_pocket_height WHERE pocket_id = ?", (tray,)).fetchone() is None
+    return m
+
+
+def person_answers(twin, m, tray):
+    """Whatever recovery asks: a lodged card is pushed in, a loose one looked for. One in the mouth of `tray` goes on its pile."""
+    if m.state == "JAMMED":
+        twin.clear_jam(m._inflight()["at_pocket"], "top")
+        m.jam_cleared("top")
+    elif m.state == "LOOSE":
+        twin.clear_jam(tray, "top")
+        m.loose_resolved()
+    assert m.state == "IDLE" and m._inflight() is None
+
+
+@pytest.mark.parametrize("read", [True, False])                   # an unread card goes to the reject tray
+@pytest.mark.parametrize("where", ["here", "corridor"])
+@pytest.mark.parametrize("point", ["gripped", "lifted", "carrying", "photographed", "over_dst", "at_dst_down", "released"])
+def test_power_lost_in_an_intake_and_the_feed_tray_then_out_leaves_its_bay_alone(point, where, read):
+    twin, m = setup(["a", "b", "c", "d"])
+    m.intake(A)
+    see = twin.visible_printing
+    if not read:
+        twin.visible_printing = lambda: None
+    cut_at(m, twin, point, where)
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    twin.visible_printing = see
+    m = bay_left_alone(twin, m, INPUT)
+    down = point == "released" or (point, where) == ("at_dst_down", "here")
+    lodged = (point, where) == ("over_dst", "here")
+    assert m.state == ("IDLE" if down else "JAMMED" if lodged else "LOOSE")
+    person_answers(twin, m, INPUT)
+    # Set down on a tray that was a new seat: whether one card or two came is the source's to say, and it is out.
+    assert m.suspect == ({REJECT} if down and not read else set())
+    assert agree(twin, m) and twin.count() == 4 and in_catalog(m) == 1 + (down or lodged)
+    m._read_tray_switches()
+    assert m.state == "TRAY_OPEN"
+    twin.load(INPUT, ["e"])                                       # the person adds a card while the tray is out
+    put_in(twin, m, INPUT)
+    left = len(twin.pockets[INPUT].stack)
+    for _ in range(left):                                         # no height was kept: the pile as it is now raises no doubt
+        m.intake(B)
+    with pytest.raises(Stop) as stop:
+        m.intake(B)
+    assert stop.value.kind == "input_empty" and m._count(B) == left and agree(twin, m)
+    assert m.suspect == ({REJECT} if down and not read else set())
+
+
+def test_two_cards_set_down_and_the_feed_tray_then_out_doubt_the_pocket():
+    twin, m = setup(["a", "b", "c"])
+    twin.force_next("double")
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m = bay_left_alone(twin, m, INPUT)
+    assert m.state == "LOOSE" and m.suspect == {A} == set(catalog.diff(twin, m.db))
+
+
+@pytest.mark.parametrize("where", ["here", "corridor"])
+@pytest.mark.parametrize("point", ["gripped", "lifted", "carrying", "over_dst", "at_dst_down", "released"])
+def test_power_lost_in_a_move_from_the_retrieved_tray_and_that_tray_then_out(point, where):
+    """That tray has a catalog. It is doubted only where the card was found nowhere: it may have fallen back and gone out with it."""
+    twin, m = filed(["a", "b", "c"])
+    m.transfer(A, OUTPUT, "deliver"), m.transfer(A, OUTPUT, "deliver")
+    cut_at(m, twin, point, where)
+    with pytest.raises(PowerCut):
+        m.transfer(OUTPUT, B)
+    m = bay_left_alone(twin, m, OUTPUT)
+    found = point == "released" or (where == "here" and point in ("over_dst", "at_dst_down"))
+    assert m.state == ("LOOSE" if not found else "JAMMED" if point == "over_dst" else "IDLE")
+    person_answers(twin, m, OUTPUT)
+    put_in(twin, m)
+    assert m.state == "IDLE" and m.suspect == (set() if found else {OUTPUT}) and m._count(OUTPUT) == 1 and m._count(B) == int(found)
+    fell_back = point == "gripped" or (where == "here" and point in ("lifted", "carrying"))
+    assert set(catalog.diff(twin, m.db)) == ({OUTPUT} if fell_back else set())     # a doubted tray, never a silent error
+
+
+def test_power_lost_as_a_look_holds_a_card_and_the_tray_then_out_is_looked_at_again():
+    """The look's card never left the catalog, so nothing is doubted: the look is still owed."""
+    twin, m = filed(["a", "b"])
+    m.transfer(A, OUTPUT, "deliver")
+    cut_at(m, twin, "felt")
+    with pytest.raises(PowerCut):
+        twin.pull_tray(OUTPUT), m.tray_opened(OUTPUT)
+        put_in(twin, m)
+    m = bay_left_alone(twin, m, OUTPUT)
+    assert m.state == "LOOSE" and m.suspect == set() and m._count(OUTPUT) == 1 and owed(m) == 1
+    person_answers(twin, m, OUTPUT)
+    put_in(twin, m)
+    m.look_at_tray()
+    assert m.state == "IDLE" and owed(m) == 0 and catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+@pytest.mark.parametrize("back", [True, False])
+def test_a_card_still_held_after_a_fault_keeps_no_height_of_a_feed_tray_that_was_out_meanwhile(back):
+    """The link drops right after the lift: the card is still on the cup and is carried on, but the pile may be another by now."""
+    twin, m = setup(["a", "b"])
+    real, broken = twin.lift, []
+    def lift():
+        real()
+        if twin.held and not broken:
+            broken.append(1)
+            raise motion.LinkError("no answer")
+    twin.lift = lift
+    with pytest.raises(Stop):
+        m.intake(A)
+    assert m.state == "FAULT" and len(twin.held) == 1 and m._inflight()["phase"] == "picking"
+    twin.pull_tray(INPUT), m.tray_opened(INPUT)
+    twin.load(INPUT, ["c", "d"])
+    if back:
+        put_in(twin, m, INPUT)
+    m.fault_cleared()
+    assert m.state in ("IDLE", "TRAY_OPEN") and m.expected(INPUT) is None and m._count(A) == 1
+    if not back:
+        m._read_tray_switches()
+        put_in(twin, m, INPUT)
+    for _ in range(3):
+        m.intake(A)
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
 def test_a_reverify_whose_unread_card_waits_over_the_reject_tray_is_given_up():
     """As at any other stop before its floor (section 5, rule 9): the hold is doubted once the card is down."""
     twin, m = filed(["a", "b", "c"])
