@@ -26,7 +26,7 @@ A builder fits the reach's home switch on the root block and sets it on the benc
 
 - [x] The switch is fitted with 2 × F-008 from the front and 2 × F-009 in the grooves behind, its wires soldered and taped first, after the beam's edge is level with the column; each step has its Check and If not.
 - [x] It is set with the 1.5 mm key as D6 says, with the two checks (pressed on the stop, let go 5 mm forward). The guide says to try the setting again if the beam is squared again later.
-- [ ] The tool table's hex key row and the parts lists name the steps; the counts of F-008 and F-009 agree with `release/bom/bom.csv`.
+- [x] The tool table's hex key row and the parts lists name the steps; the counts of F-008 and F-009 agree with `release/bom/bom.csv`.
 - [x] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
 - [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
