@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0254: the tray nose is three M2 × 8 cup-point grub screws (ISO 4029), not M2 × 6 (`NOSE_BOM` in `cad/assembly.py`). → see `lanes/cad/findings/T-0254.md`
 - from T-0286: the tongue's screws become 2 × M3 × 12 **ISO 4762** (T-0285, in review, registers F-013 as ISO 10642). → see `lanes/mech/findings/T-0286.md`
 - from T-0311: F-006 is used 16 times, not 10 (six deck screws); → see `lanes/cad/findings/T-0311.md`
 - from T-0290: S-021 becomes Pololu 2688, $9.95 against $6.95; → see `lanes/mech/findings/T-0290.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0472: `STARTER_PRINTED` counts the two prints, 1.7 cm³; → see `lanes/cad/findings/T-0472.md`
 - from T-0476: the guide uses four of F-008 (M2 × 10) for the camera, and baking paper for the diffuser (no row); → see `lanes/docs/findings/T-0476.md`
 - from T-0478: S-030 is bench only (the machine is $3.87 cheaper, the order unchanged); → see `lanes/cad/findings/T-0478.md`
+- from T-0372: nothing changes; → see `lanes/mech/findings/T-0372.md`

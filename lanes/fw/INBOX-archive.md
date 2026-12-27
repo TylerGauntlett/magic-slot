@@ -110,3 +110,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0212: bump the `INDEX_*` pins in `versions.env` on each new index release (one-line PR; proposed as a step of vision's publish) → see `lanes/fw/findings/T-0212.md`
 - from T-0216: both calibration commands are replayed through Klipper (three streams); ICD-03 section 6 (b) should become the procedure that runs, with its limits (touch sd 0.070, give ±0.9; four columns stop at 0.75 mm joints) (T-0260, waits on T-0249) → see `lanes/sim/findings/T-0216.md`
 - from T-0225: `fw-pi-install` was the one red workflow of the order-point run (Moonraker race in `test-install.sh` section 1; T-0213, amended). From review of T-0224: T-0263 → see `lanes/qa/findings/T-0225.md`
+- from T-0259: ICD-03 section 6's station figure "0.98 at 0.15" is `calibration_sim`'s; the twin gives 1.02 (0.970 at 0.14). Bracket it when T-0260 edits the table → see `lanes/sim/findings/T-0259.md`

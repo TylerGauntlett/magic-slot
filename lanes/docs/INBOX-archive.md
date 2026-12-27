@@ -167,3 +167,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0378: assembly chapters 4 to 18 are now 6 to 20; → see `lanes/docs/findings/T-0378.md`
 - from T-0382: step 3.6 of the user manual can say what happens: push the emptied tray in, the machine looks for a few seconds, and the cards are known when they are fed in again; → see `lanes/app/findings/T-0382.md`
 - from T-0385: the assembly guide's chapters 1 to 20 are 2 to 21 (chapter 1 is new, 0 stays); T-0363: the user manual's line that a contact half's holding "is not drawn" is out of date (steps 1.10 to 1.12 apply); → see `lanes/docs/findings/T-0385.md`
+- from T-0391: chapter 12: 235 teeth, 470 mm; → see `lanes/mech/findings/T-0391.md`
