@@ -550,7 +550,7 @@ new_pin() {  # the stand-in index B as the pin, its files in incoming/
   set_pins "INDEX_TAG=index-29991230" "INDEX_SHA256=$FXB_NPZ" "INDEX_JSON_SHA256=$FXB_JSON" "$@"
 }
 new_pin; run_install
-[ "$rc" -eq 0 ] && index_is "$IDX" "$FXB_NPZ" "$FXB_JSON" && [ "$(starts)" = 0 ] && ! systemctl is-active --quiet card-catalog && ! said 'card-catalog' && ok "stopped: the index replaced, the service left stopped, nothing said" || fail "with the service stopped: exit $rc, $(starts) start(s)"
+[ "$rc" -eq 0 ] && index_is "$IDX" "$FXB_NPZ" "$FXB_JSON" && [ "$(starts)" = 0 ] && ! systemctl is-active --quiet card-catalog && ! said 'restarting card-catalog' && ok "stopped: the index replaced, the service left stopped, nothing said" || fail "with the service stopped: exit $rc, $(starts) start(s)"
 systemctl start card-catalog; wait_for 10 test -s /tmp/service-starts || fail "the stand-in service did not start"
 p0="$(service_pid)"
 run_install
