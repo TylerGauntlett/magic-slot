@@ -301,3 +301,122 @@ def test_idle_still_never_acts_with_the_pump_on():
     t = holding(machine())
     t.wait(P.IDLE_TIMEOUT_S * 3)
     assert t.homed and t.held and "idle_off" not in [e[0] for e in t.events]
+
+
+# ---- the board, its USB cable and Klipper's restarts (ICD-03 section 3 c; T-0381) --------------------------------------------
+
+def test_with_only_the_usb_cable_out_the_card_stays_until_a_restart_reaches_the_board():
+    """[measured: CI job 158687557702]: the pump's line stayed on with the cable out, and either restart switched it off."""
+    for how in ("restart", "firmware_restart"):
+        t = holding(machine())
+        t.goto_pocket(14)
+        t.lights(True)
+        t.unplug_usb()
+        assert t.state == "shutdown" and t.shutdown_message == T.LOST_COMMS and not t.homed
+        with pytest.raises(T.FirmwareShutdown):
+            t.release()
+        assert t.held and t.pump and t.lit and t.vacuum_ok()
+        t.emergency_stop()                                 # it cannot reach the board either
+        assert t.held and t.pump and t.shutdown_message == T.LOST_COMMS
+        t.firmware_restart()                               # no board: Klipper looks for it
+        assert t.state == "startup" and t.held
+        t.wait(P.KLIPPER_LOOKS_S - 1)
+        assert t.state == "startup"
+        t.wait(1)
+        assert t.state == "error" and t.shutdown_message == T.NO_BOARD and t.held and t.pump
+        t.plug_in_usb()
+        assert t.state == "error" and t.held               # Klipper has stopped looking
+        t.restart()
+        assert t.state == "ready" and not t.held and not t.pump and not t.lit and len(t.pockets[14].lodged) == 1
+        t = holding(machine())                             # and with the cable in, either switches the pump off
+        getattr(t, how)()
+        assert t.state == "ready" and not t.held and not t.pump and not t.homed
+
+
+BOARDS = {"kept": lambda t: None, "shut down": T.Twin.board_shuts_down, "off": T.Twin.board_loses_power}
+
+
+@pytest.mark.parametrize("board, first, state, message", [
+    ("kept", "firmware_restart", "error", T.NO_RESET), ("kept", "restart", "ready", None),
+    ("shut down", "firmware_restart", "error", T.BOARD_IS_SHUT_DOWN), ("shut down", "restart", "error", T.BOARD_IS_SHUT_DOWN),
+    ("off", "firmware_restart", "ready", None), ("off", "restart", "ready", None)])
+def test_what_a_first_restart_finds_when_the_cable_is_back(board, first, state, message):
+    """ICD-03 section 3 (c)'s table of a board that was unplugged [measured: CI job 158676619040]."""
+    t = holding(machine())
+    t.unplug_usb()
+    BOARDS[board](t)
+    assert bool(t.held) == (board == "kept")
+    t.plug_in_usb()
+    getattr(t, first)()
+    assert (t.state, t.shutdown_message) == (state, message)
+    if state == "error":
+        assert t.offsets is None and t.level_dz is None    # Moonraker's `null`, not "nothing stored"
+        t.firmware_restart() if message == T.BOARD_IS_SHUT_DOWN else t.restart()
+        assert t.state == "ready"
+    assert not t.held and t.offsets == {} and t.wall_columns == 0
+    t.home()
+
+
+def test_a_firmware_restart_that_cannot_name_its_board_silences_moonraker_and_restart_does_not():
+    """T-0340: Klipper that has not read who the board is pulls the port's reset line, and there is no port."""
+    t = machine()
+    t.set_pocket_offset(STORAGE_LOW, 0.4, -0.2)
+    t.unplug_usb()
+    t.firmware_restart()                                   # after a shutdown it is safe: Klipper knew the board
+    t.wait(P.KLIPPER_LOOKS_S)
+    t.restart()
+    t.wait(P.KLIPPER_LOOKS_S)
+    assert t.state == "error" and not t.silent
+    t.firmware_restart()
+    clock = t.clock_s
+    for ask in (lambda: t.state, lambda: t.shutdown_message, t.restart, t.firmware_restart, t.emergency_stop):
+        with pytest.raises(TimeoutError):
+            ask()
+    assert t.clock_s - clock == pytest.approx(5 * P.READ_LIMIT_S)
+    clock = t.clock_s
+    with pytest.raises(TimeoutError):
+        t.home()
+    assert t.clock_s - clock == pytest.approx(P.COMMAND_LIMIT_S)
+    t.plug_in_usb()
+    assert t.silent                                        # the cable alone does not help
+    t.restart_klipper_process()
+    assert t.state == "ready" and t.offsets == {STORAGE_LOW: (0.4, -0.2)}
+
+
+def test_a_variables_file_klipper_cannot_read_keeps_it_from_starting_until_the_power_goes():
+    """T-0340, T-0348: neither restart helps; before a new Klipper process the file is moved aside, and nothing is stored."""
+    t = machine()
+    t.set_pocket_offset(STORAGE_LOW, 0.4, -0.2)
+    t.variables_ok = False
+    for how in ("firmware_restart", "restart"):
+        getattr(t, how)()
+        assert t.state == "error" and t.shutdown_message == T.BAD_VARIABLES and t.offsets is None
+    t.power_loss()
+    assert t.state == "ready" and t.offsets == {}
+
+
+def test_a_stop_while_klipper_starts_stands_and_an_error_keeps_its_words():
+    t = machine()
+    t.start_in_time = True
+    t.firmware_restart()
+    t.wait(P.FIRMWARE_RESTART_S - 1)
+    assert t.state == "startup"
+    t.emergency_stop()
+    t.wait(P.KLIPPER_LOOKS_S)
+    assert t.state == "shutdown" and t.shutdown_message == T.EMERGENCY_STOP
+    t.unplug_usb()
+    t.restart()
+    t.wait(P.KLIPPER_LOOKS_S)
+    t.emergency_stop()                                     # [measured: CI job 158676619040]
+    assert t.state == "shutdown" and t.shutdown_message == T.NO_BOARD
+    t.restart()
+    t.wait(1)
+    t.plug_in_usb()                                        # Klipper that is still looking finds it by itself
+    t.wait(P.FIRMWARE_RESTART_S)
+    assert t.state == "ready"
+
+
+def test_the_messages_the_service_reads_are_the_ones_icd03_quotes():
+    text = " ".join(section(ICD03, "3. Errors").split("**(c) Shutdown.**")[1].split())
+    for message in (T.NO_BOARD, T.BOARD_IS_SHUT_DOWN, T.NO_RESET, T.BAD_VARIABLES):
+        assert message.strip().splitlines()[0] in text and message.strip().splitlines()[-1] in text

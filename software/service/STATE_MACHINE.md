@@ -584,7 +584,8 @@ firmware forgets its position. What the service knows is the journal row.
    now) with nothing more sent: the board's outputs went off, so a carried card has dropped, and a lost link to the
    board is a cable or power a person should see. When a person clears it (or the service starts and finds the
    firmware not `ready`), recovery sends what ICD-03 section 3 c names for the state (`motion.next_restart`, T-0349):
-   `firmware_restart` after a `shutdown`, `restart` in `error`, nothing in `startup`, where it waits (`RESTART_POLLS`
+   `firmware_restart` after a `shutdown`, `restart` in `error` and after a Stop now that found Klipper still starting
+   (no `ready` read since the last restart: `firmware_started`, T-0381), nothing in `startup`, where it waits (`RESTART_POLLS`
    reads, `RESTART_POLL_S` apart: 120 × 1 s, since Klipper looks for its board for 90 s); a board that was unplugged may
    need two requests, and each reason is acted on once. For `RESTART_SEEN_POLLS` reads an unchanged answer is taken for the
    old one. Stop now ends the wait (`stopped`). Then it owes a `HOME`, forgets the wall's count (a restart is a start-up for it,

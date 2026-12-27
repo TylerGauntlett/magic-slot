@@ -169,6 +169,16 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
   `"shutdown"` and every command raises `T.FirmwareShutdown` (a `MotionError` with no code) until `firmware_restart()`,
   which charges `P.FIRMWARE_RESTART_S` `[assumed]`, keeps the saved offsets, drops a held card if there is one, and
   leaves the machine ready but not homed.
+- **The board and its USB cable** (T-0381; ICD-03 section 3 c). `unplug_usb()`: Klipper shuts down, the board does not know it, so
+  the pump runs on and a card stays on the cup until a restart reaches the board. `plug_in_usb()` puts it back, `board_loses_power()`
+  and `board_shuts_down()` are what may happen to the board meanwhile (`shutdown(T.LOST_COMMS)` is a board whose power failed
+  for a moment: the card drops at once). `restart()` starts Klipper and leaves the board alone, `firmware_restart()` resets the
+  board first when it can. `state` then reads `ready`, or `error` with Klipper's words in `shutdown_message` (`T.NO_BOARD`
+  after `P.KLIPPER_LOOKS_S` of `wait` in `startup`, `T.BOARD_IS_SHUT_DOWN`, `T.NO_RESET`, `T.BAD_VARIABLES` while `variables_ok`
+  is False). In `startup` and `error`, `offsets` and `level_dz` read None, as Moonraker's `null`. A `firmware_restart()` with the cable
+  out and Klipper not knowing its board leaves Moonraker `silent` (`TimeoutError`) until `restart_klipper_process()`.
+  With the board there a restart returns with the start over; set `start_in_time` to see `startup` for `P.FIRMWARE_RESTART_S` of
+  `wait`, and `stale_reads` for a Moonraker that still serves the old state a few times.
 - `stall_track(pole_pairs=1, turn_mm=0.8)` jams the next track move (T-0390; ICD-03 section 4): no command fails, the cart stands 1.25 mm a
   pole pair short of where the firmware has it until `home()`, which adds 1 to `track_slips` as `machine.cfg` does, and the cart bridge stays turned,
   `turn_mm` at the front row and a sixth of that at the rear, until the pockets are calibrated again. How a real motor stalls and how a real bridge
@@ -262,8 +272,8 @@ print(c.suspect)                   # pockets the controller no longer trusts
   `replace(as_built.ASSUMED, tray_z_mm=as_built.TRAY_Z_MM)`. Every `push_tray` then draws a new height within that range of the
   first seating (`twin.built.tray_dz`); `push_tray(tray, seat_dz=0.3)` sets one, on any wall. Floor, pile and walls move together.
 - A tray is shut, 2 mm out, popped 18 mm or fully out; nothing in between. A pile on a popped tray can still be touched.
-- Only TOUCH can be made to fail (`no_trigger`); `home()` always succeeds and there is no shutdown state (T-0100: Klipper's
-  homing messages, motors off, `firmware_restart`).
+- While Moonraker is `silent`, only `state`, `shutdown_message`, the commands and the restarts go unanswered; the other reads
+  (`homed`, `wall_columns`, …) still answer. The service asks for `state` first.
 - The camera never misreads. Recognition errors belong to the synthetic camera (T-0042).
 - Touch noise is Gaussian with a made-up width; card thickness does not vary; stacks do not compress.
 - After a power loss the lift holds where it was [assumed]; no lift back-drive, no card dropped in transit by itself.
