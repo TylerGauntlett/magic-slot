@@ -355,6 +355,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2226** | Should the pump stop by itself when the control board loses its USB link (T-0381) | No: it runs until a person answers the fault | A 3 s limit on the board, which drops the card at once but also when the Pi is slow | One config section in `machine.cfg` and a bench check |
 | **C-2227** | Restart after a Stop now that caught Klipper starting (T-0381) | The service remembers that it has not read `ready`, and sends `restart` first | `restart` first after every Stop now: no memory, but one more restart each time | One argument and one ICD row |
 | **C-2228** | What the twin's plain `LOST_COMMS` shutdown means (T-0381) | The board's power failed for a moment, so the card drops, as before | The cable alone, which changes many older tests | Rename in the tests that use it |
+| **C-2229** | How a long list is shown (T-0383) | 50 printings, then a "Show more" button | Load more by itself while scrolling | A few lines in the app |
+| **C-2230** | How many rows in one answer (T-0383) | 50 unless asked, 100 at most | 20, or everything | Two numbers |
+| **C-2231** | What Review says of a card it could not name (T-0383) | A plain sentence of our own for each of recognition's reasons | Recognition's own words, as they are | One table |
+| **C-2232** | The pile of cards out with no deck (T-0383) | Opens like a deck, called "No deck" | A separate screen for loose cards | One route and one screen |
+| **C-2233** | A new card that sorts before what is already on the screen (T-0383) | Seen at the next search, not slipped in above | The list rebuilt under the person's finger | The app asks again after each filed card |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

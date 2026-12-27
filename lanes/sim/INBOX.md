@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0241 and T-0242: `soak(physical=True)` and `partner()` in `test_pickplace.py` are the service's; the twin's `catalog.diff` is unchanged; the service reads `_CC.wall_columns` before every `GOTO_POCKET` beyond the starter, and no e2e stream's commands changed. Review: the twin's `open_cover` zeroes the count and leaves the pump on, which the service's `count_lost` does not expect (T-0281 changes the service, not the twin) → see `lanes/app/findings/T-0242.md`
 - from T-0255: worth a twin case: `HOME` started with the lift at travel height and the Z switch pressed, wire whole (fw takes it in T-0260 if it fits) → see `lanes/mech/findings/T-0255.md`
 - from T-0248: `collide.py` `ACCEPTED` still has one line, owner now T-0290 (mech) → see `lanes/cad/findings/T-0248.md`
 - from T-0260: the twin's `LIMITS` pins at 48 walls are optimistic against 200 walls and `calibrate.py`'s docstring is stale (proposed: re-pin at 200) → see `lanes/fw/findings/T-0260.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0325: for T-0335, stand-ins are still read with the card 3 mm off plus the usual ±1.45 mm, past ICD-06's 2.63 and 3.38 mm, so that limit is where an edge is hidden and not where reading fails → see `lanes/vision/findings/T-0325.md`
 - from T-0472: `collide.py` no longer lists `release_finger` in `NOT_SWEPT` → see `lanes/cad/findings/T-0472.md`
 - from T-0479: `sim pi parity` stands at its limit of 15 min: here it was cancelled at 15:01 with every step done (run 52063952312, green when re-run), as it was once on `task/T-0368` today; → see `lanes/app/findings/T-0479.md`
+- from T-0383: a stand-in for `Machine._new_card` or `_ident` must take a last argument `why`; → see `lanes/app/findings/T-0383.md`

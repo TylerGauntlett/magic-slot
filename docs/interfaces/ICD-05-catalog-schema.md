@@ -27,7 +27,7 @@ what counts as never calibrated, by T-0426, 2026-12-24: sections 3.10, 3.11;
 a corrected card found by what the camera said of it before, by T-0446, 2026-12-25: sections 3.3, 3.4, 3.5;
 a stopped re-verify goes on from its readings (`service_reverify_start`, `service_reverify_read`), and the two cards of a double matched in the order
 they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own offset ends the camera's calibration, by T-0325,
-2026-12-26: section 3.12; a jam cleared on a tray that was put back, by T-0364, 2026-12-27: sections 3.6, 3.8). Frozen at G2. Owner: `app`.
+2026-12-26: section 3.12; a jam cleared on a tray that was put back, by T-0364, 2026-12-27: sections 3.6, 3.8; why a reading is or is not trusted (`ident_log.reason`), by T-0383, 2026-12-27: sections 2, 3.4, 3.9). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -160,6 +160,7 @@ CREATE TABLE ident_log (
   image_ref    TEXT,                                    -- capture this was based on, if kept
   printing_sure INTEGER NOT NULL DEFAULT 1              -- 0 = ICD-06 'name_only': the name is certain, scryfall_id is
                 CHECK (printing_sure IN (0, 1)),        -- the best guess, the others are in ident_candidate (3.4)
+  reason       TEXT,                                    -- ICD-06's `reason`: why the reading is or is not trusted (3.4); NULL for user entries
   CHECK (printing_sure = 1 OR scryfall_id IS NOT NULL)
 );
 CREATE INDEX ident_log_card ON ident_log (card_id, seq);
@@ -288,6 +289,7 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   scryfall_id TEXT,                         -- set once photographed
   confidence  REAL,
   candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
+  read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
   src_h0      REAL,                         -- source height at the touch before the pick
   dst_h       REAL,                         -- a tray destination: its touch with the card on the cup, just before the release (T-0347)
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
@@ -316,6 +318,7 @@ CREATE TABLE service_reverify_read (  -- its readings so far, in the order the c
   scryfall_id TEXT NOT NULL,
   confidence  REAL,
   candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
+  read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
   lay_on      INTEGER NOT NULL              -- 1: the upper card of a double, seen when the pair was sorted out: it lay on the card read before it
 );
 CREATE TABLE service_tray_look (            -- a row per tray that was out with catalogued cards on it (3.5): the retrieved (T-0342), the reject tray (T-0382)
@@ -510,6 +513,10 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
 
 - Every recognition result is appended to `ident_log`, including failures (`scryfall_id` NULL).
   `confidence` is whatever ICD-06 defines; the threshold that sends a card to the reject pocket belongs to `vision`/`qa`, not this schema.
+- **`reason` is ICD-06's `reason` for that reading, word for word (T-0383)**, whatever the outcome, or `not photographed` for a card that went to the
+  reject tray without a picture because the camera's calibration or the card data was gone. It is for people and for measuring recognition: no rule
+  of this document reads it. ICD-04's `ReviewItem.reason` words it. NULL in `user` rows, and in rows written before the column was there: the
+  service adds it at start-up (`ALTER TABLE … ADD COLUMN`, 3.9).
 - A user fixing a misidentified card appends a row with `source = 'user'`. Nothing is overwritten, so the
   history of what the machine believed is kept for measuring recognition accuracy.
 - **ICD-06's three outcomes** (T-0085) map onto one `ident_log` row each:
@@ -770,7 +777,7 @@ the service keeps one row describing the cycle in progress. It is what recovery 
 | --- | --- |
 | After the touch at the source, **before** the cup grips | Row inserted: `phase = 'picking'`, kind, `src`, `dst` if known, `card_id` if catalogued, `src_h0` = the height just measured |
 | Vacuum present after the lift | `phase = 'carrying'` |
-| After the photo (intake, re-verify) | `scryfall_id`, `confidence`, `candidates` (for `name_only` only), and the `dst` the planner chose |
+| After the photo (intake, re-verify) | `scryfall_id`, `confidence`, `candidates` (for `name_only` only), `read_reason`, and the `dst` the planner chose |
 | After the touch at a **tray** with the card on the cup, before the release | `dst_h` = the height just measured (T-0347). Set back to NULL if the card turns out to be still on the cup and travels again |
 | A card lodges in a pocket mouth | `phase = 'jammed'`, `at_pocket`; nothing in `move_log` until a person answers |
 | The card is lost away from a pocket | `phase = 'loose'`; a catalogued card becomes missing in the same transaction |
@@ -791,7 +798,8 @@ the service keeps one row describing the cycle in progress. It is what recovery 
 - A database made before a column was added to this table (`candidates`, T-0085) keeps its old table, since the
   service creates it with `CREATE TABLE IF NOT EXISTS`; at start-up the service adds `candidates` if it is missing
   (`ALTER TABLE … ADD COLUMN`, T-0193), the only column added since the table was first written. A column added here
-  later needs its own line in the service's start-up check (`Machine._migrate`) in the same change (T-0241).
+  later needs its own line in the service's start-up check (`Machine._migrate`) in the same change (T-0241). `read_reason`, here and in
+  `service_reverify_read`, and `ident_log.reason` are added the same way (T-0383).
 
 **A re-verify not yet at its floor (`service_reverify`, T-0291).** One row, written in its own transaction when a
 re-verify starts (the pocket, the hold, the spare, the job) and deleted in the floor's transaction. A row found when

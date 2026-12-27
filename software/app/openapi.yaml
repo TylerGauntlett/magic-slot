@@ -144,9 +144,11 @@ paths:
       x-errors: [invalid]
       parameters:
         - {name: q, in: query, required: true, schema: {type: string, minLength: 1}}
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: after, in: query, required: false, schema: {type: string}, description: "the `next` of the page before"}
       responses:
         "200":
-          description: Rows
+          description: One page of the rows, and how many there are
           content:
             application/json:
               schema: {$ref: "#/components/schemas/SearchResult"}
@@ -229,7 +231,7 @@ paths:
               schema: {$ref: "#/components/schemas/DeckList"}
   /decks/{deck_id}:
     parameters:
-      - {name: deck_id, in: path, required: true, schema: {type: integer}}
+      - {name: deck_id, in: path, required: true, schema: {oneOf: [{type: integer}, {type: string, enum: [none]}]}, description: "`none`: the cards out with no deck"}
     get:
       operationId: getDeck
       summary: One deck and its copies
@@ -249,9 +251,11 @@ paths:
       parameters:
         - {name: outcome, in: query, required: false, schema: {type: string, enum: [name_only, none]}}
         - {name: candidates, in: query, required: false, schema: {type: integer, enum: [2]}}
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: after, in: query, required: false, schema: {type: string}, description: "the `next` of the page before"}
       responses:
         "200":
-          description: The queue
+          description: One page of the queue, and how many there are
           content:
             application/json:
               schema: {$ref: "#/components/schemas/ReviewQueue"}
@@ -756,8 +760,10 @@ components:
         check_seconds: {type: number}
     SearchResult:
       type: object
-      required: [rows]
+      required: [count, rows]
       properties:
+        count: {type: integer, description: "rows in all, on every page"}
+        next: {type: string, description: "`after` of the next page; absent on the last"}
         rows:
           type: array
           items: {$ref: "#/components/schemas/SearchRow"}
@@ -857,7 +863,7 @@ components:
       type: object
       required: [deck_id, name, out_since, copies, printing_list]
       properties:
-        deck_id: {type: integer}
+        deck_id: {type: [integer, "null"], description: "null for `none`, the cards out with no deck"}
         name: {type: string}
         out_since: {type: string, format: date-time}
         copies:
@@ -877,9 +883,11 @@ components:
         lost_at: {type: string, format: date-time}
     ReviewQueue:
       type: object
-      required: [count, items, printing_list]
+      required: [count, matching, items, printing_list]
       properties:
         count: {type: integer, description: "the whole queue's, whatever was asked for"}
+        matching: {type: integer, description: "the cards `outcome` and `candidates` leave, on every page"}
+        next: {type: string, description: "`after` of the next page; absent on the last"}
         items:
           type: array
           items: {$ref: "#/components/schemas/ReviewItem"}
