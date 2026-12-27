@@ -5,12 +5,16 @@ The cut-off swap is judged against the install's own code: `finish_swap()` is cu
 run by bash on a copy of the same leftovers, and both must leave the same files.
 """
 import ast
+import contextlib
 import hashlib
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -123,7 +127,8 @@ def test_nothing_here_can_fetch_anything():
     for node in ast.walk(ast.parse(Path(card_data.__file__).read_text())):
         names |= {a.name for a in node.names} if isinstance(node, ast.Import) else set()
         names |= {node.module} if isinstance(node, ast.ImportFrom) else set()
-    assert names == {"__future__", "hashlib", "json", "logging", "mimetypes", "re", "shutil", "pathlib", "station"}
+    assert names == {"__future__", "contextlib", "fcntl", "hashlib", "json", "logging", "mimetypes", "re", "shutil", "time", "pathlib",
+                     "station"}
 
 
 # ---- a swap that was cut off -----------------------------------------------------------------------------------------
@@ -171,7 +176,7 @@ def test_at_each_kill_point_the_service_starts_with_an_index(tmp_path, point, st
     leftovers(tmp_path, "index", *state)
     data = CardData(tmp_path)
     assert len(data.load().records) == cards and data.tag == "index-20261204"
-    assert [p.name for p in tmp_path.iterdir()] == ["index"]
+    assert {p.name for p in tmp_path.iterdir()} == {"index", card_data.LOCK}
 
 
 @pytest.mark.parametrize("cut", range(1, 6))
@@ -196,13 +201,178 @@ def test_a_cut_while_the_service_settles_is_settled_by_the_next_start(tmp_path, 
         patch.setattr(card_data.shutil, "rmtree", counted(shutil.rmtree))
         with pytest.raises(Off):
             card_data.settle(tmp_path, "index")
-    assert len(CardData(tmp_path).load().records) == 4 and [p.name for p in tmp_path.iterdir()] == ["index"]
+    assert len(CardData(tmp_path).load().records) == 4 and {p.name for p in tmp_path.iterdir()} == {"index", card_data.LOCK}
 
 
 def test_a_swap_that_cannot_be_settled_does_not_stop_the_service(tmp_path, monkeypatch):
     leftovers(tmp_path, "index", 1, 1, 0, 1)
     monkeypatch.setattr(Path, "rename", lambda *a: (_ for _ in ()).throw(PermissionError("read-only")))
     assert len(CardData(tmp_path).load().records) == 3                                   # what is there is used
+
+
+# ---- one lock for the install and the service (T-0343) ----------------------------------------------------------------
+
+CURL = """#!/bin/bash
+# Stands in for the download: half of index.npz, then nothing until the file `go` is there.
+while [ "$1" != -o ]; do shift; done
+from="$STAND/new/${3##*/}"
+case "$from" in *.npz) ;; *) exec cp "$from" "$2";; esac
+{ head -c 200 "$from"; touch "$STAND/half"; until [ -e "$STAND/go" ]; do sleep 0.02; done; tail -c +201 "$from"; } > "$2"
+"""
+
+
+class Install:
+    """Steps 6 and 7 of the real install.sh, word for word, on a stand-in home and release; its download stops half way."""
+
+    def __init__(self, home):
+        self.stand, self.root = home / "stand", home / "card-catalog"
+        put_pair(self.root / "index", cards=3)
+        put_pair(self.stand / "new", "default-cards-20270102090000.jsonl.gz", cards=4)
+        (self.stand / "curl").write_text(CURL)
+        (self.stand / "curl").chmod(0o755)
+        text = INSTALL.read_text()
+        steps = text[text.index("\n# 6. The recognition index"):text.index('\nsay "done. Check:')]
+        names = "\n".join(re.findall(r"(?m)^(?:CC|IDX|GUIDE|INCOMING|RELEASES)=.*$|^(?:say|die)\(\) .*$", text))
+        sha = {f: hashlib.sha256((self.stand / "new" / f).read_bytes()).hexdigest() for f in ("index.npz", "index.json")}
+        self.script = (f"set -Eeuo pipefail\n{names}\nTMP=$(mktemp -d)\nmissed=()\ngithub=1\nINDEX_TAG=index-20270102 INDEX_FORMAT=1 "
+                       f"INDEX_HASH_VERSION=1 INDEX_SHA256={sha['index.npz']} INDEX_JSON_SHA256={sha['index.json']}\n{steps}\n")
+        self.env = {"HOME": str(home), "STAND": str(self.stand), "PATH": f"{self.stand}:{os.environ['PATH']}"}
+        self.runs = []
+
+    def start(self):
+        self.runs.append(subprocess.Popen(["bash", "-c", self.script], env=self.env, text=True, start_new_session=True,
+                                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+        return self.runs[-1]
+
+    def half_way(self):
+        """Started, and stopped with `.index.new` half filled."""
+        run = self.start()
+        until(lambda: (self.stand / "half").exists())
+        assert (self.root / ".index.new/index.npz").stat().st_size < (self.stand / "new/index.npz").stat().st_size
+        return run
+
+    def go(self):
+        (self.stand / "go").touch()
+
+
+def until(what, limit=20):
+    end = time.monotonic() + limit
+    while not what():
+        assert time.monotonic() < end, "waited too long"
+        time.sleep(0.02)
+
+
+@pytest.fixture
+def install(tmp_path):
+    made = []
+    yield lambda: made.append(Install(tmp_path)) or made[-1]
+    for run in (r for i in made for r in i.runs):
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(run.pid, signal.SIGKILL)                   # the stand-in download too, where the test left it waiting
+        run.communicate()
+
+
+def test_a_service_start_does_not_disturb_an_install_that_is_filling_the_new_folder(install):
+    it = install()
+    run = it.half_way()
+    data = CardData(it.root)
+    began = time.monotonic()
+    assert data.load() is not None and data.printings == 3       # the pair in `index/`, while the install goes on
+    Guide(it.root)
+    assert time.monotonic() - began < 2 * card_data.LOCK_WAIT_S + 2                      # both waits, and reading the pair
+    it.go()
+    out = run.communicate(timeout=30)[0]
+    assert run.returncode == 0, out
+    assert data.load() is not None and data.printings == 4
+
+
+@pytest.fixture
+def short_wait(monkeypatch):
+    monkeypatch.setattr(card_data, "LOCK_WAIT_S", 0.3)
+
+
+def test_with_the_lock_held_and_no_index_the_service_starts_without_card_data(install, short_wait):
+    it = install()
+    shutil.rmtree(it.root / "index")
+    it.half_way()
+    data = CardData(it.root)
+    assert data.load() is None and data.status() == {"loaded": False, "why": "none"}
+
+
+def test_a_held_lock_leaves_every_dotted_name_alone_and_a_free_one_settles_them(tmp_path, short_wait):
+    leftovers(tmp_path, "index", 0, 1, 1, 1)                     # between the two renames: `index/` is not there
+    with card_data.locked(tmp_path) as held:
+        before = tree(tmp_path)
+        assert held and CardData(tmp_path).load() is None and tree(tmp_path) == before
+    assert len(CardData(tmp_path).load().records) == 4
+
+
+def test_an_install_killed_while_it_holds_the_lock_holds_up_nobody(install):
+    """Only the script is killed: its download is still there, and must not have kept the lock."""
+    it = install()
+    run = it.half_way()
+    os.kill(run.pid, signal.SIGKILL)
+    run.wait()
+    began = time.monotonic()
+    data = CardData(it.root)
+    assert data.load() is not None and data.printings == 3 and time.monotonic() - began < card_data.LOCK_WAIT_S / 2
+    assert not (it.root / ".index.new").exists()                 # settled, so it had the lock
+    it.go()
+    run = it.start()
+    assert run.wait(timeout=30) == 0 and data.load() is not None and data.printings == 4
+
+
+def test_a_service_killed_while_it_holds_the_lock_holds_up_nobody(tmp_path, short_wait):
+    put_pair(tmp_path / "index")
+    code = "import card_data, pathlib, sys, time\nwith card_data.locked(pathlib.Path(sys.argv[1])) as h:\n print(h, flush=True); time.sleep(60)"
+    holder = subprocess.Popen([sys.executable, "-c", code, str(tmp_path)], cwd=Path(card_data.__file__).parent, stdout=subprocess.PIPE, text=True)
+    try:
+        assert holder.stdout.readline() == "True\n"
+        with card_data.locked(tmp_path) as held:
+            assert not held
+    finally:
+        holder.kill()
+        holder.communicate()
+    with card_data.locked(tmp_path) as held:
+        assert held
+
+
+def test_the_install_waits_for_the_service_to_finish_reading(install):
+    it = install()
+    it.go()
+    with card_data.locked(it.root) as held:
+        assert held
+        run = it.start()
+        assert "waiting for another program" in run.stdout.readline()
+        assert not (it.root / ".index.new").exists() and not (it.stand / "half").exists()
+    out = run.communicate(timeout=30)[0]
+    assert run.returncode == 0 and "index: installed index-20270102" in out, out
+
+
+def test_a_second_install_waits_for_the_first_and_then_finds_it_done(install):
+    it = install()
+    first = it.half_way()
+    before = tree(it.root)
+    second = it.start()
+    assert "waiting for another program" in second.stdout.readline()
+    assert tree(it.root) == before
+    it.go()
+    assert first.wait(timeout=30) == 0
+    out = second.communicate(timeout=30)[0]
+    assert second.returncode == 0 and "index: unchanged (index-20270102)" in out, out
+    assert len(CardData(it.root).load().records) == 4
+
+
+def test_a_folder_that_cannot_be_locked_does_not_stop_the_service(tmp_path):
+    put_pair(tmp_path / "index")
+    (tmp_path / card_data.LOCK).mkdir()                          # as good as a folder that cannot be written
+    assert len(CardData(tmp_path).load().records) == 3
+
+
+def test_both_programs_name_the_same_lock_as_the_contract():
+    assert f'CARD_LOCK="$CC/{card_data.LOCK}"' in INSTALL.read_text()
+    contract = (ROOT / "docs/interfaces/ICD-06-vision.md").read_text()
+    assert f"`{card_data.LOCK}`" in contract and f"at most {card_data.LOCK_WAIT_S:.0f} s" in contract
 
 
 # ---- the guide pages -------------------------------------------------------------------------------------------------

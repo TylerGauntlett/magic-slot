@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0260: the job measures levels before floors, which costs 531 "No trigger" answers against 131 (proposed: levels after floors); Verify is not built; "one bin again" overwrites the wall's *r* from one bin (T-0293 says whether it should) → see `lanes/fw/findings/T-0260.md`
 - from the synthesizer: the station calibration is now **T-0295** (from T-0237, T-0208)
 - from T-0261: section 5's open item "whether `image_ref` captures are kept, and for how long" is answered by ICD-04 2f. → see `lanes/app/findings/T-0261.md`
 - from T-0262: the help link opens `~/card-catalog/guide/index.html`; → see `lanes/demo/findings/T-0262.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0325: `camera.changed` may name `station_dx_mm` and `station_dy_mm` (words in `wireframes.html`, T-0463); calibrating the station's own bin alone leaves the station's old offset, unnoticed: measure the station then too, or calibrate the whole wall (proposed) → see `lanes/vision/findings/T-0325.md`
 - from T-0471: the proposed message for an offset clipped at `dz_max` gains a use: it tells the builder which of TH-P16's two marks applies → see `lanes/qa/findings/T-0471.md`
 - from T-0335: in the twin a card more than those limits off the station's centre comes back unread, so a scenario with a misplaced, uncalibrated wall can send cards to the reject tray → see `lanes/sim/findings/T-0335.md`
+- from T-0343: "Check for an update" takes `card_data.locked()` before it touches `.index.*`, and must swap only when it yields True. → see `lanes/fw/findings/T-0343.md`
