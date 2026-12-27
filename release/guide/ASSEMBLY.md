@@ -197,8 +197,8 @@ stripper, multimeter, calipers, fine marker, soldering iron and solder.
 
 Do this chapter first, at the bench. The eight switches are all of one kind, and all go into places where no iron reaches later.
 Each gets two wires here, before it is fitted. The parts list has two spare switches. No two of the ten click at quite the same height, and the lift's
-home switch must be the one that clicks highest: step 0.4 finds it. The two light strips of the photo station get
-theirs here too.
+home switch must be the one that clicks highest: step 0.4 finds it. The two light strips of
+the photo station get theirs here too.
 
 A switch has three metal lugs, and you use two of them. Hold the switch with the lever on top and the lever's hinge at your
 left. From left to right the lugs are **C** (common), **NO** (open until the lever is pressed) and **NC** (closed until the
@@ -2082,11 +2082,11 @@ over the column. The switch is only fitted here; it is set in chapter 25, under 
 
 - **Parts:** 1 × the switch marked `Z` with the wires `W12` from chapter 0 (S-015), 2 × socket head screw M2 × 10 (F-008), polyimide tape (S-085)
 - **Tools:** 1.5 mm hex key
-- **Picture:** required (from the left: the switch behind the ear, its lever on top with the hinge at the back; the two screw heads on the ear; the wires leaving at the back under the switch) — `img/A-12.12.png`, not rendered yet
-- **Way round:** Lever on top, its hinge to the back, toward the lift plate; its free end to the front. Bend the two wires to the back first: they leave under the switch. Let the switch down between the ear and the nuts as far as it goes. The screws' heads are on the ear's left side.
+- **Picture:** required (from the left: the switch behind the ear, its lever on top with the hinge at the back; the two screw heads on the ear; one wire leaving at the back, the other at the front and round the ear's front end) — `img/A-12.12.png`, not rendered yet
+- **Way round:** Lever on top, its hinge to the back, toward the lift plate; its free end to the front. Bend the wires flat first: there is room for one wire under the switch, not for two. The one at the hinge's end leaves at the back. The other leaves at the front, goes round the ear's front end and comes back along the ear's foot, below the screws `[assumed: a wire fits through the 1.8 mm there; settled by the first build]`. Let the switch down between the ear and the nuts as far as it goes. The screws' heads are on the ear's left side.
 - **Do:** From the left, drive the two screws through the ear's slots and the switch into the nuts, until it only just slides.
 - **Check:** The switch slides about 3 mm up and down with its two screws and stays where you leave it. Push it fully down and leave it there. Its lever clicks under a fingertip.
-- **If not:** If a screw finds no thread, the switch is not fully down: the nuts wait at the slots' low end. If the switch rocks, a wire or a piece of tape lies under it.
+- **If not:** If a screw finds no thread, the switch is not fully down: the nuts wait at the slots' low end. If the switch rocks or does not go down, a wire lies under the other one's lug: lead each out at its own end.
 
 Roll the switch's wires into a coil, tape the coil together and lay it at the left of the block. They get their way in chapter 16.
 
@@ -2594,7 +2594,7 @@ the cables go this way:
 - **Parts:** 1 × cable tie (S-076), polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (from the rear left: the four wires behind the beam's end, over the left-hand column and down onto the block's corner; the tie through the slanted slot, its head at the left) — `img/A-16.8.png`, not rendered yet
-- **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left. From the corner, `W12` goes forward to its switch, in a short bow that lets the switch slide up 3 mm later.
+- **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left. From the corner, `W12` goes forward to its switch, one wire to its back end and one along the ear's foot to its front end. Leave both a short bow, so that the switch can slide up 3 mm later.
 - **Do:** Over the four wires at the block's corner, pull the tie tight.
 - **Check:** The four wires lie flat on the corner and touch neither the belt nor the lift screw. The beam's end does not pinch them. The switch of `W12` still slides to the top of its slots: push it down again. Cut the tail off, and tape the switch of `W11` to the top of the beam, clear of the tube's bow.
 - **If not:** If the tie does not go through, clean strings of plastic out of the slot. If a wire lies under the beam's end, lift it out: it goes behind the end, not under it.

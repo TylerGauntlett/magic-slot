@@ -3,7 +3,7 @@ id: T-0419
 title: Write the steps that fit and set the lift's home switch
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0418]
@@ -24,11 +24,11 @@ A builder fits the lift's home switch and sets it before the lift stop is set to
 
 ## Acceptance criteria
 
-- [ ] The switch is fitted where the root block is built and set before step 21.1, each step with its Check and If not; chapter 21's `OPEN` on it goes.
-- [ ] The guide says which of the four switches to use and how to find it.
-- [ ] The tool table's feeler row names the steps; no step sends the reader ahead to a chapter not yet built.
-- [ ] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The switch is fitted where the root block is built and set before step 21.1, each step with its Check and If not; chapter 21's `OPEN` on it goes.
+- [x] The guide says which of the four switches to use and how to find it.
+- [x] The tool table's feeler row names the steps; no step sends the reader ahead to a chapter not yet built.
+- [x] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
@@ -54,16 +54,16 @@ are 15.6 to 15.12. The switch no longer hangs: it is taped on top of the beam (s
 
 ## Amendment (R-20261225-1946-reviewer, 2026-12-25)
 
-- [ ] From T-0240 (#585; `lanes/elec/findings/T-0240.md`): the board prints `ZM` beside the lift motor's socket, not `ZAM`. The cable's label stays `W04 ZAM`; the text that sends the builder to the socket says that
+- [x] From T-0240 (#585; `lanes/elec/findings/T-0240.md`): the board prints `ZM` beside the lift motor's socket, not `ZAM`. The cable's label stays `W04 ZAM`; the text that sends the builder to the socket says that
       it is the one printed `ZM`: chapter 15's step that plugs in the motors (its Picture and Way round lines), `release/guide/SETUP.md` and the socket name that `release/firmware/check-motors.py` prints.
 
-- [ ] From T-0247 (#586; `lanes/mech/findings/T-0247.md`, "What was wrong elsewhere"; ICD-01 sections 4 and 5): chapter 23 rolls the cart in **with the tower's lid on**, and the lid comes off after that (steps 23.1
+- [x] From T-0247 (#586; `lanes/mech/findings/T-0247.md`, "What was wrong elsewhere"; ICD-01 sections 4 and 5): chapter 23 rolls the cart in **with the tower's lid on**, and the lid comes off after that (steps 23.1
       and 23.2 change places). Step 23.3's "If not" is wrong for a tower that stands lower than the first column: a click with the stop fully up means just that, so the stop stays at its top and is tightened there.
       A click while the cart rolls in means the tower stands about 1 mm low: reseat its pieces. T-0460 draws the deeper lead-ins this move needs.
 
 ## Amendment (R-20261226-0031-reviewer, 2026-12-26)
 
-- [ ] From T-0460 (#590; `lanes/cad/findings/T-0460.md`; ICD-01 section 5, "The lift's stop in the tower"): step 23.3's "or not at all": if the switch does not click with the stop at the bottom of its slots, the tower
+- [x] From T-0460 (#590; `lanes/cad/findings/T-0460.md`; ICD-01 section 5, "The lift's stop in the tower"): step 23.3's "or not at all": if the switch does not click with the stop at the bottom of its slots, the tower
       stands high; hold the stop down there and tighten. The deeper lead-ins that the move with the tower's lid on needs are drawn.
 
 ## Amendment (T-0461, 2026-12-26)
