@@ -10,7 +10,7 @@ passes is written down as the G-code line Moonraker would send, with what the tw
 refusal whose `E_` name differs from the twin's, any parameter the firmware's macros do not read, and any move out of
 range.
 
-A stream is plain G-code with two kinds of extra line, both from `config/sim-replay.cfg` and both replay-only:
+A stream is plain G-code with these kinds of extra line, both from `config/sim-replay.cfg` and both replay-only:
 
 * `_SIM_STEP N=<n> TWIN=<answer>`: before each command, its number and what the twin answered (`ok` or an `E_` name).
   A refusal carries the twin's text after the name as a comment, `; text: <detail>` (empty for a bare name; T-0264),
@@ -32,6 +32,10 @@ A stream is plain G-code with two kinds of extra line, both from `config/sim-rep
   shut down and restarted (outputs off, state forgotten, motors off); the idle timeout fired. Each is the state
   machine.cfg's own code leaves in that case, written as the variables and `M84` it would leave. `CAL_TOUCH` (T-0216)
   ends in machine.cfg's own `TOUCH`, so it is followed by `_SIM_TRIP` or `_SIM_PROBE_ERROR` exactly as `TOUCH` is.
+
+* `_SIM_IDLE` then `_SIM_STILL_ON` (T-0397): the idle timeout fired while the pump ran (a card held over a tray that is out).
+  machine.cfg's own idle script runs, and must leave the axes homed, all motors on and the card counted as held; it names neither
+  the pump nor the valve (replay.py's `check_shims`).
 
 A command the twin answered without checking it (a failure queued with `fail_next`, which the twin acts out before its
 own refusals; any command while the firmware is shut down) is written as a comment, `; not sent: …`: Klipper would
@@ -119,6 +123,8 @@ class Recorder:
                 self.lines.append(f"_SIM_BUTTON BUTTON=cover_loop STATE={1 if kind == 'cover_opened' else 0} ; {kind}")
             elif kind == "idle_off":
                 self.lines.append("_SIM_IDLE ; the idle timeout fired")
+            elif kind == "idle_held":
+                self.lines += ["_SIM_IDLE ; the idle timeout fired with a card held", "_SIM_STILL_ON"]
         object.__setattr__(self, "_seen", len(twin.events))
 
     def _send(self, name: str, call, args, kwargs):
