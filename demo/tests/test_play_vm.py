@@ -48,11 +48,11 @@ def finish(request):
 
 
 class Session:
-    def __init__(self, folder, cards, picture=None, saved=None):
+    def __init__(self, folder, cards, picture=None, saved=None, standing=None):
         self.frames, self.paced = [], []
         self.vm = V.VM(folder, cards, emit=self.frames.append, pace=self.paced.append, picture=picture)
         if saved:
-            self.vm.restore(saved)
+            self.vm.restore(saved, standing)
         self.vm.boot()
 
     def agrees(self):
@@ -436,6 +436,94 @@ def test_only_a_machine_at_rest_is_saved_and_only_a_new_one_restored(built, sess
     again = Session(tmp_path / "again", built[0], saved=data)
     assert again.vm.bench()["trays"]["feed"]["cards"] == ids           # what lay on a tray lies there still
     again.job({"kind": "calibrate", "what": "camera"})
+
+
+def filing(s, ids):
+    """The camera calibrated, five cards stored, and the other two on the feed tray, about to be filed."""
+    s.feed(ids[:5])
+    s.job({"kind": "calibrate", "what": "camera"})
+    s.empty("retrieved")
+    s.vm.person("clear_table")
+    s.settle()
+    s.feed(ids[:5])
+    s.job({"kind": "intake"})
+    s.feed(ids[5:])
+
+
+def put_right(s):
+    """Answer whatever the machine asks of a person after a cut, as the app's reader would: the card is looked for with a lid off,
+    and what is found goes on the table. Returns the kinds of question met."""
+    met = []
+    for _ in range(8):
+        st = s.settle()
+        items = [i for i in s.ask("GET", "/attention")[1]["items"] if i["kind"] in ("fault", "loose_card", "jam", "suspect_pocket")]
+        if not items:
+            return st, met
+        item = items[0]
+        met.append(item["kind"])
+        b = s.vm.bench()
+        if b["loose"] or b["jams"]:
+            s.vm.person("open_cover")
+            s.vm.turn()
+            if b["loose"]:
+                s.vm.person("take_loose")
+            for pocket in b["jams"]:
+                s.vm.person("clear_jam", pocket=pocket, to="top")
+            s.vm.person("close_cover")
+            s.vm.turn()
+        choice = {"fault": "fault_cleared", "loose_card": "looked", "jam": "pushed_in", "suspect_pocket": "reverify"}[item["kind"]]
+        status, answer = s.ask("POST", f"/attention/{item['id']}", {"choice": choice})
+        assert status in (200, 201, 202), (item, answer)
+    raise AssertionError(f"still asking: {met}, {items}")
+
+
+def test_a_tab_closed_at_any_moment_comes_back_as_after_a_power_cut(built, tmp_path):
+    """T-0439: what `kept` gives is taken at every command of a filing job, and a new machine is started on each: a card in the air falls
+    where the head was, the service finds it by its journal or asks for it, and once answered the catalog and the pockets agree."""
+    s, ids = Session(tmp_path / "first", built[0]), [c["id"] for c in built[1]["cards"][:7]]
+    filing(s, ids)
+    folder, cuts = s.vm.kept()[1], []
+    assert s.vm.kept() is None                                         # nothing has changed since
+
+    def pace(seconds):
+        nonlocal folder
+        now = s.vm.kept()
+        if now:
+            folder = now[1] or folder                                  # the catalog comes only when something was committed
+            cuts.append((now[0], folder, len(s.vm.twin.held)))
+    s.vm.pace = pace
+    s.job({"kind": "intake"})
+    held = [c for c in cuts if c[2]]
+    assert len(held) >= 6 and len(cuts) > len(held)
+    asked = Counter()
+    for n, (standing, data, on_cup) in enumerate(cuts):
+        again = Session(tmp_path / f"cut{n}", built[0], saved=data, standing=standing)
+        st, met = put_right(again)
+        asked.update(met)
+        b = again.vm.bench()
+        lying = {p.pocket_id: len(p.stack) for p in again.vm.twin.pockets.values() if p.role != "input"}      # the feed tray's are not counted
+        assert {r["pocket_id"]: r["count"] for r in again.ask("GET", "/pockets")[1]["items"] if r["pocket_id"] in lying} == lying, (n, met)
+        everywhere = b["table"] + [c for cards in again.vm.twin.printings().values() for c in cards]
+        assert sorted(everywhere) == sorted(ids), (n, met)             # no card made or lost
+        assert st["state"] in ("idle", "waiting_for_person"), (n, st)
+    assert asked["loose_card"] and asked["jam"]                        # both of a dropped card's ends were met
+
+
+def test_what_stands_about_is_kept_too(built, tmp_path):
+    """A tray left out with cards on it, a lid off, cards on the table: as they were."""
+    s, ids = Session(tmp_path / "first", built[0]), [c["id"] for c in built[1]["cards"][:4]]
+    s.vm.person("pull", tray="feed")
+    s.vm.person("put", tray="feed", cards=ids)
+    s.vm.person("take", tray="feed", count=1)
+    s.vm.person("open_cover")
+    s.vm.turn()
+    standing, data = s.vm.kept()
+    again = Session(tmp_path / "again", built[0], saved=data, standing=standing)
+    b = again.vm.bench()
+    assert b["trays"]["feed"]["out"] and b["trays"]["feed"]["cards"] == ids[:3] and b["table"] == ids[3:] and b["cover_open"]
+    again.vm.person("close_cover")
+    again.vm.person("push", tray="feed")
+    assert again.settle()["state"] == "idle"
 
 
 def test_the_bundle_holds_what_the_machine_loads(session, built):

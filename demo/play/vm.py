@@ -45,7 +45,7 @@ TRAYS = {"feed": "input", "retrieved": "output", "reject": "reject"}        # IC
 PERSON_OPS = {"pull": "pull", "push": "close", "put": "load", "take": "take", "open_cover": "cover_off", "close_cover": "cover_on",
               "clear_jam": "jam_cleared", "next": "arranged", "power_cut": "power_cut"}
 FAULTS = ("missed", "double", "jam", "blocked", "unseated")            # what `person("next", fault=…)` may ask of the twin
-SAVED_FORMAT = 1                                                      # of `VM.saved`'s file
+SAVED_FORMAT = 2                                                      # of `VM.saved`'s file and `VM.kept`'s first part (T-0439)
 HOST = "localhost"                                                    # a name `api.own_names` knows: the page is the machine's own
 
 
@@ -130,58 +130,114 @@ class VM:
         self.app = None
         self.silent = False                                      # no frames and no waiting: a start that is not watched
         self._found: dict | None = None                          # `restore`: what the machine to be switched on already holds
+        self._kept: tuple | None = None                          # `kept`: the catalog's version and `_standing` as last given
+        self._looker = None
 
-    # ---- a machine that is not new (T-0437) ----------------------------------------------------------------------------------
+    # ---- a machine that is not new (T-0437, T-0439) --------------------------------------------------------------------------
 
-    def saved(self) -> bytes:
-        """What this machine would still have after its plug was pulled, as one file for `restore`: the catalog, the camera's
-        calibration beside it, every card where it lies, and the firmware's saved variables. Only of a machine at rest."""
+    def _standing(self) -> str:
+        """Everything about the machine that is not in the service's folder, as it stands this moment, as JSON: every card where it
+        lies (one on the cup or in a pocket's opening too), the trays, the lid, where the head is, the firmware's saved variables."""
         t = self.twin
-        if self._in_turn or t.held or t.lost or any(p.lodged for p in t.pockets.values()) or any(t.trays.values()) or self.jobs.ready():
-            raise RuntimeError("the machine is not at rest: a card is on its way, a tray is out or a job is running")
-        found = {"format": SAVED_FORMAT, "columns": t.wall.columns, "piles": {str(k): v for k, v in t.printings().items()},
-                 "variables": {"offsets": {str(k): v for k, v in t.offsets.items()}, "level_dz": {str(k): v for k, v in t.level_dz.items()},
-                               "track_slips": t.track_slips}}
+
+        def lying(which) -> dict:
+            return {str(p.pocket_id): [c.printing for c in getattr(p, which)] for p in t.pockets.values() if getattr(p, which)}
+
+        # the variables' own store, not `t.offsets`: that is what the service may read, which is nothing while Klipper starts
+        return json.dumps({
+            "format": SAVED_FORMAT, "columns": t.wall.columns, "piles": lying("stack"), "lodged": lying("lodged"),
+            "held": [c.printing for c in t.held], "lost": [c.printing for c in t.lost], "table": self.table,
+            "trays": {str(k): v for k, v in t.trays.items() if v}, "cover_open": bool(t.cover_open),
+            "head": {"x_mm": t.x_mm, "y_mm": t.y_mm, "level": t.level, "depth_mm": t.depth_mm, "at": t.at, "down": t.down,
+                     "_on_mouth": t._on_mouth},
+            "variables": {"offsets": {str(k): v for k, v in t._offsets.items()}, "level_dz": {str(k): v for k, v in t._level_dz.items()},
+                          "track_slips": t.track_slips}}, separators=(",", ":"))
+
+    def _folder(self) -> bytes:
+        """The service's folder as a power cut would leave it: the catalog as last committed, in one file whatever its write-ahead log
+        still held, and the camera's calibration beside it. (The index is the page's own.) Stored, not packed: this is asked for often."""
         with tempfile.TemporaryDirectory() as tmp:
-            whole = Path(tmp) / self.catalog_path.name           # one file, whatever its write-ahead log still held
+            whole = Path(tmp) / self.catalog_path.name
             db = sqlite3.connect(self.catalog_path)
             try:
                 db.execute("VACUUM INTO ?", (str(whole),))
             finally:
                 db.close()
             buf = io.BytesIO()
-            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-                z.writestr("machine.json", json.dumps(found, separators=(",", ":")))
+            with zipfile.ZipFile(buf, "w") as z:
                 for path in [whole, *sorted(self.folder.glob("station-*.npz"))]:
                     z.write(path, f"data/{path.name}")
         return buf.getvalue()
 
-    def restore(self, data: bytes) -> None:
-        """Before the first `boot`: the machine that will be switched on is the one `saved` wrote, not a new one. The service then
-        starts on it as after a restart: it finds its catalog and calibration, homes and counts."""
+    def saved(self) -> bytes:
+        """What this machine would still have after its plug was pulled, as one file for `restore`. Only of a machine at rest."""
+        t = self.twin
+        if self._in_turn or t.held or t.lost or any(p.lodged for p in t.pockets.values()) or any(t.trays.values()) or self.jobs.ready():
+            raise RuntimeError("the machine is not at rest: a card is on its way, a tray is out or a job is running")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(self._folder())) as z, zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as out:
+            out.writestr("machine.json", self._standing())
+            for name in z.namelist():
+                out.writestr(name, z.read(name))
+        return buf.getvalue()
+
+    def kept(self) -> tuple[str, bytes | None] | None:
+        """For a page that keeps the machine as it goes (T-0439): what a power cut at this moment would leave, wherever a card is. The
+        first part is `_standing`; the second is `_folder`, or None if nothing was committed since the last answer, and the one given
+        then still belongs with the first. None: nothing at all has changed. Both parts go to `restore`."""
+        if self._looker is None:                                 # its own connection: `data_version` counts the others' commits
+            self._looker = sqlite3.connect(self.catalog_path)
+        version, standing = self._looker.execute("PRAGMA data_version").fetchone()[0], self._standing()
+        if (version, standing) == self._kept:
+            return None
+        folder = None if self._kept and version == self._kept[0] else self._folder()
+        self._kept = (version, standing)
+        return standing, folder
+
+    def restore(self, data: bytes, standing: str | None = None) -> None:
+        """Before the first `boot`: the machine that will be switched on is the one `saved` (or `kept`, in its two parts) wrote, not a
+        new one. The service then starts on it as after a power cut: it finds its catalog and calibration, homes and counts, and what
+        was in the air it finds by its journal (`STATE_MACHINE.md` section 7)."""
         if self.twin is not None or (self.folder / "catalog.db").exists():
             raise RuntimeError("a machine is already here")
-        self.folder.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            found = json.loads(z.read("machine.json"))
+            found = json.loads(z.read("machine.json") if standing is None else standing)
             if found["format"] != SAVED_FORMAT:
                 raise RuntimeError(f"a saved machine of format {found['format']}, not {SAVED_FORMAT}")
+            self.folder.mkdir(parents=True, exist_ok=True)
             for name in z.namelist():
                 if name.startswith("data/"):
                     (self.folder / Path(name).name).write_bytes(z.read(name))
         self._found = found
 
     def _lay(self, t) -> None:
-        """The cards and the firmware's variables of the machine found, on a twin that has just been made."""
+        """The machine found, on a twin that has just been made: as it stood, and then its power goes. Where a card on the cup falls
+        is `Twin.power_loss`'s to say."""
         found, self._found = self._found, None
         if found["columns"] != t.wall.columns:
             raise RuntimeError(f"a saved machine of {found['columns']} columns, and the twin is made with {t.wall.columns}")
         for pocket, cards in found["piles"].items():
             t.load(int(pocket), cards)
+
+        def loose(cards) -> list:                                # cards in no pile: set on some pile and taken off it, so the twin numbers them
+            pile = next(iter(t.pockets.values()))
+            made = t.load(pile.pocket_id, cards)
+            del pile.stack[len(pile.stack) - len(made):]
+            return made
+
+        for pocket, cards in found["lodged"].items():
+            t.pockets[int(pocket)].lodged = loose(cards)
+        t.held, t.lost, self.table = loose(found["held"]), loose(found["lost"]), list(found["table"])
+        t.trays.update({int(k): v for k, v in found["trays"].items()})
+        for name, value in found["head"].items():
+            setattr(t, name, value)
         kept = found["variables"]
         t.offsets.update({int(k): tuple(v) for k, v in kept["offsets"].items()})
         t.level_dz.update({int(k): v for k, v in kept["level_dz"].items()})
         t.track_slips = kept["track_slips"]
+        if found["cover_open"]:
+            t.open_cover()
+        t.power_loss()
 
     # ---- start, as `serve.Service` -------------------------------------------------------------------------------------------
 
