@@ -3,13 +3,13 @@ id: T-0463
 title: Say in the app what the wireframes say on faults, the camera's calibration and Stop now
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/app/web/app.js, software/app/wireframes.html, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0463.md]
-claimed_by:
+claimed_by: R-20261227-2154-worker-T-0463
 ---
 
 ## Goal
