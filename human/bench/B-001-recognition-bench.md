@@ -40,6 +40,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Raspberry Pi Camera Module 3 Wide | S-003 | 1 | The fallback; tested side by side |
 | 5 V white COB LED strip, 5 mm wide, 4000 K, 5 m roll | S-004 | 1 | Cut with scissors at any marked line (every 25 mm). You use two pieces of 75 mm (the machine's seats take up to 90.3 mm, finding T-0061) and two of 100 mm (the fallback ledges) |
 | Clip-on strip connector with 15 cm lead, bare wire ends | S-030 | 2 | One per lit piece; move them between the pairs. Clip it on with red to the pad marked + |
+| Socket head screw M2 × 10 | F-008 | 4 | The camera on the stand's four posts, as in the machine (T-0478): each cuts its own thread in the plastic. Stop when the head touches the board. Say in Results if one turns without gripping or cracks its post |
 
 Already yours:
 

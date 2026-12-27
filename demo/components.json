@@ -1592,40 +1592,6 @@
    }
   },
   {
-   "id": "strip-lead-1",
-   "bom_id": "S-030",
-   "name": "Solderless strip connector with 15 cm lead",
-   "lane": "elec",
-   "category": "light/camera",
-   "shape": "box",
-   "size_mm": [
-    8,
-    12,
-    4
-   ],
-   "size_tag": "[assumed] 8 x 12 x 4 mm",
-   "position_mm": [
-    5,
-    187,
-    32
-   ],
-   "rotation_deg": [
-    0,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [
-    "light-strip-1",
-    "w-lights"
-   ],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0088",
-   "note": "",
-   "outside": false
-  },
-  {
    "id": "light-strip-2",
    "bom_id": "S-004",
    "name": "COB light strip, 5 V, 75 mm cut",
@@ -1655,40 +1621,6 @@
     "ref": "instance:light_strip1",
     "tag": "[assumed] 2 mm thick; the model fills cad's box (cad/assembly.py _station(), T-0217)"
    }
-  },
-  {
-   "id": "strip-lead-2",
-   "bom_id": "S-030",
-   "name": "Solderless strip connector with 15 cm lead",
-   "lane": "elec",
-   "category": "light/camera",
-   "shape": "box",
-   "size_mm": [
-    8,
-    12,
-    4
-   ],
-   "size_tag": "[assumed] 8 x 12 x 4 mm",
-   "position_mm": [
-    67,
-    187,
-    32
-   ],
-   "rotation_deg": [
-    0,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [
-    "light-strip-2",
-    "w-lights"
-   ],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0088",
-   "note": "",
-   "outside": false
   },
   {
    "id": "pi",
@@ -2586,7 +2518,7 @@
   {
    "id": "w-lights",
    "bom_id": "S-066",
-   "name": "Lights: board FAN1 to the regulator, then up to the two strips",
+   "name": "Lights: board FAN1 to the regulator, then to the two lever connectors",
    "lane": "elec",
    "category": "light/camera",
    "kind": "wire",
@@ -2619,39 +2551,19 @@
      -50
     ],
     [
-     145,
-     62,
-     -40
+     150,
+     42,
+     -42
     ],
     [
-     140,
-     105,
-     -18
+     163,
+     42,
+     -38
     ],
     [
-     60,
-     113,
-     -10
-    ],
-    [
-     60,
-     116.5,
-     2
-    ],
-    [
-     36,
-     187,
-     20
-    ],
-    [
-     5,
-     187,
-     32
-    ],
-    [
-     67,
-     187,
-     32
+     163,
+     42,
+     -48
     ]
    ],
    "closed": false,
@@ -2667,7 +2579,165 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": null,
-   "note": "W08 (24 V to the regulator) and W09 (its 5 V to the strips' clips). Board's FAN1 pigtail through the side-wall port to the regulator, then up over the Pi and through the slot in bay 1's floor to the strips (T-0183)."
+   "note": "W08 (24 V to the regulator) and the 18 AWG half of W09 (its 5 V). Board's FAN1 pigtail through the side-wall port to the regulator, then to two WAGO 221-413s standing in two of the three cells on the Pi base's floor (bin_shell.py LEVER_RACKS, T-0478; the connectors are not drawn), where the strips' own leads begin."
+  },
+  {
+   "id": "strip-lead-1",
+   "bom_id": "S-068",
+   "name": "Light strip 1's two leads, soldered to its pads",
+   "lane": "elec",
+   "category": "light/camera",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
+   "points_mm": [
+    [
+     177,
+     42,
+     -48
+    ],
+    [
+     177,
+     42,
+     -38
+    ],
+    [
+     145,
+     62,
+     -36
+    ],
+    [
+     140,
+     105,
+     -18
+    ],
+    [
+     45,
+     113,
+     -10
+    ],
+    [
+     45,
+     116.5,
+     2
+    ],
+    [
+     45,
+     104,
+     5
+    ],
+    [
+     12,
+     104,
+     5
+    ],
+    [
+     12,
+     104,
+     32
+    ],
+    [
+     6.1,
+     104,
+     31.4
+    ],
+    [
+     6.1,
+     108,
+     31.4
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "w-lights",
+    "light-strip-1"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "cad/parts/photo_station.py LEAD_GAP, bin_shell.py CAM_SLOT and LEVER_RACKS (T-0478); the way between them on judgement",
+   "replaced_by": null,
+   "note": "The strips' half of W09 (ICD-02 section 8): from the pads at the strip's front end through the gap in its channel's lip, over bay 1's floor in front of the camera's cable, down through the left 7 mm of the slot to the lever connectors on the Pi base's floor."
+  },
+  {
+   "id": "strip-lead-2",
+   "bom_id": "S-068",
+   "name": "Light strip 2's two leads, soldered to its pads",
+   "lane": "elec",
+   "category": "light/camera",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] a pair of 24 AWG silicone wires, 1.51 mm each (register S-068), drawn as one round run",
+   "points_mm": [
+    [
+     177,
+     42,
+     -48
+    ],
+    [
+     177,
+     42,
+     -38
+    ],
+    [
+     145,
+     62,
+     -36
+    ],
+    [
+     140,
+     105,
+     -18
+    ],
+    [
+     45,
+     113,
+     -10
+    ],
+    [
+     45,
+     116.5,
+     2
+    ],
+    [
+     45,
+     104,
+     5
+    ],
+    [
+     60,
+     104,
+     5
+    ],
+    [
+     60,
+     104,
+     32
+    ],
+    [
+     65.9,
+     104,
+     31.4
+    ],
+    [
+     65.9,
+     108,
+     31.4
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "w-lights",
+    "light-strip-2"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "cad/parts/photo_station.py LEAD_GAP, bin_shell.py CAM_SLOT and LEVER_RACKS (T-0478); the way between them on judgement",
+   "replaced_by": null,
+   "note": "The strips' half of W09 (ICD-02 section 8): from the pads at the strip's front end through the gap in its channel's lip, over bay 1's floor in front of the camera's cable, down through the left 7 mm of the slot to the lever connectors on the Pi base's floor."
   },
   {
    "id": "w-pump",
@@ -3583,6 +3653,10 @@
   {
    "bom_id": "S-003",
    "reason": "comparison part: B-001 compares the wide lens with the standard one (S-002); one camera goes in the machine and S-002's envelope is drawn"
+  },
+  {
+   "bom_id": "S-030",
+   "reason": "comparison part: B-001 clips its strips; in the machine the leads are soldered to the strips' pads, because a clip has no room beside the strip (T-0478)"
   },
   {
    "bom_id": "S-006",

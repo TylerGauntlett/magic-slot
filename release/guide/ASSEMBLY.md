@@ -129,11 +129,11 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 15) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 14); opening the large cable chain (chapter 17); the regulator's output (chapter 18) | ADR-0019; finding T-0168 |
 | Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 21 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
-| A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 22). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
+| A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 80 joints, all at the bench before the part goes into the machine, never inside it (the switches' and the light strips' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 22). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
 | A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 21); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.9); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 19). 1.0 mm: the lift stop (chapter 25). 1.0 and 0.9 mm together: the lift's home switch (chapter 25, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
-| A wire stripper | The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17, 18 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks, the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21) | ADR-0019 section 4 |
+| A wire stripper | The switches' and the light strips' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17, 18 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22) | ADR-0019 section 3; ICD-02 section 6 |
+| Scissors | The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks (chapter 0), the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 11) | ADR-0016 Amendment 3 C7 item 8 |
 | An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm | The thirteen holes in the steel beam, ten of them tapped (chapter 12) | ADR-0016 Amendment 3, findings T-0164, T-0168, T-0408 |
 | A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 15) | ADR-0016 Amendment 3 C8 (T-0374) |
@@ -144,11 +144,10 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 7) | finding T-0205 (C-1078) |
 | A flat file | Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 3) and on the lift motor's (chapter 7) | findings T-0205, T-0286, T-0374 |
 | Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 11 to 15) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
-| Flat pliers | Pressing the light strips' clips shut (chapter 20). A clip's seller says it needs them | [verified: https://www.superlightingled.com/5mm8mm10mm-15cm-strip-to-wire-2pin-cob-led-connector-p-5456.html, 2026-12-27, through a page summary] |
 | Baking paper, one sheet; and a stack of books about 200 mm high | The paper spreads the strips' light (chapter 20). The books hold the camera bin up while its wires are joined (step 18.5) | ICD-06 section 1 (P-002); finding T-0476 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the light strip, the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14) | findings T-0147, T-0205, T-0330 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14) | findings T-0147, T-0205, T-0330 |
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 24) | finding T-0328 |
@@ -190,14 +189,15 @@ Each step is one action. **Parts** lists what you pick up for it. **Way round**,
 the piece. **Do** says where, then what. **Check** says how you can tell it went right. **If not** says what to do
 when it did not. Do not go on past a failed check. Each chapter ends with a **Chapter check** of the whole chapter.
 
-## 0. Switches: solder their wires
-<!-- source: ADR-0019 decisions 2, 5, 6 and 11; ICD-02 sections 2, 3, 4 and 8 (W10 to W14, W21 to W23); Omron's D2F data sheet, Cat. No. B036-E1-08, pages 3 to 6; findings T-0378, T-0400 -->
+## 0. Switches and light strips: solder their wires
+<!-- source: ADR-0019 decisions 2, 5, 6 and 11; ICD-02 sections 2, 3, 4 and 8 (W10 to W14, W21 to W23); Omron's D2F data sheet, Cat. No. B036-E1-08, pages 3 to 6; findings T-0378, T-0400; the light strips: ICD-02 section 8 (W09), ICD-06 section 1, cad/parts/photo_station.py LEAD_GAP, finding T-0478 -->
 
-Parts for this chapter: 8 switches, 24 AWG wire, polyimide tape, wire labels. Tools: scissors, steel ruler, wire stripper, multimeter,
+Parts for this chapter: 8 switches, 24 AWG wire, white LED strip, polyimide tape, wire labels. Tools: scissors, steel ruler, wire stripper, multimeter,
 soldering iron and solder.
 
 Do this chapter first, at the bench. The eight switches are all the same, and all go into places where no iron reaches later.
-Each gets two wires here, before it is fitted. The parts list has two spare switches.
+Each gets two wires here, before it is fitted. The parts list has two spare switches. The two light strips of the photo station get
+theirs here too.
 
 A switch has three metal lugs, and you use two of them. Hold the switch with the lever on top and the lever's hinge at your
 left. From left to right the lugs are **C** (common), **NO** (open until the lever is pressed) and **NC** (closed until the
@@ -225,27 +225,30 @@ because the Pi and the trays' switches are never within reach together: you join
 | `W21 TRAY-A` once more | none: from the Pi to the lift tower | none | 600 mm |
 | `W22 TRAY-B` once more | the same | none | 600 mm |
 | `W23 TRAY-C` once more | the same | none | 600 mm |
+| `W09 5V-LIGHT`, two pairs | none: one pair to each light strip | none | 350 mm |
 
-The wire comes as pieces of 3 m, and you need nine. Cut them so, and each leaves at least 200 mm over `[derived: the table above]`:
+The wire comes as pieces of 3 m, and you need nine. Cut them so, and each leaves at least 100 mm over `[derived: the table above]`:
 
 | Piece | Cut it into |
 | --- | --- |
-| 1 and 2 | 2050 + 600 mm each |
-| 3 and 4 | 1900 + 500 + 400 mm each |
-| 5 and 6 | 1900 + 600 mm each |
+| 1 | 2050 + 500 + 350 mm |
+| 2 | 2050 + 600 mm |
+| 3 | 1900 + 600 + 400 mm |
+| 4 | 1900 + 500 + 400 mm |
+| 5 and 6 | 1900 + 600 + 350 mm each |
 | 7 and 8 | 1450 + 1250 mm each |
-| 9 | 600 + 600 + 600 + 600 mm |
+| 9 | 600 + 600 + 600 + 600 + 350 mm |
 
 The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.1, 18.3, 18.5, 18.11, 19.4, 19.5, 19.6, 19.7, 19.11, 21.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]`.
 
-### Step 0.1 · Cut the twenty-two switch wires
+### Step 0.1 · Cut the twenty-six wires
 
 - **Parts:** 24 AWG silicone wire (S-068, nine pieces of 3 m)
 - **Tools:** scissors, steel ruler
 - **Picture:** none needed
 - **Do:** Cut the wires in the tables above, and tape each two of a pair together at their middle.
-- **Check:** There are eleven pairs: eight for the switches, and three more of 600 mm. The two wires of a pair are equally long.
+- **Check:** There are thirteen pairs: eight for the switches, three more of 600 mm, and two of 350 mm for the light strips. The two wires of a pair are equally long.
 - **If not:** If a wire is short, use it for a shorter pair. More wire is sold by the 3 m piece.
 
 ### Step 0.2 · Strip one end of each wire
@@ -253,7 +256,7 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Parts:** none
 - **Tools:** wire stripper
 - **Picture:** none needed
-- **Way round:** Only the end that goes to the switch. The other end is stripped when it is joined, and so are both ends of the three pairs of 600 mm: lay those aside.
+- **Way round:** Only the end that goes to the switch. The other end is stripped when it is joined, and so are both ends of the three pairs of 600 mm: lay those aside, and the two pairs of 350 mm for step 0.9.
 - **Do:** At one end of each of the other sixteen wires, strip off about 3 mm of insulation and twist the strands.
 - **Check:** The twisted end goes through the small hole in a switch's lug.
 - **If not:** If it does not go through, twist it tighter. If strands came off, cut the end off and strip it again.
@@ -308,11 +311,53 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Picture:** none needed
 - **Way round:** One label round both wires of a pair, about 50 mm from the switch, and one near the free ends. The three tray switches get only the one near the switch: their free ends are pulled through a narrow way in chapter 19 and get theirs after it. The three pairs of 600 mm get one near each end. Print or write the text from the table above.
 - **Do:** At both ends of each pair but the three tray switches', wrap the pair's label round its two wires.
-- **Check:** Eleven pairs, nineteen labels: the three tray switches have one each. The length of each pair fits its label.
+- **Check:** Eleven pairs with nineteen labels, not counting the light strips': the three tray switches have one each. The length of each pair fits its label.
 - **If not:** If you are not sure which pair is which, measure it: only the three pairs of 600 mm are equally long, and those may be swapped.
 
+### Step 0.8 · Cut two pieces of light strip
+
+- **Parts:** white LED strip (S-004)
+- **Tools:** scissors
+- **Picture:** required (the strip with its cut marks; a piece of three sections, cut in the middle of the metal pads) — `img/A-0.8.png`, not rendered yet
+- **Way round:** The strip may be cut only at its marks, one every 25 mm. Each piece is three sections long, 75 mm.
+- **Do:** Cut two pieces from the roll, each three sections long, exactly on the marks.
+- **Check:** Both pieces are equally long. At each end half of every metal pad is left, one of them marked +.
+- **If not:** If a cut missed its mark, cut that piece's end off and take a new one. The roll is far longer than you need.
+
+### Step 0.9 · Strip both ends of the four short wires
+
+- **Parts:** none
+- **Tools:** wire stripper
+- **Picture:** none needed
+- **Way round:** The two pairs of 350 mm. Strip 3 mm at one end of each wire, for the strip, and 11 mm at the other, for a lever connector.
+- **Do:** Strip the four wires at both ends and twist the strands.
+- **Check:** In each pair the short bare ends lie side by side, and the two wires are equally long.
+- **If not:** If strands came off, cut the end off and strip it again.
+
+### Step 0.10 · Solder two wires to one end of each light strip
+
+- **Parts:** none
+- **Tools:** soldering iron and solder, multimeter
+- **Picture:** required (the end of a strip from above: a wire flat on each pad, both leaving straight off the end) — `img/A-0.10.png`, not rendered yet
+- **Way round:** Light side up. The wires lie flat on the pads and leave straight off the end of the strip, not to a side. If a clear or yellow skin covers the pads, scrape it off first. Put a little solder on each pad and on each 3 mm end, then lay the wire on its pad and melt the two together.
+- **Warning:** Heat ruins the strip: about 300 °C, at most 3 seconds a pad `[assumed: the switches' limit, no page read gives the strip's]`. Keep the joint low, about 1 mm: paper and film lie over it later.
+- **Do:** On the two pads at one end of each strip, solder one wire of a pair to each pad.
+- **Check:** No joint moves when you pull lightly. With the meter's tips on the two free ends of a pair it does not beep: no solder joins the pads.
+- **If not:** If it beeps, melt the solder between the pads and wipe it away. If a pad came off, cut that section off and take a new piece of strip.
+
+### Step 0.11 · Mark the plus wire of each light strip
+
+- **Parts:** polyimide tape (S- not allocated), wire labels (S-069)
+- **Tools:** scissors
+- **Picture:** required (a strip with its two wires: a flag of tape near the free end of the wire from the pad marked +) — `img/A-0.11.png`, not rendered yet
+- **Way round:** Both wires are black. The one on the pad marked + gets a flag of tape about 30 mm from its free end. Round both wires goes a label, `W09 5V-LIGHT`, about 100 mm from the free ends.
+- **Do:** Around the plus wire of each strip, fold a small flag of tape.
+- **Check:** Follow each flagged wire back to the strip: it ends on the pad marked +.
+- **If not:** Peel the flag off and put it on the other wire. A strip joined the wrong way round stays dark.
+
 **Chapter check.** Test all eight once more from the free ends. The five switches W10 to W14 beep until you press them. The three
-tray switches W21 to W23 are silent until you press them. Pull lightly on each wire: no joint moves.
+tray switches W21 to W23 are silent until you press them. Pull lightly on each wire: no joint moves. Each light strip has two wires at one
+end, the plus wire with a flag. Lay both strips where nothing bends them until step 18.6.
 ## 1. Bench work: sensor wires and joint contacts
 <!-- source: ICD-02 section 6 ("Topology", "Joint contact", "Wire", "Reed leads and their joints", "At the post's foot", "The base's two wires on the plug's lead"), lanes/elec/scripts/cable_runs.py; findings T-0289, T-0362 (the plug at the post's foot), T-0202 (the contacts' seats), T-0385; pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
@@ -1086,7 +1131,7 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 
 > OPEN: the wires `W15` have no way through the base yet → T-0309; their lengths are in chapter 1. The screen's flat cable is drawn 10 mm short → T-0197
 
-> OPEN: the bases have six cells for lever connectors, and 23 to 33 are used there. The rest lie loose, tied on both sides; where each one lies is not decided → `cad` (proposed in finding T-0243)
+> OPEN: the bases have six cells for lever connectors, and 23 to 33 are used there. The rest lie loose, tied on both sides; where each one lies is not decided → `cad` (proposed in finding T-0243). Two of the three cells in the Pi base are for `W09`, in step 18.7: leave them free. A connector stands on end in its cell, wires up
 
 ### Step 6.1 · Cut one plug off each of six jumper wires
 
@@ -2696,10 +2741,10 @@ under the rail, on a wheel or on the toothed strip. Every switch pair and every 
 regulator and the cover sensors still have open connectors. Roll the cart into the lift tower base and leave it there. The adapter is still unplugged.
 
 ## 18. Bottom level: bins, lift tower and end cap
-<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0); the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6; the cable and the strips' wires: ICD-02 sections 5, 7 and 8 (W09, W17), finding T-0274, cad/parts/_camera_cable.py -->
+<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0); the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6; the cable and the strips' wires: ICD-02 sections 5, 7 and 8 (W09, W17), findings T-0274, T-0478, cad/parts/_camera_cable.py -->
 
 Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment, red and black 18 AWG wire, 1 wire label, the
-camera's flat cable, 2 strip connectors with leads, 2 lever connectors for three wires. Tools: scissors, steel ruler, wire stripper, small flat
+camera's flat cable, the 2 light strips from chapter 0, 2 lever connectors for three wires. Tools: scissors, steel ruler, wire stripper, small flat
 screwdriver, 1.5 mm hex key, card strip, paper strip, a stack of books about 200 mm high.
 
 The camera and its lights stand in the camera bin, and their cable and wires go down through a slot in its floor into the Pi base. Join them
@@ -2713,7 +2758,7 @@ Keep the input/output bin, the one with three tray openings, for chapters 19 and
 - **Tools:** scissors, steel ruler, wire stripper
 - **Picture:** none needed
 - **Way round:** Strip 6 mm at one end of each wire, for a screw terminal, and 11 mm at the other, for a lever connector. Write `W09 5V-LIGHT` on the label and put it round both wires near the 11 mm ends.
-- **Do:** Cut one red and one black wire, each 350 mm long, and strip both ends of each.
+- **Do:** Cut one red and one black wire, each 150 mm long, and strip both ends of each.
 - **Check:** Side by side the two are equally long, with the short bare ends together. No strand stands out sideways.
 - **If not:** If strands came off with the insulation, cut the end off and strip it again with the next larger notch.
 
@@ -2761,25 +2806,25 @@ Keep the input/output bin, the one with three tray openings, for chapters 19 and
 - **Check:** The short end and the first fold stand in the photo station. The cable is not twisted between slot and Pi.
 - **If not:** The folded end is 23 mm wide and the slot 24 `[derived from CAD: CAM_SLOT in cad/parts/bin_shell.py; cad/parts/_camera_cable.py]`: hold it level and turn it a little. Never squeeze it through.
 
-### Step 18.6 · Join the leads of both light strips to the two wires
+### Step 18.6 · Join the wires of both light strips to the two wires
 
-- **Parts:** 2 × strip connector with a lead (S-030), 2 × lever connector for three wires (S-060)
-- **Tools:** wire stripper
-- **Picture:** required (under the raised bin: the two pairs of thin wires coming down at the left of the flat cable, and the two lever connectors, one all red, one all black) — `img/A-18.6.png`, not rendered yet
-- **Way round:** Strip 11 mm at each of the four thin ends. The clips are thicker than the slot, so they stay above in the photo station, one at each side. Push the four bare ends down through the left-hand part of the slot, beside the flat cable. Each lever connector takes one colour: the wire from the regulator and one wire of each lead.
-- **Do:** Into one lever connector push the three red wires, into the other the three black ones, and press all levers down.
-- **Check:** Through the clear cases every bare end reaches the end of its hole. No wire comes out when you pull. One connector holds only red, the other only black.
+- **Parts:** 2 × lever connector for three wires (S-060)
+- **Tools:** none
+- **Picture:** required (under the raised bin: the two pairs of thin wires coming down at the left of the flat cable, and the two lever connectors, one with the red wire and the two flagged ones) — `img/A-18.6.png`, not rendered yet
+- **Way round:** Lay the two light strips from chapter 0 into the photo station, one at each side, their wires toward the front. Push the four bare ends down through the left-hand part of the slot, beside the flat cable. One lever connector takes the red wire from the regulator and the two wires with a flag. The other takes the black wire and the two without.
+- **Do:** Into each lever connector push its three wires, and press all levers down.
+- **Check:** Through the clear cases every bare end reaches the end of its hole. No wire comes out when you pull. Both flags are at the connector with the red wire.
 - **If not:** If a thin wire slips out, lift its lever, fold its bare end double, twist it and push it in again.
 
 ### Step 18.7 · Lower the camera bin onto the Pi base
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the Pi base from the right, just before the bin is down: the two lever connectors on the regulator, the loop of flat cable over the Pi) — `img/A-18.7.png`, not rendered yet
-- **Way round:** First lay the two lever connectors on top of the regulator, not in the lane along the front wall. Let the spare length of the flat cable stand as a loose loop over the Pi. Two short grooves under the bin's front wall belong over the two tongues on the base's front wall.
+- **Picture:** required (the Pi base from the right, just before the bin is down: the two lever connectors standing in two of the three small cells right of the regulator, the loop of flat cable over the Pi) — `img/A-18.7.png`, not rendered yet
+- **Way round:** First stand the two lever connectors in two of the three small cells on the floor, right of the regulator: wires up, the closed end down. The coil of USB cable goes loosely on top. Let the spare length of the flat cable stand as a loose loop over the Pi. Two short grooves under the bin's front wall belong over the two tongues on the base's front wall.
 - **Do:** With one hand under its back edge, take the books away and lower the bin until it lies on the base.
 - **Check:** The bin's front is flush with the front of its base. It does not slide left or right, and does not rock when you press down on its middle. The flat cable and the four thin wires still move a little in the slot.
-- **If not:** If it slides, the grooves have missed the tongues: lift it a little and set it down again. If it rocks or a wire is held fast, something lies under its edge: raise the back again and look. `OPEN`: no place is drawn for the two connectors → T-0478
+- **If not:** If it slides, the grooves have missed the tongues: lift it a little and set it down again. If it rocks or a wire is held fast, something lies under its edge: raise the back again and look: under the bin there are about 48 mm of room over a standing connector `[derived from CAD: lever_checks() in cad/parts/bin_shell.py]`.
 
 ### Step 18.8 · Set a bin on the board base and the base
 
@@ -2999,10 +3044,10 @@ silent with that tray out, whatever the two others do. Now take the three trays 
 easier to lift without them, and the clips under it go in from the front.
 
 ## 20. Photo station: camera, lights and polarising films
-<!-- source: ADR-0013 Amendments 1 and 3; ICD-06 section 1 (75 mm strips, the crossed films); ICD-02 section 8 (W09, W17); cad/parts/photo_station.py bay_furniture(), strips_at(), films_at(), lens_film_cap.py; findings T-0217, T-0274, T-0472; the cable and the wires came up in steps 18.3 to 18.7. It stands before the upper level, because the input/output bin closes the photo station from above -->
+<!-- source: ADR-0013 Amendments 1 and 3; ICD-06 section 1 (75 mm strips, the crossed films); ICD-02 section 8 (W09, W17); cad/parts/photo_station.py bay_furniture(), strips_at(), films_at(), lens_film_cap.py; findings T-0217, T-0274, T-0472, T-0478; the cable and the wires came up in steps 18.3 to 18.7. It stands before the upper level, because the input/output bin closes the photo station from above -->
 
-Parts for this chapter: 1 camera, 4 screws M2 × 10, white LED strip, baking paper, 2 squares of polarising film, 1 lens film cap, 1 lens
-film ring. Tools: scissors, steel ruler, fine marker, flat pliers, 1.5 mm hex key.
+Parts for this chapter: 1 camera, 4 screws M2 × 10, baking paper, 2 squares of polarising film, 1 lens film cap, 1 lens
+film ring. Tools: scissors, steel ruler, fine marker, 1.5 mm hex key.
 
 The **photo station** is the left pocket of the rear row in the camera bin. The camera lies in its middle and looks up. Along its left and its
 right wall runs a **channel**, open at the top, for a light strip. A card held above it is glossy: without help, the camera would see the
@@ -3013,36 +3058,35 @@ Do this chapter now. Once the input/output bin stands on top, your hand does not
 
 Keep your fingers off the lens, and never press on it: its middle moves when the camera focuses.
 
-Cut these pieces in step 20.1. The strip may be cut only at its marks, one every 25 mm:
+The two light strips lie in the photo station since step 18.6, with their wires on. Cut these pieces in steps 20.1 and 20.2:
 
 | Piece | How many | Size | Cut from |
 | --- | --- | --- | --- |
-| Light strip | 2 | 75 mm long, three marks | the roll (S-004) |
 | Diffuser | 2 | 75 × 5 mm | baking paper |
 | Strip film | 3, one of them only for a test | 75 × 5 mm, all side by side from one edge | the first square of film (S-078) |
 | Lens film | 1 | 12 × 12 mm | the second square of film |
 
 The lengths are those of the drawing `[derived: ICD-06 section 1; STRIP_W, BAY_STRIP_L and LENS_FILM in cad/parts/photo_station.py]`.
 
-### Step 20.1 · Cut the strips, the diffusers and the films
+### Step 20.1 · Cut two strips of baking paper
 
-- **Parts:** white LED strip (S-004), baking paper (S- not allocated), 2 × square of polarising film (S-078)
+- **Parts:** baking paper (S- not allocated)
 - **Tools:** scissors, steel ruler, fine marker
-- **Picture:** required (the first square with three strips marked side by side along one edge, a dot at the same end of each; the 12 mm square in a corner of the second) — `img/A-20.1.png`, not rendered yet
-- **Way round:** Before you cut the first square of film, make a small dot at the same end of each of its three strips, all on the side that lies up. The dot tells you later which side is up and which end is which. If the film has a thin protective foil, leave it on until the piece goes in.
-- **Do:** Cut the eight pieces of the table above.
-- **Check:** Two pieces of light strip, each cut exactly on its marks, two of paper, three of film with a dot, and one small square of film.
-- **If not:** If a piece of film is too narrow or crooked, cut another from the same edge of the same square: the pieces work only if they all lay the same way.
+- **Picture:** none needed
+- **Way round:** These are the two diffusers in the table above, 75 × 5 mm.
+- **Do:** Cut the two strips of paper.
+- **Check:** Laid on a light strip, each covers it from end to end and stands out at neither side.
+- **If not:** If one is too wide, trim it along its long edge.
 
-### Step 20.2 · Clip a lead onto each light strip
+### Step 20.2 · Cut the films
 
-- **Parts:** none
-- **Tools:** flat pliers
-- **Picture:** required (the strip's end in the open clip; the pad marked plus at the red wire) — `img/A-20.2.png`, not rendered yet
-- **Way round:** The clips hang in the photo station since step 18.6. Use the strip's end that will lie at the front. The pad marked + goes to the red wire, the light side looks up.
-- **Do:** Into each clip, push the end of a strip up to the stop and press the clip shut.
-- **Check:** The strip does not come out when you pull lightly, and + is at the red wire at both strips.
-- **If not:** If the clip does not hold, press its contacts down with the pliers, over the whole width at once. A strip clipped on the wrong way round stays dark: open the clip and turn the strip over end to end.
+- **Parts:** 2 × square of polarising film (S-078)
+- **Tools:** scissors, steel ruler, fine marker
+- **Picture:** required (the first square with three strips marked side by side along one edge, a dot at the same end of each; the 12 mm square in a corner of the second) — `img/A-20.2.png`, not rendered yet
+- **Way round:** Before you cut the first square, make a small dot at the same end of each of its three strips, all on the side that lies up. The dot tells you later which side is up and which end is which. If the film has a thin protective foil, leave it on until the piece goes in.
+- **Do:** Cut the three strips of film and the small square of the table above.
+- **Check:** Three strips of film with a dot, and one small square of film.
+- **If not:** If a piece is too narrow or crooked, cut another from the same edge of the same square: the pieces work only if they all lay the same way.
 
 ### Step 20.3 · Plug the flat cable into the camera
 
@@ -3060,20 +3104,20 @@ The lengths are those of the drawing `[derived: ICD-06 section 1; STRIP_W, BAY_S
 - **Tools:** 1.5 mm hex key
 - **Picture:** required (the photo station from above: the camera on its posts, lens in the middle, the cable folded to the front at its right) — `img/A-20.4.png`, not rendered yet
 - **Way round:** Lens up, the socket to the right. Push the cable's spare length back down through the slot first: the fold lies beside the camera, level with the socket, and the cable runs forward and down through the slot.
-- **Warning:** The posts are plastic. Stop when a screw's head touches the board: more strips the thread or bends the board.
+- **Warning:** The posts are plastic, and each screw cuts its own thread on the way down: turn slowly, and turn back half a turn when it gets stiff. Stop when a screw's head touches the board: more strips the thread or bends the board.
 - **Do:** Through the board's four corner holes, turn the four screws down into the posts until their heads touch.
 - **Check:** The camera does not move and lies level. No screw head stands on a part of the board. The cable touches neither the lens nor the camera's edge.
-- **If not:** If a screw turns without gripping: `OPEN`: no screw for these posts is drawn or listed, and this one is chosen from those in the parts list → T-0478
+- **If not:** If a screw turns without gripping, its post's thread is torn: three good screws hold the camera. If one does not go in at all, press harder for the first turn. That the screw grips so is `[assumed: 1.7 mm hole for a 2 mm thread, PILOT_D in cad/parts/photo_station.py]`.
 
 ### Step 20.5 · Lay a light strip into each channel
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the two channels from above, a strip in each, the clips at the front) — `img/A-20.5.png`, not rendered yet
-- **Way round:** Light side up, the clip at the front. Peel the paper off the strip's back, if it has one: it sticks there.
+- **Picture:** required (the two channels from above, a strip in each, the wires leaving at the front through the gap in the channel's inner rim) — `img/A-20.5.png`, not rendered yet
+- **Way round:** Light side up, the wires at the front. There the channel's inner rim has a gap of 7 mm: the wires bend through it and down. Peel the paper off the strip's back, if it has one: it sticks there.
 - **Do:** Into the channel at the left and the one at the right, press a strip down flat, against the bin's wall.
-- **Check:** Both strips lie on the floor of their channel over their whole length, and about the same distance from the front and the back wall. The thin wires run down to the slot at the left of the flat cable and do not reach over the camera.
-- **If not:** If a clip holds the front end of its strip up: `OPEN`: no room is drawn for the clips; the channel is 5 mm wide and runs from wall to wall → T-0478
+- **Check:** Both strips lie on the floor of their channel over their whole length, and begin just behind the gap. The thin wires run over the floor to the slot at the left of the flat cable, in front of the camera and not over it.
+- **If not:** If the wires push the front end up, bend them down close behind the joint and press the strip on again. Push the spare wire down through the slot.
 
 ### Step 20.6 · Lay paper and film on each strip
 
