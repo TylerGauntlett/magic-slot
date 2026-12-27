@@ -160,3 +160,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0360: chapter 5 of the user manual can say: paste the list as the site gives it; → see `lanes/app/findings/T-0360.md`
 - from T-0365: T-0375: the guide's parts table, chapter 5's parts line and step 5.5 are already changed here. → see `lanes/cad/findings/T-0365.md`
 - from T-0361: for T-0363: step 14.1's check becomes "the retriever drives into the lift tower and stops, and the screen says that column can come off"; → see `lanes/app/findings/T-0361.md`
+- from T-0369: the manual's "ten minutes" line stays right as it is. → see `lanes/fw/findings/T-0369.md`

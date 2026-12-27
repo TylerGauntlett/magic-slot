@@ -3,7 +3,7 @@ id: T-0355
 title: Read the setup guide cold, from the release folder only, and list every missing part, tool and step
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0162, T-0461]
