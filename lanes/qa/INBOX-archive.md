@@ -212,3 +212,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0378: B-002 stage 1 could try step 5.5 on the real board before the guide relies on it → see `lanes/docs/findings/T-0378.md`
 - from T-0382: whether the cup lifts, or reads vacuum on, a bare tray floor (B-002, asked by T-0342) now decides the reject tray too: if it does, an emptied tray is asked about each time and intake waits. → see `lanes/app/findings/T-0382.md`
 - from T-0389: B-002 step 11's touch noise decides how often fault 2 happens; → see `lanes/sim/findings/T-0389.md`
+- from T-0386: `release_checks.py` check 6 reads the drawn scratch pockets from ICD-01's data file, not from `params.py`. → see `lanes/app/findings/T-0386.md`
