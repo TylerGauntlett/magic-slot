@@ -5,7 +5,7 @@ machine by copying a file someone else built.
 
 | Piece | Runs on | The builder gets it as | Built by |
 | --- | --- | --- | --- |
-| Klipper's controller half (`firmware.bin`) | the SKR Mini E3 V3.0 board | one file, copied to a microSD card | CI, `fw-board` workflow, from `versions.env` and `skr-mini-e3-v3.config` |
+| Klipper's controller half (`firmware.bin`) | the SKR Mini E3 V3.0 board | one file, copied to a microSD card | CI, `fw-board` workflow, from `versions.env` and `skr-mini-e3-v3.config`; published on the release `FIRMWARE_TAG` |
 | Klipper's host half, Moonraker, the machine config | the Raspberry Pi 4 | Raspberry Pi OS Lite, then `install.sh`, which fetches the pinned versions | the Pi itself, by the script (it compiles Klipper's small helper library and three Python packages while it installs; nobody types a build command) |
 | The recognition index, the guide pages | the Raspberry Pi 4, for the Card Catalog service | `install.sh` downloads them from this repository's releases, pinned in `versions.env` | CI: `vision-index` builds and publishes the index (ICD-06 section 5); `guide-pages` builds and publishes the guides in `release/guide/` as web pages |
 
@@ -23,7 +23,9 @@ machine by copying a file someone else built.
    generation, or a 32-bit system, `install.sh` stops before changing anything and says so (exit 1): its Python
    packages are pinned as files for Debian 13's Python. If neither entry is Debian 13 any more, this release is too
    old for a new card, and a newer release of the project is needed.
-2. **Board card** (done first, while the bases are open: the board's slot is out of reach in the closed machine, T-0300). Copy `firmware.bin` (from this release) onto an empty FAT32 microSD card, named exactly
+2. **Board card** (done first, while the bases are open: the board's slot is out of reach in the closed machine, T-0300). Download `firmware.bin` from the release
+   page <https://github.com/TylerGauntlett/magic-slot/releases/tag/firmware-20261227> (`FIRMWARE_TAG` in `versions.env`; the file stands under
+   "Assets") and copy it onto an empty FAT32 microSD card, named exactly
    `firmware.bin`. Put it in the board's slot, power the board, wait one full minute, power off, take
    the card out. The minute is six times what the board's maker gives, "the update will complete after 10S"
    [verified: https://global.bttwiki.com/SKR%20MINI%20E3.html, 2026-12-13]; do not cut the power before it is over. Klipper's own
@@ -70,7 +72,9 @@ machine by copying a file someone else built.
    one back over it, run `CARD_CATALOG_INDEX=pinned release/firmware/install.sh`. Whenever the script replaces an
    index, the one it replaces goes to `previous/`, and its line says so; the older one that was in `previous/` is
    removed, and the line says that too. An index it cannot read, or whose two files do not belong together, is
-   replaced by the pin whatever its date.
+   replaced by the pin whatever its date. The service reads the index only when it starts, so when a run has replaced the
+   index and the service (`card-catalog`) is running, the script restarts it and says so just before: the machine then moves by
+   itself, home and along the wall. A service that is stopped or not installed is left alone.
 
    **If it is interrupted** (power cut, Ctrl-C), run it again: nothing is lost. The new index or guide folder is built
    whole beside the old one and swapped in by renaming; the next run finishes a swap that was ready, or puts the old
@@ -100,16 +104,21 @@ machine by copying a file someone else built.
 
 | File | What |
 | --- | --- |
-| `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, the firmware's SHA256, the index release and its two SHA256s, the guide release and its SHA256 |
+| `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, the firmware's SHA256 and its release, the index release and its two SHA256s, the guide release and its SHA256 |
 | `skr-mini-e3-v3.config` | Klipper's build options for the board (six lines; `make olddefconfig` fills in the rest) |
 | `install.sh` | Step 4 on the Pi: Klipper, Moonraker, the machine config and both services (T-0158), the index and the guide pages (T-0212), every version from `versions.env` |
 | `check-motors.py` | Step 5's check of every switch and motor by a person, before the machine's first `HOME` (T-0448); `test-check-motors.py` runs it against a stand-in Moonraker |
 | `pip-constraints-klipper.txt`, `pip-constraints-moonraker.txt`, `pip-build-tools.txt` | The exact Python packages in each environment, with the SHA256 of the file the Pi takes, and the pip and setuptools both use; `install.sh` installs nothing else |
 | `pin-hashes.py` | Writes those SHA256s from PyPI after a version in the three files is changed |
-| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice with systemd, on arm64 Debian 13 and on the files of the pinned Pi OS image, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; `check-motors.py` against it; the index (wrong checksum of either file and format refused, a pin change keeping the old one, a newer index kept, a run killed at each point of the swap), the guide pages (the pinned release file for file, a wrong checksum refused, a new pin, no pin) and unsafe archives (also with the bad entry among 6,000), what makes the install stop (an edited clone, a program that fails, another Debian), and runs with no network, one after a restart without it |
+| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice with systemd, on arm64 Debian 13 and on the files of the pinned Pi OS image, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; `check-motors.py` against it; the index (wrong checksum of either file and format refused, a pin change keeping the old one, a newer index kept, a run killed at each point of the swap), the guide pages (the pinned release file for file, a wrong checksum refused, a new pin, no pin), the service restarted only when its index was replaced (T-0356), and unsafe archives (also with the bad entry among 6,000), what makes the install stop (an edited clone, a program that fails, another Debian), and runs with no network, one after a restart without it |
 | `build.sh` | Builds `firmware.bin`, fails unless its SHA256 is `FIRMWARE_SHA256`, then loads the real board's pin file and `machine.cfg` against the board's own data dictionary and runs `smoke.gcode` in batch mode; a wrong pin name must be rejected |
 
-`firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. The file
+`firmware.bin` itself is not committed. Every run of `fw-board` uploads it as the artifact `card-catalog-board-firmware`, which
+expires; the copy the builder takes is the one on the release `FIRMWARE_TAG`, which does not (T-0356). **When the file changes**,
+put the new `FIRMWARE_SHA256` and a new `FIRMWARE_TAG` (`firmware-` and the date) in one pull request, with the new name in step 2
+above and in the assembly guide's step 9.2, then run the workflow on that branch with "publish" ticked: it builds the file again,
+publishes it only if its SHA256 is the pinned one, and never replaces a release. Until then `fw-board` warns on the pull request,
+and it fails on `main` and at the order point. The file
 depends on the Arm compiler and on the zlib of the Python that builds it (Klipper compresses its command list into
 the firmware), so `versions.env` pins both (the compiler as exact Ubuntu package versions, `ARM_*_DEB`, which
 `fw-board` installs; if the hash moves, `build.sh` says whether the compiler or zlib moved) and the canonical build is

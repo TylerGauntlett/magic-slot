@@ -1,16 +1,29 @@
 name: fw-board
 # Builds the control board's firmware (Klipper for the SKR Mini E3 V3.0) from the pinned source and checks it is the
 # file the release names, then loads the real machine config against that board's own data dictionary (T-0117).
-# The built firmware.bin is uploaded as an artifact; the builder downloads it and never compiles (release/firmware/).
+# The builder downloads firmware.bin from a release of this repository and never compiles (release/firmware/README.md):
+#   - pull request, push to main, a plain dispatch: build, check, upload the file as an artifact, and look whether the
+#     release versions.env names (FIRMWARE_TAG) holds this file: a warning on a pull request, a failure anywhere else.
+#   - workflow_dispatch with publish = true (T-0356): the same build, then the release FIRMWARE_TAG carrying firmware.bin
+#     and firmware.bin.sha256, only if the file's SHA256 is FIRMWARE_SHA256. A release is never replaced or deleted: if
+#     the tag exists the run passes only when it holds this very file. A new FIRMWARE_SHA256 therefore needs a new
+#     FIRMWARE_TAG in the same pull request; dispatch it on that branch, before the merge.
+# Write token: only the `publish` job holds one, in one step; it runs no repository code and installs nothing.
+# lanes/fw/test_publish_firmware.py runs that job's own steps against a stand-in for GitHub.
 on:
   pull_request:
     paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", "simulation/klipper/run.sh",
-            ".github/workflows/fw-board.yml"]
+            "lanes/fw/test_publish_firmware.py", ".github/workflows/fw-board.yml"]
   push:
     branches: [main]
     paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", "simulation/klipper/run.sh",
-            ".github/workflows/fw-board.yml"]
+            "lanes/fw/test_publish_firmware.py", ".github/workflows/fw-board.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
+    inputs:
+      publish:
+        description: "Publish firmware.bin as the release versions.env names (FIRMWARE_TAG)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -18,11 +31,22 @@ jobs:
     name: board firmware and real pins
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.pins.outputs.tag }}
+      sha: ${{ steps.pins.outputs.sha }}
+      klipper: ${{ steps.pins.outputs.klipper }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: The publish job's own steps, against a stand-in for GitHub (a planted mismatch must publish nothing)
+        run: pip install -q pytest pyyaml && python3 -m pytest lanes/fw/test_publish_firmware.py -q
+      - name: The pins the publish job checks the file against
+        id: pins
+        run: |
+          . release/firmware/versions.env
+          { echo "tag=$FIRMWARE_TAG"; echo "sha=$FIRMWARE_SHA256"; echo "klipper=$KLIPPER_REF"; } >> "$GITHUB_OUTPUT"
       - name: Arm toolchain, at the versions in versions.env (the compiler's version is inside the firmware)
         run: |
           . release/firmware/versions.env
@@ -50,3 +74,79 @@ jobs:
             release/firmware/.work/firmware.bin
             release/firmware/.work/klipper-skr-mini-e3-v3.dict
           retention-days: 90
+      - name: Does the release versions.env names hold this file? (a warning on a pull request, a failure elsewhere)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.publish) }}
+        env:
+          TAG: ${{ steps.pins.outputs.tag }}
+          SHA: ${{ steps.pins.outputs.sha }}
+          LEVEL: ${{ github.event_name == 'pull_request' && 'warning' || 'error' }}
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/firmware.bin"
+          if ! curl -fsSL --retry 3 --max-time 120 -o "$RUNNER_TEMP/released.bin" "$url"; then
+            why="there is no $url"
+          else
+            got=$(sha256sum "$RUNNER_TEMP/released.bin" | cut -d' ' -f1)
+            [ "$got" != "$SHA" ] || { echo "ok: $url has SHA256 $SHA"; exit 0; }
+            why="$url has SHA256 $got, versions.env pins $SHA"
+          fi
+          echo "::$LEVEL::$why. Give FIRMWARE_TAG a new name if the file changed, then run this workflow with publish ticked."
+          [ "$LEVEL" = warning ]
+  publish:
+    name: publish firmware.bin as a release
+    needs: build                        # build.sh has already refused a file that is not FIRMWARE_SHA256
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write                   # create the release; nothing else in this workflow can write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: card-catalog-board-firmware
+          path: pub
+      - name: Check the file against FIRMWARE_SHA256
+        working-directory: pub
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          [[ "$TAG" =~ ^firmware-[0-9]{8}$ ]] || { echo "::error::FIRMWARE_TAG '$TAG' is not firmware-YYYYMMDD; nothing was published"; exit 1; }
+          got=$(sha256sum firmware.bin | cut -d' ' -f1)
+          [ "$got" = "$SHA" ] || { echo "::error::firmware.bin has SHA256 $got, versions.env pins $SHA; nothing was published"; exit 1; }
+          echo "$SHA  firmware.bin" > firmware.bin.sha256
+      - name: Create the release (an existing tag is never replaced)
+        working-directory: pub
+        env:
+          GH_TOKEN: ${{ github.token }}   # the write token exists in this step only
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ needs.build.outputs.sha }}
+          KLIPPER: ${{ needs.build.outputs.klipper }}
+        run: |
+          released() {  # the SHA256 of the release's file, downloaded again
+            rm -rf "$RUNNER_TEMP/check"; mkdir -p "$RUNNER_TEMP/check"
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p firmware.bin -D "$RUNNER_TEMP/check" || return 1
+            sha256sum "$RUNNER_TEMP/check/firmware.bin" | cut -d' ' -f1
+          }
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null; then
+            old=$(released) || { echo "::error::Release $TAG exists and its firmware.bin cannot be downloaded; nothing was changed."; exit 1; }
+            if [ "$old" = "$SHA" ]; then
+              echo "::notice::Release $TAG already holds this file ($SHA); nothing to do."
+              exit 0
+            fi
+            echo "::error::Release $TAG exists with a different file ($old); it is never replaced. Give FIRMWARE_TAG a new name."
+            exit 1
+          fi
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          printf '%s\n' "The control board's firmware: Klipper $KLIPPER for the BIGTREETECH SKR Mini E3 V3.0, for the Card Catalog machine only." "" \
+            "Download **\`firmware.bin\`** and follow chapter 9 of the assembly guide (\`release/guide/ASSEMBLY.md\`): it goes onto an empty FAT32 microSD card under exactly that name. You need nothing else from this page." "" \
+            "- \`firmware.bin\` SHA256 \`$SHA\` (\`FIRMWARE_SHA256\` in \`release/firmware/versions.env\`)" \
+            "- Built from commit $GITHUB_SHA by $run_url" \
+            "- Klipper is free software under the GNU GPL v3. Its source is https://github.com/Klipper3d/klipper at tag $KLIPPER, unchanged; \`release/firmware/build.sh\` and \`skr-mini-e3-v3.config\` in this repository build this file from it." "" \
+            "Releases are never replaced." > notes.md
+          gh release create "$TAG" firmware.bin firmware.bin.sha256 -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Board firmware $TAG" --notes-file notes.md
+          got=$(released) || got="nothing"
+          echo "downloaded asset: $got"
+          [ "$got" = "$SHA" ] || { echo "::error::the uploaded file reads $got, not $SHA"; exit 1; }
+          echo "### Published $TAG: firmware.bin, SHA256 \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"

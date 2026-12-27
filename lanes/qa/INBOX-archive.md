@@ -204,3 +204,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0213: OP-10's note "runs on Debian 13, not the Pi OS image" goes by itself: `release_checks.py` finds the job by "Pi OS" → see `lanes/fw/findings/T-0213.md`
 - from T-0362: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: B-002 step 39 (c) and TH-H8: 5.8 kg instead of 6.1, a second line at 5.2 (over it `f_z` comes down), and the two readings above → see `lanes/mech/findings/T-0358.md`
+- from T-0379: `lanes/qa/supports.md` is rewritten for `bin_tower_base`. → see `lanes/cad/findings/T-0379.md`
