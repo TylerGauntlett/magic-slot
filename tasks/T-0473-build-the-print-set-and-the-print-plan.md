@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: []
+depends_on: [T-0478]
 needs: none
 outputs: [release/print/, cad/, .github/workflows/cad.yml, lanes/cad/findings/T-0473.md]
 claimed_by:
@@ -38,3 +38,9 @@ OP-9 of ADR-0023 is "not met" for the plainest reason: `release/print/print-plan
 - Changing any part's shape. Printing anything. The guides' text.
 
 Created by R-20261226-1734-synthesizer (2026-12-26): an order-point line with no task; review note T-0469 names the print plan twice (C-2149).
+
+Amended by R-20261227-0530-synthesizer (2026-12-27), from the review notes of T-0476 (#637) and T-0331 (#625):
+
+- `depends_on: [T-0478]`: that task changes `bin_shell_cam`, so the print set is built after it.
+- [ ] The plan prints no joint frame (`bin_frame`) and no strut for the machine before B-006 step 3.12 has measured the bar's slot and one joined plug; it names `bin_reed_holder` as B-006 Part B's small print.
+- [ ] The plan says which pieces must come from files made after which date (T-0333's five: `bin_base`, `bin_base_board`, `bin_base_pi`, `bin_tower_base`, `bin_tower_top`; T-0472's `lens_film_cap` and `lens_film_ring`), or shows that building the set at one commit makes the dates unnecessary.
