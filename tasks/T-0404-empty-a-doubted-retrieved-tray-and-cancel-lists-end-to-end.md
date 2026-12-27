@@ -3,7 +3,7 @@ id: T-0404
 title: Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0397, T-0402]
