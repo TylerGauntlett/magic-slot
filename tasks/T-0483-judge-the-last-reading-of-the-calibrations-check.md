@@ -3,12 +3,12 @@ id: T-0483
 title: Stop the calibration at a pocket whose last reading is still too far from its bin's fit, and name it
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0405]
 needs: none
-outputs: [simulation/twin/calibrate.py, docs/interfaces/ICD-03-motion.md, lanes/app/findings/T-0483.md]
+outputs: [simulation/twin/calibrate.py, docs/interfaces/ICD-03-motion.md, docs/interfaces/ICD-04-service-api.md, simulation/twin/test_calibration.py, simulation/twin/test_icd.py, software/service/test_jobs.py, lanes/sim/check_last_reading.py, lanes/app/findings/T-0483.md]
 claimed_by: R-20261227-2339-worker-T-0483
 ---
 

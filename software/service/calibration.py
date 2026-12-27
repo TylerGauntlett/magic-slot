@@ -33,6 +33,9 @@ What it adds to the twin's job:
   a job that stops after `SET_LEVEL_OFFSET` leaves the service holding what the firmware holds, and a later partial
   run cannot lower it.
 
+A pocket's last reading is judged by the twin's `check`, inherited here: over `calibrate.STILL_OFF_MM` from its bin's fit it stops
+the job, and the message says where the pocket is and what to look for (T-0483).
+
 The record (ICD-03 section 6 step 6) is returned as `calibrate.Record`; `Machine` writes it to the service's tables
 (ICD-05 section 3.11).
 """

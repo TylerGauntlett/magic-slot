@@ -308,6 +308,8 @@ def said(pattern: str, times: int = 1) -> list[float]:
     ("A pocket with no centre, or past ±# mm, is measured again", 1, [P.MAX_POCKET_OFFSET_MM]),
     ("Any offset, read or fitted, past ±# mm stops the job", 1, [P.MAX_POCKET_OFFSET_MM]),
     ("so is any more than # mm from where the bin's other pockets put it. Up to @ times.", 1, [C.CHECK_MM, C.RETRIES + 1]),
+    ("more than # mm from there after the third reading", 1, [C.STILL_OFF_MM]),
+    ("One between # and # mm goes into the fit as it is", 1, [C.CHECK_MM, C.STILL_OFF_MM]),
     ("there are @ or more X readings", 1, [C.STEP_MIN]),
     ("kept only when it comes out at # mm or more", 1, [C.STEP_TAKEN_MM]),
     ("until two readings agree within # mm, up to @ readings", 1, [S.CHECK_MM, S.TRAY_READS]),
@@ -429,9 +431,11 @@ def test_a_trays_readings_are_section_6bs():
 
 @JOBS
 def test_a_pocket_off_its_bins_fit_is_measured_again_as_section_6b_says(job):
+    """The 0.5 mm at which a pocket is read again, how often, and the 0.8 mm past which its last reading stops the job (T-0483)."""
     far, most = said("so is any more than # mm from where the bin's other pockets put it. Up to @ times.")
+    stop, = said("more than # mm from there after the third reading")
     ids = [p for p, q in T.Twin(layout=P.ENCLOSED_LAYOUT).pockets.items() if (q.column, q.level) == (1, 0)]
-    for off, times in ((far * 0.98, 0), (far * 1.02, most)):
+    for off, times in ((far * 0.98, 0), (far * 1.02, most), (stop * 0.98, most), (stop * 1.02, most)):
         j = job(T.Twin(layout=P.ENCLOSED_LAYOUT))
         again = []
         j.walls = again.append
@@ -440,9 +444,14 @@ def test_a_pocket_off_its_bins_fit_is_measured_again_as_section_6b_says(job):
         j.centre = lambda pid: (0.0, off) if pid == odd else (0.0, 0.0)
         with pytest.MonkeyPatch.context() as mp:
             mp.setattr(C, "fit_bin", lambda t, meas, far=None: lambda p: (0.0, 0.0))
-            kept = j.check((1, 0), {p: j.centre(p) for p in ids})
+            read = {p: j.centre(p) for p in ids}
+            if off > stop:
+                with pytest.raises(C.CalibrationStopped) as stopped:
+                    j.check((1, 0), read)
+                assert stopped.value.pocket_id == odd and stopped.value.still_off == pytest.approx(off)
+            else:
+                assert j.check((1, 0), read)[odd] == (0.0, off)          # "goes into the fit as it is": no stop
             assert again == [odd] * int(times)
-            assert kept[odd] == (0.0, off)                               # "goes into the fit as it is": no stop
 
 
 @pytest.mark.parametrize("columns", [2, 3, 4])
