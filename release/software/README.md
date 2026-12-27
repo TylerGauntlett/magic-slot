@@ -33,11 +33,12 @@ is missing.
 ## The address
 
 `http://<host name>.local`, or the Pi's number (`http://192.168.…`), with no port. The host name is the one set in
-Raspberry Pi Imager. The service answers only to the Pi's own host name and to numbers (ICD-04 section 1); after changing the
-host name, restart the Pi.
+Raspberry Pi Imager. The service answers only to the Pi's own host name, with or without a number that the network added to it
+(`card-catalog-2`), and to numbers such as `192.168.…` (ICD-04 section 1); after changing the host name, restart the Pi.
 
-**Two machines with one host name on the same network:** the network gives the second one another name, usually with `-2`, and
-the service refuses that name ("Open the app at the machine's own address"). Its number still works. Give it a name of its own:
+**Two machines with one host name on the same network:** the network adds a number to the name of the second one,
+and it answers there: `http://card-catalog-2.local`. (A network sometimes does this to a single machine too.) Which of the two gets the
+number can change when they are restarted, and the app does not say which machine it shows, so give one a name of its own:
 `sudo hostnamectl set-hostname card-catalog-b`, then restart the Pi.
 
 ## If it does not answer
