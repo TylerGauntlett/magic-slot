@@ -204,3 +204,16 @@ Figures live in the files named here; read the file, do not copy from this page.
   three scripts; the pull request that moves a script edits the page (C-2118, T-0321). `collide` holds the first build's way of
   putting the top rail on, `FIRST_BUILD` in `join_check.py`, tied to the guide's chapter and step titles (T-0326). **Register:**
   S-086 (PLA × 5), S-087 (PETG), F-002 dropped, nothing unpriced; needed $1,519.54, 104 lines; `fill_estimate.py` (T-0469).
+- **Settled by the 13 merges of 2026-12-26 evening and 2026-12-27 (detail in each lane's newest RECORD status note):** **Releases:**
+  `versions.env` pins `GUIDE_TAG` (`guide-20261226`; `lanes/fw/guide_pin.py` reads OP-10 `not met` when `release/guide/` is ahead of it) and
+  `FIRMWARE_TAG` (`firmware-20261227`, the board's `firmware.bin`; a new `FIRMWARE_SHA256` needs a new tag, dispatched on the branch before
+  the merge) (T-0329, T-0356). Install and service take `~/card-catalog/.card-data.lock` before the `.index.*` and `.guide.*` names; the
+  install restarts a running service after it replaced the index (ICD-06 section 5, T-0343). **Prints:** every rail snap bends within the
+  strain limit (`snap_strains()`; five base and tower prints changed, T-0333); the lens's film has a holder P-036 and no drawn thing is a
+  placeholder, held by a test (T-0472). **Bench:** B-006 has Parts B and C (TH-J2m to TH-J2r, T-0331); TH-P16 has two marks, 1.2 and 1.5 mm,
+  held to `lanes/qa/held_card_hang.py`, and B-002 step 38 follows step 10 (T-0471). **Twin:** the camera reads nothing past
+  `STATION_CARD_IN_VIEW_MM`, held to ICD-06 section 1's row "Card position" by `test_icd.py` (T-0335). **Parts:** S-088, a thread locker
+  that dries on the screw before it goes in (T-0350). **Guides:** assembly, the photo station is chapter 20 and the upper level 21, chapter
+  18 opens with seven steps on the cable and the lights' wires (T-0476); user manual, 18 chapters, 16 to 18 make up an added column
+  (T-0363); `SETUP.md` cold read, the tower's lid stays on and Klipper is restarted after the 24 V plug was out (T-0355). **Page:** the
+  step "Two bins in" shows the prop P-011; `demo/grow.json` has `tools` (T-0334); about 0.08 MB left of 3 MB.

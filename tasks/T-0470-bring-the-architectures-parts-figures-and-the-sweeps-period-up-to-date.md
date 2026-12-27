@@ -43,3 +43,8 @@ Created by R-20261226-0603-synthesizer (2026-12-26): review notes T-0284 and T-0
 - [ ] From T-0469 (#613): the same section's "Left out, with no price settled" is no longer true. The filament is in the machine total (S-086, five
       spools of PLA; S-087, one of PETG) and the cord grommet is not a part (a printed bung, T-0412). Drop the paragraph or restate it from
       `lanes/bom/RECORD.md`, and correct the seller count beside it (27).
+
+Amended by R-20261227-0530-synthesizer (2026-12-27), from the review notes of T-0329 (#623) and T-0350 (#634):
+
+- [ ] From T-0329: OP-10's line in ADR-0023 Amendment 1 (a dated note, not a rewrite) and `release/MANIFEST.md` say what `meta/order_point.py` now asks: the pinned guide release is what `release/guide/` builds (`lanes/fw/guide_pin.py`).
+- The machine figure moved again with S-088 (T-0350); take the register's as it prints on the day.

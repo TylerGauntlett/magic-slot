@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0472: the lens's film can be set to any angle and lifts off with its cap; → see `lanes/cad/findings/T-0472.md`
 - from T-0335: a change of 2.63 or 3.38 mm in ICD-06 section 1's row "Card position", or of that sentence's wording, now turns `sim twin` red until `params.STATION_CARD_IN_VIEW_MM` follows → see `lanes/sim/findings/T-0335.md`
 - from T-0476: the guide lays baking paper under the films as P-002, which is not drawn; → see `lanes/docs/findings/T-0476.md`
+- from the synthesizer (R-20261227-0530-synthesizer): (proposed), not a task until T-0482 (mech, new) has chosen the peel posts: check the reader and the focus on a card bowed 3 to 7 mm across its short side; nothing has looked at a card bent by the head itself. T-0474 gained a criterion from T-0472's review: S-086 is not sold as matte, and the new prints round the lens face the card → see `lanes/qa/findings/T-0471.md`
