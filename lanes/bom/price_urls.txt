@@ -92,3 +92,4 @@ wago412-delcity https://www.delcity.net/store/wire-connectors-quick-splices/wago
 pla-ps-black https://www.printedsolid.com/products/jessie-pla-1-75mm-x-1kg-black (?i)(\$\s?\d|in stock|sold out|5% off|buy \d)
 petg-ps-black https://www.printedsolid.com/products/jessie-premium-petg-1-75mm-x-black (?i)(\$\s?\d|in stock|sold out|5% off|buy \d)
 pluglead-digikey-us https://www.digikey.com/en/products/detail/molex/2181130204/14309353 (?i)(\$\s?\d|in.stock|minimum)
+# T-0350 (2026-12-26): the thread locker S-088 is a Zoro page (403, header): a session read it (lanes/bom/findings/T-0350.md).

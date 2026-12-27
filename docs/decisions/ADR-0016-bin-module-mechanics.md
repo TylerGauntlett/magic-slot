@@ -220,7 +220,7 @@ measured. A whole-pile powered eject would need a constant-force spring and a so
   the corridor to at least 20 mm depth, deeper (64 mm) where the lift motor travels; (5) the lid carries the top
   guide rail; (6) tray on a two-stage runner, hook, release paddle, three switch seats (*hook and paddle superseded by Amendment 4*).
 - **`cad` (T-0060):** the head is at most 40 mm from cup lip to the underside of the beam, with nothing above the
-  15 mm band; it carries the release finger.
+  15 mm band; it carries the release finger (*no finger: superseded by Amendment 4, out of the manifest since T-0472*).
 - **`mech` (T-0055):** re-scope. The guide is for a fixed beam inside a 15 mm band, 164 mm cantilever, 117 mm travel.
 - **`sim` (T-0063):** the level change is "go to the well, lift, come back", not a retract: about 2.5 s of extra
   track travel on an average cross-level move and 0.7 s when filing from the feed tray, at 200 mm/s [assumed].

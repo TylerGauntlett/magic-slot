@@ -1,9 +1,9 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234; marks for A9 to A11, step 7e (the machine's own camera program), Part B through a station calibration and step 21 (the camera's cable) by T-0239 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234; marks for A9 to A11, step 7e (the machine's own camera program), Part B through a station calibration and step 21 (the camera's cable) by T-0239; the printed holder of the lens's film (P-036) added by T-0472 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-003 (its bench subset, marked ⚑ in
-`human/orders/order-03-one-order.md`), on the three printed pieces of the stand and on the polarising film S-078 (both polarisers are cut from its
+`human/orders/order-03-one-order.md`), on the three printed pieces of the stand, the two small ones that hold the lens's film (P-036) and on the polarising film S-078 (both polarisers are cut from its
 two squares; a line of the bench subset, ⚑). Part B (recognition on the Pi) can use the full card index now: it is published as the GitHub
 release `index-20261204` (finding T-0209).
 Part C (recognition with the machine's screen running) has two halves. Steps 13 to 16 need nothing new: Part B's
@@ -57,8 +57,9 @@ Printed or improvised:
 | Item | ID | Notes |
 | --- | --- | --- |
 | Card stand | P-001 | **Drawn** (`cad/parts/photo_station.py`, finding T-0061): three prints, about 476 cm³ of PLA. `photo_station_box` (black): the camera on four bosses with its lens face 112.8 mm under the card, the machine's two strip seats (channels either side of the axis, 110.8 mm under the card), and the fallback's ledges (60 mm out, 40 mm under the card). `photo_station_frame` (mid-grey): the card rest, the same opening as the machine's pocket 7, so the camera sees round the card what it sees in the machine; the card lies face down on four corner tabs. `photo_station_frame_wide` (mid-grey): the fallback's rest, which holds the card by ledges at its short ends |
+| Holder for the lens's film, two prints | P-036 | **Drawn** (`cad/parts/lens_film_cap.py`, finding T-0472); the machine's own parts, black, 1.7 cm³ together `[derived: cad/manifest.lock.json]`. `lens_film_cap` sits on the camera's square lens holder; `lens_film_ring` turns in it with the film in its underside and stays where you leave it |
 | Diffuser | P-002 | Thin white print, baking paper or frosted tape over each strip |
-| Polarising film over the strips, and a linear polariser over the lens | S-078 | ADR-0013 Amendment 1: turned 90° to each other they take the strips' mirror image off the card. Both are cut from S-078's two 76 mm squares: two 5 × 75 mm strips for the strips' seats and a lens piece from the same pack (finding T-0231). That the film is linear is `[assumed]`: step 7d (A11) shows it at once. Without them, run the machine arrangement anyway and say so in Results: A5 then shows the glare the films are there to remove |
+| Polarising film over the strips, and a linear polariser over the lens | S-078 | ADR-0013 Amendment 1: turned 90° to each other they take the strips' mirror image off the card. Both are cut from S-078's two 76 mm squares: two 5 × 75 mm strips for the strips' seats and, from the other square, a 12 × 12 mm piece for the lens (finding T-0231). That the film is linear is `[assumed]`: step 7d (A11) shows it at once. Without them, run the machine arrangement anyway and say so in Results: A5 then shows the glare the films are there to remove |
 
 ### Set up the Pi (once)
 
@@ -98,8 +99,10 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
 2. **The machine's arrangement.** Screw the camera onto the stand's bosses (its cable goes down through the floor),
    lens up: the lens face is then 112.8 mm under the card. Push one 75 mm strip into each of the two seats beside the
    camera, light side up, pressed to the outer side of its channel, with the diffuser and then the polarising film
-   over it. Put the lens polariser over the lens and turn it until a shiny card's reflection of the strips is
-   darkest (that is 90° to the film). Put `photo_station_frame` on the box. Switch the strips on and cover the stand
+   over it. Lay the 12 mm square of film in the pocket of `lens_film_ring`, set `lens_film_cap` on the ring
+   and turn both over together, so the film stays in, and press the ring down into the cap. Lower the cap onto the camera's square
+   lens holder until it rests there; never press on the lens itself. Turn the ring by its two notches until a shiny
+   card's reflection of the strips is darkest (that is 90° to the film). Put `photo_station_frame` on the box. Switch the strips on and cover the stand
    so no room light gets in.
 3. Lay the ruler across the window, long way, and take a picture:
    `rpicam-still --autofocus-mode manual --lens-position 8.9 -o ruler_long.jpg` (8.9 dioptres is focus at 112.8 mm
@@ -113,7 +116,7 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
    and note each "real" time.
    7b. **What the films cost in light.** With the ordinary card in place, take one picture with
    `rpicam-still --autofocus-mode manual --lens-position <best> --metadata film.json -o film.jpg`, then lift the
-   film off the strips and the polariser off the lens and take `nofilm.jpg` with `--metadata nofilm.json`. Write
+   film off the strips and the cap, with its ring and film, off the lens and take `nofilm.jpg` with `--metadata nofilm.json`. Write
    down `ExposureTime` and `AnalogueGain` from each file (the camera sets them itself) `[assumed: rpicam-still's
    metadata option]`. Put both filters back.
    7c. **The walls, the gap and the empty station** (ICD-06 section 1a: what the camera sees round the card). Read
@@ -125,8 +128,8 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
    On the stand the camera sees the cover you put over it through the gap round the card; in the machine it sees
    the underside of the pick head.
    7d. **The glare with the polarisers crossed and not.** Put the foil card in place (or your shiniest card) and
-   take `crossed.jpg`. Turn the lens polariser a quarter turn, take `parallel.jpg`, then turn it back until the
-   reflection is darkest again.
+   take `crossed.jpg`. Turn the ring over the lens a quarter turn, take `parallel.jpg`, then turn it back until the
+   reflection is darkest again. Say in Results if the ring did not turn by hand, or did not stay where you left it (P-036).
    7e. **Ten pictures through the machine's own camera program.** `rpicam-still` is not what the machine uses. Save this as `shots.py` in the
    repository's folder:
 

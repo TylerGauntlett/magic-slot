@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0310: the last frame now waits on the lid in the page; → see `lanes/cad/findings/T-0310.md`
-- from T-0318: the lift plate, its wheels and the root block move when cad redraws them; → see `lanes/mech/findings/T-0318.md`
 - from T-0320: `demo/components.json` gains two exclusions (F-022, F-023); → see `lanes/bom/findings/T-0320.md`
 - from T-0322: the page lists no conflict from cad's sweep any more; → see `lanes/cad/findings/T-0322.md`
 - from T-0327: pictures to render are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.10`, `A-12.1`, `A-12.2`, `A-12.4`, `A-12.5`, `A-12.7`, `A-12.10` → see `lanes/docs/findings/T-0327.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from the synthesizer (R-20261226-1734-synthesizer): OP-5 (29 entries in `stated_twice`) is **T-0475**; the `pictures` job timed out on `main` at b77c3330 and 606bfbf1 (runs 51976645654, 51983278152; the second re-run once): a third red makes the T-0303 proposal above a task → see `sync/runs/R-20261226-1734-synthesizer.md`
 - from T-0329: a change to `demo/guide/page.html` or `build_guide.py` that alters the pages also puts the pin behind. → see `lanes/fw/findings/T-0329.md`
 - from T-0333: five meshes change inside the bases and the socket; → see `lanes/cad/findings/T-0333.md`
+- from T-0472: the page draws two more small pieces and has about 0.08 MB left; → see `lanes/cad/findings/T-0472.md`
+- from T-0350: S-088 is excluded from the page as a consumable (`demo/components.json`, edited here) → see `lanes/bom/findings/T-0350.md`

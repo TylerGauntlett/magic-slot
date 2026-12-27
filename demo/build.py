@@ -481,6 +481,7 @@ def grow_problems(doc: dict, grow: dict) -> list:
     """Does grow.json put on exactly what cad's manifest says arrives, and end at the wall cad drew? (T-0171) The way
     itself, piece against piece, is simulation/blueprint/join_check.py's."""
     problems, units = [], {u["id"]: u for u in doc["wall"]["units"]}
+    tools = {t["id"] for t in grow["tools"]}         # lent to a step and taken away again (T-0334): never a piece of the wall
     late = {i for uid, u in units.items() if uid.startswith("addon-") for i in u["instances"]}
     seated = {i["id"]: i.get("seated_in") for i in doc["instances"]}
     last, first = {}, {}
@@ -501,7 +502,20 @@ def grow_problems(doc: dict, grow: dict) -> list:
                 last[i] = poses[-1]
     if late - set(last):
         problems.append(f"grow.json never puts these pieces of the column on: {sorted(late - set(last))}")
-    problems += [f"grow.json leaves {i} at {p}, not where cad draws it" for i, p in last.items() if any(p)]
+    problems += [f"grow.json leaves {i} at {p}, not where cad draws it" for i, p in last.items() if any(p) and i not in tools]
+    for i in sorted(tools):
+        inst = next((k for k in doc["instances"] if k["id"] == i), None)
+        used = [s["op"] for s in grow["steps"] if any(i in mv.get("ids", []) for mv in s["moves"])]
+        if inst is None or inst["position_mm"] is not None or any(i in u["instances"] for u in units.values()):
+            problems.append(f"grow.json calls {i!r} a tool; a tool is in the manifest, without a place and in no unit of the wall")
+        elif doc["parts"][inst["part"]]["mesh"] is None:
+            problems.append(f"grow.json: the tool {i} has no mesh of cad's to draw")
+        if len(used) != 1:
+            problems.append(f"grow.json: the tool {i} comes and goes within one step, not in {used}")
+        elif min(math.dist(p[:3], (0, 0, 0)) for p in (first[i], last[i])) < 40:      # the 40 mm grow.json's `about` claims
+            problems.append(f"grow.json: the tool {i} does not come from outside and go out again")
+    problems += [f"grow.json moves {i}, which has no place in the manifest and is not one of its tools" for i in sorted(set(last) - tools)
+                 if any(k["id"] == i and k["position_mm"] is None for k in doc["instances"])]
     start = [-doc["wall"]["grows"]["cap_moves_mm_per_column"], 0, 0]
     problems += [f"grow.json: {i} of the end cap does not start on the starter's end ({start})" for i in units["cap"]["instances"] if first.get(i) != start]
     return problems
@@ -1229,6 +1243,7 @@ def main() -> int:
         "components": parts,
         "names": NAMES,
         "grow": GROW["steps"],
+        "grow_tools": GROW["tools"],
         "gates": sorted(board.gates()),
     }
     if "--collide" in sys.argv:

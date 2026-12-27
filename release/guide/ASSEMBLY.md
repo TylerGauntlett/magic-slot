@@ -49,6 +49,8 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Camera bin | `bin_shell_cam` | 1 | 18 | Like a bin, with a narrow slot through the floor of one pocket |
 | Bin | `bin_shell` | 4 | 18, 20 | Six pockets, and a long window opening in its tall front wall |
 | Input/output bin | `bin_shell_io` | 1 | 19, 20 | Like a bin, but its front has three openings for trays and no window. One rear pocket has no floor but a thin strip across it: the strip belongs there, leave it in |
+| Lens film cap (P-036) | `lens_film_cap` | 1 | 21 | A round cup 23 mm across on a small square foot, with a hole through the middle: it sits on the camera's lens |
+| Lens film ring (P-036) | `lens_film_ring` | 1 | 21 | A ring 20 mm across with a square pocket in one face and two thin sprung arms: it turns in the lens film cap |
 | Lift tower segment | `bin_tower` | 1 | 18 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 18 | Three walls in a U, no floor |
 | Top lift tower segment | `bin_tower_top` | 1 | 20 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
@@ -81,7 +83,7 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 14 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 13 | A short tube with two legs; the cup screws into it |
 | Peel post, 2 mm (P-004) | `peel_post_2` | 2 | 13 | A tiny insert, pushed into each of the plunger's legs |
-| **In all** | | **83** | | |
+| **In all** | | **85** | | |
 
 The joint frame is two pieces, screwed together in chapter 22; chapters 23 and 24 handle it as one.
 
@@ -742,7 +744,7 @@ meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken a
 
 ### Step 3.12 · Screw the bridge to the cart plate
 
-- **Parts:** 1 × button head screw M5 × 20 (F-026), thread locker (S- not allocated)
+- **Parts:** 1 × button head screw M5 × 20 (F-026), thread locker (S-088)
 - **Tools:** 3 mm hex key
 - **Picture:** none needed
 - **Way round:** One drop of thread locker on the screw's tip. Hold the key by its long arm and turn with the short one in the screw: a light pull, about 0.2 N m.
@@ -1818,7 +1820,7 @@ both off the printed parts: the compound can crack plastic
 
 ### Step 11.6 · Screw the root block to the lift plate
 
-- **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), thread locker (S- not allocated)
+- **Parts:** 2 × socket head screw M3 × 16 (F-004), 2 × washer M3 (F-022), thread locker (S-088)
 - **Tools:** 2.5 mm hex key
 - **Picture:** required (hook over the plate's top edge, lip down its front) — `img/A-11.6.png`, not rendered yet
 - **Way round:** Block in front, its hook over the plate's top edge, its lip down the plate's front. A washer under each head: without it a jammed lift can sink the head into the plastic. One drop of thread locker on each screw.
@@ -1828,7 +1830,7 @@ both off the printed parts: the compound can crack plastic
 
 ### Step 11.7 · Screw the lip's right-hand side to the plate
 
-- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S-088)
 - **Tools:** 2.5 mm hex key, 7 mm spanner
 - **Picture:** required (the screw's way in along the groove; the nut's flat side against the spacer above it) — `img/A-11.7.png`, not rendered yet
 - **Way round:** The head goes in along the right-hand groove. Behind the plate, the nut has a flat side toward the spacer above it. One drop of thread locker. Leave the left-hand hole empty until step 15.3.
@@ -2288,7 +2290,7 @@ The cart stands in the lift tower base, where chapter 10 left it.
 
 ### Step 15.3 · Screw the lip's left-hand side to the plate
 
-- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S- not allocated)
+- **Parts:** 1 × button head screw M4 × 10 (F-024), 1 × nut M4 (F-025), thread locker (S-088)
 - **Tools:** 2.5 mm hex key, 7 mm spanner
 - **Picture:** none needed
 - **Way round:** As in step 11.7, along the left-hand groove. It comes last because its nut leaves no room for a spanner on the eccentric spacer above it `[derived: LC_AXLE and LC_M4 in lanes/mech/section_check.py]`.

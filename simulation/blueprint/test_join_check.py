@@ -28,6 +28,51 @@ def test_an_upper_bin_cannot_go_in_under_the_last_joint_frame(built):
     assert bad and "strut1" in bad[0], bad
 
 
+def _bins(doc):
+    return next(s for s in doc["steps"] if s["op"] == "bins_on")["moves"]
+
+
+def _prop(doc):
+    """The prop's two moves: in, and out."""
+    into, out = (m for m in _bins(doc) if m["ids"] == ["prop"])
+    return into, out
+
+
+def test_the_prop_stands_where_cad_built_it_in_the_new_column(built):
+    """grow.json states where the prop stands; cad's own build_prop() says where under a bin it belongs (T-0334)."""
+    import assembly
+    B, (tool,) = assembly._shell(), J.plan()["tools"]
+    own = J._box((B.Pos(2.5 * B.W, 0, 0) * B.build_prop()))
+    assert tool["id"] == "prop" and tool["stands_mm"] == pytest.approx(own[:3], abs=0.002)
+
+
+@pytest.mark.parametrize("plant, hit", [
+    (lambda d: _prop(d)[0]["poses"].__setitem__(1, [0, 0, -1]), "bin20"),           # pressed down into the pocket walls it stands on
+    (lambda d: _prop(d)[1]["poses"].__setitem__(1, [0, 0, 0.4]), "bin21"),          # lifted out higher than its 0.2 mm gap
+])
+def test_a_prop_that_goes_another_way_hits_a_bin(built, plant, hit):
+    doc = copy.deepcopy(J.plan())
+    plant(doc)
+    bad = J.problems(J.sweep(doc, built, only=("bins_on",)), doc)
+    assert any("prop" in b and hit in b for b in bad), bad
+
+
+def test_the_prop_has_to_go_in_before_the_bin_it_holds(built):
+    doc = copy.deepcopy(J.plan())
+    moves, into = _bins(doc), _prop(doc)[0]
+    moves.remove(into)
+    moves.insert(next(n for n, m in enumerate(moves) if "bin21" in m["ids"]) + 1, into)
+    bad = J.problems(J.sweep(doc, built, only=("bins_on",)), doc)
+    assert any(b.startswith("prop shares") and "bin21" in b for b in bad), bad
+
+
+def test_a_prop_that_stands_on_nothing_is_refused(built):
+    doc = copy.deepcopy(J.plan())
+    doc["tools"][0]["stands_mm"][2] += 0.1
+    with pytest.raises(ValueError, match="hangs in the air"):
+        J.sweep(doc, built, only=("cap_off",))
+
+
 def test_the_first_builds_top_rail_goes_straight_down_past_the_standing_cap(built):
     met = J.sweep_first_build(built=built)
     assert J.problems(met, J.FIRST_BUILD) == []

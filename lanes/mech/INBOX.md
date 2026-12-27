@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0255 (review): the hinge sweep cannot fail; the point where the leaf's wall clearance is taken is not stated (qa's question from T-0276 is half answered: k is at the lever's tip, 51.05 mm); stale lines (**T-0287**) → see `sync/runs/R-20261213-0914-synth.md`
 - from T-0251: every bin's lintel top has two hook slots through it (x 2 to 10.2, 205.8 to 214; y 10.4 to 14.4): re-check the shelf joint; ICD-01's lid row says 216 mm and 332 g, drawn 195.6 / 205.8 mm, 316 g, 8.6 N (**T-0287**) → see `lanes/cad/findings/T-0251.md`
 - from T-0249: fw's `home_overtravel.py` reads `RELIEF_BIN` and `BAND_Y` from `lift_tolerance.py` by `ast`: keep them top-level literal assignments; raising the relief past about 0.40 mm turns `sim-klipper` red at 10 mm/s; the "fw assumed 0 to …" line now prints mech's own figure (**T-0287**) → see `lanes/fw/findings/T-0249.md`
 - from T-0272: `base_layout.py:198-200` still checks the camera at 150 mm and T-0142's box (**T-0186**, amended) → see `lanes/elec/findings/T-0272.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0331: step 4.9 gives the trip-to-stop distance as built; → see `lanes/qa/findings/T-0331.md`
 - from T-0333: nothing to change; → see `lanes/cad/findings/T-0333.md`
 - from T-0471: TH-P16 is 1.2 mm on any tower, 1.5 where no level's offset is clipped, read to the card's underside; → see `lanes/qa/findings/T-0471.md`
+- from T-0350: the film's drag adds to the tightening torques of ADR-0016 C7 and C8, which leave it out; → see `lanes/bom/findings/T-0350.md`

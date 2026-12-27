@@ -2,6 +2,7 @@
 front trays, power loss and a card that stays on the cup at a blocked mouth."""
 import pytest
 
+import calibrate
 import catalog
 import movetime as M
 import params as P
@@ -110,6 +111,65 @@ def test_the_picture_is_off_centre_as_a_pocket_is_by_what_the_offset_leaves():
     before = t.x_mm, t.y_mm
     t.set_pocket_offset(STATION, 0.0, 0.0)                       # storing moves nothing; the next visit uses it
     assert (t.x_mm, t.y_mm) == before and before != (t.goto_station(), (t.x_mm, t.y_mm))[1]
+
+
+@pytest.mark.parametrize("axis, sign", [(0, 1), (0, -1), (1, 1), (1, -1)])
+def test_the_camera_reads_nothing_once_a_wall_hides_an_edge_of_the_card(axis, sign):
+    """T-0335: up to ICD-06 section 1's limit, across or along, the card is read; past it the answer is that of a picture
+    nothing can be read from. The card stays on the cup, and looking draws nothing from any random stream."""
+    t = machine()
+    t.params.place_error_mm = 0.0
+    pick(t, FEED)
+    limit = P.STATION_CARD_IN_VIEW_MM[axis]
+    for off, seen in ((limit - 0.01, "c"), (limit + 0.01, None)):
+        t.misplaced[STATION] = tuple(sign * off if a == axis else 0.0 for a in (0, 1))
+        t.goto_station(); t.lights(True)
+        streams = t.rng.getstate(), t._station_rng.getstate()
+        assert t.visible_printing() == seen, (axis, sign, off)
+        assert (t.rng.getstate(), t._station_rng.getstate()) == streams and [c.printing for c in t.held] == ["c"]
+
+
+def test_a_card_from_a_tray_left_out_is_that_much_further_along_in_the_picture():
+    """The tray slides out to the front, the way the reach grows, so its cards hang that far to the front of the cup."""
+    t = machine()
+    t.params.place_error_mm = 0.0
+    t.pull_tray(FEED)
+    t.force_next("unseated"); t.push_tray(FEED)
+    pick(t, FEED)
+    assert t.carry_offset_mm == P.TRAY_UNSEATED_MM < P.STATION_CARD_IN_VIEW_MM[1]
+    room = P.STATION_CARD_IN_VIEW_MM[1] - P.TRAY_UNSEATED_MM
+    for cup, seen in ((0.0, "c"), (room - 0.01, "c"), (room + 0.01, None), (-room - 0.01, "c")):
+        t.misplaced[STATION] = (0.0, -cup)
+        t.goto_station(); t.lights(True)
+        assert t.visible_printing() == seen, cup
+
+
+@pytest.mark.parametrize("sign", (1, -1))
+def test_a_misplaced_wall_is_unreadable_until_it_is_calibrated(sign):
+    """T-0335: a wall 2.9 mm to one side is past what the station keeps in view across and inside what a stored offset can
+    take (3.0 mm). Its cards are unreadable before calibration, read after it, and unreadable again once the station's
+    offset is lost."""
+    off = sign * 2.9
+    assert P.STATION_CARD_IN_VIEW_MM[0] < abs(off) < P.MAX_POCKET_OFFSET_MM
+
+    def reads(calibrated, lost=False):
+        t = machine(cards=())
+        t.params.place_error_mm = 0.0
+        t.misplaced = {position: (off, 0.0) for position in (*t.pockets, *L.station)}
+        if calibrated:
+            calibrate.calibrate(t)                                # the machine's own job, tried on the twin (T-0131)
+            assert t.offsets[STATION] == pytest.approx((off, 0.0), abs=0.05)
+        if lost:
+            t.set_pocket_offset(STATION, 0.0, 0.0)
+        t.load(FEED, ["a", "b", "c"])
+        pick(t, FEED)
+        t.goto_station(); t.lights(True)
+        assert [c.printing for c in t.held] == ["c"]
+        return t.visible_printing()
+
+    assert reads(calibrated=False) is None
+    assert reads(calibrated=True) == "c"
+    assert reads(calibrated=True, lost=True) is None
 
 
 def test_station_refusals():

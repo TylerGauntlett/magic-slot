@@ -117,3 +117,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0299: the released pages are behind `release/guide/`; → see `lanes/fw/findings/T-0299.md`
 - from T-0305: the switch is in the manifest with its lever at rest, so while the replay counts the columns the lever is drawn into the leaf instead of moving → see `lanes/cad/findings/T-0305.md`
 - from T-0308: `demo/grow.json` (`frame_on`) and `demo/blueprint.json` (one label) edited here, because the page and the join check fail without the first. → see `lanes/cad/findings/T-0308.md`
+- from T-0310: the last frame now waits on the lid in the page; → see `lanes/cad/findings/T-0310.md`
+- from T-0318: the lift plate, its wheels and the root block move when cad redraws them; → see `lanes/mech/findings/T-0318.md`
