@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0188: `.github/workflows/cad.yml` and `sim-klipper.yml` gained two trigger paths each (the trigger-path check asked for them) → see `lanes/cad/findings/T-0188.md`
 - from T-0216: `sim-e2e.yml` gained two trigger paths, not mentioned in the finding; no permission changed → see `lanes/sim/findings/T-0216.md`
 - from T-0202: (proposed) add P-027 to P-030 to ADR-0012's table and fix ADR-0016:453 ("P-012 proposed") → see `lanes/cad/findings/T-0202.md`
 - from T-0207: `release/MANIFEST.md` calls both guides "Skeleton" (T-0267) → see `lanes/docs/findings/T-0207.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0329: OP-10 now also needs the pinned guide release to be what `release/guide/` builds; → see `lanes/fw/findings/T-0329.md`
 - from T-0343: `service.yml` now starts on ICD-06 too, because a test holds the lock's name and the service's wait in the document to the code. → see `lanes/fw/findings/T-0343.md`
 - from T-0350: the machine total is $1,471.20 for 93 rows, for the architecture's stale figure (T-0470) → see `lanes/bom/findings/T-0350.md`
+- from T-0356: `branch-cleanup.yml` lists `t0356-planted`, this task's throwaway branch: a session's own delete is refused (403). → see `lanes/fw/findings/T-0356.md`

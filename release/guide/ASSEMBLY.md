@@ -1497,7 +1497,7 @@ is there to catch the cart if the switch fails. It is not a place to push the ca
 The Pi's supply lies on the table at the left of the wall, not plugged in, and nothing pulls at its cord.
 
 ## 9. Firmware: the control board's one file
-<!-- source: release/firmware/README.md step 2; BIGTREETECH's wiki for the board (the update takes 10 s; the red status light blinks while it runs), read 2026-12-13; lanes/fw/findings/T-0117.md; lanes/bom/findings/T-0143.md (no second card: the board first, with the Pi's card); lanes/elec/findings/T-0300.md and ICD-02 section 7 (why here); steps moved from SETUP.md chapter 1 by T-0461 -->
+<!-- source: release/firmware/README.md step 2; BIGTREETECH's wiki for the board (the update takes 10 s; the red status light blinks while it runs), read 2026-12-13; lanes/fw/findings/T-0117.md; lanes/bom/findings/T-0143.md (no second card: the board first, with the Pi's card); lanes/elec/findings/T-0300.md and ICD-02 section 7 (why here); steps moved from SETUP.md chapter 1 by T-0461; the release page: release/firmware/versions.env FIRMWARE_TAG (T-0356) -->
 
 Parts for this chapter: 1 microSD card, the 24 V adapter with its mains cord from chapter 5. Tools: a computer with a microSD card
 reader and Raspberry Pi Imager, a clock or a phone.
@@ -1508,8 +1508,6 @@ reads the card when it is switched on. You never build that file yourself; you c
 **Do chapters 9 and 10 now, while the bases are open.** Once a bin stands over the board, its card slot and the USB cable are out of
 reach, and its lights out of sight. There is one card for both: first it carries the board's file, and in chapter 10 it becomes the
 Pi's own card.
-
-> OPEN: `firmware.bin` is built by CI as a workflow file (`card-catalog-board-firmware`), not published in a release, so a builder holding only `release/` has no copy, and a workflow file expires → `fw` (T-0356)
 
 ### Step 9.1 · Erase the microSD card as FAT32
 
@@ -1524,11 +1522,11 @@ Pi's own card.
 ### Step 9.2 · Copy `firmware.bin` onto the empty card
 
 - **Parts:** none
-- **Tools:** a computer with a microSD card reader
+- **Tools:** a computer with a microSD card reader and internet
 - **Picture:** none needed
-- **Do:** Copy the file `firmware.bin` from the release onto the card's top folder, keeping its name exactly `firmware.bin`.
-- **Check:** The card holds one file, named `firmware.bin`, and nothing else.
-- **If not:** If the computer added `.txt` or another ending, or renamed it `firmware(1).bin`, rename it to `firmware.bin`: the board reads that name only.
+- **Do:** Download `firmware.bin` from the page `https://github.com/TylerGauntlett/magic-slot/releases/tag/firmware-20261227`, where it stands under **Assets**, and copy it onto the card's top folder, keeping its name exactly `firmware.bin`.
+- **Check:** The card holds one file, named `firmware.bin`, of about 47 kB (some computers say 46 KB), and nothing else `[verified: https://github.com/TylerGauntlett/magic-slot/releases/tag/firmware-20261227, 2026-12-27: 47,396 bytes]`.
+- **If not:** If its size is far from that, the browser saved something else: download it again by clicking the file's name under **Assets**, not one of the two **Source code** lines. If the computer added `.txt` or another ending, or renamed it `firmware(1).bin`, rename it to `firmware.bin`: the board reads that name only.
 
 ### Step 9.3 · Eject the card from the computer
 
