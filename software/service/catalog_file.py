@@ -55,7 +55,8 @@ def reading(path: Path):
 def writing(path: Path):
     """A second writer, for what a person says about the catalog while the machine's thread is in a move that may last
     minutes (T-0359): one short transaction, committed at the end. Only for appending rows to a log that the machine reads
-    afresh (`pocket_check_log`; `ident_log`, T-0441): never a move, never a card's place. The two writers take turns: each
+    afresh (`pocket_check_log`; `ident_log`, T-0441), for a write-off, whose card is nowhere in the machine, and for a setting that
+    the machine never reads (T-0454): never the place of a card that is in it. The two writers take turns: each
     waits for the other's transaction (sqlite3's own 5 s), and neither holds one across a move."""
     db = sqlite3.connect(Path(path), isolation_level=None)
     try:

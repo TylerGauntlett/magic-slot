@@ -18,7 +18,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20    # 9 min 48 s before T-0454 added about one more
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
