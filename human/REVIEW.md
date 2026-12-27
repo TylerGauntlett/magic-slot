@@ -363,6 +363,15 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2181** | Zoro calls it "High" strength where the task asked for medium or weaker (T-0350) | Went by "removable, hand tool, reused five times" and the maker's "moderate" | Loctite 222MS, sold as low strength | As above |
 | **C-2182** | Whether a bottle Tyler has at home will do (T-0350) | The row says ordinary liquid thread locker is not the same thing | Count any bottle as owned and save $6.69 | One sentence in the row |
 | **C-2183** | The guide's wording (T-0350) | Only the ID was put in; the steps' text is proposed to `docs` | Rewrite the four steps here, which the task rules out | None: nothing is built from the guide yet |
+| **C-2184** | How the firmware is brought back after the 24 V plug was out (T-0355) | The reader types `sudo systemctl restart klipper` | `sudo reboot`, already in the guide but five minutes each time; or wait for the script to do it | Three places in chapter 4 |
+| **C-2185** | The tower's lid during the check of the switches and motors (T-0355) | On for every slide, off only with the mast in the tower: on and off twice | Lower the lift first so the lever is clear, which puts the beam near the bins | Four "Way round" lines |
+| **C-2186** | The assembly guide's gaps (T-0355) | Listed for `docs`, not edited: the file is not in this task's outputs | Correct them here | Two sentences |
+| **C-2187** | Where the photo station stands in the guide (T-0476) | Before the upper level, as chapter 20, its cable and wires at the head of chapter 18 | Keep chapter 21 and have the builder take the upper bin off again | Renumber two chapters by script, before the first build |
+| **C-2188** | How the cable and wires are joined (T-0476) | The camera bin rests on the base's front wall with its back on a stack of books, a hand reaches in from the right | A printed prop for it, or a longer cable | A few sentences; a small print |
+| **C-2189** | How the lens's film is set (T-0476) | By eye at a window, against a spare strip of the same film, before the cap goes on | With the lights on and the camera's picture, in the setup guide | One step moves |
+| **C-2190** | The camera's screws (T-0476) | M2 × 10 socket heads already in the parts list (F-008) | Buy M2 self-tapping screws | One register row, four screws |
+| **C-2191** | The diffuser (T-0476) | Two strips of baking paper | A thin white print (P-002), to be drawn | Swap two loose strips |
+| **C-2192** | The strips' leads (T-0476) | The clips, as ADR-0019 has it, with an `OPEN` on their room | Solder the leads to the strips' pads: no clip, four more joints | One step |
 
 <!-- calls:previous -->
 The run before: C-2108 to C-2152, in [`human/calls/CALLS.md`](calls/CALLS.md).

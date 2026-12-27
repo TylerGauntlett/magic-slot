@@ -58,3 +58,8 @@ its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any num
 
 - [ ] From the review of #598: two sentences of the assembly guide rest on an assumption and carry no tag, because the check had no room. Give each its `[assumed]`: step 10.9 (`usb-Klipper_` shows on a
       bare Raspberry Pi OS, before anything of ours is installed) and step 25.3's "If not" (a fingertip feels the lift switch's click).
+
+## Amendment (T-0476, 2026-12-27)
+
+T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
+level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers.
