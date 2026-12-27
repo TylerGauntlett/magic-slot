@@ -34,7 +34,8 @@ A stream is plain G-code with these kinds of extra line, both from `config/sim-r
   ends in machine.cfg's own `TOUCH`, so it is followed by `_SIM_TRIP` or `_SIM_PROBE_ERROR` exactly as `TOUCH` is.
 
 * `_SIM_IDLE` then `_SIM_STILL_ON` (T-0397): the idle timeout fired while the pump ran (a card held over a tray that is out).
-  machine.cfg's own idle script runs, and must leave the axes homed, all motors on and the pump on.
+  machine.cfg's own idle script runs, and must leave the axes homed, all motors on and the card counted as held; it names neither
+  the pump nor the valve (replay.py's `check_shims`).
 
 A command the twin answered without checking it (a failure queued with `fail_next`, which the twin acts out before its
 own refusals; any command while the firmware is shut down) is written as a comment, `; not sent: …`: Klipper would

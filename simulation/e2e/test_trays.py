@@ -2,8 +2,8 @@
 while the card waits, and a reject tray emptied, or partly emptied, and its cards fed in again (T-0382).
 
 `Person.attend` leaves a tray under a held card out for longer than the firmware's idle timeout, so each stream has the wait in
-it: `simulation/klipper/replay.py` runs machine.cfg's own idle script there (`_SIM_IDLE`) and fails unless the motors and the pump
-stay on (`_SIM_STILL_ON`). What a tray sliding out under the cup does to a real card is the bench's, not the twin's.
+it: `simulation/klipper/replay.py` runs machine.cfg's own idle script there (`_SIM_IDLE`) and fails unless the motors stay on
+(`_SIM_STILL_ON`), or if that script names the pump or the valve. What a tray sliding out under the cup does to a real card is the bench's, not the twin's.
 """
 import pytest
 
