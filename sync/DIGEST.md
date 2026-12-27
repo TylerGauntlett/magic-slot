@@ -1,6 +1,6 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-27 about 06:30 UTC, run R-20261227-0530-synthesizer (#647). **13 review notes folded in, all merges:** bom T-0350; cad T-0333, T-0472; demo
+Rewritten by the synthesizer every run. Last update: 2026-12-27 about 06:15 UTC, run R-20261227-0530-synthesizer (#647). **13 review notes folded in, all merges:** bom T-0350; cad T-0333, T-0472; demo
 T-0334; docs T-0363, T-0476; fw T-0329, T-0343, T-0356; qa T-0331, T-0355, T-0471; sim T-0335. The reviewer created T-0476 to T-0479; this run created T-0480 (fw), T-0481 (qa) and T-0482 (mech)
 (C-2203). **Human input: none since the last run** (`bookkeep.py human-input --diff`, base 057c274a). **Figures live in the files named here; read the file, do not copy from this page.** Earlier
 digests are in git.
@@ -12,7 +12,7 @@ Phase **F2 Interfaces**. G0 and G1 ticked. ADR-0014: agents decide, record calls
 **Next gate: G2 (agent), not met (C-2204).** Its two criteria:
 
 1. *The end-to-end suite passes against the ICDs, with the collision sweep, at one commit.* `sim e2e` has no expected failure; `collide.py`'s `ACCEPTED` is empty and the sweep fails when a drawn part
-   is left out. Left: "at one commit" is shown by the `order point` workflow at the commit that freezes the documents. @@OPRUN@@
+   is left out. Left: "at one commit" is shown by the `order point` workflow at the commit that freezes the documents. **The `order point` job at 2ee5a1cd (run 52063082292, C-2206): 7 met (OP-2, 3, 4, 6, 8, 12, 13), 5 not met (OP-1, 5, 7, 9, 10), 2 by hand (OP-11, 14); every check of the hardware gate green there. `guide-pin.json` is in its artifact.**
 2. *All six ICDs at Frozen.* All Draft. **Owners mark a document "ready"; the synthesizer freezes all six in one commit at G2.**
    - ICD-06: **marked ready**; section 5 gained the lock on the card data and one rule of the install (T-0343, T-0356) and stayed ready. T-0474 may add one row before the freeze.
    - ICD-02: **marked ready (C-2083).** Guide step numbers only changed (T-0476). T-0309's channels are undrawn (values, not names).
@@ -22,7 +22,7 @@ Phase **F2 Interfaces**. G0 and G1 ticked. ADR-0014: agents decide, record calls
      T-0398, T-0425, T-0431, T-0451, T-0454, T-0463, T-0479. **Four tasks stand before G2: T-0393, T-0405, T-0454, T-0463,** then app's mark on ICD-05.
 
 **Phases (ADR-0023, `meta/PHASES.md`).** F3 ends at **G3 = the order point**: OP-1 to OP-14 met at one commit of `main` (the script alone reads 1 met, 5 not met, 8 by hand; the job reads the rest).
-**Not met, each with its holder:** OP-1, G2; OP-5, 29 positions stated twice (T-0475); OP-7, one note in `lanes/sys/RECORD.md` (T-0458); OP-9, no print plan (T-0473, after T-0478); @@OP10@@ OP-3:
+**Not met, each with its holder:** OP-1, G2; OP-5, 29 positions stated twice (T-0475); OP-7, one note in `lanes/sys/RECORD.md` (T-0458); OP-9, no print plan (T-0473, after T-0478); **OP-10, new: the pinned guide release `guide-20261226` differs from `release/guide/` in 4 of 4 pages; no task, it is published and pinned again as the last change before the order point.** OP-3:
 nothing is a placeholder in the manifest since T-0472; by hand it still waits on T-0478 (in review), T-0456 and T-0309. **T-0413 (the pump's seat) is not counted before the order point any more
 (C-2205): it needs B-002's reading of the bought pump, so it follows the order and belongs to OP-14's list.** OP-11 and OP-14 are by hand. F4 is Tyler's. Order-point work sits in F1 tasks; do not
 re-create it.
@@ -121,7 +121,7 @@ lines (app); the `pictures` timeout (demo).
   new-machine scenario clears `twin.offsets` first.
 - **Checks that must be green** are listed in `meta/PROTOCOL.md`; merge on CI, never on local suites; GitHub requires none on `main`. **CI limits:** `cad / build` 35 min, `collide` 20, `demo.yml`'s
   `build` 35, `service` 10 (its `soak` job about 6), `vision-index`'s `score` 120 (takes 15 to 22). A cancelled run, `vision real`'s "Nothing was scored" (a cache miss) or `demo`'s `pictures` job
-  timing out: `rerun-failed-jobs`. Newest finished `demo` run on `main`: 52052536171 at cb6eabbd, every job green, `pictures` too; a `pictures` or `blueprint-diff` screenshot timeout is re-run (a
+  timing out: `rerun-failed-jobs`. Newest finished `demo` run on `main`: 52057080010 at 905b894a, every job green, `pictures` too; a `pictures` or `blueprint-diff` screenshot timeout is re-run (a
   third red on `main` becomes a demo task).
 - **Statements that exist more than once:** the wall count (firmware, service, twin); the tube's length (ADR-0027 section 4's 2,022 mm, ICD-02's 2.0 m; T-0372); the architecture's parts total and 89
   rows against the register's 92, and its "unpriced" paragraph (T-0470); `ZM` on the board against the label `W04 ZAM` (C-2065, T-0419); OP-10's guide condition in the script against ADR-0023

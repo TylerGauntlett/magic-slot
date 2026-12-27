@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-27 about 06:30 UTC, R-20261227-0530-synthesizer (13 merges by the reviewer since yesterday evening's update, folded in here).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-27 about 06:15 UTC, R-20261227-0530-synthesizer (13 merges by the reviewer since yesterday evening's update, folded in here).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -33,7 +33,7 @@ Everything else is for you to look at when you like and override if you disagree
    dries on the screw before it goes in, because ordinary liquid thread locker attacks printed parts (C-2180).
    Everything on the page is now **$1,679.89** for 105 lines, 27 sellers. **The design has not reached the point
    you named** ("fully integration tested and plans finalized"): gate G2 is not met; four tasks stand before it.
-   @@OPSUM@@ This page will say at the top when all fourteen order-point lines are met.
+   Read in full today at one commit, 7 of the 14 order-point lines are met and 5 are not (section 3): "no part is a box" is newly met, and the line on the release folder is newly not met, because the guide pages pinned for the Pi are older than today's guides. That one is closed by publishing them once more at the end. This page will say at the top when all fourteen order-point lines are met.
 5. **Calls from these merges that are a matter of taste or judgment (section 5):** C-2200 (the lid sensor of a
    column that can come off gets no glue), C-2201 (magnets kept the right way round by a dot, all from one
    stack), C-2180 (the kind of thread locker), C-2164 (two marks for how far a held card may hang), C-2161 (the
@@ -134,7 +134,8 @@ Everything else is for you to look at when you like and override if you disagree
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
 watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 9).** Both are published from
-`main` by the `demo` workflow. @@DEMO@@
+`main` by the `demo` workflow. Its newest finished run built and published them at commit 905b894a (run 52057080010,
+2026-12-27 about 06:00 UTC), every job green, the README's pictures included; the run for the newest commit was still going.
 **The three guides are beside them: https://tylergauntlett.github.io/magic-slot/guide/** (T-0303). This run
 could not open the pages (the session's network refuses the address).
 
@@ -252,7 +253,7 @@ multimeter, feeler gauges (0.15, 0.9 and 1.0 mm), a hacksaw, a mitre box, a file
 
 **Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
 hold at one commit. `python3 meta/order_point.py` on this run's tree: **1 met, 5 not met, 8 it leaves to a person
-or to the hand-started job** (the same as the last update). @@OPJOB@@ It reports; it declares nothing.
+or to the hand-started job** (the same as the last update). **The hand-started job that reads the rest ran today on `main` at commit 2ee5a1cd ([run 52063082292](https://github.com/TylerGauntlett/magic-slot/actions/runs/52063082292); C-2206): 7 lines met, 5 not met, 2 left to a person. Every automatic check was green at that one commit.** Against yesterday's run: OP-3 went from not met to met, OP-10 from met to not met. **Not met: OP-1, OP-5, OP-7, OP-9, OP-10; four have a task, and OP-10 is closed by one publish at the end.** It reports; it declares nothing.
 **Moved toward the point since the last update:** nothing drawn is a placeholder any more; the photo station
 and an added column are in the guides; the setup guide has been read cold; the board's firmware has a lasting
 address. **Still the longest road:** gate G2 (four tasks, none started), then the print plan, the photo
@@ -261,17 +262,17 @@ station's last pieces, the wire channels in the bases (after your B-006 Part A) 
 | | Line | Script | Today |
 | --- | --- | --- | --- |
 | OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: the whole-process run holds no test back; three of six interface documents are marked ready; four tasks stand before the freeze (section 2) |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | @@OP2@@ |
-| OP-3 | No part is a box | by hand | @@OP3@@ Still to draw: the photo station's clips, connectors and camera screws (T-0478, in review), the spare motor cable's place (T-0456), the channels and plug pockets in the bases (T-0309, after B-006 Part A). The pump's seat follows the order (C-2205) |
-| OP-4 | Every bought part drawn as the part it is | by hand | @@OP4@@ |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | **met at commit 2ee5a1cd in today's run**; run again at the commit that is declared |
+| OP-3 | No part is a box | by hand | **The job reads it met for the first time: all 199 drawn things are designed** (the lens's film has its holder, the leftover finger is gone; T-0472). Still to draw: the photo station's clips, connectors and camera screws (T-0478, in review), the spare motor cable's place (T-0456), the channels and plug pockets in the bases (T-0309, after B-006 Part A). The pump's seat follows the order (C-2205) |
+| OP-4 | Every bought part drawn as the part it is | by hand | **met in today's run:** all 51 bought parts have a model and a parts-list line |
 | OP-5 | Every position stated once | not met | 29 positions are stated by both the CAD and the demo (T-0475) |
-| OP-6 | The full collision check, bought parts included | by hand | @@OP6@@ |
+| OP-6 | The full collision check, bought parts included | by hand | **met in today's run:** green on the drawn parts with 95 bought parts as obstacles, no interference, no accepted exception |
 | OP-7 | The demo shows everything you asked for | not met | the script reads one note in the sys report that names a task since finished (T-0458 settles it); the app cannot yet start "Add a column" (T-0479); the playground's follow-ups are tasks (section 0, item 9) |
-| OP-8 | One priced parts list, read within 30 days | by hand | @@OP8@@ The oldest price read passes 30 days on 2027-01-03 |
+| OP-8 | One priced parts list, read within 30 days | by hand | **met in today's run:** 108 rows, nothing unpriced, every bought part has its row. The oldest price read passes 30 days on 2027-01-03 |
 | OP-9 | Print files and a print plan | not met | no print plan and no print set in the release folder (T-0473, after T-0478) |
-| OP-10 | Firmware and Pi software at draft in the release folder | by hand | @@OP10@@ |
+| OP-10 | Firmware and Pi software at draft in the release folder | by hand | **not met in today's run, newly:** both installs on the Pi OS image are green and the board's firmware has its download address (T-0356), but the guide pages pinned for the Pi (`guide-20261226`) differ from today's guides in all four pages, because three guide tasks merged since. Closed by publishing and pinning the pages once more, as the last change before the order point |
 | OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | written since the last update: the photo station, an added column on the table; the setup guide read cold (T-0355). Not written or behind an open mark: both home switches (T-0419, T-0442), the air tubes (T-0414, after the order), the thread locker's steps (T-0477), what T-0478 and T-0309 draw, the spare motor cable (T-0456), the manual's Review and exports (T-0449) and "Open column 2" (T-0462). The assembly guide and the manual have had no cold read |
-| OP-12 | The bench tests can start the day parts arrive | by hand | @@OP12@@ Left for the day itself: their six scripts have run only against stand-ins, not on a Pi; the lift rig needs two seats from cad and a config file from fw |
+| OP-12 | The bench tests can start the day parts arrive | by hand | **met in today's run:** both pages name only parts on the list and every reading has a pass mark. Left for the day itself: their six scripts have run only against stand-ins, not on a Pi; the lift rig needs two seats from cad and a config file from fw |
 | OP-13 | Every bench result you have sent is used | met | none sent yet |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand | partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met. It will carry the pump's seat (C-2205) |
 
