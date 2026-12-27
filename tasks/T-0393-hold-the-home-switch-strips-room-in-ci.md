@@ -3,13 +3,13 @@ id: T-0393
 title: Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0380]
 needs: none
 outputs: [lanes/mech/section_check.py, docs/interfaces/ICD-01-mechanical.md, lanes/mech/findings/T-0393.md]
-claimed_by:
+claimed_by: R-20261227-1259-worker-T-0393
 ---
 
 ## Goal
