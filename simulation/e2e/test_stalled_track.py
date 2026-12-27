@@ -1,0 +1,116 @@
+"""A track motor that stalls in the middle of a job (T-0420; ICD-03 section 4, `STATE_MACHINE.md` section 15).
+
+The wall is built off its drawing and calibrated by the service's own job. Then the cart jams in one track move of a job, drawn at
+random: the motor loses whole pole pairs, the cart bridge turns, no command fails. Two ways it is found:
+
+* **by a jam**: cards go down beside their pockets until one lodges in a mouth. The person takes a cover off to reach it, so the
+  service sends `HOME` afterwards, reads one stall more in `track_slips`, calibrates the whole wall inside the running job and ends it;
+* **by nobody**, when every card still finds its lead-in: the job ends, the idle timeout's own homing counts the stall, and the
+  next job calibrates before its first card.
+
+And one way it is not mended: the turned bridge leaves a bin past `SET_POCKET_OFFSET`'s 3.0 mm, so the service tries twice, ends the job
+and waits; a person squares the bridge, has the wall calibrated and asks for the list again.
+
+Every calibration, with the bridge as it was and as the jam left it, are in the stream, and real Klipper replays it. How many cards go
+down before a stall is found is `stall_study.py`'s. How a real motor stalls is `[assumed]`: the test says what the software does then.
+"""
+import random
+
+import as_built as B
+import calibrate as C
+import pytest
+
+from harness import P, World, printings_for, track_moves
+from test_e2e import a_deck, as_full_as_the_mvp, exactly, on_the_tray, settled
+
+QUIET = P.FaultRates()          # no other fault: every jam below is the stall's
+WORST_MM = 0.5                  # [derived from assumed] ICD-03 section 6 b step 5's bar, as test_wall_calibration.py
+BUILD_SEED = 4                  # a build every bin of which stays within 3.0 mm with the bridge turned 0.8 mm either way
+BUILD_AT_THE_LIMIT = 1          # one bin is so far off that a turn to the left puts it past 3.0 mm
+SEEDS = (1, 2)
+
+
+def calibrated(columns: int, seed: int, build: int = BUILD_SEED) -> tuple[World, list]:
+    """A wall off its drawing that the service has calibrated, with cards in it, and the list its later calibrations go into."""
+    world = World(faults=QUIET, seed=seed, columns=columns, build=B.ASSUMED, build_seed=build)
+    world.person.lids = True
+    m, asked = world.m, []
+    assert m.calibrate_wall() is not None, m.calibration_error
+    assert worst(world) <= WORST_MM
+    world.file(printings_for(as_full_as_the_mvp(60, columns), seed))
+    assert world.events("jam") == 0 and m.calibration_lost() is None
+    real = m.calibrate
+
+    def calibrate(pockets):
+        asked.append(pockets)
+        return real(pockets)
+    m.calibrate = calibrate
+    return world, asked
+
+
+def worst(world: World) -> float:
+    """Ground truth: how far the worst pocket is from where the cup comes down over it, a turned bridge included."""
+    twin, lever = world.twin, lambda row: P.BRIDGE_LEVER_REAR_MM + row * P.PITCH_Y_MM
+    turned = {p: (dx + twin.bridge_turn_mm * lever(twin.wall.position(p)[1]) / lever(1), dy) for p, (dx, dy) in twin.offsets.items()}
+    return max(C.errors(twin, offsets=turned).values())
+
+
+def jams_somewhere(world: World, seed: int, card_moves: int, **stall) -> dict:
+    """One of the job's track moves, drawn at random, stalls the motor. A card move makes at least two of them."""
+    return track_moves(world, random.Random(f"{world.columns} {seed}").randrange(2 * card_moves), **stall)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_a_track_that_stalls_in_a_list_is_calibrated_again_and_the_list_comes_out(columns, seed):
+    """Two pole pairs and the bridge turned as far as a jam may turn it: 3.3 mm at the front row, past the 2.5 mm lead-in."""
+    world, asked = calibrated(columns, seed)
+    deck = a_deck(world, seed)
+    state = jams_somewhere(world, seed, world.estimate(deck)["moves"], pole_pairs=2)
+    answers = world.bring(deck)
+    assert "held" in state and world.twin.bridge_turn_mm != 0 and world.stops.get("jammed", 0) >= 1
+    assert world.twin.track_slips == 1 and asked == [None], "one stall, one calibration, of the whole wall"
+    assert (answers[-1]["state"], answers[-1]["stopped_because"]) == ("finished", "delivered") and len(answers) == 1
+    assert world.m.calibration_lost() is None and worst(world) <= WORST_MM
+    exactly(world, deck)
+    settled(world)
+
+
+def test_a_stall_no_card_shows_is_found_by_the_idle_timeout_and_calibrated_before_the_next_card(columns):
+    """One pole pair, the bridge as it was: 1.25 mm, inside every lead-in. Nothing jams, so the job ends with the cart still beside its
+    pockets, and only the count of the lost steps tells."""
+    world, asked = calibrated(columns, 7)
+    deck = a_deck(world, 7)
+    state = jams_somewhere(world, 7, world.estimate(deck)["moves"], pole_pairs=1, turn_mm=0.0)
+    assert world.bring(deck)[-1]["stopped_because"] == "delivered"
+    exactly(world, deck)
+    assert "held" in state and world.events("jam") == 0 and abs(world.twin.track_off_mm) == P.TRACK_POLE_PAIR_MM
+    assert world.twin.track_slips == 0 and world.m.calibration_lost() is None and asked == [], "nobody knows"
+    world.person.empty_tray(world.m.output)
+    world.twin.wait(P.IDLE_TIMEOUT_S + 1.0)
+    assert world.twin.track_slips == 1 and not world.twin.homed
+    placed = world.events("place")
+    real = world.m.calibrate
+
+    def before_any_card(pockets):
+        assert world.events("place") == placed
+        return real(pockets)
+    world.m.calibrate = before_any_card
+    assert world.file(printings_for(3, 70)) == 3
+    assert asked == [None] and world.events("jam") == 0 and worst(world) <= WORST_MM
+    settled(world)
+
+
+def test_a_bridge_turned_too_far_to_calibrate_waits_for_a_person_and_the_list_comes_out_afterwards(columns):
+    world, asked = calibrated(columns, 3, build=BUILD_AT_THE_LIMIT)
+    m, deck = world.m, a_deck(world, 3)
+    jams_somewhere(world, 3, world.estimate(deck)["moves"], pole_pairs=2, rightward=True)
+    answer = world.ask(deck)
+    assert world.twin.bridge_turn_mm == -P.BRIDGE_TURN_MM and world.twin.track_slips == 1
+    assert (answer["state"], answer["stopped_because"]) == ("failed", "wall_uncalibrated") and asked == [None, None]
+    assert m.calibration_lost()["waits_for_person"] and "3.0 mm" in m.calibration_error and not world.twin.held
+    came = on_the_tray(world)
+    world.twin.bridge_turn_mm = 0.0                                  # squared by hand; the list is asked for again, and what lies on the tray counts
+    assert m.calibrate_wall() is not None and m.calibration_lost() is None and worst(world) <= WORST_MM
+    assert came != deck and world.bring(deck)[-1]["stopped_because"] == "delivered" and world.twin.track_slips == 1
+    exactly(world, deck)
+    settled(world)

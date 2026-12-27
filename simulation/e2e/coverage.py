@@ -313,7 +313,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
            ("Status read `_CC.wall_columns` (`wall_columns`, T-0235)", any_of("read:wall_columns"),
             "the twin serves it (`Twin.wall_columns`, T-0245): 0 until `MEASURE_WALL` and after any restart, the starter "
             "held till then; `test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again` "
-            "replays the refusal through Klipper; also `simulation/twin/test_wall_count.py`")]
+            "replays the refusal through Klipper; also `simulation/twin/test_wall_count.py`"),
+           ("Status read `track_slips` after a `HOME` (section 4: the stalls of the track motor, T-0390)", any_of("read:track_slips"), ""),
+           ("A stalled track motor, the cart beside its pockets until a `HOME` (section 4, `Twin.stall_track`; T-0420)", any_of("event:track_stall"), "")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
     rows["ICD-04 service API"] = ("Not driven through HTTP here, by design (finding T-0154): each row is the service function an endpoint calls. The HTTP "
                                   "server is `software/service/serve.py` (T-0341); its own tests ask it through a socket, on the twin, and "
