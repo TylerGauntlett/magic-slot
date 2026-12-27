@@ -167,7 +167,7 @@
     const st = status, j = st && st.job;
     if (!st) return { st: ["Starting", "ok"], job: "Starting up…", prog: null, lines: [], warn: null, now: OPS[fr.op] || fr.op, stored: 0, trays: [] };
     const words = { starting: "Starting", idle: "Idle", running: "Running", waiting_for_person: "Needs you", tray_open: "Tray out", fault: "Stopped" };
-    const kind = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", reverify: "Checking a pocket", check_columns: "Checking the columns" };
+    const kind = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", reverify: "Checking a pocket", check_columns: "Checking the columns", tidy: "Putting waiting cards back" };
     const outTrays = st.trays.filter(t => !t.seated).map(t => ({ feed: "input", retrieved: "output", reject: "reject" })[t.tray]);
     const warn = st.state === "fault" ? ["The machine stopped itself", st.fault_cause || ""] : st.state === "waiting_for_person" ? ["Needs you", "See Needs attention in the app"] : null;
     return { st: [words[st.state] || st.state, warn ? "warn" : "ok"], job: j ? kind[j.kind] || j.kind : st.state === "starting" ? "Starting up…" : "Ready",

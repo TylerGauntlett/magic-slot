@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0392: `ASSEMBLY.md` as numbered today. → see `lanes/cad/findings/T-0392.md`
-- from T-0399: T-0301: the deck step is done here; → see `lanes/docs/findings/T-0399.md`
 - from T-0400: chapter 0's `OPEN` becomes a step after 0.5: "Wrap each soldered lug in two turns of polyimide tape, from the switch's case onto 4 mm of the wire's insulation, each lug by itself; → see `lanes/elec/findings/T-0400.md`
 - from T-0390: after a jam the manual can say that the machine measures its pockets again by itself, up to 20 minutes, cards left where they are; → see `lanes/app/findings/T-0390.md`
 - from T-0406: the steps that lay the chains can be written: loop arm on the track motor mount from above (M3 × 16, nuts from below) before the cart goes in; → see `lanes/cad/findings/T-0406.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0478: chapter 0 has eleven steps and cuts the nine wire pieces another way; → see `lanes/cad/findings/T-0478.md`
 - from T-0479: for T-0449: the manual's chapters 12 to 15 name the screen **Columns**; → see `lanes/app/findings/T-0479.md`
 - from T-0372: guide step 11.10 does not say how hard: the four M2.5 × 6 are driven with the driver pinched by its bare shank, as the flange's; → see `lanes/mech/findings/T-0372.md`
+- from T-0383: Review says why it asks, Search has "Show more" after 50 printings, and each pile under Decks opens its cards (manual chapters 4 and 7). → see `lanes/app/findings/T-0383.md`
+- from T-0384: the manual can say that a minute after a cancelled check or retrieval, or after a restart, the machine may move by itself to put waiting cards away, and that "Stop after this card" ends it. → see `lanes/app/findings/T-0384.md`

@@ -355,6 +355,16 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2226** | Should the pump stop by itself when the control board loses its USB link (T-0381) | No: it runs until a person answers the fault | A 3 s limit on the board, which drops the card at once but also when the Pi is slow | One config section in `machine.cfg` and a bench check |
 | **C-2227** | Restart after a Stop now that caught Klipper starting (T-0381) | The service remembers that it has not read `ready`, and sends `restart` first | `restart` first after every Stop now: no memory, but one more restart each time | One argument and one ICD row |
 | **C-2228** | What the twin's plain `LOST_COMMS` shutdown means (T-0381) | The board's power failed for a moment, so the card drops, as before | The cable alone, which changes many older tests | Rename in the tests that use it |
+| **C-2229** | How a long list is shown (T-0383) | 50 printings, then a "Show more" button | Load more by itself while scrolling | A few lines in the app |
+| **C-2230** | How many rows in one answer (T-0383) | 50 unless asked, 100 at most | 20, or everything | Two numbers |
+| **C-2231** | What Review says of a card it could not name (T-0383) | A plain sentence of our own for each of recognition's reasons | Recognition's own words, as they are | One table |
+| **C-2232** | The pile of cards out with no deck (T-0383) | Opens like a deck, called "No deck" | A separate screen for loose cards | One route and one screen |
+| **C-2233** | A new card that sorts before what is already on the screen (T-0383) | Seen at the next search, not slipped in above | The list rebuilt under the person's finger | The app asks again after each filed card |
+| **C-2234** | When cards left in a scratch pocket go home (T-0384) | By themselves, after the machine has been idle for a minute, also after a restart or power cut | At the start of the next job, or only when a person asks: nothing would move unasked, but the next job would begin with someone else's work | A few lines (`Jobs._start_tidy`) |
+| **C-2235** | Where they go (T-0384) | Back to the pocket each came from | The shortest pocket, as a retrieval does; the same list asked for again would then not dig those few cards twice | One line in `jobs.strays` |
+| **C-2236** | After a person cancels it (T-0384) | It stays quiet until another job has ended, the service restarts, or another scratch pocket needs it | It tries again after another minute | One line |
+| **C-2237** | A job asked for while it runs (T-0384) | Refused as busy, like any other; the person can stop the tidy-up first | The tidy-up gives way by itself | Its own small task (proposed) |
+| **C-2238** | A doubted pocket or a missing column elsewhere on the wall (T-0384) | Does not hold it up | Wait until nothing at all needs attention, which may be weeks | One condition |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

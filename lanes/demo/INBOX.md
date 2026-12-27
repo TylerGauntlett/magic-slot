@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0338: the lift plate is 65.5 × 3 mm at its real place, its wheels at x ±19.85 and centred on the mast's depth. → see `lanes/cad/findings/T-0338.md`
 - from T-0319: `demo/components.json` changed here so the page stays true: the cart plate is 65.5 mm and centred (its misfit is gone, so the test now expects none), the four wheels are at the rail's height (they were drawn 4 mm high), and the old "bridge… → see `lanes/cad/findings/T-0319.md`
 - from T-0172: pictures to render: `U-12.2` to `U-12.5`, `U-12.7` to `U-12.9`, `U-12.11`, `U-13.1` to `U-13.3`, `U-13.5`, `U-14.8` → see `lanes/docs/findings/T-0172.md`
 - from T-0357: the arm's box changes shape when cad draws it, and the nut's barrel then sits in a real hole → see `lanes/mech/findings/T-0357.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0478: the strips' leads are wires (`strip-lead-1`, `strip-lead-2`) from the cells to the strips' front ends → see `lanes/cad/findings/T-0478.md`
 - from T-0479: for T-0440: the buttons are at `#columns` (More › Columns), and the confirming ones are "Start: park the retriever" and "Start: empty column 3"; → see `lanes/app/findings/T-0479.md`
 - from T-0381: the playground can pull the board's USB cable with `twin.unplug_usb()` (T-0440's kind of event); → see `lanes/sim/findings/T-0381.md`
+- from T-0384: the playground runs the service's own tidy-up (`tidy`) after 60 s of idling with cards in scratch; its words for the tower's screen are in `play.js` (added in review), nothing to do; → see `lanes/app/findings/T-0384.md`

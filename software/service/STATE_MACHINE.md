@@ -193,7 +193,7 @@ journal says it is in the air.
 | `CARRY` | `travel` | `TO_DST` | `transfer`, or the photo is already in the journal | `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_retrieve_digs_delivers_and_restores` |
 | `CARRY` | `unread` | `TO_DST` | A card that must pass the camera is already held and there is no usable station calibration, or no card data: recovery after a fault or a restart (T-0295, T-0324) | No photo; the destination becomes the reject tray, where it is logged as an unidentified card. So answering the fault below does not run into it again | `test_a_picture_that_no_longer_fits_the_calibration_is_a_sensor_fault_and_the_card_goes_to_reject`, `test_a_card_on_the_cup_when_the_service_starts_without_card_data_goes_to_reject_unread` |
 | `CARRY` | `motion_error` | `RECOVER` | `GOTO_STATION` failed | Section 7 | `test_station_move_refused_with_the_card_held_resumes_through_recovery` |
-| `STATION` | `identified` | `TO_DST` | ICD-06 returns `exact`, or `name_only` (the name is certain; the printing is a best guess among candidates, T-0085) | The planner chooses the destination; journal the printing, the candidates of a `name_only` reading, and the destination; `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
+| `STATION` | `identified` | `TO_DST` | ICD-06 returns `exact`, or `name_only` (the name is certain; the printing is a best guess among candidates, T-0085) | The planner chooses the destination; journal the printing, the candidates of a `name_only` reading, why it is or is not trusted (`read_reason`, T-0383), and the destination; `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `STATION` | `unidentified` | `TO_DST` | ICD-06 returns `none`: no match, low confidence, or no card in the picture (a camera read that *raises* is `motion_error` below) | Destination becomes the reject tray; journal it | `test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray` |
 | `STATION` | `pictured` | `TO_DST` | A card of "Calibrate the camera" has been photographed (T-0295) | The picture is kept for the calibration; `GOTO_POCKET` the retrieved tray | `test_the_camera_is_calibrated_from_the_feed_tray_and_then_reads_cards` |
 | `STATION` | `motion_error` | `RECOVER` | `LIGHTS`, the vacuum read or the camera raised (T-0156; the camera's own failure is a `SensorError`) | Section 7; the lights are switched off first if they can be | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault` |
@@ -689,7 +689,8 @@ homing sequence, not this state machine.
 
 The planner must also: offer a second pocket with every intake (rule 6); keep the two scratch pockets and one
 storage pocket empty and trusted between jobs; never plan a move that returns a card to the pocket it just left;
-and finish or undo an interrupted dig, which can leave correctly catalogued cards sitting in a scratch pocket.
+and finish or undo an interrupted dig, which can leave correctly catalogued cards sitting in a scratch pocket (the next retrieval or
+the tidy-up below does).
 
 **The reference retrieve job re-reads the catalog after every move (T-0174).** A double confirmed at the source
 (rule 2) moves two catalog rows at once, so a count of the cards above the wanted one, taken before the dig, is
@@ -794,7 +795,25 @@ by itself while the readings that filled it are there. In the putting back every
 are trusted, so it goes on after any answer; it ends if one of the two comes into doubt. The cards of a doubted scratch pocket go to the storage
 pocket each last left (`_came_from`), else where a new card would go, so scratch is empty again. That also brings the cards of a stopped
 re-verify home, when its hold was a scratch pocket and is checked in turn. A cancel in the putting back leaves catalogued cards in the
-hold. Tests: `test_reverify_job.py`.
+hold; the tidy-up below brings them home from a scratch pocket. Tests: `test_reverify_job.py`.
+
+**The tidy-up** (`jobs._tidy`, T-0384) is a job nobody asked for, so that no card stays in scratch for good. `Jobs.start_own` looks for it on
+every turn of the machine's thread in `IDLE` and starts it once it could have started at any moment of the last 60 s `[assumed: QUIET_S]`; a job, a
+tray, a cover, a question about a tray or a lost calibration starts that minute again. What it moves is read from the catalog
+(`jobs.strays`), so it needs no note of how the cards got there: a cancel or restart in a re-verify's putting back, a retrieval cancelled while a
+person was needed, stopped or cut in a dig, or a card set down for a count or a calibration.
+
+- **Where a card goes: the storage pocket it last left** (`_home`, `_came_from`), else where a new card would go; with no such place it stays, and
+  goes when there is one. That is a finished re-verify's own rule, so a check that was cut ends as one that was not. A retrieval sends a card in
+  its way elsewhere (`retrieval._aside`) for a reason a tidy-up does not have: the pocket it came from holds the wanted card. The price: the
+  same list asked for again after a tidy-up digs those cards once more, two pockets' worth at most.
+- **A doubted scratch pocket** is left to its own check. **So are the hold and the spare of a stopped re-verify that can still go on**
+  (`pickplace.resumable`), also when a person has said that the hold is right, as long as the pocket under check is doubted: a card moved would
+  make that check begin afresh. That pocket's item is open meanwhile, so nothing is forgotten. Once both are said to be right the cards go home.
+- **Cancelled or failed, it is not tried again** for the same pockets until another job has ended or the service has restarted (`Jobs._left`, in
+  memory). It meets a jam, a tray or a cover as any job does.
+
+Tests: `test_tidy_job.py`.
 
 **The job runner** (`jobs.py`, T-0352) does this for the jobs a person starts. A job is one stretch of `Machine.job()`, and
 between two of its steps the machine's thread takes answers and reads the switches. In any state but `IDLE`, and while parked for

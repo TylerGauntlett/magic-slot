@@ -46,7 +46,7 @@
   const STATE = { starting: ["Starting", "quiet"], idle: ["Idle", ""], running: ["Running", ""], waiting_for_person: ["Needs you", "warn"],
                   tray_open: ["Tray out", "warn"], fault: ["Stopped", "bad"] };
   const KIND = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", add_column: "Adding a column",
-                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", resolve: "Sorting out a double pick" };
+                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", resolve: "Sorting out a double pick", tidy: "Putting waiting cards back" };
   const ENDED = { finished: "finished", cancelled: "stopped", failed: "did not finish" };
   const TRAY = { feed: "Feed", retrieved: "Retrieved", reject: "Reject" };
   const WHICH = { feed: "left", retrieved: "middle", reject: "right" };
@@ -275,8 +275,16 @@
     const r = await api("GET", "/cards?q=" + encodeURIComponent(q));
     if (q !== S.q.trim()) return;
     if (r.ok) know(r.data.rows);
-    S.rows = r.ok ? r.data.rows : []; S.searchErr = r.ok ? null : r.data && r.data.message;
+    S.rows = r.ok ? r.data.rows : []; S.rowsAll = r.ok ? r.data.count : 0; S.rowsNext = r.ok && r.data.next; S.searchErr = r.ok ? null : r.data && r.data.message;
     paint();
+  }
+  async function moreRows(button) {               // the next page (ICD-04 2.1, "Pages")
+    button.disabled = true;
+    const q = S.q.trim(), next = S.rowsNext, r = await api("GET", `/cards?q=${encodeURIComponent(q)}&after=${encodeURIComponent(next)}`);
+    if (q !== S.q.trim() || next !== S.rowsNext) return;
+    if (!r.ok) { button.disabled = false; toast(r.data && r.data.message || "Can't reach the machine's software."); return; }
+    know(r.data.rows);
+    S.rows = [...S.rows, ...r.data.rows]; S.rowsAll = r.data.count; S.rowsNext = r.data.next; paint();
   }
   function pullAdd(row) {
     const at = S.pull.find(p => p.scryfall_id === row.scryfall_id);
@@ -299,6 +307,8 @@
           h("a", { href: `#copies/${r.scryfall_id}`, style: "flex:1;color:inherit;text-decoration:none" }, r.printing_sure ? printing(r) : `one of ${r.printings_possible} printings (not reviewed)`, h("span", { class: "sub" }, counts)),
           h("button", { class: "small ghost", disabled: !(r.in_machine - r.not_retrievable > 0), onclick: () => pullAdd(r) }, "Add to pull list"));
       })));
+      if (S.rowsNext) out.push(h("p", { class: "note" }, `${num(S.rows.length)} of ${num(S.rowsAll)} printings are shown. More letters make the list shorter.`),
+        h("button", { class: "ghost", onclick: e => moreRows(e.target) }, "Show more"));
     }
     return out;
   }
@@ -493,13 +503,21 @@
       h("p", { class: "note" }, "Stop now switches everything off at once, pump included: a card being carried drops. The everyday stop is “Stop after this card” on Home.")];
   }
   const back = (to, label) => h("button", { class: "back", onclick: () => go(to) }, `‹ ${label}`);
+  function deck(d) {                              // #decks/<id>, or #decks/none: the cards out with no deck
+    if (!d) return [back("decks", "Decks"), h("p", { class: "note" }, d === false ? "None of its cards is out any more." : "…")];
+    return [back("decks", "Decks"), card("", [d.name, " ", h("small", {}, `· ${plural(d.copies.length, "card")} out since ${new Date(d.out_since).toLocaleDateString()}`)],
+      d.copies.map(c => { const p = known.get(c.scryfall_id); return h("div", { class: "row" }, h("span", {}, p ? p.name : "A card never read",
+        p && h("span", { class: "sub" }, c.outcome === "name_only" ? "printing not reviewed" : printing(p)))); }))];
+  }
   function decks() {
     const d = S.sub;
+    if (arg() && (!d || d.copies)) return deck(d);
     if (!d) return [back("more", "More"), h("p", { class: "note" }, "…")];
     const names = Object.fromEntries((d.printing_list || []).map(p => [p.scryfall_id, p]));
     const out = [back("more", "More")];
     if (!d.decks.length && !d.missing_cards.length) out.push(h("div", { class: "center" }, h("b", {}, "No cards are out"), "Cards you take from the retrieved tray are listed here until they come back through the feed tray."));
     for (const k of d.decks) out.push(card("", [k.name || "No deck", " ", h("small", {}, `· ${plural(k.cards, "card")} · out since ${new Date(k.out_since).toLocaleDateString()}`)],
+      h("a", { class: "row go", href: "#decks/" + (k.deck_id == null ? "none" : k.deck_id), style: "color:inherit;text-decoration:none" }, "Its cards"),
       h("p", { class: "note" }, "To return it: put the cards on the feed tray and press Add. Each card is matched to the copy that went out.")));
     if (d.missing_cards.length) out.push(card("warn", `Missing: ${plural(d.missing_cards.length, "card")}`, h("p", { class: "note" }, "Lost inside the machine and not found yet."),
       d.missing_cards.map(m => h("div", { class: "row" }, h("span", {}, m.name || (names[m.scryfall_id] || {}).name || "A card never read", h("span", { class: "sub" }, `last in pocket ${m.last_pocket}`))))));
@@ -513,7 +531,7 @@
     const tick = (i, id) => { if (S.ticks[i.card_id] === id) delete S.ticks[i.card_id]; else S.ticks[i.card_id] = id; paint(); };
     const choice = (i, id) => { const p = known.get(id), on = S.ticks[i.card_id] === id;
       return h("button", { class: "small" + (on ? "" : " ghost"), ariaPressed: String(on), onclick: () => tick(i, id) }, `${on ? "✓ " : ""}${p ? printing(p) : id}`, id === i.guess && h("small", {}, " best guess")); };
-    const out = [back("more", "More"), h("p", { class: "note" }, `${plural(d.count, "card")} to review${d.items.length > shown.length ? `; the oldest ${shown.length} are shown` : ""}. Tap the printing you know a card to be, then confirm. Leaving one is fine: it can be retrieved by name without its printing.`)];
+    const out = [back("more", "More"), h("p", { class: "note" }, `${plural(d.count, "card")} to review${d.count > shown.length ? `; the oldest ${shown.length} are shown` : ""}. Tap the printing you know a card to be, then confirm. Leaving one is fine: it can be retrieved by name without its printing.`)];
     for (const i of shown) out.push(card("", (known.get(i.guess) || {}).name || "A card the camera could not read", h("p", { class: "note" }, i.reason),
       h("div", { class: "choices" }, i.candidates.map(id => choice(i, id)), i.outcome !== "exact" && h("button", { class: "small ghost", onclick: () => go("correct/" + i.card_id) }, i.candidates.length ? "Another card" : "Say which card it is"))));
     if (open.length) out.push(h("div", { class: "foot" },
@@ -577,11 +595,11 @@
       h("span", { class: "n" }, `${ENDED[j.state] || j.state}`, h("br"), clock(j.ended_at || j.started_at)))) : h("p", { class: "note" }, "Nothing yet."))];
   }
 
-  const SUB = { copies: () => "/printings/" + arg() + "/copies", decks: () => "/decks", review: () => "/review", wall: () => "/pockets", jobs: () => "/jobs?limit=30", export: () => "/decks" };
+  const SUB = { copies: () => "/printings/" + arg() + "/copies", decks: () => "/decks" + (arg() && "/" + arg()), review: () => "/review?limit=" + REVIEWED, wall: () => "/pockets", jobs: () => "/jobs?limit=30", export: () => "/decks" };
   const REVIEWED = 20;                            // cards on one Review screen: a phone draws them at once, a person does no more in one go [assumed]
   async function open(t) {
     S.sub = null;
-    if (SUB[t]) { const r = await api("GET", SUB[t]()); if (tab() === t) { if (r.ok) know(r.data.printing_list); S.sub = r.ok ? r.data : null; paint(); } }
+    if (SUB[t]) { const at = location.hash, r = await api("GET", SUB[t]()); if (location.hash === at) { if (r.ok) know(r.data.printing_list); S.sub = r.ok ? r.data : false; paint(); } }
     if (t === "correct") fixSearch();
     if (t === "add") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastIntake = r.data.jobs.find(j => j.kind === "intake" && j.ended_at) || null; paint(); } }
     if (t === "columns") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastWall = r.data.jobs.find(j => WALL_JOBS.includes(j.kind) && j.ended_at) || null; paint(); } }

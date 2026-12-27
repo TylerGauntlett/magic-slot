@@ -3,13 +3,13 @@ id: T-0384
 title: Bring home the cards a cancelled or restarted job left in a scratch pocket
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0360]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, software/service/STATE_MACHINE.md, lanes/app/findings/T-0384.md]
-claimed_by:
+claimed_by: R-20261227-1047-worker-T-0384
 ---
 
 ## Goal
@@ -25,13 +25,13 @@ catalog is right, but nothing brings them home, and each such pocket is one fewe
 
 ## Acceptance criteria
 
-- [ ] It is decided, and recorded as a call, when the cards go home: at the start of the next job, at the next idle moment, or when a person asks.
-- [ ] Trusted cards in a scratch pocket go to the storage pocket each came from, else where a new card would go; a doubted scratch pocket is left to its own check.
-- [ ] Tests over HTTP: a re-verify cancelled in the putting back, the same with a restart, and a retrieval cancelled in a dig if T-0360 can leave cards there. After each, both
+- [x] It is decided, and recorded as a call, when the cards go home: at the start of the next job, at the next idle moment, or when a person asks.
+- [x] Trusted cards in a scratch pocket go to the storage pocket each came from, else where a new card would go; a doubted scratch pocket is left to its own check.
+- [x] Tests over HTTP: a re-verify cancelled in the putting back, the same with a restart, and a retrieval cancelled in a dig if T-0360 can leave cards there. After each, both
       scratch pockets are empty and the catalog agrees with the twin.
-- [ ] The tidy-up can be cancelled, and it never starts with a tray out, a cover off or a prompt open.
-- [ ] ICD-04 2d and `STATE_MACHINE.md` say it; `service`, `sim e2e` and `sim pi parity` pass.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] The tidy-up can be cancelled, and it never starts with a tray out, a cover off or a prompt open.
+- [x] ICD-04 2d and `STATE_MACHINE.md` say it; `service`, `sim e2e` and `sim pi parity` pass.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -45,7 +45,7 @@ From T-0360 (#481; `lanes/app/findings/T-0360.md`, `STATE_MACHINE.md` section 8)
 
 - A cancelled retrieval empties scratch before it ends (`jobs.TIDY`), and every later retrieval empties it first. Cards stay there after a cancel while a person is
   needed, after Stop now, and after a restart or power cut in a dig. Those are the retrieval cases for this task's tests.
-- [ ] One rule says where such a card goes: `retrieval._aside` sends it to the shortest storage pocket with no wanted card, this task's second criterion to the pocket it came from.
+- [x] One rule says where such a card goes: `retrieval._aside` sends it to the shortest storage pocket with no wanted card, this task's second criterion to the pocket it came from.
       Reuse the first, or say why a re-verify's cards differ.
 
 ## Amendment (R-20261226-0659-reviewer, 2026-12-26)
