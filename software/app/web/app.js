@@ -15,7 +15,8 @@
 
   const S = { status: null, attention: [], reach: null, pull: load("pull", []), deckName: "", estimate: null, estimateErr: null,
               mode: "list", decklist: "", q: "", rows: null, sub: null, lastIntake: null, busy: false,
-              ticks: {}, fixQ: "", fixRows: null, fixCount: 0, fixPick: null };
+              ticks: {}, fixQ: "", fixRows: null, fixCount: 0, fixPick: null,
+              ask: null, refused: null, lastWall: null, sure: null, waits: load("waits", []) };
   const known = new Map();                        // scryfall_id -> {name, set, collector_number}, from every answer that had them
   const know = list => { for (const p of list || []) known.set(p.scryfall_id, p); };
   function load(k, d) { try { return JSON.parse(localStorage.getItem("cc." + k)) ?? d; } catch { return d; } }
@@ -62,7 +63,7 @@
                   user: "You said it was disturbed.", wall_changed: "The wall was changed around it.", reverify_stopped: "A check of it was stopped." };
   const CHOICE = { pushed_in: "Pushed it onto the pile", taken_out: "Took it out", looked: "I've looked", pocket_is_right: "The pocket is right",
                    reverify: "Check it", took_all: "I took them all", put_back: "I put them back", nothing_moved: "Nothing was moved",
-                   cards_touched: "Cards were touched", gone: "It is gone for good", taken: "That column was taken off", fault_cleared: "I've looked: try again" };
+                   cards_touched: "Cards were touched", fault_cleared: "I've looked: try again" };
   function where(w) {
     if (!w) return "";
     const parts = [];
@@ -82,13 +83,30 @@
       case "retrieved_tray_not_empty": return ["Cards are still on the retrieved tray", `${d.cards_estimate != null ? "About " + plural(d.cards_estimate, "card") + ". " : ""}Take every card and push the tray in, or say you put them back.`, "warn"];
       case "reject_tray_not_empty": return ["Cards are still on the reject tray", "Take every card and push the tray in, or say you put them back.", "warn"];
       case "cover_open": return ["A cover was lifted", "The job is paused. Put every cover back, then say whether any cards were touched.", "warn"];
-      case "add_column": return ["Add the column now", "The retriever is parked. Take the end cap off, push the new column on, put the cap back.", "warn"];
-      case "take_column_off": return [`Take column ${d.column + 1} off now`, "It is empty and the retriever is parked.", "warn"];
-      case "column_missing": return ["A column is missing", `${d.cards != null ? plural(d.cards, "card") + " were in it. " : ""}Put it back, or say it is gone.`, "warn"];
+      case "add_column": return ["Add the column now", "The retriever is parked out of the way. Leave the power on. The machine starts to move by itself once the end cap is back on.", "warn"];
+      case "take_column_off": return [`Column ${d.column + 1} can come off`, `Column ${d.column + 1} is empty, and the retriever is parked out of the way. Leave the power on. Take off the end cap, then column ${d.column + 1}, and push the end cap back on. The machine starts to move by itself once the end cap is on.`, "warn"];
+      case "column_missing": {                    // ICD-04 2b, "The words of the two items"
+        if (d.ask_which.length) return ["Which column did you take off?", "The machine counts one column fewer but cannot tell which one went. Columns count from the lift tower.", "warn"];
+        const n = d.absent.length, one = n === 1, fewer = `The wall has ${one ? "one column" : ["", "", "two", "three"][n] + " columns"} fewer`;
+        return [one ? "A column is off" : "Columns are off", d.cards ? `${fewer}, and ${plural(d.cards, "card")} ${d.cards === 1 ? "is" : "are"} in the ${one ? "column that is" : "columns that are"} off. Put ${one ? "it" : "them"} back at the right-hand end to use them.`
+          : `${fewer}. No cards were in ${one ? "it. Is it" : "them. Are they"} coming back?`, "warn"];
+      }
       case "fault": return ["The machine stopped itself", (FAULT[d.cause] || "") + (d.message ? " " + d.message : "") + (LOOK[d.cause] ? " " + LOOK[d.cause] : "") + (d.card_held ? " A card is still held on the cup." : "") + " Nothing moves until you press the button.", "bad"];
       default: return [item.kind, "", "warn"];
     }
   }
+
+  const STEP = { base: "Push the new base onto the pins of the last one", bins: "Set its two bins on it, one above the other", frame: "Press its rail and post on, and screw its strut down",
+                 lid: "Put its lid and its back cover on" };           // `add_column`'s steps (ICD-04 2b); the cap comes first and last
+  const LOOP = "Check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before. If all are, a wire or a contact may be broken: see the guide.";
+  const LOST = { track_stalled: "The cart got stuck on its way, so the machine no longer knows exactly where its pockets are.",
+                 track_not_found: "The cart could not find its home switch, so the machine no longer knows exactly where its pockets are." };
+  const LOST_WAITS = "Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall.";
+  const LOST_RUNS = "It is measuring them again. This takes up to 20 minutes, and your cards stay where they are.";
+  const COLUMN = { ready: "ready", uncalibrated: "not checked yet", absent: "off the wall" };
+  const WALL_JOBS = ["add_column", "empty_column", "check_columns"];
+  const WAITED_FOR = ["jam", "loose_card", "cover_open", "tray_open", "fault"];       // the prompts that refuse a job (ICD-04 section 1)
+  const MOST = 4;                                 // columns a wall can have (ADR-0027 section 4)
 
   // ---- tiny DOM ------------------------------------------------------------------------------------------------------------
   function h(tag, attrs, ...kids) {
@@ -155,6 +173,24 @@
     if (t.state === "holding") return t.cards_estimate ? `shut · about ${plural(t.cards_estimate, "card")}` : t.tray === "feed" ? "shut" : "shut · holding cards";
     return "shut · empty";
   }
+  const parked = j => S.attention.find(i => ["add_column", "take_column_off"].includes(i.kind) && i.job_id === j.job_id);
+  const leaveWords = j => { const i = parked(j); return i && (i.kind === "add_column" ? "Do not add a column" : "Leave it on"); };
+  const jobWords = j => `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}`;
+  function lostCard(st) {                         // every pocket's calibration counts as lost (ICD-04 2a, `calibration_lost`)
+    const l = st.wall.calibration_lost;
+    if (!l) return null;
+    const why = notNow(st);
+    return card("warn", "The machine lost its place", h("p", {}, LOST[l.cause]), h("p", {}, l.waits_for_person ? LOST_WAITS : LOST_RUNS),
+      l.waits_for_person && [h("p", { class: "note" }, "Before you press it: every cover on, the three trays empty and pushed in."), calibrateWall(why)]);
+  }
+  const calibrateWall = why => h("button", { disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "full" }, () => go("home")) }, why || "Calibrate the wall");
+  // Why a job that changes or measures the wall cannot start now, as far as /status tells (ICD-04 section 1, in its order).
+  function notNow(st) {
+    const tray = st.trays.find(t => !t.seated);
+    return st.job ? jobWords(st.job) : st.state === "fault" ? "The machine has stopped: see Needs attention" : st.state === "starting" ? "Starting up"
+      : S.attention.some(i => WAITED_FOR.includes(i.kind)) ? "Answer what needs attention first" : S.attention.some(i => ["add_column", "take_column_off"].includes(i.kind)) ? "Finish changing the wall first"
+      : st.covers.closed === false ? "Put every cover and the end cap on first" : tray ? `Shut the ${tray.tray} tray` : null;
+  }
   function jobCard(st) {
     const j = st.job;
     const title = j.kind === "retrieve" && j.total ? `Retrieving ${plural(j.total, "card")}` : j.kind === "calibrate" ? "Calibrating" : KIND[j.kind] || j.kind;
@@ -172,7 +208,7 @@
     if (j.seconds_left != null) rows.push(kv("Time left", about(j.seconds_left)));
     return card("", [title, " ", h("small", {}, `· ${paused ? "paused" : "started " + clock(j.started_at)}`)], rows,
       h("div", { class: "two" },
-        h("button", { class: "ghost", onclick: e => act(e.target, "POST", `/jobs/${j.job_id}/cancel`) }, "Stop after this card"),
+        h("button", { class: "ghost", onclick: e => act(e.target, "POST", `/jobs/${j.job_id}/cancel`) }, leaveWords(j) || "Stop after this card"),
         MACHINE && holdButton("Stop now", "bad", b => act(b, "POST", "/stop"))));
   }
   function lastJobLine(st) {
@@ -182,6 +218,7 @@
   function home(st) {
     const out = [];
     if (st.state === "starting") out.push(card("", "Starting up…", h("p", {}, "Finding home and counting the columns."), h("p", { class: "note" }, "Keep the covers on while the machine starts.")));
+    out.push(lostCard(st));
     if (st.job) out.push(jobCard(st));
     const ready = st.trays.find(t => t.tray === "retrieved" && t.state === "ready_to_empty");
     if (ready && !st.job) out.push(card("ok", `Ready: ${ready.cards_estimate != null ? plural(ready.cards_estimate, "card") : "cards"} in the retrieved tray`,
@@ -352,23 +389,105 @@
     return out;
   }
 
-  function attention() {
-    if (!S.attention.length) return [h("div", { class: "center" }, h("b", {}, "Nothing needs you"), "The machine asks here when it does.")];
-    return S.attention.map(item => {
-      const [title, what, tone] = attn(item), d = item.detail || {};
-      return card(tone, title, item.where && h("p", {}, h("b", {}, where(item.where))), h("p", {}, what),
-        item.choices.map(c => h("button", { class: c === item.choices[0] ? "" : "ghost", onclick: e => act(e.target, "POST", `/attention/${encodeURIComponent(item.id)}`, { choice: c }) },
+  const answer = (item, body, then) => e => act(e.target, "POST", `/attention/${encodeURIComponent(item.id)}`, body, then);
+  const waitsFor = item => S.waits.includes(item.id);                 // a person said the column comes back: nothing to do until then
+  function columnButtons(item) {                  // `column_missing` (ICD-04 2b): which one first, then whether it is gone
+    const d = item.detail, one = d.absent.length === 1, them = one ? "it" : "them";
+    const back = h("button", { class: d.cards && !d.ask_which.length ? "" : "ghost", onclick: answer(item, { choice: "put_back" }, () => { S.waits = [item.id]; save("waits", S.waits); S.sure = null; paint(); }) }, `I will put ${them} back`);
+    if (d.ask_which.length) return [d.ask_which.map(c => h("button", { onclick: answer(item, { choice: "taken", column: c }) }, `Column ${c + 1}`)), back];
+    const gone = { choice: "gone" }, done = () => { S.sure = null; };
+    if (S.sure === item.id && d.cards) return [h("p", {}, h("b", {}, `${plural(d.cards, "card")} will be listed as missing.`)),
+      h("button", { class: "bad", onclick: answer(item, gone, done) }, `Yes, list ${d.cards === 1 ? "it" : "them"} as missing`), h("button", { class: "ghost", onclick: () => { S.sure = null; paint(); } }, "Go back")];
+    const off = h("button", { class: d.cards ? "ghost" : "", onclick: d.cards ? () => { S.sure = item.id; paint(); } : answer(item, gone, done) }, `${one ? "It is" : "They are"} not coming back`);
+    return waitsFor(item) ? [h("p", { class: "note" }, `You said you will put ${them} back. This closes when the machine counts ${them} again.`), off] : d.cards ? [back, off] : [off, back];
+  }
+  function wallSteps(st, item) {                  // the retriever is parked: what to do, whether the wall is open, and the way out
+    const last = item.detail.steps.length - 1;
+    return [item.kind === "add_column" && h("ol", { class: "steps" }, item.detail.steps.map((s, i) => h("li", {}, s !== "cap" ? STEP[s] || s : i === last ? "Push the end cap back on" : "Take off the end cap"))),
+      st.covers.closed === false ? [h("p", {}, h("b", {}, "The wall is open.")), h("p", { class: "note" }, "If this stays when you are done: still open. " + LOOP)] : h("p", {}, h("b", {}, "The wall is closed.")),
+      item.job_id && h("button", { class: "ghost", onclick: e => act(e.target, "POST", `/jobs/${item.job_id}/cancel`) }, item.kind === "add_column" ? "Do not add a column" : "Leave it on")];
+  }
+  function attnCard(st, item) {
+    const [title, what, tone] = attn(item), d = item.detail || {}, wall = ["add_column", "take_column_off"].includes(item.kind);
+    return card(tone, title, item.where && h("p", {}, h("b", {}, where(item.where))), h("p", {}, what),
+      wall ? wallSteps(st, item) : item.kind === "column_missing" ? columnButtons(item)
+        : item.choices.map(c => h("button", { class: c === item.choices[0] ? "" : "ghost", onclick: answer(item, { choice: c }) },
           CHOICE[c] + (c === "reverify" && d.reverify_seconds ? ` (${about(d.reverify_seconds)})` : ""))),
-        item.job_id && item.kind !== "fault" && h("p", { class: "note" }, "The job carries on once this is answered."));
-    });
+      item.job_id && item.kind !== "fault" && !wall && h("p", { class: "note" }, "The job carries on once this is answered."));
+  }
+  function attention(st) {
+    if (!S.attention.length) return [h("div", { class: "center" }, h("b", {}, "Nothing needs you"), "The machine asks here when it does.")];
+    return S.attention.map(item => attnCard(st, item));
+  }
+
+  // ---- the wall grows and shrinks (R10, ADR-0027): #columns ------------------------------------------------------------------------
+  const seen = st => JSON.stringify([st.state, st.covers.closed, st.trays.map(t => t.seated), st.job && st.job.job_id, st.wall.columns]);
+  function refusedCard(st) {                      // a start the machine refused, in ICD-04 section 1's words, until something changes
+    const r = S.refused;
+    if (!r || r.at !== seen(st)) return null;
+    const d = r.data.detail || {}, link = (to, label) => h("a", { class: "btn ghost", href: "#" + to }, label), lost = st.wall.calibration_lost;
+    const [title, text, ...ways] = {
+      busy: d.job ? [jobWords(d.job), `${num(d.job.done)}${d.job.total != null ? " of " + num(d.job.total) : ""} done.`] : [st.state === "starting" ? "Starting up" : r.data.message],
+      tray_open: [`Shut the ${d.tray} tray`],
+      cover_open: ["Put the cover back", LOOP],
+      needs_attention: ["The machine needs you first", null, link("attention", "Needs attention")],
+      machine_fault: ["The machine has stopped", FAULT[d.cause], link("attention", "Needs attention")],
+      wall_full: ["The machine is full", "The column's cards do not fit in the other columns. Nothing has moved.", link("retrieve", "Retrieve"), !MACHINE && link("export", "Export"), st.wall.columns < MOST && h("button", { class: "ghost", onclick: () => ask({ kind: "add_column" }) }, "Add a column")],
+      wall_changing: ["Finish adding the column first", r.data.message],
+      wall_uncalibrated: ["Calibrate the wall first", lost ? `${LOST[lost.cause]} ${LOST_WAITS}` : r.data.message, calibrateWall(null)],
+    }[r.data.error] || [r.data.message || "The machine did not take that."];
+    return card("warn", title, text && h("p", {}, text), ways);
+  }
+  function ask(what) { S.ask = what; S.refused = null; paint(); const m = document.getElementById("main"); if (what) m.scrollTop = 0; }
+  async function startWall(button, body) {
+    button.disabled = true;
+    const r = await api("POST", "/jobs", body);
+    S.ask = null;
+    await refresh();
+    S.refused = r.ok || !S.status ? null : { data: r.data || {}, at: seen(S.status) };
+    paint();
+  }
+  function askCard(why) {                         // once more before the machine moves
+    const a = S.ask, no = h("button", { class: "ghost", onclick: () => ask(null) }, "Not now");
+    const yes = (label, body) => h("button", { disabled: !!why, onclick: e => startWall(e.target, body) }, why || label);
+    const open = "Leave the power on, keep every cover on and your hands out until the screen says what to do.";
+    if (a.kind === "add_column") return card("warn", "Add a column?", h("p", {}, "The retriever drives into the lift tower and waits there. Then this screen says what to put on. Have the new column made up on a table first."),
+      h("p", { class: "note" }, open), yes("Start: park the retriever", { kind: "add_column" }), no);
+    if (a.column == null) return card("warn", "Which column?", h("p", {}, "Columns count from the lift tower. Take the last one if you can: the others then stay where they are."),
+      a.from.map(c => h("button", { class: "ghost", onclick: () => ask({ ...a, column: c.column }) }, `Column ${c.column + 1} · ${plural(c.cards, "card")}`)), no);
+    const c = a.from.find(x => x.column === a.column);
+    return card("warn", `Empty column ${a.column + 1}?`, h("p", {}, c.cards ? `Its ${plural(c.cards, "card")} ${c.cards === 1 ? "goes" : "go"} to other pockets first. Then the retriever parks in the lift tower, and the column can come off.` : "It holds no cards. The retriever parks in the lift tower, and then the column can come off."),
+      h("p", { class: "note" }, open), yes(`Start: empty column ${a.column + 1}`, { kind: "empty_column", column: a.column }), no);
+  }
+  function columns(st) {
+    const w = st.wall, j = st.job, why = notNow(st), from = w.column_states.filter(c => c.column >= 2 && c.state === "ready");
+    const unchecked = w.column_states.filter(c => c.state === "uncalibrated"), mine = S.attention.filter(i => ["add_column", "take_column_off", "column_missing"].includes(i.kind));
+    const last = S.lastWall, out = [back("more", "More"), refusedCard(st)];
+    out.push(mine.map(i => attnCard(st, i)));
+    if (j && !parked(j)) out.push(jobCard(st));
+    if (S.ask && !j) return [out, askCard(why)];
+    out.push(card("", "The wall", kv("Columns", w.counted ? `${w.columns} of ${MOST}` : "not counted"), kv("Closed", st.covers.closed === false ? "no: it is open" : st.covers.closed ? "yes" : "not known"),
+      w.column_states.map(c => kv(`Column ${c.column + 1}`, `${COLUMN[c.state]} · ${plural(c.cards, "card")}`)), kv("Room for", `${num(w.capacity.cards)} cards`),
+      kv("Pockets for cards", num(w.capacity.storage_pockets))));
+    if (last && !j) out.push(card(last.state === "failed" ? "warn" : "", ["Last time ", h("small", {}, `· ${KIND[last.kind].toLowerCase()} · ${ENDED[last.state]} ${clock(last.ended_at)}`)],
+      last.kind !== "empty_column" && last.results.map(r => h("p", {}, `Column ${r.column + 1} is ${COLUMN[r.state] || r.state}.`)), last.message ? h("p", {}, last.message) : last.stopped_because === "wall_full" && h("p", {}, "The machine is full: the column's other cards do not fit elsewhere.")));
+    if (unchecked.length && !j) out.push(card("warn", `${unchecked.map(c => `Column ${c.column + 1}`).join(" and ")}: not checked yet`, h("p", {}, "Nothing is filed there until the machine has checked it. Look into it for a card, a tool or a loose piece, and put its covers back on."),
+      h("button", { disabled: !!why, onclick: e => startWall(e.target, { kind: "check_columns" }) }, why || "Check the column again")));
+    const full = w.columns >= MOST ? "Four columns is the most" : null, none = !from.length;
+    out.push(card("", "Change the wall", h("button", { class: "ghost", disabled: !!(why || full), onclick: () => ask({ kind: "add_column" }) }, "Add a column"),
+      h("button", { class: "ghost", disabled: !!why || none, onclick: () => ask({ kind: "empty_column", from }) }, "Empty a column"),
+      st.covers.closed === false && !mine.length && h("p", { class: "note" }, LOOP),
+      why ? h("p", {}, why + ".") : full && h("p", {}, full + "."), h("p", { class: "note" }, none ? "Only a column you added comes off: columns 1 and 2 are the machine. It must be checked first." : "Empty a column before you take it off: its cards go to other pockets first.")));
+    return out;
   }
   function more(st) {
     const v = st.version;
     return [card("", null,
       kv("Needs attention", num(S.attention.length), "#attention"), kv("Decks and missing cards", num(st.counts.checked_out + st.counts.missing), "#decks"),
       kv("Review", num(st.counts.review), "#review"), !MACHINE && kv("Export", "", "#export"), kv("Wall map and pockets", `${num(st.pockets.storage)} pockets`, "#wall"),
+      kv("Columns", `${st.wall.columns}${st.wall.counted ? "" : " (not counted)"}`, "#columns"),
       kv("Calibrate", st.camera.calibrated ? "camera ✓" : "camera not yet", "#setup"), kv("What it has done", "", "#jobs")),
-      card("", "This machine", kv("Columns", `${st.wall.columns}${st.wall.counted ? "" : " (not counted)"}`), kv("Room for", `${num(st.wall.capacity.cards)} cards`),
+      card("", "This machine", kv("Room for", `${num(st.wall.capacity.cards)} cards`),
         kv("Card data", st.card_data.loaded ? `${num(st.card_data.printings)} printings · ${st.card_data.date || ""}` : "none"), kv("Software", v.service)),
       holdButton("Stop now", "bad", b => act(b, "POST", "/stop")),
       h("p", { class: "note" }, "Stop now switches everything off at once, pump included: a card being carried drops. The everyday stop is “Stop after this card” on Home.")];
@@ -465,12 +584,13 @@
     if (SUB[t]) { const r = await api("GET", SUB[t]()); if (tab() === t) { if (r.ok) know(r.data.printing_list); S.sub = r.ok ? r.data : null; paint(); } }
     if (t === "correct") fixSearch();
     if (t === "add") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastIntake = r.data.jobs.find(j => j.kind === "intake" && j.ended_at) || null; paint(); } }
+    if (t === "columns") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastWall = r.data.jobs.find(j => WALL_JOBS.includes(j.kind) && j.ended_at) || null; paint(); } }
     if (t === "retrieve") estimate();
   }
-  const SCREENS = { home, add, search, retrieve, more, attention, copies, decks, review, wall, setup, jobs: jobsList, correct, export: exports };
+  const SCREENS = { home, add, search, retrieve, more, attention, copies, decks, review, wall, columns, setup, jobs: jobsList, correct, export: exports };
   const TITLE = { home: "Card Catalog", add: "Add cards", search: "Search", retrieve: "Retrieve", more: "More", attention: "Needs attention", copies: "Copies",
-                  decks: "Decks", review: "Review", wall: "Wall map", setup: "Calibrate", jobs: "History", correct: "Correct a card", export: "Export" };
-  const UNDER = { attention: "more", decks: "more", review: "more", wall: "more", setup: "more", jobs: "more", export: "more", copies: "search", correct: "search" };
+                  decks: "Decks", review: "Review", wall: "Wall map", columns: "Columns", setup: "Calibrate", jobs: "History", correct: "Correct a card", export: "Export" };
+  const UNDER = { attention: "more", decks: "more", review: "more", wall: "more", columns: "more", setup: "more", jobs: "more", export: "more", copies: "search", correct: "search" };
 
   let lastJobEnd = null, lastSig = "";
   function paint() {
@@ -489,13 +609,13 @@
     pill.textContent = word; pill.className = "pill " + tone;
     const more = document.querySelector('#tabs a[data-tab="more"]');
     if (S.attention.length) more.dataset.n = S.attention.length; else delete more.dataset.n;
-    const first = S.attention[0], open = st.trays.find(x => !x.seated);
-    if (first && t !== "attention") { const [title, , bt] = attn(first); banner.hidden = false; banner.className = bt === "bad" ? "bad" : ""; banner.replaceChildren(h("b", {}, title), where(first.where) || "Tap to see what to do."); banner.onclick = () => go("attention"); }
+    const first = S.attention.find(i => !waitsFor(i)), open = st.trays.find(x => !x.seated);
+    if (first && t !== "attention" && !(t === "columns" && ["add_column", "take_column_off", "column_missing"].includes(first.kind))) { const [title, , bt] = attn(first); banner.hidden = false; banner.className = bt === "bad" ? "bad" : ""; banner.replaceChildren(h("b", {}, title), where(first.where) || "Tap to see what to do."); banner.onclick = () => go("attention"); }
     else if (st.state === "tray_open" && open) { banner.hidden = false; banner.className = ""; banner.replaceChildren(h("b", {}, `The ${open.tray} tray is out`), "Nothing moves until it is pushed in."); banner.onclick = null; }
     else banner.hidden = true;
-    if (st.last_job && lastJobEnd && st.last_job.ended_at !== lastJobEnd) { if (t === "add") openQuiet("add"); if (SUB[t]) openQuiet(t); }
+    if (st.last_job && lastJobEnd && st.last_job.ended_at !== lastJobEnd) { if (t === "add" || t === "columns") openQuiet(t); if (SUB[t]) openQuiet(t); }
     lastJobEnd = st.last_job ? st.last_job.ended_at : lastJobEnd || "none";
-    const sig = JSON.stringify([t, arg(), st, S.attention, S.pull, S.estimate, S.estimateErr, S.mode, S.rows, S.sub, S.lastIntake, S.selPocket, S.reach, S.searchErr, S.ticks, S.fixRows, S.fixPick, S.fixErr]);
+    const sig = JSON.stringify([t, arg(), st, S.attention, S.pull, S.estimate, S.estimateErr, S.mode, S.rows, S.sub, S.lastIntake, S.selPocket, S.reach, S.searchErr, S.ticks, S.fixRows, S.fixPick, S.fixErr, S.ask, S.refused, S.lastWall, S.sure, S.waits]);
     if (sig === lastSig) return;                                       // nothing on this screen changed: a text box keeps its place
     lastSig = sig;
     const active = document.activeElement, id = active && active.id, pos = active && active.selectionStart, scroll = main.scrollTop;
@@ -505,7 +625,7 @@
   }
   function openQuiet(t) { setTimeout(() => { if (tab() === t) open(t).catch(() => {}); }, 0); }
 
-  window.addEventListener("hashchange", e => { if (tab() === "correct") fixStart(new URL(e.oldURL).hash.slice(1)); S.selPocket = null; S.sub = null; paint(); open(tab()); });
+  window.addEventListener("hashchange", e => { if (tab() === "correct") fixStart(new URL(e.oldURL).hash.slice(1)); S.selPocket = S.ask = S.refused = S.sure = null; S.sub = null; paint(); open(tab()); });
   refresh().then(() => open(tab()));
   live();
 })();
