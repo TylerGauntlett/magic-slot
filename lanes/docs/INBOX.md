@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0361: for T-0363: step 14.1's check becomes "the retriever drives into the lift tower and stops, and the screen says that column can come off"; → see `lanes/app/findings/T-0361.md`
 - from T-0369: the manual's "ten minutes" line stays right as it is. → see `lanes/fw/findings/T-0369.md`
 - from T-0371: the guides may cite P-027 to P-033 instead of "P- not allocated"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: open tasks that name the guide's old chapters 6 to 13 mean 11 to 18: T-0301, T-0363, T-0378, T-0380, T-0385; → see `lanes/docs/findings/T-0375.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0333: guide step 8.3's `OPEN` is closed here (a snap that will not go in, or breaks), and the supports table says to leave the socket's two strips bare → see `lanes/cad/findings/T-0333.md`
 - from T-0472: chapter 21 of `ASSEMBLY.md` is still unwritten and says nothing is drawn; → see `lanes/cad/findings/T-0472.md`
 - from T-0343: nothing must change. → see `lanes/fw/findings/T-0343.md`
+- from T-0350: steps 3.12, 11.6, 11.7 and 15.3 name S-088 (marker only, edited here), but still say "one drop": it must be brushed on and dried first. → see `lanes/bom/findings/T-0350.md`
