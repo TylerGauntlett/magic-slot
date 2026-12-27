@@ -2779,7 +2779,7 @@ Keep the input/output bin, the one with three tray openings, for chapters 19 and
 - **Way round:** First lay the two lever connectors on top of the regulator, not in the lane along the front wall. Let the spare length of the flat cable stand as a loose loop over the Pi. Two short grooves under the bin's front wall belong over the two tongues on the base's front wall.
 - **Do:** With one hand under its back edge, take the books away and lower the bin until it lies on the base.
 - **Check:** The bin's front is flush with the front of its base. It does not slide left or right, and does not rock when you press down on its middle. The flat cable and the four thin wires still move a little in the slot.
-- **If not:** If it slides, the grooves have missed the tongues: lift it a little and set it down again. If it rocks or a wire is held fast, something lies under its edge: raise the back again and look. `OPEN`: no place is drawn for the two connectors → `cad` (proposed in finding T-0476)
+- **If not:** If it slides, the grooves have missed the tongues: lift it a little and set it down again. If it rocks or a wire is held fast, something lies under its edge: raise the back again and look. `OPEN`: no place is drawn for the two connectors → T-0478
 
 ### Step 18.8 · Set a bin on the board base and the base
 
@@ -3063,7 +3063,7 @@ The lengths are those of the drawing `[derived: ICD-06 section 1; STRIP_W, BAY_S
 - **Warning:** The posts are plastic. Stop when a screw's head touches the board: more strips the thread or bends the board.
 - **Do:** Through the board's four corner holes, turn the four screws down into the posts until their heads touch.
 - **Check:** The camera does not move and lies level. No screw head stands on a part of the board. The cable touches neither the lens nor the camera's edge.
-- **If not:** If a screw turns without gripping: `OPEN`: no screw for these posts is drawn or listed, and this one is chosen from those in the parts list → `cad`, `bom` (proposed in finding T-0476)
+- **If not:** If a screw turns without gripping: `OPEN`: no screw for these posts is drawn or listed, and this one is chosen from those in the parts list → T-0478
 
 ### Step 20.5 · Lay a light strip into each channel
 
@@ -3073,7 +3073,7 @@ The lengths are those of the drawing `[derived: ICD-06 section 1; STRIP_W, BAY_S
 - **Way round:** Light side up, the clip at the front. Peel the paper off the strip's back, if it has one: it sticks there.
 - **Do:** Into the channel at the left and the one at the right, press a strip down flat, against the bin's wall.
 - **Check:** Both strips lie on the floor of their channel over their whole length, and about the same distance from the front and the back wall. The thin wires run down to the slot at the left of the flat cable and do not reach over the camera.
-- **If not:** If a clip holds the front end of its strip up: `OPEN`: no room is drawn for the clips; the channel is 5 mm wide and runs from wall to wall → `cad` (proposed in finding T-0476)
+- **If not:** If a clip holds the front end of its strip up: `OPEN`: no room is drawn for the clips; the channel is 5 mm wide and runs from wall to wall → T-0478
 
 ### Step 20.6 · Lay paper and film on each strip
 
