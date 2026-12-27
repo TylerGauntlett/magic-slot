@@ -162,3 +162,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0361: for T-0363: step 14.1's check becomes "the retriever drives into the lift tower and stops, and the screen says that column can come off"; → see `lanes/app/findings/T-0361.md`
 - from T-0369: the manual's "ten minutes" line stays right as it is. → see `lanes/fw/findings/T-0369.md`
 - from T-0371: the guides may cite P-027 to P-033 instead of "P- not allocated"; → see `lanes/sys/findings/T-0371.md`
+- from T-0375: open tasks that name the guide's old chapters 6 to 13 mean 11 to 18: T-0301, T-0363, T-0378, T-0380, T-0385; → see `lanes/docs/findings/T-0375.md`

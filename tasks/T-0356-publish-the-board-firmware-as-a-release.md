@@ -3,7 +3,7 @@ id: T-0356
 title: Publish the board's firmware.bin as a pinned release file, and give the setup guide its address
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []
