@@ -210,3 +210,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0365: `supports.md`'s `beam_root` row and note changed with the print's way up; → see `lanes/cad/findings/T-0365.md`
 - from T-0375: B-002 step 41's builder may keep the rig's head for the machine (step 8.8); → see `lanes/docs/findings/T-0375.md`
 - from T-0378: B-002 stage 1 could try step 5.5 on the real board before the guide relies on it → see `lanes/docs/findings/T-0378.md`
+- from T-0382: whether the cup lifts, or reads vacuum on, a bare tray floor (B-002, asked by T-0342) now decides the reject tray too: if it does, an emptied tray is asked about each time and intake waits. → see `lanes/app/findings/T-0382.md`
+- from T-0389: B-002 step 11's touch noise decides how often fault 2 happens; → see `lanes/sim/findings/T-0389.md`
