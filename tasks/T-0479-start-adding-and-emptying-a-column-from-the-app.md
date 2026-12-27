@@ -3,7 +3,7 @@ id: T-0479
 title: Let a person start "Add a column" and "Empty a column" from the app, and say a missing column and a lost calibration in ICD-04's words
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0363]
