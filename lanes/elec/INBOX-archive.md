@@ -81,3 +81,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0208: ADR-0013 is not amended; the station's lights are 1.2 W and 0.24 A, so ICD-02 line 39 (1.6 W) and W09 line 234 (0.32 A) are stale; the field in ADR-0013 Amendment 1 line 182 (146.6 × 84.1 mm) does not fit 30.7 px/mm, which gives 150.0 × 84.4 (T-0240) → see `lanes/vision/findings/T-0208.md`
 - from T-0151: the Z home lever has 1.9 mm over the case against a 0.3 to 3.3 mm band: about 4 mm or a top-only seat (T-0228, mech) → see `lanes/demo/findings/T-0151.md`
 - from T-0183: ICD-02 section 7 against the drawn bases: board orientation, the printed tray, wire notches at y 30 to 40, the X home groove, the camera slot (T-0243) → see `lanes/cad/findings/T-0183.md`
+- from T-0189: the track motor sits 0.62 mm further back (axis y 203.62); no wiring figure changes → see `lanes/mech/findings/T-0189.md`

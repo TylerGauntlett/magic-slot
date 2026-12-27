@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0253: two **M3 × 8** socket or pan head screws for the stop (tapped into 2.5 mm pilot holes in PLA) [assumed]; → see `lanes/cad/findings/T-0253.md`
 - from T-0192: `lanes/bom/build_bom.py`'s `ADDON_PRINTED` agrees with `assembly.ADDON_KIT` (its 4 `bin_keeper` are cad's 2 + 2). → see `lanes/cad/findings/T-0192.md`
 - from T-0254: the tray nose is three M2 × 8 cup-point grub screws (ISO 4029), not M2 × 6 (`NOSE_BOM` in `cad/assembly.py`). → see `lanes/cad/findings/T-0254.md`
 - from T-0286: the tongue's screws become 2 × M3 × 12 **ISO 4762** (T-0285, in review, registers F-013 as ISO 10642). → see `lanes/mech/findings/T-0286.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0461: S-085 also tapes the two USB plugs, a few centimetres of the roll → see `lanes/docs/findings/T-0461.md`
 - from T-0453: S-072's feet are 4 mm tall and S-051's four pairs are all placed, none spare; → see `lanes/cad/findings/T-0453.md`
 - from T-0472: `STARTER_PRINTED` counts the two prints, 1.7 cm³; → see `lanes/cad/findings/T-0472.md`
+- from T-0476: the guide uses four of F-008 (M2 × 10) for the camera, and baking paper for the diffuser (no row); → see `lanes/docs/findings/T-0476.md`
