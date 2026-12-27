@@ -3,13 +3,13 @@ id: T-0438
 title: Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0436]
 needs: none
 outputs: [demo/play/play.js, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0438.md]
-claimed_by:
+claimed_by: R-20261227-1819-worker-T-0438
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ A visitor pastes a decklist (Moxfield's export, or plain lines) beside "Cards to
 
 ## Acceptance criteria
 
-- [ ] A pasted list puts its cards in the hand; lines that name no card in the binder are listed, not dropped silently.
-- [ ] The browser test pastes one of `software/planner_sim/decks/*.txt` and finds 100 cards in the hand.
-- [ ] The browser test also confirms one card on the app's Review screen, in the playground (the stand-ins hold eight names printed twice, set `PLAY2`; T-0441 tested it only against `serve.py`, in `software/app/test_app_in_browser.py`, whose steps can be copied).
-- [ ] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A pasted list puts its cards in the hand; lines that name no card in the binder are listed, not dropped silently.
+- [x] The browser test pastes one of `software/planner_sim/decks/*.txt` and finds 100 cards in the hand.
+- [x] The browser test also confirms one card on the app's Review screen, in the playground (the stand-ins hold eight names printed twice, set `PLAY2`; T-0441 tested it only against `serve.py`, in `software/app/test_app_in_browser.py`, whose steps can be copied).
+- [x] `demo/build.py --check` and `pytest demo/tests` pass in the `demo` workflow, the playground's two test files included.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
