@@ -3,13 +3,13 @@ id: T-0478
 title: Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0476]
 needs: none
 outputs: [cad/parts/photo_station.py, lanes/cad/findings/T-0478.md]
-claimed_by:
+claimed_by: R-20261227-0347-worker-T-0478
 ---
 
 ## Goal
@@ -26,13 +26,13 @@ have no place under the camera bin, and the camera's four screws are drawn as a 
 
 ## Acceptance criteria
 
-- [ ] A strip with its clip lies flat over its whole lit length: the drawing has room for a clip of a stated `[assumed]` size at the front of both channels, or the join is changed (for
+- [x] A strip with its clip lies flat over its whole lit length: the drawing has room for a clip of a stated `[assumed]` size at the front of both channels, or the join is changed (for
       example leads soldered to the strip's pads, at the bench) with the reason. The strips' centres and heights in ICD-06 do not move, or ICD-06 changes in the same pull request.
-- [ ] The two 221-413 have a drawn place that the closed camera bin does not press on and the floor lane stays free of; or the finding shows by arithmetic that lying on the regulator is enough.
-- [ ] The camera's screws and their pilot are one kind the register holds, with length and head checked against the board, the post and the lens film's cap; F-008's uses in `lanes/bom/build_bom.py` follow
+- [x] The two 221-413 have a drawn place that the closed camera bin does not press on and the floor lane stays free of; or the finding shows by arithmetic that lying on the regulator is enough.
+- [x] The camera's screws and their pilot are one kind the register holds, with length and head checked against the board, the post and the lens film's cap; F-008's uses in `lanes/bom/build_bom.py` follow
       (the guide takes four M2 × 10 today).
-- [ ] The guide's three `OPEN`s that name this task go or say what is left, and a changed piece's picture and row follow. `cad`, `demo`, `bom`, `elec cables`, `release checks` and `guide pages` pass.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The guide's three `OPEN`s that name this task go or say what is left, and a changed piece's picture and row follow. `cad`, `demo`, `bom`, `elec cables`, `release checks` and `guide pages` pass.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

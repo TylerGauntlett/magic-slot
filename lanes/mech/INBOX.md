@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0251: every bin's lintel top has two hook slots through it (x 2 to 10.2, 205.8 to 214; y 10.4 to 14.4): re-check the shelf joint; ICD-01's lid row says 216 mm and 332 g, drawn 195.6 / 205.8 mm, 316 g, 8.6 N (**T-0287**) → see `lanes/cad/findings/T-0251.md`
-- from T-0249: fw's `home_overtravel.py` reads `RELIEF_BIN` and `BAND_Y` from `lift_tolerance.py` by `ast`: keep them top-level literal assignments; raising the relief past about 0.40 mm turns `sim-klipper` red at 10 mm/s; the "fw assumed 0 to …" line now prints mech's own figure (**T-0287**) → see `lanes/fw/findings/T-0249.md`
 - from T-0272: `base_layout.py:198-200` still checks the camera at 150 mm and T-0142's box (**T-0186**, amended) → see `lanes/elec/findings/T-0272.md`
 - from T-0255: `cover_check.py:92` holds 0.45 kg by 0.001 kg (**T-0247**, amended) → see `lanes/mech/findings/T-0255.md`
 - from T-0248: cad drew C7 with three deviations (the shelf strip x −34.5 to −32.5 not drawn, the rib notched, the mast held by 2 × M5 into T-nuts); `BACKSTOP` 0.3 against 0.2 in `section_check.py`; **the cart plate is 3 mm `[verified]` in `demo/components.json` and 6 mm `[assumed]` in cad** (**T-0286**, amended); ICD-01's overhang 62.7 → 64.2 (**T-0287**, amended); the lift nut's room is **T-0290** → see `lanes/cad/findings/T-0248.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0471: TH-P16 is 1.2 mm on any tower, 1.5 where no level's offset is clipped, read to the card's underside; → see `lanes/qa/findings/T-0471.md`
 - from T-0350: the film's drag adds to the tightening torques of ADR-0016 C7 and C8, which leave it out; → see `lanes/bom/findings/T-0350.md`
 - from the synthesizer (R-20261227-0530-synthesizer): **T-0482** (new): the peel posts chosen for the hang of a held card as well as for doubles (T-0471's estimate: 2 to 3 mm of hang against TH-P16's 1.2). ICD-01 section 4 still names the old mark in two places: a criterion of T-0393 → see `lanes/qa/findings/T-0471.md`
+- from T-0478: `base_layout.py` takes the combs' connectors as 8 mm tall; → see `lanes/cad/findings/T-0478.md`

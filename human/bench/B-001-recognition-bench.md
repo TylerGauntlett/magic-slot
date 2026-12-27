@@ -40,6 +40,7 @@ Delivered by O-003 (its bench subset, ⚑):
 | Raspberry Pi Camera Module 3 Wide | S-003 | 1 | The fallback; tested side by side |
 | 5 V white COB LED strip, 5 mm wide, 4000 K, 5 m roll | S-004 | 1 | Cut with scissors at any marked line (every 25 mm). You use two pieces of 75 mm (the machine's seats take up to 90.3 mm, finding T-0061) and two of 100 mm (the fallback ledges) |
 | Clip-on strip connector with 15 cm lead, bare wire ends | S-030 | 2 | One per lit piece; move them between the pairs. Clip it on with red to the pad marked + |
+| Socket head screw M2 × 10 | F-008 | 4 | The camera on the stand's four posts, as in the machine (T-0478): each cuts its own thread in the plastic. Stop when the head touches the board. Say in Results if one turns without gripping or cracks its post |
 
 Already yours:
 
@@ -83,6 +84,11 @@ Plug the cable into a phone charger and check with the multimeter that red is +5
 breadboard, put the cable's red wire and both strips' red leads in one row and the three black wires in another
 (twist each stranded end, or tin it, so it pushes in). Plug in: both pieces should light evenly. If the breadboard
 will not hold the wires, twist the three reds together and the three blacks together and tape each joint.
+
+**One more piece, for the machine (T-0478).** There the wires are soldered to the strip, because a clip has no room. Cut a spare 75 mm piece, solder two
+thin wires to the pads at one end (about 300 °C, at most 3 seconds a pad) and join it to the supply in place of a clipped one. Say in Results: does it light
+over its whole length, did a skin over the pads have to be scraped off, and how high does the joint stand (the machine has room for 1.0 mm over the pad `[assumed]`)?
+Measure one S-030 clip too: length, width, height.
 
 Your Freenove kit also has a breadboard power module, but its tutorial runs it from a 9 V battery you supply
 `[verified: same page, 2026-12-04]` and does not state what it can deliver, so this test does not rely on it.

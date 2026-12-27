@@ -1679,8 +1679,12 @@ REG_BODY = (50.0, 140.0, 7.0, 61.5)   # bin x0, x1, y0, y1: the 5 V regulator (M
                               # [verified via ADR-0019: DigiKey, 2026-12-06]) laid flat, terminals at its x ends (ADR-0019, S-057)
 REG_FEET = 2.0                # mm two rails it lies on: air under it (RK-11, T-0089's 2 mm)
 REG_STOP = (3.0, 10.0, 0.3)   # mm a corner stop's arm, height, clearance to the case [assumed]
-LEVER_CELL = (12.2, 21.0, 8.0, 1.6)   # mm one WAGO 221-413's cell (width, depth, wall height) and the comb's wall
-                              # [assumed: the 221 series' 20.2 mm length, 11.6 mm width read loosely from the ADR-0019 sheet]
+LEVER_CELL = (12.2, 21.0, 8.0, 1.6)   # mm one lever connector's cell (width, depth, wall height) and the comb's wall [assumed design value].
+                              # The connector stands on its closed end, its wires going in from above (T-0478): lying flat, a
+                              # 221-413 is wider than the cell and the comb's wall would stand in front of its holes
+LEVER_BODY = {"221-412": (13.2, 8.4, 18.8), "221-413": (18.7, 8.3, 18.6)}   # mm width, height, depth from the wires' side to the closed end [verified:
+                              # https://www.farnell.com/datasheets/4592254.pdf and https://www.farnell.com/datasheets/2022268.pdf, 2026-12-27]
+LEVER_WIRE = 20.0             # mm above a standing connector for its wires to turn over [assumed], as lanes/mech/base_layout.py
 LEVER_RACKS = {"pi": (152.0, 30.0, 3, 0), "board": (238.0, 94.0, 3, 1)}   # bin x0, y0, cells, on the deck (1) or the floor (0) [assumed design value]
 BOARD_AT = (304.125, 10.0)    # bin x, y of the control board's corner at its POWER end and terminal edge: long side along x,
                               # terminals and endstop sockets to the front, power toward the jack [derived: T-0089 body box]
@@ -1724,7 +1728,7 @@ XHOME_SWITCH_X = -77.5        # bin x the groove runs across to, less 1.5: it en
 CAM_SLOT = (41.5, 65.5, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, in front of y 128
                               # (ADR-0013 Amendment 1) and straight under the lane it runs forward in, x 48.5 to 64.5
                               # (`photo_station.CABLE_LANE_X`, T-0274; T-0183 had x 38 to 62, on a straight line to the Pi's socket); 24 x 3
-                              # mm: the 16 mm cable and beside it the light strips' two leads [assumed]. It leaves the Pi's
+                              # mm: the 16 mm cable and at its left, in 7 mm, the light strips' four 24 AWG wires [assumed]. It leaves the Pi's
                               # socket at z -38 (T-0272). Never under the floor behind y 128: the cart passes 2 mm under
                               # bin00 from y 133.45 (`_camera_cable.check`)
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
@@ -1802,6 +1806,23 @@ def build_deck(which):
 def _boss(x, y, z0, d, h, pilot, through=0.0):
     """A round boss standing on z0, with a pilot down through it and `through` mm into what it stands on."""
     return _cyl_z(x, y, z0, z0 + h, d / 2), _cyl_z(x, y, z0 - through - 0.01, z0 + h + 0.01, pilot / 2)
+
+
+def lever_checks():
+    """The combs hold WAGO's connectors standing on end, and nothing presses on them with the bins on (T-0478). Rows (what, mm, least)."""
+    cw, cd, ch, _ = LEVER_CELL
+    rows = []
+    for which, (_, y0, _, on_deck) in LEVER_RACKS.items():
+        for name, (w, h, d) in LEVER_BODY.items():
+            top = (DECK_TOP if on_deck else SHELL) + d
+            rows += [(f"{which}: {name} across its cell, play", cw - h, 0.6), (f"{which}: {name} along its cell, play", cd - w, 0.6),
+                     (f"{which}: {name}'s share held by the cell's wall", ch / d, 0.4),
+                     (f"{which}: bin's underside over {name} and its wires", BASE_H - top - LEVER_WIRE, 5.0)]
+        rows.append((f"{which}: comb behind the floor wire lane (y 6)", y0 - 6.0, 0.5))
+    bad = [r for r in rows if r[1] < r[2]]
+    if bad:
+        raise AssertionError(f"lever connectors: {bad}")
+    return rows
 
 
 def _lever_rack(x0, y0, cells, z0):
@@ -1985,6 +2006,10 @@ def build_shell_cam():
     for c in cuts:
         b -= c
     b -= box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+    st = _station()
+    beside = cx + st.CABLE_LANE_X - st.CABLE_W / 2 - x0                            # 7.0: the slot's part left of the flat cable
+    assert beside >= 4 * st.LEAD_D + 0.5 and y1 - y0 >= st.LEAD_D + 0.5, f"the strips' four leads do not pass beside the cable: {beside:.2f} mm"
+    lever_checks()                                                                 # where those leads end (T-0478)
     import _camera_cable
     _camera_cable.check(b, cx, cy, CAM_SLOT)
     return b
