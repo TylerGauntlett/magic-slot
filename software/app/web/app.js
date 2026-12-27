@@ -118,7 +118,7 @@
         return [one ? "A column is off" : "Columns are off", d.cards ? `${fewer}, and ${plural(d.cards, "card")} ${d.cards === 1 ? "is" : "are"} in the ${one ? "column that is" : "columns that are"} off. Put ${one ? "it" : "them"} back at the right-hand end to use ${d.cards === 1 ? "it" : "them"}.`
           : `${fewer}. No cards were in ${one ? "it. Is it" : "them. Are they"} coming back?`, "warn"];
       }
-      case "fault": return ["The machine stopped itself", faultWords(d), "bad"];
+      case "fault": return [d.cause === "stopped" ? "The machine is stopped" : "The machine stopped itself", faultWords(d), "bad"];
       default: return [item.kind, "", "warn"];
     }
   }
@@ -248,9 +248,10 @@
     if (st.state === "starting") out.push(card("", "Starting up…", h("p", {}, "Finding home and counting the columns."), h("p", { class: "note" }, "Keep the covers on while the machine starts.")));
     out.push(lostCard(st));
     if (st.job) out.push(jobCard(st, false));
-    out.push(calibrated(st));
+    const ended = calibrated(st);
+    out.push(ended);
     const ready = st.trays.find(t => t.tray === "retrieved" && t.state === "ready_to_empty");
-    if (ready && !st.job) out.push(card("ok", `Ready: ${ready.cards_estimate != null ? plural(ready.cards_estimate, "card") : "cards"} in the retrieved tray`,
+    if (ready && !st.job && !ended) out.push(card("ok", `Ready: ${ready.cards_estimate != null ? plural(ready.cards_estimate, "card") : "cards"} in the retrieved tray`,
       h("p", {}, "Pull the middle tray out, take every card, push it back in.")));
     if (!st.camera.calibrated && !st.job && st.state !== "starting") out.push(card("warn", cameraTitle(st), h("p", {}, cameraWhy(st.camera)),
       h("p", {}, "It has to see five cards before the machine can read any. They come back on the retrieved tray. Bringing cards out still works."),
@@ -281,7 +282,7 @@
     if (!j || !last || st.job || j.job_id !== last.job_id) return null;
     // A Job does not say what was calibrated. This screen knows what it started; and one that finished took the calibration there is now.
     const at = Date.parse(st.camera.taken_at), camera = S.camJob === j.job_id || st.camera.calibrated && at >= Date.parse(j.started_at) && at <= Date.parse(j.ended_at);
-    if (j.state === "finished") return camera ? card("ok", "The camera is calibrated", h("p", {}, "Take the five cards off the retrieved tray. To file them, put them on the feed tray and add them.")) : null;
+    if (j.state === "finished") return camera ? card("ok", "The camera is calibrated", h("p", {}, (st.trays.some(t => t.tray === "retrieved" && t.state === "ready_to_empty") ? "Take the five cards off the retrieved tray. " : "") + "To file those cards, put them on the feed tray and add them.")) : null;
     return card("warn", camera ? "The camera was not calibrated" : "The calibration did not finish",
       h("p", {}, j.message || (j.state === "cancelled" ? "It was stopped." : j.stopped_because === "retrieved_tray_full" ? "Cards lie on the retrieved tray." : FAULT[j.fault_cause || j.stopped_because] || "It ended early.")),
       camera && h("p", { class: "note" }, "Take any cards off the retrieved tray before you start again. An earlier calibration that still worked is kept."),
