@@ -121,3 +121,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0318: the lift plate, its wheels and the root block move when cad redraws them; → see `lanes/mech/findings/T-0318.md`
 - from T-0320: `demo/components.json` gains two exclusions (F-022, F-023); → see `lanes/bom/findings/T-0320.md`
 - from T-0322: the page lists no conflict from cad's sweep any more; → see `lanes/cad/findings/T-0322.md`
+- from T-0327: pictures to render are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.10`, `A-12.1`, `A-12.2`, `A-12.4`, `A-12.5`, `A-12.7`, `A-12.10` → see `lanes/docs/findings/T-0327.md`

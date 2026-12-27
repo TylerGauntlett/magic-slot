@@ -223,6 +223,9 @@ journal says it is in the air.
 | `CONFIRM` | `motion_error` | `RECOVER` | A command failed | Section 7; both stay suspect | `test_motion_error_during_the_confirming_touch_leaves_both_pockets_suspect` |
 | `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, a touch of the pocket agrees, and the pocket was suspect only for this incident (`jam`, or `obstructed` on a blocked reject tray) | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out`, `test_reject_tray_blocked_as_well_waits_for_a_person` |
 | `JAMMED` | `person_cleared_unverified` | `IDLE` | The touch does not agree | The catalog is written as the person said; the pocket stays suspect and the source is marked too | `test_jam_cleared_wrongly_leaves_the_pocket_suspect`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
+| `JAMMED` | `feel_tray` | `WALL` | The jam is on the retrieved or the reject tray and nothing has touched that tray since it was put back, or since a restart (T-0364) | The catalog is written as the person said. The source has been touched first: how many cards left it. Then as `look_at_tray` goes on: `tray_touched`, `tray_empty` or `card_on_tray` | `test_a_jam_cleared_as_said_on_a_tray_put_back_off_leaves_no_doubt` |
+| `IDLE` | `person_cleared` | `IDLE` | After `feel_tray`: the tray is within 0.65 mm of what the person's answer implies, the try to pick found a card or none as they said, and the source lost its one card | As `JAMMED`'s `person_cleared` | `test_a_jam_cleared_as_said_on_a_tray_put_back_off_leaves_no_doubt`, `test_a_tray_taken_out_to_reach_the_stuck_card_is_a_new_seat` |
+| `IDLE` | `person_cleared_unverified` | `IDLE` | After `feel_tray`: anything else | Only what is wrong is doubted: the tray if it is not as they said or holds a card too many, the source if more than its one card left it | `test_two_cards_in_the_mouth_of_a_tray_put_back_off_are_found`, `test_a_wrong_answer_on_a_tray_put_back_off_is_found_by_a_try_to_pick` |
 | `JAMMED` | `motion_error` | `RECOVER` | The confirming touch failed | Section 7; the pocket stays suspect | `test_motion_error_during_the_touch_after_a_jam_leaves_the_pocket_suspect` |
 | `JAMMED` | `wall_count` | `FAULT` | The jam waited through a firmware restart, so the wall's count was forgotten, and the count before the confirming touch fails as in `WALL` (T-0233) | The catalog is written as the person said and the journal is cleared; the pocket stays suspect; `wall_error` holds the plain message. `fault_cleared` re-homes and counts again | `test_a_jam_waiting_through_a_power_cut_counts_the_wall_before_its_touch` |
 | `LOOSE` | `person_confirmed` | `IDLE` | The person has looked for the card | Clear the journal; `HOME` | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
@@ -347,6 +350,21 @@ the pile* or *taken out*. Pushed in: the pending move is logged. Taken out: a ca
 to outside (`removed_by_hand`); an uncatalogued one gets nothing. Then the pocket is touched. If the height is what
 the answer implies, the pocket is trusted again (`verified`, cause `user`). If not, it stays suspect and so does the
 source, because two cards may have lodged together (found by the soak; `test_double_pick_that_then_jams_marks_the_source_as_well`).
+
+**A jam on a tray that is a new seat** (T-0364, `Machine._check_tray`): the retrieved or the reject tray, not touched since it was put back or since
+a restart. Its height may be further off than a card is thick (ICD-05 3.8), so by itself it can neither confirm the answer nor contradict it. Three things do:
+
+1. **The source is touched**: it is one card lower for each card that was in the mouth. More than one: the source is suspect, and after *pushed
+   in* the tray too, even if it reads right (two cards on a tray 0.3 mm low read as one).
+2. **The cup tries to pick from the tray** up to 0.65 mm over its floor (the feed tray's figure, ICD-05 3.8), otherwise as in section 8's look: a card is there, or none. That finds a wrong answer on a tray that
+   was empty. A card that comes up is set down again; if it sticks, falls or the power goes meanwhile, a look at the tray is owed (`service_tray_look`).
+3. **The height** has to lie within 0.65 mm of what the answer implies: with the first two known, it only has to be possible.
+
+Cards that lay on the tray before are looked at before its next move, as after any opening, so a wrong answer there is asked about. If the source is a
+tray that came out as well, it proves nothing: after *pushed in* the jammed tray is trusted only if its height agrees within 0.15 mm
+(`test_a_jam_from_a_tray_that_came_out_too_is_judged_by_the_tray_alone`). A tray that is out when the person answers is not touched: the
+answer is refused until it is in. The feed tray, once it was out, has no height to compare and no catalog to doubt: any pile below its mouth clears it
+(`test_a_feed_tray_taken_out_to_free_a_card_is_not_doubted`).
 
 **Loose card.** The vacuum disappeared somewhere that is not over a pocket the service can check. A catalogued
 card gets a `correction` to outside at once (`dropped`): the service knows it left its pocket. An uncatalogued one

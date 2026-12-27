@@ -123,6 +123,7 @@ def test_a_loose_card_is_answered_and_the_intake_goes_on(running):
     closes(r, fault, "fault_cleared")
     item = one(r, "loose_card")
     assert item["where"] == {"column": item["where"]["column"], "near": True} and item["cover"]["kind"] == "lid"
+    assert "tray" not in item["detail"]                           # it was not on its way to a tray (T-0364)
     assert item["choices"] == ["looked"] and item["job_id"] == going == r.status()["job"]["job_id"]
     assert answer(r, item, "fault_cleared", want=400) == "invalid"
     closes(r, item, "looked")
