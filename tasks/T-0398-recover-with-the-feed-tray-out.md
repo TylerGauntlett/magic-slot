@@ -3,7 +3,7 @@ id: T-0398
 title: Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0377]
