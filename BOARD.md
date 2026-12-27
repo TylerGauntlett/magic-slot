@@ -23,14 +23,8 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0472` [cad] P2 — Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses
-- `T-0334` [demo] P3 — Show the printed prop in the blueprint while a column's two bins go in
-- `T-0335` [sim] P3 — Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows
-- `T-0343` [fw] P3 — Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps
-- `T-0350` [bom] P3 — Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop
-- `T-0355` [qa] P3 — Read the setup guide cold, from the release folder only, and list every missing part, tool and step
-- `T-0356` [fw] P3 — Publish the board's firmware.bin as a pinned release file, and give the setup guide its address
-- `T-0363` [docs] P3 — Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off
+- `T-0478` [cad] P2 — Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station
+- `T-0479` [app] P2 — Let a person start "Add a column" and "Empty a column" from the app, and say a missing column and a lost calibration in ICD-04's words
 - `T-0364` [app] P3 — Check a jam cleared on a tray that was put back, and name the tray a loose card was going to
 - `T-0368` [sim] P3 — Give the as-built wall a tray seat error in Z, and say whether a calibration check judges its last reading
 - `T-0372` [mech] P3 — Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth
@@ -49,7 +43,6 @@ Gates ticked: G0, G1
 - `T-0431` [app] P3 — Tell the person when to feed in the cards taken off a doubted retrieved tray
 - `T-0438` [demo] P3 — Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
 - `T-0439` [demo] P3 — Keep a playground session across a reload
-- `T-0440` [demo] P3 — More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
 - `T-0442` [docs] P3 — Write the steps that fit and set the reach's home switch
 - `T-0444` [demo] P3 — Lead the drawn cables along the way over the cart that is free
 - `T-0447` [app] P3 — Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
@@ -63,9 +56,12 @@ Gates ticked: G0, G1
 - `T-0462` [docs] P3 — Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
 - `T-0463` [app] P3 — Say in the app what the wireframes say on faults, the camera's calibration and Stop now
 - `T-0470` [sys] P3 — Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
-- `T-0473` [cad] P3 — Build the print set and the print plan in the release folder (order-point line OP-9)
 - `T-0474` [vision] P3 — Settle whether the camera's pale flat cable over the photo bay must be blackened or covered
 - `T-0475` [demo] P3 — State every position once, so the order point's line OP-5 can be met, or say what the line should read
+- `T-0477` [docs] P3 — Say in the guide that the thread locker is brushed on and dries before the screw goes in
+- `T-0480` [fw] P3 — Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI
+- `T-0481` [qa] P3 — Write the bench page for the first build, with a pass mark for everything the design left to the first machine
+- `T-0482` [mech] P3 — Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles
 
 ## F0
 
@@ -390,8 +386,8 @@ Gates ticked: G0, G1
 | [T-0331](tasks/T-0331-try-the-back-reeds-printed-clip-in-a-rail-offcut-on-the-bench.md) | qa | done |  | Add a bench step that tries the back reed's printed clip in a rail offcut |
 | [T-0332](tasks/T-0332-cut-the-joint-frame-in-two-and-give-its-rail-snap-legs-that-bend.md) | cad | done |  | Cut the joint frame in two so the top rail never hangs free, and give its rail snap legs that can bend |
 | [T-0333](tasks/T-0333-give-the-bases-and-the-sockets-rail-snaps-legs-that-bend.md) | cad | done |  | Give the rail snaps in the bases' saddles and the tower socket legs that can bend |
-| [T-0334](tasks/T-0334-show-the-prop-while-a-column-goes-on-in-the-blueprint.md) | demo | ready |  | Show the printed prop in the blueprint while a column's two bins go in |
-| [T-0335](tasks/T-0335-make-the-twins-camera-read-nothing-when-the-picture-is-too-far-off.md) | sim | ready |  | Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows |
+| [T-0334](tasks/T-0334-show-the-prop-while-a-column-goes-on-in-the-blueprint.md) | demo | done |  | Show the printed prop in the blueprint while a column's two bins go in |
+| [T-0335](tasks/T-0335-make-the-twins-camera-read-nothing-when-the-picture-is-too-far-off.md) | sim | done |  | Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows |
 | [T-0336](tasks/T-0336-fit-the-cart-bridges-grip-between-the-wheels-at-x-20.md) | mech | done |  | Fit the cart bridge's grip between the cart plate's rear wheels, which a seller's drawing puts at x ±20 |
 | [T-0337](tasks/T-0337-register-the-lift-plates-screws-and-the-bridges-final-ones.md) | bom | done |  | Register the lift plate's M4 screws and nuts, and the cart bridge's screws as T-0336 leaves them |
 | [T-0338](tasks/T-0338-draw-the-lift-plate-as-bought-and-the-root-blocks-lip.md) | cad | done |  | Draw the lift plate as bought and the root block's lip that meets it |
@@ -399,27 +395,27 @@ Gates ticked: G0, G1
 | [T-0340](tasks/T-0340-read-the-saved-calibration-through-a-real-moonraker.md) | fw | done |  | Read the firmware's saved calibration through a real Moonraker, and say what a damaged variables file does |
 | [T-0341](tasks/T-0341-start-the-service-and-serve-its-first-routes.md) | app | done |  | Give the service a program that starts it and an HTTP server with its first routes, status and the guide pages |
 | [T-0342](tasks/T-0342-check-delivered-cards-out-when-the-retrieved-tray-is-emptied.md) | app | done |  | Check delivered cards out of the catalog when the retrieved tray is emptied |
-| [T-0343](tasks/T-0343-one-lock-for-the-install-and-the-services-swap.md) | fw | ready |  | Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps |
+| [T-0343](tasks/T-0343-one-lock-for-the-install-and-the-services-swap.md) | fw | done |  | Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps |
 | [T-0344](tasks/T-0344-bring-b-002-step-45-to-the-bridges-grip-as-settled.md) | qa | done |  | Bring B-002 step 45 to the cart bridge's grip as settled, and add a reading of the lift's stall push |
 | [T-0345](tasks/T-0345-write-the-lid-sensors-steps-and-the-cover-loops-bench-soldering.md) | docs | done |  | Write the lid sensors' steps and the cover loop's bench soldering in the assembly guide |
 | [T-0346](tasks/T-0346-end-intake-by-trying-to-pick-not-by-the-feed-trays-floor.md) | app | done |  | End intake by trying to pick the last card, not by the feed tray's floor alone |
 | [T-0347](tasks/T-0347-check-a-cut-just-after-a-card-lands-on-a-reseated-tray.md) | app | done |  | Check a power cut just after a card lands on a tray that was put back, and a first calibration with cards already stored |
 | [T-0348](tasks/T-0348-move-a-damaged-variables-file-aside-before-klipper-starts.md) | fw | done |  | Move a damaged variables file aside before Klipper starts, so off and on is the whole repair |
 | [T-0349](tasks/T-0349-recover-from-the-state-error-without-silencing-moonraker.md) | app | done |  | Recover from the firmware state error without silencing Moonraker, and show the person why it stopped |
-| [T-0350](tasks/T-0350-give-thread-locker-a-row.md) | bom | ready |  | Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop |
+| [T-0350](tasks/T-0350-give-thread-locker-a-row.md) | bom | done |  | Give thread locker a row in the register, or name it as owned, and count every joint that takes a drop |
 | [T-0351](tasks/T-0351-answer-the-read-only-catalog-routes.md) | app | done |  | Answer ICD-04's read-only catalog routes, so the app shell has cards, decks, review and pockets to show |
 | [T-0352](tasks/T-0352-run-jobs-over-http.md) | app | done |  | Run jobs over HTTP: start, watch, cancel and Stop now, for intake, calibration and the wall |
 | [T-0353](tasks/T-0353-drive-the-firmware-through-moonraker.md) | app | done |  | Write the motion client that drives the real firmware through Moonraker, tested against Klipper's simulated board |
 | [T-0354](tasks/T-0354-install-the-service-on-the-pi.md) | app | done |  | Write the service's install script and its systemd unit, tested on the Pi's system in CI |
-| [T-0355](tasks/T-0355-read-the-setup-guide-cold.md) | qa | ready |  | Read the setup guide cold, from the release folder only, and list every missing part, tool and step |
-| [T-0356](tasks/T-0356-publish-the-board-firmware-as-a-release.md) | fw | ready |  | Publish the board's firmware.bin as a pinned release file, and give the setup guide its address |
+| [T-0355](tasks/T-0355-read-the-setup-guide-cold.md) | qa | done |  | Read the setup guide cold, from the release folder only, and list every missing part, tool and step |
+| [T-0356](tasks/T-0356-publish-the-board-firmware-as-a-release.md) | fw | done |  | Publish the board's firmware.bin as a pinned release file, and give the setup guide its address |
 | [T-0357](tasks/T-0357-settle-how-the-lift-nut-arm-is-fixed.md) | mech | done |  | Settle how the lift nut's arm is fixed to the lift plate, so that it can be drawn |
 | [T-0358](tasks/T-0358-say-what-a-lift-stall-at-speed-adds.md) | mech | done |  | Say what a lift that stalls at speed adds to the static push, against the same limits |
 | [T-0359](tasks/T-0359-answer-attention-items-over-http.md) | app | done |  | Show and answer attention items over HTTP, so a job that waits for a person can go on |
 | [T-0360](tasks/T-0360-bring-cards-out-over-http.md) | app | done |  | Bring cards out over HTTP: the retrieve job, its estimate and the decklist reader |
 | [T-0361](tasks/T-0361-park-the-retriever-after-a-column-is-emptied.md) | app | done |  | End "Empty a column" with the retriever parked and holding, and ask the person to take the column off |
 | [T-0362](tasks/T-0362-decide-how-a-columns-sensor-wires-join-its-contacts.md) | elec | done |  | Decide how an added column's sensor wires join the joint contacts in its base, with the base going on first and the post last |
-| [T-0363](tasks/T-0363-write-how-a-column-is-made-up-on-the-table.md) | docs | ready |  | Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off |
+| [T-0363](tasks/T-0363-write-how-a-column-is-made-up-on-the-table.md) | docs | done |  | Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off |
 | [T-0364](tasks/T-0364-check-a-jam-cleared-on-a-tray-that-was-put-back.md) | app | ready |  | Check a jam cleared on a tray that was put back, and name the tray a loose card was going to |
 | [T-0365](tasks/T-0365-draw-the-lift-nuts-arm-on-the-root-block.md) | cad | done |  | Draw the lift nut's arm on the root block and print the block cap side down |
 | [T-0366](tasks/T-0366-check-a-doubted-pocket-over-http.md) | app | done |  | Check a doubted pocket over HTTP: the re-verify job, offered as an answer to a suspect pocket |
@@ -492,7 +488,7 @@ Gates ticked: G0, G1
 | [T-0437](tasks/T-0437-start-the-playground-on-a-filled-machine.md) | demo | done |  | Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens |
 | [T-0438](tasks/T-0438-paste-a-decklist-into-the-playgrounds-binder.md) | demo | ready |  | Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns |
 | [T-0439](tasks/T-0439-keep-a-playground-session-across-a-reload.md) | demo | ready |  | Keep a playground session across a reload |
-| [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
+| [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | todo | waits on T-0479 | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
 | [T-0441](tasks/T-0441-serve-what-the-apps-screens-ask-for.md) | app | done |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
 | [T-0442](tasks/T-0442-write-the-reachs-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the reach's home switch |
 | [T-0443](tasks/T-0443-hold-the-cables-on-the-cart-and-the-lift.md) | cad | done |  | Hold the cables and the tube between and after the two cable chains |
@@ -524,10 +520,17 @@ Gates ticked: G0, G1
 | [T-0469](tasks/T-0469-price-the-three-unpriced-lines.md) | bom | done |  | Price the three decided lines that have no price, and settle F-002 and the plug lead's own page |
 | [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
 | [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | done |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
-| [T-0472](tasks/T-0472-draw-what-holds-the-lenss-polarising-film.md) | cad | ready |  | Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses |
-| [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | ready |  | Build the print set and the print plan in the release folder (order-point line OP-9) |
+| [T-0472](tasks/T-0472-draw-what-holds-the-lenss-polarising-film.md) | cad | done |  | Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses |
+| [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | todo | waits on T-0478 | Build the print set and the print plan in the release folder (order-point line OP-9) |
 | [T-0474](tasks/T-0474-settle-the-cameras-pale-cable-over-the-photo-bay.md) | vision | ready |  | Settle whether the camera's pale flat cable over the photo bay must be blackened or covered |
 | [T-0475](tasks/T-0475-state-every-position-once.md) | demo | ready |  | State every position once, so the order point's line OP-5 can be met, or say what the line should read |
+| [T-0476](tasks/T-0476-write-chapter-21-the-photo-station.md) | docs | done |  | Write chapter 21 of the assembly guide, the photo station's camera, lights and polarising films |
+| [T-0477](tasks/T-0477-brush-the-thread-locker-on-and-let-it-dry.md) | docs | ready |  | Say in the guide that the thread locker is brushed on and dries before the screw goes in |
+| [T-0478](tasks/T-0478-give-the-strips-clips-and-the-camera-screws-their-place.md) | cad | ready |  | Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station |
+| [T-0479](tasks/T-0479-start-adding-and-emptying-a-column-from-the-app.md) | app | ready |  | Let a person start "Add a column" and "Empty a column" from the app, and say a missing column and a lost calibration in ICD-04's words |
+| [T-0480](tasks/T-0480-let-the-motor-check-say-what-the-setup-guide-says.md) | fw | ready |  | Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI |
+| [T-0481](tasks/T-0481-write-the-bench-page-for-the-first-build.md) | qa | ready |  | Write the bench page for the first build, with a pass mark for everything the design left to the first machine |
+| [T-0482](tasks/T-0482-choose-the-peel-posts-for-the-hang-as-well-as-for-doubles.md) | mech | ready |  | Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles |
 
 ## F2
 

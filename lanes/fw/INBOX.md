@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0465: ICD-03's `HOME` row loses its "until T-0465 is drawn" sentence (words only), so T-0465 no longer holds up its freeze. → see `lanes/cad/findings/T-0465.md`
 - from T-0471: nothing changes: `dz_max` stays 0.9. → see `lanes/qa/findings/T-0471.md`
 - from T-0355: `install.sh` ends with "Check: HOME from the app", which chapter 4 forbids at that point; → see `lanes/qa/findings/T-0355.md`
+- from the synthesizer (R-20261227-0530-synthesizer): **T-0480** (new) takes T-0355's two fw proposals. (proposed), no task, OP-10 holds it: publish and pin the guide release once more as the last change before the order point is declared; every guide edit until then puts the pin behind. A new `FIRMWARE_SHA256` needs a new `FIRMWARE_TAG`, dispatched on the branch before the merge (T-0356) → see `lanes/fw/findings/T-0329.md`
