@@ -149,6 +149,7 @@ class Person:
     def __init__(self, world: "World"):
         self.w = world
         self.asked: dict[str, int] = {}
+        self.takes_s = P.IDLE_TIMEOUT_S + 1.0                     # how long a tray under a held card stays out: past the firmware's idle timeout (T-0397)
         self.in_hand: list[str] = []                              # taken off a wrong retrieved tray, to be fed in again (T-0421)
 
     def _count(self, what: str) -> None:
@@ -179,6 +180,16 @@ class Person:
                     twin.push_tray(t)
                     m.tray_closed(t)
                 self._count("tray")
+            elif m.state == "TRAY_HELD":                          # a tray is out under the card on the cup (T-0377): pushed in, late
+                self._count("held tray")
+                twin.wait(self.takes_s)
+                m.watch_held_tray()                               # still out: the service goes on waiting
+                while not twin.push_tray(m.over_tray["dst"]):
+                    pass
+                try:
+                    m.watch_held_tray()                           # as `serve.py` does between two calls: the switch is the answer
+                except Stop as stop:                              # a jam or a loose card as it was set down: the next prompt
+                    self.w.stops[stop.kind] = self.w.stops.get(stop.kind, 0) + 1
             elif m.tray_item is not None:                         # "what did you take?": nobody took anything
                 self._count("tray question")
                 m.tray_answered("put_back")
@@ -215,14 +226,16 @@ class Person:
         m.tray_closed(m.input)
         self._count("feed")
 
-    def empty_tray(self, tray: int) -> list[str]:
-        """Take the cards off a tray (retrieved or reject). Returns their printings. The service looks
-        when the tray is back and takes them off the catalog (`Machine.look_at_tray`, T-0342, T-0382)."""
+    def empty_tray(self, tray: int, take: int | None = None) -> list[str]:
+        """Take the cards off a tray (retrieved or reject), or only the `take` top ones. Returns their printings, bottom first. The
+        service looks when the tray is back and takes them off the catalog (`Machine.look_at_tray`, T-0342, T-0382), or asks."""
         m, twin = self.w.m, self.w.twin
         twin.pull_tray(tray)
         m.tray_opened(tray)
-        taken = [c.printing for c in twin.pockets[tray].stack]
-        twin.pockets[tray].stack.clear()
+        stack = twin.pockets[tray].stack
+        keep = 0 if take is None else len(stack) - take
+        taken = [c.printing for c in stack[keep:]]
+        del stack[keep:]
         while not twin.push_tray(tray):
             pass
         m.tray_closed(tray)
@@ -530,6 +543,19 @@ def pick_two_on(world: World, leg) -> list[tuple[int, int]]:
     return made
 
 
+def pull_tray_at(world: World, tray: int, point: str) -> list[str]:
+    """A person pulls `tray` out, telling no one, the first time a card for it is on the cup at `point` (a `Machine.hook` name:
+    `carrying`, the card just picked or read, or `over_dst`, above the tray). Returns a list that names the point once it happened."""
+    m, done = world.m, []
+
+    def hook(name):
+        if name == point and not done and world.twin.held and m._inflight()["dst"] == tray:
+            done.append(name)
+            world.twin.pull_tray(tray)
+    m.hook = hook
+    return done
+
+
 def shut_down_on_the_way(world: World, leg) -> dict:
     """The firmware shuts down for real (`Twin.shutdown`, ICD-03 section 3 c) in the first carried move for which `leg(src, dst)`
     holds: the card falls in the corridor, and every command is refused until a person clears the fault and the service
@@ -547,5 +573,5 @@ def shut_down_on_the_way(world: World, leg) -> dict:
     return shot
 
 
-__all__ = ["World", "PowerCut", "cut_power_at", "pick_two_on", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
+__all__ = ["World", "PowerCut", "cut_power_at", "pick_two_on", "pull_tray_at", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
            "printings_for", "shutdown_in_transit", "supported_columns", "pickplace", "STREAMS"]
