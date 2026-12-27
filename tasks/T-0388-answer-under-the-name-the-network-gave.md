@@ -3,7 +3,7 @@ id: T-0388
 title: Answer under the name the network gave the machine, when it had to add a number to it
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0354]
