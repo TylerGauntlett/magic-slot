@@ -3,13 +3,13 @@ id: T-0355
 title: Read the setup guide cold, from the release folder only, and list every missing part, tool and step
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0162, T-0461]
 needs: none
 outputs: [release/guide/SETUP.md, lanes/qa/findings/T-0355.md]
-claimed_by:
+claimed_by: R-20261226-2236-worker-T-0355
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ write them.
 
 ## Acceptance criteria
 
-- [ ] The finding lists, step by step for chapters 1 to 4 and 7, every part, tool, plug, file or action the reader would lack, every check that cannot be
+- [x] The finding lists, step by step for chapters 1 to 4 and 7, every part, tool, plug, file or action the reader would lack, every check that cannot be
       made as written, and every sentence with two readings; or says "none" for that chapter. It says what was read before the notes were written.
-- [ ] Each command is compared with what it prints: `install.sh`'s own lines, and Moonraker's replies as `fw-pi-install` shows them in its log.
-- [ ] Wording gaps are corrected in `SETUP.md`; a gap that needs another lane is an `OPEN` with a task or lane named. `check_guides.py` passes.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] Each command is compared with what it prints: `install.sh`'s own lines, and Moonraker's replies as `fw-pi-install` shows them in its log.
+- [x] Wording gaps are corrected in `SETUP.md`; a gap that needs another lane is an `OPEN` with a task or lane named. `check_guides.py` passes.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

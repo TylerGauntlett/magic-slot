@@ -92,3 +92,8 @@ From T-0331 (#625): B-006 now measures the plug (step 3.12, Part B) and tries th
 B-006 Part A** (the two bases, nothing bought). Part B needs the one order, which itself waits for this drawing (OP-3), and Part C needs the frame this
 task draws. So draw the pocket at ICD-02's `[assumed]` size unless step 3.12's figures are already in hand; if the plug then measures larger, the pocket is
 corrected before any frame is printed, as the page says.
+
+## Amendment (T-0476, 2026-12-27)
+
+T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
+level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. Step 20.11 above is 21.11.

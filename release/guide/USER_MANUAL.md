@@ -370,7 +370,7 @@ The machine asks you only when that failed twice, or when you stopped it yoursel
    end of its chapter 3, under "If the cart ever jams".
 3. Open **More** › **Calibrate** and tap **Calibrate the whole wall**, as in steps 10.2 to 10.4.
 
-> OPEN: the screen that tells you this. The app as built shows only that it is calibrating, and not why, or that it waits for you → `app` (proposed in finding T-0363)
+> OPEN: the screen that tells you this. The app as built shows only that it is calibrating, and not why, or that it waits for you → `app` (T-0479)
 
 ### The retriever stands half out of the lift tower
 <!-- source: ADR-0020 Amendment 1 items 3 and 4 (the crossing out of the tower; the tower's seam); ICD-01 section 5, "The lift's stop in the tower" (why not with the lid off on the top level) and "Where the first raise has no ceiling"; ICD-04 section 2c, home_failed; the rod and the coupler turned by hand: SETUP.md chapter 4 (its "If not"), ASSEMBLY.md chapter 15; lanes/app/findings/T-0467.md -->
@@ -577,7 +577,7 @@ retriever out of the lift tower.
 **The machine moves again by itself** as soon as the end cap and every cover are on. So the end cap goes on last, with
 your hands out of the machine.
 
-> OPEN: where the two buttons **Add a column** and **Empty a column** are. The machine can do both, but the app as built has no button for either → `app` (proposed in finding T-0363)
+> OPEN: where the two buttons **Add a column** and **Empty a column** are. The machine can do both, but the app as built has no button for either → `app` (T-0479)
 
 ### What is in the column
 <!-- source: cad/assembly.py ADDON_KIT; lanes/bom/build_bom.py ADDON_PRINTED, ADDON_BOUGHT, ADDON_NOT_PRICED; docs/interfaces/ICD-02-electrical.md section 6 (cover loop) -->
@@ -622,7 +622,7 @@ meet the ones before them by themselves, because they ride in on the base.
 | The strut and its two screws | Tied to the post by the two thin wires of the lid's sensor | Steps 13.3 and 13.4 |
 | The lid's sensor | Hanging on its wires from the front of the strut | Step 13.5 |
 | The lid | With its magnets | Step 13.6 |
-| The back cover | With its magnets | Step 13.7 |
+| The back cover | With its magnets | Step 13.8 |
 
 Two things come off the machine and go back on: the end cap, in one piece, and the strut at the right-hand end of the
 wall, with its two screws. No lid or back cover of a standing column comes off.
@@ -1084,7 +1084,7 @@ one strut lying on the lid.
 - **Picture:** none needed
 - **Do:** On the prompt **A column is off**, which asks whether it is coming back, tap **It is not coming back**.
 - **Check:** The prompt closes, and the screen counts one column fewer, with no card listed as missing from it.
-- **If not:** If the prompt asks **Which column did you take off?**, the machine could not tell: the column came off without **Empty a column**, or it was not the one you emptied. Tap the column you took, counted from the lift tower, and answer the question that follows. `OPEN`: the app as built still words this prompt and its buttons differently → `app` (proposed in finding T-0363)
+- **If not:** If the prompt asks **Which column did you take off?**, the machine could not tell: the column came off without **Empty a column**, or it was not the one you emptied. Tap the column you took, counted from the lift tower, and answer the question that follows. `OPEN`: the app as built still words this prompt and its buttons differently → `app` (T-0479)
 
 **Chapter check.** The wall is closed, the screen counts one column fewer, and nothing waits under **Needs attention**.
 

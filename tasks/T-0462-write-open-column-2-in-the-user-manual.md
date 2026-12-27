@@ -53,3 +53,8 @@ Created by R-20261225-2251-reviewer (2026-12-25) from the review of T-0300 (#591
 T-0363 changed the user manual's chapters 13 and 14. **14.2 (parking by "Add a column") is gone: the end cap is 14.2 and the covers are 14.3; new 14.4 parts the plug at the post's
 foot** (a middle column's plug has to be parted too before its post moves). 14.5 to 14.12 keep their numbers, so the steps to reuse are 14.3 to 14.7 and 14.9 to 14.12. In chapter 13
 joining the plug is new step 13.7, the back cover is 13.8, the end cap 13.9, the wait 13.10. Chapters 16 to 18 are new (making a column up).
+
+## Amendment (T-0476, 2026-12-27)
+
+T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
+level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. Column 1 holds the camera's cable and the lights' wires (steps 18.4 to 18.7); column 2 does not.

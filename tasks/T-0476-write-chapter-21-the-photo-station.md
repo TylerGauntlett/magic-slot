@@ -3,13 +3,13 @@ id: T-0476
 title: Write chapter 21 of the assembly guide, the photo station's camera, lights and polarising films
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0476.md]
-claimed_by:
+claimed_by: R-20261227-0036-worker-T-0476
 ---
 
 ## Goal

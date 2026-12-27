@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0358: B-002 step 39 (c) and TH-H8: 5.8 kg instead of 6.1, a second line at 5.2 (over it `f_z` comes down), and the two readings above → see `lanes/mech/findings/T-0358.md`
 - from T-0379: `lanes/qa/supports.md` is rewritten for `bin_tower_base`. → see `lanes/cad/findings/T-0379.md`
 - from T-0354: OP-10 in `lanes/qa/release_checks.py` now finds an install script, but reads only `fw-board` and `fw-pi-install`: **it can read "met" while the service is installed switched off**. → see `lanes/app/findings/T-0354.md`
 - from T-0360: the estimate's seconds are `card_move_s` with assumed speeds; → see `lanes/app/findings/T-0360.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0469: B-002 step 36 (j) uses F-020 with the kit's plate and two spacers; → see `lanes/bom/findings/T-0469.md`
 - from T-0333: B-006 has the new volumes, a note that an older base still serves Part A but not the machine, and in step 3.4 a record-only reading of the snaps; → see `lanes/cad/findings/T-0333.md`
 - from T-0472: OP-3 is met; → see `lanes/cad/findings/T-0472.md`
+- from T-0476: B-001 step 2 could try step 20.8's way of setting the ring, and step 21 the folded end through a 24 × 3 mm slot → see `lanes/docs/findings/T-0476.md`

@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, 2026-12-26). Chapters 1, 2, 18 to 20 and 22 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. The chapters were last numbered anew on 2026-12-26 (T-0461): chapters 9 and 10, the board's firmware and the Pi's first start, came in, and what was 9 to 24 is now 11 to 26. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, 2026-12-27). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -47,19 +47,19 @@ Every printed piece of the drawn machine, by the name of its file in `cad/parts/
 | Board tray | `bin_board_tray` | 1 | 4 | A flat tray with short standoffs that carries the control board in the board base; printed in PETG, not PLA |
 | Cord bung | `bin_cord_bung` | 1 | 8 | A thumbnail-sized block on a thin flange, with two sprung arms and a half-round notch: it closes the slot in the lift tower base round the Pi's power cord |
 | Camera bin | `bin_shell_cam` | 1 | 18 | Like a bin, with a narrow slot through the floor of one pocket |
-| Bin | `bin_shell` | 4 | 18, 20 | Six pockets, and a long window opening in its tall front wall |
-| Input/output bin | `bin_shell_io` | 1 | 19, 20 | Like a bin, but its front has three openings for trays and no window. One rear pocket has no floor but a thin strip across it: the strip belongs there, leave it in |
-| Lens film cap (P-036) | `lens_film_cap` | 1 | 21 | A round cup 23 mm across on a small square foot, with a hole through the middle: it sits on the camera's lens |
-| Lens film ring (P-036) | `lens_film_ring` | 1 | 21 | A ring 20 mm across with a square pocket in one face and two thin sprung arms: it turns in the lens film cap |
+| Bin | `bin_shell` | 4 | 18, 21 | Six pockets, and a long window opening in its tall front wall |
+| Input/output bin | `bin_shell_io` | 1 | 19, 21 | Like a bin, but its front has three openings for trays and no window. One rear pocket has no floor but a thin strip across it: the strip belongs there, leave it in |
+| Lens film cap (P-036) | `lens_film_cap` | 1 | 20 | A round cup 23 mm across on a small square foot, with a hole through the middle: it sits on the camera's lens |
+| Lens film ring (P-036) | `lens_film_ring` | 1 | 20 | A ring 20 mm across with a square pocket in one face and two thin sprung arms: it turns in the lens film cap |
 | Lift tower segment | `bin_tower` | 1 | 18 | Three walls in a U, 120 mm wide, no floor; the screen frame is a piece of its own |
 | End cap segment | `bin_cap` | 1 | 18 | Three walls in a U, no floor |
-| Top lift tower segment | `bin_tower_top` | 1 | 20 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
-| Lift stop (P-032) | `bin_tower_stop` | 1 | 20, 25 | A thin plate, about 50 by 34 mm, with a short leg that has two upright slots; screwed into the top lift tower segment, where it stops the lift |
-| Top end cap segment | `bin_cap_top` | 1 | 20 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
-| Assembly prop (P-011) | `bin_prop` | 1 | 20 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
-| Clip | `bin_clip` | 9 | 20 | A tiny tapered bow-tie the size of a fingertip |
+| Top lift tower segment | `bin_tower_top` | 1 | 21 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
+| Lift stop (P-032) | `bin_tower_stop` | 1 | 21, 25 | A thin plate, about 50 by 34 mm, with a short leg that has two upright slots; screwed into the top lift tower segment, where it stops the lift |
+| Top end cap segment | `bin_cap_top` | 1 | 21 | Like the end cap segment, with two small blocks at the top inside its outer wall, one near the front and one near the back; no socket |
+| Assembly prop (P-011) | `bin_prop` | 1 | 21 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
+| Clip | `bin_clip` | 9 | 21 | A tiny tapered bow-tie the size of a fingertip |
 | Screen frame | `screen_frame` | 1 | not written | A frame for the 5-inch screen, screwed to the front of the lift tower segment |
-| Tray | `bin_tray` | 3 | 19, 20 | A shallow open drawer with a lip at the front to pull it by |
+| Tray | `bin_tray` | 3 | 19, 21 | A shallow open drawer with a lip at the front to pull it by |
 | Window plug | `bin_plug` | 3 | 19 | A small plug, 14 by 6 mm, with a hole through it: it closes the window in the input/output bin's front through which a tray switch went in |
 | Window pane | `bin_window` | 5 | 23 | A thin strip with round ends |
 | Rail keeper | `bin_keeper` | 12 | 23 | A small block with a round hole for a magnet |
@@ -124,16 +124,16 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 22 and 24), and most likely the pulley's (chapter 11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
+| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 20, 22 and 24), and most likely the pulley's (chapter 11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 11) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 15) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
-| A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 14); opening the large cable chain (chapter 17) | ADR-0019; finding T-0168 |
-| Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 20 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
+| A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 14); opening the large cable chain (chapter 17); the regulator's output (chapter 18) | ADR-0019; finding T-0168 |
+| Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 21 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 22). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
-| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 20); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.2); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
+| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 21); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.9); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
 | Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 19). 1.0 mm: the lift stop (chapter 25). 1.0 and 0.9 mm together: the lift's home switch (chapter 25, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
-| A wire stripper | The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22) | ADR-0019 section 3; ICD-02 section 6 |
-| Scissors | The wires (chapters 0, 5 and 6); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 20); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks; the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 20) | ADR-0019 section 4 |
+| A wire stripper | The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17, 18 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22) | ADR-0019 section 3; ICD-02 section 6 |
+| Scissors | The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks, the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 11) | ADR-0016 Amendment 3 C7 item 8 |
 | An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm | The thirteen holes in the steel beam, ten of them tapped (chapter 12) | ADR-0016 Amendment 3, findings T-0164, T-0168, T-0408 |
 | A small bench vice | Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 15) | ADR-0016 Amendment 3 C8 (T-0374) |
@@ -144,10 +144,12 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 7) | finding T-0205 (C-1078) |
 | A flat file | Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 3) and on the lift motor's (chapter 7) | findings T-0205, T-0286, T-0374 |
 | Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 11 to 15) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
+| Flat pliers | Pressing the light strips' clips shut (chapter 20). A clip's seller says it needs them | [verified: https://www.superlightingled.com/5mm8mm10mm-15cm-strip-to-wire-2pin-cob-led-connector-p-5456.html, 2026-12-27, through a page summary] |
+| Baking paper, one sheet; and a stack of books about 200 mm high | The paper spreads the strips' light (chapter 20). The books hold the camera bin up while its wires are joined (step 18.5) | ICD-06 section 1 (P-002); finding T-0476 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0 and 5); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 20); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14) | findings T-0147, T-0205, T-0330 |
-| A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.2 and 18.3). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the light strip, the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14) | findings T-0147, T-0205, T-0330 |
+| A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 24) | finding T-0328 |
 | A computer with a microSD card reader, Raspberry Pi Imager (version 2 or later) installed, and a command window (Terminal on a Mac or Linux, PowerShell on Windows); your home Wi-Fi's name and password, and the computer on that network | The control board's firmware (chapter 9); the Pi's card and its first start (chapter 10); the setup guide | `release/firmware/README.md` steps 1 and 2 |
@@ -208,7 +210,7 @@ lever is pressed); the same letters stand on the case
   switch. A broken wire then looks like a missing tray, and the machine leaves that tray alone.
 
 Cut the wires to these lengths, two of each. All of it is black: the label tells the wires apart. The trays' wires come in two halves,
-because the Pi and the trays' switches are never within reach together: you join the halves in the lift tower, in chapter 20.
+because the Pi and the trays' switches are never within reach together: you join the halves in the lift tower, in chapter 21.
 
 | Label | Switch | Lugs | Length of each wire |
 | --- | --- | --- | --- |
@@ -234,7 +236,7 @@ The wire comes as pieces of 3 m, and you need nine. Cut them so, and each leaves
 | 7 and 8 | 1450 + 1250 mm each |
 | 9 | 600 + 600 + 600 + 600 mm |
 
-The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.4, 19.4, 19.5, 19.6, 19.7, 19.11, 20.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
+The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.1, 18.3, 18.5, 18.11, 19.4, 19.5, 19.6, 19.7, 19.11, 21.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]`.
 
 ### Step 0.1 · Cut the twenty-two switch wires
@@ -628,7 +630,7 @@ now:** once the cart is in the wall, no key reaches its screws.
 Nothing is drilled in the cart plate.
 
 The figures of steps 3.3, 3.7, 3.8 and 3.12, and what is said below about a jam, are design values that nobody has tried
-yet. So is the side each motor's socket faces (steps 3.6, 7.7 and 11.10). So are the figures behind steps 18.2 and 18.3, which set the home switch: its click has to come 0.2 to 0.4 mm before the cart
+yet. So is the side each motor's socket faces (steps 3.6, 7.7 and 11.10). So are the figures behind steps 18.9 and 18.10, which set the home switch: its click has to come 0.2 to 0.4 mm before the cart
 meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken as 0.1 mm
 `[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row and X home row; finding T-0380]`.
 
@@ -1072,8 +1074,8 @@ bins stand on the bases, your hand does not get in.
 | `W22 TRAY-B` | Pi, pins 13 and 20 | 2 jumpers | the retrieved tray's lower half | 2 | step 6.11 |
 | `W23 TRAY-C` | Pi, pins 15 and 25 | 2 jumpers | the reject tray's lower half | 2 | step 6.11 |
 
-With the one of step 5.4 that makes 23 connectors for two wires, and six more join the trays' halves in chapter 20: 29 in all
-`[derived: ICD-02 section 8, "Lever connectors"]`. Two others, for three wires (S-060), join the regulator to the two light strips (`W09`), with the photo station. Where a wire comes from a switch, either wire goes on
+With the one of step 5.4 that makes 23 connectors for two wires, and six more join the trays' halves in chapter 21: 29 in all
+`[derived: ICD-02 section 8, "Lever connectors"]`. Two others, for three wires (S-060), join the regulator to the two light strips (`W09`), in step 18.6. Where a wire comes from a switch, either wire goes on
 either side: a switch has no plus and minus.
 
 **A lever connector sits only where its wires are held on both sides and do not bend.** None goes into a cable chain.
@@ -1183,7 +1185,7 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Parts:** polyimide tape (S-085)
 - **Tools:** wire stripper, scissors
 - **Picture:** required (from above: `W10` out of the groove at the lift tower base's front wall, through both notches beside the 24 V wires, up at the board; the three tray pairs from the Pi through the left notch and over the lift tower base's front wall) — `img/A-6.10.png`, not rendered yet
-- **Way round:** The pair `W10` leaves the groove in the lift tower base's floor at the front wall and goes the same way as the 24 V wires. The three pairs of 600 mm start at the jumpers' connectors in the Pi base. Hang their far ends out over the lift tower base's front wall, close to the Pi base, and tape them to its outside until step 18.4. Strip 11 mm at every free end.
+- **Way round:** The pair `W10` leaves the groove in the lift tower base's floor at the front wall and goes the same way as the 24 V wires. The three pairs of 600 mm start at the jumpers' connectors in the Pi base. Hang their far ends out over the lift tower base's front wall, close to the Pi base, and tape them to its outside until step 18.11. Strip 11 mm at every free end.
 - **Do:** Through the notches, lead `W10` to the board, and the pairs `W21` to `W23` from the Pi into the lift tower base.
 - **Check:** All four pairs lie on the floor beside the 24 V wires. The ends of `W10` reach the lead `W10 XSTOP`. Three tray pairs hang outside the lift tower base, and none can fall back into it.
 - **If not:** If `W10` is short, look for a loop in the lift tower base. The groove itself holds the wires side by side, not twisted.
@@ -2694,19 +2696,97 @@ under the rail, on a wheel or on the toothed strip. Every switch pair and every 
 regulator and the cover sensors still have open connectors. Roll the cart into the lift tower base and leave it there. The adapter is still unplugged.
 
 ## 18. Bottom level: bins, lift tower and end cap
-<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0); the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6 -->
+<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0); the home switch: findings T-0373 ("Setting it"), T-0379, T-0380, ICD-01 section 6; the cable and the strips' wires: ICD-02 sections 5, 7 and 8 (W09, W17), finding T-0274, cad/parts/_camera_cable.py -->
 
-Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment. Tools: 1.5 mm
-hex key, card strip, paper strip.
+Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment, red and black 18 AWG wire, 1 wire label, the
+camera's flat cable, 2 strip connectors with leads, 2 lever connectors for three wires. Tools: scissors, steel ruler, wire stripper, small flat
+screwdriver, 1.5 mm hex key, card strip, paper strip, a stack of books about 200 mm high.
 
-Keep the input/output bin, the one with three tray openings, for chapters 19 and 20. It can only go on the top level.
+The camera and its lights stand in the camera bin, and their cable and wires go down through a slot in its floor into the Pi base. Join them
+before the bin is down: afterward no hand reaches the Pi's camera socket or the regulator. Both adapters stay unplugged.
 
-### Step 18.1 · Set a bin on the Pi base, the board base and the base
+Keep the input/output bin, the one with three tray openings, for chapters 19 and 21. It can only go on the top level.
 
-- **Parts:** 1 × camera bin (`bin_shell_cam`, P- not allocated), 2 × bin (`bin_shell`, P- not allocated)
+### Step 18.1 · Cut one red and one black wire for the lights
+
+- **Parts:** the rest of the red 18 AWG wire (S-066) and of the black (S-067), 1 × wire label (S-069)
+- **Tools:** scissors, steel ruler, wire stripper
+- **Picture:** none needed
+- **Way round:** Strip 6 mm at one end of each wire, for a screw terminal, and 11 mm at the other, for a lever connector. Write `W09 5V-LIGHT` on the label and put it round both wires near the 11 mm ends.
+- **Do:** Cut one red and one black wire, each 350 mm long, and strip both ends of each.
+- **Check:** Side by side the two are equally long, with the short bare ends together. No strand stands out sideways.
+- **If not:** If strands came off with the insulation, cut the end off and strip it again with the next larger notch.
+
+### Step 18.2 · Screw both wires into the regulator's output
+
+- **Parts:** none
+- **Tools:** small flat screwdriver
+- **Picture:** required (the regulator's output end with the print beside its terminals; red at plus, black at minus) — `img/A-18.2.png`, not rendered yet
+- **Way round:** Lift the regulator out of its four corners in the Pi base. The output is the end that lay at the right. Read the print beside its terminals: red goes to plus, black to minus, each with its 6 mm end.
+- **Warning:** The other end is the input, for 24 V. The lights take 5 V: on 24 V they burn out.
+- **Do:** In the two output terminals of the regulator, screw down the red wire at plus and the black wire at minus.
+- **Check:** Neither wire comes out when you pull. Lay the regulator back between its corners, the output at the right again: the lane along the front wall is still free.
+- **If not:** If the print is hard to read, look at the drawing that came with the regulator. If a wire comes out, twist its strands, put it back and tighten the screw again.
+
+### Step 18.3 · Fold the camera's flat cable twice
+
+- **Parts:** 1 × the camera's flat cable of 200 mm (S-002)
+- **Tools:** steel ruler
+- **Picture:** required (the cable on the table with both folds, like a stair: the camera's end at the left, the long middle toward you, the Pi's end to the right) — `img/A-18.3.png`, not rendered yet
+- **Way round:** If the cable is in the camera already, open the flap of the camera's socket and pull it out. Lay it on the table from left to right. At the left end, the camera's, the bare contacts face up; at the right end, the Pi's, they face down. First fold: it begins 7 mm from the left end and turns the cable toward you. Second fold: 90 mm further on, middle to middle; it turns the cable to the right again. Both times the cable goes on underneath itself.
+- **Warning:** Fold each place once and never open it again: that can break the cable inside. The stiff ends must stay flat.
+- **Do:** At the two places, fold the cable over at 45 degrees and press each fold flat with a fingertip.
+- **Check:** The cable lies flat and makes two square corners. The contacts still face up at the left end and down at the right end.
+- **If not:** If the contacts face the other way, the cable lay upside down. Do not fold it back: use a new cable of the same kind. `OPEN`: whether the cable bears the two folds → B-001 step 21
+
+### Step 18.4 · Plug the cable's long end into the Pi's camera socket
+
+- **Parts:** none
 - **Tools:** none
-- **Picture:** required (window to the front; grooves over the two tongues; the camera bin next to the lift tower) — `img/A-18.1.png`, not rendered yet
-- **Way round:** Pockets up, window to the front. The camera bin, the one with a slot through a pocket's floor, goes on the Pi base, next to the lift tower.
+- **Picture:** required (the Pi from above: the socket marked CAMERA with its flap up, the cable's contacts toward the left) — `img/A-18.4.png`, not rendered yet
+- **Way round:** The Pi has two sockets for flat cables. Take the one in the middle of the board, marked `CAMERA`, not `DISPLAY`. Pull its flap up a little at both sides. The bare contacts face left, away from the USB sockets.
+- **Warning:** The Pi's supply stays unplugged. The flap is thin: lift it with two fingernails and never tilt it with a screwdriver.
+- **Do:** Into the open camera socket, push the cable's long end straight down as far as it goes, and press the flap down.
+- **Check:** The cable stands straight in the socket and does not come out when you pull lightly. Its short end points to the back.
+- **If not:** If it sits askew or comes out, lift the flap, take the cable out and push it in again.
+
+### Step 18.5 · Lead the cable up through the slot of the camera bin
+
+- **Parts:** 1 × camera bin (`bin_shell_cam`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (from the back right: the camera bin resting on the Pi base's front wall, its back raised on a stack of books; the short end of the cable coming up through the slot) — `img/A-18.5.png`, not rendered yet
+- **Way round:** Stack books behind the Pi base, about 200 mm high. Rest the bin's front edge on the front wall of the Pi base and its back edge on the books: pockets up, window to the front. The slot is in the floor of the left pocket of the rear row, the **photo station**. From the right, over the open board base, your hand gets between bin and base.
+- **Warning:** The bin only rests there. Keep a hand near it until step 18.7 is done.
+- **Do:** From below, push the short end of the cable up through the right-hand part of the slot until the first fold is through.
+- **Check:** The short end and the first fold stand in the photo station. The cable is not twisted between slot and Pi.
+- **If not:** The folded end is 23 mm wide and the slot 24 `[derived from CAD: CAM_SLOT in cad/parts/bin_shell.py; cad/parts/_camera_cable.py]`: hold it level and turn it a little. Never squeeze it through.
+
+### Step 18.6 · Join the leads of both light strips to the two wires
+
+- **Parts:** 2 × strip connector with a lead (S-030), 2 × lever connector for three wires (S-060)
+- **Tools:** wire stripper
+- **Picture:** required (under the raised bin: the two pairs of thin wires coming down at the left of the flat cable, and the two lever connectors, one all red, one all black) — `img/A-18.6.png`, not rendered yet
+- **Way round:** Strip 11 mm at each of the four thin ends. The clips are thicker than the slot, so they stay above in the photo station, one at each side. Push the four bare ends down through the left-hand part of the slot, beside the flat cable. Each lever connector takes one colour: the wire from the regulator and one wire of each lead.
+- **Do:** Into one lever connector push the three red wires, into the other the three black ones, and press all levers down.
+- **Check:** Through the clear cases every bare end reaches the end of its hole. No wire comes out when you pull. One connector holds only red, the other only black.
+- **If not:** If a thin wire slips out, lift its lever, fold its bare end double, twist it and push it in again.
+
+### Step 18.7 · Lower the camera bin onto the Pi base
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the Pi base from the right, just before the bin is down: the two lever connectors on the regulator, the loop of flat cable over the Pi) — `img/A-18.7.png`, not rendered yet
+- **Way round:** First lay the two lever connectors on top of the regulator, not in the lane along the front wall. Let the spare length of the flat cable stand as a loose loop over the Pi. Two short grooves under the bin's front wall belong over the two tongues on the base's front wall.
+- **Do:** With one hand under its back edge, take the books away and lower the bin until it lies on the base.
+- **Check:** The bin's front is flush with the front of its base. It does not slide left or right, and does not rock when you press down on its middle. The flat cable and the four thin wires still move a little in the slot.
+- **If not:** If it slides, the grooves have missed the tongues: lift it a little and set it down again. If it rocks or a wire is held fast, something lies under its edge: raise the back again and look. `OPEN`: no place is drawn for the two connectors → T-0478
+
+### Step 18.8 · Set a bin on the board base and the base
+
+- **Parts:** 2 × bin (`bin_shell`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (window to the front; grooves over the two tongues; the camera bin already at the left) — `img/A-18.8.png`, not rendered yet
+- **Way round:** Pockets up, window to the front, as the camera bin stands now.
 - **Do:** On each base, lower a bin so the two short grooves under its front wall drop over the two tongues on the base's front wall.
 - **Check:** The front of each of the three bins is flush with the front of its base. A bin does not slide left or right, and does not rock when you press down on its middle.
 - **If not:** If it slides, the grooves have missed the tongues: lift the bin and set it down again a little further back or forward. If it rocks, look for a joint below it that is not pushed fully home (step 2.2).
@@ -2720,51 +2800,51 @@ If the switch is set wrong, this is what you get later:
 - **Too far left:** the cart meets the nib before the switch clicks. It bends the legs over, runs up against the stop post and
   strains there, and the app says that the retriever did not reach home.
 - **Too far right:** nothing shows at first. Each time, the cart pushes the lever further than the switch is made for, and
-  that can break it. Only the check in step 18.3 finds this.
+  that can break it. Only the check in step 18.10 finds this.
 
 Nobody has tried these two steps on a printed machine yet. The figures behind them, and where they come from, are at the
 start of chapter 3.
 
-### Step 18.2 · Slide the home switch until it clicks against the cart
+### Step 18.9 · Slide the home switch until it clicks against the cart
 
 - **Parts:** none
 - **Tools:** 1.5 mm hex key, card strip
-- **Picture:** required (seen from the front left: the card strip upright between the cart plate's edge and the nib, behind the lever and not touching it) — `img/A-18.2.png`, not rendered yet
+- **Picture:** required (seen from the front left: the card strip upright between the cart plate's edge and the nib, behind the lever and not touching it) — `img/A-18.9.png`, not rendered yet
 - **Way round:** Start with the switch at the left end of its slots; loosen its screws if it does not slide. Stand the card strip upright between the cart plate's left edge and the nib. Keep it behind the lever: a strip that also covers the lever sets the switch wrong.
 - **Warning:** Push the cart with one finger, just until the strip is held. Never push it hard to the left: the legs bend and can break, and the stop post is not there to be pushed against.
 - **Do:** With the cart pushed lightly left so that it nips the card strip against the nib, slide the switch right until it clicks.
 - **Check:** The strip is still held, and you stopped at the click. Pull the cart back a little: the switch clicks again as the lever lets go.
 - **If not:** If you went past the click, slide the switch well back to the left and come again. If you cannot hear it, lift the bin off the board base, pull the plug `W10 XSTOP` out of the board and hold a multimeter that beeps on its two contacts: the beep stops at the click. Put both back afterward. If it never clicks, look whether the strip stands in front of the lever.
 
-### Step 18.3 · Tighten the home switch's two screws
+### Step 18.10 · Tighten the home switch's two screws
 
 - **Parts:** none
 - **Tools:** 1.5 mm hex key, card strip, paper strip
 - **Picture:** none needed
-- **Way round:** Hold the small plate, not the switch. For the check, put the strips where the card strip stood in step 18.2, behind the lever, and push the cart just as lightly.
+- **Way round:** Hold the small plate, not the switch. For the check, put the strips where the card strip stood in step 18.9, behind the lever, and push the cart just as lightly.
 - **Do:** From the front, tighten both screws a little at a time, one after the other.
 - **Check:** With only the paper strip, folded once, between cart and nib, the switch clicks. With the card strip and one layer of paper together, it does not click.
-- **If not:** The switch moved as it was tightened. If the folded paper gives no click, it stands too far left; if card and paper together click, too far right. Loosen both screws and do step 18.2 again; a few tries are normal.
+- **If not:** The switch moved as it was tightened. If the folded paper gives no click, it stands too far left; if card and paper together click, too far right. Loosen both screws and do step 18.9 again; a few tries are normal.
 
-### Step 18.4 · Stand the lift tower segment on the lift tower base
+### Step 18.11 · Stand the lift tower segment on the lift tower base
 
 - **Parts:** 1 × lift tower segment (`bin_tower`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (which edge is up; open side toward the bins) — `img/A-18.4.png`, not rendered yet
+- **Picture:** required (which edge is up; open side toward the bins) — `img/A-18.11.png`, not rendered yet
 - **Way round:** Open side toward the bins, grooved edge down, the screen frame on the front. First peel the sensor off the base's outer wall, and lead it and its wires T up through the inside of the segment. Peel the three tray pairs `W21` to `W23` off the base's front wall, and lead them up inside too, in the front corner next to the bins.
 - **Do:** On the lift tower base, stand the lift tower segment so its grooves drop over the tongues on the base's three walls.
 - **Check:** Tongues show along the segment's top edge. Its front wall is flush with the front of the first bin, and its outer wall is flush with the outside of the base. The sensor hangs over the segment's top edge, the ends of the three tray pairs stand about 60 mm above it, and no wire lies under the segment.
 - **If not:** If the top edge shows grooves instead of tongues, the segment is upside down. Turn it over. If a tray pair is short, look for a loop of it on the floor of the Pi base or the lift tower base.
 
-### Step 18.5 · Stand the end cap segment on the end cap base
+### Step 18.12 · Stand the end cap segment on the end cap base
 
 - **Parts:** 1 × end cap segment (`bin_cap`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
-- **Way round:** Open side toward the bins, grooved edge down. Lead the sensor with the wires C up through the inside, as in step 18.4.
+- **Way round:** Open side toward the bins, grooved edge down. Lead the sensor with the wires C up through the inside, as in step 18.11.
 - **Do:** On the end cap base, stand the end cap segment so its grooves drop over the tongues on the base.
 - **Check:** Tongues show along its top edge. Its front wall is flush with the front of the last bin. No wire lies under the segment.
-- **If not:** Turn it over, as in step 18.4.
+- **If not:** Turn it over, as in step 18.11.
 
 **Chapter check.** From the front you see one flat face from the lift tower to the end cap, with three windows.
 From above, the space behind the bins is open from one end wall to the other, and the back is open.
@@ -2915,10 +2995,136 @@ Do steps 19.4 to 19.6 twice more for the middle window with `W22` and the left w
 - **If not:** If it still beeps with the 0.9 mm blade in, or is silent at home, do step 19.11 again. If the lip stands off, look for glue behind it. If a different pair answers, two switches or labels are swapped: the pair a tray answers on is its own, so correct the labels.
 
 **Chapter check.** Three pairs come out of the bin's left end, `W21`, `W22` and `W23`, bare at their ends. Each beeps with its own tray home and is
-silent with that tray out, whatever the two others do. Now take the three trays out and lay them aside until step 20.6: the bin is
+silent with that tray out, whatever the two others do. Now take the three trays out and lay them aside until step 21.6: the bin is
 easier to lift without them, and the clips under it go in from the front.
 
-## 20. Upper level: bins, clips and top segments
+## 20. Photo station: camera, lights and polarising films
+<!-- source: ADR-0013 Amendments 1 and 3; ICD-06 section 1 (75 mm strips, the crossed films); ICD-02 section 8 (W09, W17); cad/parts/photo_station.py bay_furniture(), strips_at(), films_at(), lens_film_cap.py; findings T-0217, T-0274, T-0472; the cable and the wires came up in steps 18.3 to 18.7. It stands before the upper level, because the input/output bin closes the photo station from above -->
+
+Parts for this chapter: 1 camera, 4 screws M2 × 10, white LED strip, baking paper, 2 squares of polarising film, 1 lens film cap, 1 lens
+film ring. Tools: scissors, steel ruler, fine marker, flat pliers, 1.5 mm hex key.
+
+The **photo station** is the left pocket of the rear row in the camera bin. The camera lies in its middle and looks up. Along its left and its
+right wall runs a **channel**, open at the top, for a light strip. A card held above it is glossy: without help, the camera would see the
+two strips mirrored in it. **Polarising film** takes the mirror image away: one piece over each strip, and one over the lens, turned a quarter
+turn against the other two.
+
+Do this chapter now. Once the input/output bin stands on top, your hand does not get in. The lights cannot be switched on yet, and no step here needs them.
+
+Keep your fingers off the lens, and never press on it: its middle moves when the camera focuses.
+
+Cut these pieces in step 20.1. The strip may be cut only at its marks, one every 25 mm:
+
+| Piece | How many | Size | Cut from |
+| --- | --- | --- | --- |
+| Light strip | 2 | 75 mm long, three marks | the roll (S-004) |
+| Diffuser | 2 | 75 × 5 mm | baking paper |
+| Strip film | 3, one of them only for a test | 75 × 5 mm, all side by side from one edge | the first square of film (S-078) |
+| Lens film | 1 | 12 × 12 mm | the second square of film |
+
+The lengths are those of the drawing `[derived: ICD-06 section 1; STRIP_W, BAY_STRIP_L and LENS_FILM in cad/parts/photo_station.py]`.
+
+### Step 20.1 · Cut the strips, the diffusers and the films
+
+- **Parts:** white LED strip (S-004), baking paper (S- not allocated), 2 × square of polarising film (S-078)
+- **Tools:** scissors, steel ruler, fine marker
+- **Picture:** required (the first square with three strips marked side by side along one edge, a dot at the same end of each; the 12 mm square in a corner of the second) — `img/A-20.1.png`, not rendered yet
+- **Way round:** Before you cut the first square of film, make a small dot at the same end of each of its three strips, all on the side that lies up. The dot tells you later which side is up and which end is which. If the film has a thin protective foil, leave it on until the piece goes in.
+- **Do:** Cut the eight pieces of the table above.
+- **Check:** Two pieces of light strip, each cut exactly on its marks, two of paper, three of film with a dot, and one small square of film.
+- **If not:** If a piece of film is too narrow or crooked, cut another from the same edge of the same square: the pieces work only if they all lay the same way.
+
+### Step 20.2 · Clip a lead onto each light strip
+
+- **Parts:** none
+- **Tools:** flat pliers
+- **Picture:** required (the strip's end in the open clip; the pad marked plus at the red wire) — `img/A-20.2.png`, not rendered yet
+- **Way round:** The clips hang in the photo station since step 18.6. Use the strip's end that will lie at the front. The pad marked + goes to the red wire, the light side looks up.
+- **Do:** Into each clip, push the end of a strip up to the stop and press the clip shut.
+- **Check:** The strip does not come out when you pull lightly, and + is at the red wire at both strips.
+- **If not:** If the clip does not hold, press its contacts down with the pliers, over the whole width at once. A strip clipped on the wrong way round stays dark: open the clip and turn the strip over end to end.
+
+### Step 20.3 · Plug the flat cable into the camera
+
+- **Parts:** 1 × camera (S-002)
+- **Tools:** none
+- **Picture:** required (the camera held over the photo station, lens up, its socket at the right underneath; the cable's contacts toward the board) — `img/A-20.3.png`, not rendered yet
+- **Way round:** Pull some of the cable's spare length up through the slot, so that you can work above the bin. Hold the camera by its edges, lens up, its socket at the right. The socket is on the underside. The bare contacts face up, toward the camera's board.
+- **Do:** Into the camera's socket, push the cable's short end as far as it goes, and close the flap.
+- **Check:** The cable sits straight. The first fold begins about 3 mm out of the socket and lies flat.
+- **If not:** If the contacts face down, the cable is twisted between here and the Pi: look at it through the slot and turn it back.
+
+### Step 20.4 · Screw the camera onto its four posts
+
+- **Parts:** 4 × socket head screw M2 × 10 (F-008)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (the photo station from above: the camera on its posts, lens in the middle, the cable folded to the front at its right) — `img/A-20.4.png`, not rendered yet
+- **Way round:** Lens up, the socket to the right. Push the cable's spare length back down through the slot first: the fold lies beside the camera, level with the socket, and the cable runs forward and down through the slot.
+- **Warning:** The posts are plastic. Stop when a screw's head touches the board: more strips the thread or bends the board.
+- **Do:** Through the board's four corner holes, turn the four screws down into the posts until their heads touch.
+- **Check:** The camera does not move and lies level. No screw head stands on a part of the board. The cable touches neither the lens nor the camera's edge.
+- **If not:** If a screw turns without gripping: `OPEN`: no screw for these posts is drawn or listed, and this one is chosen from those in the parts list → T-0478
+
+### Step 20.5 · Lay a light strip into each channel
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the two channels from above, a strip in each, the clips at the front) — `img/A-20.5.png`, not rendered yet
+- **Way round:** Light side up, the clip at the front. Peel the paper off the strip's back, if it has one: it sticks there.
+- **Do:** Into the channel at the left and the one at the right, press a strip down flat, against the bin's wall.
+- **Check:** Both strips lie on the floor of their channel over their whole length, and about the same distance from the front and the back wall. The thin wires run down to the slot at the left of the flat cable and do not reach over the camera.
+- **If not:** If a clip holds the front end of its strip up: `OPEN`: no room is drawn for the clips; the channel is 5 mm wide and runs from wall to wall → T-0478
+
+### Step 20.6 · Lay paper and film on each strip
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (one channel in section: strip, paper, film, below the channel's rim) — `img/A-20.6.png`, not rendered yet
+- **Way round:** Paper first, film on top. On both films the dot is up and at the front. Keep the third film for step 20.8.
+- **Do:** Into each channel, lay a strip of paper on the light strip and a strip of film on the paper.
+- **Check:** Both lie flat below the channel's rim and cover the whole light strip. Nothing holds them from above: that is meant.
+- **If not:** If a piece stands up at the sides, it is too wide: trim it along its long edge. `OPEN`: whether baking paper spreads the light enough, or a printed diffuser is needed → `vision` (B-001 step 2)
+
+### Step 20.7 · Press the ring with the lens film into the cap
+
+- **Parts:** 1 × lens film cap (P-036), 1 × lens film ring (P-036)
+- **Tools:** none
+- **Picture:** required (from left to right: the film in the ring's square pocket; the cap upside down over the ring; both turned over, the ring's two notches up) — `img/A-20.7.png`, not rendered yet
+- **Way round:** Lay the ring on the table, its square pocket up, and the small square of film in the pocket. Set the cap on it upside down, its round cup over the ring. Hold both together and turn them over, so that the film stays in.
+- **Do:** With two fingertips on the ring's rim, press the ring down into the cap until it stops.
+- **Check:** The ring stands about 1 mm out of the cap, its two notches up. It turns with a little force and stays where you leave it. Looking through the hole you see only film.
+- **If not:** If the film slipped out, lift the ring out and begin again. If the ring does not turn, or turns by itself, look for strings of plastic on its two thin arms.
+
+### Step 20.8 · Turn the ring until two films together are darkest
+
+- **Parts:** none
+- **Tools:** fine marker
+- **Picture:** required (the cap held up to a window, the test strip across its square foot from the front side to the back side; the marks on those two sides) — `img/A-20.8.png`, not rendered yet
+- **Way round:** Hold the cap up to a window or a lamp, its foot away from you. Lay the third strip of film across the square foot, parallel to two of its sides, its dot toward the cap. With the marker, mark the two sides of the foot that the strip crosses: F at the end with the dot, B at the other. Turn the ring by its two notches.
+- **Warning:** Do not use a phone or a computer screen as the lamp. Its own light is often polarised already, and the ring would end up in the wrong place.
+- **Do:** Looking through both films at the light, turn the ring slowly until the hole is as dark as it gets.
+- **Check:** A little further either way it gets lighter again. A quarter turn away it is brightest. Leave the ring at the darkest place.
+- **If not:** If it hardly changes over a whole turn, look whether the light is a screen, and whether both pieces are film and not foil. `OPEN`: that this film works this way is not on the seller's page → B-001 step 7d
+
+### Step 20.9 · Lower the cap onto the camera
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** required (the photo station from above, finished: the cap over the lens, F toward the front, a film along each side) — `img/A-20.9.png`, not rendered yet
+- **Way round:** Hold the cap by the outside of its cup, so that the ring does not turn. The mark F points to the front of the machine, B to the back. The square foot goes over the square block round the lens.
+- **Warning:** Let the cap sink by its own weight. If it does not go down, do not push: the lens is under it.
+- **Do:** From above, lower the cap over the lens until its foot rests on the square block.
+- **Check:** The cap lies level and does not turn when you touch it. It covers no light strip, and the four screws are under or beside it.
+- **If not:** If it stands askew, lift it off and lower it again. If the ring moved, do step 20.8 again: the marks are there already.
+
+**Chapter check.** Look straight down into the photo station. The camera lies in the middle under its cap, F toward the front. At each side a strip
+of film covers a strip of light. Hold the test strip of film flat over the ring, its dot up and at the front: it lies the same way as the two
+films in the channels. Nothing stands higher than the pocket's walls, and nothing loose lies on the ring. Put the test strip away with the rest
+of the film.
+
+> OPEN: the look with the lights on: a shiny card held over the photo station shows no bright stripe to the camera. The lights get their power with `W08`, and the first picture is taken in the setup guide, step 7.7, which has no such look yet → T-0414 (`W08`), `docs` (the look; proposed in finding T-0476)
+
+## 21. Upper level: bins, clips and top segments
 <!-- source: T-0067: "upper bins, three clips each"; ADR-0016 Amendment 1, A2 ("Standing before it is fastened": the prop) and Amendment 2, B3 step 3; the input/output bin goes on the top level; the trays' wires: ICD-02 section 7 ("Tray switch wires"), findings T-0400, T-0428; the trays go in once the clips are in, and before their wires are joined, while the meter still reaches them -->
 
 Parts for this chapter: the input/output bin and the three trays from chapter 19, 2 bins, 9 clips, 1 assembly prop, 1 lift stop,
@@ -2928,38 +3134,38 @@ Tools: Torx screwdriver that fits the screws, multimeter, scissors, steel ruler.
 An upper bin stands only on a strip along the front of the bin below. Until its three clips are in, the prop holds
 it level. The back of the machine stays open in this chapter: the prop comes out that way.
 
-### Step 20.1 · Stand the prop across the left-hand bin's rear pockets
+### Step 21.1 · Stand the prop across the left-hand bin's rear pockets
 
 - **Parts:** 1 × assembly prop (`bin_prop`, P-011)
 - **Tools:** none
-- **Picture:** required (where the prop stands; which way up) — `img/A-20.1.png`, not rendered yet
+- **Picture:** required (where the prop stands; which way up) — `img/A-21.1.png`, not rendered yet
 - **Way round:** Wide foot down, running left to right, the tall web upright.
 - **Do:** On the bin next to the lift tower, stand the prop on the walls of the rear row of pockets, in the middle.
 - **Check:** The prop stands by itself and does not rock. Its foot rests on pocket walls, not down inside a pocket.
 - **If not:** Move it along until the foot spans the walls between two pockets.
 
-### Step 20.2 · Set the input/output bin on the prop and the bin below
+### Step 21.2 · Set the input/output bin on the prop and the bin below
 
 - **Parts:** 1 × input/output bin with its switches in (`bin_shell_io`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-20.2.png`, not rendered yet
+- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-21.2.png`, not rendered yet
 - **Way round:** Tray openings to the front, the trays out. The three tray pairs hang out at its left end: lay them over into the lift tower, so that none lies under the bin.
-- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 20.3 is done.
+- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 21.3 is done.
 - **Do:** On the bin with the prop, lower the input/output bin so the grooves under its front wall drop over the two tongues below.
 - **Check:** The two front faces are flush, the upper bin does not slide left or right, and it rests on the prop without rocking.
 - **If not:** Lift it and set it down again until the grooves find the tongues.
 
-### Step 20.3 · Push three clips into the joint under the new bin
+### Step 21.3 · Push three clips into the joint under the new bin
 
 - **Parts:** 3 × clip (`bin_clip`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-20.3.png`, not rendered yet
+- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-21.3.png`, not rendered yet
 - **Way round:** Narrow end first.
 - **Do:** Where the new bin meets the bin below, push a clip by thumb into each of the three front slots until it stops.
 - **Check:** Each clip stops a little inside the front face `[assumed: about 1 mm; no clip has been printed]`.
 - **If not:** A clip that stops proud of the face is in narrow end last. Pull it out with a fingernail and turn it round.
 
-### Step 20.4 · Pull the prop out through the back
+### Step 21.4 · Pull the prop out through the back
 
 - **Parts:** none
 - **Tools:** none
@@ -2968,39 +3174,39 @@ it level. The back of the machine stays open in this chapter: the prop comes out
 - **Check:** The upper bin stays level with nothing under its back. Press down on its back edge: the front does not lift.
 - **If not:** `OPEN`: whether the clipped joint carries a full bin is not known → B-005 (T-0095)
 
-Do steps 20.1 to 20.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
+Do steps 21.1 to 21.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
 
-### Step 20.5 · Screw the lift stop loosely into the top lift tower segment
+### Step 21.5 · Screw the lift stop loosely into the top lift tower segment
 
 - **Parts:** 1 × lift stop (`bin_tower_stop`, P-032), 2 × thread-forming screw M3 × 8 (F-006)
 - **Tools:** Torx screwdriver that fits the screws
-- **Picture:** required (the segment on the table seen from its open side: the stop's leg in front of the socket, its plate level with the top edge, its narrow tab toward the bins) — `img/A-20.5.png`, not rendered yet
+- **Picture:** required (the segment on the table seen from its open side: the stop's leg in front of the socket, its plate level with the top edge, its narrow tab toward the bins) — `img/A-21.5.png`, not rendered yet
 - **Way round:** Do it on the table. Plate on top, leg down, the leg's two slots over the two small holes in the front of the socket. The narrow tab points to the open side and to the front.
 - **Do:** From the segment's front, drive the two screws through the slots into the holes until they just touch the leg.
 - **Check:** The stop slides about 1.5 mm up and down when you push it, and stays where you leave it. Leave it pushed fully up: its plate then lies level on the segment's top edge `[derived from CAD: build_tower_stop() and stop_travel() in cad/parts/bin_shell.py]`.
 - **If not:** If it drops by itself, turn both screws a little further. If the plate stands well over the edge or below it, the piece is the wrong way up.
 
-### Step 20.6 · Slide the three trays into the input/output bin
+### Step 21.6 · Slide the three trays into the input/output bin
 
 - **Parts:** 3 × tray from chapter 19 (`bin_tray`, P- not allocated)
 - **Tools:** multimeter
-- **Picture:** required (the input/output bin on the wall from the front: trays A, B and C from left to right, one of them half in) — `img/A-20.6.png`, not rendered yet
+- **Picture:** required (the input/output bin on the wall from the front: trays A, B and C from left to right, one of them half in) — `img/A-21.6.png`, not rendered yet
 - **Way round:** Lip to the front, the letter on its magnet toward you: A left, B in the middle, C right. Do it now: the wires' free ends still hang in the open in the lift tower, where the meter reaches them.
 - **Do:** Into each opening, slide the tray with its letter straight back until the magnet pulls it shut.
 - **Check:** Each tray slides without scraping and stops with its lip flat on the bin's face. With the meter on the pair of the same letter, it beeps while the tray is shut and is silent while the tray is pulled out a little.
 - **If not:** If a tray jams or its lip stands off, look for a string of plastic on its runners. If it stays silent, see that the letters match, and do step 19.11 again for that tray. If it beeps with the tray out, look for two bare ends that touch.
 
-### Step 20.7 · Join the two halves of the three tray pairs
+### Step 21.7 · Join the two halves of the three tray pairs
 
 - **Parts:** 6 × lever connector for two wires (S-058)
 - **Tools:** none
-- **Picture:** required (from the front left, over the lift tower segment's top edge: six wires from below and six from the input/output bin meet in six connectors, in the open) — `img/A-20.7.png`, not rendered yet
+- **Picture:** required (from the front left, over the lift tower segment's top edge: six wires from below and six from the input/output bin meet in six connectors, in the open) — `img/A-21.7.png`, not rendered yet
 - **Way round:** Do it now: the top segment closes this place. Six wires come up from below and six out of the input/output bin. All twelve ends are bare: the lower six since step 6.10, the bin's six since step 19.6. Two connectors a pair, label to label. Within a pair, either wire goes to either.
 - **Do:** Into each of the six connectors, push one wire from below and one from the bin with the same label, and press both levers down.
 - **Check:** Read the two labels at each connector aloud: they are the same. Through the clear case both wires reach the end of their holes, and a firm pull brings none out.
 - **If not:** If a wire comes out, look at the bare length against the gauge on the connector's side and push it in again. If a pair from the bin does not reach, pull lightly at the bin's end for more wire.
 
-### Step 20.8 · Tie the trays' wires on both sides of the six connectors
+### Step 21.8 · Tie the trays' wires on both sides of the six connectors
 
 - **Parts:** 2 × cable tie (S-076)
 - **Tools:** scissors
@@ -3010,28 +3216,28 @@ Do steps 20.1 to 20.4 twice more for the two other bins, each on a lower bin tha
 - **Check:** Pull at either bundle: its tie moves, and the wires in the connectors do not.
 - **If not:** If a wire slides through its tie, pull the tie one notch tighter.
 
-### Step 20.9 · Tape the six connectors into the lift tower's front corner
+### Step 21.9 · Tape the six connectors into the lift tower's front corner
 
 - **Parts:** polyimide tape (S-085)
 - **Tools:** scissors, steel ruler
-- **Picture:** required (from above into the lift tower segment: the connectors flat against the front wall, in the corner next to the bins; the tongues on the top edge free) — `img/A-20.9.png`, not rendered yet
+- **Picture:** required (from above into the lift tower segment: the connectors flat against the front wall, in the corner next to the bins; the tongues on the top edge free) — `img/A-21.9.png`, not rendered yet
 - **Way round:** Inside the lift tower segment, at its front wall, in the corner next to the bins, a little below the top edge. Lay the connectors flat, one above the other, and the spare wire below them.
 - **Warning:** The lift runs through this tower. A wire that hangs back into its way is caught and torn off.
 - **Do:** Against the inside of the lift tower segment's front wall, stick the connectors and the spare wire down with two strips of tape.
 - **Check:** Nothing stands more than 15 mm back from the front wall's inner face `[derived from CAD: BEAM_TIP_Y in cad/parts/bin_shell.py, where the first moving part comes to 18.5 mm]`. No wire lies on the segment's top edge.
 - **If not:** If the bundle is too thick, spread the connectors further apart along the wall. If the tape lets go, wipe the wall and use a longer strip.
 
-### Step 20.10 · Stand the top lift tower segment on the lift tower segment
+### Step 21.10 · Stand the top lift tower segment on the lift tower segment
 
 - **Parts:** 1 × top lift tower segment (`bin_tower_top`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-20.10.png`, not rendered yet
-- **Way round:** Open side toward the bins, grooved edge down, the socket at the back of the top edge. Lead the sensor with the wires T up through the inside, as in step 18.4.
+- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-21.10.png`, not rendered yet
+- **Way round:** Open side toward the bins, grooved edge down, the socket at the back of the top edge. Lead the sensor with the wires T up through the inside, as in step 18.11.
 - **Do:** On top of the lift tower segment, stand the top segment so its grooves drop over the tongues.
 - **Check:** The two segments make one flat outer wall. At the back of the top edge, a socket stands open toward the sky.
 - **If not:** If there is no socket on top, you are holding the end cap's top segment or the piece is upside down.
 
-### Step 20.11 · Stand the top end cap segment on the end cap segment
+### Step 21.11 · Stand the top end cap segment on the end cap segment
 
 - **Parts:** 1 × top end cap segment (`bin_cap_top`, P- not allocated)
 - **Tools:** none
@@ -3039,15 +3245,10 @@ Do steps 20.1 to 20.4 twice more for the two other bins, each on a lower bin tha
 - **Way round:** Open side toward the bins, grooved edge down, the two small blocks at the top. Lead the sensor with the wires C up through the inside.
 - **Do:** On top of the end cap segment, stand the top segment so its grooves drop over the tongues.
 - **Check:** The two segments make one flat outer wall. The top edge carries no socket: the top guide rail does not reach into the end cap.
-- **If not:** Turn it over, as in step 18.4.
+- **If not:** Turn it over, as in step 18.11.
 
 **Chapter check.** The front and both ends are closed to the full height; the back and the top are open. No upper
 bin moves when you press down on its back edge. All three trays are shut, their lips flat on the bin. One socket stands open toward the sky, at the back of the lift tower.
-
-## 21. Photo station: camera and lights
-<!-- source: ADR-0013, docs/ARCHITECTURE.md section 3. Position decided (7 over 1 by column), heights not (T-0088) -->
-
-> OPEN: the heights are not settled and nothing is drawn → T-0088, T-0061
 
 ## 22. Cover sensors and their wires
 <!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23); the cover sensors: ICD-02 section 6 ("Reed leads and their joints", "Order at a joint frame"), lanes/elec/scripts/cable_runs.py, findings T-0289, T-0332; pieces bin_frame, bin_strut -->
@@ -3471,7 +3672,7 @@ same place. Tip any back cover open and closed: the rail and the lids do not mov
 Parts for this chapter: none. Tools: feeler gauge 1.0 mm, Torx screwdriver shorter than 200 mm that fits the M3 × 8 screws.
 
 The lift finds its zero by going up until the lever of its home switch meets something and the switch clicks. Over the bins that is a
-lid; in the lift tower it is the **lift stop** from step 20.5. Both have to stop it at the same height, so the switch is set under the
+lid; in the lift tower it is the **lift stop** from step 21.5. Both have to stop it at the same height, so the switch is set under the
 first lid, and the stop is set to the switch.
 
 > OPEN: fitting and setting the lift's home switch, which comes before step 25.1. As drawn it cannot be done: its two screws have their heads toward the beam's edge, 2 mm away, where no hex key goes in. Also open: what the 1.0 + 0.9 mm feelers touch on top of the beam while the lift is held 1.9 mm under the first lid → `cad` (proposed in finding T-0301)
@@ -3536,7 +3737,7 @@ back in.
 
 The board had power in chapters 8 to 10, without a motor, the pump, the valve or the lights.
 
-> OPEN: written last, from the chapter checks, with step 8.6's measurement once more when everything is connected → `docs` (once chapter 21 is written)
+> OPEN: written last, from the chapter checks, with step 8.6's measurement once more when everything is connected → T-0414 (the pump, the valve and the regulator are joined there)
 
 ## Growing the machine
 <!-- source: requirement R10; ADR-0027 (the wall grows one 1 × 2 column at a time) and its Amendment 1 -->

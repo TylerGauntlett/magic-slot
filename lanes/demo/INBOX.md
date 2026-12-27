@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0320: `demo/components.json` gains two exclusions (F-022, F-023); → see `lanes/bom/findings/T-0320.md`
 - from T-0322: the page lists no conflict from cad's sweep any more; → see `lanes/cad/findings/T-0322.md`
 - from T-0327: pictures to render are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.10`, `A-12.1`, `A-12.2`, `A-12.4`, `A-12.5`, `A-12.7`, `A-12.10` → see `lanes/docs/findings/T-0327.md`
 - from T-0332: `grow.json` moves `strut1` and `strut2`; → see `lanes/cad/findings/T-0332.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0333: five meshes change inside the bases and the socket; → see `lanes/cad/findings/T-0333.md`
 - from T-0472: the page draws two more small pieces and has about 0.08 MB left; → see `lanes/cad/findings/T-0472.md`
 - from T-0350: S-088 is excluded from the page as a consumable (`demo/components.json`, edited here) → see `lanes/bom/findings/T-0350.md`
+- from T-0476: pictures `A-18.1` to `A-18.5` are `A-18.8` to `A-18.12`, `A-20.*` are `A-21.*`; → see `lanes/docs/findings/T-0476.md`
