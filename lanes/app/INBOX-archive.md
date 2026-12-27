@@ -134,3 +134,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0291: ICD-04's `suspect_pocket` item lists the causes of `pocket_check_log.cause` ("each with a sentence for the screen", `docs/interfaces/ICD-04-service-api.md` line 289) and `software/app/wireframes.html` says "each of the eight causes"; → see `lanes/app/findings/T-0291.md`
 - from T-0279: the twin no longer refuses `goto_pocket(7)` or `goto_pocket(1)`; → see `lanes/sim/findings/T-0279.md`
 - from T-0282: the calibration step takes one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`), not three; → see `lanes/vision/findings/T-0282.md`
+- from T-0283: `software/service/STATE_MACHINE.md` section 12 now says 15 mm opens a reed, was 14 (corrected in review, nothing to do) → see `lanes/elec/findings/T-0283.md`

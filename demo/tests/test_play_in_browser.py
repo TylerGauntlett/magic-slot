@@ -304,6 +304,86 @@ def test_without_storage_the_page_works_and_says_so(play, broken, says):
     assert page.evaluate("[PLAY.dead, PLAY.status.counts.stored]") == [None, 60] and errors == []
 
 
+def paste(page, text):
+    if not page.locator("#deckText").is_visible():
+        page.locator("#paste summary").click()
+    page.locator("#deckText").fill(text)
+    page.get_by_role("button", name="Take these cards").click()
+
+
+def test_a_pasted_decklist_is_fed_and_a_card_is_confirmed_on_review(play):
+    """T-0438. A whole deck pasted puts its 100 cards in the hand; a line that names no card here is listed and stays in the box; a
+    line with a set and number is that printing. Such a one, of a name printed twice with the same art (`PLAY2`), is then filed by
+    name, and the app's Review confirms it (the steps of `software/app/test_app_in_browser.py`, T-0441, in the playground)."""
+    page, app, errors = play()
+    deck = (DIST.parents[1] / "software" / "planner_sim" / "decks" / "draconic_dissent.txt").read_text(encoding="utf-8")
+    paste(page, deck)
+    wait(page, "PLAY.hand.length > 0")
+    assert page.evaluate("PLAY.hand.length") == 100 and page.locator("#deckRead .unread").count() == 0
+    assert page.locator("#deckText").input_value() == ""
+    # the printings are the binder's own: what the deck's button gives
+    assert page.evaluate("JSON.stringify(PLAY.hand.slice().sort()) === JSON.stringify(PLAY_CARDS.decks.find(d => d.key === 'draconic_dissent')"
+                         ".cards.flatMap(([n, id]) => Array(n).fill(id)).sort())")
+    page.get_by_role("button", name="Put them back").click()
+
+    twice = page.evaluate("PLAY_CARDS.cards.find(c => c.set === 'play2')")
+    others = page.evaluate("PLAY_CARDS.cards.filter(c => c.set === 'play' && !PLAY_CARDS.cards.some(d => d.set === 'play2' && d.name === c.name)).slice(0, 5)")
+    line = f"1 {twice['name']} ({twice['set'].upper()}) {twice['number']}"
+    paste(page, "\n".join(["1 Nobody's Lost Card", line] + [f"1 {c['name']}" for c in others]))
+    wait(page, "PLAY.hand.length > 0")
+    assert page.evaluate("PLAY.hand.slice()") == [twice["id"]] + [c["id"] for c in others]
+    told = page.locator("#deckRead .unread li").all_text_contents()
+    assert len(told) == 1 and told[0].startswith("Line 1: 1 Nobody's Lost Card")
+    assert page.locator("#deckText").input_value() == "1 Nobody's Lost Card"
+
+    # calibrate on the five on top of the hand, then file all six
+    feed_hand(page, 6, 6)
+    app.locator('#tabs a[data-tab="add"]').click()
+    app.get_by_role("button", name="Calibrate the camera").click()
+    wait(page, "PLAY.status && PLAY.status.camera.calibrated", timeout=180_000)
+    at_rest(page)
+    tray(page, 1, "Pull out")
+    page.get_by_role("button", name="Take the cards off").click()
+    tray(page, 1, "Push in")
+    page.get_by_role("button", name="Pick them up").click()
+    wait(page, "PLAY.status.trays[1].state === 'empty' && PLAY.status.state === 'idle'", timeout=120_000)
+    feed_hand(page, 5, 6)
+    app.get_by_role("button", name="Start adding").click()
+    wait(page, "PLAY.status.counts.stored === 6", timeout=180_000)
+    at_rest(page)
+    assert page.evaluate("PLAY.status.counts.review") == 1
+
+    app.locator('#tabs a[data-tab="home"]').click()
+    app.get_by_text("Waiting for review").click()
+    app.get_by_text("1 card to review").wait_for()
+    assert app.get_by_role("button", name="Nothing ticked yet").is_disabled()
+    row = app.locator(".card").first
+    assert twice["name"] in row.text_content()
+    row.get_by_role("button", name=f"{twice['set'].upper()} · {twice['number']}").click()
+    app.get_by_role("button", name="Confirm 1 card").click()
+    wait(page, "PLAY.status.counts.review === 0")
+    found = page.evaluate("q => cardCatalogBridge('/api/v1/cards?q=' + encodeURIComponent(q)).then(r => r.json())", twice["name"])
+    assert twice["number"] in str(found) and page.evaluate("PLAY.status.counts.stored") == 6
+    assert errors == []
+
+
+def test_a_hand_larger_than_the_tray_goes_down_in_parts(play):
+    """T-0438. A list with a sideboard is more than a tray takes: what fits is set down, and the rest stays in the hand."""
+    page, app, errors = play()
+    name = page.locator("#binder .cardrow span").first.text_content()
+    paste(page, f"103 {name}")
+    wait(page, "PLAY.hand.length === 103")
+    tray(page, 0, "Pull out")
+    room = page.evaluate("PLAY.bench.trays.feed.capacity")
+    assert room < 103
+    page.get_by_role("button", name=f"Set {room} of your 103 on it").click()
+    wait(page, f"PLAY.bench.trays.feed.cards.length === {room} && PLAY.hand.length === {103 - room}")
+    page.get_by_role("button", name=f"Set your {103 - room} on it").click()
+    page.get_by_text(f"A tray takes {room} cards.").wait_for()          # full: the machine's own answer, and the hand keeps them
+    assert page.evaluate("PLAY.hand.length") == 103 - room
+    assert errors == []
+
+
 def test_the_published_filled_machines_start(play, real_site):
     """The largest of them on the page exactly as built: `?start=` answers the question, and the service and the twin agree on it.
     Where Python cannot be paused, too."""

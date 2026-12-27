@@ -47,6 +47,9 @@ that gives no storage.
 4. Search a name, **Add to pull list**, Retrieve, **Start**. Or paste a decklist: `software/planner_sim/decks/*.txt`
    are three whole decks of these cards. Review lists the cards filed by name alone.
    The binder shows one printing a name (the decks' own); type a name, or a set and number (`clb 8`), for the others.
+   "Paste a decklist" takes a deck of your own (Moxfield's export, or one card a line; T-0438): the service's own reader
+   (`software/service/decklist.py`) reads it, a set and number picks that printing if the binder has it, and the lines that
+   name no card here are listed and stay in the box. More cards than a tray takes go down a trayful at a time.
 5. Pull the retrieved tray out and take the cards. The app lists them as out; feed them again to return them.
 
 Things to try: **Stop now** while a card is in the air (it drops; the app asks you to look for it), a tray pulled in

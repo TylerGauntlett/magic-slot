@@ -147,6 +147,41 @@ def test_a_reprint_the_camera_cannot_tell_apart_is_filed_by_name_and_listed_in_r
     assert any(r["name"] == twice["name"] for r in rows)                           # filed and found under its name all the same
 
 
+def test_a_pasted_decklist_is_read_against_the_binder(session, built):
+    """T-0438. The service's own reader, with the binder's printings as more names: a set and number picks one, any other line leaves
+    the printing to the page. What gives no card is listed with its line, and the other lines still count."""
+    cards = built[1]["cards"]
+    twice, plain = cards[216], cards[0]
+    r = session.vm.decklist("\ufeff// my deck\nCommander\n1 " + twice["name"] + "\n\nDeck\n"
+                            f"2x {twice['name'].upper()} ({twice['set'].upper()}) {twice['number']} *F*\n"
+                            f"3 {twice['name']} (XYZ) 7\n"                       # no such printing here: the name still counts
+                            "4 No Such Card (CLB) 1\n"
+                            f"0 {plain['name']}\n{plain['name']}\nMaybeboard\n9 {plain['name']}\n")
+    assert r["cards"] == [[4, twice["name"], None], [2, twice["name"], twice["id"]], [1, plain["name"], None]]
+    assert [(u["line"], u["text"], u["why"]) for u in r["unread"]] == [
+        (8, "4 No Such Card (CLB) 1", V.NOT_HERE), (9, f"0 {plain['name']}", "The number of copies must be from 1 to 9999.")]
+    many = session.vm.decklist("\n".join(["Nobody's Card"] * 250 + [plain["name"]]))      # more than the reader names in one answer
+    assert (len(many["unread"]), many["unread"][-1]["line"], many["cards"]) == (250, 250, [[1, plain["name"], None]])
+    for path in sorted(play_cards.DECKS.glob("*.txt")):
+        whole = session.vm.decklist(path.read_text(encoding="utf-8"))
+        assert (sum(n for n, _, _ in whole["cards"]), whole["unread"]) == (100, []), path.name
+    for text in (f"5000 {plain['name']}", "x" * (V.LIST_MAX_CHARS + 1)):
+        with pytest.raises(V.Refused):
+            session.vm.decklist(text)
+
+
+def test_a_double_faced_card_goes_by_its_whole_name_and_its_fronts(session, built, monkeypatch):
+    """T-0438. The binder keeps a deck's spelling; the card data's is `Front // Back`, and an export may carry either."""
+    c, other = built[1]["cards"][0], built[1]["cards"][1]
+    real = session.vm.machine.station.printing
+    monkeypatch.setattr(session.vm.machine.station, "printing",
+                        lambda i: ("Night Front // Day Back", c["set"], c["number"]) if i == c["id"] else real(i))
+    at = f"({c['set']}) {c['number']}"
+    r = session.vm.decklist(f"1 Night Front // Day Back\n1 Night Front/Day Back {at}\n1 Night Front\n1 Night Front {at}\n1 {c['name']}\n1 {other['name']}")
+    assert not r["unread"] and sum(n for n, name, _ in r["cards"] if name == c["name"]) == 5
+    assert sum(n for n, _, i in r["cards"] if i == c["id"]) == 2
+
+
 def real_cards(tmp_path_factory):
     out = tmp_path_factory.mktemp("real")
     try:

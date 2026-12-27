@@ -219,6 +219,7 @@
   for (const c of CARDS.cards) { if (!printings.has(c.name)) printings.set(c.name, []); printings.get(c.name).push(c); }
   const inDecks = new Set(CARDS.decks.flatMap(d => d.cards.map(([, id]) => id)));
   const lead = [...printings.values()].map(all => all.find(c => inDecks.has(c.id)) || all[0]);
+  const leadOf = new Map(lead.map(c => [c.name, c.id]));
   function drawBinder() {                                        // the list is rebuilt only for a new search: it keeps its place otherwise
     const f = filter.trim().toLowerCase(), inHand = count(hand);
     if (binderFor !== f) {
@@ -235,15 +236,39 @@
     for (const id of Object.keys(badges)) badges[id].textContent = inHand.get(id) ? "× " + inHand.get(id) : "";
   }
   const filterBox = $("input", { type: "search", placeholder: `Find among ${CARDS.cards.length} printings of ${printings.size} cards`, oninput: e => { filter = e.target.value; drawBinder(); } });
+  // A pasted decklist (T-0438). The service's own reader reads it, in the worker (`vm.decklist`): a line that names a set and
+  // number the binder has picks that printing, any other the one the binder leads with. The lines that gave no card are listed and
+  // stay in the box, to be put right and taken again; the cards of the others are in the hand by then.
+  const pasted = $("textarea", { id: "deckText", rows: 6, spellcheck: false, placeholder: "1 Sol Ring\n4 Lightning Bolt (STA) 42", "aria-label": "Decklist" });
+  const readBack = $("div", { id: "deckRead", role: "status" });
+  const takeList = $("button", { id: "deckTake", onclick: async () => {
+    if (!pasted.value.trim()) { readBack.replaceChildren($("p", { class: "note" }, "Paste a decklist first.")); return; }
+    takeList.disabled = true;
+    const r = await ask({ type: "decklist", text: pasted.value });
+    takeList.disabled = false;
+    const no = r.refused || r.error || (r.cards ? "" : "The machine is still switching on: try again in a moment.");
+    if (no) { readBack.replaceChildren($("p", { class: "said" }, no)); return; }
+    let n = 0;
+    for (const [count, name, id] of r.cards) for (let k = 0; k < count; k++, n++) hand.push(id || leadOf.get(name));
+    pasted.value = r.unread.map(u => u.text).join("\n");
+    readBack.replaceChildren($("p", { class: "note" }, `${n} ${n === 1 ? "card" : "cards"} from the list ${n === 1 ? "is" : "are"} in your hand.`),
+      r.unread.length ? $("div", { class: "unread" }, $("p", {}, `${r.unread.length} ${r.unread.length === 1 ? "line" : "lines"} gave no card. The binder holds ${printings.size} names, those of the decks above.`),
+        $("ul", {}, r.unread.map(u => $("li", {}, `Line ${u.line}: `, $("b", {}, u.text), ` — ${u.why}`)))) : "");
+    drawBench();
+  } }, "Take these cards");
+  const pasteBox = $("details", { class: "fold", id: "paste" }, $("summary", {}, "Paste a decklist"), pasted, $("div", { class: "trayacts" }, takeList), readBack,
+    $("p", { class: "note" }, "Moxfield's export, or one card a line. A set and number picks that printing if the binder has it. A maybeboard and tokens are left out, as the app does."));
   let setting = false;                                           // cards are on their way down: the tray is not pushed under them
+  const fits = name => Math.min(hand.length, B.trays[name].capacity - B.trays[name].cards.length);      // a list may be more than a tray takes
   async function tray(name, act) {
     if (setting) return;
     if (act === "put") {
       if (!hand.length) return;
+      const some = hand.slice(0, fits(name) || undefined);       // a full tray: ask all the same, and be told
       setting = true; drawBench();
-      const r = await person("put", { tray: name, cards: hand });
+      const r = await person("put", { tray: name, cards: some });
       setting = false;
-      if (!r.refused && !r.error) hand.length = 0;
+      if (!r.refused && !r.error) hand.splice(0, some.length);
     }
     else if (act === "take") { await person("take", { tray: name }); }
     else await person(act, { tray: name });
@@ -267,7 +292,7 @@
           $("button", { disabled: setting, onclick: () => tray(name, t.out ? "push" : "pull") }, t.out ? "Push in" : "Pull out")),
         t.out && n ? $("p", { class: "note" }, listOf(t.cards.slice().reverse())) : null,
         t.out ? $("div", { class: "trayacts" },
-          $("button", { disabled: !hand.length || setting, onclick: () => tray(name, "put") }, setting ? "Setting them down…" : hand.length ? `Set your ${hand.length} on it` : "Nothing in your hand"),
+          $("button", { disabled: !hand.length || setting, onclick: () => tray(name, "put") }, setting ? "Setting them down…" : hand.length ? `Set ${fits(name) > 0 && fits(name) < hand.length ? fits(name) + " of " : ""}your ${hand.length} on it` : "Nothing in your hand"),
           $("button", { disabled: !n, onclick: () => tray(name, "take") }, "Take the cards off")) : null));
     }
     out.push($("h2", {}, `In your hand (${hand.length})`));
@@ -282,7 +307,7 @@
   const cardsBox = $("div", {}, $("h2", {}, "Cards to pick from"),
     $("div", { class: "decks" }, CARDS.decks.map(d => $("button", { title: d.about, onclick: () => { for (const [n, id] of d.cards) for (let k = 0; k < n; k++) hand.push(id); drawBench(); } },
       `${d.title} (${d.cards.reduce((n, c) => n + c[0], 0)})`))),
-    filterBox, binder,
+    pasteBox, filterBox, binder,
     REAL ? [
       $("p", { class: "note" }, `Real printings: every printing of the three decklists' ${printings.size} names in Scryfall's card data (${CARDS.bulk_file}), basic lands from the decks' own sets only. `,
         "Type a name to see its other printings. Your browser loads a card's picture from Scryfall when you pick it; none is kept with this page. ",
