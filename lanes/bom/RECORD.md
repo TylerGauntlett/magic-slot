@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261227-0530-synthesizer, 2026-12-27).** Merged: T-0350, the lane's last task. **No headline changed. The lane has no open task and no proposal.** Since the last synthesizer run: one line added (S-088, thread locker that dries on the screw, $6.69 at Zoro, if not owned), none dropped or swapped; S-020 says 175 mm and S-026 that a cut shaft ends its return. Needed $1,519.54 (unchanged), everything on the page $1,679.89 (+$6.69) for 105 lines. Lines may still move through other lanes' tasks: the pump's seat (T-0413, after B-002), the magnets' grade (T-0459), the spool count (T-0473), the camera's screws in F-008's row (T-0478). The oldest price read (2026-12-04) passes 30 days on 2027-01-03: a re-read task is made when the order point is near, not before. Next free: S-089, F-029.
+
 > **Status note (T-0350, 2026-12-26).** **One line added: S-088, thread locker for five screws of the cart bridge and the lift carriage, $6.69 at Zoro, if not
 > owned.** It is a kind that dries on the screw first, because the ordinary liquid can crack printed plastic. O-003: $1,679.89 for 105 lines (was
 > $1,673.20 for 104), needed unchanged at $1,519.54, 27 sellers; machine $1,471.20 for 93 rows. S-020 now says 175 mm and S-026 that its cut shaft ends any
