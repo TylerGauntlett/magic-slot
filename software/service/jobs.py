@@ -1,6 +1,6 @@
 """The jobs a person starts (ICD-04 sections 1, 2.1 and 2d; ICD-05 3.13; T-0352): `intake`, `retrieve` (planned by
 `retrieval.py`, T-0360), `calibrate`, `add_column`, `check_columns` and `empty_column`; and `reverify`, started by the answer to a
-suspect pocket (`attention.py`, T-0366), never by `POST /jobs`.
+suspect pocket (`attention.py`, T-0366), and `tidy`, begun by the service (T-0384), never by `POST /jobs`.
 
 **A job is a generator** that runs on the machine's thread (`serve.MachineThread`): it does one card, or one of the machine's
 own jobs that cannot be cut, and yields. Between two steps the thread takes what requests gave it and reads the switches, so
@@ -12,9 +12,10 @@ column that "Add a column" is waiting for. It goes on when the machine is back i
 cancel (after the present card or pocket, at once if it waits; a retrieval first empties scratch, `TIDY`), or with the service
 (`close_left_open`).
 
-**The service starts two kinds by itself**: `check_columns`, after a count that found a column to check with no job running
-(`_want_check`, T-0359), and a full `calibrate`, when the track motor has stalled and no job runs (T-0390; under a job the next
-card's cycle calibrates first). They are jobs like any other: a row, an id, a cancel.
+**The service starts three kinds by itself**: `check_columns`, after a count that found a column to check with no job running
+(`_want_check`, T-0359), a full `calibrate`, when the track motor has stalled and no job runs (T-0390; under a job the next
+card's cycle calibrates first), and `tidy`, when cards were left in a scratch pocket and the machine has been idle for `QUIET_S`
+(T-0384). They are jobs like any other: a row, an id, a cancel.
 
 **What it did is read from the logs** (`results`), which hold the job's id in every row: a card that recovery finished after a
 jam or a power cut is counted like any other. `service_job` keeps only what no log has (for a retrieval in `detail`).
@@ -27,6 +28,7 @@ import copy
 import json
 import logging
 import threading
+import time
 from typing import NamedTuple
 
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
@@ -43,6 +45,7 @@ READS_CARDS = ("intake", "reverify")
 AT_REST = ("IDLE", "TRAY_OPEN", "TRAY_HELD", "JAMMED", "LOOSE", "COVER", "FAULT")      # the states nothing moves in
 STALLS = 3                 # [assumed] tries in a row that moved nothing and asked nobody, before a job gives up
 CHECK_STARTS = 3           # [assumed] times a re-verify may begin its emptying afresh: each time may leave one more pocket in doubt
+QUIET_S = 60.0             # [assumed] how long nothing may have run or been asked before the service puts away what lies in scratch (T-0384)
 KEEP_FOR_RETURNS = retrieval.KEEP_FOR_RETURNS
 DECK_NAME_MAX = 100        # [assumed] characters of a deck's name
 TRAY_NAMES = ("feed", "retrieved", "reject")
@@ -187,7 +190,7 @@ STALLED_AGAIN = "The track motor has stalled. Look for what is in the cart's way
 
 def moves_cards(request: dict) -> bool:
     """Whether the job places cards, so that it needs the wall's calibration (T-0390)."""
-    return request["kind"] in ("intake", "retrieve", "empty_column", "reverify") or request.get("what") == "camera"
+    return request["kind"] in ("intake", "retrieve", "empty_column", "reverify", "tidy") or request.get("what") == "camera"
 
 
 NEVER_CALIBRATED = ("The machine has not measured where its pockets are yet, so it moves no cards. Empty the three trays and shut them, "
@@ -265,6 +268,12 @@ def refusal(m: Machine, db, request: dict, started_up: bool) -> Refused | None:
                 return Refused("no_card_data", "There is no card data on this machine.")
             if not m.station.status(db)["calibrated"]:
                 return Refused("camera_uncalibrated", "Calibrate the camera first.")
+    elif kind == "tidy":                                         # nobody asked for it, so not while a person is asked anything
+        for tray in (m.output, m.reject):
+            if tray_asked(m, tray):
+                return Refused("needs_attention", "Say first what was taken from the tray.")
+            if _look_owed(db, tray):
+                return Refused("busy", "The machine is about to look at a tray.", job=None)
     elif kind == "empty_column":
         if wall.states(db).get(request["column"]) != "ready":
             return Refused("invalid", "That column is not on the wall, or not checked yet.")
@@ -492,6 +501,46 @@ def _home(m: Machine, pocket: int, src: int, but) -> int:
     return filing(m.db, but)[0] or pocket
 
 
+def strays(m: Machine) -> dict[int, int]:
+    """The scratch pockets whose cards can go home now, and where the top card of each goes (`_home`; T-0384). Not a doubted one, which has
+    a check of its own, nor the pockets of a stopped re-verify that can still go on, as long as the pocket it checks is doubted: a card moved
+    there would end that (`pickplace.resumable`)."""
+    if not any(m._count(p) for p in m.scratch):                  # asked twice a second
+        return {}
+    kept, doubted = resumable(m.db), m.suspect
+    but = kept if kept and kept[0] in doubted else ()
+    out = {}
+    for src in m.scratch:
+        if src not in doubted | m.unusable and src not in but and m._count(src) and (dst := _home(m, src, src, but)) != src:
+            out[src] = dst
+    return out
+
+
+def _tidy(m: Machine, job_id: str, request: dict):
+    """Bring home what a job that was cancelled or cut left in the scratch pockets, a card a step, each planned from the catalog as the last
+    one left it (T-0384)."""
+    stalled = _tries()
+    next(stalled)
+    while True:
+        done, way = _moves(m.db, job_id), strays(m)
+        m.checkpoint(done, done + sum(_in(m.db, p) for p in way))        # raises `Stop("cancelled")` if a person asked for it
+        if not way:                                              # what is left is doubted, or has nowhere to go
+            return End("finished")
+        src, dst = next(iter(way.items()))
+        try:
+            m.transfer(src, dst, "restore", job_id)
+            stalled.send(True)
+        except Stop as stop:
+            if stop.kind == "cancelled":
+                raise
+            if stop.kind == "column":
+                return End("failed", "column", m.wall_error)
+            if m.state == "IDLE" and stalled.send(False):
+                return End("failed", "unavailable", "The machine could not put away the cards that wait in a scratch pocket. The catalog "
+                                                    "has them where they are.")
+        yield
+
+
 def _reverify(m: Machine, job_id: str, request: dict):
     """Empty the pocket through the photo station onto a hold, then put the cards back, a card a step (T-0366). What stops the
     emptying (a jam, a loose card, a cover, a fault) doubts the cards set down so far (`Machine.reverify_give_up`), until the job
@@ -656,7 +705,7 @@ def _deck(db, name: str) -> int:
 
 
 RUN = {"intake": _intake, "retrieve": _retrieve, "calibrate": _calibrate, "add_column": _add_column, "check_columns": _check_columns,
-       "empty_column": _empty_column, "reverify": _reverify}
+       "empty_column": _empty_column, "reverify": _reverify, "tidy": _tidy}
 # What a cancelled job still does before it ends, if it does not wait for a person: a dig is not left half done (ICD-04 `cancel`).
 TIDY = {"retrieve": lambda m, job_id, request: _retrieve(m, job_id, request, tidy=True)}
 
@@ -676,6 +725,8 @@ class Jobs:
         self._kept: tuple | None = None                          # (state, fault_cause) as the row has them
         self._progress: tuple | None = None
         self._check_wanted = False                               # a column check the service owes, not begun yet
+        self._quiet_since: float | None = None                   # since when a tidy-up could have begun; None: it could not just now
+        self._left: frozenset[int] = frozenset()                 # scratch pockets a tidy-up ended without emptying: not tried again until another job has ended
         self._lock = threading.Lock()                            # `job_id` against `_cancel`
 
     def attach(self, machine: Machine) -> None:
@@ -695,8 +746,9 @@ class Jobs:
         return True
 
     def start_own(self) -> None:
-        """The check or the calibration the service owes, if it can start now; else it stays owed (a tray is out, say)."""
+        """The check, the calibration or the tidy-up the service owes, if it can start now; else it stays owed (a tray is out, say)."""
         if self._run is not None or self.machine.state != "IDLE":
+            self._quiet_since = None
             return
         if self._check_wanted:
             if _uncalibrated(self.machine):
@@ -710,6 +762,20 @@ class Jobs:
             with contextlib.suppress(Refused):
                 self.start({"kind": "calibrate", "what": "full"}, True, own=True)
                 self.machine.cal_tries += 1
+        if self._run is None:
+            self._start_tidy()
+
+    def _start_tidy(self) -> None:
+        """`tidy`, once it could have started at any moment of the last `QUIET_S`: whoever is at the machine goes first, and a cancel is
+        not answered by the same cards moving on at once."""
+        m, request = self.machine, {"kind": "tidy"}
+        if not strays(m).keys() - self._left or refusal(m, m.db, request, True):
+            self._quiet_since = None
+            return
+        if self._quiet_since is None:
+            self._quiet_since = time.monotonic()
+        if time.monotonic() - self._quiet_since >= QUIET_S:
+            self.start(request, True, own=True)
 
     def start(self, request: dict, started_up: bool, own: bool = False) -> str:
         """The row, committed, and the job, not yet begun. Raises `Refused`. `own`: nobody asked for it."""
@@ -718,7 +784,8 @@ class Jobs:
         if why:
             raise why
         total = (m.emptying(request["column"])[1] if request["kind"] == "empty_column" else
-                 _still(m.db, *checking(m.db, request["pocket"])) if request["kind"] == "reverify" else None)
+                 _still(m.db, *checking(m.db, request["pocket"])) if request["kind"] == "reverify" else
+                 sum(_in(m.db, p) for p in strays(m)) if request["kind"] == "tidy" else None)
         detail = None
         if request["kind"] == "retrieve":
             detail, total = retrieval.begin(m.db, request["wanted"])
@@ -847,6 +914,7 @@ class Jobs:
                        (end.state, end.because, end.message, now(), m.fault if end.because == "fault" else None,
                         end.state == "finished", self.job_id))
         m._job_id = None
+        self._left = frozenset(strays(m)) if self._request["kind"] == "tidy" else frozenset()
         with self._lock:
             self.job_id = self._cancel = None
 
@@ -885,7 +953,7 @@ def _results(db, job_id: str, kind: str) -> list[dict]:
             "LEFT JOIN card_identity c ON c.card_id = f.card_id ORDER BY f.first", (job_id, job_id)).fetchall()
         return [{"card_id": card, **({"scryfall_id": printing} if printing else {}), **_placed(pocket, role)}
                 for card, pocket, role, printing in rows]
-    if kind == "reverify":                                       # a card that was missing before and is again was never touched
+    if kind in ("reverify", "tidy"):                             # a card that was missing before and is again was never touched
         rows = db.execute(
             "SELECT f.card_id, l.to_pocket, k.role, c.scryfall_id FROM "
             "(SELECT card_id, MIN(seq) AS first, MAX(seq) AS last FROM move_log WHERE job_id = ? GROUP BY card_id) f "
@@ -920,7 +988,7 @@ def _view(db, row, m: Machine | None = None) -> dict:
     results = _results(db, job_id, kind)
     detail = json.loads(detail or "{}")
     out = {"job_id": job_id, "kind": kind, "state": state, "started_at": started_at,
-           "done": len(results) if kind in ("intake", "empty_column", "retrieve") else _moves(db, job_id) if kind == "reverify" else done, "total": total, "results": results}
+           "done": len(results) if kind in ("intake", "empty_column", "retrieve") else _moves(db, job_id) if kind in ("reverify", "tidy") else done, "total": total, "results": results}
     for name, value in (("ended_at", ended_at), ("stopped_because", because), ("message", message),
                         ("fault_cause", cause if because == "fault" else None)):
         if value is not None:

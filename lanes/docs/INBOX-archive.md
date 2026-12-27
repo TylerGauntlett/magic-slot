@@ -169,3 +169,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0385: the assembly guide's chapters 1 to 20 are 2 to 21 (chapter 1 is new, 0 stays); T-0363: the user manual's line that a contact half's holding "is not drawn" is out of date (steps 1.10 to 1.12 apply); → see `lanes/docs/findings/T-0385.md`
 - from T-0391: chapter 12: 235 teeth, 470 mm; → see `lanes/mech/findings/T-0391.md`
 - from T-0392: `ASSEMBLY.md` as numbered today. → see `lanes/cad/findings/T-0392.md`
+- from T-0399: T-0301: the deck step is done here; → see `lanes/docs/findings/T-0399.md`
+- from T-0400: chapter 0's `OPEN` becomes a step after 0.5: "Wrap each soldered lug in two turns of polyimide tape, from the switch's case onto 4 mm of the wire's insulation, each lug by itself; → see `lanes/elec/findings/T-0400.md`

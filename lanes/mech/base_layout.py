@@ -111,7 +111,8 @@ JOINT_RESERVE = B.FIT_RESERVE                      # 12 mm [assumed design value
 DECK_TOP, DECK_UNDER = B.DECK_TOP + DZ, B.DECK_TOP - B.DECK_T + DZ    # -47, -49 [derived from assumed]
 CHAIN_H = 17.4                                     # mm the chain lying on the floor, S-039's outside width (cad's drag_chain.py; held to it in part 0, T-0445)
 LOOP_TOP_Z = FLOOR_Z + CHAIN_H                     # -49.6
-LOOP_X0 = S.bend_home - S.LOOP_R - S.LOOP_MARGIN   # -75.4: the bend's outside at home, less 5 mm: the loop never comes further left
+LOOP_GAP = 1.0                                     # mm [assumed design value] kept beside the bend at home: cad draws it 1.04 off the stop post's foot (T-0445; was 5 beside a bend taken 4.6 further right, T-0393)
+LOOP_X0 = S.loop_left - LOOP_GAP                   # -75.96: the bend's outside at homing's farthest, less that: the loop never comes further left
 
 rows, fails, known = [], [], []
 
@@ -309,7 +310,7 @@ import _loops as CL  # noqa: E402  the chain as cad draws it (T-0406): its room 
 room = CL.track_room(3)[0]
 off = max(LOOP_X0 - room[0], room[1] - S.LOOP_FIX_X, S.LANE_FIX_Y[0] - room[2], room[3] - S.LANE_MOVE_Y[1], abs(B.LOOP_LANES_Y[0] - S.LANE_FIX_Y[0]))
 check("sources: cad's drawn loop inside the room and lanes of section_check.py (mm outside)", max(off, 0.0), 0.05, off <= 0.05,
-      f"bend at home x {S.bend_home - S.LOOP_R:.1f}, fixed end {S.LOOP_FIX_X:.0f}, lanes y {S.LANE_FIX_Y[0]:.0f} to {S.LANE_MOVE_Y[1]:.0f}; cad draws x {room[0]:.1f} to {room[1]:.0f}, y {room[2]:.2f} to {room[3]:.2f}")
+      f"bend at home x {S.loop_left:.1f}, fixed end {S.LOOP_FIX_X:.0f}, lanes y {S.LANE_FIX_Y[0]:.0f} to {S.LANE_MOVE_Y[1]:.0f}; cad draws x {room[0]:.1f} to {room[1]:.0f}, y {room[2]:.2f} to {room[3]:.2f}")
 off = max(abs(B.TRACK_Y - S.TRACK_Y), abs(SAD_Y[1] - S.SADDLE_Y1), abs(FLOOR_Z - S.FLOOR_Z), abs(_end0 - S.rail_x0))
 check("sources: the chain's height on the floor against cad's drawn chain (mm off)", abs(CHAIN_H - CL.C10["w"]), 0.0, abs(CHAIN_H - CL.C10["w"]) < 1e-9)
 check("sources: cad's track rail, saddles and floor against section_check.py's (mm off)", off, 0.0, off < 1e-9)
@@ -345,8 +346,8 @@ DECK_AIR = 0.5                                      # mm [assumed design value] 
 # chain, at the fixed end, the chain is tied up against it on purpose. More air costs the parts on the deck their height
 check("deck: its underside over the loop's 17.4 mm (mm)", DECK_UNDER - LOOP_TOP_Z, DECK_AIR, DECK_UNDER - LOOP_TOP_Z >= DECK_AIR - 1e-9,
       "less than the 1.0 asked of a 17 mm chain: the deck's own sag is 0.18, and the fixed end is tied up against it")
-check("the loop's bend at home, less 5 mm, right of the X home groove (x)", LOOP_X0, GROOVE["groove along the outer wall"][1],
-      LOOP_X0 > GROOVE["groove along the outer wall"][1], f"bend's outside at x {S.bend_home - S.LOOP_R:.1f}")
+check("the loop's bend at home, less 1 mm, right of the X home groove (x)", LOOP_X0, GROOVE["groove along the outer wall"][1],
+      LOOP_X0 > GROOVE["groove along the outer wall"][1], f"bend's outside at x {S.loop_left:.1f}")
 check("Pi shelf: the front compartment keeps room under it (mm)", DECK_UNDER - FLOOR_Z, 15.0, DECK_UNDER - FLOOR_Z >= 15.0, "for wires and a part up to 15 mm tall")
 
 # 4. the wires' own routes

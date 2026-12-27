@@ -9,7 +9,8 @@
 #   3. the unit as installed runs the real machine's program (`--hardware pi`) with nothing connected: it answers and stays up. Then
 #      with the pins' library on its own stand-in pins: the trays read open. No Moonraker, so nothing moves (T-0395)
 #   4. on the simulated machine (a drop-in changes the command's --hardware and nothing else): GET /status on port 80, as
-#      `pi`, under the Pi's own names and no other; exit 1 (the port taken) is tried again; a stop ends it cleanly
+#      `pi`, under the Pi's own names, with a number the network added too, and no other; exit 1 (the port taken) is tried again;
+#      a stop ends it cleanly
 #   5. a changed program restarts a running service, an unchanged one does not; the catalog is left alone
 #   6. what stops the install: root, another user's data folder, a program that does not load, apt failing
 # "restarted": the machine was started again with the unit enabled and no network: the service is up by itself.
@@ -151,8 +152,9 @@ is "its rights beyond a user's (0x400 is ports below 1024)" "$(sed -n 's/^CapEff
 check "the catalog is in the data folder" [ -f "$H/card-catalog/catalog.db" ]
 name="$(hostname)"
 for h in "$name" "$name.local" 192.168.1.50; do is "asked as $h" "$(code -H "Host: $h" http://localhost/api/v1/status)" 200; done
-# What the network calls a second machine of the same name: refused until it has a name of its own (README).
-is "asked as $name-2.local" "$(code -H "Host: $name-2.local" http://localhost/api/v1/status)" 403
+# What the network calls a second machine of the same name (README, "Two machines with one host name"), and what it is not.
+is "asked as $name-2.local" "$(code -H "Host: $name-2.local" http://localhost/api/v1/status)" 200
+for h in "$name-x.local" "$name-2.example.org"; do is "asked as $h" "$(code -H "Host: $h" http://localhost/api/v1/status)" 403; done
 systemctl stop card-catalog
 is "after a stop" "$(systemctl is-active card-catalog || true) $(prop ExecMainStatus)" "inactive 0"
 
