@@ -432,6 +432,7 @@ class Machine:
         self.tray_items: dict[int, dict] = {}                    # the open `retrieved_tray_not_empty`, `reject_tray_not_empty` items (ICD-04 2b)
         self.tray_checking: dict[int, dict] = {}                 # such an item while `took_all` is being checked: still open (T-0359)
         self.looking: int | None = None                          # the tray `look_at_tray` is moving at, for `/status`
+        self.freed: int | None = None                            # the tray whose cleared jam is being checked: not a doubt to list yet
         self.deck_of = lambda job_id, card_id: None              # the deck a delivered card is for: `jobs.deck_of` under a job runner
         # Called between two cards or two pockets of a long job with how far it is (`done`, `total`); the job runner
         # (`jobs.py`) puts its own here, which raises `Stop("cancelled")` when a person asked for that (ICD-04 `/cancel`).
@@ -468,7 +469,7 @@ class Machine:
         j, at = self._inflight() or {}, now()
         return {"kind": ASKS[state], "key": at if state in ("FAULT", "TRAY_HELD") else j.get("ts", at), "opened_at": at,
                 "job_id": self._job_id or j.get("job_id"), "card": j.get("card_id"), "at_pocket": j.get("at_pocket"),
-                "over": j.get("dst") or j.get("src"), "cause": self.fault if state == "FAULT" else None,
+                "over": j.get("dst") or j.get("src"), "to": j.get("dst"), "cause": self.fault if state == "FAULT" else None,
                 "sensor": self.sensor if state == "FAULT" and self.fault == "sensor_failed" else None,
                 "message": self.fault_message if state == "FAULT" else None}
 
@@ -3167,14 +3168,26 @@ class Machine:
     @passes_cancel_on
     @closes_stopped_reverify
     def jam_cleared(self, how: str) -> None:
-        """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out")."""
+        """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out"). One touch checks
+        the answer, or, on a tray that is a new seat, `_check_tray` (T-0364)."""
         j = self._inflight()
         if self.state != "JAMMED" or not j:
             raise Stop("busy")
         self._need_cover_closed()
         pocket, at_dst = j["at_pocket"], j["at_pocket"] == j["dst"] != j["src"]   # a card `look_at_tray` felt goes back to its source
+        if pocket in self.trays:                                  # they may have had it out to reach the card
+            try:
+                seated, pulled = self._tray_now(pocket)
+            except motion.LinkError as err:
+                self._no_answer(err)
+                return
+            if pocket not in self.trays_open and (pulled or not seated):
+                self.tray_opened(pocket)
+            if not seated:
+                raise Stop("tray_open", pocket)                   # nothing to touch: not answered yet
+            self.trays_open.discard(pocket)
         ctx = dict(j, choose_dst=None)
-        base = self.expected(pocket)
+        base, new_seat = self.expected(pocket), self._new_seat(pocket)
         if how == "top":
             if at_dst:
                 self._log(ctx, 0)                                 # the move that was pending when it jammed
@@ -3190,23 +3203,65 @@ class Machine:
             if not self._count_kept():                            # JAMMED found after a firmware restart (T-0233, T-0235)
                 self._ready()
                 self._wall_before_move()
-            measured = self._probe(pocket)
+            if new_seat:
+                right, source_right = self._check_tray(pocket, j, how, at_dst)
+            else:
+                measured = self._probe(pocket)
+                self._set_height(pocket, measured if measured <= self._mouth(pocket) else None)
+                right = source_right = (abs(measured - expect) <= MISMATCH_MM or       # the feed tray came out: no height to hold
+                                        base is None and measured <= self._mouth(pocket))   # it to, and no catalog to doubt
         except WallUncounted:                                     # no count, as at start-up; the catalog is already written
             self._fault("wall_count")
             return
+        except Stop:                                              # the card `_check_tray` picked up fell or stuck on its way back:
+            return                                                # the state asks a person, and the tray stays suspect
         except MotionError as err:                                # the catalog is already written; the pocket stays suspect
             self._go("RECOVER", "motion_error")
-            self._recover(err=err)
+            try:
+                self._recover(err=err)                            # a card `_check_tray` had picked up is set down again
+            except Stop:
+                pass
             return
-        self._set_height(pocket, measured if measured <= self._mouth(pocket) else None)
+        finally:
+            self.looking = self.freed = None
         cause = self.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (pocket,)).fetchone()[0]
-        if abs(measured - expect) <= MISMATCH_MM and cause in ("jam", "obstructed"):   # this incident's own mark
+        if right and cause in ("jam", "obstructed"):              # this incident's own mark
             self._verify(pocket, "user")
-            self._go("IDLE", "person_cleared")
-        else:                                                     # not what the person said: more than one card was in the mouth, or
-            if j["src"] != self.input:                            # the wrong button. The source may have lost a second card too.
-                self._mark(j["src"], "height_mismatch", j["job_id"])
-            self._go("IDLE", "person_cleared_unverified")
+        elif not new_seat:                                        # not what the person said: more than one card was in the mouth, or
+            source_right = False                                  # the wrong button. The source may have lost a second card too.
+        if not source_right and j["src"] != self.input:
+            self._mark(j["src"], "height_mismatch", j["job_id"])
+        self._go("IDLE", "person_cleared" if right and source_right else "person_cleared_unverified")
+
+    def _check_tray(self, tray: int, j: dict, how: str, at_dst: bool) -> tuple[bool, bool]:
+        """After a jam on a tray that is a new seat (T-0364): (the tray is as the person said, the source lost its one card). The tray's
+        height cannot say it, since the seat may be further off than a card is thick (ICD-05 3.8). So the source is touched first: it
+        says how many cards were in the mouth, whatever became of them (not a tray that came out as well: it proves nothing). Then the tray is touched and, near its floor, the cup tries
+        to pick (`_feel_tray`): a card is there, or none. Beyond that the height only has to be within SEAT_MM. Cards that were on the
+        tray before are looked at as well before the next move to or from it (`look_at_tray`), as after any time it was out."""
+        src, extra, touched = j["src"], 0, True                   # `extra`: cards that left the source beyond the one; None: unclear
+        if at_dst:
+            touched = src not in self.trays or (self.twin.tray_seated(src) and not self._new_seat(src))
+            extra = None
+            if touched:
+                at_src = self._probe(src)
+                self._set_height(src, at_src if at_src <= self._mouth(src) else None)
+                gone = j["src_h0"] - at_src
+                if at_src <= self._mouth(src) and gone > T / 2 and abs(gone - round(gone / T) * T) <= MISMATCH_MM:
+                    extra = round(gone / T) - 1
+        cards = self._count(tray) - (how == "out" and not at_dst and j["card_id"] is None)     # a card a look had felt: still catalogued
+        owed = self._look_owed(tray)
+        self._owe_look(tray)                                      # until this is over: the card may fall or stick on its way back
+        self.looking = self.freed = tray
+        self._go("WALL", "feel_tray")
+        measured, card = self._feel_tray(tray)
+        off = None if measured is None else abs(measured - cards * T)
+        right = off is not None and off <= SEAT_MM and card in (None, cards > 0)
+        if right and not owed:
+            self._tray_settled(tray)
+        if how == "top" and extra != 0:                           # one card too many, or, unclear, only a tray that sits as before
+            right = right and extra is None and off <= MISMATCH_MM                             # tells two cards from one
+        return right, extra == 0 or not touched                   # a source tray that came out is looked at for itself
 
     @passes_cancel_on
     @closes_stopped_reverify

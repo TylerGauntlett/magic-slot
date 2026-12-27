@@ -629,7 +629,7 @@ components:
         cause: {type: string}
         cards: {type: integer}
         reverify_seconds: {type: number}
-        tray: {type: string, enum: [feed, retrieved, reject]}
+        tray: {type: string, enum: [feed, retrieved, reject], description: "tray_open: the tray that is out; loose_card: the tray the card was going to, if any"}
         holding_card: {type: boolean}
         cards_estimate: {type: [integer, "null"]}
         job_id: {type: string}

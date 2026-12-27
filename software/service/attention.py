@@ -79,12 +79,15 @@ def _prompt(m: Machine, db, p: dict) -> dict:
         where = address(p["at_pocket"])
     elif p["kind"] == "loose_card" and p["over"]:
         where = {"column": address(p["over"])["column"], "near": True}
+    trays = dict(zip((m.input, m.output, m.reject), jobs.TRAY_NAMES))
     detail = {"card": p["card"]}
+    if p["kind"] == "loose_card":                                # where it was going: most likely it lies there (T-0364)
+        detail["tray"] = trays.get(p["to"])
     if p["kind"] == "fault":
         detail = {"cause": p["cause"], "card_held": _card_held(m, db),
                   "sensor": p["sensor"] and SENSORS.get(p["sensor"], "camera"), "message": p["message"]}
     if p["kind"] == "tray_open":                                 # by the tray's name: no pocket and no cover to look under
-        detail = {"tray": dict(zip((m.input, m.output, m.reject), jobs.TRAY_NAMES))[p["over"]], "holding_card": True}
+        detail = {"tray": trays[p["over"]], "holding_card": True}
     return _item(p["kind"], p["key"], p["opened_at"], detail, p["job_id"], where)
 
 
@@ -125,7 +128,7 @@ def items(m: Machine, db) -> list[dict]:
     """The open items, what the machine waits for first. `db` is the caller's own connection. Changes nothing.
 
     A pocket with a jam open is not listed as suspect beside it: it is one thing for a person to do, and the jam's answer
-    settles the pocket or leaves it suspect, which is listed then."""
+    settles the pocket or leaves it suspect, which is listed then: a tray, once the check that follows is over (T-0364)."""
     prompt, cover, parked = m.prompt, m.cover_item, m.parked_at if m.parked else None    # once each
     trays = [(kind, m.tray_items.get(p) or m.tray_checking.get(p)) for kind, p in _asked(m).items()]
     off = m.taking_off
@@ -145,7 +148,7 @@ def items(m: Machine, db) -> list[dict]:
     missing = _missing_columns(db)
     if missing and (off is None or not missing["detail"]["ask_which"]):          # else the job is finding that out (T-0361)
         out.append(missing)
-    return out + _suspects(db, prompt["at_pocket"] if prompt and prompt["kind"] == "jam" else None)
+    return out + _suspects(db, prompt["at_pocket"] if prompt and prompt["kind"] == "jam" else m.freed)
 
 
 def find(m: Machine, db, item_id: str) -> dict | None:
@@ -197,6 +200,10 @@ def look(m: Machine, db, item_id: str, asked: dict, started_up: bool) -> dict:
             raise Refused("wall_changing", "Finish changing the wall first.")
         if not jobs._seated(m, _asked(m)[kind]):
             name = kind.partition("_")[0]
+            raise Refused("tray_open", f"Shut the {name} tray.", tray=name)
+    if kind == "jam":                                            # a tray they had out to reach the card: nothing to touch yet
+        name = dict(zip((m.input, m.output, m.reject), jobs.TRAY_NAMES)).get(item["where"]["pocket_id"])
+        if name and not jobs._seated(m, item["where"]["pocket_id"]):
             raise Refused("tray_open", f"Shut the {name} tray.", tray=name)
     if choice == "taken":                                        # a check of what shifted follows at once, or nothing is written
         why = jobs.refusal(m, db, {"kind": "check_columns"}, started_up)

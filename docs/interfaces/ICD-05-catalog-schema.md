@@ -27,7 +27,7 @@ what counts as never calibrated, by T-0426, 2026-12-24: sections 3.10, 3.11;
 a corrected card found by what the camera said of it before, by T-0446, 2026-12-25: sections 3.3, 3.4, 3.5;
 a stopped re-verify goes on from its readings (`service_reverify_start`, `service_reverify_read`), and the two cards of a double matched in the order
 they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own offset ends the camera's calibration, by T-0325,
-2026-12-26: section 3.12). Frozen at G2. Owner: `app`.
+2026-12-26: section 3.12; a jam cleared on a tray that was put back, by T-0364, 2026-12-27: sections 3.6, 3.8). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -693,7 +693,7 @@ is still homed and the vacuum is present) the card is still on the cup and the c
 | `resolved` | A double pick at intake or during a re-verify was sorted out on the spot: the unseen top card was picked again, photographed and set on a different pocket, and that place read right | Both pockets |
 | `double_confirmed` | A transfer landed one card high, the source read one card lower than a single pick explains, and the `double` correction (3.3) was written | Source and destination |
 | `height_ok` | Same check, but the source read exactly one card lower: the source lost one card as planned | The source only; the destination stays suspect |
-| `user` | A person confirms the pocket is right; or a person cleared a jam, said what they did, and the touch agrees | The pocket |
+| `user` | A person confirms the pocket is right; or a person cleared a jam, said what they did, and the touch agrees (a tray with no stored height: 3.8's rule) | The pocket |
 
 The vocabulary is enforced by the `CHECK` on `pocket_check_log`. Adding a cause is a schema change and goes through this ICD.
 A catalog made before a cause was added keeps its old `CHECK`, which no statement can alter, and would refuse the mark. So
@@ -736,6 +736,10 @@ The earlier touch has to survive a restart, so it is stored here.
     3.6 applies as for any double.
   - *A card taken off*: only for a plain transfer of a catalogued card. A re-verify or a double being sorted out compares
     as before.
+
+  *A jam cleared on such a tray* (T-0364) is judged by the source first (one card lower for each card that was in the mouth), then by a try
+  to pick from the tray near its floor (a card, or none), and by the height only to 0.55 mm. The source is doubted (3.6) only if more than its one card
+  left it; the tray if it is not as the person said, or holds a card too many.
 
   The look of 3.5 comes first and takes the baseline, so these rules meet only a tray that was put back with no catalogued
   card on it.
