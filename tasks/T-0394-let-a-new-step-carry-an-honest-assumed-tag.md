@@ -3,7 +3,7 @@ id: T-0394
 title: Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0380, T-0387]
