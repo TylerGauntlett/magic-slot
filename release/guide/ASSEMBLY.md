@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, 2026-12-27). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
+Status: Draft (T-0106, T-0115, T-0206, T-0257, T-0296, T-0327, T-0292, T-0345, T-0375, T-0378, T-0380, T-0385, T-0399, T-0301, T-0416, T-0409, T-0428, T-0424, T-0450, T-0461, T-0476, T-0419, 2026-12-27). Chapters 1, 2, 18, 19 and 21 to 25 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Chapters 3, 7, 8 and 11 to 15 are written from the retriever as drawn (T-0168, T-0060, T-0305, T-0319, T-0338, T-0365, T-0392, T-0408), and so are 16 and 17, the cable chains (T-0406, T-0422, T-0423, T-0445). Chapters 0, 5 and 6 are written from the wiring as designed (ADR-0019, ICD-02 section 8), chapter 4 from the bases as drawn (T-0183, T-0311) and ICD-02 section 7, chapters 9 and 10 from the firmware's own route (T-0117) and what the closed machine hides (T-0300). Nothing has been printed, so every fit is `[assumed]`. Chapter 20 is written from the photo station as drawn (T-0217, T-0274, T-0472). The last chapter is open. The chapters were last numbered anew on 2026-12-27 (T-0476): the photo station, which was chapter 21, is chapter 20, before the upper level that covers it, now chapter 21; and steps 18.1 to 18.5 are 18.8 to 18.12. The same day (T-0419) steps 0.4 to 0.11 became 0.5 to 0.12, and 25.1 to 25.5 became 25.8, 25.7 and 25.10 to 25.12. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall is drawn as a starter of two columns and one column added to it (ADR-0027, T-0192); this guide builds all three at once. The top guide rail's steps follow the rail as cut per column (T-0252).
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -124,14 +124,14 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 20, 22 and 24), and most likely the pulley's (chapter 11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
+| A metric hex key set that includes 0.9, 1.5, 2, 2.5, 3 and 4 mm | The screws, named as their bags are labelled. 0.9 mm: the trays' M2 grub screws (chapter 19). 1.5 mm: M2 screws (chapters 2, 3, 7, 12, 13, 14, 18, 20, 22, 24 and 25), and most likely the pulley's (chapter 11). 2 mm: parting two bases (chapter 2), the pinion's set screw (chapter 3), the coupler's screws (chapters 7 and 15), the reach motor's front screws (chapter 11). 2.5 mm: M3 screws and the M4 button heads (chapters 3, 7, 11, 14 and 15). 3 mm: the cart bridge's M5 button head (chapter 3) and the wheels' axle screws (chapters 3, 8, 11 and 15). 4 mm: the mast's M5 screws (chapter 7) | ADR-0016 Amendment 3 C7 and Amendment 4; findings T-0187, T-0180, T-0328 |
 | A small Phillips screwdriver | The reach motor mount's four countersunk screws, F-011 and F-017 (chapter 11) | `release/bom/bom.csv`, both rows |
 | Open-ended spanners, 7, 8 and 10 mm | 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 15) | F-025; [verified: https://www.makertechstore.com/products/eccentric-spacer, 2026-12-23] |
 | A small flat screwdriver | The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 14); opening the large cable chain (chapter 17); the regulator's output (chapter 18) | ADR-0019; finding T-0168 |
 | Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012) | F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 21 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4) | `release/bom/bom.csv`, F-006 and F-012; the shaft: finding T-0427 |
 | A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs | Parts' own lugs and leads, which have no plug: about 80 joints, all at the bench before the part goes into the machine, never inside it (the switches' and the light strips' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 22). The switches set the iron's limit | ADR-0019 section 6; the iron: [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6]; the heat-shrink: ICD-02 section 6 |
-| A multimeter | The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 21); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.9); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
-| Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 19). 1.0 mm: the lift stop (chapter 25). 1.0 and 0.9 mm together: the lift's home switch (chapter 25, not written yet) | ADR-0016 Amendment 4, D3 and D4; finding T-0228 (0.15, was 0.25) |
+| A multimeter | The switches' lugs and the height they click at (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 21); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.9); the four switch pairs from the cart (chapter 17) | ADR-0019 decision 8; finding T-0060 |
+| Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm | 0.15 mm: setting the tray switches (chapter 19). 1.0 and 0.9 mm together: the lift's height while its home switch is set (step 25.4). 1.0 mm alone: the lift's home switch (steps 25.5 and 25.6) and the lift stop (steps 25.10 and 25.11) | ADR-0016 Amendment 4, D3 and D4; findings T-0228 (0.15, was 0.25), T-0418 |
 | A wire stripper | The switches' and the light strips' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17, 18 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22) | ADR-0019 section 3; ICD-02 section 6 |
 | Scissors | The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks (chapter 0), the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21) | ADR-0019 section 4 |
 | A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list) | Two holes in the bought lift plate (chapter 11) | ADR-0016 Amendment 3 C7 item 8 |
@@ -143,11 +143,11 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it and the M3 tap | The M5 threads in the pick head plunger's ports (chapter 13) | finding T-0205 |
 | A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 7) | finding T-0205 (C-1078) |
 | A flat file | Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 3) and on the lift motor's (chapter 7) | findings T-0205, T-0286, T-0374 |
-| Calipers with a depth rod (S-034, in the parts list) | Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 11 to 15) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
+| Calipers with a depth rod (S-034, in the parts list) | Finding the switch for the lift (step 0.4); setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 11 to 15) | ICD-01 section 6, hard stop row; ADR-0016 Amendment 3 C8 |
 | Baking paper, one sheet; and a stack of books about 200 mm high | The paper spreads the strips' light (chapter 20). The books hold the camera bin up while its wires are joined (step 18.5) | ICD-06 section 1 (P-002); finding T-0476 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | Two sewing needles | Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22) | finding T-0385 |
-| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14) | findings T-0147, T-0205, T-0330 |
+| A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14); where the mast stands while the lift's home switch is set (chapter 25); the marker also numbers the switches (chapter 0) | findings T-0147, T-0205, T-0330 |
 | A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper | Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there | ICD-01 section 6, X home row; findings T-0373, T-0380 |
 | Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool | 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19) | findings T-0424, T-0415 |
 | A strip of printer paper, about 15 mm wide and 60 mm long | Setting the screw behind the top guide rail (chapter 24) | finding T-0328 |
@@ -192,11 +192,12 @@ when it did not. Do not go on past a failed check. Each chapter ends with a **Ch
 ## 0. Switches and light strips: solder their wires
 <!-- source: ADR-0019 decisions 2, 5, 6 and 11; ICD-02 sections 2, 3, 4 and 8 (W10 to W14, W21 to W23); Omron's D2F data sheet, Cat. No. B036-E1-08, pages 3 to 6; findings T-0378, T-0400; the light strips: ICD-02 section 8 (W09), ICD-06 section 1, cad/parts/photo_station.py LEAD_GAP, finding T-0478 -->
 
-Parts for this chapter: 8 switches, 24 AWG wire, white LED strip, polyimide tape, wire labels. Tools: scissors, steel ruler, wire stripper, multimeter,
-soldering iron and solder.
+Parts for this chapter: 8 switches and the 2 spare ones, 24 AWG wire, white LED strip, polyimide tape, wire labels. Tools: scissors, steel ruler, wire
+stripper, multimeter, calipers, fine marker, soldering iron and solder.
 
-Do this chapter first, at the bench. The eight switches are all the same, and all go into places where no iron reaches later.
-Each gets two wires here, before it is fitted. The parts list has two spare switches. The two light strips of the photo station get
+Do this chapter first, at the bench. The eight switches are all of one kind, and all go into places where no iron reaches later.
+Each gets two wires here, before it is fitted. The parts list has two spare switches. No two of the ten click at quite the same height, and the lift's
+home switch must be the one that clicks highest: step 0.4 finds it. The two light strips of the photo station get
 theirs here too.
 
 A switch has three metal lugs, and you use two of them. Hold the switch with the lever on top and the lever's hinge at your
@@ -239,7 +240,7 @@ The wire comes as pieces of 3 m, and you need nine. Cut them so, and each leaves
 | 7 and 8 | 1450 + 1250 mm each |
 | 9 | 600 + 600 + 600 + 600 + 350 mm |
 
-The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.1, 18.3, 18.5, 18.11, 19.4, 19.5, 19.6, 19.7, 19.11, 21.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
+The lengths and distances in the two tables above and in steps 0.2, 0.7, 1.1, 1.2, 1.4, 1.7, 1.10, 4.1, 4.2, 5.1, 5.2, 6.2, 6.12, 7.10, 16.1, 16.3, 16.4, 16.6, 16.10, 17.2 to 17.7, 17.10, 17.12, 18.1, 18.3, 18.5, 18.11, 19.4, 19.5, 19.6, 19.7, 19.11, 21.8, 22.4, 22.5, 22.6, 22.9, 22.10 and 22.11, and the lengths in chapter 1's two tables, are design values that nobody has tried yet
 `[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]`.
 
 ### Step 0.1 · Cut the twenty-six wires
@@ -256,7 +257,7 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Parts:** none
 - **Tools:** wire stripper
 - **Picture:** none needed
-- **Way round:** Only the end that goes to the switch. The other end is stripped when it is joined, and so are both ends of the three pairs of 600 mm: lay those aside, and the two pairs of 350 mm for step 0.9.
+- **Way round:** Only the end that goes to the switch. The other end is stripped when it is joined, and so are both ends of the three pairs of 600 mm: lay those aside, and the two pairs of 350 mm for step 0.10.
 - **Do:** At one end of each of the other sixteen wires, strip off about 3 mm of insulation and twist the strands.
 - **Check:** The twisted end goes through the small hole in a switch's lug.
 - **If not:** If it does not go through, twist it tighter. If strands came off, cut the end off and strip it again.
@@ -271,40 +272,50 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Check:** It beeps while the lever is up, and is silent while the lever is down. From the left lug to the middle one it is the other way round.
 - **If not:** If it is always silent or always beeps, press the tips on harder and try again. If nothing changes, take a spare switch.
 
-### Step 0.4 · Solder two wires to the outer lugs of five switches
+### Step 0.4 · Find the switch that clicks highest
+
+- **Parts:** 2 × spare switch (S-015)
+- **Tools:** calipers, multimeter, fine marker
+- **Picture:** required (the calipers' large jaws round a switch: the flat base on the fixed jaw, the lever's free end under the moving jaw, the lugs beside the jaw) — `img/A-0.4.png`, not rendered yet
+- **Way round:** Number all ten switches with the marker. The switch's flat base stands on the fixed jaw, its lugs beside the jaw, and the moving jaw meets only the lever's free end. With the meter on the two outer lugs you hear the moment: the beep stops. Without a free hand for it, listen for the click. Let the lever up again before each new reading.
+- **Do:** Over each of the ten switches, close the calipers slowly until the switch clicks, and write down the reading beside its number.
+- **Check:** Three readings of one switch agree within 0.1 mm. Mark the switch with the highest reading `Z`. Now measure that switch's case alone, from its base to the flat face under the lever: its reading was at least 1.0 mm more `[derived: finding T-0255, a trip 6.0 mm or more above the screw holes' line, which is 5.0 mm under that face]`.
+- **If not:** If readings of one switch differ by more, the jaw pushed the lever beside its end: measure again. If even the highest is less than 1.0 mm over its case, fit none of the ten to the lift: the beam would come too close to the lids. Buy another pack (S-015) and measure those.
+
+### Step 0.5 · Solder two wires to the outer lugs of five switches
 
 - **Parts:** none
 - **Tools:** soldering iron and solder
-- **Picture:** required (each wire through the hole of an outer lug; the middle lug empty) — `img/A-0.4.png`, not rendered yet
-- **Way round:** The pairs W10 to W14, one to a switch. Put the bare end through the lug's hole first. Either wire takes either lug. The middle lug stays empty.
+- **Picture:** required (each wire through the hole of an outer lug; the middle lug empty) — `img/A-0.5.png`, not rendered yet
+- **Way round:** The pairs W10 to W14, one to a switch. The switch marked `Z` gets the pair W12, 1900 mm long. Put the bare end through the lug's hole first. Either wire takes either lug. The middle lug stays empty.
 - **Warning:** Heat ruins the switch. Use an iron of at most 30 W, its tip at about 300 °C and never over 350, for at most 3 seconds a lug `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-24, page 6, "Terminal Connection"]`.
 - **Do:** On each of the five switches, solder one wire of its pair into each outer lug.
 - **Check:** With the meter on the wires' free ends, it beeps while the lever is up and is silent while you press it.
 - **If not:** If it beeps only when pressed, a wire is on the middle lug: move it to the right-hand one. If it always beeps, solder joins two lugs. If it never beeps, a joint is bad.
 
-### Step 0.5 · Solder two wires to the left and middle lugs of three switches
+### Step 0.6 · Solder two wires to the left and middle lugs of three switches
 
 - **Parts:** none
 - **Tools:** soldering iron and solder
-- **Picture:** required (wires in the lug at the hinge's end and in the middle one; the right-hand lug empty) — `img/A-0.5.png`, not rendered yet
-- **Way round:** The pairs W21 to W23 of 400, 500 and 650 mm, one to a switch. Hinge at your left again. The right-hand lug stays empty.
-- **Warning:** The same limits as in step 0.4: at most 30 W, about 300 °C, 3 seconds a lug.
+- **Picture:** required (wires in the lug at the hinge's end and in the middle one; the right-hand lug empty) — `img/A-0.6.png`, not rendered yet
+- **Way round:** The pairs W21 to W23 of 400, 500 and 600 mm, one to a switch. Hinge at your left again. The right-hand lug stays empty.
+- **Warning:** The same limits as in step 0.5: at most 30 W, about 300 °C, 3 seconds a lug.
 - **Do:** On each of the other three switches, solder one wire into the left lug and one into the middle lug.
 - **Check:** With the meter on the wires' free ends, it is silent while the lever is up and beeps while you press it.
 - **If not:** If it is the other way round, a wire is on the right-hand lug: move it to the middle one.
 
-### Step 0.6 · Wrap each soldered lug in tape
+### Step 0.7 · Wrap each soldered lug in tape
 
 - **Parts:** polyimide tape (S-085)
 - **Tools:** scissors, multimeter
-- **Picture:** required (a switch from the side: two lugs wrapped, each by itself, from the case onto the wire's insulation; the third lug bare and without solder) — `img/A-0.6.png`, not rendered yet
+- **Picture:** required (a switch from the side: two lugs wrapped, each by itself, from the case onto the wire's insulation; the third lug bare and without solder) — `img/A-0.7.png`, not rendered yet
 - **Way round:** Sixteen lugs, each wrapped by itself. Cut the tape to a strip that reaches from the switch's case over the lug and the bare strands onto 4 mm of the wire's insulation.
 - **Warning:** Use no heat-shrink here: hot air harms the switch, and a sleeve is too thick for some of the switches' places. Two bare lugs that touch metal together make the switch lie to the machine.
 - **Do:** Around each soldered lug, wrap two turns of tape, from the switch's case onto the wire's insulation.
-- **Check:** No bare metal shows at a wrapped lug, and the empty lug carries no solder. With the meter on the free ends, each switch still does what step 0.4 or step 0.5 says.
+- **Check:** No bare metal shows at a wrapped lug, and the empty lug carries no solder. With the meter on the free ends, each switch still does what step 0.5 or step 0.6 says.
 - **If not:** Peel the tape off and wrap again. Do not add a third turn: the lift's switch and the trays' switches have hardly any room for it `[derived: finding T-0400]`. Take solder off the empty lug with the iron.
 
-### Step 0.7 · Stick the labels on the pairs
+### Step 0.8 · Stick the labels on the pairs
 
 - **Parts:** wire labels (S-069)
 - **Tools:** none
@@ -312,19 +323,19 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Way round:** One label round both wires of a pair, about 50 mm from the switch, and one near the free ends. The three tray switches get only the one near the switch: their free ends are pulled through a narrow way in chapter 19 and get theirs after it. The three pairs of 600 mm get one near each end. Print or write the text from the table above.
 - **Do:** At both ends of each pair but the three tray switches', wrap the pair's label round its two wires.
 - **Check:** Eleven pairs with nineteen labels, not counting the light strips': the three tray switches have one each. The length of each pair fits its label.
-- **If not:** If you are not sure which pair is which, measure it: only the three pairs of 600 mm are equally long, and those may be swapped.
+- **If not:** If you are not sure which pair is which, measure it. The three loose pairs of 600 mm may be swapped. `W11` and `W12` are equally long too, but they may not: `W12` is the pair on the switch marked `Z`.
 
-### Step 0.8 · Cut two pieces of light strip
+### Step 0.9 · Cut two pieces of light strip
 
 - **Parts:** white LED strip (S-004)
 - **Tools:** scissors
-- **Picture:** required (the strip with its cut marks; a piece of three sections, cut in the middle of the metal pads) — `img/A-0.8.png`, not rendered yet
+- **Picture:** required (the strip with its cut marks; a piece of three sections, cut in the middle of the metal pads) — `img/A-0.9.png`, not rendered yet
 - **Way round:** The strip may be cut only at its marks, one every 25 mm. Each piece is three sections long, 75 mm.
 - **Do:** Cut two pieces from the roll, each three sections long, exactly on the marks.
 - **Check:** Both pieces are equally long. At each end half of every metal pad is left, one of them marked +.
 - **If not:** If a cut missed its mark, cut that piece's end off and take a new one. The roll is far longer than you need.
 
-### Step 0.9 · Strip both ends of the four short wires
+### Step 0.10 · Strip both ends of the four short wires
 
 - **Parts:** none
 - **Tools:** wire stripper
@@ -334,22 +345,22 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 - **Check:** In each pair the short bare ends lie side by side, and the two wires are equally long.
 - **If not:** If strands came off, cut the end off and strip it again.
 
-### Step 0.10 · Solder two wires to one end of each light strip
+### Step 0.11 · Solder two wires to one end of each light strip
 
 - **Parts:** none
 - **Tools:** soldering iron and solder, multimeter
-- **Picture:** required (the end of a strip from above: a wire flat on each pad, both leaving straight off the end) — `img/A-0.10.png`, not rendered yet
+- **Picture:** required (the end of a strip from above: a wire flat on each pad, both leaving straight off the end) — `img/A-0.11.png`, not rendered yet
 - **Way round:** Light side up. The wires lie flat on the pads and leave straight off the end of the strip, not to a side. If a clear or yellow skin covers the pads, scrape it off first. Put a little solder on each pad and on each 3 mm end, then lay the wire on its pad and melt the two together.
 - **Warning:** Heat ruins the strip. No page we read gives its limit, so keep to the switches': about 300 °C, at most 3 seconds a pad. Try it on a spare piece first. Keep the joint low, about 1 mm: paper and film lie over it later.
 - **Do:** On the two pads at one end of each strip, solder one wire of a pair to each pad.
 - **Check:** No joint moves when you pull lightly. With the meter's tips on the two free ends of a pair it does not beep: no solder joins the pads.
 - **If not:** If it beeps, melt the solder between the pads and wipe it away. If a pad came off, take a new piece of strip. `OPEN`: whether a strip bears the iron → B-001, "Power the strips"
 
-### Step 0.11 · Mark the plus wire of each light strip
+### Step 0.12 · Mark the plus wire of each light strip
 
 - **Parts:** polyimide tape (S- not allocated), wire labels (S-069)
 - **Tools:** scissors
-- **Picture:** required (a strip with its two wires: a flag of tape near the free end of the wire from the pad marked +) — `img/A-0.11.png`, not rendered yet
+- **Picture:** required (a strip with its two wires: a flag of tape near the free end of the wire from the pad marked +) — `img/A-0.12.png`, not rendered yet
 - **Way round:** Both wires are black. The one on the pad marked + gets a flag of tape about 30 mm from its free end. Round both wires goes a label, `W09 5V-LIGHT`, about 100 mm from the free ends.
 - **Do:** Around the plus wire of each strip, fold a small flag of tape.
 - **Check:** Follow each flagged wire back to the strip: it ends on the pad marked +.
@@ -1243,7 +1254,7 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 - **Way round:** Label to label: `W10`, `W21`, `W22` and `W23`. Within a pair, either wire goes into either connector.
 - **Do:** Into the two open holes at each of the four leads, push the two ends of its pair and press the levers down.
 - **Check:** `W10`, adapter unplugged: lift the lead's plug out of its socket. Across its two contacts the meter beeps, and stops while you press the switch. Push the plug back in. The trays: of the six ends outside the lift tower base, one wire of each pair beeps with one of each other pair; those three are ground `[derived: ICD-02 section 8, pins 9, 20 and 25]`. The two wires of one pair do not beep together.
-- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.4 again. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
+- **If not:** If `W10` never beeps, look at both lever connectors. If it does not stop, its wires are on the wrong lugs: do the check of step 0.5 again. If a tray pair has no ground wire, look at its connectors and count its pins again as in step 6.9.
 
 ### Step 6.12 · Tie the wires on both sides of the eight connectors
 
@@ -1817,7 +1828,7 @@ both off the printed parts: the compound can crack plastic
 - **Parts:** 1 × beam root block (`beam_root`, P- not allocated)
 - **Tools:** steel ruler
 - **Picture:** required (the supports under the two columns and the thin ear; the flat cap-side face) — `img/A-11.1.png`, not rendered yet
-- **Way round:** It was printed lying on its flat right-hand face, the arm upward. Support plastic sits under the two columns and under the thin ear beside them. The arm, the holes and the grooves have none.
+- **Way round:** It was printed lying on its flat right-hand face, the arm upward. Support plastic sits under the two columns and under the thin ear beside them. Look into the two narrow upright channels between the ear and the left-hand column too: nothing may be left in them. The arm, the holes and the grooves have none.
 - **Do:** On the root block, break off the supports under both columns and the ear, and cut the brim off the flat face.
 - **Check:** The ruler lies flat on the right-hand face with no light under it: the reach motor's mount goes there. The head of an M4 screw (F-024) slides along both grooves in the underside.
 - **If not:** If the ruler rocks, the first layer has spread at the edges: scrape that edge flat.
@@ -1939,15 +1950,16 @@ four wheels spin, the reach motor's shaft turns by hand with its pulley, and the
 lip are still empty.
 
 ## 12. Beam: drill it, and screw the reach rail under it
-<!-- source: ADR-0016 Amendment 3 C1 (rail, shim, flat), C2 and C9 item 2 (two screws, round holes, the rail's place), C3 and C6 item 2 (tip idler), C9 item 4 (the shim ring); findings T-0164, T-0168, T-0408, T-0410; cad/parts/beam_root.py flat(), rail_holes(), shim(), FLAT_SCREWS, TIP -->
+<!-- source: ADR-0016 Amendment 3 C1 (rail, shim, flat), C2 and C9 item 2 (two screws, round holes, the rail's place), C3 and C6 item 2 (tip idler), C9 item 4 (the shim ring); findings T-0164, T-0168, T-0408, T-0410; cad/parts/beam_root.py flat(), rail_holes(), shim(), FLAT_SCREWS, TIP; the lift's home switch: ADR-0016 Amendment 4 D4, finding T-0418, beam_root.py z_home_cradle(), z_home_screw_check() -->
 
 Parts for this chapter: 1 beam (191.5 mm of S-046), 1 shim strip (150 × 7 mm of S-071), 1 reach rail with its carriage, 10
-screws M2 × 5, 1 pin 3 × 10, 2 flanged bearings, 1 shim ring, retaining compound. Tools: drill with bits of 1.6, 2.4, 3 and
+screws M2 × 5, 1 pin 3 × 10, 2 flanged bearings, 1 shim ring, retaining compound; the root block from chapter 11, the switch marked `Z`
+from chapter 0, 2 screws M2 × 10, 2 nuts M2, polyimide tape. Tools: drill with bits of 1.6, 2.4, 3 and
 4.5 mm, M2 tap with the tap wrench, centre punch and hammer, two small clamps, flat file, calipers, fine marker, steel
 ruler, hex key 1.5 mm, scrap wood, tape.
 
 The beam is the steel strip that reaches over the pockets. The rail hangs under it, and the head rides on the rail. The
-beam lies **underside up** on the table for the whole chapter, its front end toward you. The side that will face the lift
+beam lies **underside up** on the table for steps 12.1 to 12.10, its front end toward you. The side that will face the lift
 tower is then on your **right**. Mark that side now, and measure every distance from it or from the front end.
 
 **Never let the carriage run off the rail's end: its small balls can fall out.** Put a turn of tape round each end of the rail.
@@ -2052,8 +2064,34 @@ tower is then on your **right**. Mark that side now, and measure every distance 
 - **Check:** The last bearing is level with the pin's end: nothing stands further out. Both spin freely, and the carriage passes beside them.
 - **If not:** If the pin stands out past the bearing, the pockets' walls can catch it: press it further in, as in step 12.8. For the shim ring, see step 11.12.
 
+**While the compound sets, fit the lift's home switch to the root block.** Its seat is beside the left-hand column, on the lift tower's side: a thin
+upright wall with two slots in it, the *ear*, and two narrow upright channels between the ear and the column. Do it now. Later the beam lies
+over the column. The switch is only fitted here; it is set in chapter 25, under the lids.
+
+### Step 12.11 · Put a nut into each of the two upright channels
+
+- **Parts:** 2 × nut M2 (F-009)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (from above and the left: the ear with its two slots, the two channels beside the column, a nut standing in each) — `img/A-12.11.png`, not rendered yet
+- **Way round:** The block stands as in chapter 11, its long arm to the left. A nut goes in on its edge, two of its flat sides against the channel's sides, its hole facing the ear.
+- **Do:** From above, drop one nut into each of the two channels beside the left-hand column.
+- **Check:** Through the low end of each slot in the ear you see the hole of a nut. You can slide the nut up with the key's tip, and it does not turn.
+- **If not:** If a nut stops high or stands askew, take it out and push the strings of plastic out of the channel with the key.
+
+### Step 12.12 · Screw the lift's home switch loosely into its seat
+
+- **Parts:** 1 × the switch marked `Z` with the wires `W12` from chapter 0 (S-015), 2 × socket head screw M2 × 10 (F-008), polyimide tape (S-085)
+- **Tools:** 1.5 mm hex key
+- **Picture:** required (from the left: the switch behind the ear, its lever on top with the hinge at the back; the two screw heads on the ear; the wires leaving at the back under the switch) — `img/A-12.12.png`, not rendered yet
+- **Way round:** Lever on top, its hinge to the back, toward the lift plate; its free end to the front. Bend the two wires to the back first: they leave under the switch. Let the switch down between the ear and the nuts as far as it goes. The screws' heads are on the ear's left side.
+- **Do:** From the left, drive the two screws through the ear's slots and the switch into the nuts, until it only just slides.
+- **Check:** The switch slides about 3 mm up and down with its two screws and stays where you leave it. Push it fully down and leave it there. Its lever clicks under a fingertip.
+- **If not:** If a screw finds no thread, the switch is not fully down: the nuts wait at the slots' low end. If the switch rocks, a wire or a piece of tape lies under it.
+
+Roll the switch's wires into a coil, tape the coil together and lay it at the left of the block. They get their way in chapter 16.
+
 **Chapter check.** After a day, hold the beam with the rail underneath, as it will hang. The carriage rolls by its own weight when
-you tilt the beam, the bearings at the front end do not slide off their pin, and nothing sticks out of the beam's top.
+you tilt the beam, the bearings at the front end do not slide off their pin, and nothing sticks out of the beam's top. On the root block the home switch sits at the low end of its slots.
 
 ## 13. Pick head
 <!-- source: cad/parts/pick_head.py; findings T-0060 (the head, its trip), T-0111 (the fitting); ADR-0002 (one cup, two posts); human/bench/B-002-pick-rig.md step G (setting the trip) -->
@@ -2235,7 +2273,7 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 - **Picture:** required (the left column's two nut slots, one in its front face and one in its back; the beam on the columns, the rail underneath, the loop hanging below it) — `img/A-14.6.png`, not rendered yet
 - **Way round:** The nuts go in first, before the beam covers the columns. The left-hand column has two flat slots: one opens at its front, one at its back, toward the lift plate. Push one nut to the end of each, a flat side to the left. The beam comes next: rail underneath, the end with the bearings to the front, its rear end just clear of the rear bearings. A washer goes under each head. The right-hand column only carries the beam and gets no screw.
 - **Do:** From above, drive the two screws through the beam's rear holes into the nuts, and turn each back one turn.
-- **Check:** The beam lies on both columns and slides a little over a millimetre forward and back. Push it right back, toward the plate, and leave it there. The rear bearings still spin.
+- **Check:** The beam lies on both columns, with no wire of `W12` under it, and slides a little over a millimetre forward and back. Push it right back, toward the plate, and leave it there. The rear bearings still spin.
 - **If not:** If a screw finds no thread, its nut is not at the slot's end: push it further in with the hex key. If the beam does not slide, a screw is still tight.
 
 ### Step 14.7 · Lead the belt round the front bearings and the pulley
@@ -2301,7 +2339,8 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 **Chapter check.** Leave the retaining compound a day. Pluck the strand at the right again: still 105 to 120 Hz. If the note has dropped,
 the beam has crept back or the belt has settled: do step 14.10 again, and listen once more a day later. Hold the carriage by its plate
 and turn the pulley by hand: the head runs smoothly from the front bearings to the block and back, and passes under the front bearings
-without touching them. The belt stays in its channels, and nothing touches it but the bearings, the pulley and the plate's clamp.
+without touching them. The belt stays in its channels, and nothing touches it but the bearings, the pulley and the plate's clamp. Tape the coil of `W12` on top of the
+beam, so that it rides along until chapter 16.
 
 ## 15. Lift: carriage, lift screw and cap on the mast
 <!-- source: ADR-0016 Amendment 3 C7 item 8 (the order on the mast), C8 ("The coupler, the shaft and the lift screw's end", "Order"), Amendment 2 B2 and B5 (the mast cap); findings T-0318, T-0338, T-0357, T-0374, T-0147; piece mast_cap -->
@@ -2423,7 +2462,7 @@ The cart stands in the lift tower base, where chapter 10 left it.
 - **Check:** No gap shows under the cap, and it does not lift off with a light pull. The lift carriage still runs to the top.
 - **If not:** If a prong will not go in, look for a burr on the mast's cut end, or for support left on the rear prong.
 
-The lift's own home switch and the stop that belongs to it are set in chapter 25, when the lids are on.
+The lift's own home switch, fitted in step 12.12, and the stop that belongs to it are set in chapter 25, when the lids are on.
 
 **If the lift ever jams** and its motor stalls, two things can have moved. Check that the lift screw still stands on the motor's
 shaft: its top is 163 mm above the coupler's top. If not, do step 15.5 again. The root block can also have slipped a little on its
@@ -2439,7 +2478,7 @@ back of the beam. Nothing touches, the belt stays in its channels, and the beari
 <!-- source: ICD-02 section 4 (both loops, the way over the cart, the way on the lift, "What holds it", the lengths); findings T-0406, T-0422, T-0423, T-0445, T-0424 (the order), T-0443 (what holds the cables), T-0450; cad/parts/_loops.py, loop_arm.py, track_motor_mount.py cable_tab(), mast_loop_foot.py, reach_motor_mount.py, beam_root.py cable_post() and corner_slot(); lanes/elec/scripts/cable_runs.py WAY, LIFT_WAY, TO_HOMES -->
 
 Parts for this chapter: 1 large cable chain, 1 small cable chain, 1 motor cable, 1 air tube, 11 cable ties, wire labels, polyimide tape, and
-the pairs `W11` and `W12` with their switches from chapter 0. Tools: scissors, steel ruler, calipers.
+the pair `W11` with its switch from chapter 0. Tools: scissors, steel ruler, calipers.
 
 **The adapter and the Pi's supply stay unplugged through this chapter and the next.**
 
@@ -2476,7 +2515,9 @@ the cables go this way:
 | over the loop arm's foot, under the reach motor, and through the slot beside the arm | two ties in the arm's foot, hung in step 7.10 |
 | over the track rail and down to the large chain | two straps round the loop arm |
 
-> OPEN: the steps that fit the switches of `W11` and `W12`. Until then both switches are taped to the top of the beam, each on the last 120 mm or more of its pair → `docs` (T-0419 for the lift's, T-0442 for the reach's)
+`W12` is already screwed on at its switch (step 12.12): take its coil off the beam and unroll it.
+
+> OPEN: the steps that fit the switch of `W11`. Until then it is taped to the top of the beam, on the last 120 mm or more of its pair → `docs` (T-0442)
 
 ### Step 16.1 · Take the two chains down to 30 and 13 links
 
@@ -2510,7 +2551,7 @@ the cables go this way:
 
 ### Step 16.4 · Press the lift's cables and the tube into the small chain
 
-- **Parts:** the pairs `W11` and `W12` with their switches from chapter 0 (S-015)
+- **Parts:** the pair `W11` with its switch from chapter 0 (S-015)
 - **Tools:** steel ruler, calipers
 - **Picture:** required (the chain's outer side with the slits; the tube at one side, the ten wires beside it; what hangs out at the lift end) — `img/A-16.4.png`, not rendered yet
 - **Way round:** The chain starts at the thin tongue at the right of the reach motor, its mouth down. Leave this much free above that end: 450 mm of the tube and of `W13`, measured from the pick head; 400 mm of `W11` and `W12`, from their switches; 90 mm of `W05`, from its motor, round behind it. The tube goes in first, the ten wires after it, side by side and not twisted.
@@ -2533,7 +2574,7 @@ the cables go this way:
 - **Parts:** 1 × cable tie (S-076)
 - **Tools:** scissors
 - **Picture:** required (from the front right: the tube and the wires out of the chain's mouth, round to the front, up in front of the chain, and to the left over the tab; the tie in the tab's two nicks) — `img/A-16.6.png`, not rendered yet
-- **Way round:** The tab is the short ledge at the front right of the mount's plate, in front of the chain. The tube, `W11`, `W12` and `W13` come down out of the chain, make a round bend to the right and forward, go up **in front of** the chain, and turn left over the tab and the plate. Never lead them up behind the motor: the top guide rail comes there. Push the tie's end down between tab and chain, forward under the tab and up at its front, its head on top.
+- **Way round:** The tab is the short ledge at the front right of the mount's plate, in front of the chain. The tube, `W11`, `W12` and `W13` come down out of the chain, make a round bend to the right and forward, go up **in front of** the chain, and turn left over the tab and the plate. Never lead them up behind the motor: the top guide rail comes there. `W12` ends at a switch that is already fixed: lay it along its way first, over the post and behind the beam's rear end as in steps 16.7 and 16.8, and push what is over back into the chain. Push the tie's end down between tab and chain, forward under the tab and up at its front, its head on top.
 - **Do:** Round the tab, the tube and the six wires, pull the tie tight in the tab's two nicks.
 - **Check:** The tube makes round bends under the chain and up to the tab, with no kink. In front of the tab nothing stands out but the flat strap in its nick. Cut the tail off.
 - **If not:** If the head sits at the front, turn the tie until it is on top: the bins stand 2 mm in front of the tab. If the tube kinks, push a little more of it back out of the chain.
@@ -2553,9 +2594,9 @@ the cables go this way:
 - **Parts:** 1 × cable tie (S-076), polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (from the rear left: the four wires behind the beam's end, over the left-hand column and down onto the block's corner; the tie through the slanted slot, its head at the left) — `img/A-16.8.png`, not rendered yet
-- **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left.
+- **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left. From the corner, `W12` goes forward to its switch, in a short bow that lets the switch slide up 3 mm later.
 - **Do:** Over the four wires at the block's corner, pull the tie tight.
-- **Check:** The four wires lie flat on the corner and touch neither the belt nor the lift screw. The beam's end does not pinch them. Cut the tail off, and tape both switches to the top of the beam, clear of the tube's bow.
+- **Check:** The four wires lie flat on the corner and touch neither the belt nor the lift screw. The beam's end does not pinch them. The switch of `W12` still slides to the top of its slots: push it down again. Cut the tail off, and tape the switch of `W11` to the top of the beam, clear of the tube's bow.
 - **If not:** If the tie does not go through, clean strings of plastic out of the slot. If a wire lies under the beam's end, lift it out: it goes behind the end, not under it.
 
 ### Step 16.9 · Tie the small chain's other end to the mast loop's foot
@@ -2686,11 +2727,11 @@ The adapter stays unplugged. **Never plug a motor in or out while the board has 
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (the board from above: the sockets `XM`, `YM` and `ZAM`, by the names printed beside them) — `img/A-17.8.png`, not rendered yet
-- **Way round:** Name to name: `W03` into `XM`, `W04` into `ZAM`, `W05` into `YM`. Each plug goes in one way only.
+- **Picture:** required (the board from above: the sockets `XM`, `YM` and `ZM`, by the names printed beside them) — `img/A-17.8.png`, not rendered yet
+- **Way round:** `W03 XM` goes into the socket printed `XM`, `W05 YM` into `YM`, and `W04 ZAM` into the one printed `ZM`: the board leaves the A out `[verified: the maker's silk-screen drawing, 2026-12-24, in ICD-02 section 8]`. Each plug goes in one way only.
 - **Warning:** Look first that the adapter is unplugged and the board's red light is off.
-- **Do:** On the board, push each motor cable's four-pin plug into the socket that its label names.
-- **Check:** Read label and print aloud for all three. The board's other motor sockets stay empty.
+- **Do:** On the board, push each motor cable's four-pin plug into its socket: `XM`, `YM` or `ZM`.
+- **Check:** Read label and print aloud for all three: only the lift's differ, `ZAM` and `ZM`. The board's other motor sockets stay empty.
 - **If not:** If a plug does not go in, turn it round. Do not force it.
 
 ### Step 17.9 · Push the air tube into the tee
@@ -2972,7 +3013,7 @@ Nobody has printed this bin or tried these steps yet.
 - **Way round:** Take the tape and the filament off first. Read the text from the label near the switch. The new label goes about 30 mm from the ends.
 - **Do:** Strip 11 mm off both free ends and wrap the pair's label round the two wires.
 - **Check:** With the meter on the two ends, it is silent, and beeps while you press the lever. The labels at both ends of the pair say the same.
-- **If not:** If the labels differ, follow the pair back to its switch and correct the new one. If the meter stays silent, a wire has come off its lug: pull the pair back out and do step 0.5 again.
+- **If not:** If the labels differ, follow the pair back to its switch and correct the new one. If the meter stays silent, a wire has come off its lug: pull the pair back out and do step 0.6 again.
 
 Do steps 19.4 to 19.6 twice more for the middle window with `W22` and the left window with `W21`.
 
@@ -3708,71 +3749,146 @@ left end stays loose, and the pick head stands at a slightly different height ea
 **Chapter check.** The machine is closed on all six sides. Lift any lid straight up and set it back: it lands in the
 same place. Tip any back cover open and closed: the rail and the lids do not move.
 
-## 25. Lift stop: set it against the lift's home switch
-<!-- source: ADR-0016 Amendment 4 D4 (T-0198, T-0228), ICD-01 sections 4 ("The ceiling at home") and 5 (the stop's row); findings T-0253, T-0301; piece bin_tower_stop -->
+## 25. Lift: set its home switch, and the lift stop to the switch
+<!-- source: ADR-0016 Amendment 4 D4 (T-0198, T-0228, T-0418), ICD-01 sections 4 ("The ceiling at home") and 5 (the stop's row); findings T-0253, T-0301, T-0418 (how the switch is set), T-0247 and T-0460 (the tower's lid on while the cart rolls; a tower that stands low or high); cad/parts/_zhome_line.py setting_room(); piece bin_tower_stop -->
 
-Parts for this chapter: none. Tools: feeler gauge 1.0 mm, Torx screwdriver shorter than 200 mm that fits the M3 × 8 screws.
+Parts for this chapter: none. Tools: feeler gauges 0.9 and 1.0 mm, 1.5 mm hex key, steel ruler, Torx screwdriver shorter than 200 mm that fits
+the M3 × 8 screws.
 
 The lift finds its zero by going up until the lever of its home switch meets something and the switch clicks. Over the bins that is a
-lid; in the lift tower it is the **lift stop** from step 21.5. Both have to stop it at the same height, so the switch is set under the
-first lid, and the stop is set to the switch.
+lid; in the lift tower it is the **lift stop** from step 21.5. Both have to stop it at the same height, so the switch from step 12.12 is set
+under the first lid (steps 25.1 to 25.6), and the stop is set to the switch (steps 25.7 to 25.12).
 
-> OPEN: fitting and setting the lift's home switch, which comes before step 25.1. As drawn it cannot be done: its two screws have their heads toward the beam's edge, 2 mm away, where no hex key goes in. Also open: what the 1.0 + 0.9 mm feelers touch on top of the beam while the lift is held 1.9 mm under the first lid → `cad` (proposed in finding T-0301)
+Two rules hold for the whole chapter:
 
-**Do steps 25.1 to 25.4 only when that switch is set, and do not turn the lift screw between setting it and step 25.3.** The figures here
-are design values that nobody has tried yet `[derived: ADR-0016 Amendment 4 D4]`.
+- **The lift tower's lid is on whenever the mast moves.** It holds the switch's thin lever down. With the lid off, the lever stands up and
+  catches on the edges beside it.
+- **From the end of step 25.4 until step 25.11 is done, nobody turns the lift screw or its coupler.** The switch and the stop must be set at one
+  height of the lift.
 
-### Step 25.1 · Lift the lid off the lift tower
+The figures here are design values that nobody has tried yet. The switch can only be set once the lids are on, so do this chapter without a
+break `[derived from assumed: ADR-0016 Amendment 4 D4, ICD-01 section 4; settled by the first build]`.
+
+### Step 25.1 · Take off the first two back covers
+
+- **Parts:** none
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Behind the machine, take off the first two back covers, tipping each one's top toward you and lifting it off its foot.
+- **Check:** From behind you reach the mast and the coupler at its foot. All five lids are still on.
+- **If not:** If a cover holds, pull at its top edge: only the magnets are there.
+
+### Step 25.2 · Slide the mast to the left end of the first bin
+
+- **Parts:** none
+- **Tools:** steel ruler
+- **Picture:** required (from behind: the mast just right of the joint between the lift tower and the first bin, the ruler between them) — `img/A-25.2.png`, not rendered yet
+- **Way round:** *Left* is still the lift tower's end; from behind it is on your right. The beam must lie over the upper bins. If it is on the lower level, slide the mast into the lift tower first, turn the coupler until the beam is above the upper bins, and slide the mast out again.
+- **Warning:** Hold the mast low down, and stop at once if anything catches.
+- **Do:** From behind, slide the mast until its lift tower side stands 22 to 50 mm from the joint between lift tower and first bin.
+- **Check:** The ruler reads 22 to 50 mm from the joint to the mast's near side `[derived from CAD: SET_X in cad/parts/_zhome_line.py]`.
+- **If not:** If the mast does not slide, the beam rests on a bin: turn the coupler until it is clear above it. If a lid rises, the lift stands too high: turn it down until the lid lies flat.
+
+### Step 25.3 · Lift the lid off the lift tower
 
 - **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** At the left end, lift the lift tower's lid straight up off its magnets and set it aside.
-- **Check:** You see the lift stop's plate from above, at the back of the lift tower. The first lid is still on.
-- **If not:** If the lid sticks, lift it at its front edge first.
+- **Check:** Look down into the open lift tower and to the right, under the first lid: there is the home switch, with the ear's two screw heads toward you. The first lid is still on.
+- **If not:** If the lid sticks, lift it at its front edge first. If you see no switch, the mast stands too far to the right: put the lid on again and do step 25.2 once more.
 
-### Step 25.2 · Slide the cart gently into the lift tower
+### Step 25.4 · Turn the lift up until two feelers drag under the first lid
+
+- **Parts:** none
+- **Tools:** feeler gauges 0.9 and 1.0 mm
+- **Picture:** required (from the open lift tower, looking right: the two feelers together on the top of the ear, under the first lid) — `img/A-25.4.png`, not rendered yet
+- **Way round:** Stand at the left end: one hand reaches the coupler from behind, the other holds the feelers. Lay the 1.0 and the 0.9 mm feeler together on the top of the ear, the thin wall at the left of the switch, with their ends pointing right, under the lid. They must lie on the ear, not on the lever, a screw or the air tube.
+- **Do:** With the feelers on the ear, turn the coupler slowly so that the lift rises, until both feelers just drag.
+- **Check:** The feelers slide out with a light drag, and the lid has not risen. Lay them in once more: they drag as before, so the lift has not sunk.
+- **If not:** If they are pinched or the lid rises, turn back until they are loose, and come up again. One full turn moves the lift 8 mm, so the last bit is less than a quarter turn. If the lift sinks when you let go, somebody has to hold the coupler until step 25.11 is done `[assumed: it stays where you leave it; settled by B-002]`.
+
+### Step 25.5 · Lift the home switch until it clicks
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, feeler gauge 1.0 mm
+- **Picture:** required (from the open lift tower: the key's long arm in a screw's head, its short arm in the tower; the feeler between the lever's free end and the first lid) — `img/A-25.5.png`, not rendered yet
+- **Way round:** The key's long arm goes into the screws' heads, and its short arm is the handle: it turns in the open tower. Loosen both screws a little and push the switch fully down. Lay the 1.0 mm feeler alone on the lever's free end, the front one, under the lid.
+- **Do:** With the key in the front and the rear screw's head in turns, lift the switch a little at a time until it clicks.
+- **Check:** You stopped at the click, and the switch stands level: both screws are equally high in their slots. The first lid has not risen.
+- **If not:** If you went past the click, push the switch fully down and come up anew: never set it on the way down. If it does not click at the top of its slots, look whether the feeler lies on the lever and the lift is still at its height (step 25.4). If it still does not, the switch is not the one marked `Z`. If you cannot hear the click, rest a fingertip on the switch's case and feel for it.
+
+### Step 25.6 · Tighten the home switch's two screws
+
+- **Parts:** none
+- **Tools:** 1.5 mm hex key, feeler gauge 1.0 mm
+- **Picture:** none needed
+- **Way round:** The front screw first, then the rear one, each a little at a time.
+- **Warning:** Tighten gently, with two fingers on the key's short arm: these are small screws through a plastic case.
+- **Do:** From the open lift tower, tighten the switch's two screws without moving it.
+- **Check:** Pull the feeler out: the switch clicks as it lets go. Push it in again: it clicks again.
+- **If not:** If it does not click with the feeler in, the switch slipped down. If it does not let go without it, it slipped up. Loosen both screws and do step 25.5 again.
+
+### Step 25.7 · Slide the cart gently into the lift tower
 
 - **Parts:** none
 - **Tools:** none
-- **Picture:** required (from above into the lift tower: the switch's lever under the stop's narrow tab) — `img/A-25.2.png`, not rendered yet
-- **Way round:** From behind, with the first two back covers off. Hold the mast low down and leave the lift at its height.
-- **Warning:** Stop when the cart meets the home switch at the end. Behind it stand thin legs that break.
-- **Do:** From behind, slide the mast to the left until the cart's home switch clicks.
-- **Check:** From above, the lever of the lift's home switch lies under the stop's narrow tab.
-- **If not:** If the lever is not under the tab, the cart is not fully in: look for a wire in its way.
+- **Picture:** none needed
+- **Way round:** First put the lift tower's lid on again: the magnets pull it flat. From behind, hold the mast low down, and leave the lift at its height.
+- **Warning:** Stop when the cart meets its own home switch at the end. Behind that one stand thin legs that break.
+- **Do:** With the lift tower's lid on, slide the mast from behind into the lift tower until the cart's home switch clicks.
+- **Check:** On the whole way you heard one click only, low down and at the very end: the cart's.
+- **If not:** If the lift's switch clicks on the way, up under the lids, the lift tower stands about 1 mm lower than the first bin `[derived from assumed: ICD-01 section 4; settled by the first build]`. Press the lift tower's segments and its lid down onto each other, look for a wire or a crumb between them, and slide in again. If the mast stops early, look for a wire in its way.
 
-### Step 25.3 · Lower the lift stop onto the feeler until the switch clicks
+### Step 25.8 · Lift the lid off the lift tower again
 
 - **Parts:** none
-- **Tools:** feeler gauge 1.0 mm, Torx screwdriver shorter than 200 mm
-- **Picture:** required (from above: the feeler between the lever's tip and the tab, the screwdriver lying inside the lift tower) — `img/A-25.3.png`, not rendered yet
-- **Way round:** Reach in through the open top. Loosen the two screws until the stop slides, push it fully up, and lay the 1.0 mm feeler on the tip of the lever, under the tab.
+- **Tools:** none
+- **Picture:** required (from above into the lift tower: the switch's lever under the stop's narrow tab) — `img/A-25.8.png`, not rendered yet
+- **Do:** At the left end, lift the lift tower's lid straight up off its magnets and set it aside.
+- **Check:** At the back of the lift tower you see the lift stop's plate from above. The lever of the lift's home switch lies under the stop's narrow tab.
+- **If not:** If the lever is not under the tab, the cart is not fully in: put the lid on again and do step 25.7 once more.
+
+### Step 25.9 · Push the lift stop fully up
+
+- **Parts:** none
+- **Tools:** Torx screwdriver shorter than 200 mm, feeler gauge 1.0 mm
+- **Picture:** required (from above: the feeler between the lever's tip and the tab, the screwdriver lying inside the lift tower) — `img/A-25.9.png`, not rendered yet
+- **Way round:** Reach in through the open top. Loosen the stop's two screws until it slides, and lay the 1.0 mm feeler on the tip of the lever, under the tab, once the stop is up.
+- **Do:** Inside the lift tower, push the lift stop up as far as its slots let it go.
+- **Check:** The feeler lies on the lever's tip under the tab, and the switch has not clicked.
+- **If not:** If the switch clicks with the stop fully up, the lift tower stands a little lower than the first bin. The switch is right all the same: leave the stop at its top, skip step 25.10, and tighten it there in step 25.11.
+
+### Step 25.10 · Lower the lift stop onto the feeler until the switch clicks
+
+- **Parts:** none
+- **Tools:** feeler gauge 1.0 mm
+- **Picture:** none needed
 - **Do:** With the feeler lying on the lever's tip, press the stop slowly down until the switch clicks.
 - **Check:** You stopped at the click, and the stop went down by 1.5 mm at most.
-- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it clicks with the stop fully up, or not at all, the lift is not at its height: set the switch again. If you cannot hear the click, rest a fingertip on the switch's case while you lower the stop, and feel for it `[assumed: a fingertip feels it; settled by the first build]`. Or leave this chapter until the check of the switches in the setup guide's chapter 4: there the screen shows `PRESSED` for this switch.
+- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it has not clicked with the stop at its lowest, the lift tower stands a little higher than the first bin: hold the stop down there and tighten it in step 25.11. If you cannot hear the click, rest a fingertip on the switch's case while you lower the stop, and feel for it `[assumed: a fingertip feels it; settled by the first build]`.
 
-### Step 25.4 · Tighten the lift stop's two screws
+### Step 25.11 · Tighten the lift stop's two screws
 
 - **Parts:** none
 - **Tools:** Torx screwdriver shorter than 200 mm, feeler gauge 1.0 mm
 - **Picture:** none needed
 - **Way round:** Hold the stop where it is with a finger, and turn the two screws in turns, a little at a time.
 - **Do:** From inside the lift tower, tighten the stop's two screws without moving it.
-- **Check:** Pull the feeler out: the switch clicks as it lets go. Push it in again: it clicks again.
-- **If not:** If the switch does not let go without the feeler, the stop slipped down. If it does not click with it, the stop slipped up. Loosen both screws and do step 25.3 again.
+- **Check:** Pull the feeler out: the switch clicks as it lets go. Push it in again: it clicks again. Only a stop held at its lowest without a click stays silent here.
+- **If not:** If the switch does not let go without the feeler, the stop slipped down. If it does not click with it, the stop slipped up. Loosen both screws and do steps 25.9 and 25.10 again.
 
-### Step 25.5 · Lower the lift tower's lid again
+### Step 25.12 · Lower the lift tower's lid again
 
 - **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** Over the lift tower, lower the lid straight down onto the three walls.
 - **Check:** The lid lies flat: the stop's plate fits into the hollow in its underside, and the magnets pull it down.
-- **If not:** If it rocks, it is turned end for end, or the stop stands crooked: look at step 25.4 again.
+- **If not:** If it rocks, it is turned end for end, or the stop stands crooked: look at step 25.11 again.
 
-**Chapter check.** Put the back covers on again. All lids lie at one height, and the cart still rolls out of the lift tower and
-back in.
+**Chapter check.** With the lift tower's lid on, the cart rolls out of the lift tower and back in, and only its own switch clicks. Put the two
+back covers on again. All lids lie at one height.
 
 ## 26. Last check before the setup guide
 <!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md; the board's own first power is steps 8.6 to 8.9, its firmware chapter 9 -->

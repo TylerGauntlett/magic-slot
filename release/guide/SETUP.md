@@ -349,7 +349,7 @@ watch which way the arm goes.
         ~/magic-slot/release/firmware/check-motors.py lift
 
 - **Check:** The lift goes down slowly by 5 mm and stands still for two seconds. You type `1`, and the last line is `PASSED: lift`.
-- **If not:** If it goes up, type `2`, and do this step once more. If nothing or another part moves, type `3` or `4` and do what the text says: cable `W04 ZAM` belongs in socket ZAM.
+- **If not:** If it goes up, type `2`, and do this step once more. If nothing or another part moves, type `3` or `4` and do what the text says: cable `W04 ZAM` belongs in socket ZM (the board leaves the A out).
 
 ### Step 4.12 · Close the machine and start the service
 
