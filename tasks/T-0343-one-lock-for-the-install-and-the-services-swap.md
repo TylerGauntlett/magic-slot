@@ -3,7 +3,7 @@ id: T-0343
 title: Keep a service start from disturbing a running install, with one lock both take around the index and guide swaps
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0213, T-0324]

@@ -355,6 +355,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2173** | Where the twin gets the two limits (T-0335) | One constant in `params.py`, held to ICD-06's text by a test | Read ICD-06's text whenever the twin starts, which puts the whole document into the installer, the browser playground and about ten workflows' filters | One line, plus those lists |
 | **C-2174** | How sharp the limit is (T-0335) | Read up to it, nothing past it | A chance of reading that falls with the distance, from T-0325's sweep: closer to the stand-ins, but it needs random draws and rests on drawn pictures | A few lines in `card_in_view` |
 | **C-2175** | A card picked from a tray left 2 mm out (T-0335) | Its 2 mm count along the card, toward the front | Judge the cup alone | One term in `card_in_view` |
+| **C-2176** | The service starts while an install is running (T-0343) | It waits at most 5 s for each folder, then starts with the index that is there | Wait until the install ends (minutes, on a slow connection), then start with the new one | One number, `LOCK_WAIT_S` |
+| **C-2177** | An index installed while the service was starting (T-0343) | Used from the next start; the log says the folder was locked | The service looks again by itself and loads it | A few lines in `serve.py`; T-0324's call stands |
+| **C-2178** | Two installs at the same time (T-0343) | At the index the second says so and waits for the first, however long; Ctrl-C is safe. Klipper's part of it has run by then | A time limit (first tried: 60 s; one more assumed number under `release/`, which `release checks` refuses), or a lock over the whole script | A few lines in `install.sh` |
+| **C-2179** | How long the install holds the lock (T-0343) | From step 6 to its end, downloads included | Only round the renames, with the half-made folder under a name of its own | A new name in ICD-06 and both programs |
 
 <!-- calls:previous -->
 The run before: C-2108 to C-2152, in [`human/calls/CALLS.md`](calls/CALLS.md).
