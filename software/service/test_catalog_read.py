@@ -4,14 +4,19 @@ As in `test_serve.py` every test asks a running service through a socket, and ev
 does not list failing too. Most catalogs here are written as rows, as the service would write them, because no job over HTTP
 checks out into a deck or loses a card yet.
 """
+import ast
 import random
+import re
 import statistics
 import time
+from pathlib import Path
 from urllib.parse import quote
 
 import pytest
 
 import calibration
+import catalog_read
+import pickplace
 import wall
 from test_jobs import ask, ended, ready, start
 from test_serve import running, storage  # noqa: F401  (`running` is a fixture)
@@ -89,8 +94,8 @@ def test_an_empty_catalog(running):
     r = running(before=lambda hw: hw.motion.offsets.clear())          # and a machine that was never calibrated (T-0426)
     r.until(lambda s: s["state"] == "idle")
     got = {path: ask(r, "GET", path, schema=schema) for path, schema in SCHEMAS.items()}
-    assert got["/cards?q=a"] == {"rows": []} and got["/decks"] == {"decks": [], "missing_cards": [], "printing_list": []}
-    assert got["/review"] == {"count": 0, "items": [], "printing_list": []}
+    assert got["/cards?q=a"] == {"count": 0, "rows": []} and got["/decks"] == {"decks": [], "missing_cards": [], "printing_list": []}
+    assert got["/review"] == {"count": 0, "matching": 0, "items": [], "printing_list": []}
     pockets = got["/pockets"]["items"]
     assert [p["pocket_id"] for p in pockets] == sorted(r.hw.motion.pockets) and not any(p["count"] for p in pockets)
     assert {p["state"] for p in pockets} == {"ok"}
@@ -130,7 +135,9 @@ def test_a_wrong_or_missing_parameter_gets_the_error_the_contract_names(running)
     r = running()
     write(r, mixed)
     for path in ("/cards", "/cards?q=", "/cards?q=%20%20", "/cards?q=%CC%81", "/cards?q=a&q=b", "/review?outcome=exact", "/review?outcome=",
-                 "/review?candidates=3", "/review?candidates=02", "/review?outcome=none&outcome=none", "/review?candidates=2%27"):
+                 "/review?candidates=3", "/review?candidates=02", "/cards?q=a&limit=0", "/cards?q=a&limit=101", "/cards?q=a&limit=", "/cards?q=a&limit=1.0",
+                 "/cards?q=a&limit=5&limit=5", "/cards?q=a&after=nothing", "/cards?q=a&after=", "/cards?q=a&after=odd&after=odd", "/review?limit=0",
+                 "/review?limit=x", "/review?after=x", "/review?after=", "/review?after=-1", "/review?after=1&after=1", "/review?after=" + "9" * 40, "/review?outcome=none&outcome=none", "/review?candidates=2%27"):
         assert ask(r, "GET", path, want=400)["error"] == "invalid", path
     for path in ("/decks/0", "/decks/-1", "/decks/x", "/decks/1.0", "/decks/%C2%B2", "/decks/" + "9" * 18, "/decks/" + "9" * 40, "/decks/null",
                  "/printings/nothing/copies", "/printings/%27%20OR%201=1/copies", "/printings/%FF/copies", "/printings/%00/copies"):
@@ -185,7 +192,143 @@ def test_the_review_queue_and_its_two_lanes(running):
     for query, cards in (("outcome=name_only", ["guess", "three"]), ("outcome=none", ["unread"]), ("candidates=2", ["guess"]),
                          ("outcome=name_only&candidates=2", ["guess"]), ("outcome=none&candidates=2", [])):
         part = ask(r, "GET", f"/review?{query}", schema="ReviewQueue")
-        assert [i["card_id"] for i in part["items"]] == [c[k] for k in cards] and part["count"] == 4, query
+        assert [i["card_id"] for i in part["items"]] == [c[k] for k in cards] and part["count"] == 4 and part["matching"] == len(cards), query
+
+
+# ---- pages (T-0383) --------------------------------------------------------------------------------------------------------
+
+def pages(r, path, schema, key, limit, between=lambda n: None):
+    """Every page of `path`, in turn; `between(n)` runs after page n. Returns (the rows' `key`s, the answers)."""
+    got, after = [], ""
+    while True:
+        got.append(ask(r, "GET", f"{path}{'&' if '?' in path else '?'}limit={limit}{after}", schema=schema))
+        between(len(got))
+        if "next" not in got[-1]:
+            return [row[key] for page in got for row in page["rows" if schema == "SearchResult" else "items"]], got
+        after = "&after=" + quote(got[-1]["next"])
+
+
+@pytest.mark.parametrize("limit", (1, 2, 3, 4, 100))
+def test_the_pages_are_the_whole_list_cut_up(running, limit):
+    """Five printings match `l`, two of the four in the queue have a filter's outcome: also when the last page is just full."""
+    r = running()
+    c, *_ = write(r, mixed)
+    whole = [x["scryfall_id"] for x in ask(r, "GET", "/cards?q=l", schema="SearchResult")["rows"]]
+    assert len(whole) == 5
+    keys, got = pages(r, "/cards?q=l", "SearchResult", "scryfall_id", limit)
+    assert keys == whole and {p["count"] for p in got} == {5} and len(got) == -(-5 // limit)
+    keys, got = pages(r, "/review", "ReviewQueue", "card_id", limit)
+    assert keys == [c[k] for k in ("guess", "three", "unread", "obstructed")] and {(p["count"], p["matching"]) for p in got} == {(4, 4)}
+    for page in got:                                                  # each page names what it shows, and no more
+        assert {p["scryfall_id"] for p in page["printing_list"]} == {x for i in page["items"] for x in (*i["candidates"], i.get("guess")) if x}
+    keys, got = pages(r, "/review?outcome=name_only", "ReviewQueue", "card_id", limit)
+    assert keys == [c["guess"], c["three"]] and {(p["count"], p["matching"]) for p in got} == {(4, 2)} and len(got) == -(-2 // limit)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_a_card_filed_answered_or_taken_out_between_two_pages_loses_and_repeats_none(running, seed):
+    """What was there throughout comes exactly once and in order, whatever happens on either side of the page's edge, to the row the page
+    ended with too. Names differ in capitals only, and numbers have letters: the order has every tie the catalog can have."""
+    r, rng = running(), random.Random(seed)
+    names = ["Ash", "ash", "Ash Two", "Lim-Dûl's Hash", "Zash", "bash"]
+
+    def fill(rows, m):
+        a, *_ = storage(m.db)
+        for n in range(24):
+            rows.printing(f"p{n:02}", names[n % 6], ("aaa", "bbb")[n // 6 % 2], ("7", "7a", "10", "7")[n // 6])
+        return a, [rows.card(f"p{n:02}", a, (f"p{n:02}", f"p{(n + 1) % 24:02}")) for n in range(24) if n % 4]
+    a, cards = write(r, fill)
+    search, queue = "/cards?q=ash", "/review?candidates=2"
+    at_first = {search: {f"p{n:02}" for n in range(24) if n % 4}, queue: set(cards)}
+    for path, schema, key in ((search, "SearchResult", "scryfall_id"), (queue, "ReviewQueue", "card_id")):
+        there = set(at_first[path])
+        gone = set()
+
+        def between(n):
+            def change(rows, m):
+                new = rng.randrange(24)
+                rows.card(f"p{new:02}", a, (f"p{new:02}", f"p{(new + 1) % 24:02}"))
+                left = [x for (x,) in m.db.execute("SELECT card_id FROM placement ORDER BY card_id")]
+                out = rng.choice(left)
+                printing, = m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (out,)).fetchone()
+                if rng.random() < 0.5:
+                    rows.move(out, "remove", a, None, "written_off")
+                else:
+                    rows.ident(out, "p01", source="user")                       # answered: out of the queue, and its printing has a copy fewer
+                gone.update((out, printing))
+            write(r, change)
+        keys, got = pages(r, path, schema, key, 3, between)
+        assert len(keys) == len(set(keys)) and there - gone <= set(keys)
+        if path == queue:
+            assert keys == sorted(keys)
+        else:
+            order = {p: n for n, (p,) in enumerate(r.do(lambda m: m.db.execute(
+                "SELECT scryfall_id FROM printing ORDER BY name COLLATE NOCASE, set_code, CAST(collector_number AS INTEGER), collector_number, scryfall_id").fetchall()))}
+            assert [order[k] for k in keys] == sorted(order[k] for k in keys)
+        now = pages(r, path, schema, key, 100)[0]
+        at_first[queue] = set(pages(r, queue, "ReviewQueue", "card_id", 100)[0])
+        assert set(keys) <= set(now) | gone
+
+
+# ---- why a card was not read (T-0383) ---------------------------------------------------------------------------------------
+
+def test_every_reason_recognition_gives_has_words():
+    """The reasons are read from `recog.py`'s own text: one added or reworded there fails here until `catalog_read.WORDS` has it. The few
+    that go only with a printing that is certain are named, because Review never shows those."""
+    source = (Path(__file__).resolve().parents[1] / "recognition" / "recog.py").read_text()
+    decide = source[source.index("def decide("):source.index("class Vision")]
+    said = set()
+    for node in ast.walk(ast.parse("class _:\n    " + decide)):
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", getattr(t, "attr", "")) in ("why", "reason") or isinstance(t, ast.Tuple) for t in node.targets):
+            for part in ast.walk(node.value):
+                if isinstance(part, ast.JoinedStr):
+                    said.add("".join(v.value if isinstance(v, ast.Constant) else "7" for v in part.values))
+                elif isinstance(part, ast.Constant) and isinstance(part.value, str) and " " in part.value:
+                    said.add(part.value)
+    said = {s for s in said if not any(s != t and s in t for t in said)}         # the text parts of an f-string
+    sure = {"only printing", "printing chosen by hash alone", "collector line read", "only printing; collector line partly read",
+            "only printing; collector line not read"}
+    unsure = {s for s in said if s not in sure}
+    assert {"no card found", "nearest hash is 7 bits away", "another card is almost as close", "7 printings look alike (no OCR)"} <= unsure and len(unsure) >= 9
+    unsure |= {re.search(r'^RECOGNITION_FAILED = "(.+?)"', source, re.M)[1] + ": ValueError: x", pickplace.NOT_PHOTOGRAPHED}
+    plain = catalog_read.why("none", 0, None)
+    for reason in unsure:
+        assert sum(bool(re.match(begins, reason)) for begins, _ in catalog_read.WORDS) == 1, reason
+        assert catalog_read.why("none", 0, reason).startswith(plain + " ")
+    assert all(any(re.match(begins, reason) for reason in unsure) for begins, _ in catalog_read.WORDS)
+    assert catalog_read.why("none", 0, "words nobody wrote yet") == plain
+
+
+def test_the_reason_of_a_reading_is_kept_and_worded(running):
+    r = ready(running)
+    answers = [{"outcome": "none", "id": None, "confidence": 0.1, "candidates": [], "reason": "another card is almost as close"},
+               None, None]
+    real = r.do(lambda m: m.station.identify)
+    seen = []
+
+    def identify():
+        seen.append(real())
+        return answers[len(seen) - 1] or seen[-1]
+    r.do(lambda m: setattr(m.station, "identify", identify))
+    assert ended(r, start(r, kind="intake"))["done"] == 3
+    kept = r.do(lambda m: m.db.execute("SELECT reason FROM ident_log ORDER BY seq").fetchall())
+    assert kept == [("another card is almost as close",), (seen[1]["reason"],), (seen[2]["reason"],)] and seen[1]["reason"]
+    unread, *others = ask(r, "GET", "/review", schema="ReviewQueue")["items"]
+    assert unread["reason"] == "The machine could not read this card. It looks almost the same as another card, so the machine did not guess."
+    for item, (reason,) in zip(others, kept[1:]):
+        assert item["reason"] == catalog_read.why("name_only", len(item["candidates"]), reason) and len(item["reason"].split(". ")) > 2, item
+
+
+def test_the_cards_out_with_no_deck_open_as_a_deck_does(running):
+    r = running()
+    c, *_ = write(r, mixed)
+    row = ask(r, "GET", "/decks", schema="DeckList")["decks"][-1]
+    got = ask(r, "GET", "/decks/none", schema="Deck")
+    assert {k: got[k] for k in ("deck_id", "name", "out_since")} == {k: row[k] for k in ("deck_id", "name", "out_since")} and row["deck_id"] is None
+    assert got["copies"] == [{"card_id": c["in_no_deck"], "outcome": "exact", "scryfall_id": "bolt-2x2", "place": "checked_out"}] and row["cards"] == 1
+    assert [p["scryfall_id"] for p in got["printing_list"]] == ["bolt-2x2"]
+    write(r, lambda rows, m: rows.move(c["in_no_deck"], "intake", None, storage(m.db)[0], at=8))
+    assert ask(r, "GET", "/decks/none", want=404)["error"] == "not_found"
 
 
 def test_the_wall_map_and_a_column_that_is_away_or_gone(running):
@@ -302,9 +445,10 @@ def test_how_long_the_catalog_takes_when_it_is_full(running, capsys):
     """Printed, for the workflow's log: this computer's figure, not a Pi's. The limit only catches a query gone quadratic."""
     r = running()
     names = write(r, full)
+    everything = f"/cards?q={max('aeiou', key=lambda v: sum(v in n.lower() for n in names))}&limit=100"       # the letter most names have
     assert r.status()["counts"]["stored"] == CARDS
     took = {}
-    for path, schema in {f"/cards?q={quote(names[0][:6])}": "SearchResult", **SCHEMAS}.items():
+    for path, schema in {f"/cards?q={quote(names[0][:6])}": "SearchResult", everything: "SearchResult", "/review?limit=100": "ReviewQueue", **SCHEMAS}.items():
         times = []
         for _ in range(5):
             t = time.perf_counter()
@@ -316,3 +460,6 @@ def test_how_long_the_catalog_takes_when_it_is_full(running, capsys):
         print(f"\n[timing, this computer, not a Pi] {CARDS} cards, {MOVES} moves, median of 5:",
               "; ".join(f"GET {p} {1000 * t:.0f} ms, {size / 1000:.0f} kB" for p, (t, size) in took.items()))
     assert max(t for t, _ in took.values()) < 5
+    asked = {path: ask(r, "GET", path) for path in (everything, "/review?limit=100")}
+    assert len(asked[everything]["rows"]) == 100 < asked[everything]["count"] and len(asked["/review?limit=100"]["items"]) == 100 < asked["/review?limit=100"]["matching"]
+    assert max(took[path][1] for path in asked) < 100_000             # the largest page there is (T-0383); it was 453 and 572 kB

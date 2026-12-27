@@ -771,6 +771,57 @@ def test_a_power_cut_after_a_name_only_photo_keeps_the_candidates():
     assert m2.db.execute("SELECT outcome FROM review_queue").fetchall() == [("name_only",)]
 
 
+def reasons(m):
+    return [x for (x,) in m.db.execute("SELECT reason FROM ident_log ORDER BY seq")]
+
+
+def read_as(twin, **said):
+    """The station answers with ICD-06's record of each card, its `reason` naming the card."""
+    real = twin.visible_printing
+    twin.visible_printing = lambda: (lambda p: {"outcome": "exact", "id": p, "confidence": 0.9, "candidates": [p], "reason": f"saw {p}", **said})(real())
+
+
+def test_the_reason_of_a_reading_outlives_a_power_cut():
+    """T-0383: it is journalled with the photo, for a card that is filed and for one that goes to the reject tray."""
+    for said in ({}, {"outcome": "none", "id": None}):
+        twin, m = setup(["a", "b"])
+        read_as(twin, **said)
+        cut_at(m, twin, "released")
+        with pytest.raises(PowerCut):
+            m.intake(A)
+        m2 = Machine(twin, m.db)
+        assert m2.state == "IDLE" and reasons(m2) == ["saw b"] and m2._inflight() is None
+
+
+def test_the_readings_of_a_reverify_keep_their_reasons_to_its_floor():
+    """A stray found is logged at once; a `name_only` card is settled at the floor, by a reading kept until then (T-0306) with its reason."""
+    twin, m = filed(["a"])
+    a = m.db.execute("SELECT card_id FROM card_identity").fetchone()[0]
+    with m.db:
+        m._ident(a, "a2", 0.5, '["a2", "a"]', "7 printings look alike")
+    twin.load(A, ["stray"])                                       # on top of it, by a hand
+    m._mark(A, "user")
+    read_as(twin)
+    assert m.reverify(A) == 2
+    assert sorted(filter(None, reasons(m))) == ["7 printings look alike", "saw a", "saw stray"] and identity(m, a)[:2] == ("a", "exact")
+
+
+def test_a_catalog_from_before_t0383_gains_the_places_for_a_reason():
+    twin, m = filed(["a", "b"])
+    places = (("ident_log", "reason"), ("service_inflight", "read_reason"), ("service_reverify_read", "read_reason"))
+    for table, column in places:
+        m.db.execute(f"ALTER TABLE {table} DROP COLUMN {column}")
+    m.db.commit()
+    before = m.db.execute("SELECT * FROM ident_log").fetchall()
+    m2 = Machine(twin, m.db)
+    assert all(column in [r[1] for r in m2.db.execute(f"PRAGMA table_info({table})")] for table, column in places)
+    assert m2.db.execute("SELECT * FROM ident_log").fetchall() == [(*row, None) for row in before]
+    feed_again(twin, m2, ["c"])
+    read_as(twin)
+    m2.intake(A)
+    assert reasons(m2) == [None, None, "saw c"] and catalog.diff(twin, m2.db) == {}
+
+
 def test_a_name_only_reading_matches_a_catalogued_card_by_any_candidate_and_never_downgrades_it():
     """Re-verify reads `b` as name_only with a wrong best guess: the catalog's `b` is among the candidates, so it is
     that card, its identity stays exact, and nothing is filed as found (ICD-05 3.4)."""
@@ -2001,8 +2052,8 @@ def record_creation(twin, m) -> None:
     read from the twin's oracle) is that card. Ground truth for the judge only."""
     m.created_as = {}
     real = m._new_card
-    def new_card(printing, confidence, candidates=None):
-        card_id = real(printing, confidence, candidates)
+    def new_card(printing, confidence, candidates=None, why=None):
+        card_id = real(printing, confidence, candidates, why)
         m.created_as[card_id] = getattr(twin, "last_seen", None)
         return card_id
     m._new_card = new_card

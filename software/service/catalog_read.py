@@ -1,6 +1,9 @@
 """What the machine holds, for the routes that only read the catalog (ICD-04 sections 2 and 2.1; T-0351): search, copies, decks,
 the review queue, the wall map and the calibration record.
 
+`GET /cards` and `GET /review` come in pages (T-0383). A page starts after a row that is named, not at a number of rows, so what
+is filed, answered or taken out between two pages shifts nothing: a row that is there throughout comes once.
+
 Every function takes a request's own connection (`catalog_file.reading`), so an answer is one snapshot and none waits for the
 machine's thread. Text from a person is only ever a bound value. What a request cannot use raises `jobs.Refused`.
 """
@@ -14,6 +17,8 @@ from jobs import Refused
 
 CANDIDATES = ("2",)                              # ICD-04 `GET /review` `candidates`: the two-choice lane
 REVIEW_OUTCOMES = ("name_only", "none")          # and `outcome`
+PAGE, PAGE_MAX = 50, 100                         # rows of `GET /cards` and `GET /review` in one answer, unless `limit` says; and at most [assumed]
+NO_DECK = "none"                                 # `GET /decks/none`: the cards out with no deck
 _OF_THE_CAMERA = "({0}.kind = 'calibrate' AND json_extract({0}.request, '$.what') IS 'camera')"
 
 
@@ -31,34 +36,61 @@ def one_of(values: list[str], name: str, allowed: tuple[str, ...]) -> str | None
     return values[0]
 
 
+def page(limit: list[str]) -> int:
+    """`?limit=`: rows in one answer."""
+    if not limit:
+        return PAGE
+    asked = number(limit[0]) if len(limit) == 1 else None
+    if asked is None or not 1 <= asked <= PAGE_MAX:
+        raise Refused("invalid", f"`limit` must be a whole number from 1 to {PAGE_MAX}, given once.")
+    return asked
+
+
+def _paged(rows: list, limit: int, named: str) -> tuple[list, dict]:
+    """`rows` were asked for with one over `limit`: what this page holds, and `next` when that one was there."""
+    return rows[:limit], ({"next": str(rows[limit - 1][named])} if len(rows) > limit else {})
+
+
 # ---- GET /cards --------------------------------------------------------------------------------------------------------
 
-_SEARCH = """
-SELECT pr.scryfall_id, pr.name, pr.set_code, pr.collector_number,
-       COUNT(pl.card_id), COUNT(co.card_id), COUNT(ms.card_id),
-       SUM(COALESCE(ps.state = 'suspect', 0)), SUM(COALESCE(ps.state IN ('absent', 'uncalibrated'), 0)),
-       MIN(ci.outcome = 'exact'), MAX((SELECT COUNT(*) FROM ident_candidate WHERE ident_seq = ci.ident_seq))
+_FOUND = """
 FROM card_identity ci
 JOIN printing pr          ON pr.scryfall_id = ci.scryfall_id
 LEFT JOIN placement pl    ON pl.card_id = ci.card_id
 LEFT JOIN pocket_state ps ON ps.pocket_id = pl.pocket_id
 LEFT JOIN checkout co     ON co.card_id = ci.card_id
 LEFT JOIN missing ms      ON ms.card_id = ci.card_id
-WHERE instr(plain(pr.name), ?) AND (pl.card_id IS NOT NULL OR co.card_id IS NOT NULL OR ms.card_id IS NOT NULL)
+WHERE instr(plain(pr.name), :wanted) AND (pl.card_id IS NOT NULL OR co.card_id IS NOT NULL OR ms.card_id IS NOT NULL)"""
+_ORDER = "{0}.name COLLATE NOCASE, {0}.set_code, CAST({0}.collector_number AS INTEGER), {0}.collector_number, {0}.scryfall_id"
+_SEARCH = f"""
+SELECT pr.scryfall_id, pr.name, pr.set_code, pr.collector_number,
+       COUNT(pl.card_id), COUNT(co.card_id), COUNT(ms.card_id),
+       SUM(COALESCE(ps.state = 'suspect', 0)), SUM(COALESCE(ps.state IN ('absent', 'uncalibrated'), 0)),
+       MIN(ci.outcome = 'exact'), MAX((SELECT COUNT(*) FROM ident_candidate WHERE ident_seq = ci.ident_seq))
+{_FOUND}
+  AND (:after IS NULL OR ({_ORDER.format("pr")}) > (SELECT {_ORDER.format("a")} FROM printing a WHERE a.scryfall_id = :after))
 GROUP BY pr.scryfall_id
-ORDER BY pr.name COLLATE NOCASE, pr.set_code, CAST(pr.collector_number AS INTEGER), pr.collector_number, pr.scryfall_id"""
+ORDER BY {_ORDER.format("pr")}
+LIMIT :rows"""
 
 
-def search(db, asked: list[str]) -> dict:
-    """ICD-04 `SearchResult`. `asked`: every `q` of the request."""
+def search(db, asked: list[str], limit: list[str] = (), after: list[str] = ()) -> dict:
+    """ICD-04 `SearchResult`. `asked`, `limit`, `after`: every `q`, `limit` and `after` of the request. `after` is the printing a page
+    ended with. A `printing` row is never deleted, so its place in the order is known also when its last copy has gone since."""
     if len(asked) != 1 or not (wanted := plain(asked[0]).strip()):
         raise Refused("invalid", "Type a part of the card's name.")
+    size = page(limit)
+    if after and (len(after) > 1 or not db.execute("SELECT 1 FROM printing WHERE scryfall_id = ?", (after[0],)).fetchone()):
+        raise Refused("invalid", "`after` must be the `next` of the page before.")
     db.create_function("plain", 1, plain, deterministic=True)
-    return {"rows": [
+    count = db.execute(f"SELECT COUNT(DISTINCT ci.scryfall_id) {_FOUND}", {"wanted": wanted}).fetchone()[0]
+    rows, more = _paged([
         {"scryfall_id": printing, "name": name, "set": code, "collector_number": no, "in_machine": inside, "checked_out": out,
          "missing": lost, "not_retrievable": doubted, "not_connected": away, "printing_sure": bool(sure),
          "printings_possible": 1 if sure else possible}
-        for printing, name, code, no, inside, out, lost, doubted, away, sure, possible in db.execute(_SEARCH, (wanted,))]}
+        for printing, name, code, no, inside, out, lost, doubted, away, sure, possible in db.execute(
+            _SEARCH, {"wanted": wanted, "after": after[0] if after else None, "rows": size + 1})], size, "scryfall_id")
+    return {"count": count, "rows": rows, **more}
 
 
 # ---- copies: GET /printings/{scryfall_id}/copies, GET /decks/{deck_id} ---------------------------------------------------
@@ -133,43 +165,78 @@ def decks(db) -> dict:
 
 def deck(db, deck_id: str) -> dict:
     """ICD-04 `Deck`. One whose last card came back is as gone as one that never was: the app then reloads its list."""
-    wanted = number(deck_id)
-    row = None if wanted is None else db.execute(
-        "SELECT d.name, MIN(co.out_ts) FROM deck d JOIN checkout co USING (deck_id) WHERE d.deck_id = ? GROUP BY d.deck_id", (wanted,)).fetchone()
+    if deck_id == NO_DECK:                                       # the row of `decks` with no number to ask by (T-0383)
+        since = db.execute("SELECT MIN(out_ts) FROM checkout WHERE deck_id IS NULL").fetchone()[0]
+        wanted, row = None, None if since is None else ("No deck", since)
+    else:
+        wanted = number(deck_id)
+        row = None if wanted is None else db.execute(
+            "SELECT d.name, MIN(co.out_ts) FROM deck d JOIN checkout co USING (deck_id) WHERE d.deck_id = ? GROUP BY d.deck_id", (wanted,)).fetchone()
     if row is None:
         raise Refused("not_found", "There is no such deck with cards out.")
-    held = _copies(db, "co.deck_id = ?", wanted)
+    held = _copies(db, "co.card_id IS NOT NULL AND co.deck_id IS ?", wanted)
     return {"deck_id": wanted, "name": row[0], "out_since": row[1], "copies": held,
             "printing_list": _printing_list(db, (c.get("scryfall_id") for c in held))}
 
 
 # ---- GET /review -------------------------------------------------------------------------------------------------------
 
-def _why(outcome: str, possible: int) -> str:
-    if outcome == "name_only":
-        return f"The name is certain. The printing is one of {possible}." if possible > 1 else "The name is certain, the printing is a guess."
+_LOOKS = "They look alike, and the line with the set and the number "
+WORDS = (                                                        # ICD-06 `reason`, how it begins or a pattern, and its sentence for a person
+    # the card was not read
+    (r"no card found", "The picture showed no card."),
+    (r"nearest hash is \d+ bits away", "It looks like no card in the machine's card data. It may be newer than the data, or it was face down."),
+    (r"another card is almost as close", "It looks almost the same as another card, so the machine did not guess."),
+    (r"recognition failed", "The machine's software failed on this picture. The card itself may be fine: feed it in again."),
+    (r"not photographed", "It was not photographed: the camera's calibration or the card data was gone. Feed it in again."),      # `pickplace.NOT_PHOTOGRAPHED`
+    # the name was read, the printing not
+    (r"(\d+|several) printings look alike", "They look alike."),
+    (r"the collector line read matches only a printing that looks different", "The set and number it read belong to a printing that looks different."),
+    (r"several printings and the collector line was not read", _LOOKS + "could not be read."),
+    (r"\d+ printings print this collector line", _LOOKS + "does not tell them apart."),
+    (r"collector number read, set code not", "It read the number, but not the set."),
+    (r"several printings and the collector line did not settle it", _LOOKS + "did not settle it."),
+)
+
+
+def why(outcome: str, possible: int, reason: str | None) -> str:
+    """ICD-04 `ReviewItem.reason`. `reason`: ICD-06's, as `ident_log` keeps it; None for a card read before T-0383. One with no words here
+    adds nothing, and `test_every_reason_recognition_gives_has_words` fails."""
+    if outcome == "exact":                                       # taken off, it leaves this list (T-0382)
+        return "The printing is known. Take the card off the reject tray and feed it in again."
     if outcome == "none":
-        return "The machine could not read this card."
-    return "The printing is known. Take the card off the reject tray and feed it in again."      # taken off, it leaves this list (T-0382)
+        said = "The machine could not read this card."
+    else:
+        said = f"The name is certain. The printing is one of {possible}." if possible > 1 else "The name is certain, the printing is a guess."
+    return " ".join([said, *(words for begins, words in WORDS if re.match(begins, reason or ""))])
 
 
-def review(db, outcome: list[str], candidates: list[str]) -> dict:
-    """ICD-04 `ReviewQueue`, oldest card first. `count` is the whole queue's, as `/status` counts it, whatever was asked for."""
+_LANE = """
+FROM review_queue q
+WHERE (:outcome IS NULL OR q.outcome = :outcome)
+  AND (:choices IS NULL OR (q.outcome = 'name_only' AND (SELECT COUNT(*) FROM ident_candidate WHERE ident_seq = q.ident_seq) = :choices))"""
+
+
+def review(db, outcome: list[str], candidates: list[str], limit: list[str] = (), after: list[str] = ()) -> dict:
+    """ICD-04 `ReviewQueue`, oldest card first. `count` is the whole queue's, as `/status` counts it, whatever was asked for; `matching`
+    is how many cards the filters leave, on all pages. `after`: the card a page ended with, still in the queue or not."""
     outcome, two = one_of(outcome, "outcome", REVIEW_OUTCOMES), one_of(candidates, "candidates", CANDIDATES)
-    may_be: dict[int, list[str]] = {}
-    queue = db.execute("SELECT card_id, outcome, scryfall_id, ident_seq FROM review_queue ORDER BY card_id").fetchall()
-    for seq, printing in db.execute("SELECT c.ident_seq, c.scryfall_id FROM review_queue q JOIN ident_candidate c USING (ident_seq) "
-                                    "WHERE q.outcome = 'name_only' ORDER BY c.ident_seq, c.rank"):
-        may_be.setdefault(seq, []).append(printing)
+    size, last = page(limit), number(after[0]) if len(after) == 1 else None
+    if after and last is None:
+        raise Refused("invalid", "`after` must be the `next` of the page before.")
+    asked = {"outcome": outcome, "choices": two and int(two)}
+    count = db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0]
+    matching = db.execute(f"SELECT COUNT(*) {_LANE}", asked).fetchone()[0]
     items = []
-    for card, what, guess, seq in queue:
-        choices = may_be.get(seq, [])
-        if (outcome and what != outcome) or (two and len(choices) != int(two)):
-            continue
-        items.append({"card_id": card, "outcome": what, "reason": _why(what, len(choices)), "candidates": choices,
+    for card, what, guess, seq, reason in db.execute(
+            f"SELECT q.card_id, q.outcome, q.scryfall_id, q.ident_seq, (SELECT reason FROM ident_log WHERE seq = q.ident_seq) {_LANE} "
+            "AND q.card_id > :after ORDER BY q.card_id LIMIT :rows", {**asked, "after": last or 0, "rows": size + 1}).fetchall():
+        choices = [p for (p,) in db.execute("SELECT scryfall_id FROM ident_candidate WHERE ident_seq = ? ORDER BY rank", (seq,))]
+        items.append({"card_id": card, "outcome": what, "reason": why(what, len(choices), reason), "candidates": choices,
                       **({} if guess is None else {"guess": guess})})
-    return {"count": len(queue), "items": items,
-            "printing_list": _printing_list(db, (p for i in items for p in (i.get("guess"), *i["candidates"])))}
+    items, more = _paged(items, size, "card_id")
+    return {"count": count, "matching": matching, "items": items,
+            "printing_list": _printing_list(db, (p for i in items for p in (i.get("guess"), *i["candidates"]))), **more}
 
 
 # ---- GET /pockets ------------------------------------------------------------------------------------------------------
