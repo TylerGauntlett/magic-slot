@@ -3,13 +3,13 @@ id: T-0384
 title: Bring home the cards a cancelled or restarted job left in a scratch pocket
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0360]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, software/service/STATE_MACHINE.md, lanes/app/findings/T-0384.md]
-claimed_by:
+claimed_by: R-20261227-1047-worker-T-0384
 ---
 
 ## Goal
