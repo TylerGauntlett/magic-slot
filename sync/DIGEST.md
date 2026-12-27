@@ -126,7 +126,7 @@ ends (mech); `take_loose` asking for the lid over an open tray, the `pictures` t
   new-machine scenario clears `twin.offsets` first (`.clear()`). The service forgets whether Klipper read `ready` when the service itself restarts (T-0381); its watch of the cover loop can miss an opening shorter than its look (T-0479); Stop now during a tidy-up is untested (T-0384); that the pump stays on while a card is held over an open tray is read from the script, not observed (T-0397).
 - **Checks that must be green** are listed in `meta/PROTOCOL.md`; merge on CI, never on local suites; GitHub requires none on `main`. **CI limits:** `cad / build` 35 min, `collide` 20, `demo.yml`'s
   `build` 35, `service` 10 (its `soak` job about 6), `vision-index`'s `score` 120 (takes 15 to 22). A cancelled run, `vision real`'s "Nothing was scored" (a cache miss) or `demo`'s `pictures` job
-  timing out: `rerun-failed-jobs`. Newest finished `demo` run on `main`: DEMORUN; a `pictures` or `blueprint-diff` screenshot timeout is re-run (a
+  timing out: `rerun-failed-jobs`. Newest finished `demo` run on `main`: 52141908120 at 5242e268, every job green, `pictures` too (the run at 010dc811 was still going at 18:45 UTC); a `pictures` or `blueprint-diff` screenshot timeout is re-run (a
   third red on `main` becomes a demo task).
 - **Statements that exist more than once:** the wall count (firmware, service, twin); ADR-0027 section 4's first figures for the track chain's loop against cad's (T-0470);  the architecture's parts total and 89
   rows against the register's 92, and its "unpriced" paragraph (T-0470); `ZM` on the board against the label `W04 ZAM` (C-2065, T-0419); OP-10's guide condition in the script against ADR-0023

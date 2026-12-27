@@ -132,7 +132,8 @@ Everything else is for you to look at when you like and override if you disagree
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
 watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 9).** Both are published from
-`main` by the `demo` workflow. DEMOLINE
+`main` by the `demo` workflow. Its newest finished run built and published them at commit 5242e268 (run 52141908120,
+2026-12-27 about 17:40 UTC), every job green, the README's pictures included; the run for the newest commit (a change to the simulation's tests only) was still going.
 **The three guides are beside them: https://tylergauntlett.github.io/magic-slot/guide/** (T-0303). This run
 could not open the pages (the session's network refuses the address).
 
