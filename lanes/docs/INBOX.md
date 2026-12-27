@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0390: after a jam the manual can say that the machine measures its pockets again by itself, up to 20 minutes, cards left where they are; → see `lanes/app/findings/T-0390.md`
-- from T-0406: the steps that lay the chains can be written: loop arm on the track motor mount from above (M3 × 16, nuts from below) before the cart goes in; → see `lanes/cad/findings/T-0406.md`
 - from T-0402: the manual may say that a card nobody asked for, left on the retrieved tray by a power cut, is put away by the next retrieval → see `lanes/app/findings/T-0402.md`
 - from T-0408: T-0409. → see `lanes/cad/findings/T-0408.md`
 - from T-0407: nothing in the guides changes. → see `lanes/app/findings/T-0407.md`
@@ -61,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0372: guide step 11.10 does not say how hard: the four M2.5 × 6 are driven with the driver pinched by its bare shank, as the flange's; → see `lanes/mech/findings/T-0372.md`
 - from T-0383: Review says why it asks, Search has "Show more" after 50 printings, and each pile under Decks opens its cards (manual chapters 4 and 7). → see `lanes/app/findings/T-0383.md`
 - from T-0384: the manual can say that a minute after a cancelled check or retrieval, or after a restart, the machine may move by itself to put waiting cards away, and that "Stop after this card" ends it. → see `lanes/app/findings/T-0384.md`
+- from T-0394: a new step may carry its own tag; → see `lanes/qa/findings/T-0394.md`
+- (proposed) from T-0394: put the assumed tags back where the figures are used, each with what settles it, and bring STYLE.md to the rule; not beside T-0419, T-0442, T-0477 → see `lanes/qa/findings/T-0394.md`
+- from T-0397: the manual's steps 8.8 to 8.10 look for a loose card along the pocket walls and the trough. → see `lanes/sim/findings/T-0397.md`

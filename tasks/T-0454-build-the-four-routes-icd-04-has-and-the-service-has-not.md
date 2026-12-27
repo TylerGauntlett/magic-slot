@@ -4,7 +4,7 @@ title: Build the four routes ICD-04 has and the service has not, and test that e
 lane: app
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none

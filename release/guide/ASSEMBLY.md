@@ -1750,7 +1750,7 @@ If Imager offers anything else, such as Raspberry Pi Connect, leave it off: the 
 
         ls /dev/serial/by-id/
 
-- **Check:** It prints a name that starts with `usb-Klipper_`. The Pi reads its card, the board has taken its firmware, and the USB cable carries data.
+- **Check:** It prints a name that starts with `usb-Klipper_`. The Pi reads its card, the board has taken its firmware, and the USB cable carries data. `[assumed: the name shows before the machine's own software is installed; settled by the first build]`
 - **If not:** If it prints `No such file or directory`, look at the board's red power light. Then pull the 24 V plug, push both USB plugs home, put the 24 V plug back, and type the command again. Try another USB socket of the Pi next. If that does not help, or if another name shows, the board has not taken its firmware. Do steps 10.10 and 10.11, and chapter 9 again. With a second microSD card for it, the Pi's card stays as it is, and you go on from step 10.5. With this one card, do chapter 10 again as well.
 
 ### Step 10.10 · Switch the Pi off
@@ -3750,7 +3750,7 @@ are design values that nobody has tried yet `[derived: ADR-0016 Amendment 4 D4]`
 - **Way round:** Reach in through the open top. Loosen the two screws until the stop slides, push it fully up, and lay the 1.0 mm feeler on the tip of the lever, under the tab.
 - **Do:** With the feeler lying on the lever's tip, press the stop slowly down until the switch clicks.
 - **Check:** You stopped at the click, and the stop went down by 1.5 mm at most.
-- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it clicks with the stop fully up, or not at all, the lift is not at its height: set the switch again. If you cannot hear the click, rest a fingertip on the switch's case while you lower the stop, and feel for it. Or leave this chapter until the check of the switches in the setup guide's chapter 4: there the screen shows `PRESSED` for this switch.
+- **If not:** If you went past the click, push the stop fully up again and come down anew: never set it on the way up. If it clicks with the stop fully up, or not at all, the lift is not at its height: set the switch again. If you cannot hear the click, rest a fingertip on the switch's case while you lower the stop, and feel for it `[assumed: a fingertip feels it; settled by the first build]`. Or leave this chapter until the check of the switches in the setup guide's chapter 4: there the screen shows `PRESSED` for this switch.
 
 ### Step 25.4 · Tighten the lift stop's two screws
 

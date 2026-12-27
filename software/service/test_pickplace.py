@@ -6703,29 +6703,34 @@ def test_a_cover_opened_while_a_card_is_held_over_a_tray_comes_first(in_job):
     assert m.state == "IDLE" and m.wall_known and catalog.diff(twin, m.db) == {} and m.suspect == set()
 
 
-@pytest.mark.parametrize("tray_in", [True, False])
+@pytest.mark.parametrize("tray_in", [None, 0.0, 0.3, "stuck"])
 def test_stop_now_with_a_card_held_over_a_tray(tray_in):
-    """The card drops. A tray that is still out is not touched: the bay's floor is no pile, and the tray is not doubted."""
+    """The card drops into the bay and lies loose there, at neither end (T-0397). A tray that is still out is not touched: the
+    bay's floor is no pile, and the tray is not doubted. A tray pushed in over the card is touched and has no card more: not a
+    jam. Sitting 0.3 mm high on the card, it reads as one card more would: the card is still not logged there, and the tray is
+    doubted. Stopped by the card, its switch reads open and it is a tray that is out."""
     twin, m = filed(["a", "b"])
     pull_at(m, twin, "carrying")
     held_over(twin, m, lambda: m.transfer(A, OUTPUT))
     m.stop()
     assert m.trace[-1] == ("TRAY_HELD", "stopped", "FAULT") and not twin.held and m.over_tray is None
-    if tray_in:                                                   # the twin leaves the card across the tray's mouth
-        put_in(twin, m)
-        m.fault_cleared()
-        assert m.state == "JAMMED" and m.prompt["at_pocket"] == OUTPUT
-        twin.clear_jam(OUTPUT, "top")
-        m.jam_cleared("top")
-    else:
-        log = record(twin, ["goto_pocket"])
-        m.fault_cleared()
-        assert m.state == "LOOSE" and len(log) == 1               # the source's touch only
-        m.loose_resolved()
-        twin.clear_jam(OUTPUT, "out")
-        put_in(twin, m)
-    assert m.state == "IDLE" and m.suspect == set() and catalog.diff(twin, m.db) == {}
-    assert m._count(OUTPUT) == int(tray_in) and m._count(A) == 1
+    if tray_in == "stuck":
+        twin.force_next("unseated")
+        assert not twin.push_tray(OUTPUT)
+    elif tray_in is not None:
+        twin.push_tray(OUTPUT, seat_dz=tray_in)
+        m.tray_closed(OUTPUT)
+    log = record(twin, ["goto_pocket"])
+    m.fault_cleared()
+    assert m.state == "LOOSE" and len(twin.lost) == 1 and not twin.pockets[OUTPUT].lodged
+    assert ("goto_pocket", OUTPUT) in log if tray_in in (0.0, 0.3) else len(log) == 1    # else the source's touch only
+    m.loose_resolved()
+    twin.lost.clear()                                             # the person takes the tray out, and the card out of the bay
+    twin.pull_tray(OUTPUT)
+    m.tray_opened(OUTPUT)
+    put_in(twin, m)
+    assert m.state == "IDLE" and m.suspect == ({OUTPUT} if tray_in == 0.3 else set()) and catalog.diff(twin, m.db) == {}
+    assert m._count(OUTPUT) == 0 and m._count(A) == 1
 
 
 def test_stop_now_with_a_tray_out_comes_back_to_the_open_tray():

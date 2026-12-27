@@ -285,6 +285,31 @@ def test_release_in_the_air_drops_the_card():
     assert len(t.lost) == 1 and t.count() == 2
 
 
+@pytest.mark.parametrize("how", ["from above", "lowered"])
+@pytest.mark.parametrize("out", ["pulled", "popped"])
+def test_a_card_let_go_over_an_open_tray_lies_loose_in_the_bay(out, how):
+    """T-0397: no tray under the cup, so no mouth to lie across and no pile to lie on. A tray only popped is still there."""
+    t = loaded(2)
+    tray = L.trays[1]
+    pick(t, A)
+    t.goto_pocket(tray)
+    if out == "pulled":
+        t.pull_tray(tray)
+    else:
+        t.trays[tray] = P.TRAY_POP_MM
+    if how == "lowered" and out == "pulled":
+        t.touch()
+    uid = t.held[0].uid
+    t.release()
+    if out == "popped":
+        assert len(t.pockets[tray].lodged) == 1 and not t.lost
+        return
+    assert t.events[-1] == ("dropped", tray, (uid,)) and [c.uid for c in t.lost] == [uid]
+    t.lift()
+    t.push_tray(tray)
+    assert not t.pockets[tray].lodged and not t.pockets[tray].stack and [c.uid for c in t.lost] == [uid] and t.count() == 2
+
+
 def test_fault_rates_are_parameters_and_seeded():
     def run(seed):
         t = Twin(params=P.Params(faults=P.FaultRates(missed=0.25), seed=seed), layout=L)

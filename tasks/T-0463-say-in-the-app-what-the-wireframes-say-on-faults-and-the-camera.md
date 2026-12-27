@@ -4,7 +4,7 @@ title: Say in the app what the wireframes say on faults, the camera's calibratio
 lane: app
 phase: F1
 status: todo
-priority: 3
+priority: 2
 model: opus
 depends_on: []
 needs: none
@@ -39,3 +39,8 @@ A person at the built app reads, for every fault and for the camera, what to loo
 - The user manual (T-0462). New routes (T-0454).
 
 Created by R-20261226-0031-reviewer (2026-12-26) from review of T-0302 (#594).
+
+## Amendment (R-20261227-1609-reviewer, 2026-12-27)
+
+- [ ] From T-0397 (#659): `app.js`'s `loose_card` text says the card is "most likely lying on top" of the tray it was going to. When that tray was out as the card fell (Stop now during `TRAY_HELD`),
+      it lies in the bay instead, under or behind the tray. The text names both places: on top of the pile, then pull the tray and look in its bay. The wireframe's frame agrees.

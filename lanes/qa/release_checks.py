@@ -4,7 +4,7 @@
 Reports what stands between `release/` and an honest release, and fails only where a pull request makes it worse.
 
   1. Assumed values: every evidence tag under `release/` that rests on an assumption (`[assumed]`, and the
-     `[derived from assumed]` family), by file and line.
+     `[derived from assumed]` family), by place (file, line, step or part) and by what settles it. Rule below (T-0394).
   2. Unknown part IDs: every S-, P- or F- ID used under `release/` or `human/bench/` that has no register row.
      S- and F- rows live in `release/bom/bom.csv`; P- rows in the print plan `release/print/print-plan.md` once it
      exists, until then in the allocation table of ADR-0012 section 7 (the only place P- IDs are handed out).
@@ -18,7 +18,7 @@ Reports what stands between `release/` and an honest release, and fails only whe
   6. Pocket ids in the live documents (T-0227): the ICDs, the interfaces README, the bench pages, `thresholds.md` and
      the Markdown under `release/` name pockets by column (ICD-01 section 2). A pocket id past the largest wall a
      starter serves, a station, bay or tray named by an id that is not the firmware's (`machine.cfg`), or a scratch
-     pocket that is neither decided (ICD-01 section 3) nor in its data file (`ICD-01-wall.json`) fails. ADRs,
+     pocket that is not in ICD-01's data file (`ICD-01-wall.json`) fails. ADRs,
      findings and run logs are history and are not read (ADR-0021). Check 6 has no baseline: nothing on `main` fails it.
   7. Bench marks copied from a script (T-0321): TH-H6 (homing over-travel), TH-V2 (the cover loop), B-002 step 45
      (the cart plate) and TH-P16 (a held card's hang, T-0471) against `home_overtravel.py`, `cover_sensor.py`,
@@ -26,8 +26,19 @@ Reports what stands between `release/` and an honest release, and fails only whe
      that page and script disagree, not which is right: the pull request that moves the script brings the page after
      it, whatever its lane. A mark whose wording is no longer found fails too: move its pattern in `expected_marks()`.
 
-Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
-pull request. Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
+Check 1's rule (T-0394): **tag an assumed figure where it is used, and say in the tag what settles it.** Any number of
+such tags pass; nothing is gained by moving a figure under another chapter's tag. The form, anywhere in the tag:
+    `[assumed: the clip stops 1 mm inside; settled by B-006]`    a bench page in `human/bench/`
+    `[derived from assumed: ICD-02 section 8; settled by the first build]`
+    `[assumed; settled by T-0419]`    a task, when a page read or a drawing settles it and no bench does
+A tag that does not say so ("bare": `[assumed]`), or names a page or task that does not exist, fails, unless it is one of
+the tags in OLD_TAGS, which stood before the rule: they are known by file and exact words, so a new bare tag cannot take
+the place of one that went, and an old tag that is reworded must say what settles it. OLD_TAGS and BASELINE only shrink; a
+row whose tag is gone is printed, not failed, so another lane need not edit this file. What the check cannot see: a figure
+with no tag at all, and whether the page named really measures it. Both are the reviewer's. No tag of either kind may be
+left at the release (`check_guides.py --release`; `meta/PHASES.md`, F5).
+
+Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
 another (T-0138); remove an ID from the set when its row lands. Check 3 fails on any new violation. Check 4 never
 fails: the release is honestly unfinished. Checks 5 and 7 fail whenever a tie does not hold. Check 7 needs numpy
 (`cover_sensor.py`, `section_check.py`) and fails without it; `--test` then leaves those two scripts out and says so.
@@ -40,8 +51,10 @@ Run: python3 lanes/qa/release_checks.py          (exit 1 when a check fails)
      python3 lanes/qa/release_checks.py --test   (self-test on scratch copies)
 """
 import ast
+import contextlib
 import csv
 import importlib.util
+import io
 import json
 import math
 import re
@@ -56,11 +69,35 @@ sys.path.insert(0, str(ROOT / "meta"))
 import board  # noqa: E402
 
 # Counts on main when this check was written [measured: this script, 2026-12-09, commit 2cfeb41].
-# A pull request that lowers a count lowers the number here; one that raises it fails.
+# "assumed" is the number of tags in OLD_TAGS; the workflow fails a pull request that raises it.
 # 16 = the 13 counted by T-0114, one in the register (S-054, T-0102) and two in STYLE.md (T-0116), all three in
 # review beside T-0114 and merged in the same synthesizer run (R-20261209-0523-synth).
 # T-0138: unknown IDs are a set, not a count. T-0204 retired the last one (S-019, B-002 no longer names it).
 BASELINE = {"assumed": 16, "unknown_ids": set()}
+
+# The tags that stood before T-0394's rule and do not say what settles them: {file: {tag: how many}}. Never add one.
+OLD_TAGS = {
+    "release/MANIFEST.md": {
+        "[assumed]": 2,
+    },
+    "release/bom/bom.csv": {
+        "[assumed from the SKU]": 1,
+    },
+    "release/guide/ASSEMBLY.md": {
+        "[assumed]": 1,
+        "[derived from assumed: ICD-02 sections 4 and 6 to 8 and lanes/elec/scripts/cable_runs.py, whose routing factor is a guess; ADR-0019 decision 3; places from CAD; the tray switches: findings T-0415, T-0228]": 1,
+        "[assumed remedy; no joint has been printed]": 1,
+        "[derived from assumed: ADR-0016 Amendment 3 C7 items 7 and 9; ICD-01 section 6, hard stop row and X home row; finding T-0380]": 1,
+        "[derived from assumed: ADR-0016 Amendment 3 C8, \"The coupler, the shaft and the lift screw's end\"]": 1,
+        "[derived from assumed: ADR-0016 Amendment 3 C1 to C9; the parts' drawings]": 1,
+        "[assumed: about 1 mm; no clip has been printed]": 1,
+        "[derived from assumed: ADR-0018 Amendment 2, finding T-0188]": 1,
+    },
+    "release/guide/STYLE.md": {
+        "[assumed remedy; no joint has been printed]": 1,
+        "[assumed]": 4,
+    },
+}
 
 # Tasks that broke the record rules before they were checked, and why (T-0114). Never add a new one to pass CI:
 # fix the task file or write the missing log.
@@ -79,7 +116,8 @@ SHARED_RUN_IDS = {
     "R-20261205-0126-worker": {"T-0081", "T-0091"},
 }
 
-ASSUMED = re.compile(r"\[[^\]\n]*\bassumed\b[^\]\n]*\]", re.I)
+TAG = re.compile(r"\[[^\]\n]*\]")
+TAG_MD = re.compile(r"\[(?:[^\]\n]|\n(?!\s*\n))*\]")    # over a line break, never over an empty line
 PART_ID = re.compile(r"\b([SPF])-(\d{3,5})[a-z]?\b")
 # T-0215 added .xml, .gcode, .svg, .js and files with no suffix (`Makefile`, `printer`); a binary file among them is
 # read with errors replaced, so it can only add IDs that are not there, never hide one.
@@ -96,11 +134,57 @@ def text_files(*dirs):
 
 
 def assumed_values():
+    """Every assumption tag under `release/`: [(file, line, tag)]. In Markdown a tag may run over a line break."""
     out = []
     for p in text_files("release"):
-        for n, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
-            out += [(p.relative_to(ROOT).as_posix(), n, m.group(0)) for m in ASSUMED.finditer(line)]
+        text = p.read_text(errors="replace")
+        for m in (TAG_MD if p.suffix.lower() == ".md" else TAG).finditer(text):
+            if re.search(r"\bassumed\b", m.group(0), re.I):
+                out.append((p.relative_to(ROOT).as_posix(), text.count("\n", 0, m.start()) + 1, " ".join(m.group(0).split())))
     return out
+
+
+def step_of(file, line):
+    """Where a tag stands, in a reader's words: the guide's step or section, the register's row, or nothing."""
+    lines = (ROOT / file).read_text(errors="replace").splitlines()[:line]
+    if file.endswith(".csv"):
+        return lines[-1].split(",", 1)[0]
+    if file.endswith(".md"):
+        return next((h.lstrip("# ").split(" · ")[0] for h in reversed(lines) if re.match(r"#{1,4} ", h)), "")
+    return ""
+
+
+def settled_by(tag):
+    """What a tag says will settle it: (names, problem). Names are bench pages, tasks and "the first build"."""
+    said = re.search(r"\bsettled by\b(.*)", tag, re.I)
+    if not said:
+        return [], "does not say what settles it"
+    names = re.findall(r"\bB-\d{3}\b|\bT-\d{4}\b|\bthe first build\b", said.group(1))
+    if not names:
+        return [], 'names no bench page, task or "the first build" after "settled by"'
+    for n in names:
+        if n[:2] in ("B-", "T-") and not list((ROOT / ("human/bench" if n[0] == "B" else "tasks")).glob(f"{n}-*.md")):
+            return names, f"names {n}, which does not exist"
+    return names, None
+
+
+def judge_assumed(tags):
+    """Check 1's rule on [(file, line, tag)]: (settled {name: [tag]}, old tags still there, failures, old rows gone)."""
+    left = {f: Counter(t) for f, t in OLD_TAGS.items()}
+    settled, old, bad = defaultdict(list), [], []
+    for item in tags:
+        file, _, tag = item
+        names, problem = settled_by(tag)
+        if not problem:
+            for n in dict.fromkeys(names):
+                settled[n].append(item)
+        elif left.get(file, {}).get(tag, 0) > 0:
+            left[file][tag] -= 1
+            old.append(item)
+        else:
+            bad.append((*item, problem))
+    gone = [(f, t, n) for f, c in left.items() for t, n in c.items() if n]
+    return dict(sorted(settled.items())), old, bad, gone
 
 
 def register():
@@ -416,7 +500,6 @@ def ties():
 # ---- check 6: pocket ids in the live documents (T-0227) ----------------------------------------------------------
 # What is read: the documents a builder or a lane reads as current. ADRs carry a dated note instead (ADR-0021).
 LIVE_DOCS = ("docs/interfaces/*.md", "human/bench/*.md", "lanes/qa/thresholds.md", "release/**/*.md")
-DECIDED_SCRATCH = {2, 8}   # one scratch pocket a level, by column [derived: ICD-01 section 3, T-0094]
 # One id: digits, perhaps in bold, that are not a measurement (no decimal, no unit after them).
 _N = (r"\**(\d{1,3})(?!\d)\**(?![\d.,]\d)"
       r"(?!\s*(?:mm|cm|°|%|s\b|min\b|h\b|×|x\b|times|cards?\b|kg|g\b|N\b|px|in\b|A\b|V\b|W\b))")
@@ -440,7 +523,7 @@ def pocket_roles():
     drawn_scratch = set(json.loads((ROOT / "docs" / "interfaces" / "ICD-01-wall.json").read_text())["roles"]["scratch"])   # T-0386
     return {"wall": set(range(1, v["wall_max"] * v["col_pockets"] * 2 * v["levels"] + 1)),
             "trays": set(range(v["tray_first"], v["tray_last"] + 1)),
-            "scratch": DECIDED_SCRATCH | drawn_scratch,
+            "scratch": drawn_scratch,
             "bay": {v["bay_pocket"]}, "station": {v["station_pocket"]}, "none": set()}
 
 
@@ -662,18 +745,33 @@ def bench_marks(scripts=tuple(MARK_SCRIPTS), values=None):
     return out
 
 
+def check_assumed():
+    """Check 1, printed. True when it fails."""
+    assumed = assumed_values()
+    settled, old, bad, gone = judge_assumed(assumed)
+    print(f"## 1. Assumed values under release/, to be settled before the release: {len(assumed)} tags")
+    for f, n in sorted(Counter(f for f, _, _ in assumed).items()):
+        print(f"  {f}: {n}")
+    for name, items in [*((f"settled by {n}", i) for n, i in settled.items()),
+                        (f"what settles it is not said (older than the rule; {len(old)} of {BASELINE['assumed']} left)", old)]:
+        print(f"  {name}:")
+        for f, line, tag in items:
+            print(f"    {f}:{line} ({step_of(f, line)}) {tag}")
+    for f, tag, n in gone:
+        print(f"  gone, so its row in OLD_TAGS can go too, with the number in BASELINE: {n} x {f} {tag}")
+    for f, line, tag, problem in bad:
+        print(f"  FAIL: {f}:{line} ({step_of(f, line)}) {tag} {problem}. Write it where the figure is used, in this form: "
+              "[assumed: what; settled by B-006], or by T-nnnn, or by the first build")
+    in_table = sum(sum(t.values()) for t in OLD_TAGS.values())
+    if in_table != BASELINE["assumed"]:
+        print(f"  FAIL: OLD_TAGS holds {in_table} tags and BASELINE says {BASELINE['assumed']}: they move together, and only down")
+    return bool(bad) or in_table != BASELINE["assumed"]
+
+
 def main():
     failed = False
 
-    assumed = assumed_values()
-    print(f"## 1. Assumed values under release/: {len(assumed)} (baseline {BASELINE['assumed']})")
-    for f, n in sorted(Counter(f for f, _, _ in assumed).items()):
-        print(f"  {f}: {n}")
-    for f, line, tag in assumed:
-        print(f"    {f}:{line} {tag}")
-    if len(assumed) > BASELINE["assumed"]:
-        print(f"FAIL: {len(assumed)} assumed values, more than the baseline {BASELINE['assumed']}")
-        failed = True
+    failed |= check_assumed()
 
     unknown, source = unknown_ids()
     print(f"\n## 2. Part IDs under release/ and human/bench/ with no register row: {len(unknown)} "
@@ -796,7 +894,7 @@ def self_test_marks(tmp):
 
 
 def self_test():
-    """The checks must catch what they claim to: a new assumed tag, a new unknown ID, a task with no finding."""
+    """The checks must catch what they claim to: a new bare assumed tag, a new unknown ID, a task with no finding."""
     global ROOT
     import shutil
     import tempfile
@@ -816,6 +914,45 @@ def self_test():
         assert len(assumed_values()) == base_a + 1, "a new [assumed] was not counted"
         assert set(unknown_ids()[0]) >= {"S-999", "P-998"}, "a new unknown ID was not found"
         assert len(unknown_ids()[0]) == base_u + 2
+        # T-0394: a bare tag fails wherever it stands; one that says what settles it passes, and is listed by place
+        bad = judge_assumed(assumed_values())[2]
+        assert [(f, t) for f, _, t, _ in bad] == [("release/guide/ASSEMBLY.md", "[assumed]")], bad
+        guide = (real / "release" / "guide" / "ASSEMBLY.md").read_text()
+
+        def judged(text):
+            g.write_text(text)
+            settled, _, bad, gone = judge_assumed(assumed_values())
+            return settled, [p for *_, p in bad], gone
+        step = "\n### Step 99.1 · Push the clip in\n\n- **Check:** It stops 3 mm inside the edge `%s`.\n"
+        _, bad, gone_now = judged(guide)      # rows whose tag has gone since stand in no case's way
+        assert not bad, bad
+        settled, bad, gone = judged(guide + step % "[assumed: 3 mm; settled by B-006]")
+        assert not bad and gone == gone_now, (bad, gone)
+        f, line, tag = settled["B-006"][-1]
+        assert tag == "[assumed: 3 mm; settled by B-006]" and step_of(f, line) == "Step 99.1", (tag, step_of(f, line))
+        for tag, names in (("[assumed; settled by the first build]", ["the first build"]), ("[assumed; settled by T-0394]", ["T-0394"]),
+                           ("[derived from assumed: ICD-02 section 8;\n  settled by B-003 and the first build]", ["B-003", "the first build"])):
+            settled, bad, _ = judged(guide + step % tag)
+            for n in names:
+                assert not bad and " ".join(tag.split()) in [t for _, _, t in settled[n]], (tag, bad)
+        # and as the job sees it: the printed check itself fails on the bare one and not on the other
+        for tag, fails in (("[assumed: 3 mm; settled by B-006]", False), ("[assumed: 3 mm]", True)):
+            g.write_text(guide + step % tag)
+            with contextlib.redirect_stdout(io.StringIO()) as printed:
+                assert check_assumed() is fails, printed.getvalue()
+            assert f"(Step 99.1) {tag}" in printed.getvalue(), printed.getvalue()
+        for tag, why in (("[assumed]", "does not say"), ("[Assumed: 3 mm, B-006]", "does not say"),
+                         ("[derived from assumed: ICD-02\nsection 8]", "does not say"),
+                         ("[assumed; settled by B-998]", "does not exist"), ("[assumed; settled by T-9999]", "does not exist"),
+                         ("[assumed; settled by B-006 and B-998]", "does not exist"), ("[assumed; settled by someone]", "names no")):
+            got = judged(guide + step % tag)[1]
+            assert len(got) == 1 and why in got[0], (tag, got)
+        # an old tag passes in its own words and place only: gone, it frees no place for a bare one; repeated or reworded, it fails
+        for was in [t for t in OLD_TAGS["release/guide/ASSEMBLY.md"] if guide.count(t) == 1]:
+            assert was in [t for _, t, _ in judged(guide.replace(was, ""))[2]], was
+            for text in (guide.replace(was, "") + step % "[assumed; my guess]", guide + step % was, guide.replace(was, was[:-1] + ", x]")):
+                assert len(judged(text)[1]) == 1, was
+        g.write_text(guide + "\nA new figure, 3 mm [assumed], with S-999 and P-998.\n")
         # T-0138's gaps: any case, YAML/TOML/HTML, four-digit IDs, and a swap is caught although the count holds
         (tmp / "release" / "x.yaml").write_text("speed: 3 [Assumed]\npart: S-1234\n")
         (tmp / "release" / "x.html").write_text("<p>[ASSUMED: CI] F-0042</p>")
@@ -973,7 +1110,7 @@ def self_test():
         }
         clean = ("Shut the tray 30 times with 50 cards on it.", "Pocket 3 drops flat; pocket 65.3 mm wide.",
                  "Trays 10, 11 and 12 by pocket column; the station over pocket 7, bay 1.",
-                 "Scratch pockets 2 and 8; the twin uses 8 and 9.", "Ids 1 to 48 are pocket ids.",
+                 "Scratch pockets 2 and 8.", "Ids 1 to 48 are pocket ids.",
                  "Tray 10 seated; tray 12 at 0.5 mm.")
         doc = tmp / "human" / "bench" / "B-999-ids.md"
         for line, rule in planted.items():

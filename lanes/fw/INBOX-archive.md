@@ -112,3 +112,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0225: `fw-pi-install` was the one red workflow of the order-point run (Moonraker race in `test-install.sh` section 1; T-0213, amended). From review of T-0224: T-0263 → see `lanes/qa/findings/T-0225.md`
 - from T-0259: ICD-03 section 6's station figure "0.98 at 0.15" is `calibration_sim`'s; the twin gives 1.02 (0.970 at 0.14). Bracket it when T-0260 edits the table → see `lanes/sim/findings/T-0259.md`
 - from T-0207: `firmware.bin` exists only as a CI artifact that expires: publish it as a pinned release asset (proposed); say what the board shows while it flashes and how long to wait; the install skips a wrong-checksum `incoming/` file without a message (T-0267 writes it as it is) → see `lanes/docs/findings/T-0207.md`
+- from T-0226: the service's calibration sends no new command; on a partial run `SET_LEVEL_OFFSET` is only ever raised → see `lanes/app/findings/T-0226.md`
+- from T-0227: `lanes/fw/calibration_sim.py` now uses by-column ids and draws in place order, figures unchanged; retiring it is still T-0260's call → see `lanes/docs/findings/T-0227.md`
