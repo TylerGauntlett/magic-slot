@@ -277,11 +277,13 @@ it touches any `.index.*`, `.guide.*` or `.staging-*` name, `index/` or `guide/`
 lock is the kernel's: it is free as soon as its holder ends, however it ends, a power cut included. The file is empty, means
 nothing by being there, and is never deleted. A program that starts others keeps the lock from them (`9>&-`).
 
-- **The install** holds it from the start of step 6 until it ends, downloads included. If it is taken it says so and waits
+- **The install** holds it from the start of step 6 until step 7 is done or it stops, downloads included. If it is taken it says so and waits
   until it is free, with no limit: a holder that dies frees it. A second install at the same time waits for the first and then finds its work done.
 - **The service** holds it while it settles and reads the index, and again while it settles the guide pages. If it is taken it waits
   at most 5 s each time (10 s in all), then settles nothing and reads `index/` as it is: the pair there, or, in the moment between the
-  two renames, no card data. It starts either way. An index the install puts in after that is used from the service's next start.
+  two renames, no card data. It starts either way. An index the install puts in after that is used from the service's next start,
+  **which the install sees to** (T-0356): once it has let the lock go, it restarts the unit `card-catalog` if it replaced `index/` and the unit is
+  active, also when it stopped at an error after that. It leaves a stopped unit alone, and restarts nothing for the guide pages.
 - It is not `service.lock`, which the service holds for as long as it runs.
 
 [measured: `test_card_data.py`, the section on the lock: steps 6 and 7 of `install.sh` run beside `card_data`, 2026-12-26]; the service's 5 s [assumed]
@@ -420,3 +422,5 @@ T-0396), tried on stand-ins only: no real camera, pin or sensor has been read ye
 - 2026-12-26, T-0343 (`fw`): section 5 gains the lock on the card data, `.card-data.lock`: the install and the service both take it before
   they touch the dotted names, so a service start can no longer break a running install. The swap's names and order did not
   change. Still ready to freeze.
+- 2026-12-27, T-0356 (`fw`): "The lock on the card data" says that the install restarts a running service after it replaced the index.
+  Nothing the service has to do changed. Still ready to freeze.

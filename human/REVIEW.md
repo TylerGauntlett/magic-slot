@@ -372,6 +372,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2190** | The camera's screws (T-0476) | M2 × 10 socket heads already in the parts list (F-008) | Buy M2 self-tapping screws | One register row, four screws |
 | **C-2191** | The diffuser (T-0476) | Two strips of baking paper | A thin white print (P-002), to be drawn | Swap two loose strips |
 | **C-2192** | The strips' leads (T-0476) | The clips, as ADR-0019 has it, with an `OPEN` on their room | Solder the leads to the strips' pads: no clip, four more joints | One step |
+| **C-2193** | The release's name (T-0356) | `firmware-` and a date, like the index and the guide pages, written in `versions.env` | Klipper's version in the name, which would not change when only our build options do | A new release and three lines |
+| **C-2194** | When it is published (T-0356) | From the pull request's branch, before the merge, so `main` never names a release that is not there | After the merge, with `main` red until someone does it | One line of the README |
+| **C-2195** | A pin with no release behind it (T-0356) | A warning on a pull request, a failure on `main` and at the order point | A warning everywhere | One word in `fw-board.yml` |
+| **C-2196** | Where the reader downloads it (T-0356) | Inside step 9.2, which now both downloads and copies | A step of its own, which renumbers chapter 9 | One step and its numbers |
+| **C-2197** | A running machine when the install replaces the index (T-0356) | Restarted at once, with a line just before it: it homes and counts its columns | Tell the person to restart it, and keep the old index until then | A few lines of `install.sh` |
 
 <!-- calls:previous -->
 The run before: C-2108 to C-2152, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -587,7 +587,7 @@ Stage 1 never powers the board; these checks need it powered and running Klipper
 1 (where T-0099 and T-0159 placed some of them). Make every connection with the adapter unplugged from the wall.
 
 **J. Flash the board** (finding T-0117). Erase S-028 to FAT32 (Raspberry Pi Imager's "Erase" choice does it). Copy
-`firmware.bin` from the newest green `fw-board` run's artifact `card-catalog-board-firmware` onto it, named exactly
+`firmware.bin` from <https://github.com/TylerGauntlett/magic-slot/releases/tag/firmware-20261227> onto it, named exactly
 `firmware.bin`. Check it first: `sha256sum firmware.bin` must print `FIRMWARE_SHA256` from
 `release/firmware/versions.env`. Put the card in the board's slot. **First the meter check at the jack** (ADR-0019
 decision 8: the board's power input is taken as unprotected against a reversed supply `[assumed]`): wire S-033's
