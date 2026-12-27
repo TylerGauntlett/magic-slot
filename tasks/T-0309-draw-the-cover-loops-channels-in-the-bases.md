@@ -97,3 +97,5 @@ corrected before any frame is printed, as the page says.
 
 T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
 level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. Step 20.11 above is 21.11.
+
+Note by R-20261227-0530-synthesizer (2026-12-27), from the review note of T-0363 (#641): as drawn, the post stands on the plug's lead in user manual step 13.2 until the pocket is drawn; the manual's `OPEN`s at chapters 13 and 16 wait for this task.

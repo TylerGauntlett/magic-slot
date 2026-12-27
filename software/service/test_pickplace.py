@@ -3440,20 +3440,12 @@ def aims(twin):
 
 def reseat(twin, m, tray, dz=0.0, take=0):
     """A person takes the tray out and puts it back: its pile now sits `dz` higher than before (TH-Y3), and `take` cards
-    were taken off the top. The twin seats a tray at one height, so the pocket's own touches are shifted here."""
+    were taken off the top. The seat is the twin's own (`push_tray`, T-0368)."""
     twin.pull_tray(tray)
     m.tray_opened(tray)
     for _ in range(take):
         twin.pockets[tray].stack.pop()
-    twin.push_tray(tray)
-    if not hasattr(twin, "seat_dz"):
-        twin.seat_dz, real = {}, twin.touch
-        def touch(*args, **kwargs):
-            height = real(*args, **kwargs)
-            twin.last_probe_z = round(twin.last_probe_z + twin.seat_dz.get(twin.at, 0.0), 4)
-            return height
-        twin.touch = touch
-    twin.seat_dz[tray] = dz
+    twin.push_tray(tray, seat_dz=dz)
     m.tray_closed(tray)                                           # the retrieved tray is looked at here, on its new seat
 
 
@@ -7383,6 +7375,212 @@ def test_a_stall_during_the_calibration_is_found_by_the_next_home():
     m.calibrate = real
     m._home()
     assert marked(m) == (0, "track_stalled")
+
+
+# ---- a jam cleared on a tray that was put back (T-0364; STATE_MACHINE.md section 5, "Jam") ------------------------------------
+
+def jammed_at(tray, dz, *, two=False, on_tray=0, restart=False, seed=1):
+    """Cards filed, `on_tray` of them taken to `tray`, which was put back `dz` off, and the next one stuck in its mouth (`two`: with the
+    card under it). `restart`: the service starts again before the person answers, and has forgotten every tray's height."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c", "d", "e"], columns=2, seed=seed)
+    for _ in range(5):
+        m.intake(A)
+    reseat(twin, m, tray, dz)
+    for _ in range(on_tray):
+        m.transfer(A, tray, "deliver")
+    if two:
+        twin.force_next("double")
+    twin.force_next("jam")
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, tray, "deliver")
+    assert stop.value.kind == "jam" and m.suspect == {tray} and len(twin.pockets[tray].lodged) == 1 + two
+    if restart:
+        m = Machine(twin, m.db)
+        assert m.state == "JAMMED"
+    return twin, m
+
+
+@pytest.mark.parametrize("on_tray, restart", ((0, False), (0, True), (1, True)))
+@pytest.mark.parametrize("how", ("top", "out"))
+@pytest.mark.parametrize("tray", (OUTPUT, REJECT))
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0, 0.3, 0.45))
+def test_a_jam_cleared_as_said_on_a_tray_put_back_off_leaves_no_doubt(dz, tray, how, on_tray, restart):
+    twin, m = jammed_at(tray, dz, on_tray=on_tray, restart=restart)
+    twin.clear_jam(tray, how)
+    m.jam_cleared(how)
+    assert m.state == "IDLE" and m._inflight() is None and m.suspect == set() and m.looking is None
+    assert [d[0] for d in doubts(m)] == [tray] and catalog.diff(twin, m.db) == {}          # the jam's own mark, and no other
+    assert not twin.held and not twin.pump
+    m.transfer(A, tray, "deliver")                                # the tray's height is known again, and the next card is right
+    m.transfer(tray, B)
+    assert m.suspect == set() and [d[0] for d in doubts(m)] == [tray] and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("how", ("top", "out"))
+@pytest.mark.parametrize("tray", (OUTPUT, REJECT))
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0, 0.3, 0.45))
+def test_two_cards_in_the_mouth_of_a_tray_put_back_off_are_found(dz, tray, how):
+    """The source is one card shorter than the move explains, whatever the tray reads: 0.3 mm low, two cards read as one."""
+    twin, m = jammed_at(tray, dz, two=True)
+    twin.clear_jam(tray, how)
+    m.jam_cleared(how)
+    wrong = set(catalog.diff(twin, m.db))
+    assert m.state == "IDLE" and wrong == ({A, tray} if how == "top" else {A}) and m.suspect == wrong
+
+
+@pytest.mark.parametrize("said, did", (("top", "out"), ("out", "top")))
+@pytest.mark.parametrize("tray", (OUTPUT, REJECT))
+@pytest.mark.parametrize("dz", (-0.45, -0.3, 0.0, 0.3, 0.45))
+def test_a_wrong_answer_on_a_tray_put_back_off_is_found_by_a_try_to_pick(dz, tray, said, did):
+    twin, m = jammed_at(tray, dz)
+    twin.clear_jam(tray, did)
+    m.jam_cleared(said)
+    assert m.state == "IDLE" and m.suspect == {tray} == set(catalog.diff(twin, m.db))      # the source lost its one card
+
+
+@pytest.mark.parametrize("seed", range(4))
+@pytest.mark.parametrize("tray", (OUTPUT, REJECT))
+def test_an_empty_tray_as_high_as_it_may_sit_is_still_tried(tray, seed):
+    """0.5 mm high (TH-Y3's limit) and with the bay a little higher than drawn, an empty tray reads up to 0.65 mm: too high for a look, not for this."""
+    twin, m = jammed_at(tray, 0.5, seed=seed)
+    twin.clear_jam(tray, "out")
+    m.jam_cleared("top")
+    assert m.suspect == {tray}
+
+
+@pytest.mark.parametrize("how", ("top", "out"))
+@pytest.mark.parametrize("on_tray", (0, 2))
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+def test_a_tray_taken_out_to_reach_the_stuck_card_is_a_new_seat(dz, on_tray, how):
+    """The answer waits until the tray is in again. The cards that were on it are then looked at, as after any opening."""
+    twin, m = jammed_at(OUTPUT, 0.0, on_tray=on_tray)
+    twin.pull_tray(OUTPUT)
+    with pytest.raises(Stop) as stop:
+        m.jam_cleared(how)
+    assert stop.value.kind == "tray_open" and m.state == "JAMMED" and m._inflight()
+    twin.clear_jam(OUTPUT, how)
+    reseat(twin, m, OUTPUT, dz)
+    m.jam_cleared(how)
+    assert m.state == "IDLE" and m.suspect == set() and catalog.diff(twin, m.db) == {} and not m.trays_open
+    assert (m.db.execute("SELECT 1 FROM service_tray_look").fetchone() is not None) == (on_tray > 0)
+    m.look_at_tray()
+    if m.tray_items:                                              # it reads lower than it was: a tap, as for any tray (section 8)
+        assert dz < 0 and on_tray
+        m.tray_answered("put_back")
+    m.transfer(A, OUTPUT, "deliver")
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_a_tray_only_the_answer_finds_out_is_read_again_by_the_next_answer():
+    """Nothing reads the switches while a jam waits: the answer does."""
+    twin, m = jammed_at(OUTPUT, 0.0)
+    twin.pull_tray(OUTPUT)
+    twin.clear_jam(OUTPUT, "out")
+    with pytest.raises(Stop):
+        m.jam_cleared("out")
+    assert m.trays_open == {OUTPUT}
+    twin.push_tray(OUTPUT)
+    m.jam_cleared("out")
+    assert m.state == "IDLE" and m.trays_open == set() and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+def test_a_wrong_answer_on_a_tray_with_cards_is_asked_about_at_the_look(dz):
+    """No try to pick tells three cards from two. After a restart the tray's own look is owed, against the pile it had."""
+    twin, m = jammed_at(OUTPUT, dz, on_tray=2, restart=True)
+    twin.clear_jam(OUTPUT, "out")
+    m.jam_cleared("top")
+    m.look_at_tray()
+    assert OUTPUT in m.suspect or OUTPUT in m.tray_items
+
+
+@pytest.mark.parametrize("how", ("top", "out"))
+@pytest.mark.parametrize("on_tray", (1, 3))
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+def test_a_card_stuck_in_the_tray_it_was_picked_from_and_the_tray_put_back_off(dz, on_tray, how):
+    """The power goes over the retrieved tray; the person takes the tray out to free the card."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
+    for _ in range(3):
+        m.intake(A)
+    for _ in range(on_tray):
+        m.transfer(A, OUTPUT, "deliver")
+    cut_at(m, twin, "lifted")
+    with pytest.raises(PowerCut):
+        m.transfer(OUTPUT, B)
+    m = Machine(twin, m.db)
+    assert m.state == "JAMMED" and m._inflight()["at_pocket"] == OUTPUT
+    twin.clear_jam(OUTPUT, how)
+    reseat(twin, m, OUTPUT, dz)
+    m.jam_cleared(how)
+    assert m.state == "IDLE" and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("dz", (-0.45, 0.45))
+def test_a_feed_tray_taken_out_to_free_a_card_is_not_doubted(dz):
+    twin, m, w, tray = calibrated_wall(["a", "b"], columns=2)
+    cut_at(m, twin, "lifted")
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m = Machine(twin, m.db)
+    assert m.state == "JAMMED" and m._inflight()["at_pocket"] == tray
+    twin.clear_jam(tray, "top")
+    reseat(twin, m, tray, dz)
+    m.jam_cleared("top")
+    assert m.state == "IDLE" and m.suspect == set()
+    m.intake(A), m.intake(A)
+    assert catalog.diff(twin, m.db) == {} and m._count(A) == 2
+
+
+@pytest.mark.parametrize("fault", ("jam", "power", "error", "error and jam"))
+@pytest.mark.parametrize("dz", (-0.3, 0.0))
+def test_the_card_picked_up_to_check_a_tray_is_never_lost_from_the_catalog(dz, fault):
+    """It sticks again on its way back, or the power goes, or a command fails, with that card on the cup."""
+    twin, m = jammed_at(OUTPUT, dz)
+    twin.clear_jam(OUTPUT, "top")
+    once = []
+    def hook(name):
+        if name == "felt" and not once:
+            once.append(1)
+            if "jam" in fault:
+                twin.force_next("jam")
+            if fault == "jam":
+                return
+            if fault == "power":
+                cut(twin)
+            else:
+                raise MotionError("Printer is not ready")
+    m.hook = hook
+    if fault == "power":
+        with pytest.raises(PowerCut):
+            m.jam_cleared("top")
+        m = Machine(twin, m.db)
+    else:
+        m.jam_cleared("top")
+    assert once and (m.state == "JAMMED") == (fault != "error")     # a cut drops it across the mouth
+    if m.state == "JAMMED":                                       # and this time the person takes it
+        twin.clear_jam(OUTPUT, "out")
+        m.jam_cleared("out")
+        assert m.state == "IDLE" and m._look_owed(OUTPUT)
+        m.look_at_tray()                                          # empty: the card is checked out
+        assert m._count(OUTPUT) == 0
+    assert m.state == "IDLE" and catalog.diff(twin, m.db) == {} and not twin.lost
+
+
+@pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
+def test_a_jam_from_a_tray_that_came_out_too_is_judged_by_the_tray_alone(dz):
+    """From the retrieved tray to the reject tray, both forgotten by a restart: the source proves nothing. Only a height that agrees clears
+    the reject tray after "pushed in"; the retrieved tray has its own look."""
+    twin, m, w, feed = calibrated_wall(["a", "b"], columns=2)
+    m.intake(A), m.intake(A)
+    m.transfer(A, OUTPUT, "deliver")
+    reseat(twin, m, REJECT, dz)
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(OUTPUT, REJECT, "reject")
+    m = Machine(twin, m.db)
+    twin.clear_jam(REJECT, "top")
+    m.jam_cleared("top")
+    assert m.state == "IDLE" and catalog.diff(twin, m.db) == {} and m.suspect == (set() if dz == 0.0 else {REJECT})
 
 
 def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():

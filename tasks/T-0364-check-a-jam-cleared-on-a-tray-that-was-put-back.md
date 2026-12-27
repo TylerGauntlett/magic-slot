@@ -3,13 +3,13 @@ id: T-0364
 title: Check a jam cleared on a tray that was put back, and name the tray a loose card was going to
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0347]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0364.md]
-claimed_by:
+claimed_by: R-20261227-0411-worker-T-0364
 ---
 
 ## Goal

@@ -77,7 +77,7 @@
     const d = item.detail || {}, tray = d.tray && TRAY[d.tray].toLowerCase();
     switch (item.kind) {
       case "jam": return ["A card is stuck", "Lift the lid over that column (magnets hold it), push the card flat onto the pile or take it out, and put the lid back. Then say which.", "warn"];
-      case "loose_card": return ["A card was dropped", "The vacuum was lost while a card was being carried. Look inside for it; if you find it, put it on the feed tray with your next stack.", "warn"];
+      case "loose_card": return ["A card was dropped", `The vacuum was lost while a card was being carried${tray ? ` to the ${tray} tray. It is most likely lying on top there; if not, look inside.` : ". Look inside for it."} If you find it, put it on the feed tray with your next stack.`, "warn"];
       case "suspect_pocket": return ["Pocket not trusted", `${d.cards != null ? plural(d.cards, "card") + ". " : ""}${CAUSE[d.cause] || ""} Its cards are not retrievable until it is checked.`, "warn"];
       case "tray_open": return [`Push the ${tray} tray in`, "The machine is holding a card over it and sets it down once the tray is shut.", "warn"];
       case "retrieved_tray_not_empty": return ["Cards are still on the retrieved tray", `${d.cards_estimate != null ? "About " + plural(d.cards_estimate, "card") + ". " : ""}Take every card and push the tray in, or say you put them back.`, "warn"];

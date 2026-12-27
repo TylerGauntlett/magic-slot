@@ -115,10 +115,15 @@ def test_pulled_and_stop_now(running, tray, shut):
     if shut == "before":                                          # the twin leaves a card dropped there across the tray's mouth
         jam = one(r, "jam")
         assert jam["where"]["pocket_id"] == pocket
+        twin.pull_tray(pocket)                                    # the person takes the tray out to reach it, and answers too soon
         twin.clear_jam(pocket, "out")
+        assert answer(r, jam, "taken_out", want=409) == "tray_open" and listed(r) == [jam]
+        twin.push_tray(pocket)
         closes(r, jam, "taken_out")
     else:                                                         # no tray to touch: at neither end
-        closes(r, one(r, "loose_card"), "looked")
+        loose = one(r, "loose_card")
+        assert loose["detail"]["tray"] == tray                    # where it was going (T-0364)
+        closes(r, loose, "looked")
         twin.clear_jam(pocket, "out")                             # the person picks it out of the bay
         r.until(lambda s: s["state"] == "tray_open")
         twin.push_tray(pocket)

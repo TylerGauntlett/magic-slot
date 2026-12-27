@@ -746,6 +746,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <div class="notes"><ul>
 <li>Choice <code>looked</code> (ICD-04); then <code>HOME</code> (<code>STATE_MACHINE.md</code> section 5). Found or not changes nothing for the service, so there is one button, not two: a found card is matched to its missing row by the feed tray.</li>
 <li>Where the card dropped is the cycle's last known place from the journal (<code>service_inflight</code>); "near column 4" is the column the head was over, worded as "near" <span class="tag">[assumed: the head's position is known, where the card fell is not]</span>.</li>
+<li>If the card was on its way to the retrieved or the reject tray, the item names it (<code>detail.tray</code>, T-0364) and the prompt says to look on that tray first: when the power goes as the card touches down, it lies there and the service cannot know. A card found there comes off the tray and goes on the feed tray like any other.</li>
 <li>The same "Put the cover back first" gate as the jam applies to "I've looked".</li>
 </ul></div>
 
