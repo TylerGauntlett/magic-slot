@@ -3,13 +3,13 @@ id: T-0381
 title: Give the twin the firmware state error and a lost USB cable, so the service's recovery needs no stand-in
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0349]
 needs: none
 outputs: [simulation/twin/, software/service/test_pickplace.py, lanes/sim/findings/T-0381.md]
-claimed_by:
+claimed_by: R-20261227-0858-worker-T-0381
 ---
 
 ## Goal
