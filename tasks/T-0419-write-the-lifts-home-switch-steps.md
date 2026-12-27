@@ -3,13 +3,13 @@ id: T-0419
 title: Write the steps that fit and set the lift's home switch
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0418]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0419.md]
-claimed_by:
+claimed_by: R-20261227-1807-worker-T-0419
 ---
 
 ## Goal
