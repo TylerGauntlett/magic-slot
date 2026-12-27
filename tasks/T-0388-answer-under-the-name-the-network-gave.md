@@ -3,13 +3,13 @@ id: T-0388
 title: Answer under the name the network gave the machine, when it had to add a number to it
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0354]
 needs: none
 outputs: [software/service/api.py, docs/interfaces/ICD-04-service-api.md, release/software/README.md, release/software/test-install.sh, lanes/app/findings/T-0388.md]
-claimed_by:
+claimed_by: R-20261227-1236-worker-T-0388
 ---
 
 ## Goal
