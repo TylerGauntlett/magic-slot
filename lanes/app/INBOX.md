@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0281: both edit `pickplace.py`, `test_pickplace.py` and `STATE_MACHINE.md`. → see `lanes/app/findings/T-0281.md`
-- from T-0268: ICD-04 `GET /calibration` (proposed) can keep answering from `calibration_record`, whose keys are unchanged. → see `lanes/app/findings/T-0268.md`
-- from T-0291: ICD-04's `suspect_pocket` item lists the causes of `pocket_check_log.cause` ("each with a sentence for the screen", `docs/interfaces/ICD-04-service-api.md` line 289) and `software/app/wireframes.html` says "each of the eight causes"; → see `lanes/app/findings/T-0291.md`
 - from T-0279: the twin no longer refuses `goto_pocket(7)` or `goto_pocket(1)`; → see `lanes/sim/findings/T-0279.md`
 - from T-0282: the calibration step takes one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`), not three; → see `lanes/vision/findings/T-0282.md`
 - from T-0283: `software/service/STATE_MACHINE.md` section 12 now says 15 mm opens a reed, was 14 (corrected in review, nothing to do) → see `lanes/elec/findings/T-0283.md`
@@ -64,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0381: `Machine.firmware_started` and a fourth argument of `motion.next_restart`; → see `lanes/sim/findings/T-0381.md`
 - from T-0381: (proposed), read the pump's line after `Failed automated reset` in `service moonraker`: the one step of the twin's cable model that is assumed. Also: a start that somebody else asked for, stopped by Stop now before the service read `startup` in a recovery, still counts as started → see `lanes/sim/findings/T-0381.md`
 - from review of T-0384: (proposed) let a person's job, or "check this pocket", end a running tidy-up instead of being refused `busy`; until then they stop it first (C-2237) → see `lanes/app/findings/T-0384.md`
+- from T-0397: the `loose_card` text says the card is "most likely lying on top" of the tray it was going to. → see `lanes/sim/findings/T-0397.md`

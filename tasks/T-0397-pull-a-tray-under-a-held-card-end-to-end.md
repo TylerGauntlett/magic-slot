@@ -3,7 +3,7 @@ id: T-0397
 title: Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0377, T-0382]

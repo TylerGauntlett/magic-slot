@@ -47,3 +47,8 @@ T-0364 (#644) changed two prompts of chapter 8. One more acceptance criterion:
 
 - [ ] "A card is loose inside" says that the prompt may name the retrieved or the reject tray, and to look on that tray first; "A card is stuck in a pocket" says that a tray taken out to reach the card is
       pushed in before the answer, because the answer is refused until then (ICD-04 section 2b, `lanes/app/findings/T-0364.md`)
+
+## Amendment (R-20261227-1609-reviewer, 2026-12-27)
+
+- [ ] From T-0397 (#659): the manual's steps on a loose card (8.8 to 8.10) look along the pocket walls and the trough. When the prompt names a front tray, they say first: look on top of its cards, then
+      pull the tray and look in the bay behind it. A card there may keep the tray from shutting. Use the app's words (T-0463 changes them; whichever task is second brings them together).

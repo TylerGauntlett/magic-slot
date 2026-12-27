@@ -126,3 +126,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0337: `demo/components.json` loses the F-013 exclusion and gains five (F-024 to F-027, S-082), because its check asks for one per register row → see `lanes/bom/findings/T-0337.md`
 - from T-0162: `S-2.4.png` is a new picture to render; → see `lanes/docs/findings/T-0162.md`
 - from T-0338: the lift plate is 65.5 × 3 mm at its real place, its wheels at x ±19.85 and centred on the mast's depth. → see `lanes/cad/findings/T-0338.md`
+- from T-0319: `demo/components.json` changed here so the page stays true: the cart plate is 65.5 mm and centred (its misfit is gone, so the test now expects none), the four wheels are at the rail's height (they were drawn 4 mm high), and the old "bridge… → see `lanes/cad/findings/T-0319.md`
