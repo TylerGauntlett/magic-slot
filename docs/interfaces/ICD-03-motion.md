@@ -391,7 +391,7 @@ pocket the job makes the same touches and sends the same offsets to the last dig
 what lies in it (the bare floor, or the top card), 5.7 on its slopes and 1.4 on the land. The 2.3 are the one at the centre and
 about 1.3 first tries of step 4's wall searches, which come down over the pile's edge. Wherever step 4 says "floor", read the top
 of the pile. This holds while the pile stays clear of the slopes, whose foot is 33.5 mm above the floor. 100 cards are 30.5 mm.
-A pile as high as 102 cards (31.1 mm) changes offsets on 2 walls of 200. At 33.2 mm (109 cards) most have changed, none stops
+A pile as high as 102 cards (31.1 mm) changes offsets on 2 walls of 200. At 33.2 mm (109 cards) all have changed, none stops
 and every pocket is still inside the bar. At 33.6 mm (110) 27 walls of 200 stop, and one as high as 112 (34.2 mm) stops the job on
 every wall. Real cards bow, so 100 of them stand higher than 30.5: B-004's rule B deepens the pocket from 33 mm on, which is on
 the right side of this limit. That a cup pressing near the edge of a pile does not move its cards is `[assumed]`: the twin has no
