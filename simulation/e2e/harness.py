@@ -383,16 +383,33 @@ class World:
             self.jobs.attach(self.m)
         self.m.look_at_tray()
         self.person.attend()
-        job_id = self.jobs.start(self._request(deck), True)
+        return self._to_its_end(self.jobs.start(self._request(deck), True))
+
+    def _to_its_end(self, job_id: str) -> dict:
         for _ in range(10_000):
             if self.jobs.job_id is None:
                 return jobs.get(self.m.db, self.m, job_id)
-            if self.m.state != "IDLE" or self.m.tray_item is not None:
+            if not self.jobs._asked_to_end() and (self.m.state != "IDLE" or self.m.tray_item is not None):    # cancelled, it waits for nobody
                 kind = self.m.state.lower() if self.m.state != "IDLE" else "tray_unsettled"
                 self.stops[kind] = self.stops.get(kind, 0) + 1
                 self.person.attend()
             self.jobs.step()
         raise RuntimeError(f"{job_id} never ended")
+
+    def left_alone(self) -> dict | None:
+        """Nobody comes near the machine for as long as the service wants it quiet (`jobs.QUIET_S`), and it does what it owes by itself:
+        the tidy-up of a scratch pocket (T-0384). Returns that job as `GET /jobs/{id}` gives it, or None when it owes nothing.
+        The minute is the service's own clock, not the twin's, so it is skipped and not in the stream."""
+        minute, jobs.QUIET_S = jobs.QUIET_S, 0.0
+        try:
+            self.jobs.start_own()
+        finally:
+            jobs.QUIET_S = minute
+        return None if self.jobs.job_id is None else self._to_its_end(self.jobs.job_id)
+
+    def moves_of(self, job_id: str) -> list[tuple[int, int]]:
+        """The card moves a job has made, as (from, to), in order."""
+        return self.m.db.execute("SELECT from_pocket, to_pocket FROM move_log WHERE job_id = ? AND kind = 'transfer' ORDER BY seq", (job_id,)).fetchall()
 
     def bring(self, deck) -> list[dict]:
         """`deck` brought out as a person would have it: ask; if some cards could not come and pockets are in doubt, have those
@@ -533,6 +550,23 @@ def cut_power_at(world: World, point: str, leg, fell: bool = False) -> None:
     m.hook = hook
 
 
+def cancel_at(world: World, point: str, leg) -> dict:
+    """A person presses "Stop after this card" (`POST /jobs/{id}/cancel`) the first time the machine is at `point` (a `Machine.hook`
+    name) of a move for which `leg(src, dst)` holds: with the card in the air, as another thread would (T-0404). Returns a dict
+    that says, once it happened, the `move` and how many the job had made `before` it."""
+    m, done = world.m, {}
+
+    def hook(name):
+        if name != point or done or not leg(*(m._inflight()[k] for k in ("src", "dst"))):
+            return
+        done["move"] = tuple(m._inflight()[k] for k in ("src", "dst"))
+        done["before"] = len(world.moves_of(world.jobs.job_id))
+        if not world.jobs.cancel(world.jobs.job_id):
+            raise RuntimeError("no job to cancel")
+    m.hook = hook
+    return done
+
+
 def pick_two_on(world: World, leg) -> list[tuple[int, int]]:
     """The first of a job's moves for which `leg(src, dst)` holds, out of a pocket with two cards or more, picks two (T-0421). Returns
     a list that names the move once it was made."""
@@ -581,5 +615,5 @@ def shut_down_on_the_way(world: World, leg) -> dict:
     return shot
 
 
-__all__ = ["World", "PowerCut", "cut_power_at", "pick_two_on", "pull_tray_at", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
+__all__ = ["World", "PowerCut", "cancel_at", "cut_power_at", "pick_two_on", "pull_tray_at", "shut_down_on_the_way", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
            "printings_for", "shutdown_in_transit", "supported_columns", "pickplace", "STREAMS"]
