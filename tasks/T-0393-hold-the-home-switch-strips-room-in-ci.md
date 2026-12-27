@@ -61,3 +61,8 @@ its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any num
       tolerance paragraph ("hangs more than 1.5 mm below the lip plane") and the "Travel height on every level" row ("TH-P16 passes up to 1.5"). Both
       say which face is meant: TH-P16 reads to the card's **underside**, so the row's 1.07 is 1.37 there, and the paragraph's 1.5 is 1.8
       (`lanes/qa/held_card_hang.py`, finding `lanes/qa/findings/T-0471.md`). No figure of the budget changes.
+
+## Amendment (T-0476, 2026-12-27)
+
+T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
+level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. The home switch is set in steps 18.9 and 18.10.
