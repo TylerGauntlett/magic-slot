@@ -452,7 +452,7 @@ def test_the_reading_finds_the_whole_contract(icd_text, spec):
     assert len(d["fault_causes"]) == 9 and len(d["attention_kinds"]) == 11 and len(d["stopped_because"]) == 15
     assert {"level", "row", "k", "column"} <= icd_fields(d["objects"]["Where"], d["objects"])
     assert d["endpoints"][("post", "/jobs")]["errors"] >= {"busy", "cover_open", "wall_full"}
-    assert d["endpoints"][("get", "/review")]["query"] == {"outcome", "candidates"}
+    assert d["endpoints"][("get", "/review")]["query"] == {"outcome", "candidates", "limit", "after"}
 
 
 def test_the_reading_finds_every_quoted_vocabulary_and_every_optional_mark(icd_text):

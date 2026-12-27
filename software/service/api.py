@@ -409,11 +409,11 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
 
     many = lambda request, name: request.query_params.getlist(name)
     catalog_routes = {
-        "/cards": lambda db, r: catalog_read.search(db, many(r, "q")),
+        "/cards": lambda db, r: catalog_read.search(db, many(r, "q"), many(r, "limit"), many(r, "after")),
         "/printings/{scryfall_id}/copies": lambda db, r: catalog_read.copies(db, r.path_params["scryfall_id"]),
         "/decks": lambda db, r: catalog_read.decks(db),
         "/decks/{deck_id}": lambda db, r: catalog_read.deck(db, r.path_params["deck_id"]),
-        "/review": lambda db, r: catalog_read.review(db, many(r, "outcome"), many(r, "candidates")),
+        "/review": lambda db, r: catalog_read.review(db, *(many(r, name) for name in ("outcome", "candidates", "limit", "after"))),
         "/pockets": lambda db, r: catalog_read.pockets(db),
         "/calibration": lambda db, r: catalog_read.calibration(db, machine_thread.machine.station.status(db)),
     }

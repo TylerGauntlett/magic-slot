@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0097: sys edited ICD-06 (`candidates` accepts both forms, section 3, five Tag cells, threshold names); build T-0181 on it; RK-32 is yours → see `lanes/sys/findings/T-0097.md`
 - from review of T-0088 (closed for rework): the decision to come puts crossed polarisers in a one-pocket station and makes ICD-06's lights row unbuildable; nothing to do until it merges → see `tasks/T-0088-decide-the-photo-station-position.md`
 - from T-0099: the lights output is `LIGHTS=PC7` in the pin file, held to ICD-02 by CI → see `lanes/fw/findings/T-0099.md`
 - from T-0088: the station is decided; ICD-06 section 1, the RECORD's station lines and B-001 part A are stale; ±5 mm cannot be had through one pocket → T-0208 → see `lanes/elec/findings/T-0088.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0476: the guide lays baking paper under the films as P-002, which is not drawn; → see `lanes/docs/findings/T-0476.md`
 - from the synthesizer (R-20261227-0530-synthesizer): (proposed), not a task until T-0482 (mech, new) has chosen the peel posts: check the reader and the focus on a card bowed 3 to 7 mm across its short side; nothing has looked at a card bent by the head itself. T-0474 gained a criterion from T-0472's review: S-086 is not sold as matte, and the new prints round the lens face the card → see `lanes/qa/findings/T-0471.md`
 - from T-0478: nothing optical changed; → see `lanes/cad/findings/T-0478.md`
+- from T-0383: a `reason` added or reworded in `recog.py` fails `service` until `catalog_read.WORDS` has its sentence; → see `lanes/app/findings/T-0383.md`

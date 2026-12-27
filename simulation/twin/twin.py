@@ -96,6 +96,14 @@ GUARD_MESSAGES = (OUT_OF_RANGE, MUST_HOME)
 LOST_COMMS = "Lost communication with MCU 'mcu'"
 EMERGENCY_STOP = "Shutdown due to webhooks request"
 SHUTDOWN_MESSAGES = (LOST_COMMS, EMERGENCY_STOP)
+# What Klipper says while it starts, and when it could not (ICD-03 section 3 c; T-0381). The first line of each is as CI measured it
+# (findings T-0340, T-0349), and so are the endings `motion.next_restart` reads; the words between are Klipper v0.14.0's
+_CONFIG_ERROR = "\nOnce the underlying issue is corrected, use the\n\"FIRMWARE_RESTART\" command to reset the firmware\nError configuring printer\n"
+STARTING = "\nPrinter is not ready\nThe klippy host software is attempting to connect.\n"
+NO_BOARD = "mcu 'mcu': Unable to connect" + _CONFIG_ERROR
+BOARD_IS_SHUT_DOWN = "Can not update MCU 'mcu' config as it is shutdown" + _CONFIG_ERROR
+NO_RESET = "Failed automated reset of MCU 'mcu'" + _CONFIG_ERROR
+BAD_VARIABLES = "Unable to parse existing variable file\n\nOnce the underlying issue is corrected\nPrinter is halted\n"
 # ICD-03 section 3 (a), as a list `fail_next` checks names against; test_icd.py holds it equal to the section
 ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD", "E_BAD_PARAMETER",
                "E_REACH_LIMIT", "E_COVER_OPEN", "E_WALL_COUNT")
@@ -235,9 +243,9 @@ class Twin:
         self.y_mm = 0.0                   # head position along the beam, motion frame: 0 is its corridor end (home)
         self.depth_mm = 0.0               # how far the cup is below travel height (0 unless `down`)
         self.over_pocket = False          # machine.cfg `_CC.at == 2`: arrived by GOTO_POCKET, so TOUCH is allowed (not after TRAY_RELEASE)
-        self.offsets: dict[int, tuple[float, float]] = {}   # SET_POCKET_OFFSET: the firmware's saved variables, kept across restarts
+        self._offsets: dict[int, tuple[float, float]] = {}   # SET_POCKET_OFFSET: the firmware's saved variables, kept across restarts
         self.misplaced: dict[int, tuple[float, float]] = {} # ground truth: where a pocket really is against its drawing (tests set it)
-        self.level_dz: dict[int, float] = {}                # SET_LEVEL_OFFSET: the firmware's saved `l<level>_dz`, kept across restarts
+        self._level_dz: dict[int, float] = {}                # SET_LEVEL_OFFSET: the firmware's saved `l<level>_dz`, kept across restarts
         self.track_slips = 0                                # machine.cfg's saved `track_slips`: stalls HOME has found; kept across restarts (T-0390)
         self.track_off_mm = 0.0                             # ground truth: the cart is this far right of where the firmware has it (a stall; 0 after HOME)
         self.bridge_turn_mm = 0.0                           # ground truth: a jam turned the cart bridge: the cup's X shift at the front row
@@ -284,8 +292,20 @@ class Twin:
         self.cover_open = False           # the cover loop (ICD-02 section 6, `gcode_button cover_loop`): True while a lid, a back
                                           # cover or the end cap is off; `open_cover`, `close_cover` (T-0229)
         self._cover_during: str | None = None   # `open_cover(during="measure_wall")`: the loop opens during the next search
-        self.state = "ready"              # Moonraker's /printer/info state (ICD-03 section 2): "ready" or "shutdown" (T-0100)
-        self.shutdown_message: str | None = None
+        # Klipper, its board, the USB cable between them, and Moonraker in front (ICD-03 section 3 c; T-0100, T-0381)
+        self._state = "ready"             # /printer/info `state` (ICD-03 section 2): "ready", "startup", "error" or "shutdown"
+        self._message: str | None = None  # its `state_message`; None while "ready"
+        self.cable_in = True              # the board's USB cable (`unplug_usb`, `plug_in_usb`)
+        self._board = "running"           # "running" with Klipper's configuration, "shut_down", or "blank" (reset, or its power was off)
+        self._link_up = True              # Klipper is talking to the board
+        self._knows_board = True          # Klipper has read who the board is since it last started, so it has a reset command for it
+        self._start: tuple[str, float] | None = None    # Klipper is starting: which request began it, and at what `clock_s`
+        self.start_in_time = False        # True: with the board there a start reads "startup" for FIRMWARE_RESTART_S of `wait`; False: the
+                                          # restart returns with it over. With no board it always lasts KLIPPER_LOOKS_S of `wait`
+        self.variables_ok = True          # False: Klipper cannot read its saved variables' file, and will not start on it
+        self.silent = False               # Moonraker answers nothing about Klipper (T-0340), until `restart_klipper_process`
+        self.stale_reads = 0              # after a restart was asked for, this many reads of `state` still serve the old one
+        self._stale: list | None = None   # [reads left, state, message]
         self._fail: dict[str, list[str]] = {}   # fail_next: queued failures per command
         self._probe_fault: str | None = None    # a probe error queued for the touch in progress
         self._idle_fired = False          # idle_timeout has fired since the last command
@@ -549,33 +569,207 @@ class Twin:
         stack if the cup rested on it, into the mouth over a pocket, lost in the well or over the station). Position is
         lost. With `mid_travel` the head had already left where it was: a card falls between pockets and is lost
         [assumed: it lands on the wall tops or in the corridor, in no pocket]. Every command then raises
-        `FirmwareShutdown` until `firmware_restart()`; the state reads "shutdown"."""
-        self._track_known = self._track_home_failed = False       # what `_TRACK` knows goes with Klipper's restart
+        `FirmwareShutdown` until a restart; the state reads "shutdown". `LOST_COMMS` here is a board that lost its power
+        for a moment and is back, blank; one that only lost its USB cable is `unplug_usb` (T-0381). After any other
+        message the board itself is shut down and waits for a reset. Klipper keeps the first message of a shutdown."""
         if mid_travel:
             self.at, self.at_station, self.over_pocket = None, False, False
+        self._klipper_down(message)
+        self._outputs_off()
+        self._board = "blank" if message == LOST_COMMS else "shut_down"
+        self._link_up = self._link_up and message != LOST_COMMS
+
+    def _klipper_down(self, message: str) -> None:
+        """Klipper goes to "shutdown". The message is replaced only when it said `ready` or `startup`: Klipper that could not
+        start keeps its reason under an emergency stop [measured: CI job 158676619040, T-0349]."""
+        self._track_known = self._track_home_failed = False       # what `_TRACK` knows goes with Klipper's restart
         self.events.append(("shutdown", self.at, tuple(c.uid for c in self.held)))
+        self.homed, self.probe_locked, self.over_pocket = False, False, False
+        if self._state in ("ready", "startup"):
+            self._message = message
+        self._state = "shutdown"
+
+    def _outputs_off(self) -> None:
         self._vent()
-        self.lit, self.homed, self.probe_locked, self.over_pocket = False, False, False, False
-        self.state, self.shutdown_message = "shutdown", message
+        self.lit = False
 
     def emergency_stop(self) -> None:
-        """Moonraker's `POST /printer/emergency_stop` (ICD-03 section 3 c): a shutdown the service asks for."""
-        self.shutdown(EMERGENCY_STOP)
+        """Moonraker's `POST /printer/emergency_stop` (ICD-03 section 3 c): a shutdown the service asks for. It reaches the
+        board only over a link that is up: with the USB cable out the pump runs on and a card stays on the cup (T-0381)."""
+        self._answers()
+        if self._link_up:
+            self.shutdown(EMERGENCY_STOP)
+        else:
+            self._klipper_down(EMERGENCY_STOP)
+
+    # ---- the board and its USB cable (ICD-03 section 3 c; T-0381) ----------------------------------------------------------
+    # Klipper, the board and the cable fail separately. What each did is from the pinned Klipper run in CI with its
+    # Linux-process board and a cable that could be pulled (findings T-0340, T-0349, T-0353), not from a real board.
+
+    def unplug_usb(self, mid_travel: bool = False) -> None:
+        """The board's USB cable comes out and nothing else does: Klipper shuts down (`LOST_COMMS`), but the board does not
+        know it. Its outputs stay as they were, so the pump runs and a card stays on the cup, until a restart of Klipper
+        reaches the board again [measured: CI job 158687557702]. `mid_travel`: as in `shutdown`, though the card is still held."""
+        self.cable_in = False
+        if not self._link_up:
+            return
+        if mid_travel:
+            self.at, self.at_station, self.over_pocket = None, False, False
+        self._link_up = False
+        if self._state == "ready":
+            self._klipper_down(LOST_COMMS)
+
+    def plug_in_usb(self) -> None:
+        """The cable is back. Klipper that is still looking for its board finds it; any other needs a restart."""
+        self.cable_in = True
+        self._klipper_looks()
+
+    def board_loses_power(self) -> None:
+        """The board alone goes off and on again (the Pi stays up): outputs off, a held card drops, and it comes back blank."""
+        if self._link_up:
+            self._link_up = False
+            if self._state == "ready":
+                self._klipper_down(LOST_COMMS)
+        self._board = "blank"
+        self._outputs_off()
+
+    def board_shuts_down(self) -> None:
+        """The board, with its cable out, shuts itself down and keeps its power: outputs off, a held card drops, and it wants a
+        reset. With the cable in Klipper hears of it: `shutdown`."""
+        if self._link_up:
+            raise ValueError("the cable is in: use shutdown(message)")
+        self._board = "shut_down"
+        self._outputs_off()
+
+    # ---- what Moonraker answers about Klipper (ICD-03 sections 2 and 3 c; T-0381) --------------------------------------------
+
+    def _answers(self, limit_s: float = P.READ_LIMIT_S) -> None:
+        """Moonraker gone silent (`silent`): the caller waits its whole limit, then has no answer."""
+        if self.silent:
+            self.wait(limit_s)
+            raise TimeoutError(f"no answer in {limit_s:g} s")
+
+    @property
+    def state(self) -> str:
+        """`/printer/info` `state`: "ready", "startup", "error" or "shutdown". Raises `TimeoutError` while `silent`."""
+        self._answers()
+        if self._stale:
+            self._stale[0] -= 1
+            old = self._stale[1]
+            if self._stale[0] <= 0:
+                self._stale = None
+            return old
+        return self._state
+
+    @state.setter
+    def state(self, value: str) -> None:
+        self._state = value
+
+    @property
+    def shutdown_message(self) -> str | None:
+        """`/printer/info` `state_message`: Klipper's own words, None while it is `ready`."""
+        self._answers()
+        return self._stale[2] if self._stale else self._message
+
+    @shutdown_message.setter
+    def shutdown_message(self, value: str | None) -> None:
+        self._message = value
+
+    def _served(self, saved: dict) -> dict | None:
+        """`save_variables` reads `null` when Klipper could not start (ICD-03 section 2) [measured: CI job 158274648535]; while it is
+        starting Moonraker refuses the question, which the twin answers with None too [assumed the same to the service]."""
+        return None if self._state in ("startup", "error") else saved
+
+    @property
+    def offsets(self) -> dict[int, tuple[float, float]] | None:
+        """The saved `p<id>_dx`, `p<id>_dy` as the service reads them: None, "not known", while Klipper has not started."""
+        return self._served(self._offsets)
+
+    @property
+    def level_dz(self) -> dict[int, float] | None:
+        """The saved `l<level>_dz`, as `offsets`."""
+        return self._served(self._level_dz)
+
+    # ---- restarts (ICD-03 section 3 c; T-0100, T-0381) -----------------------------------------------------------------------
 
     def firmware_restart(self) -> None:
-        """Moonraker's `POST /printer/firmware_restart`, the recovery from a shutdown (ICD-03 section 3 c). Works in any
-        state. The board restarts, so the outputs go off as in a shutdown (a held card falls); the saved variables (the
-        pocket offsets) are kept; nothing moves until `home()`."""
-        self._track_known = self._track_home_failed = False
+        """Moonraker's `POST /printer/firmware_restart`, the recovery from a shutdown (ICD-03 section 3 c): reset the board,
+        then start Klipper again. A reset that reaches the board switches its outputs off (a held card falls); the saved
+        variables (the pocket offsets) are kept; nothing moves until `home()`. With the link down the reset cannot be sent.
+        If Klipper does not even know who the board is it pulls the port's reset line, and with no port there it fails before
+        it closes Moonraker's connection: Moonraker is `silent` from then on (T-0340)."""
+        self._restart("firmware_restart")
+
+    def restart(self) -> None:
+        """Moonraker's `POST /printer/restart` (T-0381): start Klipper again and leave the board alone. Once Klipper has
+        reached it, every output is set to its starting value, so a held card falls then. A board that is shut down stays so:
+        the state is `error`."""
+        self._restart("restart")
+
+    def _restart(self, how: str) -> None:
+        self._answers()
+        if self.stale_reads:
+            self._stale = [self.stale_reads, self._state, self._message]
+        if how == "firmware_restart":
+            if not self.cable_in and not self._knows_board:
+                self.silent = True
+            elif self.cable_in and self._link_up:
+                self._board = "blank"
+                self._dropped_by_restart()
+        self._start_klipper(how)
+
+    def restart_klipper_process(self) -> None:
+        """`sudo systemctl restart klipper`, or the Pi off and on: a new Klipper process, which Moonraker hears again. What the
+        service runs first moves a variables file Klipper cannot read aside, so nothing is stored any more (T-0348)."""
+        if not self.variables_ok:
+            self._offsets, self._level_dz, self.track_slips, self.variables_ok = {}, {}, 0, True
+        self.silent, self._stale = False, None
+        self._start_klipper("klipper_process")
+
+    def _dropped_by_restart(self) -> None:
         if self.held or self.pump:
             self.events.append(("dropped_by_restart", self.at, tuple(c.uid for c in self.held)))
-            self._vent()
-        self.state, self.shutdown_message = "ready", None
-        self.lit, self.homed, self.probe_locked, self.over_pocket, self.idle_s = False, False, False, False, 0.0
+        self._outputs_off()
+
+    def _start_klipper(self, how: str) -> None:
+        self.events.append((how, None, ()))
+        self._track_known = self._track_home_failed = False
+        self.homed, self.probe_locked, self.over_pocket, self.idle_s = False, False, False, 0.0
         self._idle_fired = False
         self._wall_columns = 0                         # Klipper starts again: `_CC.wall_columns` at its config value (T-0245)
-        self._charge("restart", P.FIRMWARE_RESTART_S)
-        self.events.append(("firmware_restart", None, ()))
+        self._link_up = self._knows_board = False
+        self._state, self._message, self._start = "startup", STARTING, (how, self.clock_s)
+        if self.cable_in and not self.start_in_time and how != "klipper_process":
+            self._charge("restart", P.FIRMWARE_RESTART_S)
+        self._klipper_looks()
+
+    def _klipper_looks(self) -> None:
+        """A start in progress, looked at when time has passed or the cable went in: is it over, and how did it end?"""
+        if self._start is None:
+            return
+        how, since = self._start
+        if not self.variables_ok:                      # read before Klipper looks for its board
+            self._start_ends("error", BAD_VARIABLES)
+        elif not self.cable_in:
+            if self.clock_s - since >= P.KLIPPER_LOOKS_S:
+                self._start_ends("error", NO_BOARD)
+        elif not self.start_in_time or self.clock_s - since >= P.FIRMWARE_RESTART_S:
+            self._link_up = self._knows_board = True
+            if self._board == "shut_down":
+                self._start_ends("error", BOARD_IS_SHUT_DOWN)
+            elif self._board == "running" and how == "firmware_restart":     # the reset was asked for and never arrived
+                self._start_ends("error", NO_RESET)
+            else:
+                self._start_ends("ready", None)
+                if self._state == "ready":
+                    self._board = "running"
+                    self._dropped_by_restart()         # every output at its starting value
+
+    def _start_ends(self, state: str, message: str | None) -> None:
+        """An emergency stop that came during the start stands: Klipper stays `shutdown`, with the stop's message."""
+        self._start = None
+        if self._state == "startup":
+            self._state, self._message = state, message
 
     def _inject(self, command: str, error: str) -> None:
         """Act out a failure `fail_next` queued for this command (called once its own refusals, if any, are past)."""
@@ -599,10 +793,9 @@ class Twin:
         or over the station. The lights go out and the firmware forgets its position. The head stays where it was:
         the lift holds unpowered [assumed, B-002 steps 19-20], so a lowered cup is still down until HOME raises it."""
         self.events.append(("power_loss", self.at, tuple(c.uid for c in self.held)))
-        self._vent()
-        self.lit, self.homed, self.probe_locked = False, False, False
-        self._track_known = self._track_home_failed = False
-        self._wall_columns = 0                         # the firmware starts again with mains: the count is gone (T-0245)
+        self._outputs_off()
+        self._board = "blank"
+        self.restart_klipper_process()                 # the Pi and the board start again with mains: the count is gone (T-0245)
 
     # ---- motion commands -----------------------------------------------------------------------
     # Each refuses in the order machine.cfg checks, so the `E_` name a service sees for a doubly wrong call is the
@@ -672,8 +865,8 @@ class Twin:
         self._need_reach((pocket_id - 1) // P.POCKET_COLS_PER_BLOCK % P.POCKET_ROWS_PER_BLOCK, extra)
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
-            self._not_on_this_wall(pocket_id, self.offsets.get(pocket_id, (0.0, 0.0))[0])
-        dx, dy = self.offsets.get(pocket_id, (0.0, 0.0))
+            self._not_on_this_wall(pocket_id, self._offsets.get(pocket_id, (0.0, 0.0))[0])
+        dx, dy = self._offsets.get(pocket_id, (0.0, 0.0))
         self._need_on_the_wall(pocket.xyz[0] + dx)
         dy += extra
         self._travel(pocket.xyz[0] + dx, pocket.xyz[1] + dy, pocket.level, pocket_id)
@@ -701,7 +894,7 @@ class Twin:
         col, row, level = self.station_position
         self._need_reach(row)
         station = self.layout.station[0]
-        dx, dy = self.offsets.get(station, (0.0, 0.0))
+        dx, dy = self._offsets.get(station, (0.0, 0.0))
         self._travel(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + dx, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM + dy, level, None)
         self._charge("photo", M.photo_s())
         self.at, self.at_station, self.over_pocket = None, True, False
@@ -739,7 +932,7 @@ class Twin:
             raise MotionError("E_UNKNOWN_POCKET")
         if abs(dx) > P.MAX_POCKET_OFFSET_MM or abs(dy) > P.MAX_POCKET_OFFSET_MM:
             raise MotionError("E_BAD_PARAMETER", "offset beyond max_offset")
-        self.offsets[pocket_id] = (float(dx), float(dy))
+        self._offsets[pocket_id] = (float(dx), float(dy))
 
     def cal_touch(self, pocket_id: int, dx: float, dy: float) -> float:
         """CAL_TOUCH POCKET=<id> DX=<mm> DY=<mm> (ICD-03 sections 1 and 6, machine.cfg; T-0131): calibration only. Rises if
@@ -819,8 +1012,8 @@ class Twin:
             raise MotionError("E_BAD_PARAMETER", "LEVEL")
         if dz < P.LEVEL_DZ_MIN_MM - 1e-6 or dz > P.LEVEL_DZ_MAX_MM + 1e-6:
             raise MotionError("E_BAD_PARAMETER", "DZ outside dz_min to dz_max")
-        old = self.level_dz.get(level, 0.0)
-        self.level_dz[level] = float(dz)
+        old = self._level_dz.get(level, 0.0)
+        self._level_dz[level] = float(dz)
         if self.level != level:
             return
         if self.homed and not self.probe_locked and not self.down and not self.at_station:
@@ -992,7 +1185,7 @@ class Twin:
 
     def _tz(self, level: int) -> float:
         """Where the firmware puts `level`'s travel height: the drawing's plus its SET_LEVEL_OFFSET (ICD-03 section 5)."""
-        return round(P.travel_z(level) + self.level_dz.get(level, 0.0), 6)
+        return round(P.travel_z(level) + self._level_dz.get(level, 0.0), 6)
 
     def _bin_dz(self, pocket: Pocket) -> float:
         """Ground truth: how far this pocket's bin (floor and wall tops) sits above the drawing (`as_built.py`),
@@ -1096,7 +1289,8 @@ class Twin:
         nothing moves until HOME; never while the pump runs (ICD-03 section 4, machine.cfg [idle_timeout])."""
         self.clock_s += seconds
         self.idle_s += seconds
-        if self.idle_s < P.IDLE_TIMEOUT_S or self.pump or self._idle_fired or self.state != "ready":
+        self._klipper_looks()
+        if self.idle_s < P.IDLE_TIMEOUT_S or self.pump or self._idle_fired or self._state != "ready":
             return
         if self.homed and (not self.down or self.cal_down) and not self.probe_locked:   # machine.cfg parks a homed head that is up
                                                         # or down at a CAL_TOUCH's trip;
@@ -1195,8 +1389,9 @@ class Twin:
     def _command(self, name: str) -> None:
         """Every command: refused in shutdown, resets the idle clock, then any failure `fail_next` queued for it. Klipper
         refuses a macro before its body runs, so a shutdown wins over every `E_` name."""
-        if self.state != "ready":
-            raise FirmwareShutdown(self.shutdown_message)
+        self._answers(P.COMMAND_LIMIT_S)
+        if self._state != "ready":
+            raise FirmwareShutdown(self._message)
         self.idle_s, self._idle_fired = 0.0, False
         queued = self._fail.get(name)
         if queued:
