@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0279: the twin no longer refuses `goto_pocket(7)` or `goto_pocket(1)`; → see `lanes/sim/findings/T-0279.md`
-- from T-0282: the calibration step takes one empty picture and **five or more** with a card (`recog.CALIBRATION_CARDS`), not three; → see `lanes/vision/findings/T-0282.md`
 - from T-0283: `software/service/STATE_MACHINE.md` section 12 now says 15 mm opens a reed, was 14 (corrected in review, nothing to do) → see `lanes/elec/findings/T-0283.md`
 - from T-0293: after a lost variables file nothing is re-sent, and even a full calibration skips a level whose *dz* equals the record's. → see `lanes/fw/findings/T-0293.md`
 - from T-0294: section 5's "What the service must do" is the contract for the index and guide task: five duties, the tag worked out from `bulk_file` for `version.index`, a staging folder named none of the install's eight names, and the install's own thre… → see `lanes/vision/findings/T-0294.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0381: (proposed), read the pump's line after `Failed automated reset` in `service moonraker`: the one step of the twin's cable model that is assumed. Also: a start that somebody else asked for, stopped by Stop now before the service read `startup` in a recovery, still counts as started → see `lanes/sim/findings/T-0381.md`
 - from review of T-0384: (proposed) let a person's job, or "check this pocket", end a running tidy-up instead of being refused `busy`; until then they stop it first (C-2237) → see `lanes/app/findings/T-0384.md`
 - from T-0397: the `loose_card` text says the card is "most likely lying on top" of the tray it was going to. → see `lanes/sim/findings/T-0397.md`
+- from T-0405: T-0483 edits section 6 (b) step 5 next: "floor" there means the top of the pile where a pocket holds cards; → see `lanes/fw/findings/T-0405.md`
+- from T-0404: nothing to change; → see `lanes/sim/findings/T-0404.md`

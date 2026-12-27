@@ -228,6 +228,8 @@ def test_a_power_cut_in_a_list_ends_the_job_and_the_same_request_brings_the_rest
     if cards == 2:
         assert world.m.suspect                                          # the pair is never taken for one card
     the_same_request_brings_the_rest(world, deck, fell)
+    if (leg, where, cards) == ("deliver", "set down", 2):               # one card more on the tray than the catalog has: the person said so
+        assert world.person.asked["wrong pile"] == 1
 
 
 TOUCH_OFF_MM = 0.08         # 2.7 times the 0.030 mm of TH-H2, one touch one way and the next the other: 0.16 mm between two touches of a pile

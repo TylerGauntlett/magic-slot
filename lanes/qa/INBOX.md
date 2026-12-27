@@ -2,10 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0382: whether the cup lifts, or reads vacuum on, a bare tray floor (B-002, asked by T-0342) now decides the reject tray too: if it does, an emptied tray is asked about each time and intake waits. → see `lanes/app/findings/T-0382.md`
-- from T-0389: B-002 step 11's touch noise decides how often fault 2 happens; → see `lanes/sim/findings/T-0389.md`
-- from T-0386: `release_checks.py` check 6 reads the drawn scratch pockets from ICD-01's data file, not from `params.py`. → see `lanes/app/findings/T-0386.md`
-- from T-0391: a printed clamp with 0.7 mm ribs and the belt's weight have never been tried: a pull test of 3 kg an end, and the length and weight of the bought belt, are one bench row → see `lanes/mech/findings/T-0391.md`
 - from T-0392: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`, no result in hand): print both from one build after this merge, because the third hole moved in both. → see `lanes/cad/findings/T-0392.md`
 - from T-0396: OP-10 names one missing part now, the Pi's inputs (T-0395). → see `lanes/vision/findings/T-0396.md`
 - from T-0399: B-002 step 1 should also note the shape of the pump's underside, whether the valve's wires have a plus, and how long both harnesses are; → see `lanes/docs/findings/T-0399.md`
@@ -63,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0368: TH-Y3 and B-002 step 23 compare every closing with the first. → see `lanes/sim/findings/T-0368.md`
 - from T-0478: B-001 gains four F-008, a soldered trial piece, a clip to measure → see `lanes/cad/findings/T-0478.md`
 - from T-0372: (proposed), two short rows for B-002, with T-0481 or the next change to that page: tilt a printed piece on the kit's anodized plate three times (slides at 10° or more: the assumed friction 0.2 holds well enough), and the depth of the reach motor's four holes (2.2 mm of thread or more; the sheet says 4.0) → see `lanes/mech/findings/T-0372.md`
+- from T-0405: B-004's rule B (deepen the pocket when 100 loose cards stand over 33 mm) also guards the calibration, by about 0.5 mm: at 33.2 mm no wall stops, at 33.6 mm 27 of 200 do. → see `lanes/fw/findings/T-0405.md`
+- from T-0404: B-002 step 11's touch noise also decides how long a pair can stay hidden after a cancel (above); → see `lanes/sim/findings/T-0404.md`
+- from T-0419: B-002 step 19 (does the lift stay where the hand leaves it) now also settles a tag in guide step 25.4 → see `lanes/docs/findings/T-0419.md`

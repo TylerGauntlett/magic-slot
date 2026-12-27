@@ -42,11 +42,12 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 
 | File | What |
 | --- | --- |
-| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `World.bring` (a list of cards through the service's own job runner, T-0389), `shutdown_in_transit`, `shut_down_on_the_way`, `cut_power_at`, `pick_two_on` (a pair on the cup, T-0421), `THRESHOLD_RATES` |
+| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `World.bring` (a list of cards through the service's own job runner, T-0389), `shutdown_in_transit`, `shut_down_on_the_way`, `cut_power_at`, `cancel_at`, `pick_two_on` (a pair on the cup, T-0421), `THRESHOLD_RATES` |
 | `predict.py` | `Snapshot`: the estimate the app shows, T-0062's plan for the same list on the same wall, and the price of the moves really made |
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
-| `test_trays.py` | A front tray in a person's hands (T-0397): pulled out under a card on its way there, for longer than the idle timeout; Stop now while the card waits; the reject tray emptied, or partly emptied, and its cards fed in again |
+| `test_trays.py` | A front tray in a person's hands (T-0397): pulled out under a card on its way there, for longer than the idle timeout; Stop now while the card waits; the reject tray emptied, or partly emptied, and its cards fed in again; a retrieved tray that does not hold the list, emptied and fed in again (T-0404) |
+| `test_cancelled_lists.py` | A list cancelled on the way (T-0404): in a dig, in a delivery, with one card or a pair in the air; with a card in scratch; while a jam waits for a person |
 | `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`; a cover opened: `E_COVER_OPEN`, T-0229); the carried-card travel rule, and a planner that breaks it failing `settled` |
 | `test_offsets_before_a_count.py` | T-0264: `SET_POCKET_OFFSET` and `CAL_TOUCH` past the starter before a count and past a counted wall; the replay holds Klipper to each answer's name and text |
 | `test_goto_pocket_order.py` | T-0279: `GOTO_POCKET` with the head down and an id no wall has, and at the station's two positions, refused since T-0313; `HOME`, `SET_POCKET_OFFSET`, `MEASURE_WALL` in a row. The replay holds Klipper to each answer and to the count's clock |
@@ -72,10 +73,10 @@ takes a twin and reads the photo through `twin.visible_printing()`. So `World` w
   and empties a tray. A person may look at the machine (twin ground truth); the service never does.
 - filing is the simplest: to the trusted storage pocket with fewest cards, the next offered as the spare for sorting out a
   double; repair is the service's `reverify` on every suspect pocket, and a person's look at a doubted retrieved tray. If that pile is
-  not what the catalog says, the person empties the tray and feeds the cards in again once no pocket is in doubt (T-0421);
+  not what the catalog says, the person empties the tray and feeds the cards in again once no pocket is in doubt (T-0421); so too when the service asks what was taken off it (T-0404);
 - **a list of cards goes through the service's own job** (T-0389): `World.ask` hands the request to `jobs.parse`, `jobs.resolve` and
   `jobs.Jobs`, as `POST /jobs` does, and steps the runner on the test's thread, the person answering whatever it waits for;
-  `World.bring` asks again after a doubted pocket was checked. HTTP and the threads are `software/service`'s own tests'.
+  `World.bring` asks again after a doubted pocket was checked; `World.left_alone` lets the service's own tidy-up run. HTTP and the threads are `software/service`'s own tests'.
   `World.retrieve` calls the reference `Machine.retrieve` (dig to scratch, deliver, restore) and stays for the one-card
   scenarios, which hold a fault to one leg of a dig whose moves are known beforehand.
 
@@ -97,6 +98,7 @@ equal the twin exactly with nothing suspect.
 | A 12-card list through the job's planner | none; qa thresholds, seeds 1, 4, 9 | Exactly the list on the tray, scratch empty, the catalog equal to the twin; faultless: the estimate's moves, its seconds within 2 % |
 | The same with a firmware shutdown | in a dig, in a delivery | The job goes on by itself after the person's answers; once the fallen card is found and filed, the same request brings it, and only it |
 | The same with a power cut | in a dig, in a delivery; the card set down, or fallen in the corridor | The job is `restarted` and nothing moves by itself; the same request brings the rest |
+| The same, cancelled (T-0404) | in a dig, in a delivery, one card or a pair in the air; with a card in scratch; while a person is needed | The card in the air is set down, the job ends `cancelled`, a pair's extra card goes back to storage and scratch is empty (while a person is needed: after the next request, or the service's own tidy-up); the same request brings the rest |
 | A list with a card from every storage pocket | qa thresholds; whole, and with a power cut on the way back from scratch | As above. The only lists that need scratch: a twelve-card one always finds a pocket without a wanted card |
 | The same with a double on the tray as the power goes | forced | The next request takes the extra card back first (T-0402): exactly the list |
 | Double pick, forced | at intake; on a dig, the deliver, a restore; inside a re-verify; at 20 % through filing 120 cards | Verdict, then exact after repair; the wanted card delivered |
@@ -134,4 +136,6 @@ mouth, a double inside a re-verify). `COVERAGE.md` lists what each ICD gets from
   twin and Klipper the same lines instead (T-0367). Five refusals are sent by the harness
   through the service's link, not by the service: it never sends those wrong commands itself. The idle timeout,
   a blocked mouth and a failed cup switch have one forced scenario each (`test_paths.py`), not a rate.
+- One card more on a front tray that was seen out goes unnoticed until the tray is emptied: it is less than a tray's height moves by at a
+  seating (`Machine._look`), so no scenario asks for more (finding T-0404).
 - A person answers at once and always truthfully; only the machine's time is counted.

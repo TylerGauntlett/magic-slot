@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0297: the tower socket's rear pad stands 0.5 mm behind the rail, so the rail's tower end is held by nothing until it has moved back that far. → see `lanes/mech/findings/T-0297.md`
 - from T-0304: `assembly.build(columns=n)` is no longer needed for the retriever's sweep. → see `lanes/sim/findings/T-0304.md`
 - from T-0318: T-0319 draws the lift side from the table above. → see `lanes/mech/findings/T-0318.md`
 - from T-0320: the M5 washer is 0.9 to 1.1 mm thick, so the mast's M5 × 20 goes only 3.95 to 4.15 mm past the column's face, against the 4 to 6 `cart_bridge.py` wants. → see `lanes/bom/findings/T-0320.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from the synthesizer (R-20261227-0530-synthesizer): (proposed), not a task: read the PLA sheet's yield strain from its picture, not its text; both snap strain limits rest on a garbled table and the layer-crossing 1.9 % is the weaker reading (T-0333). T-0473 now depends on T-0478 and prints no frame before B-006 step 3.12. The page has about 0.08 MB left of its 3 MB: the next mesh coarsens another → see `lanes/cad/findings/T-0333.md`
 - from T-0372: `cad/bought/nema11.py` draws the holes 2.5 mm deep `[assumed]`, the sheet says 4.0 at least; → see `lanes/mech/findings/T-0372.md`
 - from T-0393: `cad.yml` has one more step, `lanes/mech/home_strip.py --test` (about 35 s here). → see `lanes/mech/findings/T-0393.md`
+- from T-0419: two things to check in CAD: the front wire of `W12` round the ear's front end (1.8 mm, with the reach's switch and its two wires in place), and what a ruler can touch on the left column beside the cradle (step 14.10) → see `lanes/docs/findings/T-0419.md`

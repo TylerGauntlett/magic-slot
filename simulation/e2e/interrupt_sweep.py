@@ -3,8 +3,8 @@
     python3 simulation/e2e/interrupt_sweep.py --cards 1 --seeds 1-40 [--noise 0.05] [--out cases.jsonl]
 
 One case is one of `test_e2e.py`'s scenarios at one seed: a wall is filled, a twelve-card list is asked for, and in a dig or in a
-delivery, with one card or two on the cup, the firmware shuts down or mains goes. Then `the_same_request_brings_the_rest` judges it, as in
-the suite. 18 cases a seed (3 widths, 2 legs, 3 interruptions), about 0.7 s each on two processors. Not run by CI.
+delivery, with one card or two on the cup, the firmware shuts down, mains goes or a person cancels the job (T-0404). Then
+`the_same_request_brings_the_rest` judges it, as in the suite. 24 cases a seed (3 widths, 2 legs, 4 interruptions), about 0.7 s each on two processors. Not run by CI.
 
 How a case can end: `ok`; `silent` (right after recovery, or at the end, a pocket is wrong and nobody was told); `stopped` (anything else the
 judge objects to: the catalog is right or in doubt, but the list did not come out as the scenario says); `wrong before` (filing had left the wall
@@ -21,9 +21,9 @@ from functools import partial
 
 import harness
 import test_e2e as scenarios
-from harness import PowerCut, cut_power_at, shut_down_on_the_way, supported_columns
+from harness import PowerCut, cancel_at, cut_power_at, shut_down_on_the_way, supported_columns
 
-HOW = ("shutdown", "set down", "corridor")
+HOW = ("shutdown", "set down", "corridor", "cancel")
 
 
 def case(noise: float, cards: int, at: tuple) -> dict:
@@ -45,6 +45,11 @@ def case(noise: float, cards: int, at: tuple) -> dict:
             if not shot:
                 return {**said, "end": "not reached"}
             fell = shot["held"]
+        elif how == "cancel":
+            pressed = cancel_at(world, "carrying", when)
+            if world.ask(deck)["state"] != "cancelled":
+                return {**said, "end": "not reached" if not pressed else "stopped", "error": "the job did not end cancelled"}
+            fell = []
         else:
             cut_power_at(world, "carrying" if how == "corridor" else "at_dst_down", when, fell=how == "corridor")
             try:
