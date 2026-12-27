@@ -350,6 +350,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2221** | The second question before cards are listed as missing (T-0479) | "Yes, list them as missing" in red, and "Go back" | The same button pressed twice | Two labels |
 | **C-2222** | Way out of a parked "Add a column" (T-0479) | "Do not add a column", which cancels the job (ICD-04 gives no word for it) | Only Home's "Stop after this card" | One label |
 | **C-2223** | "Calibrate the wall" on Home (T-0479) | Starts at once, under a line saying to put covers on and empty the trays | Lead to the Calibrate screen first | One link |
+| **C-2224** | The reach motor's four screws (T-0372) | Stay M2.5 × 6: they cannot bottom, and hold 12.9 times the belt's pull; driven gently | M2.5 × 8: 6.7 turns, but at the worst only 0.01 mm short of the bottom (front) or 0.14 past it (back); the one 8 mm socket pack whose price could be read costs $45.99 against $4.25 | Two bought lines; nothing printed changes |
+| **C-2225** | The root block's friction (T-0372) | No stall test; a one-minute tilt test proposed | Stall the finished lift on purpose and look for a shift | One bench row |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -2705,10 +2705,23 @@ check("T-0338 print between an M4's bore and the axle head's pocket over it, cor
 
 # (c) Loads. In service the head and beam hang (the block's top wants to leave the plate); a stall pushes the cup up (its foot does).
 # THE stall for every bought plate and what bolts to it, lift side and cart side alike (T-0336): the motor at the current Klipper
-# is given, its torque read as peak (x1.41 over what the maker's figure promises), the screw at the best efficiency elec
+# is given (read from the pin file since T-0372), its torque read as peak (x1.41 over what the maker's figure promises), the screw at the best efficiency elec
 # reckons with, and the lifted weight, all pushing down. T-0318 typed 59.0 here; the configured 0.306 A does not give that
 # (0.367 A does, or an efficiency of 0.48). Printed parts sized to the full current (stall_n: rib, shelf, M5 seats, nut arm) keep it as spare.
-LIFT_RUN_A = 0.31               # A the pin file's run_current for the lift [ICD-02 section 2, via lift_current.py configured()]
+PIN_FILE = Path(__file__).resolve().parents[2] / "simulation" / "klipper" / "config" / "mcu-skr-mini-e3-v3.cfg"     # the file install.sh puts on the Pi
+
+
+def pin_file_run_a(text, stepper="stepper_z"):
+    """The run_current (A) a Klipper pin file asks for on one TMC2209. Exactly one section with exactly one such line, or it stops:
+    a check that found nothing must not go on with an old number (T-0372)."""
+    secs = re.findall(rf"^\[tmc2209 {stepper}\][^\n]*\n(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    vals = [v for sec in secs for v in re.findall(r"^run_current\s*[:=]\s*([\d.]+)\s*(?:[#;].*)?$", sec, re.M)]
+    if len(secs) != 1 or len(vals) != 1:
+        sys.exit(f"section check: {PIN_FILE.name} has {len(secs)} sections [tmc2209 {stepper}] and {len(vals)} run_current lines; one of each is needed")
+    return float(vals[0])
+
+
+LIFT_RUN_A = pin_file_run_a(PIN_FILE.read_text(encoding="utf-8"))    # A, 0.31: what the firmware asks for the lift [read from the pin file; simulation/klipper/driver_currents.py holds it to ICD-02 section 2]
 STALL_EFF = 0.4                 # the lift screw's efficiency, the top of elec's 0.2 to 0.4 [assumed]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elec" / "scripts"))
 import lift_current as LCUR  # noqa: E402
@@ -2734,7 +2747,7 @@ check("T-0318 lift plate, 3 mm: bending at a front-row stall, lift at its set cu
 plate_full = lc_plate(stall_n * arm_f, LC_TOP, LC_M4[1])
 flat_z = FLAT_W * FLAT_T ** 2 / 6
 check("T-0318 the same at the motor's full current (MPa)", plate_full, ALU_YIELD, plate_full > ALU_YIELD,
-      f"does NOT hold at {stall_n:.0f} N, and the beam's flat sees {stall_n * a_front / flat_z:.0f} MPa there too. The lift's run_current stays at 0.31 A: never over {ALU_YIELD / plate_full * stall_n:.0f} N at the cup")
+      f"does NOT hold at {stall_n:.0f} N, and the beam's flat sees {stall_n * a_front / flat_z:.0f} MPa there too. The lift's run_current stays at {LIFT_RUN_A:g} A: never over {ALU_YIELD / plate_full * stall_n:.0f} N at the cup")
 plate_work = lc_plate(m_hang + TOUCH_N * arm_f, LC_TOP, LC_M4[1])
 check("T-0318 lift plate: bending in service, a touch and the hanging weight added (MPa)", plate_work, ALU_YIELD / 3, plate_work <= ALU_YIELD / 3)
 m4_n = stall_m / (LC_TOP - LC_M4[1]) / 2
@@ -3622,6 +3635,52 @@ for name, value, limit, verdict, note in rows[_rows_0417:]:
 print(f"reach home switch: D2F on edge, hinge up, lever toward the head, its holes' line x {YH_DATUM_X:.2f} +-{YH_SLOT}, z b + {YH_HOLES_Z[0]:.2f} and {YH_HOLES_Z[1]:.2f}; case y {YH_CASE_Y[0]:.1f} to {YH_CASE_Y[1]:.1f}, "
       f"z b + {YH_CASE_Z[0]:.1f} to {YH_CASE_Z[1]:.1f}; tip A b + {YH_A_Z:.2f}, trips at x {YH_TRIP_X}. Striker on the plate: flat x {YH_ST_FLAT_X:.2f}, ramp y cup + {YH_ST_FLAT_Y:.2f} to {YH_ST_BACK}, low end x {YH_ST_LOW_X:.2f}. "
       f"Runs on {yh_run:.2f} at {yh_speed:g} mm/s; hard stop y {YH_NOSE_Y} against the clamp, {YH_GAUGE} past the trip")
+
+# ---- T-0372: how far the screws go into the three bought motors ----------------------------------------------------------
+# A screw that reaches the bottom of its hole feels tight and clamps nothing; one that takes under two turns strips the motor's
+# soft end plate. Most: the longest screw through the thinnest plate, against the least depth the sheet allows. Least: the other
+# way round. No sheet gives a most depth ("MIN" only), and a deeper hole takes no thread from a screw that does not fill it.
+_rows_0372 = len(rows)
+MS_HOLE = {"reach": 4.0,        # mm the least depth of thread. Reach, 11HS20-0674S [verified: https://www.skysmotor.co.uk/images/upload/File/11HS20-0674S.pdf, 2026-12-24, by T-0391], a reseller's copy read by OCR
+           "track": 4.5,        # 17HS15-1504S1, "4-M3 DEPTH 4.5MIN" [verified: https://files.omc-stepperonline.com/17HS15-1504S1_Full_Datasheet.pdf, 2026-12-27]
+           "lift": 4.5}         # 17HS19-2004S1, the same words [verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-27]
+MS_LEN_TOL = {6: 0.24, 8: 0.29, 10: 0.29}    # mm either way, ISO 4762's lengths [verified: https://id.misumi-ec.com/pdf/tech/mech/p2847.pdf, 2026-12-27, "6 5.76 6.24", "8 7.71 8.29"]; 10, and the countersunk ones, taken alike [assumed]
+MS_PLATE_TOL = 0.2              # mm [assumed] a printed plate under the head thicker or thinner than drawn: one layer
+MS_TURNS = 2.0                  # turns [T-0372's criterion]
+MS_THREAD_MPA = 60.0            # MPa [assumed] shear a cast end plate's thread takes, low for any aluminium or zinc casting
+_tm = cad_part("track_motor_mount.py")[1]
+_tm_plate = cad_part("retriever_envelope.py")[1]["TM_MOUNT_DEPTH"] - _tm["M3_HEAD_H"]      # 4.8: 8 mm of plate less the counterbore
+MS = {"reach, front pair (M2.5 x 6, socket head)": ("reach", 6, MOUNT_T, 0.0, 2.5, 0.45),                          # F-019
+      "reach, back pair (M2.5 x 6, countersunk)": ("reach", 6, MOUNT_T, CSK_CLEAR / 2, 2.5, 0.45),    # the wider cone lets the head sink by half of what it is wider
+      "track (M3 x 8)": ("track", 8, _tm_plate, 0.0, 3.0, 0.5),
+      "lift (M3 x 10, on its washer)": ("lift", 10, SHELF_T + PLATE_WASHER_T, 0.0, 3.0, 0.5)}
+
+
+def screw_in(length, plate, sink):
+    """mm of screw past the motor's face: least and most. The sink is only counted where it hurts."""
+    tol = MS_LEN_TOL[length] + MS_PLATE_TOL
+    return length - plate - tol, length - plate + sink + tol
+
+
+for who, (mot, length, plate, sink, d, pitch) in MS.items():
+    lo, hi = screw_in(length, plate, sink)
+    check(f"T-0372 {who}: the most it goes in, against the hole's least depth (mm)", hi, MS_HOLE[mot], hi <= MS_HOLE[mot] + 1e-9, f"{length - plate + sink:.2f} as drawn")
+    check(f"T-0372 {who}: turns it holds by at the least", lo / pitch, MS_TURNS, lo / pitch >= MS_TURNS, f"{lo:.2f} mm; {(length - plate) / pitch:.1f} turns as drawn; the tip's own chamfer, about a turn, not taken off")
+# what the reach motor's screws carry: both strands of the belt, over the face, tip the motor on the mount's underside
+ms_pull = 2 * BT_RANGE[1] * (belt_z - R11_FACE) / R11_HOLE / 2      # N a screw, the two on the far side
+ms_hold = math.pi * 2.5 * (screw_in(6, MOUNT_T, 0.0)[0] - 0.45) / 2 * MS_THREAD_MPA      # its full turns only, half the cylinder
+check("T-0372 reach's M2.5 x 6, shortest and without the tip's turn: the thread's hold over the belt's pull (x)", ms_hold / ms_pull, 5.0, ms_hold / ms_pull >= 5.0,
+      f"{ms_hold:.0f} N against {ms_pull:.0f} at the belt's most tension")
+check("T-0372 the same over the preload of a screw driven as gently as the flange's (x)", ms_hold / preload, 2.0, ms_hold / preload >= 2.0,
+      f"{M25_TIGHTEN_NMM:.0f} N mm, {preload:.0f} N: the driver pinched by its bare shank (T-0374); a full grip strips it")
+for who, sink in (("socket head", 0.0), ("countersunk", CSK_CLEAR / 2)):
+    _c8 = screw_in(8, MOUNT_T, sink)[1]
+    check(f"T-0372 the reach's {who} pair 8 mm long instead: the most it goes in (mm)", _c8, MS_HOLE["reach"] - 0.1, _c8 > MS_HOLE["reach"] - 0.1,
+          "does NOT leave 0.1 mm at the worst" + ("; the head sinks in its wide cone" if sink else "") + ". Reason all four stay 6")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0372:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
 
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))

@@ -169,3 +169,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0285: the root block's 3 M3 flat screws and 2 M3 plate bolts (`beam_root.py` `FLAT_SCREWS`, `PLATE_BOLTS`) have no drawn length, so no register row counts them: give them lengths, then bom adds or counts them (proposed) → see `lanes/bom/findings/T-0285.md`
 - from T-0286: `cart_bridge.py` changes (ledge from z −6.5, tongue's top at −9.5 and its nuts at −12, no notch and no screw hole at x −40.15, outer notch 8 mm, M5 counterbores 10.5 mm). → see `lanes/mech/findings/T-0286.md`
 - from T-0288: when `mech` settles the plate's thickness, `cart_bridge.py` and the cart plate envelope follow. → see `lanes/qa/findings/T-0288.md`
+- from T-0287: nothing to change in the lintel. → see `lanes/mech/findings/T-0287.md`
+- from T-0290: T-0322 draws the plain nut and empties `ACCEPTED`. → see `lanes/mech/findings/T-0290.md`

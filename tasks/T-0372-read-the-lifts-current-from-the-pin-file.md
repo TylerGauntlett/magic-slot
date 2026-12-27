@@ -3,13 +3,13 @@ id: T-0372
 title: Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0372.md]
-claimed_by:
+claimed_by: R-20261227-0851-worker-T-0372
 ---
 
 ## Goal
@@ -27,13 +27,13 @@ to retype 0.31. The two motor screws whose thread depth is assumed have a stated
 
 ## Acceptance criteria
 
-- [ ] `section_check.py` (or `lift_current.py`, whichever states it once) reads the lift's run current from the file the firmware is built from; a
+- [x] `section_check.py` (or `lift_current.py`, whichever states it once) reads the lift's run current from the file the firmware is built from; a
       changed current is shown turning the stall rows red.
-- [ ] Any sentence of ADR-0016 Amendment 3 or `lanes/mech/RECORD.md` that still gives 63 N as the lift's first limit says 60, with T-0344's reason.
-- [ ] The reach motor's and the track motor's screws: thread engagement at the least and the most hole depth the sheets allow, each with its tag; a
+- [x] Any sentence of ADR-0016 Amendment 3 or `lanes/mech/RECORD.md` that still gives 63 N as the lift's first limit says 60, with T-0344's reason.
+- [x] The reach motor's and the track motor's screws: thread engagement at the least and the most hole depth the sheets allow, each with its tag; a
       row fails if a screw can bottom or holds under two threads. If the sheet cannot be read, a caliper row is proposed to `qa` for B-002.
-- [ ] The finding says whether the root block's friction (1.15 to spare) wants a bench reading, and proposes the row to `qa` if so.
-- [ ] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The finding says whether the root block's friction (1.15 to spare) wants a bench reading, and proposes the row to `qa` if so.
+- [x] Evidence tags; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -47,15 +47,15 @@ Created by R-20261223-1241-synthesizer (2026-12-23) from the review notes named 
 
 From T-0358 (#472; `lanes/mech/findings/T-0358.md`):
 
-- [ ] The second criterion follows T-0358: the 60 N is the root block's M3 seats **without** washers. With the washers of T-0365 the seats hold twice that and the lift plate's
+- [x] The second criterion follows T-0358: the 60 N is the root block's M3 seats **without** washers. With the washers of T-0365 the seats hold twice that and the lift plate's
       63 N is the first limit again; the slow bench reading is held to 57 N for the blow at speed. The sentences say that, not "60".
 
 ## Amendment (R-20261224-0734-synthesizer, 2026-12-24)
 
 Two more stale lines in mech's decisions, from the review notes of T-0365 (#478) and T-0371 (#483); correct them with dated notes, changing no decision:
 
-- [ ] ADR-0016 Amendment 2 (about line 473) calls the mast cap "next free ID, P-012"; it is P-027 (ADR-0012 section 7).
-- [ ] ADR-0003 line 215 still says a 182 mm lift screw; it is 175 mm since T-0374 (ADR-0016 Amendment 3 C8). `release/bom/bom.csv` S-020 is T-0350's and the guide's table is done (T-0375).
+- [x] ADR-0016 Amendment 2 (about line 473) calls the mast cap "next free ID, P-012"; it is P-027 (ADR-0012 section 7).
+- [x] ADR-0003 line 215 still says a 182 mm lift screw; it is 175 mm since T-0374 (ADR-0016 Amendment 3 C8). `release/bom/bom.csv` S-020 is T-0350's and the guide's table is done (T-0375).
 
 ## Amendment (R-20261224-0747-reviewer, 2026-12-24)
 
