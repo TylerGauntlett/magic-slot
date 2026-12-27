@@ -3,13 +3,13 @@ id: T-0372
 title: Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/findings/T-0372.md]
-claimed_by:
+claimed_by: R-20261227-0851-worker-T-0372
 ---
 
 ## Goal
