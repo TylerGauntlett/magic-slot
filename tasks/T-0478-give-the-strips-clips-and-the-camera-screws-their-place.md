@@ -3,13 +3,13 @@ id: T-0478
 title: Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0476]
 needs: none
 outputs: [cad/parts/photo_station.py, lanes/cad/findings/T-0478.md]
-claimed_by:
+claimed_by: R-20261227-0347-worker-T-0478
 ---
 
 ## Goal
