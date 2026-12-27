@@ -3,13 +3,13 @@ id: T-0335
 title: Make the twin's camera read nothing when the picture is off centre by more than ICD-06 allows
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0314, T-0325]
 needs: none
 outputs: [simulation/twin/twin.py, simulation/twin/test_enclosed.py, lanes/sim/findings/T-0335.md]
-claimed_by:
+claimed_by: R-20261226-2148-worker-T-0335
 ---
 
 ## Goal
@@ -26,10 +26,10 @@ wall photographed before calibration, or after its offset is lost, should fail i
 
 ## Acceptance criteria
 
-- [ ] Past ICD-06's limits, read from one place and not typed twice, the camera returns what an unreadable picture returns in the
+- [x] Past ICD-06's limits, read from one place and not typed twice, the camera returns what an unreadable picture returns in the
       service's contract; inside them nothing changes, and no seeded run's random stream moves.
-- [ ] A test shows a wall misplaced past the limit failing before calibration and reading after it.
-- [ ] `sim twin`, `sim e2e` and `service` pass; evidence tags on every number that matters; finding written with Impacts,
+- [x] A test shows a wall misplaced past the limit failing before calibration and reading after it.
+- [x] `sim twin`, `sim e2e` and `service` pass; evidence tags on every number that matters; finding written with Impacts,
       Proposed next tasks and Judgment calls.
 
 ## Out of scope

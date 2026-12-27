@@ -117,7 +117,7 @@ checks. Z is ICD-03's: `z_mm` is where the lift is, `P.travel_z(level)` a level'
 | `home()` | Required before anything else, after a power loss and after idle. Safe with the cup down. Ends in the well at the top level's travel height (Z −1.0) |
 | `park()` | Track to the well, then the lift to the top level. Refused with the head down |
 | `goto_pocket(pocket_id)` | Travel height over the pocket's calibrated centre (nominal plus its stored offset). A pocket on another level is reached through the well. Refuses in `_GOTO`'s order: cover, not homed, an id outside 1 to 48, head down, the held-card reach limit (`E_REACH_LIMIT`, only with an extra reach: `_goto`, T-0367), an id past the wall. The photo station's two positions (7, and the camera bay 1) have no floor and are refused `E_UNKNOWN_POCKET` with the id, before the head is looked at, as `cal_touch` refuses them (T-0313) |
-| `goto_station()` | Hold the cup over the photo station's calibrated centre (drawn plus its stored offset, T-0314). `xy_error_mm` is then how far off the picture is; `visible_printing` does not judge it |
+| `goto_station()` | Hold the cup over the photo station's calibrated centre (drawn plus its stored offset, T-0314). `xy_error_mm` is then how far off the picture is. `visible_printing()` reads nothing when the card is further off than ICD-06 section 1 keeps it in view (`params.STATION_CARD_IN_VIEW_MM`, `card_in_view()`, T-0335) |
 | `lights(on)` | Station lights. The camera reads nothing without them |
 | `touch(samples=1, expect=None)` | Lower until the contact switch trips; returns the height in mm above the pocket floor, and `last_probe_z` (alias `touch_z`) holds the trip as ICD-03's Z, the firmware's `_CC.touch_z`. **Bounded** (T-0109): never more than 2.0 mm under the level's empty floor. **From travel height** (T-0137): finds the surface at 20 mm/s with the switch live, rises 2.0 mm (never above travel height), measures at 5 mm/s; a lodged card or a blocked mouth is met and read, never driven into. **`expect`** (Z, negative) only bounds the probes: at most 5.0 mm below it. **Already down:** rises 3 mm and measures the same surface again (the second touch, no `lift()` needed). `samples` 2 to 5: that many measuring touches 2 mm apart, the mean returned; spread over 0.15 mm twice running is Klipper's refusal. After any probe error every motion command refuses `E_NOT_HOMED` until `home()` (`probe_locked`) |
 | `grip()` | Pump on, cup connected to it |
@@ -207,7 +207,7 @@ A real controller has only the first column. Tests may read the second to judge 
 
 | Signals (use in software under test) | Ground truth (tests only) |
 | --- | --- |
-| `touch()` height, `last_probe_z`, `z_mm`, `homed`, `vacuum_kpa()` / `vacuum_ok()`, `visible_printing()`, `tray_seated(pocket_id)`, `MotionError` / `KlipperError` | `stacks()`, `printings()`, `held`, `lost`, `pockets[n].lodged`, `trays` (mm out), `carry_offset_mm`, `misplaced`, `at_station`, `level`, `events`, `count()` |
+| `touch()` height, `last_probe_z`, `z_mm`, `homed`, `vacuum_kpa()` / `vacuum_ok()`, `visible_printing()`, `tray_seated(pocket_id)`, `MotionError` / `KlipperError` | `stacks()`, `printings()`, `held`, `lost`, `pockets[n].lodged`, `trays` (mm out), `carry_offset_mm`, `card_in_view()`, `misplaced`, `at_station`, `level`, `events`, `count()` |
 
 `stacks()` returns the same shape as ICD-05's `replay()`: `{pocket_id: [ids, bottom first]}`.
 `catalog.diff(twin, db)` compares pockets; `catalog.lost_diff(twin, db)` compares the cards dropped away from any pocket

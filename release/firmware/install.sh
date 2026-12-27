@@ -365,6 +365,13 @@ fi
 # then swapped in by two renames ($IDX to $CC/.index.old, $CC/.index.new to $IDX). The next run finishes a swap that
 # was marked ready, puts $CC/.index.old back if $IDX is missing, and drops a folder that was never marked ready.
 # CARD_CATALOG_TEST_STOP_AT=<point> kills the script at that point; it exists for test-install.sh and nothing else.
+#
+# One lock for everything that touches the dotted names (T-0343; ICD-06 section 5): the service settles a cut-off swap
+# when it starts, and would take a folder this run is still filling for one that was left behind. The lock is the
+# kernel's, on file descriptor 9, held from here until this script ends, its cleanup included: however the script dies,
+# it is free again, and the file itself means nothing and is never deleted. The service holds it only while it reads,
+# and another run of this script until that ends, so the wait needs no limit: it says what it waits for.
+CARD_LOCK="$CC/.card-data.lock"
 stop_at() { [ "${CARD_CATALOG_TEST_STOP_AT:-}" != "$1" ] || { say "test: stopping at $1"; kill -KILL $$; }; }
 # finish_swap WHAT DIR NEW OLD READY: settle what an interrupted run left; afterwards only DIR exists of the four.
 # READY holds the end of the line the interrupted run would have said (where the replaced index went); it is said now.
@@ -425,7 +432,7 @@ fetch_pinned() {
     say "$name: taken from $f"; got_from+=("$INCOMING"); return 0
   done
   [ "$github" = 1 ] || return 1
-  if ! curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 15 --max-time 600 -o "$dest" "$url"; then
+  if ! curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 15 --max-time 600 -o "$dest" "$url" 9>&-; then  # 9>&-: a download that outlives this script does not keep the lock
     rm -f "$dest"; say "WARNING: $name: could not download $url"; return 1
   fi
   got="$(sha "$dest")"
@@ -442,6 +449,11 @@ drop_installed() {  # drop_installed SHA256...: remove the $INCOMING copies of f
 }
 link() { ln -f "$1" "$2" 2> /dev/null || cp -p "$1" "$2"; }
 mkdir -p "$INCOMING"
+exec 9>> "$CARD_LOCK"
+if ! flock -n 9; then
+  say "waiting for another program that is using the card data in $CC (the service while it starts, or this script running twice). Ctrl-C stops the wait and harms nothing"
+  flock 9
+fi
 rm -rf "$CC/.staging-index" "$CC/.staging-guide"  # left by the T-0212 script after a refused checksum
 finish_swap index "$IDX" "$CC/.index.new" "$CC/.index.old" "$CC/.index.ready"
 mkdir -p "$IDX"
