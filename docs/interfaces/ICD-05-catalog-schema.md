@@ -365,7 +365,7 @@ CREATE TABLE service_station_cal (          -- at most one row: the camera's sta
 CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
   job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
-  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve')),
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve','tidy')),
   request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
   state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
   started_at      TEXT NOT NULL,
@@ -954,7 +954,7 @@ The service takes it (`Machine.calibrate_camera`), stores it and decides whether
 
 ### 3.13 Jobs (`service_job`; T-0352)
 
-One row per job started with `POST /jobs`, by the service itself (`check_columns` after a count, T-0359; ICD-04 2d), or by the answer to a doubted pocket (`reverify`, whose `request` is `{kind, pocket}`; T-0366), written when it starts, kept when it ends and never deleted.
+One row per job started with `POST /jobs`, by the service itself (`check_columns` after a count, T-0359; `tidy`, whose `request` is `{kind}`, T-0384; ICD-04 2d), or by the answer to a doubted pocket (`reverify`, whose `request` is `{kind, pocket}`; T-0366), written when it starts, kept when it ends and never deleted.
 
 - **`job_id`** is what `move_log`, `column_log`, `pocket_check_log` and the working tables hold for everything done in that job.
 - **What a job did is not stored here but read from those logs**, so a card that recovery finished after a power cut is in its
@@ -967,7 +967,8 @@ One row per job started with `POST /jobs`, by the service itself (`check_columns
   catalog made before T-0360 gets the column at the next start.
 - **At most one row is open** (`ended_at` NULL), held by a unique index. A row found open when the service starts is closed
   before anything moves: `fault` if the job was waiting in a fault (`fault_cause`), else `restarted`.
-- A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job.
+- A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job. One made before T-0384 has its table made
+  again at the next start, every row kept, because its `CHECK` refuses `tidy`.
 
 ## 4. Example queries
 

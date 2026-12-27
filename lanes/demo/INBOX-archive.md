@@ -125,3 +125,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0332: `grow.json` moves `strut1` and `strut2`; → see `lanes/cad/findings/T-0332.md`
 - from T-0337: `demo/components.json` loses the F-013 exclusion and gains five (F-024 to F-027, S-082), because its check asks for one per register row → see `lanes/bom/findings/T-0337.md`
 - from T-0162: `S-2.4.png` is a new picture to render; → see `lanes/docs/findings/T-0162.md`
+- from T-0338: the lift plate is 65.5 × 3 mm at its real place, its wheels at x ±19.85 and centred on the mast's depth. → see `lanes/cad/findings/T-0338.md`
