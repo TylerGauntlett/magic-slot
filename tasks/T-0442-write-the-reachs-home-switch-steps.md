@@ -3,13 +3,13 @@ id: T-0442
 title: Write the steps that fit and set the reach's home switch
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0417]
 needs: none
 outputs: [release/guide/ASSEMBLY.md, lanes/docs/findings/T-0442.md]
-claimed_by:
+claimed_by: R-20261227-2246-worker-T-0442
 ---
 
 ## Goal
