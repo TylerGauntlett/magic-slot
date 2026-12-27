@@ -28,6 +28,7 @@ a corrected card found by what the camera said of it before, by T-0446, 2026-12-
 a stopped re-verify goes on from its readings (`service_reverify_start`, `service_reverify_read`), and the two cards of a double matched in the order
 they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own offset ends the camera's calibration, by T-0325,
 2026-12-26: section 3.12; a jam cleared on a tray that was put back, by T-0364, 2026-12-27: sections 3.6, 3.8; why a reading is or is not trusted (`ident_log.reason`), by T-0383, 2026-12-27: sections 2, 3.4, 3.9;
+photos (`service_photo`) and the screen's setting (`service_settings`), by T-0454, 2026-12-27: sections 1, 2, 3.7, 3.9, 3.14, 3.15;
 a card logged before a look raises the height the look compares with, and what recovery does with a tray that is out, by T-0398, 2026-12-27: sections 3.5, 3.6). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
@@ -59,6 +60,8 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
 | Trays to be looked at | `service_tray_look` | Service working state: a row for the retrieved (T-0342) and the reject tray (T-0382) each, if it was out with catalogued cards on it (3.5) |
+| Photo | `service_photo` | Service working state: the file of the photo kept of a card, one at most (3.14, T-0454) |
+| Setting | `service_settings` | User data: what a person set for the machine screen, one row at most (3.15, T-0454) |
 | Job | `service_job` | One row per job a person started, running or ended (3.13, T-0352) |
 | Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
 | Readings of a re-verify | `service_reverify_start`, `service_reverify_read` | Service working state: what the last re-verify began with and each reading so far, until its floor, so that a stopped one can go on (3.9, T-0306) |
@@ -158,7 +161,7 @@ CREATE TABLE ident_log (
   scryfall_id  TEXT REFERENCES printing (scryfall_id),  -- NULL = could not identify
   source       TEXT NOT NULL CHECK (source IN ('vision','user')),
   confidence   REAL,                                    -- from ICD-06; NULL for user entries
-  image_ref    TEXT,                                    -- capture this was based on, if kept
+  image_ref    TEXT,                                    -- not written: `service_photo` names a card's photo (3.14)
   printing_sure INTEGER NOT NULL DEFAULT 1              -- 0 = ICD-06 'name_only': the name is certain, scryfall_id is
                 CHECK (printing_sure IN (0, 1)),        -- the best guess, the others are in ident_candidate (3.4)
   reason       TEXT,                                    -- ICD-06's `reason`: why the reading is or is not trusted (3.4); NULL for user entries
@@ -291,6 +294,7 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   confidence  REAL,
   candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
+  photo       TEXT,                         -- its picture's file in `photos/`, if one was kept (3.14, T-0454)
   src_h0      REAL,                         -- source height at the touch before the pick
   dst_h       REAL,                         -- a tray destination: its touch with the card on the cup, just before the release (T-0347)
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
@@ -320,6 +324,7 @@ CREATE TABLE service_reverify_read (  -- its readings so far, in the order the c
   confidence  REAL,
   candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
+  photo       TEXT,                         -- its picture's file in `photos/`, if one was kept (3.14, T-0454)
   lay_on      INTEGER NOT NULL              -- 1: the upper card of a double, seen when the pair was sorted out: it lay on the card read before it
 );
 CREATE TABLE service_tray_look (            -- a row per tray that was out with catalogued cards on it (3.5): the retrieved (T-0342), the reject tray (T-0382)
@@ -362,6 +367,16 @@ CREATE TABLE service_station_cal (          -- at most one row: the camera's sta
   stale      TEXT CHECK (stale IN ('picture_size')),   -- why it may not be used again; NULL: it may
   ts         TEXT NOT NULL,
   job_id     TEXT
+);
+CREATE TABLE service_photo (  -- the photo kept of a card, one at most (3.14, T-0454)
+  card_id    INTEGER PRIMARY KEY REFERENCES card (card_id),
+  file       TEXT NOT NULL,                 -- its name in `photos/`, never used again for another picture
+  ts         TEXT NOT NULL
+);
+CREATE TABLE service_settings (  -- at most one row: what a person set for the machine screen (3.15, T-0454)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  screen_dim_after_s INTEGER NOT NULL,
+  ts         TEXT NOT NULL
 );
 CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -731,7 +746,10 @@ checked out. The `missing` view lists these cards with the pocket they were last
 - A missing card stops being missing in one of three ways:
   1. Its printing comes through the feed tray: intake reuses the oldest missing `card_id` of that printing (3.5).
   2. Its printing turns up in a re-verify: a `correction` from outside to the holding pocket, reason `found`.
-  3. A person writes it off: a `remove` row with both pockets NULL. (A `remove` row from the reject tray is the service's own, 3.5.)
+  3. A person writes it off (ICD-04 `POST /cards/{card_id}/write_off`, T-0454): a `remove` row with both pockets NULL, reason `written_off`. (A `remove` row from the reject tray is the service's own, 3.5.)
+- A checked-out card is written off with the same row. The app's request writes it, not the machine's thread, so the transactions in which the
+  machine chooses a missing or checked-out card and moves it take the write lock first (`BEGIN IMMEDIATE`: the end of a cycle, a re-verify's floor).
+  Without that a card could be written off after it was chosen, and moved in after that.
 - Copies of a printing are interchangeable (R5), so "the same card" means "a card of the same printing".
 - A missing card is not `placement`, so the planner never plans around it. Search shows it as missing (section 4).
   It is left out of the Moxfield export until it is found.
@@ -791,7 +809,7 @@ the service keeps one row describing the cycle in progress. It is what recovery 
 | --- | --- |
 | After the touch at the source, **before** the cup grips | Row inserted: `phase = 'picking'`, kind, `src`, `dst` if known, `card_id` if catalogued, `src_h0` = the height just measured |
 | Vacuum present after the lift | `phase = 'carrying'` |
-| After the photo (intake, re-verify) | `scryfall_id`, `confidence`, `candidates` (for `name_only` only), `read_reason`, and the `dst` the planner chose |
+| After the photo (intake, re-verify) | `scryfall_id`, `confidence`, `candidates` (for `name_only` only), `read_reason`, `photo` (3.14), and the `dst` the planner chose |
 | After the touch at a **tray** with the card on the cup, before the release | `dst_h` = the height just measured (T-0347). Set back to NULL if the card turns out to be still on the cup and travels again |
 | A card lodges in a pocket mouth | `phase = 'jammed'`, `at_pocket`; nothing in `move_log` until a person answers |
 | The card is lost away from a pocket | `phase = 'loose'`; a catalogued card becomes missing in the same transaction |
@@ -813,7 +831,7 @@ the service keeps one row describing the cycle in progress. It is what recovery 
   service creates it with `CREATE TABLE IF NOT EXISTS`; at start-up the service adds `candidates` if it is missing
   (`ALTER TABLE … ADD COLUMN`, T-0193), the only column added since the table was first written. A column added here
   later needs its own line in the service's start-up check (`Machine._migrate`) in the same change (T-0241). `read_reason`, here and in
-  `service_reverify_read`, and `ident_log.reason` are added the same way (T-0383).
+  `service_reverify_read`, and `ident_log.reason` are added the same way (T-0383), and `photo` in the first two (T-0454).
 
 **A re-verify not yet at its floor (`service_reverify`, T-0291).** One row, written in its own transaction when a
 re-verify starts (the pocket, the hold, the spare, the job) and deleted in the floor's transaction. A row found when
@@ -984,6 +1002,27 @@ One row per job started with `POST /jobs`, by the service itself (`check_columns
 - A catalog made before T-0352 gets the table and both indexes at the next start. Its older moves belong to no job. One made before T-0384 has its table made
   again at the next start, every row kept, because its `CHECK` refuses `tidy`.
 
+### 3.14 Photos (`service_photo`; T-0454)
+
+ICD-04 section 2f says what is kept and for how long; this says how it is written down (`software/service/photos.py`).
+
+- **One row per card that has a photo**: the name of its file in `photos/` of the service's data folder. A name is random and never used again,
+  so an address with the name in it always means the same picture. `ident_log.image_ref` is not written: that log is never changed, a check
+  that reads a sure card again adds no row to it, and a check's floor may give a reading to another card.
+- **Order of writing**: the file, synced; its name in `service_inflight.photo` with the reading; `service_photo` in the transaction that places the
+  card; then the file it replaced is deleted. A power cut leaves at most a file that no row names. At each start, and after each photographed card,
+  every file goes that is in none of `service_photo`, `service_inflight` and `service_reverify_read`.
+- **During a re-verify** the photo of a card the catalog had stays with its reading (`service_reverify_read.photo`) until the floor's match says which
+  card that was (3.4). A new card gets its photo at once. A re-verify that stops and is never gone on with changes no such card's photo.
+- A `remove` row ends the photo: the write-off deletes both itself; the service does so after emptying the reject tray and at a floor.
+- **A copy of the database without the folder has no photos**: at the next start the rows go, and nothing else is lost.
+- A catalog made before T-0454 gets both tables and both columns at the next start; its cards have no photo until they pass the camera again.
+
+### 3.15 The machine screen's setting (`service_settings`; T-0454)
+
+At most one row: `screen_dim_after_s` as `PUT /settings` last set it (ICD-04), written by the request. No row is the default, 300 s
+`[assumed, ADR-0025]`. The machine never reads it.
+
 ## 4. Example queries
 
 All of these were executed against the DDL above with test data (findings T-0018 and T-0075).
@@ -1083,7 +1122,7 @@ Open until G2:
 - The columns of `service_inflight` and `service_pocket_height`: they are the service's working state and may
   follow the service design (ICD-03 command names and error codes, a per-tray seated switch) without an ADR.
   The `cause` vocabulary may grow by amendment of 3.6.
-- ~~Whether `image_ref` captures are kept, and for how long~~: answered by ICD-04 section 2f (T-0261).
+- ~~Whether `image_ref` captures are kept, and for how long~~: answered by ICD-04 section 2f (T-0261); the file is named in `service_photo`, not there (3.14, T-0454).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.
 - The four calibration tables (3.11, T-0226): the service's working state; their columns may follow the calibration

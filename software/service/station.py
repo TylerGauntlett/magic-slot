@@ -9,6 +9,7 @@ So this module keeps the calibration, says whether it may be used, and is the on
   cycle that needs the camera (`Machine._one_cycle`) and again with a card on the cup (`Machine._deliver`).
 - `capture()` and `identify()`: a picture, and ICD-06 section 2's record through `recog.Vision(..., station=)`. A failed
   capture is `motion.SensorError` ("camera"), which ends in `FAULT` (`sensor_failed`); a cancelled one `motion.Cancelled`.
+- `photo()`: the card just read, as ICD-04 section 2f keeps it (`photos.py`, T-0454).
 - `keep()`: makes a calibration from the pictures `Machine.calibrate_camera` took, and stores it.
 
 **What is stored** (ICD-05 3.12): the record's file `station-<time>.npz` in the service's data folder, beside the catalog,
@@ -28,6 +29,7 @@ import sys
 from pathlib import Path
 
 import motion
+import photos
 from decklist import Names, plain
 
 RETAKE = "retake the calibration"      # ICD-06 section 1a, `frame`: what a CaptureError says when the picture's size changed
@@ -64,6 +66,8 @@ class Station:
         self.db, self.level_offset, self.xy_offset = None, lambda db: 0.0, lambda db: (0.0, 0.0)      # `db`: the connection to read from
         self._names: Names | None = None
         self._spelled: list | None = None
+        self.photos = photos.Photos(self.folder)
+        self._shot: tuple | None = None                          # `identify`'s last picture and calibration, until `photo` has it
         self._loaded: tuple | None = None                        # (file, calibration or None): read from the card once
 
     def attach(self, db, level_offset, xy_offset) -> None:
@@ -160,7 +164,28 @@ class Station:
         why = self.why_not()
         if why:
             raise motion.SensorError("camera", ValueError(f"no usable station calibration ({why})"))
-        return self._asked(self._vision(self._calibration(self._row())).identify)
+        calibration, self._shot = self._calibration(self._row()), None
+        vision = self._vision(calibration)
+        take = vision.capture
+
+        def capture():
+            picture = take()
+            self._shot = (picture, calibration)
+            return picture
+        vision.capture = capture                                 # `Vision.identify` reads what this returns
+        return self._asked(vision.identify)
+
+    def photo(self, record) -> str | None:
+        """Keep the picture `identify` has just answered `record` for: its file's name (`photos.py`), or None. Never raises, and never
+        gives one picture twice."""
+        shot, self._shot = self._shot, None
+        if shot is None:
+            return None
+        try:
+            return self.photos.write(photos.cut(self.recog, self.index, *shot, record), record["outcome"] == "exact")
+        except Exception:  # noqa: BLE001  a full card, a picture nothing can be made of: the card is filed without a photo
+            photos.log.exception("a photo was not kept")
+            return None
 
     # ---- a new one ---------------------------------------------------------------------------------------------------
 

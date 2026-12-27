@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0252: `simulation/blueprint/collide.py` `RUNS_ON` and `GUIDED` name `top_guide_rail_addon` next to `top_guide_rail`, as T-0187 did for the track rail; → see `lanes/cad/findings/T-0252.md`
 - from T-0263: the twin's `travel_path` still tests `ruled` as `x1 != x0` (exact) while the firmware now uses `> 1e-6`. → see `lanes/fw/findings/T-0263.md`
 - from T-0192: the sweep runs at three columns only. → see `lanes/cad/findings/T-0192.md`
 - from T-0268: the twin's catalog is built from ICD-05's SQL, so any `pocket` row it writes must carry `column_no` (`catalog.new_db` already does). → see `lanes/app/findings/T-0268.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0384: `simulation/e2e/COVERAGE.md` regenerated; → see `lanes/app/findings/T-0384.md`
 - from T-0398: no change needed: `Twin.pull_tray` leaves the pile in place while the tray is out, which is what these tests rely on. → see `lanes/app/findings/T-0398.md`
 - from T-0405: `test_icd.py` has two more tests (T-0405), about 3 s together → see `lanes/fw/findings/T-0405.md`
+- from T-0454: a machine with a `Station` writes `photos/` in its data folder; → see `lanes/app/findings/T-0454.md`
