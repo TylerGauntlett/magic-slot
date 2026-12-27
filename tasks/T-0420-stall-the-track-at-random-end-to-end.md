@@ -3,7 +3,7 @@ id: T-0420
 title: Stall the track at random in the end-to-end suite and say how often a job should send HOME
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0390]
@@ -24,12 +24,12 @@ costs, and the app lane gets a number: how many cards between two `HOME`s.
 
 ## Acceptance criteria
 
-- [ ] A scenario stalls the track at a random move of a job, at two, three and four columns; the wall is calibrated again, the job ends and the catalog matches the twin. Real Klipper replays the stream.
-- [ ] The finding counts, over enough seeds, the cards set down between the stall and the `HOME` that finds it: placed inside the lead-in, jammed, lost.
-- [ ] The same count with a `HOME` at the start of each job and after every N cards, with the time it adds to Q-008's 30 minutes, and one recommended N for `app`.
-- [ ] `coverage.py` has a row for the read of `track_slips`; `test_paths.py`'s docstring and `test_macros.py`'s model quote Klipper's names (`stepper_x`, `stepper_z`); `COVERAGE.md` is generated again.
-- [ ] `sim e2e`, `sim-klipper` and `sim pi parity` pass; no jam or friction figure is presented as measured.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] A scenario stalls the track at a random move of a job, at two, three and four columns; the wall is calibrated again, the job ends and the catalog matches the twin. Real Klipper replays the stream.
+- [x] The finding counts, over enough seeds, the cards set down between the stall and the `HOME` that finds it: placed inside the lead-in, jammed, lost.
+- [x] The same count with a `HOME` at the start of each job and after every N cards, with the time it adds to Q-008's 30 minutes, and one recommended N for `app`.
+- [x] `coverage.py` has a row for the read of `track_slips`; `test_paths.py`'s docstring and `test_macros.py`'s model quote Klipper's names (`stepper_x`, `stepper_z`); `COVERAGE.md` is generated again.
+- [x] `sim e2e`, `sim-klipper` and `sim pi parity` pass; no jam or friction figure is presented as measured.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
