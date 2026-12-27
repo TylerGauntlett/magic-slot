@@ -217,3 +217,17 @@ Figures live in the files named here; read the file, do not copy from this page.
   18 opens with seven steps on the cable and the lights' wires (T-0476); user manual, 18 chapters, 16 to 18 make up an added column
   (T-0363); `SETUP.md` cold read, the tower's lid stays on and Klipper is restarted after the 24 V plug was out (T-0355). **Page:** the
   step "Two bins in" shows the prop P-011; `demo/grow.json` has `tools` (T-0334); about 0.08 MB left of 3 MB.
+- **Settled by the 12 merges of 2026-12-27 (detail in each lane's newest RECORD status note):** **Service:** a jam on the retrieved or
+  reject tray is checked by a touch of the source and a pick from the tray once it is back (`_check_tray`, `409 tray_open`, `loose_card`'s
+  `detail.tray`; T-0364); `GET /cards` and `GET /review` come in pages (`limit`, `after`, `next`; 50 rows without `limit`) and
+  `ident_log.reason` is worded by `catalog_read.WORDS`, held to `recog.py`'s text by a test (T-0383); a job `tidy` starts after 60 s of
+  idling and empties the scratch pockets (`jobs._tidy`, ICD-04 2d; T-0384); the service answers under `card-catalog-N.local` (`own_names`,
+  T-0388); it sends `restart` first when Klipper has not read `ready` since its last restart (T-0381). **App:** More › Columns starts "Add a
+  column" and "Empty a column"; `test_app_in_browser.py` reads the sentences out of ICD-04 (T-0479). **Twin:** a tray seats at a new height
+  each push (`BuildErrors.tray_z_mm`, T-0368); Klipper, its board, the USB cable and Moonraker are separate (`unplug_usb`,
+  `board_loses_power`; `twin.offsets` is read-only, T-0381); a card let go over a tray that is out lies loose in the bay, and
+  `test_trays.py` plays it past the idle timeout (T-0397). **Mech:** `section_check.py` reads the lift's `run_current` from the pin file
+  and holds the three motors' screws (block "T-0372"); `home_strip.py` holds the setting strip's room; the track chain's loop is read from
+  cad: 1.1 mm of straight run left at four columns (T-0393). ICD-01 is marked ready. **Cad:** the light strips' leads are soldered, `W09`'s
+  lever connectors stand on end (`lever_checks()`), the camera sits on four F-008; S-030 is bench only (T-0478). **Release check:** an
+  assumed tag under `release/` says what settles it (`[assumed: what; settled by B-006]`), a bare one fails (`OLD_TAGS` excepted, T-0394).

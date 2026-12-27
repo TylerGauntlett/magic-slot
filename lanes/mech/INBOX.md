@@ -62,4 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0350: the film's drag adds to the tightening torques of ADR-0016 C7 and C8, which leave it out; → see `lanes/bom/findings/T-0350.md`
 - from the synthesizer (R-20261227-0530-synthesizer): **T-0482** (new): the peel posts chosen for the hang of a held card as well as for doubles (T-0471's estimate: 2 to 3 mm of hang against TH-P16's 1.2). ICD-01 section 4 still names the old mark in two places: a criterion of T-0393 → see `lanes/qa/findings/T-0471.md`
 - from T-0478: `base_layout.py` takes the combs' connectors as 8 mm tall; → see `lanes/cad/findings/T-0478.md`
-- from T-0372: (proposed), own lane: a row for the track motor's radial load at a jam (24 N at run current) against its own sheet's 21 N at 20 mm of shaft, with the next track task → see `lanes/mech/findings/T-0372.md`
+- from T-0372: **T-0486** (made a task by R-20261227-1757-synthesizer): a row for the track motor's radial load at a jam (24 N at run current) against its own sheet's 21 N at 20 mm of shaft, with the next track task → see `lanes/mech/findings/T-0372.md`
