@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0267: (a) the wireframe's `link_lost` frame says "the machine's power switch is on": the machine has no power switch; → see `lanes/docs/findings/T-0267.md`
 - from T-0281: both edit `pickplace.py`, `test_pickplace.py` and `STATE_MACHINE.md`. → see `lanes/app/findings/T-0281.md`
 - from T-0268: ICD-04 `GET /calibration` (proposed) can keep answering from `calibration_record`, whose keys are unchanged. → see `lanes/app/findings/T-0268.md`
 - from T-0291: ICD-04's `suspect_pocket` item lists the causes of `pocket_check_log.cause` ("each with a sentence for the screen", `docs/interfaces/ICD-04-service-api.md` line 289) and `software/app/wireframes.html` says "each of the eight causes"; → see `lanes/app/findings/T-0291.md`
@@ -62,3 +61,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0356: the firmware install restarts the unit `card-catalog` itself after it replaced `index/`; → see `lanes/fw/findings/T-0356.md`
 - from T-0363: the app has no button for "Add a column" and "Empty a column", does not show `calibration_lost`, and its `column_missing` and `take_column_off` words are not those of ICD-04 2b; → see `lanes/docs/findings/T-0363.md`
 - from T-0368: `twin.push_tray(tray, seat_dz=…)` seats a tray at a height and `reseat` uses it. → see `lanes/sim/findings/T-0368.md`
+- from T-0381: `Machine.firmware_started` and a fourth argument of `motion.next_restart`; → see `lanes/sim/findings/T-0381.md`
+- from T-0381: (proposed), read the pump's line after `Failed automated reset` in `service moonraker`: the one step of the twin's cable model that is assumed. Also: a start that somebody else asked for, stopped by Stop now before the service read `startup` in a recovery, still counts as started → see `lanes/sim/findings/T-0381.md`

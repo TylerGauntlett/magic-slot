@@ -128,3 +128,4 @@ Older entries, oldest first. Agents do not read this file.
 - from the synthesizer: the station calibration is now **T-0295** (from T-0237, T-0208)
 - from T-0261: section 5's open item "whether `image_ref` captures are kept, and for how long" is answered by ICD-04 2f. → see `lanes/app/findings/T-0261.md`
 - from T-0262: the help link opens `~/card-catalog/guide/index.html`; → see `lanes/demo/findings/T-0262.md`
+- from T-0267: (a) the wireframe's `link_lost` frame says "the machine's power switch is on": the machine has no power switch; → see `lanes/docs/findings/T-0267.md`
