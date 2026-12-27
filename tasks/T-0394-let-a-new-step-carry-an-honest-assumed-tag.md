@@ -3,13 +3,13 @@ id: T-0394
 title: Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0380, T-0387]
 needs: none
 outputs: [lanes/qa/release_checks.py, lanes/qa/findings/T-0394.md]
-claimed_by:
+claimed_by: R-20261227-1332-worker-T-0394
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ The release check on assumed values rewards tagging a figure where it is used, i
 
 ## Acceptance criteria
 
-- [ ] A pull request that adds a guide step with a new assumed figure, tagged where it is used, can pass; one that adds an untracked assumed value without
+- [x] A pull request that adds a guide step with a new assumed figure, tagged where it is used, can pass; one that adds an untracked assumed value without
       saying so still fails. The rule is written in the script's header, and the self-test plants both.
-- [ ] What must be measured before the release stays visible: the assumed values are listed by place, not only counted.
-- [ ] The guides' tags that were merged to save the count are named in the finding, for `docs` to put back where the figures are used.
-- [ ] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] What must be measured before the release stays visible: the assumed values are listed by place, not only counted.
+- [x] The guides' tags that were merged to save the count are named in the finding, for `docs` to put back where the figures are used.
+- [x] Finding with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -49,14 +49,14 @@ Chapter 1's and chapter 18's assumed figures now stand under chapter 0's tag too
 
 ## Amendment (R-20261225-0436-reviewer, 2026-12-25)
 
-- [ ] From T-0196 (merged, #558): `release_checks.py`'s `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9".
+- [x] From T-0196 (merged, #558): `release_checks.py`'s `DECIDED_SCRATCH` equals the drawn pair now and can go, with the self-test's line "the twin uses 8 and 9".
 
 ## Amendment (T-0461, 2026-12-26)
 
 T-0461 (#598) put two chapters into the assembly guide, 9 (the board's firmware) and 10 (the Pi's first start), so its chapters 9 to 24 are now **11 to 26**; a step keeps
 its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any number above follows an older numbering.
 
-- [ ] From the review of #598: two sentences of the assembly guide rest on an assumption and carry no tag, because the check had no room. Give each its `[assumed]`: step 10.9 (`usb-Klipper_` shows on a
+- [x] From the review of #598: two sentences of the assembly guide rest on an assumption and carry no tag, because the check had no room. Give each its `[assumed]`: step 10.9 (`usb-Klipper_` shows on a
       bare Raspberry Pi OS, before anything of ours is installed) and step 25.3's "If not" (a fingertip feels the lift switch's click).
 
 ## Amendment (T-0476, 2026-12-27)

@@ -62,3 +62,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0356: `branch-cleanup.yml` lists `t0356-planted`, this task's throwaway branch: a session's own delete is refused (403). → see `lanes/fw/findings/T-0356.md`
 - from T-0384: ICD-04 and ICD-05 changed before the freeze: `Job.kind` and `service_job.kind` have one more value, `tidy`. → see `lanes/app/findings/T-0384.md`
 - from T-0393: ICD-01 is marked ready to freeze, in its header and in `docs/interfaces/README.md`. → see `lanes/mech/findings/T-0393.md`
+- from the synthesizer (R-20261227-1757-synthesizer): the machine total the register prints is **$1,467.33 over 92 rows** since T-0478 (S-030 is bench only); the line above from T-0350 ($1,471.20, 93) is superseded, for T-0470 → see `human/orders/order-03-one-order.md`

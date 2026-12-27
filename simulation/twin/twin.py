@@ -267,7 +267,7 @@ class Twin:
         self.down = False                 # head lowered until the switch triggered
         self.pump = False                 # pump on and cup connected to it (GRIP); False = vented (RELEASE)
         self.held: list[Card] = []        # on the cup, bottom first: the last item is the one the cup touches
-        self.lost: list[Card] = []        # dropped outside any pocket
+        self.lost: list[Card] = []        # dropped outside any pocket, or loose in the bay of a tray that was out (T-0397)
         self.clock_s = 0.0
         self.xy_error_mm = (0.0, 0.0)     # ground truth: where the head really is relative to the pocket's (or the station's) centre
         self.events: list[tuple] = []     # ground truth log: (kind, pocket_id, card uids)
@@ -1197,7 +1197,7 @@ class Twin:
         """The cup comes down from travel height: decide what it meets (ground truth), as a height above this pocket's
         floor. A held card can lodge in the mouth on the way (a jam, a full pocket) or stop on a blocked mouth."""
         out = self.trays.get(pocket.pocket_id, 0.0)
-        if out >= P.TRAY_EJECT_MM / 2:                  # the tray and its pile are outside: the cup lands on the bay floor
+        if self._tray_is_out(pocket.pocket_id):         # the tray and its pile are outside: the cup lands on the bay floor
             return -P.TRAY_BAY_DROP_MM
         if self.held and not pocket.lodged and self._draw("blocked"):
             self._on_mouth = True                       # the card stops on the mouth and stays on the cup
@@ -1264,7 +1264,7 @@ class Twin:
         pocket = self.pockets.get(self.at)
         if not self.down or pocket is None:
             return
-        if self.trays.get(pocket.pocket_id, 0.0) >= P.TRAY_EJECT_MM / 2:    # the pile is outside the machine
+        if self._tray_is_out(pocket.pocket_id):          # the pile is outside the machine
             return
         if not self.pump or self.held or pocket.lodged or not pocket.stack:
             return
@@ -1286,11 +1286,16 @@ class Twin:
     def wait(self, seconds: float) -> None:
         """Time passes with no command (not a command: the service is idle or waiting for a person). After
         IDLE_TIMEOUT_S the firmware parks the head if it is up, switches the lights off and releases the motors, so
-        nothing moves until HOME; never while the pump runs (ICD-03 section 4, machine.cfg [idle_timeout])."""
+        nothing moves until HOME; never while the pump runs (ICD-03 section 4, machine.cfg [idle_timeout]): the timeout
+        fires then too, and does nothing (event `idle_held`, which the replay runs through Klipper; T-0397)."""
         self.clock_s += seconds
         self.idle_s += seconds
         self._klipper_looks()
-        if self.idle_s < P.IDLE_TIMEOUT_S or self.pump or self._idle_fired or self._state != "ready":
+        if self.idle_s < P.IDLE_TIMEOUT_S or self._idle_fired or self._state != "ready":
+            return
+        if self.pump:
+            self.events.append(("idle_held", self.at, ()))
+            self._idle_fired = True
             return
         if self.homed and (not self.down or self.cal_down) and not self.probe_locked:   # machine.cfg parks a homed head that is up
                                                         # or down at a CAL_TOUCH's trip;
@@ -1316,6 +1321,9 @@ class Twin:
         if self.at is None:                              # in the well or over the station (no floor): not in any pocket
             self.lost.extend(cards)
             self.events.append(("dropped", None, uids))
+        elif self._tray_is_out(self.at):                 # nothing of that tray is under the cup: the card lies loose in its bay, in no
+            self.lost.extend(cards)                      # pocket, and stays there when the tray is pushed in over it [assumed; T-0397]
+            self.events.append(("dropped", self.at, uids))
         elif self.down and on_mouth:                     # let go while resting on a blocked mouth: it stays in the mouth
             self.pockets[self.at].lodged.extend(cards)
             self.events.append(("jam", self.at, uids))
@@ -1433,6 +1441,10 @@ class Twin:
             for (x0, y0, l0), (x1, y1, l1) in zip(self.path, self.path[1:]):
                 if abs(x1 - x0) > M.ARRIVE_EPS_MM or l1 != l0:   # the firmware's "the track moves" (T-0263, T-0279)
                     self.carry_track_ys.append(max(y0, y1))
+
+    def _tray_is_out(self, pocket_id: int) -> bool:
+        """This pocket is a tray and more than half of it is outside the front face: neither it nor its pile is under the cup."""
+        return self.trays.get(pocket_id, 0.0) >= P.TRAY_EJECT_MM / 2
 
     def _need_tray(self, pocket_id: int) -> None:
         if pocket_id not in self.trays:

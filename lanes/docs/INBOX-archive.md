@@ -171,3 +171,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0392: `ASSEMBLY.md` as numbered today. → see `lanes/cad/findings/T-0392.md`
 - from T-0399: T-0301: the deck step is done here; → see `lanes/docs/findings/T-0399.md`
 - from T-0400: chapter 0's `OPEN` becomes a step after 0.5: "Wrap each soldered lug in two turns of polyimide tape, from the switch's case onto 4 mm of the wire's insulation, each lug by itself; → see `lanes/elec/findings/T-0400.md`
+- from T-0390: after a jam the manual can say that the machine measures its pockets again by itself, up to 20 minutes, cards left where they are; → see `lanes/app/findings/T-0390.md`
+- from T-0406: the steps that lay the chains can be written: loop arm on the track motor mount from above (M3 × 16, nuts from below) before the cart goes in; → see `lanes/cad/findings/T-0406.md`

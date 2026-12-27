@@ -1,7 +1,7 @@
 ; A deliberately bad command stream (T-0175). `replay.py --self-test` replays it and passes only if it is failed for
 ; exactly what each `; expect:` line lists, so the end-to-end replay is shown to catch each kind of problem.
 ; expect: 1 klipper
-; expect: 1 refused
+; expect: 2 refused
 ; expect: 1 disagree
 ; expect: 1 text
 ; expect: 1 parameter
@@ -41,3 +41,8 @@ _SIM_CLOCK
 _SIM_STEP N=10 TWIN=ok
 MEASURE_WALL
 _SIM_CLOCK PLANNED=1 MOVES=1
+; refused: the idle timeout with nothing held switches the motors off, so the check of a held card must fail (T-0397)
+_SIM_STEP N=11 TWIN=ok
+HOME
+_SIM_IDLE
+_SIM_STILL_ON

@@ -23,19 +23,10 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0478` [cad] P2 — Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station
-- `T-0479` [app] P2 — Let a person start "Add a column" and "Empty a column" from the app, and say a missing column and a lost calibration in ICD-04's words
-- `T-0364` [app] P3 — Check a jam cleared on a tray that was put back, and name the tray a loose card was going to
-- `T-0368` [sim] P3 — Give the as-built wall a tray seat error in Z, and say whether a calibration check judges its last reading
-- `T-0372` [mech] P3 — Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth
-- `T-0381` [sim] P3 — Give the twin the firmware state error and a lost USB cable, so the service's recovery needs no stand-in
-- `T-0383` [app] P3 — Keep why a card was not read, and send search and review in pages a phone can take
-- `T-0384` [app] P3 — Bring home the cards a cancelled or restarted job left in a scratch pocket
-- `T-0388` [app] P3 — Answer under the name the network gave the machine, when it had to add a number to it
-- `T-0393` [mech] P3 — Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set
-- `T-0394` [qa] P3 — Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag
-- `T-0397` [sim] P3 — Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out
+- `T-0454` [app] P2 — Build the four routes ICD-04 has and the service has not, and test that every path has one
+- `T-0463` [app] P2 — Say in the app what the wireframes say on faults, the camera's calibration and Stop now
 - `T-0398` [app] P3 — Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05
+- `T-0404` [sim] P3 — Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way
 - `T-0405` [fw] P3 — Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs
 - `T-0419` [docs] P3 — Write the steps that fit and set the lift's home switch
 - `T-0420` [sim] P3 — Stall the track at random in the end-to-end suite and say how often a job should send HOME
@@ -43,25 +34,28 @@ Gates ticked: G0, G1
 - `T-0431` [app] P3 — Tell the person when to feed in the cards taken off a doubted retrieved tray
 - `T-0438` [demo] P3 — Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
 - `T-0439` [demo] P3 — Keep a playground session across a reload
+- `T-0440` [demo] P3 — More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
 - `T-0442` [docs] P3 — Write the steps that fit and set the reach's home switch
 - `T-0444` [demo] P3 — Lead the drawn cables along the way over the cart that is free
 - `T-0447` [app] P3 — Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
 - `T-0449` [docs] P3 — Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
 - `T-0451` [app] P3 — Correct some cards in the state machine's soak, with a camera that repeats its mistakes
-- `T-0454` [app] P3 — Build the four routes ICD-04 has and the service has not, and test that every path has one
 - `T-0455` [vision] P3 — Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does
 - `T-0456` [cad] P3 — Give the motor cables' spare length a drawn place in the bases
 - `T-0458` [sys] P3 — Settle the sys report's "not yet shown in the blueprint" note against the panel that was built
 - `T-0459` [elec] P3 — Run the cover sensor and the cover-hold sums for an N52 magnet, and say whether the magnets may change seller
 - `T-0462` [docs] P3 — Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
-- `T-0463` [app] P3 — Say in the app what the wireframes say on faults, the camera's calibration and Stop now
 - `T-0470` [sys] P3 — Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register
+- `T-0473` [cad] P3 — Build the print set and the print plan in the release folder (order-point line OP-9)
 - `T-0474` [vision] P3 — Settle whether the camera's pale flat cable over the photo bay must be blackened or covered
 - `T-0475` [demo] P3 — State every position once, so the order point's line OP-5 can be met, or say what the line should read
 - `T-0477` [docs] P3 — Say in the guide that the thread locker is brushed on and dries before the screw goes in
 - `T-0480` [fw] P3 — Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI
 - `T-0481` [qa] P3 — Write the bench page for the first build, with a pass mark for everything the design left to the first machine
 - `T-0482` [mech] P3 — Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles
+- `T-0484` [mech] P3 — Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check
+- `T-0485` [qa] P3 — Fetch only the commits the release checks need, so a slow checkout does not cancel a required check
+- `T-0486` [mech] P3 — Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over
 
 ## F0
 
@@ -416,15 +410,15 @@ Gates ticked: G0, G1
 | [T-0361](tasks/T-0361-park-the-retriever-after-a-column-is-emptied.md) | app | done |  | End "Empty a column" with the retriever parked and holding, and ask the person to take the column off |
 | [T-0362](tasks/T-0362-decide-how-a-columns-sensor-wires-join-its-contacts.md) | elec | done |  | Decide how an added column's sensor wires join the joint contacts in its base, with the base going on first and the post last |
 | [T-0363](tasks/T-0363-write-how-a-column-is-made-up-on-the-table.md) | docs | done |  | Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off |
-| [T-0364](tasks/T-0364-check-a-jam-cleared-on-a-tray-that-was-put-back.md) | app | ready |  | Check a jam cleared on a tray that was put back, and name the tray a loose card was going to |
+| [T-0364](tasks/T-0364-check-a-jam-cleared-on-a-tray-that-was-put-back.md) | app | done |  | Check a jam cleared on a tray that was put back, and name the tray a loose card was going to |
 | [T-0365](tasks/T-0365-draw-the-lift-nuts-arm-on-the-root-block.md) | cad | done |  | Draw the lift nut's arm on the root block and print the block cap side down |
 | [T-0366](tasks/T-0366-check-a-doubted-pocket-over-http.md) | app | done |  | Check a doubted pocket over HTTP: the re-verify job, offered as an answer to a suspect pocket |
 | [T-0367](tasks/T-0367-refuse-a-reach-past-its-limit-in-the-twin.md) | sim | done |  | Refuse a reach past its limit in the twin as the firmware does, so gate G2's first criterion has no Klipper-only case |
-| [T-0368](tasks/T-0368-give-the-as-built-wall-a-tray-seat-error-in-z.md) | sim | ready |  | Give the as-built wall a tray seat error in Z, and say whether a calibration check judges its last reading |
+| [T-0368](tasks/T-0368-give-the-as-built-wall-a-tray-seat-error-in-z.md) | sim | done |  | Give the as-built wall a tray seat error in Z, and say whether a calibration check judges its last reading |
 | [T-0369](tasks/T-0369-say-what-holds-the-retriever-past-ten-minutes.md) | fw | done |  | Say what holds the retriever when a column change takes longer than ten minutes, and what a stalled track motor does to the calibration |
 | [T-0370](tasks/T-0370-run-the-guides-own-tests-in-ci.md) | docs | done |  | Run the guides' own tests in CI, and write when a full calibration must be run again |
 | [T-0371](tasks/T-0371-bring-adr-0012s-part-numbers-up-to-the-drawing.md) | sys | done |  | Bring ADR-0012's part numbers up to the drawing, and close the freeze plan's rows that are already settled |
-| [T-0372](tasks/T-0372-read-the-lifts-current-from-the-pin-file.md) | mech | ready |  | Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth |
+| [T-0372](tasks/T-0372-read-the-lifts-current-from-the-pin-file.md) | mech | done |  | Read the lift's run current from the pin file in the stall check, and settle the two motor screws that rest on an assumed hole depth |
 | [T-0373](tasks/T-0373-give-the-x-home-switch-a-place-a-seat-and-a-striker.md) | mech | done |  | Give the X home switch a place, a seat and something on the cart that presses it |
 | [T-0374](tasks/T-0374-settle-the-lift-couplers-height-over-the-motors-ring.md) | mech | done |  | Settle the lift coupler's height over the motor's raised ring, and correct two lines of the carriage's assembly order |
 | [T-0375](tasks/T-0375-write-chapter-5s-remaining-steps.md) | docs | done |  | Write chapter 5's remaining steps: the beam, reach rail, belt and pick head, then the lift nut, the screw and the mast cap |
@@ -433,30 +427,30 @@ Gates ticked: G0, G1
 | [T-0378](tasks/T-0378-write-chapter-10s-switches-joins-and-power-wiring.md) | docs | done |  | Write the rest of chapter 10 of the assembly guide: the switches' wiring, the lever joins and the power run, in chapters of their own |
 | [T-0379](tasks/T-0379-draw-the-x-home-switchs-stem-and-the-stop-post.md) | cad | done |  | Draw the X home switch's bending stem, web and nib, and the stop post, in the tower base |
 | [T-0380](tasks/T-0380-write-the-step-that-sets-the-x-home-switch.md) | docs | done |  | Write the assembly guide's step that mounts and sets the X home switch with a Magic card |
-| [T-0381](tasks/T-0381-give-the-twin-the-state-error-and-a-lost-usb-cable.md) | sim | ready |  | Give the twin the firmware state error and a lost USB cable, so the service's recovery needs no stand-in |
+| [T-0381](tasks/T-0381-give-the-twin-the-state-error-and-a-lost-usb-cable.md) | sim | done |  | Give the twin the firmware state error and a lost USB cable, so the service's recovery needs no stand-in |
 | [T-0382](tasks/T-0382-learn-that-the-reject-tray-was-emptied.md) | app | done |  | Learn that the reject tray was emptied, and know a card from it when it is fed in again |
-| [T-0383](tasks/T-0383-keep-why-a-card-was-not-read-and-page-the-long-lists.md) | app | ready |  | Keep why a card was not read, and send search and review in pages a phone can take |
-| [T-0384](tasks/T-0384-bring-home-the-cards-left-in-a-scratch-pocket.md) | app | ready |  | Bring home the cards a cancelled or restarted job left in a scratch pocket |
+| [T-0383](tasks/T-0383-keep-why-a-card-was-not-read-and-page-the-long-lists.md) | app | done |  | Keep why a card was not read, and send search and review in pages a phone can take |
+| [T-0384](tasks/T-0384-bring-home-the-cards-left-in-a-scratch-pocket.md) | app | done |  | Bring home the cards a cancelled or restarted job left in a scratch pocket |
 | [T-0385](tasks/T-0385-bring-the-cover-sensors-wires-in-the-guide-to-the-plug-at-the-posts-foot.md) | docs | done |  | Bring the cover sensors' wires in the assembly guide to the plug at each post's foot |
 | [T-0386](tasks/T-0386-keep-the-pocket-table-in-one-file.md) | app | done |  | Keep the pocket table in one file that the service and the twin both read |
 | [T-0387](tasks/T-0387-make-op-10-read-the-services-install.md) | qa | done |  | Make OP-10 read the service's own install, so the order point cannot pass with the service switched off |
-| [T-0388](tasks/T-0388-answer-under-the-name-the-network-gave.md) | app | ready |  | Answer under the name the network gave the machine, when it had to add a number to it |
+| [T-0388](tasks/T-0388-answer-under-the-name-the-network-gave.md) | app | done |  | Answer under the name the network gave the machine, when it had to add a number to it |
 | [T-0389](tasks/T-0389-drive-retrieve-jobs-in-the-end-to-end-suite.md) | sim | done |  | Bring lists of cards out through the service's planner in the end-to-end suite |
 | [T-0390](tasks/T-0390-calibrate-again-after-a-track-motor-stall.md) | app | done |  | Calibrate the wall again when the firmware has counted a stall of the track motor |
 | [T-0391](tasks/T-0391-settle-the-reach-belts-tension-clamp-and-idler-spacer.md) | mech | done |  | Settle the reach belt's tension, its clamp's grip and the idlers' 0.5 mm spacer |
 | [T-0392](tasks/T-0392-give-the-pick-heads-third-screw-a-length-that-reaches-its-nut.md) | cad | done |  | Give the pick head's third screw a length that reaches its nut, and the beam's three screws a head that clears the air tube |
-| [T-0393](tasks/T-0393-hold-the-home-switch-strips-room-in-ci.md) | mech | ready |  | Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set |
-| [T-0394](tasks/T-0394-let-a-new-step-carry-an-honest-assumed-tag.md) | qa | ready |  | Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag |
+| [T-0393](tasks/T-0393-hold-the-home-switch-strips-room-in-ci.md) | mech | done |  | Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set |
+| [T-0394](tasks/T-0394-let-a-new-step-carry-an-honest-assumed-tag.md) | qa | done |  | Let a new guide step carry an honest assumed tag, so the release check stops pushing figures under another chapter's tag |
 | [T-0395](tasks/T-0395-read-the-pis-own-inputs.md) | app | done |  | Write the adapter that reads the Pi's own inputs, the tray switches and the vacuum sensor |
 | [T-0396](tasks/T-0396-write-the-real-camera-adapter.md) | vision | done |  | Write the camera adapter that takes the station's photo on a Pi with Picamera2 |
-| [T-0397](tasks/T-0397-pull-a-tray-under-a-held-card-end-to-end.md) | sim | ready |  | Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out |
+| [T-0397](tasks/T-0397-pull-a-tray-under-a-held-card-end-to-end.md) | sim | done |  | Pull a tray out under a held card in the end-to-end suite, and let the twin drop a card into a bay whose tray is out |
 | [T-0398](tasks/T-0398-recover-with-the-feed-tray-out.md) | app | ready |  | Leave the feed tray's empty bay alone when recovery finds that tray out, and write T-0377's two corrections into ICD-05 |
 | [T-0399](tasks/T-0399-write-chapter-3-mounting-the-electronics.md) | docs | done |  | Write chapter 3 of the assembly guide: mount the control board, the Pi, the regulator, the pump and the valve in the bases |
 | [T-0400](tasks/T-0400-answer-the-wiring-questions-the-guide-leaves-open.md) | elec | done |  | Answer the wiring questions the assembly guide leaves open: the switches' bare lugs, the fan leads' plus, the board's power marks and the tray joins |
 | [T-0401](tasks/T-0401-let-the-synthesizer-run-when-reviews-never-stop.md) | sys | done |  | Let the synthesizer run when pull requests never stop waiting for review, and count every pointer row when the calls are rolled |
 | [T-0402](tasks/T-0402-take-an-extra-card-off-the-tray-in-the-next-request.md) | app | done |  | Take an extra card off the retrieved tray in the next request, when a job before it put the card there |
 | [T-0403](tasks/T-0403-do-not-sort-out-a-double-at-filing-that-was-not-one.md) | app | done |  | Do not sort out a double at filing that was not one, so that a touch read one card high cannot put a card in the catalog twice |
-| [T-0404](tasks/T-0404-empty-a-doubted-retrieved-tray-and-cancel-lists-end-to-end.md) | sim | todo | waits on T-0397 | Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way |
+| [T-0404](tasks/T-0404-empty-a-doubted-retrieved-tray-and-cancel-lists-end-to-end.md) | sim | ready |  | Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way |
 | [T-0405](tasks/T-0405-say-that-calibration-runs-with-cards-stored-in-icd-03.md) | fw | ready |  | Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs |
 | [T-0406](tasks/T-0406-draw-the-two-cable-chains-and-what-holds-their-ends.md) | cad | done |  | Draw the two cable chains as the bought part, with what holds each end, so the wires' way from the cart and the mast to the board is in the blueprint |
 | [T-0407](tasks/T-0407-lay-the-real-clients-wall-out-as-counted.md) | app | done |  | Lay the real client's wall out again when the machine counts a width that is not three columns |
@@ -488,7 +482,7 @@ Gates ticked: G0, G1
 | [T-0437](tasks/T-0437-start-the-playground-on-a-filled-machine.md) | demo | done |  | Start the playground on a filled machine: a wall of cards built in CI, chosen when the page opens |
 | [T-0438](tasks/T-0438-paste-a-decklist-into-the-playgrounds-binder.md) | demo | ready |  | Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns |
 | [T-0439](tasks/T-0439-keep-a-playground-session-across-a-reload.md) | demo | ready |  | Keep a playground session across a reload |
-| [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | todo | waits on T-0479 | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
+| [T-0440](tasks/T-0440-more-of-real-life-in-the-playground.md) | demo | ready |  | More of real life in the playground: a power cut, adding a column, and the fault rates as a switch |
 | [T-0441](tasks/T-0441-serve-what-the-apps-screens-ask-for.md) | app | done |  | Serve what the app's screens ask for and cannot get: confirming a review, correcting a card, the two exports |
 | [T-0442](tasks/T-0442-write-the-reachs-home-switch-steps.md) | docs | ready |  | Write the steps that fit and set the reach's home switch |
 | [T-0443](tasks/T-0443-hold-the-cables-on-the-cart-and-the-lift.md) | cad | done |  | Hold the cables and the tube between and after the two cable chains |
@@ -521,16 +515,20 @@ Gates ticked: G0, G1
 | [T-0470](tasks/T-0470-bring-the-architectures-parts-figures-and-the-sweeps-period-up-to-date.md) | sys | ready |  | Bring the architecture's parts figures and the lock sweep's stated period up to what is true, and hold the first to the register |
 | [T-0471](tasks/T-0471-bring-th-p16-to-the-room-under-a-held-card.md) | qa | done |  | Bring the bench mark for a hanging card (TH-P16) to the room ICD-01 leaves under a held card |
 | [T-0472](tasks/T-0472-draw-what-holds-the-lenss-polarising-film.md) | cad | done |  | Draw what holds the lens's polarising film, so it turns, stays and clears the lens as it focuses |
-| [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | todo | waits on T-0478 | Build the print set and the print plan in the release folder (order-point line OP-9) |
+| [T-0473](tasks/T-0473-build-the-print-set-and-the-print-plan.md) | cad | ready |  | Build the print set and the print plan in the release folder (order-point line OP-9) |
 | [T-0474](tasks/T-0474-settle-the-cameras-pale-cable-over-the-photo-bay.md) | vision | ready |  | Settle whether the camera's pale flat cable over the photo bay must be blackened or covered |
 | [T-0475](tasks/T-0475-state-every-position-once.md) | demo | ready |  | State every position once, so the order point's line OP-5 can be met, or say what the line should read |
 | [T-0476](tasks/T-0476-write-chapter-21-the-photo-station.md) | docs | done |  | Write chapter 21 of the assembly guide, the photo station's camera, lights and polarising films |
 | [T-0477](tasks/T-0477-brush-the-thread-locker-on-and-let-it-dry.md) | docs | ready |  | Say in the guide that the thread locker is brushed on and dries before the screw goes in |
-| [T-0478](tasks/T-0478-give-the-strips-clips-and-the-camera-screws-their-place.md) | cad | ready |  | Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station |
-| [T-0479](tasks/T-0479-start-adding-and-emptying-a-column-from-the-app.md) | app | ready |  | Let a person start "Add a column" and "Empty a column" from the app, and say a missing column and a lost calibration in ICD-04's words |
+| [T-0478](tasks/T-0478-give-the-strips-clips-and-the-camera-screws-their-place.md) | cad | done |  | Give the light strips' clips, the lights' two connectors and the camera's screws a place in the photo station |
+| [T-0479](tasks/T-0479-start-adding-and-emptying-a-column-from-the-app.md) | app | done |  | Let a person start "Add a column" and "Empty a column" from the app, and say a missing column and a lost calibration in ICD-04's words |
 | [T-0480](tasks/T-0480-let-the-motor-check-say-what-the-setup-guide-says.md) | fw | ready |  | Let the motor check say what the setup guide says after the 24 V plug was out, and run the reader's own commands in CI |
 | [T-0481](tasks/T-0481-write-the-bench-page-for-the-first-build.md) | qa | ready |  | Write the bench page for the first build, with a pass mark for everything the design left to the first machine |
 | [T-0482](tasks/T-0482-choose-the-peel-posts-for-the-hang-as-well-as-for-doubles.md) | mech | ready |  | Choose the peel posts' set-back and spacing for how far a held card hangs, as well as for doubles |
+| [T-0483](tasks/T-0483-judge-the-last-reading-of-the-calibrations-check.md) | app | todo | waits on T-0405 | Stop the calibration at a pocket whose last reading is still too far from its bin's fit, and name it |
+| [T-0484](tasks/T-0484-give-the-lever-connectors-their-real-height-in-the-base-layout.md) | mech | ready |  | Give the lever connectors in the bases' combs their real height, standing on end, in the base layout check |
+| [T-0485](tasks/T-0485-fetch-only-the-commits-the-release-checks-need.md) | qa | ready |  | Fetch only the commits the release checks need, so a slow checkout does not cancel a required check |
+| [T-0486](tasks/T-0486-hold-the-track-motors-radial-load-at-a-jam.md) | mech | ready |  | Hold the track motor's radial load at a jam against what its sheet allows, and say what happens if it is over |
 
 ## F2
 

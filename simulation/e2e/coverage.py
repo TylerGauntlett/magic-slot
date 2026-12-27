@@ -294,6 +294,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
            ("`firmware_restart`", any_of("event:firmware_restart"), unit_tests("firmware_restart")),
            ("`restart`, in the state `error` (section 3 c)", any_of("event:restart"), unit_tests("next_restart")),
            ("The idle timeout releases the motors (section 4)", any_of("event:idle_off"), ""),
+           ("The idle timeout with a card held leaves the motors and the pump on (section 4, T-0397)", any_of("event:idle_held"), ""),
            ("Carried-card travel rule: the cup at or behind the line on every track or lift move with the pump on "
             "(ADR-0016 Amendment 1; asserted by `settled`)", any_of("rule:carried"), ""),
            ("Status read `homed`", any_of("read:homed"), ""),
@@ -327,7 +328,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`/cards/{card_id}/identity` and `write_off`, `/photos`, `/settings`, the two exports", lambda f: set(),
          "no service serves them yet; only the document is held to `openapi.yaml` (`software/app/test_icd04_openapi.py`)"),
     ])
-    app_writes = {"remove": "the service writes one for a card it never read, once the reject tray was emptied (T-0382); unit tests only: `software/service/test_pickplace.py`"}
+    app_writes = {"remove": "the service writes one for a card it never read, once the reject tray was emptied (T-0382)"}
     r5 = [(f"Move kind `{k}`", any_of(f"move:{k}"), app_writes.get(k, "")) for k in ("intake", "transfer", "checkout", "remove", "correction")]
     r5 += [(f"Correction reason `{r}`", any_of(f"correction:{r}"), unit_tests(r)) for r in ("double", "dropped", "removed_by_hand", "found", "reverify", "missing")]
     for cause in ("height_mismatch", "jam", "obstructed", "pick_failed", "spread", "fault", "user"):

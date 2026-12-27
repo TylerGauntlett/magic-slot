@@ -129,3 +129,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0261: section 5's open item "whether `image_ref` captures are kept, and for how long" is answered by ICD-04 2f. → see `lanes/app/findings/T-0261.md`
 - from T-0262: the help link opens `~/card-catalog/guide/index.html`; → see `lanes/demo/findings/T-0262.md`
 - from T-0267: (a) the wireframe's `link_lost` frame says "the machine's power switch is on": the machine has no power switch; → see `lanes/docs/findings/T-0267.md`
+- from T-0281: both edit `pickplace.py`, `test_pickplace.py` and `STATE_MACHINE.md`. → see `lanes/app/findings/T-0281.md`
+- from T-0268: ICD-04 `GET /calibration` (proposed) can keep answering from `calibration_record`, whose keys are unchanged. → see `lanes/app/findings/T-0268.md`
+- from T-0291: ICD-04's `suspect_pocket` item lists the causes of `pocket_check_log.cause` ("each with a sentence for the screen", `docs/interfaces/ICD-04-service-api.md` line 289) and `software/app/wireframes.html` says "each of the eight causes"; → see `lanes/app/findings/T-0291.md`

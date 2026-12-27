@@ -301,6 +301,7 @@ def test_idle_still_never_acts_with_the_pump_on():
     t = holding(machine())
     t.wait(P.IDLE_TIMEOUT_S * 3)
     assert t.homed and t.held and "idle_off" not in [e[0] for e in t.events]
+    assert [e[0] for e in t.events].count("idle_held") == 1  # the timeout fired, once, and did nothing
 
 
 # ---- the board, its USB cable and Klipper's restarts (ICD-03 section 3 c; T-0381) --------------------------------------------

@@ -148,11 +148,14 @@ def stream_columns(text: str) -> int | None:
 def check_shims() -> list[str]:
     """The replay-only macros must say what machine.cfg says: _SIM_IDLE is [idle_timeout]'s gcode word for word, and
     _SIM_RESTART sets every state variable it touches to machine.cfg's starting value, and touches every one a
-    machine.cfg macro writes (a restart starts them all again; T-0263: `wall_travel` was left over)."""
+    machine.cfg macro writes (a restart starts them all again; T-0263: `wall_travel` was left over). And the idle script
+    touches neither the pump nor the valve, so a card held through it stays on the cup (T-0397)."""
     problems = []
     machine, replay = sections(MACHINE), sections(REPLAY)
     if gcode_body(machine["idle_timeout"]) != gcode_body(replay["gcode_macro _SIM_IDLE"]):
         problems.append("_SIM_IDLE differs from machine.cfg [idle_timeout]")
+    for pin in re.findall(r"\bPIN=(pump|valve)\b|\b(RELEASE)\b", gcode_body(machine["idle_timeout"])):      # _SIM_STILL_ON cannot read them (T-0397)
+        problems.append(f"machine.cfg [idle_timeout] touches {''.join(pin)}: a card held over an open tray would fall")
     start = initial_variables()
     restart = re.findall(r"MACRO=_CC VARIABLE=(\w+) VALUE=(\S+)", gcode_body(replay["gcode_macro _SIM_RESTART"]))
     for var, value in restart:
