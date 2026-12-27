@@ -284,7 +284,7 @@ must not go.
 | What | Amendment 1 | As drawn (this amendment) | Tag |
 | --- | --- | --- | --- |
 | Camera depth | 11.5 mm board back to lens face (brief) | **8.55 mm**: 11.3 lens tip to the socket's back, less the 2.75 mm socket standing behind the board | [verified: https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008153-DS-1-camera-module-3-standard-mechanical-drawing.pdf, 2026-12-11] |
-| Bosses, from bay 1's floor top (Z 3.0) | 15.5 mm | **18.45 mm**, four, under the board's four 2.2 mm holes (12.5 × 21.0 mm pattern), M2 self-tapping screws | [derived] 30.0 − 8.55 − 3.0 |
+| Bosses, from bay 1's floor top (Z 3.0) | 15.5 mm | **18.45 mm**, four, under the board's four 2.2 mm holes (12.5 × 21.0 mm pattern), four M2 × 10 machine screws F-008 into 1.7 mm pilots (T-0478; was "M2 self-tapping") | [derived] 30.0 − 8.55 − 3.0 |
 | Board's back | Z 18.5 | **Z 21.45**; the cable socket's back, the camera's lowest point, at **Z 18.7** (socket 2.75 deep, 5.71 wide, 19.61 long along the board's 25 mm edge) | [verified: RP-008153, 2026-12-11] socket; Z [derived] |
 | Lens face | Z 30.0, 112.8 mm under the card | **unchanged**: Z 30.0, 112.8 mm | [derived] Amendment 1 |
 | Lens axis on the board | on the hole pattern's centre (not stated) | **6.15 mm off the hole pattern's centre, toward the socket's edge (+x)**; the lens axis is on bay 1's centre, the holes are not | [verified: RP-008153] 14.4 from the far edge, hole rows at 2.0 and 14.5 |

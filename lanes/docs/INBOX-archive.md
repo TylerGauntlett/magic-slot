@@ -165,3 +165,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0375: open tasks that name the guide's old chapters 6 to 13 mean 11 to 18: T-0301, T-0363, T-0378, T-0380, T-0385; → see `lanes/docs/findings/T-0375.md`
 - from T-0377: nothing to change: the user manual's "A tray was opened while the machine held a card over it" is now what the service does. → see `lanes/app/findings/T-0377.md`
 - from T-0378: assembly chapters 4 to 18 are now 6 to 20; → see `lanes/docs/findings/T-0378.md`
+- from T-0382: step 3.6 of the user manual can say what happens: push the emptied tray in, the machine looks for a few seconds, and the cards are known when they are fed in again; → see `lanes/app/findings/T-0382.md`
