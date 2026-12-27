@@ -137,6 +137,15 @@ class Collector:
             return job_id
         harness.jobs.Jobs.start = functools.wraps(real_start)(start)
 
+        real_cancel = harness.jobs.Jobs.cancel
+
+        def cancel(self_, job_id):
+            done = real_cancel(self_, job_id)
+            if done:
+                col.hit("job:cancelled")
+            return done
+        harness.jobs.Jobs.cancel = functools.wraps(real_cancel)(cancel)
+
         real_estimate = harness.retrieval.estimate
 
         def estimate(*args, **kwargs):
@@ -287,7 +296,8 @@ def icd_rows() -> dict[str, tuple[str, list]]:
     for kind in sorted(set(motion.KLIPPER_PHRASES.values()) | {"home_failed"}):
         r3.append((f"Klipper error `{kind}` (section 3 b)", any_of(f"answer:{kind}"), unit_tests(kind) or unit_tests(phrase.get(kind, kind))))
     for cause in ("switch_failed", "home_failed", "recovery_failed", "link_lost", "sensor_failed", "cancelled", "shutdown", "stopped"):
-        r3.append((f"`FAULT` with cause `{cause}`, then a person clears it", any_of(f"fault:{cause}"), unit_tests(cause)))
+        r3.append((f"`FAULT` with cause `{cause}`, then a person clears it", any_of(f"fault:{cause}"),
+                   ("a call of the service's own cut off (`motion.Cancelled`), not a job a person cancelled; " if cause == "cancelled" else "") + unit_tests(cause)))
     r3 += [("A firmware shutdown reported by the firmware state (section 3 c)", any_of("answer:shutdown", "event:shutdown"),
             "`test_a_firmware_shutdown_mid_cycle_ends_in_fault_and_a_restart_recovers` (T-0184). " + unit_tests("LOST_COMMS")),
            ("Power cut with a card on the cup", any_of("event:power_loss"), ""),
@@ -313,6 +323,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
                                   "`software/service/`. `software/app/test_icd04_openapi.py` (T-0219) holds ICD-04 to the same file.", [
         ("`POST /jobs` intake → `Machine.intake`", any_of("api:intake"), ""),
         ("`POST /jobs` retrieve → `jobs._retrieve`, planned by `retrieval.next_move`", any_of("job:retrieve"), ""),
+        ("`POST /jobs/{job_id}/cancel` → `Jobs.cancel`, of a `retrieve` job; then `jobs.TIDY` (T-0404)", any_of("job:cancelled"), "other kinds: `test_jobs.py`, "
+         "`test_reverify_job.py`, `test_tidy_job.py`, `test_track_slips.py` in `software/service/`"),
+        ("No endpoint: the service's own `tidy` job → `jobs._tidy` (2d)", any_of("job:tidy"), ""),
         ("`POST /jobs/estimate` → `retrieval.estimate`", any_of("api:estimate"), ""),
         ("No endpoint: `Machine.retrieve`, the reference for one card (`STATE_MACHINE.md` section 8)", any_of("api:retrieve"), ""),
         ("`reverify` job → `Machine.reverify`", any_of("api:reverify"), ""),

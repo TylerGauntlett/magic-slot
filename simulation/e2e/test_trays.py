@@ -1,5 +1,6 @@
 """The front trays in a person's hands (T-0397): a tray pulled out under a card on its way there (`TRAY_HELD`, T-0377), Stop now
-while the card waits, and a reject tray emptied, or partly emptied, and its cards fed in again (T-0382).
+while the card waits, a reject tray emptied, or partly emptied, and its cards fed in again (T-0382), and a retrieved tray that does not
+hold what the catalog says (T-0404).
 
 `Person.attend` leaves a tray under a held card out for longer than the firmware's idle timeout, so each stream has the wait in
 it: `simulation/klipper/replay.py` runs machine.cfg's own idle script there (`_SIM_IDLE`) and fails unless the motors stay on
@@ -9,7 +10,7 @@ import pytest
 
 from harness import P, World, pull_tray_at
 from pickplace import Stop
-from test_e2e import exactly, filed_world, settled
+from test_e2e import a_deck, exactly, filed_world, settled
 
 QUIET = P.FaultRates()
 TRAYS = ("retrieved", "reject")
@@ -94,6 +95,46 @@ def test_stop_now_with_a_card_over_an_open_tray_leaves_it_loose_in_the_bay(colum
     assert cards_known(world) == known + (tray == "reject") and m._count(pocket) == 0
     settled(world)
     assert not m.db.execute("SELECT 1 FROM missing").fetchone()
+
+
+@pytest.mark.parametrize("pile, seen", [("one more", False), ("one fewer", False), ("one fewer", True)],
+                         ids=["one more, found by touch", "one fewer, found by touch", "one fewer, tray seen out"])
+def test_a_retrieved_tray_that_is_not_the_list_is_emptied_and_every_card_comes_back(columns, pile, seen):
+    """A hand put a card on the delivered pile, or took one off. `seen`: the service saw the tray out, looks and asks. If not, the next card
+    it brings reads at the wrong height, and the tray is in doubt. The person never says that a wrong pile is right: they empty the tray,
+    feed the cards in again, and the same list comes out whole. (One card more on a tray that was seen out is not noticed: it is less than
+    a tray's height moves by at a seating, `Machine._look`. Such a pile is right again once it is emptied.)"""
+    world = filed_world(columns, 35, QUIET, cards=60)
+    m, twin, person = world.m, world.twin, world.person
+    known, deck = cards_known(world), a_deck(world, 35, 6)
+    world.ask(deck)
+    exactly(world, deck)
+    twin.pull_tray(m.output)
+    if seen:
+        m.tray_opened(m.output)
+    if pile == "one more":
+        twin.load(m.output, ["never filed"])
+        kept = []
+    else:
+        kept = [twin.pockets[m.output].stack.pop().printing]
+    while not twin.push_tray(m.output):
+        pass
+    if seen:
+        m.tray_closed(m.output)
+        assert [i["kind"] for i in world.attention()] == ["retrieved_tray_not_empty"]
+    more = deck + a_deck(world, 36, 3)
+    answer = world.ask(more)
+    assert (answer["state"], answer["stopped_because"]) == ("finished", "unavailable") and not world.verdict().undetected
+    assert (m.output in m.suspect) is not seen and person.asked.get("wrong pile", 0) == seen
+    world.repair()
+    v = world.verdict()
+    assert not v.wrong and v.lost is None and not v.suspect and not person.in_hand
+    assert person.asked["wrong pile"] == 1 and person.asked.get("doubted tray", 0) == (not seen) and "tray question" not in person.asked
+    world.file(kept)                                              # the one they had taken
+    assert cards_known(world) == known + (pile == "one more") == twin.count()
+    assert world.bring(more)[-1]["stopped_because"] == "delivered"
+    exactly(world, more)
+    settled(world)
 
 
 def reject_three(world: World) -> int:
