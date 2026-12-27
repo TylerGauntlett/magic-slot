@@ -190,7 +190,10 @@ class Person:
                     m.watch_held_tray()                           # as `serve.py` does between two calls: the switch is the answer
                 except Stop as stop:                              # a jam or a loose card as it was set down: the next prompt
                     self.w.stops[stop.kind] = self.w.stops.get(stop.kind, 0) + 1
-            elif m.tray_item is not None:                         # "what did you take?": nobody took anything
+            elif m.tray_item is not None and m.output in self.w.verdict().wrong:     # "what did you take?": the pile is not the list's
+                self._count("wrong pile")                         # (T-0404): it comes off, and the service looks for itself
+                self.in_hand += self.empty_tray(m.output)
+            elif m.tray_item is not None:                         # nobody took anything
                 self._count("tray question")
                 m.tray_answered("put_back")
             else:
