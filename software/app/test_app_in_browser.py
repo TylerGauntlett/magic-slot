@@ -51,6 +51,62 @@ def filed(tmp_path):
             r.close()
 
 
+def test_a_long_search_comes_in_pages_and_every_pile_of_decks_opens(chromium, filed):
+    """T-0383: "Show more" until all 120 are there, a new search starting again; a deck's cards, and those out with no deck."""
+    from test_catalog_read import AT, write
+    from test_serve import storage
+    r = filed
+
+    def fill(rows, m):
+        a, *_ = storage(m.db)
+        for n in range(120):
+            rows.printing(f"p{n}", f"Ash {n // 40}", "tst", str(n))
+            rows.card(f"p{n}", a)
+        deck = m.db.execute("INSERT INTO deck (name) VALUES ('Atraxa')").lastrowid
+        for printing, deck_id in (("p3", deck), ("p4", None)):
+            card, = m.db.execute("SELECT card_id FROM card_identity WHERE scryfall_id = ?", (printing,)).fetchone()
+            rows.move(card, "checkout", m.output, None, "taken", deck_id)
+        return deck
+    deck = write(r, fill)
+    page = chromium.new_page(viewport=PHONE)
+    page.set_default_timeout(15_000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(f"uncaught: {e}"))
+    page.goto(f"http://127.0.0.1:{r.port}/#search")
+    rows, more = page.locator('a[href^="#copies/p"]'), page.get_by_role("button", name="Show more")
+    page.locator("#q").fill("ash")
+    for shown in (50, 100):
+        page.get_by_text(f"{shown} of 120 printings are shown").wait_for()
+        assert rows.count() == shown
+        more.click()
+    page.locator('a[href="#copies/p119"]').wait_for()
+    hrefs = [x.get_attribute("href") for x in rows.all()]
+    assert hrefs == [f"#copies/p{n}" for n in range(120)] and more.count() == 0
+    assert page.locator(".card h2").all_inner_texts() == ["Ash 0", "Ash 1", "Ash 2"]        # one name, one card, across the pages' edges
+    page.locator("#q").fill("ash 1")
+    page.wait_for_function("document.querySelectorAll('a[href^=\"#copies/p\"]').length === 40")
+    assert more.count() == 0
+
+    page.goto(f"http://127.0.0.1:{r.port}/#decks")
+    page.get_by_text("Its cards").nth(1).click()
+    page.wait_for_url("**/#decks/none")
+    page.get_by_text("TST · 4").wait_for()
+    assert "No deck" in page.locator(".card h2").inner_text() and page.locator(".card .row").count() == 1
+    page.get_by_role("button", name="‹ Decks").click()
+    page.get_by_text("Its cards").first.click()
+    page.wait_for_url(f"**/#decks/{deck}")
+    page.get_by_text("TST · 3").wait_for()
+    if folder := os.environ.get("APP_SHOTS"):
+        page.screenshot(path=f"{folder}/deck.png")
+        page.goto(f"http://127.0.0.1:{r.port}/#review")
+        page.get_by_text("3 cards to review").wait_for()
+        page.screenshot(path=f"{folder}/review-why.png")
+    page.goto(f"http://127.0.0.1:{r.port}/#decks/999")
+    page.get_by_text("None of its cards is out any more.").wait_for()
+    assert not errors
+    page.close()
+
+
 def test_a_review_a_correction_and_the_exports_through_the_app(chromium, filed, tmp_path):
     from test_jobs import ask
     r, index = filed, filed.thread.machine.station.index
