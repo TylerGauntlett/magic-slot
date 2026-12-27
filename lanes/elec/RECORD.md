@@ -202,9 +202,9 @@ iron only at the bench for parts' own lugs and leads.** ADR-0019 decides it (rev
 ICD-02 section 8. Changed on 2026-12-13 by T-0243 (status note above): until then rule 1 read "no soldering and no
 crimping".
 
-1. **Solder only at the bench, only parts' own lugs and leads: about 76 joints** (ADR-0019 decision 6; 64 before T-0362): the eight
+1. **Solder only at the bench, only parts' own lugs and leads: about 80 joints** (ADR-0019 decision 6; 64 before T-0362, 76 before T-0478): the eight
    D2F switches' lugs (16), the eight cover reeds' leads to their runs (16) and the joint contacts' pins (about 32,
-   four pins on each of eight halves) and the three plugs at the posts' feet (12) `[derived: ADR-0019 decision 6, MVP counts]`. Each part is soldered before it
+   four pins on each of eight halves) and the three plugs at the posts' feet (12) and the two light strips' pads (4) `[derived: ADR-0019 decision 6, MVP counts]`. Each part is soldered before it
    goes into its seat, never inside the machine. **No crimping**: the board's plugs come as pre-crimped pigtails.
    **Everything else is solder-free**: every power connection, every connection at the board and the Pi, and every
    join between a part's run and its plug, which is a **WAGO 221 lever connector** (29 to 39 of them, ADR-0019
@@ -218,7 +218,7 @@ crimping".
    with a meter before they go into the board (ADR-0019 decision 8).
 
 The three doubts this report listed are settled: the vacuum sensor became a plug-in SparkFun board on a Qwiic cable,
-the light strips take clip connectors, and the regulator is the Mean Well DDR-15G-5 with screw terminals (ADR-0019).
+the light strips have wires soldered to their pads (clip connectors until T-0478; they have no room in the photo station), and the regulator is the Mean Well DDR-15G-5 with screw terminals (ADR-0019).
 Why: R11 asks for a build by someone who has never wired a motor; solder joints on loose parts at a bench are the
 easiest kind, and no wire-lead version of the switches fits their seats (the D2HW needs three times the force,
 ADR-0019 decision 6). Judgment call? Yes: the solder promise narrowed (C-917), and all five rules.
@@ -238,7 +238,7 @@ ADR-0019 decision 6). Judgment call? Yes: the solder promise narrowed (C-917), a
 - The builder having to wire mains voltage, or mains entering the machine's shell.
 - One wall plug instead of two, or the reverse once ticked (it changes parts, cost and a wiring step).
 - Soldering inside the machine, soldering anything but parts' own lugs and leads, or the bench joints growing well past
-  about 76 (decision 3; was 64 until T-0362); any crimping by the builder.
+  about 80 (decision 3; was 64 until T-0362, 76 until T-0478); any crimping by the builder.
 - A different control board family or different firmware, or a machine voltage other than 24 V.
 - Electronics other than motors and switches riding on the retriever (camera, Pi, pump, sensor).
 - The parts in decision 1's table costing more than about $240 in total (a quarter over today's $190.60) [assumed threshold].
@@ -280,7 +280,7 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
 | Control board | SKR Mini E3 V3.0, drivers built in | SKR Pico ($39.85) or Manta E3EZ ($55.99 plus drivers) | New pin table and firmware file; wiring similar |
 | Camera and Pi (C-07) | Fixed in the base; each card photographed once at intake | Camera riding the lift on an extender pair | About £14 and a heavier carriage (ADR-0013) |
 | Stopping the machine | Pull the 24 V plug; no stop button or power switch | A latching stop button or inline switch on the 24 V lead | One bought part and one hole in the base |
-| Wiring rules (decision 3) | Solder at the bench on parts' own lugs and leads only (about 76 joints), lever connectors for every join, one table, labelled leads, cable chain | No solder at all: pre-wired D2HW switches (0.75 N against 0.25 N, new seats) and a crimped or wire-lead joint contact (none found); or soldered joins throughout, fewer lever connectors | Pre-wired: new switch seats and part rows; solder throughout: about 23 to 33 lever connectors fewer and a harder guide |
+| Wiring rules (decision 3) | Solder at the bench on parts' own lugs and leads only (about 80 joints), lever connectors for every join, one table, labelled leads, cable chain | No solder at all: pre-wired D2HW switches (0.75 N against 0.25 N, new seats) and a crimped or wire-lead joint contact (none found); or soldered joins throughout, fewer lever connectors | Pre-wired: new switch seats and part rows; solder throughout: about 23 to 33 lever connectors fewer and a harder guide |
 | Report approval notice | Not added to `human/INBOX.md`, which ADR-0014 retired; the synthesizer lists this report in `human/REVIEW.md` | Append to the archived inbox as the task's older wording says | One line |
 
 ## Waiting on the physical world
