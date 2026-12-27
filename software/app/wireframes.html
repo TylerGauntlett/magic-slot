@@ -322,6 +322,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <li><code>GET /cards?q=</code> returns one row per printing owned, with <code>in_machine</code>, <code>checked_out</code>, <code>missing</code>, <code>not_retrievable</code>, <code>printing_sure</code> and <code>printings_possible</code> (ICD-04 section 2; ICD-05 section 4).</li>
   <li>A card filed as <i>name certain, printing one of these</i> (<code>printing_sure</code> false) shows as "one of N printings (not reviewed)", N being <code>printings_possible</code>. It can be retrieved by name like any other copy (finding T-0058).</li>
   <li><b>Machine keyboard: the page's own</b>, letters and the few marks card names use. Keys are 48 CSS px tall and 30 wide, 8.3 × 5.2 mm on the glass <span class="tag">[measured on this page, T-0150; derived at 0.0863 mm a device px]</span>: as tall as the buttons, narrower than the 44 px the rest of the page keeps, because ten keys must fit across 336 CSS px. Wider keys would mean fewer than ten to a row (an ABC layout of 7 a row gives 44 px). It needs nothing from the operating system, and it cannot cover the result list by surprise. The system's on-screen keyboard is the alternative (judgment call in the finding).</li>
+  <li><b>A long list comes 50 printings at a time</b> with "Show more" below it and "50 of 1,750 printings are shown" (ICD-04 2.1, "Pages"; T-0383).</li>
   <li>Moving nothing: search never starts a move.</li>
   <li>"Add to pull list" carries the card to Retrieve, on both screens.</li>
   </ul></div>
@@ -445,7 +446,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 
   <div class="notes">
   <ul>
-  <li><code>GET /decks</code>, <code>GET /decks/{id}</code> (ICD-04). A checked-out card is never deleted; it is matched back on intake (ICD-05 3.5).</li>
+  <li><code>GET /decks</code>, <code>GET /decks/{id}</code> (ICD-04); each row opens its cards, and "No deck" opens <code>GET /decks/none</code> (T-0383). A checked-out card is never deleted; it is matched back on intake (ICD-05 3.5).</li>
   <li><b>Missing cards live here</b>, as "out of the machine" alongside decks. Write-off is a <code>remove</code> with both pockets empty (ICD-05 3.7, finding T-0075). <b>"Found it" is the feed tray</b>: intake reuses the oldest missing row of that printing, so there is no button to press. Write-off is <code>POST /cards/{card_id}/write_off</code>; the missing list comes with <code>GET /decks</code> (ICD-04).</li>
   <li>The same list is on the machine screen; write-off asks first.</li>
   </ul></div>
@@ -505,6 +506,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <li><b>Bulk confirm</b> confirms the ticked candidate of every row on the page in one <code>POST /review</code>, one identity row per card, all or none. The best guess is ticked, never confirmed silently: a page is confirmed only by a tap. <b>Until the machine keeps photos the app ticks nothing by itself</b> (T-0441): without a picture beside it a ticked guess would be confirmed unseen. A button ticks the guesses, a second one confirms.</li>
   <li><b>Pictures.</b> "Your card" is the machine's own photo (<code>photo_url</code>). Candidates are shown in the real app from Scryfall's image links at view time, the <code>normal</code> size, 488 × 680 <span class="tag">[verified: https://scryfall.com/docs/api/images, 2026-12-05]</span>, full card, never cropped. Scryfall's rules on showing its images were not found on the page read <span class="tag">[assumed: allowed when uncropped and credited; check before T-0085's UI ships]</span>. <b>This page embeds none</b>: placeholders only.</li>
   <li>"Wrong card" (the name itself unsure: 13 of the 618 review items, about 1 in 50 <span class="tag">[same CI run: 1,187 of 1,200 names certain, 618 to review]</span>) opens Search to type the name, then corrects the card with <code>POST /cards/{card_id}/identity</code>.</li>
+  <li><b>Why it asks</b> is the second half of <code>reason</code>: "They look alike.", "It read the number, but not the set." (T-0383). The app shows the oldest 20 and asks for no more.</li>
   <li>On the machine screen Review offers the phone first (QR code), but still works there.</li>
   </ul></div>
 </div>

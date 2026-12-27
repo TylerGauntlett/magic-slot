@@ -3,7 +3,7 @@ id: T-0383
 title: Keep why a card was not read, and send search and review in pages a phone can take
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0351]
@@ -24,12 +24,12 @@ Review says why the machine was unsure, and no list the app asks for is half a m
 
 ## Acceptance criteria
 
-- [ ] The reading's reason is kept with its `ident_log` row, a catalog made before this opens without it, and `ReviewItem.reason` words it for a person.
-- [ ] `GET /cards` and `GET /review` have a limit and a way to ask for the rest that misses and repeats nothing when a card is filed in between; a test holds it.
-- [ ] The answer says how many rows there are in all; the size of one page on a full catalog is measured in CI.
-- [ ] The cards that are out with no deck can be opened from the Decks screen as a deck's can; ICD-04 and `openapi.yaml` say how.
-- [ ] Every answer validates against `openapi.yaml`; `service` and `sim pi parity` pass.
-- [ ] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
+- [x] The reading's reason is kept with its `ident_log` row, a catalog made before this opens without it, and `ReviewItem.reason` words it for a person.
+- [x] `GET /cards` and `GET /review` have a limit and a way to ask for the rest that misses and repeats nothing when a card is filed in between; a test holds it.
+- [x] The answer says how many rows there are in all; the size of one page on a full catalog is measured in CI.
+- [x] The cards that are out with no deck can be opened from the Decks screen as a deck's can; ICD-04 and `openapi.yaml` say how.
+- [x] Every answer validates against `openapi.yaml`; `service` and `sim pi parity` pass.
+- [x] Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

@@ -425,12 +425,13 @@ def full(rows, m):
         have += wall.column_pockets(column)
     word = lambda: "".join(rng.choice("bcdfglmnprst") + rng.choice("aeiou") for _ in range(rng.randint(2, 4)))
     names = [f"{word()} {word()} {word()}".title() for _ in range(NAMES)]
+    p = lambda n: f"{n:08}-0000-4000-8000-{n:012}"                    # as long as Scryfall's: the sizes below are mostly ids
     for n in range(PRINTINGS):
-        rows.printing(f"p{n}", names[n % NAMES], f"s{n % 90}", str(n % 300))
+        rows.printing(p(n), names[n % NAMES], f"s{n % 90}", str(n % 300))
     cards = []
     for n in range(CARDS):
         first = rng.randrange(PRINTINGS)
-        cards.append(rows.card(f"p{first}", have[n % len(have)], [f"p{(first + k) % PRINTINGS}" for k in range(3)] if n % 2 else ()))
+        cards.append(rows.card(p(first), have[n % len(have)], [p((first + k) % PRINTINGS) for k in range(3)] if n % 2 else ()))
     where = dict(db.execute("SELECT card_id, pocket_id FROM placement"))
     history = []
     for n in range(MOVES):                                            # each card there and back, so `placement` stays right
@@ -462,4 +463,4 @@ def test_how_long_the_catalog_takes_when_it_is_full(running, capsys):
     assert max(t for t, _ in took.values()) < 5
     asked = {path: ask(r, "GET", path) for path in (everything, "/review?limit=100")}
     assert len(asked[everything]["rows"]) == 100 < asked[everything]["count"] and len(asked["/review?limit=100"]["items"]) == 100 < asked["/review?limit=100"]["matching"]
-    assert max(took[path][1] for path in asked) < 100_000             # the largest page there is (T-0383); it was 453 and 572 kB
+    assert max(took[path][1] for path in asked) < 100_000             # the largest pages there are (T-0383), against the whole lists' 453 and 572 kB with ids of five letters
