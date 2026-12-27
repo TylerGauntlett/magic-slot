@@ -3,7 +3,7 @@ id: T-0420
 title: Stall the track at random in the end-to-end suite and say how often a job should send HOME
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0390]

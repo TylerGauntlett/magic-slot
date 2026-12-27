@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0293: after a lost variables file nothing is re-sent, and even a full calibration skips a level whose *dz* equals the record's. → see `lanes/fw/findings/T-0293.md`
 - from T-0294: section 5's "What the service must do" is the contract for the index and guide task: five duties, the tag worked out from `bulk_file` for `version.index`, a staging folder named none of the install's eight names, and the install's own thre… → see `lanes/vision/findings/T-0294.md`
 - from T-0298: ICD-04's "Open in this draft" still says the cover loop is not in the service model. → see `lanes/app/findings/T-0298.md`
 - from T-0299: after a normal install `~/card-catalog/guide/index.html` exists, so T-0324's help link has pages to serve. → see `lanes/fw/findings/T-0299.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0405: T-0483 edits section 6 (b) step 5 next: "floor" there means the top of the pile where a pocket holds cards; → see `lanes/fw/findings/T-0405.md`
 - from T-0404: nothing to change; → see `lanes/sim/findings/T-0404.md`
 - from T-0438: a change to the text `No card has this name.` in `decklist.py` shows as it is in the playground until `NOT_HERE` in `vm.py` follows; → see `lanes/demo/findings/T-0438.md`
+- from T-0420: send `HOME` before the first card of every job and after every 50 (not before the look that finds the feed tray empty); → see `lanes/sim/findings/T-0420.md`
