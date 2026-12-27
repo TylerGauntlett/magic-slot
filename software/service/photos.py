@@ -37,48 +37,40 @@ def file_of(db, card: int | None) -> str | None:
 
 # ---- the picture -------------------------------------------------------------------------------------------------------
 
-def _outline(recog, index, window, calibration, record: dict):
-    """The card's outline in the station's window, its own top first: of the places recognition looks at (ICD-06 section 1a), the one that
-    looks most like the printing it named. A card it could not name: what differs from the empty station, as it hangs. None: nothing does."""
+def _outline(recog, index, window, empty, place, record: dict):
+    """The card's outline in the station's window, its own top first; None when nothing in it differs from the `empty` station. Recognition
+    names two such outlines (ICD-06 section 1a, (b)) and the calibrated `place`: here the one that looks most like the printing it read. A
+    card it could not name is taken as it hangs."""
+    found = recog.locate_on_difference(window, empty)
     rows = [row for row in index.by_name.get(record["name"], ()) if index.records[row]["id"] == record["id"]]
     if not rows:
-        found = recog.locate_on_difference(window, calibration.empty)
-        return found[-1] if found else None                      # the larger of its two, so that a dark border is not cut off
-    small, f = _shrunk(window, 1.5 * recog.CANON_H * max(window.shape[:2]) / _long(calibration.place))
-    best = None
-    for quad in calibration.candidates(window):
-        for turned in (quad, quad[[2, 3, 0, 1]]):
-            distance = int(recog.hamming(recog.hash_card(recog.warp(small, turned * f)), index.hashes[rows]).min())
-            if best is None or distance < best[0]:
-                best = (distance, turned)
-    return best[1]
+        return found[-1] if found else None                      # the larger of the two, so that a dark border is not cut off
+    either_way = [turned for quad in (*found, place) for turned in (quad, quad[[2, 3, 0, 1]])]
+    return min(either_way, key=lambda quad: recog.hamming(recog.hash_card(recog.warp(window, quad)), index.hashes[rows]).min())
 
 
 def _long(quad) -> float:
     return float(max(((quad[3] - quad[0]) ** 2).sum(), ((quad[2] - quad[1]) ** 2).sum()) ** 0.5)
 
 
-def _shrunk(picture, long_side: float):
-    """(the picture with its long side at most `long_side`, the factor)."""
+def _shrunk(picture, f: float):
     import cv2  # noqa: PLC0415
-    f = min(1.0, long_side / max(picture.shape[:2]))
-    return (picture if f == 1.0 else cv2.resize(picture, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)), f
+    return picture if f >= 1.0 else cv2.resize(picture, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
 
 
 def cut(recog, index, picture, calibration, record: dict) -> bytes:
     """The JPEG: the card upright and straight, or the whole picture when no card is found in it. `record`: ICD-06 section 2's."""
     import cv2  # noqa: PLC0415
     import numpy as np  # noqa: PLC0415
-    window = calibration.crop(picture)
-    quad = _outline(recog, index, window, calibration, record)
+    f = min(1.0, LONG_SIDE / _long(calibration.place))           # smaller first: quicker, and a warp does not average
+    window = _shrunk(calibration.crop(picture), f)
+    quad = _outline(recog, index, window, _shrunk(calibration.empty, f), calibration.place * f, record)
     if quad is None:
-        out, _ = _shrunk(picture, LONG_SIDE)
+        out = _shrunk(picture, LONG_SIDE / max(picture.shape[:2]))
     else:
-        small, f = _shrunk(window, LONG_SIDE * max(window.shape[:2]) / _long(quad))      # first smaller, then straight: a warp does not average
-        quad = quad * f
-        h, w = round(_long(quad)), round(float(((quad[1] - quad[0]) ** 2).sum() ** 0.5))
+        h, w = min(LONG_SIDE, round(_long(quad))), round(float(((quad[1] - quad[0]) ** 2).sum() ** 0.5))
         to = np.array([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], np.float32)
-        out = cv2.warpPerspective(small, cv2.getPerspectiveTransform(quad.astype(np.float32), to), (w, h), flags=cv2.INTER_LINEAR)
+        out = cv2.warpPerspective(window, cv2.getPerspectiveTransform(quad.astype(np.float32), to), (w, h), flags=cv2.INTER_LINEAR)
     good, jpeg = cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
     if not good:
         raise ValueError("the picture could not be written as a JPEG")
@@ -120,17 +112,17 @@ class Photos:
             except OSError as err:                               # the next sweep tries again
                 log.warning("a photo could not be deleted: %s", err)
 
-    def sweep(self, db) -> None:
-        """On the machine's thread, between two transactions: the rows of cards that left the catalog and of files that are gone, then every
-        file that no card, no card in flight and no reading of an open re-verify has."""
+    def sweep(self, db, whole: bool = True) -> None:
+        """On the machine's thread, between two transactions: every file goes that no card, no card in flight and no reading of an open
+        re-verify has. `whole`: first the rows of cards that left the catalog and of files that are gone, which one card's move cannot make."""
         try:
             there = set(os.listdir(self.folder)) if self.folder.is_dir() else set()
         except OSError as err:
             log.warning("the photos could not be listed: %s", err)
             return
-        rows = db.execute("SELECT card_id, file, (SELECT kind FROM move_log m WHERE m.card_id = p.card_id ORDER BY seq DESC LIMIT 1) "
-                          "FROM service_photo p").fetchall()
-        gone = [(card,) for card, file, kind in rows if kind == "remove" or file not in there]
+        rows = () if not whole else db.execute("SELECT card_id, file, EXISTS (SELECT 1 FROM move_log m WHERE m.card_id = p.card_id AND m.kind = 'remove') "
+                          "FROM service_photo p").fetchall()     # a card that left is not used again (ICD-05 3.7)
+        gone = [(card,) for card, file, left in rows if left or file not in there]
         if gone:
             with db:
                 db.executemany("DELETE FROM service_photo WHERE card_id = ?", gone)

@@ -2700,16 +2700,17 @@ class Machine:
                 self.db.execute("UPDATE service_tray_look SET height_mm = height_mm + ? WHERE pocket_id = ?", (T, dst))
             self.db.execute("DELETE FROM service_inflight")
         catalog.rebuild_placement(self.db)
-        self._sweep_photos()
+        if photo:
+            self._sweep_photos(whole=False)
         return card_id
 
     def _photo_of(self, card_id: int, photo: str) -> None:
         """In the caller's transaction: this is the card's photo now (ICD-05 3.14)."""
         self.db.execute("INSERT OR REPLACE INTO service_photo (card_id, file, ts) VALUES (?, ?, ?)", (card_id, photo, now()))
 
-    def _sweep_photos(self) -> None:
+    def _sweep_photos(self, whole: bool = True) -> None:
         if self.station is not None:
-            self.station.photos.sweep(self.db)
+            self.station.photos.sweep(self.db, whole)
 
     def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None, lay_on=False, why=None, photo=None) -> int:
         """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
