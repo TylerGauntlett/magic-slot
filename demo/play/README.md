@@ -30,6 +30,14 @@ catalog file, the camera's calibration, the cards in the pockets and the firmwar
 (`VM.restore`) before the service starts, which then starts as after a restart. A build reads one photograph a printing, from pictures
 it draws itself, so every card in a filled machine is read exactly.
 
+**The machine is kept in the browser (T-0439).** Close the page and the next visit starts on the same machine, with nothing asked.
+What is kept is what a power cut would leave at that moment: every card where it lies, trays and lid as they stand, the catalog as
+last committed, the camera's calibration (`VM.kept` in `vm.py`; IndexedDB, about 1.2 MB, in `worker.mjs`). Closed with a card in the
+air, it comes back as after a power cut: the service looks for the card by its journal or asks you to. "Start over", at the bottom of
+the left panel, gives a new machine; so does any `?start=` in the address, which goes before the one kept and replaces it. Cards in
+your hand are not kept (the binder never runs out). Of two tabs only the first is kept, and the second says so, as does a browser
+that gives no storage.
+
 ## A first session
 
 1. Pick five or more cards, pull the feed tray out, set them on it, push it in.
@@ -65,8 +73,7 @@ mid-job, a lid lifted, a pick that misses or takes two cards ("More you can do")
 - **`/events`.** Its feed needs a thread; the app asks `/status` every second here. On the Pi it reads `/events`.
 - **A browser without JSPI** (the page says so when it finds one): requests are answered between two card cycles, so
   the app hears of a card before the picture shows it, and Stop now takes effect after the card in flight.
-- Not in the playground yet: adding or taking off a column, a power cut, keeping a session across
-  a reload. What the service does not answer yet (writing a card off, photos, the screen's dim time) is
+- Not in the playground yet: adding or taking off a column, a power cut by a button. What the service does not answer yet (writing a card off, photos, the screen's dim time) is
   missing here too.
 
 ## Speed

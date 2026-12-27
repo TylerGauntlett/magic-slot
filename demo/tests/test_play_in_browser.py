@@ -288,7 +288,8 @@ def test_the_machine_is_kept_over_a_reload_and_start_over_gives_a_new_one(play):
 
 @pytest.mark.parametrize("broken, says", [
     ("Object.defineProperty(self, 'indexedDB', {value: undefined});", "no storage"),
-    ("IDBObjectStore.prototype.put = function () { this.transaction.abort(); };", "refused the space")])
+    ("const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (v, k) { const r = put.call(this, v, k); if (k === 'folder') this.transaction.abort(); return r; };",
+     "refused the space")], ids=["refused", "full"])
 def test_without_storage_the_page_works_and_says_so(play, broken, says):
     """T-0439: storage that is refused, and storage that is full."""
     def worker(route):
