@@ -3443,7 +3443,8 @@ class Machine:
             # did not restart, so it still has its count even when this service has just started (T-0233).
             t.lift()
             if j["phase"] == "picking":
-                self._set_height(src, h0 - T)
+                if self.expected(src) is not None and not self._new_seat(src):   # no height: a tray that was out since the
+                    self._set_height(src, h0 - T)                 # pick, and may hold another pile now (T-0398)
                 self._journal(phase="carrying")
             if j["dst_h"] is not None:                            # touched, not released: it is touched again
                 self._journal(dst_h=None)
@@ -3452,8 +3453,11 @@ class Machine:
         t.release()                                               # pump and valve are off anyway; make the outputs agree
         self._home()
         self._wall_before_move([src, dst])                        # the touches below may be beyond the starter (T-0233)
-        at_src, left = self._probe_between(src, h0, h0 - T)       # 0: as before the pick; 1: one card lower; None: nobody knows
-        if at_src > self._mouth(src):                                  # it fell back onto its own pocket and lodged
+        src_out = src in self.trays and not self._tray_in(src)    # no pile to touch, and the bay's floor is no height (T-0398)
+        at_src = left = None
+        if not src_out:
+            at_src, left = self._probe_between(src, h0, h0 - T)   # 0: as before the pick; 1: one card lower; None: nobody knows
+        if not src_out and at_src > self._mouth(src):             # it fell back onto its own pocket and lodged
             self._mark(src, "jam", j["job_id"])
             self._journal(phase="jammed", at_pocket=src)
             self._go("JAMMED", "card_in_source_mouth")
@@ -3463,14 +3467,15 @@ class Machine:
             self._clear_journal()
             self._go("IDLE", "card_at_source")
             return None
-        self._set_height(src, at_src)
-        if left is None and src != self.input:                    # the feed pile has no catalog to doubt, and nothing
+        if not src_out:
+            self._set_height(src, at_src)
+        if left is None and src != self.input and not src_out:    # the feed pile has no catalog to doubt, and nothing
             self._mark(src, "fault", j["job_id"])                 # would ever clear the mark (T-0174; rule 3 does the same)
         if dst is not None:
             if dst in self.trays and not self._tray_in(dst):      # out: no pile to touch, and the bay's floor is no height
                 if j["dst_h"] is not None:                        # it was set down there, and went out with the tray (T-0377)
                     self._mark(dst, "fault", j["job_id"])
-                return self._not_found(j)
+                return self._not_found(j, src_out)
             before, new_seat = self.expected(dst), self._new_seat(dst)
             # A tray may sit a card's thickness off where the catalog's count puts it, and a restart forgets every tray's
             # height, so a tray that is a new seat proves nothing by itself: the touch that set the card down does (T-0347).
@@ -3491,7 +3496,7 @@ class Machine:
                 off = abs(at_dst - before - T) > (SEAT_MM if new_seat else MISMATCH_MM)
                 if set_down and not self._uncatalogued(ctx) and (off or left is None):
                     self._mark(dst, "fault", j["job_id"])         # more than the one card came, or was there: its re-verify tells
-                if j["kind"] == "resolve" and self.resolve_base is not None:   # an error in this process, not a restart
+                if j["kind"] == "resolve" and self.resolve_base is not None and not src_out:   # an error in this process, not a restart
                     ctx["cards"] = self._one_or_two(ctx, at_src)
                 card_id = self._log(ctx, 0, at_dst)               # it was set down before the lights went out
                 self._go("IDLE", "card_at_destination")
@@ -3499,10 +3504,14 @@ class Machine:
             self._set_height(dst, at_dst)
             if came != 0 or (set_down and abs(at_dst - before) > MISMATCH_MM):
                 self._mark(dst, "fault", j["job_id"])
-        return self._not_found(j)
+        return self._not_found(j, src_out)
 
-    def _not_found(self, j: dict) -> None:
-        """Recovery: the card is at neither end."""
+    def _not_found(self, j: dict, src_out: bool = False) -> None:
+        """Recovery: the card is at neither end. With the source tray out (`src_out`) it may have fallen back and gone out with it:
+        a catalogued tray is doubted, since the catalog now says the card left it. Not after a look at that tray, whose
+        card stays in the catalog and which is looked at again; and the feed tray has no catalog to doubt (T-0398)."""
+        if src_out and j["src"] not in (self.input, j["dst"]):
+            self._mark(j["src"], "fault", j["job_id"])
         with self.db:
             if j["card_id"] is not None:
                 self._move(j["card_id"], "correction", j["src"], None, "dropped", j["job_id"])
