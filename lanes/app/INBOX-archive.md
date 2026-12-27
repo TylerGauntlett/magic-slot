@@ -127,3 +127,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0260: the job measures levels before floors, which costs 531 "No trigger" answers against 131 (proposed: levels after floors); Verify is not built; "one bin again" overwrites the wall's *r* from one bin (T-0293 says whether it should) → see `lanes/fw/findings/T-0260.md`
 - from the synthesizer: the station calibration is now **T-0295** (from T-0237, T-0208)
 - from T-0261: section 5's open item "whether `image_ref` captures are kept, and for how long" is answered by ICD-04 2f. → see `lanes/app/findings/T-0261.md`
+- from T-0262: the help link opens `~/card-catalog/guide/index.html`; → see `lanes/demo/findings/T-0262.md`

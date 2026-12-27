@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0216: both calibration commands are replayed through Klipper (three streams); ICD-03 section 6 (b) should become the procedure that runs, with its limits (touch sd 0.070, give ±0.9; four columns stop at 0.75 mm joints) (T-0260, waits on T-0249) → see `lanes/sim/findings/T-0216.md`
-- from T-0225: `fw-pi-install` was the one red workflow of the order-point run (Moonraker race in `test-install.sh` section 1; T-0213, amended). From review of T-0224: T-0263 → see `lanes/qa/findings/T-0225.md`
 - from T-0259: ICD-03 section 6's station figure "0.98 at 0.15" is `calibration_sim`'s; the twin gives 1.02 (0.970 at 0.14). Bracket it when T-0260 edits the table → see `lanes/sim/findings/T-0259.md`
 - from T-0207: `firmware.bin` exists only as a CI artifact that expires: publish it as a pinned release asset (proposed); say what the board shows while it flashes and how long to wait; the install skips a wrong-checksum `incoming/` file without a message (T-0267 writes it as it is) → see `lanes/docs/findings/T-0207.md`
 - from T-0226: the service's calibration sends no new command; on a partial run `SET_LEVEL_OFFSET` is only ever raised → see `lanes/app/findings/T-0226.md`
@@ -63,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0471: nothing changes: `dz_max` stays 0.9. → see `lanes/qa/findings/T-0471.md`
 - from T-0355: `install.sh` ends with "Check: HOME from the app", which chapter 4 forbids at that point; → see `lanes/qa/findings/T-0355.md`
 - from the synthesizer (R-20261227-0530-synthesizer): **T-0480** (new) takes T-0355's two fw proposals. (proposed), no task, OP-10 holds it: publish and pin the guide release once more as the last change before the order point is declared; every guide edit until then puts the pin behind. A new `FIRMWARE_SHA256` needs a new `FIRMWARE_TAG`, dispatched on the branch before the merge (T-0356) → see `lanes/fw/findings/T-0329.md`
+- from T-0368: ICD-03 section 6 (b) step 5's sentence on the third reading changes when the job does; → see `lanes/sim/findings/T-0368.md`

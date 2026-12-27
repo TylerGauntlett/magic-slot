@@ -20,7 +20,7 @@ jobs:
   arm64-trixie:
     runs-on: ubuntu-24.04-arm
     container: debian:trixie
-    timeout-minutes: 15
+    timeout-minutes: 20    # 12 to 15 min a run; one was cancelled just after "parity: pass" (T-0368)
     steps:
       - uses: actions/checkout@v4
       - name: Install what the Pi installs from apt
