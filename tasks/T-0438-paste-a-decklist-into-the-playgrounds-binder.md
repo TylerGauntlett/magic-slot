@@ -3,7 +3,7 @@ id: T-0438
 title: Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0436]
