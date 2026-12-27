@@ -3,13 +3,13 @@ id: T-0438
 title: Paste a decklist into the playground's binder, so the cards fed are a deck the visitor owns
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0436]
 needs: none
 outputs: [demo/play/play.js, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0438.md]
-claimed_by:
+claimed_by: R-20261227-1819-worker-T-0438
 ---
 
 ## Goal
