@@ -30,7 +30,7 @@ FOCUS_ROOM = 2 * FOCUS_TRAVEL                                 # 0.47 mm kept fre
                              # drawn, and the coil can push past the rated end (B-001 tries 10.5 dioptres) [assumed]
 HALF_ANGLES = (66.0 / 2, 41.0 / 2)                            # deg the camera's field [verified: same]
 VIEW_SLOPE = math.hypot(*(math.tan(math.radians(a)) for a in HALF_ANGLES))   # 0.750: the picture's corner, mm out per mm up [derived]
-SCREW_HEAD = (4.0, 1.6)      # mm an M2 pan head, across and tall [assumed]
+SCREW_HEAD = PH.CAM_SCREW_HEAD   # (3.8, 2.0) mm the camera's screws, F-008 (T-0478): too tall to go under the skirt, so they stand beside it and under the cup
 
 # --- the cap ---------------------------------------------------------------------------------------------------------
 HOLDER_FIT = 0.15            # mm socket to holder, per side [assumed] B-006's range
@@ -116,6 +116,10 @@ def checks():
     play = HOLDER_FIT + RING_FIT                                  # how far the ring's middle can be off the lens
     seen = lambda z: CM.BARREL_D / 2 + (z - PH.LENS_Z) * VIEW_SLOPE   # noqa: E731
     arm_l = math.radians(ARM_A + BUMP_A) * (RING_R - ARM_T / 2)
+    outer = CM.HOLDER / 2 + HOLDER_FIT + SKIRT_WALL                # the skirt's outside, from the lens axis
+    beside = min(max(abs(x), abs(y)) for x, y in PH.cam_holes()) - SCREW_HEAD[0] / 2 - outer - HOLDER_FIT
+    slope = min(math.hypot(x, y) for x, y in PH.cam_holes()) - SCREW_HEAD[0] / 2     # the head's nearest point: the cup's 45 degree underside is lowest there
+    under = FILM_Z - 0.45 - (CUP_R + CUP_WALL - slope) - BOARD_FACE_Z - SCREW_HEAD[1]
     rows = [
         ("barrel's tip to the film with the barrel pushed out, mm", PH.LENS_FILM_GAP - FOCUS_ROOM, 0.5),
         ("barrel to the cap's opening, mm, the cap off centre by its fit", WINDOW_R - CM.BARREL_D / 2 - HOLDER_FIT, 1.0),
@@ -124,7 +128,9 @@ def checks():
         ("ring's opening outside the view at its top, mm", WINDOW_TOP_R - play - seen(FILM_Z + RING_H), 0.3),
         ("film past the opening it covers, mm, pushed aside by its fit", PH.LENS_FILM / 2 - FILM_FIT - WINDOW_R, 0.5),
         ("pocket's depth over the film's, mm", POCKET_H - PH.FILM_T, 0.2),
-        ("skirt over the camera's screw heads, mm", HOLDER_TOP_Z - SKIRT_H - BOARD_FACE_Z - SCREW_HEAD[1], 0.2),
+        ("skirt beside the camera's screw heads, mm, off centre by its fit", beside, 1.0),
+        ("cup over the camera's screw heads, mm", under, 1.0),
+        ("skirt over the camera's board, mm", HOLDER_TOP_Z - SKIRT_H - BOARD_FACE_Z, 1.0),
         ("squeeze left with 0.15 mm of print error, mm", SQUEEZE - 0.15, 0.1),
         ("bent arm: strain under PLA's 1 %, spare %", 1.0 - 150 * ARM_T * (SQUEEZE + 0.15) / arm_l ** 2, 0.2),
         ("cup inside the strips' rails, mm", PH.BAY_RAIL_IN - CUP_R - CUP_WALL, 5.0),

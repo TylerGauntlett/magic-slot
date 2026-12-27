@@ -92,7 +92,7 @@ GST90A datasheet, Context]`. Put together (**corrected by T-0194**; T-0087 said 
 | Lead | Gauge | Limited by |
 | --- | --- | --- |
 | The 2-pin XH pigtails on FAN0 and FAN1 (valve, regulator), 150 mm | **26 AWG** [verified: Pololu 1164, "two 26AWG stranded conductors", https://pololu.com/product/1164, read 2026-12-10] | the fan output's 1 A [verified in finding T-0052]; normal 0.21 A and 0.06 A. A fault above 1 A on a fan output is a failure of the board's output transistor, which the 26 AWG lead outlasts `[assumed]` |
-| The strip's clip leads (S-030), 15 cm | not stated `[assumed]` 24–28 AWG | the regulator, 3 A, on the 5 V side only |
+| The light strips' leads, 350 mm (S-068; *2026-12-27, T-0478: soldered to the strips, were the clips' own 15 cm*) | 24 AWG | the regulator, 3 A, on the 5 V side only; 0.12 A each |
 | Motor cables | not stated `[assumed]` | the drivers |
 | The cover loop's 28 AWG (T-0178) | 28 AWG | 3.3 V through the pull-up, under 1 mA; no power |
 
@@ -129,7 +129,7 @@ power run.
   | `W01` fuse holder's far lead to the red run | 1 | | always |
   | `W07` FAN0 pigtail to the valve run | 2 | | always |
   | `W08` FAN1 pigtail to the regulator run (the 150 mm pigtail does not reach base 1) | 2 | | always |
-  | `W09` regulator output to the two strip clips | | 2 | always |
+  | `W09` regulator output to the two strips' leads | | 2 | always |
   | `W10`, `W11`, `W12` home switch pigtails to their pairs | 6 | | always |
   | `W13` + `W14` the 5-pin pigtail's four used wires to the cup and wall-end pairs | 4 | | always |
   | `W15` TH0 pigtail to the cover loop | 2 | | always (wire T-0178's) |
@@ -163,7 +163,7 @@ power run.
 | Part | Route without solder | Tag | Result |
 | --- | --- | --- | --- |
 | **Vacuum sensor** | The Adafruit 3965 (S-010) has no plug: its guide says "Be sure to solder all pins". **Replace it with the SparkFun Qwiic MicroPressure Sensor (SEN-16476, now register S-049)**: the same Honeywell sensor family ("MPRLS0025PA00001A"), "two Qwiic connectors", address 0x18, "input voltage range should be between 1.8-3.6V"; its port takes "any tubing with an inner diameter of 2.5mm" (our tube S-011 is 4 mm OD × 2.5 mm ID). It reaches the Pi's header through a **Qwiic to female-socket jumper cable** (SparkFun CAB-17261, 150 mm, S-050): four separate sockets, so they go on pins 1, 3, 5 and 14 around the screen's plug | Adafruit: [verified: https://learn.adafruit.com/adafruit-mprls-ported-pressure-sensor-breakout?view=all, 2026-12-06]. SparkFun: [verified: https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/all, stored copy, its date not recorded, read 2026-12-06]; price $37.95 [verified: register S-049, read through CI by T-0102, 2026-12-09], stock not readable from the page's static text; cable $1.95 [verified: register S-050, read through CI by T-0102, 2026-12-09], stock not readable (T-0087's reading was a stored copy of 2026-10-27, partly through a page summary). That Adafruit's Python driver reads it unchanged (same chip, same address) `[assumed]`: SparkFun publishes only an Arduino library | **Solved, by a parts swap** (now in the register) |
-| **Cut light strip** | The strip (S-004) is cut on its marks; each piece takes a **2-pin solderless clip connector with a 15 cm lead** (S-030, already in the register, sold as the strip's accessory). The two clip leads and the regulator's output meet in two WAGO 221-413s | S-030 [verified by T-0022 in the register, 2026-12-04; the shop page could not be re-read]. Lead gauge not stated: folded if under 24 AWG (decision 3) | **Solved, no change** |
+| **Cut light strip** | The strip (S-004) is cut on its marks; each piece takes a **2-pin solderless clip connector with a 15 cm lead** (S-030, already in the register, sold as the strip's accessory). The two clip leads and the regulator's output meet in two WAGO 221-413s | S-030 [verified by T-0022 in the register, 2026-12-04; the shop page could not be re-read]. Lead gauge not stated: folded if under 24 AWG (decision 3) | **Solved, no change.** ***Changed 2026-12-27 (T-0478):** in the machine two 24 AWG wires are soldered to each strip's pads, at the bench: a clip is wider than the strip it grips and has no room beside it in bay 1, its size is on no page read, and its 15 cm lead does not reach the connectors' cells. S-030 stays for B-001* |
 | **24 V → 5 V regulator** | **Mean Well DDR-15G-5 (S-057)**: DC-DC, "INPUT: 9~36VDC", "OUTPUT: 5V 2.7A (9~12Vin) / 5V 3A (12~36Vin)", **screw terminals** taking AWG 18 to 14, 6 mm strip, 4.4 lb-in; "full protective functions"; input reverse-polarity protection; "No minimum load required"; isolated output ("4KVdc I/O isolation"); 17.5 mm wide, 54.5 mm deep, 90 mm tall; DIN rail TS35, but laid flat in base 1 on a printed clip. Input from FAN1 (decision 10), output to the two 221-413s | manual: [verified: https://www.meanwell.com/Upload/PDF/DDR%20DIN%20rail%20power%20supply.pdf, stored copy, its date not recorded, read 2026-12-10]; protections, isolation, width and depth [verified: https://uk.rs-online.com/web/p/dc-dc-converters/1757775, stored copy dated 2026-09-23, read 2026-12-10]; 90 mm height [verified: DigiKey 5896-DDR-15G-5-ND, 2026-12-06, through a page summary only]. **Stock:** TRC Electronics $26.27, "304 in stock, ready to ship" [verified: register S-057, read by T-0143, 2026-12-09]; RS UK 175-7775 £23.21, 823 in stock in its copy of 2026-09-23 (second seller, date old); DigiKey showed 0 at 17 weeks on 2026-12-06 (page summary) | **Solved**: two sellers, one read this week. Fallback if both are out at the order point: the same maker's DDR-15L-5 (18–75 V in) `[assumed: same case]`, not read |
 
 The Mean Well part was chosen over the potted modules because its data are published by a known maker and its input
@@ -207,7 +207,8 @@ ICD-02 section 8.
 | Eight reed sensors (T-0178: each reed's own 30 AWG leads joined to the 28 AWG run; the five lid reeds' cut to 60 mm, the three back reeds' to 40) | 16 | T-0178's choice; lid reeds' joints taped, back reeds' under heat-shrink | ICD-02 section 6 (T-0289) |
 | Three plugs at the posts' feet (Molex 2181130204, one ready-made lead cut in two), both wires of each half | 12 | the post goes on after its base (T-0362) | ICD-02 section 6 |
 | Four pairs of joint contacts (Adafruit 5467), four pins used on each of eight halves | about 32 | the part is "a straight solderable connection to your PCB"; no wire version | [verified: https://www.adafruit.com/product/5467, stored copy dated 2026-10-26, read 2026-12-10]; count [derived] |
-| **In all** | **about 76 joints** (64 before T-0362) | | |
+| Two light strips (S-004), two wires on the cut pads of each | 4 | a clip has no room beside the strip in bay 1 (T-0478) | [derived from CAD] |
+| **In all** | **about 80 joints** (64 before T-0362, 76 before T-0478) | | |
 
 T-0087's "every other connection stays solder-free" was wrong: it did not count the cover loop, which T-0178 (reeds)
 and T-0187 (a contact pair at every joint) added after it. **Every power connection, every connection at the board and
