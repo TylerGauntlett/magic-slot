@@ -3,13 +3,13 @@ id: T-0363
 title: Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0345, T-0361, T-0362, T-0385]
 needs: none
 outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0363.md]
-claimed_by:
+claimed_by: R-20261227-0248-worker-T-0363
 ---
 
 ## Goal
