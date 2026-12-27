@@ -40,3 +40,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0156: a capture that fails is a FAULT (`sensor_failed`) with the card held, not an unidentified card → see `lanes/app/findings/T-0156.md` (T-0181)
 - from T-0154: ICD-06's failure rule and field names differ from the code (T-0181) → see `lanes/sys/findings/T-0154.md`
 - from T-0074: the index lives only in an artifact that expires 2027-03-04 and a pull-request cache; T-0108 chooses a durable home; T-0185 scores 1,500 photos from it → see `lanes/vision/findings/T-0074.md`
+- from T-0101: bump `AUDIT_KEY` and re-run the audit when an index ships from a newer Default Cards file; `RESULTS.md:35` says 688 unknown-line printings, 710 with nine sets (T-0185 regenerates) → see `lanes/vision/findings/T-0101.md`

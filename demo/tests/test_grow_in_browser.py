@@ -16,6 +16,11 @@ from test_page_in_browser import built  # noqa: F401  (the module fixture)
 SHOW = "([i, k]) => { go(i, true); playing = false; growK = k; pose = to; applyPose(pose); }"
 
 
+TOOLS = [t["id"] for t in build.GROW["tools"]]
+TOOL_BOX = BOX.replace("instById[id]", "tools.find(m => m.userData.inst.id === id)")
+SEEN = "tools.filter(m => m.visible).map(m => m.userData.inst.id)"
+
+
 def at(o, i, k):
     """The page held at frame `i`, its step `k` of the way: the page's own loop is stopped, so nothing moves in between."""
     o.page.evaluate("requestAnimationFrame = () => 0")
@@ -55,7 +60,7 @@ def test_each_step_ends_with_its_pieces_where_cad_draws_them(built, open_page): 
     steps = [s for s in build.GROW["steps"] if s["op"] != "cap_off"]
     for step in steps:
         i = next(f["i"] for f in fs if f["op"] == step["op"])
-        ids = [x for m in step["moves"] for x in m.get("ids", [m.get("cover")])]
+        ids = [x for m in step["moves"] for x in m.get("ids", [m.get("cover")]) if x not in TOOLS]
         at(o, i, 0.02)
         assert any(not near(o.page.evaluate(BOX, x), rest_box(inst[x]), 1) or not o.page.evaluate("i => instById[i].visible", x) for x in ids), \
             f"{step['op']}: nothing is on its way at the start of the step"
@@ -65,6 +70,37 @@ def test_each_step_ends_with_its_pieces_where_cad_draws_them(built, open_page): 
             assert near(o.page.evaluate(BOX, x), rest_box(inst[x])), f"{x} is not where cad draws it after {step['op']}"
     for a, b in (("track_rail", "track_rail_2"), ("top_guide_rail", "top_guide_rail_2")):       # the rails meet
         assert o.page.evaluate(BOX, a)[1][0] == pytest.approx(o.page.evaluate(BOX, b)[0][0], abs=0.05)
+    assert o.errors == []
+
+
+def test_the_prop_comes_and_goes_within_its_step_and_is_no_part_of_the_wall(built, open_page):  # noqa: F811
+    """T-0334: drawn from cad's own mesh, where grow.json says it stands, from its first move to its last and never else."""
+    o = open_page(built)
+    fs, doc = frames(o), manifest()
+    tool = next(i for i in doc["instances"] if i["id"] == "prop")
+    n = next(f["i"] for f in fs if f["op"] == "bins_on")
+    into, out = (m for m in next(s for s in build.GROW["steps"] if s["op"] == "bins_on")["moves"] if m["ids"] == ["prop"])
+    stands, (lo, hi) = build.GROW["tools"][0]["stands_mm"], doc["parts"][tool["part"]]["bbox_mm"]
+    rest = [[p + v for p, v in zip(stands, lo)], [p + v for p, v in zip(stands, hi)]]
+    # what the page draws is as big as cad's piece, and its mesh is cad's
+    assert o.page.evaluate("tools[0].geometry === partGeo(tools[0].userData.inst.part).geo && !!tools[0].userData.part.mesh_data")
+    for k, seen in ((0, []), (into["t"][0] - 0.01, []), (into["t"][0] + 0.02, ["prop"]), (into["t"][1], ["prop"]), (out["t"][0], ["prop"]),
+                    (out["t"][1] - 0.01, ["prop"]), (out["t"][1], []), (1, [])):
+        at(o, n, k)
+        assert o.page.evaluate(SEEN) == seen, k
+    at(o, n, (into["t"][1] + out["t"][0]) / 2)
+    assert near(o.page.evaluate(TOOL_BOX, "prop"), rest)
+    at(o, n, out["t"][1] - 0.02)
+    assert o.page.evaluate(TOOL_BOX, "prop")[0][1] > rest_box(by_id()["base2"])[1][1], "it is not out at the back"
+    # changing the look while it is away does not bring it back, and it can be clicked while it is there
+    at(o, n, (into["t"][1] + out["t"][0]) / 2)
+    assert "a tool" in o.page.evaluate("(show(tools[0]), document.getElementById('part').textContent)")
+    for f in (f for f in fs if f["op"] != "bins_on" and (f["grow"] is not None or f["i"] % 25 == 0 or f["i"] == len(fs) - 1)):
+        at(o, f["i"], 0.5)
+        assert o.page.evaluate("(setShell('open'), setShell('xray'), " + SEEN + ")") == [], f["op"]
+    # no count, list of missing parts or unit of the wall has it
+    assert tool["position_mm"] is None and not any("prop" in u["instances"] for u in doc["wall"]["units"])
+    assert not o.page.evaluate("insts.some(m => m.userData.inst.id === 'prop') || 'prop' in instById || 'bin_prop' in unplaced")
     assert o.errors == []
 
 
@@ -114,6 +150,10 @@ def test_the_page_puts_back_what_the_lean_frames_leave_out(built, open_page):  #
     (lambda g: g["steps"][1]["moves"][0]["poses"].append([5, 0, 0]), "not where cad draws it"),
     (lambda g: g["steps"][0]["moves"][0]["poses"].pop(0), "does not start on the starter's end"),
     (lambda g: g["steps"][5]["moves"][0]["poses"].pop(0), "jumps between two moves"),
+    (lambda g: g.update(tools=[]), "not one of its tools"),
+    (lambda g: g["tools"].append({"id": "bin20", "stands_mm": [0, 0, 0]}), "a tool is in the manifest, without a place"),
+    (lambda g: g["steps"][3]["moves"].append({"ids": ["prop"], "t": [0, 1], "poses": [[0, 260, 0.1], [0, 300, 0]]}), "comes and goes within one step"),
+    (lambda g: g["steps"][2]["moves"][5]["poses"].pop(), "does not come from outside"),
 ])
 def test_the_check_on_the_poses_bites(plant, says):
     doc, grow = manifest(), copy.deepcopy(build.GROW)

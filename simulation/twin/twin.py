@@ -688,7 +688,7 @@ class Twin:
         """Hold the cup over the photo station at the picture height (ADR-0013): its drawn centre plus its stored offset,
         as machine.cfg's `_GOTO` goes there (T-0314). The station is the grid position `layout.station[0]`, which has no
         floor; the camera looks up from the bay below it. `xy_error_mm` is then how far the cup is from the station's real
-        centre, made up as a pocket's is; `visible_printing` does not judge it. The picture is the only
+        centre, made up as a pocket's is; `visible_printing` judges it (T-0335). The picture is the only
         reason to come here, so the wait for it (settle, capture, identification: `movetime.photo_s`) is charged on arrival."""
         self._command("goto_station")
         self._need_cover_closed()
@@ -1138,10 +1138,21 @@ class Twin:
     def visible_printing(self) -> str | None:
         """What the camera looking up at the held card reports. Cards travel face down, so with two on
         the cup it sees the lower one, not the one the cup is touching. It sees a card only at the photo station,
-        with the lights on."""
-        if not (self.at_station and self.lit):
+        with the lights on, and only while the whole card is in view (`card_in_view`): None otherwise, which is
+        what the service gets for a picture nothing can be read from (ICD-06's `none`)."""
+        if not (self.at_station and self.lit and self.card_in_view()):
             return None
         return self.held[0].printing if self.held else None
+
+    def card_in_view(self) -> bool:
+        """Ground truth, at the station: is the held card near enough to the station's real centre that position 7's
+        walls hide none of its edges (ICD-06 section 1, "Card position"; T-0335)? The card is off by the cup's own error
+        and, along the reach, by how far out its tray stood when it was picked. That is where an edge is hidden, not
+        where recognition is known to fail: on stand-ins it still reads somewhat further out (finding T-0325), so the twin
+        is the stricter of the two."""
+        across, along = P.STATION_CARD_IN_VIEW_MM
+        x, y = self.xy_error_mm
+        return abs(x) <= across and abs(y + self.carry_offset_mm) <= along
 
     def tray_seated(self, pocket_id: int) -> bool:
         """The tray's seated switch (ICD-02: read by the Pi, not the firmware). Closed only within the seat tolerance."""
