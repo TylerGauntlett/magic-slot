@@ -61,3 +61,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0372: guide step 11.10 does not say how hard: the four M2.5 × 6 are driven with the driver pinched by its bare shank, as the flange's; → see `lanes/mech/findings/T-0372.md`
 - from T-0383: Review says why it asks, Search has "Show more" after 50 printings, and each pile under Decks opens its cards (manual chapters 4 and 7). → see `lanes/app/findings/T-0383.md`
 - from T-0384: the manual can say that a minute after a cancelled check or retrieval, or after a restart, the machine may move by itself to put waiting cards away, and that "Stop after this card" ends it. → see `lanes/app/findings/T-0384.md`
+- from T-0394: a new step may carry its own tag; → see `lanes/qa/findings/T-0394.md`
+- (proposed) from T-0394: put the assumed tags back where the figures are used, each with what settles it, and bring STYLE.md to the rule; not beside T-0419, T-0442, T-0477 → see `lanes/qa/findings/T-0394.md`

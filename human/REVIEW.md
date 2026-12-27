@@ -371,6 +371,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2242** | How much room the strip must keep (T-0393) | 10 mm and 0.5 each side `[assumed design value]`; red under 11 mm | Exactly 10 mm, or 1.0 each side (all there is today) | One constant |
 | **C-2243** | ICD-01 marked ready to freeze now (T-0393) | Yes; T-0482 may still change section 4 before the freeze | Wait for T-0482 | One word in two files |
 | **C-2244** | Room kept beside the track chain's bend at home (T-0393) | 1.0 mm, what cad draws | Keep 5 mm and move the stop post's foot | One constant, or a changed print |
+| **C-2245** | What lets a new assumed value into the release folder (T-0394) | The tag itself says what settles it: a bench page, a task or the first build | A list of allowed values in the script, which every guide task would have to edit in another lane's file | One function (`judge_assumed`) |
+| **C-2246** | Whether "the first build" is enough of an answer (T-0394) | Yes, for what only the whole machine shows | Only a numbered bench page or task; T-0481's B-007 could then stand for the first build | One word in the script, and the tags that use it |
+| **C-2247** | The 16 tags older than the rule (T-0394) | Left as they are, known by their exact words, and listed as "not said" | Reword all 16 now, which edits four files of other lanes | Each goes when its line is next edited |
+| **C-2248** | A tag that names a task already done (T-0394) | Passes, and stays in the list | Fail it, which would turn the pull request that finishes such a task red | One condition |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0226: the service's calibration sends no new command; on a partial run `SET_LEVEL_OFFSET` is only ever raised → see `lanes/app/findings/T-0226.md`
 - from T-0227: `lanes/fw/calibration_sim.py` now uses by-column ids and draws in place order, figures unchanged; retiring it is still T-0260's call → see `lanes/docs/findings/T-0227.md`
 - from the synthesizer (R-20261211-0846-synth): `sim e2e` is red on `main` since f064774d: twin `E_BAD_PARAMETER` against the firmware's `E_UNKNOWN_POCKET beyond the starter` on `CAL_TOUCH` before a count. The firmware's answer is taken as right (T-0264, priority 1) → see `sync/runs/R-20261211-0846-synth.md`
 - from T-0229: the count takes about 18 / 49 / 80 s, not 12 / 31 / 50; ICD-03:45, `machine.cfg:706-707` and ICD-03:375, 409 are stale (**T-0249, amended**); cheap cuts: one `M400` or a 1.0 mm step → see `lanes/sim/findings/T-0229.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0368: ICD-03 section 6 (b) step 5's sentence on the third reading changes when the job does; → see `lanes/sim/findings/T-0368.md`
 - from T-0372: a change of `[tmc2209 stepper_z] run_current` now starts `cad` and fails `section_check.py` from 0.337 A up; → see `lanes/mech/findings/T-0372.md`
 - from T-0381: ICD-03 section 3 (c) has one more row (a stop that found Klipper starting: `restart`); → see `lanes/sim/findings/T-0381.md`
+- from T-0394: the same holds for a comment or a README under `release/firmware/` and `release/software/` → see `lanes/qa/findings/T-0394.md`
