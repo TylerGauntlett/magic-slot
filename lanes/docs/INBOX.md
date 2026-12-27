@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0371: the guides may cite P-027 to P-033 instead of "P- not allocated"; → see `lanes/sys/findings/T-0371.md`
 - from T-0375: open tasks that name the guide's old chapters 6 to 13 mean 11 to 18: T-0301, T-0363, T-0378, T-0380, T-0385; → see `lanes/docs/findings/T-0375.md`
 - from T-0377: nothing to change: the user manual's "A tray was opened while the machine held a card over it" is now what the service does. → see `lanes/app/findings/T-0377.md`
 - from T-0378: assembly chapters 4 to 18 are now 6 to 20; → see `lanes/docs/findings/T-0378.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0343: nothing must change. → see `lanes/fw/findings/T-0343.md`
 - from T-0350: steps 3.12, 11.6, 11.7 and 15.3 name S-088 (marker only, edited here), but still say "one drop": it must be brushed on and dried first. → see `lanes/bom/findings/T-0350.md`
 - from T-0355: `SETUP.md` chapter 4 now keeps the lift tower's lid on while the mast slides; → see `lanes/qa/findings/T-0355.md`
+- from T-0476: the upper level is chapter 21 and the photo station 20 (noted in T-0309, T-0363, T-0393, T-0394, T-0414, T-0419, T-0442, T-0462) → see `lanes/docs/findings/T-0476.md`

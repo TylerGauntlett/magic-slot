@@ -47,3 +47,8 @@ Created by R-20261225-2251-reviewer (2026-12-25) from the review of T-0300 (#591
 
 - [ ] From T-0461 (#598; `lanes/docs/findings/T-0461.md`): `release/guide/SETUP.md` waits for this chapter in two places, the `OPEN` after step 4.6 and the row `WARNING: no board found` of "If setup stops".
       Point both at the chapter written here (this much of `SETUP.md` is in scope). Both USB plugs are taped to their sockets with S-085 (assembly step 10.12): opening the column says to peel the tape off, and closing it says to tape them again.
+
+## Amendment (T-0476, 2026-12-27)
+
+T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
+level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers. Column 1 holds the camera's cable and the lights' wires (steps 18.4 to 18.7); column 2 does not.
