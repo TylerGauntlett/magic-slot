@@ -3,13 +3,13 @@ id: T-0356
 title: Publish the board's firmware.bin as a pinned release file, and give the setup guide its address
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/fw-board.yml, release/firmware/versions.env, release/firmware/README.md, release/guide/SETUP.md, lanes/fw/findings/T-0356.md]
-claimed_by:
+claimed_by: R-20261227-0218-worker-T-0356
 ---
 
 ## Goal
