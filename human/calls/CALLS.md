@@ -2289,3 +2289,7 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2265** | Where it is fitted (T-0419) | At the end of chapter 12, on the bare root block, its coil of wire riding along until chapter 16 | In chapter 16, where its wires are laid: no coil in the way, but under the beam's edge, and that chapter is full | Two steps move |
 | **C-2266** | What the builder does if none of the ten clicks high enough (T-0419) | Buy another pack (about $30) | Fit the highest anyway: the beam may then touch a lid at home | One sentence |
 | **C-2267** | A builder who cannot hear or feel the click (T-0419) | Only the fingertip on the case; the way through the setup guide is out | A meter on the switch's plug at the board, which would keep a base open until then | One sentence |
+| **C-2268** | A list with lines that name no card in the binder (T-0438) | Take the others, list those | Refuse the whole list, as the app does | A few lines in `VM.decklist` |
+| **C-2269** | A line whose set and number the binder has not, but whose name it has (T-0438) | The binder's own printing of that name, without a remark (the box's note says so beforehand) | List it as not found | A few lines in `VM.decklist` |
+| **C-2270** | Sideboard, commander and companion (T-0438) | Go to the hand with the deck; maybeboard and tokens do not (the reader's rule, ICD-04 2e) | The main deck only | A filter in `VM.decklist` |
+| **C-2271** | More cards in hand than a tray takes (T-0438) | Set down what fits, keep the rest | Refuse, as before | Two lines in `play.js` |
