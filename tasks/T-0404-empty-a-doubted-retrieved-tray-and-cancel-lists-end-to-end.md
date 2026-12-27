@@ -3,13 +3,13 @@ id: T-0404
 title: Let the end-to-end person empty a retrieved tray that is not what the catalog says, and cancel lists on the way
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0397, T-0402]
 needs: none
 outputs: [simulation/e2e/, lanes/sim/findings/T-0404.md]
-claimed_by:
+claimed_by: R-20261227-1757-worker-T-0404
 ---
 
 ## Goal
