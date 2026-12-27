@@ -3,7 +3,7 @@ id: T-0454
 title: Build the four routes ICD-04 has and the service has not, and test that every path has one
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

@@ -45,3 +45,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0060: the background behind a card at the station is the station's, not the head's (no backing plate; head printed grey): name it in T-0108 → see `lanes/cad/findings/T-0060.md`
 - from T-0085: ICD-06 says `candidates` are objects of "other printings"; the code returns bare ids with the best guess included; the service accepts both: settle on the code's shape in T-0181 → see `lanes/app/findings/T-0085.md`
 - from T-0097: sys edited ICD-06 (`candidates` accepts both forms, section 3, five Tag cells, threshold names); build T-0181 on it; RK-32 is yours → see `lanes/sys/findings/T-0097.md`
+- from review of T-0088 (closed for rework): the decision to come puts crossed polarisers in a one-pocket station and makes ICD-06's lights row unbuildable; nothing to do until it merges → see `tasks/T-0088-decide-the-photo-station-position.md`
