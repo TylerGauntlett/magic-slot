@@ -3,7 +3,7 @@ id: T-0393
 title: Hold the room for the home switch's setting strip in CI, and correct how ICD-01 says the switch is set
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0380]

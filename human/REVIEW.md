@@ -367,6 +367,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2238** | A doubted pocket or a missing column elsewhere on the wall (T-0384) | Does not hold it up | Wait until nothing at all needs attention, which may be weeks | One condition |
 | **C-2239** | Which numbers after the host name are the machine's own (T-0388) | Any number without a leading zero | Ask the name service which name it gave, and accept only that | One function in `api.py`, and a new dependency on avahi's interface |
 | **C-2240** | A host name that already ends in a number (T-0388) | The next numbers count too (`cards-2` also answers as `cards-3`) | Only `cards-2-2` | One line in `api.py` |
+| **C-2241** | Where the strip's check lives (T-0393) | Its own script on the drawn solids, `home_strip.py`, as `home_raise.py` is | Rows in `section_check.py`, which cannot see a changed solid | Move about 60 lines |
+| **C-2242** | How much room the strip must keep (T-0393) | 10 mm and 0.5 each side `[assumed design value]`; red under 11 mm | Exactly 10 mm, or 1.0 each side (all there is today) | One constant |
+| **C-2243** | ICD-01 marked ready to freeze now (T-0393) | Yes; T-0482 may still change section 4 before the freeze | Wait for T-0482 | One word in two files |
+| **C-2244** | Room kept beside the track chain's bend at home (T-0393) | 1.0 mm, what cad draws | Keep 5 mm and move the stop post's foot | One constant, or a changed print |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).
