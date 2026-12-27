@@ -192,6 +192,7 @@ output to its starting value.
 | --- | --- | --- |
 | `startup` | – | Nothing: wait. Klipper looks for its board for 90 s before it gives up `[measured: CI job 158660945731, 91.4 s at most]`, so the service waits up to 120 s for one start `[derived from measured]` |
 | `shutdown` | ends `Printer is shutdown` | `firmware_restart` |
+| `shutdown` | the same, but an emergency stop came while Klipper was starting: it has not read `ready` since its last restart, so it may not know the board's reset command yet | `restart`, as `error` (T-0353, T-0381) |
 | `shutdown` | ends `Error configuring printer` or `Printer is halted`: Klipper never started, and an emergency stop came after | As `error` |
 | `error` | `Can not update MCU 'mcu' config as it is shutdown`: the board is there and still shut down | `firmware_restart` |
 | `error` | `mcu 'mcu': Unable to connect`, after a restart or a wait: there is no board | Nothing: a person must look |
