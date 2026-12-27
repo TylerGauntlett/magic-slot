@@ -3,13 +3,13 @@ id: T-0405
 title: Say in ICD-03 that the wall is calibrated with cards stored, and hold the sentence to the job the twin runs
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0405.md]
-claimed_by:
+claimed_by: R-20261227-1635-worker-T-0405
 ---
 
 ## Goal
