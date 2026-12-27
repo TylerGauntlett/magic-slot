@@ -3785,6 +3785,10 @@
    "reason": "consumable: retaining compound"
   },
   {
+   "bom_id": "S-088",
+   "reason": "consumable: thread locker (T-0350 added the row)"
+  },
+  {
    "bom_id": "S-075",
    "reason": "tool: M5 tap"
   },

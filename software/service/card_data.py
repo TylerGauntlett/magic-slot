@@ -6,6 +6,7 @@ guide pages in `guide/`. `release/firmware/install.sh` puts them there and repla
 
 - `settle()`: finish or undo a swap that was cut off, as the install's `finish_swap()` does. The names are the install's,
   so either program can finish what the other left. `test_card_data.py` runs both on the same leftovers.
+- `locked()`: the lock the install takes too (T-0343), so that a start never settles a folder a running install is filling.
 - `CardData.load()`: settle, check the pair, and return the `recog.Index`, or None. **It never raises**: a Pi without
   card data still starts, brings cards out and says what is missing (`status()`, ICD-04 `CardData`). `Station` takes the
   result; with None the machine refuses every cycle that reads a card (`Stop("no_card_data")`).
@@ -18,13 +19,20 @@ Nothing here reaches the network: fetching is the install's, or "Check for an up
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import logging
 import mimetypes
 import re
 import shutil
+import time
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:                              # not on Linux: no install runs beside this either
+    fcntl = None
 
 HOME = Path("~/card-catalog")                    # ICD-06 section 5, "Folders on the Pi"
 # (format, hash_version) pairs this software reads: `recog.Index.load`'s one JSON string of records, and `recog.hash_card`
@@ -32,7 +40,40 @@ HOME = Path("~/card-catalog")                    # ICD-06 section 5, "Folders on
 READS = {(1, 1)}
 WHY = ("none", "unreadable", "mismatched", "format")     # ICD-04 `CardData.why`; the words of the install's index_about()
 
+LOCK = ".card-data.lock"                         # ICD-06 section 5: held by whichever program touches the dotted names
+LOCK_WAIT_S = 5.0                                # [assumed] covers a swap; an install that is downloading holds it for minutes
+LOCK_POLL_S = 0.1
+
 log = logging.getLogger(__name__)
+
+
+@contextlib.contextmanager
+def locked(root: Path):
+    """The lock on the card data for as long as the block runs: yields True with it, False without it after LOCK_WAIT_S or
+    where there can be no lock. The kernel frees it when its holder ends, however it ends; the file stays and means nothing."""
+    if fcntl is None:
+        yield True
+        return
+    try:
+        file = open(root / LOCK, "a")
+    except OSError as err:                                       # a folder that is not there, or cannot be written
+        log.warning("the card data cannot be locked: %s", err)
+        yield False
+        return
+    with file:                                                   # closing it lets go
+        until, held = time.monotonic() + LOCK_WAIT_S, False
+        while not held:
+            try:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held = True
+            except BlockingIOError:
+                if time.monotonic() >= until:
+                    break
+                time.sleep(LOCK_POLL_S)
+            except OSError as err:
+                log.warning("the card data cannot be locked: %s", err)
+                break
+        yield held
 
 
 def settle(root: Path, name: str) -> str | None:
@@ -62,8 +103,13 @@ def settle(root: Path, name: str) -> str | None:
     return said
 
 
-def _settle_and_log(root: Path, name: str) -> None:
-    """`settle`, for a start that must not fail: a folder that cannot be renamed is logged, and what is there is read."""
+def _settle_and_log(root: Path, name: str, held: bool) -> None:
+    """`settle`, for a start that must not fail: a folder that cannot be renamed is logged, and what is there is read. Without
+    the lock nothing is settled: the dotted names are another program's, and the next start or install settles what it leaves."""
+    if not held:
+        log.warning("%s: read as it is, a swap that was cut off is not settled: the card data is locked by another program "
+                    "(the install, if it is running), or cannot be locked", name)
+        return
     try:
         said = settle(root, name)
     except OSError as err:
@@ -91,8 +137,12 @@ class CardData:
         """The `recog.Index` of the installed pair, or None with `why`: `none` (neither file is there), `unreadable`
         (one is missing or damaged), `mismatched` (the manifest is of another `index.npz`), `format` (a format or hash
         version this software does not read)."""
+        with locked(self.root) as held:                          # while it reads, too: no swap between the two files
+            return self._load(held)
+
+    def _load(self, held: bool):
         self.index, self.why, self.tag, self.printings = None, None, "", None
-        _settle_and_log(self.root, "index")
+        _settle_and_log(self.root, "index", held)
         npz, manifest = self.root / "index" / "index.npz", self.root / "index" / "index.json"
         try:
             if not (npz.is_file() or manifest.is_file()):
@@ -146,7 +196,8 @@ class Guide:
 
     def __init__(self, root: Path | str = HOME):
         self.root = Path(root).expanduser()
-        _settle_and_log(self.root, "guide")
+        with locked(self.root) as held:
+            _settle_and_log(self.root, "guide", held)
 
     def page(self, path: str = "") -> tuple[Path, str]:
         """The file for `GET /guide/{path}` (`path` already percent-decoded; "" is the first page) and its media type."""

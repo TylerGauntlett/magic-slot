@@ -20,6 +20,7 @@
 #      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
 #      previous/; an index newer than the pin is kept on a re-run, and CARD_CATALOG_INDEX=pinned goes back to the pin
 #      from previous/; a run killed at each point of the swap, then run again, loses nothing and leaves nothing
+#      (T-0343) while another program holds the lock on the card data the install says so, waits and then goes on
 #   7. the guide pages (T-0212, T-0256, T-0299): the pinned release is in ~/card-catalog/guide, file for file, and
 #      served; a wrong checksum is refused by name with the pages left as they were; with GUIDE_TAG empty the step is
 #      skipped; a new pin (a stand-in archive, from incoming/) replaces the pages; an archive reaching outside its folder, or holding a link, is refused, also
@@ -64,7 +65,7 @@ run_install() {  # run_install [VAR=VALUE...]: install.sh as pi, with those vari
 # leaves at the first match while echo is still writing (T-0340, T-0213).
 said() { grep -q "$@" <<< "$out"; }
 said_second() { grep -q "$@" <<< "$second"; }  # the same of section 2's run
-leftovers() { find "$CC" -maxdepth 1 -name '.*' -printf '%f '; }  # the swap's and staging folders, if any
+leftovers() { find "$CC" -maxdepth 1 -name '.*' ! -name .card-data.lock -printf '%f '; }  # the swap's and staging folders, if any
 index_is() {  # index_is DIR NPZ_SHA JSON_SHA
   [ -f "$1/index.npz" ] && [ "$(sha "$1/index.npz")" = "$2" ] && [ "$(sha "$1/index.json")" = "$3" ]
 }
@@ -520,6 +521,16 @@ cp /root/versions.env.orig "$VENV"
 run_install CARD_CATALOG_INDEX=pinned
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && ok "back to $INDEX_TAG" || fail "could not go back to $INDEX_TAG"
 rm -rf "$IDX/previous"
+
+echo "-- 6f. the lock on the card data (T-0343; what the service does with it is software/service/test_card_data.py's)"
+[ "$(stat -c '%U %s' "$CC/.card-data.lock")" = "$U 0" ] && ok "the lock's file is there, empty, owned by $U" || fail "the lock's file: $(ls -l "$CC/.card-data.lock" 2>&1)"
+as_pi "flock -n $CC/.card-data.lock true" && ok "free after every run above, the killed ones included" || fail "still held after the runs above"
+rm -f /tmp/lock-held
+as_pi "nohup flock $CC/.card-data.lock sh -c 'touch /tmp/lock-held; until grep -qs waiting.for.another /tmp/lock-run; do sleep 0.2; done; sleep 2' > /dev/null 2>&1 &"
+wait_for 10 test -e /tmp/lock-held || fail "the lock could not be taken for the test"
+as_pi "magic-slot/release/firmware/install.sh" > /tmp/lock-run 2>&1 && rc=0 || rc=$?
+out="$(cat /tmp/lock-run)"; echo "$out" | sed 's/^/    | /'
+[ "$rc" -eq 0 ] && said 'waiting for another program' && said "index: unchanged ($INDEX_TAG)" && ok "held by another program: the install waited, then went on: exit 0" || fail "with the lock held: exit $rc"
 
 echo "== 7. the guide pages"
 guide_is() { [ "$(cat "$CC/guide/.release" 2> /dev/null)" = "$1 $2" ]; }  # guide_is TAG SHA

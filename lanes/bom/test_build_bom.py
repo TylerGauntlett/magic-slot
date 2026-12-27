@@ -304,5 +304,25 @@ class CarriageFasteners(unittest.TestCase):
         self.assertNotIn("3.2 mm drill bit", tools)
 
 
+class ThreadLocker(unittest.TestCase):
+    """T-0350: every guide step that asks for thread locker names the row, and the row counts the same screws."""
+
+    def test_the_guide_and_the_row_count_the_same_screws(self):
+        import re
+        parts = [l for l in b.GUIDE.read_text().splitlines() if l.startswith("- **Parts:**") and "thread locker" in l]
+        self.assertTrue(parts)
+        got = {}
+        for l in parts:
+            self.assertIn("thread locker (S-088)", l)
+            n, screw = re.search(r"(\d+) × [^,(]*screw[^,(]*\((F-\d+)\)", l).groups()
+            got[screw] = got.get(screw, 0) + int(n)
+        used = next(r for r in b.rows() if r["id"] == "S-088")["used_in"]
+        self.assertEqual({f: int(n) for n, f in re.findall(r"(\d+) x (F-\d+)", used)}, got)
+
+    def test_the_lift_screw_is_cut_as_adr_0016_c8_says(self):
+        part = next(r for r in b.rows() if r["id"] == "S-020")["part"]
+        self.assertIn("cut to 175 mm", part)
+
+
 if __name__ == "__main__":
     unittest.main()
