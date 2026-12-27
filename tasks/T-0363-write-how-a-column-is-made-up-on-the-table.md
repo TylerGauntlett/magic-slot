@@ -3,7 +3,7 @@ id: T-0363
 title: Write how an added column is made up on the table, and close the manual's openings on wires and on taking a column off
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0345, T-0361, T-0362, T-0385]
@@ -23,11 +23,11 @@ A reader turns a bag of prints and bought parts into the pieces chapters 12 and 
 
 ## Acceptance criteria
 
-- [ ] Steps make up the base (rail piece, contact halves) and the post (rail, keepers, both sensors, wires), or point to the assembly guide's step where it is the same.
-- [ ] Joining the wires is a step at the right place in chapter 13 and parting them one in chapter 14; both `OPEN`s go. What T-0309 has not drawn stays `OPEN`.
-- [ ] Step 14.2's detour through "Add a column" goes, and 15.5 has the app's words, as T-0361 built them.
-- [ ] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] Steps make up the base (rail piece, contact halves) and the post (rail, keepers, both sensors, wires), or point to the assembly guide's step where it is the same.
+- [x] Joining the wires is a step at the right place in chapter 13 and parting them one in chapter 14; both `OPEN`s go. What T-0309 has not drawn stays `OPEN`.
+- [x] Step 14.2's detour through "Add a column" goes, and 15.5 has the app's words, as T-0361 built them.
+- [x] `check_guides.py`, `release checks` and `guide pages` pass; numbers carry evidence tags.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
@@ -37,7 +37,7 @@ Created by R-20261223-1042-reviewer (2026-12-23) from review of T-0172 (#446).
 
 ## Amendment (R-20261223-1511-reviewer, 2026-12-23)
 
-- [ ] **From T-0345 (#459):** the sensors are soldered in the assembly guide's chapter 10 now, and each strut is screwed on there, before
+- [x] **From T-0345 (#459):** the sensors are soldered in the assembly guide's chapter 10 now, and each strut is screwed on there, before
       the rail: the manual's lines naming chapters 2, 4 and 11 follow. Step 13.5 lays the lid's sensor in its pocket without glue, while the
       assembly guide (step 12.7) glues it with one drop: make them agree, or say why an added column differs.
 
@@ -61,7 +61,7 @@ sensor wires and contacts of a base is chapter 1, and the plug at the post's foo
 
 From T-0390 (merged, #515; `lanes/app/findings/T-0390.md`):
 
-- [ ] `USER_MANUAL.md` says what happens after the cart got stuck: the machine measures its pockets again by itself, up to 20 minutes `[derived from assumed]`, and the cards stay where they are.
+- [x] `USER_MANUAL.md` says what happens after the cart got stuck: the machine measures its pockets again by itself, up to 20 minutes `[derived from assumed]`, and the cards stay where they are.
       When it asks instead: look along the track for what stopped it, square the bridge as the assembly guide's note on a jam says, then "Calibrate the wall". The words are ICD-04 2a's (`calibration_lost`).
 
 ## Amendment (R-20261225-0116-reviewer, 2026-12-25)
@@ -78,7 +78,7 @@ From T-0424 (merged, #566): the assembly guide has two new chapters, 14 (cable c
 
 From T-0284 (merged, #593; `lanes/bom/findings/T-0284.md`, Impacts: docs): two parts the guide uses have a row in the register now.
 
-- [ ] `release/guide/ASSEMBLY.md` names the cover loop's plug lead **S-084** (chapter 1's table, steps 1.2 and 20.11) and the polyimide tape **S-085**
+- [x] `release/guide/ASSEMBLY.md` names the cover loop's plug lead **S-084** (chapter 1's table, steps 1.2 and 20.11) and the polyimide tape **S-085**
       wherever it says that the number is not allocated; none of those marks is left. If another task that edits the guide's steps runs first
       (T-0419, T-0442), it may do this instead: say so in its finding.
 
