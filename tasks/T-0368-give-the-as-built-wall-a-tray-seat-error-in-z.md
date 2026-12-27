@@ -3,13 +3,13 @@ id: T-0368
 title: Give the as-built wall a tray seat error in Z, and say whether a calibration check judges its last reading
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/as_built.py, lanes/sim/findings/T-0368.md]
-claimed_by:
+claimed_by: R-20261227-0456-worker-T-0368
 ---
 
 ## Goal

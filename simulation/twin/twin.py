@@ -368,13 +368,17 @@ class Twin:
         """A person pulls a tray all the way out on its runners (from shut, popped or part-way)."""
         self._need_tray(pocket_id)
         self.trays[pocket_id] = P.TRAY_EJECT_MM
+        self.built.tray_dz.pop(pocket_id, None)          # the cup would meet the bay's floor now, which has no seat error
         self.events.append(("tray_pulled", pocket_id, ()))
 
-    def push_tray(self, pocket_id: int) -> bool:
-        """A person pushes a tray shut. Returns whether it latched; the `unseated` fault leaves it TRAY_UNSEATED_MM out."""
+    def push_tray(self, pocket_id: int, seat_dz: float | None = None) -> bool:
+        """A person pushes a tray shut. Returns whether it latched; the `unseated` fault leaves it TRAY_UNSEATED_MM out.
+        Each push is a new seating: the tray, floor and walls, sits a little higher or lower than it first did, drawn within
+        `BuildErrors.tray_z_mm` (TH-Y3, T-0368; 0 unless the wall was built with one), or exactly `seat_dz` where a test says so."""
         self._need_tray(pocket_id)
         missed = self._draw("unseated")
         self.trays[pocket_id] = P.TRAY_UNSEATED_MM if missed else 0.0
+        self.built.seat_tray(pocket_id, seat_dz)
         self.events.append(("tray_unseated" if missed else "tray_seated", pocket_id, ()))
         return not missed
 
@@ -492,7 +496,8 @@ class Twin:
         self.misplaced = moved_misplaced
         # A changed wall keeps its pockets' places (misplaced, above) and its levels' heights; each bin's own height and its
         # walls' lead-ins go back to the drawing (judgment call, finding T-0131: build_with again for a fresh build)
-        self.built = B.Built(errors=self.built.errors, lip_r=self.built.lip_r, level_dz=dict(self.built.level_dz))
+        self.built = B.Built(errors=self.built.errors, lip_r=self.built.lip_r, level_dz=dict(self.built.level_dz), seats=self.built.seats,
+                             tray_dz={wall.pocket_id(*old_wall.position(t)): dz for t, dz in self.built.tray_dz.items()})
         self.trays = {wall.pocket_id(*old_wall.position(t)): out for t, out in old_trays.items()}   # trays are in column 0
         self.homed, self.at, self.at_station, self.over_pocket, self.lit = False, None, False, False, False
         self.wall_travel_mm, self._wall_columns = None, 0   # the cover loop opened: machine.cfg forgets the count
@@ -990,8 +995,10 @@ class Twin:
         return round(P.travel_z(level) + self.level_dz.get(level, 0.0), 6)
 
     def _bin_dz(self, pocket: Pocket) -> float:
-        """Ground truth: how far this pocket's bin (floor and wall tops) sits above the drawing (`as_built.py`)."""
-        return self.built.bin_dz.get((pocket.column, pocket.level), self.built.level_dz.get(pocket.level, 0.0))
+        """Ground truth: how far this pocket's bin (floor and wall tops) sits above the drawing (`as_built.py`),
+        and with it a tray's own seat, which moves its floor and its walls (T-0368)."""
+        return (self.built.bin_dz.get((pocket.column, pocket.level), self.built.level_dz.get(pocket.level, 0.0))
+                + self.built.tray_dz.get(pocket.pocket_id, 0.0))
 
     def _landing(self, pocket: Pocket) -> float:
         """The cup comes down from travel height: decide what it meets (ground truth), as a height above this pocket's

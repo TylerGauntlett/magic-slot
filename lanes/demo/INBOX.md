@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0327: pictures to render are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.10`, `A-12.1`, `A-12.2`, `A-12.4`, `A-12.5`, `A-12.7`, `A-12.10` → see `lanes/docs/findings/T-0327.md`
 - from T-0332: `grow.json` moves `strut1` and `strut2`; → see `lanes/cad/findings/T-0332.md`
 - from T-0337: `demo/components.json` loses the F-013 exclusion and gains five (F-024 to F-027, S-082), because its check asks for one per register row → see `lanes/bom/findings/T-0337.md`
 - from T-0162: `S-2.4.png` is a new picture to render; → see `lanes/docs/findings/T-0162.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0350: S-088 is excluded from the page as a consumable (`demo/components.json`, edited here) → see `lanes/bom/findings/T-0350.md`
 - from T-0476: pictures `A-18.1` to `A-18.5` are `A-18.8` to `A-18.12`, `A-20.*` are `A-21.*`; → see `lanes/docs/findings/T-0476.md`
 - from T-0363: pictures to render: `U-13.7`, `U-16.2`, `U-16.6`, `U-16.8`, `U-16.9`, `U-16.11`, `U-17.1`, `U-17.3` to `U-17.5`, `U-17.7`, `U-17.9`, `U-17.11`, `U-18.2`, `U-18.3`, `U-18.5`, `U-18.7`, `U-18.8`, `U-18.10` to `U-18.12`. → see `lanes/docs/findings/T-0363.md`
+- from T-0364: the playground runs this service: a jam answered with its tray out is now refused with "Shut the … tray" until the tray is in. → see `lanes/app/findings/T-0364.md`
