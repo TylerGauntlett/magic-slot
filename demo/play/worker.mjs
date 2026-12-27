@@ -3,6 +3,7 @@
 //
 // The page sends:   { type: "http", id, method, path, body, contentType }   a request of the app's, answered by the service
 //                   { type: "person", id, act, how }                         something a person does at the machine (vm.person)
+//                   { type: "decklist", id, text }                          a pasted list, read by the service's reader (vm.decklist)
 //                   { type: "speed", value }                                 machine seconds per real second; "max": do not wait
 //                   { type: "warm", cards }                                  fetch these cards' pictures now (they are in a hand)
 //                   { type: "start", file }                                  which machine to switch on: null, a new one; else the
@@ -150,11 +151,17 @@ def person(act, how):
     except vm.Refused as no:
         return json.dumps({"refused": str(no), "bench": machine.bench()})
 
+def decklist(text):
+    try:
+        return json.dumps(machine.decklist(text))
+    except vm.Refused as no:
+        return json.dumps({"refused": str(no)})
+
 def bench():
     return json.dumps(machine.bench())
 `);
   vm = { boot: py.globals.get("boot"), turn: py.globals.get("turn"), http: py.globals.get("http"), person: py.globals.get("person"),
-         bench: py.globals.get("bench") };
+         bench: py.globals.get("bench"), decklist: py.globals.get("decklist") };
   progress("Ready to switch on: choose a machine");
   const file = await chosen;
   if (file) {
@@ -202,6 +209,8 @@ self.onmessage = async ev => {
       const r = await vm.http(m.method, m.path, m.body || new Uint8Array(0), m.contentType || "");
       const [status, contentType, body] = r.toJs(); r.destroy();
       post({ type: "reply", id: m.id, status, contentType, body });
+    } else if (m.type === "decklist") {
+      post({ type: "reply", id: m.id, ...JSON.parse(vm.decklist(m.text)) });
     } else if (m.type === "person") {
       if (m.act === "put") {
         try { await pictures(m.how.cards || []); }
