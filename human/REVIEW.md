@@ -333,6 +333,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2207** | How a jam on a tray that was put back is checked (T-0364) | Touch the source and try to pick a card from the tray, a few moves more after a rare event | Only widen the tolerance, which believes a wrong button and misses a second card | One method, `_check_tray` |
+| **C-2208** | The person answers with the tray still out (T-0364) | Refuse, with the words "Shut the … tray", and keep the question open | Take the answer and check when the tray comes in | One condition in `attention.py`, one in `jam_cleared` |
+| **C-2209** | What the loose-card prompt says about a tray (T-0364) | The card "is most likely lying on top there", whenever it was on its way to one, though it may have fallen earlier | Name the tray only when the cut came during its touch, which needs one more journal write per card | One sentence in `app.js`; the field stays |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).
