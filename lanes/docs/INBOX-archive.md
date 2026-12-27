@@ -174,3 +174,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0390: after a jam the manual can say that the machine measures its pockets again by itself, up to 20 minutes, cards left where they are; → see `lanes/app/findings/T-0390.md`
 - from T-0406: the steps that lay the chains can be written: loop arm on the track motor mount from above (M3 × 16, nuts from below) before the cart goes in; → see `lanes/cad/findings/T-0406.md`
 - from T-0402: the manual may say that a card nobody asked for, left on the retrieved tray by a power cut, is put away by the next retrieval → see `lanes/app/findings/T-0402.md`
+- from T-0408: T-0409. → see `lanes/cad/findings/T-0408.md`
