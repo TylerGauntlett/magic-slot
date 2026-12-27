@@ -290,6 +290,7 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   confidence  REAL,
   candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
+  photo       TEXT,                         -- its picture's file in `photos/`, if one was kept (3.14, T-0454)
   src_h0      REAL,                         -- source height at the touch before the pick
   dst_h       REAL,                         -- a tray destination: its touch with the card on the cup, just before the release (T-0347)
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
@@ -319,6 +320,7 @@ CREATE TABLE service_reverify_read (  -- its readings so far, in the order the c
   confidence  REAL,
   candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
+  photo       TEXT,                         -- its picture's file in `photos/`, if one was kept (3.14, T-0454)
   lay_on      INTEGER NOT NULL              -- 1: the upper card of a double, seen when the pair was sorted out: it lay on the card read before it
 );
 CREATE TABLE service_tray_look (            -- a row per tray that was out with catalogued cards on it (3.5): the retrieved (T-0342), the reject tray (T-0382)
@@ -361,6 +363,16 @@ CREATE TABLE service_station_cal (          -- at most one row: the camera's sta
   stale      TEXT CHECK (stale IN ('picture_size')),   -- why it may not be used again; NULL: it may
   ts         TEXT NOT NULL,
   job_id     TEXT
+);
+CREATE TABLE service_photo (  -- the photo kept of a card, one at most (3.14, T-0454)
+  card_id    INTEGER PRIMARY KEY REFERENCES card (card_id),
+  file       TEXT NOT NULL,                 -- its name in `photos/`, never used again for another picture
+  ts         TEXT NOT NULL
+);
+CREATE TABLE service_settings (  -- at most one row: what a person set for the machine screen (3.15, T-0454)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  screen_dim_after_s INTEGER NOT NULL,
+  ts         TEXT NOT NULL
 );
 CREATE TABLE service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
