@@ -28,7 +28,8 @@ a corrected card found by what the camera said of it before, by T-0446, 2026-12-
 a stopped re-verify goes on from its readings (`service_reverify_start`, `service_reverify_read`), and the two cards of a double matched in the order
 they lay, by T-0306, 2026-12-26: sections 1, 2, 3.4, 3.6, 3.9; the station's own offset ends the camera's calibration, by T-0325,
 2026-12-26: section 3.12; a jam cleared on a tray that was put back, by T-0364, 2026-12-27: sections 3.6, 3.8; why a reading is or is not trusted (`ident_log.reason`), by T-0383, 2026-12-27: sections 2, 3.4, 3.9;
-photos (`service_photo`) and the screen's setting (`service_settings`), by T-0454, 2026-12-27: sections 1, 2, 3.7, 3.9, 3.14, 3.15). Frozen at G2. Owner: `app`.
+photos (`service_photo`) and the screen's setting (`service_settings`), by T-0454, 2026-12-27: sections 1, 2, 3.7, 3.9, 3.14, 3.15;
+a card logged before a look raises the height the look compares with, and what recovery does with a tray that is out, by T-0398, 2026-12-27: sections 3.5, 3.6). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -624,6 +625,8 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   the transaction that deletes the look's row**: a power cut leaves all of them or none, and with none the next start looks
   again. A tray found as it was deletes the row and changes nothing. Anything else asks a person (ICD-04 2b,
   `retrieved_tray_not_empty`) and keeps the row until it is settled.
+  A card logged onto the tray before the look (one held over it while it was out, or a delivery that recovery finished) raises the row's
+  `height_mm` by one card in its own transaction (T-0377); otherwise it would make up for one a person took, and nobody would be asked.
 - **The reject tray is looked at in the same way (T-0382)**, with a row and a question of its own (`reject_tray_not_empty`). Found empty, every card on it
   leaves the catalog in one transaction, top card first, reason `taken`, no `job_id` (the taking is no part of the intake that rejected it), by what is known of it:
   - `exact` or `name_only`, or named by a person: a `checkout` row with no deck. Fed in again it is the oldest open checkout its reading allows
@@ -704,6 +707,17 @@ touch made with the card on the cup just before the release (3.9), and that deci
 - `dst_h` absent and the tray has no stored height: the card never got there; the last two rows of the table, even if the tray
   happens to read one card higher. With a stored height (no restart since its last touch), the table as it stands.
 
+**A tray that is out** (T-0377, T-0398). Before recovery touches a tray, source or destination, it reads that tray's switch. A tray that is
+out, or has been since the switch was last read, is not touched: there is no pile, and the bay's floor is no height. No height is kept
+from it. It is doubted (`fault`) only if the card may have gone out with it:
+
+- *The destination*: only if the card had been set down on it (`dst_h` present). Either way the card is missing, phase `loose`.
+- *The source*: the destination is still touched, and settles most cuts: one card higher, the card was set down. (If the
+  destination is itself a tray, it is marked `fault` too, by the rule above: nothing shows that the source is exactly one card lower.) If the
+  card is not found there, the phase is `loose` and a person is asked. A retrieved or reject tray is then doubted, because
+  the card may have fallen back on it while the catalog now says it is missing. The feed tray has no catalog and is never doubted. A tray that was
+  only being looked at (3.5) is not doubted: its card never left the catalog, and the look is still owed.
+
 A destination not yet chosen (intake before the photo) is not touched. If only the service stopped (the firmware
 is still homed and the vacuum is present) the card is still on the cup and the cycle simply continues.
 
@@ -712,7 +726,7 @@ is still homed and the vacuum is present) the card is still on the cup and the c
 | `cause` | What happened | Pockets cleared |
 | --- | --- | --- |
 | `reverify` | The pocket was emptied through the camera and every difference written to `move_log` | The pocket |
-| `resolved` | A double pick at intake or during a re-verify was sorted out on the spot: the unseen top card was picked again, photographed and set on a different pocket, and that place read right | Both pockets |
+| `resolved` | A double pick at intake or during a re-verify was sorted out on the spot: the unseen top card was picked again, photographed and set on a different pocket, and that place read right. The first pocket was touched again before anything was written, and showed whether one card or two had come (T-0403) | Both pockets |
 | `double_confirmed` | A transfer landed one card high, the source read one card lower than a single pick explains, and the `double` correction (3.3) was written | Source and destination |
 | `height_ok` | Same check, but the source read exactly one card lower: the source lost one card as planned | The source only; the destination stays suspect |
 | `user` | A person confirms the pocket is right; or a person cleared a jam, said what they did, and the touch agrees (a tray with no stored height: 3.8's rule) | The pocket |

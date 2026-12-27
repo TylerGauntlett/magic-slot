@@ -633,17 +633,27 @@ mean of three; what is still between them is "anything else" (T-0430). A motion 
 
 | Touch | Reading | Conclusion | Catalog |
 | --- | --- | --- | --- |
+| Source, a tray that is out | not touched, no height kept (T-0398) | Unknown | Go on to the destination. If the card is not found there: loose card, and the tray suspect (`fault`) if it has a catalog, because the card may have fallen back on it. Not the feed tray, and not a tray that was only looked at (section 8), whose look is still owed |
 | Source | `mouth` | Fell back and lodged | `JAMMED` at the source; pushing it in logs nothing (it never left) |
 | Source | height before the pick | Never left, or fell back flat | Nothing; journal cleared |
 | Source | one card lower | It left | Go on to the destination |
 | Source | anything else | Unexplained | Mark the source suspect (`fault`); go on |
 | Destination | `mouth` | Lodged there | `JAMMED` with the move pending, as any jam |
 | Destination, a pocket, or a tray whose height is still stored | one card higher, identity known | It was set down before the cut | The cycle's transaction, as if nothing had happened |
-| Destination, a tray touched with the card (`dst_h`) | the height of that touch | It was set down, read or not | The cycle's transaction; the tray also suspect (`fault`) if the source is not exactly one card lower or the tray is further off than a first touch may be |
+| Destination, a tray touched with the card (`dst_h`) | the height of that touch | It was set down, read or not | The cycle's transaction; the tray also suspect (`fault`) if the source is not exactly one card lower, or is a tray that is out, or the tray is further off than a first touch may be |
 | Destination, a tray with neither | anything below `mouth` | The card never got there: a tray may sit a card's thickness off, so its height proves nothing | Loose card; the tray suspect (`fault`) unless it reads unchanged |
 | Destination, a tray that is out | not touched: there is no pile, and the bay's floor is no height (T-0377) | Not there | Loose card; the tray suspect (`fault`) only if the card had been set down on it (`dst_h`), because it then went out with the tray |
 | Destination | unchanged | Not there | Loose card |
 | Destination | anything else | Unexplained | Mark the destination suspect (`fault`); loose card |
+
+"Out" is read from the tray's switch just before the touch. A tray that came out and went back since the switch was last read counts as
+out (T-0395). With the card still on the cup (step 3) the source is not touched at all, and its height is lowered by the card only if one is still stored: a tray
+that came out during the fault has none, and may hold another pile (T-0398). Tests:
+`test_power_lost_in_an_intake_and_the_feed_tray_then_out_leaves_its_bay_alone`,
+`test_two_cards_set_down_and_the_feed_tray_then_out_doubt_the_pocket`,
+`test_power_lost_in_a_move_from_the_retrieved_tray_and_that_tray_then_out`,
+`test_power_lost_as_a_look_holds_a_card_and_the_tray_then_out_is_looked_at_again`,
+`test_a_card_still_held_after_a_fault_keeps_no_height_of_a_feed_tray_that_was_out_meanwhile`.
 
 A destination that was not yet chosen (intake, before the photo) is not touched. A restart forgets every tray's height, so
 after a power cut a tray is judged by `dst_h` alone (T-0347; `test_a_cut_after_a_card_is_down_on_a_tray_put_back_off_logs_it_once`,
