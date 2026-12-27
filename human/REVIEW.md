@@ -339,6 +339,11 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2210** | What a tray's height is measured from (T-0368) | Its first seating after the wall is built, as B-002 step 23 does; later seatings lie within the range of that one | Each seating against the one before, which would let the errors add up | A few lines in `as_built.py` |
 | **C-2211** | Where the ±0.5 mm lives (T-0368) | A constant beside `ASSUMED`, so no existing simulated wall changes; a test asks for it | Inside `ASSUMED`: more honest walls everywhere, but the pinned tests would have to be checked again | One field and a run of the suites |
 | **C-2212** | Is the unjudged third reading intended (T-0368) | No, a defect: stop at about 0.8 mm. At the assumed errors no sound wall of 200 stops for nothing | Accept it as it is (a damaged pocket is found only by jams), or stop at 0.5 mm (about 1 sound wall in 25 stops for nothing) | One number, and one ICD-03 sentence, once built |
+| **C-2213** | How the strips get their leads (T-0478) | Two wires soldered to each strip, four more joints at the bench | A pocket for a clip of guessed size, cut into the bay's walls | Redraw two pockets and print the camera bin again; the clips are in the order for B-001 |
+| **C-2214** | The leads' wire (T-0478) | The black 24 AWG already bought, the plus wire marked with tape | Red and black thin wire, one more row to buy | One register row, four wires |
+| **C-2215** | Where the lights' connectors stand (T-0478) | In two of the three cells that were drawn for lever connectors | A new holder under the camera bin | A small print |
+| **C-2216** | The camera's screws (T-0478) | M2 × 10 machine screws that cut their own thread, hole 1.7 mm | Self-tapping M2 screws, or nuts in the posts | One constant, one register row |
+| **C-2217** | The clips in the order (T-0478) | Kept, three at $1.29, for B-001 only | Drop them and solder on the bench too | One register row |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

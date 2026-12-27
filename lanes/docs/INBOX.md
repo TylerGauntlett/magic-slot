@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0382: step 3.6 of the user manual can say what happens: push the emptied tray in, the machine looks for a few seconds, and the cards are known when they are fed in again; → see `lanes/app/findings/T-0382.md`
 - from T-0385: the assembly guide's chapters 1 to 20 are 2 to 21 (chapter 1 is new, 0 stays); T-0363: the user manual's line that a contact half's holding "is not drawn" is out of date (steps 1.10 to 1.12 apply); → see `lanes/docs/findings/T-0385.md`
 - from T-0391: chapter 12: 235 teeth, 470 mm; → see `lanes/mech/findings/T-0391.md`
 - from T-0392: `ASSEMBLY.md` as numbered today. → see `lanes/cad/findings/T-0392.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0356: the `OPEN` at the head of assembly chapter 9 is gone. → see `lanes/fw/findings/T-0356.md`
 - from the synthesizer (R-20261227-0530-synthesizer): kept as (proposed), not tasks (docs holds five ready). Fold each into the next task that edits its chapter: assembly chapters 9 and 10, the page Raspberry Pi Imager comes from and refusing Windows' offer to format the card in step 10.3 (T-0355); B-006 step 4.9 named after assembly step 8.5 and steps 4.5 to 4.7 before chapter 22 (T-0331); the assembly guide's magnet steps done the way of manual step 18.3 (T-0363, C-2201); `Screen: none` in T-0449's test; the look at a shiny card with the lights on, which needs a way to switch the lights on and see one picture (app) (T-0476). **Step numbers moved on 2026-12-27:** assembly, the photo station is chapter 20 and the upper level 21 (old 20.n is 21.n), old 18.1 to 18.5 are 18.8 to 18.12 (table in `findings/T-0476.md`); user manual, chapters 16 to 18 are new, old 14.3 and 14.4 are 14.2 and 14.3, old 13.7 to 13.9 are 13.8 to 13.10 → see `sync/runs/R-20261227-0530-synthesizer.md`
 - from T-0364: `USER_MANUAL.md` chapter 8's "A card is loose inside" can say that the prompt may name a tray, and to look there first; → see `lanes/app/findings/T-0364.md`
+- from T-0478: chapter 0 has eleven steps and cuts the nine wire pieces another way; → see `lanes/cad/findings/T-0478.md`

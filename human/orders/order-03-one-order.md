@@ -15,8 +15,8 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 91 | $1,458.65 |
-| Bench only: used by a bench test or as a tool, not in the machine | 1 | $8.69 |
+| Machine: in the finished machine (most also serve a bench test first) | 90 | $1,454.78 |
+| Bench only: used by a bench test or as a tool, not in the machine | 2 | $12.56 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $52.20 |
 | Only if you do not own one | 3 | $23.25 |
 | Optional | 8 | $137.10 |
@@ -26,7 +26,7 @@
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 0 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,471.20** over 93 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,467.33** over 92 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
@@ -62,7 +62,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | F-005 | [Thin hex nut M3 x 0.5, DIN 439B, A2 stainless, 5.5 mm across …](https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031) | G1843031 (Zoro Select M51090.030.0001) | 1 | $4.19 | $4.19 | 2026-12-22 | machine | ⚑ B-002 | pack of 100, 8 used in the machine (pick head cage 2, the bridge's lug 2, the beam's two screws 2, the loop arm 2): 92 over for the bench and spare | — |
 | F-006 | [Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc …](https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198) | G714476198 (M3C08SDPHTFSZ-100) | 2 | $8.15 | $16.30 | 2026-12-22 | machine | — | two packs of 100 (sold in pairs), 18 used: the deck plates 6 (T-0311), the lift's stop 2 (T-0253), the screen frame 4, the board tray 6 (T-0412); none on the beam (T-0408) | — |
 | F-007 | [Socket head cap screw M2 x 0.4 x 5 mm, DIN 912, 316 …](https://www.zoro.com/zoro-select-m2-040-socket-head-cap-screw-socket-plain-316-stainless-steel-5-mm-length-50-pk-m550500200005/i/G1075934) | G1075934 (Zoro Select M55050.020.0005) | 1 | $4.95 | $4.95 | 2026-12-11 | machine | — | pack of 50, 21 used (rail 10, carriage 4, the top rail's pad 1, the joint frames' struts 6): 29 spare; each added column takes 2 | — |
-| F-008 | [Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447) | G5333447 (Zoro Select M51050.020.0010) | 1 | $4.29 | $4.29 | 2026-12-11 | machine | ⚑ B-002 | pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare | — |
+| F-008 | [Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447) | G5333447 (Zoro Select M51050.020.0010) | 1 | $4.29 | $4.29 | 2026-12-11 | machine | ⚑ B-001, B-002 | pack of 50, 15 used (the mast loop's foot 2, T-0406; the camera 4, T-0478): 35 spare | — |
 | F-009 | [Hex nut M2 x 0.4, A2 stainless, 1.6 mm high, 50 pack](https://zoro.com/zoro-select-hex-nut-m2-040-a2-stainless-steel-not-graded-plain-160-mm-ht-50-pk-m510800200001/i/G5327156) | G5327156 (Zoro Select M51080.020.0001) | 1 | $2.25 | $2.25 | 2026-12-11 | machine | ⚑ B-002 | pack of 50, 11 used (the mast loop's foot 2, T-0406): 39 spare | — |
 | F-010 | [Socket set screw M2 x 0.4 x 8 mm, cup point](https://www.zoro.com/zoro-select-set-screw-m2-x-040mm-8mm-l-pk100-m512600200008/i/G9977091) | G9977091 (Zoro Select M51260.020.0008) | 1 | $10.79 | $10.79 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 3 used: the smallest pack read | — |
 | F-011 | [Phillips flat](https://www.zoro.com/zoro-select-m25-045-x-6-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250006/i/G9903750/) | G9903750 (Zoro Select M51300.025.0006) | 1 | $4.49 | $4.49 | 2026-12-22 | machine | — | pack of 100, 2 used | — |
@@ -226,7 +226,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | S-020 | [T8 lead screw, 8 mm lead](https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length) | RB-Sct-2402 (ServoCity 3501-0804-0200) | 1 | $7.99 | $7.99 | 2026-12-10 | machine | ⚑ B-002 | 1 used, cut to 175 mm; none spare ($7.99; 'In stock, 4 units' on 2026-12-10): S-022 is the fallback screw | B-002 stage 2 |
 | S-066 | [Silicone wire 18 AWG, red, 3 m, Lynxmotion AWG18-RED-3M](https://www.robotshop.com/products/red-silicon-wire-awg18-3m) | RB-Gog-57 | 2 | $2.38 | $4.76 | 2026-12-10 | machine | — | 6 m for about 3 m of red runs: the second roll is the spare | — |
 | S-067 | [Silicone wire 18 AWG, black, 3 m, Lynxmotion AWG18-BLACK-3M](https://www.robotshop.com/products/black-silicon-wire-awg18-3m) | RB-Gog-51 | 2 | $2.34 | $4.68 | 2026-12-10 | machine | — | 6 m for about 3 m of black runs: the second roll is the spare | — |
-| S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 9 | $1.45 | $13.05 | 2026-12-25 | machine | ⚑ B-002 | nine pieces of 3 m for eleven pairs, 23.7 m [derived from assumed: ICD-02 section 4, cable_runs.py]: 3.3 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair | — |
+| S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 9 | $1.45 | $13.05 | 2026-12-25 | machine | ⚑ B-002 | nine pieces of 3 m for eleven pairs, 23.7 m [derived from assumed: ICD-02 section 4, cable_runs.py], and four strip leads, 1.4 m (T-0478): 1.9 m over in short ends; eight do not do, because the longest pairs leave ends too short for the last tray pair | — |
 
 ### Newegg (TongHeQiaoShop) — $27.70, 1 line
 
@@ -260,7 +260,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-004 | [5 V COB LED strip, 5 mm wide, 4000 K, Ra>90, 8 W/m, cut …](https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html) | FSLCOB-XINSUN-320DW5 | 1 | $12.98 | $12.98 | 2026-12-04 | machine | ⚑ B-001 | 5 m roll, about 0.2 m used: the roll is its own spare | B-001 |
-| S-030 | [2-pin solderless COB strip connector with 15 cm lead](https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html) | — | 3 | $1.29 | $3.87 | 2026-12-04 | machine | ⚑ B-001 | 2 used (one per strip); **1 spare added by T-0120**: $1.29, clips crack, and the seller ships from China in 7-12 days | B-001 |
+| S-030 | [2-pin solderless COB strip connector with 15 cm lead](https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html) | — | 3 | $1.29 | $3.87 | 2026-12-04 | bench only | ⚑ B-001 | 2 used on the bench (one per lit strip), none in the machine (T-0478); **1 spare added by T-0120**: $1.29, clips crack, and the seller ships from China in 7-12 days | B-001 |
 
 ### SMC Pneumatics — $14.36, 1 line
 
@@ -364,11 +364,11 @@ Not bought in this order.
 - Open-ended spanners, 7, 8 and 10 mm: 7 mm: the nuts behind the lift plate. 8 mm: the wheels' lock nuts. 8 or 10 mm, whichever fits yours: the eccentric spacers, sold in two sizes (chapters 8 and 15)
 - A small flat screwdriver: The screw terminals of the power jack and of the control board (chapter 5); pressing the belt into its clamp (chapter 14); opening the large cable chain (chapter 17); the regulator's output (chapter 18)
 - Two Torx screwdrivers: one that fits the M3 × 8 thread-forming screws (F-006), with a bare shaft of at least 65 mm, and one that fits the M2.5 × 6 screws (F-012): F-006: the control board, its tray, the decks (chapter 4), the lift stop (chapters 21 and 25; in chapter 25 the whole screwdriver must be shorter than 200 mm). F-012: the Pi and the vacuum sensor (chapter 4)
-- A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs: Parts' own lugs and leads, which have no plug: about 76 joints, all at the bench before the part goes into the machine, never inside it (the switches' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 22). The switches set the iron's limit
+- A soldering iron of at most 30 W with its tip at about 300 °C, and solder; a heat gun for the heat-shrink (S-080), which covers the back sensors' six joints and six at the plugs: Parts' own lugs and leads, which have no plug: about 80 joints, all at the bench before the part goes into the machine, never inside it (the switches' and the light strips' in chapter 0, the cover sensors', their plugs' and the joint contacts' in chapters 1 and 22). The switches set the iron's limit
 - A multimeter: The switches' lugs (chapter 0); the check at the power jack, before the control board is connected: +24 V on the red wire, and which screw of the board's power terminal is minus (chapter 5); the first power at the board (chapter 8); the tray switches, while they are set and once more in the wall (chapters 19 and 21); the five-pin lead's first wire (chapter 6); the pick head's switch (chapter 13); that each cover sensor closes and each joint contact carries (chapters 1, 2 and 22); the home switch's click, if you cannot hear it (step 18.9); the four switch pairs from the cart (chapter 17)
 - Feeler gauges, 0.15 mm, 0.9 mm and 1.0 mm: 0.15 mm: setting the tray switches (chapter 19). 1.0 mm: the lift stop (chapter 25). 1.0 and 0.9 mm together: the lift's home switch (chapter 25, not written yet)
-- A wire stripper: The switches' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17, 18 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22)
-- Scissors: The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks, the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21)
+- A wire stripper: The switches' and the light strips' wires (chapter 0); wire ends for the jack and the lever connectors (chapters 5, 6, 17, 18 and 19); the cover sensors' 28 and 30 AWG wire (chapters 1 and 22)
+- Scissors: The wires (chapters 0, 5, 6 and 18); the tape on the switches' lugs (chapter 0); the cable ties (chapters 4, 6, 16, 17 and 21); the air tube (chapter 16); cutting the reach belt (chapter 14); the light strip on its marks (chapter 0), the baking paper and the polarising film (chapter 20); the sensors' wires, tape and heat-shrink (chapters 1 and 22); the tape on the USB plugs (chapter 10); the tape and the two strips for the home switch (chapters 2 and 18); the filament for the trays' wires (chapter 19) and the tape on them (chapters 6, 19 and 21)
 - A drill, a 2.5 mm bit for metal and an M3 × 0.5 hand tap (S-082, in the parts list): Two holes in the bought lift plate (chapter 11)
 - An M2 × 0.4 tap with a tap wrench, and metal bits of 1.6, 2.4, 3 and 4.5 mm: The thirteen holes in the steel beam, ten of them tapped (chapter 12)
 - A small bench vice: Holding the lift motor's shaft while it is filed and cut (chapter 7); pressing the pin into the mast cap (chapter 15)
@@ -379,11 +379,10 @@ Not bought in this order.
 - A fine-tooth hacksaw and a mitre box: Cutting the rails, the mast, the lift screw and the steel beam square ("Cut the bought metal", below); the lift motor's shaft (chapter 7)
 - A flat file: Taking the burr off each cut end; lengthening the flat on the track motor's shaft (chapter 3) and on the lift motor's (chapter 7)
 - Calipers with a depth rod (S-034, in the parts list): Setting the wall-end switch (steps 2.5, 3.7 and 3.8); the lift motor's shaft and coupler (chapter 7); the beam's holes and the pins (chapters 11 to 15)
-- Flat pliers: Pressing the light strips' clips shut (chapter 20). A clip's seller says it needs them
 - Baking paper, one sheet; and a stack of books about 200 mm high: The paper spreads the strips' light (chapter 20). The books hold the camera bin up while its wires are joined (step 18.5)
 - Tin snips: Cutting the shim strip from the roll (S-071)
 - Two sewing needles: Reaching the contacts inside a sensor's plug or socket with the multimeter (chapters 1, 2 and 22)
-- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the light strip, the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14)
+- A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts and the lift plate's holes; the straight edge the calipers measure from (steps 2.5 and 3.7); the switches' and power wires (chapters 0, 5 and 18); the camera's cable (chapter 18); the paper and the film (chapter 20); the sensors' wires (chapters 1, 22 and 24); the filament (chapters 17 and 19); the switch wires and the air tube (chapter 16); the room in front of the trays' wires (chapter 21); setting the rail keepers (chapter 23); the reach belt and the beam (chapter 14)
 - A card strip: 10 mm wide and as long as the card, cut from a Magic card you can spare; and a paper strip: 10 mm wide and 180 mm long, cut from printer paper: Setting the home switch in the lift tower base (steps 18.9 and 18.10). A whole card does not fit there
 - Two pieces of printer filament, 1.75 mm thick, 600 mm and 300 mm long, cut from any spool: 600 mm: pulling the cart's cables under the two decks (chapter 17). 300 mm: pulling the tray switches' wires through the input/output bin (chapter 19)
 - A strip of printer paper, about 15 mm wide and 60 mm long: Setting the screw behind the top guide rail (chapter 24)

@@ -640,7 +640,7 @@ def _station(B):
     rows = {
         "camera": ("camera", _model("Raspberry Pi Camera Module 3, standard lens: board", "camera_module3", "S-002", CM.EVIDENCE,
                                     CM.ENVELOPE, CM.COLOUR),
-                   "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the "
+                   "Camera Module 3 (S-002) on four M2 x 10 socket head screws (F-008) into bay 1's bosses, lens up, its flat cable leaving the "
                    "board's +x edge (drawn as its own part, camera_cable: ADR-0013 Amendment 3, T-0274)"),
         "camera_lens": ("camera_lens", _model("Raspberry Pi Camera Module 3, standard lens: lens and its holder", "camera_module3", "S-002",
                                               CM.EVIDENCE, CM.LENS_ENVELOPE, CM.LENS_COLOUR),
