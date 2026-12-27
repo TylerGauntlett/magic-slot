@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: []
+depends_on: [T-0479]
 needs: none
 outputs: [demo/play/vm.py, demo/play/play.js, demo/tests/test_play_vm.py, lanes/demo/findings/T-0440.md]
 claimed_by:
@@ -34,3 +34,7 @@ Three things a person at the machine can meet and the playground cannot show yet
 - Rates measured on the bench (B-002 is not run).
 
 Created by R-20261224-1913-human-assist (2026-12-24) on Tyler's word in chat ("create these"), after ADR-0030 (#539).
+
+## Amendment (R-20261227-0347-reviewer, 2026-12-27)
+
+The built app has no button that starts `add_column` or `empty_column` (`lanes/docs/findings/T-0363.md`). T-0479 (app) adds both, so this task waits on it.

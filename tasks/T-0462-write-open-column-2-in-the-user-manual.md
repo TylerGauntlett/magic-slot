@@ -48,6 +48,12 @@ Created by R-20261225-2251-reviewer (2026-12-25) from the review of T-0300 (#591
 - [ ] From T-0461 (#598; `lanes/docs/findings/T-0461.md`): `release/guide/SETUP.md` waits for this chapter in two places, the `OPEN` after step 4.6 and the row `WARNING: no board found` of "If setup stops".
       Point both at the chapter written here (this much of `SETUP.md` is in scope). Both USB plugs are taped to their sockets with S-085 (assembly step 10.12): opening the column says to peel the tape off, and closing it says to tape them again.
 
+## Amendment (T-0363, 2026-12-27)
+
+T-0363 changed the user manual's chapters 13 and 14. **14.2 (parking by "Add a column") is gone: the end cap is 14.2 and the covers are 14.3; new 14.4 parts the plug at the post's
+foot** (a middle column's plug has to be parted too before its post moves). 14.5 to 14.12 keep their numbers, so the steps to reuse are 14.3 to 14.7 and 14.9 to 14.12. In chapter 13
+joining the plug is new step 13.7, the back cover is 13.8, the end cap 13.9, the wait 13.10. Chapters 16 to 18 are new (making a column up).
+
 ## Amendment (T-0476, 2026-12-27)
 
 T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper

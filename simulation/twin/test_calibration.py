@@ -577,3 +577,67 @@ def test_cads_scan_agrees_on_which_walls_the_posts_block():
     scan = importlib.import_module("pick_head").scan_clearance()
     blocked = {k for k, v in scan.items() if v < 0}
     assert blocked and all(k.startswith("x, end wall") for k in blocked)
+
+
+# ---- a tray's height at each seating (TH-Y3; T-0368) --------------------------------------------------------------
+
+SEATS = replace(B.ASSUMED, tray_z_mm=B.TRAY_Z_MM)
+TRAY = P.ENCLOSED_LAYOUT.trays[0]
+
+
+def test_a_seat_error_changes_nothing_of_a_wall_until_a_tray_is_pushed_shut():
+    """Off by default; and a wall built with it is the same wall, touch for touch, so no seed had to change."""
+    assert B.BuildErrors().tray_z_mm == B.ASSUMED.tray_z_mm == 0.0
+    reads = []
+    for errors in (B.ASSUMED, SEATS):
+        t = twin(errors, seed=3, noise=0.030)
+        t.home()
+        reads.append(([t.cal_touch(p, 0.0, 0.0) for p in (TRAY, LOW, HIGH)], t.built.misplaced, t.built.walls))
+    assert reads[0] == reads[1]
+    t = twin(B.ASSUMED, seed=3)
+    for _ in range(3):
+        t.pull_tray(TRAY), t.push_tray(TRAY)
+        assert t.built.tray_dz == {TRAY: 0.0}
+
+
+def test_each_seating_draws_a_new_height_in_the_range_and_leaves_the_twins_own_stream_alone():
+    def seats(seed):
+        t = twin(SEATS, seed=seed)
+        before, got = t.rng.getstate(), []
+        for _ in range(40):
+            t.push_tray(TRAY)
+            got.append(t.built.tray_dz[TRAY])
+        assert t.rng.getstate() == before
+        return got
+    a = seats(1)
+    assert a == seats(1) != seats(2) and len(set(a)) == 40
+    assert max(map(abs, a)) <= B.TRAY_Z_MM and min(a) < -0.3 and max(a) > 0.3
+
+
+@pytest.mark.parametrize("dz", (-0.45, 0.3))
+def test_a_trays_seat_moves_its_floor_its_pile_and_its_walls_and_nothing_else(dz):
+    t = twin(B.BuildErrors())
+    t.load(TRAY, ["a"])
+    t.home()
+    def reads(p):
+        t.goto_pocket(p)
+        t.touch()
+        return [t.touch_z, t.cal_touch(p, 0.0, 0.0), t.cal_touch(p, 36.0, 0.0)]     # the pile twice, the land
+    was, other = reads(TRAY), reads(LOW)
+    t.push_tray(TRAY, seat_dz=dz)
+    assert reads(TRAY) == pytest.approx([z + dz for z in was]) and reads(LOW) == other
+    t.goto_pocket(TRAY)
+    assert t.touch() == pytest.approx(P.CARD_THICKNESS_MM)                          # above the tray's own floor, as before
+    t.pull_tray(TRAY)                                                               # out: the bay's floor has no seat
+    t.lift(), t.goto_pocket(TRAY), t.touch()
+    assert t.touch_z == pytest.approx(was[0] - P.CARD_THICKNESS_MM - P.TRAY_BAY_DROP_MM)
+
+
+def test_a_trays_seat_and_its_draws_stay_with_it_when_the_wall_grows():
+    t, same = twin(SEATS, seed=2), twin(SEATS, seed=2)
+    for m in (t, same):
+        m.push_tray(TRAY)
+    t.add_column()
+    assert t.built.tray_dz == same.built.tray_dz
+    t.push_tray(TRAY), same.push_tray(TRAY)
+    assert t.built.tray_dz == same.built.tray_dz

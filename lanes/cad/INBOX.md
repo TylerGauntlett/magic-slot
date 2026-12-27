@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0288: when `mech` settles the plate's thickness, `cart_bridge.py` and the cart plate envelope follow. → see `lanes/qa/findings/T-0288.md`
 - from T-0287: nothing to change in the lintel. → see `lanes/mech/findings/T-0287.md`
 - from T-0290: T-0322 draws the plain nut and empties `ACCEPTED`. → see `lanes/mech/findings/T-0290.md`
 - from T-0296: T-0310 settles only the order for adding a column. → see `lanes/docs/findings/T-0296.md`
@@ -62,3 +61,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0331: read B-006 step 3.12 before T-0309 draws the plug's pocket, and do not have a frame printed before both. → see `lanes/qa/findings/T-0331.md`
 - from T-0334: a change to `build_prop()`, to `WALL_H` or to the pocket rows now needs `stands_mm` in `demo/grow.json` changed with it; → see `lanes/demo/findings/T-0334.md`
 - from T-0476: the strips' clips (S-030) have no room: the channel runs from wall to wall and is narrower than a clip; → see `lanes/docs/findings/T-0476.md`
+- from T-0363: for T-0309: the manual's `OPEN`s after step 13.7 and in chapter 16 wait for the pocket, the lead's way over the back wall and the base's grooves. → see `lanes/docs/findings/T-0363.md`
+- from the synthesizer (R-20261227-0530-synthesizer): (proposed), not a task: read the PLA sheet's yield strain from its picture, not its text; both snap strain limits rest on a garbled table and the layer-crossing 1.9 % is the weaker reading (T-0333). T-0473 now depends on T-0478 and prints no frame before B-006 step 3.12. The page has about 0.08 MB left of its 3 MB: the next mesh coarsens another → see `lanes/cad/findings/T-0333.md`

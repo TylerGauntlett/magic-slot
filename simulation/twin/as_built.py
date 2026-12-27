@@ -8,7 +8,8 @@ twin the ground truth a real machine has and its firmware does not know:
 - a **30-degree lead-in** on all four walls of every pocket (finding T-0057), each wall with its own slope angle, its
   own top-edge error and its own "give" (how much lower the cup's switch trips on a slope than on the flat);
 - the cup's real **lip radius**, which the drawing does not know either;
-- each **tray**, a separate part, seated a little off its bin (TH-Y1).
+- each **tray**, a separate part, seated a little off its bin (TH-Y1), and, with `tray_z_mm`, higher or lower each time a
+  person pushes it shut (TH-Y3, T-0368).
 
 `BuildErrors()` is the drawing (every error zero): a twin built from it touches exactly what it touched before T-0131.
 `ASSUMED` is the range `lanes/fw/calibration_sim.py` sweeps (finding T-0098), all `[assumed]` until B-002, B-003 and
@@ -46,6 +47,7 @@ class BuildErrors:
     give_mm: tuple = (0.0, 0.0)    # how much lower the switch trips on a slope than on the flat, uniform between
     give_diff_mm: float = 0.0      # how unequal that give is between the walls of one pocket, uniform +-
     tray_mm: float = 0.0           # each tray seated off its bin, each axis, uniform +- (TH-Y1)
+    tray_z_mm: float = 0.0         # each tray's height at every seating after the first, against the first, uniform +- (TH-Y3; T-0368)
 
 
 # The unknowns at the ranges lanes/fw/calibration_sim.py sweeps (finding T-0098), [assumed] every one. Level heights
@@ -53,6 +55,8 @@ class BuildErrors:
 # 5]; trays +-0.7 mm [assumed: TH-Y1, lanes/qa/thresholds.md].
 ASSUMED = BuildErrors(shift_mm=2.5, turn_deg=0.3, scale=0.002, pocket_sd=0.05, wall_sd=0.05, angle_sd_deg=2.0,
                       level_mm=0.8, top_sd=0.3, lip_r=(5.5, 6.5), give_mm=(0.0, 0.3), give_diff_mm=0.1, tray_mm=0.7)
+# T-0368: not in ASSUMED, so every wall built from it before stays as it was: `replace(ASSUMED, tray_z_mm=TRAY_Z_MM)`.
+TRAY_Z_MM = 0.5                    # [assumed: TH-Y3, lanes/qa/thresholds.md; B-002 step 23 measures it, "within +-0.5 mm of the first"]
 
 
 @dataclass(frozen=True)
@@ -75,6 +79,17 @@ class Built:
     walls: dict = field(default_factory=dict)       # pocket_id -> {(axis, side): Slope}
     bin_dz: dict = field(default_factory=dict)      # (column, level) -> mm the whole bin (floor and wall tops) sits above its drawing
     level_dz: dict = field(default_factory=dict)    # level -> mm: the level's own part of bin_dz (what SET_LEVEL_OFFSET corrects)
+    tray_dz: dict = field(default_factory=dict)     # tray's pocket_id -> mm it sits above its first seating (0 until `seat_tray`)
+    seats: random.Random = field(default_factory=lambda: random.Random("0 seats"), repr=False, compare=False)   # the seatings' own
+                                                    # random stream: a wall and its touches draw the same numbers with it or without
+
+    def seat_tray(self, pocket_id: int, dz: float | None = None) -> float:
+        """A tray is pushed shut: how high it sits now, against its first seating (T-0368). Drawn anew each time within
+        +-`errors.tray_z_mm`; `dz` sets it instead, for a test that needs one height (it may lie outside the range)."""
+        if dz is None:
+            dz = self.seats.uniform(-self.errors.tray_z_mm, self.errors.tray_z_mm) if self.errors.tray_z_mm else 0.0
+        self.tray_dz[pocket_id] = dz
+        return dz
 
     def slopes(self, pocket_id: int) -> dict:
         return self.walls.get(pocket_id) or _exact_walls()
@@ -120,7 +135,7 @@ def build(wall: P.Wall, trays: tuple, errors: BuildErrors, seed: int = 0) -> Bui
     (the station's too: its bin's fit gives the station, ICD-03 section 6 a, row j). `trays` are pocket ids of this wall."""
     rng = random.Random(seed)
     e = errors
-    b = Built(errors=e, lip_r=rng.uniform(*e.lip_r))
+    b = Built(errors=e, lip_r=rng.uniform(*e.lip_r), seats=random.Random(f"{seed} seats"))
     for level in range(P.BLOCKS_HIGH):
         dz = rng.uniform(-e.level_mm, e.level_mm)
         b.level_dz[level] = min(max(dz, P.LEVEL_DZ_MIN_MM), P.LEVEL_DZ_MAX_MM)
