@@ -327,13 +327,10 @@ def test_a_lead_in_two_millimetres_off_stops_the_job_and_names_its_pocket(job, p
 
 
 def test_the_stop_says_where_the_pocket_is_and_what_to_look_for():
-    """In the app's words for a place (`where` in software/app/web/app.js), so nobody has to work out a pocket's number."""
+    """In the app's words for a place, so nobody has to work out a pocket's number (the service's test_jobs.py holds the two together)."""
     t = twin()
     assert C.place(t, 1) == "column 1, bottom level, back row, the left-hand pocket"
     assert C.place(t, 36) == "column 3, top level, front row, the right-hand pocket"
-    app = (REPO / "software/app/web/app.js").read_text()
-    for words in ('"Top level" : "Bottom level"', '["left-hand", "middle", "right-hand"][w.k] + " pocket"', '"front row" : "back row"'):
-        assert words in app, words
     j = C.Job(t)
     j.walls, j.centre = lambda pid: None, lambda pid: (0.0, 2.0) if pid == 14 else (0.0, 0.0)
     ids = [p for p, q in t.pockets.items() if (q.column, q.level) == (1, 0)]

@@ -7,6 +7,7 @@ import json
 import socket
 import threading
 import time
+from pathlib import Path
 
 import api
 import catalog
@@ -198,6 +199,13 @@ def test_a_pocket_two_millimetres_out_of_its_bins_place_stops_the_calibration_an
     assert ask(r, "GET", "/calibration", schema="CalibrationRecord")["last_stop"]["pocket_id"] == 17
     r.do(lambda m: r.hw.motion.misplaced.pop(17))
     assert ended(r, start(r, kind="calibrate", what="full"))["state"] == "finished"
+
+
+def test_a_stopped_calibration_names_a_place_in_the_apps_words():
+    """`calibrate.place` (T-0483) against `where` in the app: a word changed there alone fails here."""
+    app = (Path(__file__).resolve().parents[1] / "app" / "web" / "app.js").read_text()
+    for words in ('"Top level" : "Bottom level"', '["left-hand", "middle", "right-hand"][w.k] + " pocket"', '"front row" : "back row"'):
+        assert words in app, words
 
 
 def stopped(pockets):
