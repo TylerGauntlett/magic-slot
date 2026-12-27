@@ -3,7 +3,7 @@ id: T-0383
 title: Keep why a card was not read, and send search and review in pages a phone can take
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0351]
