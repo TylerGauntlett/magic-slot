@@ -46,7 +46,7 @@
   const STATE = { starting: ["Starting", "quiet"], idle: ["Idle", ""], running: ["Running", ""], waiting_for_person: ["Needs you", "warn"],
                   tray_open: ["Tray out", "warn"], fault: ["Stopped", "bad"] };
   const KIND = { intake: "Adding cards", retrieve: "Retrieving cards", calibrate: "Calibrating", add_column: "Adding a column",
-                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", resolve: "Sorting out a double pick" };
+                 check_columns: "Checking the columns", empty_column: "Emptying a column", reverify: "Checking a pocket", resolve: "Sorting out a double pick", tidy: "Putting waiting cards back" };
   const ENDED = { finished: "finished", cancelled: "stopped", failed: "did not finish" };
   const TRAY = { feed: "Feed", retrieved: "Retrieved", reject: "Reject" };
   const WHICH = { feed: "left", retrieved: "middle", reject: "right" };

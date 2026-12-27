@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0216: `sim-e2e.yml` gained two trigger paths, not mentioned in the finding; no permission changed → see `lanes/sim/findings/T-0216.md`
 - from T-0202: (proposed) add P-027 to P-030 to ADR-0012's table and fix ADR-0016:453 ("P-012 proposed") → see `lanes/cad/findings/T-0202.md`
 - from T-0207: `release/MANIFEST.md` calls both guides "Skeleton" (T-0267) → see `lanes/docs/findings/T-0207.md`
 - from the synthesizer (R-20261211-0846-synth): main went red on `sim e2e` because the last run merged on local suites that do not replay through Klipper; `sim e2e` is not a required check and runs only on its path filter (T-0250 audits which checks are required) → see `sync/runs/R-20261211-0846-synth.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0343: `service.yml` now starts on ICD-06 too, because a test holds the lock's name and the service's wait in the document to the code. → see `lanes/fw/findings/T-0343.md`
 - from T-0350: the machine total is $1,471.20 for 93 rows, for the architecture's stale figure (T-0470) → see `lanes/bom/findings/T-0350.md`
 - from T-0356: `branch-cleanup.yml` lists `t0356-planted`, this task's throwaway branch: a session's own delete is refused (403). → see `lanes/fw/findings/T-0356.md`
+- from T-0384: ICD-04 and ICD-05 changed before the freeze: `Job.kind` and `service_job.kind` have one more value, `tidy`. → see `lanes/app/findings/T-0384.md`
