@@ -479,7 +479,7 @@ stops: the inner face of each end wall (x = −117 and 695) and the lid's unders
 | Piece | Kind | Envelope (bin frame, mm) | Notes |
 | --- | --- | --- | --- |
 | Mast column | bought, cut | x X ± 10, y 219 to 239, z −64 to **172** | 236 mm; was 240 |
-| Mast cap, body | printed, new (next free ID, P-012) | x X ± 7.5, y 219 to 239, z 172 to 177.8 | Narrower than the column so the lift wheels' rims pass |
+| Mast cap, body | printed, new (**P-027**, ADR-0012 section 7; this said "next free ID, P-012", corrected 2026-12-27, T-0372) | x X ± 7.5, y 219 to 239, z 172 to 177.8 | Narrower than the column so the lift wheels' rims pass |
 | Mast cap, two prongs | part of the cap | In the column's **front and rear** slot cavities only, z 157 to 172 | A T section slid in from the end, a firm push fit. Nothing in the left and right slots: the lift wheels run there |
 | Mast cap, backstop tongue | part of the cap | x X ± 8, y 227.2 to 231.8, z 177.8 to 182.8, with a 5.6 mm well in the middle for the roller | Rear face 0.2 mm in front of the roller's contact line |
 | Pin | bought | 2 mm across, axis at (X, 229.5), z 172.8 to 182.8 | 0.5 mm behind the mast axis, so the roller meets the rear lip with the mast upright |
@@ -685,7 +685,7 @@ which already does not hold.
 x 28.0 to 62.7 (from the mast), y 196.0 to 224.2 where x ≥ 32.5, and y 196.0 to 209.5 where x < 32.5 (there the lift
 plate stands to b − 10 at the same height, so the plate stays in front of its face); a 22.2 mm hole for the pilot at
 (48.6, 210.1); four **countersunk** M2.5 into the face holes at (37.1, 198.6), (37.1, 221.6), (60.1, 198.6), (60.1, 221.6)
-(23 mm square `[assumed: cad/bought/nema11.py]`). Its left end laps onto the **root block, extended to x 32.5 under
+(23 mm square `[assumed: cad/bought/nema11.py]`; *2026-12-27, T-0372:* all four M2.5 × 6, the front pair socket heads (C7), 1.1 to 2.1 mm into holes at least 4.0 deep: pinch the driver, do not grip it). Its left end laps onto the **root block, extended to x 32.5 under
 it** (x 28 to 32.5, y 196 to 209.5, z b − 30 to b − 12), held by 2 × M3 countersunk at (30.25, 199.5) and
 (30.25, 206.5) into captured nuts. So the belt's pull closes inside one printed assembly (pulley, motor, mount, root
 block, corner idlers) and does not go through the lift plate. Figures: plate top **2.9 mm** under the sockets' ledge on
@@ -890,7 +890,8 @@ in one column are 7.2, for the eccentrics. As drawn, the block's plate bolt at (
 *Loads.* Pushed up at the front row, the block's foot is pulled off the plate. The lift's set current, 0.31 A, gives at most 51 N at the
 cup `[derived from assumed: screw efficiency 0.4]` (item 9; this said 59): the plate bends **117 MPa against 145**, the M4 heads press 6.4 MPa and the lip bends 7.7 (limit 10).
 In service the plate sees 7 MPa. **At the motor's full current (139 N) it does not hold (319 MPa), and neither does the beam's flat (609)**,
-so the lift's `run_current` is not raised past the point where it pushes 63 N. The reach's overhang starts at the block's front, y 180,
+so the lift's `run_current` is not raised past the point where it pushes 63 N (*2026-12-27, T-0372:* that is the first limit **with the washers** of T-0365 under
+the block's two M3; without them their seats go first, at 60 N, T-0344. A push at speed adds to it, so the slow bench reading is held to **57 N**, T-0358. The check now reads the current from the pin file). The reach's overhang starts at the block's front, y 180,
 and does not change; the thin plate and the wheels take the root from 500 to 209 N m/rad `[assumed]`, so the front-row cup droops 0.14 mm
 (was 0.09) and the touch height scatters 12.6 µm (was 7.8, limit 15).
 
@@ -918,7 +919,7 @@ wheel holes stand at x ±20, with free holes at x ±10 and 0, in two columns at 
 *The stall, one for the bridge and the lift plate.* **51 N up at the cup**: 40.1 N of motor at the 0.306 A Klipper programs for `run_current` 0.31,
 its torque read as peak, screw efficiency 0.4, plus 10.8 N of weight `[derived from assumed: lanes/elec/scripts/lift_current.py]`. The machine
 never runs at the full current, and the lift plate and the beam's flat could not take it, so sizing the grip alone for 139 N protects nothing.
-T-0318's 59 does not come out of that script and is corrected. The lift plate still yields first, at 63 N: a screw efficiency of 0.52, or
+T-0318's 59 does not come out of that script and is corrected. The lift plate still yields first, at 63 N (with the M3s' washers, T-0365; 60 N at their seats without; read slowly on the bench, 57 N at most, T-0358): a screw efficiency of 0.52, or
 0.74 on the maker's holding torque. The parts item 3 and 5 size for 139 N keep that as spare.
 
 *Loads* (MPa; full current in brackets; print limit 10). The couple is 158 N at the front row with the follower. Stem's front on the

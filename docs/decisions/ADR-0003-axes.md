@@ -214,6 +214,7 @@ tower at the left end of the wall.]*
   *[2026-12-04, ADR-0016: replaced. The mast is one piece sized to the wall's height, because it must end under
   the lid: a 240 mm column and a 182 mm screw (a 200 mm one trimmed) for two levels, 340 mm and 282 mm for three
   `[derived there]`. Adding a level means swapping both for the next length. Do not buy the 400 mm screw.]*
+  *[2026-12-27, T-0372: the two-level screw is cut to **175 mm**, not 182, since T-0374 (ADR-0016 Amendment 3 C8).]*
 
 ### Reach Y — belt-driven arm; fallback printed rack on the arm
 
