@@ -2,8 +2,7 @@
 // and answers under /api/v1. The screens are the wireframes' (wireframes.html, T-0076); the words on them are the service's where it
 // sends words (`message`, `reason`), and this file's where ICD-04 sends a code.
 //
-// What is left out is what the service does not answer yet: writing a card off, photos and the screen's dim time (their routes are in
-// ICD-04 and openapi.yaml, not in api.py).
+// Left out, though the service answers them since T-0454: writing a card off, the machine's photos and the screen's dim time.
 "use strict";
 (() => {
   const BASE = "/api/v1";

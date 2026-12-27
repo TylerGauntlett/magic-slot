@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycl
   confidence  REAL,
   candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
+  photo       TEXT,                         -- its picture's file in `photos/`, if one was kept (3.14, T-0454)
   src_h0      REAL,                         -- source height at the touch before the pick
   dst_h       REAL,                         -- a tray destination: its touch with the card on the cup, just before the release (T-0347)
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
@@ -175,6 +176,7 @@ CREATE TABLE IF NOT EXISTS service_reverify_read (  -- its readings so far, in t
   confidence  REAL,
   candidates  TEXT,                         -- as in service_inflight: NULL for an `exact` reading
   read_reason TEXT,                         -- ICD-06's `reason` for that reading, as `ident_log.reason` keeps it (T-0383)
+  photo       TEXT,                         -- its picture's file in `photos/`, if one was kept (3.14, T-0454)
   lay_on      INTEGER NOT NULL              -- 1: the upper card of a double, seen when the pair was sorted out: it lay on the card read before it
 );
 CREATE TABLE IF NOT EXISTS service_tray_look (  -- a row per tray that was out with catalogued cards on it: retrieved (T-0342), reject (T-0382)
@@ -217,6 +219,16 @@ CREATE TABLE IF NOT EXISTS service_station_cal ( -- at most one row: the camera'
   stale      TEXT CHECK (stale IN ('picture_size')),   -- why it may not be used again; NULL: it may
   ts         TEXT NOT NULL,
   job_id     TEXT
+);
+CREATE TABLE IF NOT EXISTS service_photo (  -- the photo kept of a card, one at most (3.14, T-0454)
+  card_id    INTEGER PRIMARY KEY REFERENCES card (card_id),
+  file       TEXT NOT NULL,                 -- its name in `photos/`, never used again for another picture
+  ts         TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS service_settings (  -- at most one row: what a person set for the machine screen (3.15, T-0454)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  screen_dim_after_s INTEGER NOT NULL,
+  ts         TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -420,6 +432,7 @@ class Machine:
         if station is not None:
             station.attach(self.db, self._station_level_dz, self._station_offset)
             self._name_printings()
+            self._sweep_photos()
         self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
         self.calibration_resent: dict | None = None              # the last time the firmware's saved calibration was not the record's: what was sent again (T-0323)
         self.slips_seen: int | None = None                       # `track_slips` at the last `HOME` (T-0390)
@@ -1946,6 +1959,7 @@ class Machine:
                 self.hook("checking_out")
             self.db.execute("DELETE FROM service_tray_look WHERE pocket_id = ?", (tray,))
         catalog.rebuild_placement(self.db)
+        self._sweep_photos()
 
     @passes_cancel_on
     def tray_answered(self, answer: str, tray: int | None = None) -> bool:
@@ -2072,7 +2086,7 @@ class Machine:
             self._go("IDLE", "refused_suspect")
             raise Stop("suspect", doubtful[0])
         ctx = dict(kind=kind, card_id=card_id, src=src, dst=dst, origin=origin, reason=reason, job_id=job_id,
-                   scryfall_id=None, confidence=None, candidates=None, read_reason=None, choose_dst=choose_dst, force=force,
+                   scryfall_id=None, confidence=None, candidates=None, read_reason=None, photo=None, choose_dst=choose_dst, force=force,
                    snap=snap)                                     # calibrate_camera: takes the picture; never in the journal
         def cycle(ctx):
             self._pick(ctx)
@@ -2230,12 +2244,13 @@ class Machine:
             answer = self._over_station(ctx, read)
             printing, confidence, candidates = reading(answer)  # exact, name_only (filed, listed for review) or none
             ctx["scryfall_id"], ctx["confidence"], ctx["candidates"], ctx["read_reason"] = printing, confidence, candidates, reading_reason(answer)
+            ctx["photo"] = self.station and self.station.photo(answer)
             if printing is None:
                 ctx["dst"] = self.reject
             elif ctx.get("choose_dst"):
                 ctx["dst"] = ctx["choose_dst"](printing)
             self._journal(scryfall_id=printing, confidence=ctx["confidence"], candidates=candidates,
-                          read_reason=ctx["read_reason"], dst=ctx["dst"])
+                          read_reason=ctx["read_reason"], photo=ctx["photo"], dst=ctx["dst"])
             self._go("TO_DST", "identified" if printing else "unidentified")
             self.hook("photographed")
         elif ctx.get("snap"):                                     # a card held for a calibration picture (T-0295)
@@ -2503,6 +2518,10 @@ class Machine:
             if column not in {r[1] for r in self.db.execute(f"PRAGMA table_info({table})")}:       # T-0383: what was read before has none
                 with self.db:
                     self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT")
+        for table in ("service_inflight", "service_reverify_read"):
+            if "photo" not in {r[1] for r in self.db.execute(f"PRAGMA table_info({table})")}:      # T-0454
+                with self.db:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN photo TEXT")
         have = {r[1] for r in self.db.execute("PRAGMA table_info(service_pocket_cal)")}
         if "floor_top_z" not in have:                  # a record made before T-0268: rule 2 reads its top_z instead
             with self.db:
@@ -2647,7 +2666,9 @@ class Machine:
         Then placement is the replay."""
         kind, src, dst, printing, job = ctx["kind"], ctx["src"], ctx["dst"], ctx["scryfall_id"], ctx["job_id"]
         candidates, why = ctx.get("candidates"), ctx.get("read_reason")       # a name_only reading's (ICD-05 3.4), else None; and why
+        photo = ctx.get("photo")
         with self.db:
+            self.db.execute("BEGIN IMMEDIATE")                    # no card is written off between being chosen here and moved (T-0454)
             if self._uncatalogued(ctx):                           # it was only pictured: a person takes it from the tray
                 card_id = None
             elif kind == "transfer":
@@ -2669,16 +2690,29 @@ class Machine:
                     self._ident_known(card_id, printing, ctx["confidence"], why)
                 self._move(card_id, "intake", None, dst, how, job)
             else:
-                card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates, lay_on=kind == "resolve", why=why)
+                card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates, lay_on=kind == "resolve", why=why, photo=photo)
+            if photo and card_id is not None and not self.db.execute(
+                    "SELECT 1 FROM service_reverify_read WHERE photo = ? AND step != 'new'", (photo,)).fetchone():
+                self._photo_of(card_id, photo)                    # a re-verify's floor says which card such a reading was
             if measured is not None:
                 self.db.execute("INSERT OR REPLACE INTO service_pocket_height VALUES (?, ?, ?)", (dst, measured, now()))
             if not self._uncatalogued(ctx):                       # a look still owed compares with the pile this card is on
                 self.db.execute("UPDATE service_tray_look SET height_mm = height_mm + ? WHERE pocket_id = ?", (T, dst))
             self.db.execute("DELETE FROM service_inflight")
         catalog.rebuild_placement(self.db)
+        if photo:
+            self._sweep_photos(whole=False)
         return card_id
 
-    def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None, lay_on=False, why=None) -> int:
+    def _photo_of(self, card_id: int, photo: str) -> None:
+        """In the caller's transaction: this is the card's photo now (ICD-05 3.14)."""
+        self.db.execute("INSERT OR REPLACE INTO service_photo (card_id, file, ts) VALUES (?, ?, ?)", (card_id, photo, now()))
+
+    def _sweep_photos(self, whole: bool = True) -> None:
+        if self.station is not None:
+            self.station.photos.sweep(self.db, whole)
+
+    def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None, lay_on=False, why=None, photo=None) -> int:
         """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
         interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4). This is the card-by-card
         guess; the reading is also kept in the re-verify's `service_reverify_read`, the settle waits, and the floor matches all of
@@ -2687,8 +2721,8 @@ class Machine:
         ids = self._options(printing, candidates)
         card_id, step = self._pick_found(origin, printing, dst, ids, candidates, confidence, job, why)
         if self.db.execute("SELECT 1 FROM service_reverify JOIN service_reverify_start USING (pocket_id) WHERE pocket_id = ?", (origin,)).fetchone():
-            self.db.execute("INSERT INTO service_reverify_read (card_id, step, scryfall_id, confidence, candidates, read_reason, lay_on) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                            (card_id, step, printing, confidence, candidates, why, lay_on))
+            self.db.execute("INSERT INTO service_reverify_read (card_id, step, scryfall_id, confidence, candidates, read_reason, photo, lay_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                            (card_id, step, printing, confidence, candidates, why, photo, lay_on))
         # Placed card by card it settles nothing: only the floor's match may settle (T-0291).
         return card_id
 
@@ -2732,7 +2766,7 @@ class Machine:
     # made costs most of all. Each is over 100 times the one below, so 100 readings of one never outweigh one of the next.
     NEW_COST, FAR_COST, PASS_COST, LOST_COST, MISREAD_COST, PLACE_COST = 10 ** 21, 10 ** 18, 10 ** 15, 10 ** 12, 10 ** 9, 100
 
-    def _rematch(self, start: list[int], job) -> None:
+    def _rematch(self, start: list[int], job) -> dict[int, int]:
         """The floor of a re-verify (T-0280; ICD-05 3.4; STATE_MACHINE.md section 6). One by one, a `name_only` reading
         whose wrong best guess is an exact card in the pocket takes that card, and the true copy, read exact next, finds
         it gone and settles the `name_only` card as the wrong printing. So at the floor the readings are matched to the
@@ -2744,7 +2778,7 @@ class Machine:
         keeps it, and so does one that made a new card, unless a reading could be a corrected card's old misreading (T-0446):
         then another card's reading may have taken that card first, and the corrected card's own reading made a new one. So
         there the new cards take part too: one given to another reading takes that reading's identity, and one no reading
-        needs was never a card and is removed."""
+        needs was never a card and is removed. Returns, by the card each matched reading had, the card it has now."""
         for k, r in enumerate(self.reads):
             r["place"] = k                                        # read k-th from the top of the pocket
             if k and r["lay_on"]:                                 # but of two that came up together the camera saw the lower one first (T-0306)
@@ -2753,7 +2787,7 @@ class Machine:
         every = [r for r in self.reads if r["step"] != "suspect" and r["card"] in where]   # one a later step moved out stays as it is
         reads = [r for r in every if r["step"] != "new"]
         if not every:
-            return
+            return {}
         # Every missing card a reading could be takes part, not only those the readings took card by card: a lost
         # `name_only` card whose partner was lost too must not be settled because its partner was not offered (T-0291).
         def could_be(reads, of):
@@ -2775,7 +2809,7 @@ class Machine:
             reads = [r for r in every if r["step"] != "new" or r["card"] not in answered]   # a person named that one already
             new = {r["card"] for r in reads if r["step"] == "new"}
         if not reads:
-            return
+            return {}
         missing = could_be(reads, "card_option") + [c for c in old if c not in start]
         pool = list(dict.fromkeys([*start, *(r["card"] for r in reads), *missing]))
         lost = {r["card"] for r in reads if r["step"] == "missing"} | set(missing)
@@ -2823,6 +2857,7 @@ class Machine:
                 if pool[j] in lost and any(misread(r, c) for c in lost):   # a lost corrected card may be the one read (T-0446)
                     continue
                 self._settle(pool[j], r["printing"], r["confidence"], None, r["why"])
+        return moves
 
     def _reseat(self, want: dict, out: set, job, made: set = frozenset()) -> None:
         """Write the `rematch` corrections that put card `want[(pocket, position)]` at each of those places, every other
@@ -2910,9 +2945,9 @@ class Machine:
 
     def _kept_reads(self) -> list[dict]:
         return [dict(card=card, step=step, ids=self._options(printing, candidates), printing=printing, confidence=confidence,
-                     candidates=candidates, exact=candidates is None, lay_on=lay_on, why=why)
-                for card, step, printing, confidence, candidates, lay_on, why in self.db.execute(
-                    "SELECT card_id, step, scryfall_id, confidence, candidates, lay_on, read_reason FROM service_reverify_read ORDER BY seq")]
+                     candidates=candidates, exact=candidates is None, lay_on=lay_on, why=why, photo=photo)
+                for card, step, printing, confidence, candidates, lay_on, why, photo in self.db.execute(
+                    "SELECT card_id, step, scryfall_id, confidence, candidates, lay_on, read_reason, photo FROM service_reverify_read ORDER BY seq")]
 
     @staticmethod
     def _uncatalogued(ctx: dict) -> bool:
@@ -3179,7 +3214,11 @@ class Machine:
             self.reads = self._kept_reads()                       # those from before a stop too (T-0306)
             start = json.loads(self.db.execute("SELECT cards FROM service_reverify_start").fetchone()[0])
             with self.db:
-                self._rematch(start, job_id)
+                self.db.execute("BEGIN IMMEDIATE")                # as in `_log`: a lost card may be written off meanwhile
+                now_is = self._rematch(start, job_id)
+                for r in self.reads:
+                    if r["photo"]:
+                        self._photo_of(now_is.get(r["card"], r["card"]), r["photo"])
                 self.db.execute("DELETE FROM service_reverify")
                 self._drop_reads()
         finally:
@@ -3190,6 +3229,7 @@ class Machine:
             for card_id in self._cards(pocket):
                 self._move(card_id, "correction", pocket, None, "missing", job_id)
         catalog.rebuild_placement(self.db)
+        self._sweep_photos()
         self._verify(pocket, "reverify")
         return 0
 

@@ -1,5 +1,5 @@
 """ICD-04 over HTTP: the routes the service answers today: `/status` and `/guide/{path}` (T-0341), `/jobs…` and `/stop`
-(T-0352), `/jobs/estimate` (T-0360), corrections and exports (T-0441), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), what only reads the catalog (`catalog_read.py`, T-0351), and
+(T-0352), `/jobs/estimate` (T-0360), corrections and exports (T-0441), write-offs, photos and `/settings` (T-0454), `/attention…` and `/pockets/{pocket_id}/suspect` (T-0359), what only reads the catalog (`catalog_read.py`, T-0351), and
 `/events` (`events.py`, T-0376).
 
 **Threads.** The machine works on a thread of its own (`serve.MachineThread`), because one of its commands can take
@@ -13,7 +13,7 @@ runs there. A request never waits for the machine and never uses its database co
 
 A request that must *do* something gives it to the machine's thread (`MachineThread.call`), except Stop now, which is made
 to cut in (`MachineThread.stop_now`), and what a person says
-about one pocket or about what a card is, which the request writes itself (`attention.py`, `corrections.py`).
+about one pocket or one card, or sets for the screen, which the request writes itself (`attention.py`, `corrections.py`, `preferences.py`).
 `/events` holds no thread of the pool: its pages are the event loop's, and one thread reads for all of them (`events.py`).
 
 **Whose requests** (`OwnPages`, ICD-04 section 1). There is no password, so the service answers only a browser that has *this
@@ -51,6 +51,8 @@ import export
 import jobs
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` is
 import params as P  # noqa: E402
+import photos
+import preferences
 import retrieval
 from catalog_file import reading, writing
 
@@ -61,7 +63,6 @@ APP_VERSION = "0.1.0-draft"                      # `version.app`: `software/app/
 APP_DIR = Path(__file__).resolve().parents[1] / "app" / "web"
 APP_FILES = {"": ("index.html", "text/html; charset=utf-8"), "app.js": ("app.js", "text/javascript; charset=utf-8"),
              "app.css": ("app.css", "text/css; charset=utf-8")}
-SCREEN_DIM_AFTER_S = 300                         # [assumed, ADR-0025] ICD-04 `Settings`' default; nothing stores another yet
 HTTP_STATUS = {"invalid": 400, "not_found": 404, "guide_not_installed": 404, "wrong_address": 403,      # ICD-04 section 1's
                **dict.fromkeys(("busy", "tray_open", "cover_open", "needs_attention", "machine_fault", "wall_full",      # table
                                 "wall_changing", "reject_tray_full", "retrieved_tray_full", "camera_uncalibrated",
@@ -151,7 +152,7 @@ def status(machine, data: card_data.CardData, db, items: list | None = None) -> 
         "wall": machine.wall_status(db),
         "camera": machine.station.status(db),
         "card_data": data.status(),
-        "screen_dim_after_s": SCREEN_DIM_AFTER_S,
+        "screen_dim_after_s": preferences.dim_after_s(db),
         "version": {"service": VERSION, "app": APP_VERSION, "index": data.tag},
     }
     if fault:
@@ -398,6 +399,35 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
             return JSONResponse(left, headers=FRESH)
         return await posted(request, handle)
 
+    def write_off(request: Request) -> Response:
+        with writing(catalog_path) as db:
+            said, photo = corrections.write_off(db, request.path_params["card_id"])
+        machine_thread.machine.station.photos.delete(photo)      # committed by now
+        return JSONResponse(said, headers=FRESH)
+
+    def get_photo(request: Request) -> Response:
+        card, asked = catalog_read.number(request.path_params["card_id"]), request.query_params.get("v")
+        for _ in range(2):                                       # a newer one may take its place between the two lines
+            with reading(catalog_path) as db:
+                file = photos.file_of(db, card)
+            try:
+                body = None if file is None else machine_thread.machine.station.photos.read(file)
+            except FileNotFoundError:
+                continue
+            if body is not None:                                 # an address that names this picture never means another
+                keep = {"Cache-Control": "private, max-age=31536000, immutable"} if f"{asked}.jpg" == file else FRESH
+                return Response(body, media_type="image/jpeg", headers=keep)
+            break
+        raise jobs.Refused("not_found", "There is no photo of that card.")
+
+    async def put_settings(request: Request) -> Response:
+        def handle(body):
+            seconds = preferences.parse(body)
+            with writing(catalog_path) as db:
+                preferences.keep(db, seconds)
+            return JSONResponse({"screen_dim_after_s": seconds}, headers=FRESH)
+        return await posted(request, handle)
+
     def get_printings(request: Request) -> Response:
         return JSONResponse(corrections.find_printings(machine_thread.machine.station, request.query_params.getlist("q")), headers=FRESH)
 
@@ -423,6 +453,7 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         "/decks": lambda db, r: catalog_read.decks(db),
         "/decks/{deck_id}": lambda db, r: catalog_read.deck(db, r.path_params["deck_id"]),
         "/review": lambda db, r: catalog_read.review(db, *(many(r, name) for name in ("outcome", "candidates", "limit", "after"))),
+        "/settings": lambda db, r: preferences.settings(db),
         "/pockets": lambda db, r: catalog_read.pockets(db),
         "/calibration": lambda db, r: catalog_read.calibration(db, machine_thread.machine.station.status(db)),
     }
@@ -479,6 +510,9 @@ def build(machine_thread, data: card_data.CardData, guide: card_data.Guide, cata
         Route(f"{BASE}/attention/{{id}}", post_answer, methods=["POST"]),
         Route(f"{BASE}/pockets/{{pocket_id}}/suspect", answered(doubt_pocket), methods=["POST"]),
         Route(f"{BASE}/cards/{{card_id}}/identity", post_identity, methods=["POST"]),
+        Route(f"{BASE}/cards/{{card_id}}/write_off", answered(write_off), methods=["POST"]),
+        Route(f"{BASE}/photos/{{card_id}}", answered(get_photo), methods=["GET"]),
+        Route(f"{BASE}/settings", put_settings, methods=["PUT"]),
         Route(f"{BASE}/review", post_review, methods=["POST"]),
         Route(f"{BASE}/printings", answered(get_printings), methods=["GET"]),
         Route(f"{BASE}/export/moxfield.csv", exported(export.moxfield, ".csv", "text/csv"), methods=["GET"]),

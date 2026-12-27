@@ -131,7 +131,7 @@ Every endpoint, with its request, the body of its success answer and its own err
 | `GET /printings` | Search, Review | `?q=<text>` | `200` `PrintingList` | `invalid` (no `q`, an empty one, or two), `no_card_data` | Every printing in the card data, owned or not, for "which one is it really?" (T-0441). Each word of `q` must be in the name, or be the set's code or the collector number, and at least one must be in the name: `lightning bolt 2x2`. Compared as `GET /cards` compares. Names that are the words come first, then those that begin with them, then the rest by name, set and number. At most 50 `[assumed]`; `count` is how many there are |
 | `GET /printings/{scryfall_id}/copies` | Search | — | `200` `CopyList` | `not_found` (no copy owned) | Every copy of one printing, with where it is (`place`). The way to a single card, for a correction or a write-off |
 | `POST /cards/{card_id}/identity` | Search, Decks, Review | `IdentityRequest` | `200` `Identity` | `not_found` (no such card, or one that left the catalog: a `remove` row), `invalid` (a `scryfall_id` not in the card data), `no_card_data` | **Correct a card (R4)**: appends a `source = 'user'` row to `ident_log` with `printing_sure = 1` (ICD-05 3.4), whatever the card's outcome was, `exact` included. Any printing is allowed (the person holds the card); a different name is allowed too. Moves nothing. Taken at once, also in the middle of a card's move |
-| `POST /cards/{card_id}/write_off` | Decks | — | `200` `WriteOff` | `not_found`, `invalid` (the card is in a pocket or on a tray: take it out with a retrieval first) | Writes off a card that is **missing or checked out**: a `remove` row with both pockets NULL (ICD-05 3.3, 3.7). Moves nothing |
+| `POST /cards/{card_id}/write_off` | Decks | — | `200` `WriteOff` | `not_found`, `invalid` (the card is in a pocket or on a tray: take it out with a retrieval first) | Writes off a card that is **missing or checked out**: a `remove` row with both pockets NULL (ICD-05 3.3, 3.7), and its photo is deleted. Moves nothing, and no other card changes. Taken at once, also in the middle of another card's move; a card on the cup still counts as in its pocket (T-0454). Fed in again, it is a new card |
 | `GET /decks` | Decks | — | `200` `DeckList` | — | Decks with the cards checked out to each, and the missing cards (ICD-05 `missing` view), newest first. A deck with no card out is not listed. Cards out with no deck are one row, last: `deck_id` null, `name` "No deck". `out_since` is when the first of the cards still out went |
 | `GET /decks/{deck_id}` | Decks | — | `200` `Deck` | `not_found` (no such deck, or none of its cards is out any more) | One deck and its copies that are out. **`GET /decks/none` is the cards out with no deck** (T-0383), the row of `GET /decks` whose `deck_id` is null; the answer's `deck_id` is null and its `name` "No deck" too |
 | `GET /review` | Review | `?outcome=&candidates=&limit=&after=` (all optional: `outcome` `name_only` or `none`; `candidates=2` for the two-choice lane; `limit` and `after`: "Pages", 2.1) | `200` `ReviewQueue` | `invalid` (another value) | The `review_queue` view (ICD-05), oldest card first. `count` is the whole queue's, as in `Status`, also when only a part was asked for; `matching` is how many cards the two filters leave. `candidates` is `ident_candidate`, best guess first; empty for `none` and `exact` |
@@ -619,18 +619,18 @@ pasted text unchanged, so the estimate and the job read it the same way and one 
 Decided by T-0261 (judgment calls in the finding); closes ICD-05's open item on `image_ref`.
 
 - **What is kept**: one photo per card, from its newest capture at the photo station (intake, or a re-verify that
-  photographed it), cut to the card where `recog` found it (the whole picture if it found none), JPEG, long side at
-  most 1,000 px, quality 85: about 100 to 200 KB `[assumed]`. Kept in `~/card-catalog/photos/` on the Pi's own card,
-  beside the index and guide (ICD-06 section 5); `ident_log.image_ref` (ICD-05) names its file.
+  photographed it), cut to the card, straight and the right way up (a card it could not name: as it hung; the whole picture if no
+  card is in it), JPEG, long side at most 1,000 px, quality 85: about 100 to 200 KB `[assumed]`. Kept in `~/card-catalog/photos/` on the Pi's own card,
+  beside the index and guide (ICD-06 section 5); `service_photo` (ICD-05 3.14) names its file (T-0454).
 - **How long**: while the card is in the catalog: stored, checked out or missing. A newer capture of the same card
-  replaces it once that cycle's transaction is committed, so an older `ident_log` row may name a file that is gone.
-  A card written off or removed loses its photo. At four columns, 4,100 cards at 200 KB is about 0.8 GB of the 32 GB
+  replaces it once that cycle's transaction is committed; a re-verify's captures replace the photos of the cards the catalog had
+  when it reaches its floor, because only there it is known which card each was. A card written off or removed loses its photo. At four columns, 4,100 cards at 200 KB is about 0.8 GB of the 32 GB
   card (register S-028) `[derived from assumed]`.
-- **Space guard**: with less than 2 GB free on the card `[assumed]`, new photos are kept only of cards that enter the
-  review queue; a photo of a card in the review queue is never deleted, so `ReviewItem.photo_url` is set for every card filed since photos are kept. No service keeps any yet, so today no answer
-  has a `photo_url` (T-0351).
-- **`photo_url`** is the path of `GET /photos/{card_id}` with a version the service adds; it changes when the photo
-  is replaced, so a browser may cache it. A card with no photo kept has no `photo_url` (`Copy.photo_url?`).
+- **Space guard**: with less than 2 GB free on the card `[assumed]`, new photos are kept only of cards whose
+  printing is not sure; the others keep the photo they had. A photo of a card in the review queue is not deleted but for a newer one. A card has none that was filed
+  before the service kept photos (T-0454), or never photographed, or whose photo could not be written: that is logged and stops nothing.
+- **`photo_url`** is the path of `GET /photos/{card_id}` with a version the service adds (`?v=`); it changes when the photo
+  is replaced, so a browser may cache it. An address with an old version, or none, answers the newest photo and may not be cached. A card with no photo kept has no `photo_url` (`Copy.photo_url?`).
 
 ### 2g. The event stream (`GET /events`)
 
@@ -659,7 +659,7 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
 - **A page that stops reading** (a phone asleep) holds up neither the machine nor another page. When it reads again it gets the newest of
   each object, not what lay between. Past 200 objects `[assumed]` its stream ends, and the next one begins with the opening picture.
 - **Not sent, because the service cannot produce it yet**: `job_progress` of a job of kind
-  `resolve` (2d). `status` never carries a changed `screen_dim_after_s` until `PUT /settings` exists.
+  `resolve` (2d).
 
 ### 3. What the app must not assume
 
@@ -689,7 +689,7 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
   the meaning of anything.
 - **The service's routes** (T-0341): `software/service/test_serve.py` starts the program on the twin and the simulated camera
   and asks over a socket. Every `Status` and `Error` it gets must fit `openapi.yaml`, a field the file does not list
-  failing too, and a route the file lacks fails.
+  failing too. A path of the file without a route fails, and a route the file lacks (T-0454).
 - **Jobs and Stop now** (T-0352): `software/service/test_jobs.py`, the same way; and that another page's requests are refused.
 - **Attention** (T-0359): `software/service/test_attention.py`, the same way: each kind the service can open, answered in an intake
   that then goes on, with the catalog held to the twin; and Stop now against an answer.
@@ -699,7 +699,9 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
   and in review; wrong parameters; and how long a search takes on 4,100 cards, printed in the workflow's log.
 - **Corrections, Review's answers and the exports** (T-0441): `software/service/test_corrections.py`, the same way; and
   `software/app/test_app_in_browser.py`, the app itself against `serve.py` on the twin: a review confirmed, a card corrected, a file saved.
-- To add with the app shell: that every path of the file has a route; a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
+- **Photos, write-offs and the setting** (T-0454): `software/service/test_photos.py` and `test_write_off.py`, the same way: each photo held to the card that
+  really lies there, a power cut, a full card; a write-off against a card's move.
+- To add with the app shell: a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
   (`sim`) drives intake, search, retrieve, review, a correction and a jam through this API against the twin.
 - Cold-read: `docs` writes the user manual from this table and the eight screens only.
 
@@ -707,8 +709,7 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
 
 No decision is left open (T-0261). What remains before the owner marks this document ready is work, not choices:
 
-- The service keeps no photos yet (2f), and three more paths have no route: `POST /cards/{card_id}/write_off`, and `GET` and
-  `PUT /settings`. All four are T-0454's.
+- Every path has a route since T-0454. Left before the mark: the words of `link_lost` in 2c (T-0463).
 - Authentication: none, because the API is not reachable from outside the home (ADR-0011). Remote access, if it
   returns, comes with an ADR that amends this document.
 
@@ -831,3 +832,6 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   request without `limit` now gets 50 rows, not all.** `GET /decks/none`, and `Deck.deck_id` may be null. `ReviewItem.reason` says why a card was not read.
 - 2026-12-27, T-0384: job kind `tidy` (2d): the service brings home by itself what a cancelled or cut job left in a scratch pocket. One value
   added to `Job.kind`; no path, field or code.
+- 2026-12-27, T-0454: the last four paths have a route: `GET /photos/{card_id}`, `POST /cards/{card_id}/write_off`, `GET` and `PUT /settings`, so answers
+  carry `photo_url` now. Said in 2f: how the photo is cut, what names its file, when a re-verify's photos count, which card has none. No path, field or
+  code added.
