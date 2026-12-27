@@ -521,7 +521,10 @@ def test_what_stands_about_is_kept_too(built, tmp_path):
     again = Session(tmp_path / "again", built[0], saved=data, standing=standing)
     b = again.vm.bench()
     assert b["trays"]["feed"]["out"] and b["trays"]["feed"]["cards"] == ids[:3] and b["table"] == ids[3:] and b["cover_open"]
+    again.vm.turn()                                                    # hands are slower than the service's watch: it has seen the lid off
+    assert again.ask("GET", "/status")[1]["state"] == "starting"       # and holds still until it is back
     again.vm.person("close_cover")
+    again.vm.turn()
     again.vm.person("push", tray="feed")
     assert again.settle()["state"] == "idle"
 
