@@ -165,22 +165,23 @@ BOARD_SHUT_DOWN = "config as it is shutdown"      # the board answered: it is th
 NEVER_STARTED = ("Error configuring printer", "Printer is halted")
 
 
-def next_restart(state: str, message: str, last: str | None) -> tuple[str, str] | None:
+def next_restart(state: str, message: str, last: str | None, started: bool = True) -> tuple[str, str] | None:
     """(endpoint, why) for a firmware that has settled in `state` with `message` (ICD-03 section 3 c; T-0349); None when
     nothing is to be sent: it is `ready`, or only a person can help. `last` is what this recovery did last: an endpoint,
-    `STARTUP` (it only waited), or None.
+    `STARTUP` (it only waited), or None. `started`: Klipper has read `ready` since it was last asked to start.
 
     `firmware_restart` resets the board, but only over a link that is up. After a `shutdown` Klipper has the board's own
     reset command, so it is safe to ask for. In `error` it may not, and with no board there it leaves Moonraker silent
     until Klipper's process is restarted: `restart` comes first, and `firmware_restart` only once the board has answered
-    that it is still shut down."""
+    that it is still shut down. The same holds for Klipper that Stop now caught while it was starting (`started` False): it
+    reads `shutdown` with the stop's message, as any stop does, but may not have read who the board is (T-0353, T-0381)."""
     if state == READY:
         return None
     if BOARD_SHUT_DOWN in message:
         return "firmware_restart", "board_shut_down"
     if NO_BOARD in message and last is not None:                 # Klipper has just looked
         return None
-    if state == "shutdown" and not any(text_ in message for text_ in NEVER_STARTED):
+    if state == "shutdown" and started and not any(text_ in message for text_ in NEVER_STARTED):
         return "firmware_restart", "shutdown"
     return "restart", "error"
 

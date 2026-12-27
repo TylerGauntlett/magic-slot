@@ -4900,12 +4900,11 @@ def test_a_shutdown_found_at_start_up_is_restarted_before_home():
     m2 = Machine(twin, m.db)
     assert m2.state == "IDLE" and log[0] == "RESTART" and first_move(log[1:]) == "home" and twin.state == "ready"
     assert ("BOOT", "journal_empty", "WALL") in m2.trace and m2.wall_known
-    klipper = Klipper(twin)                                       # again, and this time the board does not come back
-    klipper.unplug()
-    m3 = Machine(klipper, m.db, pause=klipper.pause)  # does not raise
+    twin.unplug_usb()                                             # again, and this time the board does not come back
+    m3 = Machine(twin, m.db, pause=twin.wait)                     # does not raise
     assert m3.state == "FAULT" and m3.fault == "shutdown" and m3.trace == [("BOOT", "shutdown", "FAULT")]
     assert motion.NO_BOARD in m3.fault_message
-    klipper.plug_in()
+    twin.plug_in_usb()
     assert m3.fault_cleared() is None and m3.state == "IDLE" and twin.homed
 
 
@@ -4956,136 +4955,77 @@ def test_no_answer_to_the_restart_or_the_state_read_ends_in_link_lost():
 
 # ---- Klipper that cannot start, and a board that comes and goes (ICD-03 section 3 c; T-0349) ------------------------------
 
-class Klipper:
-    """A stand-in for Moonraker, Klipper and the board's USB cable around the twin, which has none of the three. It answers
-    as the pinned Klipper v0.14.0 answered in CI, with its Linux-process board and a cable that could be pulled (T-0349's
-    finding), and falls silent as Moonraker did (T-0340). Time passes in `pause` and while a request gets no answer."""
+def asked(twin, since=0):
+    """The restarts Moonraker was asked for, in order; `since`: a `len(twin.events)` from before."""
+    return [kind for kind, *_ in twin.events[since:] if kind in motion.ENDPOINTS_LINKED]
 
-    LOOKS_S = 90                                                  # how long Klipper looks for its board
-    TAIL = "\nOnce the underlying issue is corrected, use the\n\"FIRMWARE_RESTART\" command to reset the firmware\n"
-    BAD_FILE = "Unable to parse existing variable file\n\nOnce the underlying issue is corrected\nPrinter is halted\n"
 
-    def __init__(self, twin):
-        d = self.__dict__
-        d.update(twin=twin, now=0.0, port=True, configured=True, board_shut_down=False, file_ok=True, silent=False,
-                 link_up=True, knows_board=True, starting=None, sent=[], old=0)
-
-    # ---- the cable, the board and the file --------------------------------------------------------------------------
-    def unplug(self):
-        self.__dict__.update(port=False, link_up=False)
-        self.twin.shutdown(LOST_COMMS)
-
-    def plug_in(self, board="kept"):
-        """`board`: "kept" its power and its configuration, "shut_down" with its power kept, or "off" and on again."""
-        self.__dict__.update(port=True, configured=board != "off", board_shut_down=board == "shut_down")
-
-    # ---- what the service asks ---------------------------------------------------------------------------------------
-    def _answer(self, name):
-        if self.silent:
-            self.__dict__["now"] += motion.timeout_s(name)
-            raise TimeoutError(f"{name}: no answer in {motion.timeout_s(name)} s")
-
-    @property
-    def state(self):
-        self._answer("state")
-        if self.old:                                              # Moonraker may still serve the state before the restart
-            self.__dict__["old"] -= 1
-            return self.before[0]
-        if self.starting and self.starting[1] is None and (not self.file_ok or self.port or self.now >= self.starting[2]):
-            self._started(self.starting[0])
-        elif self.starting:
-            self.starting[1] = None                               # `startup` is read at least once
-        return "startup" if self.starting else self.twin.state
-
-    @property
-    def shutdown_message(self):
-        self._answer("shutdown_message")
-        if self.old:
-            return self.before[1]
-        return "\nPrinter is not ready\nThe klippy host software is attempting to connect.\n" if self.starting else self.twin.shutdown_message
-
-    @property
-    def offsets(self):
-        return self.twin.offsets if self.twin.state == "ready" else None
-
-    @property
-    def level_dz(self):
-        return self.twin.level_dz if self.twin.state == "ready" else None
-
-    def restart(self):
-        self._ask("restart")
-
-    def firmware_restart(self):
-        self._ask("firmware_restart")
-
-    def _ask(self, name):
-        self._answer(name)
-        self.sent.append(name)
-        d = self.__dict__
-        d["before"] = (self.twin.state, self.twin.shutdown_message)
-        if name == "firmware_restart":
-            if not self.port and not self.knows_board:            # Klipper fails before it closes Moonraker's connection
-                d["silent"] = True
-            elif self.link_up and self.port:                      # the reset reaches the board
-                d.update(configured=False, board_shut_down=False)
-        d.update(starting=[name, name, self.now + self.LOOKS_S], old=self.lag, link_up=False, knows_board=False)
-
-    lag = 0
-
-    def _started(self, how):
-        d, twin = self.__dict__, self.twin
-        d["starting"] = None
-        if not self.file_ok:
-            twin.state, twin.shutdown_message = "error", self.BAD_FILE
-        elif not self.port:
-            twin.state, twin.shutdown_message = "error", "mcu 'mcu': Unable to connect" + self.TAIL + "Error configuring printer\n"
-        else:
-            d.update(link_up=True, knows_board=True)
-            if self.board_shut_down:
-                twin.state, twin.shutdown_message = "error", "Can not update MCU 'mcu' config as it is shutdown" + self.TAIL + "Error configuring printer\n"
-            elif self.configured and how == "firmware_restart":
-                twin.state, twin.shutdown_message = "error", "Failed automated reset of MCU 'mcu'" + self.TAIL + "Error configuring printer\n"
-            else:
-                d["configured"] = True
-                twin.firmware_restart()                           # a start-up like any other: nothing homed, nothing counted
-
-    def pause(self, seconds):
-        self.__dict__["now"] += seconds
-
-    def __getattr__(self, name):
-        return getattr(self.twin, name)
-
-    def __setattr__(self, name, value):
-        setattr(self.twin, name, value)
+def back(twin, board="kept"):
+    """The board's USB cable goes in again. `board`: it "kept" its power and ran on, had "shut_down", or lost its power ("off")."""
+    if board == "shut_down":
+        twin.board_shuts_down()
+    elif board == "off":
+        twin.board_loses_power()
+    twin.plug_in_usb()
 
 
 def faulted(cause=LOST_COMMS):
-    """Two cards filed and the firmware shut down with a card between two pockets: `FAULT`, the journal open."""
+    """Two cards filed and the firmware shut down with a card between two pockets: `FAULT`, the journal open. `LOST_COMMS`: the
+    board's USB cable is out, and nothing else happened to it."""
     twin, m = filed(["a", "b"])
-    klipper = Klipper(twin)
-    m.twin, m.pause = motion.Link(klipper), klipper.pause
+    m.pause = twin.wait
     def hook(name):
         if name == "carrying":
             m.hook = lambda name: None
-            if cause == LOST_COMMS:
-                klipper.unplug()
-            else:
-                klipper.__dict__["board_shut_down"] = True        # it told Klipper so itself, over a link that is up
-                twin.shutdown(cause)
+            twin.unplug_usb() if cause == LOST_COMMS else twin.shutdown(cause)
     m.hook = hook
     with pytest.raises(Stop):
         m.transfer(A, B)
     assert m.state == "FAULT" and m.fault == "shutdown" and m._inflight()
-    return twin, klipper, m
+    return twin, m
+
+
+TOO_CLOSE = "MCU 'mcu' shutdown: Timer too close"
 
 
 def test_after_a_shutdown_the_service_sends_firmware_restart_and_nothing_else():
-    twin, klipper, m = faulted("MCU 'mcu' shutdown: Timer too close")
-    assert m.fault_message == "MCU 'mcu' shutdown: Timer too close"
+    twin, m = faulted(TOO_CLOSE)
+    assert m.fault_message == TOO_CLOSE
     m.fault_cleared()
-    assert klipper.sent == ["firmware_restart"] and m.fault_message is None
+    assert asked(twin) == ["firmware_restart"] and m.fault_message is None
     settle(twin, m)
     assert catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("where", ["over_a_pocket", "between_pockets"])
+@pytest.mark.parametrize("board", ["kept", "shut_down", "off"])
+def test_a_card_stays_on_the_cup_while_only_the_usb_cable_is_out_and_the_service_finds_it_when_it_drops(where, board):
+    """ICD-03 section 3 (c): the board does not know that its cable came out, so the pump runs on, through the fault and a restart
+    that finds no board. The card drops when a restart reaches the board, or when the board itself stops; the service, which
+    saw it on the cup when it stopped, then looks for it (T-0381)."""
+    twin, m = filed(["a", "b"])
+    m.pause = twin.wait
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            twin.unplug_usb(mid_travel=where == "between_pockets")
+    m.hook = hook
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    held = lambda: [c.printing for c in twin.held]
+    assert m.state == "FAULT" and m.fault == "shutdown" and held() == ["b"] and twin.vacuum_ok()
+    m.fault_cleared()                                             # too early: there is no board
+    assert m.fault == "shutdown" and held() == ["b"] and twin.pump
+    m.stop()                                                      # nor does Stop now reach it
+    assert m.fault == "stopped" and held() == ["b"] and twin.pump
+    back(twin, board)
+    assert held() == (["b"] if board == "kept" else [])           # a board that stopped let go of it; plugging in changes nothing
+    m.fault_cleared()
+    assert not twin.held and not twin.pump and twin.state == "ready"
+    assert m.state == ("JAMMED" if where == "over_a_pocket" else "LOOSE"), m.trace[-3:]
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+    assert len(twin.lost) == (where == "between_pockets")
 
 
 @pytest.mark.parametrize("lag", [0, 3])
@@ -5093,58 +5033,60 @@ def test_in_the_state_error_the_service_sends_restart_and_never_silences_moonrak
     """Klipper cannot read its variables file: `restart`, once per answer from the person, whether or not the board is there.
     `firmware_restart` there with the board unplugged would leave Moonraker silent (T-0340). `lag`: Moonraker still serves the
     old state a few times after the restart was asked for."""
-    twin, klipper, m = faulted("MCU 'mcu' shutdown: Timer too close")
-    Klipper.lag, before = lag, Klipper.lag
-    try:
-        klipper.__dict__["file_ok"] = False
-        m.fault_cleared()
-        assert m.state == "FAULT" and m.fault == "shutdown" and m.fault_message.startswith("Unable to parse existing variable file")
-        assert klipper.sent == ["firmware_restart", "restart"]    # the board's shutdown first, then the state it left
-        klipper.__dict__.update(port=False, knows_board=False)
-        klipper.sent.clear()
-        m.fault_cleared()
-        assert klipper.sent == ["restart"] and not klipper.silent and m.fault == "shutdown"
-        klipper.__dict__["file_ok"] = True                        # the file moved aside, the cable back
-        klipper.plug_in()
-        klipper.sent.clear()
-        m.fault_cleared()
-        assert klipper.sent == ["restart"] and twin.state == "ready"
-        settle(twin, m)
-        assert catalog.diff(twin, m.db) == {}
-    finally:
-        Klipper.lag = before
-
-
-def test_while_klipper_is_starting_the_service_waits_and_sends_nothing():
-    twin, klipper, m = faulted()
-    klipper.plug_in("off")
-    klipper.firmware_restart()                                    # somebody else asked for it
-    klipper.sent.clear()
+    twin, m = faulted(TOO_CLOSE)
+    twin.stale_reads = lag
+    twin.variables_ok = False
     m.fault_cleared()
-    assert klipper.sent == [] and twin.state == "ready" and m.fault != "shutdown"
+    assert m.state == "FAULT" and m.fault == "shutdown" and m.fault_message.startswith("Unable to parse existing variable file")
+    assert asked(twin) == ["firmware_restart", "restart"]         # the board's shutdown first, then the state it left
+    twin.unplug_usb()
+    since = len(twin.events)
+    m.fault_cleared()
+    assert asked(twin, since) == ["restart"] and not twin.silent and m.fault == "shutdown"
+    twin.variables_ok = True                                      # the file moved aside, the cable back
+    twin.plug_in_usb()
+    since = len(twin.events)
+    m.fault_cleared()
+    assert asked(twin, since) == ["restart"] and twin.state == "ready"
     settle(twin, m)
     assert catalog.diff(twin, m.db) == {}
 
 
+def test_while_klipper_is_starting_the_service_waits_and_sends_nothing():
+    twin, m = faulted()
+    back(twin, "off")
+    twin.start_in_time = True
+    twin.firmware_restart()                                       # somebody else asked for it
+    since, began = len(twin.events), twin.clock_s
+    m.fault_cleared()
+    assert asked(twin, since) == [] and twin.state == "ready" and m.fault != "shutdown"
+    assert twin.clock_s - began >= P.FIRMWARE_RESTART_S
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+
+
+@pytest.mark.parametrize("in_time", [False, True])
 @pytest.mark.parametrize("board", ["kept", "shut_down", "off"])
-@pytest.mark.parametrize("back", ["before", "after"])
-def test_a_board_that_comes_back_needs_one_answer_from_the_person(board, back):
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_a_board_that_comes_back_needs_one_answer_from_the_person(board, when, in_time):
     """The USB cable was out and is in again, the board having kept its power, shut down, or lost its power. One "it is
     fixed" brings the machine back, whatever order of restarts that takes (measured in CI, T-0349); a person who answers
-    before the cable is in is told what Klipper says, after the 90 s it looks for the board, and Moonraker never falls silent."""
-    twin, klipper, m = faulted()
-    if back == "after":
+    before the cable is in is told what Klipper says, after the 91 s it looks for the board, and Moonraker never falls silent."""
+    twin, m = faulted()
+    twin.start_in_time = in_time
+    if when == "after":
+        began = twin.clock_s
         m.fault_cleared()
-        assert klipper.sent == ["firmware_restart"] and m.fault == "shutdown" and motion.NO_BOARD in m.fault_message
-        assert Klipper.LOOKS_S <= klipper.now <= pickplace.RESTART_POLLS * pickplace.RESTART_POLL_S
-        klipper.sent.clear()
-    klipper.plug_in(board)
+        assert asked(twin) == ["firmware_restart"] and m.fault == "shutdown" and motion.NO_BOARD in m.fault_message
+        assert P.KLIPPER_LOOKS_S <= twin.clock_s - began <= pickplace.RESTART_POLLS * pickplace.RESTART_POLL_S
+    since = len(twin.events)
+    back(twin, board)
     m.fault_cleared()
-    assert klipper.sent == {("kept", "before"): ["firmware_restart", "restart"], ("kept", "after"): ["restart"],
-                            ("shut_down", "before"): ["firmware_restart", "firmware_restart"],
-                            ("shut_down", "after"): ["restart", "firmware_restart"],
-                            ("off", "before"): ["firmware_restart"], ("off", "after"): ["restart"]}[board, back]
-    assert twin.state == "ready" and not klipper.silent and m.fault != "shutdown"
+    assert asked(twin, since) == {("kept", "before"): ["firmware_restart", "restart"], ("kept", "after"): ["restart"],
+                                  ("shut_down", "before"): ["firmware_restart", "firmware_restart"],
+                                  ("shut_down", "after"): ["restart", "firmware_restart"],
+                                  ("off", "before"): ["firmware_restart"], ("off", "after"): ["restart"]}[board, when]
+    assert twin.state == "ready" and not twin.silent and m.fault != "shutdown"
     settle(twin, m)
     assert catalog.diff(twin, m.db) == {}
 
@@ -5152,72 +5094,100 @@ def test_a_board_that_comes_back_needs_one_answer_from_the_person(board, back):
 def test_stop_now_in_the_state_error_does_not_make_it_a_shutdown_to_the_next_restart():
     """Klipper that never started reads `shutdown` after an emergency stop, with the message it had (measured in CI):
     `firmware_restart` would still silence Moonraker with no board there."""
-    twin, klipper, m = faulted()
+    twin, m = faulted()
     m.fault_cleared()
     assert twin.state == "error"
-    text = twin.shutdown_message
     m.stop()
-    twin.shutdown_message = text
-    assert twin.state == "shutdown" and m.fault == "stopped"
-    klipper.sent.clear()
+    assert twin.state == "shutdown" and motion.NO_BOARD in twin.shutdown_message and m.fault == "stopped"
+    since = len(twin.events)
     m.fault_cleared()
-    assert klipper.sent == ["restart"] and not klipper.silent and m.fault == "shutdown"
+    assert asked(twin, since) == ["restart"] and not twin.silent and m.fault == "shutdown"
 
 
 def test_stop_now_while_the_service_waits_for_klipper_ends_the_wait():
-    twin, klipper, m = faulted()
+    twin, m = faulted()
+    began = twin.clock_s
     def pause(seconds):
-        klipper.pause(seconds)
-        if klipper.now == 5:
+        twin.wait(seconds)
+        if twin.clock_s - began >= 5:
             m.stopping = True                                     # `stop_now`, from the request's thread
     m.pause = pause
     m.fault_cleared()
-    assert m.state == "FAULT" and m.fault == "stopped" and klipper.now == 5 and klipper.sent == ["firmware_restart"]
+    assert m.state == "FAULT" and m.fault == "stopped" and twin.clock_s - began == pytest.approx(5) and asked(twin) == ["firmware_restart"]
+
+
+@pytest.mark.parametrize("cable", ["out", "in"])
+def test_stop_now_that_found_klipper_starting_is_followed_by_restart_first(cable):
+    """Stop now while Klipper is starting reads as any other emergency stop, but Klipper has not read who the board is:
+    `firmware_restart` with no board there would silence Moonraker (T-0353). The service knows that it was never `ready`
+    since the restart, and sends `restart` first (T-0381)."""
+    twin, m = faulted()
+    if cable == "in":
+        back(twin, "off")
+    twin.start_in_time = True
+    def pause(seconds):
+        twin.wait(seconds)
+        m.pause = twin.wait
+        m.stop_now()                                              # from the request's thread
+    m.pause = pause
+    m.fault_cleared()
+    assert m.state == "FAULT" and m.fault == "stopped"
+    assert twin.state == "shutdown" and twin.shutdown_message == EMERGENCY_STOP
+    since = len(twin.events)
+    m.fault_cleared()
+    assert not twin.silent and asked(twin, since) == ["restart"]
+    if cable == "out":
+        assert m.fault == "shutdown" and motion.NO_BOARD in m.fault_message
+        back(twin)
+        m.fault_cleared()
+    assert twin.state == "ready"
+    settle(twin, m)
+    since = len(twin.events)
+    m.stop()                                                      # `ready` was read since: an ordinary stop again
+    m.fault_cleared()
+    assert m.state == "IDLE" and asked(twin, since) == ["firmware_restart"] and catalog.diff(twin, m.db) == {}
 
 
 @pytest.mark.parametrize("when", ["fault_cleared", "after_the_restart", "service_start"])
-def test_a_moonraker_that_never_answers_ends_in_link_lost_within_the_stated_time(when):
+def test_a_moonraker_that_never_answers_ends_in_link_lost_within_the_stated_time(when, monkeypatch):
     """T-0340: Moonraker can answer nothing about Klipper until Klipper's process is restarted. Every request has a limit
     (ICD-03 section 3 c), and the first that gets no answer ends in `FAULT` (`link_lost`)."""
-    twin, klipper, m = faulted()
-    if when == "after_the_restart":
-        klipper.__dict__["knows_board"] = False                   # its restart is the one that silences it
+    twin, m = faulted()
+    if when == "after_the_restart":                               # a service that asks for the wrong one, or somebody else does
+        m.fault_cleared()
+        assert twin.state == "error"
+        monkeypatch.setattr(motion, "next_restart", lambda *_, **__: ("firmware_restart", "wrong"))
     else:
-        klipper.__dict__["silent"] = True
+        twin.silent = True
+    began = twin.clock_s
     if when == "service_start":
-        m = Machine(klipper, m.db, pause=klipper.pause)
+        m = Machine(twin, m.db, pause=twin.wait)
     else:
         m.fault_cleared()
-    assert m.state == "FAULT" and m.fault == "link_lost" and klipper.now == motion.READ_TIMEOUT_S
-    klipper.__dict__["silent"] = False                            # Klipper's process restarted
-    klipper.plug_in("off")
+    assert m.state == "FAULT" and m.fault == "link_lost" and twin.silent
+    assert twin.clock_s - began == pytest.approx(motion.READ_TIMEOUT_S)
+    monkeypatch.undo()
+    back(twin, "off")
+    twin.restart_klipper_process()
     settle(twin, m)
     assert catalog.diff(twin, m.db) == {}
 
 
 @pytest.mark.parametrize("which", ["offsets", "level_dz"])
-def test_a_saved_calibration_that_reads_null_stores_and_sends_nothing(which):
+def test_a_saved_calibration_that_reads_null_stores_and_sends_nothing(which, monkeypatch):
     """Moonraker answers `null` for `save_variables` outside `ready` (T-0340): not known, never "nothing stored". Nothing is
-    sent to the firmware or written into the record because of it, and what is wrong is told by the state."""
+    sent to the firmware or written into the record because of it, and what is wrong is told by the state. The twin serves
+    `null` in the state `error`; here the state still read `ready` a moment before."""
     twin, m = filed(["a"])
     m.calibrate_wall()
     record, resent = m.calibration_record(), m.calibration_resent
-    class Null(Klipper):
-        gone = True
-        @property
-        def offsets(self):
-            return None if self.gone and which == "offsets" else self.twin.offsets
-        @property
-        def level_dz(self):
-            return None if self.gone and which == "level_dz" else self.twin.level_dz
-    klipper = Null(twin)
-    m.twin, m.pause = motion.Link(klipper), klipper.pause
     log = sent(twin)
-    m.wall_known = False
-    m.count_wall()
-    assert not {"set_pocket_offset", "set_level_offset", "measure_wall"} & set(log)
-    assert m.calibration_record() == record and m.calibration_resent == resent and not m.wall_known
-    Null.gone = False
+    with monkeypatch.context() as gone:
+        gone.setattr(Twin, which, property(lambda self: None))
+        m.wall_known = False
+        m.count_wall()
+        assert not {"set_pocket_offset", "set_level_offset", "measure_wall"} & set(log)
+        assert m.calibration_record() == record and m.calibration_resent == resent and not m.wall_known
     m.count_wall()
     assert m.state == "IDLE" and m.wall_known and "measure_wall" in log
 

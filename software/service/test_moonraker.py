@@ -105,7 +105,7 @@ def status(**objects):
 def test_the_client_has_every_name_the_service_uses_with_the_twin_s_parameters():
     ours = set(dir(moonraker.MoonrakerMotion))
     assert motion.LINKED - motion.SENSORS <= ours
-    for name in (motion.COMMANDS_LINKED | motion.ENDPOINTS_LINKED) - {"restart"}:   # the twin never needs it
+    for name in motion.COMMANDS_LINKED | motion.ENDPOINTS_LINKED:
         mine, twins = (list(inspect.signature(getattr(c, name)).parameters) for c in (moonraker.MoonrakerMotion, Twin))
         assert mine == twins, name
 
