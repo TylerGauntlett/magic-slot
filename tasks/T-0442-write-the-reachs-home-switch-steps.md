@@ -61,3 +61,10 @@ its own number (14.4 is 16.4); table in `lanes/docs/findings/T-0461.md`. Any num
 
 T-0476 (#637) moved the assembly guide's photo station before the upper level, because the input/output bin closes it from above: **the photo station is chapter 20 (was 21), the upper
 level chapter 21 (was 20; 20.11 is 21.11)**, and seven steps came in at the head of chapter 18, so its steps 18.1 to 18.5 are 18.8 to 18.12. All other chapters keep their numbers.
+
+## Amendment (R-20261227-2006-reviewer, 2026-12-27)
+
+From T-0419 (merged, #668; `lanes/docs/findings/T-0419.md`): the lift's switch is picked in step 0.4 (so old 0.4 to 0.11 are **0.5 to 0.12**), fitted on the bare root block in steps 12.11 and 12.12, and set in chapter 25.
+`W11`'s switch is still taped to the beam (step 16.8), and chapter 16's `OPEN` names this task alone. Chapter 14 is at the limit of 12 steps: join a step there or find another place.
+
+- [ ] The lift switch's screws and its front wire, which comes round the ear's front end 1.8 mm behind this switch's web, are still reached and not pinched once this switch and its two wires are in.

@@ -340,6 +340,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2261** | How the suite cancels (T-0404) | `Jobs.cancel`, the function `POST /jobs/{id}/cancel` calls, pressed with the card in the air | Over HTTP: closer, but it needs the web packages and threads this workflow does without | `harness.cancel_at`, one function |
 | **C-2262** | The minute of quiet before the service tidies up (T-0404) | Skipped: it is the service's own clock, not the twin's, and its length is `software/service/test_tidy_job.py`'s | Wait it out on a fake clock | `World.left_alone`, one method |
 | **C-2263** | A person asked what they took off a tray that is not the list's (T-0404) | Empties it and feeds the cards in again | Puts back what they took: truer for a slip of the hand, but only possible when a card was taken and not added | One branch in `Person.attend` |
+| **C-2264** | When the lift's switch is picked (T-0419) | In chapter 0, before any wire is on, by measuring all ten with calipers | Take any switch and exchange it if it cannot be set: no measuring, but a new switch then means new wires through both chains | One step's text |
+| **C-2265** | Where it is fitted (T-0419) | At the end of chapter 12, on the bare root block, its coil of wire riding along until chapter 16 | In chapter 16, where its wires are laid: no coil in the way, but under the beam's edge, and that chapter is full | Two steps move |
+| **C-2266** | What the builder does if none of the ten clicks high enough (T-0419) | Buy another pack (about $30) | Fit the highest anyway: the beam may then touch a lid at home | One sentence |
+| **C-2267** | A builder who cannot hear or feel the click (T-0419) | Only the fingertip on the case; the way through the setup guide is out | A meter on the switch's plug at the board, which would keep a base open until then | One sentence |
 
 <!-- calls:previous -->
 The run before: C-2207 to C-2255, in [`human/calls/CALLS.md`](calls/CALLS.md).

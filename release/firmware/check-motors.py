@@ -54,7 +54,7 @@ MOTORS = {
               "behind the middle of the first bins"),
     "reach": ("Y", "the pick head", "away from you, toward the front of the machine", "toward you", "W05 YM", "YM",
               "about 20 mm forward of its rear end"),
-    "lift": ("Z", "the lift", "down", "up", "W04 ZAM", "ZAM", "two turns of the coupler below its switch, in the lift tower"),
+    "lift": ("Z", "the lift", "down", "up", "W04 ZAM", "ZM", "two turns of the coupler below its switch, in the lift tower"),
 }
 PARTS = ("switches", *MOTORS)
 

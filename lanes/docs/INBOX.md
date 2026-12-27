@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0408: T-0409. → see `lanes/cad/findings/T-0408.md`
 - from T-0407: nothing in the guides changes. → see `lanes/app/findings/T-0407.md`
 - from T-0410: the idlers' spacer is F-028 (steps 9.12, 10.10 and 12.8, and chapter 12's parts line); → see `lanes/bom/findings/T-0410.md`
 - from T-0412: guide step 4.4: "Do: lower the tray flat onto the floor in front of the low wall, then drive one M3 × 8 (F-006) down through the raised ring at each end of the board, until the head touches." Drop its warning and its `OPEN`; → see `lanes/cad/findings/T-0412.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - (proposed) from T-0394: put the assumed tags back where the figures are used, each with what settles it, and bring STYLE.md to the rule; not beside T-0419, T-0442, T-0477 → see `lanes/qa/findings/T-0394.md`
 - from T-0397: the manual's steps 8.8 to 8.10 look for a loose card along the pocket walls and the trough. → see `lanes/sim/findings/T-0397.md`
 - from T-0398: nothing to change: the loose-card and open-tray prompts are the ones the manual describes; → see `lanes/app/findings/T-0398.md`
+- from T-0419: T-0442: chapter 14 has 12 steps, so the reach's switch needs a joined step or another place; → see `lanes/docs/findings/T-0419.md`
