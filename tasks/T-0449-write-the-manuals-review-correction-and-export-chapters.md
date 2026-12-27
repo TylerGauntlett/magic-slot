@@ -40,3 +40,10 @@ Created by R-20261225-0748-synthesizer (2026-12-25), from the review notes of T-
 ## Amendment (R-20261225-0842-reviewer, 2026-12-25)
 
 T-0446 is merged (#562): a corrected card stays corrected when its pocket is checked or it comes back, unless the camera makes a mistake it had not made on that card before; then it is listed as missing and a new card stands in its place.
+
+## Amendment (R-20261227-0657-reviewer, 2026-12-27)
+
+T-0364 (#644) changed two prompts of chapter 8. One more acceptance criterion:
+
+- [ ] "A card is loose inside" says that the prompt may name the retrieved or the reject tray, and to look on that tray first; "A card is stuck in a pocket" says that a tray taken out to reach the card is
+      pushed in before the answer, because the answer is refused until then (ICD-04 section 2b, `lanes/app/findings/T-0364.md`)

@@ -205,3 +205,6 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0362: the page B-002 says about 12.9 m of loop wire; → see `lanes/elec/findings/T-0362.md`
 - from T-0358: B-002 step 39 (c) and TH-H8: 5.8 kg instead of 6.1, a second line at 5.2 (over it `f_z` comes down), and the two readings above → see `lanes/mech/findings/T-0358.md`
 - from T-0379: `lanes/qa/supports.md` is rewritten for `bin_tower_base`. → see `lanes/cad/findings/T-0379.md`
+- from T-0354: OP-10 in `lanes/qa/release_checks.py` now finds an install script, but reads only `fw-board` and `fw-pi-install`: **it can read "met" while the service is installed switched off**. → see `lanes/app/findings/T-0354.md`
+- from T-0360: the estimate's seconds are `card_move_s` with assumed speeds; → see `lanes/app/findings/T-0360.md`
+- from T-0365: `supports.md`'s `beam_root` row and note changed with the print's way up; → see `lanes/cad/findings/T-0365.md`

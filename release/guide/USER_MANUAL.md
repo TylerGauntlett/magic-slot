@@ -1,6 +1,6 @@
 # User manual
 
-Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172 and T-0370, 2026-12-23; T-0301, 2026-12-24). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself), the card-data and calibration parts of chapter 10 and chapters 12 to 15 (adding a column, taking one off) are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
+Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13; T-0172 and T-0370, 2026-12-23; T-0301, 2026-12-24; T-0363, 2026-12-27). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself), the card-data and calibration parts of chapter 10 and chapters 12 to 18 (adding a column, taking one off, making one up) are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
 
 ## 1. The machine in one page
 <!-- source: docs/ARCHITECTURE.md "What it does"; lanes/sys/RECORD.md plain-words scope list -->
@@ -354,6 +354,24 @@ record of the card it was moving: it finishes that card's move, or stops again a
 A fault the machine causes itself by cancelling one of its own commands is answered by the app at once; you never
 see it. Each of these has a name in the machine's record: chapter 11 lists them.
 
+### After the cart got stuck
+<!-- source: docs/interfaces/ICD-04-service-api.md section 2a (calibration_lost: its two causes, waits_for_person, and the sentences for a person); lanes/app/findings/T-0390.md; the bridge: ASSEMBLY.md chapter 3, "If the cart ever jams"; the button: software/app/web/app.js, Calibrate -->
+
+The **cart** carries the retriever along the wall. If something stops it so hard that its motor slips, or it cannot find its
+home switch, the machine no longer knows exactly where its pockets are. **It then measures them all again by itself.** Your
+cards stay where they are, a job that was running waits and goes on afterwards, and you have nothing to do but wait. The app
+gives up to 20 minutes for it. `OPEN`: how long it takes on a real machine → `docs` (after the first build)
+
+The machine asks you only when that failed twice, or when you stopped it yourself. Do this:
+
+1. Look along the track, at the bottom behind the bins, for what stopped the cart: a card, a cable, a loose part. Take the
+   back covers off one at a time to see it, take it out, and put every cover back.
+2. If you found nothing, or it happens again, the cart's bridge may have turned on its screw. Square it as the assembly guide says at the
+   end of its chapter 3, under "If the cart ever jams".
+3. Open **More** › **Calibrate** and tap **Calibrate the whole wall**, as in steps 10.2 to 10.4.
+
+> OPEN: the screen that tells you this. The app as built shows only that it is calibrating, and not why, or that it waits for you → `app` (T-0479)
+
 ### The retriever stands half out of the lift tower
 <!-- source: ADR-0020 Amendment 1 items 3 and 4 (the crossing out of the tower; the tower's seam); ICD-01 section 5, "The lift's stop in the tower" (why not with the lid off on the top level) and "Where the first raise has no ceiling"; ICD-04 section 2c, home_failed; the rod and the coupler turned by hand: SETUP.md chapter 4 (its "If not"), ASSEMBLY.md chapter 15; lanes/app/findings/T-0467.md -->
 
@@ -462,9 +480,9 @@ must be empty.
 - **Screen:** More
 - **Picture:** none needed
 - **Warning:** From here the machine moves by itself. Keep every cover on and hands out until it says it has finished.
-- **Do:** Open **More** › **Calibrate** and start the calibration of the whole machine, not of one bin or the camera.
+- **Do:** Open **More** › **Calibrate** and tap **Calibrate the whole wall**.
 - **Check:** Home says the machine is calibrating, and the retriever starts to move.
-- **If not:** The app says what is in the way: a tray open, a cover off, a job running, or a question waiting under **Needs attention**. Put that right and start it again. `OPEN`: the button's name on the built screen → `app`
+- **If not:** The app says what is in the way: a tray open, a cover off, a job running, or a question waiting under **Needs attention**. Put that right and start it again.
 
 ### Step 10.4 · Wait for the full calibration to finish
 
@@ -559,10 +577,12 @@ retriever out of the lift tower.
 **The machine moves again by itself** as soon as the end cap and every cover are on. So the end cap goes on last, with
 your hands out of the machine.
 
+> OPEN: where the two buttons **Add a column** and **Empty a column** are. The machine can do both, but the app as built has no button for either → `app` (T-0479)
+
 ### What is in the column
 <!-- source: cad/assembly.py ADDON_KIT; lanes/bom/build_bom.py ADDON_PRINTED, ADDON_BOUGHT, ADDON_NOT_PRICED; docs/interfaces/ICD-02-electrical.md section 6 (cover loop) -->
 
-Make the column up on a table before you start: every piece in the second table is one thing in your hand. Nothing in
+**Make the column up on a table before you start, with chapters 16 to 18:** every piece in the second table is then one thing in your hand. Nothing in
 a column is powered; its only wires belong to the sensors that tell the machine whether its two covers are on.
 
 | Part | ID or file name | How many |
@@ -580,10 +600,11 @@ a column is powered; its only wires belong to the sensors that tell the machine 
 | Magnet, 6 × 3 mm | S-041 | 10 |
 | Cover sensor | S-042 | 2 |
 | Joint contact, a pair of magnetic halves | S-051 | 1 pair |
-| Sensor wire, 28 AWG | S-077 | `OPEN`: the lengths to cut, once the wires' way through the base is drawn → T-0309 |
+| Plug lead, cut in two: the plug behind the column | S-084 | 1 |
+| Sensor wire, 28 AWG | S-077 | 2.7 m, cut as chapter 16 says |
 | Socket head screw M2 × 5 | F-007 | 2 |
 
-Glue (S-073) and heat-shrink (S-080) are used up in making it. From the machine's own first build you also need the
+Glue (S-073), heat-shrink (S-080) and polyimide tape (S-085) are used up in making it. From the machine's own first build you also need the
 assembly prop (`bin_prop`, P-011), a 1.5 mm hex key and a 2 mm hex key.
 
 > OPEN: every fit below (pins and latch, clips, the post's snap, the screws in plastic) is as drawn; nothing has been printed, so no step here has been tried → B-005, B-006
@@ -593,22 +614,18 @@ meet the ones before them by themselves, because they ride in on the base.
 
 | In your hand | Made up beforehand | Goes on in |
 | --- | --- | --- |
-| The base | With its track rail piece lying in it and a joint contact half in each side wall | Step 12.3 |
+| The base | With its track rail piece lying in it, a joint contact half in each side wall, and the plug taped to the outside of its back wall | Step 12.3 |
 | The bottom bin | With its window pane | Step 12.6 |
 | The upper bin | With its window pane | Step 12.8 |
 | Three clips | — | Step 12.9 |
-| The post with the top guide rail piece | The rail pressed onto the post's rib, with its four keepers, and the reed clip with the back cover's sensor in it | Steps 13.1 and 13.2 |
+| The post with the top guide rail piece | The rail pressed onto the post's rib, with its four keepers, the reed clip with the back cover's sensor in it, and the plug's socket at the post's foot | Steps 13.1 and 13.2 |
 | The strut and its two screws | Tied to the post by the two thin wires of the lid's sensor | Steps 13.3 and 13.4 |
 | The lid's sensor | Hanging on its wires from the front of the strut | Step 13.5 |
 | The lid | With its magnets | Step 13.6 |
-| The back cover | With its magnets | Step 13.7 |
+| The back cover | With its magnets | Step 13.8 |
 
 Two things come off the machine and go back on: the end cap, in one piece, and the strut at the right-hand end of the
 wall, with its two screws. No lid or back cover of a standing column comes off.
-
-> OPEN: the steps that make a column up. The base with its track rail and the post with its rail and sensors are made up as in the assembly guide, chapters 8 and 23, and those steps are not all written; how a joint contact half is held in the base is not drawn → `docs` (after T-0345), `cad`
-
-> OPEN: how the sensors' wires at the foot of the new post are joined to the joint contacts in the new base. The base goes on first and the post last, nothing is soldered inside the machine, and no plug between them is named → `elec` (proposed in finding T-0172), T-0309
 
 ### Room for it
 <!-- source: ADR-0027 section 7 (outside widths); demo/grow.json (how far the cap and base travel) -->
@@ -646,7 +663,7 @@ Pull the machine forward, or turn it, until you can also reach the back of its r
 
 ### Step 12.3 · Push the new base onto the pins of the last base
 
-- **Parts:** 1 × base with its track rail piece in it (`bin_base`, P- not allocated)
+- **Parts:** 1 × base made up in chapters 16 and 18 (`bin_base`, P- not allocated)
 - **Tools:** none
 - **Screen:** Export and setup
 - **Picture:** required (the wall with two holes toward the machine; the rail's end toward the rail before it) — `img/U-12.3.png`, not rendered yet
@@ -756,7 +773,7 @@ other. Its top and back are open, and its right-hand side is open too. The old c
 <!-- source: ADR-0027 Amendment 3 steps 7 and 8 as Amendment 4 leaves them; demo/grow.json steps frame_on, covers_on, cap_on; software/service/STATE_MACHINE.md section 11 (what the machine does once the wall is closed) -->
 
 The new post brings its own piece of top guide rail. Its left end goes in first, under the post you left standing. The
-machine is still waiting: do not close the wall until step 13.8.
+machine is still waiting: do not close the wall until step 13.9.
 
 ### Step 13.1 · Press the rail's left end up under the standing post
 
@@ -806,7 +823,7 @@ machine is still waiting: do not close the wall until step 13.8.
 - **Tools:** none
 - **Screen:** Export and setup
 - **Picture:** required (the small pocket on top of the upper bin's front wall, near its right-hand end; the wires in the groove beside it) — `img/U-13.5.png`, not rendered yet
-- **Way round:** Lying flat, its wires toward the strut.
+- **Way round:** Lying flat, its wires toward the strut. Use no glue: the lid holds it down, and it has to come out again if you ever take the column off.
 - **Do:** On top of the new upper bin's front wall, lay the sensor in the small pocket near the right-hand end.
 - **Check:** The sensor and its two wires lie below the top of the wall: a finger drawn across feels nothing standing out `[derived from CAD: lid_reed_cuts() in cad/parts/bin_shell.py]`.
 - **If not:** If a wire stands out, lay it in the groove that runs from the pocket to the strut. Do not press on the sensor with a tool: it has glass inside.
@@ -822,7 +839,19 @@ machine is still waiting: do not close the wall until step 13.8.
 - **Check:** The lid lies flat, level with its neighbour, and the magnets pull it down over the last few millimetres.
 - **If not:** A lid that rocks has its rib outside the slot, or the sensor from step 13.5 under it. Lift it straight up and look.
 
-### Step 13.7 · Stand the back cover behind the new column
+### Step 13.7 · Push the base's plug into the socket at the post's foot
+
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** required (seen from behind, no back cover: plug and socket held in the fingers at the foot of the post) — `img/U-13.7.png`, not rendered yet
+- **Way round:** From behind, peel the plug's tape off the back wall. Hold both by their housings, never by the wires.
+- **Do:** Behind the foot of the new post, push the plug into the socket until it stops.
+- **Check:** The two housings meet with no pins showing between them, and a light pull on the housings does not part them.
+- **If not:** If the plug does not go in, turn it over. A plug left apart does no harm, but the machine does not start: it reads as if a cover were off.
+
+> OPEN: where the joined plug and its spare lead go. A pocket in the post's foot is planned and not drawn; until it is, nothing holds the plug clear of the retriever's mast, which passes about 2 mm in front of the post `[derived from CAD: finding T-0362]`, and as drawn the post stands on the plug's lead in step 13.2 → T-0309
+
+### Step 13.8 · Stand the back cover behind the new column
 
 - **Parts:** 1 × back cover (`bin_back`, P- not allocated)
 - **Tools:** none
@@ -833,7 +862,7 @@ machine is still waiting: do not close the wall until step 13.8.
 - **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
 - **If not:** A cover that will not close has its foot off the tongues: tip it back, reseat the foot and close it again.
 
-### Step 13.8 · Push the end cap onto the new end
+### Step 13.9 · Push the end cap onto the new end
 
 - **Tools:** none
 - **Screen:** Export and setup
@@ -842,9 +871,9 @@ machine is still waiting: do not close the wall until step 13.8.
 - **Warning:** The machine starts to move by itself once the end cap is on. Take tools, the prop and your hands out first.
 - **Do:** From the right, slide the end cap along the table onto the new base's two pins until the latch clicks.
 - **Check:** The front is one straight line to the end, and the screen shows the wall closed.
-- **If not:** If the screen says **Still open**, check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before.
+- **If not:** If the screen says **Still open**, check that every lid and back cover is down, the end cap is on, the plug of step 13.7 is pushed home, and every column is pushed up against the one before.
 
-### Step 13.9 · Wait until the machine has checked the new column
+### Step 13.10 · Wait until the machine has checked the new column
 
 - **Screen:** Export and setup
 - **Picture:** none needed
@@ -888,26 +917,15 @@ Its cards go to other pockets first, by themselves. **Leave the power on**, as w
 If you take a column off with cards still in it, those cards stay in the machine's list as "not connected" until the
 column is back. Carried by hand they can slide out of their pockets, so empty it first whenever there is room.
 
-The sensors' wires that run from the column's post into its base are the `OPEN` of chapter 12.
-
 ### Step 14.1 · Empty the right-hand column from the app
 
 - **Screen:** Export and setup
 - **Picture:** none needed
 - **Do:** On the Export and setup screen, tap **Empty a column** and choose the column with the highest number.
-- **Check:** The machine moves the column's cards elsewhere, and the screen says that column is empty and can come off.
-- **If not:** If the screen says the machine is full, the cards do not fit in the other columns: bring some out first (chapter 5). If it says a pocket needs a check, do that from **Needs attention** and start again.
+- **Check:** The machine moves the column's cards elsewhere, the retriever drives into the lift tower and stops, and the screen says that the column can come off.
+- **If not:** If the screen says the machine is full, the cards do not fit in the other columns: bring some out first (chapter 5). If it says a pocket needs a check, do that from **Needs attention** and start again. If you change your mind once the column is empty, tap **Leave it on**.
 
-### Step 14.2 · Start "Add a column" to park the retriever
-
-- **Screen:** Export and setup
-- **Picture:** none needed
-- **Warning:** Do not skip this step. After emptying a column the retriever stops where it put down the last card, and part of it can still reach into the column you are about to take off.
-- **Do:** On the Export and setup screen, tap **Add a column**, although you are taking one off.
-- **Check:** The retriever drives into the lift tower and stops, and the screen says the machine is waiting for you.
-- **If not:** As in step 12.1.
-
-### Step 14.3 · Slide the end cap off to the right in one piece
+### Step 14.2 · Slide the end cap off to the right in one piece
 
 - **Tools:** 2 mm hex key
 - **Screen:** Export and setup
@@ -917,7 +935,7 @@ The sensors' wires that run from the column's post into its base are the `OPEN` 
 - **Check:** The cap is off with its lid still on, and the screen shows the wall open.
 - **If not:** As in step 12.2.
 
-### Step 14.4 · Lift the lid and the back cover off the last column
+### Step 14.3 · Lift the lid and the back cover off the last column
 
 - **Tools:** none
 - **Screen:** Export and setup
@@ -926,6 +944,17 @@ The sensors' wires that run from the column's post into its base are the `OPEN` 
 - **Check:** You see the column's pockets from above and its rail from behind. Its neighbour still has both covers.
 - **If not:** If the back cover does not come, lift it a little first: its top edge sits under the lid's lip.
 
+### Step 14.4 · Pull the plug at the post's foot apart
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** none
+- **Screen:** Export and setup
+- **Picture:** none needed
+- **Way round:** From behind. Hold both halves by their housings, never by the wires.
+- **Do:** Behind the foot of the last column's post, pull the plug straight out of the socket.
+- **Check:** The socket hangs from the post and the plug from the base, and no wire ties the two together.
+- **If not:** If it does not come, move the two housings a little from side to side as you pull. Once it is out, tape the plug to the outside of the back wall, as it was when you made the column up.
+
 ### Step 14.5 · Lift the lid's sensor out of its pocket
 
 - **Tools:** none
@@ -933,7 +962,7 @@ The sensors' wires that run from the column's post into its base are the `OPEN` 
 - **Picture:** none needed
 - **Do:** On top of the last column's front wall, near its right-hand end, lift the sensor out by its two wires.
 - **Check:** The sensor hangs free from the front of the right-hand strut.
-- **If not:** If it is stuck, push it up from its bare end with a fingernail. Do not use a tool: it has glass inside.
+- **If not:** If it is stuck, push it up from its bare end with a fingernail. Do not use a tool: it has glass inside. If it was glued in, `OPEN`: how to free it without breaking it → `docs` (after the first build)
 
 ### Step 14.6 · Turn out the four screws of the last two struts
 
@@ -1044,24 +1073,459 @@ one strut lying on the lid.
 - **Tools:** none
 - **Screen:** Export and setup
 - **Picture:** none needed
-- **Warning:** As in step 13.8: the machine starts to move by itself once the end cap is on.
+- **Warning:** As in step 13.9: the machine starts to move by itself once the end cap is on.
 - **Do:** From the right, slide the end cap along the table onto the last base's two pins until the latch clicks.
-- **Check:** The screen shows the wall closed, and the machine finds home and counts one column fewer.
-- **If not:** As in step 13.8.
+- **Check:** The screen shows the wall closed, and the machine finds home and counts one column fewer. From four columns it also touches pockets for a while, to find out which column went.
+- **If not:** As in step 13.9.
 
 ### Step 15.5 · Answer that the column is gone
 
 - **Screen:** Needs attention
 - **Picture:** none needed
-- **Do:** On the prompt about the missing column, answer that you took the right-hand column and that it will not come back.
+- **Do:** On the prompt **A column is off**, which asks whether it is coming back, tap **It is not coming back**.
 - **Check:** The prompt closes, and the screen counts one column fewer, with no card listed as missing from it.
-- **If not:** From four columns the machine asks two things: which column you took, because it cannot tell, and whether it is gone for good. From three it asks only the second. `OPEN`: the prompt's wording and buttons → `app`
+- **If not:** If the prompt asks **Which column did you take off?**, the machine could not tell: the column came off without **Empty a column**, or it was not the one you emptied. Tap the column you took, counted from the lift tower, and answer the question that follows. `OPEN`: the app as built still words this prompt and its buttons differently → `app` (T-0479)
 
 **Chapter check.** The wall is closed, the screen counts one column fewer, and nothing waits under **Needs attention**.
 
-If you mean to put the column back later with its cards still in it, answer nothing: the prompt waits, and closes when
+If you mean to put the column back later, tap **I will put it back** instead: nothing is forgotten, and the question closes when
 the count finds the column again. Put it back at the right-hand end, as in chapters 12 and 13, and the machine checks its
 cards by touch before it trusts them.
+
+## 16. Making a column up on the table: the wires and the base
+<!-- source: ICD-02 section 6 ("Topology", "Joint contact", "The base's two wires on the plug's lead", "Reed leads and their joints", "At the post's foot"); lanes/bom/build_bom.py ADDON_BOUGHT; the same work as chapters 1 and 8 of ASSEMBLY.md, for one plain base (findings T-0385, T-0400) -->
+
+This and the next two chapters turn one column's prints and bought parts into the pieces chapters 12 and 13 start from. The
+machine takes no part in it and may go on working. It is the same work as in the machine's first build, for one column.
+
+You need, besides the parts in chapter 12's table: soldering iron and solder, wire stripper, scissors, steel ruler, multimeter,
+heat gun, hacksaw, mitre box, flat file, felt pen, needle.
+
+**What the wires do.** The column's two sensors close when their covers are on. They sit in one long loop of wire with all the
+machine's other cover sensors. The loop comes into the column through the joint contact at its left, goes up to the sensors
+through a small **plug** behind the column, and leaves through the joint contact at its right.
+
+Cut the wires to these lengths. All of it is the same black wire, so tie a labelled strip of tape to each:
+
+| Wire | Length | From | To |
+| --- | --- | --- | --- |
+| BL | 300 mm | the plug | the contact at the base's left |
+| BR | 100 mm | the plug | the contact at the base's right |
+| Return | 400 mm | the contact at the base's left | the contact at its right |
+| L | 750 mm | the lid's sensor | the plug's socket |
+| Link | 650 mm | the lid's sensor | the back cover's sensor |
+| R | 450 mm | the back cover's sensor | the plug's socket |
+| Bridge, two of them | 25 mm | the first pin of a contact half | its last pin |
+
+That is 2.7 m in all `[derived: the table above]`. The lengths are those of the assembly guide's chapter 1. They rest on a guess of how much
+a wire wanders on its way, and nobody has tried them; nor has anyone tried the distances in chapter 17.
+
+> OPEN: whether BL and BR are right, and how they lie in the base from the contacts to the plug: no groove is drawn for them yet, and the retriever passes through the base → T-0309
+
+### Step 16.1 · Cut the leads of the two sensors
+
+- **Parts:** 2 × cover sensor (S-042)
+- **Tools:** scissors, steel ruler
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Measure from the sensor's body. Both leads of one sensor get the same length.
+- **Warning:** Do not bend a lead right at the body, and never squeeze the body: it has glass inside.
+- **Do:** Cut both leads of one sensor to 60 mm, and both leads of the other to 40 mm.
+- **Check:** The one with long leads is the **lid's sensor**, the one with short leads the **back cover's sensor**.
+- **If not:** A lead cut too short cannot be used. Take a new sensor.
+
+### Step 16.2 · Cut the plug lead 100 mm from its socket
+
+- **Parts:** 1 × plug lead (S-084)
+- **Tools:** scissors, steel ruler
+- **Screen:** none
+- **Picture:** required (the lead with its two ends: socket with two small holes, plug with two pins inside; the cut near the socket) — `img/U-16.2.png`, not rendered yet
+- **Way round:** The socket is the end with two small holes. The plug has two thin pins inside. Measure from the socket.
+- **Do:** 100 mm from the socket, cut straight through both wires of the lead.
+- **Check:** You have a short piece with the socket, and a long one, 325 mm, with the plug.
+- **If not:** A lead cut near the plug instead leaves too little wire for the base. Take a new lead.
+
+### Step 16.3 · Cut the six wires and the two bridges
+
+- **Parts:** 28 AWG sensor wire (S-077)
+- **Tools:** scissors, steel ruler
+- **Screen:** none
+- **Picture:** none needed
+- **Do:** Cut the wires in the table above, and label each as you cut it.
+- **Check:** Six labelled wires and two short bridges lie on the table.
+- **If not:** If two got mixed up, measure them: every wire has its own length.
+
+### Step 16.4 · Strip the ends of the wires and the leads
+
+- **Tools:** wire stripper
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Leave one end of L and one end of R as they are: they are cut again in step 17.10. On the two bridges strip 3 mm.
+- **Do:** At every other end of a wire, a sensor's lead or the plug lead's cut, strip off about 5 mm of insulation.
+- **Check:** Bare strands show at every end, and none is cut off or sticks out sideways.
+- **If not:** If strands came off with the insulation, use the stripper's next larger notch and strip again a little further back.
+
+### Step 16.5 · Slide a sleeve of heat-shrink onto BL and onto BR
+
+- **Parts:** 3/32 inch heat-shrink (S-080)
+- **Tools:** scissors
+- **Screen:** none
+- **Picture:** none needed
+- **Do:** Cut two sleeves 15 mm long, and slide one onto each of the two wires, well away from the bare ends.
+- **Check:** BL and BR each carry one loose sleeve.
+- **If not:** After soldering, a sleeve no longer goes on. Count them now.
+
+### Step 16.6 · Solder BL and BR to the long plug lead
+
+- **Tools:** soldering iron and solder
+- **Screen:** none
+- **Picture:** required (plug, its two wires, one joint on BL and one on BR, the sleeves pushed back) — `img/U-16.6.png`, not rendered yet
+- **Way round:** Take the piece with the plug. Either wire of the lead takes either BL or BR.
+- **Do:** Lay the lead's two bare ends along one bare end of BL and of BR, and solder them.
+- **Check:** Each joint is smooth and holds when you pull lightly.
+- **If not:** If a joint is a blob, melt it again and draw the iron off along the wire: the sleeve has to pass over it.
+
+### Step 16.7 · Shrink the two sleeves over the joints
+
+- **Tools:** heat gun
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Keep the hot air off the plug: it goes soft.
+- **Do:** Slide each sleeve over its joint and warm it until it grips the wire all round.
+- **Check:** No bare metal shows at either end of a sleeve, and it does not slide.
+- **If not:** If metal shows, wrap the gap in two turns of tape.
+
+### Step 16.8 · Solder a bridge across the outer pins of each contact half
+
+- **Parts:** 1 × pair of joint contacts (S-051)
+- **Tools:** soldering iron and solder, multimeter
+- **Screen:** none
+- **Picture:** required (a half from behind: six pins in a row, the short wire arching over the four inner ones) — `img/U-16.8.png`, not rendered yet
+- **Way round:** Work on the back, where the six solder pins stand in a row.
+- **Warning:** Take the iron off as soon as the solder flows. A pin that gets too hot sinks into the plastic.
+- **Do:** On the back of each half, solder a bridge from the first pin of the row to the last.
+- **Check:** With the multimeter set to beep, the first and the last pin beep together. The first pin and either middle pin stay silent.
+- **If not:** If a middle pin beeps too, bare wire or solder touches it: melt that joint and lift the wire clear.
+
+### Step 16.9 · Solder the wires to the contact halves, outside the base's walls
+
+- **Parts:** 1 × base (`bin_base`, P- not allocated)
+- **Tools:** soldering iron and solder, multimeter
+- **Screen:** none
+- **Picture:** required (the base's side wall from outside: two wires out through the long opening, soldered to the back of a half; outer pins and middle pins) — `img/U-16.9.png`, not rendered yet
+- **Way round:** Base open side up; the wall with two pins and a hooked arm is on the right. The half whose pins stand firm goes there. The half whose pins spring in when you press them goes on the left. On each half, BL or BR goes to an outer pin, and Return across the two middle pins together. The two pins between stay empty.
+- **Warning:** Keep the hot iron away from the printed wall. A half soldered on inside the wall cannot be pushed into its opening.
+- **Do:** From inside the base, lead BL and Return out through the left-hand opening, BR and Return through the right-hand one, and solder them on.
+- **Check:** A half hangs outside each wall on two wires. The outer and the middle pins of a half do not beep together.
+- **If not:** If they beep, look for solder between two pins.
+
+### Step 16.10 · Push each contact half into its opening in the wall
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** From outside the base, the wires first, the contact pins facing out.
+- **Do:** Draw the wires back into the base, and push the half into the opening until its rim meets the step.
+- **Check:** The half's face is level with the wall, and it stays in when you tip the base.
+- **If not:** If it stands out, a wire is caught behind the rim, or the half belongs in the other wall: the left-hand opening is a little smaller. If it falls out: `OPEN`: whether the halves need a drop of glue → B-006
+
+### Step 16.11 · Tape the plug to the outside of the back wall
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (seen from behind: the plug hanging over the back wall near the right-hand end) — `img/U-16.11.png`, not rendered yet
+- **Do:** Near the base's right-hand end, hang the plug out over the back wall and stick it there with one strip of tape.
+- **Check:** The plug hangs outside with some of its lead, and cannot fall back into the base.
+- **If not:** If the plug does not reach over the wall, its wires are caught inside: free them. Do not pull on the plug.
+
+**Chapter check.** Set the multimeter to beep when its two tips are joined, and touch a plug's pin with a needle held to the tip. One
+pin of the plug beeps with the outer pins in the left-hand wall, the other with the outer pins in the right-hand wall. The middle
+pins of the two walls beep with each other. A joint that fails is mended now.
+
+## 17. Making a column up on the table: the post and its sensors
+<!-- source: ICD-02 section 6 ("Order at a joint frame", "Reed leads and their joints", "At the post's foot"); the same work as chapter 22 of ASSEMBLY.md, except that the strut is not screwed on: it goes on last (ADR-0027 Amendment 4; demo/grow.json, step frame_on) -->
+
+The post and the strut carry both sensors of the column, with the wires L, Link and R from chapter 16. **Do not screw the
+strut to the post here**, as was done in the first build: on the machine the post goes on first and the strut after it, in steps
+13.3 and 13.4. Until then two thin wires tie them together. Never lift one by the other.
+
+### Step 17.1 · Solder L and Link to the lid's sensor
+
+- **Tools:** soldering iron and solder
+- **Screen:** none
+- **Picture:** required (the lead's and the wire's bare ends side by side, pointing opposite ways) — `img/U-17.1.png`, not rendered yet
+- **Way round:** The sensor with the long leads. L goes on with its stripped end. Either lead takes either wire.
+- **Do:** Lay each lead's bare end along the bare end of its wire, and solder the two together.
+- **Check:** Each joint is smooth, hardly thicker than the wire, and holds when you pull lightly.
+- **If not:** If a joint is a blob or has a spike, melt it again and draw the iron off along the wire. A thick joint does not fit its groove.
+
+### Step 17.2 · Wrap the two joints in tape
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** scissors
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Use no heat-shrink here. It is thicker than the groove is deep, and the retriever's beam passes just under it.
+- **Do:** Around each of the two joints, wrap two turns of tape.
+- **Check:** No bare metal shows, and the two joints cannot touch metal to metal.
+- **If not:** Peel the tape off and wrap again. Do not add a third turn.
+
+### Step 17.3 · Lead both wires through the post's tunnel
+
+- **Parts:** 1 × joint frame (`bin_frame`, P- not allocated)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (the post upside down: the short tunnel between plate and rib, the groove down the post) — `img/U-17.3.png`, not rendered yet
+- **Way round:** Hold the post upside down, its foot pointing up. A short tunnel runs under the plate, between plate and rib. The wires go in at the plate's free end, on the side away from the post.
+- **Do:** Push the free ends of L and Link through the tunnel, and draw them on toward the post.
+- **Check:** Both wires come out at the post. The sensor stays on the other side: it is too thick to go through.
+- **If not:** If a wire stops inside, turn it a little as you push, or send the wires through one after the other.
+
+### Step 17.4 · Lay the strut under the post's plate, without its screws
+
+- **Parts:** 1 × strut (`bin_strut`, P- not allocated)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (both upside down on the table: strut flat, its ridge in the plate's groove, the post pointing up, the wires along the strut) — `img/U-17.4.png`, not rendered yet
+- **Way round:** Both upside down. The strut lies with its flat top on the table and its two tabs pointing up. Its thin end goes under the plate, with its ridge in the plate's groove.
+- **Warning:** The post only stands on the strut. Keep a hand near it until step 17.5 is done.
+- **Do:** Set the post's plate down on the strut's thin end so the ridge drops into the plate's groove.
+- **Check:** Strut and post make one L, and the groove along the strut runs straight on into the tunnel.
+- **If not:** If the post rocks, the ridge is beside its groove: slide the strut until it drops in.
+
+### Step 17.5 · Tape the two wires into the strut's groove
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** steel ruler
+- **Screen:** none
+- **Picture:** required (wires side by side in the groove; tape across it in four places; the leads leaving at the front end) — `img/U-17.5.png`, not rendered yet
+- **Way round:** At the strut's front end the leads leave the groove, with 36 mm free between groove and sensor. Put no tape within 20 mm of the front end, or on the plate.
+- **Do:** Along the strut, press the two wires side by side into the groove and stick short strips of tape across it.
+- **Check:** The ruler's edge, laid along the strut over the groove, touches the strut all the way. The wrapped joints lie in the groove.
+- **If not:** If the ruler rocks on a joint, press the joint flat. If it still rocks, unwrap it, melt it flatter and wrap it again: the beam would hit it.
+
+### Step 17.6 · Slide a sleeve of heat-shrink onto Link and onto R
+
+- **Parts:** 3/32 inch heat-shrink (S-080)
+- **Tools:** scissors
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Link is the shorter of the two wires that came through the tunnel. On R, use the stripped end.
+- **Do:** Cut two sleeves 15 mm long, and slide one onto each of the two wires, well away from the bare end.
+- **Check:** Link and R each carry one loose sleeve.
+- **If not:** After soldering, a sleeve no longer goes on. Count them now.
+
+### Step 17.7 · Solder the back cover's sensor to Link and R
+
+- **Tools:** soldering iron and solder
+- **Screen:** none
+- **Picture:** required (the frame with its two sensors: Link and L through the tunnel, the back sensor on Link and R) — `img/U-17.7.png`, not rendered yet
+- **Way round:** One lead goes to Link, the other to R, at the ends with the sleeves. L stays free.
+- **Do:** Lay the sensor's two leads along the bare ends of Link and R, and solder them.
+- **Check:** Two sensors hang on the frame, and two long free ends, L and R. L is the longer wire.
+- **If not:** If the short Link is the one left free, melt the joint on L and solder Link there instead.
+
+### Step 17.8 · Shrink the two sleeves over the joints
+
+- **Tools:** heat gun
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Keep the hot air off the sensor, the tape and the printed frame: the frame goes soft.
+- **Do:** Slide each sleeve over its joint and warm it until it grips the wire all round.
+- **Check:** No bare metal shows at either end of a sleeve, and it does not slide.
+- **If not:** If metal shows, wrap the gap in two turns of tape.
+
+### Step 17.9 · Tape L and R into the post's groove
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** steel ruler
+- **Screen:** none
+- **Picture:** required (the frame on its side; Link and R leaving the groove to the left, 10 mm below the plate; L and R going down) — `img/U-17.9.png`, not rendered yet
+- **Way round:** Lay post and strut together on their sides, the post's groove toward you. 10 mm below the plate, Link and R turn out of the groove to the left: the side where the rib ends level with the plate. Leave 135 mm of both between the groove and the sensor. The last strip of tape goes 80 mm above the post's foot.
+- **Do:** Down the post, lay L and R side by side in the groove and stick strips of tape flat across it.
+- **Check:** Below the last strip L and R hang free, and both reach past the post's foot. A light pull on L slides it under the tape: the strut needs that room in chapter 13.
+- **If not:** If a wire does not slide, the tape is pressed down onto it. Lift the tape and lay it flat across the edges of the groove.
+
+### Step 17.10 · Cut L and R 60 mm above the post's foot
+
+- **Tools:** scissors, steel ruler, wire stripper
+- **Screen:** none
+- **Picture:** none needed
+- **Way round:** Lay both wires straight down the groove first, without pulling at the sensors. They were cut long on purpose.
+- **Do:** 60 mm above the post's foot, cut L and R off level and strip 5 mm of each.
+- **Check:** Both bare ends lie side by side in the groove, 60 mm above the foot.
+- **If not:** If a wire is too short to reach the mark, it is caught further up: look at the bend under the plate and at the sensor's 135 mm.
+
+### Step 17.11 · Solder the socket to L and R
+
+- **Tools:** soldering iron and solder
+- **Screen:** none
+- **Picture:** required (the post's lower end: two joints side by side in the groove, the socket hanging below the foot) — `img/U-17.11.png`, not rendered yet
+- **Way round:** The short piece of the plug lead from step 16.2. Lift the two bare ends out of the groove and work beside the post. Either wire takes either L or R. The socket points down.
+- **Warning:** Keep the iron off the printed post: it melts.
+- **Do:** Lay the short lead's two bare ends along the bare ends of L and R, and solder them.
+- **Check:** Each joint is smooth and hardly thicker than the wire. The socket hangs about 40 mm below the post's foot.
+- **If not:** A thick joint does not fit the groove: melt it again and draw the iron off along the wire.
+
+### Step 17.12 · Wrap the two joints and tape them into the groove
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** scissors, steel ruler
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Use no heat-shrink here. It is thicker than the groove is deep, and the retriever's mast passes just in front of the post.
+- **Do:** With two turns of tape round each joint, lay both joints in the groove and stick one strip flat across them.
+- **Check:** No bare metal shows. The ruler's edge, laid along the post over the groove, touches the post all the way. A light pull on L still slides it.
+- **If not:** If the ruler rocks on a joint, unwrap it, melt it flatter and wrap it again.
+
+**Chapter check.** Set the multimeter to beep. Push a needle into each of the socket's two holes and hold the tips on the needles: it
+is silent. Lay one cover magnet (S-041) flat against each of the two sensors, over one half of the sensor and not over its
+middle: it beeps. Take either magnet away: it stops. If it stays silent, a joint or a sensor is broken. If it beeps with no magnet, two joints
+touch.
+
+## 18. Making a column up on the table: the rails, the magnets and the covers
+<!-- source: ADR-0027 sections 2 and 3; ASSEMBLY.md chapters 8 and 23 (the same work, for the first build); demo/cad_positions.json unit "addon-1" (all places); ADR-0018 "Magnet pairs, not magnet on steel"; cad/parts/bin_shell.py build_keeper(), LID_MAG_X, LID_SENSE_DEEP, BACK_SENSE_X -->
+
+Four pairs of magnets hold the column's lid and back cover: one of each pair sits in a small printed **keeper** in the top guide
+rail, the other in the cover. A pair only pulls if the two face the right way, so you mark every magnet with a dot first. The
+two magnets left over work the sensors, one in each cover.
+
+> OPEN: what holds a window pane in its bin. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
+
+### Step 18.1 · Cut two rail pieces 216 mm long
+
+- **Parts:** 432 mm of aluminium rail (S-023)
+- **Tools:** hacksaw, mitre box, flat file, steel ruler
+- **Screen:** none
+- **Picture:** none needed
+- **Do:** In the mitre box, cut two pieces of 216 mm from the rail, and file the burr off every end.
+- **Check:** Both pieces are as long as the base is wide, from side wall to side wall, and stand upright on either end.
+- **If not:** A piece more than 1.5 mm too long is cut again; one that much too short is replaced `[derived: ADR-0027 section 2]`.
+
+### Step 18.2 · Press the track rail piece into the base
+
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (the rail over the base's saddles, its right end on the saddle that stands out past the wall) — `img/U-18.2.png`, not rendered yet
+- **Way round:** Base open side up, its two pins at the right. The rail lies along the open channel at the back. At the right a saddle stands 12 mm out past the wall: the rail does not cover that part.
+- **Warning:** The base's wires must not lie under the rail.
+- **Do:** Press the rail straight down onto the base's saddles until it snaps in, its ends level with the two side walls.
+- **Check:** The rail lies on every saddle and does not lift out. At the right the saddle still stands out past the rail's end.
+- **If not:** If a snap will not go in, lift the rail out and clear strings of plastic from round its two legs. If the rail sits to one side, push it along until both ends are level.
+
+### Step 18.3 · Mark the same face of eight magnets with a dot
+
+- **Parts:** 8 × magnet of 6 × 3 mm (S-041)
+- **Tools:** felt pen
+- **Screen:** none
+- **Picture:** required (the magnets in one stack, the top one marked and slid off sideways) — `img/U-18.3.png`, not rendered yet
+- **Way round:** Leave the magnets in one stack and never turn the stack over.
+- **Warning:** Keep loose magnets away from children and from each other: they jump together and pinch, and are dangerous if swallowed.
+- **Do:** Put a dot on the top face of the stack and slide that magnet off sideways, eight times.
+- **Check:** Eight magnets lie apart, dots up. Any two pull together when a dotted face meets a face without a dot.
+- **If not:** If two such faces push apart, one dot is on the wrong face: wipe it off and mark the other side.
+
+### Step 18.4 · Glue a magnet into each of the four keepers, dot showing
+
+- **Parts:** 4 × rail keeper (`bin_keeper`, P- not allocated), instant adhesive gel (S-073)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Do:** Into each keeper's round hole, press a marked magnet onto one drop of glue, its dot facing out.
+- **Check:** Every keeper shows a dot, and no magnet stands out of its hole.
+- **If not:** If a dot is hidden, push the magnet out before the glue sets, and turn it over.
+
+### Step 18.5 · Slide two keepers into each of two slots of the top guide rail
+
+- **Parts:** 1 × top guide rail piece of 216 mm (S-023)
+- **Tools:** steel ruler
+- **Screen:** none
+- **Picture:** required (two neighbouring slots, one facing up and one facing back, two keepers in each, dots facing out) — `img/U-18.5.png`, not rendered yet
+- **Way round:** Dots facing out of the slots. Choose which end of the rail is left. One slot faces up; the other is the one that faces the back when that end is at your left.
+- **Do:** From the left end, slide two keepers into the slot that faces up and two into the slot that faces back.
+- **Check:** From the left end to the middle of each keeper: 22 and 194 mm in the upper slot, 36 and 180 mm in the back one `[derived from CAD: demo/cad_positions.json, "keeper_top20" to "keeper_back21"]`.
+- **If not:** A keeper that will not slide is turned the wrong way in the slot. Slide it out and turn it over.
+
+### Step 18.6 · Glue the four keepers where they stand
+
+- **Parts:** instant adhesive gel (S-073)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Do:** At each keeper, put one drop of glue where the keeper meets the inside of the slot's lip.
+- **Check:** Once the glue has set, no keeper moves when you push it along the slot with a finger.
+- **If not:** Slide a loose one back to its distance and glue it again.
+
+### Step 18.7 · Press the post onto the rail's right end
+
+- **Tools:** steel ruler
+- **Screen:** none
+- **Picture:** required (rail along the table edge, the post hanging down behind it, half its rib past the rail's right end) — `img/U-18.7.png`, not rendered yet
+- **Way round:** Rail along the table's back edge, upper keepers up, back keepers facing off the table, left end at your left. The post hangs down behind the edge, with the back cover's sensor to its left.
+- **Warning:** The strut hangs from the post by two thin wires. Lay it on the table in front of the rail first.
+- **Do:** At 206 mm from the rail's left end, press the post's rib down into the upper slot until it clicks.
+- **Check:** The distance is to the post's left edge `[derived from CAD: demo/cad_positions.json, "frame2" and "top_guide_rail_2"]`. Half of the rib stands past the rail's end. Lift the post: the rail comes with it.
+- **If not:** If it does not click, look for strings of plastic in the slot or on the rib. If a wire is pinched, pull the post off and lead the wire out to the left first.
+
+### Step 18.8 · Slide the back cover's sensor into the reed clip
+
+- **Parts:** 1 × reed clip (`bin_reed_holder`, P- not allocated)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (the tunnel's open end between the two arms; the wires trailing out) — `img/U-18.8.png`, not rendered yet
+- **Way round:** The tunnel is open at one end only. The sensor goes in with its bare end first, its wires last.
+- **Do:** At the clip's open end, slide the sensor between the two arms into the tunnel until it stops.
+- **Check:** The whole sensor is inside the tunnel. Only its two leads come out, between the arms.
+- **If not:** If it stops short, look for strings of plastic in the tunnel. Do not force it: the sensor has glass inside.
+
+### Step 18.9 · Glue the sensor into the clip
+
+- **Parts:** instant adhesive gel (S-073)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** none needed
+- **Warning:** Glue on an arm stops it from bending, and the clip will not go into the rail. Wipe off any that runs.
+- **Do:** At the tunnel's open end, put one small drop of glue where the sensor meets the plastic.
+- **Check:** Once the glue has set, a light pull on the wires does not move the sensor, and both arms still bend.
+- **If not:** If the sensor moves, push it back in and glue it again. If an arm is stuck, cut the glue away.
+
+### Step 18.10 · Press the clip into the rail's back slot
+
+- **Tools:** steel ruler
+- **Screen:** none
+- **Picture:** required (the clip half way between two keepers; ears out, wires toward the post) — `img/U-18.10.png`, not rendered yet
+- **Way round:** Ears facing out of the slot, wires leaving to the right, toward the post.
+- **Do:** Half way between the two keepers, press the clip straight into the back slot until both ends click.
+- **Check:** From the rail's left end to the clip's left end: 90 mm, within 1.5 mm `[derived from CAD: demo/cad_positions.json, "reed_holder2"; finding T-0308]`. A light pull does not bring it out.
+- **If not:** At the wrong place, slide it along the slot. To take it out, pinch the ears at one end and lift that end, and do the same at the other.
+
+### Step 18.11 · Tape the clip's two wires into the slot
+
+- **Parts:** polyimide tape (S-085)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (two wires side by side in the slot's mouth, past the keeper, to the post; the spare length folded beside the clip) — `img/U-18.11.png`, not rendered yet
+- **Way round:** Fold the spare length, about 30 mm, into the slot between the clip and the keeper, with the two sleeves. Put no tape over the keeper: the back cover rests on the rail there.
+- **Do:** From the clip to the post, lay the two wires side by side in the mouth of the slot and tape them there.
+- **Check:** No wire or sleeve stands out past the rail's back face. Both wires pass flat in front of the keeper.
+- **If not:** If the wires stand out at the keeper, they are crossed or a sleeve lies on it: lay them flat and pull the spare length back toward the clip.
+
+### Step 18.12 · Glue three magnets into the lid and three into the back cover
+
+- **Parts:** 1 × lid (`bin_lid`, P- not allocated), 1 × back cover (`bin_back`, P- not allocated), 2 × magnet without a dot (S-041), instant adhesive gel (S-073)
+- **Tools:** none
+- **Screen:** none
+- **Picture:** required (the lid's underside: two holes at the back, one near the front right corner; the back cover's inside: three bosses at the top) — `img/U-18.12.png`, not rendered yet
+- **Way round:** The four marked magnets go in with their **dot first**, so it cannot be seen afterwards: two at the lid's back edge, two in the outer bosses of the back cover. The two without a dot go either way round into the third hole of each: near the lid's front edge, and in the boss between the other two.
+- **Do:** Press each magnet onto one drop of glue, down to the bottom of its hole.
+- **Check:** No dot shows, and nothing stands out of a hole. Held over the rail's keepers, the lid and the back cover are each pulled, not pushed.
+- **If not:** A cover that is pushed away has a magnet the wrong way round: push that one out before the glue sets, and turn it over.
+
+**Chapter check.** On the table lie the base with its rail and its plug, two bins, three clips, the rail with its post and the strut tied to it, the lid and
+the back cover, and two screws M2 × 5 (F-007). Lay the lid and the back cover against the rail in their places, with the multimeter on
+the socket as in chapter 17 and a magnet on the lid's sensor: it beeps while the back cover is on, and stops when you tip it off.
+From now on this lid and this back cover belong to this column: another column's magnets may face the other way and push them off.
 
 ## Words used in this manual
 <!-- source: STYLE.md "Words"; docs/ARCHITECTURE.md section 1 -->
