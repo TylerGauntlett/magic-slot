@@ -2239,3 +2239,9 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-2215** | Where the lights' connectors stand (T-0478) | In two of the three cells that were drawn for lever connectors | A new holder under the camera bin | A small print |
 | **C-2216** | The camera's screws (T-0478) | M2 × 10 machine screws that cut their own thread, hole 1.7 mm | Self-tapping M2 screws, or nuts in the posts | One constant, one register row |
 | **C-2217** | The clips in the order (T-0478) | Kept, three at $1.29, for B-001 only | Drop them and solder on the bench too | One register row |
+| **C-2218** | Where the two buttons stand (T-0479) | A screen of their own, More › Columns, which also shows the wall's state | On the Calibrate screen, or a rebuilt "Export and setup" | Move one card in `app.js`; the manual's screen names by script |
+| **C-2219** | Which columns "Empty a column" offers (T-0479) | Every checked column from 3 on, with a line advising the last one | Only the last, as the manual tells a person to take | One filter |
+| **C-2220** | After "I will put it back" (T-0479) | The prompt leaves the banner on that device and stays under Needs attention with "It is not coming back" | Keep the banner until the column is back | One condition |
+| **C-2221** | The second question before cards are listed as missing (T-0479) | "Yes, list them as missing" in red, and "Go back" | The same button pressed twice | Two labels |
+| **C-2222** | Way out of a parked "Add a column" (T-0479) | "Do not add a column", which cancels the job (ICD-04 gives no word for it) | Only Home's "Stop after this card" | One label |
+| **C-2223** | "Calibrate the wall" on Home (T-0479) | Starts at once, under a line saying to put covers on and empty the trays | Lead to the Calibrate screen first | One link |
