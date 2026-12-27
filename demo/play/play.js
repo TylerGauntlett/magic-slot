@@ -43,15 +43,33 @@
   const stageEl = document.getElementById("stage");
   const boot = $("div", { id: "boot" }, $("b", {}, "Switching on"), $("span", { id: "bootText" }, "Starting"), $("i"));
   stageEl.append(boot, doing);
-  // Which machine is switched on: a new one, or one the build filled (`window.PLAY_MACHINES`, from demo/play/filled.py). Asked while
-  // Python loads; `?start=<key>` answers beforehand, and is how a filled machine is linked to and chosen again.
+  // Which machine is switched on. The one kept in this browser (T-0439, worker.mjs), if there is one: it starts as it was left, as the
+  // Pi starts on its folder, and nothing is asked. Else a new one, or one the build filled (`window.PLAY_MACHINES`, from
+  // demo/play/filled.py): asked while Python loads. `?start=<key>` answers beforehand and goes before the one kept, which it replaces;
+  // it is how a filled machine is linked to and how "Start over" starts over. It leaves the address once the machine is kept, or the
+  // next reload would replace that one too.
   const MACHINES = [{ key: "new", title: "A new machine", about: "Empty, as built. The camera has to be calibrated once, with five cards." }, ...(window.PLAY_MACHINES || [])];
   const choice = $("div", { id: "choice" }, $("b", {}, "Which machine?"),
     MACHINES.map(m => $("button", { "data-start": m.key, onclick: () => switchOn(m.key) }, $("b", {}, m.title), $("span", {}, m.about))),
     MACHINES.length > 1 ? $("p", { class: "note" }, "The filled ones were filed by the same software when this page was built, one card at a time.") : null);
   function switchOn(key) {
     choice.remove(); window.PLAY.start = key;
-    worker.postMessage({ type: "start", file: key === "new" ? null : `filled/${key}.zip` });
+    worker.postMessage(key === "mine" ? { type: "start", mine: true } : { type: "start", file: key === "new" ? null : `filled/${key}.zip` });
+  }
+  let keeping = null;                                            // null: not known yet; { on, why } from the worker
+  const addressOf = key => { const q = new URLSearchParams(location.search); q.delete("start"); if (key) q.set("start", key); return location.pathname + (q.size ? "?" + q : "") + location.hash; };
+  function leaveFor(key) {                                       // another machine in this one's place
+    if (keeping && keeping.on && !confirm("This machine and every card in it are then gone. Go on?")) return;
+    try { for (const k of ["cc.pull", "cc.waits"]) localStorage.removeItem(k); } catch { /* no storage, so nothing is in it */ }      // the app's lists were of this machine's cards
+    location.href = addressOf(key);
+  }
+  const startOver = () => $("button", { class: "startover", onclick: () => leaveFor("new") }, "Start over");
+  function onFound(mine) {
+    window.PLAY.found = mine;
+    if (MACHINES.some(m => m.key === Q.get("start"))) { switchOn(Q.get("start")); return; }
+    if (mine && mine.cards.every(id => NAME[id])) { boot.append(startOver()); switchOn("mine"); return; }
+    if (mine) choice.prepend($("p", { class: "said" }, "The machine kept in this browser holds cards this page no longer has, so it cannot be switched on. It stays until you choose another."));
+    stageEl.append(choice);
   }
   document.getElementById("hud").textContent = "Click a tray in the picture to pull it out or push it in · drag to orbit · scroll to zoom · right-drag to pan";
 
@@ -69,11 +87,17 @@
     else if (m.type === "bench") { B = m.bench; drawBench(); }
     else if (m.type === "reply") { const r = waiting.get(m.id); waiting.delete(m.id); if (r) r(m); }
     else if (m.type === "progress") { document.getElementById("bootText").textContent = m.text; if (/Switching/.test(m.text)) boot.classList.add("moving"); }
+    else if (m.type === "found") onFound(m.mine);
+    else if (m.type === "keeping") {
+      keeping = window.PLAY.keeping = { on: m.on, why: m.why };
+      if (m.on) history.replaceState(null, "", addressOf(null));
+      drawBench();
+    }
     else if (m.type === "ready") {
       ready = true; boot.remove(); window.PLAY.ready = m.info; drawBench();
       if (!m.info.jspi) say("This browser cannot pause Python in mid-move, so the app hears of each card a moment before the picture shows it. Chrome, Edge and Firefox can.");
     }
-    else if (m.type === "dead") { dead = m.error; window.PLAY.dead = dead; boot.classList.remove("moving"); stageEl.append(boot); boot.querySelector("b").textContent = "The machine's software stopped"; document.getElementById("bootText").textContent = dead.split("\n").slice(-2).join(" ") + " Reload the page to start again."; }
+    else if (m.type === "dead") { dead = m.error; window.PLAY.dead = dead; boot.classList.remove("moving"); stageEl.append(boot); boot.querySelector("b").textContent = "The machine's software stopped"; document.getElementById("bootText").textContent = dead.split("\n").slice(-2).join(" ") + " Reload the page to start again."; if (!boot.querySelector(".startover")) boot.append(startOver()); }
   };
   worker.onerror = e => { dead = String(e.message || e); window.PLAY.dead = dead; document.getElementById("bootText").textContent = "The machine could not be loaded: " + dead; };
 
@@ -225,10 +249,10 @@
     else await person(act, { tray: name });
     drawBench();
   }
-  window.PLAY = { start: null, person, ask, hand, tray, get bench() { return B; }, get status() { return status; }, ready: null, dead: null };
+  window.PLAY = { start: null, found: undefined, keeping: null, person, ask, hand, tray, get bench() { return B; }, get status() { return status; }, ready: null, dead: null };
   let benchSig = "";
   function drawBench() {
-    const sig = JSON.stringify([B && [B.trays, B.cover_open, B.table, B.jams, B.loose, B.dead], hand, note, mishap, setting]);
+    const sig = JSON.stringify([B && [B.trays, B.cover_open, B.table, B.jams, B.loose, B.dead], hand, note, mishap, setting, keeping]);
     if (ready && hand.length) worker.postMessage({ type: "warm", cards: hand });
     if (sig === benchSig) return;                                // nothing a person could see has changed
     benchSig = sig;
@@ -252,7 +276,7 @@
     if (B.table.length) out.push($("h2", {}, `On the table (${B.table.length})`), $("p", { class: "note" }, listOf(B.table.slice().reverse(), 10)),
       $("div", { class: "trayacts" }, $("button", { onclick: async () => { hand.push(...B.table); await person("clear_table"); drawBench(); } }, "Pick them up"),
         $("button", { onclick: async () => { await person("clear_table"); drawBench(); } }, "Put them away")));
-    bench.replaceChildren(...out, cardsBox, moreBox());
+    bench.replaceChildren(...out, cardsBox, moreBox(), keptBox());
     drawBinder();
   }
   const cardsBox = $("div", {}, $("h2", {}, "Cards to pick from"),
@@ -268,7 +292,11 @@
     : $("p", { class: "note" }, "Stand-in cards: the names are the three decklists in ", $("code", {}, "software/planner_sim/decks"), "; the pictures are drawn and the sets “PLAY” and “PLAY2” are not real ones. ",
         "Eight names have a second printing with the same art: the camera cannot tell the two apart, files the card by name and lists it in the app's Review. ",
         CARDS.why ? `Real printings were not built in: ${CARDS.why}.` : ""));
-  const again = key => { const q = new URLSearchParams(location.search); q.set("start", key); return "?" + q; };
+  function keptBox() {
+    return $("div", { id: "kept" }, $("p", { class: "note" }, !keeping ? "" : keeping.on
+      ? "This machine is kept in this browser: close the page, and it stands here as you left it when you come back. Closed in the middle of a move, it had a power cut: the service looks for the card."
+      : `This machine is not kept when you close the page: ${keeping.why}.`), $("div", { class: "trayacts" }, startOver()));
+  }
   function moreBox() {
     const jams = Object.keys(B.jams);
     return $("details", { class: "fold", open: !!(B.cover_open || jams.length || B.loose.length) }, $("summary", {}, "More you can do"),
@@ -283,7 +311,7 @@
           .map(([v, t]) => $("option", { value: v, selected: v === mishap }, t))),
         $("button", { onclick: async () => { const r = await person("next", { fault: mishap }); if (!r.refused) say("Arranged. It happens at the next chance."); } }, "Make it happen")),
       $("p", { class: "note" }, "Not something hands do: it tells the twin what goes wrong next, so you can see what the machine and the app make of it."),
-      $("p", { class: "note" }, "Leave this machine and switch on another: ", MACHINES.map((m, n) => [n ? " · " : "", $("a", { href: again(m.key) }, m.title.toLowerCase())]), "."));
+      $("p", { class: "note" }, "Leave this machine and switch on another: ", MACHINES.map((m, n) => [n ? " · " : "", $("a", { href: addressOf(m.key), onclick: e => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); leaveFor(m.key); } }, m.title.toLowerCase())]), "."));
   }
   // A click on a tray in the picture pulls it out or pushes it in; any other part shows what it is, as in the walk-through.
   const showPart = show;
@@ -293,5 +321,4 @@
     if (name && B) tray(name, B.trays[name].out ? "push" : "pull"); else showPart(obj);
   };
   drawBench();
-  if (MACHINES.some(m => m.key === Q.get("start"))) switchOn(Q.get("start")); else stageEl.append(choice);
 })();
