@@ -292,6 +292,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
             "`test_a_firmware_shutdown_mid_cycle_ends_in_fault_and_a_restart_recovers` (T-0184). " + unit_tests("LOST_COMMS")),
            ("Power cut with a card on the cup", any_of("event:power_loss"), ""),
            ("`firmware_restart`", any_of("event:firmware_restart"), unit_tests("firmware_restart")),
+           ("`restart`, in the state `error` (section 3 c)", any_of("event:restart"), unit_tests("next_restart")),
            ("The idle timeout releases the motors (section 4)", any_of("event:idle_off"), ""),
            ("Carried-card travel rule: the cup at or behind the line on every track or lift move with the pump on "
             "(ADR-0016 Amendment 1; asserted by `settled`)", any_of("rule:carried"), ""),

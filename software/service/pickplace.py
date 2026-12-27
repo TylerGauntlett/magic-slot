@@ -401,6 +401,7 @@ class Machine:
         # Between state reads after a restart, start-up's included. The twin's restart charges its own time, so nothing by
         # default; on a real machine it must be `time.sleep`, or the service gives up at once (T-0349; T-0353 passes it).
         self.pause = pause or (lambda seconds: None)
+        self.firmware_started = True                              # it read `ready` since its last restart (`motion.next_restart`, T-0381)
         self.resolve_base: float | None = None                   # height of a `resolve`'s source before the cards in doubt came (T-0403)
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
@@ -761,7 +762,9 @@ class Machine:
     def _firmware_down(self) -> bool:
         """The firmware state (`/printer/info`, read through the link) is anything but `ready`: `shutdown` or `error`
         (needs `firmware_restart`), or `startup`."""
-        return self.twin.state != motion.READY
+        ready = self.twin.state == motion.READY
+        self.firmware_started = self.firmware_started or ready
+        return not ready
 
     def _shutdown_cause(self) -> str:
         return "stopped" if self.stopping else "shutdown"
@@ -799,18 +802,21 @@ class Machine:
         found = self._firmware()
         last, tried = None, set()
         if found[0] == motion.STARTUP:
+            self.firmware_started = False
             found, last = self._settled(), motion.STARTUP
         while found[0] != motion.STARTUP and not self.stopping:
-            step = motion.next_restart(*found, last)
+            step = motion.next_restart(*found, last, self.firmware_started)
             if step is None or step[1] in tried:
                 break
             last = step[0]
             tried.add(step[1])
+            self.firmware_started = False
             if last == "restart":
                 self.twin.restart()
             else:
                 self.twin.firmware_restart()
             found = self._settled(old=found)
+        self.firmware_started = self.firmware_started or found[0] == motion.READY
         if found[0] != motion.READY or self.stopping:
             raise motion.NotReady(found[0])
 

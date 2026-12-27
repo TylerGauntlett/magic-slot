@@ -175,3 +175,257 @@ def test_a_review_a_correction_and_the_exports_through_the_app(chromium, filed, 
         page.screenshot(path=f"{folder}/correct.png")
     assert not errors
     page.close()
+
+
+# ---- a column goes on, and comes off (T-0479) -------------------------------------------------------------------------------------
+
+ICD = (Path(__file__).resolve().parents[2] / "docs/interfaces/ICD-04-service-api.md").read_text(encoding="utf-8")
+
+
+def in_the_document(words):
+    """The words the app shows, which ICD-04 2a or 2b must have: `{}` stands for what the document leaves open."""
+    assert words in ICD, words
+    return words
+
+
+class App:
+    """The app in a page, on a running service: what a person sees and taps."""
+
+    def __init__(self, chromium, r, shots=""):
+        self.r, self.shots, self.errors = r, shots and os.environ.get("APP_SHOTS"), []
+        self.page = chromium.new_page(viewport=PHONE)
+        self.page.set_default_timeout(30_000)
+        self.page.on("pageerror", lambda e: self.errors.append(f"uncaught: {e}"))
+        self.go("home")
+
+    def go(self, screen):
+        self.page.goto(f"http://127.0.0.1:{self.r.port}/#{screen}")
+
+    def tap(self, name):
+        self.page.get_by_role("button", name=name, exact=True).click()
+
+    def see(self, text):
+        try:
+            self.page.locator("#main").get_by_text(text).first.wait_for()
+        except Exception as why:                                  # what was there instead says more than what was not
+            raise AssertionError(f"{text!r} is not on the screen: {self.page.locator('#main').inner_text()!r}, {self.r.status()}") from why
+
+    def titles(self, *want):
+        for t in want:
+            self.page.locator(".card h2", has_text=t).first.wait_for()
+
+    def gone(self, title):
+        self.page.locator(".card h2", has_text=title).wait_for(state="detached")
+
+    def shot(self, name):
+        if self.shots:
+            self.page.wait_for_timeout(300)
+            self.page.screenshot(path=f"{self.shots}/{name}.png")
+
+    def close(self):
+        assert not self.errors
+        self.page.close()
+
+
+@pytest.fixture
+def idle(tmp_path):
+    """The service on the simulated machine, calibrated, with no card filed."""
+    from test_jobs import ready
+    from test_serve import Running
+    started = []
+
+    def running(folder=tmp_path, **kw):
+        started.append(Running(folder, **kw))
+        return started[-1]
+    try:
+        yield ready(running)
+    finally:
+        for r in started:
+            r.close()
+
+
+def test_a_column_goes_on_and_comes_off_by_the_app_s_buttons(chromium, idle):
+    import wall
+    from test_attention import Paused
+    from test_jobs import ask
+    r, app = idle, App(chromium, idle, "columns")
+    n = r.status()["wall"]["columns"]
+    assert n == 3
+    jobs = lambda: [j["kind"] for j in ask(r, "GET", "/jobs?limit=100")["jobs"]]
+
+    # on: More, Columns, the button, once more, and only then does the machine move
+    app.page.get_by_text("More", exact=True).click()
+    app.page.locator('a[href="#columns"]').click()
+    before = len(jobs())
+    app.tap("Add a column")
+    app.titles("Add a column?")
+    app.shot("add-ask")
+    app.tap("Not now")
+    app.gone("Add a column?")
+    assert len(jobs()) == before
+    app.tap("Add a column")
+    app.tap("Start: park the retriever")
+    app.titles("Add the column now")
+    app.see("Push the new base onto the pins of the last one")
+    app.see("The wall is closed.")
+    app.shot("add-parked")
+    r.hw.motion.open_cover()
+    app.see("The wall is open.")
+    r.until(lambda s: "opened_at" in s["covers"])                 # the service's own watch has seen it too
+    with Paused(r):
+        r.hw.motion.add_column()
+    app.see(f"Column {n + 1} is ready.")
+    app.see("adding a column · finished")
+    app.shot("added")
+    s = r.status()
+    assert s["wall"]["columns"] == n + 1 and s["counts"]["attention"] == 0 and jobs()[0] == "add_column"
+
+    # off: two cards in it, which go elsewhere first; the starter's columns are not offered
+    pocket = wall.column_pockets(n)[0]
+    r.do(lambda m: [m.intake(pocket), m.intake(pocket)])
+    stored = r.status()["counts"]["stored"]
+    app.see("ready · 2 cards")
+    app.tap("Empty a column")
+    app.titles("Which column?")
+    offered = app.page.locator(".card", has_text="Which column?").get_by_role("button").all_inner_texts()
+    assert offered == [*(f"Column {c + 1} · 0 cards" for c in range(2, n)), f"Column {n + 1} · 2 cards", "Not now"]
+    app.shot("empty-which")
+    app.tap(f"Column {n + 1} · 2 cards")
+    app.titles(f"Empty column {n + 1}?")
+    assert len(jobs()) == before + 1
+    app.tap(f"Start: empty column {n + 1}")
+    app.titles(in_the_document("Column {n} can come off").format(n=n + 1))
+    app.see(in_the_document("Column {n} is empty, and the retriever is parked out of the way. Leave the power on. Take off the end cap, then column {n}, "
+                            "and push the end cap back on. The machine starts to move by itself once the end cap is on.").format(n=n + 1))
+    assert "**Leave it on**" in ICD
+    app.shot("take-off")
+    app.tap("Leave it on")                                        # it stays, empty, and in use again
+    app.see("emptying a column · stopped")
+    assert r.until(lambda s: s["job"] is None)["wall"]["columns"] == n + 1
+
+    app.tap("Empty a column")
+    app.tap(f"Column {n + 1} · 0 cards")
+    app.tap(f"Start: empty column {n + 1}")
+    app.titles(f"Column {n + 1} can come off")
+    r.hw.motion.open_cover()
+    app.see("The wall is open.")
+    r.until(lambda s: "opened_at" in s["covers"])                 # the service's own watch has seen it too
+    with Paused(r):
+        r.hw.motion.remove_column(n)
+    app.titles(in_the_document("A column is off"))
+    app.see(in_the_document("The wall has one column fewer. No cards were in it. Is it coming back?"))
+    app.see(f"The column is off. The wall has {n} columns now.")
+    app.go("attention")
+    app.shot("off-empty")
+    app.tap("It is not coming back")                              # no card is in question: asked once
+    app.see("Nothing needs you")
+    s = r.status()
+    assert s["wall"]["columns"] == n and s["counts"]["missing"] == 0 and s["counts"]["stored"] == stored
+    app.close()
+
+
+def test_a_column_taken_off_unasked_is_asked_about_in_the_document_s_words(chromium, idle):
+    from test_attention import on_between_jobs, widened
+    r = idle
+    widened(r, 4)                                                 # two cards in column 4, one in column 3
+    app = App(chromium, r, "columns")
+    app.go("columns")
+    app.see("4 of 4")
+    assert app.page.get_by_role("button", name="Add a column", exact=True).is_disabled()       # and it says why
+    app.see("Four columns is the most.")
+    on_between_jobs(r, lambda: r.hw.motion.remove_column(2))
+    app.go("attention")
+    app.titles(in_the_document("Which column did you take off?"))
+    app.see(in_the_document("The machine counts one column fewer but cannot tell which one went. Columns count from the lift tower."))
+    ask = app.page.locator(".card", has_text="Which column did you take off?")
+    assert ask.get_by_role("button").all_inner_texts() == ["Column 3", "Column 4", "I will put it back"]      # not "gone" yet
+    app.shot("off-which")
+    r.until(lambda s: s["state"] == "idle")
+    app.tap("Column 3")
+    app.titles("A column is off")
+    app.see("The wall has one column fewer, and 1 card is in the column that is off. Put it back at the right-hand end to use it.")
+    in_the_document("The wall has one column fewer, and {cards} cards are in the column that is off. Put it back at the right-hand end to use them.")
+    r.until(lambda s: s["job"] is None and s["last_job"]["kind"] == "check_columns" and s["pockets"]["suspect"] == 0)
+    card = app.page.locator(".card", has_text="A column is off")
+    assert card.get_by_role("button").all_inner_texts() == ["I will put it back", "It is not coming back"]
+    app.shot("off-cards")
+
+    # put back: it is out of the way, on every other screen too, and still there to be answered
+    app.tap("I will put it back")
+    app.see("You said you will put it back.")
+    app.go("home")
+    app.see("Cards stored")
+    assert app.page.locator("#banner").is_hidden()
+    app.go("attention")
+    app.tap("It is not coming back")
+    app.see("1 card will be listed as missing.")
+    in_the_document("{cards} cards will be listed as missing.")
+    assert r.status()["counts"]["missing"] == 0
+    app.shot("off-sure")
+    app.tap("Go back")
+    app.tap("It is not coming back")
+    app.tap("Yes, list it as missing")
+    app.see("Nothing needs you")
+    assert r.status()["counts"]["missing"] == 1
+    app.close()
+
+
+def test_a_lost_calibration_is_on_home_and_refuses_in_its_words(chromium, idle):
+    from test_attention import widened
+    r = idle
+    widened(r, 3)
+    app = App(chromium, r, "columns")
+    r.do(lambda m: (setattr(m, "cal_tries", 2), m._lose_calibration("track_stalled")))
+    stuck = in_the_document("The cart got stuck on its way, so the machine no longer knows exactly where its pockets are.")
+    look = in_the_document("Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall.")
+    app.see(stuck)
+    app.see(look)
+    app.shot("lost")
+    app.go("columns")
+    app.tap("Empty a column")
+    app.tap("Column 3 · 2 cards")
+    app.tap("Start: empty column 3")
+    app.titles("Calibrate the wall first")
+    app.see(stuck)
+    app.shot("refused")
+    app.tap("Calibrate the wall")
+    r.until(lambda s: s["job"] is None and "calibration_lost" not in s["wall"], 60)
+    app.page.get_by_text("Last: calibrating · finished").wait_for()
+
+    # by itself, and from the other cause: the page is shown each as the service would send it
+    def told(route):
+        got = route.fetch()
+        body = got.json()
+        body["wall"]["calibration_lost"] = {"since": "2026-12-27T06:00:00+00:00", "cause": "track_not_found", "waits_for_person": False}
+        route.fulfill(response=got, json=body)
+    app.page.route("**/api/v1/events", lambda route: route.abort())
+    app.page.route("**/api/v1/status", told)
+    app.page.reload()
+    app.see(in_the_document("The cart could not find its home switch, so the machine no longer knows exactly where its pockets are."))
+    app.see(in_the_document("It is measuring them again. This takes up to 20 minutes, and your cards stay where they are."))
+    app.close()
+
+
+REFUSED = {                                       # ICD-04 section 1, "What the app shows"
+    "tray_open": ({"tray": "reject"}, "Shut the reject tray"), "cover_open": (None, "Put the cover back"),
+    "needs_attention": (None, "The machine needs you first"), "machine_fault": ({"cause": "stopped"}, "The machine has stopped"),
+    "wall_full": (None, "The machine is full"), "wall_changing": (None, "Finish adding the column first"),
+    "wall_uncalibrated": (None, "Calibrate the wall first"), "busy": ({"job": None}, "The machine is finishing a card.")}
+
+
+def test_every_refusal_of_a_wall_job_stays_on_the_screen_with_its_reason(chromium, idle):
+    """The buttons are grey while /status tells of a reason; these are the starts that race it, one for each code."""
+    from test_jobs import ask
+    app = App(chromium, idle)
+    before = len(ask(idle, "GET", "/jobs?limit=100")["jobs"])
+    app.go("columns")
+    for code, (detail, title) in REFUSED.items():
+        body = {"error": code, "message": "The machine is finishing a card.", **({"detail": detail} if detail else {})}
+        app.page.route("**/api/v1/jobs", lambda route, request, body=body: route.fulfill(status=409, json=body) if request.method == "POST" else route.continue_())
+        app.page.locator(".card", has_text="Change the wall").get_by_role("button", name="Add a column").click()    # a full machine offers it above too
+        app.tap("Start: park the retriever")
+        app.titles(title)
+        app.page.unroute("**/api/v1/jobs")
+    row = next(line for line in ICD.splitlines() if line.lstrip().startswith("| `add_column` | —"))
+    assert "as calibrate `full`" in row and len(ask(idle, "GET", "/jobs?limit=100")["jobs"]) == before
+    app.close()

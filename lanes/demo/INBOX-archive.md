@@ -123,3 +123,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0322: the page lists no conflict from cad's sweep any more; → see `lanes/cad/findings/T-0322.md`
 - from T-0327: pictures to render are now `A-11.1`, `A-11.4`, `A-11.6`, `A-11.7`, `A-11.9`, `A-11.10`, `A-12.1`, `A-12.2`, `A-12.4`, `A-12.5`, `A-12.7`, `A-12.10` → see `lanes/docs/findings/T-0327.md`
 - from T-0332: `grow.json` moves `strut1` and `strut2`; → see `lanes/cad/findings/T-0332.md`
+- from T-0337: `demo/components.json` loses the F-013 exclusion and gains five (F-024 to F-027, S-082), because its check asks for one per register row → see `lanes/bom/findings/T-0337.md`
+- from T-0162: `S-2.4.png` is a new picture to render; → see `lanes/docs/findings/T-0162.md`

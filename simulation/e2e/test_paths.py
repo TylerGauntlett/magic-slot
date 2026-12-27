@@ -216,6 +216,36 @@ def test_a_firmware_shutdown_mid_cycle_ends_in_fault_and_a_restart_recovers(colu
     assert not twin.pockets[world.m.input].stack
     settled(world)
 
+
+def test_the_board_s_usb_cable_out_mid_cycle_holds_the_card_until_it_is_back(columns):
+    """The board's USB cable comes out with a card over its destination (`Twin.unplug_usb`, ICD-03 section 3 c; T-0381). The board
+    kept its power: the card stays on the cup through the fault and through a person who answers too early (Klipper then looks for
+    its board, and reads `error`). With the cable back, `restart` reaches the board, the card drops and recovery finds it."""
+    world = filed_world(columns, 28, QUIET, cards=20)
+    world.person.fill_feed(printings_for(3, 280))
+    twin, m = world.twin, world.m
+    m.pause = twin.wait
+
+    def hook(name):
+        if name == "over_dst":
+            m.hook = lambda name: None
+            twin.unplug_usb()
+
+    m.hook = hook
+    dst = min((p for p in world.storage if p < 24 and p not in m.suspect), key=lambda p: (m._count(p), p))   # as above
+    with pytest.raises(Stop) as stop:
+        m.intake(dst, None)
+    assert stop.value.kind == "fault" and m.fault == "shutdown" and twin.held and twin.pump
+    m.fault_cleared()
+    assert m.state == "FAULT" and m.fault == "shutdown" and "Unable to connect" in m.fault_message
+    assert twin.state == "error" and twin.held and twin.pump
+    twin.plug_in_usb()
+    world.person.attend()
+    assert m.state == "IDLE" and twin.state == "ready" and not twin.held
+    assert world.events("firmware_restart") == 1 and world.events("restart") == 1
+    settled(world)
+
+
 # ---- PARK, the idle timeout, SET_POCKET_OFFSET -----------------------------------------------------------------------
 
 def test_park_then_the_idle_timeout_then_the_next_job_homes_first(columns):

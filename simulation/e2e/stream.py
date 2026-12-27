@@ -95,7 +95,7 @@ class Recorder:
         value = getattr(self._twin, name)
         if name in COMMANDS and callable(value):
             return lambda *args, **kwargs: self._send(name, value, args, kwargs)
-        if name == "firmware_restart" and callable(value):
+        if name in ("firmware_restart", "restart") and callable(value):
             def restart(*args, **kwargs):
                 self._events()
                 out = value(*args, **kwargs)
@@ -113,7 +113,7 @@ class Recorder:
         """Shims for what happened to the machine since the last look (twin.events), in order."""
         twin = self._twin
         for kind, *_ in twin.events[self._seen:]:
-            if kind in ("power_loss", "shutdown", "firmware_restart"):
+            if kind in ("power_loss", "shutdown", "firmware_restart", "restart"):
                 self.lines.append(f"_SIM_RESTART ; {kind}")
             elif kind in ("cover_opened", "cover_closed"):
                 self.lines.append(f"_SIM_BUTTON BUTTON=cover_loop STATE={1 if kind == 'cover_opened' else 0} ; {kind}")

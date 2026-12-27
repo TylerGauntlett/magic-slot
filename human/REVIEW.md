@@ -344,6 +344,17 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2215** | Where the lights' connectors stand (T-0478) | In two of the three cells that were drawn for lever connectors | A new holder under the camera bin | A small print |
 | **C-2216** | The camera's screws (T-0478) | M2 × 10 machine screws that cut their own thread, hole 1.7 mm | Self-tapping M2 screws, or nuts in the posts | One constant, one register row |
 | **C-2217** | The clips in the order (T-0478) | Kept, three at $1.29, for B-001 only | Drop them and solder on the bench too | One register row |
+| **C-2218** | Where the two buttons stand (T-0479) | A screen of their own, More › Columns, which also shows the wall's state | On the Calibrate screen, or a rebuilt "Export and setup" | Move one card in `app.js`; the manual's screen names by script |
+| **C-2219** | Which columns "Empty a column" offers (T-0479) | Every checked column from 3 on, with a line advising the last one | Only the last, as the manual tells a person to take | One filter |
+| **C-2220** | After "I will put it back" (T-0479) | The prompt leaves the banner on that device and stays under Needs attention with "It is not coming back" | Keep the banner until the column is back | One condition |
+| **C-2221** | The second question before cards are listed as missing (T-0479) | "Yes, list them as missing" in red, and "Go back" | The same button pressed twice | Two labels |
+| **C-2222** | Way out of a parked "Add a column" (T-0479) | "Do not add a column", which cancels the job (ICD-04 gives no word for it) | Only Home's "Stop after this card" | One label |
+| **C-2223** | "Calibrate the wall" on Home (T-0479) | Starts at once, under a line saying to put covers on and empty the trays | Lead to the Calibrate screen first | One link |
+| **C-2224** | The reach motor's four screws (T-0372) | Stay M2.5 × 6: they cannot bottom, and hold 12.9 times the belt's pull; driven gently | M2.5 × 8: 6.7 turns, but at the worst only 0.01 mm short of the bottom (front) or 0.14 past it (back); the one 8 mm socket pack whose price could be read costs $45.99 against $4.25 | Two bought lines; nothing printed changes |
+| **C-2225** | The root block's friction (T-0372) | No stall test; a one-minute tilt test proposed | Stall the finished lift on purpose and look for a shift | One bench row |
+| **C-2226** | Should the pump stop by itself when the control board loses its USB link (T-0381) | No: it runs until a person answers the fault | A 3 s limit on the board, which drops the card at once but also when the Pi is slow | One config section in `machine.cfg` and a bench check |
+| **C-2227** | Restart after a Stop now that caught Klipper starting (T-0381) | The service remembers that it has not read `ready`, and sends `restart` first | `restart` first after every Stop now: no memory, but one more restart each time | One argument and one ICD row |
+| **C-2228** | What the twin's plain `LOST_COMMS` shutdown means (T-0381) | The board's power failed for a moment, so the card drops, as before | The cable alone, which changes many older tests | Rename in the tests that use it |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

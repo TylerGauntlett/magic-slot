@@ -134,6 +134,10 @@ PHOTO_CAPTURE_S = 1.5          # [assumed] lights on, exposure settles, one fram
                                # TH-R4 allows a picture. B-001 measures it
 FIRMWARE_RESTART_S = 5.0       # [assumed] T-0100: Moonraker's firmware_restart until the state reads ready again (the board resets, Klipper
                                # reconnects and reloads its config). Not measured; B-001's bring-up can time it
+KLIPPER_LOOKS_S = 91.0         # [measured: CI job 158660945731, 91.0 to 91.4 s] T-0349: how long Klipper looks for its board before it says
+                               # there is none (state `startup`, then `error`)
+READ_LIMIT_S = 10.0            # [assumed] ICD-03 section 3 (c): how long the service waits for a status read or an endpoint that gets no answer,
+COMMAND_LIMIT_S = 30.0         # [assumed] and for a command (T-0381)
 IDENTIFY_S = 3.0               # [assumed] ICD-06: identification on the Pi 4, "3 s mean or less" (149 ms measured on x86, finding T-0017)
 
 

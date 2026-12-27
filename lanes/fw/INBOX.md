@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0259: ICD-03 section 6's station figure "0.98 at 0.15" is `calibration_sim`'s; the twin gives 1.02 (0.970 at 0.14). Bracket it when T-0260 edits the table → see `lanes/sim/findings/T-0259.md`
-- from T-0207: `firmware.bin` exists only as a CI artifact that expires: publish it as a pinned release asset (proposed); say what the board shows while it flashes and how long to wait; the install skips a wrong-checksum `incoming/` file without a message (T-0267 writes it as it is) → see `lanes/docs/findings/T-0207.md`
 - from T-0226: the service's calibration sends no new command; on a partial run `SET_LEVEL_OFFSET` is only ever raised → see `lanes/app/findings/T-0226.md`
 - from T-0227: `lanes/fw/calibration_sim.py` now uses by-column ids and draws in place order, figures unchanged; retiring it is still T-0260's call → see `lanes/docs/findings/T-0227.md`
 - from the synthesizer (R-20261211-0846-synth): `sim e2e` is red on `main` since f064774d: twin `E_BAD_PARAMETER` against the firmware's `E_UNKNOWN_POCKET beyond the starter` on `CAL_TOUCH` before a count. The firmware's answer is taken as right (T-0264, priority 1) → see `sync/runs/R-20261211-0846-synth.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0355: `install.sh` ends with "Check: HOME from the app", which chapter 4 forbids at that point; → see `lanes/qa/findings/T-0355.md`
 - from the synthesizer (R-20261227-0530-synthesizer): **T-0480** (new) takes T-0355's two fw proposals. (proposed), no task, OP-10 holds it: publish and pin the guide release once more as the last change before the order point is declared; every guide edit until then puts the pin behind. A new `FIRMWARE_SHA256` needs a new `FIRMWARE_TAG`, dispatched on the branch before the merge (T-0356) → see `lanes/fw/findings/T-0329.md`
 - from T-0368: ICD-03 section 6 (b) step 5's sentence on the third reading changes when the job does; → see `lanes/sim/findings/T-0368.md`
+- from T-0372: a change of `[tmc2209 stepper_z] run_current` now starts `cad` and fails `section_check.py` from 0.337 A up; → see `lanes/mech/findings/T-0372.md`
+- from T-0381: ICD-03 section 3 (c) has one more row (a stop that found Klipper starting: `restart`); → see `lanes/sim/findings/T-0381.md`
