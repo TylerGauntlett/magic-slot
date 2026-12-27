@@ -63,3 +63,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0368: `twin.push_tray(tray, seat_dz=…)` seats a tray at a height and `reseat` uses it. → see `lanes/sim/findings/T-0368.md`
 - from T-0381: `Machine.firmware_started` and a fourth argument of `motion.next_restart`; → see `lanes/sim/findings/T-0381.md`
 - from T-0381: (proposed), read the pump's line after `Failed automated reset` in `service moonraker`: the one step of the twin's cable model that is assumed. Also: a start that somebody else asked for, stopped by Stop now before the service read `startup` in a recovery, still counts as started → see `lanes/sim/findings/T-0381.md`
+- from review of T-0384: (proposed) let a person's job, or "check this pocket", end a running tidy-up instead of being refused `busy`; until then they stop it first (C-2237) → see `lanes/app/findings/T-0384.md`

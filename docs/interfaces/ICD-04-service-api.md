@@ -825,3 +825,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   until it is in (2, 2b). No name added: `detail.tray` and the code were there.
 - 2026-12-27, T-0383: `GET /cards` and `GET /review` come in pages: `limit`, `after`, `next`, `SearchResult.count`, `ReviewQueue.matching` (2, 2.1). **A
   request without `limit` now gets 50 rows, not all.** `GET /decks/none`, and `Deck.deck_id` may be null. `ReviewItem.reason` says why a card was not read.
+- 2026-12-27, T-0384: job kind `tidy` (2d): the service brings home by itself what a cancelled or cut job left in a scratch pocket. One value
+  added to `Job.kind`; no path, field or code.

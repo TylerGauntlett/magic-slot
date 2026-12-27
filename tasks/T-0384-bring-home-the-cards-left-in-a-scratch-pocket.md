@@ -3,7 +3,7 @@ id: T-0384
 title: Bring home the cards a cancelled or restarted job left in a scratch pocket
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0360]
