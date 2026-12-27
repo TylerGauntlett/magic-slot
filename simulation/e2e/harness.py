@@ -150,7 +150,8 @@ class Person:
         self.w = world
         self.asked: dict[str, int] = {}
         self.takes_s = P.IDLE_TIMEOUT_S + 1.0                     # how long a tray under a held card stays out: past the firmware's idle timeout (T-0397)
-        self.lids = False                                         # True: a jammed card is reached by taking a cover off, as it is on the machine (T-0420)
+        self.lids: str | None = None                              # how a jammed card is reached (T-0420): "cover": a cover comes off, which makes the service
+                                                                  # `HOME`; "tray": the same, but at a front tray the tray comes out instead; None: neither
         self.in_hand: list[str] = []                              # taken off a wrong retrieved tray, to be fed in again (T-0421)
 
     def _count(self, what: str) -> None:
@@ -162,12 +163,18 @@ class Person:
         for _ in range(10):
             if m.state == "JAMMED":
                 pocket = m._inflight()["at_pocket"]               # the app shows which pocket; the person looks there
-                if self.lids:
+                tray = self.lids == "tray" and pocket in m.trays
+                if tray:
+                    twin.pull_tray(pocket)
+                    m.tray_opened(pocket)
+                elif self.lids:
                     twin.open_cover()
                     m.cover_opened()
                 if twin.pockets[pocket].lodged:
                     twin.clear_jam(pocket, "top")
-                if self.lids:
+                while tray and not twin.push_tray(pocket):
+                    pass
+                if self.lids and not tray:
                     twin.close_cover()
                     m.cover_closed()
                 self._count("jam")

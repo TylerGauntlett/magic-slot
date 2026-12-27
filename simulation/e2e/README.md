@@ -42,12 +42,13 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 
 | File | What |
 | --- | --- |
-| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `World.bring` (a list of cards through the service's own job runner, T-0389), `shutdown_in_transit`, `shut_down_on_the_way`, `cut_power_at`, `cancel_at`, `pick_two_on` (a pair on the cup, T-0421), `THRESHOLD_RATES` |
+| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `World.bring` (a list of cards through the service's own job runner, T-0389), `shutdown_in_transit`, `shut_down_on_the_way`, `cut_power_at`, `cancel_at`, `pick_two_on` (a pair on the cup, T-0421), `track_moves` (stalls the track motor in a chosen move, T-0420), `THRESHOLD_RATES` |
 | `predict.py` | `Snapshot`: the estimate the app shows, T-0062's plan for the same list on the same wall, and the price of the moves really made |
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
 | `test_trays.py` | A front tray in a person's hands (T-0397): pulled out under a card on its way there, for longer than the idle timeout; Stop now while the card waits; the reject tray emptied, or partly emptied, and its cards fed in again; a retrieved tray that does not hold the list, emptied and fed in again (T-0404) |
 | `test_cancelled_lists.py` | A list cancelled on the way (T-0404): in a dig, in a delivery, with one card or a pair in the air; with a card in scratch; while a jam waits for a person |
+| `test_stalled_track.py` | The track motor stalls in a random move of a list (T-0420): found by a jam, by nobody until the idle timeout, and with the bridge turned too far to calibrate. The service calibrates the wall twice in each stream |
 | `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`; a cover opened: `E_COVER_OPEN`, T-0229); the carried-card travel rule, and a planner that breaks it failing `settled` |
 | `test_offsets_before_a_count.py` | T-0264: `SET_POCKET_OFFSET` and `CAL_TOUCH` past the starter before a count and past a counted wall; the replay holds Klipper to each answer's name and text |
 | `test_goto_pocket_order.py` | T-0279: `GOTO_POCKET` with the head down and an id no wall has, and at the station's two positions, refused since T-0313; `HOME`, `SET_POCKET_OFFSET`, `MEASURE_WALL` in a row. The replay holds Klipper to each answer and to the count's clock |
@@ -55,6 +56,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
 | `interrupt_sweep.py` | T-0421: the list scenarios with an interruption, at as many seeds as asked, with one card or two on the cup; says how each ended. By hand, not in CI |
+| `stall_study.py` | T-0420: cards set down between a stall and the `HOME` that finds it, and what a `HOME` every N cards buys and costs. By hand, not in CI |
 | `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with no faults, at the thresholds and at four times them, beside the estimate |
 | `stream.py` | `Recorder`: stands between `motion.Link` and the twin and writes every command as ICD-03 G-code (T-0175) |
 | `conftest.py` | The `columns` fixture; writes each test's command streams to `.streams/` |
@@ -68,7 +70,7 @@ takes a twin and reads the photo through `twin.visible_printing()`. So `World` w
 - with `camera=StandIns(...)`, the twin's `visible_printing` is replaced by `CameraEye`: `TwinCamera` photographs the
   card the twin really holds (scale 0.5), `recog.Index.identify` reads it, and only a confident answer ("exact") is
   passed on. Anything else is "no match", which the service sends to the reject tray and the review queue;
-- `Person` clears a jam (pushes the card onto the stack), resolves a loose card (puts an uncatalogued one back on the
+- `Person` clears a jam (pushes the card onto the stack; `lids`: by taking a cover off, after which the service homes, or a tray out, after which it does not), resolves a loose card (puts an uncatalogued one back on the
   feed pile, sets a catalogued one aside), clears a fault, loads the feed tray `FEED_BATCH` (50) cards at a time,
   and empties a tray. A person may look at the machine (twin ground truth); the service never does.
 - filing is the simplest: to the trusted storage pocket with fewest cards, the next offered as the spare for sorting out a

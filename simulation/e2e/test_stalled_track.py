@@ -8,6 +8,9 @@ random: the motor loses whole pole pairs, the cart bridge turns, no command fail
 * **by nobody**, when every card still finds its lead-in: the job ends, the idle timeout's own homing counts the stall, and the
   next job calibrates before its first card.
 
+The person here takes a cover off for every jam. At a front tray they may as well draw the tray out: then no cover opens, the service
+sends no `HOME`, and it asks about the same card again and again (finding T-0420, for lane `app`; `stall_study.py` counts it).
+
 And one way it is not mended: the turned bridge leaves a bin past `SET_POCKET_OFFSET`'s 3.0 mm, so the service tries twice, ends the job
 and waits; a person squares the bridge, has the wall calibrated and asks for the list again.
 
@@ -33,7 +36,7 @@ SEEDS = (1, 2)
 def calibrated(columns: int, seed: int, build: int = BUILD_SEED) -> tuple[World, list]:
     """A wall off its drawing that the service has calibrated, with cards in it, and the list its later calibrations go into."""
     world = World(faults=QUIET, seed=seed, columns=columns, build=B.ASSUMED, build_seed=build)
-    world.person.lids = True
+    world.person.lids = "cover"
     m, asked = world.m, []
     assert m.calibrate_wall() is not None, m.calibration_error
     assert worst(world) <= WORST_MM
