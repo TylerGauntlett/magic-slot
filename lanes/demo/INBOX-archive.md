@@ -120,3 +120,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0310: the last frame now waits on the lid in the page; → see `lanes/cad/findings/T-0310.md`
 - from T-0318: the lift plate, its wheels and the root block move when cad redraws them; → see `lanes/mech/findings/T-0318.md`
 - from T-0320: `demo/components.json` gains two exclusions (F-022, F-023); → see `lanes/bom/findings/T-0320.md`
+- from T-0322: the page lists no conflict from cad's sweep any more; → see `lanes/cad/findings/T-0322.md`
