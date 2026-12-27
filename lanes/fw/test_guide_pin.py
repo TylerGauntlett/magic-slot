@@ -1,6 +1,7 @@
 """Tests for guide_pin.py (T-0329): a pin is `same` only when the release holds the pages release/guide/ builds. No network."""
 import hashlib
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -91,3 +92,16 @@ def test_exit_codes_and_the_warning(world, tmp_path, capsys):
     assert json.loads((tmp_path / "o.json").read_text())["state"] == gp.UNCHECKED
     (tmp_path / "v.env").write_text(world[2])
     assert gp.main(args) == 0         # the copy is the repository's own guides, so the real build matches it
+
+
+def test_the_builder_is_sent_to_the_pinned_firmware_release():
+    """The board's firmware.bin (T-0356): the guide's step and the README's name the release versions.env pins, and no other."""
+    release = gp.ROOT / "release"
+    tag = re.search(r"^FIRMWARE_TAG=(\S+)$", (release / "firmware/versions.env").read_text(), re.M).group(1)
+    guide = (release / "guide/ASSEMBLY.md").read_text()
+    step = guide.split("### Step 9.2 ", 1)[1].split("### Step ", 1)[0]
+    page = f"https://github.com/TylerGauntlett/magic-slot/releases/tag/{tag}"
+    assert f"`{page}`" in step and "`firmware.bin`" in step
+    readme = (release / "firmware/README.md").read_text()
+    assert f"<{page}>" in readme
+    assert set(re.findall(r"firmware-\d{8}", guide + readme)) == {tag}

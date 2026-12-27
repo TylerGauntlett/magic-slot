@@ -368,10 +368,13 @@ fi
 #
 # One lock for everything that touches the dotted names (T-0343; ICD-06 section 5): the service settles a cut-off swap
 # when it starts, and would take a folder this run is still filling for one that was left behind. The lock is the
-# kernel's, on file descriptor 9, held from here until this script ends, its cleanup included: however the script dies,
+# kernel's, on file descriptor 9, held from here until let_go below, just before this script ends: however the script dies,
 # it is free again, and the file itself means nothing and is never deleted. The service holds it only while it reads,
 # and another run of this script until that ends, so the wait needs no limit: it says what it waits for.
 CARD_LOCK="$CC/.card-data.lock"
+# The service reads the index once, when it starts, so a running service is restarted once a run has replaced it (T-0356);
+# the guide pages it reads at every request. Set when a new index is in place, cleared by the restart.
+index_replaced=0
 stop_at() { [ "${CARD_CATALOG_TEST_STOP_AT:-}" != "$1" ] || { say "test: stopping at $1"; kill -KILL $$; }; }
 # finish_swap WHAT DIR NEW OLD READY: settle what an interrupted run left; afterwards only DIR exists of the four.
 # READY holds the end of the line the interrupted run would have said (where the replaced index went); it is said now.
@@ -383,6 +386,7 @@ finish_swap() {
       if [ -d "$dir" ]; then rm -rf "$old"; mv "$dir" "$old"; fi
       mv "$new" "$dir"
     fi
+    [ "$what" != index ] || index_replaced=1  # also when only the marker was left: the run that put it there did not get to the restart
     say "$what: finished the swap into $dir that an earlier run did not complete$note"
   fi
   rm -f "$ready"; rm -rf "$new"
@@ -404,16 +408,29 @@ swap_in() {
   [ ! -d "$dir" ] || mv "$dir" "$old"
   stop_at "$what-old-moved"
   mv "$new" "$dir"
+  [ "$what" != index ] || index_replaced=1
   stop_at "$what-new-in"
   rm -f "$ready"; rm -rf "$old"
 }
 # Folders being built are removed on any exit before they are marked ready (a refused checksum leaves nothing behind).
 building=()
-cleanup() {
+# let_go: the card data is as this run leaves it. Free the lock, then restart the service if it runs and the index is new.
+# In that order: a service that starts while the lock is held waits for it. A service that is stopped, or not installed,
+# is left alone. Called before "done", and again on the way out for a run that stopped after the index was in.
+let_go() {
   local d
-  rm -rf "$TMP"
   for d in "${building[@]}"; do [ -f "${d%.new}.ready" ] || rm -rf "$d"; done
+  building=()
+  exec 9>&-
+  [ "$index_replaced" = 1 ] || return 0
+  index_replaced=0
+  if [ -d /run/systemd/system ] && systemctl is-active --quiet card-catalog; then
+    say "restarting card-catalog, so that it uses the index now in $IDX. The machine moves by itself: it finds its home and counts its columns"
+    sudo systemctl reset-failed card-catalog 2> /dev/null || true  # the unit's limit of starts counts this one too
+    sudo systemctl restart card-catalog || say "WARNING: card-catalog did not restart and may still use the old index: sudo systemctl restart card-catalog"
+  fi
 }
+cleanup() { rm -rf "$TMP"; let_go; }
 trap cleanup EXIT
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 declare -A INCOMING_SHA=()  # each file in $INCOMING hashed at most once a run
@@ -594,6 +611,7 @@ fi
 left=()
 for f in "$INCOMING"/*; do [ ! -f "$f" ] || left+=("${f##*/}"); done
 [ "${#left[@]}" -eq 0 ] || say "$INCOMING holds ${#left[@]} file(s) this run did not use (no pinned file needed has their SHA256): ${left[*]}"
+let_go
 
 say "done. Check: HOME from the app; Klipper must report $KLIPPER_REF-0-g${KLIPPER_COMMIT:0:7} on the host and the board"
 if [ "${#missed[@]}" -gt 0 ]; then

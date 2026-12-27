@@ -21,6 +21,7 @@
 #      previous/; an index newer than the pin is kept on a re-run, and CARD_CATALOG_INDEX=pinned goes back to the pin
 #      from previous/; a run killed at each point of the swap, then run again, loses nothing and leaves nothing
 #      (T-0343) while another program holds the lock on the card data the install says so, waits and then goes on
+#      (T-0356) the service, a stand-in unit here, is restarted once an index was replaced under it, and otherwise left alone
 #   7. the guide pages (T-0212, T-0256, T-0299): the pinned release is in ~/card-catalog/guide, file for file, and
 #      served; a wrong checksum is refused by name with the pages left as they were; with GUIDE_TAG empty the step is
 #      skipped; a new pin (a stand-in archive, from incoming/) replaces the pages; an archive reaching outside its folder, or holding a link, is refused, also
@@ -531,6 +532,45 @@ wait_for 10 test -e /tmp/lock-held || fail "the lock could not be taken for the 
 as_pi "magic-slot/release/firmware/install.sh" > /tmp/lock-run 2>&1 && rc=0 || rc=$?
 out="$(cat /tmp/lock-run)"; echo "$out" | sed 's/^/    | /'
 [ "$rc" -eq 0 ] && said 'waiting for another program' && said "index: unchanged ($INDEX_TAG)" && ok "held by another program: the install waited, then went on: exit 0" || fail "with the lock held: exit $rc"
+
+echo "-- 6g. the Card Catalog service (T-0356): restarted when the index was replaced and it runs, left alone otherwise"
+# A stand-in unit of the service's name: the install only asks whether it is active and restarts it. ExecStart notes
+# which index it found, and whether the card data's lock was free, as the service's own start would.
+cat > /etc/systemd/system/card-catalog.service <<EOF
+[Service]
+User=$U
+ExecStart=/bin/sh -c 'if flock -n $CC/.card-data.lock true; then l=free; else l=held; fi; echo "\$(sha256sum < $IDX/index.npz | cut -c1-64) \$l" >> /tmp/service-starts; exec sleep infinity'
+EOF
+: > /tmp/service-starts; chown "$U" /tmp/service-starts
+systemctl daemon-reload
+starts() { wc -l < /tmp/service-starts; }
+service_pid() { systemctl show -p MainPID --value card-catalog; }
+new_pin() {  # the stand-in index B as the pin, its files in incoming/
+  install -o "$U" -g "$U" -m 0644 "$F/b.npz" "$F/b.json" "$CC/incoming/"
+  set_pins "INDEX_TAG=index-29991230" "INDEX_SHA256=$FXB_NPZ" "INDEX_JSON_SHA256=$FXB_JSON" "$@"
+}
+new_pin; run_install
+[ "$rc" -eq 0 ] && index_is "$IDX" "$FXB_NPZ" "$FXB_JSON" && [ "$(starts)" = 0 ] && ! systemctl is-active --quiet card-catalog && ! said 'card-catalog' && ok "stopped: the index replaced, the service left stopped, nothing said" || fail "with the service stopped: exit $rc, $(starts) start(s)"
+systemctl start card-catalog; wait_for 10 test -s /tmp/service-starts || fail "the stand-in service did not start"
+p0="$(service_pid)"
+run_install
+[ "$rc" -eq 0 ] && said 'index: unchanged' && [ "$(service_pid)" = "$p0" ] && ok "running, index unchanged: not restarted" || fail "index unchanged: exit $rc, PID $p0 -> $(service_pid)"
+cp /root/versions.env.orig "$VENV"; run_install CARD_CATALOG_INDEX=pinned
+two_starts() { [ "$(starts)" = 2 ]; }
+wait_for 10 two_starts || true
+[ "$rc" -eq 0 ] && said 'restarting card-catalog' && [ "$(service_pid)" != "$p0" ] && [ "$(tail -1 /tmp/service-starts)" = "$REAL_NPZ free" ] && ok "running, index replaced: restarted once, with the new index in place and the lock free" || fail "index replaced: exit $rc, starts: $(cat /tmp/service-starts)"
+[ "$(tail -n 1 <<< "$out" | cut -c1-14)" = "install: done." ] && ok "the last line is still the one that says done" || fail "last line: $(tail -n 1 <<< "$out")"
+# A run that stops after the index is in (here at the guide's checksum) must not leave the service on the old one.
+p0="$(service_pid)"; new_pin "GUIDE_TAG=guide-20261226" "GUIDE_SHA256=$FXB_NPZ"; run_install
+[ "$rc" -eq 1 ] && index_is "$IDX" "$FXB_NPZ" "$FXB_JSON" && said 'restarting card-catalog' && [ "$(service_pid)" != "$p0" ] && ok "a run that fails at the guide pages, after the index: restarted all the same, exit 1" || fail "failed at the guide: exit $rc, PID $p0 -> $(service_pid)"
+# Killed between the index going in and the restart: the next run finds the marker and makes up for it.
+cp /root/versions.env.orig "$VENV"; run_install CARD_CATALOG_INDEX=pinned CARD_CATALOG_TEST_STOP_AT=index-new-in
+p0="$(service_pid)"; [ "$rc" -eq 137 ] || fail "not killed at index-new-in: exit $rc"
+run_install
+[ "$rc" -eq 0 ] && said 'index: unchanged' && said 'restarting card-catalog' && [ "$(service_pid)" != "$p0" ] && ok "killed before the restart: the next run restarts it" || fail "after a kill: exit $rc, PID $p0 -> $(service_pid)"
+systemctl stop card-catalog; rm -f /etc/systemd/system/card-catalog.service /tmp/service-starts; systemctl daemon-reload
+index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" || fail "section 6g did not end on $INDEX_TAG"
+rm -rf "$IDX/previous"
 
 echo "== 7. the guide pages"
 guide_is() { [ "$(cat "$CC/guide/.release" 2> /dev/null)" = "$1 $2" ]; }  # guide_is TAG SHA

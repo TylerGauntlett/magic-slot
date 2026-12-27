@@ -89,7 +89,8 @@ Until step 4.9 no motor turns. Steps 4.9 to 4.11 move one part at a time by 5 mm
 every motor turns the right way. The service waits for that check: it starts at step 4.12, and never before. From then on the
 machine moves **without being asked** in these cases:
 
-- **When the service starts**: at the end of step 4.12, and every time the Pi starts with the 24 V plug in. The retriever finds its
+- **When the service starts**: at the end of step 4.12, and every time the Pi starts with the 24 V plug in. Running
+  either install again can start it anew too; the install then says `restarting card-catalog` or `card-catalog restarted`. The retriever finds its
   home in the lift tower, runs once along the whole wall to the end cap to count the columns, and goes back to the tower.
 - **When the last open cover goes back on.** With a lid, a back cover or the end cap off it starts no move, and it waits.
   As soon as the last one is closed it does the same as at a start. Have your hands clear before you close it.
@@ -256,8 +257,8 @@ Now give the board its file again, and check once more:
 
 > OPEN: the steps that open the second bin column and close it again → T-0462 (the user manual)
 
-With that column open, do chapter 9 of the assembly guide with **another** microSD card and a fresh copy of `firmware.bin`, and leave the
-Pi's own card in the Pi. Close the column. If you have done step 4.12 before, close every cover and keep your hands out, because then
+With that column open, do chapter 9 of the assembly guide with **another** microSD card and a fresh copy of `firmware.bin` from
+the page that chapter names, and leave the Pi's own card in the Pi. Close the column. If you have done step 4.12 before, close every cover and keep your hands out, because then
 **the machine moves by itself once the Pi has started**. Do steps 3.1, 2.1, 2.2, 3.2 and 3.5, in this order, so that the board has power
 before the Pi looks for it. Then come back to step 4.1.
 
