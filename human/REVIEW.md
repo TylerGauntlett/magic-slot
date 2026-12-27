@@ -332,6 +332,9 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-2256** | A retrieved or reject tray that a card was taken from, out after a power cut, with the card found nowhere (T-0398) | Doubt that tray: the card may have fallen back on it, while the catalog says it is missing | Do not doubt it, and trust the person's search for the loose card | One condition in `_not_found`; without it a card that fell back is an error nobody is told of |
+| **C-2257** | An unread card set down on the reject tray, with the feed tray then out (T-0398) | Logged, and the reject tray doubted: only the feed pile could say whether one card or two came | Log it with no doubt | One condition in `_recover_steps`; a double there would then pass unseen |
+| **C-2258** | A tray pulled and pushed back between two reads of its switch (T-0398) | Counts as out in recovery, as at the destination: not touched, and a loose card is asked for | Touch it, though its seat may be a card's thickness off | One condition; the first gives a prompt that may be needless |
 
 <!-- calls:previous -->
 The run before: C-2207 to C-2255, in [`human/calls/CALLS.md`](calls/CALLS.md).
