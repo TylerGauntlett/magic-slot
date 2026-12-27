@@ -545,7 +545,7 @@ STARTER_PRINTED = {
     "beam_root": 1, "bin_back": 1, "bin_back_first": 1, "bin_base_board": 1, "bin_base_pi": 1, "bin_clip": 6, "bin_cord_bung": 1,
     "bin_deck_board": 1, "bin_deck_pi": 1, "bin_frame": 2, "bin_keeper": 8, "bin_lid": 1, "bin_lid_first": 1, "bin_plug": 3,
     "bin_reed_holder": 2, "bin_shell": 2, "bin_shell_cam": 1, "bin_shell_io": 1, "bin_strut": 2, "bin_tower": 1, "bin_tower_base": 1, "bin_tower_lid": 1,
-    "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "mast_cap": 1, "peel_post_2": 2, "pick_head": 1,
+    "bin_tower_stop": 1, "bin_tower_top": 1, "bin_tray": 3, "bin_window": 3, "lens_film_cap": 1, "lens_film_ring": 1, "mast_cap": 1, "peel_post_2": 2, "pick_head": 1,
     "pick_head_mount": 1, "pick_head_plunger": 1, "screen_frame": 1, "track_motor_mount": 1,
     "bin_cap": 1, "bin_cap_base": 1, "bin_cap_lid": 1, "bin_cap_top": 1, "bin_prop": 1,
 }

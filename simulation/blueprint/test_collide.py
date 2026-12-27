@@ -328,7 +328,7 @@ def test_a_standing_component_or_a_reason_that_is_lost_is_named(monkeypatch):
     assert set(C.unaccounted()) == {"tray-switch-11", "camera", "pump"}
     monkeypatch.setattr(C, "NOT_SWEPT", {"cup": "a reason that is not true"})
     left = C.unaccounted()
-    assert "prop" in left and "release_finger" in left and any(k.startswith("cup (") for k in left)
+    assert "prop" in left and any(k.startswith("cup (") for k in left)
 
 
 def test_a_box_inside_another_is_named_when_it_hits(monkeypatch):

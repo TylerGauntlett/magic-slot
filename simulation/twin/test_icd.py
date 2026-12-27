@@ -1,8 +1,8 @@
 """The twin against the interface documents, read from their own text so neither side can drift (T-0063).
 
 ICD-01 section 2 to 4 (grid, numbering, reserved positions, travel) and ICD-03 sections 1 and 3 (command and
-error names), and ICD-03 section 6 (b)'s calibration figures (T-0293; those also against the service's job). When one of these fails, either the twin or the ICD changed without the other: fix the one that is
-wrong, in its owner's lane (`mech` owns ICD-01, `fw` owns ICD-03, `sim` owns the twin).
+error names), and ICD-03 section 6 (b)'s calibration figures (T-0293; those also against the service's job), and ICD-06 section 1's card position (T-0335). When one of these fails, either the twin or the ICD changed without the other: fix the one that is
+wrong, in its owner's lane (`mech` owns ICD-01, `fw` owns ICD-03, `vision` owns ICD-06, `sim` owns the twin).
 """
 import inspect
 import math
@@ -26,6 +26,7 @@ import calibration_sim  # noqa: E402  lanes/fw/calibration_sim.py: runs either j
 DOCS = ROOT / "docs" / "interfaces"
 ICD01 = (DOCS / "ICD-01-mechanical.md").read_text()
 ICD03 = (DOCS / "ICD-03-motion.md").read_text()
+ICD06 = (DOCS / "ICD-06-vision.md").read_text()
 NUM = r"(\d+(?:\.\d+)?)"
 
 
@@ -133,6 +134,16 @@ def test_axis_travel_equals_icd01_section_4():
     assert first_number(row(TRAVEL, "Z lift")[1]) == P.TRAVEL_Z_MM
     assert max(p.xyz[0] for p in ENCLOSED) == P.TRAVEL_X_MM                   # the last column is the end of the track
     assert -P.WELL_X_MM == P.WELL_TO_FIRST_COLUMN_MM                          # the demo's well and the motion frame agree
+
+
+# ---- ICD-06 -------------------------------------------------------------------------------------------
+
+def test_how_far_off_a_card_is_still_in_view_is_icd06s():
+    """T-0335: the twin's camera reads nothing past the limits of ICD-06 section 1's row "Card position"."""
+    where = row(section(ICD06, "1. Capture geometry"), "Card position")[1]
+    found = re.search(rf"in view up to {NUM} mm off centre across and {NUM} mm along", where)
+    assert found, "ICD-06 section 1 no longer says how far off centre the whole card is in view"
+    assert tuple(map(float, found.groups())) == P.STATION_CARD_IN_VIEW_MM
 
 
 # ---- ICD-03 -------------------------------------------------------------------------------------------

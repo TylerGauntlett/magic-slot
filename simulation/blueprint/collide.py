@@ -108,8 +108,7 @@ ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {}
 # What cad's manifest or demo/components.json names and the sweep neither moves nor stands up, and why (T-0222). Anything
 # else that is missing fails the sweep, and so does an entry that has come into the sweep after all.
 NOT_SWEPT = {
-    "prop": "a loose tool that holds a lid open while a person works inside; the cover switches stop the motors then, and it has no place in the machine",
-    "release_finger": "the tray release finger ADR-0016 names as an upgrade: not on the retriever, not drawn, no position",
+    "prop": "a loose tool that holds an upper bin level while its clips go in, with the wall open and the motors stopped; it has no place in the machine. join_check.py moves it (T-0334)",
 }
 
 

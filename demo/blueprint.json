@@ -16,6 +16,7 @@
     "bin_shell": "Storage bin: body, pocket floors and walls",
     "bin_shell_io": "Input/output bin front with the three tray openings",
     "bin_back": "Back cover: lifts off its magnets (ADR-0018 Amendment 1)",
+    "bin_prop": "Assembly prop: a tool that holds an upper bin level while its clips go in",
     "bin_lid": "Top cover (lid): lifts off its magnets (ADR-0018 Amendment 1)",
     "bin_lid_first": "Top cover (lid) of the starter's first column, from the tower to the first joint frame",
     "bin_back_first": "Back cover of the starter's first column, from the tower to the first joint frame",
@@ -63,6 +64,8 @@
     "follower_bearing": "Roller bearing: MR52ZZ (bought)",
     "camera": "Camera Module 3 in bay 1, on four bosses (bought)", "camera_lens": "Camera lens and holder, 112.8 mm under the card (bought, part of the camera)",
     "camera_cable": "The camera's flat cable, camera to the Pi (bought, part of the camera)",
+    "lens_film_cap": "Lens film cap: sits on the camera's lens holder; the ring with the film turns in it",
+    "lens_film_ring": "Lens film ring: turns the lens's polarising film and holds it where it is left",
     "light_strip": "Light strip: 75 mm of 5 mm COB LED in a seat channel (bought)"
   },
   "shell_off_hides_about": "Part names the Shell-off view hides (lids, backs, panes, the tower and the cap); every other printed piece is drawn see-through there. A piece not listed stays visible.",

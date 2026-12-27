@@ -100,7 +100,7 @@ def test_the_film_lies_in_the_strips_channels_and_over_the_lens(built):
         assert _common(solids, f"strip_film{i}", "bin00") < 1e-6
     film, lens = _box(manifest, "lens_film"), _box(manifest, "camera_lens")
     assert film[2] - lens[5] == pytest.approx(PH.LENS_FILM_GAP) and all(film[k] < lens[k] and lens[k + 3] < film[k + 3] for k in (0, 1))
-    assert manifest["parts"]["lens_film"]["fidelity"] == "placeholder"        # nothing drawn holds it: say so until something does
+    assert manifest["parts"]["lens_film"]["fidelity"] == "designed"           # test_lens_film.py: what holds it (T-0472)
     with pytest.raises(ValueError, match="cannot be cut"):
         polarising_film.build(5.0, 90.0)
 

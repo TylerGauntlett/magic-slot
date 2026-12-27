@@ -3794,7 +3794,7 @@
   },
   {
    "bom_id": "S-078",
-   "reason": "thin film: the polarising film over the photo station's strips and lens, not drawn (T-0231 added the row)"
+   "reason": "thin film: the polarising film over the photo station's strips and lens; drawn by cad/assembly.py (T-0453, T-0472), so not listed here"
   },
   {
    "bom_id": "S-079",
