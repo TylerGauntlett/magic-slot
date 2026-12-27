@@ -7446,6 +7446,16 @@ def test_a_wrong_answer_on_a_tray_put_back_off_is_found_by_a_try_to_pick(dz, tra
     assert m.state == "IDLE" and m.suspect == {tray} == set(catalog.diff(twin, m.db))      # the source lost its one card
 
 
+@pytest.mark.parametrize("seed", range(4))
+@pytest.mark.parametrize("tray", (OUTPUT, REJECT))
+def test_an_empty_tray_as_high_as_it_may_sit_is_still_tried(tray, seed):
+    """0.5 mm high (TH-Y3's limit) and with the bay a little higher than drawn, an empty tray reads up to 0.65 mm: too high for a look, not for this."""
+    twin, m = jammed_at(tray, 0.5, seed=seed)
+    twin.clear_jam(tray, "out")
+    m.jam_cleared("top")
+    assert m.suspect == {tray}
+
+
 @pytest.mark.parametrize("how", ("top", "out"))
 @pytest.mark.parametrize("on_tray", (0, 2))
 @pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
@@ -7467,6 +7477,19 @@ def test_a_tray_taken_out_to_reach_the_stuck_card_is_a_new_seat(dz, on_tray, how
         m.tray_answered("put_back")
     m.transfer(A, OUTPUT, "deliver")
     assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_a_tray_only_the_answer_finds_out_is_read_again_by_the_next_answer():
+    """Nothing reads the switches while a jam waits: the answer does."""
+    twin, m = jammed_at(OUTPUT, 0.0)
+    twin.pull_tray(OUTPUT)
+    twin.clear_jam(OUTPUT, "out")
+    with pytest.raises(Stop):
+        m.jam_cleared("out")
+    assert m.trays_open == {OUTPUT}
+    twin.push_tray(OUTPUT)
+    m.jam_cleared("out")
+    assert m.state == "IDLE" and m.trays_open == set() and m.suspect == set() and catalog.diff(twin, m.db) == {}
 
 
 @pytest.mark.parametrize("dz", (-0.45, 0.0, 0.45))
@@ -7516,7 +7539,7 @@ def test_a_feed_tray_taken_out_to_free_a_card_is_not_doubted(dz):
     assert catalog.diff(twin, m.db) == {} and m._count(A) == 2
 
 
-@pytest.mark.parametrize("fault", ("jam", "power", "error"))
+@pytest.mark.parametrize("fault", ("jam", "power", "error", "error and jam"))
 @pytest.mark.parametrize("dz", (-0.3, 0.0))
 def test_the_card_picked_up_to_check_a_tray_is_never_lost_from_the_catalog(dz, fault):
     """It sticks again on its way back, or the power goes, or a command fails, with that card on the cup."""
@@ -7526,9 +7549,11 @@ def test_the_card_picked_up_to_check_a_tray_is_never_lost_from_the_catalog(dz, f
     def hook(name):
         if name == "felt" and not once:
             once.append(1)
-            if fault == "jam":
+            if "jam" in fault:
                 twin.force_next("jam")
-            elif fault == "power":
+            if fault == "jam":
+                return
+            if fault == "power":
                 cut(twin)
             else:
                 raise MotionError("Printer is not ready")
@@ -7539,7 +7564,7 @@ def test_the_card_picked_up_to_check_a_tray_is_never_lost_from_the_catalog(dz, f
         m = Machine(twin, m.db)
     else:
         m.jam_cleared("top")
-    assert once
+    assert once and (m.state == "JAMMED") == (fault != "error")     # a cut drops it across the mouth
     if m.state == "JAMMED":                                       # and this time the person takes it
         twin.clear_jam(OUTPUT, "out")
         m.jam_cleared("out")

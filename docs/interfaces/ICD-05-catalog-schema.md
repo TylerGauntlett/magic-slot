@@ -738,7 +738,7 @@ The earlier touch has to survive a restart, so it is stored here.
     as before.
 
   *A jam cleared on such a tray* (T-0364) is judged by the source first (one card lower for each card that was in the mouth), then by a try
-  to pick from the tray near its floor (a card, or none), and by the height only to 0.55 mm. The source is doubted (3.6) only if more than its one card
+  to pick from the tray up to 0.65 mm over its floor (a card, or none), and by the height only to 0.65 mm, the feed tray's figure below. The source is doubted (3.6) only if more than its one card
   left it; the tray if it is not as the person said, or holds a card too many.
 
   The look of 3.5 comes first and takes the baseline, so these rules meet only a tray that was put back with no catalogued

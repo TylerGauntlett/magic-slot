@@ -1880,15 +1880,15 @@ class Machine:
         self.tray_items[tray] = {"opened_at": now(), "job_id": job[0],
                                  "cards_estimate": None if measured is None else max(1, round(measured / T))}
 
-    def _feel_tray(self, tray: int) -> tuple[float | None, bool | None]:
-        """In `WALL`: touch the tray and, within SEAT_MM of its floor, try to pick. Ends in `IDLE`. Returns the
+    def _feel_tray(self, tray: int, near: float = SEAT_MM) -> tuple[float | None, bool | None]:
+        """In `WALL`: touch the tray and, within `near` of its floor, try to pick. Ends in `IDLE`. Returns the
         height (None: something stands in the mouth) and whether a card came up (None: too high to need trying)."""
         t = self.twin
         self._ready()
         self._to_pocket(tray)
         for _ in range(PICK_ATTEMPTS):
             found, measured, _ = self._touch(tray, carrying=0)
-            if found == "mouth" or measured > SEAT_MM:
+            if found == "mouth" or measured > near:
                 t.lift()
                 self._go("IDLE", "tray_touched")
                 return (None if found == "mouth" else measured), None
@@ -3237,7 +3237,8 @@ class Machine:
         """After a jam on a tray that is a new seat (T-0364): (the tray is as the person said, the source lost its one card). The tray's
         height cannot say it, since the seat may be further off than a card is thick (ICD-05 3.8). So the source is touched first: it
         says how many cards were in the mouth, whatever became of them (not a tray that came out as well: it proves nothing). Then the tray is touched and, near its floor, the cup tries
-        to pick (`_feel_tray`): a card is there, or none. Beyond that the height only has to be within SEAT_MM. Cards that were on the
+        to pick (`_feel_tray`): a card is there, or none. Beyond that the height only has to be within FEED_MM, the
+        reach of a tray's seat and a touch. Cards that were on the
         tray before are looked at as well before the next move to or from it (`look_at_tray`), as after any time it was out."""
         src, extra, touched = j["src"], 0, True                   # `extra`: cards that left the source beyond the one; None: unclear
         if at_dst:
@@ -3254,9 +3255,9 @@ class Machine:
         self._owe_look(tray)                                      # until this is over: the card may fall or stick on its way back
         self.looking = self.freed = tray
         self._go("WALL", "feel_tray")
-        measured, card = self._feel_tray(tray)
+        measured, card = self._feel_tray(tray, near=FEED_MM)
         off = None if measured is None else abs(measured - cards * T)
-        right = off is not None and off <= SEAT_MM and card in (None, cards > 0)
+        right = off is not None and off <= FEED_MM and card in (None, cards > 0)
         if right and not owed:
             self._tray_settled(tray)
         if how == "top" and extra != 0:                           # one card too many, or, unclear, only a tray that sits as before

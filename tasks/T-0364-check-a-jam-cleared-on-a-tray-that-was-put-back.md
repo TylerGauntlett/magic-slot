@@ -3,7 +3,7 @@ id: T-0364
 title: Check a jam cleared on a tray that was put back, and name the tray a loose card was going to
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0347]
