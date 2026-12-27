@@ -339,9 +339,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
          "served and tested over HTTP: `software/service/test_serve.py`, `test_jobs.py`, `test_attention.py`, `test_catalog_read.py`"),
         ("`GET /events`", lambda f: set(), "served and tested over HTTP: `software/service/test_events.py` (T-0376)"),
         ("`/cards/{card_id}/identity` and `write_off`, `/photos`, `/settings`, the two exports", lambda f: set(),
-         "no service serves them yet; only the document is held to `openapi.yaml` (`software/app/test_icd04_openapi.py`)"),
+         "served and tested over HTTP: `software/service/test_corrections.py`, `test_write_off.py`, `test_photos.py` (T-0441, T-0454)"),
     ])
-    app_writes = {"remove": "the service writes one for a card it never read, once the reject tray was emptied (T-0382)"}
+    app_writes = {"remove": "the service writes one for a card it never read, once the reject tray was emptied (T-0382), and for a write-off (T-0454)"}
     r5 = [(f"Move kind `{k}`", any_of(f"move:{k}"), app_writes.get(k, "")) for k in ("intake", "transfer", "checkout", "remove", "correction")]
     r5 += [(f"Correction reason `{r}`", any_of(f"correction:{r}"), unit_tests(r)) for r in ("double", "dropped", "removed_by_hand", "found", "reverify", "missing")]
     for cause in ("height_mismatch", "jam", "obstructed", "pick_failed", "spread", "fault", "user"):
