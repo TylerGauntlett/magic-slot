@@ -365,6 +365,8 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2236** | After a person cancels it (T-0384) | It stays quiet until another job has ended, the service restarts, or another scratch pocket needs it | It tries again after another minute | One line |
 | **C-2237** | A job asked for while it runs (T-0384) | Refused as busy, like any other; the person can stop the tidy-up first | The tidy-up gives way by itself | Its own small task (proposed) |
 | **C-2238** | A doubted pocket or a missing column elsewhere on the wall (T-0384) | Does not hold it up | Wait until nothing at all needs attention, which may be weeks | One condition |
+| **C-2239** | Which numbers after the host name are the machine's own (T-0388) | Any number without a leading zero | Ask the name service which name it gave, and accept only that | One function in `api.py`, and a new dependency on avahi's interface |
+| **C-2240** | A host name that already ends in a number (T-0388) | The next numbers count too (`cards-2` also answers as `cards-3`) | Only `cards-2-2` | One line in `api.py` |
 
 <!-- calls:previous -->
 The run before: C-2153 to C-2206, in [`human/calls/CALLS.md`](calls/CALLS.md).

@@ -29,6 +29,7 @@ guide's pages are small enough to be read whole.
 from __future__ import annotations
 
 import ipaddress
+import re
 import socket
 from pathlib import Path
 from concurrent.futures import TimeoutError as NotYet
@@ -70,6 +71,7 @@ START_WAIT_S = 2.0                               # [assumed] what a start waits 
 JOBS_LISTED, JOBS_MAX = 20, 100                  # ICD-04 `GET /jobs`, `?limit=`
 # The endings a home network gives its machines' names. None can be bought, so no stranger's page can have such a name.
 HOME_ENDINGS = ("local", "lan", "home", "internal", "home.arpa")
+A_NUMBER = "[1-9][0-9]*"                         # as a name service writes the one it adds to a name that is taken
 
 # STATE_MACHINE.md section 4's states as ICD-04 2a names them. `IDLE` is `running` under a job, between two of its cycles;
 # `WALL` (a count, a check or a calibration) with no job is start-up's, or follows the covers closing: `starting`.
@@ -176,12 +178,19 @@ def _unknown(request: Request, exc: HTTPException) -> Response:
 
 # ---- whose requests are answered (T-0352) --------------------------------------------------------------------------------
 
-def own_names(more=()) -> set[str]:
-    """The names a browser may have reached this machine by, besides its numbers: `localhost` (its own screen), the Pi's host
-    name alone and with `HOME_ENDINGS`, and what `serve.py --name` adds. Never `<host name>.<anything>`: a stranger can own
-    that."""
+def own_names(more=()) -> re.Pattern:
+    """The names a browser may have reached this machine by, besides its numbers, for `fullmatch`: `localhost` (its own screen),
+    the Pi's host name alone and with `HOME_ENDINGS`, and what `serve.py --name` adds, as it is written. Never
+    `<host name>.<anything>`: a stranger can own that.
+
+    The host name also with `-<number>`: what the network's name service calls the machine when its name is taken (T-0388).
+    Avahi counts on from a number that is there, so `cards-2` becomes `cards-3`, not `cards-2-2`. The endings are the same,
+    and they are what keeps strangers out."""
     host = socket.gethostname().split(".")[0].lower()
-    return {"localhost", host, *(f"{host}.{end}" for end in HOME_ENDINGS), *(n.lower().rstrip(".") for n in more)}
+    counted = re.fullmatch(f"(.+)-{A_NUMBER}", host)
+    hosts = [re.escape(host) + f"(-{A_NUMBER})?", *([re.escape(counted[1]) + f"-{A_NUMBER}"] if counted else [])]
+    return re.compile(f"({'|'.join(hosts)})(\\.({'|'.join(map(re.escape, HOME_ENDINGS))}))?|"
+                      + "|".join(re.escape(n.lower().rstrip(".")) for n in ("localhost", *more)))
 
 
 def _address(host: str) -> tuple[str, int] | None:
@@ -207,7 +216,7 @@ def _is_number(name: str) -> bool:
     return True
 
 
-def own_page(hosts: list[str], origins: list[str], names: set[str]) -> bool:
+def own_page(hosts: list[str], origins: list[str], names: re.Pattern) -> bool:
     """Whether a request with these `Host` and `Origin` headers comes from this machine's own page, or from no page.
 
     `Host`: exactly one, a known name, or **any number** (IPv4 or IPv6): a page can only be moved to this address under a
@@ -217,7 +226,7 @@ def own_page(hosts: list[str], origins: list[str], names: set[str]) -> bool:
     if len(hosts) != 1 or len(origins) > 1:
         return False
     host = _address(hosts[0])
-    if host is None or not (host[0] in names or _is_number(host[0])):
+    if host is None or not (names.fullmatch(host[0]) or _is_number(host[0])):
         return False
     if not origins:
         return True
@@ -229,7 +238,7 @@ class OwnPages:
     """The check, around every route. A `POST` that carries a body of another type than JSON is refused here as well: that is
     what a form on another page sends, also from a browser too old to send `Origin` with it."""
 
-    def __init__(self, app, names: set[str]):
+    def __init__(self, app, names: re.Pattern):
         self.app, self.names = app, names
 
     async def __call__(self, scope, receive, send):
