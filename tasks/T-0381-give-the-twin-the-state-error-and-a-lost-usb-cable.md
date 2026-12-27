@@ -3,7 +3,7 @@ id: T-0381
 title: Give the twin the firmware state error and a lost USB cable, so the service's recovery needs no stand-in
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 3
 model: opus
 depends_on: [T-0349]
