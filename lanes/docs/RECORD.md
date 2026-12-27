@@ -105,7 +105,7 @@ written) cover them, and the assembly guide starts with every part on the table.
 | --- | --- | --- | --- |
 | `release/guide/ASSEMBLY.md` | Building | 12, plus "Growing the machine" (adding a column); a Draft since T-0106, 23 steps in chapters 1, 6, 7 and 11 (T-0206) | The shell's assembly order (finding T-0067), the architecture, ADR-0016 |
 | `release/guide/SETUP.md` | Installing | 8, plus "If setup stops" | `meta/PHASES.md`, the fw and app reports |
-| `release/guide/USER_MANUAL.md` | Using | 15, plus a word list (12 to 15: adding a column and taking one off, T-0172) | The eight app screens (app report), the subjects `release/MANIFEST.md` requires |
+| `release/guide/USER_MANUAL.md` | Using | 18, plus a word list (12 to 15: adding a column and taking one off, T-0172; 16 to 18: making one up on the table, T-0363) | The eight app screens (app report), the subjects `release/MANIFEST.md` requires |
 
 Chapter counts `[measured: this session, headings in the three files]`.
 

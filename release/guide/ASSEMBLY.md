@@ -290,7 +290,7 @@ The lengths and distances in the two tables above and in steps 0.2, 0.6, 1.1, 1.
 
 ### Step 0.6 · Wrap each soldered lug in tape
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors, multimeter
 - **Picture:** required (a switch from the side: two lugs wrapped, each by itself, from the case onto the wire's insulation; the third lug bare and without solder) — `img/A-0.6.png`, not rendered yet
 - **Way round:** Sixteen lugs, each wrapped by itself. Cut the tape to a strip that reaches from the switch's case over the lug and the bare strands onto 4 mm of the wire's insulation.
@@ -347,7 +347,7 @@ step 1.10. The plugs are cut from ready-made leads:
 
 | Bought lead | How many | Where it is cut | The two pieces |
 | --- | --- | --- | --- |
-| Plug lead, Molex 2181130204: 425 mm of two thin wires, a socket on one end, a plug on the other | 3 | 100 mm from the socket | The socket with 100 mm goes on the joint frame's post (chapter 22). The plug with 325 mm stays with the base (this chapter) |
+| Plug lead, S-084 (Molex 2181130204): 425 mm of two thin wires, a socket on one end, a plug on the other | 3 | 100 mm from the socket | The socket with 100 mm goes on the joint frame's post (chapter 22). The plug with 325 mm stays with the base (this chapter) |
 
 The lengths in both tables, and the distances in the steps below, are design values that nobody has tried yet; where they come from is said in chapter 0.
 
@@ -364,7 +364,7 @@ The lengths in both tables, and the distances in the steps below, are design val
 
 ### Step 1.2 · Cut each of the three plug leads 100 mm from its socket
 
-- **Parts:** 3 × plug lead (Molex 2181130204, S- not allocated)
+- **Parts:** 3 × plug lead (S-084)
 - **Tools:** scissors, steel ruler
 - **Picture:** required (the lead with its two ends: socket with two small holes, plug with two pins inside; the cut near the socket) — `img/A-1.2.png`, not rendered yet
 - **Way round:** The socket is the end with two small holes. The plug has two thin pins inside. Measure from the socket.
@@ -403,7 +403,7 @@ The lengths in both tables, and the distances in the steps below, are design val
 
 ### Step 1.6 · Wrap each of the four joints in tape
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** none needed
 - **Warning:** Use no heat-shrink here. It is thicker than the groove these joints lie in.
@@ -582,7 +582,7 @@ The switch goes on with its two wires already on it, from chapter 0. From the li
 
 ### Step 2.8 · Tape the home switch's two wires into the groove in the floor
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (seen from the left: the wires down behind the small plate, in under its head, down between the legs and into the groove) — `img/A-2.8.png`, not rendered yet
 - **Way round:** From the switch the wires go left, down behind the small plate, in under the block it stands on, and down between the two legs. There the groove begins: it runs left to the outer wall, and along that wall to the front.
@@ -593,7 +593,7 @@ The switch goes on with its two wires already on it, from chapter 0. From the li
 
 ### Step 2.9 · Tape the three plugs and the two sensors over the walls
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (seen from behind: a plug hanging over the back wall near each column's right edge; a sensor over each outer wall near the front) — `img/A-2.9.png`, not rendered yet
 - **Way round:** Each plug hangs out over the back wall of its base, near the base's right-hand end. The sensor of the lift tower base and that of the end cap base hang out over the outer wall, near the front corner.
@@ -683,7 +683,7 @@ meets the nib, a card is 0.305 mm thick, and a sheet of printer paper is taken a
 
 ### Step 3.6 · Screw the track motor onto its mount
 
-- **Parts:** 4 × socket head screw M3 × 8 (F-021), 2 × cable tie (S-076), polyimide tape (S- not allocated)
+- **Parts:** 4 × socket head screw M3 × 8 (F-021), 2 × cable tie (S-076), polyimide tape (S-085)
 - **Tools:** 2.5 mm hex key
 - **Picture:** required (pinion through the large hole, screw heads sunk in the plate's underside; the two open ties round the web's tab) — `img/A-3.6.png`, not rendered yet
 - **Way round:** First hang two open ties round the tab beside the web, because the motor covers its front: from the left, push each tie's end along the tab's front and out to the back through a window. The heads stay at the left. Tie them shut in step 16.10, not now. The motor goes on top of the plate, the pinion hanging down through the large hole. Hold both over the table's edge, so that the pinion is free. The motor's socket faces front, away from the web.
@@ -1138,7 +1138,7 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 
 ### Step 6.6 · Tape off the fourth wire
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (the fourth wire cut short, taped and folded back along the lead) — `img/A-6.6.png`, not rendered yet
 - **Way round:** The fourth from the wire you marked 1. It carries 5 V and is not used. Cut its bare end off first.
@@ -1180,7 +1180,7 @@ The pairs `W11` to `W14` reach the board through the cable chain of the cart. Th
 
 ### Step 6.10 · Lay the home switch's and the trays' wires along the floor
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** wire stripper, scissors
 - **Picture:** required (from above: `W10` out of the groove at the lift tower base's front wall, through both notches beside the 24 V wires, up at the board; the three tray pairs from the Pi through the left notch and over the lift tower base's front wall) — `img/A-6.10.png`, not rendered yet
 - **Way round:** The pair `W10` leaves the groove in the lift tower base's floor at the front wall and goes the same way as the 24 V wires. The three pairs of 600 mm start at the jumpers' connectors in the Pi base. Hang their far ends out over the lift tower base's front wall, close to the Pi base, and tape them to its outside until step 18.4. Strip 11 mm at every free end.
@@ -1341,7 +1341,7 @@ The figures of steps 7.4 to 7.6 are design values that nobody has tried yet
 
 ### Step 7.12 · Plug a motor cable into the lift motor and the track motor
 
-- **Parts:** 2 × motor cable of 2 m (S-064), wire labels (S-069), polyimide tape (S- not allocated)
+- **Parts:** 2 × motor cable of 2 m (S-064), wire labels (S-069), polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (from the front: the lift motor's cable under the stem and the rear wheels to the front of the slot beside the loop arm, the track motor's cable; the coils on the arm) — `img/A-7.12.png`, not rendered yet
 - **Way round:** The six-pin end goes to the motor. Label both ends of the lift motor's cable `W04 ZAM` and of the track motor's `W03 XM`. The lift motor's cable runs to the right under the bridge's stem and behind the rear wheels' lower edges, in front of the loop arm's post, and up at the front of the slot between post and track motor. Do not lead it back through the slot. Tape it to the bridge's front at two places, so that it cannot hang forward where the rail will come.
@@ -2175,7 +2175,7 @@ and anything from 105 to 120 Hz is good. Too slack, and the belt jumps teeth; to
 
 ### Step 14.5 · Lay the belt loop round the right-hand column
 
-- **Parts:** 1 × cable tie (S-076), polyimide tape (S- not allocated)
+- **Parts:** 1 × cable tie (S-076), polyimide tape (S-085)
 - **Tools:** none
 - **Picture:** required (seen from above: the column and the rear bearings inside the loop, the bare front pin outside; the open tie in the small post) — `img/A-14.5.png`, not rendered yet
 - **Way round:** First hang an open tie in the small post at the block's right-hand edge, because the belt soon runs past both sides of its window: push its end through the window from the front, and bend both ends up in the post's grooves. Tape the two ends together above the post. They wait there until step 16.7. The plate hangs in front of the block, on the loop's left strand, which runs between the two columns. The other strand passes on the right of the right-hand column.
@@ -2505,7 +2505,7 @@ the cables go this way:
 
 ### Step 16.8 · Tie the home switches' four wires to the root block's corner
 
-- **Parts:** 1 × cable tie (S-076), polyimide tape (S- not allocated)
+- **Parts:** 1 × cable tie (S-076), polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (from the rear left: the four wires behind the beam's end, over the left-hand column and down onto the block's corner; the tie through the slanted slot, its head at the left) — `img/A-16.8.png`, not rendered yet
 - **Way round:** From the post, `W11` and `W12` go left behind the beam's rear end, over the left-hand column, and down its left side onto the block's top corner. A narrow slanted slot goes through that corner, from the block's left face up to its top. Push the tie's end up through it from the left, and bring it back over the wires. The head stays at the left.
@@ -2833,7 +2833,7 @@ Nobody has printed this bin or tried these steps yet.
 
 ### Step 19.5 · Pull the switch's wires through with the filament
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** required (the lap at the window: two wires flat beside the filament's tail, one turn of tape, 15 mm long) — `img/A-19.5.png`, not rendered yet
 - **Way round:** `W23` goes through the right-hand window, `W22` through the middle one, `W21` through the left one. Lay the free ends of the pair's two wires flat beside the filament's tail, 15 mm of overlap, and wrap one turn of tape round all three. A thicker lap gets stuck.
@@ -2876,7 +2876,7 @@ Do steps 19.4 to 19.6 twice more for the middle window with `W22` and the left w
 
 ### Step 19.9 · Tape the three pairs together at the bin's left end
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** none needed
 - **Way round:** Close to the hole, two turns round all six wires. The wires may lie loose in the hollow, not stretched.
@@ -3012,7 +3012,7 @@ Do steps 20.1 to 20.4 twice more for the two other bins, each on a lower bin tha
 
 ### Step 20.9 · Tape the six connectors into the lift tower's front corner
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors, steel ruler
 - **Picture:** required (from above into the lift tower segment: the connectors flat against the front wall, in the corner next to the bins; the tongues on the top edge free) — `img/A-20.9.png`, not rendered yet
 - **Way round:** Inside the lift tower segment, at its front wall, in the corner next to the bins, a little below the top edge. Lay the connectors flat, one above the other, and the spare wire below them.
@@ -3073,7 +3073,7 @@ the bench. Nothing is soldered in the machine. The wires' lengths are in chapter
 
 ### Step 22.2 · Wrap each of the six joints in tape
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors
 - **Picture:** none needed
 - **Warning:** Use no heat-shrink here. It is thicker than the groove is deep, and the retriever's beam passes just under it.
@@ -3104,7 +3104,7 @@ the bench. Nothing is soldered in the machine. The wires' lengths are in chapter
 
 ### Step 22.5 · Tape the wires into the groove of each strut
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** steel ruler
 - **Picture:** required (wires side by side in the groove; tape across it in four places; the leads leaving at the front end) — `img/A-22.5.png`, not rendered yet
 - **Way round:** The frame is still upside down. At the front end the leads leave the groove, with 36 mm free between groove and sensor. Put no tape within 20 mm of the front end, or on the plate.
@@ -3144,7 +3144,7 @@ the bench. Nothing is soldered in the machine. The wires' lengths are in chapter
 
 ### Step 22.9 · Tape L and R into the groove of each post
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** steel ruler
 - **Picture:** required (the frame on its side; Link and R leaving the groove to the left, 10 mm below the plate; L and R going down) — `img/A-22.9.png`, not rendered yet
 - **Way round:** Lay the frame on its side, the post's groove toward you. 10 mm below the plate, Link and R turn out of the groove to the left: the side where the rib ends level with the plate. On the other side the rib stands out 2 mm. Leave 135 mm of both between the groove and the back sensor. The last strip of tape goes 80 mm above the post's foot.
@@ -3164,7 +3164,7 @@ the bench. Nothing is soldered in the machine. The wires' lengths are in chapter
 
 ### Step 22.11 · Solder a socket to the L and R of each post
 
-- **Parts:** 3 × short plug lead with its socket from chapter 1 (S- not allocated)
+- **Parts:** 3 × short plug lead with its socket from chapter 1 (S-084)
 - **Tools:** soldering iron and solder
 - **Picture:** required (the post's lower end: two joints side by side in the groove, the socket hanging below the foot) — `img/A-22.11.png`, not rendered yet
 - **Way round:** Lift the two bare ends out of the groove and work beside the post. Either wire of the lead takes either L or R. The socket points down.
@@ -3175,7 +3175,7 @@ the bench. Nothing is soldered in the machine. The wires' lengths are in chapter
 
 ### Step 22.12 · Wrap the six joints and tape them into the grooves
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** scissors, steel ruler
 - **Picture:** none needed
 - **Warning:** Use no heat-shrink here. It is thicker than the groove is deep, and the mast passes just in front of the post.
@@ -3305,7 +3305,7 @@ From step 23.4 on, sensors hang from the frames on thin wires. Never lift a fram
 
 ### Step 23.10 · Tape each clip's two wires into the slot, up to the joint frame
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** none
 - **Picture:** required (two wires side by side in the slot's mouth, past the keeper, to the post; the spare length folded beside the clip) — `img/A-23.10.png`, not rendered yet
 - **Way round:** Fold the spare length, about 30 mm, into the slot between the clip and the keeper. The two sleeves lie there too. Put no tape over a keeper: the back cover rests on the rail there.
@@ -3315,7 +3315,7 @@ From step 23.4 on, sensors hang from the frames on thin wires. Never lift a fram
 
 ### Step 23.11 · Tape each lid sensor to the top of its strut
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** none
 - **Picture:** required (the leads leaving the groove straight to the left, in front of the tab, round the strut's edge; the sensor on top) — `img/A-23.11.png`, not rendered yet
 - **Way round:** The leads run straight out to the strut's left edge, in front of the tab, and up round it. There they drop into a groove in the bin when the rail goes on.
@@ -3404,15 +3404,15 @@ left end stays loose, and the pick head stands at a slightly different height ea
 - **Parts:** instant adhesive gel (S-073)
 - **Tools:** none
 - **Picture:** required (the pocket on top of an upper bin's front wall, near its right-hand end; the pocket in the front outer corner of the lift tower) — `img/A-24.7.png`, not rendered yet
-- **Way round:** Peel the three sensors off the struts; the two others already hang in the lift tower and the end cap. In a bin: the pocket near the right-hand end of the front wall, the leads toward the strut. In the lift tower (wires T) and the end cap (wires C): the pocket in the front outer corner, the leads toward the outer wall, its wires hanging down inside.
+- **Way round:** Peel the three sensors off the struts; the two others already hang in the lift tower and the end cap. In a bin: the pocket near the right-hand end of the front wall, the leads toward the strut. In the lift tower (wires T) and the end cap (wires C): the pocket in the front outer corner, the leads toward the outer wall, its wires hanging down inside. The third column's sensor stays without glue because that column can come off again; its lid holds the sensor down.
 - **Warning:** Press with a fingertip and never with a tool: the sensor has glass inside.
-- **Do:** Into each of the five pockets, press its sensor flat onto one small drop of glue.
+- **Do:** Press each sensor flat into its pocket, onto one small drop of glue; at the third bin column use no glue.
 - **Check:** A finger drawn across each pocket, and across the groove beside it, feels nothing standing out `[derived from CAD: lid_reed_cuts() and end_reed_cuts() in cad/parts/bin_shell.py]`.
 - **If not:** If a lead stands out, lay it in the groove beside the pocket. If a sensor stands out, look for strings of plastic under it before the glue sets.
 
 ### Step 24.8 · Tape the wires T and C into their corner grooves
 
-- **Parts:** polyimide tape (S- not allocated)
+- **Parts:** polyimide tape (S-085)
 - **Tools:** steel ruler
 - **Picture:** required (seen from above into the lift tower: the groove down the outer wall, next to the front wall) — `img/A-24.8.png`, not rendered yet
 - **Way round:** The groove runs down the inside of the outer wall, next to the front wall, through both levels.
