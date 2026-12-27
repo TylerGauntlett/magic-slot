@@ -88,7 +88,7 @@
       case "column_missing": {                    // ICD-04 2b, "The words of the two items"
         if (d.ask_which.length) return ["Which column did you take off?", "The machine counts one column fewer but cannot tell which one went. Columns count from the lift tower.", "warn"];
         const n = d.absent.length, one = n === 1, fewer = `The wall has ${one ? "one column" : ["", "", "two", "three"][n] + " columns"} fewer`;
-        return [one ? "A column is off" : "Columns are off", d.cards ? `${fewer}, and ${plural(d.cards, "card")} ${d.cards === 1 ? "is" : "are"} in the ${one ? "column that is" : "columns that are"} off. Put ${one ? "it" : "them"} back at the right-hand end to use them.`
+        return [one ? "A column is off" : "Columns are off", d.cards ? `${fewer}, and ${plural(d.cards, "card")} ${d.cards === 1 ? "is" : "are"} in the ${one ? "column that is" : "columns that are"} off. Put ${one ? "it" : "them"} back at the right-hand end to use ${d.cards === 1 ? "it" : "them"}.`
           : `${fewer}. No cards were in ${one ? "it. Is it" : "them. Are they"} coming back?`, "warn"];
       }
       case "fault": return ["The machine stopped itself", (FAULT[d.cause] || "") + (d.message ? " " + d.message : "") + (LOOK[d.cause] ? " " + LOOK[d.cause] : "") + (d.card_held ? " A card is still held on the cup." : "") + " Nothing moves until you press the button.", "bad"];

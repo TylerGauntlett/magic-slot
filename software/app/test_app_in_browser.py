@@ -194,7 +194,7 @@ def test_a_column_goes_on_and_comes_off_by_the_app_s_buttons(chromium, idle):
     from test_jobs import ask
     r, app = idle, App(chromium, idle, "columns")
     n = r.status()["wall"]["columns"]
-    assert n == 3 or n == 2
+    assert n == 3
     jobs = lambda: [j["kind"] for j in ask(r, "GET", "/jobs?limit=100")["jobs"]]
 
     # on: More, Columns, the button, once more, and only then does the machine move
@@ -287,7 +287,7 @@ def test_a_column_taken_off_unasked_is_asked_about_in_the_document_s_words(chrom
     r.until(lambda s: s["state"] == "idle")
     app.tap("Column 3")
     app.titles("A column is off")
-    app.see("The wall has one column fewer, and 1 card is in the column that is off. Put it back at the right-hand end to use them.")
+    app.see("The wall has one column fewer, and 1 card is in the column that is off. Put it back at the right-hand end to use it.")
     in_the_document("The wall has one column fewer, and {cards} cards are in the column that is off. Put it back at the right-hand end to use them.")
     r.until(lambda s: s["job"] is None and s["last_job"]["kind"] == "check_columns" and s["pockets"]["suspect"] == 0)
     card = app.page.locator(".card", has_text="A column is off")
@@ -366,7 +366,7 @@ def test_every_refusal_of_a_wall_job_stays_on_the_screen_with_its_reason(chromiu
     for code, (detail, title) in REFUSED.items():
         body = {"error": code, "message": "The machine is finishing a card.", **({"detail": detail} if detail else {})}
         app.page.route("**/api/v1/jobs", lambda route, request, body=body: route.fulfill(status=409, json=body) if request.method == "POST" else route.continue_())
-        app.tap("Add a column")
+        app.page.locator(".card", has_text="Change the wall").get_by_role("button", name="Add a column").click()    # a full machine offers it above too
         app.tap("Start: park the retriever")
         app.titles(title)
         app.page.unroute("**/api/v1/jobs")

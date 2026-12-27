@@ -115,7 +115,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <nav class="toc">
 <a href="#boot">Boot, kiosk, dimming</a><a href="#home">1 Home</a><a href="#add">2 Add cards</a><a href="#search">3 Search</a>
 <a href="#retrieve">4 Retrieve</a><a href="#decks">5 Decks</a><a href="#review">6 Review</a><a href="#attention">7 Needs attention</a>
-<a href="#export">8 Export and setup</a><a href="#jam">Prompt: jam</a><a href="#loose">Prompt: loose card</a><a href="#tray">Prompt: tray open</a><a href="#cover">Prompt: cover lifted</a><a href="#states">More states</a><a href="#correct">Correct a card</a><a href="#map">How screens connect</a>
+<a href="#export">8 Export and setup</a><a href="#columns">Columns</a><a href="#jam">Prompt: jam</a><a href="#loose">Prompt: loose card</a><a href="#tray">Prompt: tray open</a><a href="#cover">Prompt: cover lifted</a><a href="#states">More states</a><a href="#correct">Correct a card</a><a href="#map">How screens connect</a>
 </nav>
 
 <!-- ================================================================================= BOOT -->
@@ -549,7 +549,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <!-- ================================================================================= EXPORT -->
 <h2 id="export">8. Export and setup</h2>
 <div class="row">
-  <div class="dev phone"><div class="cap">Phone · export and setup</div><div class="frame">
+  <div class="dev phone"><div class="cap">Phone · export and setup</div><div class="frame" style="height:auto">
     <div class="bar">Export and setup</div>
     <div class="scr">
       <div class="box"><b>Export</b>
@@ -558,6 +558,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
         <span class="btn s" style="margin-top:6px">One deck… </span>
         <div class="small" style="margin-top:4px">Cards with an unreviewed printing are exported by name only (e.g. 212). Import the file on moxfield.com yourself; the machine never logs in.</div></div>
       <div class="box"><b>Setup</b>
+        <div class="li tap"><span>Columns: add or empty one</span><span>e.g. 3 ›</span></div>
         <div class="li tap"><span>Calibrate the whole wall</span><span>›</span></div>
         <div class="li tap"><span>Calibrate one bin</span><span>›</span></div>
         <div class="li tap"><span>Calibrate the camera</span><span>e.g. 12 Dec ✓ ›</span></div>
@@ -571,7 +572,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">Machine · More menu</div><div class="frame">
     <div class="bar">More</div>
     <div class="scr">
-      <div class="box"><div class="li tap"><span>Decks and missing cards</span><span>›</span></div><div class="li tap"><span>Review</span><span>e.g. 212 ›</span></div><div class="li tap"><span>Needs attention</span><span>0 ›</span></div><div class="li tap"><span>Calibrate (first-time setup)</span><span>›</span></div><div class="li tap"><span>Wall map and pockets</span><span>›</span></div></div>
+      <div class="box"><div class="li tap"><span>Decks and missing cards</span><span>›</span></div><div class="li tap"><span>Review</span><span>e.g. 212 ›</span></div><div class="li tap"><span>Needs attention</span><span>0 ›</span></div><div class="li tap"><span>Columns</span><span>e.g. 3 ›</span></div><div class="li tap"><span>Calibrate (first-time setup)</span><span>›</span></div><div class="li tap"><span>Wall map and pockets</span><span>›</span></div></div>
       <div class="box" style="display:flex;gap:12px;align-items:center"><div class="qr"></div><div><b>Phone</b><br><span class="small">Scan to open this app on your phone: paste decklists, review, export.</span></div></div>
       <div class="small">Export is on the phone only: a file has nowhere to go on this screen.</div>
     </div>
@@ -621,6 +622,55 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 </ul></div>
 
 <!-- ================================================================================= JAM -->
+<h3 id="columns">Columns: the wall grows and shrinks</h3>
+<div class="steps">
+  <div class="dev phone"><div class="cap">Phone · Columns</div><div class="frame" style="height:auto;min-height:420px">
+    <div class="bar">Columns <span class="st">Idle</span></div>
+    <div class="scr">
+      <div class="box"><b>The wall</b><div class="li"><span>Columns</span><b>e.g. 3 of 4</b></div><div class="li"><span>Closed</span><b>yes</b></div><div class="li"><span>Column 1</span><b>ready · e.g. 210 cards</b></div><div class="li"><span>Column 2</span><b>ready · e.g. 480 cards</b></div><div class="li"><span>Column 3</span><b>ready · e.g. 31 cards</b></div><div class="li"><span>Room for</span><b>e.g. 2,900 cards</b></div><div class="li"><span>Pockets for cards</span><b>e.g. 29</b></div></div>
+      <div class="box"><b>Last time</b> <span class="small">· adding a column · finished 10:42</span><br>Column 3 is ready.</div>
+      <div class="box"><b>Change the wall</b><span class="btn s">Add a column</span><span class="btn s">Empty a column</span><div class="small">Empty a column before you take it off: its cards go to other pockets first.</div></div>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+  <div class="dev phone"><div class="cap">Phone · once more, before anything moves</div><div class="frame" style="height:auto;min-height:420px">
+    <div class="bar">Columns <span class="st">Idle</span></div>
+    <div class="scr">
+      <div class="box w"><b>Add a column?</b><br>The retriever drives into the lift tower and waits there. Then this screen says what to put on. Have the new column made up on a table first.<span class="btn">Start: park the retriever</span><span class="btn s">Not now</span></div>
+      <div class="box w"><b>Which column?</b><br>Columns count from the lift tower.<span class="btn s">Column 3 · 31 cards</span><span class="btn s">Not now</span></div>
+      <div class="box w"><b>Empty column 3?</b><br>Its 31 cards go to other pockets first. Then the retriever parks in the lift tower, and the column can come off.<span class="btn">Start: empty column 3</span><span class="btn s">Not now</span></div>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+  <div class="dev phone"><div class="cap">Phone · parked: a column goes on</div><div class="frame" style="height:auto;min-height:420px">
+    <div class="bar">Columns <span class="st w">Needs you</span></div>
+    <div class="scr">
+      <div class="box w"><b>Add the column now</b><br>The retriever is parked out of the way. Leave the power on. The machine starts to move by itself once the end cap is back on.<br>1. Take off the end cap<br>2. Push the new base onto the pins of the last one<br>3. Set its two bins on it, one above the other<br>4. Press its rail and post on, and screw its strut down<br>5. Put its lid and its back cover on<br>6. Push the end cap back on<br><b>The wall is open.</b><br><span class="small">If this stays when you are done: still open. Check that every lid and back cover is down…</span><span class="btn s">Do not add a column</span></div>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+  <div class="dev phone"><div class="cap">Phone · parked: a column comes off</div><div class="frame" style="height:auto;min-height:420px">
+    <div class="bar">Columns <span class="st w">Needs you</span></div>
+    <div class="scr">
+      <div class="box w"><b>Column 3 can come off</b><br>Column 3 is empty, and the retriever is parked out of the way. Leave the power on. Take off the end cap, then column 3, and push the end cap back on. The machine starts to move by itself once the end cap is on.<br><b>The wall is closed.</b><span class="btn s">Leave it on</span></div>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+  <div class="dev phone"><div class="cap">Phone · it is off: three ways the prompt reads</div><div class="frame" style="height:auto;min-height:420px">
+    <div class="bar">Needs attention <span class="st">Idle</span></div>
+    <div class="scr">
+      <div class="box w"><b>A column is off</b><br>The wall has one column fewer. No cards were in it. Is it coming back?<span class="btn">It is not coming back</span><span class="btn s">I will put it back</span></div>
+      <div class="box w"><b>A column is off</b><br>The wall has one column fewer, and 31 cards are in the column that is off. Put it back at the right-hand end to use them.<span class="btn">I will put it back</span><span class="btn s">It is not coming back</span></div>
+      <div class="box w"><b>Which column did you take off?</b><br>The machine counts one column fewer but cannot tell which one went. Columns count from the lift tower.<span class="btn">Column 3</span><span class="btn">Column 4</span><span class="btn s">I will put it back</span></div>
+    </div><div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div></div></div>
+  <div class="dev phone"><div class="cap">Phone · Home: the machine lost its place</div><div class="frame" style="height:auto;min-height:420px">
+    <div class="bar">Card Catalog <span class="st">Idle</span></div>
+    <div class="scr">
+      <div class="box w"><b>The machine lost its place</b><br>The cart got stuck on its way, so the machine no longer knows exactly where its pockets are.<br>Look along the track for what stopped it: a card, a cable, a loose part. Then press Calibrate the wall.<br><span class="small">Before you press it: every cover on, the three trays empty and pushed in.</span><span class="btn">Calibrate the wall</span></div>
+      <div class="box w" style="margin-top:14px"><b>The machine lost its place</b><br>The cart got stuck on its way, so the machine no longer knows exactly where its pockets are.<br>It is measuring them again. This takes up to 20 minutes, and your cards stay where they are.</div>
+    </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
+</div>
+<div class="notes"><ul>
+<li>Built by T-0479. Both jobs ask once more before the machine moves. "Empty a column" offers <code>wall.column_states</code> that are <code>ready</code> from column 3 on: columns 1 and 2 are the starter (ICD-04 section 2.1).</li>
+<li>The buttons are grey, with the reason under them, while <code>/status</code> tells of one. A start that races it, or that only the service can judge (<code>wall_full</code>, <code>wall_uncalibrated</code>), leaves its reason on the screen, with the way out, until something changes.</li>
+<li>The two "parked" prompts have no "done": the end cap closing the cover loop is the answer. <b>Leave it on</b> and <b>Do not add a column</b> are <code>POST /jobs/{id}/cancel</code>. The words are ICD-04 section 2b's.</li>
+<li><b>It is not coming back</b> with cards in the column asks once more: "31 cards will be listed as missing." After <b>I will put it back</b> the prompt leaves the banner and stays under Needs attention until the count finds the column.</li>
+<li>A column that is not checked yet gets <b>Check the column again</b> (<code>check_columns</code>).</li>
+<li>Home's card is <code>wall.calibration_lost</code> (section 2a): above when <code>waits_for_person</code> is true, below when the machine does it by itself.</li>
+</ul></div>
+
 <h2 id="jam">Prompt: a card is stuck (jam)</h2>
 <p class="small">State <code>JAMMED</code>: a card lodged in a pocket mouth. The service parks the retriever in the tower and holds the motors (ADR-0018). The prompt names the pocket and which cover to lift. Shown here on the machine screen; the phone shows the same sheet.</p>
 <div class="steps">
@@ -830,6 +880,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <tr><td>Decks (and missing)</td><td>More</td><td>More</td><td><code>/decks</code>, <code>POST /cards/{id}/write_off</code></td></tr>
 <tr><td>Review</td><td>More, with a count badge</td><td>More; offers the phone (QR) first</td><td><code>/review</code>, bulk <code>POST /review</code></td></tr>
 <tr><td>Needs attention</td><td>More, and a banner on every screen</td><td>same; jam and loose card take the whole screen</td><td><code>/attention</code></td></tr>
+<tr><td>Columns</td><td>More</td><td>More</td><td><code>/status</code> <code>wall</code>, <code>POST /jobs</code> <code>add_column</code>, <code>empty_column</code>, <code>check_columns</code>, <code>/attention</code></td></tr>
 <tr><td>Export and setup</td><td>More</td><td>setup and wall map only; export on the phone</td><td><code>/export/*</code>, <code>/pockets</code>, <code>POST /jobs calibrate</code>, <code>/settings</code></td></tr>
 </table>
 <p class="small legend">Wall map colours: <span style="background:#3f6db3"></span>fuller <span style="background:#9db7df"></span>emptier <span style="background:#d9c38a"></span>tray <span style="background:#b9b6ad"></span>scratch or photo station <span style="background:#b3261e"></span>not trusted</p>
