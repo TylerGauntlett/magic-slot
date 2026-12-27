@@ -46,6 +46,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `predict.py` | `Snapshot`: the estimate the app shows, T-0062's plan for the same list on the same wall, and the price of the moves really made |
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
+| `test_trays.py` | A front tray in a person's hands (T-0397): pulled out under a card on its way there, for longer than the idle timeout; Stop now while the card waits; the reject tray emptied, or partly emptied, and its cards fed in again |
 | `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`; a cover opened: `E_COVER_OPEN`, T-0229); the carried-card travel rule, and a planner that breaks it failing `settled` |
 | `test_offsets_before_a_count.py` | T-0264: `SET_POCKET_OFFSET` and `CAL_TOUCH` past the starter before a count and past a counted wall; the replay holds Klipper to each answer's name and text |
 | `test_goto_pocket_order.py` | T-0279: `GOTO_POCKET` with the head down and an id no wall has, and at the station's two positions, refused since T-0313; `HOME`, `SET_POCKET_OFFSET`, `MEASURE_WALL` in a row. The replay holds Klipper to each answer and to the count's clock |

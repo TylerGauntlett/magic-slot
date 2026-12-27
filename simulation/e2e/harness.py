@@ -457,6 +457,10 @@ class World:
                 self.m.floors.set(pocket, floor)
         return rec
 
+    def attention(self) -> list[dict]:
+        """The open items of `GET /attention` (ICD-04 2b)."""
+        return attention.items(self.m, self.m.db)
+
     # ---- judging ---------------------------------------------------------------------------------------
 
     def verdict(self) -> Verdict:
@@ -545,11 +549,15 @@ def pick_two_on(world: World, leg) -> list[tuple[int, int]]:
 
 def pull_tray_at(world: World, tray: int, point: str) -> list[str]:
     """A person pulls `tray` out, telling no one, the first time a card for it is on the cup at `point` (a `Machine.hook` name:
-    `carrying`, the card just picked or read, or `over_dst`, above the tray). Returns a list that names the point once it happened."""
+    `carrying`, just picked, or `over_dst`, above the tray). At intake no one knows where a card goes before it is read, so
+    `carrying` is then the next card's, whichever that is. Returns a list that names the point once it happened."""
     m, done = world.m, []
 
     def hook(name):
-        if name == point and not done and world.twin.held and m._inflight()["dst"] == tray:
+        if name != point or done or not world.twin.held:
+            return
+        j = m._inflight()
+        if j["dst"] == tray or (point == "carrying" and j["kind"] == "intake"):
             done.append(name)
             world.twin.pull_tray(tray)
     m.hook = hook
