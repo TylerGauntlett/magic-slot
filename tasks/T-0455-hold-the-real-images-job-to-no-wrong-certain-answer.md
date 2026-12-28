@@ -3,13 +3,13 @@ id: T-0455
 title: Make the real-images scoring job fail on a certain and wrong answer, as the station-camera job does
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [software/recognition/, .github/workflows/vision-real.yml, lanes/vision/findings/T-0455.md]
-claimed_by:
+claimed_by: R-20261228-1322-worker-T-0455
 ---
 
 ## Goal
