@@ -80,7 +80,8 @@ lodged in the mouth (T-0137). Until then every touch is the slow one, bounded 2.
 **Homing first.** The firmware releases its motors after 600 s with no command, never while the pump runs (ICD-03
 section 4), and after any probe error it refuses everything with `E_NOT_HOMED` until `HOME` (T-0109). So before a
 cycle's first move, and before any recovery touch, the service sends `HOME` if `toolhead.homed_axes` is not `xyz` or
-if it has seen a probe error or an `E_NOT_HOMED` since its last `HOME`.
+if it has seen a probe error or an `E_NOT_HOMED` since its last `HOME`. It also sends one that nothing asked for: before a job's first card,
+after every 50 cards, and after every answered jam (section 15).
 
 ## 2. What the service keeps across restarts
 
@@ -156,7 +157,7 @@ journal says it is in the air.
 | `BOOT` | `shutdown` | `FAULT` | Service start, no cycle recorded, the firmware found not `ready` (it shut down while the service was off), and the restarts its state asks for (section 7) do not bring it to `ready` (T-0184, T-0349) | Nothing more is sent; the app says the controller stopped and asks a person to look (USB cable, power). A firmware that does read `ready` is simply homed: start-up restarts it first, or waits for it if it is still starting | `test_a_shutdown_found_at_start_up_is_restarted_before_home` |
 | `BOOT` | `cancelled` | `FAULT` | Service start, no cycle recorded, and the task running start-up is cancelled during `HOME` | Nothing more is sent; the cancellation goes on to the caller, so no `Machine` is returned; the next start begins again from the journal | `test_a_cancelled_home_at_start_up_ends_in_fault_and_a_restart_comes_up` |
 | `BOOT` | `journal_found` | `RECOVER` | Service start, a cycle is recorded | Go to section 7 | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
-| `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `HOME` first if the firmware is not homed (idle release) or a probe error is pending; `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty`, `test_a_job_after_an_idle_park_sends_home_first` |
+| `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `HOME` first if the firmware is not homed (idle release), a probe error is pending, or it is the job's first card or the 51st since the last `HOME` (section 15); `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty`, `test_a_job_after_an_idle_park_sends_home_first` |
 | `IDLE` | `count_wall` | `WALL` | The cover loop closed (`cover_closed`), a job starts with the wall not counted since the loop opened, a restart, or a fault, or the app asks | `HOME` if not homed or after the loop closed; `MEASURE_WALL` | `test_start_up_counts_the_columns_and_carries_on_when_they_match`, `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back` |
 | `IDLE` | `look_at_tray` | `WALL` | A look at the retrieved or the reject tray is owed (`service_tray_look`: it was out, or the service was off, with catalogued cards on it), it is in again, the covers are on and the retriever is not parked for a change of the wall: as it closes, between two calls of the service, and before any move to or from it (T-0342); the reject tray's before any cycle (T-0382) | `HOME` if needed; `GOTO_POCKET`, `TOUCH`; within 0.55 mm of the floor `GRIP`, `LIFT` | `test_an_emptied_retrieved_tray_checks_every_delivered_card_out`, `test_a_look_waits_for_the_covers_and_comes_after_them` |
 | `IDLE` | `add_column` | `WALL` | A person asks to add a column | `HOME` if needed; `PARK` | `test_adding_a_column_keeps_every_filed_card_at_its_id` |
@@ -183,7 +184,7 @@ journal says it is in the air.
 | `TO_SRC` | `touch_floor_empty` | `IDLE` | `floor` where the catalog also has no card, or during `resolve`/forced | `LIFT`; job gets `empty` | `test_a_forced_move_that_finds_the_floor_stops_with_empty` |
 | `TO_SRC` | `wall_count` | `FAULT` | The move to a source beyond the starter read `_CC.wall_columns` 0 (the firmware restarted since the cycle began, and nothing reported it), and the count that followed gave nothing the service can use (T-0242) | Nothing is in flight and nothing more is sent; as `WALL`'s `wall_count`. `fault_cleared` homes and counts | `test_a_silent_restart_before_the_grip_with_no_count_to_be_had_ends_in_fault_wall_count` |
 | `TO_SRC` | `motion_error` | `RECOVER` | A command failed (the first `HOME` included) | Section 7 | `test_motion_error_before_anything_is_gripped_just_rehomes`, `test_a_failed_home_stops_until_a_person_clears_it` |
-| `TO_SRC` | `calibration_lost` | `IDLE` | The cycle's own `HOME`, owed after the motors let go, found a stall nobody had asked about (section 15; T-0390) | Nothing was touched: the cycle starts over, and calibrates first | `test_a_stall_the_idle_timeout_counted_is_found_before_the_next_pick` |
+| `TO_SRC` | `calibration_lost` | `IDLE` | The cycle's own `HOME`, owed after the motors let go or by section 15's rule, found a stall nobody had asked about (section 15; T-0390) | Nothing was touched: the cycle starts over, and calibrates first | `test_a_stall_the_idle_timeout_counted_is_found_before_the_next_pick` |
 | `GRIP` | `vacuum_ok` | `CARRY` | Vacuum present after `LIFT` | Lower the source's stored height by one card; journal `carrying` | `test_retrieve_digs_delivers_and_restores` |
 | `GRIP` | `no_vacuum_retry` | `TO_SRC` | No vacuum; fewer than 3 attempts [assumed] | `RELEASE`; `TOUCH` again | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
 | `GRIP` | `no_vacuum_final` | `IDLE` | No vacuum on the third attempt, and not the row below | `RELEASE`; clear journal; mark the source suspect (`pick_failed`; not the feed tray); job gets `missed` | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
@@ -221,7 +222,7 @@ journal says it is in the air.
 | `CONFIRM` | `source_unclear` | `IDLE` | Anything else | Both stay suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
 | `CONFIRM` | `wall_count` | `FAULT` | The confirming touch is beyond the starter, the firmware read no count (a silent restart since the place) and the count then failed (T-0242) | Nothing is in flight; both stay suspect; as `WALL`'s `wall_count`. Not exercised: the path is `_to_pocket` → `WallUncounted`, as `TO_SRC`'s row | not exercised |
 | `CONFIRM` | `motion_error` | `RECOVER` | A command failed | Section 7; both stay suspect | `test_motion_error_during_the_confirming_touch_leaves_both_pockets_suspect` |
-| `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, a touch of the pocket agrees, and the pocket was suspect only for this incident (`jam`, or `obstructed` on a blocked reject tray) | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out`, `test_reject_tray_blocked_as_well_waits_for_a_person` |
+| `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, `HOME` (section 15), a touch of the pocket agrees, and the pocket was suspect only for this incident (`jam`, or `obstructed` on a blocked reject tray) | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out`, `test_reject_tray_blocked_as_well_waits_for_a_person` |
 | `JAMMED` | `person_cleared_unverified` | `IDLE` | The touch does not agree | The catalog is written as the person said; the pocket stays suspect and the source is marked too | `test_jam_cleared_wrongly_leaves_the_pocket_suspect`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
 | `JAMMED` | `feel_tray` | `WALL` | The jam is on the retrieved or the reject tray and nothing has touched that tray since it was put back, or since a restart (T-0364) | The catalog is written as the person said. The source has been touched first: how many cards left it. Then as `look_at_tray` goes on: `tray_touched`, `tray_empty` or `card_on_tray` | `test_a_jam_cleared_as_said_on_a_tray_put_back_off_leaves_no_doubt` |
 | `IDLE` | `person_cleared` | `IDLE` | After `feel_tray`: the tray is within 0.65 mm of what the person's answer implies, the try to pick found a card or none as they said, and the source lost its one card | As `JAMMED`'s `person_cleared` | `test_a_jam_cleared_as_said_on_a_tray_put_back_off_leaves_no_doubt`, `test_a_tray_taken_out_to_reach_the_stuck_card_is_a_new_seat` |
@@ -347,7 +348,7 @@ needs two holding pockets.
 
 **Jam.** A card in a pocket mouth needs a person. The app names the pocket and asks one question: *pushed onto
 the pile* or *taken out*. Pushed in: the pending move is logged. Taken out: a catalogued card gets a `correction`
-to outside (`removed_by_hand`); an uncatalogued one gets nothing. Then the pocket is touched. If the height is what
+to outside (`removed_by_hand`); an uncatalogued one gets nothing. Then `HOME` (section 15), and the pocket is touched. If the height is what
 the answer implies, the pocket is trusted again (`verified`, cause `user`). If not, it stays suspect and so does the
 source, because two cards may have lodged together (found by the soak; `test_double_pick_that_then_jams_marks_the_source_as_well`).
 
@@ -1330,6 +1331,16 @@ finds the new ones.
 - **When it is known.** After every `HOME` the service reads the number (`_read_slips`; the rule is ICD-05 3.11's). A `HOME` that failed with
   `No trigger on stepper_x` counts at once, because the firmware forgets it when the power goes. The mark is in the catalog, so it survives a restart.
   **Between the stall and the next `HOME` nothing knows**: cards are placed beside their pockets until one jams or a touch reads wrong.
+- **When `HOME` is sent to look for one** (T-0489). No command fails, so the service sends `HOME` where a stall is likely or could go on for long:
+  1. **After every answered jam**, before the touch that checks the answer and before any card moves, wherever the jam was (`jam_cleared`). A stall may be
+     why it jammed. At a front tray no cover opens, and without this the check set the card down in the same wrong place again and again
+     (finding T-0420). A `HOME` that fails here is `home_failed`, with the person's answer kept.
+  2. **Before a job's first card** (`Machine.home_due`, set by `Jobs.start`), unless something has homed since the job began.
+  3. **After every 50 cards** (`pickplace.HOME_EVERY` `[assumed: finding T-0420, "What it costs, and why 50"; settled by B-002]`), counted from
+     the last `HOME` of any kind, across jobs.
+  Rules 2 and 3 (`_owe_home`) act in `TO_SRC`, with nothing on the cup, after the cycle's checks of trays and covers: a tray that is out or an open cover
+  stops the cycle first, and the `HOME` stays owed. It also stays owed, not sent, when the feed pile's height says the tray is empty (the look that ends
+  an intake), and between a card and the sorting out of its double (`resolve`).
 - **What the machine does.** It calibrates by itself: it takes 9, 14 or 20 minutes at two, three or four columns `[derived from assumed:
   simulation/twin/movetime.py]`, moves no card and needs nobody. `_one_cycle` does it before the next pick (`_calibrate_lost`), so **a running job waits
   and goes on**; with no job running the service starts a `calibrate` job (`Jobs.start_own`). Touches that move no card (a tray that was closed, a jam a person

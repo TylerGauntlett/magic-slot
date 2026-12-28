@@ -27,6 +27,7 @@ from typing import NamedTuple
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` and `movetime` are
 import movetime  # noqa: E402
 import params as P  # noqa: E402
+import pickplace
 import wall
 from decklist import key
 
@@ -100,6 +101,13 @@ def seconds(pic: Picture, move: Move) -> float:
     start = position(pic.head) if pic.head else (0.0, P.REACH_HOME_TO_REAR_ROW_MM, wall.LEVELS - 1)       # parked in the tower
     return movetime.card_move_s(position(move.src), position(move.dst), height(move.src), height(move.dst), start=start,
                                 src_floor_rise_mm=rise(move.src), dst_floor_rise_mm=rise(move.dst))
+
+
+def home(pic: Picture) -> float:
+    """A `HOME` between two cards (`Machine._owe_home`, T-0489): the seconds, and the head is back in the tower."""
+    x, y, level = position(pic.head) if pic.head else (0.0, P.REACH_HOME_TO_REAR_ROW_MM, wall.LEVELS - 1)
+    pic.head = None
+    return movetime.home_s(x, y, levels_below_top=wall.LEVELS - 1 - level)
 
 
 # ---- what is asked for, and where it is ----------------------------------------------------------------------------------------
@@ -258,11 +266,15 @@ def next_move(pic: Picture, chosen: set[int], extra: set[int] = frozenset()) -> 
     return None
 
 
-def play(pic: Picture, chosen: set[int], extra: set[int] = frozenset()) -> tuple[int, float]:
-    """Every move from here to the end, made in `pic`: how many, and the seconds. `chosen` keeps what could not be brought."""
+def play(pic: Picture, chosen: set[int], extra: set[int] = frozenset(), since_home: int | None = None) -> tuple[int, float]:
+    """Every move from here to the end, made in `pic`: how many, and the seconds, with each `HOME` the machine sends between them
+    (`since_home`: cards moved since the last; None: one is due, as at a job's start). `chosen` keeps what could not be brought."""
     moves, took, limit = 0, 0.0, 4 * (len(pic.where) + 1)
     while moves < limit and (move := next_move(pic, chosen, extra)) is not None:
+        if since_home is None or since_home >= pickplace.HOME_EVERY:
+            took, since_home = took + home(pic), 0
         took += pic.apply(move)
+        since_home += 1
         moves += 1
         chosen -= set(pic.stacks[pic.output][-1:])
         if move.src == pic.output and move.reason == "dig":      # it stepped aside, and comes back

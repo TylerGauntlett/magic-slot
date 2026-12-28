@@ -3,13 +3,15 @@
 The wall is built off its drawing and calibrated by the service's own job. Then the cart jams in one track move of a job, drawn at
 random: the motor loses whole pole pairs, the cart bridge turns, no command fails. Two ways it is found:
 
-* **by a jam**: cards go down beside their pockets until one lodges in a mouth. The person takes a cover off to reach it, so the
-  service sends `HOME` afterwards, reads one stall more in `track_slips`, calibrates the whole wall inside the running job and ends it;
-* **by nobody**, when every card still finds its lead-in: the job ends, the idle timeout's own homing counts the stall, and the
-  next job calibrates before its first card.
+* **by a jam**: cards go down beside their pockets until one lodges in a mouth. The person frees it and says so, and the service
+  sends `HOME` before it checks the answer (T-0489), reads one stall more in `track_slips`, calibrates the whole wall inside the running job
+  and ends it;
+* **by a `HOME` nothing asked for**, when every card still finds its lead-in: the service sends one at the start of every job and after every 50
+  cards (T-0489). In a short list the job ends first; then the idle timeout's own homing counts the stall, or the next job's first
+  `HOME` does, and that job calibrates before its first card.
 
-The person here takes a cover off for every jam. At a front tray they may as well draw the tray out: then no cover opens, the service
-sends no `HOME`, and it asks about the same card again and again (finding T-0420, for lane `app`; `stall_study.py` counts it).
+The person here draws a front tray out to reach a card stuck in it, and takes a cover off for a jam anywhere else. With the tray no cover
+opens, so only the answer makes the service send `HOME`; each stall is asked about once.
 
 And one way it is not mended: the turned bridge leaves a bin past `SET_POCKET_OFFSET`'s 3.0 mm, so the service tries twice, ends the job
 and waits; a person squares the bridge, has the wall calibrated and asks for the list again.
@@ -36,7 +38,7 @@ SEEDS = (1, 2)
 def calibrated(columns: int, seed: int, build: int = BUILD_SEED) -> tuple[World, list]:
     """A wall off its drawing that the service has calibrated, with cards in it, and the list its later calibrations go into."""
     world = World(faults=QUIET, seed=seed, columns=columns, build=B.ASSUMED, build_seed=build)
-    world.person.lids = "cover"
+    world.person.lids = "tray"
     m, asked = world.m, []
     assert m.calibrate_wall() is not None, m.calibration_error
     assert worst(world) <= WORST_MM
@@ -70,7 +72,7 @@ def test_a_track_that_stalls_in_a_list_is_calibrated_again_and_the_list_comes_ou
     deck = a_deck(world, seed)
     state = jams_somewhere(world, seed, world.estimate(deck)["moves"], pole_pairs=2)
     answers = world.bring(deck)
-    assert "held" in state and world.twin.bridge_turn_mm != 0 and world.stops.get("jammed", 0) >= 1
+    assert "held" in state and world.twin.bridge_turn_mm != 0 and world.stops.get("jammed", 0) == world.person.asked["jam"] == 1
     assert world.twin.track_slips == 1 and asked == [None], "one stall, one calibration, of the whole wall"
     assert (answers[-1]["state"], answers[-1]["stopped_because"]) == ("finished", "delivered") and len(answers) == 1
     assert world.m.calibration_lost() is None and worst(world) <= WORST_MM
