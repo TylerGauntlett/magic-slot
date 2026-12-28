@@ -3,13 +3,13 @@ id: T-0440
 title: More of real life in the playground: a power cut, adding a column, and the fault rates as a switch
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0479]
 needs: none
 outputs: [demo/play/vm.py, demo/play/play.js, demo/tests/test_play_vm.py, lanes/demo/findings/T-0440.md]
-claimed_by:
+claimed_by: R-20261228-0457-worker-T-0440
 ---
 
 ## Goal
