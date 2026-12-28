@@ -305,7 +305,7 @@
     if (B.table.length) out.push($("h2", {}, `On the table (${B.table.length})`), $("p", { class: "note" }, listOf(B.table.slice().reverse(), 10)),
       $("div", { class: "trayacts" }, $("button", { onclick: async () => { hand.push(...B.table); await person("clear_table"); drawBench(); } }, "Pick them up"),
         $("button", { onclick: async () => { await person("clear_table"); drawBench(); } }, "Put them away")));
-    if (B.may_grow) out.push(...columnBox());
+    if (B.may_grow) out.push(columnBox());
     bench.replaceChildren(...out, cardsBox, moreBox(), keptBox());
     drawBinder();
   }
@@ -330,10 +330,10 @@
   // A column going on (T-0440): the six steps of demo/grow.json, one press each, in its own words.
   function columnBox() {
     const n = B.column_step, step = GROW[n];
-    return [$("h2", {}, n ? `Adding a column: ${n} of ${GROW.length} done` : "Add a column"),
+    return $("div", { id: "column" }, $("h2", {}, n ? `Adding a column: ${n} of ${GROW.length} done` : "Add a column"),
       $("p", { class: "note" }, n ? step.say + "." : "This is the starter, two columns wide. In the app: More, Columns, Add a column. The retriever drives into the tower and waits; then take the end cap off."),
       $("div", { class: "trayacts" }, $("button", { id: "columnStep", onclick: () => person("column", { step: step.op }) }, step.title),
-        n === 1 ? $("button", { onclick: () => person("close_cover") }, "Put the end cap back as it was") : null)];
+        n === 1 ? $("button", { onclick: () => person("close_cover") }, "Put the end cap back as it was") : null));
   }
   const percent = p => `${+(100 * p).toFixed(3)} %`;
   function ratesBox() {
@@ -360,7 +360,7 @@
       $("p", { class: "note" }, "Not something hands do: it tells the twin what goes wrong next, so you can see what the machine and the app make of it."),
       ratesBox(),
       $("div", { class: "trayacts" }, $("button", { onclick: async () => { const r = await person("power_cut"); if (!r.refused) say("The power was cut and is back. The service starts again: it homes, counts its columns and looks for what was in the air."); } }, "Pull the plug, and put it back")),
-      $("p", { class: "note" }, "A card on the cup falls where the head was. Everything the machine knows is on its card, up to the last thing it wrote."),
+      $("p", { class: "note" }, "A card on the cup falls where the head was. What the machine knows is what it had written to its memory card by then."),
       B.may_grow ? null : $("p", { class: "note" }, "This wall is as wide as the picture is drawn, so no column goes on here: “A new machine, one column smaller” has room for one. If the app is waiting for one, “Do not add a column” there lets the retriever go."),
       $("p", { class: "note" }, "Leave this machine and switch on another: ", MACHINES.map((m, n) => [n ? " · " : "", $("a", { href: addressOf(m.key), onclick: e => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); leaveFor(m.key); } }, m.title.toLowerCase())]), "."));
   }

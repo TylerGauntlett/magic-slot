@@ -306,6 +306,8 @@ def test_a_column_goes_on_the_plug_is_pulled_and_the_rates_are_named(play):
     wait(page, "PLAY.status.job && PLAY.status.job.kind === 'add_column' && PLAY.status.state === 'waiting_for_person'")
     for n in range(6):
         assert page.locator("#columnStep").inner_text() == page.evaluate(f"GROW[{n}].title")
+        if n == 5:
+            page.locator("#liveSpeed").select_option("16")       # slow enough to be cut in the middle of checking the column
         page.locator("#columnStep").click()
         wait(page, f"PLAY.bench.column_step === {(n + 1) % 6}")
         if n == 2:
@@ -315,7 +317,6 @@ def test_a_column_goes_on_the_plug_is_pulled_and_the_rates_are_named(play):
     wait(page, "PLAY.bench.columns === 3 && F[F.length - 1].grow == null", timeout=60_000)
     assert page.evaluate(f"{drawn} === ARRIVES.size") and page.locator("#columnStep").count() == 0
 
-    page.locator("#liveSpeed").select_option("16")               # slow enough to be cut in the middle of checking the column
     page.get_by_text("More you can do").click()
     wait(page, "PLAY.status && PLAY.status.job && F[F.length - 1].op === 'cal_touch'", timeout=60_000)
     page.get_by_role("button", name="Pull the plug, and put it back").click()
