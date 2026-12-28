@@ -3,7 +3,7 @@ id: T-0463
 title: Say in the app what the wireframes say on faults, the camera's calibration and Stop now
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
