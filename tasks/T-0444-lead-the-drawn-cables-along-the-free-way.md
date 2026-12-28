@@ -3,13 +3,13 @@ id: T-0444
 title: Lead the drawn cables along the way over the cart that is free
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0422]
 needs: none
 outputs: [demo/components.json, lanes/demo/findings/T-0444.md]
-claimed_by:
+claimed_by: R-20261228-0926-worker-T-0444
 ---
 
 ## Goal
