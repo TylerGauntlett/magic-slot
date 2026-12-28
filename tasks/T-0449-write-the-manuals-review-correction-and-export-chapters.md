@@ -3,13 +3,13 @@ id: T-0449
 title: Write the user manual's parts on Review, correcting a card and exporting, and name the app's screens as they are
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0441]
 needs: none
 outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0449.md]
-claimed_by:
+claimed_by: R-20261228-1018-worker-T-0449
 ---
 
 ## Goal
