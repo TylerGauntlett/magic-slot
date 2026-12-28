@@ -249,10 +249,11 @@ def problems(assembly=None):
     out += [f"{f}: named by two P- numbers" for f in sorted({f for f in files if files.count(f) > 1})]
     out += [f"{n}: in WAITS, on no plate" for ns, _, _ in WAITS for n in ns if n not in printed()]
     if assembly:
-        drawn = {}
-        for i in json.loads(pathlib.Path(assembly).read_text())["instances"]:
-            if i["part"] in man:
-                drawn[i["part"]] = drawn.get(i["part"], 0) + 1
+        drawn, asm = {}, json.loads(pathlib.Path(assembly).read_text())
+        for i in asm["instances"]:
+            n = re.sub(r"^bin_keeper_\w+$", "bin_keeper", i["part"])      # one print, two ways in (cad/assembly.py)
+            if n in man or asm.get("parts", {}).get(i["part"], {}).get("kind") == "printed":
+                drawn[n] = drawn.get(n, 0) + 1
         # the prop is a tool: the drawn machine does not hold it
         out += [f"{n}: the drawn machine holds {drawn.get(n, 0)}, the plan prints {want.get(n, 0)} for it"
                 for n in sorted((set(drawn) | set(want)) - NEVER - {"bin_prop"}) if drawn.get(n, 0) != want.get(n, 0)]
@@ -328,7 +329,8 @@ def render():
          "## Settings", "",
          f"- Printer: Bambu Lab A1, 0.4 mm nozzle. Process: **{sl.get('process', '0.20mm Standard @BBL A1').split(' @')[0]}**, unchanged but for what follows.",
          f"- Filament preset: **Generic PLA**; for the PETG pieces **Generic PETG**.",
-         "- **Brim: none** (*Others* → *Brim type* → *No-brim*). The bases and lids are 247 mm deep and a brim would leave the plate. "
+         f"- Plate: {sl.get('plate', 'Textured PEI Plate')}, which is what the figures below were sliced for.",
+         "- **Brim: none** (*Others* → *Brim type* → *No-brim*). The bases and lids are 247 mm deep: with a 5 mm brim all round they would not fit the 256 mm plate. "
          "Only `beam_root` gets one: *Outer brim only*.",
          "- Print every piece **the way its file opens**. Slide pieces about on the plate, never turn them onto another face.",
          "- **Supports: off**, except for the pieces under \"Supports\".", "",
@@ -381,9 +383,11 @@ def render():
         a, b = mass[r]["machine"], mass[r]["bench"]
         o.append(f"| {r}, {SPOOL[r]} | {a:,.0f} | {b:,.0f} | {a + b:,.0f} | {(a + b) * float(bom.PRINT_WASTE):,.0f} g: {math.ceil((a + b) * float(bom.PRINT_WASTE) / 1000)} of 1 kg | {by_id[r]['qty']} |")
     up = {n: v["g_auto_support"] - v["g"] for n, v in sl["pieces"].items() if v.get("g_auto_support")}
+    left = [f"`{n}`" for n in sorted(where) if n in printed() and n not in up]
+    no_up = f" ({', '.join(left)} was not sliced with supports)" if left else ""
     ref = figures("bin_shell", man, sl)
     o += ["", f"The tests before the order (T1 and T2) take about {mass[BLACK]['test']:,.0f} g more, from filament you own."
-          + (f" Supports add at most {math.ceil(sum(up.values()))} g over all {len(up)} pieces that need them: that is what the slicer lays when it places them by itself, "
+          + (f" Supports add at most {math.ceil(sum(up.values()))} g over {len(up)} of the {len(where)} pieces that need them{no_up}: that is what the slicer lays when it places them by itself, "
              "which is more than the painted faces ask for." if up else ""), "",
           spools_text(mass, by_id, ref), "",
           "## Every P- number", "",

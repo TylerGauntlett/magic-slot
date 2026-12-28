@@ -1,13 +1,11 @@
 name: print slice
 # Grams and minutes for the print plan (T-0473): Bambu Studio's command line on every printed piece and plate, with its own A1
-# presets. Advisory: it starts by hand (Actions → "print slice" → Run workflow) or when its own two files change, never on a
-# change of a part. Until it has run again, cad/print_set.py scales a changed piece's figure by its volume and marks it ~.
+# presets. It starts by hand only (Actions → "print slice" → Run workflow, or `gh api -X POST …/workflows/print-slice.yml/dispatches`),
+# about 13 min; no pull request waits for it. Until it has run again, cad/print_set.py scales a changed piece's figure by its volume and marks it ~.
 # To take a run's figures over: copy the one line between BEGIN and END sliced.json in the log into cad/sliced.json
 # (or take the artifact `sliced`), then `python3 cad/print_set.py --write`.
 on:
   workflow_dispatch:
-  pull_request:
-    paths: [".github/workflows/print-slice.yml", "cad/print_slice.py"]
 permissions:
   contents: read
 env:

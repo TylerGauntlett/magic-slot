@@ -14,13 +14,14 @@ On GitHub: **Actions** → **cad** → the newest green run on `main` → **Arti
 
 - Printer: Bambu Lab A1, 0.4 mm nozzle. Process: **0.20mm Standard**, unchanged but for what follows.
 - Filament preset: **Generic PLA**; for the PETG pieces **Generic PETG**.
-- **Brim: none** (*Others* → *Brim type* → *No-brim*). The bases and lids are 247 mm deep and a brim would leave the plate. Only `beam_root` gets one: *Outer brim only*.
+- Plate: Textured PEI Plate, which is what the figures below were sliced for.
+- **Brim: none** (*Others* → *Brim type* → *No-brim*). The bases and lids are 247 mm deep: with a 5 mm brim all round they would not fit the 256 mm plate. Only `beam_root` gets one: *Outer brim only*.
 - Print every piece **the way its file opens**. Slide pieces about on the plate, never turn them onto another face.
 - **Supports: off**, except for the pieces under "Supports".
 
 ## The plates, in order
 
-Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces. At the moment that holds for `bin_tower_top`.
+Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @BBL A1" and "Generic PLA @BBL A1" or "Generic PETG @BBL A1", run by cad/print_slice.py; nothing has been printed]`. Each plate with more than one print was arranged by the slicer without turning anything, and fits. They leave out the supports. A figure with ~ is not a slicer's own: the piece's figure scaled by volume, or a sum over its pieces.
 
 **⏳** marks a piece that must not be printed for the machine yet: see "What waits".
 
@@ -28,18 +29,18 @@ Grams and times: `[derived: Bambu Studio 02.09.02.65, presets "0.20mm Standard @
 
 From filament you own. They answer whether the parts fit, and they are **not** parts of the machine: the bases are drawn again after B-006 Part A. Print B-003's and B-005's coupons first, from the folder `bench-coupons`; their own pages say how.
 
-2 plates, 16 h 05 in all.
+2 plates, 16 h 04 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
 | T1 | 1 × `bin_base_board` | your own PLA | 277 | 8 h 08 | B-006 Part A |
-| T2 | 1 × `bin_base` | your own PLA | 274 | 7 h 57 | B-006 Part A |
+| T2 | 1 × `bin_base` | your own PLA | 274 | 7 h 56 | B-006 Part A |
 
 ### Bench prints, when the order has arrived
 
 B-001 and B-002 run before the wall is printed. What passes here goes into the machine and is not printed again.
 
-6 plates, 18 h 18 in all.
+6 plates, 18 h 19 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -54,7 +55,7 @@ B-001 and B-002 run before the wall is printed. What passes here goes into the m
 
 After B-001 and B-002 have passed. W1 first: it is the piece the machine has most of, so it shows early whether the grams below are right.
 
-27 plates, ? in all.
+27 plates, 128 h 56 in all.
 
 | Plate | Pieces | Filament | g | Time | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -67,12 +68,12 @@ After B-001 and B-002 have passed. W1 first: it is the piece the machine has mos
 | W7 | 1 × `bin_tower_base` ⏳ | black PLA, S-086 | 196 | 5 h 50 |  |
 | W8 | 1 × `bin_base_pi` ⏳ | black PLA, S-086 | 283 | 8 h 21 |  |
 | W9 | 1 × `bin_base_board` ⏳ | black PLA, S-086 | 277 | 8 h 08 |  |
-| W10 | 1 × `bin_base` ⏳ | black PLA, S-086 | 274 | 7 h 57 |  |
+| W10 | 1 × `bin_base` ⏳ | black PLA, S-086 | 274 | 7 h 56 |  |
 | W11 | 1 × `bin_tower` | black PLA, S-086 | 119 | 3 h 43 |  |
-| W12 | 1 × `bin_tower_top` | black PLA, S-086 | ~102 | ? | supports: `bin_tower_top` |
+| W12 | 1 × `bin_tower_top` | black PLA, S-086 | 126 | 4 h 01 | supports: `bin_tower_top` |
 | W13 | 1 × `bin_cap` | black PLA, S-086 | 98 | 3 h 08 |  |
 | W14 | 1 × `bin_cap_top` | black PLA, S-086 | 100 | 3 h 15 |  |
-| W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 24 | The other two trays |
+| W15 | 2 × `bin_tray`, 1 × `bin_cord_bung` | black PLA, S-086 | 75 | 2 h 25 | The other two trays |
 | W16 | 1 × `bin_deck_pi`, 1 × `bin_deck_board`, 1 × `bin_prop` | black PLA, S-086 | 85 | 2 h 49 |  |
 | W17 | 5 × `bin_window`, 9 × `bin_clip`, 12 × `bin_keeper`, 3 × `bin_plug`, 2 × `bin_reed_holder` | black PLA, S-086 | 48 | 1 h 36 | The small pieces: count them off the plate |
 | W18 | 1 × `bin_back_first` | black PLA, S-086 | 96 | 2 h 24 |  |
@@ -138,12 +139,12 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `beam_root` ⏳ | P-028 | 1 | 1 | S-086 | 23 | 1 h 36 | 52.5 × 54.0 × 94.7 | R2 | `4443d4bd` |
 | `bin_back` | — | 2 | 2 | S-086 | 91 | 2 h 18 | 195.6 × 199.0 × 5.0 | W19, W20 | `8f6cc40f` |
 | `bin_back_first` | — | 1 | 1 | S-086 | 96 | 2 h 24 | 205.6 × 199.0 × 5.0 | W18 | `edc1a445` |
-| `bin_base` ⏳ | — | 1 | 2 | S-086 | 274 | 7 h 57 | 228.0 × 247.0 × 71.6 | T2, W10 | `3acd8da1` |
+| `bin_base` ⏳ | — | 1 | 2 | S-086 | 274 | 7 h 56 | 228.0 × 247.0 × 71.6 | T2, W10 | `3acd8da1` |
 | `bin_base_board` ⏳ | — | 1 | 2 | S-086 | 277 | 8 h 08 | 228.0 × 247.0 × 71.6 | T1, W9 | `96583175` |
 | `bin_base_pi` ⏳ | — | 1 | 1 | S-086 | 283 | 8 h 21 | 228.0 × 247.0 × 71.6 | W8 | `abaac515` |
 | `bin_board_tray` | — | 1 | 1 | S-087 | 18 | 47 min | 126.3 × 74.0 × 7.0 | R4 | `0c2ae506` |
 | `bin_cap` | — | 1 | 1 | S-086 | 98 | 3 h 08 | 82.0 × 247.0 × 101.6 | W13 | `dc83aa12` |
-| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | 141 | 4 h 10 | 82.0 × 247.0 × 71.6 | B6 | `f03b2a18` |
+| `bin_cap_base` ⏳ | — | 1 | 1 | S-086 | 141 | 4 h 11 | 82.0 × 247.0 × 71.6 | B6 | `f03b2a18` |
 | `bin_cap_lid` | — | 1 | 1 | S-086 | 50 | 1 h 22 | 71.8 × 247.0 × 5.0 | W24 | `9e1bcafe` |
 | `bin_cap_top` | — | 1 | 1 | S-086 | 100 | 3 h 15 | 82.0 × 247.0 × 101.6 | W14 | `caba73bb` |
 | `bin_clip` | — | 9 | 9 | S-086 | 0.2 | 8 min | 5.5 × 5.4 × 3.9 | W17 | `0a36cc5e` |
@@ -165,7 +166,7 @@ Every other piece prints bare. Never support the thin springy leaf at a base's r
 | `bin_tower_base` ⏳ | — | 1 | 1 | S-086 | 196 | 5 h 50 | 126.0 × 247.0 × 77.7 | W7 | `1d925fc8` |
 | `bin_tower_lid` | — | 1 | 1 | S-086 | 83 | 2 h 09 | 120.0 × 247.0 × 6.5 | W24 | `41719940` |
 | `bin_tower_stop` | P-032 | 1 | 1 | S-086 | 2.9 | 21 min | 50.1 × 34.2 × 16.0 | R1 | `7b4e918f` |
-| `bin_tower_top` | — | 1 | 1 | S-086 | ~102 | ? | 120.0 × 247.0 × 101.6 | W12 | `bcaf4ae5` |
+| `bin_tower_top` | — | 1 | 1 | S-086 | 126 | 4 h 01 | 120.0 × 247.0 × 101.6 | W12 | `bcaf4ae5` |
 | `bin_tray` | — | 3 | 3 | S-086 | 37 | 1 h 26 | 69.7 × 162.7 × 63.8 | B4, W15 | `16806be4` |
 | `bin_window` | — | 5 | 5 | S-086 | 8.4 | 20 min | 171.6 × 29.6 × 1.5 | W17 | `bfd73627` |
 | `cart_bridge` ⏳ | P-030 | 1 | 1 | S-087 | 46 | 2 h 12 | 123.3 × 62.0 × 72.0 | R3 | `aa725066` |
@@ -194,13 +195,13 @@ A piece with no P- number goes by its file name, here and in the assembly guide.
 
 | Spool | Machine, g | Bench only, g | Together, g | With a tenth for failed prints and purging | Spools on the parts list |
 | --- | --- | --- | --- | --- | --- |
-| S-086, black PLA | 4,359 | 260 | 4,619 | 5,081 g: 6 of 1 kg | 5 |
+| S-086, black PLA | 4,383 | 260 | 4,643 | 5,108 g: 6 of 1 kg | 5 |
 | S-081, matte grey PLA | 312 | 116 | 428 | 471 g: 1 of 1 kg | 1 |
 | S-087, black PETG | 81 | 0 | 81 | 89 g: 1 of 1 kg | 1 |
 
-The tests before the order (T1 and T2) take about 551 g more, from filament you own. Supports add at most 29 g over all 6 pieces that need them: that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
+The tests before the order (T1 and T2) take about 551 g more, from filament you own. Supports add at most 29 g over 6 of the 7 pieces that need them (`bin_tower_top` was not sliced with supports): that is what the slicer lays when it places them by itself, which is more than the painted faces ask for.
 
-**The parts list is 1 black spool short by this count**: its 5 spools leave 381 g for failed prints and purging, which one failed bin and a few purge lines use up. **Weigh plate W1.** The slicer says 304 g. If yours is heavier, order the extra spool at once.
+**The parts list is 1 black spool short by this count**: its 5 spools leave 357 g for failed prints and purging, which one failed bin and a few purge lines use up. **Weigh plate W1.** The slicer says 304 g. If yours is heavier, order the extra spool at once.
 
 ## Every P- number
 
