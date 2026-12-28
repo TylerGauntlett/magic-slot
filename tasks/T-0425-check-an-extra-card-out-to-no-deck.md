@@ -3,13 +3,13 @@ id: T-0425
 title: Check a card nobody asked for out to no deck when a person takes it off the retrieved tray
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: [T-0402]
 needs: none
 outputs: [software/service/jobs.py, software/service/retrieval.py, software/service/test_retrieve_job.py, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0425.md]
-claimed_by:
+claimed_by: R-20261228-0436-worker-T-0425
 ---
 
 ## Goal
