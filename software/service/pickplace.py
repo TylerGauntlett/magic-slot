@@ -2804,7 +2804,8 @@ class Machine:
     # own pocket, less than any lost card, and more than every other catalogued card when it is lost itself; a card this job
     # made costs most of all. With as many readings as the pocket had cards its place there is the better evidence (T-0451):
     # KEPT_COST, under one step of the stack's order, or two corrected cards that are each other's old misreading trade
-    # places. Each of the others is over 100 times the one below, so 100 readings of one never outweigh one of the next.
+    # places; and an `exact` reading at another place than the corrected card's costs PASS_COST as well, or that card takes the
+    # reading of a `name_only` card it may be. Each of the others is over 100 times the one below, so 100 readings of one never outweigh one of the next.
     NEW_COST, FAR_COST, PASS_COST, LOST_COST, MISREAD_COST, PLACE_COST, KEPT_COST = 10 ** 21, 10 ** 18, 10 ** 15, 10 ** 12, 10 ** 9, 100, 50
 
     def _rematch(self, start: list[int], job) -> dict[int, int]:
@@ -2873,6 +2874,8 @@ class Machine:
             else:                                                 # its own card always can be: a person may have named it since
                 shared = misread(r, c) or ([0] if c == r["card"] else [])
                 extra = self.FAR_COST if c in lost else here
+                if extra == self.KEPT_COST and places and r["exact"] and depth.get(c) != r["place"]:
+                    extra += self.PASS_COST                       # elsewhere in the pile it is no better than a card it may be (T-0451)
             if not shared:
                 return None
             place = (depth[c] - r["place"]) ** 2 if c in depth and places else 0

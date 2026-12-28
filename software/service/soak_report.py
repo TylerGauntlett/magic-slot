@@ -1,8 +1,10 @@
-"""Print the soak tables used in STATE_MACHINE.md (findings T-0059, T-0085, T-0193, T-0241, T-0280):
+"""Print the soak tables used in STATE_MACHINE.md (findings T-0059, T-0085, T-0193, T-0241, T-0280, T-0451):
 
-    python3 software/service/soak_report.py                       # all four tables, about 10 minutes each
-    python3 software/service/soak_report.py physical --seeds 5    # one table by name: faults, reader, wrong, physical
+    python3 software/service/soak_report.py                       # all five tables, about 10 minutes each
+    python3 software/service/soak_report.py physical --seeds 5    # one table by name: faults, reader, wrong, physical, answers
     python3 software/service/soak_report.py physical --seeds 40 --strict    # exit 1 if any settle was wrong: CI's `soak` job (T-0306)
+    python3 software/service/soak_report.py answers --seeds 40 --strict     # exit 1 if a person's answer was undone, or a card lost
+                                                                            # or counted twice for no known reason: the same job (T-0451)
 
 Fault rates are `params.ASSUMED_RATES`: invented, [assumed] until B-002. The table shows what the state machine
 does at those rates; it says nothing about how often the real machine will fault.
@@ -105,13 +107,39 @@ def physical(seeds) -> list[str]:
     return bad
 
 
-TABLES = {"faults": faults, "reader": reader, "wrong": wrong, "physical": physical}
+def answers(seeds) -> list[str]:
+    """The physical soak at 50 % wrong best guesses, with one sure reading in ten naming the other printing too, a person who
+    names a share of the cards that were misread or not read surely, and a camera that says of a card what it said before (T-0451;
+    `test_pickplace.judge_answers`). All these rates are [assumed]. Averages a run; returns what no run may show."""
+    bad = []
+    keys = ("answered", "undone", "displaced", "twice", *t.CAUSES)
+    print("| answered by a person | camera repeats itself | cards answered | answers undone | answered card listed where another lies | "
+          "cards with a second row | " + " | ".join(f"cause: {c}" for c in t.CAUSES) + " | wrong for no known reason |")
+    print("| --- " * (len(keys) + 3) + "|")
+    for repeat in (1.0, 0.8):
+        for share in (0.5, 1.0):
+            tot, wrong = Counter(), 0
+            for seed in range(seeds):
+                twin, m, _, _ = t.soak(seed, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True, physical=True,
+                                       sure_wrong=0.1, correct=share, repeat=repeat)
+                found, lines = t.judge_answers(twin, m)
+                book = t.ledger(twin, m)
+                if book["duplicates"] != book["phantom_missing"] + book["open_checkouts"]:
+                    lines.append(str(book))
+                tot.update(found)
+                wrong += len(lines)
+                bad += [f"seed {seed}, {share:.0%} answered, {repeat:.0%} repeated: {line}" for line in lines]
+            print(f"| {share:.0%} | {repeat:.0%} | " + " | ".join(f"{tot[k] / seeds:.2f}" for k in keys) + f" | {wrong / seeds:.2f} |", flush=True)
+    return bad
+
+
+TABLES = {"faults": faults, "reader": reader, "wrong": wrong, "physical": physical, "answers": answers}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("tables", nargs="*", choices=list(TABLES), help="which tables, by name (default: all four, in order)")
+    ap.add_argument("tables", nargs="*", choices=list(TABLES), help="which tables, by name (default: all five, in order)")
     ap.add_argument("--seeds", type=int, default=20, help="seeds per row (STATE_MACHINE.md section 9 uses 20)")
-    ap.add_argument("--strict", action="store_true", help="exit 1 if the physical table's runs show a wrong settle")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if a run of the tables physical or answers shows what none may")
     args = ap.parse_args()
     bad = []
     for i, name in enumerate(args.tables or TABLES):

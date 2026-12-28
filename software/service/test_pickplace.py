@@ -2331,39 +2331,47 @@ def option_diff(twin, db) -> dict:
     return out
 
 
-CAUSES = ("read as none", "read in a new way", "taken for a card out at the same time")
+# The first three are ICD-05 3.4's ambiguous cases; the last is the known gap of the floor's match that T-0280 proposed to close.
+CAUSES = ("read as none", "read in a new way", "out with another", "row lent at the floor")
 
 
 def judge_answers(twin, m) -> tuple[Counter, list[str]]:
     """What became of the cards after a person's answers (T-0451), against the twin: `answered`; `undone`: answered cards of
     the catalog that are no longer that printing for sure; `displaced`: answered cards that the catalog has where a card of another printing lies;
     `twice`: cards in the machine whose first row is missing or checked out, so that they have another one. The last two are
-    also counted by cause, the ones ICD-05 3.4 leaves ambiguous (CAUSES), looked for on the card itself and on the card it
-    changed places with. Second: a line for each case with none of them, and for each pocket with more or fewer cards than its
+    also counted by cause (CAUSES), looked for on the card itself and on the card it changed places with: a photograph nothing could
+    be read from; one that shares no printing with any before it, or names a wrong one surely for the first time; two cards fed back together after both were out; and a
+    re-verify in which another reading took the card's row first and the floor gave that reading its own, when this card's own
+    reading had made a new one already (STATE_MACHINE.md section 9). Second: a line for each case with none of them, and for each pocket with more or fewer cards than its
     trusted catalog says. All of those are wrong."""
     found, bad = Counter({k: 0 for k in ("answered", "undone", "displaced", "twice", *CAUSES)}), []
     ident = {c: (p, o) for c, p, o in m.db.execute("SELECT card_id, scryfall_id, outcome FROM card_identity")}
     gone = {c for (c,) in m.db.execute("SELECT card_id FROM move_log WHERE kind = 'remove'")}
     row_at = {(p, i): c for p, stack in catalog.replay(m.db).items() for i, c in enumerate(stack)}
     card_at = {(p.pocket_id, i): card for p in twin.pockets.values() if p.role != "input" for i, card in enumerate(p.stack)}
+    true = {m.made_for[c]: m.created_as[c] for c in m.made_for}
     place, lies = {c: at for at, c in row_at.items()}, {card.uid: at for at, card in card_at.items()}
 
     def cause(uids):
         for uid in uids:
             said = [r["candidates"] for r in twin.readings.get(uid, [])]
-            if [] in said[1:]:
+            if [] in said and len(said) > 1:
                 return CAUSES[0]
-            if any(ids not in said[:k] for k, ids in enumerate(said) if k):
+            if any(k and ids not in said[:k] and (set(ids).isdisjoint(sum(said[:k], [])) or len(ids) == 1 and ids != [true[uid]])
+                   for k, ids in enumerate(said)):
                 return CAUSES[1]
         return CAUSES[2] if len(uids & m.returned) > 1 else None
 
     def count(kind, card_id, others):
         uid = m.made_for[card_id]
         why = cause({uid, *others} - {None})
+        last = [r for (r,) in m.db.execute("SELECT reason FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 2", (card_id,))]
+        if why is None and last == ["missing", "reverify"]:       # a reading had its row, and the floor let go of it
+            why = CAUSES[3]
         found.update([kind, why] if why else [kind])
         if why is None:
-            bad.append(f"{kind} without a cause: card {card_id}, {m.created_as[card_id]}, physical card {uid}: "
-                       f"{[r['candidates'] for r in twin.readings.get(uid, [])]}")
+            read = {u: [r["candidates"] for r in twin.readings.get(u, [])] for u in (uid, *others)}
+            bad.append(f"{kind} without a cause: card {card_id}, {m.created_as[card_id]}, physical card {uid}; readings {read}")
 
     for p in twin.pockets.values():
         listed = sum(1 for at in row_at if at[0] == p.pocket_id)
@@ -2454,6 +2462,22 @@ def test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_l
     book = ledger(twin, m)
     assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"]
     assert settles(m) > 0 and wrong_settles(m) == 0                # T-0280: no settle names the wrong printing
+
+
+@pytest.mark.parametrize("repeat", [1.0, 0.8])
+@pytest.mark.parametrize("seed", range(4))
+def test_soak_with_a_persons_answers_keeps_every_answer_and_loses_no_card(seed, repeat):
+    """T-0451: a person names every stored card that was misread or not read surely, and the camera repeats itself. No answer is
+    undone, and every card with a second row has one of the known causes (`judge_answers`). While the camera always repeats itself
+    an answered card is also listed exactly where it lies. CI's `soak` job plays 40 seeds of 300 cards (`soak_report.py answers`)."""
+    twin, m, _, _ = soak(seed, cards=150, retrievals=6, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True,
+                         physical=True, sure_wrong=0.1, correct=1.0, repeat=repeat)
+    found, bad = judge_answers(twin, m)
+    assert bad == [] and found["answered"] > 50 and found["undone"] == 0 and m.suspect == set()
+    book = ledger(twin, m)
+    assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"]
+    if repeat == 1.0:
+        assert found["displaced"] == 0
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
