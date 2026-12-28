@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0204: S-068's strand count, S-061's lead length and S-064's 6-pin fit are unstated or `[assumed]`; one colour of 24 AWG was bought (T-0240, amended) → see `lanes/bom/findings/T-0204.md`
 - from T-0228: three M2 × 8 grub screws at the tray lips; no change to wiring → see `lanes/mech/findings/T-0228.md`
 - from T-0190: the track motor's connector face is at y 182.47 over the curb; its cable must route forward clear of the pinion → see `lanes/cad/findings/T-0190.md`
 - from T-0219: the cover prompt lists a joint, the end cap and a broken wire as other causes of an open loop; reorder if the bench shows joints open it often → see `lanes/app/findings/T-0219.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0478: `W09` is 150 mm of 18 AWG, two 221-413s in the floor comb, then four soldered 24 AWG wires of 350 mm; → see `lanes/cad/findings/T-0478.md`
 - from T-0372: `lift_current.py` `configured()` still has 0.31 typed as its default (it only prints); → see `lanes/mech/findings/T-0372.md`
 - from T-0419: the guides and `check-motors.py` name the lift's socket `ZM`, as printed; ICD-02 section 8 says so since the review, nothing to do. → see `lanes/docs/findings/T-0419.md`
+- from T-0442: `cable_runs.py` `TO_Y_HOME` passes through the switch's wall at (−28.1, 176, b + 2.0). → see `lanes/docs/findings/T-0442.md`

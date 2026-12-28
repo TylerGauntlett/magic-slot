@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0412: guide step 4.4: "Do: lower the tray flat onto the floor in front of the low wall, then drive one M3 × 8 (F-006) down through the raised ring at each end of the board, until the head touches." Drop its warning and its `OPEN`; → see `lanes/cad/findings/T-0412.md`
 - from T-0416: T-0414, T-0419, T-0424, T-0363: chapter 15's top segments are steps 15.9 and 15.10; → see `lanes/docs/findings/T-0416.md`
 - from T-0395: the install starts the service and may ask for one restart of the Pi (I2C). → see `lanes/app/findings/T-0395.md`
 - from T-0411: once B-002 step 47 is read, the guide's belt step takes the heard note, with 0.95 to 1.09 times it as the range; → see `lanes/qa/findings/T-0411.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0419: T-0442: chapter 14 has 12 steps, so the reach's switch needs a joined step or another place; → see `lanes/docs/findings/T-0419.md`
 - from T-0454: nothing to write yet; → see `lanes/app/findings/T-0454.md`
 - from T-0420: the manual can say that a stuck card at a front tray that comes back after the answer means: take a cover off and put it back, until `app` has changed it → see `lanes/sim/findings/T-0420.md`
+- from T-0442: steps of chapters 13 and 14 have new numbers (table above) → see `lanes/docs/findings/T-0442.md`

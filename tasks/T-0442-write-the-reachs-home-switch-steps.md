@@ -3,7 +3,7 @@ id: T-0442
 title: Write the steps that fit and set the reach's home switch
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0417]
