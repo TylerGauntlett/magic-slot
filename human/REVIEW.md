@@ -1,65 +1,71 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-28 about 06:00 UTC, R-20261228-0458-synthesizer (12 merges by the reviewer since yesterday evening's update, folded in here).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-28 about 17:00 UTC, R-20261228-1511-synthesizer (12 merges by the reviewer since this morning's update, folded in here).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
 ## 0. For you now
 
-1. **Nothing new needs a decision, and no gate (G4, G5) is ready for you.** The one bench test that design
-   work before the order waits on is still **B-006 Part A** (section 4; nothing to buy, two prints, about
-   2 hours): the wire channels and plug pockets in the bases are drawn after it (T-0309). B-004, B-005 and
-   B-003 can also be run with nothing bought. The parts-list lane's report, `lanes/bom/RECORD.md`, can be
-   read as it stands; no other lane report is ready for a final read.
-2. **Put right since yesterday evening's page:**
-   - **Calibrating the wall now judges its last reading of a pocket** and stops at one that is still more
-     than 0.8 mm off, naming it and where it is (T-0483). The worst pocket it still accepts is 0.81 mm off,
-     a hair over the 0.75 mm the placing allows; bench test B-003 tells whether 0.8 is the right mark (C-2293).
-   - **A stalled track motor is asked about once.** The machine now checks where the cart really is after
-     every stuck card you have cleared, before a job's first card and after every 50 cards (T-0420, T-0489).
-     Before, a jam at a front tray could come back ten times and more in simulation.
-   - **Both home switches are in the assembly guide** (T-0419, T-0442): which of the ten switches to pick,
-     where each is fitted and how it is set, with a 1.5 mm hex key and a 1.6 mm drill bit as gauges.
-   - **The app says what to look at for every kind of fault**, in the wireframes' words; a silent controller
-     asks for the 24 V plug first. The machine's Home always shows Stop now (T-0463).
-   - **Every route the app's interface names is built** (T-0454): a card's photo, writing a card off, the
-     screen's dim time. No screen uses them yet (proposed, not a task).
+1. **Nothing needs a decision, and no gate of yours (G4, G5) is ready.** **The agents' own gate G2 is ticked:** the six interface documents are frozen, and every automatic check, the whole-process simulation and the collision check included, was green at one commit (section 2). The project is in its last phase before the order point.
+   The one bench test that design work before the order waits on is still **B-006 Part A** (section 4;
+   nothing to buy, two prints, about 2 hours): the wire channels and plug pockets in the bases are drawn after
+   it (T-0309). B-004, B-005 and B-003 can also be run with nothing bought. The parts-list lane's report,
+   `lanes/bom/RECORD.md`, can be read as it stands; no other lane report is ready for a final read.
+2. **Put right since this morning's page:**
+   - **The card listed as missing that never existed has a cause and a cure** (T-0492). When the machine
+     could not tell whether one card or two had come up, it wrote the card down twice. It now moves the one
+     entry when the camera saw what may be the same card, and still checks both pockets. In simulation at the
+     touch error the design accepts (0.030 mm): 1 wall in 3,000 before, none after. "One in 300" was one
+     unlucky run.
+   - **The playground has everything you listed on 2026-12-24** (T-0440): a plug you can pull at any moment,
+     a two-column starter that grows to three through the app's own job and your six steps, and a choice of
+     fault rates (none, the simulation's, the most the bench may show).
+   - **The app names the right cover** (T-0497). For a stuck card it says the lid for the top level and the
+     back cover for the bottom level; it used to say the lid for both. A dropped card is looked for through
+     the back cover of its column, the same in the app, the manual and the interface (C-2340).
+   - **The user manual describes the app as built**, chapters 2 to 10 (T-0449), and a check now fails when a
+     screen or a button the manual names is renamed in the app.
+   - **Your corrections hold when the camera repeats its mistake** through long random runs (T-0451). The
+     runs found four wrong results in the check of a pocket, two of them unrelated to corrections; all fixed.
+   - **A single card waits on its own level** while the machine digs (T-0447): restoring a collection is
+     inside 10 hours in simulation with one spare pocket a level.
+   - **The page draws the cables on the cart and the lift** where the electrical lane keeps a way clear for
+     them (T-0444).
 3. **Found in these merges and not yet put right:**
-   - **In simulation one wall in 300 ends with the catalog listing a card as missing that never existed**
-     (T-0420), with or without a stall, at a touch error (0.030 mm) smaller than the one already known to
-     cause trouble (0.050 mm). Nobody knows why yet. A task finds the cause (T-0492, new, first in its lane).
+   - At a touch error of 0.050 mm, larger than the design accepts, about one filled wall in 30 still ends
+     wrong in simulation, nearly always because a pocket's floor was read with one bad touch. Two cures are
+     written down and wait for bench test B-002, which measures the real touch error.
+   - Filing onto a wall that is 85 % full still takes over 30 minutes per 100 cards in simulation (T-0447).
+   - Three buttons the manual promises have no screen yet: writing a card off, the machine's photo in Review,
+     the screen's dim time (T-0498, new); and "fetch newer card data from the app" is promised by two guides
+     and not built (T-0500, new).
    - Still open from earlier pages: the track motor's shaft sees 24 N in a jam where its sheet allows 21
      (T-0486); the track's cable chain has 1.1 mm to spare at four columns (T-0393); the pick head may let a
      flat card hang 2 to 3 mm where 1.2 mm fits (T-0482; B-002 step 38 measures it).
 4. **Two things you will notice when you use it:**
-   - **Filing takes a little longer.** The check every 50 cards costs 25 to 32 seconds per 100 cards, so
-     100 cards take about 30.9 minutes on the simulated clock against your "about 30" (was 30.4). The
-     alternative is no such check: a quiet stall then misplaces cards until something jams (C-2277).
-   - **The playground takes a pasted decklist and remembers your machine** (T-0438, T-0439). Paste
-     Moxfield's export or plain lines; lines that name no card are listed with the reason. Close the tab and
-     the next visit goes on with the same machine; "Start over" gives a new one (C-2284 to C-2286).
-5. **The parts lists: no line added, dropped or swapped (section 3).** Everything on the page is still
-   **$1,679.89** for 105 lines; two rows of small screws and nuts are reworded. **The design has not reached
-   the point you named** ("fully integration tested and plans finalized"), but it is one step nearer:
-   **gate G2 now waits on a single task** (T-0491: the app lane marks its two interface documents ready;
-   the other four are). Yesterday it waited on four. Of the 14 order-point lines, 7 are met and 5 are not
-   (the reading of 2026-12-27; nothing that holds one of the five has merged since). This page will say at
-   the top when all fourteen are met.
-6. **Calls you may want to look at first (section 5 and `human/calls/CALLS.md`):** C-2277 and C-2278 (how
-   often the machine checks the cart's place), C-2293 (0.8 mm at the calibration's last reading), C-2272
-   (photos are in the first machine), C-2276 (a card written off and fed in again is a new card), C-2266
-   (if none of the ten switches clicks high enough: buy another pack, about $30), C-2284 and C-2285 (the
-   playground starts your kept machine without asking), C-2300 (what G2 still waits on). **Still standing
-   from earlier updates:** the machine tidies by itself after a minute (C-2234 to C-2238); the pump does not
-   stop by itself when the control board loses its USB link (C-2226); a power cut with the cart half out of
-   the tower on the bottom level ends in an error and a move by hand (C-2102); every printed part black
-   (C-2142) from Printed Solid at $24.99 a spool (C-2141); the control board cannot be reached by hand once
-   the machine is closed (C-2081; the alternative is a hatch); the pump's seat is drawn after the order
-   (C-2205); thin margins where the tower meets the first column (0.03 to 0.12 mm, B-003 measures); "Stop
-   now" is held for 1 second (C-2084); the three guides in a browser:
-   https://tylergauntlett.github.io/magic-slot/guide/ (drafts, C-2098); one setting only you can change
-   (C-212): require a pull request on `main`, and then if you like the checks `validate task board` and
-   `release checks`.
+   - **Cards from a pocket the machine doubts are kept aside until it has checked.** The screen asks you to;
+     it refuses nothing. Fed in early, such a card becomes one new card and one falsely missing card, which
+     you can write off in the app (T-0431; C-2307, C-2308).
+   - **A card that came along unasked** (the second of a double) and that you take off the tray goes out
+     with no deck, and nothing tells you (T-0425; C-2302, C-2303).
+5. **The parts lists did not change at all (section 3).** Everything on the page is still **$1,679.89** for
+   105 lines. **The design has not reached the point you named** ("fully integration tested and plans
+   finalized"). With G2 ticked, **8 of the 14 order-point lines are met and 4 are not** (this morning: 7 and 5). The four: every position stated once (T-0475), one stale note (T-0458, in review), the print plan (T-0473), and the guide pages pinned once more at the end. This page will say at the top when all fourteen are met.
+6. **Calls you may want to look at first (section 5 and `human/calls/CALLS.md`):** **C-2344 (gate G2 ticked)**, C-2340 and C-2341
+   (the back cover for a dropped card; the prompt starts with turning the machine), C-2307 and C-2308 (cards
+   from a doubted pocket: advice, not a refusal), C-2302 (nobody is told about an extra card taken), C-2337
+   (which card a corrected reading belongs to), C-2304 to C-2306 (the playground's daily check from the
+   outside). **Still standing from earlier updates:** how often the machine checks the cart's place (C-2277,
+   C-2278); 0.8 mm at the calibration's last reading (C-2293); photos are in the first machine (C-2272); the
+   machine tidies by itself after a minute (C-2234 to C-2238); the pump does not stop by itself when the
+   control board loses its USB link (C-2226); a power cut with the cart half out of the tower on the bottom
+   level ends in an error and a move by hand (C-2102); every printed part black (C-2142) from Printed Solid
+   at $24.99 a spool (C-2141); the control board cannot be reached by hand once the machine is closed
+   (C-2081; the alternative is a hatch); the pump's seat is drawn after the order (C-2205); thin margins
+   where the tower meets the first column (0.03 to 0.12 mm, B-003 measures); "Stop now" is held for 1 second
+   (C-2084); the three guides in a browser: https://tylergauntlett.github.io/magic-slot/guide/ (drafts,
+   C-2098); one setting only you can change (C-212): require a pull request on `main`, and then if you like
+   the checks `validate task board` and `release checks`.
 
 7. **Your four changes of 2026-12-05.** Your words, recorded by the human-assist session R-20261205-0135 after
    you looked at the demo:
@@ -120,7 +126,7 @@ Everything else is for you to look at when you like and override if you disagree
     **Since then (merged 2026-12-25):** real cards with their pictures (T-0436, ADR-0030 Amendment 1), a machine
     that starts filled with 800 or 2,000 cards (T-0437), Review, corrections and exports in the app (T-0441), and a
     correction that survives a repeated misreading (T-0446). **Merged 2026-12-27 and 28:** a pasted
-    decklist (T-0438) and a machine kept over a reload (T-0439). Still to come: a power cut and an added column (T-0440). **Calls to look at first: C-1971**
+    decklist (T-0438) and a machine kept over a reload (T-0439). **Merged 2026-12-28:** a plug to pull, a column added through the app's own job, a choice of fault rates (T-0440). Nothing is left of your list; taking a column off again is a task (T-0501). **Calls to look at first: C-1971**
     (Wizards' card pictures on the published page, under their Fan Content notice) **and C-1985** (Review ticks
     nothing by itself).
 
@@ -135,34 +141,34 @@ Everything else is for you to look at when you like and override if you disagree
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. **To use the machine instead of
 watching it: https://tylergauntlett.github.io/magic-slot/play/ (section 0, item 9).** Both are published from
-`main` by the `demo` workflow. Its newest finished run built and published them at commit 0a3decf8 (run 52221733905,
-2026-12-28 about 04:40 UTC), every job green, the README's pictures included; the run for the newest commit was still going.
-Two runs before it published the pages but failed to redraw the README's pictures (re-drawn by the green run).
+`main` by the `demo` workflow. Its newest finished run built and published them at commit f39ebc4a (run 52308102271,
+2026-12-28), every job green, the README's pictures included; the runs for the two newest commits were still going.
 **The three guides are beside them: https://tylergauntlett.github.io/magic-slot/guide/** (T-0303). This run
-could not open the pages (the session's network refuses the address).
+could not open the pages (the session's network refuses the address). A new daily check opens the published
+playground from the outside, as a visitor does (T-0490).
 
-**What changed on the page with these merges:** the playground has "Paste a decklist" and keeps your machine
-between visits; its app has the new fault texts, "Calibrate one bin" under Setup and Stop now on the machine's
-Home; the guide pages have both home switches' steps.
+**What changed on the page with these merges:** the playground has a plug to pull, "Add a column" that really
+adds one, and a choice of fault rates; the walk-through draws the cables on the cart and the lift; the app in
+the playground names the right cover and asks you to keep cards from a doubted pocket aside.
 
 **Where the page is behind the design:**
 
-
-- The drawn cables pass through four drawn pieces over the cart, and on the lift through the top guide rail
-  (T-0444). The wires and tubes on the retriever are not in the collision check.
+- The drawn cables follow the ways kept clear for them (T-0444), but the feed from the board to the track's
+  loop is placed by judgement (T-0309) and where the motors' connectors sit is assumed. The wires and tubes
+  on the retriever are not in the collision check.
 - The belt is one closed ribbon; it is not shown cut at the clamp (C-1901).
-- The pump's seat is a guess until the bought pump is measured, and its feet are 1 mm short of it (T-0413); the spare coil of motor cable has no drawn place (T-0456).
-- The growing wall is shown from two columns to three; a four-column replay is proposed, not a task.
+- The pump's seat is a guess until the bought pump is measured, and its feet are 1 mm short of it (T-0413); the spare coil of motor cable has no drawn place (T-0456, in review).
+- The growing wall is shown from two columns to three; a fourth column is not drawn (proposed, not a task).
 - The wall-end switch's lever is drawn at rest while the machine counts the wall, and the lift's home lever is
   held at one angle in every frame (proposed for the simulation).
 - Small screws are not drawn, on purpose (C-1587); the gantry plates are plain plates without their holes.
 - The wire channels in the bases and the pocket for each column's plug are not drawn (T-0309, after your
   B-006 Part A). Every bought part is drawn and names its parts-list line; some are still simple shapes.
 - The guides' new chapters ask for pictures nobody has drawn yet (demo, proposed).
-- **In the playground:** a column cannot be added to its machine yet and its power cannot be cut (T-0440); Stop
-  now over an open tray still asks for the lid (proposed); writing a card off, photos and the screen's dim time
-  are served but have no screen (proposed). What is
-  not real is listed in `demo/play/README.md`. The page needs Scryfall's picture host and Pyodide's CDN.
+- **In the playground:** a column cannot be taken off again (T-0501, new); Stop now over an open tray still
+  asks for the lid (proposed); writing a card off, photos and the screen's dim time have no screen (T-0498,
+  new). What is not real is listed in `demo/play/README.md`. The page needs Scryfall's picture host and
+  Pyodide's CDN. The page is at 2.93 MB of the 3 MB the design allows itself.
 
 **Collision check:** green with **no** listed conflict; it fails when any drawn part is left out of it
 (T-0222). Its tightest pass is 0.2 mm, between the mast's chain and the end cap's top gusset, only with the
@@ -174,31 +180,32 @@ way the guide's first build does (T-0326), **and now moves the prop along the wa
 
 Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `human/GATES.md` completes a lane; no
 work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked.** No headline
-decision changed. **bom has no open task left: its report can be read as it stands.** elec has one task left.
+decision changed. **bom's report can be read as it stands.** elec's last task is running.
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 74 of 80 | Proposed. **Merged, five: the last four routes; every fault's "what to look at"; the calibration's last reading judged; the cart's place checked after a jam and every 50 cards; recovery reads a tray's switch first.** In progress: T-0425. Next, before gate G2: T-0491. Look first at C-2272 to C-2276, C-2293, C-2296 | not yet |
-| [bom](../lanes/bom/RECORD.md) | 24 of 24 | Proposed. Nothing queued in the lane | not yet |
-| [cad](../lanes/cad/RECORD.md) | 64 of 68 | Proposed. Nothing merged. Next: the print plan (T-0473), the spare motor cable's place (T-0456) | not yet |
-| [demo](../lanes/demo/RECORD.md) | 26 of 30 | Proposed. **Merged, two: a pasted decklist; a machine kept over a reload.** Next: its own copy of Pyodide for the checks (T-0490), a power cut and an added column (T-0440), every position stated once (T-0475) | not yet |
-| [docs](../lanes/docs/RECORD.md) | 35 of 39 | Proposed. **Merged, two: the lift's and the reach's home switch in the assembly guide.** Next: the manual's Review, exports and the tidy-up (T-0449), "Open column 2" (T-0462), thread locker (T-0477). Look first at C-2264 to C-2267, C-2281 | not yet |
-| [elec](../lanes/elec/RECORD.md) | 22 of 23 | Proposed. Nothing merged. Next, its last task: a stronger magnet in the cover sums (T-0459) | not yet |
-| [fw](../lanes/fw/RECORD.md) | 36 of 38 | Proposed. **Merged: the motion interface says the wall is calibrated with cards stored.** Next: the motor check's words (T-0480), the track's switch read on a level change (T-0494, new) | not yet |
+| [app](../lanes/app/RECORD.md) | 80 of 84 | Proposed. **Merged, six: both interface documents marked ready; an extra card taken goes to no deck; cards from a doubted pocket kept aside; a card waits on its own level; corrections against a camera that repeats itself; the right cover named.** Next: screens for the photo, "Write off" and the dim time (T-0498), T-0499, T-0500, T-0487. Look first at C-2340, C-2307, C-2302 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 24 of 24 | Proposed. **New, its only task: re-read every price before it is 30 days old (T-0502)** | not yet |
+| [cad](../lanes/cad/RECORD.md) | 64 of 68 | Proposed. Nothing merged. In review: the spare motor cable's place (T-0456). Next: the print plan (T-0473) | not yet |
+| [demo](../lanes/demo/RECORD.md) | 30 of 32 | Proposed. **Merged, four: the playground's plug, added column and fault rates; the cables drawn along their ways; the checks' own copy of Pyodide; the build job from 30 minutes to 13.** Next: every position stated once (T-0475), a column taken off in the playground (T-0501) | not yet |
+| [docs](../lanes/docs/RECORD.md) | 36 of 39 | Proposed. **Merged: the manual's chapters 2 to 10 as the app is built.** Next: "Open column 2" (T-0462), thread locker (T-0477) | not yet |
+| [elec](../lanes/elec/RECORD.md) | 22 of 23 | Proposed. Nothing merged. Running, its last task: a stronger magnet in the cover sums (T-0459) | not yet |
+| [fw](../lanes/fw/RECORD.md) | 36 of 38 | Proposed. Nothing merged. Next: the motor check's words (T-0480), the track's switch read on a level change (T-0494) | not yet |
 | [mech](../lanes/mech/RECORD.md) | 42 of 45 | Proposed. Nothing merged. Next: the head's posts (T-0482), the track motor's side load (T-0486), T-0484 | not yet |
 | [qa](../lanes/qa/RECORD.md) | 33 of 36 | Proposed. Nothing merged. Next: a bench page for the first build (T-0481), T-0485, a touch at a pile's edge in B-002 (T-0488) | not yet |
-| [sim](../lanes/sim/RECORD.md) | 41 of 44 | Proposed. **Merged, two: cancelled lists; a track motor stalled at random.** Next: the missing card that never existed (T-0492, new), a held card hangs where it was picked (T-0493, new) | not yet |
-| [sys](../lanes/sys/RECORD.md) | 21 of 23 | Proposed. Nothing merged. Next: one stale note (T-0458), the architecture's parts figures (T-0470) | not yet |
-| [vision](../lanes/vision/RECORD.md) | 23 of 25 | Proposed. Nothing merged. Next: T-0455, the camera's pale cable (T-0474) | not yet |
+| [sim](../lanes/sim/RECORD.md) | 42 of 44 | Proposed. **Merged: the cause of the missing card that never existed.** Next: a held card hangs where it was picked (T-0493), the end-to-end check inside its time limit (T-0496) | not yet |
+| [sys](../lanes/sys/RECORD.md) | 21 of 23 | Proposed. Nothing merged. In review: one stale note (T-0458). Next: the architecture's parts figures (T-0470) | not yet |
+| [vision](../lanes/vision/RECORD.md) | 23 of 25 | Proposed. Nothing merged. In review: T-0455. Next: the camera's pale cable (T-0474) | not yet |
 
-**Gate G2 (the agents' own) is not met (C-2299), and one task stands before it.** It needs a whole-process
-simulation passing and the six interface documents frozen. On the first: no test is held back and the collision
-check lists no conflict; what is left is every check green at one commit, run at the commit that freezes the
-documents. On the second: **four documents are ready** (mechanical ICD-01, electrical ICD-02, motion ICD-03,
-vision ICD-06). The service's API (ICD-04) has all its routes and its texts since these merges, and the catalog's
-(ICD-05) has its new tables; the app lane marks both in T-0491, which is first in its queue after the task now
-running (C-2300). **Of yesterday's four tasks before G2, all four are merged.** The run after T-0491 freezes the
-six documents and ticks G2 if the checks are green at that commit.
+**Gate G2 (the agents' own) is ticked (C-2344; evidence in `human/GATES.md`).** It needed a whole-process
+simulation passing and the six interface documents frozen. On the first: the hand-started job ran every check of
+the hardware gate at one commit of `main` (eaadbc7a,
+[run 52323274917](https://github.com/TylerGauntlett/magic-slot/actions/runs/52323274917)) and all were green, the
+end-to-end run and the collision check included, with no test held back and no accepted conflict. On the second:
+all six documents had been marked ready by their owners (the app lane's two this morning, T-0491) and were set to
+Frozen in one commit. From now a new name, pin or field in one of them needs a decision record that names every
+lane it touches; measured values and tuning stay free. **The project is in phase F3**, which ends at the order
+point (section 3).
 
 **Gate G3 is the order point (C-147).** G4 and G5 are yours and nothing about them is ready.
 
@@ -213,12 +220,9 @@ generated from the register (`release/bom/bom.csv`) and kept in step by an autom
 ([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
 to it.
 
-**Changes since the last update (2026-12-27, about 19:00 UTC)**, from `python3 lanes/bom/build_bom.py --changes 51e71523`
-(links and read dates on the order page):
+**Changes since the last update (2026-12-28, about 06:00 UTC)**, from `python3 lanes/bom/build_bom.py --changes f3d17ba5`:
 
-- **Added: none. Dropped: none. Swapped: none.**
-- **Reworded, same part, quantity and price:** F-008 (the pack of 50 M2 × 10 screws also holds the reach's home
-  switch, two of the pack; 17 used) and F-009 (the pack of 50 M2 nuts likewise, two; 13 used) (T-0442).
+- **Added: none. Dropped: none. Swapped: none. Reworded: none.** The register did not change.
 
 **Queued, and each may add or change a line before the order:**
 
@@ -228,6 +232,8 @@ to it.
 - The magnets may move to a seller already in the order if a stronger grade passes the cover sums (T-0459).
 - The print plan (T-0473) fixes the number of spools; a blackening for the camera's cable or a matte black for
   the prints round the lens, if vision asks for one (T-0474).
+- The price re-read (T-0502, new) may change a price, or swap a part that is out of stock for its named
+  substitute.
 - After the order, not before it: the pump's seat (T-0413), if it needs something bought (C-2205).
 
 | Total | Last update | Now |
@@ -240,7 +246,7 @@ to it.
 | The bench subset (what B-001 and B-002 use; most of it goes into the machine afterwards) | 58 lines, $1,085.02 | unchanged |
 | One more column, as a kit | $77.01; $126.11 alone | unchanged |
 
-**How sure the prices are.** No price was re-read in this run. The oldest read
+**How sure the prices are.** No price was re-read in this run; the re-read is a task now (T-0502). The oldest read
 (2026-12-04) passes 30 days on 2027-01-03, six days from now; from then every line older than 30 days is
 re-read before ordering. On the order page's "Re-read before ordering" list: the plug lead's own page, the reed
 sensor's US price, Mouser's price for the regulator, the idler bearing's flange and whether the T-nut seats in
@@ -251,34 +257,32 @@ wheel-and-plate kit S-024 still reads "Unavailable" and is kept (C-974).
 multimeter, feeler gauges (0.15, 0.9 and 1.0 mm), a hacksaw, a mitre box, a file, snips, hex keys including
 1.5 mm, calipers; the order page's tool list is generated from the guide.
 
-**Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
-hold at one commit. `python3 meta/order_point.py` on this run's tree: **1 met, 5 not met, 8 it leaves to a person
-or to the hand-started job** (unchanged). The hand-started job that reads the rest last ran on 2026-12-27 at commit
-2ee5a1cd ([run 52063082292](https://github.com/TylerGauntlett/magic-slot/actions/runs/52063082292)): 7 met, 5 not
-met, 2 left to a person. It was not started again (C-2254): nothing that holds one of the five unmet lines has
-merged, so the table below is that reading with this run's notes. **Not met: OP-1, OP-5, OP-7, OP-9, OP-10; four
-have a task, and OP-10 is closed by one publish at the end.**
-**Moved toward the point since the last update:** all four tasks that stood before gate G2 yesterday are merged, and
-one is left (T-0491); both home switches are in the assembly guide; every route of the app's interface is built.
-**Still the longest road:** the print plan (T-0473), the wire channels in the bases (after your B-006 Part A), the
-guides' open chapters, and the cause of the card that never existed (T-0492).
+**Has the design reached the point you named? No, and it is one gate nearer.** The point (ADR-0023, C-147) is
+fourteen lines that must all hold at one commit. The hand-started job that reads them ran today at commit eaadbc7a
+([run 52323274917](https://github.com/TylerGauntlett/magic-slot/actions/runs/52323274917)): every automatic check
+green at that one commit, 7 lines met, 5 not met, 2 left to a person. One of the five was gate G2, which this run
+ticked on that evidence (section 2), so the count is now **8 met, 4 not met, 2 left to a person**.
+**Not met: OP-5, OP-7, OP-9, OP-10; three have a task (one of them in review), and OP-10 is closed by one publish
+at the end.**
+**Still the longest road:** the print plan (T-0473), the wire channels in the bases (after your B-006 Part A) and
+the guides' open chapters.
 
-| | Line | Script | Now |
-| --- | --- | --- | --- |
-| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: the whole-process run holds no test back; four of six interface documents are marked ready; **one task stands before the freeze (T-0491)** (section 2) |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | **met at commit 2ee5a1cd in the run of 2026-12-27**; run again at the commit that is declared |
-| OP-3 | No part is a box | by hand | **Met in the run of 2026-12-27: all 199 drawn things were designed** (the lens's film has its holder, the leftover finger is gone; T-0472). **The photo station's last pieces are drawn (T-0478).** Still to draw: the spare motor cable's place (T-0456), the channels and plug pockets in the bases (T-0309, after B-006 Part A). The pump's seat follows the order (C-2205) |
-| OP-4 | Every bought part drawn as the part it is | by hand | **met in the run of 2026-12-27:** all 51 bought parts have a model and a parts-list line |
-| OP-5 | Every position stated once | not met | 29 positions are stated by both the CAD and the demo (T-0475) |
-| OP-6 | The full collision check, bought parts included | by hand | **met in the run of 2026-12-27:** green on the drawn parts with 95 bought parts as obstacles, no interference, no accepted exception |
-| OP-7 | The demo shows everything you asked for | not met | the script reads one note in the sys report that names a task since finished (T-0458 settles it); **the app starts "Add a column" now (T-0479)**; the playground's follow-ups are tasks (section 0, item 9) |
-| OP-8 | One priced parts list, read within 30 days | by hand | **met in the run of 2026-12-27:** 108 rows, nothing unpriced, every bought part has its row. The oldest price read passes 30 days on 2027-01-03 |
-| OP-9 | Print files and a print plan | not met | no print plan and no print set in the release folder (T-0473, which can start now) |
-| OP-10 | Firmware and Pi software at draft in the release folder | by hand | **not met:** both installs on the Pi OS image are green and the board's firmware has its download address (T-0356), but the guide pages pinned for the Pi (`guide-20261226`) differ from today's guides in all four pages, because guide tasks merged since (two more on 2026-12-28, T-0419 and T-0442). Closed by publishing and pinning the pages once more, as the last change before the order point |
-| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | written since the last update: the photo station, an added column on the table; the setup guide read cold (T-0355). **Both home switches are written now (T-0419, T-0442).** Not written or behind an open mark: the air tubes (T-0414, after the order), the thread locker's steps (T-0477), what T-0309 draws, the spare motor cable (T-0456), the manual's Review and exports (T-0449) and "Open column 2" (T-0462). The assembly guide and the manual have had no cold read |
-| OP-12 | The bench tests can start the day parts arrive | by hand | **met in the run of 2026-12-27:** both pages name only parts on the list and every reading has a pass mark. Left for the day itself: their six scripts have run only against stand-ins, not on a Pi; the lift rig needs two seats from cad and a config file from fw |
-| OP-13 | Every bench result you have sent is used | met | none sent yet |
-| OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand | partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met. It will carry the pump's seat (C-2205) |
+| | Line | Now |
+| --- | --- | --- |
+| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | **met since this run:** G2 ticked, the six interface documents frozen (C-2344) |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | **met at commit eaadbc7a in today's run**; run again at the commit that is declared |
+| OP-3 | No part is a box | **met in today's run: all 199 drawn things are designed.** Still to draw: the spare motor cable's place (T-0456, in review), the channels and plug pockets in the bases (T-0309, after B-006 Part A). The pump's seat follows the order (C-2205) |
+| OP-4 | Every bought part drawn as the part it is | **met in today's run:** all 51 bought parts have a model and a parts-list line |
+| OP-5 | Every position stated once | **not met:** 29 positions are stated by both the CAD and the demo (T-0475) |
+| OP-6 | The full collision check, bought parts included | **met in today's run:** green on the drawn parts with 93 bought parts as obstacles, no interference, no accepted exception |
+| OP-7 | The demo shows everything you asked for | **not met:** the script reads one note in the sys report that names a task since finished (T-0458, in review, settles it). Nothing is left of your playground list |
+| OP-8 | One priced parts list, read within 30 days | **met in today's run:** 108 rows, nothing unpriced, every bought part has its row. The oldest price read passes 30 days on 2027-01-03; the re-read is a task (T-0502) |
+| OP-9 | Print files and a print plan | **not met:** no print plan and no print set in the release folder (T-0473, ready) |
+| OP-10 | Firmware and Pi software at draft in the release folder | **not met:** both installs on the Pi OS image are green, but the guide pages pinned for the Pi (`guide-20261226`) differ from today's guides in all four pages, further since today's manual changes. Closed by publishing and pinning the pages once more, as the last change before the order point |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand, read when the other lines are met. **The manual's Review, exports and corrections are written now (T-0449).** Not written or behind an open mark: the air tubes (T-0414, after the order), the thread locker's steps (T-0477), what T-0309 draws, the spare motor cable (T-0456), "Open column 2" (T-0462). The assembly guide and the manual have had no cold read |
+| OP-12 | The bench tests can start the day parts arrive | **met in today's run:** both pages name only parts on the list. Left for the day itself: their six scripts have run only against stand-ins, not on a Pi; the lift rig needs two seats from cad and a config file from fw |
+| OP-13 | Every bench result you have sent is used | met: none sent yet |
+| OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand; partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met. It will carry the pump's seat (C-2205) |
 
 ## 4. Bench work you can do any time (nothing to buy)
 
@@ -321,7 +325,7 @@ After you order: **B-001** (recognition; it gained two small prints for the lens
 in order: step 10 sends you to step 38 (how far a held card hangs) before the 500 cycles (T-0471).** It takes
 the board's firmware file from the release page now (T-0356). Stage 1 also needs five small printed parts
 (T-0060) and assumes a soldering iron, a multimeter, a phone charger, a spare USB cable, a stiff board, a
-kitchen scale and a scale that reads to 5 kg. **B-002 step 23 (a tray's height at each closing) gets a new pass mark with T-0481; if you run it before, write the readings down and leave the verdict.** B-001 gained a part row and a trial piece for soldering a strip (T-0478). A bench page for the first build is a task (T-0481). B-002 gets one more touch, at the edge of a pile of cards (T-0488), and for the held cart a count of the motor's lost steps and how far the bridge turned (T-0481).
+kitchen scale and a scale that reads to 5 kg. **B-002 step 23 (a tray's height at each closing) gets a new pass mark with T-0481; if you run it before, write the readings down and leave the verdict.** B-001 gained a part row and a trial piece for soldering a strip (T-0478). A bench page for the first build is a task (T-0481). B-002's touch error also decides whether one touch is enough to read a pocket's floor (T-0492). B-002 gets one more touch, at the edge of a pile of cards (T-0488), and for the held cart a count of the motor's lost steps and how far the bridge turned (T-0481).
 
 ## 5. Calls you can override
 
@@ -329,56 +333,16 @@ Agents decided these instead of asking. To override one, write your choice besid
 "override C-n: …"; the synthesizer turns it into rework. Only the two newest batches are on this page; every call
 is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
-**C-2256 to C-2301 are the newest (the reviewer's 12 merges and this run's three); start with C-2277 and C-2278 (how often the machine checks the cart's place: 25 to 32 s more per 100 cards), C-2293 (0.8 mm at the calibration's last reading), C-2272 and C-2276 (photos; a written-off card fed in again is a new card), C-2264 to C-2267 (the lift's home switch picked from ten), C-2284 to C-2288 (the playground's kept machine), C-2289 (Stop now fixed at the bottom of the machine's Home), C-2299 and C-2300 (G2 not ticked; what it waits on).**
+**C-2302 to C-2345 are the newest (the reviewer's 12 merges and this run's four); start with C-2344 (gate G2 ticked, the interface documents frozen), C-2340 and C-2341 (the back cover for a dropped card), C-2307 and C-2308 (cards from a doubted pocket are kept aside: advice, not a refusal), C-2302 and C-2303 (an extra card taken goes to no deck and nobody is told), C-2337 (which card a corrected reading belongs to), C-2304 to C-2306 (a daily check of the published playground).**
 
 <!-- calls:new -->
 ### New since the last synthesizer run
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-2302** | Whether the person is told that a card nobody asked for was among those they took (T-0425) | No: it is listed under "No deck" on the Decks screen, and nothing asks or interrupts | A message on Home naming the card, so it can be put back in the feed tray before the deck is sleeved | A new message in ICD-04 and the app; about half a day. The rule that finds the card is there |
-| **C-2303** | An extra card that a later list without a deck name wanted (T-0425) | It goes out to no deck | The deck of the job that brought it, as before | One condition in `jobs.deck_of` |
-| **C-2304** | What loads the page from the CDN (T-0490) | Its own daily workflow, on the published page | A job of `demo` on `main` or in its Monday schedule, on the page just built | Move one job; a slow CDN would then turn `demo` red on `main` |
-| **C-2305** | How often (T-0490) | Every day | Once a week, with the pruning of pictures | One cron line |
-| **C-2306** | Where the copy comes from (T-0490) | The CDN's own files, five tries each | The whole release from Pyodide's GitHub page, or a copy kept as a release of this repository | One function; the first run after a new version, or after GitHub drops an unused copy, still needs the CDN once |
-| **C-2307** | How the wrong order is prevented (T-0431) | The screen asks the person to keep the cards until the doubted pockets are checked | Intake matches a card against what a doubted pocket lists: nobody has to wait, but a second copy of a common card would be taken for the listed one, and a pocket then called right would be silently a card short | `_known` and its tests; the words can stay |
-| **C-2308** | How firm the advice is (T-0431) | Advice only: an intake is not refused while a pocket is in doubt | Refuse intake until the check: no false *missing*, but a doubted pocket may stand for weeks and would stop all filing | One refusal in `jobs.py` and a code in ICD-04 |
-| **C-2309** | Where it is said (T-0431) | On the doubted tray, on a loose card while a pocket is in doubt, and on every doubted wall pocket that lists cards, because the tray's item closes while the cards are still in hand | On the tray only, as the task asks: fewer words on the wall pocket's card | A few lines in `app.js` |
-| **C-2310** | How a column can be added when the picture is three wide (T-0440) | A third choice of machine, a two-column starter; at three columns the page says no more can go on | Draw a fourth column by copying the third, which cad's manifest and the collision checks do not have | A wider manifest from cad, then `DRAWN_COLUMNS` |
-| **C-2311** | Pulling the plug (T-0440) | One button cuts the power and gives it back | Two buttons, with the machine dark in between | A flag in `turn()` and a second button |
-| **C-2312** | Who may take the end cap off (T-0440) | Anybody, whenever the retriever is in the tower, as on the real machine; the page tells them to start in the app | Only while the app's job waits for it | One condition in `VM._column` |
-| **C-2313** | Which rates are offered (T-0440) | Both sets the repository states; none stays the default | Only the bench's limits, since the twin's own are made up | One entry in `rate_sets()` |
-| **C-2314** | The re-verify the app starts picks its two pockets in `jobs.holds`, a file the task did not list (T-0447) | Changed there too: scratch before storage, and of each the pocket's own level first | Leave it: only the tests' re-verify would gain, and the real one would still cross the tower with every top-level card | One sort key |
-| **C-2315** | A doubted scratch pocket and the one-card retrieval (T-0447) | It stops the job only if cards of the pocket being dug lie in it; otherwise the dig uses the other pocket and leaves it to its own check | Stop at any doubt of a scratch pocket, as before for the first one | A few lines in `_waiting` |
-| **C-2316** | Cards an earlier job left in the other scratch pocket (T-0447) | A one-card retrieval puts those back too, as it always did for the first pocket | Put back only this pocket's cards; the tidy-up brings the rest home after 60 s | One condition in `_waiting` |
-| **C-2317** | A held card set down for a count or a calibration (T-0447) | Waits on the level it came from, as the task says | The level it is going to: one trip through the tower fewer when a card changes level from top to bottom, in a rare case | Two arguments |
-| **C-2318** | Whether a job says what it calibrates (T-0491) | It does, in three fields read from the request the service already keeps | Leave the app to work it out | After the freeze, an ADR; the code is a few lines |
-| **C-2319** | `Job.column` for "Empty a column" too (T-0491) | Yes: the same field, already known, and a second screen can name the column | Only for calibrations | Low: leave it out again |
-| **C-2320** | The job kind `resolve`, never built (T-0491) | Taken out | Freeze it as a promise | An ADR and one word in a `CHECK`, if such a job is ever wanted |
-| **C-2321** | Switching a pocket off by hand (`pocket.enabled`) (T-0491) | Taken out: nothing obeyed it. A pocket nobody trusts can be marked disturbed | Keep the column for a later "do not use this pocket" | An ADR, a column and the planner's rule |
-| **C-2322** | The service's own tables (T-0491) | Outside the freeze: the owner may change them with a line in the document | Freeze them with the rest, an ADR for each new working column | None: one sentence in section 5 |
-| **C-2323** | Empty Scryfall columns (`set_name`, `lang`, `layout`, `released_at`) (T-0491) | Kept | Take them out until something fills them | Low now, an ADR after the freeze |
-| **C-2324** | How the bundle outside the chains is drawn (T-0444) | As the 4 mm tube on its own run, `w-way-cart` and `w-way-lift`; the two loops end at the chains' mouths | One 10 mm bundle through everything, as before: it is wider than the 7.5 mm between the track rail and the track motor | Join the points again in one file; no part changes |
-| **C-2325** | How far a drawn cable may stand from its way (T-0444) | 2.0 mm, the half tube the script keeps clear | 1 mm, which needs extra points at the corners of the lift motor's cable | One number in the test |
-| **C-2326** | Which part the motor cables name (T-0444) | S-064, the bought 2 m cables ICD-02 counts | The motors' own 1 m leads (`w-track-motor` named S-047) | One field in each of three entries |
-| **C-2327** | How settled the new runs are shown (T-0444) | Concept: cad draws no cable | Designed, since the way is held to cad's parts | One word in each entry |
-| **C-2328** | When the machine cannot tell whether one card or two came, and both looks show the same name (T-0492) | It counts one, and checks both pockets; a second copy, if there was one, is found then | Count two, as before: a card that never existed can end up listed as lost | One condition in one line |
-| **C-2329** | Whether to mend the wrong floors seen at 0.050 mm now (T-0492) | No: only written down, since nothing goes wrong at 0.030 mm and B-002 has not measured the real scatter | Three touches for every floor now: safer, and a longer calibration for every pocket | One app task; nothing depends on it |
-| **C-2330** | Changing the service from the sim lane (T-0492) | Done here, as the task allows for a change of a few lines | Hand it to `app` as a task of its own | None |
-| **C-2331** | How much of the manual follows the app now (T-0449) | All of chapters 2 to 10: Home, Decks, doubted pockets and missing cards too, and the wrong button names | Only the three marks the task names, leaving wrong names beside right ones | None; text only |
-| **C-2332** | What a reader is told about "Tick the best guess of the others" (T-0449) | Use it only if a wrong printing does not matter to you | Recommend it as the quick way through a long list | One sentence |
-| **C-2333** | When to answer "The pocket is right" (T-0449) | Only after looking into the pocket; "Check it" is called the safe answer | Offer both as equals; the check takes minutes, the other answer none | One table row |
-| **C-2334** | What the test holds (T-0449) | Screen names, and buttons in **Do** lines | Every bold word: stricter, but many are put together by the app as it runs | One pattern in the test |
-| **C-2335** | How to shorten the job (T-0495) | Cut the repeated work, one job | Split the tests over two jobs or processes | One job in `demo.yml` and its name in `meta/PROTOCOL.md`; sessions in the browser would then share a processor |
-| **C-2336** | The job's limit (T-0495) | Left at 35 min | Lower it to about 20, so a hung run stops sooner | One number |
-| **C-2337** | A reading that fits both a corrected card in its own place and a sure card of that printing elsewhere in the pocket (T-0451) | The corrected card, when as many cards were read as the pocket held | The other card, as T-0446 had it; right only when someone took the corrected card out and put another in unseen | One constant in `_rematch` |
-| **C-2338** | Which cards the soak's person answers for (T-0451) | Every stored card that was misread or not read surely, the right best guesses too, once, after filing | Only the misread ones, or answers in the middle of jobs (`test_corrections.py` has those) | One line in `person_names_cards` |
-| **C-2339** | The rates of the new table (T-0451) | One sure reading in ten wrong, 50 and 100 % answered, the camera repeating itself always or 8 times in 10 | Others; none is measured | Arguments of `soak` |
-| **C-2340** | Which cover to take off for a dropped card (replaces C-1702) (T-0497) | The back cover of the column it fell near: both levels and the trough are in reach | The lid: no turning of the machine, but only the top level is in view | One line in the service, one sentence each in ICD-04 and the manual |
-| **C-2341** | What the prompt says for a bottom-level card (T-0497) | It starts with turning the machine to reach behind it, and says the magnets hold the cover | Name the cover only, and leave the turning to the manual | One line in `app.js` |
 
 <!-- calls:previous -->
-The run before: C-2256 to C-2301, in [`human/calls/CALLS.md`](calls/CALLS.md).
+The run before: C-2302 to C-2345, in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 <!-- calls:end -->
 
@@ -393,22 +357,20 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 parts figure is behind the register (it says $1,310.84 over 89 rows and calls the filament unpriced; the
 register prints $1,467.33 over 92 with nothing unpriced): T-0470 corrects it and it will be listed here then.
 
-Decisions and interfaces that changed since the last update (all six interface documents are still Draft):
+Decisions and interfaces that changed since the last update:
 
-- **ICD-03 (motion), still marked ready:** section 6 (b) says the wall is calibrated with cards stored, up to a
-  full pocket (T-0405), and that a pocket's third reading more than 0.8 mm off stops the job (T-0483); section 4
-  says when the service sends `HOME` (T-0489); section 2 has a row for a value already read. No command, limit
-  or status value changed.
-- **ICD-04 (service API), not yet marked:** every path has a route (T-0454); 2b names the tray's bay for a
-  loose card and 2c has the app's words for a silent controller, a sensor that cannot be read, a cancelled
-  move and a shutdown (T-0463); 2d has the calibration's new stop; 2.1 and 2b count the `HOME`s in the time
-  told. **ICD-05 (catalog), not yet marked:** tables `service_photo` and `service_settings`, a `photo` column
-  in two tables (3.14, 3.15); recovery's reading of a tray's switch (3.5, 3.6; T-0398).
-- **ICD-02 (electrical), still marked ready:** one sentence in section 8, the guides call the lift's motor
-  socket `ZM` as printed on the board (T-0419).
-- **ICD-01, ICD-06:** unchanged, still marked ready.
+- **All six interface documents are Frozen** (gate G2, 2026-12-28, C-2344). A new name, shape, frame, pin,
+  command or field now needs a decision record naming every lane affected; a measured value may still replace
+  an assumed one, and tuning values stay outside. Before the freeze, with these merges:
+- **ICD-04 (service API):** `Job` says what it is about (`what`, `column`, `level`) and the job kind `resolve`
+  is gone (T-0491); 2b has the optional `check_first` and `tray` on a doubted tray (T-0431); the cover for a
+  dropped card is `back`, no longer `lid` (T-0497, C-2340).
+- **ICD-05 (catalog):** `ident_log.image_ref` and `pocket.enabled`, which nothing used, are gone, and section 5
+  says the freeze leaves the service's own `service_…` tables out (T-0491); 3.5 has the rule for an extra card
+  taken off the tray (T-0425); 3.4 one sentence on a corrected card's place (T-0451).
+- **ICD-01, ICD-02, ICD-03, ICD-06:** unchanged but for the status line.
 - **No ADR changed.** ADR-0016 Amendment 4 D6 still says to tighten the reach switch's screws with the key in
-  the gap, where the guide now takes the key out first (mech's inbox).
+  the gap, where the guide takes the key out first (mech's inbox).
 
 ## How to respond
 

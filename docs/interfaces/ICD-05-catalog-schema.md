@@ -1,6 +1,6 @@
 # ICD-05 — Catalog schema
 
-Status: Draft, **ready to freeze** (T-0491, 2026-12-28; section 5 says what the freeze covers). Changes: (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
+Status: **Frozen** (gate G2, 2026-12-28, R-20261228-1511-synthesizer: names, shapes, frames and pin tables change only by an ADR naming every lane affected; a bench measurement may replace an `[assumed]` value with one change-log line; tuning values stay outside the freeze: ADR-0021 decision 5, `README.md`). Before the freeze: Draft, **ready to freeze** (T-0491, 2026-12-28; section 5 says what the freeze covers). Changes: (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
 state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
 `name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
 2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
