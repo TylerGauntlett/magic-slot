@@ -129,3 +129,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0319: `demo/components.json` changed here so the page stays true: the cart plate is 65.5 mm and centred (its misfit is gone, so the test now expects none), the four wheels are at the rail's height (they were drawn 4 mm high), and the old "bridge… → see `lanes/cad/findings/T-0319.md`
 - from T-0172: pictures to render: `U-12.2` to `U-12.5`, `U-12.7` to `U-12.9`, `U-12.11`, `U-13.1` to `U-13.3`, `U-13.5`, `U-14.8` → see `lanes/docs/findings/T-0172.md`
 - from T-0357: the arm's box changes shape when cad draws it, and the nut's barrel then sits in a real hole → see `lanes/mech/findings/T-0357.md`
+- from T-0186: `x-home-switch` is drawn with its lever pressed at home, but nothing on the cart reaches it; → see `lanes/mech/findings/T-0186.md`

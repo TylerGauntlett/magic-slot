@@ -15,7 +15,7 @@
   const S = { status: null, attention: [], reach: null, pull: load("pull", []), deckName: "", estimate: null, estimateErr: null,
               mode: "list", decklist: "", q: "", rows: null, sub: null, lastIntake: null, busy: false,
               ticks: {}, fixQ: "", fixRows: null, fixCount: 0, fixPick: null,
-              ask: null, refused: null, lastWall: null, sure: null, waits: load("waits", []) };
+              ask: null, refused: null, lastWall: null, lastCal: null, camJob: load("camJob", null), sure: null, waits: load("waits", []) };
   const known = new Map();                        // scryfall_id -> {name, set, collector_number}, from every answer that had them
   const know = list => { for (const p of list || []) known.set(p.scryfall_id, p); };
   function load(k, d) { try { return JSON.parse(localStorage.getItem("cc." + k)) ?? d; } catch { return d; } }
@@ -49,20 +49,47 @@
   const ENDED = { finished: "finished", cancelled: "stopped", failed: "did not finish" };
   const TRAY = { feed: "Feed", retrieved: "Retrieved", reject: "Reject" };
   const WHICH = { feed: "left", retrieved: "middle", reject: "right" };
-  const FAULT = { stopped: "Stop now was pressed.", home_failed: "Finding home failed.", switch_failed: "A switch did not answer as expected.",
+  const FAULT = { stopped: "Stop now was pressed. Everything is off, the suction pump too.", home_failed: "Finding home failed.", switch_failed: "A switch did not answer as expected.",
                   recovery_failed: "It could not pick up where it left off.", link_lost: "The motion controller did not answer.",
                   sensor_failed: "A sensor could not be read.", cancelled: "A command was cut off.", shutdown: "The motion controller shut itself down.",
                   wall_count: "The columns could not be counted." };
-  const LOOK = {                                  // what to look at (ICD-04 2c)
+  const LOOK = {                                  // what to look at (ICD-04 2c): one for each cause, in the wireframes' words
     home_failed: "Lift the lift tower's lid and take out anything in the way. Only if the retriever stands half out of the tower with its arm about 10 cm below the rim, slide it in by hand: turn the threaded rod beside its post until the arm stops against the bin above, turn it back a quarter turn, and slide the post gently into the tower until it stops. Never slide it before that: the cup may be down in a pocket. If it does not move, leave it and see the user guide. Anywhere else, or with the arm at the very top, do not slide it. Put the lid back.",
     recovery_failed: "Lift the tower's lid, look for a card or a cable in the way, and put the lid back. If this comes back, press and hold Stop now (under More), then try again from there: that restarts the controller. A card on the cup drops, and the machine looks for it. If it still comes back, turn the machine off and on.",
-    link_lost: "Check the USB cable between the Pi and the controller board, and that the 24 V plug is in at the left end of the lift tower." };
+    link_lost: "Check that the 24 V plug is in, at the left end of the lift tower, and press the button. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card on the cup drops when you pull it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: see the user guide.",
+    shutdown: "Check that the 24 V plug is in, at the left end of the lift tower, and press the button. That restarts the controller, which can take a minute and a half. If this comes back, pull that plug, wait ten seconds, put it back and press the button again. A card that was being carried drops, and the machine looks for it. If it still comes back, the USB cable between the Pi and the controller board may be loose. Its end at the board is under column 2, which has to be opened with a hex key: see the user guide. Only if the words above name a variable file, no plug or cable helps: that file has to be moved on the Pi first.",
+    switch_failed: "Lift the lift tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in. Put the lid back.",
+    sensor_failed: "Press the button: the machine tries again. If this comes back, a cable may be loose: see the user guide for which plugs can be reached, and pull both plugs of the machine before you reach in.",
+    stopped: "Make sure that nobody's hands are in the machine and every cover is on, then press the button: the machine finds home. If a card was being carried it has dropped, and the machine asks you to look for it after that. The stopped job does not start again by itself.",
+    wall_count: "Check that the end cap is on and every column is pushed up against the one before. If you took a column off while the power was off, put it back.",
+    cancelled: "Nothing is wrong with the machine: press the button and it goes on." };
+  const SENSOR = { vacuum: "the vacuum sensor", camera: "the camera", tray_switch: "a tray switch" };         // `detail.sensor`
+  const PICTURE_SIZE = "Its cable is fine: its pictures have changed size. Press the button: a card on the cup goes to the reject tray unread. Then calibrate the camera again.";
+  const CAMERA = {                                // why the camera is not calibrated (`camera.why`, ICD-04 2.1)
+    not_taken: "The camera has not been calibrated yet.", unreadable: "The camera's calibration file is missing or damaged.",
+    picture_size: "The camera's pictures have changed size since it was calibrated.", settings: "The camera's settings have changed since it was calibrated" };
+  const PLACE = "The place of the photo station was measured again since the camera was calibrated.";
+  const CHANGED = {                               // `camera.changed`: a setting by its name, the station by its sentence
+    px_per_mm: "picture scale", exposure_us: "exposure", gain: "brightness", lens_position: "focus",
+    level_offset_mm: "The height of the photo station was measured again since the camera was calibrated.", station_dx_mm: PLACE, station_dy_mm: PLACE };
   const CAUSE = { height_mismatch: "Two touches of its pile disagreed.", jam: "A card was stuck in its opening.", obstructed: "Something is in its opening.",
                   pick_failed: "A pick there failed three times.", spread: "Its pile reads uneven.", fault: "The machine stopped while working in it.",
                   user: "You said it was disturbed.", wall_changed: "The wall was changed around it.", reverify_stopped: "A check of it was stopped." };
   const CHOICE = { pushed_in: "Pushed it onto the pile", taken_out: "Took it out", looked: "I've looked", pocket_is_right: "The pocket is right",
                    reverify: "Check it", took_all: "I took them all", put_back: "I put them back", nothing_moved: "Nothing was moved",
                    cards_touched: "Cards were touched", fault_cleared: "I've looked: try again" };
+  function cameraWhy(c) {
+    if (c.why !== "settings") return CAMERA[c.why] || "";
+    const all = c.changed || [], station = k => /^(level|station)_/.test(k), set = all.filter(k => !station(k)).map(k => CHANGED[k] || k);
+    const moved = all.filter(station).sort().pop();                   // "station_…" after "level_…": the place says it for both
+    return [set.length ? `${CAMERA.settings}: ${set.join(", ")}.` : moved ? "" : CAMERA.settings + ".", moved && CHANGED[moved]].filter(Boolean).join(" ");
+  }
+  function faultWords(d) {                        // what happened, what the machine itself said, what to look at: a paragraph each
+    const said = (d.message || "").split("\n").map(l => l.trim()).find(Boolean), sensor = d.cause === "sensor_failed" && SENSOR[d.sensor];
+    const size = d.sensor === "camera" && S.status && S.status.camera.why === "picture_size";
+    return [sensor ? `A sensor could not be read: ${sensor}.` : FAULT[d.cause], said, size ? PICTURE_SIZE : LOOK[d.cause],
+      d.card_held && "A card is still held on the cup: leave it there.", "Nothing moves until you press the button."].filter(Boolean);
+  }
   function where(w) {
     if (!w) return "";
     const parts = [];
@@ -76,7 +103,7 @@
     const d = item.detail || {}, tray = d.tray && TRAY[d.tray].toLowerCase();
     switch (item.kind) {
       case "jam": return ["A card is stuck", "Lift the lid over that column (magnets hold it), push the card flat onto the pile or take it out, and put the lid back. Then say which.", "warn"];
-      case "loose_card": return ["A card was dropped", `The vacuum was lost while a card was being carried${tray ? ` to the ${tray} tray. It is most likely lying on top there; if not, look inside.` : ". Look inside for it."} If you find it, put it on the feed tray with your next stack.`, "warn"];
+      case "loose_card": return ["A card was dropped", `The vacuum was lost while a card was being carried${tray ? ` to the ${tray} tray. It is most likely lying on top of the cards there. If not, pull that tray out and look in its bay, under and behind where the tray sits.` : ". Look inside for it."} If you find it, put it on the feed tray with your next stack.`, "warn"];
       case "suspect_pocket": return ["Pocket not trusted", `${d.cards != null ? plural(d.cards, "card") + ". " : ""}${CAUSE[d.cause] || ""} Its cards are not retrievable until it is checked.`, "warn"];
       case "tray_open": return [`Push the ${tray} tray in`, "The machine is holding a card over it and sets it down once the tray is shut.", "warn"];
       case "retrieved_tray_not_empty": return ["Cards are still on the retrieved tray", `${d.cards_estimate != null ? "About " + plural(d.cards_estimate, "card") + ". " : ""}Take every card and push the tray in, or say you put them back.`, "warn"];
@@ -90,7 +117,7 @@
         return [one ? "A column is off" : "Columns are off", d.cards ? `${fewer}, and ${plural(d.cards, "card")} ${d.cards === 1 ? "is" : "are"} in the ${one ? "column that is" : "columns that are"} off. Put ${one ? "it" : "them"} back at the right-hand end to use ${d.cards === 1 ? "it" : "them"}.`
           : `${fewer}. No cards were in ${one ? "it. Is it" : "them. Are they"} coming back?`, "warn"];
       }
-      case "fault": return ["The machine stopped itself", (FAULT[d.cause] || "") + (d.message ? " " + d.message : "") + (LOOK[d.cause] ? " " + LOOK[d.cause] : "") + (d.card_held ? " A card is still held on the cup." : "") + " Nothing moves until you press the button.", "bad"];
+      case "fault": return [d.cause === "stopped" ? "The machine is stopped" : "The machine stopped itself", faultWords(d), "bad"];
       default: return [item.kind, "", "warn"];
     }
   }
@@ -190,7 +217,8 @@
       : S.attention.some(i => WAITED_FOR.includes(i.kind)) ? "Answer what needs attention first" : S.attention.some(i => ["add_column", "take_column_off"].includes(i.kind)) ? "Finish changing the wall first"
       : st.covers.closed === false ? "Put every cover and the end cap on first" : tray ? `Shut the ${tray.tray} tray` : null;
   }
-  function jobCard(st) {
+  const stopNow = () => holdButton("Stop now", "bad", b => act(b, "POST", "/stop"));
+  function jobCard(st, stop = MACHINE) {
     const j = st.job;
     const title = j.kind === "retrieve" && j.total ? `Retrieving ${plural(j.total, "card")}` : j.kind === "calibrate" ? "Calibrating" : KIND[j.kind] || j.kind;
     const paused = j.state === "waiting_for_person";
@@ -208,7 +236,7 @@
     return card("", [title, " ", h("small", {}, `· ${paused ? "paused" : "started " + clock(j.started_at)}`)], rows,
       h("div", { class: "two" },
         h("button", { class: "ghost", onclick: e => act(e.target, "POST", `/jobs/${j.job_id}/cancel`) }, leaveWords(j) || "Stop after this card"),
-        MACHINE && holdButton("Stop now", "bad", b => act(b, "POST", "/stop"))));
+        stop && stopNow()));
   }
   function lastJobLine(st) {
     const j = st.last_job;
@@ -218,12 +246,14 @@
     const out = [];
     if (st.state === "starting") out.push(card("", "Starting up…", h("p", {}, "Finding home and counting the columns."), h("p", { class: "note" }, "Keep the covers on while the machine starts.")));
     out.push(lostCard(st));
-    if (st.job) out.push(jobCard(st));
+    if (st.job) out.push(jobCard(st, false));
+    const ended = calibrated(st);
+    out.push(ended);
     const ready = st.trays.find(t => t.tray === "retrieved" && t.state === "ready_to_empty");
-    if (ready && !st.job) out.push(card("ok", `Ready: ${ready.cards_estimate != null ? plural(ready.cards_estimate, "card") : "cards"} in the retrieved tray`,
+    if (ready && !st.job && !ended) out.push(card("ok", `Ready: ${ready.cards_estimate != null ? plural(ready.cards_estimate, "card") : "cards"} in the retrieved tray`,
       h("p", {}, "Pull the middle tray out, take every card, push it back in.")));
-    if (!st.camera.calibrated && !st.job && st.state !== "starting") out.push(card("warn", "First: calibrate the camera",
-      h("p", {}, "The camera has to see five cards once before it can read any. They come back on the retrieved tray."),
+    if (!st.camera.calibrated && !st.job && st.state !== "starting") out.push(card("warn", cameraTitle(st), h("p", {}, cameraWhy(st.camera)),
+      h("p", {}, "It has to see five cards before the machine can read any. They come back on the retrieved tray. Bringing cards out still works."),
       h("a", { class: "btn", href: "#add" }, "Set it up")));
     const cap = st.wall.capacity;
     out.push(card("", "In the machine",
@@ -235,12 +265,34 @@
     out.push(card("", "Trays", st.trays.map(t => kv(`${TRAY[t.tray]} (${WHICH[t.tray]})`, trayWords(t))),
       st.covers.closed === false ? kv("Covers", "one is off") : null));
     if (!st.job) out.push(lastJobLine(st));
+    if (MACHINE) out.push(h("div", { class: "foot" }, stopNow()));      // at all times (ADR-0025 decision 4), and always in sight
     return out;
+  }
+
+  // ---- calibrating (wireframes, "Calibrate the camera"; ICD-04 2.1 and 2d) -----------------------------------------------------------
+  const cameraTitle = st => st.camera.why === "not_taken" ? "First: calibrate the camera" : "Calibrate the camera again";
+  function calibrateCamera(st, then) {
+    const why = notNow(st) || (st.trays.some(t => t.tray === "retrieved" && t.state === "ready_to_empty") ? "Empty the retrieved tray first" : null);
+    return h("button", { disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "camera" },
+      d => { S.camJob = d.job_id; save("camJob", S.camJob); paint(); if (then) then(); }) }, why || "Calibrate the camera");
+  }
+  function calibrated(st) {                       // how the last job ended, if it was a calibration: until another job starts
+    const j = S.lastCal, last = st.last_job;
+    if (!j || !last || st.job || j.job_id !== last.job_id) return null;
+    // A Job does not say what was calibrated. This screen knows what it started; and one that finished took the calibration there is now.
+    const at = Date.parse(st.camera.taken_at), camera = S.camJob === j.job_id || st.camera.calibrated && at >= Date.parse(j.started_at) && at <= Date.parse(j.ended_at);
+    if (j.state === "finished") return camera ? card("ok", "The camera is calibrated", h("p", {}, (st.trays.some(t => t.tray === "retrieved" && t.state === "ready_to_empty") ? "Take the five cards off the retrieved tray. " : "") + "To file those cards, put them on the feed tray and add them.")) : null;
+    return card("warn", camera ? "The camera was not calibrated" : "The calibration did not finish",
+      h("p", {}, j.message || (j.state === "cancelled" ? "It was stopped." : j.stopped_because === "retrieved_tray_full" ? "Cards lie on the retrieved tray." : FAULT[j.fault_cause || j.stopped_because] || "It ended early.")),
+      camera && h("p", { class: "note" }, "Take any cards off the retrieved tray before you start again. An earlier calibration that still worked is kept."),
+      tab() === "home" && h("a", { class: "btn ghost", href: camera && !st.camera.calibrated ? "#add" : "#setup" }, "Try again"));
   }
 
   function add(st) {
     const j = st.job, out = [];
-    if (j && (j.kind === "intake" || j.kind === "calibrate")) return [jobCard(st), h("p", { class: "note" }, "You can leave: the machine stops by itself when the feed tray is empty.")];
+    if (j && (j.kind === "intake" || j.kind === "calibrate")) return [jobCard(st), j.kind === "intake" ? h("p", { class: "note" }, "You can leave: the machine stops by itself when the feed tray is empty.")
+      : j.job_id === S.camJob && h("p", { class: "note" }, "The machine holds each card over the camera, then sets it down on the retrieved tray. These cards are not filed.")];
+    out.push(calibrated(st));
     const shut = traysShut(st), busy = !!j || st.state === "starting";
     const why = busy ? (j ? `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}` : "The machine is starting") : !shut ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : null;
     const steps = h("ol", { class: "steps" },
@@ -249,8 +301,9 @@
       h("li", {}, "Push the tray in until it clicks."));
     const trays = h("p", { class: "note" }, st.trays.map(t => `${TRAY[t.tray]}: ${t.seated ? "shut ✓" : "out"}`).join(" · "));
     if (!st.camera.calibrated) {
-      out.push(card("warn", "First: calibrate the camera", h("p", {}, "Once, before the first cards: the machine holds five cards over the camera to learn where a card sits in the picture. It files none of them: they come back on the retrieved tray."),
-        steps, trays, h("button", { disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "camera" }) }, why || "Calibrate the camera")));
+      out.push(card("warn", cameraTitle(st), h("p", {}, cameraWhy(st.camera)),
+        h("p", {}, "The machine holds five different cards over the camera to learn where a card sits in the picture. It files none of them: they come back on the retrieved tray."),
+        steps, trays, calibrateCamera(st)));
       return out;
     }
     out.push(card("", "Add cards", steps, trays,
@@ -418,7 +471,7 @@
   }
   function attnCard(st, item) {
     const [title, what, tone] = attn(item), d = item.detail || {}, wall = ["add_column", "take_column_off"].includes(item.kind);
-    return card(tone, title, item.where && h("p", {}, h("b", {}, where(item.where))), h("p", {}, what),
+    return card(tone, title, item.where && h("p", {}, h("b", {}, where(item.where))), [what].flat().map(p => h("p", {}, p)),
       wall ? wallSteps(st, item) : item.kind === "column_missing" ? columnButtons(item)
         : item.choices.map(c => h("button", { class: c === item.choices[0] ? "" : "ghost", onclick: answer(item, { choice: c }) },
           CHOICE[c] + (c === "reverify" && d.reverify_seconds ? ` (${about(d.reverify_seconds)})` : ""))),
@@ -498,7 +551,7 @@
       kv("Calibrate", st.camera.calibrated ? "camera ✓" : "camera not yet", "#setup"), kv("What it has done", "", "#jobs")),
       card("", "This machine", kv("Room for", `${num(st.wall.capacity.cards)} cards`),
         kv("Card data", st.card_data.loaded ? `${num(st.card_data.printings)} printings · ${st.card_data.date || ""}` : "none"), kv("Software", v.service)),
-      holdButton("Stop now", "bad", b => act(b, "POST", "/stop")),
+      stopNow(),
       h("p", { class: "note" }, "Stop now switches everything off at once, pump included: a card being carried drops. The everyday stop is “Stop after this card” on Home.")];
   }
   const back = (to, label) => h("button", { class: "back", onclick: () => go(to) }, `‹ ${label}`);
@@ -578,13 +631,19 @@
         sel.state === "ok" && sel.role !== "input" && h("button", { class: "ghost", onclick: e => act(e.target, "POST", `/pockets/${sel.pocket_id}/suspect`, undefined, () => open("wall")) }, "I disturbed this pocket: stop trusting it"))];
   }
   function setup(st) {
-    const j = st.job, why = j ? `One job at a time: ${(KIND[j.kind] || j.kind).toLowerCase()}` : !traysShut(st) ? `Shut the ${st.trays.find(t => !t.seated).tray} tray` : null;
-    return [back("more", "More"),
-      card("", "Camera", kv("Calibrated", st.camera.calibrated ? clock(st.camera.taken_at) + " ✓" : "not yet"),
-        h("p", { class: "note" }, "Needs at least five cards on the feed tray; they come back on the retrieved tray."),
-        h("button", { class: "ghost", disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "camera" }, () => go("home")) }, why || "Calibrate the camera")),
-      card("", "Columns and levels", h("p", { class: "note" }, "The retriever touches every pocket to learn where it is. Do it after building or moving the machine."),
-        h("button", { class: "ghost", disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "full" }, () => go("home")) }, why || "Calibrate the whole wall"))];
+    const why = notNow(st), wall = "Before you press it: every cover on, the three trays empty and pushed in.";
+    if (S.ask && S.ask.kind === "bin") return [back("more", "More"), card("", "Which bin?", h("p", {}, "Columns count from the lift tower. The retriever touches that bin's pockets only."),
+      h("p", { class: "note" }, "If the bin at the photo station moved, calibrate the whole wall instead: this does not measure the photo station again."), h("p", { class: "note" }, wall), why && h("p", {}, why + "."),
+      S.ask.columns.flatMap(c => [1, 0].map(level => h("button", { class: "ghost", disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "bin", column: c, level }, () => go("home")) },
+        `Column ${c + 1} · ${level ? "top" : "bottom"} level`))), h("button", { class: "ghost", onclick: () => ask(null) }, "Not now"))];
+    const ready = st.wall.column_states.filter(c => c.state === "ready").map(c => c.column);
+    return [back("more", "More"), calibrated(st),
+      card("", "Camera", kv("Calibrated", st.camera.calibrated ? `${new Date(st.camera.taken_at).toLocaleDateString()} ✓` : "no"), !st.camera.calibrated && h("p", {}, cameraWhy(st.camera)),
+        h("p", { class: "note" }, "Take every card off the retrieved tray, and put at least five different cards on the feed tray. They come back on the retrieved tray. Calibrate the wall first if you have not: doing that afterwards can undo this."),
+        calibrateCamera(st, () => go("home"))),
+      card("", "Columns and levels", h("p", { class: "note" }, "The retriever touches every pocket to learn where it is. Do it after building or moving the machine. If you only took out or changed one bin, that bin is enough."), h("p", { class: "note" }, wall),
+        h("button", { class: "ghost", disabled: !!why, onclick: e => act(e.target, "POST", "/jobs", { kind: "calibrate", what: "full" }, () => go("home")) }, why || "Calibrate the whole wall"),
+        h("button", { class: "ghost", disabled: !!why || !ready.length, onclick: () => ask({ kind: "bin", columns: ready }) }, "Calibrate one bin"))];
   }
   function jobsList() {
     const d = S.sub;
@@ -596,11 +655,19 @@
 
   const SUB = { copies: () => "/printings/" + arg() + "/copies", decks: () => "/decks" + (arg() && "/" + arg()), review: () => "/review?limit=" + REVIEWED, wall: () => "/pockets", jobs: () => "/jobs?limit=30", export: () => "/decks" };
   const REVIEWED = 20;                            // cards on one Review screen: a phone draws them at once, a person does no more in one go [assumed]
+  const CALIBRATES = ["home", "add", "setup"];    // the screens that say how a calibration ended
+  async function lastCalibration() {
+    const last = S.status && S.status.last_job;
+    if (!last || last.kind !== "calibrate" || S.lastCal && S.lastCal.job_id === last.job_id) return;
+    const r = await api("GET", "/jobs/" + encodeURIComponent(last.job_id));
+    if (r.ok) { S.lastCal = r.data; paint(); }
+  }
   async function open(t) {
     S.sub = null;
     if (SUB[t]) { const at = location.hash, r = await api("GET", SUB[t]()); if (location.hash === at) { if (r.ok) know(r.data.printing_list); S.sub = r.ok ? r.data : false; paint(); } }
     if (t === "correct") fixSearch();
     if (t === "add") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastIntake = r.data.jobs.find(j => j.kind === "intake" && j.ended_at) || null; paint(); } }
+    if (CALIBRATES.includes(t)) lastCalibration();
     if (t === "columns") { const r = await api("GET", "/jobs?limit=20"); if (r.ok) { S.lastWall = r.data.jobs.find(j => WALL_JOBS.includes(j.kind) && j.ended_at) || null; paint(); } }
     if (t === "retrieve") estimate();
   }
@@ -630,9 +697,9 @@
     if (first && t !== "attention" && !(t === "columns" && ["add_column", "take_column_off", "column_missing"].includes(first.kind))) { const [title, , bt] = attn(first); banner.hidden = false; banner.className = bt === "bad" ? "bad" : ""; banner.replaceChildren(h("b", {}, title), where(first.where) || "Tap to see what to do."); banner.onclick = () => go("attention"); }
     else if (st.state === "tray_open" && open) { banner.hidden = false; banner.className = ""; banner.replaceChildren(h("b", {}, `The ${open.tray} tray is out`), "Nothing moves until it is pushed in."); banner.onclick = null; }
     else banner.hidden = true;
-    if (st.last_job && lastJobEnd && st.last_job.ended_at !== lastJobEnd) { if (t === "add" || t === "columns") openQuiet(t); if (SUB[t]) openQuiet(t); }
+    if (st.last_job && lastJobEnd && st.last_job.ended_at !== lastJobEnd) { if (t === "add" || t === "columns") openQuiet(t); else if (CALIBRATES.includes(t)) lastCalibration(); if (SUB[t]) openQuiet(t); }
     lastJobEnd = st.last_job ? st.last_job.ended_at : lastJobEnd || "none";
-    const sig = JSON.stringify([t, arg(), st, S.attention, S.pull, S.estimate, S.estimateErr, S.mode, S.rows, S.sub, S.lastIntake, S.selPocket, S.reach, S.searchErr, S.ticks, S.fixRows, S.fixPick, S.fixErr, S.ask, S.refused, S.lastWall, S.sure, S.waits]);
+    const sig = JSON.stringify([t, arg(), st, S.attention, S.pull, S.estimate, S.estimateErr, S.mode, S.rows, S.sub, S.lastIntake, S.selPocket, S.reach, S.searchErr, S.ticks, S.fixRows, S.fixPick, S.fixErr, S.ask, S.refused, S.lastWall, S.lastCal, S.camJob, S.sure, S.waits]);
     if (sig === lastSig) return;                                       // nothing on this screen changed: a text box keeps its place
     lastSig = sig;
     const active = document.activeElement, id = active && active.id, pos = active && active.selectionStart, scroll = main.scrollTop;

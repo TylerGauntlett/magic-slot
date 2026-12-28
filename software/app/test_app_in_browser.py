@@ -429,3 +429,150 @@ def test_every_refusal_of_a_wall_job_stays_on_the_screen_with_its_reason(chromiu
     row = next(line for line in ICD.splitlines() if line.lstrip().startswith("| `add_column` | —"))
     assert "as calibrate `full`" in row and len(ask(idle, "GET", "/jobs?limit=100")["jobs"]) == before
     app.close()
+
+
+# ---- faults, the camera's calibration, one bin and Stop now (T-0463) ----------------------------------------------------------------
+
+def shown(app, change):
+    """The page sees `/status` as `change(status)` leaves it: what the simulated machine does not come to by itself."""
+    def told(route):
+        got = route.fetch()
+        body = got.json()
+        change(body)
+        route.fulfill(response=got, json=body)
+    app.page.route("**/api/v1/events", lambda route: route.abort())
+    app.page.route("**/api/v1/status", told)
+    app.page.reload()
+
+
+@pytest.fixture
+def fresh(tmp_path):
+    """The service on the simulated machine, its camera never calibrated, eight cards on the feed tray."""
+    from test_jobs import ready
+    from test_serve import Running
+    started = []
+
+    def running(folder=tmp_path, **kw):
+        started.append(Running(folder, **kw))
+        return started[-1]
+    try:
+        yield ready(running, calibrated=False)
+    finally:
+        for r in started:
+            r.close()
+
+
+def test_the_camera_s_calibration_says_why_and_how_it_ended(chromium, fresh):
+    from test_jobs import ask
+    r, app = fresh, App(chromium, fresh, "calibrate")
+    feed = r.hw.motion.pockets[r.thread.machine.input].stack
+    more = feed[:]
+    app.titles("First: calibrate the camera")
+    app.see("The camera has not been calibrated yet.")
+    del feed[3:]                                                  # three cards: too few
+    app.go("add")
+    app.see("The camera has not been calibrated yet.")
+    app.tap("Calibrate the camera")
+    app.titles("The camera was not calibrated")
+    message = ask(r, "GET", "/jobs?limit=1")["jobs"][0]["message"]
+    assert "ran out after 3 of 5" in message
+    app.see(message)
+    app.shot("camera-failed")
+    app.go("home")
+    app.titles("The camera was not calibrated")
+    assert app.page.get_by_role("link", name="Try again").get_attribute("href") == "#add"
+    r.do(lambda m: (m.tray_opened(m.input), feed.extend(more), m.tray_closed(m.input), m.tray_opened(m.output),
+                    r.hw.motion.pockets[m.output].stack.clear(), m.tray_closed(m.output)))
+    app.go("setup")
+    app.see("The camera has not been calibrated yet.")
+    app.tap("Calibrate the camera")
+    app.titles("The camera is calibrated")                        # on Home, where Setup's button goes
+    app.see("Take the five cards off the retrieved tray.")
+    assert app.page.locator(".card h2", has_text="Ready:").count() == 0                            # the same cards, said once
+    app.shot("camera-done")
+    app.go("add")
+    app.titles("The camera is calibrated", "Add cards")
+    app.page.evaluate("localStorage.clear()")                     # another screen, which did not start it, says so too
+    app.page.reload()
+    app.titles("The camera is calibrated")
+
+    for camera, words in (
+            ({"why": "unreadable"}, "The camera's calibration file is missing or damaged."),
+            ({"why": "settings", "changed": ["exposure_us", "lens_position"]}, "The camera's settings have changed since it was calibrated: exposure, focus."),
+            ({"why": "settings", "changed": ["level_offset_mm"]}, "The height of the photo station was measured again since the camera was calibrated."),
+            ({"why": "settings", "changed": ["gain", "level_offset_mm", "station_dx_mm"]},
+             "The camera's settings have changed since it was calibrated: brightness. The place of the photo station was measured again since the camera was calibrated.")):
+        for screen in ("home", "add"):
+            app.go(screen)
+            shown(app, lambda s, camera=camera: s.update(camera={"calibrated": False, "taken_at": "2026-12-01T00:00:00+00:00", **camera}))
+            app.titles("Calibrate the camera again")
+            assert app.page.locator(".card", has_text="Calibrate the camera again").locator("p").first.inner_text() == words
+            app.page.unroute("**/api/v1/status")
+    app.close()
+
+
+def test_one_bin_is_calibrated_from_setup(chromium, idle):
+    from test_jobs import ask
+    r, app = idle, App(chromium, idle, "calibrate")
+    app.go("setup")
+    app.tap("Calibrate one bin")
+    app.titles("Which bin?")
+    names = app.page.locator(".card", has_text="Which bin?").get_by_role("button").all_inner_texts()
+    assert names == [f"Column {c} · {level} level" for c in range(1, r.status()["wall"]["columns"] + 1) for level in ("top", "bottom")] + ["Not now"]
+    app.shot("one-bin")
+    app.tap("Column 2 · bottom level")
+    app.page.get_by_text("Last: calibrating · finished").wait_for()
+    got = ask(r, "GET", "/jobs?limit=1")["jobs"][0]
+    assert (got["kind"], got["state"], got["done"]) == ("calibrate", "finished", 6)
+    r.hw.motion.trays[r.thread.machine.output] = 20.0             # a tray out greys them all, with the reason
+    app.go("setup")
+    app.page.get_by_role("button", name="Shut the retrieved tray").first.wait_for()
+    assert app.page.get_by_role("button", name="Calibrate one bin").is_disabled()
+    app.close()
+
+
+def test_the_machine_s_home_always_offers_stop_now_and_every_fault_says_what_to_do(chromium, idle):
+    from test_icd04_openapi import app_words
+    r, app = idle, App(chromium, idle, "faults")
+    look = app_words("LOOK")
+    stop = app.page.get_by_role("button", name="Stop now")
+    app.see("Cards stored")
+    assert stop.count() == 0                                      # the phone has it under More
+    app.page.set_viewport_size({"width": 360, "height": 640})
+    app.page.goto(f"http://127.0.0.1:{r.port}/?screen=machine#home")
+    app.see("Cards stored")
+    assert r.status()["job"] is None and stop.count() == 1
+    assert stop.bounding_box()["y"] + stop.bounding_box()["height"] <= app.page.locator("#tabs").bounding_box()["y"]       # in sight without scrolling
+    app.shot("machine-home")
+    stop.click()                                                  # a brush does nothing
+    assert r.status()["state"] == "idle"
+    stop.click(delay=1300)
+    r.until(lambda s: s["state"] == "fault" and s["fault_cause"] == "stopped")
+    app.go("attention")
+    app.titles("The machine is stopped")                          # by a person, not by itself
+    app.see(look["stopped"])
+    app.shot("stopped")
+    app.tap("I've looked: try again")
+    app.see("Nothing needs you")
+    r.until(lambda s: s["state"] == "idle")
+
+    # each other cause, as the list would send it
+    said = {"cause": "stopped"}
+    app.page.route("**/api/v1/events", lambda route: route.abort())
+    app.page.route("**/api/v1/status", lambda route: (lambda got: route.fulfill(response=got, json={**got.json(), "state": "fault"}))(route.fetch()))
+    app.page.route("**/api/v1/attention", lambda route: route.fulfill(json={"items": [
+        {"id": "f-" + said["cause"], "kind": "fault", "opened_at": "2026-12-27T06:00:00+00:00", "choices": ["fault_cleared"], "detail": {"card_held": True, **said}}]}))
+    app.page.reload()
+    for cause, words in look.items():
+        said.clear()
+        said.update(cause=cause, **({"message": "\n Unable to connect\nOnce more"} if cause == "shutdown" else {}))
+        app.see(words)
+        app.see("A card is still held on the cup")
+        app.shot(cause)
+        if cause == "shutdown":
+            app.see("Unable to connect")
+            assert "Once more" not in app.page.locator("#main").inner_text()                       # its first line only (ICD-04 2a)
+    said.clear()
+    said.update(cause="sensor_failed", sensor="camera")
+    app.see("A sensor could not be read: the camera.")
+    app.close()
