@@ -79,10 +79,31 @@ jobs:
         run: |
           pip install -q pytest playwright && python3 -m playwright install --with-deps chromium
           npm ci --prefix demo
+      # The playground's tests load Pyodide some 15 times. From its CDN that turned pull requests red (T-0490), so they run on a
+      # copy kept in the cache: made again when worker.mjs names another release or the script that makes it changes.
+      # The page as a visitor gets it, from the CDN, is opened daily by the `demo cdn` workflow.
+      - id: pyodide
+        name: Which Pyodide the page runs on (the release named in demo/play/worker.mjs)
+        run: echo "version=$(python3 demo/play/pyodide_copy.py --version)" >> "$GITHUB_OUTPUT"
+      - id: pyodide-cache
+        name: The kept copy of it
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: pyodide-copy
+          key: pyodide-${{ steps.pyodide.outputs.version }}-${{ hashFiles('demo/play/pyodide_copy.py') }}
+      - name: Make the copy if there is none, and check it (release and packages)
+        run: python3 demo/play/pyodide_copy.py pyodide-copy
+      - name: Keep it for the next run, whatever the tests say
+        if: steps.pyodide-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: pyodide-copy
+          key: ${{ steps.pyodide-cache.outputs.cache-primary-key }}
       - name: Tests of the checks and of the page in a browser (no console error; one click identifies a part; T-0111)
         env:
           DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
-          PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page, with Pyodide from its CDN
+          PLAY_REQUIRED: "1"             # and the playground's tests: the service on the twin, then the same in the page
+          PYODIDE_DIR: ${{ github.workspace }}/pyodide-copy     # Pyodide from the kept copy, never the CDN (T-0490)
           GUIDE_REQUIRED: "1"            # the guide stands in the site the page links to, and its pages are tested in the browser (T-0303)
           PLAY_REAL_REQUIRED: "1"        # the real-printing tests run; the two that load Scryfall's pictures skip only if Scryfall does not answer
         run: python3 -m pytest demo/tests -q --durations=15

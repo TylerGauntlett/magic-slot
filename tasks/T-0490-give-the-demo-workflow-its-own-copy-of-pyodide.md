@@ -3,13 +3,13 @@ id: T-0490
 title: Give the demo workflow its own copy of Pyodide, so a pull request is not red for a load from the CDN
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/demo.yml, demo/tests/test_play_in_browser.py, lanes/demo/findings/T-0490.md]
-claimed_by:
+claimed_by: R-20261228-0315-worker-T-0490
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] The browser tests in the `demo` workflow run on a cached copy of the Pyodide release named in `worker.mjs`, with numpy and opencv-python; raising that version makes a new copy, and a test or the workflow fails when the two differ.
-- [ ] Something still loads the page from the CDN, as a visitor does, without turning a pull request red when the CDN does not answer (for instance on `main` or on a schedule). A scheduled one is seen by `lock.py capacity` (T-0457).
-- [ ] The finding says what the red runs' requests failed with, if a run has printed it by then, and gives the `build` job's time before and after from real runs.
-- [ ] `demo` and `board` pass. Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The browser tests in the `demo` workflow run on a cached copy of the Pyodide release named in `worker.mjs`, with numpy and opencv-python; raising that version makes a new copy, and a test or the workflow fails when the two differ.
+- [x] Something still loads the page from the CDN, as a visitor does, without turning a pull request red when the CDN does not answer (for instance on `main` or on a schedule). A scheduled one is seen by `lock.py capacity` (T-0457).
+- [x] The finding says what the red runs' requests failed with, if a run has printed it by then, and gives the `build` job's time before and after from real runs.
+- [x] `demo` and `board` pass. Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 

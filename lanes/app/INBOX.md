@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0298: ICD-04's "Open in this draft" still says the cover loop is not in the service model. → see `lanes/app/findings/T-0298.md`
 - from T-0299: after a normal install `~/card-catalog/guide/index.html` exists, so T-0324's help link has pages to serve. → see `lanes/fw/findings/T-0299.md`
 - from T-0313: a service bug that sends `GOTO_POCKET` 7 or 1 now gets `E_UNKNOWN_POCKET` with nothing moved, not "No trigger" at the `TOUCH` and a forced `HOME`. → see `lanes/fw/findings/T-0313.md`
 - from T-0314: with a cover off, `release()` in the twin lays a held card on the pile the cup rests on, and `home()` with the pump on and the cup down on a pile brings the top card up. → see `lanes/sim/findings/T-0314.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0438: a change to the text `No card has this name.` in `decklist.py` shows as it is in the playground until `NOT_HERE` in `vm.py` follows; → see `lanes/demo/findings/T-0438.md`
 - from T-0420: send `HOME` before the first card of every job and after every 50 (not before the look that finds the feed tray empty); → see `lanes/sim/findings/T-0420.md`
 - from T-0439: a change to the catalog's schema now meets catalogs that older versions of the page left in visitors' browsers; → see `lanes/demo/findings/T-0439.md`
+- from T-0440: the playground now starts the service again on a catalog cut off at any command, and runs `add_column` to its end; → see `lanes/demo/findings/T-0440.md`

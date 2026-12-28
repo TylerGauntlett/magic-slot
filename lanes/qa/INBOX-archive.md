@@ -217,3 +217,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0392: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`, no result in hand): print both from one build after this merge, because the third hole moved in both. → see `lanes/cad/findings/T-0392.md`
 - from T-0396: OP-10 names one missing part now, the Pi's inputs (T-0395). → see `lanes/vision/findings/T-0396.md`
 - from T-0399: B-002 step 1 should also note the shape of the pump's underside, whether the valve's wires have a plus, and how long both harnesses are; → see `lanes/docs/findings/T-0399.md`
+- from T-0400: B-002 stage 1 could look at the `POWER` marks and try the meter check on the real board → see `lanes/elec/findings/T-0400.md`
