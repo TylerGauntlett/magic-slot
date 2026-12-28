@@ -2331,8 +2331,9 @@ def option_diff(twin, db) -> dict:
     return out
 
 
-# The first three are ICD-05 3.4's ambiguous cases; the others are the two known gaps of the floor's match (STATE_MACHINE.md section 9).
-CAUSES = ("read as none", "read in a new way", "out with another", "row lent at the floor", "beside a card read as none")
+# The first three are ICD-05 3.4's ambiguous cases; the others are three known gaps of the floor's match (STATE_MACHINE.md section 9).
+CAUSES = ("read as none", "read in a new way", "out with another", "row lent at the floor", "beside a card read as none",
+          "check never gone on with")
 
 
 def judge_answers(twin, m) -> tuple[Counter, list[str]]:
@@ -2340,16 +2341,19 @@ def judge_answers(twin, m) -> tuple[Counter, list[str]]:
     the catalog that are no longer that printing for sure; `displaced`: answered cards that the catalog has where a card of another printing lies;
     `twice`: cards in the machine whose first row is missing or checked out, so that they have another one. The last two are
     also counted by cause (CAUSES), looked for on the card itself and on the card it changed places with: a photograph nothing could
-    be read from; one that shares no printing with any before it, or names a wrong one surely for the first time; two cards fed back together after both were out; and a
+    be read from; one that shares no printing with any before it, names a wrong one surely for the first time, or is the
+    first sure right one after a sure mistake nobody corrected; two cards fed back together after both were out; and a
     re-verify in which another reading took the card's row first and the floor gave that reading its own, when this card's own
     reading had made a new one already; and a re-verify of its pocket in which another card was read as none, so that the
-    places of the readings prove nothing. Second: a line for each case with none of them, and for each pocket with more or fewer cards than its
+    places of the readings prove nothing; and a re-verify that stopped and was never gone on with, whose cards were then checked where its hold had
+    them, in the order one reading at a time had given them. Second: a line for each case with none of them, and for each pocket with more or fewer cards than its
     trusted catalog says. All of those are wrong."""
     found, bad = Counter({k: 0 for k in ("answered", "undone", "displaced", "twice", *CAUSES)}), []
     ident = {c: (p, o) for c, p, o in m.db.execute("SELECT card_id, scryfall_id, outcome FROM card_identity")}
     gone = {c for (c,) in m.db.execute("SELECT card_id FROM move_log WHERE kind = 'remove'")}
     row_at = {(p, i): c for p, stack in catalog.replay(m.db).items() for i, c in enumerate(stack)}
     card_at = {(p.pocket_id, i): card for p in twin.pockets.values() if p.role != "input" for i, card in enumerate(p.stack)}
+    answered = {m.made_for[c] for c in m.answers}
     true = {m.made_for[c]: m.created_as[c] for c in m.made_for}
     place, lies = {c: at for at, c in row_at.items()}, {card.uid: at for at, card in card_at.items()}
 
@@ -2361,7 +2365,9 @@ def judge_answers(twin, m) -> tuple[Counter, list[str]]:
             said = [r["candidates"] for r in twin.readings.get(uid, [])]
             if [] in said and len(said) > 1:
                 return CAUSES[0]
-            if any(k and ids not in said[:k] and (set(ids).isdisjoint(sum(said[:k], [])) or len(ids) == 1 and ids != [true[uid]])
+            slip = [len(ids) == 1 and ids != [true.get(uid)] for ids in said]      # a sure mistake, which nobody may have put right
+            if any(k and ids not in said[:k] and (set(ids).isdisjoint(sum(said[:k], [])) or slip[k]
+                                                  or len(ids) == 1 and uid not in answered and any(slip[:k]))
                    for k, ids in enumerate(said)):
                 return CAUSES[1]
         return CAUSES[2] if len(uids & m.returned) > 1 else None
@@ -2372,9 +2378,13 @@ def judge_answers(twin, m) -> tuple[Counter, list[str]]:
         last = [r for (r,) in m.db.execute("SELECT reason FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 2", (card_id,))]
         if why is None and last == ["missing", "reverify"]:       # a reading had its row, and the floor let go of it
             why = CAUSES[3]
-        checked = m.db.execute("SELECT from_pocket FROM move_log WHERE card_id = ? AND reason = 'reverify' ORDER BY seq DESC LIMIT 1", (card_id,)).fetchone()
-        if why is None and kind == "displaced" and checked and checked[0] in unread:
-            why = CAUSES[4]
+        if why is None and kind == "displaced":
+            moves = m.db.execute("SELECT reason, from_pocket, to_pocket FROM move_log WHERE card_id = ? AND reason != 'rematch' ORDER BY seq", (card_id,)).fetchall()
+            checks = [src for reason, src, _ in moves if reason == "reverify"]
+            if checks and checks[-1] in unread:
+                why = CAUSES[4]
+            elif any(a[0] == b[0] == "reverify" and a[2] == b[1] for a, b in zip(moves, moves[1:])):   # off the hold by a check of the hold
+                why = CAUSES[5]
         found.update([kind, why] if why else [kind])
         if why is None:
             read = {u: [r["candidates"] for r in twin.readings.get(u, [])] for u in (uid, *others)}
