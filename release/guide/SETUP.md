@@ -36,7 +36,7 @@ has finished when the line that ends in `$` comes back.
 | Your home Wi-Fi, with internet through it | Chapters 2 and 3 | You |
 | Five or more different cards, out of their sleeves | Chapter 7, the camera | You |
 | A phone or laptop on the same home network as the Pi | Chapters 5 to 7 | You |
-| Only if a card has to be written again: a microSD card reader and Raspberry Pi Imager; for the control board also a second microSD card and a hex key | After step 4.6; near the end of this guide | You; the assembly guide used the same |
+| Only if a card has to be written again: a microSD card reader and Raspberry Pi Imager; for the control board also a second microSD card, a 1.5 mm hex key, the assembly prop (P-011) and polyimide tape (S-085) | After step 4.6; near the end of this guide | You; the assembly guide used the same |
 
 ## 1. What is done already
 <!-- source: ASSEMBLY.md chapters 9 and 10; lanes/elec/findings/T-0300.md and ICD-02 section 7 (what is reached with the machine closed) -->
@@ -50,7 +50,7 @@ Three things were done on the open bases, and this guide builds on them:
 | The USB cable between them (S-059) carries data, and both its plugs are taped | Chapter 10 | The same name; neither plug moves |
 
 **If one of them is not done, do it before you go on.** With the machine closed, no hand reaches the control board, its card slot or
-either end of that cable: the second bin column has to be opened first (after step 4.6, an `OPEN` line says what is not written yet). The Pi's card can still be changed: see "If the Pi's card has to be written
+either end of that cable: the second bin column has to be opened first (chapters 19 to 21 of the user manual). The Pi's card can still be changed: see "If the Pi's card has to be written
 again" near the end of this guide.
 
 ## 2. Switch the Pi on
@@ -260,12 +260,14 @@ and its card slot is under the second bin column, which has to be opened with a 
 
 Now give the board its file again, and check once more:
 
-> OPEN: the steps that open the second bin column and close it again → T-0462 (the user manual)
+Open the second bin column as chapters 19 and 20 of the user manual say: it takes a 1.5 mm hex key, and the cards stay in their bins.
 
 With that column open, do chapter 9 of the assembly guide with **another** microSD card and a fresh copy of `firmware.bin` from
-the page that chapter names, and leave the Pi's own card in the Pi. Close the column. If you have done step 4.12 before, close every cover and keep your hands out, because then
+the page that chapter names, and leave the Pi's own card in the Pi. Close the column with chapter 21 of the user manual, but stop before its last
+two steps, which plug the machine in and wait for it: that is done here. If you have done step 4.12 before, close every cover and keep your hands out, because then
 **the machine moves by itself once the Pi has started**. Do steps 3.1, 2.1, 2.2, 3.2 and 3.5, in this order, so that the board has power
-before the Pi looks for it. Then come back to step 4.1.
+before the Pi looks for it. Then come back to step 4.1. If the wall had been calibrated before (chapter 7), do steps 7.1 to 7.3 again at the end: two bins have been
+moved.
 
 If the board's version is still wrong after that, `OPEN`: what to look at next → `fw` (after the first build)
 
@@ -506,14 +508,14 @@ cannot notice that by itself.
 - **Picture:** none needed
 - **Warning:** From here the machine moves by itself until it has finished. Keep every cover on and hands out until then.
 - **Do:** In the app, open **More** › **Calibrate**, and tap **Calibrate the whole wall**.
-- **Check:** **Home** shows **Calibrating**, and the retriever starts to move.
+- **Check:** **Home** shows **Calibrating the wall**, and the retriever starts to move.
 - **If not:** If the app says a cover is open, check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before. If the button names a tray instead, push that tray in. Do not start with the camera: until the wall is calibrated the machine moves no card, and refuses.
 
 ### Step 7.3 · Wait for the calibration to finish
 
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** Leave the machine alone until **Home** no longer shows **Calibrating**.
+- **Do:** Leave the machine alone until **Home** no longer shows **Calibrating the wall**.
 - **Check:** The word at the top right is **Idle**, and Home's last line says `Last: calibrating · finished` and the time. `OPEN`: how long it takes on a real machine; the screen shows the time it expects → B-002
 - **If not:** If the line says `did not finish`, open **More** › **What it has done** and read why. If it names a pocket, that pocket's bin is not seated square or the sloped mouth of that pocket is damaged: look at it with that column's lid off. The machine may move by itself when the lid goes back on: have your hands out before you close it. `OPEN`: how the reader re-seats a bin, and whether calibration then restarts whole or for that bin → `app`
 
@@ -547,7 +549,7 @@ cannot notice that by itself.
 - **Picture:** none needed
 - **Warning:** The machine moves by itself again. Keep every cover on and hands out until it says it has finished.
 - **Do:** In the app, open **More** › **Calibrate**, and tap **Calibrate the camera**.
-- **Check:** **Home** shows **Calibrating**, and the retriever starts to move.
+- **Check:** **Home** shows **Calibrating the camera**, and the retriever starts to move.
 - **If not:** The app says what is in the way: a tray open, a cover off, cards on the retrieved tray, or a question waiting under **Needs attention**. Put that right and tap the button again.
 
 ### Step 7.8 · Wait for the camera's calibration to finish
@@ -582,7 +584,7 @@ for the camera to be calibrated.
 | The install stops before installing anything and says there is `no network`: `github.com` or `pypi.org` cannot be reached (exit status 2) | The Pi has no internet; nothing was changed | Check that your router is on and has internet, and do step 3.5 again |
 | The install ends with `NOT DONE: …` lines (exit status 3) | Everything is installed except the card data or the guide pages | Run it again once the Pi is online, and do step 6.5 if the service is already installed; or do steps 6.2 to 6.5 |
 | The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.5 again, from the release the `NOT DONE` line names |
-| The install prints `WARNING: no board found` | The control board is off or not connected, or its USB cable has come loose: board and cable worked in the assembly guide | Check that the 24 V plug is in, and do step 3.5 again. If the line comes again, the USB cable (S-059) has come loose. Its end at the board is under the second bin column, which has to be opened with a hex key: do steps 4.5 and 4.6, and see the `OPEN` line after them |
+| The install prints `WARNING: no board found` | The control board is off or not connected, or its USB cable has come loose: board and cable worked in the assembly guide | Check that the 24 V plug is in, and do step 3.5 again. If the line comes again, the USB cable (S-059) has come loose. Its end at the board is under the second bin column, which has to be opened with a hex key: do steps 4.5 and 4.6, and then chapters 19 to 21 of the user manual, which press that plug home |
 | The install stops with `FAIL: this release is made for Raspberry Pi OS Lite (64-bit) on Debian 13 trixie; this is …` | The card holds another generation of Raspberry Pi OS, or a 32-bit one; nothing was changed | Write the card again, as "If the Pi's card has to be written again" says. If Imager's **Raspberry Pi OS Lite (64-bit)** is newer than Debian 13, choose **Raspberry Pi OS (Legacy) Lite (64-bit)** if that one is Debian 13. If neither is, this release of the project is too old for a new card: use a newer release |
 | The install prints `WARNING: no network`, or a `WARNING:` that `github.com` or `pypi.org` cannot be reached, or that it `could not download` a file | The Pi's internet was gone for a while; what needs no download is done | Check your router, and do step 3.5 again |
 | The install ends with a `FAIL:` line that says `is missing: run this from a full copy of the repository` | The project's copy on the Pi is not whole | Type `rm -rf ~/magic-slot`, and do steps 3.4 and 3.5 again |
