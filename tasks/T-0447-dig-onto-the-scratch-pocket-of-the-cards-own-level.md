@@ -3,7 +3,7 @@ id: T-0447
 title: Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0196]
