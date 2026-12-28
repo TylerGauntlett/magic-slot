@@ -12,7 +12,6 @@ import math
 
 import pytest
 
-from test_page_in_browser import built  # noqa: F401  (the module fixture: the page built from cad/out/blueprint)
 import build
 
 # The world box (in cad's mm: x along the wall, y toward the back, z up) of one instance, as the page draws it now.
@@ -66,7 +65,7 @@ def set_k(o, cid, k):
     o.page.evaluate("([id, k]) => { coverK[id] = k; applyPose(pose); }", [cid, k])
 
 
-def test_every_cover_is_played_and_held_by_its_magnets(built, open_page):  # noqa: F811
+def test_every_cover_is_played_and_held_by_its_magnets(built, open_page):
     """Today eight covers and 32 magnets (cad finding T-0124); the count follows the manifest, so a cad change that
     cuts the lids into more pieces (T-0188) changes the page without touching this test."""
     o = open_page(built)
@@ -86,10 +85,10 @@ def test_every_cover_is_played_and_held_by_its_magnets(built, open_page):  # noq
 
 
 @pytest.mark.parametrize("which", ["last", "tilted"])
-def test_each_cover_goes_where_cads_path_puts_it(built, open_page, which):  # noqa: F811
+def test_each_cover_goes_where_cads_path_puts_it(built, open_page, which):
     """At its last pose (lids lifted clear, back covers carried away) and, for back covers, at full tilt with the foot
     still down: the page's box for every cover matches the box worked out from the manifest within 1.5 mm."""
-    o = open_page(built)
+    o = open_page(built).hold()
     at_rest(o)
     A = manifest()
     for c in covers():
@@ -129,7 +128,7 @@ def test_each_cover_goes_where_cads_path_puts_it(built, open_page, which):  # no
     assert o.errors == []
 
 
-def test_the_control_takes_each_off_and_puts_it_back(built, open_page):  # noqa: F811
+def test_the_control_takes_each_off_and_puts_it_back(built, open_page):
     """`Covers off` walks every cover in turn: each is off (and only it) while its turn holds, back on after; the
     key names what holds them, with tags; the button stops it and nothing is left off."""
     o = open_page(built)
@@ -168,7 +167,7 @@ def test_the_control_takes_each_off_and_puts_it_back(built, open_page):  # noqa:
     assert o.errors == []
 
 
-def test_a_cover_names_its_way_off_when_clicked(built, open_page):  # noqa: F811
+def test_a_cover_names_its_way_off_when_clicked(built, open_page):
     o = open_page(built)
     at_rest(o)
     o.page.evaluate("show(instById['back0'])")

@@ -3,13 +3,13 @@ id: T-0495
 title: Shorten the walk-through's browser tests, so the demo build job stays clear of its time limit
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0490, T-0440]
 needs: none
 outputs: [.github/workflows/demo.yml, demo/tests/, lanes/demo/findings/T-0495.md]
-claimed_by:
+claimed_by: R-20261228-0834-worker-T-0495
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] The finding lists the slowest tests and fixtures from a real run, and says for each what was done: shared, shortened, run beside the others (a second job or processes), or left.
-- [ ] No check is lost: what each changed test proved is still proved, and the finding says where.
-- [ ] The `build` job (and any job split from it) takes at most two thirds of its limit in two real runs; a run on a slow runner is named, judged by a test that did not change.
-- [ ] A job split off is in the list of jobs in `meta/PROTOCOL.md`, "Checks that must be green".
-- [ ] `demo` and `board` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
+- [x] The finding lists the slowest tests and fixtures from a real run, and says for each what was done: shared, shortened, run beside the others (a second job or processes), or left.
+- [x] No check is lost: what each changed test proved is still proved, and the finding says where.
+- [x] The `build` job (and any job split from it) takes at most two thirds of its limit in two real runs; a run on a slow runner is named, judged by a test that did not change.
+- [x] A job split off is in the list of jobs in `meta/PROTOCOL.md`, "Checks that must be green".
+- [x] `demo` and `board` pass. Finding written with evidence tags, Impacts, Proposed next tasks and Judgment calls (do not number calls yourself).
 
 ## Out of scope
 
