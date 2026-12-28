@@ -319,7 +319,7 @@ just moved may be the one already logged. That touch is held against the pocket'
 | --- | --- | --- |
 | As high as before the filing | One card, or the pair came up together again | The logged card's row moves to the second pocket (`transfer`, `resolve`); no new card |
 | One card higher | Two cards: the logged one is still there | The card just moved is a new card (in a re-verify: matched as any reading) |
-| Anything else | Nobody knows | Written as if it were two cards (one row, if the second pocket read high too), and **both pockets are in doubt** |
+| Anything else | Nobody knows | The camera saw what may be the same card: written as one card, whose row moves (T-0492; also if the second pocket read high too). It saw another card, or could not read it: written as a second card. **Both pockets are in doubt** either way |
 
 If the second pocket read right too, both are trusted again (`verified`, cause `resolved`). If it read one high and the
 first is as high as before, the chase repeats from the second pocket, three times at most [assumed]; if it read one high
@@ -336,10 +336,16 @@ silently wrong at 0.05 mm of touch noise (finding T-0403). Tests: `test_rule6_th
 `test_rule6_one_card_that_reads_high_in_every_pocket_is_followed_and_then_doubted`,
 `test_rule6_one_card_the_camera_cannot_read_again_takes_its_row_to_the_reject_tray`.
 
+**Why one row when nobody knows** (T-0492). Both pockets are checked afterwards, and a check mends only one of the two mistakes. A card with no
+row is found and gets one. A row with no card ends in `missing`, as a card the machine lost, and nothing ever takes it back. It was written as two
+until T-0492, and one wall in 300 ended with such a card at 0.030 mm of touch noise (finding T-0492). Tests:
+`test_rule6_when_nobody_knows_and_the_camera_saw_one_name_twice_no_card_is_made_up_and_none_stays_unknown`, end to end
+`test_a_card_that_only_read_high_is_not_catalogued_twice_when_nobody_can_say_how_many_there_were`.
+
 A command refused in this touch goes through recovery, which touches the first pocket anyway and draws the same
 conclusion (`test_a_motion_error_in_the_touch_that_counts_the_cards_still_counts_them`). A **power cut** or a restart
-forgets the height from before the filing (it is kept in memory only): the card is logged as a new one where recovery
-finds it, the first pocket stays in doubt, and its re-verify finds what is there
+forgets the height from before the filing (it is kept in memory only), so nobody knows how many there were: where recovery finds the card,
+it is written by the same rule. The first pocket stays in doubt, and its re-verify finds what is there
 (`test_a_power_cut_while_a_high_reading_is_sorted_out_is_never_silently_wrong`).
 
 **Never put a card back onto the pocket it was just picked from.** If the pick was a double, the pocket ends at

@@ -313,6 +313,25 @@ def test_two_touches_a_little_off_do_not_clear_the_pocket_a_pair_came_from(colum
     settled(world)
 
 
+def test_a_card_that_only_read_high_is_not_catalogued_twice_when_nobody_can_say_how_many_there_were(columns, monkeypatch):
+    """The first card in a pocket reads 0.145 mm low, inside the 0.15 mm a place may be off, and that is the height kept. The next card
+    reads 0.02 mm high there, every time: "one card too many". It is taken off again, and the pocket now reads 0.165 mm above the height kept: neither
+    empty of it nor holding it. The service made a second row for the one card, and the check of the pocket then sent the first row to `missing`:
+    a lost card that never existed. Found by `stall_study.py`'s walls at 3 columns, seed 42 (T-0420, T-0492; `phantom_study.py --case`)."""
+    world = World(faults=P.FaultRates(), seed=10, noise=0.0, columns=columns)
+    m, read, pocket, offs = world.m, world.m._read_touch, world.storage[-1], [-0.145, 0.02, 0.02, 0.02, 0.02]
+    monkeypatch.setattr(m, "_read_touch", lambda at: read(at) + (offs.pop(0) if at == pocket and offs else 0.0))
+    counted, count = [], m._one_or_two
+    monkeypatch.setattr(m, "_one_or_two", lambda *args: counted.append(count(*args)) or counted[-1])
+    n = 2 * len(world.storage)
+    world.file(printings_for(n, 10))
+    if offs or counted != [None]:
+        raise RuntimeError(f"the scenario is not the one described: {offs} {counted}")
+    assert pocket in m.suspect
+    settled(world)
+    assert not world.attention() and m.db.execute("SELECT COUNT(*) FROM card").fetchone() == (n,)
+
+
 @pytest.mark.parametrize("cut", [False, True], ids=["whole", "power cut"])
 def test_a_card_from_every_pocket_goes_by_way_of_scratch(columns, cut):
     """The list wants the bottom card of every storage pocket, so there is no pocket without a wanted card to dig to and the planner
