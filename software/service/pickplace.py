@@ -234,7 +234,7 @@ CREATE TABLE IF NOT EXISTS service_settings (  -- at most one row: what a person
 CREATE TABLE IF NOT EXISTS service_job (         -- one row per job, running or ended (3.13, T-0352)
   seq             INTEGER PRIMARY KEY AUTOINCREMENT,
   job_id          TEXT NOT NULL UNIQUE,     -- what every log's job_id holds for this job
-  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','resolve','tidy')),
+  kind            TEXT NOT NULL CHECK (kind IN ('intake','retrieve','calibrate','add_column','check_columns','empty_column','reverify','tidy')),
   request         TEXT NOT NULL,            -- JSON: ICD-04's JobRequest, as asked
   state           TEXT NOT NULL CHECK (state IN ('running','waiting_for_person','finished','cancelled','failed')),
   started_at      TEXT NOT NULL,
@@ -1050,6 +1050,17 @@ class Machine:
         if not self._count_kept():
             self._ready()
             self._measure_wall(self._job_id if job_id is None else job_id)
+
+    def _scratch_near(self, pocket: int) -> list[int]:
+        """The scratch pockets, the one on `pocket`'s level first: a move to it does not cross the lift tower (T-0447)."""
+        return sorted(self.scratch, key=lambda p: (wall.level_of(p) != wall.level_of(pocket), p))
+
+    def _scratch_free(self, pocket: int, but=()) -> int | None:
+        """Where a card from `pocket` waits: the scratch pocket of its level, the other one only when that one is full, in
+        doubt, in a column that cannot be used, or in `but`. None: neither can take it."""
+        out = self.suspect | self.unusable | set(but)
+        full = {p for p, n in self.db.execute("SELECT pocket_id, capacity FROM pocket WHERE role = 'scratch'") if self._count(p) >= n}
+        return next((p for p in self._scratch_near(pocket) if p not in out | full), None)
 
     def _to_pocket(self, pocket: int, carrying: bool = False) -> None:
         """`GOTO_POCKET`: the one place the service sends it (T-0242). Before a pocket beyond the two-column starter
@@ -2436,12 +2447,11 @@ class Machine:
         """A card still held, on its way to a pocket beyond the starter, and the firmware has no count: the cover loop
         opened and closed under the cycle (ICD-03 section 4: the head held, the pump on, not homed, `_CC.wall_columns` 0).
         `MEASURE_WALL` refuses a held card (ICD-03 section 1), and the firmware refuses the pocket until it counts, so the
-        card is set down in the starter first: `HOME` (a held card stays on the cup), then the first scratch pocket that is
-        neither suspect nor unusable, else the reject tray. Once it is placed and logged there, `_carry_on` counts and
+        card is set down in the starter first: `HOME` (a held card stays on the cup), then a scratch pocket, the one
+        on the source's level first (`_scratch_free`), else the reject tray. Once it is placed and logged there, `_carry_on` counts and
         moves it on to where it was going. The journal follows the new destination, so a restart on the way recovers as
         for any move to that pocket (T-0281, judgment call)."""
-        doubt = self.suspect | self.unusable
-        park = next((p for p in self.scratch if p not in doubt), None)
+        park = self._scratch_free(ctx["src"])
         self.must_home = True
         self._ready()
         if park is None:                                         # nowhere in the starter to wait: the reject tray, and stop there
@@ -2456,14 +2466,13 @@ class Machine:
 
     def _set_down_for_calibration(self, ctx: dict) -> None:
         """Recovery's `HOME` found that the track motor had stalled, with a card on the cup (T-0390). `CAL_TOUCH` refuses a held
-        card, so it is set down first, in a scratch pocket: they are in the rear row, where a turned bridge shifts the cup by a
+        card, so it is set down first, in a scratch pocket (`_scratch_free`): they are in the rear row, where a turned bridge shifts the cup by a
         sixth of what it does in front. `_carry_on` then moves it to where it was going, and that cycle calibrates first. A
         card on its way to scratch goes there; so does a calibration card, which has no catalog row, to its tray. With no
         scratch pocket free of doubt the card goes to its destination as it is: there is no better place."""
         if ctx["dst"] in self.scratch or "then" in ctx or self._uncatalogued(ctx):
             return
-        doubt = self.suspect | self.unusable | {ctx["src"]}
-        park = next((p for p in self.scratch if p not in doubt), None)
+        park = self._scratch_free(ctx["src"], but={ctx["src"]})
         if park is None:
             return
         ctx["then"], ctx["dst"] = ctx["dst"], park
@@ -3056,14 +3065,19 @@ class Machine:
         Every move is chosen from the catalog as it stands after the move before (T-0174), never from a count taken
         at the start: a double pick confirmed at the source (rule 2) moves two catalog rows at once, and the job
         reads that instead of digging one card too far. The job ends when the retrieved tray holds exactly what it
-        held before plus the wanted card, and the scratch pocket is empty:
+        held before plus the wanted card, and no scratch pocket holds a card it could put back:
 
         1. a card on the retrieved tray that the job did not mean to put there (a double on the deliver put the
            card under the wanted one there too) goes back to the storage pocket it last came from; while the wanted
            card lies on top of it, the wanted card steps aside to scratch first;
         2. a card that should be on the tray and is not (the wanted card, or a delivered card a double lifted off
            the tray) is delivered, digging the cards above it to the other pocket;
-        3. what is left in scratch goes back to the storage pocket each card last came from, until scratch is empty.
+        3. what is left in scratch goes back to the storage pocket each card last came from, the last one in first.
+
+        A card is dug onto the scratch pocket of the level it is lifted from, the other one only when that one is full or
+        in doubt (`_scratch_free`, T-0447). Where a dig went is read from the catalog, in every scratch pocket, never
+        assumed: a job run again finds the cards where the one before put them. A doubted scratch pocket is left to its own
+        check, unless cards of this storage pocket lie in it: the job cannot end without them, so it stops (`suspect`).
 
         Returns the number of transfers made. Cards found in scratch at the start (an interrupted dig) are restored
         the same way, so a job run again after a `Stop` finishes the one before.
@@ -3075,20 +3089,21 @@ class Machine:
             if self.state == "IDLE":
                 self._need_trays_settled("transfer", self.output, None)
         row = self.db.execute("SELECT pocket_id FROM placement WHERE card_id = ?", (card_id,)).fetchone()
-        scratch, output = self.scratch[0], self.output
+        output = self.output
         taken = lambda: {c for c, in self.db.execute("SELECT card_id FROM checkout")}
-        if row is None and not (self._count(scratch) and card_id in taken()):
+        if row is None and not (any(self._count(p) for p in self.scratch) and card_id in taken()):
             raise Stop("empty")
-        src = row[0] if row and row[0] not in (scratch, output) else self._came_from(card_id)
-        for pocket in (src, scratch, output):
+        src = row[0] if row and row[0] not in (*self.scratch, output) else self._came_from(card_id)
+        for pocket in (src, output):
             if pocket is not None and pocket in self.suspect:
                 raise Stop("suspect", pocket)
         on_tray = self._cards(output)
         keep = set(on_tray) | {card_id}                           # what the retrieved tray must hold at the end
-        moves, limit = 0, 4 * (self._count(src or scratch) + self._count(scratch) + 4)
+        moves, limit = 0, 4 * (self._count(src or output) + sum(self._count(p) for p in self.scratch) + 4)
         while True:
             if moves > limit:                                     # doubles on every move: stop and let the planner re-plan
                 raise Stop("busy", src)
+            waiting = self._waiting(src)                          # the scratch pockets with cards, the last one laid on first
             on_tray, keep = self._cards(output), keep - taken()
             extra = [c for c in on_tray if c not in keep]
             short = [c for c in keep if c not in on_tray]
@@ -3097,29 +3112,48 @@ class Machine:
                 if top in extra:
                     self.transfer(output, self._came_from(top) or src, "restore", job_id)
                 else:
-                    self.transfer(output, scratch, "dig", job_id)
+                    self.transfer(output, self._dig_to(output), "dig", job_id)
             elif short:                                           # 2: the one nearest its pocket's top first
                 where = {c: self._place(c) for c in short}
                 if any(w is None for w in where.values()):        # it left the machine during the job (dropped, missing)
                     raise Stop("empty")
                 c = min(short, key=lambda c: self._count(where[c][0]) - where[c][1])
                 pocket = where[c][0]
-                if pocket not in (src, scratch):                  # a double put it somewhere the job does not dig
+                if pocket not in (src, *self.scratch):            # a double put it somewhere the job does not dig
                     raise Stop("busy", pocket)
                 if self._top(pocket) == c:
                     self.transfer(pocket, output, "deliver", job_id)
-                elif pocket == scratch:
-                    self.transfer(scratch, self._came_from(self._top(scratch)) or src, "restore", job_id)
+                elif pocket in self.scratch:
+                    self.transfer(pocket, self._came_from(self._top(pocket)) or src, "restore", job_id)
                 else:
-                    self.transfer(src, scratch, "dig", job_id)
-            elif self._count(scratch):                            # 3
-                home = self._came_from(self._top(scratch)) or src
+                    self.transfer(src, self._dig_to(src), "dig", job_id)
+            elif waiting:                                         # 3
+                home = self._came_from(self._top(waiting[0])) or src
                 if home is None:
-                    raise Stop("busy", scratch)
-                self.transfer(scratch, home, "restore", job_id)
+                    raise Stop("busy", waiting[0])
+                self.transfer(waiting[0], home, "restore", job_id)
             else:
                 return moves
             moves += 1
+
+    def _dig_to(self, pocket: int) -> int:
+        """The scratch pocket a card lifted from `pocket` waits in, or `Stop` on the one of its level: `suspect`, or `busy` when full."""
+        to = self._scratch_free(pocket)
+        if to is None:
+            near = self._scratch_near(pocket)[0]
+            raise Stop("suspect" if near in self.suspect else "busy", near)
+        return to
+
+    def _waiting(self, src: int | None) -> list[int]:
+        """The scratch pockets whose cards `retrieve` puts back, the one that took a card last first, so that a dig that went
+        on in the second pocket goes home in its own order. Not a doubted one, which has its own check; `Stop` if cards dug from
+        `src` lie in it."""
+        held = [p for p in self.scratch if self._count(p)]
+        for p in held:
+            if p in self.suspect and src is not None and any(self._came_from(c) == src for c in self._cards(p)):
+                raise Stop("suspect", p)
+        last_in = lambda p: self.db.execute("SELECT MAX(seq) FROM move_log WHERE card_id = ? AND to_pocket = ?", (self._top(p), p)).fetchone()[0] or 0
+        return sorted((p for p in held if p not in self.suspect), key=last_in, reverse=True)
 
     def _cards(self, pocket: int) -> list[int]:
         """The catalog's cards in `pocket`, bottom first."""
@@ -3170,8 +3204,9 @@ class Machine:
         cards back (`restore`) or leave them where they are. One of this pocket that stopped goes on, on its own hold and spare whatever
         is given here (T-0306). Returns the number of cards found now. In one piece; the job runner
         does the same one card at a time (`jobs._reverify`, T-0366)."""
-        hold = self.scratch[0] if hold is None else hold
-        spare = self.scratch[1] if spare is None else spare
+        near = self._scratch_near(pocket)                         # the hold on the pocket's own level (T-0447)
+        hold = next(p for p in near if p != spare) if hold is None else hold
+        spare = next(p for p in near if p != hold) if spare is None else spare
         hold, spare = self.reverify_begin(pocket, hold, spare, job_id)
         found = 0
         try:

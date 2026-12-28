@@ -3,7 +3,7 @@
 # The same contract as docs/interfaces/ICD-04-service-api.md, which is the one people read. Edit both together:
 # software/app/test_icd04_openapi.py fails CI when an endpoint, a query parameter, a field, an error code, an
 # endpoint's errors or an enumerated value is in one and not the other, or when one field name has two JSON types.
-# ICD-04 is Draft and names the routes that exist: a name of any other is [assumed] until its route is built.
+# Every path has a route, and the service sends every field of every answer (T-0454, T-0491).
 #
 # Conventions of this file:
 # - Every object of the ICD is a schema under components/schemas with the same name.
@@ -661,7 +661,10 @@ components:
         job_id: {type: string}
         kind:
           type: string
-          enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column, reverify, resolve, tidy]
+          enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column, reverify, tidy]
+        what: {type: string, enum: [full, bin, camera], description: "calibrate: what it measures, as asked"}
+        column: {type: integer, description: "calibrate bin: the bin's column; empty_column: the column"}
+        level: {type: integer, minimum: 0, maximum: 1, description: "calibrate bin: the bin's level, 0 bottom"}
         state: {type: string, enum: [running, waiting_for_person, finished, cancelled, failed]}
         started_at: {type: string, format: date-time}
         ended_at: {type: string, format: date-time}

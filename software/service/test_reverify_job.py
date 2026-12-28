@@ -6,6 +6,7 @@ import time
 import pytest
 
 import jobs
+import wall
 from test_attention import agrees, answer, closes, listed
 from test_jobs import Held, ask, ended, job, ready, waiting
 from test_serve import running, storage  # noqa: F401  (`running` is a fixture)
@@ -96,12 +97,15 @@ def test_the_hold_and_the_spare_are_empty_and_trusted_whatever_the_scratch_pocke
     r, pocket, item = piled(running)
     a, b = scratch(r)
     free = [p for p in r.do(lambda m: storage(m.db)) if p != pocket]
+    near = lambda p: next(q for q in free if wall.level_of(q) == wall.level_of(p))      # its own level first (T-0447)
     holds = lambda p=pocket: r.do(lambda m: jobs.holds(m.db, p))
-    assert holds() == (a, b) and holds(a) == (b, free[0])
+    assert wall.level_of(pocket) == wall.level_of(a) != wall.level_of(b)
+    free.sort(key=lambda q: (wall.level_of(q) != wall.level_of(pocket), q))
+    assert holds() == (a, b) and holds(a) == (b, near(a))
     r.do(lambda m: m._mark(b, "user"))
-    assert holds() == (a, free[0]) and holds(b) == (a, free[0])
+    assert holds() == (a, free[0]) and holds(b) == (a, near(b))
     r.do(lambda m: m.transfer(pocket, a, force=True))             # `a` holds a card now, and is doubted with it (`spread`)
-    assert holds() == tuple(free[:2])
+    assert holds() == tuple(free[:2]) and holds(free[-1]) == tuple(sorted(q for q in free[:-1] if wall.level_of(q) == wall.level_of(free[-1]))[:2])
     r.do(lambda m: m._verify(a, "user"))
     assert holds() == tuple(free[:2])                             # trusted again, but not empty
     got = ended(r, check(r, item))

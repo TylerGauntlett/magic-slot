@@ -170,12 +170,12 @@ def filing(db, but=()) -> tuple[int | None, int | None]:
 
 def holds(db, pocket: int) -> tuple[int, int] | None:
     """Where a re-verify of `pocket` sets its cards down, and its spare: two empty pockets nobody doubts, the scratch pockets
-    before storage, nearest the tower first (T-0366). None: there are no two."""
-    free = [p for (p,) in db.execute(
-        "SELECT k.pocket_id FROM pocket k JOIN pocket_state s USING (pocket_id) WHERE k.role IN ('scratch', 'storage') "
-        "AND s.state = 'ok' AND k.pocket_id != ? AND NOT EXISTS (SELECT 1 FROM placement p WHERE p.pocket_id = k.pocket_id) "
-        "ORDER BY k.role != 'scratch', k.pocket_id LIMIT 2", (pocket,))]
-    return (free[0], free[1]) if len(free) == 2 else None
+    before storage, those on its own level first, then nearest the tower (T-0366, T-0447). None: there are no two."""
+    free = sorted(db.execute(
+        "SELECT k.role != 'scratch', k.pocket_id FROM pocket k JOIN pocket_state s USING (pocket_id) WHERE k.role IN ('scratch', 'storage') "
+        "AND s.state = 'ok' AND k.pocket_id != ? AND NOT EXISTS (SELECT 1 FROM placement p WHERE p.pocket_id = k.pocket_id)",
+        (pocket,)), key=lambda f: (f[0], wall.level_of(f[1]) != wall.level_of(pocket), f[1]))
+    return (free[0][1], free[1][1]) if len(free) > 1 else None
 
 
 def checking(db, pocket: int) -> tuple[int, int, int] | None:
@@ -932,7 +932,7 @@ def close_left_open(db) -> None:
 
 # ---- reading jobs (ICD-04 2d): any thread, with its own connection ----------------------------------------------------------------
 
-FIELDS = "job_id, kind, state, started_at, ended_at, done, total, stopped_because, fault_cause, message, detail"
+FIELDS = "job_id, kind, state, started_at, ended_at, done, total, stopped_because, fault_cause, message, detail, request"
 
 
 def _results(db, job_id: str, kind: str) -> list[dict]:
@@ -987,7 +987,7 @@ def _placed(pocket: int | None, role: str | None) -> dict:
 
 
 def _view(db, row, m: Machine | None = None) -> dict:
-    job_id, kind, state, started_at, ended_at, done, total, because, cause, message, detail = row
+    job_id, kind, state, started_at, ended_at, done, total, because, cause, message, detail, request = row
     results = _results(db, job_id, kind)
     detail = json.loads(detail or "{}")
     out = {"job_id": job_id, "kind": kind, "state": state, "started_at": started_at,
@@ -996,6 +996,8 @@ def _view(db, row, m: Machine | None = None) -> dict:
                         ("fault_cause", cause if because == "fault" else None)):
         if value is not None:
             out[name] = value
+    asked = json.loads(request)
+    out.update({name: asked[name] for name in ("what", "column", "level") if name in asked})       # what it calibrates or empties (T-0491)
     if kind == "retrieve":
         printing = dict(db.execute("SELECT i.card_id, i.scryfall_id FROM card_identity i JOIN json_each(?) c ON c.value = i.card_id",
                                    (json.dumps(detail.get("already", []) + detail.get("unavailable", [])),)))

@@ -6,7 +6,8 @@
 //                   { type: "decklist", id, text }                          a pasted list, read by the service's reader (vm.decklist)
 //                   { type: "speed", value }                                 machine seconds per real second; "max": do not wait
 //                   { type: "warm", cards }                                  fetch these cards' pictures now (they are in a hand)
-//                   { type: "start", file }                                  which machine to switch on: null, a new one; else the
+//                   { type: "start", file, columns }                         which machine to switch on: null, a new one, so many
+//                                                                            columns wide (none said: as ICD-01 draws it); else the
 //                                                                            address of one the build filled (filled.py). Once, first
 //                   { type: "start", mine: true }                            the one kept in this browser (below), as it was left
 // The worker sends: { type: "progress", text }, { type: "ready", info }, { type: "frame", frame, ms }, { type: "bench", bench },
@@ -196,7 +197,8 @@ def _picture(card):
 
 machine = vm.VM("/data", "/play", emit=lambda f: js.play_emit(json.dumps(f)), pace=_pace, picture=_picture)
 
-def boot(standing):
+def boot(standing, columns):
+    machine.columns = columns or None
     if os.path.exists("/play/filled.zip"):
         with open("/play/filled.zip", "rb") as f:
             machine.restore(f.read(), standing or None)
@@ -235,7 +237,7 @@ def bench():
          bench: py.globals.get("bench"), kept: py.globals.get("kept"),
          decklist: py.globals.get("decklist") };
   progress("Ready to switch on: choose a machine");
-  const { file, mine } = await chosen;
+  const { file, mine, columns } = await chosen;
   let standing = "";
   if (mine) {
     progress("Fetching your machine, as you left it");
@@ -249,7 +251,7 @@ def bench():
   }
   progress(mine ? "Switching your machine on: it homes, counts its columns and looks for what was in the air"
     : "Switching the machine on: it homes and counts its columns");
-  post({ type: "bench", bench: JSON.parse(await vm.boot.callPromising(standing)) });
+  post({ type: "bench", bench: JSON.parse(await vm.boot.callPromising(standing, columns || 0)) });
   await settle();
   post({ type: "ready", info: { jspi: py.runPython("JSPI[0]"), pyodide: py.version, python: py.runPython("sys.version.split()[0]") } });
   startKeeping();

@@ -2,8 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0400: B-002 stage 1 could look at the `POWER` marks and try the meter check on the real board → see `lanes/elec/findings/T-0400.md`
-- from T-0390: B-002's proposed row (hold the cart until the motor skips) now also shows the service calibrating, if the service runs → see `lanes/app/findings/T-0390.md`
 - from T-0403: single touches no longer make fault 2 of T-0389 likely between 0.030 and 0.050 mm (2 in 25,440 filings at 0.050 mm with 2 % doubles), but TH-H2's condition of three-sample touches there still stands → see `lanes/app/findings/T-0403.md`
 - from T-0406: B-002 should run the mast loop on the lift rig: does it stand, does it rub, do the ties hold → see `lanes/cad/findings/T-0406.md`
 - from T-0408: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`): print both from one build after this merge. → see `lanes/cad/findings/T-0408.md`
@@ -62,3 +60,5 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0420: B-002's row for the held cart should record how many pole pairs are lost and how far the bridge turned: both numbers decide the tables above → see `lanes/sim/findings/T-0420.md`
 - from T-0483: B-003's printed pocket scatter now matters twice: at sd 0.15 mm about one sound wall in five stops, at 0.05 none. → see `lanes/app/findings/T-0483.md`
 - from T-0489: B-002's row for the held cart decides whether 50 stands: it is one constant, `HOME_EVERY` → see `lanes/app/findings/T-0489.md`
+- from T-0440: the page names TH-P2, TH-P3 and section 1's jam target with their limits (`rate_sets()` in `demo/play/vm.py`); → see `lanes/demo/findings/T-0440.md`
+- from T-0447: `DECKS.md` has new times; → see `lanes/app/findings/T-0447.md`

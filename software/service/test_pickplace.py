@@ -109,7 +109,7 @@ def card(m, printing):
 
 def retrieved_exactly(twin, m, want, home, rest, moves, expect_moves):
     assert twin.printings().get(OUTPUT) == want and sorted(twin.printings().get(home, [])) == sorted(rest)
-    assert not twin.pockets[S1].stack and catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert not twin.pockets[S1].stack and not twin.pockets[S2].stack and catalog.diff(twin, m.db) == {} and m.suspect == set()
     assert moves == expect_moves and m.state == "IDLE"
 
 
@@ -128,7 +128,7 @@ def test_retrieve_after_a_double_that_digs_the_wanted_card_delivers_it_from_scra
     twin, m = filed(["a", "b", "c", "d"])
     double_on_move(twin, m, 2)
     moves = m.retrieve(card(m, "b"))
-    assert m.db.execute("SELECT COUNT(*) FROM move_log WHERE reason = 'deliver' AND from_pocket = ?", (S1,)).fetchone()[0] == 1
+    assert m.db.execute("SELECT COUNT(*) FROM move_log WHERE reason = 'deliver' AND from_pocket = ?", (S2,)).fetchone()[0] == 1
     retrieved_exactly(twin, m, ["b"], A, ["a", "c", "d"], moves, 2 + 1 + 1 + 1)
 
 
@@ -140,7 +140,7 @@ def test_retrieve_returns_an_extra_card_a_double_put_on_the_retrieved_tray():
     double_on_move(twin, m, 1)
     moves = m.retrieve(card(m, "b"))
     assert twin.printings()[OUTPUT] == ["z", "b"]
-    assert sorted(twin.printings()[A]) == ["a"] and not twin.pockets[S1].stack
+    assert sorted(twin.printings()[A]) == ["a"] and not twin.pockets[S1].stack and not twin.pockets[S2].stack
     assert catalog.diff(twin, m.db) == {} and m.suspect == set() and moves == 1 + 3
 
 
@@ -162,6 +162,130 @@ def test_retrieve_run_again_after_a_stop_restores_what_the_first_run_dug():
     m.transfer(A, OUTPUT, "deliver")                              # stopped here, before the restore
     assert m.retrieve(card(m, "b")) == 2
     retrieved_exactly(twin, m, ["b"], A, ["a", "c", "d"], 2, 2)
+
+
+# ---- the scratch pocket of the card's own level (T-0447) ----------------------------------------------------------------------
+
+LEVELS = pytest.mark.parametrize("home, own, other", [(A, S2, S1), (LOW, S1, S2)], ids=["top", "bottom"])
+
+
+def digs(m, since=0):
+    """Where the cards dug since move `since` went, in order."""
+    return [p for p, in m.db.execute("SELECT to_pocket FROM move_log WHERE reason = 'dig' AND seq > ? ORDER BY seq", (since,))]
+
+
+def crossings(twin):
+    return sum(1 for e in twin.events if e[0] == "level_change")
+
+
+def room_for(m, pocket, more):
+    """`pocket` takes `more` cards beyond those in it."""
+    with m.db:
+        m.db.execute("UPDATE pocket SET capacity = ? WHERE pocket_id = ?", (m._count(pocket) + more, pocket))
+
+
+@LEVELS
+def test_a_dig_stays_on_the_level_of_the_card(home, own, other):
+    """From the top level nothing crosses the lift tower at all: the retrieved tray is up there too. From the bottom level only
+    the delivery does."""
+    twin, m = filed(["a", "b", "c", "d"], home)
+    m.transfer(home, C if home == A else 16)                      # the head starts on the pocket's level
+    before = crossings(twin)
+    assert m.retrieve(card(m, "a")) == 5 and digs(m) == [own, own]
+    assert crossings(twin) - before == (0 if home == A else 2)
+    assert twin.printings()[home] == ["b", "c"] and catalog.diff(twin, m.db) == {}
+
+
+@LEVELS
+@pytest.mark.parametrize("why", ["doubt", "full"])
+def test_a_dig_takes_the_other_level_s_scratch_only_when_its_own_is_full_or_in_doubt(home, own, other, why):
+    twin, m = filed(["a", "b", "c", "d"], home)
+    if why == "doubt":
+        m._mark(own, "user")
+    else:
+        room_for(m, own, 1)                                       # one of the two fits: the dig goes on in the other pocket
+    moves = m.retrieve(card(m, "b"))
+    assert digs(m) == ([other, other] if why == "doubt" else [own, other]) and moves == 5
+    assert twin.printings() == {home: ["a", "c", "d"], OUTPUT: ["b"]} and catalog.diff(twin, m.db) == {}      # in their own order
+    assert m.suspect == ({own} if why == "doubt" else set())
+
+
+@LEVELS
+def test_a_dig_with_nowhere_to_wait_stops_before_it_moves_a_card(home, own, other):
+    twin, m = filed(["a", "b", "p", "q"], home)
+    m.transfer(home, own), m.transfer(home, other)
+    m._mark(own, "user"), room_for(m, other, 0)
+    with pytest.raises(Stop) as stop:
+        m.retrieve(card(m, "a"))
+    assert (stop.value.kind, stop.value.pocket) == ("suspect", own) and digs(m) == []
+    m._verify(own, "user"), room_for(m, own, 0)
+    with pytest.raises(Stop) as stop:
+        m.retrieve(card(m, "a"))
+    assert (stop.value.kind, stop.value.pocket) == ("busy", own) and digs(m) == [] and m.state == "IDLE"
+    assert twin.printings() == {home: ["a", "b"], own: ["q"], other: ["p"]}
+
+
+@LEVELS
+@pytest.mark.parametrize("how", ["jam", "power"])
+@pytest.mark.parametrize("dug_to", ["own", "other"])
+def test_a_dig_stopped_halfway_is_finished_from_the_pocket_its_cards_are_in(home, own, other, how, dug_to):
+    """Stopped as the second of three cards is set down. `other`: the pocket of its own level was in doubt when the dig began and is trusted
+    when the job runs again, so that a new dig would go elsewhere: the cards are found where they are all the same."""
+    twin, m = filed(["a", "b", "c", "d", "e"], home)
+    if dug_to == "other":
+        m._mark(own, "user")
+    went, seen = {"own": own, "other": other}[dug_to], []
+    def hook(name):
+        if name == "released":
+            seen.append(name)
+            if len(seen) == (1 if how == "jam" else 2):         # a jam is the next card's
+                m.hook = lambda name: None
+                if how == "jam":
+                    twin.force_next("jam")
+                else:
+                    cut_power(twin)
+                    raise PowerCut
+    m.hook = hook
+    want = card(m, "b")
+    with pytest.raises(PowerCut if how == "power" else Stop):
+        m.retrieve(want)
+    if how == "power":
+        m = Machine(twin, m.db)
+    else:
+        twin.clear_jam(went, "top")
+        m.jam_cleared("top")
+    assert m.state == "IDLE" and m._count(went) == 2 and digs(m) == [went, went]
+    m._verify(own, "user")
+    assert m.suspect == set()
+    m.retrieve(want)
+    assert twin.printings() == {home: ["a", "c", "d", "e"], OUTPUT: ["b"]} and catalog.diff(twin, m.db) == {}
+
+
+@LEVELS
+def test_a_doubted_scratch_pocket_stops_only_the_job_whose_cards_lie_in_it(home, own, other):
+    twin, m = filed(["a", "b", "c"], home)
+    m.tray_opened(INPUT), twin.load(INPUT, ["x", "y"]), m.tray_closed(INPUT)
+    m.intake(B), m.intake(B)
+    m.transfer(home, own, "dig")
+    m._mark(own, "user")
+    before = len(digs(m))
+    with pytest.raises(Stop) as stop:
+        m.retrieve(card(m, "a"))                                  # `c`, which lay above it, cannot be put back
+    assert (stop.value.kind, stop.value.pocket) == ("suspect", own) and len(digs(m)) == before
+    m.retrieve(card(m, "x"))                                      # another pocket's card: `c` is left to its pocket's own check
+    assert twin.printings() == {home: ["a", "b"], own: ["c"], B: ["y"], OUTPUT: ["x"]} and m.suspect == {own}
+    m._verify(own, "user")
+    m.retrieve(card(m, "a"))
+    assert twin.printings() == {home: ["b", "c"], B: ["y"], OUTPUT: ["x", "a"]} and catalog.diff(twin, m.db) == {}
+
+
+@LEVELS
+def test_a_reverify_holds_its_cards_on_the_pocket_s_own_level(home, own, other):
+    twin, m = filed(["a", "b"], home)
+    m._mark(home, "user")
+    m.reverify(home)
+    assert {p for p, in m.db.execute("SELECT to_pocket FROM move_log WHERE reason = 'reverify' AND to_pocket IS NOT NULL")} == {own}
+    assert twin.printings() == {home: ["a", "b"]} and m.suspect == set()
 
 
 def test_missed_pick_is_retried_then_stops_and_marks_the_pocket():
@@ -495,7 +619,7 @@ def test_a_power_cut_while_a_high_reading_is_sorted_out_is_never_silently_wrong(
         first, second = A, B
     else:
         m._mark(A, "user")
-        first, second = S1, S2
+        first, second = S2, S1                                    # the hold on A's own level (T-0447)
     twin.force_next("double") if double else reads_high(twin, m, first)
     def cut(*args, **kwargs):
         cut_power(twin)
@@ -576,7 +700,7 @@ def test_reverify_survives_a_double_pick_of_its_own():
 def test_reverify_of_one_card_that_only_read_high_finds_one_card():
     twin, m = filed(["a", "b", "c", "d"])
     m._mark(A, "user")
-    reads_high(twin, m, S1)
+    reads_high(twin, m, S2)                                       # its hold (T-0447)
     assert m.reverify(A) == 4                                     # not 5
     assert sorted(twin.printings()[A]) == ["a", "b", "c", "d"] and catalog.diff(twin, m.db) == {}
     assert m.suspect == set() and cards_known(m) == 4 and not m.db.execute("SELECT 1 FROM missing").fetchone()
@@ -1294,15 +1418,15 @@ def test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hol
     (`reverify_stopped`), and its own re-verify puts both cards right."""
     twin, m, c1, c2 = pair_in_one_pocket()
     stop_on_the_second_card(twin, m, "jam")
-    assert m.state == "JAMMED" and m._inflight()["at_pocket"] == S1
-    twin.clear_jam(S1, "top")
+    assert m.state == "JAMMED" and m._inflight()["at_pocket"] == S2
+    twin.clear_jam(S2, "top")
     m.jam_cleared("top")
     assert m.state == "IDLE" and wrong_settles(m) == 0 and settles(m) == 0
     assert identity(m, c1)[:2] == ("b", "name_only") and identity(m, c2)[:2] == ("a", "exact")
-    assert m.suspect == {A, S1}
-    assert m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (S1,)).fetchone()[0] == "reverify_stopped"
+    assert m.suspect == {A, S2}
+    assert m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (S2,)).fetchone()[0] == "reverify_stopped"
     assert m.db.execute("SELECT COUNT(*) FROM service_reverify").fetchone()[0] == 0
-    m.reverify(S1, hold=B, spare=C, restore=False)
+    m.reverify(S2, hold=B, spare=C, restore=False)
     m.reverify(A)                                                  # finds its floor at once: the cards are in B
     assert m.suspect == set() and wrong_settles(m) == 0
     assert catalog.diff(twin, m.db) == {} and option_diff(twin, m.db) == {}
@@ -1320,8 +1444,8 @@ def test_a_reverify_stopped_before_its_floor_settles_nothing():
     assert m.state == "IDLE" and m.reads is None
     assert settles(m) == 0 and wrong_settles(m) == 0
     assert identity(m, c1)[:2] == ("b", "name_only") and identity(m, c2)[:2] == ("a", "exact")
-    assert m.suspect == {A, S1}
-    assert m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (S1,)).fetchone()[0] == "reverify_stopped"
+    assert m.suspect == {A, S2}
+    assert m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (S2,)).fetchone()[0] == "reverify_stopped"
 
 
 # ---- a stopped re-verify goes on from its readings (T-0306) ---------------------------------------------------------------
@@ -1347,13 +1471,13 @@ def test_a_reverify_that_stopped_goes_on_and_its_floor_matches_every_card_read_b
     created = m.created_as
     stop_on_the_second_card(twin, m, "power" if how == "power" else "jam")
     if how != "power":
-        twin.clear_jam(S1, "top")
+        twin.clear_jam(S2, "top")
         m.jam_cleared("top")
     if how != "jam":
         m = Machine(twin, m.db)
         m.created_as = created
-    assert causes(m) == {A: "user", S1: "reverify_stopped"} and settles(m) == 0 and reads_kept(m) == 2
-    assert pickplace.resumable(m.db) == (A, S1, S2) and m._cards(S1) == [c2, c1]           # the wrong way round: read `b`, `a`
+    assert causes(m) == {A: "user", S2: "reverify_stopped"} and settles(m) == 0 and reads_kept(m) == 2
+    assert pickplace.resumable(m.db) == (A, S2, S1) and m._cards(S2) == [c2, c1]           # the wrong way round: read `b`, `a`
     before = len(m.trace)
     assert m.reverify(A, hold=B, spare=C) == 0                    # whatever hold it is offered; no card was left to read
     assert ("IDLE", "hold_touches", "WALL") in m.trace[before:] and ("WALL", "hold_touched", "IDLE") in m.trace[before:]
@@ -4649,7 +4773,7 @@ def test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carr
     assert ("WALL", "cover_touched", "IDLE") in m.trace and m.touched is None
     assert ("TO_DST", "count_lost_held", "TO_DST") in m.trace and (("TO_DST", "count_lost", "RECOVER") in m.trace) == told
     assert not any(e[0] in ("dropped", "dropped_by_restart") for e in twin.events), twin.events[-6:]
-    park = m.scratch[0]
+    park = S2                                                     # on the source's level (T-0447)
     i_park, i_count = first_of(log, "goto_pocket", lambda p: p == park), first_of(log, "measure_wall")
     assert first_of(log, "home") < i_park < i_count < first_of(log, "goto_pocket", lambda p: p == FAR2), log
     assert moved["dst"] == FAR2 and moved["card_id"] == card and m._top(FAR2) == card and m._count(park) == 0
@@ -6205,7 +6329,7 @@ def test_a_card_set_down_for_the_count_stays_on_scratch_when_the_touches_doubt_w
     with pytest.raises(Stop) as stop:
         m.cover_answered("cards_touched")
     assert (stop.value.kind, stop.value.pocket) == ("suspect", FAR2) and m.state == "IDLE" and m.suspect == {FAR2}
-    assert twin.printings()[m.scratch[0]] == ["b"] and m._count(m.scratch[0]) == 1 and taken.printing == "c"
+    assert twin.printings()[S2] == ["b"] and m._count(S2) == 1 and taken.printing == "c"
     assert m._inflight() is None and m.touched is None
 
 
@@ -6555,7 +6679,7 @@ def test_a_tray_emptied_in_the_middle_of_a_retrieval_still_gets_its_scratch_card
         assert stop.value.kind == "tray_open"
         twin.push_tray(OUTPUT)
         m.tray_closed(OUTPUT)
-        assert checked_out(m) == {"b"} and m._count(S1) == 2
+        assert checked_out(m) == {"b"} and m._count(S2) == 2
         assert m.retrieve(want) == 2                              # run again: only the restores are left
     assert checked_out(m) == {"b"} and twin.printings() == {A: ["a", "c", "d"]} and catalog.diff(twin, m.db) == {}
     with pytest.raises(Stop) as stop:

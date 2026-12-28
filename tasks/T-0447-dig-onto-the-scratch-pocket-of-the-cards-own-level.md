@@ -3,13 +3,13 @@ id: T-0447
 title: Dig onto the scratch pocket of the card's own level when one card is brought out or a pocket is set down
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 3
 model: opus
 depends_on: [T-0196]
 needs: none
-outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/planner_sim/DECKS.md, lanes/app/findings/T-0447.md]
-claimed_by:
+outputs: [software/service/pickplace.py, software/service/jobs.py, software/service/test_pickplace.py, software/planner_sim/DECKS.md, lanes/app/findings/T-0447.md]
+claimed_by: R-20261228-0545-worker-T-0447
 ---
 
 ## Goal
@@ -26,10 +26,10 @@ The service's single-card moves use the scratch pocket on the level they work on
 
 ## Acceptance criteria
 
-- [ ] Each place above takes the scratch pocket of the source's level, and the other one only when that one is full or in doubt; a test shows a top-level dig with no level change
-- [ ] A dig stopped halfway (error, power cut) is still finished from the pocket the cards are in, on both levels, by a test
-- [ ] `DECKS.md` regenerated with its own script and labels; `service`, `sim twin` and `sim e2e` green on the pull request
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Each place above takes the scratch pocket of the source's level, and the other one only when that one is full or in doubt; a test shows a top-level dig with no level change
+- [x] A dig stopped halfway (error, power cut) is still finished from the pocket the cards are in, on both levels, by a test
+- [x] `DECKS.md` regenerated with its own script and labels; `service`, `sim twin` and `sim e2e` green on the pull request
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
