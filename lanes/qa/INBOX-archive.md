@@ -224,3 +224,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0408: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`): print both from one build after this merge. → see `lanes/cad/findings/T-0408.md`
 - from T-0412: B-006: `bin_base_board` changed (two floor holes moved, nothing Part A measures); → see `lanes/cad/findings/T-0412.md`
 - from T-0416: B-002's parts row names the `USB_PWR` jumper; → see `lanes/docs/findings/T-0416.md`
+- from T-0395: `MISSING_ON_A_PI` is empty, so OP-10 now rests on the three install workflows. → see `lanes/app/findings/T-0395.md`

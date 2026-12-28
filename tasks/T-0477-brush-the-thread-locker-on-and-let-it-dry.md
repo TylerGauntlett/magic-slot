@@ -3,7 +3,7 @@ id: T-0477
 title: Say in the guide that the thread locker is brushed on and dries before the screw goes in
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0350]
