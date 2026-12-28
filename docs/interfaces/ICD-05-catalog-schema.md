@@ -1148,5 +1148,5 @@ Rules another lane may build on:
 | --- | --- |
 | `printing.set_name`, `lang`, `layout`, `released_at` | Fields of Scryfall's card object, empty while the rows come from the recognition index (3.1). They cost nothing, and a load of the bulk file needs them |
 | `column_log.travel_mm`, `ident_log.ts`, `card.created_at`, `missing.reason`, `column_state.since`, `pocket_state.since` | The record of when and on what evidence. A log is there to be read by a person when something is wrong |
-| `ident_log.confidence` | Measures recognition (3.4). The review queue carries it and the app does not show it |
+| `ident_log.confidence`, `review_queue.confidence`, `review_queue.pocket_id` | The first measures recognition (3.4). The view carries it and the card's pocket; the app shows neither |
 | `pocket_check_log.cause` `spread` | The service's model can force a move out of a doubted pocket (3.6), and a test does. No request of ICD-04 asks for it |
