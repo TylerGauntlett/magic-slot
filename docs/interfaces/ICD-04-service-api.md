@@ -387,7 +387,7 @@ AttentionItem   = {id, kind, opened_at, closed_at?, job_id?, where?: Where, cove
                    detail: AttentionDetail}
 Where           = {pocket_id?, column, k?, level?, row?, near?}
 Cover           = {kind: "lid" | "back", column}
-AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "retrieved" | "reject", holding_card?,
+AttentionDetail = {card?, cause?, cards?, reverify_seconds?, tray?: "feed" | "retrieved" | "reject", check_first?, holding_card?,
                    cards_estimate?, job_id?, opened_at?, steps?: ["cap" | "base" | "bins" | "frame" | "lid"], absent?, column?,
                    ask_which?, card_held?, sensor?: "vacuum" | "camera" | "tray_switch", message?}
 ```
@@ -430,8 +430,8 @@ for a person ("the lid over column 2, the middle one").
 | `kind` | Opened when | `choices` | What the service does with the answer | `detail` |
 | --- | --- | --- | --- | --- |
 | `jam` | `JAMMED`: a card lodged in a pocket mouth; the retriever parks in the tower and holds its motors (ADR-0018) | `pushed_in`, `taken_out` | Waits for the cover loop to close, then `HOME` (T-0489) and **one touch** to check (`STATE_MACHINE.md` section 5); if it disagrees the pocket stays suspect and the job carries on round it. On a tray that was put back since its last touch, the source is touched as well and the cup tries to pick from the tray; a tray still out is refused `409 tray_open` (T-0364) | `{card?}`: the `card_id` that jammed, if catalogued |
-| `loose_card` | `LOOSE`: the vacuum was lost where no pocket could catch the card; motors released; the card is now missing | `looked` | Waits for the cover loop to close, then `HOME`. **No touch checks this answer**: found or not changes nothing for the service (a found card comes back through the feed tray, ICD-05 3.7) | `{card?, tray?}`: the `card_id` that was carried, if catalogued; `tray`, `retrieved` or `reject`, if it was on its way to that tray, where it most likely lies (T-0364): on top of its cards, or, when that tray was out as the card fell (Stop now while the card was held over it), in the tray's bay, under or behind it (T-0397). The app names both places |
-| `suspect_pocket` | A pocket became suspect (ICD-05 3.6) | `pocket_is_right`, and for a storage or scratch pocket `reverify` | `pocket_is_right` appends `verified` (cause `user`); `reverify` starts a `reverify` job (refused `busy` while a job runs: the item stays open) | `{cause, cards, reverify_seconds?}`; `cause` is `pocket_check_log.cause`: `height_mismatch`, `jam`, `obstructed`, `pick_failed`, `spread`, `fault`, `user`, `wall_changed`, `reverify_stopped`, each with a sentence for the screen |
+| `loose_card` | `LOOSE`: the vacuum was lost where no pocket could catch the card; motors released; the card is now missing | `looked` | Waits for the cover loop to close, then `HOME`. **No touch checks this answer**: found or not changes nothing for the service (a found card comes back through the feed tray, ICD-05 3.7) | `{card?, tray?, check_first?}`: the `card_id` that was carried, if catalogued; `tray`, `retrieved` or `reject`, if it was on its way to that tray, where it most likely lies (T-0364): on top of its cards, or, when that tray was out as the card fell (Stop now while the card was held over it), in the tray's bay, under or behind it (T-0397). The app names both places; `check_first`: see "When a card may be fed in again" |
+| `suspect_pocket` | A pocket became suspect (ICD-05 3.6) | `pocket_is_right`, and for a storage or scratch pocket `reverify` | `pocket_is_right` appends `verified` (cause `user`); `reverify` starts a `reverify` job (refused `busy` while a job runs: the item stays open) | `{cause, cards, reverify_seconds?, tray?, check_first?}`; `tray` names a doubted tray and is absent for a pocket of the wall; `check_first`: see "When a card may be fed in again"; `cause` is `pocket_check_log.cause`: `height_mismatch`, `jam`, `obstructed`, `pick_failed`, `spread`, `fault`, `user`, `wall_changed`, `reverify_stopped`, each with a sentence for the screen |
 | `tray_open` | A tray opened **while a card is held over it** (`STATE_MACHINE.md` section 4, `TRAY_HELD`), on its way there or above it. A tray out between cycles is `state: "tray_open"`, not an item | none: closing the tray answers it | Sets the card down once the tray is seated | `{tray, holding_card}`; `tray` is `retrieved` or `reject`; `holding_card` is always true. No `where` and no `cover` |
 | `retrieved_tray_not_empty` | The retrieved tray was opened and closed (or the service started) with delivered cards on it, and it is neither empty nor as it was: cards were partly taken (`Machine.look_at_tray`, T-0342). *Empty* is a touch within 0.55 mm of the floor **and** three tries to pick that bring no card up, because a tray's floor moves by more than a card at each seating (ICD-05 3.8); *as it was* is `STATE_MACHINE.md` section 8. An empty tray opens no item: its cards become `checkout` rows. A look that failed opens one too, without `cards_estimate` | `took_all`, `put_back` | `took_all`: touches again (the person was asked to take the rest); an empty tray makes every delivered card a `checkout` row (deck from the job), anything else keeps the item open. `put_back`: nothing moves or changes; the cards stay delivered. Opening the tray again closes the item, and closing it looks again. Until it closes, no card is moved to or from this tray; other moves go on | `{cards_estimate?, job_id?}` |
 | `reject_tray_not_empty` | The same for the reject tray (T-0382): it was opened and closed (or the service started) with cards the catalog has on it, and it is neither empty nor as it was. An empty tray opens no item: each card known by printing or name becomes a `checkout` row, each never read a `remove` row (ICD-05 3.5) | `took_all`, `put_back` | As above, for this tray. Until it closes no card is taken from the feed tray and an intake waits; every other move goes on, one that ends on the reject tray because its pocket is blocked included | `{cards_estimate?, job_id?}`; `job_id` the job that put the top card there |
@@ -460,6 +460,22 @@ restarts before the touches end, and when the emptied column was the last one bu
 
 With more than one in `absent`, "one column fewer" is "{number} columns fewer" and "it" is "them". `put_back` changes nothing
 (the table above), so the app may fold the item away after it; the count that finds the column again closes it.
+
+**When a card may be fed in again** (T-0431). After an interruption with two cards on the cup the service knew of one. Until the pocket
+they came from is checked, the catalog still lists the second one there. Fed in before the check, that card is filed as a new card,
+and the check then lists the old one as missing: reported, but no card is lost. Intake does not match a card against what a doubted pocket
+lists, because a second copy of the same printing, common for basic lands, would then empty that pocket's list. So the screen asks the person to wait.
+`check_first` is the number of doubted storage and scratch pockets that list at least one card. It is on a `loose_card` item and on a
+`suspect_pocket` item with a `tray`, and absent when it would be 0. It is advice: no answer and no job is refused by it.
+
+| Item | Words added |
+| --- | --- |
+| `suspect_pocket` with `tray` | Title "Check the {tray} tray". "The machine lists {cards} cards on this tray. If that is not what lies there, take every card off and push the tray in. Then say it is right." Button: **The tray is right** |
+| the same with `check_first` | "Keep the cards you take off until the pocket that is not trusted is checked. Fed in before that, one could be counted twice." |
+| `suspect_pocket` without `tray`, `cards` over 0 | "If you hold cards that came out of the machine, keep them until this pocket is checked. Fed in before that, one could be counted twice." |
+| `loose_card` with `check_first` | "Another card may lie with it. Keep what you find until the pocket that is not trusted is checked, then put it on the feed tray." in place of "If you find it, put it on the feed tray with your next stack." |
+
+With `check_first` over 1 the words are "until the {check_first} pockets that are not trusted are checked".
 
 ### 2c. Fault causes
 
@@ -842,6 +858,7 @@ Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Eve
   the app's words, and what to look for (2d). No path, field or code added.
 - 2026-12-28, T-0489: `Estimate.seconds` and `Job.seconds_left` count the `HOME` the service now sends before a job's first card and after every 50 (2.1), and a
   `jam`'s answer is followed by `HOME` before the touch that checks it (2b). No path, field, value or code added.
+- 2026-12-28, T-0431: `loose_card`, and `suspect_pocket` of a tray, may carry `detail.check_first`, and `suspect_pocket` of a tray carries `tray` (2b, with the
+  words that ask a person to keep cards in hand until the doubted pockets are checked). One optional field added; no path, value or code.
 - 2026-12-28, T-0491: marked ready to freeze. `Job` gains `what`, `column` and `level`: what a calibration measures, and the column `empty_column` empties (2d).
-  Taken out, because nothing ever sent them: the job kind `resolve` (sorting out a double pick is a part of the job it happens in) and the value `feed` of
-  `AttentionDetail.tray` (2b already said that it is `retrieved` or `reject`).
+  Taken out, because nothing ever sent it: the job kind `resolve` (sorting out a double pick is a part of the job it happens in).

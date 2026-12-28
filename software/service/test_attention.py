@@ -11,11 +11,14 @@ import pytest
 
 import api
 import attention
+import catalog
 import catalog_file
 import motion
 import params as P
+import pickplace
 import wall
 from test_jobs import JSON, Held, ask, ended, job, ready, refused, start, waiting
+from test_pickplace import A, B, INPUT, OUTPUT, PowerCut, cut_at, filed
 from test_serve import running, storage  # noqa: F401  (`running` is a fixture)
 
 
@@ -613,6 +616,70 @@ def test_what_cannot_be_marked(running):
     if r.do(lambda m: m.db.execute("SELECT 1 FROM pocket WHERE pocket_id = ?", (gone,)).fetchone()):
         assert ask(r, "POST", f"/pockets/{gone}/suspect", want=404, headers={})["error"] == "not_found"
     assert listed(r) == [] and r.do(lambda m: m.db.execute("SELECT COUNT(*) FROM pocket_check_log").fetchone()[0]) == 0
+
+
+# ---- cards in a person's hand while a pocket is in doubt (T-0431) -------------------------------------------------------------------------
+
+def cut_with_a_pair(point, where):
+    """Two cards came up for the retrieved tray, the service knew of one, and the power went. After the restart, and "looked"."""
+    twin, m = filed(["a", "b", "c", "d"])
+    twin.force_next("double")
+    cut_at(m, twin, point, where)
+    with pytest.raises(PowerCut):
+        m.transfer(A, OUTPUT)
+    return twin, pickplace.Machine(twin, m.db)
+
+
+def doubted(m):
+    return {i["where"]["pocket_id"]: i for i in attention.items(m, m.db) if i["kind"] == "suspect_pocket"}
+
+
+@pytest.mark.parametrize("first", ["fed in", "checked"])
+@pytest.mark.parametrize("fell", ["on the tray", "in the corridor"])
+def test_cards_fed_in_before_the_doubted_pocket_is_checked_cost_a_false_missing_and_the_items_say_to_wait(fell, first):
+    """In the wrong order one card is new and its old row missing; nothing is lost in either. The items name the right order."""
+    if fell == "on the tray":
+        twin, m = cut_with_a_pair("at_dst_down", "here")
+        tray, wall_ = doubted(m)[OUTPUT], doubted(m)[A]
+        assert tray["detail"] == {"cause": "fault", "cards": 1, "tray": "retrieved", "check_first": 1}
+        assert tray["choices"] == ["pocket_is_right"] and not {"tray", "check_first"} & set(wall_["detail"])
+        stack = twin.pockets[OUTPUT].stack
+        m.tray_opened(OUTPUT)
+        cards = [c.printing for c in stack]
+        stack.clear()
+        m.tray_closed(OUTPUT)
+        assert doubted(m)[OUTPUT]["detail"] == {**tray["detail"], "cards": 0}            # still said with the cards in hand
+        with m.db:
+            attention.pocket_is_right(m.db, tray)
+    else:
+        twin, m = cut_with_a_pair("carrying", "corridor")
+        loose = next(i for i in attention.items(m, m.db) if i["kind"] == "loose_card")
+        assert loose["detail"]["check_first"] == 1
+        m.loose_resolved()
+        cards = [c.printing for c in twin.lost]
+        twin.lost.clear()
+    assert sorted(cards) == ["c", "d"] and set(doubted(m)) == {A}
+    if first == "checked":
+        m.reverify(A)
+    twin.load(INPUT, cards)
+    for _ in cards:
+        m.intake(B)
+    if first == "fed in":
+        m.reverify(A)
+    made, = m.db.execute("SELECT COUNT(*) FROM card").fetchone()
+    missing, = m.db.execute("SELECT COUNT(*) FROM missing").fetchone()
+    assert (made, missing) == ((5, 1) if first == "fed in" else (4, 0))
+    assert catalog.diff(twin, m.db) == {} and doubted(m) == {}
+
+
+def test_a_doubt_with_no_card_to_wait_for_adds_nothing():
+    twin, m = filed(["a"])
+    m._mark(OUTPUT, "fault")
+    assert "check_first" not in doubted(m)[OUTPUT]["detail"]      # no pocket of the wall is in doubt
+    m._mark(B, "fault")
+    assert "check_first" not in doubted(m)[OUTPUT]["detail"]      # one is, and lists no card
+    m._mark(A, "fault")
+    assert doubted(m)[OUTPUT]["detail"]["check_first"] == 1
 
 
 # ---- Stop now against an answer ----------------------------------------------------------------------------------------------------------

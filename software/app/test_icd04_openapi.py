@@ -500,7 +500,7 @@ def test_level_and_row_are_integers_wherever_they_appear(spec):
      "vocabulary JobRequest.kind"),
     (lambda t, s: (t, s["components"]["schemas"]["Wall"]["properties"]["column_states"]["items"]["properties"]["state"]
                    ["enum"].remove("absent") or s), "vocabulary Wall.column_states.state"),
-    (lambda t, s: (t.replace("tray?: \"retrieved\" | \"reject\"", "tray?"), s), "vocabulary AttentionDetail.tray"),
+    (lambda t, s: (t.replace("tray?: \"feed\" | \"retrieved\" | \"reject\"", "tray?"), s), "vocabulary AttentionDetail.tray"),
     (lambda t, s: (t, s["components"]["schemas"]["Job"]["required"].remove("done") or s), "required Job.done"),
     (lambda t, s: (t.replace("started_at, ended_at?, done,", "started_at, ended_at, done,"), s), "required Job.ended_at"),
     (lambda t, s: (t, s["components"]["schemas"]["Status"]["properties"]["counts"]["required"].remove("review") or s),

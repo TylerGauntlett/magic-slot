@@ -633,7 +633,8 @@ components:
         cause: {type: string}
         cards: {type: integer}
         reverify_seconds: {type: number}
-        tray: {type: string, enum: [retrieved, reject], description: "tray_open: the tray that is out; loose_card: the tray the card was going to, if any"}
+        tray: {type: string, enum: [feed, retrieved, reject], description: "tray_open: the tray that is out; loose_card: the tray the card was going to, if any; suspect_pocket: the tray in doubt, if it is one"}
+        check_first: {type: integer, minimum: 1, description: "loose_card, and suspect_pocket of a tray: how many doubted pockets of the wall list cards; those are checked before a card in a person's hand is fed in (T-0431)"}
         holding_card: {type: boolean}
         cards_estimate: {type: [integer, "null"]}
         job_id: {type: string}
