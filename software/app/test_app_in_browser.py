@@ -481,6 +481,9 @@ def test_the_camera_s_calibration_says_why_and_how_it_ended(chromium, fresh):
     app.go("home")
     app.titles("The camera was not calibrated")
     assert app.page.get_by_role("link", name="Try again").get_attribute("href") == "#add"
+    app.page.evaluate("localStorage.clear()")                     # another screen, which did not start it, says so too (T-0491)
+    app.page.reload()
+    app.titles("The camera was not calibrated")
     r.do(lambda m: (m.tray_opened(m.input), feed.extend(more), m.tray_closed(m.input), m.tray_opened(m.output),
                     r.hw.motion.pockets[m.output].stack.clear(), m.tray_closed(m.output)))
     app.go("setup")
@@ -523,7 +526,9 @@ def test_one_bin_is_calibrated_from_setup(chromium, idle):
     app.tap("Column 2 · bottom level")
     app.page.get_by_text("Last: calibrating · finished").wait_for()
     got = ask(r, "GET", "/jobs?limit=1")["jobs"][0]
-    assert (got["kind"], got["state"], got["done"]) == ("calibrate", "finished", 6)
+    assert (got["kind"], got["what"], got["column"], got["level"], got["state"], got["done"]) == ("calibrate", "bin", 1, 0, "finished", 6)
+    app.go("jobs")
+    app.see("Calibrating column 2, bottom level")
     r.hw.motion.trays[r.thread.machine.output] = 20.0             # a tray out greys them all, with the reason
     app.go("setup")
     app.page.get_by_role("button", name="Shut the retrieved tray").first.wait_for()

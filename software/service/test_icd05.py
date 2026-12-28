@@ -57,6 +57,17 @@ def test_the_models_service_tables_are_the_icds():
     assert checks(block[block.index("CREATE TABLE service_inflight"):]) == checks(pickplace.SERVICE_DDL)
 
 
+def test_every_name_of_the_frozen_tables_is_used_by_the_service():
+    """No column is frozen that no code writes or reads (T-0491: `image_ref` and `enabled` were such)."""
+    code = "\n".join(p.read_text() for p in sorted(Path(pickplace.__file__).parent.glob("*.py")) if not p.name.startswith("test_"))
+    code = re.sub(r"CREATE TABLE.*?\n\);", "", code, flags=re.S)
+    db = icd_db()
+    tables = [n for n, in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'service_*' AND name NOT GLOB 'sqlite_*'")]
+    names = {(t, c[0]) for t in tables for c in columns(db, t)}
+    assert ("ident_log", "reason") in names and len(tables) == 10
+    assert {(t, c) for t, c in names if not re.search(rf"\b{c}\b", code)} == set()
+
+
 def test_every_cause_the_model_writes_is_in_the_icd_and_the_reverse():
     marked = set(re.findall(r'_mark\(.+?, "(\w+)"', MODEL_SRC))
     cleared = set(re.findall(r'_verify\(.+?, "(\w+)"', MODEL_SRC))
