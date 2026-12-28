@@ -159,6 +159,8 @@ stops all chaining and leaves only the schedule. If the tools are unavailable, s
    `sync/runs/<run-id>.md` with its Resume block. Note the time: past `park_after_min`, park (see "The run lock").
 4. Stay inside your task's `outputs` and your lane's folder. Other workers are running in other lanes right now;
    if you need a change in another lane's files, propose it in your finding instead of making it.
+   One exception (C-2118): a pull request that moves `home_overtravel.py`, `cover_sensor.py` or `section_check.py` edits the
+   figures on `human/bench/B-002-pick-rig.md` and `lanes/qa/thresholds.md` itself; check 7 of `release checks` names the page and both.
 5. Read the task, its lane's `LANE.md` and `INBOX.md` (the newest 60 entries; older are archived), and every file
    linked in the task's Context (by section when it is long).
 6. Do the work on the branch. Checkpoint as "The run lock" says: push after each acceptance criterion and at least

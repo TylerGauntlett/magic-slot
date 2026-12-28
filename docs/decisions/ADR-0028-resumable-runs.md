@@ -30,6 +30,8 @@ dead run's pull request held its lane until a synthesizer noticed it, and was th
 2. **A stale lock holds nothing** (either role), in `lock.py` and the run-lock workflow.
 3. **Orphan, don't close.** `.github/workflows/lock-sweep.yml` (every 30 min, on Actions so it runs while Claude is
    capped) relabels stale locks `orphaned`. An orphan keeps its branch and still names its task.
+   *[2026-12-28, T-0470: it runs **every few hours**. The cron line asks for 30 min and GitHub skips most: median gap 6.5 h, longest
+   21 h over 61 runs (T-0457). The decision stands, because a stale lock holds nothing before it is relabelled (point 2).]*
 4. **Adopt.** `pick` offers an orphan as `resume=#N` before any fresh task in its lane, and `check synthesizer` says
    `adopt #N`. `lock.py adopt` relabels the PR and records the new holder; the run carries on from the branch.
 5. **Fence.** Each claim records `lock-holder: <run-id>` on its PR. `mine … --run <id>` fails for any run that is not

@@ -13,7 +13,7 @@ name: run lock
 # first, and if that close comes after the new claim (or a run on older instructions skips it) the new
 # claim stands (T-0107).
 # A STALE worker claim holds neither its lane nor a worker place either (T-0211, ADR-0028): it is an orphan
-# that `lock-sweep.yml` relabels `orphaned` within 30 min, and the next run adopts it. An orphan still names
+# that `lock-sweep.yml` relabels `orphaned` within hours (every few hours, T-0470), and the next run adopts it. An orphan still names
 # its task, so a fresh claim of that task is closed: the run should have adopted the orphan.
 # The oldest claim wins; a newer one is closed with a comment naming the holder.
 #
