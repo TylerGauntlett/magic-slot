@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0418: T-0419 has its steps above; → see `lanes/cad/findings/T-0418.md`
 - from T-0417: a step in chapter 12, after the beam's edge is level with the column: fit the switch with 2 × F-008 from the front and 2 × F-009 in the grooves behind; → see `lanes/mech/findings/T-0417.md`
 - from T-0422: chapter 0's two tables: `W11` 1,950 mm, `W12` 1,900, `W13` 2,050 (`W14` stays 1,250); → see `lanes/elec/findings/T-0422.md`
 - from T-0423: T-0424 can be written: open the chain's outer side, lay the cables in with their plugs on; → see `lanes/bom/findings/T-0423.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0483: a calibration that stops this way now says where the pocket is and what to look for; → see `lanes/app/findings/T-0483.md`
 - from T-0489: T-0420's proposed manual line ("a stuck card at a front tray that comes back: take a cover off and put it back") is not needed any more. → see `lanes/app/findings/T-0489.md`
 - from T-0425: the manual's step on emptying the retrieved tray may say that a card nobody asked for, if one came along, is listed under "No deck" → see `lanes/app/findings/T-0425.md`
+- from T-0431: the manual's open mark "A pocket the machine no longer trusts" can use ICD-04 2b's "When a card may be fed in again"; → see `lanes/app/findings/T-0431.md`

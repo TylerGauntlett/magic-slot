@@ -3,7 +3,7 @@ id: T-0431
 title: Tell the person when to feed in the cards taken off a doubted retrieved tray
 lane: app
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: [T-0421, T-0430]
