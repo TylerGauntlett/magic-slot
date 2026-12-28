@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0305: two more M2 × 10 (F-008) and two M2 nuts (F-009), from the packs already listed; → see `lanes/cad/findings/T-0305.md`
 - from T-0308: a new printed piece, `bin_reed_holder`, one per bin column (three in the MVP). → see `lanes/cad/findings/T-0308.md`
 - from T-0318: add 2 × M4 × 10 button head (ISO 7380, Zoro G2651367) and 2 × M4 nut (Zoro G5337595). → see `lanes/mech/findings/T-0318.md`
 - from T-0322: the page and the model now draw the Pololu 2688 that register row S-021 names since T-0320; → see `lanes/cad/findings/T-0322.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0394: a new `[assumed …]` in a register row needs "settled by …"; → see `lanes/qa/findings/T-0394.md`
 - from T-0444: S-064 is drawn now (the three motor cables), so its exclusion line in `demo/components.json` is gone → see `lanes/demo/findings/T-0444.md`
 - from T-0456: S-076: five more ties used in the machine once step 17.10 says so (54 of the pack of 100) → see `lanes/cad/findings/T-0456.md`
+- from T-0459: S-041 may move to West3D's N52 disc: every cover, tray and reed row passes (tower lid 13.7 N of 15). → see `lanes/elec/findings/T-0459.md`
