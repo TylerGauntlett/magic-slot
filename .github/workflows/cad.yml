@@ -7,11 +7,11 @@ on:
   workflow_call:
   workflow_dispatch:
   pull_request:
-    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/mech/home_raise.py", "lanes/mech/home_strip.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md", "release/bom/bom.csv",
+    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/mech/home_raise.py", "lanes/mech/home_strip.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md", "release/bom/bom.csv", "lanes/bom/build_bom.py", "release/print/print-plan.md", "docs/decisions/ADR-0012-f1-reconciliation.md",
             ".github/workflows/cad.yml"]
   push:
     branches: [main]
-    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/mech/home_raise.py", "lanes/mech/home_strip.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md", "release/bom/bom.csv",
+    paths: ["docs/interfaces/ICD-01-wall.json", "cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/elec/scripts/lift_current.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/mech/bin_placement.py", "lanes/mech/home_raise.py", "lanes/mech/home_strip.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "simulation/klipper/config/mcu-skr-mini-e3-v3.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/elec/scripts/cover_sensor.py", "lanes/elec/scripts/cable_runs.py", "lanes/cad/magnet_pull.py", "lanes/cad/deck_sag.py", "demo/components.json", "demo/grow.json", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "docs/interfaces/ICD-01-mechanical.md", "lanes/qa/overhang_scan.py", "lanes/qa/supports.md", "release/bom/bom.csv", "lanes/bom/build_bom.py", "release/print/print-plan.md", "docs/decisions/ADR-0012-f1-reconciliation.md",
             ".github/workflows/cad.yml"]
 permissions:
   contents: read
@@ -43,6 +43,10 @@ jobs:
         run: |
           python3 lanes/qa/overhang_scan.py --test
           python3 lanes/qa/overhang_scan.py --check --stl cad/out
+      - name: The print plan is what the parts give, prints what the drawn machine holds, and its files are laid out as it says (T-0473, OP-9)
+        run: |
+          python3 cad/print_set.py --check --assembly cad/out/blueprint/assembly.json
+          python3 cad/print_set.py --pack cad/out print-set
       - name: Blueprint size
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
@@ -81,6 +85,11 @@ jobs:
           path: |
             cad/out/
             !cad/out/blueprint/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: print-set
+          path: print-set/
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: blueprint
