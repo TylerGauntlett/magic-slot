@@ -87,6 +87,9 @@ def play(chromium, site):
 
     requests = []
     context.on("request", lambda r: requests.append(r.url))
+    lost = []                                                    # why Pyodide did not load is in no message of the page's
+    context.on("requestfailed", lambda r: lost.append(f"{r.url}: {r.failure}"))
+    context.on("response", lambda r: lost.append(f"{r.url}: {r.status}") if r.status >= 400 else None)
 
     def opened(query="&start=new", at=None, choose=None, before=None):
         page.requests = requests
@@ -96,7 +99,8 @@ def play(chromium, site):
         if choose:
             page.locator(f'#choice button[data-start="{choose}"]').click()
         wait(page, "window.PLAY && (PLAY.ready || PLAY.dead)", timeout=LOAD_MS)
-        assert page.evaluate("PLAY.dead") is None
+        dead = page.evaluate("PLAY.dead")
+        assert dead is None, f"{dead}\nrequests that failed: {lost[-20:]}\nthe console: {errors[-20:]}"
         return page, page.frame_locator("#phone"), errors
 
     yield opened
