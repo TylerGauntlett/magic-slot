@@ -6,7 +6,9 @@
   real_eval.py annotate --data DIR --out DIR2   download Default Cards again and write DIR2/extra.json: the fields
                                      the printing rule needs (promo, promo_types, variation, set_type) for the sample,
                                      and how the rule groups every eligible printing (T-0073)
-  real_eval.py eval   --data DIR     build the index, score degraded copies, print the results as markdown
+  real_eval.py eval   --data DIR     build the index, score degraded copies, print the results as markdown. With
+                                     --check, exit 1 when an answer the pipeline's own rule reports as certain is
+                                     wrong or nothing was scored (T-0455)
   real_eval.py camera --data DIR     the same cards photographed by the station camera model (simulation/camera,
                                      T-0042) and by synth.photograph at clean / expected / harsh, plus a tilt sweep
                                      (T-0160); degraded photos exist only in memory. With --check, exit 1
@@ -348,6 +350,44 @@ HEAD = ("| {} | Photos | Name right | Exact printing right | Reported confident 
         "…of which wrong card name | Sent to review |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
 
 
+# The scenarios `eval` scores, in the report's order; the first has --n photos, the others a third of that.
+EVAL_RUNS = (("expected, grey background, hash + OCR", dict(level="expected", seed=10)),
+             ("clean, grey background, hash + OCR", dict(level="clean", seed=11)),
+             ("harsh, grey background, hash + OCR", dict(level="harsh", seed=12)),
+             ("expected, hash only (no OCR)", dict(level="expected", seed=13, use_ocr=False)),
+             ("expected, matte black background", dict(level="expected", seed=14, background=20)))
+
+
+def tally_faults(label, t):
+    """What is wrong with one row of a report: no photos, or an answer reported as certain that is wrong (TH-R1a, TH-R1b)."""
+    if not t or not t.n:
+        return [f"{label}: no photo was scored"]
+    faults = []
+    if t.conf_wrong:
+        faults.append(f"{label}: {t.conf_wrong} of {t.n} photos confident and wrong (TH-R1b), "
+                      f"{t.conf_wrong_name} of them the wrong card name (TH-R1a)")
+    if t.named_wrong:
+        faults.append(f"{label}: {t.named_wrong} of {t.n} photos with a wrong card name reported as certain (TH-R1a)")
+    return faults
+
+
+def eval_faults(runs):
+    """Why the `eval` run must not be green (T-0455); an empty list when it may be. `runs` is {scenario: {rule: {group:
+    Tally}}}. Only the pipeline's own rule, RULES[0], is held to 0: the others are there to be compared with it."""
+    own = {label: runs.get(label, {}).get(RULES[0], {}).get("all") for label, _ in EVAL_RUNS}
+    faults = [f for label, t in own.items() for f in tally_faults(label, t)]
+    if not faults and not any(t.conf for t in own.values()):
+        faults.append("no photo in any scenario was reported confident, so 0 confident and wrong shows nothing")
+    return faults
+
+
+def exit_on(faults):
+    """Under --check, after the report: one GitHub error line per fault, and exit 1."""
+    if faults:
+        sys.stdout.flush()
+        sys.exit("\n".join("::error::" + f for f in faults))
+
+
 def reprint_bucket(n):
     return "1 printing" if n == 1 else "2–5 printings" if n <= 5 else "6–20 printings" if n <= 20 else "more than 20 printings"
 
@@ -441,7 +481,8 @@ def cmd_eval(a):
 
     n_main = min(a.n, len(rows))
     n_side = min(max(50, a.n // 3), len(rows))
-    exp = run("expected", n_main, seed=10)
+    first_label, first_kw = EVAL_RUNS[0]
+    exp = run(n=n_main, **first_kw)
 
     run_url = ""
     if os.environ.get("GITHUB_RUN_ID"):
@@ -519,13 +560,10 @@ def cmd_eval(a):
     out("## Accuracy\n")
     out(f"Decision rule: {RULE_LABEL[RULES[0]]}.\n")
     out(HEAD.format("Scenario"))
-    out(exp["tall"][RULES[0]]["all"].row("expected, grey background, hash + OCR"))
+    out(exp["tall"][RULES[0]]["all"].row(first_label))
     sys.stdout.flush()
-    runs = {"expected, grey background, hash + OCR": exp}
-    for label, kw in (("clean, grey background, hash + OCR", dict(level="clean", seed=11)),
-                      ("harsh, grey background, hash + OCR", dict(level="harsh", seed=12)),
-                      ("expected, hash only (no OCR)", dict(level="expected", seed=13, use_ocr=False)),
-                      ("expected, matte black background", dict(level="expected", seed=14, background=20))):
+    runs = {first_label: exp}
+    for label, kw in EVAL_RUNS[1:]:
         runs[label] = run(n=n_side, **kw)
         out(runs[label]["tall"][RULES[0]]["all"].row(label))
         sys.stdout.flush()
@@ -615,7 +653,7 @@ def cmd_eval(a):
     for k in ("locate", "hash", "ocr"):
         v = exp["stages"].get(k) or [0]
         out(f"| {labels[k]} | {1000 * statistics.mean(v):.0f} ms | {1000 * max(v):.0f} ms |")
-    out(f"| **Whole identification, per card** | **{1000 * statistics.mean(exp['times']):.0f} ms** | **{1000 * max(exp['times']):.0f} ms** |")
+    out(f"| **Whole identification, per card** | **{1000 * statistics.mean(exp['times'] or [0]):.0f} ms** | **{1000 * max(exp['times'] or [0]):.0f} ms** |")
     out(f"| Hashing one reference image when building the index (includes reading the JPG) | {1000 * per_ref:.1f} ms | |")
     table = np.random.default_rng(0).integers(0, 256, (stats["eligible_printings"], recog.HASH_BITS // 8), dtype=np.uint8)
     h = table[123].copy()
@@ -630,6 +668,8 @@ def cmd_eval(a):
         f"{stats['eligible_printings'] * recog.HASH_BITS // 8 / 1e6:.1f} MB.")
     out(f"Reading the real Default Cards file one card at a time (`recog.read_bulk`) took {stats['bulk_read_seconds']} s; "
         f"that process peaked at {stats['bulk_read_peak_mb']} MB while also keeping a slim record of every eligible printing.")
+    if a.check:
+        exit_on(eval_faults({label: r["tall"] for label, r in runs.items()}))
 
 
 # ---------------------------------------------------------------- camera (T-0160)
@@ -771,10 +811,7 @@ def cmd_camera(a):
         rows=len(rows), missing=missing, n=len(main_cards), n_sweep=len(sweep_cards), workers=workers,
         wall=wall, t_index=t_index, scale=a.scale, bulk_file=stats.get("bulk_file"))))
     if a.check:
-        faults = camera_faults(tall, bool(a.n_sweep))
-        if faults:
-            sys.stdout.flush()
-            sys.exit("\n".join("::error::" + f for f in faults))
+        exit_on(camera_faults(tall, bool(a.n_sweep)))
 
 
 def camera_faults(tall, sweep=True):
@@ -785,16 +822,7 @@ def camera_faults(tall, sweep=True):
     want = [(s, level) for level in LEVEL_NAMES for s in SOURCES] + [(NO_GLARE, level) for level in NO_GLARE_LEVELS]
     want += [("tilt", t) for t in TILT_SWEEP] if sweep else []
     for k in want:
-        t = tall.get(k)
-        label = f"{k[0]} {k[1]}"
-        if not t or not t.n:
-            faults.append(f"{label}: no photo was scored")
-            continue
-        if t.conf_wrong:
-            faults.append(f"{label}: {t.conf_wrong} of {t.n} photos confident and wrong (TH-R1b), "
-                          f"{t.conf_wrong_name} of them the wrong card name (TH-R1a)")
-        if t.named_wrong:
-            faults.append(f"{label}: {t.named_wrong} of {t.n} photos with a wrong card name reported as certain (TH-R1a)")
+        faults += tally_faults(f"{k[0]} {k[1]}", tall.get(k))
     if not faults and not any(tall[k].conf for k in want):
         faults.append("no photo at any level was reported confident, so 0 confident and wrong shows nothing")
     return faults
@@ -907,7 +935,10 @@ def main():
     n = sub.add_parser("annotate"); n.add_argument("--data", required=True); n.add_argument("--out", required=True); n.add_argument("--tmp", default="/tmp"); n.set_defaults(fn=cmd_annotate)
     s = sub.add_parser("sample"); s.add_argument("--out", required=True); s.add_argument("--tmp", default="/tmp"); s.set_defaults(fn=cmd_sample)
     f = sub.add_parser("fetch"); f.add_argument("--data", required=True); f.set_defaults(fn=cmd_fetch)
-    e = sub.add_parser("eval"); e.add_argument("--data", required=True); e.add_argument("--extra", default=None); e.add_argument("--n", type=int, default=1200); e.set_defaults(fn=cmd_eval)
+    e = sub.add_parser("eval"); e.add_argument("--data", required=True); e.add_argument("--extra", default=None); e.add_argument("--n", type=int, default=1200)
+    e.add_argument("--check", action="store_true",
+                   help="after the report, exit 1 if an answer the pipeline's own rule was certain of is wrong, or nothing was scored")
+    e.set_defaults(fn=cmd_eval)
     c = sub.add_parser("camera"); c.add_argument("--data", required=True); c.add_argument("--extra", default=None)
     c.add_argument("--n", type=int, default=300, help="cards per level, each photographed by both models")
     c.add_argument("--n-sweep", type=int, default=100, help="cards per tilt point (0 skips the sweep)")

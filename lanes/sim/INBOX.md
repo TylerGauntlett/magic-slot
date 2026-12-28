@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0293: `calibrate.Job.check` re-measures `RETRIES + 1` = 3 times and lets a pocket still over 0.5 mm into the fit; → see `lanes/fw/findings/T-0293.md`
 - from T-0295: the end-to-end suite still reads cards through `CameraEye` with no calibration; → see `lanes/app/findings/T-0295.md`
 - from T-0297: `rail_x0` no longer depends on `ENCLOSURE_ENDCAP_MM`, so moving the twin's cap to 82 mm does not shift the rails' datum. → see `lanes/mech/findings/T-0297.md`
 - from T-0298: the twin forgets where the head is when the loop opens (`_open_cover_now` sets `at` to None), though ICD-03 section 4 says the head holds there. → see `lanes/app/findings/T-0298.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0440: `demo/play/vm.py` calls `Twin(params, layout, columns)`, `add_column` and `power_loss`; → see `lanes/demo/findings/T-0440.md`
 - from T-0447: nothing breaks. → see `lanes/app/findings/T-0447.md`
 - from T-0451: a re-verify may now take a card's row from a doubted scratch pocket (`correction`, reason `found`) where it made a new card before; → see `lanes/app/findings/T-0451.md`
+- from T-0455: `params.py`, `movetime.py` and `machine.cfg` now start `vision real`, about 20 min beside the other checks. → see `lanes/vision/findings/T-0455.md`
