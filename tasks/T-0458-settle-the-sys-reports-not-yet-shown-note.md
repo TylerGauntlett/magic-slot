@@ -3,13 +3,13 @@ id: T-0458
 title: Settle the sys report's "not yet shown in the blueprint" note against the panel that was built
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/sys/RECORD.md, lanes/sys/findings/T-0458.md]
-claimed_by:
+claimed_by: R-20261228-1354-worker-T-0458
 ---
 
 ## Goal
