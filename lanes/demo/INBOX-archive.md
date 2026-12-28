@@ -133,3 +133,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0292: 30 new pictures are named, `img/A-1.5.png` to `img/A-5.11.png` → see `lanes/docs/findings/T-0292.md`
 - from T-0345: pictures to render: new `A-10.4`, `A-10.6`, `A-10.7`, `A-10.8`, `A-10.10`, `A-10.12`, `A-11.11`, `A-12.7`, `A-12.8`; → see `lanes/docs/findings/T-0345.md`
 - from T-0373: the switch and its wire's end are moved in `demo/components.json`; → see `lanes/mech/findings/T-0373.md`
+- from T-0374: the blueprint shows shaft and screw in one place until T-0365 → see `lanes/mech/findings/T-0374.md`

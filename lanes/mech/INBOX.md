@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0271: T-0290 (the lift nut) must run `python3 demo/cad_sync.py` when it empties `ACCEPTED`, or the demo workflow's `cad-positions` job and `test_cad_conflicts_are_what_the_collision_sweep_finds` fail (a comment above `ACCEPTED` says so). → see `lanes/demo/findings/T-0271.md`
 - from T-0171: lifting the last frame leaves the starter's top rail held by the tower socket and the first frame only, for as long as the bins go in; → see `lanes/demo/findings/T-0171.md`
 - from T-0285: M2.5 × 6 through the 4.5 mm reach motor mount leaves only 1.5 mm (about 3 threads) in the motor: read the mounting-hole depths of 11HS20-0674S and 17HS15-1504S1 and settle both screw lengths (proposed) → see `lanes/bom/findings/T-0285.md`
 - from T-0288: the bought cart plate is 3 mm and the bridge grips 6 mm. → see `lanes/qa/findings/T-0288.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0456: `base_layout.py` reads the new `STRAPS`; → see `lanes/cad/findings/T-0456.md`
 - from T-0458: `lanes/mech/RECORD.md` lines 281 and 286 say "Not drawn" of parts that are drawn → see `lanes/sys/findings/T-0458.md`
 - from T-0459: `cover_check.py` types N48's 1.40 T and asserts 8.6 N for the lid plate; → see `lanes/elec/findings/T-0459.md`
+- from T-0462: with column 2 open both posts beside it stand without their struts; → see `lanes/docs/findings/T-0462.md`

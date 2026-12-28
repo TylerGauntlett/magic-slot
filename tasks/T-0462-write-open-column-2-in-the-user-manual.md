@@ -3,7 +3,7 @@ id: T-0462
 title: Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

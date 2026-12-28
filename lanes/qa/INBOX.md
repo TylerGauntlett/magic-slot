@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0408: B-002's prints `pick_head` and `pick_head_mount` changed (the page is `Status: requested`): print both from one build after this merge. → see `lanes/cad/findings/T-0408.md`
 - from T-0412: B-006: `bin_base_board` changed (two floor holes moved, nothing Part A measures); → see `lanes/cad/findings/T-0412.md`
 - from T-0416: B-002's parts row names the `USB_PWR` jumper; → see `lanes/docs/findings/T-0416.md`
 - from T-0395: `MISSING_ON_A_PI` is empty, so OP-10 now rests on the three install workflows. → see `lanes/app/findings/T-0395.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0447: `DECKS.md` has new times; → see `lanes/app/findings/T-0447.md`
 - from T-0492: B-002's touch-noise result decides whether the floor's single touch is enough: at 0.050 mm it is behind 9 of the 10 walls that end wrong, at 0.030 mm behind none of 3,000 → see `lanes/sim/findings/T-0492.md`
 - from T-0455: TH-R1a and TH-R1b are now enforced in CI on the `real-images` photos too, in all five scenarios, on the sample index (not the full-size one). → see `lanes/vision/findings/T-0455.md`
+- from T-0462: at the first build, open and close column 2 once before the setup guide, while nothing depends on it → see `lanes/docs/findings/T-0462.md`
