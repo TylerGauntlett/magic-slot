@@ -12,9 +12,8 @@ import os
 import sys
 import time
 
-import pyodide_copy
-
 SITE = "https://tylergauntlett.github.io/magic-slot/play/"
+CDN = "https://cdn.jsdelivr.net/pyodide/"               # any release: the published page may be a merge behind worker.mjs
 LOAD_S = 420                                            # as LOAD_MS in demo/tests/test_play_in_browser.py
 BETWEEN_S = 120
 
@@ -38,8 +37,8 @@ def visit(browser, site):
         status = page.evaluate("cardCatalogBridge('/api/v1/status').then(r => r.status)")
         if status != 200:
             raise RuntimeError(f"the machine's service answered /status with {status}")
-        if not any(url.startswith(pyodide_copy.address()) for url in asked):
-            raise RuntimeError(f"nothing was asked of {pyodide_copy.address()}: the published page is of another commit, or no longer loads Pyodide from there")
+        if not any(url.startswith(CDN) for url in asked):
+            raise RuntimeError(f"nothing was asked of {CDN}: the published page no longer loads Pyodide from there")
         print(f"{site}: Pyodide {ready['pyodide']} from its CDN, the machine ran after {time.monotonic() - began:.0f} s")
         return None
     except Exception as err:
