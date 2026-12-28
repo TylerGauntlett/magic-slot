@@ -356,6 +356,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-2277** | How often a job checks that the cart is where it thinks (T-0420) | At the start and after every 50 cards: 25 s more per 100 cards filed | Every 25: a quiet stall found twice as soon, 59 s more, further past your 30 minutes | One constant |
 | **C-2278** | Where the check is worth most (T-0420) | After every stuck card a person has cleared, about 9 s while they stand there | Only when a cover came off, as today | One line |
 | **C-2279** | How the simulated person clears a stuck card in the tests (T-0420) | By taking a cover off, also at a front tray, so the suite stays green on today's service | By drawing the tray out, which fails today; the study does it and counts | One word per test, once the service homes |
+| **C-2280** | How chapter 14 makes room for the switch (T-0442) | Its three belt preparing steps move to the end of chapter 13, where the plate is still loose in the hand | A chapter of its own: every chapter after it gets a new number | Three steps move back |
+| **C-2281** | How the setting is proved after tightening (T-0442) | With the 1.6 mm drill bit from chapter 12 beside the 1.5 mm key, a check to 0.1 mm | Only "pressed on the stop, let go 5 mm forward": easier to pass, but a switch set too close is not noticed and its lever is pushed too far | One step's text |
+| **C-2282** | How the builder notices the click (T-0442) | With the meter on the switch's wires | By ear, as D6 has it: no meter, but the fingers are busy and the click is faint | Two steps' text |
+| **C-2283** | How the reach lies while the switch is set (T-0442) | On its back on a cloth, the beam standing up, a finger pressing the head onto the key | Upright on the table, with the key held in from below | One sentence |
 
 <!-- calls:previous -->
 The run before: C-2207 to C-2255, in [`human/calls/CALLS.md`](calls/CALLS.md).
