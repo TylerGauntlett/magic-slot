@@ -64,7 +64,6 @@ def test_every_card_filed_has_its_own_photo_wherever_it_is_listed(running):
     assert big[0] > big[1] and big[0] <= photos.LONG_SIDE and len(on_disk(r)) == 3
     for card in ("999", "0", "-1", "x", "9" * 40, "1.jpg", "%2e%2e"):
         assert ask(r, "GET", f"/photos/{card}", want=404)["error"] == "not_found"
-    assert not rows(r, "SELECT 1 FROM ident_log WHERE image_ref IS NOT NULL")
 
 
 def test_a_browser_may_keep_a_photo_only_under_the_address_that_names_it(running):

@@ -130,3 +130,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0172: pictures to render: `U-12.2` to `U-12.5`, `U-12.7` to `U-12.9`, `U-12.11`, `U-13.1` to `U-13.3`, `U-13.5`, `U-14.8` → see `lanes/docs/findings/T-0172.md`
 - from T-0357: the arm's box changes shape when cad draws it, and the nut's barrel then sits in a real hole → see `lanes/mech/findings/T-0357.md`
 - from T-0186: `x-home-switch` is drawn with its lever pressed at home, but nothing on the cart reaches it; → see `lanes/mech/findings/T-0186.md`
+- from T-0292: 30 new pictures are named, `img/A-1.5.png` to `img/A-5.11.png` → see `lanes/docs/findings/T-0292.md`

@@ -1,6 +1,6 @@
 # ICD-04: Service API — between the web app and the service on the Pi
 
-Status: Draft (T-0023, 2026-12-04; brought up to the sketched screens by T-0150, 2026-12-09; the wall's columns and
+Status: Draft, **ready to freeze** (T-0491, 2026-12-28). History: (T-0023, 2026-12-04; brought up to the sketched screens by T-0150, 2026-12-09; the wall's columns and
 capacity by T-0170, 2026-12-09; made consistent and machine-readable by T-0219, 2026-12-11; its last open decisions taken by T-0261, 2026-12-13;
 when the retrieved tray is asked about, 2a and 2b, by T-0342, 2026-12-23, and the reject tray, by T-0382, 2026-12-24;
 a re-verify that goes on after a stop, 2d, by T-0306, 2026-12-26; pages, 2.1, by T-0383, 2026-12-27;
@@ -14,8 +14,8 @@ and `GET /guide/{path}` (T-0341); `POST /jobs`, `POST /jobs/estimate` (with the 
 `POST /jobs/{job_id}/cancel` and `POST /stop` (T-0352); `GET /attention`, `POST /attention/{id}`
 and `POST /pockets/{pocket_id}/suspect` (T-0359; the choice `reverify` and its job, T-0366); `GET /cards`, `/printings/{scryfall_id}/copies`, `/decks`, `/decks/{deck_id}`,
 `/review`, `/pockets` and `/calibration` (T-0351); `GET /events` (T-0376); `POST /cards/{card_id}/identity`, `POST /review`,
-`GET /printings` and the two exports (T-0441). Every other path and field name below is `[assumed]` until its route and the app shell are built
-against it, but each one now has a screen that reads it and a service state or ICD-05 row that feeds it. T-0219 removed the places where the document disagreed with itself and wrote it out as
+`GET /printings` and the two exports (T-0441); the photo, the write-off and the two of `/settings` (T-0454). That is every path below, and the service sends
+every field of every answer (T-0491). T-0219 removed the places where the document disagreed with itself and wrote it out as
 `software/app/openapi.yaml`, held to this text by a test.
 
 ## What crosses this boundary
@@ -81,7 +81,7 @@ Error = {error, message, detail?: {...}}
 
 - **One job moves cards at a time, and a second request is refused with `409 busy`, not queued** (decided by T-0150,
   judgment call in its finding). The screens grey the start buttons while a job runs. Jobs the service starts itself
-  (`reverify`, `resolve`, `check_columns`, `tidy`) count as the running job.
+  (`reverify`, `check_columns`, `calibrate` `full`, `tidy`) count as the running job.
 - **`busy` is a job-level answer** (T-0219). The service answers `409 busy` when a job is in state `running` or
   `waiting_for_person` (2d), before it asks the state machine for anything. It is not the state machine's
   `Stop("busy")` (`pickplace.py`): that is the model refusing one card cycle, or a count, because the machine is not
@@ -149,7 +149,7 @@ Every endpoint, with its request, the body of its success answer and its own err
 | `PUT /settings` | Setup | `Settings` | `200` `Settings` | `invalid` (outside 30 to 3,600 s `[assumed]`) | Sets it; the machine screen picks it up from the next `status` event |
 
 Job kinds the service also starts by itself, visible through `GET /jobs/{id}` and the `job_progress` events:
-`reverify`, `resolve` (finding T-0059), `check_columns` (after a count that added or brought back a column), `calibrate` with
+`reverify` (2d), `check_columns` (after a count that added or brought back a column), `calibrate` with
 `what` `full` (after the track motor stalled with no job running: 2a, `calibration_lost`; T-0390), `tidy` (2d; T-0384), and the
 cover-loop touches of 2b's `cover_open` (inside the paused job, not a job of their own).
 
@@ -204,7 +204,7 @@ PocketCal       = {pocket_id, dx?, dy?, top_z?, floor_z?}
   | --- | --- | --- | --- |
   | `intake` | — | `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full`, `camera_uncalibrated`, `no_card_data`, `wall_uncalibrated` | Reads and files every card on the feed tray; ends `input_empty` |
   | `retrieve` | `wanted` (each a `scryfall_id` or a `name`, and a `count` of 1 or more) or `decklist` (the pasted text, parsed by the service: section 2e), `deck_name` optional | as intake, without `wall_full`, `reject_tray_full`, `camera_uncalibrated` and `no_card_data`, with `retrieved_tray_full` | Brings the cards out to the retrieved tray; the estimate first, always (`POST /jobs/estimate`, the same body) |
-  | `calibrate` | `what`: **`full`** (T-0098's full calibration: every pocket with a floor, the station from its bin's fit, both levels), **`bin`** with `column` and `level` (that one bin's pockets; the cup's radius and the levels' heights are kept from the record, a level only ever raised), or **`camera`** ("Calibrate the camera": the station calibration of ICD-06 section 1a, below). `verify` and `restore` (ICD-03 section 6) join this list by amendment when the service has them (T-0261) | as intake, without `wall_full`, `reject_tray_full`, `camera_uncalibrated` and `no_card_data`; neither `full` nor `bin` is refused with `wall_uncalibrated`; `camera` also `retrieved_tray_full` | ICD-03 section 6 through the service's motion port (`software/service/calibration.py`; `Machine.calibrate_wall`). `full` and `bin` need the wall counted, and count first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0281). The job ends `finished` with the record in `GET /calibration`, or `failed` with `stopped_because` `calibration_stopped` and `message` naming the pocket and why (ICD-03 section 6 (b) step 5) |
+  | `calibrate` | `what`: **`full`** (T-0098's full calibration: every pocket with a floor, the station from its bin's fit, both levels), **`bin`** with `column` and `level` (that one bin's pockets; the cup's radius and the levels' heights are kept from the record, a level only ever raised), or **`camera`** ("Calibrate the camera": the station calibration of ICD-06 section 1a, below). Nothing else is a `what`: ICD-03 section 6's *restore* the service does by itself before each count (T-0323), and its *verify* is not built and would be added as any change to a frozen document is (T-0491) | as intake, without `wall_full`, `reject_tray_full`, `camera_uncalibrated` and `no_card_data`; neither `full` nor `bin` is refused with `wall_uncalibrated`; `camera` also `retrieved_tray_full` | ICD-03 section 6 through the service's motion port (`software/service/calibration.py`; `Machine.calibrate_wall`). `full` and `bin` need the wall counted, and count first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0281). The job ends `finished` with the record in `GET /calibration`, or `failed` with `stopped_because` `calibration_stopped` and `message` naming the pocket and why (ICD-03 section 6 (b) step 5) |
   | `add_column` | — | as calibrate `full` | "Add a column" (ADR-0027 section 3): the retriever parks in the tower and holds; an `add_column` item (2b) says what to do; the job waits for the cover loop to close, then counts, calibrates and touches the new column (`STATE_MACHINE.md` section 11) and ends with the new `wall` |
   | `check_columns` | — | as calibrate `full` | Calibrates and touches every `uncalibrated` column and every pocket doubted for `wall_changed`. Like `calibrate` it needs the wall counted, and counts first if it is not, or if the firmware has lost its count since (a restart nobody reported; T-0242), so what it touches is read after the count. What it calibrates (the uncalibrated columns and the third pocket column before each, ADR-0027 Amendment 1) is read from the catalog each time it runs. The service starts it by itself after any count that finds a column `uncalibrated` (the start-up count, a job's first cycle, the cover loop closing, after a fault; T-0226), and after a `column_missing` answer `taken`. A check whose calibration stopped twice in a row (`CHECK_TRIES` 2 `[assumed]`, T-0265) is not started by itself again until a person changes the wall or the service restarts: the column stays `uncalibrated` and Setup offers "Check the column again", which is this request |
   | `empty_column` | `column`: 2 or more (the starter does not come off) and `ready` | as calibrate `full`, and `wall_uncalibrated`, and `wall_full` before anything moves when its cards do not fit | "Empty a column" (ADR-0027 section 6): moves the column's cards to free pockets in the other ready columns (`Machine.empty_one`, the reference choice of pockets), then **parks in the tower and holds**, as `add_column` does, and only then says that the column can come off, with a `take_column_off` item (2b). The job waits for the cover loop to open and close, counts, and works out by touch which column went (2b, "One answer when a column has come off"). A column that is empty already is not an error: the job parks at once. A cancel at that point leaves the column on the wall, empty and in use again (T-0361) |
@@ -506,14 +506,16 @@ beside it (T-0184).
 
 ```
 Job       = {job_id, kind: "intake" | "retrieve" | "calibrate" | "add_column" | "check_columns" | "empty_column" |
-             "reverify" | "resolve" | "tidy", state: "running" | "waiting_for_person" | "finished" | "cancelled" | "failed",
+             "reverify" | "tidy", what?: "full" | "bin" | "camera", column?, level?, state: "running" | "waiting_for_person" | "finished" | "cancelled" | "failed",
              started_at, ended_at?, done, total?, seconds_left?, feed_estimate?, results: [JobResult],
              stopped_because?, fault_cause?, message?}
 JobResult = {card_id?, scryfall_id?, outcome?: "exact" | "name_only" | "none" | "delivered" | "already_on_tray" |
              "unavailable", placed?: "pocket" | "reject_tray", pocket_id?, column?, state?}
 ```
 
-- There is no queue (section 1). `kind` is one of 2.1's, or `reverify`, `resolve` or `tidy`.
+- There is no queue (section 1). `kind` is one of 2.1's, or `reverify` or `tidy`.
+- **`what`, `column` and `level`** say what the job is about, as `JobRequest` (2.1) said it or the service did for a job of its own (T-0491): `what` for
+  every `calibrate`, `column` and `level` for `what` `bin`, `column` for `empty_column`. Left out for every other job.
 - **`waiting_for_person`** is also a job whose tray is out (`/status` `state` then says `tray_open`) or that met a fault: it goes
   on by itself once the tray is shut or the prompt answered (T-0352). A calibration or a check that was cut begins again.
 - **A job does not go on after a restart of the service**, a retrieval included (T-0352, T-0360). The start finishes the card in flight and the
@@ -677,8 +679,6 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
   `[assumed]`, and keeps trying. After an answer that is not `200` (`wrong_address`) it does not.
 - **A page that stops reading** (a phone asleep) holds up neither the machine nor another page. When it reads again it gets the newest of
   each object, not what lay between. Past 200 objects `[assumed]` its stream ends, and the next one begins with the opening picture.
-- **Not sent, because the service cannot produce it yet**: `job_progress` of a job of kind
-  `resolve` (2d).
 
 ### 3. What the app must not assume
 
@@ -720,15 +720,13 @@ is `event: <name>` and one line `data: <JSON>`. There are no event ids.
   `software/app/test_app_in_browser.py`, the app itself against `serve.py` on the twin: a review confirmed, a card corrected, a file saved.
 - **Photos, write-offs and the setting** (T-0454): `software/service/test_photos.py` and `test_write_off.py`, the same way: each photo held to the card that
   really lies there, a power cut, a full card; a write-off against a card's move.
-- To add with the app shell: a fake ICD-04 server built from the file for the app shell's browser tests; the end-to-end suite
-  (`sim`) drives intake, search, retrieve, review, a correction and a jam through this API against the twin.
+- The end-to-end suite (`sim`) drives intake, search, retrieve, review, a correction and a jam through this API against the twin.
 - Cold-read: `docs` writes the user manual from this table and the eight screens only.
 
 ## Open in this draft
 
-No decision is left open (T-0261). What remains before the owner marks this document ready is work, not choices:
+Nothing (T-0491; the row-by-row table is in `lanes/app/findings/T-0491.md`). Every path has a route (T-0454) and the words of 2c are the app's (T-0463).
 
-- Every path has a route since T-0454. Left before the mark: the words of `link_lost` in 2c (T-0463).
 - Authentication: none, because the API is not reachable from outside the home (ADR-0011). Remote access, if it
   returns, comes with an ADR that amends this document.
 
@@ -862,3 +860,5 @@ No decision is left open (T-0261). What remains before the owner marks this docu
   `jam`'s answer is followed by `HOME` before the touch that checks it (2b). No path, field, value or code added.
 - 2026-12-28, T-0431: `loose_card`, and `suspect_pocket` of a tray, may carry `detail.check_first`, and `suspect_pocket` of a tray carries `tray` (2b, with the
   words that ask a person to keep cards in hand until the doubted pockets are checked). One optional field added; no path, value or code.
+- 2026-12-28, T-0491: marked ready to freeze. `Job` gains `what`, `column` and `level`: what a calibration measures, and the column `empty_column` empties (2d).
+  Taken out, because nothing ever sent it: the job kind `resolve` (sorting out a double pick is a part of the job it happens in).
