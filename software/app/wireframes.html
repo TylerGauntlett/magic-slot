@@ -731,7 +731,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">1 · Look for it</div><div class="frame">
     <div class="bar">Card dropped <span class="st w">Paused</span></div>
     <div class="scr">
-      <div class="box w"><b>A card fell inside the machine</b> near column 4, between the pockets and the photo station.<br><span class="small">e.g. Sol Ring (C21 263), on its way to a pocket</span></div>
+      <div class="box w"><b>A card fell inside the machine</b> near column 2, between the pockets and the photo station.<br><span class="small">e.g. Sol Ring (C21 263), on its way to a pocket</span></div>
       <div class="box"><b>1</b> Lift off the <b>back cover behind column 2</b> (the middle one). The retriever's motors are off: you can slide it along by hand.</div>
       <div class="box"><b>2</b> Look on top of the pocket walls, in the trough along the bottom, and at the foot of the tower.</div>
       <div class="box"><b>3</b> Found it? Put it on the <b>feed tray</b>. It goes back to its own record next time you add cards.</div>
@@ -743,6 +743,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="scr">
       <div class="box w"><b>A card was dropped</b> while it was being carried to the retrieved tray.</div>
       <div class="box">It is most likely lying on top of the cards there. If not, pull that tray out and look in its bay, under and behind where the tray sits.</div>
+      <div class="box">Not there either? Lift off the <b>back cover behind column 1</b> and look as in the prompt on the left.</div>
       <div class="box">If you find it, put it on the <b>feed tray</b> with your next stack.</div>
       <span class="btn">I've looked</span>
     </div></div></div>
@@ -756,7 +757,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 </div>
 <div class="notes"><ul>
 <li>Choice <code>looked</code> (ICD-04); then <code>HOME</code> (<code>STATE_MACHINE.md</code> section 5). Found or not changes nothing for the service, so there is one button, not two: a found card is matched to its missing row by the feed tray.</li>
-<li>Where the card dropped is the cycle's last known place from the journal (<code>service_inflight</code>); "near column 4" is the column the head was over, worded as "near" <span class="tag">[assumed: the head's position is known, where the card fell is not]</span>.</li>
+<li>Where the card dropped is the cycle's last known place from the journal (<code>service_inflight</code>); "near column 2" is the column the head was over, worded as "near" <span class="tag">[assumed: the head's position is known, where the card fell is not]</span>. The cover is that column's back cover, named by the service in <code>cover</code> as for a jam (T-0497): both levels' pocket walls and the trough are in reach from there (ADR-0018).</li>
 <li>If the card was on its way to the retrieved or the reject tray, the item names it (<code>detail.tray</code>, T-0364) and the prompt says to look on that tray first: when the power goes as the card touches down, it lies there and the service cannot know. When that tray was out as the card fell (Stop now while the machine held the card over it), it lies in the tray's bay instead (T-0397). A card found there comes off the tray and goes on the feed tray like any other.</li>
 <li>The same "Put the cover back first" gate as the jam applies to "I've looked".</li>
 </ul></div>
