@@ -21,7 +21,9 @@ side walls of the first and last columns, so the first column's left-hand wall i
    reference height less the cup's effective radius, which every pocket with both X walls measures (half their span
    against the drawing; the median of all of them). It is a property of the head, so one number serves the wall.
 5. Per bin, fit the measured pockets to the drawing (shift, turn, scale); re-measure one that sits more than 0.5 mm from
-   the others' fit, or past +-3.0 mm, up to twice; still wrong, the job stops and names it. **Every pocket of a bin with
+   the others' fit, or past +-3.0 mm, up to twice. After the third reading the job stops and names the pocket when it has
+   no centre, is past +-3.0 mm, or is still more than STILL_OFF_MM (0.8) from the others' fit (T-0483); one between 0.5 and
+   0.8 mm goes into the fit as it is. **Every pocket of a bin with
    three or more measured then takes the fit's value**, not its own reading (it averages the one-wall Y reads; finding
    T-0131). Trays are their own parts: measured, never fitted. The photo station takes its bin's fit.
 6. Level heights from the highest wall top on each level (`SET_LEVEL_OFFSET`), then every offset (`SET_POCKET_OFFSET`).
@@ -42,6 +44,9 @@ PAIR = 0.8                 # [assumed] ICD-03 section 6 b: the second touch on t
 REF_BELOW_TOP = 0.5        # [assumed] same: the wall is read where its slope is this far under the measured wall top
 CHECK_MM = 0.5             # [assumed] same, step 5: a pocket this far from its bin's fit of the others is measured again
 RETRIES = 2                # [assumed] same
+STILL_OFF_MM = 0.8         # [computed from assumed: lanes/sim/check_last_reading.py; settled by B-002 and B-003] same: after the
+                           # last reading a pocket farther than this from the others' fit stops the job (T-0483). Not CHECK_MM: a
+                           # fit of the other five scatters more than the final fit, and 0.5 stops sound walls for nothing
 LAND_ABOVE_FLOOR = P.POCKET_WALL_TOP_MM - P.POCKET_FLOOR_MM   # 37.8 [derived] land above an empty storage floor
 
 
@@ -67,12 +72,21 @@ def rack(t, pid: int, dx: float = 0.0) -> int:
     return P.rack_under_pinion(drawn_x(t, pid, dx))
 
 
+def place(t, pid: int) -> str:
+    """Where a person finds the pocket, in the app's words (`where` in software/app/web/app.js)."""
+    col, row, level = t.wall.position(pid)
+    column, k = divmod(col, P.POCKET_COLS_PER_BLOCK)
+    return (f"column {column + 1}, {'top' if level else 'bottom'} level, {'front' if row else 'back'} row, "
+            f"the {('left-hand', 'middle', 'right-hand')[k]} pocket")
+
+
 class CalibrationStopped(Exception):
     """Section 6 b step 5: a pocket still wrong after its retries. The job stops and names it."""
 
-    def __init__(self, pocket_id: int, why: str):
+    def __init__(self, pocket_id: int, why: str, still_off: float | None = None):
         super().__init__(f"pocket {pocket_id}: {why}")
         self.pocket_id = pocket_id
+        self.still_off = still_off      # mm from the others' fit, when the last reading was what stopped it (T-0483)
 
 
 @dataclass
@@ -273,22 +287,40 @@ class Job:
 
     def check(self, b, meas: dict) -> dict:
         """Step 5: re-measure a pocket whose walls were not found, whose offset is past the limit, or (four or more
-        measured) that sits more than CHECK_MM from the fit of the others; up to RETRIES times."""
+        measured) that sits more than CHECK_MM from the fit of the others; up to RETRIES + 1 passes. Then the last readings
+        are judged once more (T-0483): a pocket still more than STILL_OFF_MM from the others' fit stops the job, which names
+        the farthest. One with no centre or past the limit is left to `run`, which stops on it by name."""
         for _ in range(RETRIES + 1):
-            bad = [p for p, d in meas.items() if d is None or max(map(abs, d)) > P.MAX_POCKET_OFFSET_MM]
-            good = {p: d for p, d in meas.items() if p not in bad}
-            if len(good) >= 4:
-                for p in list(good):
-                    fx, fy = fit_bin(self.t, {q: d for q, d in good.items() if q != p}, self.far)(p)
-                    if math.hypot(good[p][0] - fx, good[p][1] - fy) > CHECK_MM:
-                        bad.append(p)
+            lost, off = self.astray(meas)
+            bad = lost + [p for p, mm in off.items() if mm > CHECK_MM]
             if not bad:
                 return meas
             for p in bad:
                 self.rec.remeasured.append(p)
                 self.walls(p)
                 meas[p] = self.centre(p)
+        lost, off = self.astray(meas)
+        if not lost and off:
+            p = max(off, key=off.get)
+            if off[p] > STILL_OFF_MM:
+                raise CalibrationStopped(p, f"after the last reading it is still {off[p]:.2f} mm from where the rest of its bin puts it "
+                                            f"({STILL_OFF_MM} mm is allowed). It is in {place(self.t, p)}. Take that column's lid off "
+                                            "and look at the sloped mouth of the pocket: a card or a tool across it, a blob of "
+                                            "plastic, or damage.", still_off=off[p])
         return meas
+
+    def astray(self, meas: dict) -> tuple[list, dict]:
+        """The pockets with no centre or past the offset limit; and, with four or more others good, how far each good one
+        is from the fit of the other good ones (mm)."""
+        lost = [p for p, d in meas.items() if d is None or max(map(abs, d)) > P.MAX_POCKET_OFFSET_MM]
+        good = {p: d for p, d in meas.items() if p not in lost}
+        if len(good) < 4:
+            return lost, {}
+        off = {}
+        for p, (dx, dy) in good.items():
+            fx, fy = fit_bin(self.t, {q: d for q, d in good.items() if q != p}, self.far)(p)
+            off[p] = math.hypot(dx - fx, dy - fy)
+        return lost, off
 
 
 def _lstsq(rows: list, b: list) -> list:

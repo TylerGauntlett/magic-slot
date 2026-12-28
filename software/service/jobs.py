@@ -635,7 +635,7 @@ def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
         if tidy:                                                 # no new dig: a wanted card that stepped aside goes back to the tray
             bring = {c for c in bring if pic.role[pic.where[c]] == "scratch"}
         elif left is None or not bring <= chosen:                # at the start, and when the plan changed
-            left = retrieval.play(copy.deepcopy(pic), set(bring), at.extra)[1]
+            left = retrieval.play(copy.deepcopy(pic), set(bring), at.extra, None if m.home_due else m.moved)[1]
         chosen |= bring
         move = None if stuck else retrieval.next_move(pic, bring, at.extra)
         if not tidy:
@@ -645,7 +645,7 @@ def _retrieve(m: Machine, job_id: str, request: dict, tidy: bool = False):
             m.checkpoint(at.done, at.done + len(bring))          # raises `Stop("cancelled")` if a person asked for it
         if move is None:
             return None if tidy else _brought(m, job_id, detail, at, stuck)
-        took = retrieval.seconds(pic, move)
+        took = (retrieval.home(pic) if m.home_owed else 0.0) + retrieval.seconds(pic, move)
         try:
             m.transfer(move.src, move.dst, move.reason, job_id)
             stalled.send(True)
@@ -688,13 +688,15 @@ def _keep_detail(db, job_id: str, detail: dict) -> None:
 
 def deck_of(db, job_id: str | None, card_id: int) -> int | None:
     """The deck a card on the retrieved tray goes out to: that of the retrieval which brought it, or of a later one that wanted
-    it and found it there (T-0360). `job_id`: the last that moved it, which may only have put it aside and back (T-0402).
+    it and found it there (T-0360). None for a card that came along unasked, unless a later list wanted it (T-0425). `job_id`: the last
+    that moved it, which may only have put it aside and back (T-0402).
     `Machine.deck_of`."""
     job_id, = retrieval.brought_by(db, card_id) or (job_id,)
+    asked = job_id is None or not retrieval.not_its_own(db, job_id, {card_id})
     row = db.execute(
         "SELECT json_extract(detail, '$.deck_id') AS deck FROM service_job WHERE kind = 'retrieve' AND deck IS NOT NULL "
-        "AND seq >= (SELECT seq FROM service_job WHERE job_id = ?1) AND (job_id = ?1 OR EXISTS "
-        "(SELECT 1 FROM json_each(detail, '$.already') WHERE value = ?2)) ORDER BY seq DESC LIMIT 1", (job_id, card_id)).fetchone()
+        "AND seq >= (SELECT seq FROM service_job WHERE job_id = ?1) AND (job_id = ?1 AND ?3 OR EXISTS "
+        "(SELECT 1 FROM json_each(detail, '$.already') WHERE value = ?2)) ORDER BY seq DESC LIMIT 1", (job_id, card_id, asked)).fetchone()
     return row[0] if row else None
 
 
@@ -800,6 +802,7 @@ class Jobs:
         if not own:                                              # a person is here: the service may calibrate by itself again,
             m.cal_tries = CAL_TRIES if request.get("what") == "full" else 0      # but not after theirs has failed
         self._kept, self._progress, self._request, self._tidying = ("running", None), None, request, False
+        m.home_due = True                                        # before its first card (`Machine._owe_home`, T-0489)
         m._job_id = job_id                                       # what a count or a check between two steps is logged under
         self._run = self._whole(RUN[request["kind"]](m, job_id, request))
         with self._lock:

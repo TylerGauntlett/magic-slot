@@ -7,6 +7,7 @@ import json
 import socket
 import threading
 import time
+from pathlib import Path
 
 import api
 import catalog
@@ -142,6 +143,21 @@ def test_calibrate_the_camera_then_file_the_feed_tray(running):
         assert ask(r, method, path, want=404, headers={})["error"] == "not_found"
 
 
+def test_a_job_homes_once_before_its_first_card(running):
+    """T-0489: what a stall late in the last job left behind ends here; not again for each card, and not for an empty feed tray."""
+    r = ready(running)
+    sent, real = [], r.hw.motion.home
+
+    def home():
+        sent.append((r.thread.machine._job_id, len(r.hw.motion.pockets[r.thread.machine.input].stack)))
+        real()
+    r.do(lambda m: setattr(r.hw.motion, "home", home))
+    first = start(r, kind="intake")
+    assert ended(r, first)["done"] == 3
+    assert sent == [(first, 3)]
+    assert ended(r, start(r, kind="intake"))["stopped_because"] == "input_empty" and len(sent) == 1
+
+
 def test_a_column_is_added_emptied_and_checked(running):
     r = ready(running)
     twin = r.hw.motion
@@ -185,6 +201,26 @@ def test_a_calibration_that_stops_says_which_pocket(running):
     r.do(lambda m: setattr(m, "calibrate", stopped))
     got = ended(r, start(r, kind="calibrate", what="full"))
     assert (got["state"], got["stopped_because"]) == ("failed", "calibration_stopped") and "pocket 9" in got["message"]
+
+
+def test_a_pocket_two_millimetres_out_of_its_bins_place_stops_the_calibration_and_the_person_reads_where(running):
+    """T-0483: it was read three times and then accepted. The job's own touches here, no stand-in for it."""
+    r = ready(running)
+    r.do(lambda m: r.hw.motion.misplaced.__setitem__(17, (0.0, 2.0)))
+    got = ended(r, start(r, kind="calibrate", what="full"))
+    assert (got["state"], got["stopped_because"]) == ("failed", "calibration_stopped"), got
+    assert got["message"].startswith("pocket 17: ") and "column 2, bottom level, front row, the middle pocket" in got["message"]
+    assert "Take that column's lid off" in got["message"]
+    assert ask(r, "GET", "/calibration", schema="CalibrationRecord")["last_stop"]["pocket_id"] == 17
+    r.do(lambda m: r.hw.motion.misplaced.pop(17))
+    assert ended(r, start(r, kind="calibrate", what="full"))["state"] == "finished"
+
+
+def test_a_stopped_calibration_names_a_place_in_the_apps_words():
+    """`calibrate.place` (T-0483) against `where` in the app: a word changed there alone fails here."""
+    app = (Path(__file__).resolve().parents[1] / "app" / "web" / "app.js").read_text()
+    for words in ('"Top level" : "Bottom level"', '["left-hand", "middle", "right-hand"][w.k] + " pocket"', '"front row" : "back row"'):
+        assert words in app, words
 
 
 def stopped(pockets):

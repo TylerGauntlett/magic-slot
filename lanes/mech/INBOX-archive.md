@@ -137,3 +137,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0272: `base_layout.py:198-200` still checks the camera at 150 mm and T-0142's box (**T-0186**, amended) → see `lanes/elec/findings/T-0272.md`
 - from T-0255: `cover_check.py:92` holds 0.45 kg by 0.001 kg (**T-0247**, amended) → see `lanes/mech/findings/T-0255.md`
 - from T-0248: cad drew C7 with three deviations (the shelf strip x −34.5 to −32.5 not drawn, the rib notched, the mast held by 2 × M5 into T-nuts); `BACKSTOP` 0.3 against 0.2 in `section_check.py`; **the cart plate is 3 mm `[verified]` in `demo/components.json` and 6 mm `[assumed]` in cad** (**T-0286**, amended); ICD-01's overhang 62.7 → 64.2 (**T-0287**, amended); the lift nut's room is **T-0290** → see `lanes/cad/findings/T-0248.md`
+- from T-0257: cut tolerances for the rails, the mast and the lift screw are not stated anywhere a builder can use (proposed; mech has five ready) → see `lanes/docs/findings/T-0257.md`

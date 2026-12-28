@@ -129,3 +129,5 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0248: `collide.py` `ACCEPTED` still has one line, owner now T-0290 (mech) → see `lanes/cad/findings/T-0248.md`
 - from T-0260: the twin's `LIMITS` pins at 48 walls are optimistic against 200 walls and `calibrate.py`'s docstring is stale (proposed: re-pin at 200) → see `lanes/fw/findings/T-0260.md`
 - from T-0252: `simulation/blueprint/collide.py` `RUNS_ON` and `GUIDED` name `top_guide_rail_addon` next to `top_guide_rail`, as T-0187 did for the track rail; → see `lanes/cad/findings/T-0252.md`
+- from T-0263: the twin's `travel_path` still tests `ruled` as `x1 != x0` (exact) while the firmware now uses `> 1e-6`. → see `lanes/fw/findings/T-0263.md`
+- from T-0192: the sweep runs at three columns only. → see `lanes/cad/findings/T-0192.md`

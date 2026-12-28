@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0229: the count takes about 18 / 49 / 80 s, not 12 / 31 / 50; ICD-03:45, `machine.cfg:706-707` and ICD-03:375, 409 are stale (**T-0249, amended**); cheap cuts: one `M400` or a 1.0 mm step → see `lanes/sim/findings/T-0229.md`
 - from T-0230: if B-006's step reads above 0.10 mm, a per-column offset or a wider `max_offset` comes before a fourth column (with T-0260); Part C needs a 1,000-pass script (proposed, with the 500-cycle script for B-002) → see `lanes/qa/findings/T-0230.md`
 - from T-0234: B-002's `rig.cfg` needs `^WALL_END`, a `PRESSES` macro and the `cover` `press_gcode` line (proposed, with the `rig.cfg` proposal) → see `lanes/qa/findings/T-0234.md`
 - from T-0264 (review, real Klipper): `GOTO_POCKET POCKET=7` or `1` (the station's positions) is carried out by the firmware and refused by the twin; with the head down and a bad id the firmware answers `E_UNKNOWN_POCKET`, the twin `E_HEAD_DOWN`. T-0279 (sim) makes the twin match the firmware as it is; say in ICD-03 if the firmware should refuse the station ids (proposed) → see `lanes/sim/findings/T-0264.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0394: the same holds for a comment or a README under `release/firmware/` and `release/software/` → see `lanes/qa/findings/T-0394.md`
 - from T-0397: `simulation/klipper/config/sim-replay.cfg` has a new replay-only macro, `_SIM_STILL_ON`; → see `lanes/sim/findings/T-0397.md`
 - from T-0419: `check-motors.py` prints socket `ZM` for the lift. → see `lanes/docs/findings/T-0419.md`
+- from T-0483: ICD-03 section 6 (b) step 5 has a new sentence and stays marked ready; → see `lanes/app/findings/T-0483.md`

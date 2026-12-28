@@ -131,7 +131,7 @@ def test_klippers_own_messages_are_told_apart_and_probe_errors_need_home():
     for message, kind in [("No trigger on probe after full movement", "no_trigger"),
                           ("Probe triggered prior to movement", "triggered_prior"),
                           ("Probe samples exceed samples_tolerance", "samples"),
-                          ("Endstop z still triggered after retract", "endstop_stuck"),
+                          ("Endstop stepper_z still triggered after retract", "endstop_stuck"),
                           ("Move out of range: 10.000 20.000 -150.000 [0.000]", "out_of_range")]:
         kind_found = motion.classify(KlipperError(message))
         assert kind_found == kind, message

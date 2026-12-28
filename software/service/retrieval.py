@@ -27,6 +27,7 @@ from typing import NamedTuple
 import motion  # noqa: F401  puts the twin's folder on the path, where `params` and `movetime` are
 import movetime  # noqa: E402
 import params as P  # noqa: E402
+import pickplace
 import wall
 from decklist import key
 
@@ -100,6 +101,13 @@ def seconds(pic: Picture, move: Move) -> float:
     start = position(pic.head) if pic.head else (0.0, P.REACH_HOME_TO_REAR_ROW_MM, wall.LEVELS - 1)       # parked in the tower
     return movetime.card_move_s(position(move.src), position(move.dst), height(move.src), height(move.dst), start=start,
                                 src_floor_rise_mm=rise(move.src), dst_floor_rise_mm=rise(move.dst))
+
+
+def home(pic: Picture) -> float:
+    """A `HOME` between two cards (`Machine._owe_home`, T-0489): the seconds, and the head is back in the tower."""
+    x, y, level = position(pic.head) if pic.head else (0.0, P.REACH_HOME_TO_REAR_ROW_MM, wall.LEVELS - 1)
+    pic.head = None
+    return movetime.home_s(x, y, levels_below_top=wall.LEVELS - 1 - level)
 
 
 # ---- what is asked for, and where it is ----------------------------------------------------------------------------------------
@@ -258,11 +266,15 @@ def next_move(pic: Picture, chosen: set[int], extra: set[int] = frozenset()) -> 
     return None
 
 
-def play(pic: Picture, chosen: set[int], extra: set[int] = frozenset()) -> tuple[int, float]:
-    """Every move from here to the end, made in `pic`: how many, and the seconds. `chosen` keeps what could not be brought."""
+def play(pic: Picture, chosen: set[int], extra: set[int] = frozenset(), since_home: int | None = None) -> tuple[int, float]:
+    """Every move from here to the end, made in `pic`: how many, and the seconds, with each `HOME` the machine sends between them
+    (`since_home`: cards moved since the last; None: one is due, as at a job's start). `chosen` keeps what could not be brought."""
     moves, took, limit = 0, 0.0, 4 * (len(pic.where) + 1)
     while moves < limit and (move := next_move(pic, chosen, extra)) is not None:
+        if since_home is None or since_home >= pickplace.HOME_EVERY:
+            took, since_home = took + home(pic), 0
         took += pic.apply(move)
+        since_home += 1
         moves += 1
         chosen -= set(pic.stacks[pic.output][-1:])
         if move.src == pic.output and move.reason == "dig":      # it stepped aside, and comes back
@@ -281,6 +293,26 @@ def brought_by(db, card: int) -> tuple[str | None] | None:
         "AND NOT EXISTS (SELECT 1 FROM json_each(j.detail, '$.before') WHERE value = l.card_id) ORDER BY l.seq DESC LIMIT 1", (card,)).fetchone()
 
 
+def not_its_own(db, job: str, cards: set[int], pic: Picture | None = None) -> set[int]:
+    """Of `cards`, which this job put on the retrieved tray: those that its list did not want. Empty if it was no retrieval. The same
+    while a person's taking is being logged, card by card (`jobs.deck_of`): one just checked out still counts as put there."""
+    row = db.execute("SELECT request, detail FROM service_job WHERE job_id = ? AND kind = 'retrieve' AND detail IS NOT NULL", (job,)).fetchone()
+    if row is None:
+        return set()
+    kept = json.loads(row[1])
+    cards = cards - {*kept.get("chosen", ()), *kept["already"]}
+    if not cards:
+        return cards
+    pic = pic or Picture(db)
+    # What came after the job last wrote down its choice: a second card may be one its list was still short of.
+    put = {c for c, to, kind, _ in db.execute("SELECT card_id, to_pocket, kind, MAX(seq) FROM move_log WHERE job_id = ? GROUP BY card_id", (job,))
+           if to == pic.output or kind == "checkout"}
+    put &= {*pic.stacks[pic.output], *(c for c, in db.execute("SELECT card_id FROM checkout WHERE out_seq > ?", (kept["since"],)))}
+    before = set(kept["before"])
+    found = lines(db, pic, json.loads(row[0])["wanted"], put | before, set(kept.get("chosen", ())), before)
+    return cards - {c for line in found for c in line.here}
+
+
 def _unasked(db, pic: Picture) -> set[int]:
     """The cards on the retrieved tray that a retrieval put there and that neither its list nor a later one wanted: the second
     card of a double, when the job ended before it was taken back. From the log and what each job kept (`service_job.detail`)."""
@@ -291,22 +323,14 @@ def _unasked(db, pic: Picture) -> set[int]:
             by.setdefault(job[0], set()).add(card)
     out: set[int] = set()
     for job, cards in by.items():
-        row = db.execute("SELECT seq, request, detail FROM service_job WHERE job_id = ? AND kind = 'retrieve' AND detail IS NOT NULL", (job,)).fetchone()
-        if row is None:
-            continue
-        for detail, in db.execute("SELECT detail FROM service_job WHERE seq >= ? AND kind = 'retrieve' AND detail IS NOT NULL", (row[0],)):
-            later = json.loads(detail)
-            cards -= {*later.get("chosen", ()), *later["already"]}
+        cards = not_its_own(db, job, cards, pic)
         if not cards:
             continue
-        # What came after the job last wrote down its choice: a second card may be one its list was still short of.
-        kept = json.loads(row[2])
-        put = {c for c, to, kind, _ in db.execute("SELECT card_id, to_pocket, kind, MAX(seq) FROM move_log WHERE job_id = ? GROUP BY card_id", (job,))
-               if to == pic.output or kind == "checkout"}
-        put &= {*tray, *(c for c, in db.execute("SELECT card_id FROM checkout WHERE out_seq > ?", (kept["since"],)))}
-        before = set(kept["before"])
-        found = lines(db, pic, json.loads(row[1])["wanted"], put | before, set(kept.get("chosen", ())), before)
-        out |= cards - {c for line in found for c in line.here}
+        for detail, in db.execute("SELECT detail FROM service_job WHERE seq > (SELECT seq FROM service_job WHERE job_id = ?) "
+                                  "AND kind = 'retrieve' AND detail IS NOT NULL", (job,)):
+            later = json.loads(detail)
+            cards -= {*later.get("chosen", ()), *later["already"]}
+        out |= cards
     return out
 
 

@@ -7533,6 +7533,101 @@ def test_a_stall_during_the_calibration_is_found_by_the_next_home():
     assert marked(m) == (0, "track_stalled")
 
 
+# ---- when `HOME` is sent though nothing asks for it (section 15; T-0489) -----------------------------------------------
+
+def homes(twin):
+    """Record how many cards had been set down at each `HOME` from now on."""
+    seen, real = [], twin.home
+
+    def home():
+        seen.append(sum(e[0] == "place" for e in twin.events) - before)
+        real()
+    before, twin.home = sum(e[0] == "place" for e in twin.events), home
+    return seen
+
+
+@pytest.mark.parametrize("dst, drawn_out", ((OUTPUT, True), (REJECT, True), (OUTPUT, False), (17, False)))
+def test_a_jam_from_a_stalled_track_is_asked_about_once_wherever_it_was(dst, drawn_out):
+    """T-0489: no cover comes off, so nothing but the answer itself makes the service send `HOME`. Before, the check of a tray that had
+    been drawn out picked the card up, set it down in the same wrong place, and it jammed again (finding T-0420)."""
+    twin, m, w, feed = calibrated_wall(["a", "b", "c"], columns=2)
+    for _ in range(3):
+        m.intake(14)
+    asked = full_calibrations(m)
+    twin.stall_track(3, turn_mm=0.2)                             # turned further, a bin of this wall is past what can be calibrated
+    with pytest.raises(Stop) as stop:
+        m.transfer(14, dst)
+    assert stop.value.kind == "jam" and twin.pockets[dst].lodged and twin.track_slips == 0 and twin.track_off_mm
+    sent = homes(twin)
+    if drawn_out:
+        twin.pull_tray(dst), m.tray_opened(dst)
+    twin.clear_jam(dst, "top")
+    if drawn_out:
+        while not twin.push_tray(dst):
+            pass
+    m.jam_cleared("top")
+    assert m.state == "IDLE" and sent == [0] and twin.track_slips == 1 and m.calibration_lost()
+    assert sum(e[0] == "jam" for e in twin.events) == 1 and catalog.diff(twin, m.db) == {}
+    m.transfer(14, dst)
+    assert asked == [None] and sum(e[0] == "jam" for e in twin.events) == 1 and catalog.diff(twin, m.db) == {} and not twin.lost
+
+
+def test_a_home_after_a_jam_that_fails_stops_the_machine_and_keeps_the_answer():
+    twin, m = filed(["a", "b"])
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    twin.clear_jam(B, "top")
+    twin.fail_next("home", HOME_NO_TRIGGER)
+    m.jam_cleared("top")
+    assert m.state == "FAULT" and m.fault == "home_failed" and m._inflight() is None and B in m.suspect
+    m.fault_cleared()
+    assert m.state == "IDLE" and catalog.diff(twin, m.db) == {}
+
+
+def test_a_home_is_sent_after_every_so_many_cards_but_not_to_find_the_feed_tray_empty(monkeypatch):
+    monkeypatch.setattr(pickplace, "HOME_EVERY", 3)
+    twin, m = setup([f"c{i}" for i in range(6)])
+    sent = homes(twin)
+    for _ in range(6):
+        m.intake(A)
+    assert sent == [3]
+    with pytest.raises(Stop, match="input_empty"):
+        m.intake(A)
+    assert sent == [3]                                            # six cards since the start: owed, and only a look was left
+    m.transfer(A, B)
+    assert sent == [3, 6]
+    m.must_home = True                                            # any other `HOME` starts the count afresh
+    for _ in range(4):
+        m.transfer(A, B)
+    assert sent == [3, 6, 7, 10]
+
+
+def test_a_new_pile_after_the_feed_tray_ran_empty_is_not_taken_for_an_empty_tray(monkeypatch):
+    monkeypatch.setattr(pickplace, "HOME_EVERY", 2)
+    twin, m = setup(["a", "b"])
+    sent = homes(twin)
+    m.intake(A), m.intake(A)
+    twin.pull_tray(m.input), m.tray_opened(m.input)
+    twin.load(m.input, ["c"])
+    while not twin.push_tray(m.input):
+        pass
+    m.tray_closed(m.input)
+    m.intake(A)
+    assert sent == [2] and catalog.diff(twin, m.db) == {}
+
+
+def test_a_double_is_sorted_out_before_the_home_that_is_owed(monkeypatch):
+    monkeypatch.setattr(pickplace, "HOME_EVERY", 1)
+    twin, m = setup(["a", "b", "c"])
+    sent = homes(twin)
+    twin.force_next("double")
+    m.intake(A, B)
+    assert sent == [] and m.moved >= 2 and catalog.diff(twin, m.db) == {} and m.suspect == set()
+    m.intake(A, B)
+    assert len(sent) == 1
+
+
 # ---- a jam cleared on a tray that was put back (T-0364; STATE_MACHINE.md section 5, "Jam") ------------------------------------
 
 def jammed_at(tray, dz, *, two=False, on_tray=0, restart=False, seed=1):

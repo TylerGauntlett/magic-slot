@@ -2,9 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0395: the install starts the service and may ask for one restart of the Pi (I2C). → see `lanes/app/findings/T-0395.md`
-- from T-0411: once B-002 step 47 is read, the guide's belt step takes the heard note, with 0.95 to 1.09 times it as the range; → see `lanes/qa/findings/T-0411.md`
-- from T-0415: chapter 15's `OPEN` before step 15.2 and chapter 17's can become steps: "How to thread it" above. → see `lanes/cad/findings/T-0415.md`
 - from T-0418: T-0419 has its steps above; → see `lanes/cad/findings/T-0418.md`
 - from T-0417: a step in chapter 12, after the beam's edge is level with the column: fit the switch with 2 × F-008 from the front and 2 × F-009 in the grooves behind; → see `lanes/mech/findings/T-0417.md`
 - from T-0422: chapter 0's two tables: `W11` 1,950 mm, `W12` 1,900, `W13` 2,050 (`W14` stays 1,250); → see `lanes/elec/findings/T-0422.md`
@@ -62,3 +59,6 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0420: the manual can say that a stuck card at a front tray that comes back after the answer means: take a cover off and put it back, until `app` has changed it → see `lanes/sim/findings/T-0420.md`
 - from T-0442: steps of chapters 13 and 14 have new numbers (table above) → see `lanes/docs/findings/T-0442.md`
 - from T-0463: the prompts for a silent controller, a sensor and a card dropped on its way to a tray have new words (`LOOK` in `software/app/web/app.js`); → see `lanes/app/findings/T-0463.md`
+- from T-0483: a calibration that stops this way now says where the pocket is and what to look for; → see `lanes/app/findings/T-0483.md`
+- from T-0489: T-0420's proposed manual line ("a stuck card at a front tray that comes back: take a cover off and put it back") is not needed any more. → see `lanes/app/findings/T-0489.md`
+- from T-0425: the manual's step on emptying the retrieved tray may say that a card nobody asked for, if one came along, is listed under "No deck" → see `lanes/app/findings/T-0425.md`
