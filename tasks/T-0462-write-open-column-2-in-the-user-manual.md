@@ -3,13 +3,13 @@ id: T-0462
 title: Write "Open column 2" in the user manual, and say how a silent controller and an unread sensor are put right
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0462.md]
-claimed_by:
+claimed_by: R-20261228-1803-worker-T-0462
 ---
 
 ## Goal
