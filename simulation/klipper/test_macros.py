@@ -364,7 +364,7 @@ class Machine:
         # retract backs off, the second move stops at once too (klippy/extras/homing.py). One that never reads
         # triggered drives the axis into whatever ends it.
         if self.reads(a, False):
-            raise Refused("Endstop %s still triggered after retract" % a)
+            raise Refused("Endstop stepper_%s still triggered after retract" % a)
         if not self.reads(a, True):
             raise Crash("homing %s: its switch never reads triggered, the axis is driven into its end" % a)
         # The carried-card travel rule holds for homing too (ICD-03 section 4, T-0201): with the pump on, the track may
@@ -379,7 +379,7 @@ class Machine:
             self.err["z"] -= back                       # the lift is lower by that much, whatever the firmware believed
             if back < self.z_lets_go_mm:
                 self.homed = set()                      # a failed home switches the motors off (ICD-03 section 3 b)
-                raise Refused("Endstop z still triggered after retract")
+                raise Refused("Endstop stepper_z still triggered after retract")
             self.z_lets_go_mm = None
         top = self.c["levels"] - 1
         changes_level = a == "z" and self.under_the_stop() and self.level_at(self.phys("z")) != top
@@ -2005,7 +2005,7 @@ def test_the_switches_read_normally_closed_without_inversion():
     for a in "zyx":                                         # HOME's order: the broken switch's axis refuses
         m = Machine()
         m.wire_broken.add(a)
-        expect_failure(m, "HOME", "Endstop %s still triggered after retract" % a)
+        expect_failure(m, "HOME", "Endstop stepper_%s still triggered after retract" % a)
         assert a not in m.homed
         sent += 1
     m = Machine()
@@ -2038,7 +2038,7 @@ def test_the_switches_read_normally_closed_without_inversion():
         m = Machine(broken)
         m.service_measures = False
         if sw in "xyz":
-            expect_failure(m, "HOME", "Endstop %s still triggered after retract" % sw)
+            expect_failure(m, "HOME", "Endstop stepper_%s still triggered after retract" % sw)
             m = Machine(broken)
             m.wire_broken.add(sw)                           # `^!` and a broken wire: never triggers
             try:
@@ -2278,7 +2278,7 @@ def pressed_home(over, lets_go, at="in a column", cfg=None):
 
 def test_home_begun_with_the_ceiling_switch_pressed():
     """A working switch pressed at the start, in the well or in a column: HOME goes on and ends where it always does. A
-    lever that 2 mm down does not release: `Endstop z still triggered after retract`, before anything moves sideways. A
+    lever that 2 mm down does not release: `Endstop stepper_z still triggered after retract`, before anything moves sideways. A
     retract shorter than the lever needs is caught."""
     H = _home_overtravel()
     assert (LEVER_OVER, LEVER_MD) == (H.OT_MIN, H.MD_MAX)
@@ -2291,7 +2291,7 @@ def test_home_begun_with_the_ceiling_switch_pressed():
         try:
             m = pressed_home(0.0, 2.01, at)
         except Refused as e:
-            assert str(e) == "Endstop z still triggered after retract"
+            assert str(e) == "Endstop stepper_z still triggered after retract"
         else:
             raise AssertionError("a lever 2 mm does not release must end HOME")
     # ICD-03 section 4: homing_retract_dist stays at 1.05 mm or more, the lever's over-travel and its differential.
@@ -2386,7 +2386,7 @@ def test_klippers_own_homing_with_the_switch_pressed():
         rig = _KlipperRig(lift, md, pressed)
         info = SimpleNamespace(speed=float(z["homing_speed"]), second_homing_speed=float(z["second_homing_speed"]),
                                retract_speed=float(z["homing_speed"]), retract_dist=retract)
-        rail = SimpleNamespace(get_endstops=lambda: [(rig, "z")], get_homing_info=lambda: info)
+        rail = SimpleNamespace(get_endstops=lambda: [(rig, rig.get_name())], get_homing_info=lambda: info)
         end, low = float(z["position_endstop"]), float(z["position_min"])
         homing.Homing(rig).home_rails([rail], [None, None, end - 1.5 * (end - low), None], [None, None, end, None])
         return rig
@@ -2404,7 +2404,7 @@ def test_klippers_own_homing_with_the_switch_pressed():
         try:
             home(**bad)
         except _KlipperRig.Error as e:
-            assert str(e) == "Endstop z still triggered after retract", e
+            assert str(e) == "Endstop stepper_z still triggered after retract", e
         else:
             raise AssertionError("Klipper homed with a switch that never let go: %s" % bad)
 
